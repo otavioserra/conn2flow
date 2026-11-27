@@ -16,6 +16,11 @@
 
 ## Tarefas recentes
 
+### Checklist vivo no Claude Code — output style + hook (2026-11-27, sem REQ, aprovado no chat)
+
+- O Claude Code no VS Code não expõe ferramenta de todo nativa; a Live Todo List só aparece como Markdown. Reforço: output style `.claude/output-styles/conn2flow-checklist.md` (`keep-coding-instructions: true`) + `"outputStyle"` no settings + `UserPromptSubmit` com `echo` ASCII de 1 linha (~54 ms; não use PowerShell no hook por causa do tempo de partida).
+- `.gitignore` do core ignora `.claude/*`: `settings.json`, `hooks/` e `output-styles/` entram com `git add -f`; `.claude/rules/` do core não é versionado (fonte versionada no `conn2flow-ai-workspace`).
+
 ### REQ-309 / BATCH-318 — release Gestor 3.0.20 (2026-11-26)
 
 - **"PHPUnit 100% verde" no Windows**: as 21 falhas da base são CRLF (fonte em LF no índice, cópia CRLF). Prova antes da tag: `git -c core.autocrlf=false archive HEAD | tar -x -C <scratch>`, junction do `vendor`, `OPENSSL_CONF=<php>\extras\ssl\openssl.cnf` → 2.102 sem falhas. Desfazer a junction (`cmd /c rmdir`) antes do `rm -rf` do export.
