@@ -13,6 +13,7 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 
 | Batch | Status | Escopo | Alvo de validação | Observações |
 | --- | --- | --- | --- | --- |
+| BATCH-321 | published-pending-homologation | Consolidação da REQ-310 na `main` e release Gestor 3.0.21 (REQ-312) | [BATCH-321.md](BATCH-321.md) | Merge `b532501e`, release `5787fb5a`, workflow `46639783692` em `success`, SHA-256 conferido. |
 | BATCH-319 | implemented-pending-review | Gestão visual de idiomas ativos no `admin-environment` (REQ-310) | [BATCH-319.md](BATCH-319.md) | PHPUnit focado 6/6, Vitest 745/745, recursos bilíngues compilados. Branch `feat/req-310-admin-environment-languages`. |
 | BATCH-318 | published-pending-homologation | Consolidação da REQ-308 na `main` e release Gestor 3.0.20 (REQ-309) | [BATCH-318.md](BATCH-318.md) | Merge `185550f5`, release `96cf6386`, tag `gestor-v3.0.20`. Vitest 743/743, PHPUnit 2.102 verde (export LF), CI `success`, SHA-256 conferido. Pronto para o painel do Dev. |
 | BATCH-317 | released | UI 3.0: abas responsivas com seletor compacto no mobile, <dialog> modal que fecha ao clicar fora e aviso (toast) único (REQ-308) | [BATCH-317.md](BATCH-317.md) | Vitest 743/743 (18 novos), 0 derivados desatualizados; Lab via lumix REQ-142 com Playwright 1280/960/390 verde. Integrada na `main` e publicada na 3.0.20 (BATCH-318). |

@@ -47,7 +47,7 @@
 | REQ-309 | REQ-309 — Consolidação da REQ-308 na `main` e Geração do Release Oficial `gestor-v3.0.20` |  | [source](<req-309.md>) | completed / released` (2026-11-26, ver &#91;BATCH-318&#93;(../implementation/BATCH-318.md)) |
 | REQ-310 | Gestão Visual de Idiomas Ativos (LANGUAGES) no admin-environment e Blindagem do Carregamento Multilíngue | Ativar/desativar idiomas (LANGUAGES) visualmente no admin-environment via resources.map.php Core+Projeto com proteção de LANGUAGE_DEFAULT. | [source](<req-310.md>) | implemented-pending-review |
 | REQ-311 | Correção do Certificado SSL Local de distribuido-conn2flow.local no Caddy (WSL) | Corrigir SSL local de distribuido-conn2flow.local no conn2flow-caddy (WSL) para validação confiável no Windows sem erro de CA/SAN. | [source](<req-311.md>) | ready-for-intake |
-| REQ-312 | Consolidação da REQ-310 na main e Geração do Release Oficial gestor-v3.0.21 | Integrar feat/req-310-admin-environment-languages na main reconciliada e publicar o release oficial gestor-v3.0.21 no GitHub. | [source](<req-312.md>) | ready-for-intake |
+| REQ-312 | Consolidação da REQ-310 na main e Geração do Release Oficial gestor-v3.0.21 | Integrar feat/req-310-admin-environment-languages na main reconciliada e publicar o release oficial gestor-v3.0.21 no GitHub. | [source](<req-312.md>) | released |
 
 ## Directories
 

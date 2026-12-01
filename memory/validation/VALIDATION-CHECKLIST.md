@@ -1,5 +1,16 @@
 # Validation Checklist
 
+## BATCH-321 — REQ-312
+
+- [x] `main` local reconciliada em `fe900f71`. Apenas a branch autorizada de REQ-310 (`f573fe26`) foi integrada como feature, em `b532501e`.
+- [x] Vitest 745/745. PHPUnit em export LF com `OPENSSL_CONF`, 2.108 testes e 22.909 asserções, zero falhas ou erros. Minificação com zero derivados desatualizados. Lint em 5 PHP e 70 scripts Bash aprovado.
+- [x] Commit `5787fb5a` atualizou o Gestor para `3.0.21`, os Changelogs e os READMEs. `main` e tag anotada publicadas.
+- [x] `release-gestor.yml` concluiu em `success` na execução `46639783692`.
+- [x] ZIP oficial aprovado por SHA-256, com versão interna `3.0.21` e os sete arquivos exigidos idênticos ao commit da tag. Inventário confirmou a preservação das releases anteriores (`DEC-136`).
+- [ ] Homologação humana em instalação.
+
+Detalhes em [BATCH-321](../implementation/BATCH-321.md).
+
 ## BATCH-320 — REQ-311
 
 - [x] O certificado compartilhado foi testado. Schannel retornou `SEC_E_WRONG_PRINCIPAL` para `distribuido-conn2flow.local` com `DNS:*.local`.
