@@ -4,8 +4,10 @@
       "command": "npx",
       "args": [
         "-y",
-        "chrome-devtools-mcp@latest",
-        "--allow-unrestricted-paths"
+        "chrome-devtools-mcp@^1.14.0",
+        "--config=C:\\Users\\otavi\\OneDrive\\Documentos\\GIT\\conn2flow\\.gemini\\cd4a.config.json",
+        "--watchConfig",
+        "--filesystemRoot=C:\\Users\\otavi\\OneDrive\\Documentos\\GIT\\conn2flow"
       ]
     }
   }

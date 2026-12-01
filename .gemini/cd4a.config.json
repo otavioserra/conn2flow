@@ -1,0 +1,12 @@
+{
+  "blockedUrlPattern": [
+    "*://conn2flow.com:*/*",
+    "*://*.conn2flow.com:*/*",
+    "*://conn2flow.com.br:*/*",
+    "*://*.conn2flow.com.br:*/*",
+    "*://conn2flow.site:*/*",
+    "*://*.conn2flow.site:*/*"
+  ],
+  "performanceCrux": false,
+  "usageStatistics": false
+}
