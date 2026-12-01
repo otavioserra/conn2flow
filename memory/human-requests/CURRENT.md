@@ -1,6 +1,7 @@
 # Current Human Request
 
 - **Intakes Ativos / Planejados**:
+  - [req-313.md](req-313.md) (BATCH-322 `implemented-pending-homologation` — revisão do Macro-Arquiteto aprovada, 2026-12-01, Core — Dupla / Autônomo Monitorado): Compensação da Editbar e propagação transitiva dos metadados Tailwind dos layouts. Vitest, PHPUnit, compilação e Chrome isolado passaram. Sincronização local do pipeline e inspeção autenticada pendentes. [Recibo](../implementation/BATCH-322.md)
   - [req-312.md](req-312.md) (BATCH-321 `released`, 2026-12-01, Core — Dupla / Autônomo Monitorado): `feat/req-310-admin-environment-languages` integrada em `b532501e`. Release **`gestor-v3.0.21`** publicada a partir de `5787fb5a`, CI `46639783692` em `success`, ZIP e SHA-256 conferidos. [Recibo](../implementation/BATCH-321.md)
   - [req-311.md](req-311.md) (BATCH-320 `ready-for-review` — revisão do Macro-Arquiteto aprovada, 2026-12-01, Infra local WSL — Dupla / Autônomo Monitorado): Correção do certificado SSL local de `distribuido-conn2flow.local` no `conn2flow-caddy` (`/home/otavio/conn2flow-stack/Caddyfile`) para cadeia confiável `Conn2Flow Root CA` com SAN exato e CRL local (`HTTP 200` sem `-k`).
   - [req-310.md](req-310.md) (BATCH-319 `implemented-pending-homologation`, 2026-12-01, branch `feat/req-310-admin-environment-languages` commit `f573fe26`, Core — Dupla / Autônomo Monitorado): Gestão visual de idiomas ativos (`LANGUAGES`) na aba Configurações de Linguagem do `admin-environment` e normalização de `$_GESTOR['languages']` em `gestor/config.php`. Revisão do Macro-Arquiteto aprovada; homologação em instalação pendente.
@@ -139,4 +140,4 @@
 - **Intakes Históricos Arquivados**:
   - Requisições anteriores (req-001 a req-178) arquivadas em [archive/](archive/).
 
-- **Status**: REQ-312 / BATCH-321 `released`. `gestor-v3.0.21` publicada e validada. REQ-310 (`f573fe26`) e REQ-311 (`BATCH-320`) revisadas pelo Macro-Arquiteto.
+- **Status**: REQ-313 / BATCH-322 (`implemented-pending-homologation`) | Última release: REQ-312 / BATCH-321 (`gestor-v3.0.21`) `released`. `gestor-v3.0.21` publicada e validada. REQ-310 (`f573fe26`) e REQ-311 (`BATCH-320`) revisadas pelo Macro-Arquiteto.

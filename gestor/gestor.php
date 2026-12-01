@@ -1430,17 +1430,8 @@ function gestor_dashboard_toolbar($params = false){
 	// ===== Script de compensação de topo (dashboard.toolbar.js) — a URL dashboard/toolbar.js
 	//       é servida como o físico dashboard.toolbar.js (ver arquivo-estatico.php).
 	//
-	//       req-112: o cache-bust da Editbar passou a seguir a versão da BIBLIOTECA html-editor.
-	//
-	//       Antes, sem a chave `versao`, `gestor_pagina_javascript_incluir()` caía em
-	//       `$_GESTOR['versao']` — a versão do SISTEMA, que só muda a cada release. Toda alteração
-	//       neste arquivo entre releases ficava presa no cache do navegador, mesmo após o deploy.
-	//
-	//       A versão escolhida é a de `biblioteca-html-editor` (e não a do módulo dashboard) porque a
-	//       Editbar e o motor `html-editor.js` mudam juntos: mexer na barra quase sempre implica mexer
-	//       no editor. Com uma única versão governando os DOIS arquivos, basta bumpar
-	//       `gestor/bibliotecas/html-editor.php` para forçar o reload de ambos — sem depender de
-	//       lembrar de uma segunda string espalhada em outro arquivo.
+	//       A barra usa o token dos assets do dashboard. O motor html-editor.js, carregado
+	//       sob demanda, usa o token da biblioteca.
 
 	gestor_incluir_biblioteca('html-editor');
 
@@ -1451,10 +1442,11 @@ function gestor_dashboard_toolbar($params = false){
 	if(!isset($_GESTOR['javascript-vars'])) $_GESTOR['javascript-vars'] = Array();
 	$_GESTOR['javascript-vars']['htmlEditorVersao'] = $htmlEditorVersao;
 
+	$dashboard = $_GESTOR['modulo#dashboard'] ?? gestor_modulos_dados('dashboard');
 	gestor_pagina_javascript_incluir(Array(
 		'tipo' => 'toolbar',
 		'modulo_id' => 'dashboard',
-		'versao' => $htmlEditorVersao,
+		'asset_version' => gestor_modulo_asset_version($dashboard),
 	));
 }
 

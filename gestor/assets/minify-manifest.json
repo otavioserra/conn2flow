@@ -245,9 +245,9 @@
         "minificado": 52463
     },
     "gestor/modulos/dashboard/dashboard.toolbar.js": {
-        "sha1": "5576a5b248817cca50a885bb749289a34f475f90",
-        "origem": 100773,
-        "minificado": 48612
+        "sha1": "3f9e24f83ec2354c1d421f588fed07afffe0f7c5",
+        "origem": 101767,
+        "minificado": 48938
     },
     "gestor/modulos/dashboard/dashboard.widget.js": {
         "sha1": "bbfa3b5b1fab5fac8c30ebe2d0910f675ea8ed45",

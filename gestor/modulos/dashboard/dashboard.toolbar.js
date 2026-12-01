@@ -54,6 +54,8 @@
 	var pageOffset;
 	var offsetSheet;
 	var offsetFrame = null;
+	var offsetObserver;
+	var measuringOffset = false;
 	var offsetProperty = '--c2f-toolbar-offset';
 	var editorUi = '#c2f-site-toolbar, [id^="c2f-he-"], [id^="html-editor-"], ' +
 		'[id^="c2f-toolbar-"], :not(body):is([class^="c2f-toolbar-"], [class*=" c2f-toolbar-"]), ' +
@@ -113,12 +115,20 @@
 	}
 
 	function refreshPageOffset() {
-		if (!offsetSheet) { return; }
+		if (!offsetSheet || measuringOffset) { return; }
+		var body = document.body;
+		var measure = pageOffset > 0 && document.getElementById(TOOLBAR_ID);
+		var toolbarActive = measure && body.classList.contains('c2f-toolbar-ativa');
+		if (toolbarActive && offsetObserver) { handleOffsetMutations(offsetObserver.takeRecords()); }
+		measuringOffset = true;
 		// Leia os estilos do projeto com as regras temporárias desativadas. Isso também resolve
 		// mudanças de classe, breakpoints e elementos que deixaram de ser fixed/sticky.
 		offsetSheet.disabled = true;
-		while (offsetSheet.cssRules.length) { offsetSheet.deleteRule(offsetSheet.cssRules.length - 1); }
-		if (pageOffset > 0 && document.getElementById(TOOLBAR_ID)) {
+		try {
+			while (offsetSheet.cssRules.length) { offsetSheet.deleteRule(offsetSheet.cssRules.length - 1); }
+			if (!measure) { return; }
+			// CSS legado pode já ter somado a altura da barra ao top dos elementos.
+			if (toolbarActive) { body.classList.remove('c2f-toolbar-ativa'); }
 			var root = document.documentElement;
 			var rootStyle = window.getComputedStyle(root);
 			var margin = transitionTarget(root, 'margin-top', rootStyle.marginTop) || '0px';
@@ -128,7 +138,7 @@
 				'margin-top:' + addOffset(margin) + ' !important;' +
 				'scroll-padding-top:' + addOffset(padding) + ' !important;}');
 
-			document.body.querySelectorAll('*').forEach(function (el) {
+			body.querySelectorAll('*').forEach(function (el) {
 				if (el.closest(editorUi)) { return; }
 				var style = window.getComputedStyle(el);
 				var position = style.position;
@@ -141,8 +151,25 @@
 				var rule = offsetSelector(el) + ' {top:' + addOffset(top) + ' !important;}';
 				offsetSheet.insertRule(rule, offsetSheet.cssRules.length);
 			});
+		} finally {
+			if (toolbarActive) {
+				body.classList.add('c2f-toolbar-ativa');
+				// O observer entrega em microtask. Consuma as mutações enquanto a guarda está ativa.
+				if (offsetObserver) { handleOffsetMutations(offsetObserver.takeRecords()); }
+			}
+			measuringOffset = false;
+			offsetSheet.disabled = false;
 		}
-		offsetSheet.disabled = false;
+	}
+
+	function handleOffsetMutations(mutations) {
+		if (mutations.some(function (mutation) {
+			var target = mutation.target;
+			if (measuringOffset && target === document.body &&
+				mutation.type === 'attributes' && mutation.attributeName === 'class') { return false; }
+			if (target.nodeType !== 1) { target = target.parentElement; }
+			return target && !target.closest(editorUi);
+		})) { schedulePageOffset(); }
 	}
 
 	function schedulePageOffset() {
@@ -175,13 +202,8 @@
 		document.addEventListener('load', function (ev) {
 			if (ev.target.tagName === 'LINK' && ev.target.rel === 'stylesheet') { schedulePageOffset(); }
 		}, true);
-		new window.MutationObserver(function (mutations) {
-			if (mutations.some(function (mutation) {
-				var target = mutation.target;
-				if (target.nodeType !== 1) { target = target.parentElement; }
-				return target && !target.closest(editorUi);
-			})) { schedulePageOffset(); }
-		}).observe(document.documentElement, {
+		offsetObserver = new window.MutationObserver(handleOffsetMutations);
+		offsetObserver.observe(document.documentElement, {
 			subtree: true, childList: true, characterData: true, attributes: true
 		});
 	}
