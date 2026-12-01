@@ -4,18 +4,14 @@ declare(strict_types=1);
 
 namespace Conn2Flow\Cli\Commands;
 
-use Conn2Flow\Cli\Contracts\CommandInterface;
 use Conn2Flow\Cli\Contracts\InputInterface;
 use Conn2Flow\Cli\Contracts\OutputInterface;
+use Conn2Flow\Cli\Support\CoreTransportResolver;
+use Conn2Flow\Cli\Support\UsesCoreTransport;
 
-final class DbUpdateCommand implements CommandInterface
+final class DbUpdateCommand extends BaseProcessCommand
 {
-    private string $rootPath;
-
-    public function __construct(string $rootPath)
-    {
-        $this->rootPath = $rootPath;
-    }
+    use UsesCoreTransport;
 
     public function getName(): string
     {
@@ -34,7 +30,11 @@ final class DbUpdateCommand implements CommandInterface
 
     public function getHelp(): string
     {
-        return "Usage: c2f db:update\n\nSynchronizes data schemas and seeds into the local database.";
+        return "Usage: c2f db:update [--target=ID] [--transport=auto|ssh|docker|api] [--confirmar-remoto]\n\n"
+            . "Synchronizes the Core data schemas and seeds into the database of the target. Records keep the\n"
+            . "Core as their owner, even when the target is a project. With devEnvironment.deploy_mode=\"local\"\n"
+            . "and no target, PHP and the database of this machine are used.\n\n"
+            . self::coreTransportHelp();
     }
 
     public function execute(InputInterface $input, OutputInterface $output): int
@@ -43,32 +43,41 @@ final class DbUpdateCommand implements CommandInterface
         $script = $this->rootPath . '/ai-workspace/en/scripts/dev-environment/updates-manager-database.sh';
 
         if (file_exists($script)) {
-            $cmd = "bash " . escapeshellarg($script);
-            $process = proc_open($cmd, [
-                0 => ['pipe', 'r'],
-                1 => ['pipe', 'w'],
-                2 => ['pipe', 'w']
-            ], $pipes, $this->rootPath);
+            $plan = $this->coreTransportPlan($input, $output);
+            if ($plan === null) {
+                return 1;
+            }
+            if ($plan['transport'] === 'api') {
+                return $this->updateCoreThroughApi((string)$plan['target'], $input, $output, ['--only-db']);
+            }
 
-            if (!is_resource($process)) {
-                $output->error("Failed to run command: {$cmd}");
+            $cmd = 'bash ' . escapeshellarg($script);
+            if ($plan['transport'] !== 'none') {
+                if ($plan['target'] !== CoreTransportResolver::CORE_TARGET || $plan['transport'] === 'ssh') {
+                    $cmd .= ' --project ' . escapeshellarg((string)$plan['target']) . ' --core-resources';
+                }
+
+                return $this->withCoreTransport($plan['transport'], fn (): int => $this->runShell($cmd, $output));
+            }
+            // Sem transporte e sem alvo pedido, resta o modo local declarado em devEnvironment.
+            if ($plan['explicit'] || $input->getOption('transport', 'auto') !== 'auto' || !$this->localModeDeclared()) {
+                $this->reportNoCoreTransport($plan['reasons'], $output);
                 return 1;
             }
 
-            fclose($pipes[0]);
-            while ($line = fgets($pipes[1])) {
-                $output->write($line);
-            }
-            fclose($pipes[1]);
-
-            $err = stream_get_contents($pipes[2]);
-            fclose($pipes[2]);
-
-            return proc_close($process);
+            return $this->runShell($cmd, $output);
         }
 
         $output->info('Updating Data.json caches...');
         $syncCmd = new ResourcesSyncCommand($this->rootPath);
         return $syncCmd->execute($input, $output);
+    }
+
+    private function localModeDeclared(): bool
+    {
+        $file = $this->rootPath . '/dev-environment/data/environment.json';
+        $json = is_file($file) ? json_decode((string)file_get_contents($file), true) : null;
+
+        return is_array($json) && strtolower((string)($json['devEnvironment']['deploy_mode'] ?? '')) === 'local';
     }
 }

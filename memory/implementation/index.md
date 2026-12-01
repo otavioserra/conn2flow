@@ -45,6 +45,7 @@
 | BATCH-319 | REQ-310 — Gestão de idiomas ativos no admin-environment | Gestão de idiomas ativos com catálogo Core + Projeto, proteção do padrão e gravação atômica do .env. | [source](<BATCH-319.md>) | implemented-pending-review |
 | BATCH-320 | REQ-311 — Certificado TLS local de distribuido-conn2flow.local | Certificado dedicado com SAN exato e CRL local. O curl.exe padrão no Windows retornou HTTP 200 no domínio distribuído. | [source](<BATCH-320.md>) | ready-for-review |
 | BATCH-321 | REQ-312 — Release oficial Gestor 3.0.21 | Integra a gestão de idiomas ativos e publica o Gestor 3.0.21 com verificação do ZIP oficial. | [source](<BATCH-321.md>) | published-pending-homologation |
+| BATCH-323 | REQ-314 — Pipeline do Core com transporte automático, sem dependência de Docker | manager:update-all escolhe SSH, Docker ativo ou API, com --target e --build-only. | [source](<BATCH-323.md>) | implemented-pending-review |
 | RELATORIO-REQ-297 | REQ-297: relatório ao Arquiteto-Chefe | A REQ-297 cresceu para módulo Equipe, perfis por conta, dados por organização e autoria clínica no Photon. | [source](<RELATORIO-REQ-297-ARQUITETO.md>) | ready-for-review |
 
 ## Directories

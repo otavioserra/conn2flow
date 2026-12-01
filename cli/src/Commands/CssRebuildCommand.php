@@ -51,6 +51,7 @@ final class CssRebuildCommand implements CommandInterface
                "resources are rebuilt. Requires the Tailwind CLI (local or available in PATH).\n\n" .
                "Options:\n" .
                "  --project=ID  Resolve the gestor path from environment.json (devProjects).\n" .
+               "                (alias: --target=ID).\n" .
                "  --gestor=PATH Use this gestor path directly.\n" .
                "  --tipo=T      Restrict to one table (paginas, layouts, componentes, templates).\n" .
                "  --id=ID       Restrict to a single resource id.\n" .
@@ -66,7 +67,7 @@ final class CssRebuildCommand implements CommandInterface
     public function execute(InputInterface $input, OutputInterface $output): int
     {
         $gestorPath = (string)($input->getOption('gestor') ?? '');
-        $projectId = (string)($input->getOption('project') ?? '');
+        $projectId = (string)($input->getOption('project') ?? $input->getOption('target') ?? '');
         $envFile = '';
 
         if ($gestorPath === '' && $projectId !== '') {

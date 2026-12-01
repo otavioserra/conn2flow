@@ -38,14 +38,16 @@ final class CliPipelineCssAlvoTest extends TestCase
         self::assertStringContainsString("hasOption('confirmar-remoto')", $codigo);
     }
 
-    public function testOPipelineDoSistemaContinuaSemProjeto(): void
+    public function testOPipelineDoSistemaRepassaOAlvoResolvido(): void
     {
-        // No pipeline do SISTEMA a ausência de projeto é correta: o alvo é o ambiente de teste do
-        // gestor. A asserção existe para que a correção acima não seja copiada para cá por engano.
+        // req-314: o pipeline do SISTEMA resolve o alvo uma vez; CSS e dist/ recebem esse alvo, e não
+        // o `$input` de quem chamou. `__core__` fora do SSH continua sem alvo (ambiente do sistema).
         $codigo = self::comando('ManagerUpdateAllCommand.php');
 
-        self::assertStringNotContainsString("--project=", $codigo);
-        self::assertStringContainsString('$cssCmd->execute($input, $output)', $codigo);
+        self::assertStringContainsString("\$stage[] = '--target=' . \$target;", $codigo);
+        self::assertStringContainsString('if ($target !== CoreTransportResolver::CORE_TARGET || $ssh)', $codigo);
+        self::assertStringContainsString("\$cssCmd->execute(\$stageInput('css:rebuild'", $codigo);
+        self::assertStringNotContainsString('$cssCmd->execute($input, $output)', $codigo);
     }
 
     public function testOsDoisPipelinesMantemOEstagioDeCssNaoFatal(): void

@@ -23,13 +23,19 @@ final class ProjectApiClient
     {
         $config = $projeto['config'];
         $this->baseUrl = rtrim((string)($config['api_url'] ?? $projeto['accessUrl']), '/');
-        $this->token = (string)($config['api']['access_token'] ?? '');
+        $this->token = self::tokenFrom($config);
         $this->projectId = (string)$projeto['id'];
         $ip = trim((string)($config['api_resolve_ip'] ?? ''));
         $this->resolveIp = $ip !== '' ? $ip : null;
         if ($this->token === '') {
             throw new RuntimeException("Projeto '{$this->projectId}' sem api.access_token no environment.json; gere um token no perfil do usuário da instalação.");
         }
+    }
+
+    /** @param array<string, mixed> $config */
+    public static function tokenFrom(array $config): string
+    {
+        return trim((string)($config['api']['access_token'] ?? $config['api_token'] ?? ''));
     }
 
     public function url(string $endpoint): string

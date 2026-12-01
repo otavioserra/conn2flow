@@ -44,7 +44,20 @@ Runs PHPUnit tests configured in phpunit.xml.
 Source: `cli/src/Commands/DbUpdateCommand.php`.
 
 ```text
-Usage: c2f db:update
+Usage: c2f db:update [--target=ID] [--transport=auto|ssh|docker|api] [--confirmar-remoto]
 
-Synchronizes data schemas and seeds into the local database.
+Synchronizes the Core data schemas and seeds into the database of the target. Records keep the
+Core as their owner, even when the target is a project. With devEnvironment.deploy_mode="local"
+and no target, PHP and the database of this machine are used.
+
+  --target=ID          devProjects entry of environment.json (alias: --project=ID). Default:
+                       devEnvironment.projectTarget, then devEnvironment itself.
+  --transport=MODE     auto (default) | ssh | docker | api. auto picks the first available:
+                       ssh     deploy_mode="ssh", or ssh_host + ssh_user + ssh_target_path;
+                       docker  legacy: dockerPath AND the conn2flow-app container running;
+                       api     POST /_api/system/update; needs url + api.access_token.
+                               The server installs the latest release, --tag=TAG or the package
+                               already on it (--local-artifact): local files are NOT uploaded.
+                               --dry-run only applies to this transport (the server still refreshes its updater).
+  --confirmar-remoto   Required for a target that is not local=true in environment.json.
 ```

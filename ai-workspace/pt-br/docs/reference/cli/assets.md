@@ -69,8 +69,9 @@ Options:
                  deploy_mode="ssh", publishes locally and rsyncs into ssh_public_path.
   --public=PATH  DocumentRoot to publish into. Defaults to PUBLIC_PATH in gestor/.env.
   --dev          Publish the authored JavaScript instead of the .min.js derivative.
-  --clean        Remove files under dist/ that are no longer in the manifest.
+  --clean        Remove obsolete managed assets locally and mirror staging over SSH.
   --dry-run      Report what would be published, writing nothing.
+  --instalado    Publish inside the SSH target, from the files installed there (Core pipeline).
   --opcional     Used by pipelines: a missing DocumentRoot is reported, not an error.
   --confirmar-remoto  Required to push dist/ to a VM over SSH.
   --simular-remoto    Print the rsync command line without executing it.

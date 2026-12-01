@@ -80,6 +80,22 @@ _pt_is_windows_posix() {
 # linked against MSYS2. Spawning the latter from the former emits
 # "dup() in/out/err failed". Pair cwRsync with the OpenSSH from the same package
 # and fail early if that compatible client is missing.
+#
+# The detection half stands alone because a LOCAL rsync (no ssh at all) also needs
+# it: cwRsync reads "C:/x" as host "C" and cannot open "/c/x" (REQ-314).
+_pt_detect_rsync_runtime() {
+  local rsync_bin
+  PT_RSYNC_CYGWIN="false"
+  _pt_is_windows_posix || return 0
+  rsync_bin=$(command -v rsync 2>/dev/null || true)
+  if [ -n "${ChocolateyInstall:-}" ] && command -v cygpath >/dev/null 2>&1; then
+    case "$rsync_bin" in
+      "$(cygpath -u "$ChocolateyInstall")"/bin/rsync*) PT_RSYNC_CYGWIN="true" ;;
+    esac
+  fi
+  return 0
+}
+
 _pt_resolve_ssh_bin() {
   local choco_root choco_root_posix rsync_bin bundled
   PT_SSH_BIN="ssh"
@@ -115,10 +131,34 @@ _pt_resolve_ssh_bin() {
   return 0
 }
 
+# Converte um caminho local do Windows ("C:/x", "C:\x") para POSIX ("/c/x"). Sem isto
+# o rsync lê "C:" como host remoto. Caminhos já POSIX passam intactos (REQ-314).
+project_transport_local_path() {
+  local path="${1:-}" drive
+  if [[ "$path" =~ ^([a-zA-Z]):(.*)$ ]]; then
+    drive="${BASH_REMATCH[1],,}"
+    path="${BASH_REMATCH[2]//\\//}"
+    path="/$drive/${path#/}"
+  fi
+  printf '%s' "$path"
+}
+
+# Docker é legado opcional: só conta quando o contêiner está comprovadamente ativo.
+project_transport_docker_running() {
+  command -v docker >/dev/null 2>&1 \
+    && docker ps --filter 'name=^/conn2flow-app$' --format '{{.Names}}' 2>/dev/null | tr -d '\r' | grep -qx 'conn2flow-app'
+}
+
+# O id reservado `__core__` lê `devEnvironment` em vez de `devProjects` (REQ-314).
+project_transport_target_exists() {
+  jq -e --arg p "$2" 'if $p == "__core__" then .devEnvironment else .devProjects[$p] end | type == "object" and length > 0' \
+    "$1" >/dev/null 2>&1
+}
+
 # Lê uma chave do projeto sem interpolar nada dentro da expressão jq.
 _pt_read_key() {
   local env_file="$1" project_id="$2" key="$3" value
-  value=$(jq -r --arg p "$project_id" --arg k "$key" '.devProjects[$p][$k] // empty' "$env_file" 2>/dev/null)
+  value=$(jq -r --arg p "$project_id" --arg k "$key" '(if $p == "__core__" then .devEnvironment else .devProjects[$p] end)[$k] // empty' "$env_file" 2>/dev/null)
   [ "$value" = "null" ] && value=""
   printf '%s' "$value"
 }
@@ -160,6 +200,12 @@ project_transport_resolve() {
   fi
 
   deploy_mode=$(_pt_read_key "$env_file" "$project_id" "deploy_mode")
+  # Transporte já decidido pelo pipeline do Core (REQ-314): vale sobre a inferência.
+  case "${C2F_PROJECT_TRANSPORT:-}" in
+    ssh) deploy_mode="ssh" ;;
+    docker) deploy_mode="local" ;;
+  esac
+  [ "$deploy_mode" = "docker" ] && deploy_mode="local"
 
   if [ -z "$deploy_mode" ] || [ "$deploy_mode" = "local" ]; then
     PT_MODE="local"
