@@ -143,6 +143,39 @@ describe('REQ-302 — deslocamento na página hospedeira', () => {
     expect(new URLSearchParams(request.body).get('html')).toBe(original);
   });
 
+  it('mede o topo sem o CSS legado da Editbar e não agenda outro frame pela troca de classe', async () => {
+    const doc = win.document;
+    const header = doc.getElementById('header');
+    const subnav = doc.getElementById('sticky');
+    header.removeAttribute('style');
+    subnav.className = 'subnav';
+    doc.head.firstElementChild.textContent = `
+      header { position: sticky; top: 0px; }
+      .subnav { position: sticky; top: 4rem; }
+      body.c2f-toolbar-ativa header { top: 30px; }
+      body.c2f-toolbar-ativa .subnav { top: calc(4rem + 30px); }
+    `;
+    // O Happy DOM pode manter o estilo cacheado quando só a classe de um ancestral muda.
+    const toolbarActive = () => doc.body.classList.contains('c2f-toolbar-ativa');
+    header.computedStyleMap = () => ({ get: () => toolbarActive() ? '30px' : '0px' });
+    subnav.computedStyleMap = () => ({
+      get: () => toolbarActive() ? 'calc(4rem + 30px)' : '4rem'
+    });
+    expect(win.getComputedStyle(header).top).toBe('30px');
+    await win.happyDOM.waitUntilComplete();
+
+    const frame = vi.spyOn(win, 'requestAnimationFrame');
+    for (const offset of [30, 74, 30]) {
+      insertRule.mockClear();
+      resizeHost(offset);
+      expect(ruleFor(header)).toContain('top:calc(0px + var(--c2f-toolbar-offset)) !important');
+      expect(ruleFor(subnav)).toContain('top:calc(4rem + var(--c2f-toolbar-offset)) !important');
+      expect(doc.body.className).toBe('site c2f-toolbar-ativa');
+      await win.happyDOM.waitUntilComplete();
+    }
+    expect(frame).not.toHaveBeenCalled();
+  });
+
   it('recalcula após alterações da página e restaura elementos que deixam de estar ancorados', async () => {
     const doc = win.document;
     const sticky = doc.getElementById('sticky');

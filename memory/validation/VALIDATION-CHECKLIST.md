@@ -1,5 +1,17 @@
 # Validation Checklist
 
+## BATCH-322 — REQ-313
+
+- [x] Vitest 746/746 em 67 arquivos. O teste legado cobre `top: 30px`, `calc(4rem + 30px)`, restauração da classe e ausência de novo frame pela troca temporária.
+- [x] PHPUnit focado com `LayoutAdministrativoTailwindTest.php`, 59 testes e 2.707 asserções. Herança de layouts padrão, bundle, por perfil e Core externo com proteção contra ciclos.
+- [x] Minificação regenerada e verificada, zero derivados desatualizados.
+- [x] Etapa de recursos do pipeline com 243 recompilações. As seis classes da topbar foram verificadas em 214 bundles administrativos, com hashes e `PaginasData.json` consistentes.
+- [x] Chrome isolado em 16 cenários. Editbar em y=0 com altura de 30/74/30 px, topbar sticky em y=30/74/30 px com 64 px de altura e subnav em y=94/138/94 px. [Script](req-313-browser.cjs) e [medições](req-313-browser.json).
+- [ ] Pipeline completo `./c2f manager:update-all`. A sincronização de arquivos e banco do ambiente local falhou após a etapa de recursos.
+- [ ] Inspeção autenticada em `conn2flow.local` e `distribuido-conn2flow.local` após atualização, revisão do Macro-Arquiteto e homologação humana.
+
+Detalhes em [BATCH-322](../implementation/BATCH-322.md).
+
 ## BATCH-321 — REQ-312
 
 - [x] `main` local reconciliada em `fe900f71`. Apenas a branch autorizada de REQ-310 (`f573fe26`) foi integrada como feature, em `b532501e`.

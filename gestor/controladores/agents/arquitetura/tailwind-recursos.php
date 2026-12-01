@@ -259,7 +259,7 @@ function tailwind_recursos_input_central(): ?string
 }
 
 /** @return list<string> */
-function tailwind_recursos_sources(array $metadata, string $resourceDir): array
+function tailwind_recursos_sources(array $metadata, string $resourceDir, ?string $root = null): array
 {
     global $GESTOR_DIR;
     $sources = [];
@@ -277,7 +277,7 @@ function tailwind_recursos_sources(array $metadata, string $resourceDir): array
         if ($candidate === false || !is_file($candidate)) {
             throw new RuntimeException("Fonte Tailwind adicional não encontrada: {$source}");
         }
-        if (!tailwind_recursos_path_dentro($candidate, $GESTOR_DIR)) {
+        if (!tailwind_recursos_path_dentro($candidate, $root ?? $GESTOR_DIR)) {
             throw new RuntimeException("Fonte Tailwind fora da raiz permitida: {$source}");
         }
         $sources[] = $candidate;
@@ -325,8 +325,18 @@ function tailwind_recursos_modais_de_sistema(): array
  */
 function tailwind_recursos_layouts_da_pagina(array $metadata, ?string $module, string $language): array
 {
+    $layouts = [];
+    foreach (tailwind_recursos_layout_dependencies($metadata, $module, $language) as $dependency) {
+        $path = tailwind_recursos_dependency_path($dependency);
+        $layouts[$dependency['id']] = realpath($path) ?: $path;
+    }
+    return $layouts;
+}
+
+function tailwind_recursos_layout_dependencies(array $metadata, ?string $module, string $language, bool $includeDefault = false): array
+{
     $alternativos = array_values(array_unique(gestor_layouts_perfis_mapa($metadata['layouts_users_profiles'] ?? null)));
-    if ($alternativos === []) return [];
+    if ($alternativos === [] && !$includeDefault) return [];
 
     $layoutLanguage = is_string($metadata['tailwind_layout_language'] ?? null) && $metadata['tailwind_layout_language'] !== ''
         ? $metadata['tailwind_layout_language'] : $language;
@@ -337,7 +347,7 @@ function tailwind_recursos_layouts_da_pagina(array $metadata, ?string $module, s
         foreach ($module !== null ? [$dependency + ['module' => $module], $dependency + ['scope' => 'global']] : [$dependency + ['scope' => 'global']] as $candidate) {
             $path = tailwind_recursos_dependency_path($candidate);
             if ($path !== null && is_file($path)) {
-                $encontrados[$layoutId] = realpath($path) ?: $path;
+                $encontrados[$layoutId] = $candidate + ['opcional' => true];
                 break;
             }
         }
@@ -348,8 +358,16 @@ function tailwind_recursos_layouts_da_pagina(array $metadata, ?string $module, s
 
 function tailwind_recursos_dependencies(array $metadata, string $scope, ?string $module, string $language, string $type): array
 {
-    global $GESTOR_DIR;
+    $resolved = tailwind_recursos_resolve_dependencies(
+        tailwind_recursos_declared_dependencies($metadata, $module, $language, $type), $module, $language
+    );
+    $paths = array_column($resolved, 'path');
+    sort($paths, SORT_STRING);
+    return array_values(array_unique($paths));
+}
 
+function tailwind_recursos_declared_dependencies(array $metadata, ?string $module, string $language, string $type): array
+{
     $dependencies = (array)($metadata['tailwind_dependencies'] ?? []);
     if ($dependencies !== []) {
         $reason = $metadata['tailwind_dependencies_reason'] ?? null;
@@ -412,15 +430,25 @@ function tailwind_recursos_dependencies(array $metadata, string $scope, ?string 
         }
     }
 
+    return $dependencies;
+}
+
+function tailwind_recursos_resolve_dependencies(array $dependencies, ?string $module, string $language, bool $inheritCore = false): array
+{
+    global $GESTOR_DIR;
+    $coreRoot = isset($GLOBALS['SYSTEM_PATH']) ? realpath($GLOBALS['SYSTEM_PATH'] . 'gestor') : false;
+    $root = realpath($GESTOR_DIR) ?: $GESTOR_DIR;
     $resolved = [];
     foreach ($dependencies as $dependency) {
         if (!is_array($dependency)) {
             throw new RuntimeException('Cada tailwind_dependencies deve ser um objeto com type e id.');
         }
         $dependency += ['language' => $language];
+        if ($inheritCore && !isset($dependency['module'])) $dependency += ['scope' => 'global'];
         if (!array_key_exists('module', $dependency) && ($dependency['scope'] ?? null) !== 'global') {
             $dependency['module'] = $module;
         }
+        if (($dependency['scope'] ?? null) === 'global') $dependency['module'] = null;
         $candidate = tailwind_recursos_dependency_path($dependency);
         if ($candidate === null || !is_file($candidate)) {
             if (!empty($dependency['opcional'])) {
@@ -430,17 +458,48 @@ function tailwind_recursos_dependencies(array $metadata, string $scope, ?string 
             $id = (string)($dependency['id'] ?? '(sem id)');
             throw new RuntimeException("Dependência Tailwind do Gestor não encontrada: {$id}");
         }
-        $coreRoot = isset($GLOBALS['SYSTEM_PATH']) ? $GLOBALS['SYSTEM_PATH'] . 'gestor' : null;
+        $candidate = realpath($candidate) ?: $candidate;
         $coreDependency = ($dependency['scope'] ?? null) === 'global'
-            && $coreRoot !== null && tailwind_recursos_path_dentro($candidate, $coreRoot);
-        if (!tailwind_recursos_path_dentro($candidate, $GESTOR_DIR) && !$coreDependency) {
+            && $coreRoot !== false && tailwind_recursos_path_dentro($candidate, $coreRoot);
+        $localDependency = tailwind_recursos_path_dentro($candidate, $root);
+        if (!$localDependency && !$coreDependency) {
             throw new RuntimeException("Dependência Tailwind fora da raiz permitida: {$candidate}");
         }
-        $resolved[] = realpath($candidate) ?: $candidate;
+        $dependency['root'] = $localDependency ? $root : $coreRoot;
+        $dependency['scope'] = $localDependency ? (isset($dependency['module']) ? 'module' : 'global') : 'core';
+        $dependency['path'] = $candidate;
+        $resolved[] = $dependency;
     }
 
-    sort($resolved, SORT_STRING);
-    return array_values(array_unique($resolved));
+    return $resolved;
+}
+
+function tailwind_recursos_incluir_dependencia(array $dependency, array &$sources, array &$safelist, array &$visited): void
+{
+    ['scope' => $scope, 'root' => $root, 'language' => $language, 'type' => $type, 'id' => $id, 'path' => $path] = $dependency;
+    $module = $dependency['module'] ?? null;
+    $key = implode('|', [$scope, $module ?? '', $language, $type, $id]);
+    if (isset($visited[$key])) return;
+    $visited[$key] = true;
+    $sources[] = $path;
+
+    if ($module === null) {
+        $items = jsonRead(dirname($path, 3) . DIRECTORY_SEPARATOR . $type . '.json') ?? [];
+    } else {
+        $manifest = jsonRead($root . '/modulos/' . $module . '/' . $module . '.json');
+        $items = $manifest['resources'][$language][$type] ?? [];
+    }
+    foreach ($items as $metadata) {
+        if (($metadata['id'] ?? null) !== $id) continue;
+        $sources = array_merge($sources, tailwind_recursos_sources($metadata, dirname($path), $root));
+        $safelist = array_merge($safelist, (array)($metadata['tailwind_safelist'] ?? []));
+        $declared = tailwind_recursos_declared_dependencies($metadata, $module, $language, $type);
+        $children = tailwind_recursos_resolve_dependencies($declared, $module, $language, $scope === 'core');
+        foreach ($children as $child) {
+            tailwind_recursos_incluir_dependencia($child, $sources, $safelist, $visited);
+        }
+        break;
+    }
 }
 
 function tailwind_recursos_dependency_path(array $dependency): ?string
@@ -514,12 +573,19 @@ function tailwind_recursos_descriptor(array $metadata, string $scope, ?string $m
 
     $paths = resourcePaths($base, $language, $type, $id, $baseIsResourcesDir);
     if (!is_file($paths['html'])) return null;
-    $layoutsDaPagina = $type === 'pages' ? tailwind_recursos_layouts_da_pagina($metadata, $module, $language) : [];
-    $sources = array_merge(
-        tailwind_recursos_sources($metadata, $paths['dir']),
-        tailwind_recursos_dependencies($metadata, $scope, $module, $language, $type),
-        array_values($layoutsDaPagina)
-    );
+    $key = implode('|', [$scope, $module ?? '', $language, $type, $id]);
+    $sources = tailwind_recursos_sources($metadata, $paths['dir']);
+    $safelist = (array)($metadata['tailwind_safelist'] ?? []);
+    $dependencies = tailwind_recursos_declared_dependencies($metadata, $module, $language, $type);
+    $layoutsDaPagina = $type === 'pages' ? tailwind_recursos_layout_dependencies($metadata, $module, $language, true) : [];
+    $visited = [$key => true];
+    foreach (tailwind_recursos_resolve_dependencies(array_merge($dependencies, array_values($layoutsDaPagina)), $module, $language) as $dependency) {
+        if ($type === 'pages' && $dependency['type'] === 'layouts') {
+            tailwind_recursos_incluir_dependencia($dependency, $sources, $safelist, $visited);
+        } else {
+            $sources[] = $dependency['path'];
+        }
+    }
     sort($sources, SORT_STRING);
     $sources = array_values(array_unique($sources));
     $bundle = ($metadata['tailwind_bundle'] ?? false) === true;
@@ -529,10 +595,10 @@ function tailwind_recursos_descriptor(array $metadata, string $scope, ?string $m
     if ($bundle && $sources === []) {
         throw new RuntimeException("Página {$id} usa tailwind_bundle sem dependências ou fontes resolvidas.");
     }
-    $safelist = array_values(array_filter((array)($metadata['tailwind_safelist'] ?? []), fn($v) => is_string($v) && trim($v) !== ''));
+    $safelist = array_values(array_unique(array_filter($safelist, fn($v) => is_string($v) && trim($v) !== '')));
     sort($safelist, SORT_STRING);
     return [
-        'key' => implode('|', [$scope, $module ?? '', $language, $type, $id]),
+        'key' => $key,
         'scope' => $scope,
         'module' => $module,
         'language' => $language,
@@ -542,7 +608,7 @@ function tailwind_recursos_descriptor(array $metadata, string $scope, ?string $m
         'layout_id' => (string)($metadata['layout'] ?? ''), // F3: liga a página ao layout que a serve.
         'bundle' => $bundle,
         // Layout por perfil: a página compila com todos os layouts que pode receber e carimba quais.
-        'layouts_cobertos' => array_keys($layoutsDaPagina),
+        'layouts_cobertos' => gestor_layouts_perfis_mapa($metadata['layouts_users_profiles'] ?? null) === [] ? [] : array_keys($layoutsDaPagina),
         'html' => $paths['html'],
         'css' => $paths['css'], // F1: CSS autoral do recurso, conferido contra os tokens da saída.
         'output' => $paths['css_precompiled'],

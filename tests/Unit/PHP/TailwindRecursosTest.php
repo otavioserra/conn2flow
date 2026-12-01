@@ -500,6 +500,123 @@ PHP);
         }
     }
 
+    public function testPaginaHerdaFontesESafelistDosLayoutsComCicloInclusiveNoCore(): void
+    {
+        require_once CONN2FLOW_GESTOR_ROOT . '/controladores/agents/arquitetura/atualizacao-dados-recursos.php';
+
+        $previousRoot = $GLOBALS['GESTOR_DIR'];
+        $previousSystem = $GLOBALS['SYSTEM_PATH'];
+        $root = sys_get_temp_dir() . '/c2f-req313-' . bin2hex(random_bytes(6));
+        $project = $root . '/project';
+        $core = $root . '/gestor';
+        $module = $project . '/modulos/painel';
+        $write = static function (string $file, string|array $content): void {
+            if (!is_dir(dirname($file))) mkdir(dirname($file), 0777, true);
+            file_put_contents($file, is_array($content) ? json_encode($content, JSON_THROW_ON_ERROR) : $content);
+        };
+        $GLOBALS['GESTOR_DIR'] = $project;
+        $GLOBALS['SYSTEM_PATH'] = $root . DIRECTORY_SEPARATOR;
+
+        try {
+            $page = ['id' => 'inicio', 'framework_css' => 'tailwindcss', 'layout' => 'principal', 'tailwind_safelist' => ['flex']];
+            $toCore = ['type' => 'layouts', 'id' => 'alternativo', 'scope' => 'global'];
+            $toMain = ['type' => 'layouts', 'id' => 'principal', 'module' => 'painel'];
+            $toComponent = ['type' => 'components', 'id' => 'menu'];
+            $layout = [
+                'id' => 'principal',
+                'tailwind_dependencies' => [$toCore],
+                'tailwind_dependencies_reason' => 'Fixture',
+            ];
+            $alternate = [
+                'id' => 'alternativo',
+                'tailwind_dependencies' => [$toComponent],
+                'tailwind_dependencies_reason' => 'Fixture',
+                'tailwind_safelist' => ['sticky', 'flex'],
+            ];
+            $component = [
+                'id' => 'menu',
+                'tailwind_dependencies' => [$toMain],
+                'tailwind_dependencies_reason' => 'Fixture',
+                'tailwind_sources' => ['dynamic.js'],
+                'tailwind_sources_reason' => 'Fixture',
+                'tailwind_safelist' => ['top-0'],
+            ];
+            $write($module . '/painel.json', ['resources' => ['pt-br' => ['layouts' => [$layout]]]]);
+            $write($core . '/resources/pt-br/layouts.json', [$alternate]);
+            $write($core . '/resources/pt-br/components.json', [$component]);
+            $write($module . '/resources/pt-br/pages/inicio/inicio.html', '<main></main>');
+            $expectedSources = [
+                $module . '/resources/pt-br/layouts/principal/principal.html',
+                $core . '/resources/pt-br/layouts/alternativo/alternativo.html',
+                $core . '/resources/pt-br/components/menu/menu.html',
+                $core . '/resources/pt-br/components/menu/dynamic.js',
+            ];
+            foreach ($expectedSources as $file) $write($file, '');
+            $expectedSources = array_map('realpath', $expectedSources);
+            sort($expectedSources, SORT_STRING);
+
+            foreach ([
+                [],
+                ['tailwind_bundle' => true],
+                ['layouts_users_profiles' => ['staff' => 'alternativo']],
+            ] as $config) {
+                $descriptor = tailwind_recursos_descriptor($page + $config, 'module', 'painel', 'pt-br', 'pages', $module, false);
+                self::assertSame($expectedSources, $descriptor['sources']);
+                self::assertSame(['flex', 'sticky', 'top-0'], $descriptor['safelist']);
+                self::assertSame(isset($config['layouts_users_profiles']) ? ['principal', 'alternativo'] : [], $descriptor['layouts_cobertos']);
+            }
+
+            // O layout por perfil também precisa contribuir quando o padrão não o referencia.
+            $write($module . '/painel.json', ['resources' => ['pt-br' => ['layouts' => [['id' => 'principal']]]]]);
+            $descriptor = tailwind_recursos_descriptor(
+                $page + ['layouts_users_profiles' => ['staff' => 'alternativo']], 'module', 'painel', 'pt-br', 'pages', $module, false
+            );
+            self::assertSame($expectedSources, $descriptor['sources']);
+            self::assertSame(['flex', 'sticky', 'top-0'], $descriptor['safelist']);
+        } finally {
+            $GLOBALS['GESTOR_DIR'] = $previousRoot;
+            $GLOBALS['SYSTEM_PATH'] = $previousSystem;
+            $this->removeTemporaryDirectory($root);
+        }
+    }
+
+    public function testPaginasAdministrativasIncluemTopbarNoBundleENosDadosGerados(): void
+    {
+        $gestor = CONN2FLOW_GESTOR_ROOT;
+        $manifest = json_decode((string)file_get_contents($gestor . '/resources/.tailwind-build-manifest.json'), true, 512, JSON_THROW_ON_ERROR);
+        $pages = json_decode((string)file_get_contents($gestor . '/db/data/PaginasData.json'), true, 512, JSON_THROW_ON_ERROR);
+        $dashboards = [];
+        $verified = 0;
+        foreach ($pages as $page) {
+            if ($page['layout_id'] !== 'layout-administrativo-tailwind' || $page['framework_css'] !== 'tailwindcss') continue;
+            $module = $page['modulo'] ?? '';
+            $lang = $page['language'];
+            $id = $page['id'];
+            $scope = $module === '' ? 'global' : 'module';
+            $base = $module === '' ? $gestor : $gestor . '/modulos/' . $module;
+            if (!is_file("{$base}/resources/{$lang}/pages/{$id}/{$id}.html")) {
+                self::assertEmpty($page['css_precompiled']);
+                continue;
+            }
+            $key = implode('|', [$scope, $module, $lang, 'pages', $id]);
+            self::assertArrayHasKey($key, $manifest['resources']);
+            $entry = $manifest['resources'][$key];
+            $css = (string)file_get_contents($gestor . '/' . $entry['output']);
+            foreach (['.h-16{', '.sticky{', '.top-0{', '.bg-white\\/95{', '.sm\\:gap-3{', '.sm\\:px-4{'] as $selector) {
+                self::assertStringContainsString($selector, $css, $key);
+            }
+            self::assertSame(trim($css), trim($page['css_precompiled']), $key);
+            self::assertSame($entry['output_hash'], tailwind_recursos_hash_arquivo($gestor . '/' . $entry['output']), $key);
+            self::assertNotEmpty(array_filter($entry['sources'], static fn(string $path): bool =>
+                str_ends_with($path, "/{$lang}/components/admin-topbar-tailwind/admin-topbar-tailwind.html")
+            ), $key);
+            if ($id === 'dashboard') $dashboards[] = $lang;
+            $verified++;
+        }
+        self::assertGreaterThan(2, $verified);
+        self::assertEqualsCanonicalizing(['pt-br', 'en'], $dashboards);
+    }
+
     public function testResolveDependenciasSemanticasDaToolbarSomenteNoBuild(): void
     {
         global $GESTOR_DIR;
