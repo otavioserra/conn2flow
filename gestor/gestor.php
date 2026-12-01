@@ -3543,10 +3543,13 @@ function gestor_roteador(){
 				
 				$languages = Array();
 				foreach($_GESTOR['languages'] as $lang){
-					$label = gestor_variaveis(Array('id' => 'language-label-' . $lang));
 					$languages[] = Array(
 						'codigo' => $lang,
-						'nome' => ($label ? $label : $lang),
+						'nome' => htmlspecialchars(
+							idiomas_rotulo($lang, static fn($id) => gestor_variaveis(['id' => $id])),
+							ENT_QUOTES | ENT_SUBSTITUTE,
+							'UTF-8'
+						),
 					);
 				}
 

@@ -13952,6 +13952,60 @@
     {
         "language": "pt-br",
         "modulo": "admin-environment",
+        "id": "language-settings-help",
+        "valor": "Escolha os idiomas ativos e o idioma padrão. Você também pode habilitar o seletor de idiomas e a detecção automática do idioma do navegador dos visitantes.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "languages-active-label",
+        "valor": "Idiomas Ativos",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "language-default-badge",
+        "valor": "Padrão",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "languages-invalid",
+        "valor": "Escolha pelo menos um dos idiomas disponíveis.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "language-default-invalid",
+        "valor": "Escolha um idioma disponível como padrão.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "language-default-required",
+        "valor": "O idioma padrão deve permanecer ativo. Escolha outro idioma padrão antes de desativá-lo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
         "id": "save-success",
         "valor": "Configurações salvas com sucesso!",
         "tipo": "string",
@@ -14593,6 +14647,60 @@
         "modulo": "admin-environment",
         "id": "paypal-test-missing-fields",
         "valor": "Please fill in the Client ID and Secret to test the connection.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "language-settings-help",
+        "valor": "Choose the active languages and the default language. You can also enable the language selector and automatic browser language detection for visitors.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "languages-active-label",
+        "valor": "Active Languages",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "language-default-badge",
+        "valor": "Default",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "languages-invalid",
+        "valor": "Choose at least one available language.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "language-default-invalid",
+        "valor": "Choose an available language as the default.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "language-default-required",
+        "valor": "The default language must stay active. Choose another default before deactivating it.",
         "tipo": "string",
         "grupo": null,
         "descricao": null

@@ -2,6 +2,8 @@
 
 global $_GESTOR;
 
+require_once __DIR__ . '/../../bibliotecas/idiomas.php';
+
 $_GESTOR['modulo-id'] = 'admin-environment';
 $_GESTOR['modulo#'.$_GESTOR['modulo-id']] = json_decode(file_get_contents(__DIR__ . '/admin-environment.json'), true);
 
@@ -45,6 +47,7 @@ function admin_environment_env_read(){
         'EMAIL_REPLY_TO_NAME' => $_ENV['EMAIL_REPLY_TO_NAME'] ?? '',
         // req-304: caixa de teste (mesma fonte do admin-comunicacao); ignorada em produção.
         'MAIL_REDIRECT_TO' => $_ENV['MAIL_REDIRECT_TO'] ?? '',
+        'LANGUAGES' => $_ENV['LANGUAGES'] ?? '',
         'LANGUAGE_DEFAULT' => $_ENV['LANGUAGE_DEFAULT'] ?? '',
         'LANGUAGE_WIDGET_ACTIVE' => $_ENV['LANGUAGE_WIDGET_ACTIVE'] ?? 'false',
         'LANGUAGE_AUTO_DETECT' => $_ENV['LANGUAGE_AUTO_DETECT'] ?? 'false',
@@ -78,56 +81,165 @@ function admin_environment_env_read(){
     return $envData;
 }
 
-function admin_environment_env_write($data){
+function admin_environment_env_merge(string $content, array $data): string
+{
+    $bom = str_starts_with($content, "\xEF\xBB\xBF") ? substr($content, 0, 3) : '';
+    $parts = preg_split('/(\r\n|\n|\r)/', substr($content, strlen($bom)), -1, PREG_SPLIT_DELIM_CAPTURE);
+    $pending = $data;
+    $updated = $bom;
+    $offset = 0;
+    foreach (\Dotenv\Parser\Lines::process(array_filter($parts, static fn($i) => $i % 2 === 0, ARRAY_FILTER_USE_KEY)) as $entry) {
+        $entryLines = explode("\n", $entry);
+        while ($parts[$offset] !== $entryLines[0]) {
+            $updated .= $parts[$offset] . $parts[$offset + 1];
+            $offset += 2;
+        }
+
+        $length = count($entryLines) * 2 - 1;
+        $original = implode('', array_slice($parts, $offset, $length));
+        $offset += $length;
+
+        // An entry can span several physical lines. Keep unrelated entries byte-for-byte.
+        if (preg_match(<<<'PATTERN'
+~\A(\h*(?:export\h+)?(["']?)(\w+)\2\h*=\h*)(?:"(?:[^"\\]|\\.)*"|'[^']*'|[^\r\n#]*?)(\h*(?:\#.*)?)\z~sD
+PATTERN
+            , $original, $match) && array_key_exists($match[3], $data)) {
+            $original = $match[1] . admin_environment_env_format_value($data[$match[3]]) . $match[4];
+            unset($pending[$match[3]]);
+        }
+        $updated .= $original . ($parts[$offset] ?? '');
+        $offset++;
+    }
+    $updated .= implode('', array_slice($parts, $offset));
+
+    $eol = $parts[1] ?? PHP_EOL;
+    foreach ($pending as $name => $value) {
+        if ($updated !== $bom && !preg_match('/[\r\n]\z/', $updated)) {
+            $updated .= $eol;
+        }
+        $updated .= $name . '=' . admin_environment_env_format_value($value) . $eol;
+    }
+
+    return $updated;
+}
+
+function admin_environment_env_write(array $data): bool
+{
     global $_GESTOR;
-    
-    // Caminho do arquivo .env
+
     $envPath = $_GESTOR['AUTH_PATH_SERVER'] . '.env';
-    
-    if(file_exists($envPath)){
-        // Ler conteúdo atual
-        $content = file_get_contents($envPath);
-        $lines = explode("\n", $content);
-        
-        // Atualizar linhas específicas
-        foreach($lines as $key => $line){
-            $line = trim($line);
-            
-            // Pular comentários e linhas vazias
-            if(empty($line) || strpos($line, '#') === 0){
+    if (!is_file($envPath)) {
+        return false;
+    }
+
+    // Use a separate lock so concurrent saves still share it after the atomic rename.
+    $lock = @fopen($envPath . '.lock', 'c');
+    if ($lock === false) {
+        return false;
+    }
+    $temporary = null;
+    try {
+        if (!flock($lock, LOCK_EX)) {
+            return false;
+        }
+        $content = @file_get_contents($envPath);
+        $mode = @fileperms($envPath);
+        if ($content === false || $mode === false) {
+            return false;
+        }
+        $updated = admin_environment_env_merge($content, $data);
+        if ($content === $updated) {
+            return true;
+        }
+
+        (new \Dotenv\Parser\Parser())->parse(str_starts_with($updated, "\xEF\xBB\xBF") ? substr($updated, 3) : $updated);
+        $temporary = @tempnam(dirname($envPath), '.env-');
+        return $temporary !== false
+            && realpath(dirname($temporary)) === realpath(dirname($envPath))
+            && @file_put_contents($temporary, $updated) === strlen($updated)
+            && @chmod($temporary, $mode & 0777)
+            && @rename($temporary, $envPath);
+    } catch (\Dotenv\Exception\InvalidFileException | TypeError $e) {
+        return false;
+    } finally {
+        if (is_string($temporary) && is_file($temporary)) {
+            unlink($temporary);
+        }
+        fclose($lock);
+    }
+}
+
+function admin_environment_language_catalog(string $root, array $active): array
+{
+    $catalog = [];
+    $root = rtrim($root, '/\\') . '/';
+    foreach (['resources/resources.map.php', 'project/resources/resources.map.php'] as $relative) {
+        $path = $root . $relative;
+        if (!is_file($path) || !is_readable($path)) {
+            continue;
+        }
+        $map = (static fn(string $file) => include $file)($path);
+        if (!is_array($map) || !is_array($map['languages'] ?? null)) {
+            continue;
+        }
+        foreach ($map['languages'] as $code => $entry) {
+            $code = idiomas_codigo_normalizar((string)$code);
+            if ($code === null) {
                 continue;
             }
-            
-            // Procurar pela variável
-            foreach($data as $varName => $varValue){
-                if(strpos($line, $varName . '=') === 0){
-                    // Verificar se o valor precisa de aspas (contém espaços ou caracteres especiais)
-                    $formattedValue = admin_environment_env_format_value($varValue);
-                    $lines[$key] = $varName . '=' . $formattedValue;
-                    unset($data[$varName]);
-                    break;
-                }
+            $name = $entry['name'] ?? null;
+            $catalog[$code] ??= '';
+            if ($catalog[$code] === '' && is_string($name) && trim($name) !== '') {
+                $catalog[$code] = $name;
             }
         }
-        
-        // Adicionar novas variáveis se não existirem
-        if(!empty($data)){
-            $lines[] = '';
-            $lines[] = '# ===== Novas configurações adicionadas pelo Admin Environment';
-            foreach($data as $varName => $varValue){
-                $formattedValue = admin_environment_env_format_value($varValue);
-                $lines[] = $varName . '=' . $formattedValue;
-            }
-        }
-        
-        // Salvar arquivo
-        $newContent = implode("\n", $lines);
-        file_put_contents($envPath, $newContent);
-        
-        return true;
     }
-    
-    return false;
+    foreach ($active as $code) {
+        $catalog[$code] ??= '';
+    }
+
+    return $catalog;
+}
+
+function admin_environment_language_settings(array $input, array $active, string $default, array $catalog): array
+{
+    $code = static function ($value) use ($catalog): ?string {
+        if (!is_string($value) || preg_match('/[\r\n\x00]/', $value)) {
+            return null;
+        }
+        $normalized = idiomas_codigo_normalizar($value);
+        return $normalized !== null && array_key_exists($normalized, $catalog) ? $normalized : null;
+    };
+
+    if (array_key_exists('languages', $input)) {
+        $submitted = $input['languages'];
+        if (is_string($submitted)) {
+            $submitted = explode(',', $submitted);
+        }
+        $active = [];
+        foreach (is_array($submitted) ? $submitted : [] as $value) {
+            $normalized = $code($value);
+            if ($normalized === null) {
+                return ['error' => 'languages-invalid'];
+            }
+            $active[$normalized] = $normalized;
+        }
+    }
+    if (!$active) {
+        return ['error' => 'languages-invalid'];
+    }
+
+    if (array_key_exists('language_default', $input)) {
+        $default = $code($input['language_default']);
+        if ($default === null) {
+            return ['error' => 'language-default-invalid'];
+        }
+    }
+    if (!in_array($default, $active, true)) {
+        return ['error' => 'language-default-required'];
+    }
+
+    return ['LANGUAGES' => implode(',', $active), 'LANGUAGE_DEFAULT' => $default];
 }
 
 function admin_environment_test_recaptcha($token, $serverKey){
@@ -245,19 +357,10 @@ function admin_environment_test_email($config){
 }
 
 function admin_environment_env_format_value($value){
-    // Se o valor contém espaços, aspas simples, aspas duplas ou outros caracteres especiais, envolve em aspas duplas
-    if (preg_match('/[\s\'"\\\\]/', $value)) {
-        // Escapar aspas duplas dentro do valor
-        $value = str_replace('"', '\\"', $value);
-        return '"' . $value . '"';
+    if (preg_match('/[\s\'"\\\\#$]/', $value)) {
+        return '"' . addcslashes($value, "\\\x22\x24\n\r\t\v\f") . '"';
     }
-    
-    // Para valores booleanos e numéricos simples, manter sem aspas
-    if ($value === 'true' || $value === 'false' || is_numeric($value)) {
-        return $value;
-    }
-    
-    // Para outros valores simples, manter sem aspas
+
     return $value;
 }
 
@@ -317,7 +420,7 @@ function admin_environment_raiz(){
         'email_reply_to' => $envData['EMAIL_REPLY_TO'] ?? '',
         'email_reply_to_name' => $envData['EMAIL_REPLY_TO_NAME'] ?? '',
         'mail_redirect_to' => $envData['MAIL_REDIRECT_TO'] ?? '',
-        'language_default' => $envData['LANGUAGE_DEFAULT'] ?? 'pt-br',
+        'language_default' => $_GESTOR['linguagem-padrao'],
         'language_widget_active' => $envData['LANGUAGE_WIDGET_ACTIVE'] ?? 'false',
         'language_auto_detect' => $envData['LANGUAGE_AUTO_DETECT'] ?? 'false',
         'paypal_default' => $envData['PAYPAL_DEFAULT'] ?? 'padrao',
@@ -398,15 +501,30 @@ function admin_environment_raiz(){
 
     // ===== Gerar opções de idioma
 
-    $languages = $_GESTOR['languages'] ?? [];
-    
+    $languages = $_GESTOR['languages'];
+    $catalog = admin_environment_language_catalog($_GESTOR['ROOT_PATH'], $languages);
+    $escape = static fn(string $value) => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $defaultBadge = $escape(gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => 'language-default-badge']));
     $languageOptions = '';
-    foreach ($languages as $lang) {
-        $label = gestor_variaveis(Array('id' => 'language-label-' . $lang));
-        $selected = ($dados['language_default'] == $lang) ? ' selected' : '';
-        $languageOptions .= '<option value="' . $lang . '"' . $selected . '>' . $label . '</option>';
+    $languageList = '';
+    foreach ($catalog as $lang => $name) {
+        $label = $escape(idiomas_rotulo($lang, static fn($id) => gestor_variaveis(['id' => $id]), $name));
+        $code = $escape($lang);
+        $isDefault = $dados['language_default'] === $lang;
+        $active = in_array($lang, $languages, true);
+        $languageList .= '<label class="flex items-center gap-2">'
+            . '<input type="checkbox" class="language-active-option h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600"'
+            . ' name="languages[]" value="' . $code . '" data-language-label="' . $label . '"'
+            . ($active ? ' checked' : '') . ($isDefault ? ' disabled' : '') . '>'
+            . '<span>' . $label . ' <small class="text-xs text-slate-600">(' . $code . ')</small></span>'
+            . '<small class="language-default-badge text-xs font-semibold text-slate-600"'
+            . ($isDefault ? '' : ' hidden') . '>' . $defaultBadge . '</small></label>';
+        if ($active) {
+            $languageOptions .= '<option value="' . $code . '"' . ($isDefault ? ' selected' : '') . '>' . $label . '</option>';
+        }
     }
     $dados['language-options'] = $languageOptions;
+    $dados['language-active-list'] = $languageList;
 
     // ===== Inclusão Módulo JS
 	
@@ -497,6 +615,7 @@ function admin_environment_raiz(){
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#language-widget-active-checked#', $dados['language_widget_active'] === 'true' ? 'checked' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#language-auto-detect-checked#', $dados['language_auto_detect'] === 'true' ? 'checked' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#language-options#', $dados['language-options']);
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#language-active-list#', $dados['language-active-list']);
 
     // PayPal
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#paypal-default-padrao-selected#', $dados['paypal_default'] === 'padrao' ? 'selected' : '');
@@ -658,9 +777,28 @@ function admin_environment_ajax_salvar(){
     }
 
     // Coletar dados do formulário — Linguagem
-    if(isset($_REQUEST['language_default'])) $data['LANGUAGE_DEFAULT'] = $_REQUEST['language_default'];
-    if(isset($_REQUEST['language_widget_active'])) $data['LANGUAGE_WIDGET_ACTIVE'] = $_REQUEST['language_widget_active'];
-    if(isset($_REQUEST['language_auto_detect'])) $data['LANGUAGE_AUTO_DETECT'] = $_REQUEST['language_auto_detect'];
+    if (array_key_exists('languages', $_POST) || array_key_exists('language_default', $_POST)) {
+        $active = $_GESTOR['languages'];
+        $settings = admin_environment_language_settings(
+            $_POST,
+            $active,
+            $_GESTOR['linguagem-padrao'],
+            admin_environment_language_catalog($_GESTOR['ROOT_PATH'], $active)
+        );
+        if (isset($settings['error'])) {
+            $_GESTOR['ajax-json'] = [
+                'status' => 'error',
+                'message' => gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => $settings['error']]),
+            ];
+            return;
+        }
+        $data += $settings;
+    }
+    foreach (['language_widget_active', 'language_auto_detect'] as $flag) {
+        if (in_array($_POST[$flag] ?? null, ['true', 'false'], true)) {
+            $data[strtoupper($flag)] = $_POST[$flag];
+        }
+    }
 
     // Coletar dados do formulário — PayPal
     if(isset($_REQUEST['paypal_default'])) $data['PAYPAL_DEFAULT'] = $_REQUEST['paypal_default'];
