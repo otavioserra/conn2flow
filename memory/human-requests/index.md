@@ -49,6 +49,7 @@
 | REQ-311 | Correção do Certificado SSL Local de distribuido-conn2flow.local no Caddy (WSL) | Corrigir SSL local de distribuido-conn2flow.local no conn2flow-caddy (WSL) para validação confiável no Windows sem erro de CA/SAN. | [source](<req-311.md>) | ready-for-intake |
 | REQ-312 | Consolidação da REQ-310 na main e Geração do Release Oficial gestor-v3.0.21 | Integrar feat/req-310-admin-environment-languages na main reconciliada e publicar o release oficial gestor-v3.0.21 no GitHub. | [source](<req-312.md>) | released |
 | REQ-313 | Editbar sem Dupla Compensação em Projetos Legados (c2f-toolbar-ativa) e Propagação Transitiva de Dependências Tailwind de Layouts para Bundles de Páginas | Corrige faixa branca de 30px sob a Editbar (dupla soma com body.c2f-toolbar-ativa) e propaga tailwind_dependencies do layout aos bundles de páginas admin. | [source](<req-313.md>) | implemented-pending-review |
+| REQ-314 | Pipeline do Core sem Vício de Docker: Resolução Automática de Transporte (SSH HestiaCP, Docker Opcional e API Remota) | Remove dependência rígida de Docker (conn2flow-app) em manager:update-all e adota fallback automático SSH (HestiaCP) -&gt; Docker ativo -&gt; API (/_api/system/update). | [source](<req-314.md>) | implemented-pending-review |
 
 ## Directories
 

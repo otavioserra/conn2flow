@@ -8,6 +8,9 @@ use RuntimeException;
 
 final class ProjectEnvironmentResolver
 {
+    /** Id reservado: o próprio devEnvironment como alvo (req-314). */
+    public const CORE_TARGET = '__core__';
+
     private string $rootPath;
 
     /** @var array<string, mixed>|null */
@@ -44,6 +47,14 @@ final class ProjectEnvironmentResolver
         $environment = $this->loadEnvironment();
         $projects = $environment['devProjects'] ?? null;
 
+        // REQ-314: o próprio devEnvironment como alvo do pipeline do Core. `source` é a autoria.
+        if ($projectId === self::CORE_TARGET && is_array($environment['devEnvironment'] ?? null)) {
+            $core = $environment['devEnvironment'];
+            $core['path'] ??= $core['source'] ?? $this->rootPath . DIRECTORY_SEPARATOR . 'gestor';
+            $core['url'] ??= $core['accessURL'] ?? null;
+            $projects = [$projectId => $core];
+        }
+
         if (!is_array($projects) || !isset($projects[$projectId]) || !is_array($projects[$projectId])) {
             throw new RuntimeException("Project '{$projectId}' not found in environment.json (devProjects).");
         }
@@ -63,6 +74,11 @@ final class ProjectEnvironmentResolver
         // está no disco local. Sem esta distinção, o comando abre um caminho válido, não acha o
         // `.env` e reporta "arquivo ausente" quando a causa real é o transporte.
         $deployMode = strtolower($this->stringValue($project['deploy_mode'] ?? null) ?? 'local');
+        // REQ-314: transporte já escolhido pelo pipeline do Core para esta execução.
+        $escolhido = getenv('C2F_PROJECT_TRANSPORT');
+        if ($escolhido === 'ssh' || $escolhido === 'docker') {
+            $deployMode = $escolhido;
+        }
 
         $gestorPath = $this->normalizeHostPath($configuredPath);
         if (!is_file($gestorPath . DIRECTORY_SEPARATOR . 'config.php')) {

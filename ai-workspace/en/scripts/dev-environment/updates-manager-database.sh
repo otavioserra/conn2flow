@@ -35,7 +35,7 @@ FORCE_ALL=false
 TABLES=""
 HOOKS_ONLY=false
 CORE_RESOURCES=false
-EXECUTION_MODE="docker"
+EXECUTION_MODE=""
 PATH_DOCKER=""
 PATH_HOST=""
 
@@ -115,8 +115,11 @@ if [ -n "$PROJECT_TARGET_OVERRIDE" ]; then
     exit 1
   fi
 
-  PROJECT_EXISTS=$(jq -r ".devProjects.\"$PROJECT_TARGET\" | length" "$ENV_JSON" 2>/dev/null || echo "0")
-  if [ "$PROJECT_EXISTS" = "0" ] || [ -z "$PROJECT_EXISTS" ]; then
+  # `__core__` lê devEnvironment (REQ-314) e nunca pode virar dono de recursos no banco.
+  if [ "$PROJECT_TARGET" = "__core__" ]; then
+    CORE_RESOURCES=true
+  fi
+  if ! jq -e --arg p "$PROJECT_TARGET" 'if $p == "__core__" then .devEnvironment else .devProjects[$p] end | type == "object" and length > 0' "$ENV_JSON" >/dev/null 2>&1; then
     log_error "Project '$PROJECT_TARGET' not found in environment.json (devProjects)."
     exit 1
   fi
@@ -143,7 +146,7 @@ if [ -n "$PROJECT_TARGET_OVERRIDE" ]; then
       exit 1
     fi
 
-    TARGET_PATH="${TARGET_PATH%/}/"
+    TARGET_PATH="$(project_transport_local_path "${TARGET_PATH%/}")/"
     case "$TARGET_PATH" in
       "$LOCAL_DOCKER_ROOT"*)
         RELATIVE_DOCKER_PATH="${TARGET_PATH#"$LOCAL_DOCKER_ROOT"}"
@@ -177,6 +180,30 @@ else
   else
     PATH_DOCKER=$(grep '"dockerPath"' "$ENV_JSON" | sed -E 's/.*"dockerPath" *: *"([^"]*)".*/\1/' | head -n 1)
   fi
+
+  # REQ-314: sem projeto, o modo vem de devEnvironment.deploy_mode e não de uma suposição. Docker é
+  # legado opcional e só vale com dockerPath declarado e o contêiner em execução.
+  DEV_MODE=""
+  if command -v jq >/dev/null 2>&1; then
+    DEV_MODE=$(jq -r '.devEnvironment.deploy_mode // empty' "$ENV_JSON" 2>/dev/null | tr -d '\r')
+  fi
+  if [ "$DEV_MODE" = "ssh" ]; then
+    project_transport_resolve "$ENV_JSON" "__core__" || exit 1
+    project_transport_check || exit 1
+    EXECUTION_MODE="ssh"
+  elif [ "$DEV_MODE" = "local" ]; then
+    PATH_HOST=$(project_transport_local_path "$(jq -r '.devEnvironment.target // empty' "$ENV_JSON" | tr -d '\r')")
+    if [ ! -f "${PATH_HOST%/}/controladores/atualizacoes/atualizacoes-banco-de-dados.php" ]; then
+      log_error "devEnvironment.deploy_mode is \"local\" but devEnvironment.target has no Gestor: $PATH_HOST"
+      exit 1
+    fi
+    EXECUTION_MODE="host"
+  elif [ -n "$PATH_DOCKER" ]; then
+    EXECUTION_MODE="docker"
+  else
+    log_error "No database transport: use --project <ID> (SSH), devEnvironment.deploy_mode \"ssh\"/\"local\" or dockerPath with conn2flow-app running."
+    exit 1
+  fi
 fi
 
 if [ "$EXECUTION_MODE" = "ssh" ]; then
@@ -199,6 +226,11 @@ else
 
   PHP_SCRIPT="${PATH_DOCKER}controladores/atualizacoes/atualizacoes-banco-de-dados.php"
   log "Docker Path: $PATH_DOCKER"
+fi
+
+if [ "$EXECUTION_MODE" = "docker" ] && ! project_transport_docker_running; then
+  log_error "Docker mode selected, but the conn2flow-app container is not running. Use --project <ID> of an SSH target or './c2f db:update --target=<ID>'."
+  exit 1
 fi
 
 log "Execution Mode: $EXECUTION_MODE"
@@ -259,7 +291,7 @@ run_database_update() {
   elif [ "$EXECUTION_MODE" = "host" ]; then
     (cd "$PATH_HOST" && php "$PHP_SCRIPT" "${PHP_ARGS[@]}")
   else
-    docker exec conn2flow-app php "$PHP_SCRIPT" "${PHP_ARGS[@]}"
+    MSYS_NO_PATHCONV=1 docker exec conn2flow-app php "$PHP_SCRIPT" "${PHP_ARGS[@]}"
   fi
 }
 

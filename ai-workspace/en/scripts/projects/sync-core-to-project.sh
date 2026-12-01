@@ -30,11 +30,16 @@ CORE_SOURCE="$PROJECT_ROOT/gestor"
 PROJECT_TARGET_OVERRIDE=""
 # req-269: skips the incremental Tailwind compilation of the Core resources.
 RESOURCE_ARGS=()
+# REQ-314: the manager pipeline has no project stage after this one.
+CORE_ONLY=false
+SKIP_RESOURCES=false
 
 usage() {
-  echo "Usage: $0 --project <PROJECT_ID> [--skip-css]"
+  echo "Usage: $0 --project <PROJECT_ID> [--skip-css] [--core-only] [--skip-resources]"
   echo "  --project, -p    Project identifier"
   echo "  --skip-css       Skip Tailwind compilation of the Core resources"
+  echo "  --core-only      Core pipeline: compare by content and keep the files the project overrides"
+  echo "  --skip-resources Do not compile the Core resources (already compiled by the caller)"
   echo "  --help, -h       Show this help"
 }
 
@@ -46,6 +51,14 @@ while [[ $# -gt 0 ]]; do
       ;;
     --skip-css)
       RESOURCE_ARGS+=("--skip-css")
+      shift
+      ;;
+    --core-only)
+      CORE_ONLY=true
+      shift
+      ;;
+    --skip-resources)
+      SKIP_RESOURCES=true
       shift
       ;;
     --help|-h)
@@ -82,8 +95,7 @@ else
   log "Project determined from environment.json: $PROJECT_TARGET"
 fi
 
-PROJECT_EXISTS=$(jq -r ".devProjects.\"$PROJECT_TARGET\" | length" "$ENV_FILE" 2>/dev/null || echo "0")
-if [ "$PROJECT_EXISTS" = "0" ] || [ -z "$PROJECT_EXISTS" ]; then
+if ! project_transport_target_exists "$ENV_FILE" "$PROJECT_TARGET"; then
   log_error "Project '$PROJECT_TARGET' not found in environment.json (devProjects)."
   exit 1
 fi
@@ -106,7 +118,8 @@ else
     exit 1
   fi
 
-  TARGET_PATH="${TARGET_PATH%/}"
+  TARGET_PATH=$(project_transport_local_path "${TARGET_PATH%/}")
+  _pt_detect_rsync_runtime
 
   if [ ! -d "$TARGET_PATH" ]; then
     log_error "Project test directory does not exist: $TARGET_PATH"
@@ -117,15 +130,36 @@ fi
 # Generate Core resources, incremental Tailwind and cache tokens before syncing.
 TAILWIND_CLI=$(jq -r '.devEnvironment["tailwindcss/cli"] // empty' "$ENV_FILE" 2>/dev/null)
 RESOURCE_SCRIPT="$PROJECT_ROOT/gestor/controladores/agents/arquitetura/atualizacao-dados-recursos.php"
-if [ -n "$TAILWIND_CLI" ] && [ "$TAILWIND_CLI" != "null" ]; then
+if [ "$SKIP_RESOURCES" = true ]; then
+  log "Core resources already compiled by the caller (--skip-resources)"
+elif [ -n "$TAILWIND_CLI" ] && [ "$TAILWIND_CLI" != "null" ]; then
   TAILWINDCSS_COMMAND="$TAILWIND_CLI" php "$RESOURCE_SCRIPT" "${RESOURCE_ARGS[@]}"
 else
   php "$RESOURCE_SCRIPT" "${RESOURCE_ARGS[@]}"
 fi
 
+# REQ-314: project:update-all reapplies the project files after this script; the manager pipeline does
+# not. A file that exists in both trees belongs to the project on that target (that is the deploy
+# overlay), so the Core copy must not replace it. db/data is the exception: the Core database stage
+# reads it, and only the Core copy may be applied with Core ownership.
+OVERLAY_EXCLUDES=""
+SYNC_FLAGS=-avu
+if [ "$CORE_ONLY" = true ]; then
+  SYNC_FLAGS=-avc
+  PROJECT_SOURCE=$(project_transport_local_path "$(_pt_read_key "$ENV_FILE" "$PROJECT_TARGET" path | tr -d '\r')")
+  PROJECT_SOURCE="${PROJECT_SOURCE%/}"
+  if [ "$PROJECT_TARGET" != "__core__" ] && [ -n "$PROJECT_SOURCE" ] && [ -d "$PROJECT_SOURCE" ] \
+     && [ "$(cd "$PROJECT_SOURCE" && pwd)" != "$CORE_SOURCE" ]; then
+    OVERLAY_EXCLUDES=$(cd "$PROJECT_SOURCE" && find . -type f \
+      -not -path './db/data/*' -not -path './vendor/*' -not -path './node_modules/*' -not -path './temp/*' -not -path './logs/*' \
+      | sed -e 's|^\.||' -e 's|[][*?\\]|\\&|g')
+    log "Core-only: files overridden by the project are preserved ($PROJECT_SOURCE)"
+  fi
+fi
+
 CMD=(
   rsync
-  -avu
+  "$SYNC_FLAGS"
   "${PT_RSYNC_OPTS[@]}"
   --exclude ".git/"
   --exclude "/logs/"
@@ -139,7 +173,10 @@ log "Core source: $CORE_SOURCE"
 log "Project test destination: $TARGET_PATH"
 log "Running: ${CMD[*]}"
 
-project_transport_run_rsync "${CMD[@]}"
+if [ "$CORE_ONLY" = true ]; then
+  CMD+=(--exclude-from=- --exclude "/backups/" --exclude "/autenticacoes/" --exclude "/.env" --exclude "/.tailwind-build/")
+fi
+project_transport_run_rsync "${CMD[@]}" <<< "$OVERLAY_EXCLUDES"
 
 # `rsync -u` preserva arquivos locais mais novos, o que é desejável para dados
 # específicos da instalação, mas não para este contrato runtime: gestor.php e
@@ -182,7 +219,7 @@ project_transport_run_rsync "${CORE_DATA_CMD[@]}"
 if project_transport_is_ssh || [[ "$PROJECT_TARGET" = "conn2flow-site" || "$PROJECT_TARGET" = "conn2flow-site-local" ]]; then
   CLI_SYNC_CMD=(
     rsync
-    -avu
+    "$SYNC_FLAGS"
     "${PT_RSYNC_OPTS[@]}"
     "$PROJECT_ROOT/c2f"
     "$PROJECT_ROOT/cli"

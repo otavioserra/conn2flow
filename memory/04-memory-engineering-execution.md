@@ -16,6 +16,13 @@
 
 ## Tarefas recentes
 
+### REQ-314 / BATCH-323 — pipeline do Core sem Docker (2026-12-01)
+
+- `manager:update-all` escolhe SSH, Docker ativo ou API (`--transport`), com `--target` e `--build-only`. `devEnvironment.projectTarget` pode ser remoto (era `snapphoton-dev`): alvo sem `local: true` exige `--confirmar-remoto`.
+- Publicar só o Core num alvo com projeto por cima exige preservar os arquivos sobrepostos (`--core-only`) e montar o `dist/` da árvore instalada (`assets:publish --instalado`): não há etapa de projeto depois para repor.
+- Arrow function captura por valor na criação: acumulador alterado depois chega vazio. Use closure com `&`.
+- Dry-run do `/_api/system/update` regrava `atualizacoes-sistema.php` no destino (bootstrap). `new Input(['--opcional'])` perde a flag: o primeiro item é o nome do script.
+
 ### Checklist vivo no Claude Code — output style + hook (2026-11-27, sem REQ, aprovado no chat)
 
 - O Claude Code no VS Code não expõe ferramenta de todo nativa; a Live Todo List só aparece como Markdown. Reforço: output style `.claude/output-styles/conn2flow-checklist.md` (`keep-coding-instructions: true`) + `"outputStyle"` no settings + `UserPromptSubmit` com `echo` ASCII de 1 linha (~54 ms; não use PowerShell no hook por causa do tempo de partida).

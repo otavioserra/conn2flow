@@ -13,6 +13,7 @@ require_once CONN2FLOW_ROOT . '/cli/src/Contracts/OutputInterface.php';
 require_once CONN2FLOW_ROOT . '/cli/src/Console/Input.php';
 require_once CONN2FLOW_ROOT . '/cli/src/Commands/BaseProcessCommand.php';
 require_once CONN2FLOW_ROOT . '/cli/src/Commands/ProjectSyncResourcesCommand.php';
+require_once CONN2FLOW_ROOT . '/cli/src/Support/GuardsDeployTarget.php';
 require_once CONN2FLOW_ROOT . '/cli/src/Commands/ProjectUpdateAllCommand.php';
 
 /**

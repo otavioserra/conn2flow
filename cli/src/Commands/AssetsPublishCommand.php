@@ -68,6 +68,7 @@ final class AssetsPublishCommand implements CommandInterface
                "  --dev          Publish the authored JavaScript instead of the .min.js derivative.\n" .
                "  --clean        Remove obsolete managed assets locally and mirror staging over SSH.\n" .
                "  --dry-run      Report what would be published, writing nothing.\n" .
+               "  --instalado    Publish inside the SSH target, from the files installed there (Core pipeline).\n" .
                "  --opcional     Used by pipelines: a missing DocumentRoot is reported, not an error.\n" .
                "  --confirmar-remoto  Required to push dist/ to a VM over SSH.\n" .
                "  --simular-remoto    Print the rsync command line without executing it.";
@@ -79,6 +80,10 @@ final class AssetsPublishCommand implements CommandInterface
 
         require_once dirname(__DIR__, 3) . '/gestor/bibliotecas/dist-publicacao.php';
         $this->projectGestorPath = null;
+
+        if ($input->hasOption('instalado')) {
+            return $this->publicarInstalado($input, $output);
+        }
 
         $remoto = $this->resolverAlvoDeProjeto($input, $output);
         if ($remoto === false) {
@@ -158,7 +163,7 @@ final class AssetsPublishCommand implements CommandInterface
      */
     private function resolverAlvoDeProjeto(InputInterface $input, OutputInterface $output): array|null|false
     {
-        $projectId = (string)($input->getOption('project') ?? '');
+        $projectId = (string)($input->getOption('project') ?? $input->getOption('target') ?? '');
         if ($projectId === '') {
             return null;
         }
@@ -209,6 +214,66 @@ final class AssetsPublishCommand implements CommandInterface
     }
 
     /**
+     * REQ-314 — publica dentro da VM, a partir da árvore INSTALADA.
+     *
+     * O pipeline do Core não publica projetos: montar o `dist/` com a árvore de autoria do projeto
+     * levaria ao site trabalho não publicado. A árvore instalada já tem Core e projeto na precedência
+     * certa, e é dela que o painel e a API também publicam.
+     */
+    private function publicarInstalado(InputInterface $input, OutputInterface $output): int
+    {
+        $projectId = (string)($input->getOption('project') ?? $input->getOption('target') ?? '');
+        try {
+            $resolvido = (new ProjectEnvironmentResolver($this->rootPath))->resolve($projectId);
+            if (!is_array($resolvido['ssh'] ?? null)) {
+                $output->error('--instalado exige um alvo SSH.');
+                return 1;
+            }
+            $transport = new SshRemoteTransport($resolvido['ssh'], $resolvido['config']);
+        } catch (Throwable $e) {
+            $output->error($e->getMessage());
+            return 1;
+        }
+
+        $simular = $input->hasOption('simular-remoto') || $input->hasOption('dry-run');
+        if (!$simular && !$input->hasOption('confirmar-remoto')) {
+            $output->error("Publicar em {$transport->describe()} exige --confirmar-remoto.");
+            return 1;
+        }
+
+        // Sem ssh_public_path, só o public_html vizinho que já usa dist/ é aceito: publicar por
+        // adivinhação criaria um dist/ em instalação que não o usa.
+        $public = $transport->publicPath();
+        $vizinho = substr($transport->remotePath(), 0, (int)strrpos($transport->remotePath(), '/')) . '/public_html';
+        $dist = ($public ?? $vizinho) . '/dist';
+        $php = 'chdir(' . var_export($transport->remotePath(), true) . ');'
+            . '$d=' . var_export($dist, true) . ';'
+            . ($public === null ? 'if(!is_file($d."/.manifest.json")){echo "sem dist/ publicado: os assets seguem pelo arquivo-estatico\n";exit(0);}' : '')
+            . 'require "bibliotecas/dist-publicacao.php";'
+            . '$r=dist_publicar_completo(getcwd(),$d,["preservar_modo"=>true]);'
+            . 'echo json_encode($r),"\n";exit($r["falhas"]>0?1:0);';
+
+        $output->writeln('  destino remoto: ' . $transport->target() . ':' . $dist . ' (árvore instalada)');
+        if ($simular) {
+            $output->info('Simulação: nada foi publicado.');
+            return 0;
+        }
+
+        // Base64: no Windows o `escapeshellarg` troca aspas e `%` por espaço.
+        $comando = $transport->buildRemoteCommand(
+            ['sh', '-c', 'echo ' . base64_encode('<?php ' . $php) . ' | base64 -d | php'],
+            $transport->remotePath()
+        );
+        if ($this->runShellCommand($comando, $output) !== 0) {
+            $output->error('A publicação do dist/ no alvo falhou.');
+            return 1;
+        }
+        $output->success('Assets publicados em ' . $transport->target() . ':' . $dist);
+
+        return 0;
+    }
+
+    /**
      * @param array{staging: string, transport: SshRemoteTransport} $remoto
      */
     private function enviarParaVm(array $remoto, string $distPath, InputInterface $input, OutputInterface $output): int
@@ -223,7 +288,7 @@ final class AssetsPublishCommand implements CommandInterface
             $script = $this->rootPath . '/ai-workspace/en/scripts/projects/publish-project-assets.sh';
             $rsync = 'bash ' . escapeshellarg($script) . ' '
                 . escapeshellarg((new ProjectEnvironmentResolver($this->rootPath))->getEnvironmentJsonPath()) . ' '
-                . escapeshellarg((string)$input->getOption('project')) . ' '
+                . escapeshellarg((string)($input->getOption('project') ?? $input->getOption('target'))) . ' '
                 . escapeshellarg($distPath) . ($input->hasOption('clean') ? ' --clean' : '');
         }
 

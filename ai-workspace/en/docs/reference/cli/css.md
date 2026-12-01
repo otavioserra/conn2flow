@@ -49,6 +49,7 @@ resources are rebuilt. Requires the Tailwind CLI (local or available in PATH).
 
 Options:
   --project=ID  Resolve the gestor path from environment.json (devProjects).
+                (alias: --target=ID).
   --gestor=PATH Use this gestor path directly.
   --tipo=T      Restrict to one table (paginas, layouts, componentes, templates).
   --id=ID       Restrict to a single resource id.

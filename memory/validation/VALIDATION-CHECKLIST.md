@@ -1,5 +1,17 @@
 # Validation Checklist
 
+## BATCH-323 — REQ-314
+
+- [x] PHPUnit completo em export LF, 2.147 testes e zero falhas, com a matriz de transporte e a normalização de caminhos do Windows.
+- [x] `manager:update-all --build-only` com saída 0, sem Docker.
+- [x] `manager:update-all --target=conn2flow-site-distribuido-lab` por SSH: arquivos, banco, CSS e `dist/`, saída 0. Segunda execução idempotente.
+- [x] Permissões, senhas, hooks e arquivos do projeto preservados no alvo, medidos antes e depois.
+- [x] API em dry-run (`snapphoton-local`) e recusa de alvo remoto sem `--confirmar-remoto`.
+- [ ] `manager:update-all --target=conn2flow-site-local` (ambiente ocupado por outro lote).
+- [ ] Revisão do Macro-Arquiteto e homologação humana.
+
+Detalhes em [BATCH-323](../implementation/BATCH-323.md).
+
 ## BATCH-322 — REQ-313
 
 - [x] Vitest 746/746 em 67 arquivos. O teste legado cobre `top: 30px`, `calc(4rem + 30px)`, restauração da classe e ausência de novo frame pela troca temporária.

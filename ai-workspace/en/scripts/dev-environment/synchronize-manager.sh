@@ -1,105 +1,125 @@
 #!/bin/bash
-# Safe synchronization script for the manager to the Docker environment
-# Copies only new or modified files, never deletes anything from the source
-# Usage: bash ./ai-workspace/scripts/dev-environment/synchronize-manager.sh checksum
-#
-# Source:   gestor/
-# Target:  dev-environment/data/sites/localhost/conn2flow-gestor/
-# 
-# Load variables from environment.json
-# Safe synchronization script for the manager to the Docker environment
-# Copies only new or modified files, never deletes anything from the source
+# Safe synchronization of the manager (Core) with a test environment.
+# Copies only new or modified files; never deletes anything from the source.
 #
 # Usage:
-#   bash ./ai-workspace/scripts/dev-environment/synchronize-manager.sh [default|checksum|force]
+#   bash ./ai-workspace/en/scripts/dev-environment/synchronize-manager.sh [default|checksum|force]
+#        [--project ID] [--skip-resources] [--skip-css]
 #
-# All paths (source, target, dockerPath) are read from dev-environment/data/environment.json:
-#   - devEnvironment.source:     local source folder (e.g. gestor/)
-#   - devEnvironment.target:     local target folder (e.g. dev-environment/data/sites/localhost/conn2flow-gestor/)
-#   - devEnvironment.dockerPath: path inside the Docker container
-#
-# This allows each developer to configure their own paths without editing the script.
+# Transport (REQ-314):
+#   - `--project ID` (or devEnvironment.deploy_mode = "ssh"): the target of that environment.json entry,
+#     over SSH (HestiaCP) or in a local folder, through sync-core-to-project.sh.
+#   - without a project: devEnvironment.source -> devEnvironment.target. devEnvironment.dockerPath is
+#     optional; ownership inside conn2flow-app is only adjusted when that container is running.
 
-# Load variables from environment.json
-ENV_JSON="$(dirname "$0")/../../../../dev-environment/data/environment.json"
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
+ENV_JSON="$REPO_ROOT/dev-environment/data/environment.json"
+
+# shellcheck source=../lib/project-transport.sh
+. "$SCRIPT_DIR/../lib/project-transport.sh"
+
+MODO=default
+PROJECT_ID=""
+SKIP_RESOURCES=false
+RESOURCE_ARGS=()
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    default|checksum|force) MODO="$1"; shift ;;
+    "") shift ;;
+    --project|-p) PROJECT_ID="${2:?--project requires an id}"; shift 2 ;;
+    --skip-resources) SKIP_RESOURCES=true; shift ;;
+    --skip-css) RESOURCE_ARGS+=(--skip-css); shift ;;
+    *)
+      echo "❌ Invalid argument '$1'. Use: default | checksum | force [--project ID] [--skip-resources] [--skip-css]"
+      exit 1
+      ;;
+  esac
+done
+
 if [ ! -f "$ENV_JSON" ]; then
   echo "Error: environment.json not found at $ENV_JSON"
   exit 1
 fi
 
-# Try to use jq, fallback to grep/sed if not available
-if command -v jq >/dev/null 2>&1; then
-  ORIGEM=$(jq -r '.devEnvironment.source' "$ENV_JSON")
-  DESTINO=$(jq -r '.devEnvironment.target' "$ENV_JSON")
-  PATH_DOCKER=$(jq -r '.devEnvironment.dockerPath' "$ENV_JSON")
-  TAILWIND_CLI=$(jq -r '.devEnvironment["tailwindcss/cli"] // empty' "$ENV_JSON")
-else
-  ORIGEM=$(grep '"source"' "$ENV_JSON" | sed -E 's/.*"source" *: *"([^"]*)".*/\1/')
-  DESTINO=$(grep '"target"' "$ENV_JSON" | sed -E 's/.*"target" *: *"([^"]*)".*/\1/')
-  PATH_DOCKER=$(grep '"dockerPath"' "$ENV_JSON" | sed -E 's/.*"dockerPath" *: *"([^"]*)".*/\1/')
-  TAILWIND_CLI=$(grep '"tailwindcss/cli"' "$ENV_JSON" | head -n1 | sed -E 's/.*"tailwindcss\/cli" *: *"([^"]*)".*/\1/')
+read_dev_environment() {
+  if command -v jq >/dev/null 2>&1; then
+    jq -r --arg k "$1" '.devEnvironment[$k] // empty' "$ENV_JSON" | tr -d '\r'
+  else
+    grep "\"$1\"" "$ENV_JSON" | head -n1 | sed -E 's/^[^:]*: *"([^"]*)".*/\1/' || true
+  fi
+}
+
+if [ -z "$PROJECT_ID" ] && [ "$(read_dev_environment deploy_mode)" = "ssh" ]; then
+  PROJECT_ID="__core__"
 fi
 
-# Validate variables
-if [ -z "$ORIGEM" ] || [ "$ORIGEM" = "null" ]; then
+if [ -n "$PROJECT_ID" ]; then
+  ARGS=(--project "$PROJECT_ID" --core-only "${RESOURCE_ARGS[@]}")
+  if [ "$SKIP_RESOURCES" = true ]; then
+    ARGS+=(--skip-resources)
+  fi
+  exec bash "$SCRIPT_DIR/../projects/sync-core-to-project.sh" "${ARGS[@]}"
+fi
+
+ORIGEM=$(project_transport_local_path "$(read_dev_environment source)")
+DESTINO=$(project_transport_local_path "$(read_dev_environment target)")
+PATH_DOCKER=$(read_dev_environment dockerPath)
+TAILWIND_CLI=$(read_dev_environment tailwindcss/cli)
+
+if [ -z "$ORIGEM" ]; then
   echo "Error: 'source' not set in environment.json (devEnvironment.source)"
   exit 1
 fi
-if [ -z "$DESTINO" ] || [ "$DESTINO" = "null" ]; then
-  echo "Error: 'target' not set in environment.json (devEnvironment.target)"
+if [ -z "$DESTINO" ]; then
+  echo "Error: 'target' not set in environment.json (devEnvironment.target); use --project <ID> for an SSH target"
   exit 1
 fi
-if [ -z "$PATH_DOCKER" ] || [ "$PATH_DOCKER" = "null" ]; then
-  echo "Error: 'dockerPath' not set in environment.json (devEnvironment.dockerPath)"
-  exit 1
-fi
-
-# Synchronization mode: default, checksum, force
-MODO=${1:-default}
 
 case "$MODO" in
-  default|"" )
+  default)
     echo "🔄 Mode: default (date/time, does not overwrite newer files in target)"
     CMD=(rsync -avu "$ORIGEM" "$DESTINO")
     ;;
-  checksum )
+  checksum)
     echo "🔄 Mode: checksum (compares file content)"
     CMD=(rsync -av --checksum "$ORIGEM" "$DESTINO")
     ;;
-  force )
+  force)
     echo "🔄 Mode: force overwrite of all files (ignores date/time)"
     CMD=(rsync -av --ignore-times "$ORIGEM" "$DESTINO")
     ;;
-  * )
-    echo "❌ Invalid mode. Use: default | checksum | force"
-    exit 1
-    ;;
 esac
 
-# Show source and target paths
 echo "📤 Source: $ORIGEM"
 echo "📥 Target: $DESTINO"
-echo "🐳 Docker Path: $PATH_DOCKER"
 
 # Gera recursos, Tailwind incremental e tokens de cache antes da cópia.
-REPO_ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
-RESOURCE_SCRIPT="$REPO_ROOT/gestor/controladores/agents/arquitetura/atualizacao-dados-recursos.php"
-echo "🎨 Atualizando recursos e assets do Core..."
-if [ -n "$TAILWIND_CLI" ] && [ "$TAILWIND_CLI" != "null" ]; then
-  TAILWINDCSS_COMMAND="$TAILWIND_CLI" php "$RESOURCE_SCRIPT"
+if [ "$SKIP_RESOURCES" = true ]; then
+  echo "🎨 Recursos já compilados nesta execução (--skip-resources)."
 else
-  php "$RESOURCE_SCRIPT"
+  RESOURCE_SCRIPT="$REPO_ROOT/gestor/controladores/agents/arquitetura/atualizacao-dados-recursos.php"
+  echo "🎨 Atualizando recursos e assets do Core..."
+  if [ -n "$TAILWIND_CLI" ]; then
+    TAILWINDCSS_COMMAND="$TAILWIND_CLI" php "$RESOURCE_SCRIPT" "${RESOURCE_ARGS[@]}"
+  else
+    php "$RESOURCE_SCRIPT" "${RESOURCE_ARGS[@]}"
+  fi
 fi
 
-# Execute chosen command
-"${CMD[@]}"
+# O destino precisa existir antes do rsync: só um caminho real é convertido para o cwRsync.
+mkdir -p "$DESTINO"
+_pt_detect_rsync_runtime
+project_transport_run_rsync "${CMD[@]}"
 
-# Update folder permissions
-docker exec conn2flow-app bash -c "chown -R www-data:www-data $PATH_DOCKER"
-
-# Final message
-if [ $? -eq 0 ]; then
-  echo "✅ Synchronization completed successfully!"
+if [ -n "$PATH_DOCKER" ] && project_transport_docker_running; then
+  echo "🐳 Docker Path: $PATH_DOCKER"
+  MSYS_NO_PATHCONV=1 docker exec conn2flow-app chown -R www-data:www-data "$PATH_DOCKER"
 else
-  echo "❌ An error occurred during synchronization."
+  echo "ℹ️  Docker inativo ou não configurado: ajuste de dono no contêiner dispensado."
 fi
+
+echo "✅ Synchronization completed successfully!"

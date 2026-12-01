@@ -13,6 +13,7 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 
 | Batch | Status | Escopo | Alvo de validação | Observações |
 | --- | --- | --- | --- | --- |
+| BATCH-323 | implemented-pending-review | Pipeline do Core com transporte SSH, Docker ativo ou API, `--target` e `--build-only` (REQ-314) | [BATCH-323.md](BATCH-323.md) | PHPUnit 2.147 verde (LF). SSH validado no `conn2flow-site-distribuido-lab`, API em dry-run. |
 | BATCH-322 | implemented-pending-review | Editbar sem dupla compensação e herança transitiva de layouts Tailwind (REQ-313) | [BATCH-322.md](BATCH-322.md) | 746 testes Vitest, 59 PHPUnit, 214 bundles administrativos e Chrome isolado. Sincronização local pendente. |
 | BATCH-321 | published-pending-homologation | Consolidação da REQ-310 na `main` e release Gestor 3.0.21 (REQ-312) | [BATCH-321.md](BATCH-321.md) | Merge `b532501e`, release `5787fb5a`, workflow `46639783692` em `success`, SHA-256 conferido. |
 | BATCH-319 | implemented-pending-review | Gestão visual de idiomas ativos no `admin-environment` (REQ-310) | [BATCH-319.md](BATCH-319.md) | PHPUnit focado 6/6, Vitest 745/745, recursos bilíngues compilados. Branch `feat/req-310-admin-environment-languages`. |
