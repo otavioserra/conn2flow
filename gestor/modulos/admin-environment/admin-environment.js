@@ -72,7 +72,7 @@ $(document).ready(function () {
         $(selector).removeClass('hidden');
     }
 
-    $('input[type="checkbox"]:not(.auth-api-profile)').each(function () {
+    $('input[type="checkbox"]:not(.auth-api-profile):not(.language-active-option)').each(function () {
         $(this).val(this.checked ? 'true' : 'false');
     }).on('change', function () {
         var ativo = this.checked;
@@ -87,6 +87,39 @@ $(document).ready(function () {
         if (id === 'auth_method_meta_active') $('#auth-meta-section').toggleClass('hidden', !ativo);
         if (id === 'testar-email-debug' && !ativo) $('.debug-logs').addClass('hidden');
     });
+
+    var languageDefault = document.getElementById('language_default');
+    var languageOptions = Array.from(document.querySelectorAll('#language-active-list .language-active-option'));
+
+    function activeLanguages() {
+        return languageOptions.filter(function (input) { return input.checked; });
+    }
+
+    if (languageDefault && languageOptions.length) {
+        function protectDefault() {
+            languageOptions.forEach(function (input) {
+                var isDefault = input.value === languageDefault.value;
+                if (isDefault) input.checked = true;
+                input.disabled = isDefault;
+                input.closest('label').querySelector('.language-default-badge').hidden = !isDefault;
+            });
+        }
+
+        $('#language-active-list').on('change', '.language-active-option', function () {
+            var current = languageDefault.value;
+            protectDefault();
+            var options = activeLanguages().map(function (input) {
+                var option = document.createElement('option');
+                option.value = input.value;
+                option.textContent = input.dataset.languageLabel;
+                return option;
+            });
+            languageDefault.replaceChildren.apply(languageDefault, options);
+            languageDefault.value = current;
+        });
+        $(languageDefault).on('change', protectDefault);
+        protectDefault();
+    }
 
     // req-163: Acesso Restrito ao Site — autocomplete de perfis e badges removíveis.
     //
@@ -256,7 +289,7 @@ $(document).ready(function () {
             email_reply_to: $('#email_reply_to').val(),
             email_reply_to_name: $('#email_reply_to_name').val(),
             mail_redirect_to: $.trim($('#mail_redirect_to').val() || ''),
-            language_default: $('#language_default').val(),
+            language_default: languageDefault ? languageDefault.value : undefined,
             language_widget_active: $('#language_widget_active').is(':checked') ? 'true' : 'false',
             language_auto_detect: $('#language_auto_detect').is(':checked') ? 'true' : 'false',
             paypal_default: $('#paypal_default').val(),
@@ -284,6 +317,9 @@ $(document).ready(function () {
             auth_api_2fa_method_app: $('#auth_api_2fa_method_app').is(':checked') ? 'true' : 'false',
             auth_api_2fa_method_email: $('#auth_api_2fa_method_email').is(':checked') ? 'true' : 'false'
         };
+        if (languageOptions.length) {
+            data.languages = activeLanguages().map(function (input) { return input.value; }).join(',');
+        }
 
         $.ajax({
             type: 'POST',

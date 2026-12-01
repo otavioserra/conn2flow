@@ -142,9 +142,10 @@ $_BANCO = [
 ];
 
 // Linguagem padrão do gestor e listagem de códigos de linguagens.
-$_GESTOR['linguagem-padrao']			=	$_ENV['LANGUAGE_DEFAULT'] ?? 'pt-br';
+require_once __DIR__ . '/bibliotecas/idiomas.php';
+$_GESTOR['linguagem-padrao']			=	idiomas_codigo_normalizar($_ENV['LANGUAGE_DEFAULT'] ?? '') ?? 'pt-br';
 $_GESTOR['linguagem-codigo']			=	$_GESTOR['linguagem-padrao'];
-$_GESTOR['languages']		        	=	$_ENV['LANGUAGES'] ? explode(',', $_ENV['LANGUAGES']) : [];
+$_GESTOR['languages']		        	=	idiomas_ativos_normalizar($_ENV['LANGUAGES'] ?? '', $_GESTOR['linguagem-padrao']);
 
 // UID suffix para cookies e sessões, para evitar conflitos entre projetos no mesmo domínio.
 $cookieHostSuffix = '';

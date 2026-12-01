@@ -631,11 +631,15 @@
                 role="tabpanel" data-tab="linguagem">
                 <h3 class="flex items-center gap-2 text-lg font-semibold text-slate-900"><i data-lucide="languages" class="size-5 shrink-0"></i> Configurações de
                     Linguagem</h3>
-                <p class="text-sm text-slate-600">Configure o idioma padrão, widget de seleção de idioma e detecção
-                    automática do
-                    idioma do navegador dos visitantes.</p>
+                <p class="text-sm text-slate-600">@[[language-settings-help]]@</p>
 
                 <form class="space-y-4" id="form-linguagem" autocomplete="off">
+                    <fieldset class="space-y-1.5">
+                        <legend class="text-sm font-medium text-slate-700">@[[languages-active-label]]@</legend>
+                        <div id="language-active-list" class="space-y-1.5 text-sm text-slate-700">
+                            #language-active-list#
+                        </div>
+                    </fieldset>
                     <div class="space-y-1.5">
                         <div class="flex items-center gap-2">
                             <input type="checkbox" id="language_widget_active" name="language_widget_active"
@@ -657,7 +661,7 @@
                     </div>
 
                     <div class="space-y-1.5">
-                        <label class="text-sm font-medium text-slate-700">Idioma Padrão do Sistema</label>
+                        <label for="language_default" class="text-sm font-medium text-slate-700">Idioma Padrão do Sistema</label>
                         <select data-c2f-select="1"
                             class="c2fc-campo-selecao"
                             id="language_default" name="language_default">

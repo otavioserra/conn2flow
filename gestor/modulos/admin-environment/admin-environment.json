@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.6",
+    "versao": "1.0.7",
     "bibliotecas": [
         "interface",
         "html"
@@ -17,7 +17,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.41",
+                    "version": "1.42",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -43,10 +43,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "239195dae2508260233e486a5f3a8433",
+                        "html": "7a8a5ba8a44689f242655ea97c710072",
                         "css": "9d32f1b3b8fd5f1fcde7b0c4b7cbe58b",
                         "css_precompiled": "",
-                        "combined": "09138ca15c7c0eb5ff46cb4f5dee992d"
+                        "combined": "7f058010027a6b932d5b321873ff30e2"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -274,6 +274,36 @@
                     "type": "string"
                 },
                 {
+                    "id": "language-settings-help",
+                    "value": "Choose the active languages and the default language. You can also enable the language selector and automatic browser language detection for visitors.",
+                    "type": "string"
+                },
+                {
+                    "id": "languages-active-label",
+                    "value": "Active Languages",
+                    "type": "string"
+                },
+                {
+                    "id": "language-default-badge",
+                    "value": "Default",
+                    "type": "string"
+                },
+                {
+                    "id": "languages-invalid",
+                    "value": "Choose at least one available language.",
+                    "type": "string"
+                },
+                {
+                    "id": "language-default-invalid",
+                    "value": "Choose an available language as the default.",
+                    "type": "string"
+                },
+                {
+                    "id": "language-default-required",
+                    "value": "The default language must stay active. Choose another default before deactivating it.",
+                    "type": "string"
+                },
+                {
                     "id": "save-success",
                     "value": "Settings saved successfully!",
                     "type": "string"
@@ -426,7 +456,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.43",
+                    "version": "1.44",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -452,10 +482,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "dfa0c31174c4624d40b14776cb89523c",
+                        "html": "7b0035da80a96fa419bc7e4cdf295814",
                         "css": "9d32f1b3b8fd5f1fcde7b0c4b7cbe58b",
                         "css_precompiled": "",
-                        "combined": "d7bc483ce12d8c3a6db1dc4067e11ebe"
+                        "combined": "a700b57669fec8265ed2b25c086fa38c"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -683,6 +713,36 @@
                     "type": "string"
                 },
                 {
+                    "id": "language-settings-help",
+                    "value": "Escolha os idiomas ativos e o idioma padrão. Você também pode habilitar o seletor de idiomas e a detecção automática do idioma do navegador dos visitantes.",
+                    "type": "string"
+                },
+                {
+                    "id": "languages-active-label",
+                    "value": "Idiomas Ativos",
+                    "type": "string"
+                },
+                {
+                    "id": "language-default-badge",
+                    "value": "Padrão",
+                    "type": "string"
+                },
+                {
+                    "id": "languages-invalid",
+                    "value": "Escolha pelo menos um dos idiomas disponíveis.",
+                    "type": "string"
+                },
+                {
+                    "id": "language-default-invalid",
+                    "value": "Escolha um idioma disponível como padrão.",
+                    "type": "string"
+                },
+                {
+                    "id": "language-default-required",
+                    "value": "O idioma padrão deve permanecer ativo. Escolha outro idioma padrão antes de desativá-lo.",
+                    "type": "string"
+                },
+                {
                     "id": "save-success",
                     "value": "Configurações salvas com sucesso!",
                     "type": "string"
@@ -825,5 +885,5 @@
             ]
         }
     },
-    "asset_version": "f1bba79abbdfca7d"
+    "asset_version": "2b34f852e9d3a697"
 }

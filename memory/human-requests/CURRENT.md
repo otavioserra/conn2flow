@@ -1,6 +1,7 @@
 # Current Human Request
 
 - **Intakes Ativos / Planejados**:
+  - [req-310.md](req-310.md) (BATCH-319 `implemented-pending-review`, 2026-12-01, Core — Dupla / Autônomo Monitorado): Gestão visual de idiomas ativos (`LANGUAGES`) na aba Configurações de Linguagem do `admin-environment` (descoberta via `resources.map.php` Core + Projeto, fallback seguro de `language-label-<codigo>`, proteção de `LANGUAGE_DEFAULT`, persistência segura em `.env` e normalização de `$_GESTOR['languages']` em `gestor/config.php`). Origem: homologação v2.2 do `lumix` (`REQ-147`/`148`/`149`).
   - [req-309.md](req-309.md) (BATCH-318 `completed / released`, 2026-11-26, merge `185550f5`, tag `gestor-v3.0.20` @ `96cf6386`, CI `45892164924` success, SHA-256 `2f2f9444…176b`, Core — Dupla / Autônomo Monitorado): Consolidação de `feat/req-308-ui3-abas-mobile-e-dialog-backdrop` na `main` e geração do Release Oficial **`gestor-v3.0.20`** (push autorizado para `origin/main` e tag `gestor-v3.0.20`) para liberar o padrão global UI 3.0 na atualização do painel em `dev.snapphoton.com`.
   - [req-308.md](req-308.md) (BATCH-317 `released` na `gestor-v3.0.20`, 2026-11-26, Vitest 743/743, Lab via lumix REQ-142 verde, integrada na `main` (`185550f5`), branch `feat/req-308-ui3-abas-mobile-e-dialog-backdrop`, Core — Dupla / Autônomo Monitorado): UI 3.0 Global (`controles.js` + `controles.css`) — Abas Responsivas (`[data-c2f-abas]` com `flex-wrap: wrap` sem scroll em `>= 640px` + seletor compacto estilizado Solução B em `< 640px`), fechamento automático de `<dialog>` modais/drawers ao clicar fora e Toast/aviso único UI 3.0. Coordenada com `lumix` `REQ-142`.
   - [req-307.md](req-307.md) (BATCH-316 `completed / released`, 2026-11-26, tag `gestor-v3.0.19` @ `a0f1adb4`, docs `88d0b08e`, Core — Dupla / Autônomo Monitorado): Consolidação na `main` (`feat/lumix-req-138-file-provider` + `feat/req-306-dist-base-e-abas-memoria`) e geração do Release Oficial **`gestor-v3.0.19`** publicado no GitHub.
@@ -136,4 +137,4 @@
 - **Intakes Históricos Arquivados**:
   - Requisições anteriores (req-001 a req-178) arquivadas em [archive/](archive/).
 
-- **Status**: BATCH-253/REQ-244 pronto para intake (GPT-6.1 SOL Esforço Médio) em paralelo com BATCH-252/REQ-243 (Flagship Opus 5.5). BATCH-251 integrado em main.
+- **Status**: REQ-310 / BATCH-319 `implemented-pending-review` (Dupla / Autônomo Monitorado) — aguardando revisão do Macro-Arquiteto na branch `feat/req-310-admin-environment-languages`. Último release publicado: `gestor-v3.0.20` (REQ-309 / BATCH-318).

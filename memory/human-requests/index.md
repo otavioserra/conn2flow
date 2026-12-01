@@ -45,6 +45,7 @@
 | REQ-307 | REQ-307 — Consolidação na main e Geração do Release Oficial gestor-v3.0.19 do Core Conn2Flow (Hook admin-arquivos + Publicação Automática dist/ + Memória Global de Abas UI 3.0) | Integra feat/lumix-req-138-file-provider e feat/req-306-dist-base-e-abas-memoria na main atualizada, gera e valida o release oficial gestor-v3.0.19 no GitHub. | [source](<req-307.md>) | READY |
 | REQ-308 | REQ-308 — UI 3.0 Global: Abas Responsivas (Wrap Desktop + Seletor Compacto Mobile Solução B) e Fechamento de Modais/Drawers `&lt;dialog&gt;` ao Clicar Fora | Evoluir os controles nativos da **UI 3.0** (`gestor/assets/interface/controles.js` e `gestor/assets/interface/control... | [source](<req-308.md>) | implemented-pending-review` (&#91;BATCH-317&#93;(../implementation/BATCH-317.md)) |
 | REQ-309 | REQ-309 — Consolidação da REQ-308 na `main` e Geração do Release Oficial `gestor-v3.0.20` |  | [source](<req-309.md>) | completed / released` (2026-11-26, ver &#91;BATCH-318&#93;(../implementation/BATCH-318.md)) |
+| REQ-310 | Gestão Visual de Idiomas Ativos (LANGUAGES) no admin-environment e Blindagem do Carregamento Multilíngue | Ativar/desativar idiomas (LANGUAGES) visualmente no admin-environment via resources.map.php Core+Projeto com proteção de LANGUAGE_DEFAULT. | [source](<req-310.md>) | implemented-pending-review |
 
 ## Directories
 

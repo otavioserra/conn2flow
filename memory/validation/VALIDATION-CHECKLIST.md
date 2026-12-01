@@ -1,5 +1,15 @@
 # Validation Checklist
 
+## BATCH-319 — REQ-310
+
+- [x] PHPUnit focado passou com 6 testes e 35 asserções para normalização, catálogo, rótulos, validação AJAX e gravação do par de configurações no `.env`.
+- [x] Vitest passou com 745 testes em 67 arquivos, incluindo sincronização dos controles e CSV com o idioma padrão desabilitado.
+- [x] PHPUnit completo em export LF com OpenSSL configurado, 2.108 testes, zero falhas ou erros, 11 skips e 8 depreciações.
+- [x] Lint PHP e JS, minificado e manifesto verificados. Compilação Tailwind das duas páginas e comparação dos dados gerados por idioma, módulo e ID concluídas.
+- [ ] Revisão do Macro-Arquiteto e homologação humana em instalação.
+
+Detalhes em [BATCH-319](../implementation/BATCH-319.md).
+
 ## BATCH-318 — REQ-309
 
 - [x] `main` = `origin/main` (`88d0b08e`) e apenas `feat/req-308-ui3-abas-mobile-e-dialog-backdrop` integrada por `--no-ff` (`185550f5`).
