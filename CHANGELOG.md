@@ -5,6 +5,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.0.21] - 2026-12-01
+
+### Added
+- Manage active languages (`LANGUAGES`) in the Language Settings tab of `admin-environment`. The list combines languages already configured with entries from available Core and project `resources.map.php` files. Labels use `language-label-<code>`, then the name in the map, then the code.
+
+### Changed
+- The interface and server keep the default language (`LANGUAGE_DEFAULT`) active. Saves validate the updated `.env` with the Dotenv parser and replace the file atomically under an exclusive `flock` lock.
+- `gestor/config.php` and `gestor/gestor.php` share language-code normalization through `gestor/bibliotecas/idiomas.php`, keeping the selector, preference cookies and multilingual routing consistent.
+- Synchronized the canonical MDD skills and updated the language activation checklist.
+
 ## [3.0.20] - 2026-11-26
 
 ### Added

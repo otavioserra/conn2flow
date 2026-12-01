@@ -5,6 +5,16 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado]
 
+## [3.0.21] - 2026-12-01
+
+### Added
+- Gerencie os idiomas ativos (`LANGUAGES`) na aba Configurações de Linguagem do `admin-environment`. A lista combina os idiomas já configurados com os registros dos arquivos `resources.map.php` disponíveis no Core e no projeto. O rótulo usa `language-label-<código>`, depois o nome no mapa e, por último, o código.
+
+### Changed
+- A interface e o servidor mantêm ativo o idioma padrão (`LANGUAGE_DEFAULT`). Ao salvar, o Gestor valida o `.env` atualizado com o parser do Dotenv e substitui o arquivo de forma atômica sob trava exclusiva com `flock`.
+- `gestor/config.php` e `gestor/gestor.php` compartilham a normalização de códigos de idioma por meio de `gestor/bibliotecas/idiomas.php`, mantendo o seletor, os cookies de preferência e o roteamento multilíngue consistentes.
+- Sincronização das skills canônicas do MDD e atualização do checklist de ativação de idiomas.
+
 ## [3.0.20] - 2026-11-26
 
 ### Added
