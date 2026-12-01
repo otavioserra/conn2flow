@@ -7,8 +7,9 @@
 - [x] `manager:update-all --target=conn2flow-site-distribuido-lab` por SSH: arquivos, banco, CSS e `dist/`, saída 0. Segunda execução idempotente.
 - [x] Permissões, senhas, hooks e arquivos do projeto preservados no alvo, medidos antes e depois.
 - [x] API em dry-run (`snapphoton-local`) e recusa de alvo remoto sem `--confirmar-remoto`.
-- [ ] `manager:update-all --target=conn2flow-site-local` (ambiente ocupado por outro lote).
-- [ ] Revisão do Macro-Arquiteto e homologação humana.
+- [x] Pipelines completos via SSH em `conn2flow-site-local` (29,5 s) e `conn2flow-site-distribuido-lab` (17 s) a partir de `c4836ac5`, ambos com saída 0.
+- [x] Revisão do Macro-Arquiteto aprovada.
+- [ ] Homologação humana.
 
 Detalhes em [BATCH-323](../implementation/BATCH-323.md).
 
@@ -19,8 +20,9 @@ Detalhes em [BATCH-323](../implementation/BATCH-323.md).
 - [x] Minificação regenerada e verificada, zero derivados desatualizados.
 - [x] Etapa de recursos do pipeline com 243 recompilações. As seis classes da topbar foram verificadas em 214 bundles administrativos, com hashes e `PaginasData.json` consistentes.
 - [x] Chrome isolado em 16 cenários. Editbar em y=0 com altura de 30/74/30 px, topbar sticky em y=30/74/30 px com 64 px de altura e subnav em y=94/138/94 px. [Script](req-313-browser.cjs) e [medições](req-313-browser.json).
-- [ ] Pipeline completo `./c2f manager:update-all`. A sincronização de arquivos e banco do ambiente local falhou após a etapa de recursos.
-- [ ] Inspeção autenticada em `conn2flow.local` e `distribuido-conn2flow.local` após atualização, revisão do Macro-Arquiteto e homologação humana.
+- [x] Pipeline completo `./c2f manager:update-all` executado nos dois alvos via SSH. Banco atualizou 242 páginas no local e 243 no Lab.
+- [x] Revisão do Macro-Arquiteto aprovada.
+- [ ] Homologação visual autenticada em https://conn2flow.local/ e https://distribuido-conn2flow.local/dashboard/.
 
 Detalhes em [BATCH-322](../implementation/BATCH-322.md).
 

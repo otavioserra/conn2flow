@@ -1,7 +1,7 @@
 ---
 id: "BATCH-323"
 title: "REQ-314 — Pipeline do Core com transporte automático, sem dependência de Docker"
-status: "implemented-pending-review"
+status: "implemented-pending-homologation"
 date: "2026-12-01"
 author: "executor"
 target_repo: "conn2flow"
@@ -26,8 +26,9 @@ summary_medium: "PHPUnit 2.147 verde em LF. Pipeline completo no conn2flow-site-
 - [x] Scripts: caminhos do Windows, Docker condicional, recursos sem recompilação duplicada.
 - [x] PHPUnit e validação real de build, SSH e API (dry-run).
 - [x] Ajuda dos comandos, referência bilíngue do CLI e registros MDD.
-- [ ] Publicação em `conn2flow-site-local` (outro lote ativo no ambiente).
-- [ ] Revisão do Macro-Arquiteto e homologação humana.
+- [x] Publicação em `conn2flow-site-local` e nova execução no Lab com a main integrada.
+- [x] Revisão do Macro-Arquiteto aprovada.
+- [ ] Homologação humana.
 
 ## Rodada 1 — alterações
 
@@ -87,3 +88,7 @@ Os derivados gerados pelo build na worktree (hashes e CSS, por fim de linha) for
 - **Continuidade** Revisar o diff e as quatro decisões de segurança. Na integração, unir `CURRENT.md`, `BATCH-INDEX.md`, `VALIDATION-CHECKLIST.md` e os índices com os registros da REQ-313, que estão sem commit na raiz original, e rodar `memory:index`. Depois, com o ambiente livre, executar `./c2f manager:update-all --target=conn2flow-site-local`.
 - **Retorno no Lab** Backup de arquivos e banco anterior à publicação em `/home/otavio/req314/distribuido-conn2flow.local/` (acesso restrito ao usuário do Lab).
 - **Pendente** Homologação humana.
+
+## Rodada 2 — consolidação e atualização dos alvos
+
+A REQ-314 foi integrada à `main` local em `c4836ac5`. As seis etapas dos dois pipelines SSH passaram a partir desse commit. Durações, resultados, ressalvas e roteiros de homologação constam no [recibo conjunto do BATCH-322](BATCH-322.md#rodada-2--recibo-de-consolidação-e-atualização).
