@@ -85,6 +85,34 @@ final class ModuloDistribuidoContaReq216Test extends TestCase
         self::assertSame('ativo', modulo_distribuido_conta('req216-app')['estado']);
     }
 
+    /** REQ-319: nomes dos grupos do menu, do provedor do Central até a conta local. */
+    public function testGroupNamesTravelSignedAndOnlyInTheExpectedShape(): void
+    {
+        global $_CONFIG;
+        $sujo = ['premium' => ['pt-br' => ' Loja <b> ', 'en' => str_repeat('x', 200), 'xx!' => 'n', 'es' => '', 'de' => 7, 'fr' => "\xff"],
+            '../x' => ['en' => 'n'], 'vazio' => [], 'texto' => 'n', 5 => ['en' => 'n']];
+        $limpo = ['premium' => ['pt-br' => 'Loja <b>', 'en' => str_repeat('x', 120)]];
+        $_CONFIG['modulo-distribuido']['account-provider'] = static fn () => ['estado' => 'ativo', 'grupos' => $sujo];
+        self::assertSame($limpo, modulo_distribuido_conta('req216-app')['grupos']);
+        $_CONFIG['modulo-distribuido']['account-provider'] = static fn () => ['estado' => 'ativo', 'grupos' => 'x'];
+        self::assertArrayNotHasKey('grupos', modulo_distribuido_conta('req216-app'));
+
+        $pdo = $this->pdo();
+        $chamadas = [];
+        $ler = fn ($dados, $segredo = 'segredo-216') => modulo_distribuido_conta_local(['forcar' => true, 'pdo' => $pdo,
+            'transporte' => $this->central($chamadas, $dados + ['estado' => 'ativo', 'modulos' => []], $segredo)])['grupos'];
+        self::assertSame($limpo, $ler(['grupos' => $limpo]));
+        self::assertSame($limpo, $ler(['grupos' => ['premium' => ['en' => 'forjado']]], 'outro-segredo'));
+        // Central anterior à REQ-319: volta ao nome do pacote.
+        self::assertSame([], $ler([]));
+    }
+
+    public function testCentralStateActionSignsTheGroupNames(): void
+    {
+        $fonte = (string)file_get_contents(CONN2FLOW_GESTOR_ROOT . '/controladores/api/api-module-central.php');
+        self::assertMatchesRegularExpression("/case 'estado':.*?'grupos' => \\\$conta\['grupos'\] \?\? \[\].*?modulo_distribuido_assinar/s", $fonte);
+    }
+
     public function testCustomerAsksTheCentralCachesAndKeepsActivatedModules(): void
     {
         $pdo = $this->pdo();

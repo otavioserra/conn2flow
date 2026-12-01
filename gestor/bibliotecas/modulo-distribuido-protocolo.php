@@ -291,7 +291,24 @@ function modulo_distribuido_conta($app, $exigirProvedorValido = false) {
     $saida = ['estado' => $estado, 'modulos' => $modulos, 'destino' => $destino, 'mensagem' => mb_substr((string)($conta['mensagem'] ?? ''), 0, 300)];
     // REQ-315: optional page of the project that shows the account inside the universal iframe.
     if (is_string($conta['portal'] ?? null) && preg_match('#^[a-z0-9][a-z0-9-]*/(?:[a-z0-9-]+/)*$#D', $conta['portal'])) $saida['portal'] = $conta['portal'];
+    // REQ-319: optional display names of the menu groups, renamed at the central without a new package.
+    $grupos = modulo_distribuido_grupos($conta['grupos'] ?? null);
+    if ($grupos) $saida['grupos'] = $grupos;
     return $saida;
+}
+
+/** REQ-319: `group id => [language => name]`, with everything else left out. Plain text: the screen escapes it. */
+function modulo_distribuido_grupos($grupos) {
+    $limpos = [];
+    foreach (array_slice(is_array($grupos) ? $grupos : [], 0, 64, true) as $id => $nomes) {
+        if (!is_string($id) || !preg_match('/^[a-z0-9][a-z0-9_-]{0,63}$/D', $id) || !is_array($nomes)) continue;
+        foreach (array_slice($nomes, 0, 16, true) as $idioma => $nome) {
+            if (!is_string($idioma) || !preg_match('/^[a-z]{2,3}(?:-[a-z0-9]{2,8})?$/iD', $idioma)
+                || !is_string($nome) || !mb_check_encoding($nome, 'UTF-8') || trim($nome) === '') continue;
+            $limpos[$id][$idioma] = mb_substr(trim($nome), 0, 120, 'UTF-8');
+        }
+    }
+    return $limpos;
 }
 
 /**
@@ -307,7 +324,7 @@ function modulo_distribuido_conta_local(array $opcoes = []) {
     static $memoria = null;
     if ($memoria !== null && empty($opcoes['forcar'])) return $memoria;
 
-    $vazio = ['estado' => 'ativo', 'modulos' => [], 'ativados' => [], 'destino' => null, 'atualizado_em' => 0, 'valido_ate' => 0, 'conhecido' => false];
+    $vazio = ['estado' => 'ativo', 'modulos' => [], 'ativados' => [], 'destino' => null, 'atualizado_em' => 0, 'valido_ate' => 0, 'conhecido' => false, 'grupos' => []];
     $app = (string)modulo_distribuido_config_get('modulo-distribuido.app-id', '');
     $secret = (string)modulo_distribuido_config_get('modulo-distribuido.secret', '');
     if ($app === '' || $secret === '') return $memoria = $vazio;
@@ -345,6 +362,7 @@ function modulo_distribuido_conta_local(array $opcoes = []) {
             'atualizado_em' => time(),
             'valido_ate' => time() + MODULO_DISTRIBUIDO_CONTA_TTL,
             'conhecido' => true,
+            'grupos' => modulo_distribuido_grupos($dados['grupos'] ?? null),
         ];
     } else {
         // The central did not answer (or answered something unsigned): keep the last known state

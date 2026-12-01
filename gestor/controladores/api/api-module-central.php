@@ -80,7 +80,7 @@ function api_module_central_handle(array $rota) {
 			$conta = modulo_distribuido_conta($payload['app_id']);
 			$catalogo = modulo_distribuido_catalogo_local()['modules'];
 			$dados = ['estado' => $conta['estado'], 'modulos' => $conta['modulos'] ?? $catalogo, 'destino' => $conta['destino'],
-				'modulo' => $slug, 'timestamp' => time(), 'nonce' => bin2hex(random_bytes(16))];
+				'grupos' => $conta['grupos'] ?? [], 'modulo' => $slug, 'timestamp' => time(), 'nonce' => bin2hex(random_bytes(16))];
 			$body = json_encode($dados, JSON_UNESCAPED_SLASHES);
 			api_response_success(['body' => base64_encode($body), 'signature' => modulo_distribuido_assinar($body, $secret)]);
 			break;
