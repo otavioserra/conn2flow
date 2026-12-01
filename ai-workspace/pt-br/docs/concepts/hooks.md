@@ -149,6 +149,30 @@ Servem para cota, crédito, auditoria e medição de uso sem alterar quem chama.
 | `admin-prompts-ia` | `padrao.update.where` | filter | cláusula WHERE |
 | `publisher-pages` | `listar.publisher-select` | filter | lista de publishers do seletor |
 
+### Perfis de usuário e módulos distribuídos
+
+No namespace `usuarios-perfis`, os filtros recebem as linhas do catálogo e o contexto `acao` (`adicionar` ou `editar`), `perfil` (ID textual do perfil, quando disponível) e `linguagem`.
+
+| Filtro | Campos das linhas |
+| --- | --- |
+| `grupos.listar` | `id`, `nome` |
+| `modulos.listar` | `id`, `modulo_grupo_id`, `nome` |
+| `operacoes.listar` | `id`, `modulo_id`, `nome` |
+| `modulos.validar-gravacao` | `id` e, na edição, `nome` para o histórico |
+| `operacoes.validar-gravacao` | `id`, `modulo_id` e, na edição, `nome` para o histórico |
+
+Registre os mesmos IDs virtuais na listagem e na validação de gravação. As seleções são armazenadas em `usuarios_perfis_modulos` e `usuarios_perfis_modulos_operacoes`. Para um painel distribuído, use o ID fornecido por `modulo_distribuido_menu_item($slug)['id']` para evitar colisões com módulos locais. Use `<id-do-módulo-local>:<slug-da-operação>` no ID de operação virtual. O ticket assinado leva apenas os slugs das operações do módulo solicitado.
+
+Os filtros do namespace `modulo-distribuido` incluem:
+
+| Filtro | Valor e contexto |
+| --- | --- |
+| `menu.filtrar` | Itens do menu já autorizados e contexto com `perfil`. Retorne os itens a manter. |
+| `fallback.renderizar` | Estado `login`, `sem-permissao` ou `indisponivel`. O contexto inclui `modulo`, `perfil`, `operador_local`, `delegado` e `motivo`. Retorne um estado válido ou `['html' => $html]` para exibir HTML produzido pelo projeto. |
+| `operacao.resolver` | `false` por padrão. Recebe `modulo`, `opcao` e `metodo` para formulários delegados com várias ações. Retorne o slug da ação real ou `false` para recusar. |
+
+Use `gestor_acesso($operacao, $modulo)` nos controladores para aplicar o escopo delegado a operações internas. O roteador valida a opção da página e a ação AJAX antes de executar o controlador. Formulários com vários comandos podem resolver a ação específica via `operacao.resolver`.
+
 ### Bibliotecas e núcleo
 
 | Namespace | Evento | Tipo | Valor filtrado / argumentos |

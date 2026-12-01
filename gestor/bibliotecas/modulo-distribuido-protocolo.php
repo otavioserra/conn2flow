@@ -247,7 +247,7 @@ const MODULO_DISTRIBUIDO_CONTA_TTL = 600;
  * subscription screen) and `mensagem`. No provider, or a provider that fails: active, all modules.
  * Billing never lives in the core.
  */
-function modulo_distribuido_conta($app) {
+function modulo_distribuido_conta($app, $exigirProvedorValido = false) {
     $padrao = ['estado' => 'ativo', 'modulos' => null, 'destino' => null, 'mensagem' => ''];
     $provedor = modulo_distribuido_config_get('modulo-distribuido.account-provider', null);
     if (!is_string($app) || $app === '' || !is_callable($provedor)) return $padrao;
@@ -255,8 +255,10 @@ function modulo_distribuido_conta($app) {
         $conta = call_user_func($provedor, $app);
     } catch (\Throwable $e) {
         error_log('MODULO-DISTRIBUIDO: account provider failed');
-        return $padrao;
+        return $exigirProvedorValido ? null : $padrao;
     }
+    if ($exigirProvedorValido && (!is_array($conta) || !in_array($conta['estado'] ?? null, MODULO_DISTRIBUIDO_ESTADOS, true)
+        || !array_key_exists('modulos', $conta) || ($conta['modulos'] !== null && !is_array($conta['modulos'])))) return null;
     if (!is_array($conta)) return $padrao;
     $estado = in_array($conta['estado'] ?? null, MODULO_DISTRIBUIDO_ESTADOS, true) ? $conta['estado'] : 'ativo';
     $modulos = isset($conta['modulos']) && is_array($conta['modulos']) ? array_values(array_filter($conta['modulos'], 'is_string')) : null;
@@ -380,6 +382,8 @@ function modulo_distribuido_proxy_rota() {
         // Way out for a browser that blocks cookies in the iframe: the official sign-in in its own tab.
         $alvo = (string)($caminho[2] ?? '');
         if (!in_array($alvo, $modulos, true)) { http_response_code(404); exit; }
+        $operador = modulo_distribuido_operador_local();
+        if (!$operador || $operador['perfil'] !== 'administradores') { http_response_code(403); exit; }
         $url = modulo_distribuido_login_url(modulo_distribuido_canal_distribuido([], ['slug' => $alvo]), modulo_distribuido_rota_local($alvo));
         if (!$url) modulo_distribuido_indisponivel();
         gestor_redirecionar($url, '', true);
@@ -434,6 +438,54 @@ function modulo_distribuido_frame_url(array $rota, $consulta = '') {
         . ($consulta !== '' ? $consulta . '&' : '') . '_gestor_md=1';
 }
 
+/** Use the local module ID, including the same namespace used by menu items on collision. */
+function modulo_distribuido_perfil_modulos($perfil) {
+    if (!is_string($perfil) || $perfil === '' || $perfil === 'anonimo') return [];
+    $linhas = banco_select(['tabela' => 'usuarios_perfis_modulos', 'campos' => ['modulo'],
+        'extra' => "WHERE perfil='" . banco_escape_field($perfil) . "'" . gestor_perfil_permissao_sql(gestor_usuario())]);
+    return array_column((array)$linhas, 'modulo');
+}
+
+function modulo_distribuido_operador_local() {
+    if (!gestor_permissao_token()) return null;
+    $usuario = gestor_usuario();
+    if (empty($usuario['id_usuarios']) || empty($usuario['perfil_slug'])) return null;
+    return ['id' => (int)$usuario['id_usuarios'], 'email' => (string)($usuario['email'] ?? ''), 'perfil' => $usuario['perfil_slug']];
+}
+
+/** Virtual permission rows use <local-module-id>:<operation-slug>. */
+function modulo_distribuido_operacoes_locais($perfil, $id) {
+    $linhas = banco_select(['tabela' => 'usuarios_perfis_modulos_operacoes', 'campos' => ['operacao'],
+        'extra' => "WHERE perfil='" . banco_escape_field($perfil) . "'" . gestor_perfil_permissao_sql(gestor_usuario(), 'operacao')]);
+    $prefixo = $id . ':';
+    $operacoes = [];
+    foreach (array_column((array)$linhas, 'operacao') as $idOperacao) {
+        if (str_starts_with($idOperacao, $prefixo)) $operacoes[] = substr($idOperacao, strlen($prefixo));
+    }
+    return array_values(array_unique(array_filter($operacoes, 'modulo_distribuido_slug_operacao')));
+}
+
+/** Return the built-in state or HTML from a trusted project listener. */
+function modulo_distribuido_fallback($estado, array $contexto) {
+    gestor_incluir_biblioteca('hooks');
+    $resultado = hook_apply_filters('modulo-distribuido', 'fallback.renderizar', $estado, $contexto);
+    if (is_array($resultado) && is_string($resultado['html'] ?? null)) {
+        http_response_code($estado === 'sem-permissao' ? 403 : 503);
+        header('Cache-Control: no-store');
+        echo $resultado['html'];
+        exit;
+    }
+    return in_array($resultado, ['login', 'sem-permissao', 'indisponivel'], true) ? $resultado : $estado;
+}
+
+function modulo_distribuido_fallback_exibir($estado, $delegado = false) {
+    if ($estado === 'indisponivel') modulo_distribuido_indisponivel($delegado);
+    http_response_code(403);
+    header('Cache-Control: no-store');
+    echo modulo_distribuido_shell('sem-permissao');
+    exit;
+}
+
 /**
  * REQ-315: what the iframe shows, decided by the central: its sign-in, the module or the account portal.
  * Runs inside the iframe, so no answer of it ever touches the parent window.
@@ -441,34 +493,50 @@ function modulo_distribuido_frame_url(array $rota, $consulta = '') {
 function modulo_distribuido_frame(array $rota, array $opcoes = []) {
     $slug = $rota[0] ?? '';
     modulo_distribuido_cabecalhos_frame();
+    header('Cache-Control: no-store');
     if (!in_array($slug, modulo_distribuido_modulos_locais(), true)) { http_response_code(404); exit; }
+    $operador = modulo_distribuido_operador_local();
+    $perfil = $operador['perfil'] ?? null;
+    $delegado = $perfil !== 'administradores';
+    $id = modulo_distribuido_menu_item($slug)['id'];
+    if (!$operador || ($delegado && !in_array($id, modulo_distribuido_perfil_modulos($perfil), true))) { http_response_code(403); exit; }
     $config = modulo_distribuido_canal_distribuido([], ['slug' => $slug] + $opcoes);
-    $token = modulo_distribuido_token_sessao('modulo-distribuido-token', $slug);
-    $guarda = modulo_distribuido_guardiao($config, ['token' => $token]);
-    if (($guarda['resposta']['status'] ?? '') === 'error') modulo_distribuido_indisponivel();
     $consulta = modulo_distribuido_consulta_canonica($_GET);
     $caminho = implode('/', $rota) . '/';
+    $contexto = ['modulo' => $slug, 'perfil' => $perfil, 'operador_local' => $operador, 'delegado' => $delegado];
+    $token = $delegado ? '' : modulo_distribuido_token_sessao('modulo-distribuido-token', $slug);
+    $guarda = $delegado ? ['estado' => 'iframe'] : modulo_distribuido_guardiao($config, ['token' => $token]);
+    if (($guarda['resposta']['status'] ?? '') === 'error') {
+        modulo_distribuido_frame_fallback('indisponivel', $contexto + ['motivo' => 'conexao'], $config, $caminho, $consulta);
+    }
     if ($guarda['estado'] === 'login') {
-        $url = modulo_distribuido_login_url($config, $caminho . ($consulta !== '' ? '?' . $consulta : ''), true);
-        if (!$url) modulo_distribuido_indisponivel();
-        gestor_redirecionar($url, '', true);
+        modulo_distribuido_frame_fallback('login', $contexto + ['motivo' => 'sessao'], $config, $caminho, $consulta);
     }
     $base = ['modulo' => $slug, 'app_id' => modulo_distribuido_config_get('modulo-distribuido.app-id'), 'token' => $token,
         'linguagem' => (string)($GLOBALS['_GESTOR']['linguagem-codigo'] ?? ''),
         'timestamp' => time(), 'nonce' => bin2hex(random_bytes(16))];
     $painel = $guarda['estado'] === 'iframe';
+    if ($delegado) $base += ['delegado' => true, 'operador_local' => $operador,
+        'operacoes_permitidas' => modulo_distribuido_operacoes_locais($perfil, $id)];
     $resposta = modulo_distribuido_enviar($painel ? $base + ['route' => $caminho, 'query' => $consulta] : $base,
         array_merge($config, ['acao' => $painel ? 'iframe-ticket' : 'portal-ticket']));
     $ticket = $resposta['data']['ticket'] ?? '';
     if (!preg_match('/^[a-f0-9]{64}$/D', (string)$ticket)) {
-        if ($painel) modulo_distribuido_indisponivel();
-        // A central without the portal still gets its message shown here, inside the iframe.
-        http_response_code(403);
-        echo modulo_distribuido_shell('sem-permissao');
-        exit;
+        modulo_distribuido_frame_fallback($painel ? 'indisponivel' : 'sem-permissao',
+            $contexto + ['motivo' => $painel ? 'ticket' : 'permissao'], $config, $caminho, $consulta);
     }
     gestor_redirecionar(rtrim($config['central-url'], '/') . ($painel ? '/_distributed/embed/?' : '/_distributed/portal/?')
         . http_build_query(['ticket' => $ticket, 'app_id' => $base['app_id'], 'modulo' => $slug]), '', true);
+}
+
+function modulo_distribuido_frame_fallback($estado, array $contexto, array $config, $caminho, $consulta) {
+    $estado = modulo_distribuido_fallback($estado, $contexto);
+    if ($estado === 'login') {
+        $url = modulo_distribuido_login_url($config, $caminho . ($consulta !== '' ? '?' . $consulta : ''), true);
+        if ($url) gestor_redirecionar($url, '', true);
+        $estado = 'indisponivel';
+    }
+    modulo_distribuido_fallback_exibir($estado, $contexto['delegado']);
 }
 
 /** Headers of a document shown in an iframe of `$ancestrais` and of nobody else. */
@@ -541,34 +609,59 @@ function modulo_distribuido_menu_item($slug) {
  * REQ-315: distributed modules this site lists, by the plan the central informed (`modulos`). The filter
  * `modulo-distribuido` / `menu.modulos` is the hook for other origins (e.g. `central-widget`).
  */
-function modulo_distribuido_modulos_menu($conta = null, $filtro = 'hook_apply_filters') {
+function modulo_distribuido_modulos_menu($conta = null, $filtro = 'hook_apply_filters', $perfil = null, $permissoes = null) {
     global $_GESTOR;
     $locais = modulo_distribuido_modulos_locais();
     if (!$locais || (string)modulo_distribuido_config_get('modulo-distribuido.app-id', '') === '') return [];
+    $perfil = $perfil ?? (gestor_usuario()['perfil_slug'] ?? null);
+    if (!is_string($perfil) || $perfil === '' || $perfil === 'anonimo') return [];
+    $permissoes = $permissoes ?? ($perfil === 'administradores' ? [] : modulo_distribuido_perfil_modulos($perfil));
     $conta = is_array($conta) ? $conta : modulo_distribuido_conta_local();
     $itens = [];
     foreach (array_unique(array_intersect($locais, (array)($conta['modulos'] ?? []))) as $slug) {
         $copia = modulo_distribuido_resolver_manifesto(($_GESTOR['modulos-path'] ?? '') . $slug . '/' . $slug . '.json');
         if (is_array($copia) && ($copia['scope'] ?? '') === 'distributed-execution' && ($copia['panel'] ?? true) === false) continue;
-        $itens[] = modulo_distribuido_menu_item($slug);
+        $item = modulo_distribuido_menu_item($slug);
+        if ($perfil === 'administradores' || in_array($item['id'], $permissoes, true)) $itens[] = $item;
     }
+    if ($filtro === 'hook_apply_filters') gestor_incluir_biblioteca('hooks');
     if (is_callable($filtro)) {
+        $autorizados = array_column($itens, null, 'id');
         $filtrados = call_user_func($filtro, 'modulo-distribuido', 'menu.modulos', $itens);
-        if (is_array($filtrados)) $itens = $filtrados;
+        if (is_array($filtrados)) {
+            $itens = array_values(array_filter($filtrados, static function ($item) use ($autorizados, $perfil) {
+                if (($item['origin'] ?? null) !== 'distributed') return $perfil === 'administradores';
+                $original = $autorizados[$item['id'] ?? ''] ?? null;
+                return $original && ($item['slug'] ?? null) === $original['slug'] && ($item['caminho'] ?? null) === $original['caminho'];
+            }));
+        }
+        $filtrados = call_user_func($filtro, 'modulo-distribuido', 'menu.filtrar', $itens, ['perfil' => $perfil]);
+        if (is_array($filtrados)) {
+            $ids = array_column($filtrados, 'id');
+            $itens = array_values(array_filter($itens, static fn ($item) => in_array($item['id'], $ids, true)));
+        }
     }
     return $itens;
 }
 
 /**
  * REQ-315: adds the distributed modules to the lists the side menu and the Dashboard already walk
- * through (modules, permissions, root pages and groups). Only the profiles that manage this site see
- * them (`$_CONFIG['modulo-distribuido']['menu-profiles']`): whether a panel opens is still decided by
- * the central, at every request.
+ * through (modules, permissions, root pages and groups).
  */
 function modulo_distribuido_injetar_menu($perfil, &$modulos, &$permissoes, &$paginas, &$grupos, $itens = null) {
-    $perfis = (array)modulo_distribuido_config_get('modulo-distribuido.menu-profiles', ['administradores']);
-    if (!is_string($perfil) || !in_array($perfil, $perfis, true)) return;
-    $itens = is_array($itens) ? $itens : modulo_distribuido_modulos_menu();
+    if (!is_string($perfil) || $perfil === '' || $perfil === 'anonimo') return;
+    $permitidos = array_column((array)$permissoes, 'modulo');
+    if (is_array($itens)) {
+        if ($perfil !== 'administradores') $itens = array_filter($itens, static fn ($item) => in_array($item['id'], $permitidos, true));
+    } else {
+        $itens = modulo_distribuido_modulos_menu(null, 'hook_apply_filters', $perfil, $permitidos);
+        if (is_array($modulos)) {
+            $modulos = array_values(array_filter($modulos, static function ($modulo) {
+                $id = $modulo['id'] ?? '';
+                return $id === '' || !modulo_distribuido_rota_distribuida([$id]);
+            }));
+        }
+    }
     if (!$itens) return;
     foreach (['modulos', 'permissoes', 'paginas', 'grupos'] as $lista) $$lista = is_array($$lista) ? $$lista : [];
     $idsGrupos = array_column($grupos, 'id');
@@ -612,11 +705,14 @@ function modulo_distribuido_shell($estado, $src = null, array $textosExtra = [])
          htmlspecialchars($textos['c2f-md-iframe-title'], ENT_QUOTES, 'UTF-8'), $componente['css'] ?? '', $html], (string)$shell);
 }
 
-function modulo_distribuido_indisponivel() {
+function modulo_distribuido_indisponivel($delegado = false) {
     http_response_code(503);
     header('Cache-Control: no-store');
     header('Cache-Control: no-store');
-    echo modulo_distribuido_shell('login', null, ['c2f-md-login-subtitle' => gestor_variaveis(['id' => 'c2f-md-unavailable'])]);
+    $mensagem = gestor_variaveis(['id' => 'c2f-md-unavailable']);
+    echo $delegado ? modulo_distribuido_shell('portal', null, ['c2f-md-portal-state' => '', 'c2f-md-portal-message' => htmlspecialchars($mensagem, ENT_QUOTES, 'UTF-8'),
+        'c2f-md-portal-modules' => '', 'c2f-md-portal-modules-hidden' => 'hidden', 'c2f-md-portal-url' => '', 'c2f-md-portal-link-hidden' => 'hidden'])
+        : modulo_distribuido_shell('login', null, ['c2f-md-login-subtitle' => $mensagem]);
     exit;
 }
 
@@ -733,6 +829,63 @@ function modulo_distribuido_cookie_contexto() {
     }
 }
 
+function modulo_distribuido_slug_operacao($operacao): bool {
+    return is_string($operacao) && preg_match('/^[a-z0-9_-]{1,128}$/D', $operacao) === 1;
+}
+
+/** Normalize the delegation only after the caller has authenticated the signed installation. */
+function modulo_distribuido_escopo_delegado(array $dados) {
+    $operador = $dados['operador_local'] ?? null;
+    $operacoes = $dados['operacoes_permitidas'] ?? null;
+    if (($dados['delegado'] ?? null) !== true || !is_array($operador)
+        || !is_int($operador['id'] ?? null) || $operador['id'] < 1
+        || !is_string($operador['email'] ?? null) || strlen($operador['email']) > 254
+        || ($operador['email'] !== '' && !filter_var($operador['email'], FILTER_VALIDATE_EMAIL))
+        || !modulo_distribuido_slug_operacao($operador['perfil'] ?? null)
+        || !is_array($operacoes) || !array_is_list($operacoes) || count($operacoes) > 256) return false;
+    foreach ($operacoes as $operacao) if (!modulo_distribuido_slug_operacao($operacao)) return false;
+    return ['delegado' => true, 'operador_local' => array_intersect_key($operador, array_flip(['id', 'email', 'perfil'])),
+        'operacoes_permitidas' => array_values(array_unique($operacoes))];
+}
+
+function modulo_distribuido_conta_delegada(array $dados, array $instalacao) {
+    $conta = modulo_distribuido_conta($dados['app_id'], true);
+    if (!$conta || $conta['estado'] === 'encerrado' || !in_array($dados['modulo'], $instalacao['modules'], true)
+        || !in_array($dados['modulo'], $conta['modulos'] ?? $instalacao['modules'], true)) return null;
+    return $conta;
+}
+
+/** A null result means the normal Gestor permission rules apply. */
+function modulo_distribuido_acesso_delegado($modulo, $operacao = false): ?bool {
+    $dados = modulo_distribuido_contexto();
+    if (($dados['delegado'] ?? false) !== true) return null;
+    return $modulo === $dados['modulo'] && ($operacao === false || in_array($operacao, $dados['operacoes_permitidas'], true));
+}
+
+/** Authorize the operation before dispatch. Multiplexed forms may declare their action via a hook. */
+function modulo_distribuido_operacao_requisicao(array $pagina, array $pedido, $metodo, $raiz) {
+    $modulo = (string)($pagina['modulo'] ?? '');
+    $opcaoPagina = $pagina['opcao'] ?? '';
+    $ajax = isset($pedido['ajax']);
+    $opcao = $pedido['opcao'] ?? $opcaoPagina;
+    if (!is_string($opcao) || ($opcao !== '' && !modulo_distribuido_slug_operacao($opcao))) return false;
+    if ($opcao !== '' && $opcaoPagina !== '' && $opcao !== $opcaoPagina) return false;
+    if ($ajax) {
+        $operacao = $pedido['ajaxOpcao'] ?? '';
+        if (!modulo_distribuido_slug_operacao($operacao) || str_starts_with($operacao, 'admin-topbar-')
+            || isset($pedido['ajaxWidgets'])) return false;
+        if ((!$raiz || $opcao !== $opcaoPagina) && $opcao !== '' && !modulo_distribuido_acesso_delegado($modulo, $opcao)) return false;
+        return $operacao;
+    }
+    if (in_array($metodo, ['GET', 'HEAD'], true)) return $raiz && !isset($pedido['opcao']) ? '' : $opcao;
+    if ($metodo !== 'POST' || $opcao === '' || !modulo_distribuido_acesso_delegado($modulo, $opcao)) return false;
+    if (in_array($opcao, ['adicionar', 'editar', 'status', 'excluir', 'clonar'], true)) return $opcao;
+    gestor_incluir_biblioteca('hooks');
+    $operacao = hook_apply_filters('modulo-distribuido', 'operacao.resolver', false,
+        ['modulo' => $modulo, 'opcao' => $opcao, 'metodo' => $metodo]);
+    return modulo_distribuido_slug_operacao($operacao) ? $operacao : false;
+}
+
 function modulo_distribuido_central_rota() {
     global $_GESTOR;
     $caminho = $_GESTOR['caminho'] ?? [];
@@ -742,12 +895,16 @@ function modulo_distribuido_central_rota() {
         if (!$instalacao) { http_response_code(403); exit; }
         $dados = modulo_distribuido_registro_consumir($_GET['ticket'] ?? '', 'iframe', $instalacao['secret']);
         if (!$dados || ($dados['app_id'] ?? '') !== $_GET['app_id'] || ($dados['modulo'] ?? '') !== $slug) { http_response_code(403); exit; }
-        gestor_incluir_biblioteca('oauth2');
-        gestor_incluir_biblioteca('autenticacao');
-        $permissao = modulo_distribuido_middleware_central($dados['token'], $slug);
-        if ($permissao['estado'] !== 'permitido' || $permissao['id_usuarios'] !== $dados['id_usuarios']) { http_response_code(403); exit; }
-        gestor_incluir_biblioteca('usuario');
-        usuario_gerar_token_autorizacao(['id_usuarios' => $dados['id_usuarios'], 'sessao' => true]);
+        if (($dados['delegado'] ?? false) === true) {
+            if (!modulo_distribuido_escopo_delegado($dados) || !modulo_distribuido_conta_delegada($dados, $instalacao)) { http_response_code(403); exit; }
+        } else {
+            gestor_incluir_biblioteca('oauth2');
+            gestor_incluir_biblioteca('autenticacao');
+            $permissao = modulo_distribuido_middleware_central($dados['token'], $slug);
+            if ($permissao['estado'] !== 'permitido' || $permissao['id_usuarios'] !== $dados['id_usuarios']) { http_response_code(403); exit; }
+            gestor_incluir_biblioteca('usuario');
+            usuario_gerar_token_autorizacao(['id_usuarios' => $dados['id_usuarios'], 'sessao' => true]);
+        }
         $id = bin2hex(random_bytes(32));
         $dados['expires_at'] = time() + 900;
         gestor_sessao_variavel('distributed-context-' . $id, $dados);
@@ -794,6 +951,17 @@ function modulo_distribuido_central_rota() {
         }
         $_GESTOR['distributed-frame'] = $dados;
         return;
+    }
+    if (($dados['delegado'] ?? false) === true) {
+        $rotaCsrf = $caminho === [SEGURANCA_CSRF_ROTA_TOKEN] && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET';
+        if ((!$rotaCsrf && ($caminho[0] ?? '') !== $dados['modulo']) || isset($_REQUEST['hotfix'])
+            || !modulo_distribuido_escopo_delegado($dados)) { http_response_code(403); exit; }
+        $conta = modulo_distribuido_conta_delegada($dados, $instalacao);
+        if (!$conta) {
+            if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' || isset($_REQUEST['ajax'])) { http_response_code(403); exit; }
+            gestor_redirecionar($instalacao['url'] . '/_distributed/frame/' . $dados['modulo'] . '/', '', true);
+        }
+        $_GESTOR['distributed-account'] = $conta;
     }
     $_GESTOR['distributed-context'] = $dados;
 }
@@ -918,13 +1086,20 @@ function modulo_distribuido_modulo_iniciar($slug) {
     $dados = $_GESTOR['distributed-context'] ?? null;
     if (!$dados) return false;
     $instalacao = modulo_distribuido_instalacao($dados['app_id'], $slug);
-    gestor_incluir_biblioteca('oauth2');
-    gestor_incluir_biblioteca('autenticacao');
-    $permissao = modulo_distribuido_middleware_central($dados['token'], $slug);
-    if (!$instalacao || $permissao['estado'] !== 'permitido' || $permissao['id_usuarios'] !== $dados['id_usuarios']) { http_response_code(403); exit; }
+    if (!$instalacao) { http_response_code(403); exit; }
+    $delegado = ($dados['delegado'] ?? false) === true;
+    if ($delegado) {
+        if (!modulo_distribuido_acesso_delegado($slug)) { http_response_code(403); exit; }
+        $conta = $_GESTOR['distributed-account'];
+    } else {
+        gestor_incluir_biblioteca('oauth2');
+        gestor_incluir_biblioteca('autenticacao');
+        $permissao = modulo_distribuido_middleware_central($dados['token'], $slug);
+        if ($permissao['estado'] !== 'permitido' || $permissao['id_usuarios'] !== $dados['id_usuarios']) { http_response_code(403); exit; }
+        $conta = modulo_distribuido_conta($dados['app_id']);
+    }
     // req-216: a closed account leaves the panel for the subscription screen; a suspended one sees,
     // but does not change.
-    $conta = modulo_distribuido_conta($dados['app_id']);
     if ($conta['estado'] === 'encerrado') {
         // REQ-315: the portal replaces the panel inside the iframe; only AJAX still gets the address.
         if (!empty($_GESTOR['ajax'])) modulo_distribuido_sair_para($conta['destino']);
@@ -933,8 +1108,10 @@ function modulo_distribuido_modulo_iniciar($slug) {
     $somenteLeitura = $conta['estado'] === 'suspenso';
     $_GESTOR['distributed-account'] = $conta;
     if ($somenteLeitura && modulo_distribuido_pedido_de_escrita()) {
+        if ($delegado) { http_response_code(403); exit; }
         modulo_distribuido_recusar_escrita($conta);
     }
+    if ($delegado && (empty($_GESTOR['distributed-delegated-operation']) || in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true))) $somenteLeitura = true;
     banco_distribuido_iniciar(['slug' => $slug, 'endpoint' => $instalacao['url'] . '/_api', 'peer' => $dados['app_id'],
         'secret' => $instalacao['secret'], 'tables' => $instalacao['tables'] ?? [], 'somente-leitura' => $somenteLeitura]);
     return true;

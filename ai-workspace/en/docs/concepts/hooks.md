@@ -149,6 +149,30 @@ They serve quotas, credits, auditing and usage metering without changing the cal
 | `admin-prompts-ia` | `padrao.update.where` | filter | WHERE clause |
 | `publisher-pages` | `listar.publisher-select` | filter | list of publishers in the selector |
 
+### User profiles and distributed modules
+
+Filters in the `usuarios-perfis` namespace receive the catalog rows and a context containing `acao` (`adicionar` or `editar`), `perfil` (the profile slug when available), and `linguagem`.
+
+| Filter | Row fields |
+| --- | --- |
+| `grupos.listar` | `id`, `nome` |
+| `modulos.listar` | `id`, `modulo_grupo_id`, `nome` |
+| `operacoes.listar` | `id`, `modulo_id`, `nome` |
+| `modulos.validar-gravacao` | `id` and, on edit, `nome` for the change history |
+| `operacoes.validar-gravacao` | `id`, `modulo_id` and, on edit, `nome` for the change history |
+
+Register the same virtual IDs for listing and save validation. Selections are stored in `usuarios_perfis_modulos` and `usuarios_perfis_modulos_operacoes`. For a distributed panel, use the ID returned by `modulo_distribuido_menu_item($slug)['id']` to avoid collisions with local modules. Virtual operation IDs use `<local-module-id>:<operation-slug>`. The signed ticket carries the operation slugs for the requested module.
+
+Filters in the `modulo-distribuido` namespace include:
+
+| Filter | Value and context |
+| --- | --- |
+| `menu.filtrar` | Authorized menu items and a context containing `perfil`. Return the items to keep. |
+| `fallback.renderizar` | A `login`, `sem-permissao`, or `indisponivel` state. The context contains `modulo`, `perfil`, `operador_local`, `delegado`, and `motivo`. Return a supported state or `['html' => $html]` to display project-supplied HTML. |
+| `operacao.resolver` | Defaults to `false`. Receives `modulo`, `opcao`, and `metodo` for delegated forms with several actions. Return the slug of the actual action or `false` to deny it. |
+
+Use `gestor_acesso($operacao, $modulo)` in controllers to apply the delegated scope to internal operations. The router checks the page option and the AJAX action before the controller runs. Forms with several commands can resolve the specific action using `operacao.resolver`.
+
 ### Libraries and core
 
 | Namespace | Event | Type | Filtered value / arguments |

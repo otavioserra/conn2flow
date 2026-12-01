@@ -94,23 +94,23 @@ final class ModuloDistribuidoMolduraReq315Test extends TestCase
     public function testMenuItemsComeFromTheCatalogAndTheAccountPlan(): void
     {
         global $_GESTOR, $_CONFIG;
-        $itens = modulo_distribuido_modulos_menu(['modulos' => ['products', 'orders', 'widgets', 'outro']], null);
+        $itens = modulo_distribuido_modulos_menu(['modulos' => ['products', 'orders', 'widgets', 'outro']], null, 'administradores');
         self::assertSame(['products', 'orders'], array_column($itens, 'id'));
         self::assertSame(['Produtos', 'loja', 'shopping-bag', 'images/p.webp'], [$itens[0]['nome'], $itens[0]['grupo'], $itens[0]['icone'], $itens[0]['cover']]);
         self::assertSame(['Pedidos', '', 'package', '', 'orders/'], [$itens[1]['nome'], $itens[1]['grupo'], $itens[1]['icone'], $itens[1]['cover'], $itens[1]['caminho']]);
         $_GESTOR['linguagem-codigo'] = 'en';
         self::assertSame('Products', modulo_distribuido_menu_item('products')['nome']);
         self::assertSame('Coupons (Conn2Flow)', modulo_distribuido_menu_item('coupons')['nome'], 'catálogo sem menu continua valendo');
-        self::assertSame(['orders'], array_column(modulo_distribuido_modulos_menu(['modulos' => ['orders']], null), 'id'), 'saiu do plano, saiu do menu');
+        self::assertSame(['orders'], array_column(modulo_distribuido_modulos_menu(['modulos' => ['orders']], null, 'administradores'), 'id'), 'saiu do plano, saiu do menu');
         $central = static fn ($m, $e, $i) => array_merge($i, [['id' => 'w', 'origin' => 'central-widget']]);
-        self::assertSame(['orders', 'w'], array_column(modulo_distribuido_modulos_menu(['modulos' => ['orders']], $central), 'id'));
+        self::assertSame(['orders', 'w'], array_column(modulo_distribuido_modulos_menu(['modulos' => ['orders']], $central, 'administradores'), 'id'));
         $_CONFIG['modulo-distribuido']['app-id'] = '';
         self::assertSame([], modulo_distribuido_modulos_menu(['modulos' => ['products']], null), 'o Central não lista módulos de outro site');
     }
 
     public function testInjectionFeedsMenuAndDashboardOnlyForManagingProfiles(): void
     {
-        $itens = modulo_distribuido_modulos_menu(['modulos' => ['products', 'coupons']], null);
+        $itens = modulo_distribuido_modulos_menu(['modulos' => ['products', 'coupons']], null, 'administradores');
         $listas = static fn () => [
             [['id' => 'coupons', 'nome' => 'Cupons locais'], ['id' => 'products', 'nome' => 'Cópia de execução']],
             [['modulo' => 'coupons']], [['modulo' => 'coupons', 'caminho' => 'coupons/']], [['id' => 'loja', 'nome' => 'Loja']]];
@@ -130,6 +130,56 @@ final class ModuloDistribuidoMolduraReq315Test extends TestCase
         $vazio = [null, null, null, null];
         modulo_distribuido_injetar_menu('administradores', $vazio[0], $vazio[1], $vazio[2], $vazio[3], $itens);
         self::assertCount(2, $vazio[0]);
+    }
+
+    public function testLocalMenuPermissionsAreIntersectedWithThePlan(): void
+    {
+        $plano = ['modulos' => ['products', 'orders', 'coupons']];
+        $permissoes = ['products', 'coupons', 'widgets'];
+        self::assertSame(['products'], array_column(modulo_distribuido_modulos_menu($plano, null, 'operadores', $permissoes), 'id'));
+        self::assertSame([], modulo_distribuido_modulos_menu($plano, null, 'consumidores', []));
+        $filtro = static function ($namespace, $evento, $itens, $contexto = []) {
+            if ($evento === 'menu.filtrar' && $contexto['perfil'] === 'operadores') return [modulo_distribuido_menu_item('orders')];
+            return $itens;
+        };
+        self::assertSame([], modulo_distribuido_modulos_menu($plano, $filtro, 'operadores', $permissoes));
+        $itens = modulo_distribuido_modulos_menu($plano, null, 'administradores');
+        $modulos = $paginas = $grupos = [];
+        $linhas = [['modulo' => 'distribuido-coupons']];
+        modulo_distribuido_injetar_menu('operadores', $modulos, $linhas, $paginas, $grupos, $itens);
+        self::assertSame(['distribuido-coupons'], array_column($modulos, 'id'));
+    }
+
+    public function testDelegatedScopeIsSignedAndCannotExceedTheInstallationPlan(): void
+    {
+        global $_CONFIG, $_GESTOR;
+        $pdo = new PDO('sqlite::memory:');
+        $pdo->exec('CREATE TABLE distributed_exchanges (id TEXT PRIMARY KEY, kind TEXT, payload TEXT, expires_at INTEGER, consumed INTEGER)');
+        $payload = ['app_id' => 'req315-app', 'modulo' => 'orders', 'timestamp' => time(), 'nonce' => bin2hex(random_bytes(16)),
+            'delegado' => true, 'operador_local' => ['id' => 7, 'email' => 'operator@example.com', 'perfil' => 'operadores'],
+            'operacoes_permitidas' => ['details', 'listar', 'details']];
+        $corpo = json_encode($payload);
+        $secret = 'test-secret';
+        $assinatura = modulo_distribuido_assinar($corpo, $secret);
+        self::assertFalse(modulo_distribuido_validar_envelope(str_replace('details', 'refund', $corpo), $assinatura, $secret, 'orders', $pdo));
+        $dados = modulo_distribuido_validar_envelope($corpo, $assinatura, $secret, 'orders', $pdo);
+        $escopo = modulo_distribuido_escopo_delegado($dados);
+        self::assertSame(['details', 'listar'], $escopo['operacoes_permitidas']);
+        $instalacao = ['modules' => ['orders', 'products']];
+        $_CONFIG['modulo-distribuido']['account-provider'] = static fn () => ['estado' => 'ativo', 'modulos' => ['orders']];
+        self::assertNull(modulo_distribuido_conta_delegada(['modulo' => 'products'] + $dados, $instalacao));
+        self::assertNotNull(modulo_distribuido_conta_delegada($dados, $instalacao));
+        $ticket = modulo_distribuido_registro_emitir('iframe', $escopo + $dados, $secret, 60, $pdo);
+        $_GESTOR['distributed-context'] = modulo_distribuido_registro_consumir($ticket, 'iframe', $secret, $pdo);
+        self::assertFalse(modulo_distribuido_registro_consumir($ticket, 'iframe', $secret, $pdo));
+        self::assertTrue(modulo_distribuido_acesso_delegado('orders', 'details'));
+        self::assertFalse(modulo_distribuido_acesso_delegado('orders', 'refund'));
+        self::assertFalse(modulo_distribuido_acesso_delegado('products'));
+        $pagina = ['modulo' => 'orders', 'opcao' => 'details'];
+        self::assertSame('details', modulo_distribuido_operacao_requisicao($pagina, [], 'GET', false));
+        self::assertSame('listar', modulo_distribuido_operacao_requisicao($pagina, ['ajax' => 'sim', 'ajaxOpcao' => 'listar'], 'POST', false));
+        self::assertFalse(modulo_distribuido_operacao_requisicao($pagina, ['opcao' => 'refund'], 'GET', false));
+        self::assertFalse(modulo_distribuido_escopo_delegado(['operacoes_permitidas' => ['details/invalida']] + $dados));
     }
 
     public function testMenuDashboardAndLoginCallTheInjectionAndTheSync(): void
@@ -273,6 +323,8 @@ final class ModuloDistribuidoMolduraReq315Test extends TestCase
             'sem permissão ou encerrado: portal' => ['sem-permissao', 'ok', 'https://central.example/_distributed/portal/?ticket='],
             'Central sem portal: mensagem local' => ['sem-permissao', 'antigo', 'SHELL:sem-permissao'],
             'Central fora do ar' => ['erro', '', 'INDISPONIVEL'],
+            'operador delegado tira ticket' => ['delegado', 'ok', 'https://central.example/_distributed/embed/?ticket='],
+            'operador sem conexão usa o fallback do projeto' => ['fallback', '', 'SERVICO LOCAL'],
         ];
     }
 
@@ -280,7 +332,18 @@ final class ModuloDistribuidoMolduraReq315Test extends TestCase
     public function testFrameDecidesInsideTheIframe(string $estado, string $ticket, string $esperado): void
     {
         $script = $this->raiz . 'frame.php';
+        $perfil = in_array($estado, ['delegado', 'fallback'], true) ? 'operadores' : 'administradores';
         file_put_contents($script, '<?php
+            function gestor_permissao_token() { return true; }
+            function gestor_usuario() { return ["id_usuarios" => 3, "perfil_slug" => ' . var_export($perfil, true) . ']; }
+            function gestor_perfil_permissao_sql($usuario, $coluna = "modulo") { return ""; }
+            function banco_escape_field($id) { return $id; }
+            function banco_select($dados) { return $dados["tabela"] === "usuarios_perfis_modulos" ? [["modulo" => "products"]] : [["operacao" => "products:editar"], ["operacao" => "orders:excluir"]]; }
+            function gestor_incluir_biblioteca($id) {}
+            function hook_apply_filters($ns, $event, $value, ...$args) {
+                if (' . var_export($estado, true) . ' === "fallback" && $event === "fallback.renderizar" && ($args[0]["perfil"] ?? "") === "operadores") return ["html" => "SERVICO LOCAL"];
+                return $value;
+            }
             function gestor_sessao_variavel($k, $v = null) { static $s = []; if (func_num_args() > 1) $s[$k] = $v; return $s[$k] ?? null; }
             function gestor_redirecionar($u, $q = "", $e = false) { echo ($e ? "" : "LOCAL:") . $u; exit; }
             function gestor_variaveis($p) { return $p["id"]; }
@@ -288,7 +351,12 @@ final class ModuloDistribuidoMolduraReq315Test extends TestCase
             $_CONFIG["modulo-distribuido"] = ["app-id" => "req315-app", "secret" => "s", "url" => "https://cliente.example/", "central-url" => "https://central.example/", "confirmacao-origem" => false];
             $_GESTOR = ["ROOT_PATH" => ' . var_export($this->raiz, true) . ', "modulos-path" => ' . var_export($this->raiz . 'modulos/', true) . ', "url-raiz" => "/", "linguagem-codigo" => "pt-br"];
             require ' . var_export(CONN2FLOW_GESTOR_ROOT . '/bibliotecas/modulo-distribuido.php', true) . ';
-            modulo_distribuido_frame(["products"], ["transporte" => function ($url) {
+            modulo_distribuido_frame(["products"], ["transporte" => function ($url, $corpo, $headers) {
+                if (' . var_export($estado, true) . ' === "delegado") {
+                    $dados = json_decode($corpo, true);
+                    if (!str_ends_with($url, "/iframe-ticket") || ($dados["delegado"] ?? null) !== true || $dados["token"] !== ""
+                        || $dados["operacoes_permitidas"] !== ["editar"] || !in_array("X-C2F-Signature: " . modulo_distribuido_assinar($corpo, "s"), $headers, true)) throw new RuntimeException("invalid delegated ticket");
+                }
                 if (' . var_export($estado, true) . ' === "erro") return false;
                 if (strpos($url, "permissao")) return json_encode(["status" => "success", "data" => ["estado" => ' . var_export($estado, true) . ']]);
                 return ' . var_export($ticket, true) . ' === "ok" ? json_encode(["status" => "success", "data" => ["ticket" => str_repeat("a", 64)]]) : json_encode(["status" => "error"]);

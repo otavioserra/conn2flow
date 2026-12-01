@@ -98,21 +98,28 @@ function api_module_central_handle(array $rota) {
 			break;
 		case 'iframe-ticket':
 			if (!$instalacao) api_response_error('distributed-installation-invalid', 403);
-			gestor_incluir_biblioteca('oauth2');
-			gestor_incluir_biblioteca('autenticacao');
-			$permissao = modulo_distribuido_middleware_central($payload['token'] ?? '', $slug);
 			$route = $payload['route'] ?? '';
-			if ($permissao['estado'] !== 'permitido' || !is_string($route)
+			if (!is_string($route)
 				|| !preg_match('~^' . preg_quote($slug, '~') . '/[a-zA-Z0-9_/-]*$~D', $route)
 				|| strpos($route, '//') !== false) api_response_error('distributed-route-denied', 403);
+			if (($payload['delegado'] ?? false) !== false) {
+				$escopo = modulo_distribuido_escopo_delegado($payload);
+				if (!$escopo || !modulo_distribuido_conta_delegada($payload, $instalacao)) api_response_error('distributed-route-denied', 403);
+			} else {
+				gestor_incluir_biblioteca('oauth2');
+				gestor_incluir_biblioteca('autenticacao');
+				$permissao = modulo_distribuido_middleware_central($payload['token'] ?? '', $slug);
+				if ($permissao['estado'] !== 'permitido') api_response_error('distributed-route-denied', 403);
+				$escopo = ['id_usuarios' => $permissao['id_usuarios'], 'token' => $payload['token']];
+			}
 			// req-215: os parâmetros do endereço seguem para o iframe, reconstruídos aqui e não copiados.
 			$query = '';
 			if (is_string($payload['query'] ?? null) && $payload['query'] !== '') {
 				parse_str($payload['query'], $parametros);
 				$query = modulo_distribuido_consulta_canonica($parametros);
 			}
-			$ticket = modulo_distribuido_registro_emitir('iframe', ['id_usuarios' => $permissao['id_usuarios'],
-				'app_id' => $payload['app_id'], 'modulo' => $slug, 'route' => $route, 'query' => $query, 'token' => $payload['token'], 'linguagem' => (string)($payload['linguagem'] ?? '')], $secret, 60);
+			$ticket = modulo_distribuido_registro_emitir('iframe', $escopo + [
+				'app_id' => $payload['app_id'], 'modulo' => $slug, 'route' => $route, 'query' => $query, 'linguagem' => (string)($payload['linguagem'] ?? '')], $secret, 60);
 			api_response_success(['ticket' => $ticket]);
 			break;
 		case 'portal-ticket':

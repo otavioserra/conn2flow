@@ -1,5 +1,17 @@
 # Validation Checklist
 
+## BATCH-325 — REQ-316
+
+- [x] CA-1. Filtros de catálogo e validação com persistência de módulo e operação virtuais em SQLite. A inclusão sem listeners mantém os IDs físicos.
+- [x] CA-2. Interseção do plano com RBAC local e cobertura de administrador, perfil customizado, consumidor e colisão de ID.
+- [x] CA-3. Escopo assinado, consumo único do ticket, módulo fora do plano recusado e operações limitadas ao escopo.
+- [x] CA-4. Fallback interceptado pelo projeto dentro do iframe.
+- [x] CA-5. PHPUnit em duas execuções, Vitest 746/746 e commit seletivo.
+- [ ] Revisão do Macro-Arquiteto.
+- [ ] Homologação humana.
+
+Detalhes em [BATCH-325](../implementation/BATCH-325.md).
+
 ## BATCH-324 — REQ-315
 
 - [x] CA-1. Login e TOTP no iframe, janela pai no cliente (1280 e 390 px).

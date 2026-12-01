@@ -1642,6 +1642,7 @@ function gestor_cookie_verificacao($exigirSessao = false){
 
 function gestor_permissao_token(){
 	global $_GESTOR;
+	if(($_GESTOR['distributed-context']['delegado'] ?? false) === true) return true;
 
 	// ===== Idempotência por requisição (req-047 / BATCH-085 §1).
 	// Memoiza o resultado para não revalidar/renovar o JWT mais de uma vez no mesmo request.
@@ -1904,8 +1905,9 @@ function gestor_permissao_fingerprint(){
 function gestor_permissao_modulo($alertar = true, $modulo_forcado = false){
 	global $_GESTOR;
 	
-	$usuario = gestor_usuario();
 	$modulo = $modulo_forcado ?: ($_GESTOR['modulo'] ?? '');
+	if(($_GESTOR['distributed-context']['delegado'] ?? false) === true) return modulo_distribuido_acesso_delegado($modulo);
+	$usuario = gestor_usuario();
 	
 	if(!existe($modulo)){
 		return true;
@@ -2197,6 +2199,12 @@ function gestor_permissao_rota_inicial(){
 
 function gestor_usuario(){
 	global $_GESTOR;
+	if(($_GESTOR['distributed-context']['delegado'] ?? false) === true){
+		$operador = $_GESTOR['distributed-context']['operador_local'];
+		return ['id_usuarios' => '0', 'id_usuarios_perfis' => '0', 'id_hosts' => '', 'gestor' => '', 'gestor_perfil' => '',
+			'id' => '_distribuido', 'usuario' => '_distribuido', 'nome' => $operador['email'], 'email' => $operador['email'],
+			'perfil_nome' => '', 'perfil_slug' => '', 'operador_local' => $operador];
+	}
 	
 	if(isset($_GESTOR['usuario-id'])){
 		if(!isset($_GESTOR['usuario'])){
@@ -2269,6 +2277,9 @@ function gestor_usuario_perfil(){
 
 function gestor_acesso($operacao = false,$modulo = false,$usuario = false){
 	global $_GESTOR;
+	if(($_GESTOR['distributed-context']['delegado'] ?? false) === true){
+		return modulo_distribuido_acesso_delegado($modulo ?: ($_GESTOR['modulo'] ?? ''), $operacao);
+	}
 	
 	// ===== Parâmetros
 	
@@ -3147,6 +3158,23 @@ function gestor_roteador(){
 	// ===== REQ-315: módulo distribuído abre na moldura deste site, com o layout e a sessão daqui.
 	if(!empty($_GESTOR['distributed-shell'])) $paginas = modulo_distribuido_pagina_moldura();
 
+	if(($_GESTOR['distributed-context']['delegado'] ?? false) === true){
+		$paginaDelegada = $paginas[0] ?? [];
+		$moduloDelegado = $paginaDelegada['modulo'] ?? '';
+		$metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+		if(!modulo_distribuido_acesso_delegado($moduloDelegado) || !empty($paginaDelegada['plugin'])
+			|| !in_array($metodo, ['GET', 'HEAD', 'POST'], true)){
+			http_response_code(403);
+			exit;
+		}
+		$operacao = modulo_distribuido_operacao_requisicao($paginaDelegada, $_REQUEST, $metodo, $caminho === $moduloDelegado.'/');
+		if($operacao === false || ($operacao !== '' && !modulo_distribuido_acesso_delegado($moduloDelegado, $operacao))){
+			http_response_code(403);
+			exit;
+		}
+		$_GESTOR['distributed-delegated-operation'] = $operacao;
+	}
+
 	// ===== Verificar se a página existe. Se sim, montar a página, executar módulo se houver e imprimir. Senão gerar erro 404 ou redirecionar para página 404.
 
 	if(isset($paginas)){
@@ -3845,8 +3873,8 @@ function gestor_start(){
 	modulo_distribuido_cookie_contexto();
 	gestor_sessao_iniciar();
 	gestor_incluir_biblioteca('modulo-distribuido');
-	modulo_distribuido_central_rota();
 	gestor_incluir_biblioteca('seguranca');
+	modulo_distribuido_central_rota();
 	if(!seguranca_csrf_requisicao_validar()){
 		gestor_csrf_resposta_invalida();
 	}

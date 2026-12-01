@@ -13,6 +13,7 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 
 | Batch | Status | Escopo | Alvo de validação | Observações |
 | --- | --- | --- | --- | --- |
+| BATCH-325 | implemented-pending-review | Hooks de perfis, RBAC local, escopo delegado e fallback (REQ-316) | [BATCH-325.md](BATCH-325.md) | PHPUnit e Vitest no Core. Revisão do Macro-Arquiteto pendente. |
 | BATCH-324 | implemented-pending-homologation | Moldura universal, login e portal no iframe, menu e Dashboard dos módulos distribuídos (REQ-315) | [BATCH-324.md](BATCH-324.md) | PHPUnit 2.168 (LF), Vitest 746, navegador 57/57 no Lab. Revisão pendente. |
 | BATCH-323 | implemented-pending-homologation | Pipeline do Core com transporte SSH, Docker ativo ou API, `--target` e `--build-only` (REQ-314) | [BATCH-323.md](BATCH-323.md) | PHPUnit 2.147 verde (LF). Pipelines SSH completos nos dois alvos. API em dry-run na primeira rodada. |
 | BATCH-322 | implemented-pending-homologation | Editbar sem dupla compensação e herança transitiva de layouts Tailwind (REQ-313) | [BATCH-322.md](BATCH-322.md) | 746 testes Vitest, 59 PHPUnit, 214 bundles administrativos e Chrome isolado. Ambos os alvos atualizados. |

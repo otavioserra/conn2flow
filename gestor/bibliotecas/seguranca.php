@@ -432,6 +432,9 @@ function seguranca_csrf_requisicao_validar(){
 
     $metodo = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
     if(!in_array($metodo, Array('POST', 'PUT', 'PATCH', 'DELETE'), true)) return true;
+    if(($_GESTOR['distributed-context']['delegado'] ?? false) === true){
+        return gestor_csrf_validar(seguranca_csrf_token_requisicao());
+    }
     if(seguranca_csrf_rota_isenta($_GESTOR['caminho'] ?? Array())) return true;
     if(seguranca_csrf_atualizador_transicao_isento($_GESTOR['caminho'] ?? Array(), $_GESTOR['versao'] ?? '')) return true;
     if(seguranca_csrf_atualizador_status_isento($_GESTOR['caminho'] ?? Array(), $_REQUEST)) return true;

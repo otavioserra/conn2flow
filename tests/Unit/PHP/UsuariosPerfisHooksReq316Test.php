@@ -1,0 +1,86 @@
+<?php
+declare(strict_types=1);
+
+use PHPUnit\Framework\TestCase;
+
+final class UsuariosPerfisHooksReq316Test extends TestCase
+{
+    public function testTheAddFlowPersistsVirtualPermissionsOnlyWhenTheHooksAuthorizeThem(): void
+    {
+        $script = tempnam(sys_get_temp_dir(), 'c2f-perfis-');
+        $programa = <<<'PHP'
+<?php
+$gestor = $argv[1];
+require $gestor . '/bibliotecas/hooks.php';
+$db = new PDO('sqlite::memory:');
+$db->exec('CREATE TABLE usuarios_perfis_modulos (perfil TEXT, modulo TEXT)');
+$db->exec('CREATE TABLE usuarios_perfis_modulos_operacoes (perfil TEXT, operacao TEXT)');
+$_GESTOR = ['linguagem-codigo' => 'pt-br', 'modulo' => 'usuarios-perfis', 'opcao' => 'adicionar', 'adicionar-banco' => true];
+$_REQUEST = ['nome' => 'operadores', 'padrao' => '', 'modulo-1' => 'virtual', 'modulo-2' => 'fisico', 'modulo-3' => 'forjado',
+    'operacao-1' => 'virtual:editar', 'operacao-2' => 'forjada'];
+function gestor_incluir_biblioteca($id) {}
+function gestor_usuario() { return []; }
+function gestor_variaveis($opcoes) { return ''; }
+function interface_validacao_campos_obrigatorios($opcoes) {}
+function banco_escape_field($valor) { return $valor; }
+function banco_identificador($opcoes) { return $opcoes['id']; }
+function banco_update_campo(...$args) {}
+function banco_update_executar(...$args) {}
+function banco_campos_virgulas($campos) { return implode(',', $campos); }
+function banco_select($opcoes) { return []; }
+function banco_select_name($campos, $tabela, $filtro) { return $tabela === 'modulos' ? [['id' => 'fisico']] : []; }
+function gestor_sessao_variavel($chave) { return 4; }
+function banco_insert_name_campo($chave, $valor) { $GLOBALS['campos'][] = [$chave, $valor]; }
+function banco_insert_name_campos() { $campos = $GLOBALS['campos']; $GLOBALS['campos'] = []; return $campos; }
+function banco_insert_name($dados, $tabela) {
+    if (!in_array($tabela, ['usuarios_perfis_modulos', 'usuarios_perfis_modulos_operacoes'], true)) return;
+    $GLOBALS['db']->prepare("INSERT INTO $tabela VALUES (?, ?)")->execute(array_column($dados, 1));
+}
+function gestor_redirecionar($url) {
+    global $db;
+    echo json_encode([$db->query('SELECT * FROM usuarios_perfis_modulos ORDER BY modulo')->fetchAll(PDO::FETCH_NUM),
+        $db->query('SELECT * FROM usuarios_perfis_modulos_operacoes')->fetchAll(PDO::FETCH_NUM)]);
+    exit;
+}
+if ($argv[2] === 'hooks') {
+    $manager = HookManager::getInstance();
+    $loaded = $filters = [];
+    foreach (['grupos.listar' => ['id' => 'externos', 'nome' => 'Externos'],
+        'modulos.listar' => ['id' => 'virtual', 'modulo_grupo_id' => 'externos', 'nome' => 'Virtual'],
+        'modulos.validar-gravacao' => ['id' => 'virtual'],
+        'operacoes.listar' => ['id' => 'virtual:editar', 'modulo_id' => 'virtual', 'nome' => 'Editar'],
+        'operacoes.validar-gravacao' => ['id' => 'virtual:editar', 'modulo_id' => 'virtual']] as $evento => $linha) {
+        $loaded['usuarios-perfis'][$evento] = true;
+        $loaded['*'][$evento] = true;
+        $filters['usuarios-perfis'][$evento][] = ['callback' => static function ($linhas, $contexto) use ($linha) {
+            if ($contexto['acao'] !== 'adicionar' || $contexto['linguagem'] !== 'pt-br') return $linhas;
+            return [...$linhas, $linha];
+        }, 'prioridade' => 10];
+    }
+    (new ReflectionProperty(HookManager::class, 'loaded'))->setValue($manager, $loaded);
+    (new ReflectionProperty(HookManager::class, 'filters'))->setValue($manager, $filters);
+}
+// The regular controller dispatch ends in a redirect. Call its add handler with the test session.
+$arquivo = file_get_contents($gestor . '/modulos/usuarios-perfis/usuarios-perfis.php');
+$arquivo = str_replace('__DIR__', var_export($gestor . '/modulos/usuarios-perfis', true), $arquivo);
+eval('?>' . str_replace('usuarios_perfis_start();', '', $arquivo));
+if ($argv[2] === 'hooks') {
+    foreach (['grupos.listar' => 'externos', 'modulos.listar' => 'virtual', 'operacoes.listar' => 'virtual:editar'] as $evento => $id) {
+        if (array_column(usuarios_perfis_filtrar_catalogo($evento, [], 'adicionar'), 'id') !== [$id]) exit(2);
+    }
+}
+usuarios_perfis_adicionar();
+PHP;
+        try {
+            file_put_contents($script, $programa);
+            $comando = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($script) . ' ' . escapeshellarg(CONN2FLOW_GESTOR_ROOT);
+            $semHooks = shell_exec($comando . ' sem-hooks 2>&1');
+            $comHooks = shell_exec($comando . ' hooks 2>&1');
+            self::assertSame([[['operadores', 'fisico']], []], json_decode((string)$semHooks, true), (string)$semHooks);
+            self::assertSame([[['operadores', 'fisico'], ['operadores', 'virtual']], [['operadores', 'virtual:editar']]],
+                json_decode((string)$comHooks, true), (string)$comHooks);
+        } finally {
+            unlink($script);
+        }
+    }
+}

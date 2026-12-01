@@ -5,6 +5,16 @@ global $_GESTOR;
 $_GESTOR['modulo-id']							=	'usuarios-perfis';
 $_GESTOR['modulo#'.$_GESTOR['modulo-id']] = json_decode(file_get_contents(__DIR__ . '/usuarios-perfis.json'), true);
 
+function usuarios_perfis_filtrar_catalogo($evento, $linhas, $acao, $perfil = null){
+	global $_GESTOR;
+	gestor_incluir_biblioteca('hooks');
+	return hook_apply_filters('usuarios-perfis', $evento, $linhas ?: [], [
+		'acao' => $acao,
+		'perfil' => $perfil,
+		'linguagem' => $_GESTOR['linguagem-codigo'],
+	]);
+}
+
 function usuarios_perfis_pagina_inicial($caminho){
 	global $_GESTOR;
 	if(!is_scalar($caminho)) return null;
@@ -185,6 +195,7 @@ function usuarios_perfis_adicionar(){
 		(
 			banco_campos_virgulas(Array(
 				'id',
+				'modulo_id',
 			))
 			,
 			"modulos_operacoes",
@@ -192,6 +203,9 @@ function usuarios_perfis_adicionar(){
 			." AND language='".$_GESTOR['linguagem-codigo']."'"
 		);
 		
+		$modulos = usuarios_perfis_filtrar_catalogo('modulos.validar-gravacao', $modulos, 'adicionar', $id);
+		$modulos_operacoes = usuarios_perfis_filtrar_catalogo('operacoes.validar-gravacao', $modulos_operacoes, 'adicionar', $id);
+
 		// ===== Módulos
 		
 		$totalModulos = (int)gestor_sessao_variavel($_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-'.'total-modulos');
@@ -238,7 +252,7 @@ function usuarios_perfis_adicionar(){
 		$count = 1;
 		
 		for($i=1;$i<$totalModulosOperacoes;$i++){
-			if($_REQUEST['operacao-'.$count]){
+			if(!empty($_REQUEST['operacao-'.$count])){
 				// ===== Procurar a operação referido.
 				
 				$encontrou = false;
@@ -346,6 +360,10 @@ function usuarios_perfis_adicionar(){
 		." ORDER BY nome ASC"
 	);
 	
+	$modulos_grupos = usuarios_perfis_filtrar_catalogo('grupos.listar', $modulos_grupos, 'adicionar');
+	$modulos = usuarios_perfis_filtrar_catalogo('modulos.listar', $modulos, 'adicionar');
+	$modulos_operacoes = usuarios_perfis_filtrar_catalogo('operacoes.listar', $modulos_operacoes, 'adicionar');
+
 	// ===== Caso encontre, monte o html com todos os módulos em seus grupos
 	
 	if($modulos_grupos){
@@ -628,6 +646,9 @@ function usuarios_perfis_editar(){
 			." AND language='".$_GESTOR['linguagem-codigo']."'"
 		);
 		
+		$modulos = usuarios_perfis_filtrar_catalogo('modulos.validar-gravacao', $modulos, 'editar', $id);
+		$modulos_operacoes = usuarios_perfis_filtrar_catalogo('operacoes.validar-gravacao', $modulos_operacoes, 'editar', $id);
+
 		// ===== Varrer todos os inputs enviados
 		
 		$numModulos = (int)gestor_sessao_variavel($_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'#'.$id.'#'.'total-modulos');
@@ -712,7 +733,7 @@ function usuarios_perfis_editar(){
 				(
 					"usuarios_perfis_modulos",
 					"WHERE perfil='".$id."'"
-					." AND modulo='".$upm['modulo']."'"
+					." AND modulo='".banco_escape_field($upm['modulo'])."'"
 				);
 				
 				$alterouModulos = true;
@@ -723,7 +744,7 @@ function usuarios_perfis_editar(){
 		// ===== Operações
 		
 		for($i=1;$i<$numModulosOperacoes;$i++){
-			if($_REQUEST['operacao-'.$i]){
+			if(!empty($_REQUEST['operacao-'.$i])){
 				// ===== Procurar a operação referida e marcar como ativo.
 				
 				$encontrou = false;
@@ -788,7 +809,7 @@ function usuarios_perfis_editar(){
 				(
 					"usuarios_perfis_modulos_operacoes",
 					"WHERE perfil='".$id."'"
-					." AND operacao='".$upmo['operacao']."'"
+					." AND operacao='".banco_escape_field($upmo['operacao'])."'"
 				);
 				
 				$alterouModulosOperacoes = true;
@@ -1201,6 +1222,10 @@ function usuarios_perfis_editar(){
 		
 		// ===== Caso encontre, monte o html com todos os módulos em seus grupos
 		
+		$modulos_grupos = usuarios_perfis_filtrar_catalogo('grupos.listar', $modulos_grupos, 'editar', $id);
+		$modulos = usuarios_perfis_filtrar_catalogo('modulos.listar', $modulos, 'editar', $id);
+		$modulos_operacoes = usuarios_perfis_filtrar_catalogo('operacoes.listar', $modulos_operacoes, 'editar', $id);
+
 		if($modulos_grupos){
 			$count = 1;
 			$count_operacoes = 1;
