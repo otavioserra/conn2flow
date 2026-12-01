@@ -2289,6 +2289,9 @@ function perfil_usuario_signin(){
 
 	$provedores = Array();
 
+	// REQ-315: o provedor social recusa abrir dentro de iframe e volta por um endereço fixo fora do contexto.
+	if(!empty($_GESTOR['distributed-frame'])){ $googleAtivo = false; $metaAtivo = false; }
+
 	if($googleAtivo){
 		$provedores['google'] = Array('G',gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'login-with-google')));
 	}

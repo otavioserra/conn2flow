@@ -646,6 +646,76 @@
         "type": "string"
     },
     {
+        "id": "c2f-md-portal-title",
+        "value": "Sua conta Conn2Flow",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-portal-modules-label",
+        "value": "Módulos do plano:",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-portal-action",
+        "value": "Minha assinatura",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-portal-state-ativo",
+        "value": "Conta ativa",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-portal-state-carencia",
+        "value": "Pagamento pendente",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-portal-state-suspenso",
+        "value": "Conta suspensa",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-portal-state-encerrado",
+        "value": "Conta encerrada",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-portal-noaccess",
+        "value": "Este módulo não está incluído no seu plano ou no seu perfil. Veja as opções de plano na sua assinatura.",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-portal-closed",
+        "value": "Sua assinatura foi encerrada. Reative o plano para voltar a usar este módulo.",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-cookies-title",
+        "value": "Seu navegador bloqueou o acesso",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-cookies-message",
+        "value": "Permita o acesso para continuar aqui ou entre em uma nova aba e volte a esta página.",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-cookies-allow",
+        "value": "Permitir acesso",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-cookies-tab",
+        "value": "Entrar em nova aba",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-menu-group",
+        "value": "Módulos Conn2Flow",
+        "type": "string"
+    },
+    {
         "id": "c2f-md-login-title",
         "value": "Ativar acesso",
         "type": "string"

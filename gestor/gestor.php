@@ -361,6 +361,11 @@ function gestor_pagina_menu($params = false){
 			"WHERE language='".$_GESTOR['linguagem-codigo']."' ORDER BY CASE WHEN ordemMenu IS NULL THEN 1 ELSE 0 END, ordemMenu ASC, nome ASC"
 	));
 	
+	// ===== REQ-315: módulos distribuídos do plano (só em site de cliente).
+
+	gestor_incluir_biblioteca('modulo-distribuido');
+	modulo_distribuido_injetar_menu($menuPerfilId, $modulos, $usuarios_perfis_modulos, $paginas, $modulos_grupos);
+
 	// ===== Verifica se o usuário é admin do host para mostrar no menu o Host Configurações ou não.
 	
 	$host_verificacao = gestor_sessao_variavel('host-verificacao-'.$_GESTOR['usuario-id']);
@@ -452,7 +457,8 @@ function gestor_pagina_menu($params = false){
 		// não existe em Tailwind, onde o realce precisa vir de utilities.
 		$menuClasseAtiva = $menuTailwind ? ' bg-slate-800 text-white' : ' active';
 
-		$menuItemAtual = (isset($_GESTOR['modulo-id']) && $modulo['id'] == $_GESTOR['modulo-id']);
+		$menuItemAtual = (isset($_GESTOR['modulo-id']) && $modulo['id'] == $_GESTOR['modulo-id'])
+			|| $modulo['id'] === ($_GESTOR['distributed-menu-ativo'] ?? null);
 
 		$cel_aux = modelo_var_troca($cel_aux,"#class#",($menuItemAtual ? $menuClasseAtiva : ''));
 
@@ -1323,7 +1329,7 @@ function gestor_pagina_ultimas_operacoes(){
  * (gestor_dashboard_toolbar) usem exatamente o mesmo gate.
  */
 function gestor_dashboard_toolbar_ativo(){
-	if (!empty($GLOBALS['_GESTOR']['distributed-context'])) return false;
+	if (!empty($GLOBALS['_GESTOR']['distributed-context']) || !empty($GLOBALS['_GESTOR']['distributed-frame'])) return false;
 	global $_GESTOR;
 
 	if(isset($_GESTOR['dashboard-toolbar-ativo'])) return $_GESTOR['dashboard-toolbar-ativo'];
@@ -3138,6 +3144,9 @@ function gestor_roteador(){
 		gestor_roteador_pagina_visibilidade($paginas);
 	}
 
+	// ===== REQ-315: módulo distribuído abre na moldura deste site, com o layout e a sessão daqui.
+	if(!empty($_GESTOR['distributed-shell'])) $paginas = modulo_distribuido_pagina_moldura();
+
 	// ===== Verificar se a página existe. Se sim, montar a página, executar módulo se houver e imprimir. Senão gerar erro 404 ou redirecionar para página 404.
 
 	if(isset($paginas)){
@@ -3413,7 +3422,7 @@ function gestor_roteador(){
 				// Em iframe a casca do painel não existe, e é ela que carrega o Lucide e o script que desenha
 				// os ícones. Entram aqui, só para página do painel: o layout mínimo de iframe é usado também
 				// pela barra de edição do site, que não pode receber scripts nem margens do painel.
-				if(!empty($_GESTOR['paginaIframe'])){
+				if(!empty($_GESTOR['paginaIframe']) || modulo_distribuido_layout_minimo()){
 					gestor_incluir_biblioteca('assets-externos');
 					if(function_exists('assets_externos_incluir')) assets_externos_incluir('lucide');
 					if(!isset($_GESTOR['javascript']) || !is_array($_GESTOR['javascript'])) $_GESTOR['javascript'] = Array();
@@ -3466,7 +3475,8 @@ function gestor_roteador(){
 				$layout_css_precompiled = (isset($_GESTOR['layout']['css_precompiled']) ? $_GESTOR['layout']['css_precompiled'] : '');
 				$layout_css_compiled = (isset($_GESTOR['layout']['css_compiled']) ? $_GESTOR['layout']['css_compiled'] : '');
 			} else if($paginas[0]['layout_id']){
-				if($_GESTOR['paginaIframe']){
+				// REQ-315: o painel aberto na moldura do cliente usa o mesmo layout mínimo; menu e topbar são os de lá.
+				if($_GESTOR['paginaIframe'] || modulo_distribuido_layout_minimo()){
 					// req-240: página Tailwind em iframe usa o layout mínimo Tailwind. O `layout-iframes` é
 					// Fomantic: trazia a folha inteira do Fomantic (que vence as utilities do Tailwind) e
 					// nenhum ícone Lucide era desenhado no seletor de arquivos.

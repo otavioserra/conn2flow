@@ -556,6 +556,9 @@ function dashboard_modulo_visual_e_atalhos($modulo, $modulo_link){
 	// req-227 / req-230: Busca canônica de capa do módulo em WebP
 	$imagem_url = dashboard_capa_modulo_url($modulo_id, $_GESTOR['url-raiz']);
 	
+	// REQ-315: capa declarada no catálogo distribuído (o arquivo do módulo vive no Central).
+	if($imagem_url === '' && !empty($modulo['cover'])) $imagem_url = $_GESTOR['url-raiz'] . ltrim($modulo['cover'], '/');
+
 	if($imagem_url === ''){
 		$candidatos = Array(
 			'cover.webp',
@@ -821,6 +824,10 @@ function dashboard_cards(){
 		." ORDER BY nome ASC"
 	);
 	
+	// ===== REQ-315: módulos distribuídos do plano (só em site de cliente).
+	gestor_incluir_biblioteca('modulo-distribuido');
+	modulo_distribuido_injetar_menu($perfil ?? ($gestor_perfil ?? null), $modulos, $usuarios_perfis_modulos, $paginas, $modulos_grupos);
+
 	// ===== Extrair células do template
 	
 	$cel_nome = 'card'; 
@@ -1126,6 +1133,10 @@ function dashboard_3d(){
 		"WHERE id!='bibliotecas' AND language='".$_GESTOR['linguagem-codigo']."' AND status='A' ORDER BY nome ASC"
 	);
 	
+	// ===== REQ-315: módulos distribuídos do plano (só em site de cliente).
+	gestor_incluir_biblioteca('modulo-distribuido');
+	modulo_distribuido_injetar_menu($perfil ?? ($gestor_perfil ?? null), $modulos, $usuarios_perfis_modulos, $paginas, $modulos_grupos);
+
 	// ===== Verificar permissões e plugins
 	
 	$host_verificacao = gestor_sessao_variavel('host-verificacao-'.$_GESTOR['usuario-id']);
@@ -1246,6 +1257,7 @@ function dashboard_3d(){
 				'id' => $modulo['id'],
 				'nome' => $modulo['nome'],
 				'grupo' => $modulo['modulo_grupo_id'],
+				'origin' => $modulo['origin'] ?? 'local',
 				'grupoNome' => $grupo_nome,
 				'icon' => $modulo['icone'],
 				'icon2' => $modulo['icone2'],
@@ -1442,6 +1454,10 @@ function dashboard_menu(){
 			." ORDER BY nome ASC"
 		);
 	
+	// ===== REQ-315: módulos distribuídos do plano (só em site de cliente).
+	gestor_incluir_biblioteca('modulo-distribuido');
+	modulo_distribuido_injetar_menu($perfil ?? ($gestor_perfil ?? null), $modulos, $usuarios_perfis_modulos, $paginas, $modulos_grupos);
+
 	$cel_nome = 'menu-item'; $cel[$cel_nome] = modelo_tag_val($_GESTOR['pagina'],'<!-- '.$cel_nome.' < -->','<!-- '.$cel_nome.' > -->'); $_GESTOR['pagina'] = modelo_tag_in($_GESTOR['pagina'],'<!-- '.$cel_nome.' < -->','<!-- '.$cel_nome.' > -->','<!-- '.$cel_nome.' -->');
 	$cel_nome = 'icon'; $cel[$cel_nome] = modelo_tag_val($cel['menu-item'],'<!-- '.$cel_nome.' < -->','<!-- '.$cel_nome.' > -->'); $cel['menu-item'] = modelo_tag_in($cel['menu-item'],'<!-- '.$cel_nome.' < -->','<!-- '.$cel_nome.' > -->','<!-- '.$cel_nome.' -->');
 	$cel_nome = 'icon-2'; $cel[$cel_nome] = modelo_tag_val($cel['menu-item'],'<!-- '.$cel_nome.' < -->','<!-- '.$cel_nome.' > -->'); $cel['menu-item'] = modelo_tag_in($cel['menu-item'],'<!-- '.$cel_nome.' < -->','<!-- '.$cel_nome.' > -->','<!-- '.$cel_nome.' -->');

@@ -29,8 +29,31 @@
 
 	<!-- iframe < -->
 	<div class="c2f-md-screen c2f-md-iframe-screen">
-		<iframe class="c2f-md-iframe" src="#iframe-src#" title="#c2f-md-iframe-title#" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-forms allow-same-origin allow-downloads allow-modals allow-popups allow-popups-to-escape-sandbox"></iframe>
+		<iframe class="c2f-md-iframe" src="#iframe-src#" title="#c2f-md-iframe-title#" referrerpolicy="no-referrer" sandbox="allow-scripts allow-forms allow-same-origin allow-downloads allow-modals allow-popups allow-popups-to-escape-sandbox allow-storage-access-by-user-activation"></iframe>
 	</div>
 	<!-- iframe > -->
+
+	<!-- portal < -->
+	<div class="c2f-md-screen c2f-md-portal">
+		<div class="c2f-md-card">
+			<p class="c2f-md-state">#c2f-md-portal-state#</p>
+			<h2 class="c2f-md-title">#c2f-md-portal-title#</h2>
+			<p class="c2f-md-text">#c2f-md-portal-message#</p>
+			<p class="c2f-md-text" #c2f-md-portal-modules-hidden#><strong>#c2f-md-portal-modules-label#</strong> #c2f-md-portal-modules#</p>
+			<a class="c2f-md-btn c2f-md-btn-primary" href="#c2f-md-portal-url#" target="_blank" rel="noopener" #c2f-md-portal-link-hidden#>#c2f-md-portal-action#</a>
+		</div>
+	</div>
+	<!-- portal > -->
+
+	<!-- cookies < -->
+	<div class="c2f-md-screen c2f-md-cookies">
+		<div class="c2f-md-card">
+			<h2 class="c2f-md-title">#c2f-md-cookies-title#</h2>
+			<p class="c2f-md-text">#c2f-md-cookies-message#</p>
+			<button type="button" class="c2f-md-btn c2f-md-btn-primary" data-c2f-md-retry="#c2f-md-retry-url#" onclick="var d=document,u=this.getAttribute('data-c2f-md-retry'),r=function(){location.replace(u)};d.requestStorageAccess?d.requestStorageAccess().then(r,r):r()">#c2f-md-cookies-allow#</button>
+			<a class="c2f-md-btn c2f-md-btn-support" href="#c2f-md-login-url#" target="_blank" rel="noopener">#c2f-md-cookies-tab#</a>
+		</div>
+	</div>
+	<!-- cookies > -->
 
 </div>

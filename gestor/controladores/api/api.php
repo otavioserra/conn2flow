@@ -1572,7 +1572,7 @@ function api_handle_modulo($modulo_id, $action) {
  *
  * Rota: api[/v1]/modulo-distribuido/{slug}/{acao}. A ação determina o lado:
  *  - 'db' / 'ping' / 'rotina' => lado DISTRIBUÍDO (executa no banco local; 'rotina' roda uma rotina local do módulo).
- *  - 'exchange' / 'refresh' / 'iframe-ticket' / 'permissao' / 'estado' => lado CENTRAL (troca do código de login, renovação, ticket do iframe, permissão).
+ *  - 'exchange' / 'refresh' / 'iframe-ticket' / 'portal-ticket' / 'permissao' / 'estado' => lado CENTRAL (troca do código de login, renovação, ticket do iframe, permissão).
  *
  * A autenticação do canal é feita por assinatura HMAC (verificada em cada handler),
  * dispensando o OAuth para as operações máquina-a-máquina entre central e distribuído.
@@ -1595,7 +1595,7 @@ function api_handle_modulo_distribuido() {
     // `abrir` e `confirmar` existem dos dois lados; quem tem `app-id` é um site de cliente.
     $abertura = in_array($acao, ['abrir', 'confirmar'], true);
     $cliente = (string)modulo_distribuido_config_get('modulo-distribuido.app-id', '') !== '';
-    if (in_array($acao, ['refresh', 'permissao', 'exchange', 'iframe-ticket', 'estado'], true) || ($abertura && !$cliente)) {
+    if (in_array($acao, ['refresh', 'permissao', 'exchange', 'iframe-ticket', 'portal-ticket', 'estado'], true) || ($abertura && !$cliente)) {
         require_once $_GESTOR['ROOT_PATH'] . 'controladores/api/api-module-central.php';
         api_module_central_handle($rota);
         return;

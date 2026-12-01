@@ -7,6 +7,7 @@
  * relacionadas à AUTENTICAÇÃO/ATIVAÇÃO:
  *  - acao 'exchange': troca o código de uso único emitido pelo login padrão.
  *  - acao 'iframe-ticket': autoriza a abertura do módulo original no iframe.
+ *  - acao 'portal-ticket': autoriza o portal da conta no iframe (REQ-315).
  *  - acao 'refresh': renova os tokens a partir de um refresh token válido.
  *
  * Também expõe helpers usados pelos MÓDULOS CENTRAIS para montar a configuração do
@@ -111,8 +112,18 @@ function api_module_central_handle(array $rota) {
 				$query = modulo_distribuido_consulta_canonica($parametros);
 			}
 			$ticket = modulo_distribuido_registro_emitir('iframe', ['id_usuarios' => $permissao['id_usuarios'],
-				'app_id' => $payload['app_id'], 'modulo' => $slug, 'route' => $route, 'query' => $query, 'token' => $payload['token']], $secret, 60);
+				'app_id' => $payload['app_id'], 'modulo' => $slug, 'route' => $route, 'query' => $query, 'token' => $payload['token'], 'linguagem' => (string)($payload['linguagem'] ?? '')], $secret, 60);
 			api_response_success(['ticket' => $ticket]);
+			break;
+		case 'portal-ticket':
+			// REQ-315: signed in, without access to the module: the account portal, whatever the reason.
+			if (!$instalacao) api_response_error('distributed-installation-invalid', 403);
+			gestor_incluir_biblioteca('oauth2');
+			gestor_incluir_biblioteca('autenticacao');
+			$permissao = modulo_distribuido_middleware_central($payload['token'] ?? '', $slug);
+			if (!$permissao['id_usuarios']) api_response_error('distributed-route-denied', 403);
+			api_response_success(['ticket' => modulo_distribuido_registro_emitir('portal', ['id_usuarios' => $permissao['id_usuarios'],
+				'app_id' => $payload['app_id'], 'modulo' => $slug, 'token' => $payload['token'], 'linguagem' => (string)($payload['linguagem'] ?? '')], $secret, 60)]);
 			break;
 		case 'refresh':
 			api_module_central_refresh($payload, $secret, $slug);

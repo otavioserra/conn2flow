@@ -26,6 +26,15 @@ No `.env` ([variáveis globais](../../concepts/global-variables.md)): `MODULO_DI
 
 `modulo_distribuido_scope($manifesto)`, `modulo_distribuido_scope_central()`, `modulo_distribuido_scope_distribuido()` e `modulo_distribuido_resolver_manifesto()` leem o escopo do manifesto (constantes `C2F_SCOPE_CENTRAL` e `C2F_SCOPE_DISTRIBUIDO`).
 
+## Moldura, login e portal no iframe
+
+Todo painel distribuído abre no layout administrativo do site do cliente. O iframe carrega `/_distributed/frame/<slug>/`, que leva ao login oficial do Central (com segundo fator), ao módulo ou ao portal da conta. A janela pai não é redirecionada.
+
+- O catálogo `project/distributed-modules.json` aceita `menu.<slug>` com `nome` (texto ou por idioma), `grupo`, `icone`, `cover` e `rota`. Sem `menu`, o nome sai do identificador.
+- `modulo_distribuido_modulos_menu()` lista os módulos do plano. `$_CONFIG['modulo-distribuido']['menu-profiles']` diz quais perfis os veem no menu e no Dashboard (padrão `administradores`).
+- Se o site tiver um módulo próprio com o mesmo identificador, ele mantém o endereço. O distribuído responde em `/distribuido/<slug>/`.
+- O provedor de conta pode devolver `portal` (ex.: `minha-conta/`), página do Central exibida no iframe a quem está sem acesso.
+
 ## O canal de dados
 
 ```php

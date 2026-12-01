@@ -646,6 +646,76 @@
         "type": "string"
     },
     {
+        "id": "c2f-md-portal-title",
+        "value": "Your Conn2Flow account",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-portal-modules-label",
+        "value": "Modules in your plan:",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-portal-action",
+        "value": "My subscription",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-portal-state-ativo",
+        "value": "Active account",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-portal-state-carencia",
+        "value": "Payment pending",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-portal-state-suspenso",
+        "value": "Suspended account",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-portal-state-encerrado",
+        "value": "Closed account",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-portal-noaccess",
+        "value": "This module is not included in your plan or profile. See the plan options in your subscription.",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-portal-closed",
+        "value": "Your subscription was closed. Reactivate the plan to use this module again.",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-cookies-title",
+        "value": "Your browser blocked the access",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-cookies-message",
+        "value": "Allow access to continue here, or sign in on a new tab and come back to this page.",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-cookies-allow",
+        "value": "Allow access",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-cookies-tab",
+        "value": "Sign in on a new tab",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-menu-group",
+        "value": "Conn2Flow modules",
+        "type": "string"
+    },
+    {
         "id": "c2f-md-login-title",
         "value": "Activate access",
         "type": "string"

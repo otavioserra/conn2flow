@@ -1100,6 +1100,132 @@
     {
         "language": "pt-br",
         "modulo": null,
+        "id": "c2f-md-portal-title",
+        "valor": "Sua conta Conn2Flow",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "c2f-md-portal-modules-label",
+        "valor": "Módulos do plano:",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "c2f-md-portal-action",
+        "valor": "Minha assinatura",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "c2f-md-portal-state-ativo",
+        "valor": "Conta ativa",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "c2f-md-portal-state-carencia",
+        "valor": "Pagamento pendente",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "c2f-md-portal-state-suspenso",
+        "valor": "Conta suspensa",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "c2f-md-portal-state-encerrado",
+        "valor": "Conta encerrada",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "c2f-md-portal-noaccess",
+        "valor": "Este módulo não está incluído no seu plano ou no seu perfil. Veja as opções de plano na sua assinatura.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "c2f-md-portal-closed",
+        "valor": "Sua assinatura foi encerrada. Reative o plano para voltar a usar este módulo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "c2f-md-cookies-title",
+        "valor": "Seu navegador bloqueou o acesso",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "c2f-md-cookies-message",
+        "valor": "Permita o acesso para continuar aqui ou entre em uma nova aba e volte a esta página.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "c2f-md-cookies-allow",
+        "valor": "Permitir acesso",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "c2f-md-cookies-tab",
+        "valor": "Entrar em nova aba",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "c2f-md-menu-group",
+        "valor": "Módulos Conn2Flow",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
         "id": "c2f-md-login-title",
         "valor": "Ativar acesso",
         "tipo": "string",
@@ -3073,6 +3199,132 @@
         "modulo": null,
         "id": "html-editor-seo-meta-keywords-placeholder",
         "valor": "Comma separated. Ex: photography, session, studio",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "c2f-md-portal-title",
+        "valor": "Your Conn2Flow account",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "c2f-md-portal-modules-label",
+        "valor": "Modules in your plan:",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "c2f-md-portal-action",
+        "valor": "My subscription",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "c2f-md-portal-state-ativo",
+        "valor": "Active account",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "c2f-md-portal-state-carencia",
+        "valor": "Payment pending",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "c2f-md-portal-state-suspenso",
+        "valor": "Suspended account",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "c2f-md-portal-state-encerrado",
+        "valor": "Closed account",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "c2f-md-portal-noaccess",
+        "valor": "This module is not included in your plan or profile. See the plan options in your subscription.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "c2f-md-portal-closed",
+        "valor": "Your subscription was closed. Reactivate the plan to use this module again.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "c2f-md-cookies-title",
+        "valor": "Your browser blocked the access",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "c2f-md-cookies-message",
+        "valor": "Allow access to continue here, or sign in on a new tab and come back to this page.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "c2f-md-cookies-allow",
+        "valor": "Allow access",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "c2f-md-cookies-tab",
+        "valor": "Sign in on a new tab",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "c2f-md-menu-group",
+        "valor": "Conn2Flow modules",
         "tipo": "string",
         "grupo": null,
         "descricao": null

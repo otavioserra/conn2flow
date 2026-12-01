@@ -1,0 +1,309 @@
+<?php
+declare(strict_types=1);
+
+use PHPUnit\Framework\TestCase;
+
+require_once CONN2FLOW_GESTOR_ROOT . '/bibliotecas/modulo-distribuido.php';
+
+/** REQ-315: moldura universal, login e portal no iframe, menu do cliente e colisão de identificadores. */
+final class ModuloDistribuidoMolduraReq315Test extends TestCase
+{
+    private array $antes = [];
+    private string $raiz = '';
+
+    protected function setUp(): void
+    {
+        global $_CONFIG, $_GESTOR;
+        $this->antes = [$_CONFIG['modulo-distribuido'] ?? null, $_CONFIG['security'] ?? null, $_GESTOR];
+        $this->raiz = sys_get_temp_dir() . '/c2f-req315-' . bin2hex(random_bytes(5)) . '/';
+        mkdir($this->raiz . 'project', 0777, true);
+        $this->grava('project/distributed-modules.json', ['modules' => ['products', 'orders', 'coupons', 'widgets'], 'tables' => ['products'],
+            'menu' => ['products' => ['nome' => ['pt-br' => 'Produtos', 'en' => 'Products'], 'grupo' => 'loja', 'icone' => 'shopping-bag', 'cover' => 'images/p.webp', 'rota' => '/products/'],
+                'orders' => ['nome' => ['pt-br' => 'Pedidos'], 'cover' => '../x.webp', 'rota' => '/admin/']]]);
+        $this->grava('modulos/products/products.json', ['scope' => 'distributed-execution']);
+        $this->grava('modulos/coupons/coupons.json', ['versao' => '1.0.0']);
+        $this->grava('modulos/widgets/widgets.json', ['scope' => 'distributed-execution', 'panel' => false]);
+        $_GESTOR['ROOT_PATH'] = $this->raiz;
+        $_GESTOR['modulos-path'] = $this->raiz . 'modulos/';
+        $_GESTOR['url-raiz'] = '/';
+        $_GESTOR['linguagem-codigo'] = 'pt-br';
+        unset($_GESTOR['distributed-shell']);
+        $_CONFIG['modulo-distribuido'] = ['app-id' => 'req315-app', 'secret' => 'segredo-315', 'url' => 'https://cliente.example/',
+            'central-url' => 'https://central.example/', 'confirmacao-origem' => false];
+        $_GET = [];
+    }
+
+    protected function tearDown(): void
+    {
+        global $_CONFIG, $_GESTOR;
+        [$_CONFIG['modulo-distribuido'], $_CONFIG['security'], $_GESTOR] = $this->antes;
+        $_GET = [];
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($this->raiz, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $f) {
+            $f->isDir() ? rmdir($f->getPathname()) : unlink($f->getPathname());
+        }
+        rmdir($this->raiz);
+    }
+
+    private function grava(string $arquivo, array $dados): void
+    {
+        if (!is_dir(dirname($this->raiz . $arquivo))) mkdir(dirname($this->raiz . $arquivo), 0777, true);
+        file_put_contents($this->raiz . $arquivo, json_encode($dados));
+    }
+
+    private function rota(string $caminho): bool
+    {
+        global $_GESTOR;
+        unset($_GESTOR['distributed-shell']);
+        $_GESTOR['caminho'] = explode('/', $caminho);
+        return modulo_distribuido_proxy_rota();
+    }
+
+    public function testPanelRouteRendersTheLocalFrameWithoutRedirectingTheParent(): void
+    {
+        global $_GESTOR;
+        $_GET = ['id' => '7', '_gestor-caminho' => 'x'];
+        self::assertTrue($this->rota('products/editar'));
+        self::assertSame(['slug' => 'products', 'src' => '/_distributed/frame/products/editar/?id=7&_gestor_md=1'], $_GESTOR['distributed-shell']);
+        self::assertFalse($this->rota('widgets'), 'cópia sem painel é servida pelo próprio site');
+        self::assertFalse($this->rota('dashboard'));
+        foreach (['pt-br', 'en'] as $lang) {
+            $base = CONN2FLOW_GESTOR_ROOT . "/resources/$lang/components/modulo-distribuido-app/modulo-distribuido-app";
+            $html = modulo_distribuido_render_componente(file_get_contents($base . '.html'), 'iframe', '/_distributed/frame/products/?a=1&amp;b=2', []);
+            self::assertStringContainsString('src="/_distributed/frame/products/?a=1&amp;b=2"', $html);
+            self::assertStringContainsString('allow-storage-access-by-user-activation', $html);
+            self::assertStringNotContainsString('c2f-md-portal', $html);
+            self::assertStringNotContainsString('allow-top-navigation', $html);
+            self::assertStringContainsString('main[data-admin-main]', file_get_contents($base . '.css'));
+        }
+    }
+
+    public function testCollisionKeepsTheLocalModuleAndUsesTheNamespace(): void
+    {
+        global $_GESTOR;
+        self::assertTrue(modulo_distribuido_colide('coupons'));
+        self::assertFalse(modulo_distribuido_colide('products'));
+        self::assertFalse(modulo_distribuido_colide('orders'));
+        self::assertFalse($this->rota('coupons'), 'o módulo local mantém o próprio endereço');
+        self::assertTrue($this->rota('distribuido/coupons/adicionar'));
+        self::assertSame('/_distributed/frame/coupons/adicionar/?_gestor_md=1', $_GESTOR['distributed-shell']['src']);
+        self::assertFalse($this->rota('distribuido/desconhecido'));
+        $item = modulo_distribuido_menu_item('coupons');
+        self::assertSame(['distribuido-coupons', 'distributed', 'distribuido/coupons/'], [$item['id'], $item['origin'], $item['caminho']]);
+    }
+
+    public function testMenuItemsComeFromTheCatalogAndTheAccountPlan(): void
+    {
+        global $_GESTOR, $_CONFIG;
+        $itens = modulo_distribuido_modulos_menu(['modulos' => ['products', 'orders', 'widgets', 'outro']], null);
+        self::assertSame(['products', 'orders'], array_column($itens, 'id'));
+        self::assertSame(['Produtos', 'loja', 'shopping-bag', 'images/p.webp'], [$itens[0]['nome'], $itens[0]['grupo'], $itens[0]['icone'], $itens[0]['cover']]);
+        self::assertSame(['Pedidos', '', 'package', '', 'orders/'], [$itens[1]['nome'], $itens[1]['grupo'], $itens[1]['icone'], $itens[1]['cover'], $itens[1]['caminho']]);
+        $_GESTOR['linguagem-codigo'] = 'en';
+        self::assertSame('Products', modulo_distribuido_menu_item('products')['nome']);
+        self::assertSame('Coupons (Conn2Flow)', modulo_distribuido_menu_item('coupons')['nome'], 'catálogo sem menu continua valendo');
+        self::assertSame(['orders'], array_column(modulo_distribuido_modulos_menu(['modulos' => ['orders']], null), 'id'), 'saiu do plano, saiu do menu');
+        $central = static fn ($m, $e, $i) => array_merge($i, [['id' => 'w', 'origin' => 'central-widget']]);
+        self::assertSame(['orders', 'w'], array_column(modulo_distribuido_modulos_menu(['modulos' => ['orders']], $central), 'id'));
+        $_CONFIG['modulo-distribuido']['app-id'] = '';
+        self::assertSame([], modulo_distribuido_modulos_menu(['modulos' => ['products']], null), 'o Central não lista módulos de outro site');
+    }
+
+    public function testInjectionFeedsMenuAndDashboardOnlyForManagingProfiles(): void
+    {
+        $itens = modulo_distribuido_modulos_menu(['modulos' => ['products', 'coupons']], null);
+        $listas = static fn () => [
+            [['id' => 'coupons', 'nome' => 'Cupons locais'], ['id' => 'products', 'nome' => 'Cópia de execução']],
+            [['modulo' => 'coupons']], [['modulo' => 'coupons', 'caminho' => 'coupons/']], [['id' => 'loja', 'nome' => 'Loja']]];
+        [$m, $p, $g, $gr] = $listas();
+        modulo_distribuido_injetar_menu('consumidores', $m, $p, $g, $gr, $itens);
+        modulo_distribuido_injetar_menu(null, $m, $p, $g, $gr, $itens);
+        self::assertSame($listas(), [$m, $p, $g, $gr]);
+        modulo_distribuido_injetar_menu('administradores', $m, $p, $g, $gr, $itens);
+        self::assertSame(['coupons', 'products', 'distribuido-coupons'], array_column($m, 'id'));
+        self::assertSame('Cupons locais', $m[0]['nome']);
+        self::assertSame(['distributed', 'distributed'], [$m[1]['origin'], $m[2]['origin']]);
+        self::assertSame('products/', array_column($g, 'caminho', 'modulo')['products']);
+        self::assertSame('coupons/', array_column($g, 'caminho', 'modulo')['coupons']);
+        self::assertSame(['coupons', 'products', 'distribuido-coupons'], array_column($p, 'modulo'));
+        self::assertSame(['loja', 'modulos-distribuidos'], [$m[1]['modulo_grupo_id'], $m[2]['modulo_grupo_id']]);
+        self::assertSame(['loja', 'modulos-distribuidos'], array_column($gr, 'id'));
+        $vazio = [null, null, null, null];
+        modulo_distribuido_injetar_menu('administradores', $vazio[0], $vazio[1], $vazio[2], $vazio[3], $itens);
+        self::assertCount(2, $vazio[0]);
+    }
+
+    public function testMenuDashboardAndLoginCallTheInjectionAndTheSync(): void
+    {
+        $gestor = file_get_contents(CONN2FLOW_GESTOR_ROOT . '/gestor.php');
+        self::assertStringContainsString('modulo_distribuido_injetar_menu($menuPerfilId,', $gestor);
+        self::assertStringContainsString("\$paginas = modulo_distribuido_pagina_moldura()", $gestor);
+        self::assertSame(3, substr_count(file_get_contents(CONN2FLOW_GESTOR_ROOT . '/modulos/dashboard/dashboard.php'), 'modulo_distribuido_injetar_menu('));
+        $hook = file_get_contents(CONN2FLOW_GESTOR_ROOT . '/modulos/perfil-usuario/perfil-usuario.hooks.php');
+        self::assertLessThan(strpos($hook, 'modulo_distribuido_login_sucesso('), strpos($hook, 'modulo_distribuido_sincronizar_login('));
+    }
+
+    public function testSignInSyncKeepsTheLastStateWhenTheCentralDoesNotAnswer(): void
+    {
+        global $_CONFIG;
+        $pdo = new PDO('sqlite::memory:');
+        $pdo->exec('CREATE TABLE distributed_exchanges (id TEXT PRIMARY KEY, kind TEXT, payload TEXT, expires_at INTEGER, consumed INTEGER)');
+        $central = static function () {
+            $body = json_encode(['estado' => 'ativo', 'modulos' => ['products'], 'modulo' => '_conta', 'timestamp' => time(), 'nonce' => bin2hex(random_bytes(16))]);
+            return json_encode(['status' => 'success', 'data' => ['body' => base64_encode($body), 'signature' => modulo_distribuido_assinar($body, 'segredo-315')]]);
+        };
+        self::assertTrue(modulo_distribuido_sincronizar_login(['pdo' => $pdo, 'transporte' => $central]));
+        self::assertTrue(modulo_distribuido_sincronizar_login(['pdo' => $pdo, 'transporte' => static fn () => false]));
+        self::assertSame(['products'], modulo_distribuido_conta_local()['modulos']);
+        $_CONFIG['modulo-distribuido']['app-id'] = '';
+        self::assertFalse(modulo_distribuido_sincronizar_login());
+    }
+
+    public function testFrameAncestorsAreStrict(): void
+    {
+        self::assertSame("frame-ancestors 'self' https://cliente.example", modulo_distribuido_csp_frame('', "'self' https://cliente.example"));
+        self::assertSame("default-src 'self'; img-src *; frame-ancestors https://cliente.example",
+            modulo_distribuido_csp_frame("default-src 'self'; frame-ancestors *; img-src *;", 'https://cliente.example'));
+    }
+
+    public function testSignInAndPortalContextsOnlyServeTheirOwnScreens(): void
+    {
+        foreach (['signin', 'signin-2fa', 'forgot-password'] as $rota) self::assertTrue(modulo_distribuido_rota_do_contexto('login', [$rota], []));
+        foreach (['', 'dashboard', 'products', 'host-manager', 'admin-environment', 'signup'] as $rota) self::assertFalse(modulo_distribuido_rota_do_contexto('login', [$rota], []));
+        self::assertTrue(modulo_distribuido_rota_do_contexto('portal', ['conta'], ['portal' => 'conta/']));
+        self::assertFalse(modulo_distribuido_rota_do_contexto('portal', ['dashboard'], ['portal' => 'conta/']));
+        self::assertFalse(modulo_distribuido_rota_do_contexto('portal', [], ['portal' => '']));
+        self::assertFalse(modulo_distribuido_rota_do_contexto('outro', ['signin'], []));
+    }
+
+    public function testCrossSiteReturnBouncesBeforeTheSessionOnlyOnce(): void
+    {
+        global $_CONFIG;
+        $server = ['REQUEST_URI' => '/_distributed/callback/?code=1', 'HTTP_SEC_FETCH_SITE' => 'cross-site'];
+        self::assertSame('/_distributed/callback/?code=1&_gestor_md=1', modulo_distribuido_ressalto(['_distributed', 'callback'], ['code' => '1'], $server));
+        self::assertSame('', modulo_distribuido_ressalto(['_distributed', 'callback'], ['_gestor_md' => '1'], $server));
+        self::assertSame('', modulo_distribuido_ressalto(['_distributed', 'frame'], [], ['HTTP_SEC_FETCH_SITE' => 'same-origin'] + $server));
+        self::assertSame('', modulo_distribuido_ressalto(['_distributed', 'frame'], [], ['REQUEST_URI' => '//evil.example/'] + $server));
+        self::assertSame('', modulo_distribuido_ressalto(['products'], [], $server));
+        $_CONFIG['modulo-distribuido']['app-id'] = '';
+        self::assertSame('', modulo_distribuido_ressalto(['_distributed', 'frame'], [], $server));
+    }
+
+    public function testPortalShowsAccountStateAndNeverNavigatesTheParent(): void
+    {
+        $r = static fn ($id) => $id;
+        $t = modulo_distribuido_portal_textos(['estado' => 'encerrado', 'modulos' => ['products'], 'destino' => 'https://central.example/user-subscription/', 'mensagem' => ''], $r);
+        self::assertSame(['c2f-md-portal-state-encerrado', 'c2f-md-portal-closed', 'Produtos', ''],
+            [$t['c2f-md-portal-state'], $t['c2f-md-portal-message'], $t['c2f-md-portal-modules'], $t['c2f-md-portal-link-hidden']]);
+        $sem = modulo_distribuido_portal_textos(['estado' => 'ativo', 'modulos' => null, 'destino' => 'javascript:alert(1)', 'mensagem' => '<b>x</b>'], $r);
+        self::assertSame(['', 'hidden', '&lt;b&gt;x&lt;/b&gt;'], [$sem['c2f-md-portal-url'], $sem['c2f-md-portal-link-hidden'], $sem['c2f-md-portal-message']]);
+        foreach (['pt-br', 'en'] as $lang) {
+            $html = modulo_distribuido_render_componente(file_get_contents(CONN2FLOW_GESTOR_ROOT . "/resources/$lang/components/modulo-distribuido-app/modulo-distribuido-app.html"), 'portal', null, $t);
+            self::assertStringContainsString('target="_blank"', $html);
+            self::assertStringNotContainsString('<iframe', $html);
+            $ids = array_column(json_decode(file_get_contents(CONN2FLOW_GESTOR_ROOT . "/resources/$lang/variables.json"), true), 'id');
+            foreach (['title', 'modules-label', 'action', 'state-ativo', 'state-carencia', 'state-suspenso', 'state-encerrado', 'noaccess', 'closed'] as $id) self::assertContains('c2f-md-portal-' . $id, $ids);
+        }
+        self::assertStringNotContainsString('target="_top">Minha assinatura</a></p>', file_get_contents(CONN2FLOW_GESTOR_ROOT . '/bibliotecas/modulo-distribuido-protocolo.php'));
+    }
+
+    public function testAccountPortalRouteIsValidated(): void
+    {
+        global $_CONFIG;
+        foreach (['conta-distribuida/' => true, '../x/' => false, 'https://evil.example/' => false, '/conta/' => false, 'conta' => false] as $portal => $vale) {
+            $_CONFIG['modulo-distribuido']['account-provider'] = static fn () => ['estado' => 'ativo', 'portal' => $portal];
+            self::assertSame($vale, isset(modulo_distribuido_conta('req315-app')['portal']), $portal);
+        }
+    }
+
+    public function testEmbeddedSignInRequestIsSignedSingleUseAndBoundToTheInstallation(): void
+    {
+        global $_CONFIG;
+        $pdo = new PDO('sqlite::memory:');
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $pdo->exec('CREATE TABLE distributed_exchanges (id TEXT PRIMARY KEY, kind TEXT, payload TEXT, expires_at INTEGER, consumed INTEGER)');
+        $_CONFIG['modulo-distribuido']['installations'] = ['req315-app' => ['url' => 'https://cliente.example', 'secret' => 'segredo-315', 'modules' => ['products']]];
+        $pedido = static function (array $troca = []) {
+            $corpo = json_encode($troca + ['contexto' => 'modulo-distribuido', 'app_id' => 'req315-app', 'distribuido_url' => 'https://cliente.example', 'modulo' => 'products',
+                'state' => bin2hex(random_bytes(32)), 'timestamp' => time(), 'nonce' => bin2hex(random_bytes(16)), 'embutido' => true]);
+            return [base64_encode($corpo), modulo_distribuido_assinar($corpo, 'segredo-315')];
+        };
+        [$c, $a] = $pedido();
+        self::assertTrue(modulo_distribuido_login_pedido($c, $a, $pdo)['embutido']);
+        self::assertFalse(modulo_distribuido_login_pedido($c, $a, $pdo), 'uso único');
+        [$c, $a] = $pedido(['distribuido_url' => 'https://evil.example']);
+        self::assertFalse(modulo_distribuido_login_pedido($c, $a, $pdo));
+        [$c] = $pedido();
+        self::assertFalse(modulo_distribuido_login_pedido($c, str_repeat('0', 64), $pdo));
+    }
+
+    public function testFrameScreensUseTheMinimalLayoutAndTheSiteLanguage(): void
+    {
+        global $_GESTOR;
+        unset($_GESTOR['distributed-context'], $_GESTOR['distributed-frame']);
+        self::assertFalse(modulo_distribuido_layout_minimo());
+        $_GESTOR['distributed-frame'] = ['tipo' => 'login'];
+        self::assertFalse(modulo_distribuido_layout_minimo());
+        $_GESTOR['distributed-frame'] = ['tipo' => 'portal'];
+        self::assertTrue(modulo_distribuido_layout_minimo());
+        unset($_GESTOR['distributed-frame']);
+        $_GESTOR['distributed-context'] = ['app_id' => 'x'];
+        self::assertTrue(modulo_distribuido_layout_minimo());
+        $_GESTOR['languages'] = ['pt-br', 'en'];
+        modulo_distribuido_linguagem(['linguagem' => 'en']);
+        self::assertSame('en', $_GESTOR['linguagem-codigo']);
+        modulo_distribuido_linguagem(['linguagem' => '../x']);
+        self::assertSame('en', $_GESTOR['linguagem-codigo']);
+    }
+
+    public function testEveryCentralActionIsRoutedByTheApi(): void
+    {
+        $api = file_get_contents(CONN2FLOW_GESTOR_ROOT . '/controladores/api/api.php');
+        preg_match_all("/^		case '([a-z-]+)':/m", file_get_contents(CONN2FLOW_GESTOR_ROOT . '/controladores/api/api-module-central.php'), $acoes);
+        self::assertContains('portal-ticket', $acoes[1]);
+        self::assertSame(1, preg_match('/in_array\(\$acao, \[([^\]]+)\], true\) \|\| \(\$abertura/', $api, $lista));
+        foreach ($acoes[1] as $acao) self::assertStringContainsString("'$acao'", $lista[1], $acao);
+    }
+
+    /** @return array<string, array{string, string, string}> */
+    public static function estados(): array
+    {
+        return [
+            'sem sessão: login do Central' => ['nao-autenticado', '', 'https://central.example/_distributed/signin/?distributed_context='],
+            'autorizado: módulo' => ['permitido', 'ok', 'https://central.example/_distributed/embed/?ticket='],
+            'sem permissão ou encerrado: portal' => ['sem-permissao', 'ok', 'https://central.example/_distributed/portal/?ticket='],
+            'Central sem portal: mensagem local' => ['sem-permissao', 'antigo', 'SHELL:sem-permissao'],
+            'Central fora do ar' => ['erro', '', 'INDISPONIVEL'],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('estados')]
+    public function testFrameDecidesInsideTheIframe(string $estado, string $ticket, string $esperado): void
+    {
+        $script = $this->raiz . 'frame.php';
+        file_put_contents($script, '<?php
+            function gestor_sessao_variavel($k, $v = null) { static $s = []; if (func_num_args() > 1) $s[$k] = $v; return $s[$k] ?? null; }
+            function gestor_redirecionar($u, $q = "", $e = false) { echo ($e ? "" : "LOCAL:") . $u; exit; }
+            function gestor_variaveis($p) { return $p["id"]; }
+            function gestor_componente($p) { return !empty($p["return_css"]) ? ["html" => "SHELL:#c2f-md-state#", "css" => ""] : "#distributed-content#"; }
+            $_CONFIG["modulo-distribuido"] = ["app-id" => "req315-app", "secret" => "s", "url" => "https://cliente.example/", "central-url" => "https://central.example/", "confirmacao-origem" => false];
+            $_GESTOR = ["ROOT_PATH" => ' . var_export($this->raiz, true) . ', "modulos-path" => ' . var_export($this->raiz . 'modulos/', true) . ', "url-raiz" => "/", "linguagem-codigo" => "pt-br"];
+            require ' . var_export(CONN2FLOW_GESTOR_ROOT . '/bibliotecas/modulo-distribuido.php', true) . ';
+            modulo_distribuido_frame(["products"], ["transporte" => function ($url) {
+                if (' . var_export($estado, true) . ' === "erro") return false;
+                if (strpos($url, "permissao")) return json_encode(["status" => "success", "data" => ["estado" => ' . var_export($estado, true) . ']]);
+                return ' . var_export($ticket, true) . ' === "ok" ? json_encode(["status" => "success", "data" => ["ticket" => str_repeat("a", 64)]]) : json_encode(["status" => "error"]);
+            }]);');
+        $saida = (string)shell_exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($script) . ' 2>&1');
+        if ($esperado === 'INDISPONIVEL') {
+            self::assertStringContainsString('SHELL:login', $saida);
+            self::assertStringNotContainsString('https://central.example/signin/', $saida);
+            return;
+        }
+        self::assertStringContainsString($esperado, $saida);
+        self::assertStringNotContainsString('https://central.example/signin/', $saida, 'nunca o login de janela inteira');
+        if ($estado === 'nao-autenticado') {
+            parse_str((string)parse_url($saida, PHP_URL_QUERY), $q);
+            self::assertTrue(json_decode(base64_decode($q['distributed_context']), true)['embutido']);
+        }
+    }
+}
