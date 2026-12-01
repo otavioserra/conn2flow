@@ -17,38 +17,38 @@ description: "Use SEMPRE que for escrever textos, mensagens de erro, alertas, la
 user-invocable: false
 ---
 
-# Sistema de VariÃ¡veis e Mensagens MultilÃ­ngues do Conn2Flow
+# Sistema de Variáveis e Mensagens Multilíngues do Conn2Flow
 
 > [!CAUTION]
-> **REGRA MANDATÃ“RIA â€” PROIBIDO TEXTO LITERAL FIXO**:
-> Ã‰ ESTRITAMENTE PROIBIDO inserir textos literais fixos (strings hardcoded) em cÃ³digo PHP, HTML ou JavaScript para:
+> **REGRA MANDATÓRIA — PROIBIDO TEXTO LITERAL FIXO**:
+> É ESTRITAMENTE PROIBIDO inserir textos literais fixos (strings hardcoded) em código PHP, HTML ou JavaScript para:
 > - Mensagens de erro ou sucesso
 > - Alertas e warnings de interface
-> - Labels de formulÃ¡rios e botÃµes
-> - TÃ­tulos, descriÃ§Ãµes e placeholders
-> - Qualquer texto visÃ­vel ao usuÃ¡rio final
+> - Labels de formulários e botões
+> - Títulos, descrições e placeholders
+> - Qualquer texto visível ao usuário final
 >
-> TODOS os textos DEVEM ser declarados no **Sistema de VariÃ¡veis** e consumidos via API.
+> TODOS os textos DEVEM ser declarados no **Sistema de Variáveis** e consumidos via API.
 
-## 1. DeclaraÃ§Ã£o de VariÃ¡veis
+## 1. Declaração de Variáveis
 
-### 1.1. VariÃ¡veis Globais
+### 1.1. Variáveis Globais
 Arquivo: `gestor/resources/<lang>/variables.json`
 
 ```json
 {
   "minha-variavel": {
-    "valor": "Texto visÃ­vel ao usuÃ¡rio",
-    "descricao": "DescriÃ§Ã£o interna para o administrador"
+    "valor": "Texto visível ao usuário",
+    "descricao": "Descrição interna para o administrador"
   },
   "erro-permissao": {
-    "valor": "VocÃª nÃ£o tem permissÃ£o para acessar este recurso.",
-    "descricao": "Mensagem de erro de permissÃ£o"
+    "valor": "Você não tem permissão para acessar este recurso.",
+    "descricao": "Mensagem de erro de permissão"
   }
 }
 ```
 
-### 1.2. VariÃ¡veis de MÃ³dulo
+### 1.2. Variáveis de Módulo
 Arquivo: `modulos/<modulo-id>/<modulo-id>.json`, dentro da chave `resources.<lang>.variables`:
 
 ```json
@@ -58,7 +58,7 @@ Arquivo: `modulos/<modulo-id>/<modulo-id>.json`, dentro da chave `resources.<lan
       "variables": {
         "titulo-listagem": {
           "valor": "Lista de Registros",
-          "descricao": "TÃ­tulo da pÃ¡gina de listagem"
+          "descricao": "Título da página de listagem"
         }
       }
     }
@@ -68,27 +68,27 @@ Arquivo: `modulos/<modulo-id>/<modulo-id>.json`, dentro da chave `resources.<lan
 
 ---
 
-## 2. Consumo de VariÃ¡veis
+## 2. Consumo de Variáveis
 
 ### 2.1. Em PHP
 ```php
-// VariÃ¡vel global
+// Variável global
 $texto = gestor_variaveis(['id' => 'minha-variavel']);
 
-// VariÃ¡vel de mÃ³dulo
+// Variável de módulo
 $texto = gestor_variaveis(['modulo' => 'meu-modulo', 'id' => 'titulo-listagem']);
 ```
 
 ### 2.2. Em HTML / Templates de Recurso
 ```html
-<!-- SubstituiÃ§Ã£o direta no template engine -->
+<!-- Substituição direta no template engine -->
 <h1>@[[titulo-listagem]]@</h1>
 <p>[[descricao-pagina]]</p>
 
-<!-- Alternativa: substituiÃ§Ã£o via modelo_var_troca() no PHP que renderiza o template -->
+<!-- Alternativa: substituição via modelo_var_troca() no PHP que renderiza o template -->
 ```
 
-### 2.3. Em JavaScript (via atributos data ou variÃ¡veis PHP injetadas)
+### 2.3. Em JavaScript (via atributos data ou variáveis PHP injetadas)
 ```html
 <div data-msg-erro="@[[erro-permissao]]@"></div>
 ```
@@ -98,9 +98,9 @@ const msg = element.dataset.msgErro;
 
 ---
 
-## 3. Fluxo de CompilaÃ§Ã£o
+## 3. Fluxo de Compilação
 
-1. Editar `variables.json` (global) ou `<modulo>.json` (mÃ³dulo)
+1. Editar `variables.json` (global) ou `<modulo>.json` (módulo)
 2. `atualizacao-dados-recursos.php` compila para `VariaveisData.json`
 3. `atualizacoes-banco-de-dados.php` aplica Upsert na tabela `variaveis`
-4. Runtime consome via `gestor_variaveis()` ou substituiÃ§Ã£o de template
+4. Runtime consome via `gestor_variaveis()` ou substituição de template

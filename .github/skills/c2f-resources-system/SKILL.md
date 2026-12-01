@@ -1,13 +1,13 @@
 ---
 name: c2f-resources-system
-description: "LEIA ANTES de criar ou editar qualquer um dos 11 tipos de recursos nativos (pages, layouts, components, templates, variables, ai_prompts, etc.). Se não ler: recursos não entram no build, perdem vínculos, mantêm cache stale de JS/CSS e quebram o deploy."
+description: "LEIA ANTES de criar recursos, menus, publicador (publisher), destaques, índice, posts ou dados iniciais. Orienta autoria, compilação e sincronização dos dados do Core, módulos e projetos."
 user-invocable: false
 ---
 
 # Sistema de Recursos do Conn2Flow (`resources/`)
 
 # ⚡ Gatilho Obrigatório
-- **TRIGGER**: Criar, estruturar ou alterar arquivos dentro das pastas `resources/<lang>/` de módulos ou projetos.
+- **TRIGGER**: Criar ou alterar recursos em `resources/` de módulos e projetos, incluindo pedidos de portal com menus, publicador (publisher), destaques, índice, posts ou dados iniciais.
 - **SKIP APENAS SE**: Edição de arquivos não gerenciados pelo sistema de recursos (ex: scripts na raiz de `scripts/`).
 - **CONSEQUÊNCIA DE IGNORAR**: Recursos não sincronizados para o banco de dados SQL, ausência de compilação em `*Data.json`, mascaramento de bugs por cache stale de JavaScript/CSS e quebra de layouts no site publicado.
 
@@ -97,38 +97,14 @@ resources/ (disco) → c2f resources:sync → *Data.json → Upsert no Banco SQL
 
 ---
 
-## 5. Extensibilidade Dinâmica de Recursos
+## 5. Extensibilidade Dinâmica de Recursos — FEAT-015
 
-Tabelas customizadas podem se tornar novos tipos de recursos automaticamente usando `sync_resources: true` em `tables_config.json` ou `<modulo>.json`:
+**Regra 1..N.** Modele dados estruturados do banco no Sistema de Recursos. Use `project_tables_config.json` com `sync_resources` para tabelas existentes ou registre um novo tipo de recurso. O registro dinâmico aceita de uma a N tabelas e já oferece curadoria, análise de mudanças, rollback e geração de SQL.
 
-```json
-{
-  "tabelas": {
-    "minha_tabela": {
-      "nome": "minha_tabela",
-      "config": {
-        "sync_resources": true,
-        "resources_dir": "minha_tabela",
-        "metadata_file": "minha_tabela.json",
-        "field_types": {
-          "html": "file:html",
-          "css": "file:css",
-          "conteudo": "file:md",
-          "config": "json"
-        }
-      }
-    }
-  }
-}
-```
+1. **Nova tabela do Core ou de módulo.** Crie o schema e declare `tabelas.<nome>.config` em `tables_config.json` ou `tabela.config` no manifesto `<modulo>.json` com `sync_resources: true`. Configure as chaves da tabela e o mapeamento dos dados e arquivos.
+2. **Tabela de módulo do Core preenchida por um projeto.** Declare `sync_resources: true` em `resources/project_tables_config.json` do projeto. Aponte `metadata_file` para o JSON em `resources/<lang>/`. Com `field_types`, `json` serializa valores estruturados e `file:html` lê `resources/<lang>/<tabela>/<id>/<id>.html`. Siga a [receita das cinco tabelas e publicações](subskills/project-tables-sync-resources.md).
 
-Os `field_types` suportados são:
-* `file:html` — Arquivo HTML físico em `<id>/<id>.html`
-* `file:css` — Arquivo CSS físico em `<id>/<id>.css`
-* `file:md` — Arquivo Markdown físico em `<id>/<id>.md`
-* `json` — Dados JSON inline no metadado
-
-A compilação gera `[PascalCase]Data.json` (ex: `MinhaTabelaData.json`) automaticamente.
+**Exceção de último recurso.** Use seeder PHP ou SQL avulso somente se houver evidência de que o dado ou a operação não cabe no Sistema de Recursos, mesmo com um novo tipo de recurso. Na saída e no `batch-YYY.md`, avise explicitamente que o Sistema de Recursos não foi usado, justifique a inviabilidade com a evidência e detalhe o mecanismo usado, incluindo os arquivos ou operações executados.
 
 Nota de autoria: na via cirúrgica Core/banco, --core-resources preserva o dono das sementes do Core. Dados e recursos próprios do projeto exigem sua sincronização específica; não use essa flag para transferir autoria.
 

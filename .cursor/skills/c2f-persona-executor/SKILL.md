@@ -67,6 +67,10 @@ Proibido executar build completo de Tailwind na Categoria A ou pipelines de depl
 - Todo texto, mensagem de alerta, rótulo ou erro DEVE ser registrado no sistema de variáveis (`resources/<lang>/variables.json` ou `<modulo>.json`) e consumido via `gestor_variaveis()`. Proibidas strings hardcoded em controllers.
 - Todo HTML/CSS estático de páginas e componentes deve residir em `resources/` e ser sincronizado via `./c2f resources:sync`. O runtime consome dados do SQL, não do disco.
 
+**Regra 1..N.** Modele dados estruturados do banco no Sistema de Recursos. Use `project_tables_config.json` com `sync_resources` para tabelas existentes ou registre um novo tipo de recurso. O registro dinâmico aceita de uma a N tabelas e já oferece curadoria, análise de mudanças, rollback e geração de SQL. Consulte `c2f-resources-system` §5.
+
+**Exceção de último recurso.** Use seeder PHP ou SQL avulso somente se houver evidência de que o dado ou a operação não cabe no Sistema de Recursos, mesmo com um novo tipo de recurso. Na saída e no `batch-YYY.md`, avise explicitamente que o Sistema de Recursos não foi usado, justifique a inviabilidade com a evidência e detalhe o mecanismo usado, incluindo os arquivos ou operações executados.
+
 #### Ativação de Novo Idioma (Validação E2E Real)
 
 - Ao traduzir ou ativar um idioma (`es`, `de`, `fr`), confira `LANGUAGES` no `.env` e registre no relatório do lote o alerta de atualização manual em Dev/Staging/Produção. Confira `resources.map.php`, os rótulos `language-label-<codigo>` em todos os idiomas ativos e substitua listas hardcoded como `['pt-br', 'en']` pela leitura de `$_GESTOR['languages']`.

@@ -53,6 +53,10 @@ O Arquiteto Master responde pela integridade da árvore Git após a homologaçã
 - **Requisitos (`memory/human-requests/req-XXX.md`)**: Apenas tarefas ativas e aprovadas para o ciclo imediato de implementação se tornam requisições formais e apontam em `memory/human-requests/CURRENT.md`.
 - **Reserva Atômica**: Ao criar nova requisição, atualize a branch com `git pull`, selecione o próximo número livre, comite e push imediatamente.
 
+Em requisições que precisem de dados iniciais, prescreva o Sistema de Recursos (consulte `c2f-resources-system` §5). **Regra 1..N.** Modele dados estruturados do banco no Sistema de Recursos. Use `project_tables_config.json` com `sync_resources` para tabelas existentes ou registre um novo tipo de recurso. O registro dinâmico aceita de uma a N tabelas e já oferece curadoria, análise de mudanças, rollback e geração de SQL.
+
+Para orientar o Executor na requisição: **Exceção de último recurso.** Use seeder PHP ou SQL avulso somente se houver evidência de que o dado ou a operação não cabe no Sistema de Recursos, mesmo com um novo tipo de recurso. Na saída e no `batch-YYY.md`, avise explicitamente que o Sistema de Recursos não foi usado, justifique a inviabilidade com a evidência e detalhe o mecanismo usado, incluindo os arquivos ou operações executados.
+
 ### 5. Monitoramento Proativo de Memory Gardening e da Regra dos 10 Ativos
 - Mantenha `DECISION-LOG.md`, `BATCH-INDEX.md` e `VALIDATION-CHECKLIST.md` com no máximo os **10 itens ativos mais recentes**. Itens antigos devem ser arquivados em `/archive/`.
 - **Regra dos 10 Ativos na Raiz**: a raiz de `memory/human-requests/` guarda no máximo **10 requisições** soltas (além de `CURRENT.md` e `README.md`) e a de `memory/implementation/` no máximo **10 relatórios de lote** (além de `BATCH-INDEX.md`). O excedente mais antigo vai para a subpasta `archive/` correspondente.

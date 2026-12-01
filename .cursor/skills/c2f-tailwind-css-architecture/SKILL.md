@@ -25,8 +25,8 @@ Correlacione com `c2f css:audit --url=<rota>` e reconstrua derivados pelo `c2f c
 1. **NUNCA execute comandos manuais via `npx`** (`npx tailwindcss`, etc.). Use sempre `./c2f resources:sync` (ou `php atualizacao-dados-recursos.php`). Quando a invocação direta for estritamente necessária em depuração local, use **exclusivamente os binários locais em `node_modules/.bin/tailwindcss.cmd` e `node_modules/.bin/terser.cmd`** (Armadilha 17: proibição absoluta de `npx`).
 2. **Todo HTML/CSS visual deve residir no Sistema de Recursos**: `resources/<idioma>/<tipo>/<id>/<id>.html` e `<id>.json`.
 3. **Metadados JSON**: Todo recurso Tailwind DEVE declarar `"framework_css": "tailwindcss"` em seu arquivo de metadados `<id>.json`.
-4. **Templates Dinâmicos em Runtime (Finding F2)**: Declare dependências de templates dinâmicos no array `"tailwind_dependencies": ["id-1", "id-2"]` do JSON do recurso pai.
-5. **Cascata e Media Queries**: Nunca use `.hidden` isolado em páginas filhas que conflitem com `lg:flex` ou `md:block` do layout pai; use sempre prefixos explícitos de breakpoint (ex: `hidden lg:flex`).
+4. **Templates escolhidos em runtime.** Inclua os IDs selecionáveis em `tailwind_dependencies` nos metadados das páginas com bundle e do layout que os usa. A compilação precisa conhecer essas dependências antes da seleção em runtime.
+5. **Responsivas estruturais do layout.** Uma folha carregada depois pode inverter o efeito de `hidden lg:flex`. Declare a troca de `display` com uma classe própria e media queries no CSS de autoria do layout ou compile as dependências estruturais juntas no bundle. Confira os dois breakpoints no CSS entregue.
 
 ---
 

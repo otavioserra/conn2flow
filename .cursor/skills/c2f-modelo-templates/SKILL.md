@@ -1,36 +1,36 @@
 ﻿---
 name: c2f-modelo-templates
-description: "LEIA ANTES de manipular templates HTML com marcadores <!-- cel < -->, <!-- tag < --> ou modelo_var_troca(). Se nÃ£o ler: blocos inteiros somem silenciosamente da tela ou geram tags residuais nÃ£o substituÃ­das."
+description: "LEIA ANTES de manipular templates HTML com marcadores <!-- cel < -->, <!-- tag < --> ou modelo_var_troca(). Se não ler: blocos inteiros somem silenciosamente da tela ou geram tags residuais não substituídas."
 user-invocable: false
 ---
 
-# ManipulaÃ§Ã£o de Modelos e CÃ©lulas (`modelo.php`)
+# Manipulação de Modelos e Células (`modelo.php`)
 
 # ⚡ Gatilho Obrigatório
-- **TRIGGER**: Manipular estruturas de repetiÃ§Ã£o, cÃ©lulas condicionais ou troca de marcadores em templates HTML via biblioteca `modelo.php`.
-- **SKIP APENAS SE**: RenderizaÃ§Ã£o direta de dados sem uso do motor de templates do Gestor.
-- **CONSEQUÃŠNCIA DE IGNORAR**: `modelo_tag_val()` devolvendo vazio e apagando seÃ§Ãµes da tela sem erro explÃ­cito, marcadores crus `#[id]#` expostos ao usuÃ¡rio final ou duplicaÃ§Ã£o de blocos.
+- **TRIGGER**: Manipular estruturas de repetição, células condicionais ou troca de marcadores em templates HTML via biblioteca `modelo.php`.
+- **SKIP APENAS SE**: Renderização direta de dados sem uso do motor de templates do Gestor.
+- **CONSEQUÊNCIA DE IGNORAR**: `modelo_tag_val()` devolvendo vazio e apagando seções da tela sem erro explícito, marcadores crus `#[id]#` expostos ao usuário final ou duplicação de blocos.
 
 ---
 
-Consulte e aplique as seguintes convenÃ§Ãµes ao utilizar as funÃ§Ãµes de modelos e processamento de templates no Conn2Flow (`gestor/bibliotecas/modelo.php`):
+Consulte e aplique as seguintes convenções ao utilizar as funções de modelos e processamento de templates no Conn2Flow (`gestor/bibliotecas/modelo.php`):
 
-1. **SubstituiÃ§Ã£o de VariÃ¡veis (`modelo_var_troca` / `modelo_var_troca_tudo`)**:
-   - Substituir primeira ocorrÃªncia de array de marcadores: `$modelo = modelo_var_troca($modelo, ['#nome#' => 'JoÃ£o', '#local#' => 'Conn2Flow'])`.
-   - Substituir primeira ocorrÃªncia de marcador Ãºnico: `$modelo = modelo_var_troca($modelo, '#nome#', 'Maria')`.
-   - Substituir **todas** as ocorrÃªncias: `$modelo = modelo_var_troca_tudo($modelo, $variaveis)`.
+1. **Substituição de Variáveis (`modelo_var_troca` / `modelo_var_troca_tudo`)**:
+   - Substituir primeira ocorrência de array de marcadores: `$modelo = modelo_var_troca($modelo, ['#nome#' => 'João', '#local#' => 'Conn2Flow'])`.
+   - Substituir primeira ocorrência de marcador único: `$modelo = modelo_var_troca($modelo, '#nome#', 'Maria')`.
+   - Substituir **todas** as ocorrências: `$modelo = modelo_var_troca_tudo($modelo, $variaveis)`.
 
-2. **ExtraÃ§Ã£o e PreparaÃ§Ã£o de CÃ©lula Repetitiva com Tags de ComentÃ¡rio**:
-   - PadrÃ£o de delimitaÃ§Ã£o no modelo: `<!-- cel < --> CONTEÃšDO DA CÃ‰LULA <!-- cel > -->`.
-   - ExtraÃ§Ã£o da cÃ©lula, armazenagem em `$cel['cel']` e troca no modelo original por um marcador neutro `<!-- cel -->`:
+2. **Extração e Preparação de Célula Repetitiva com Tags de Comentário**:
+   - Padrão de delimitação no modelo: `<!-- cel < --> CONTEÚDO DA CÉLULA <!-- cel > -->`.
+   - Extração da célula, armazenagem em `$cel['cel']` e troca no modelo original por um marcador neutro `<!-- cel -->`:
      ```php
      $cel_nome = 'cel';
      $cel[$cel_nome] = modelo_tag_val($modelo_texto, '<!-- '.$cel_nome.' < -->', '<!-- '.$cel_nome.' > -->');
      $modelo_texto = modelo_tag_troca_val($modelo_texto, '<!-- '.$cel_nome.' < -->', '<!-- '.$cel_nome.' > -->', '<!-- '.$cel_nome.' -->');
      ```
 
-3. **IteraÃ§Ã£o e InjeÃ§Ã£o Progressiva de CÃ©lulas Processadas (`modelo_var_in`)**:
-   - Iterar sobre a coleÃ§Ã£o de dados e injetar cada item processado no marcador da cÃ©lula:
+3. **Iteração e Injeção Progressiva de Células Processadas (`modelo_var_in`)**:
+   - Iterar sobre a coleção de dados e injetar cada item processado no marcador da célula:
      ```php
      foreach ($itens as $item) {
          $cel_nome = 'cel';
@@ -38,12 +38,12 @@ Consulte e aplique as seguintes convenÃ§Ãµes ao utilizar as funÃ§Ãµes de
          $cel_aux = modelo_var_troca($cel_aux, $item);
          $modelo_processado = modelo_var_in($modelo_processado, '<!-- '.$cel_nome.' -->', $cel_aux);
      }
-     // Limpar o marcador residual ao final da iteraÃ§Ã£o
+     // Limpar o marcador residual ao final da iteração
      $modelo_processado = modelo_var_troca($modelo_processado, '<!-- '.$cel_nome.' -->', '');
      ```
 
-4. **DeleÃ§Ã£o Condicional de CÃ©lula/Bloco (`modelo_tag_del`)**:
-   - Se a lista estiver vazia ou o bloco condicional nÃ£o dever ser exibido:
+4. **Deleção Condicional de Célula/Bloco (`modelo_tag_del`)**:
+   - Se a lista estiver vazia ou o bloco condicional não dever ser exibido:
      ```php
      $cel_nome = 'cel';
      $modelo_texto = modelo_tag_del($modelo_texto, '<!-- '.$cel_nome.' < -->', '<!-- '.$cel_nome.' > -->');
@@ -53,6 +53,8 @@ Consulte e aplique as seguintes convenÃ§Ãµes ao utilizar as funÃ§Ãµes de
 ---
 
 ## 5. Mockup Defensivo de Widgets (`<!-- widgets#SIG < -->`)
+
+Para dados iniciais consumidos por templates de widgets de portal, siga `project_tables_config.json` e `sync_resources` em `c2f-resources-system` §5.
 
 - Quando um widget pode retornar conteúdo vazio (ex: widget de listagem sem itens, widget condicional), use o **padrão de mockup defensivo** para evitar telas em branco e preservar as classes Tailwind no build:
 ```html

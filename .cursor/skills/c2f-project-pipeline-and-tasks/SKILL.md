@@ -141,22 +141,41 @@ As tarefas definidas em `.vscode/tasks.json` são atalhos visuais para os comand
 
 ---
 
-## 🗑️ Regra #6: Expurgo de Registros Órfãos no Deploy (Lista `deletar`)
+## 🗑️ Regra #6 — Ciclo dos dados de projeto
 
-O pipeline de banco de dados opera em modo **upsert** e **não exclui** linhas que foram omitidas nas fontes JSON. Para remover páginas, blocos ou metadados obsoletos no deploy, registre explicitamente as chaves naturais no arquivo `project_tables_config.json`:
+**Regra 1..N.** Modele dados estruturados do banco no Sistema de Recursos. Use `project_tables_config.json` com `sync_resources` para tabelas existentes ou registre um novo tipo de recurso. O registro dinâmico aceita de uma a N tabelas e já oferece curadoria, análise de mudanças, rollback e geração de SQL.
+
+- **Sincronizar.** Declare `sync_resources: true` e as sementes em `resources/project_tables_config.json`. A compilação produz `*Data.json` e o pipeline do projeto aplica upsert. Consulte `c2f-resources-system` §5 para os caminhos e o exemplo de portal.
+- **Retirar.** Omissão na semente não autoriza exclusão. Só inclua `deletar` após confirmação humana (DEC-136). A diretiva executa exclusão física. Use a `natural_key` completa, com valores de todas as colunas, ou o valor de `pk`.
+- **Forçar atualização.** Em `forcar_atualizacao`, indique o registro e mantenha sua versão desejada na semente. Essa ação sobrescreve as proteções `project` e `user_modified` e zera `user_modified` quando a coluna existe. Confira a chave e revise os dados preservados antes de aplicar.
 
 ```json
 {
   "tabelas": {
-    "paginas": {
-      "deletar": ["language", "modulo", "id"]
-    },
     "publisher_pages": {
-      "deletar": ["language", "page_id"]
+      "nome": "publisher_pages",
+      "deletar": [
+        {
+          "natural_key": {
+            "language": "pt-br",
+            "page_id": "artigo-retirado"
+          }
+        }
+      ],
+      "forcar_atualizacao": [
+        {
+          "natural_key": {
+            "language": "pt-br",
+            "page_id": "artigo-corrigido"
+          }
+        }
+      ]
     }
   }
 }
 ```
+
+**Exceção de último recurso.** Use seeder PHP ou SQL avulso somente se houver evidência de que o dado ou a operação não cabe no Sistema de Recursos, mesmo com um novo tipo de recurso. Na saída e no `batch-YYY.md`, avise explicitamente que o Sistema de Recursos não foi usado, justifique a inviabilidade com a evidência e detalhe o mecanismo usado, incluindo os arquivos ou operações executados.
 
 ### 6.1 Páginas Semente (`without_permission`)
 
@@ -245,7 +264,7 @@ O pipeline por SSH não tem trava. Dois agentes publicando no mesmo ambiente ger
 
 - `insert_only` vale para as estratégias `pk` e `natural_key`. Ao mudar a estratégia de uma tabela no contrato, confira que as proteções existem no ramo novo de `sincronizarTabela()`.
 - **Retirada por dono (DEC-136)**: o que o dono deixa de entregar vira choque `retirado`, mantido até confirmação humana. Com retirada confirmada, tabelas sem `status` sofrem DELETE físico e exigem dump para recuperação. Fonte incompleta gera retiradas indevidas para análise; nunca a publique nem confirme essas retiradas automaticamente.
-- **Compilação de projeto usa as sementes do projeto.** Tabela declarada pelo core sem semente no projeto é pulada (`DYNAMIC_SKIP_PROJETO_SEM_SEMENTE`).
+- **Semente ausente no projeto.** `DYNAMIC_SKIP_PROJETO_SEM_SEMENTE` indica semente ausente no projeto para uma tabela do `tables_config.json` global do Core. Esse ramo preserva o `*Data.json` existente. Para dados que o projeto precisa fornecer, semeie a tabela no próprio projeto via `project_tables_config.json` e `sync_resources` (Regra #6).
 - O pipeline de projeto roda **sem backup** das tabelas. Antes de validar regra de dados num ambiente, fotografe as tabelas envolvidas (uma consulta de leitura salva em arquivo) e compare depois.
 
 Nota de autoria: na via cirúrgica Core/banco, --core-resources preserva o dono das sementes do Core. Dados e recursos próprios do projeto exigem sua sincronização específica; não use essa flag para transferir autoria.
