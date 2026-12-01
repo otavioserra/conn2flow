@@ -1,5 +1,17 @@
 # Validation Checklist
 
+## BATCH-320 — REQ-311
+
+- [x] O certificado compartilhado foi testado. Schannel retornou `SEC_E_WRONG_PRINCIPAL` para `distribuido-conn2flow.local` com `DNS:*.local`.
+- [x] `curl.exe -vI https://distribuido-conn2flow.local/` no Windows retornou HTTP 200 e saída 0, sem `-k` e com revogação padrão. O certificado dedicado tem SAN exato e CRL pública assinada pela Conn2Flow Root CA.
+- [x] OpenSSL verificou o certificado servido em `127.0.0.1:443` por SNI, com cadeia, validade e SAN corretos.
+- [x] `conn2flow.local` manteve o certificado e os resultados da linha de base. OpenSSL aprovou cadeia e hostname. Schannel retornou HTTP 200 e saída 0 com `--ssl-revoke-best-effort`.
+- [ ] `curl.exe -vI https://conn2flow.local/` com revogação estrita. Retornou `CRYPT_E_NO_REVOCATION_CHECK` e saída 35 antes e depois da intervenção. O certificado compartilhado carece de ponto de distribuição de CRL.
+- [x] Backup do Caddyfile e certificados anteriores preservados. O diff do proxy se limita a `distribuido-conn2flow.local`. Core e branch da REQ-310 preservados, sem deploy ou push.
+- [ ] Revisão do Macro-Arquiteto e homologação humana.
+
+Detalhes em [BATCH-320](../implementation/BATCH-320.md).
+
 ## BATCH-318 — REQ-309
 
 - [x] `main` = `origin/main` (`88d0b08e`) e apenas `feat/req-308-ui3-abas-mobile-e-dialog-backdrop` integrada por `--no-ff` (`185550f5`).
