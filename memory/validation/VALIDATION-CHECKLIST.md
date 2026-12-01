@@ -1,5 +1,15 @@
 # Validation Checklist
 
+## BATCH-328 — REQ-319
+
+- [x] CA-1. Formato e assinatura inválidos cobertos por PHPUnit.
+- [x] CA-2. Sem `grupos`, o comportamento anterior é mantido.
+- [x] CA-3. Renomeação no Central chegou ao menu do cliente no Lab, navegador 154/154.
+- [ ] Revisão do Macro-Arquiteto.
+- [ ] Homologação humana.
+
+[Relatório do lote](../implementation/BATCH-328.md)
+
 ## BATCH-327 — REQ-318
 
 - [x] CA-1. Chromium validou login e 2FA centralizados em PT-BR e EN a 390 e 1280 px, sem cabeçalho, navegação pública, rodapé ou overflow horizontal.
