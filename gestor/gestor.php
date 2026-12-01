@@ -1908,6 +1908,7 @@ function gestor_permissao_modulo($alertar = true, $modulo_forcado = false){
 	$modulo = $modulo_forcado ?: ($_GESTOR['modulo'] ?? '');
 	if(($_GESTOR['distributed-context']['delegado'] ?? false) === true) return modulo_distribuido_acesso_delegado($modulo);
 	$usuario = gestor_usuario();
+	if(!modulo_distribuido_contexto_ativo($modulo) && !modulo_distribuido_permitido_acesso_direto_central($modulo, $usuario['perfil_slug'] ?? null)) return false;
 	
 	if(!existe($modulo)){
 		return true;
@@ -2955,6 +2956,20 @@ function gestor_roteador_layout_perfil($layoutPadrao, $mapeamento, $perfil){
 	return $mapa[(string)$perfil] ?? $layoutPadrao;
 }
 
+/** Apply the Central boundary before page hooks, module dispatch and public/AJAX exceptions. */
+function gestor_roteador_central_autorizar($modulo){
+	if(!modulo_distribuido_exige_contexto_central($modulo) || modulo_distribuido_contexto_ativo($modulo)) return;
+	$perfil = gestor_permissao_token() ? (gestor_usuario()['perfil_slug'] ?? null) : null;
+	if(modulo_distribuido_permitido_acesso_direto_central($modulo, $perfil)) return;
+	http_response_code(403);
+	header('Cache-Control: no-store');
+	if(!empty($GLOBALS['_GESTOR']['ajax'])){
+		header('Content-Type: application/json; charset=UTF-8');
+		echo json_encode(['status' => 'error', 'message' => 'sem-permissao']);
+	}
+	exit;
+}
+
 function gestor_roteador(){
 	global $_GESTOR;
 	global $_INDEX;
@@ -2976,6 +2991,7 @@ function gestor_roteador(){
 	$_GESTOR['modulo-registro-id'] = (isset($_REQUEST['ajaxRegistroId']) ? banco_escape_field($_REQUEST['ajaxRegistroId']) : NULL);
 
 	$_GESTOR['page-languages'] = [$_GESTOR['linguagem-codigo']];
+	gestor_roteador_central_autorizar($_GESTOR['caminho'][0] ?? '');
 
 	$lang = $_GESTOR['linguagem-codigo'];
 	
@@ -3132,8 +3148,14 @@ function gestor_roteador(){
 
 	// ===== Hook: roteador.paginas
 	if (isset($paginas)) {
+		if(modulo_distribuido_contexto() && !modulo_distribuido_contexto_ativo($paginas[0]['modulo'] ?? '')){
+			http_response_code(403);
+			exit;
+		}
+		gestor_roteador_central_autorizar($paginas[0]['modulo'] ?? '');
 		gestor_incluir_biblioteca('hooks');
 		$paginas = hook_apply_filters('gestor', 'roteador.paginas', $paginas);
+		gestor_roteador_central_autorizar($paginas[0]['modulo'] ?? '');
 	}
 
 	// ===== Live Editor: aplicar restauração de backup sinalizada por sessão (BATCH-085).
@@ -3157,6 +3179,10 @@ function gestor_roteador(){
 
 	// ===== REQ-315: módulo distribuído abre na moldura deste site, com o layout e a sessão daqui.
 	if(!empty($_GESTOR['distributed-shell'])) $paginas = modulo_distribuido_pagina_moldura();
+	if(modulo_distribuido_contexto() && !modulo_distribuido_contexto_ativo($paginas[0]['modulo'] ?? '')){
+		http_response_code(403);
+		exit;
+	}
 
 	if(($_GESTOR['distributed-context']['delegado'] ?? false) === true){
 		$paginaDelegada = $paginas[0] ?? [];
@@ -3289,15 +3315,12 @@ function gestor_roteador(){
 				$module_path = $_GESTOR['modulos-path'].'global.php';
 			}
 
-			if(is_file($module_path)){
-				$canalDistribuido = modulo_distribuido_modulo_iniciar($modulo);
-				try { require_once($module_path); }
-				finally { if ($canalDistribuido) banco_distribuido_finalizar(); }
+			$canalDistribuido = modulo_distribuido_modulo_iniciar($modulo);
+			try {
+				if(is_file($module_path)) require_once($module_path);
+				gestor_pagina_widgets_ajax();
 			}
-
-			// ===== Incluir controladores de widgets na requisição AJAX.
-
-			gestor_pagina_widgets_ajax();
+			finally { if ($canalDistribuido) banco_distribuido_finalizar(); }
 
 			// ===== Retornar a página formatada para o cliente. Ou erro caso haja.
 

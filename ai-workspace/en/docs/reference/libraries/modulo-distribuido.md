@@ -31,9 +31,15 @@ In the `.env` ([global variables](../../concepts/global-variables.md)): `MODULO_
 Every distributed panel opens in the administrative layout of the customer's site. The iframe loads `/_distributed/frame/<slug>/`, which leads to the central's official sign-in (with the second factor), to the module or to the account portal. The parent window is never redirected.
 
 - The catalog `project/distributed-modules.json` accepts `menu.<slug>` with `nome` (text or per language), `grupo`, `icone`, `cover` and `rota`. Without `menu`, the name comes from the identifier.
-- `modulo_distribuido_modulos_menu()` lists the modules in the plan. `$_CONFIG['modulo-distribuido']['menu-profiles']` says which profiles see them in the menu and the Dashboard (default `administradores`).
+- `modulo_distribuido_modulos_menu()` lists the modules in the plan for administrators. For other profiles, it intersects the plan with the installation's `usuarios_perfis_modulos` permissions.
 - If the site has its own module with the same identifier, it keeps the address. The distributed one answers at `/distribuido/<slug>/`.
 - The account provider may return `portal` (e.g. `my-account/`), a central page shown in the iframe to a user without access.
+
+## Direct access on the Central
+
+Customer profiles need an active iframe context to access modules listed in `project/distributed-modules.json`. The Central returns HTTP 403 for direct page, AJAX, and API requests for these modules and omits their menu and Dashboard entries. `administradores` retains access under the regular Gestor rules.
+
+For a module whose data belongs to the Central, add its slug to `central_direct_modules` in the project catalog. The `MODULO_DISTRIBUIDO_MODULOS_CENTRAL_DIRETO` environment variable can override the list with a JSON array. Use `MODULO_DISTRIBUIDO_PERFIS_CENTRAL_DIRETO` to grant direct access to additional internal profiles. `MODULO_DISTRIBUIDO_ROLE=central` sets the role explicitly. Without it, a catalog and an empty application ID identify the Central.
 
 ## The data channel
 

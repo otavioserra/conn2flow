@@ -1,5 +1,16 @@
 # Validation Checklist
 
+## BATCH-326 — REQ-317
+
+- [x] CA-1. `cloud-pro` recebeu 403 em página e AJAX nos quatro módulos do Lab. Menu e Dashboard omitiram os quatro. O teste de API recusou o perfil antes de executar o hook do módulo.
+- [x] CA-2. Pedidos retornou 200 para administrador. Marketplace, Minha Assinatura e Minha Hospedagem retornaram 200 para o perfil cliente.
+- [x] CA-3. Pedidos e Produtos abriram no iframe e listaram via canal da instalação, com HTTP 200 no navegador e no log do cliente.
+- [x] CA-4. PHPUnit sem falhas, Lab publicado por SSH sequencialmente e evidências registradas no commit seletivo.
+- [ ] Revisão do Macro-Arquiteto.
+- [ ] Homologação humana.
+
+Detalhes em [BATCH-326](../implementation/BATCH-326.md).
+
 ## BATCH-325 — REQ-316
 
 - [x] CA-1. Filtros de catálogo e validação com persistência de módulo e operação virtuais em SQLite. A inclusão sem listeners mantém os IDs físicos.

@@ -59,6 +59,10 @@ function widgets_get($params = false){
 			$module = $m[1];
 			$func   = $m[2];
 			$json   = $m[3];
+			if(!empty($_GESTOR['ajax']) && function_exists('gestor_roteador_central_autorizar')){
+				gestor_roteador_central_autorizar($module);
+				if(modulo_distribuido_contexto() && !modulo_distribuido_contexto_ativo($module)) return '';
+			}
 
 			// converter JSON para array (params opcionais)
 			$paramsArray = json_decode($json, true);

@@ -1522,6 +1522,12 @@ function api_handle_modulo($modulo_id, $action) {
     // Requer autenticação
     $usuario = api_authenticate(true);
 
+    if (modulo_distribuido_exige_contexto_central($modulo_id)) {
+        $perfil = banco_select(['unico' => true, 'tabela' => 'usuarios_perfis', 'campos' => ['id'],
+            'extra' => "WHERE id_usuarios_perfis='" . (int)($usuario['id_usuarios_perfis'] ?? 0) . "' AND status='A'"]);
+        if (!modulo_distribuido_permitido_acesso_direto_central($modulo_id, $perfil['id'] ?? null)) api_response_error('sem-permissao', 403);
+    }
+
     $corpo = api_get_request_body();
     if (!is_array($corpo)) {
         api_response_error(gestor_variaveis(['id' => 'api-crud-corpo-invalido']) ?: 'api-crud-corpo-invalido', 400);

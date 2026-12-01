@@ -171,15 +171,19 @@ function banco_query($query){
     // de rodar no banco local. banco_distribuido_query() devolve um BancoResultadoRemoto
     // (SELECT) ou true/false (escrita), mantendo a mesma semântica de retorno.
     $_BANCO['distribuido-ultima-query'] = false;
-    if (!empty($_BANCO['distribuido']['tables'])) {
+    $remotas = $_BANCO['distribuido']['tables'] ?? [];
+    $protegidas = $_BANCO['distribuido']['tabelas-protegidas'] ?? [];
+    if ($remotas || $protegidas) {
         $tabelasQuery = modulo_distribuido_sql_tabelas($query);
-        $tabelasRemotas = $tabelasQuery === false ? [] : array_intersect($tabelasQuery, $_BANCO['distribuido']['tables']);
+        $tabelasProtegidas = array_unique(array_merge($remotas, $protegidas));
         if ($tabelasQuery === false) {
-            foreach ($_BANCO['distribuido']['tables'] as $tabelaRemota) {
-                if (preg_match('/\b' . preg_quote($tabelaRemota, '/') . '\b/i', $query)) return false;
+            foreach ($tabelasProtegidas as $tabela) {
+                if (preg_match('/\b' . preg_quote($tabela, '/') . '\b/i', $query)) return false;
             }
+        } elseif (array_intersect(array_map('strtolower', $tabelasQuery), $tabelasProtegidas)
+            && !modulo_distribuido_sql_autorizada($query, $remotas)) {
+            return false;
         }
-        if ($tabelasRemotas && !modulo_distribuido_sql_autorizada($query, $_BANCO['distribuido']['tables'])) return false;
     }
     if(!empty($_BANCO['distribuido']) && function_exists('banco_distribuido_query')
         && (!isset($_BANCO['distribuido']['tables']) || modulo_distribuido_sql_autorizada($query, $_BANCO['distribuido']['tables']))){

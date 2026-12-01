@@ -31,9 +31,15 @@ No `.env` ([variáveis globais](../../concepts/global-variables.md)): `MODULO_DI
 Todo painel distribuído abre no layout administrativo do site do cliente. O iframe carrega `/_distributed/frame/<slug>/`, que leva ao login oficial do Central (com segundo fator), ao módulo ou ao portal da conta. A janela pai não é redirecionada.
 
 - O catálogo `project/distributed-modules.json` aceita `menu.<slug>` com `nome` (texto ou por idioma), `grupo`, `icone`, `cover` e `rota`. Sem `menu`, o nome sai do identificador.
-- `modulo_distribuido_modulos_menu()` lista os módulos do plano. `$_CONFIG['modulo-distribuido']['menu-profiles']` diz quais perfis os veem no menu e no Dashboard (padrão `administradores`).
+- `modulo_distribuido_modulos_menu()` lista os módulos do plano para administradores. Para os demais perfis, cruza o plano com `usuarios_perfis_modulos` da instalação.
 - Se o site tiver um módulo próprio com o mesmo identificador, ele mantém o endereço. O distribuído responde em `/distribuido/<slug>/`.
 - O provedor de conta pode devolver `portal` (ex.: `minha-conta/`), página do Central exibida no iframe a quem está sem acesso.
+
+## Acesso direto no Central
+
+As rotas de módulos em `project/distributed-modules.json` exigem um contexto de iframe ativo para perfis de clientes. O Central responde com HTTP 403 para acesso direto à página, ao AJAX ou à API do módulo e omite os itens do menu e do Dashboard. `administradores` conserva o acesso pelas regras normais do Gestor.
+
+Para um módulo cujos dados pertencem ao Central, o projeto informa o slug em `central_direct_modules` no catálogo. A variável `MODULO_DISTRIBUIDO_MODULOS_CENTRAL_DIRETO` pode substituir essa lista com um array JSON. Perfis internos adicionais podem ser autorizados por `MODULO_DISTRIBUIDO_PERFIS_CENTRAL_DIRETO`. `MODULO_DISTRIBUIDO_ROLE=central` define o papel explicitamente. Sem a variável, catálogo presente e ID de aplicação vazio identificam o Central.
 
 ## O canal de dados
 

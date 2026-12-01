@@ -212,7 +212,32 @@ function modulo_distribuido_catalogo_local() {
         return array_values(array_filter((array)$lista, static function ($v) { return is_string($v) && preg_match('/^[a-z0-9_-]{1,64}$/D', $v); }));
     };
     return $cache[$arquivo] = ['modules' => $limpa($dados['modules'] ?? []), 'tables' => $limpa($dados['tables'] ?? []),
-        'menu' => is_array($dados['menu'] ?? null) ? $dados['menu'] : []];
+        'menu' => is_array($dados['menu'] ?? null) ? $dados['menu'] : [],
+        'central_direct_modules' => $limpa($dados['central_direct_modules'] ?? [])];
+}
+
+function modulo_distribuido_exige_contexto_central($modulo): bool {
+    if (!is_string($modulo) || $modulo === '') return false;
+    $modulo = strtolower($modulo);
+    $papel = modulo_distribuido_config_get('modulo-distribuido.role', '');
+    // The Central can already be identified by its catalog and the absence of a client app ID.
+    if ($papel !== 'central' && (string)modulo_distribuido_config_get('modulo-distribuido.app-id', '') !== '') return false;
+    $catalogo = modulo_distribuido_catalogo_local();
+    if (!in_array($modulo, $catalogo['modules'], true)) return false;
+    $diretos = modulo_distribuido_config_get('modulo-distribuido.central_direct_modules') ?? $catalogo['central_direct_modules'];
+    return !in_array($modulo, (array)$diretos, true);
+}
+
+function modulo_distribuido_permitido_acesso_direto_central($modulo, $perfil): bool {
+    if (!modulo_distribuido_exige_contexto_central($modulo)) return true;
+    $perfis = modulo_distribuido_config_get('modulo-distribuido.central_direct_profiles', ['administradores']);
+    return $perfil === 'administradores' || (is_string($perfil) && $perfil !== '' && in_array($perfil, (array)$perfis, true));
+}
+
+function modulo_distribuido_contexto_ativo($modulo): bool {
+    $dados = modulo_distribuido_contexto();
+    return is_string($modulo) && $modulo !== '' && ($dados['modulo'] ?? null) === $modulo
+        && !empty($dados['app_id']) && ($dados['expires_at'] ?? 0) >= time();
 }
 
 /** req-216: modules with a panel at the central, as this installation knows them. */
@@ -649,6 +674,15 @@ function modulo_distribuido_modulos_menu($conta = null, $filtro = 'hook_apply_fi
  * through (modules, permissions, root pages and groups).
  */
 function modulo_distribuido_injetar_menu($perfil, &$modulos, &$permissoes, &$paginas, &$grupos, $itens = null) {
+    $filtrarCentral = static function ($linhas, $campo) use ($perfil) {
+        if (!is_array($linhas)) return $linhas;
+        return array_values(array_filter($linhas, static fn ($linha) => modulo_distribuido_permitido_acesso_direto_central($linha[$campo] ?? '', $perfil)));
+    };
+    if ($perfil !== 'administradores') {
+        $modulos = $filtrarCentral($modulos, 'id');
+        $permissoes = $filtrarCentral($permissoes, 'modulo');
+        $paginas = $filtrarCentral($paginas, 'modulo');
+    }
     if (!is_string($perfil) || $perfil === '' || $perfil === 'anonimo') return;
     $permitidos = array_column((array)$permissoes, 'modulo');
     if (is_array($itens)) {
@@ -952,10 +986,10 @@ function modulo_distribuido_central_rota() {
         $_GESTOR['distributed-frame'] = $dados;
         return;
     }
+    $rotaCsrf = $caminho === [SEGURANCA_CSRF_ROTA_TOKEN] && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET';
+    if ((!$rotaCsrf && ($caminho[0] ?? '') !== $dados['modulo']) || isset($_REQUEST['hotfix'])) { http_response_code(403); exit; }
     if (($dados['delegado'] ?? false) === true) {
-        $rotaCsrf = $caminho === [SEGURANCA_CSRF_ROTA_TOKEN] && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET';
-        if ((!$rotaCsrf && ($caminho[0] ?? '') !== $dados['modulo']) || isset($_REQUEST['hotfix'])
-            || !modulo_distribuido_escopo_delegado($dados)) { http_response_code(403); exit; }
+        if (!modulo_distribuido_escopo_delegado($dados)) { http_response_code(403); exit; }
         $conta = modulo_distribuido_conta_delegada($dados, $instalacao);
         if (!$conta) {
             if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' || isset($_REQUEST['ajax'])) { http_response_code(403); exit; }
@@ -1085,6 +1119,7 @@ function modulo_distribuido_modulo_iniciar($slug) {
     global $_GESTOR;
     $dados = $_GESTOR['distributed-context'] ?? null;
     if (!$dados) return false;
+    if (!modulo_distribuido_contexto_ativo($slug)) { http_response_code(403); exit; }
     $instalacao = modulo_distribuido_instalacao($dados['app_id'], $slug);
     if (!$instalacao) { http_response_code(403); exit; }
     $delegado = ($dados['delegado'] ?? false) === true;
@@ -1095,7 +1130,8 @@ function modulo_distribuido_modulo_iniciar($slug) {
         gestor_incluir_biblioteca('oauth2');
         gestor_incluir_biblioteca('autenticacao');
         $permissao = modulo_distribuido_middleware_central($dados['token'], $slug);
-        if ($permissao['estado'] !== 'permitido' || $permissao['id_usuarios'] !== $dados['id_usuarios']) { http_response_code(403); exit; }
+        if ($permissao['estado'] !== 'permitido' || $permissao['id_usuarios'] !== $dados['id_usuarios']
+            || !gestor_permissao_token() || (int)($_GESTOR['usuario-id'] ?? 0) !== $dados['id_usuarios']) { http_response_code(403); exit; }
         $conta = modulo_distribuido_conta($dados['app_id']);
     }
     // req-216: a closed account leaves the panel for the subscription screen; a suspended one sees,
@@ -1113,7 +1149,8 @@ function modulo_distribuido_modulo_iniciar($slug) {
     }
     if ($delegado && (empty($_GESTOR['distributed-delegated-operation']) || in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true))) $somenteLeitura = true;
     banco_distribuido_iniciar(['slug' => $slug, 'endpoint' => $instalacao['url'] . '/_api', 'peer' => $dados['app_id'],
-        'secret' => $instalacao['secret'], 'tables' => $instalacao['tables'] ?? [], 'somente-leitura' => $somenteLeitura]);
+        'secret' => $instalacao['secret'], 'tables' => $instalacao['tables'] ?? [],
+        'tabelas-protegidas' => modulo_distribuido_catalogo_local()['tables'], 'somente-leitura' => $somenteLeitura]);
     return true;
 }
 

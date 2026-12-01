@@ -1,0 +1,56 @@
+{
+  "direto": {
+    "orders": {
+      "pagina": 403,
+      "ajax": 403,
+      "codigo": "sem-permissao",
+      "menuOuDashboard": false
+    },
+    "products": {
+      "pagina": 403,
+      "ajax": 403,
+      "codigo": "sem-permissao",
+      "menuOuDashboard": false
+    },
+    "subscriptions": {
+      "pagina": 403,
+      "ajax": 403,
+      "codigo": "sem-permissao",
+      "menuOuDashboard": false
+    },
+    "gateways-pagamentos": {
+      "pagina": 403,
+      "ajax": 403,
+      "codigo": "sem-permissao",
+      "menuOuDashboard": false
+    }
+  },
+  "excecoes": {
+    "marketplace": 200,
+    "user-subscription": 200,
+    "minha-hospedagem": 200
+  },
+  "adminOrders": 200,
+  "iframe": {
+    "orders": {
+      "moldura": 200,
+      "http": 200,
+      "contextoCorreto": true,
+      "lista": {
+        "http": 200,
+        "registros": 0,
+        "lista": true
+      }
+    },
+    "products": {
+      "moldura": 200,
+      "http": 200,
+      "contextoCorreto": true,
+      "lista": {
+        "http": 200,
+        "registros": 1,
+        "lista": true
+      }
+    }
+  }
+}
