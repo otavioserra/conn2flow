@@ -16,6 +16,10 @@
 
 ## Tarefas recentes
 
+### REQ-315 / BATCH-324 — moldura distribuída (2026-12-01)
+
+- Iframe que volta de outro site não leva cookie `Lax`: recarregue do próprio site antes de abrir sessão. Ação nova do Central entra também na lista de `api.php`. Export LF para a suíte: `git -c core.autocrlf=false -c core.eol=lf archive`.
+
 ### REQ-314 / BATCH-323 — pipeline do Core sem Docker (2026-12-01)
 
 - `manager:update-all` escolhe SSH, Docker ativo ou API (`--transport`), com `--target` e `--build-only`. `devEnvironment.projectTarget` pode ser remoto (era `snapphoton-dev`): alvo sem `local: true` exige `--confirmar-remoto`.

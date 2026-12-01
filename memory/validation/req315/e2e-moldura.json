@@ -1,0 +1,255 @@
+{
+  "passed": 57,
+  "total": 57,
+  "measures": {
+    "@1280 /products/": "https://conn2flow.local/_distributed/portal/?ticket=*&app_id=distribuido-lab&modulo=products",
+    "@1280 2fa": "Verificação em Duas Etapas\n\nDigite o código gerado pelo seu aplicativo autenticador.\n\nCódigo de verificação (6 dígitos)\n\nOu use um código de recuperação\n\nVerifi",
+    "@1280 após 2FA": "https://conn2flow.local/_distributed/run/*/products/?_gestor_md_app=distribuido-lab&_gestor_md_modulo=products",
+    "@1280 produtos texto": "Produtos\nAdicionar\nBuscar\nRegistros por página\n10\n25\n50\n100\n25\n\nNenhum registro encontrado.\n\nOpções\n\t\nNome\n↑\n\t\nTipo\n\t\nPreço\n\t\nMoeda\n\t\nDestaque\n\t\nData Modificaçã",
+    "@1280 /distribuido/products/": "https://conn2flow.local/_distributed/run/*/products/?_gestor_md_app=distribuido-lab&_gestor_md_modulo=products",
+    "@1280 /en/products/": "https://conn2flow.local/_distributed/run/*/products/?_gestor_md_app=distribuido-lab&_gestor_md_modulo=products",
+    "@1280 en": "Products\nAdd\nSearch\nRows per page\n10\n25\n50\n100\n25\n\nLoading records…\n\nOptions\n\t\nName\n\t\nType\n\t\nPrice\n\t",
+    "@1280 portal": "Conta ativa\n\nSua conta Conn2Flow\n\nEste módulo não está incluído no seu plano ou no seu perfil. Veja as opções de plano na sua assinatura.\n\nMódulos do plano: Marketplace\n\nMinha assinatura",
+    "@1280 erros": [],
+    "@390 /products/": "https://conn2flow.local/_distributed/portal/?ticket=*&app_id=distribuido-lab&modulo=products",
+    "@390 2fa": "Verificação em Duas Etapas\n\nDigite o código gerado pelo seu aplicativo autenticador.\n\nCódigo de verificação (6 dígitos)\n\nOu use um código de recuperação\n\nVerifi",
+    "@390 após 2FA": "https://conn2flow.local/_distributed/run/*/products/?_gestor_md_app=distribuido-lab&_gestor_md_modulo=products",
+    "@390 produtos texto": "Produtos\nAdicionar\nBuscar\nRegistros por página\n10\n25\n50\n100\n25\n\nNenhum registro encontrado.\n\nOpções\n\t\nNome\n↑\n\t\nTipo\n\t\nPreço\n\t\nMoeda\n\t\nDestaque\n\t\nData Modificaçã",
+    "@390 /distribuido/products/": "https://conn2flow.local/_distributed/run/*/products/?_gestor_md_app=distribuido-lab&_gestor_md_modulo=products",
+    "@390 /en/products/": "https://conn2flow.local/_distributed/run/*/products/?_gestor_md_app=distribuido-lab&_gestor_md_modulo=products",
+    "@390 en": "Products\nAdd\nSearch\nRows per page\n10\n25\n50\n100\n25\n\nNo records found.\n\nOptions\n\t\nName\n↑\n\t\nType\n\t\nPric",
+    "@390 portal": "Conta ativa\n\nSua conta Conn2Flow\n\nEste módulo não está incluído no seu plano ou no seu perfil. Veja as opções de plano na sua assinatura.\n\nMódulos do plano: Marketplace\n\nMinha assinatura",
+    "@390 erros": [],
+    "csp sem cookie": "frame-ancestors https://distribuido-conn2flow.local"
+  },
+  "checks": [
+    {
+      "name": "@1280 /products/ HTTP 200",
+      "passed": true
+    },
+    {
+      "name": "@1280 /products/ moldura local",
+      "passed": true
+    },
+    {
+      "name": "@1280 login no iframe",
+      "passed": true
+    },
+    {
+      "name": "@1280 2FA no iframe",
+      "passed": true
+    },
+    {
+      "name": "@1280 módulo abre no iframe após 2FA",
+      "passed": true
+    },
+    {
+      "name": "@1280 janela pai nunca saiu",
+      "passed": true
+    },
+    {
+      "name": "@1280 sem menu duplicado no iframe",
+      "passed": true
+    },
+    {
+      "name": "@1280 /products/ HTTP 200",
+      "passed": true
+    },
+    {
+      "name": "@1280 /products/ moldura local",
+      "passed": true
+    },
+    {
+      "name": "@1280 segunda abertura sem login",
+      "passed": true
+    },
+    {
+      "name": "@1280 /distribuido/products/ HTTP 200",
+      "passed": true
+    },
+    {
+      "name": "@1280 /distribuido/products/ moldura local",
+      "passed": true
+    },
+    {
+      "name": "@1280 namespace /distribuido/ abre",
+      "passed": true
+    },
+    {
+      "name": "@1280 /en/products/ HTTP 200",
+      "passed": true
+    },
+    {
+      "name": "@1280 /en/products/ moldura local",
+      "passed": true
+    },
+    {
+      "name": "@1280 iframe em inglês",
+      "passed": true
+    },
+    {
+      "name": "@1280 /products/ HTTP 200",
+      "passed": true
+    },
+    {
+      "name": "@1280 /products/ moldura local",
+      "passed": true
+    },
+    {
+      "name": "@1280 portal no iframe",
+      "passed": true
+    },
+    {
+      "name": "@1280 portal não sai da moldura",
+      "passed": true
+    },
+    {
+      "name": "@1280 dashboard 200",
+      "passed": true
+    },
+    {
+      "name": "@1280 marketplace (plano) no menu",
+      "passed": true
+    },
+    {
+      "name": "@1280 products (fora do plano) fora do menu",
+      "passed": true
+    },
+    {
+      "name": "@1280 card no dashboard",
+      "passed": true
+    },
+    {
+      "name": "@1280 sem rolagem horizontal",
+      "passed": true
+    },
+    {
+      "name": "@1280 sem erros",
+      "passed": true
+    },
+    {
+      "name": "@1280 topo sempre no cliente",
+      "passed": true
+    },
+    {
+      "name": "@390 /products/ HTTP 200",
+      "passed": true
+    },
+    {
+      "name": "@390 /products/ moldura local",
+      "passed": true
+    },
+    {
+      "name": "@390 login no iframe",
+      "passed": true
+    },
+    {
+      "name": "@390 2FA no iframe",
+      "passed": true
+    },
+    {
+      "name": "@390 módulo abre no iframe após 2FA",
+      "passed": true
+    },
+    {
+      "name": "@390 janela pai nunca saiu",
+      "passed": true
+    },
+    {
+      "name": "@390 sem menu duplicado no iframe",
+      "passed": true
+    },
+    {
+      "name": "@390 /products/ HTTP 200",
+      "passed": true
+    },
+    {
+      "name": "@390 /products/ moldura local",
+      "passed": true
+    },
+    {
+      "name": "@390 segunda abertura sem login",
+      "passed": true
+    },
+    {
+      "name": "@390 /distribuido/products/ HTTP 200",
+      "passed": true
+    },
+    {
+      "name": "@390 /distribuido/products/ moldura local",
+      "passed": true
+    },
+    {
+      "name": "@390 namespace /distribuido/ abre",
+      "passed": true
+    },
+    {
+      "name": "@390 /en/products/ HTTP 200",
+      "passed": true
+    },
+    {
+      "name": "@390 /en/products/ moldura local",
+      "passed": true
+    },
+    {
+      "name": "@390 iframe em inglês",
+      "passed": true
+    },
+    {
+      "name": "@390 /products/ HTTP 200",
+      "passed": true
+    },
+    {
+      "name": "@390 /products/ moldura local",
+      "passed": true
+    },
+    {
+      "name": "@390 portal no iframe",
+      "passed": true
+    },
+    {
+      "name": "@390 portal não sai da moldura",
+      "passed": true
+    },
+    {
+      "name": "@390 dashboard 200",
+      "passed": true
+    },
+    {
+      "name": "@390 marketplace (plano) no menu",
+      "passed": true
+    },
+    {
+      "name": "@390 products (fora do plano) fora do menu",
+      "passed": true
+    },
+    {
+      "name": "@390 card no dashboard",
+      "passed": true
+    },
+    {
+      "name": "@390 sem rolagem horizontal",
+      "passed": true
+    },
+    {
+      "name": "@390 sem erros",
+      "passed": true
+    },
+    {
+      "name": "@390 topo sempre no cliente",
+      "passed": true
+    },
+    {
+      "name": "sem cookie: 401 com saída",
+      "passed": true
+    },
+    {
+      "name": "frame-ancestors restrito",
+      "passed": true
+    },
+    {
+      "name": "sem instalação: 401 e X-Frame mantido",
+      "passed": true
+    }
+  ]
+}

@@ -1,5 +1,16 @@
 # Validation Checklist
 
+## BATCH-324 — REQ-315
+
+- [x] CA-1. Login e TOTP no iframe, janela pai no cliente (1280 e 390 px).
+- [x] CA-2. Reabertura sem login. Alternância entre módulos diferentes fica para a REQ-169.
+- [x] CA-3. Portal no iframe sem permissão. Estado `encerrado` por PHPUnit.
+- [x] CA-4. Menu e Dashboard seguem os módulos do plano.
+- [x] CA-5. Módulo local preservado, `/distribuido/<slug>/` em colisão.
+- [x] CA-6. PHPUnit 2.168, Vitest 746, navegador 57/57, Lab por SSH.
+- [ ] Revisão do Macro-Arquiteto.
+- [ ] Homologação humana.
+
 ## BATCH-323 — REQ-314
 
 - [x] PHPUnit completo em export LF, 2.147 testes e zero falhas, com a matriz de transporte e a normalização de caminhos do Windows.
