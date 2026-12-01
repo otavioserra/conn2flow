@@ -1,5 +1,17 @@
 # Validation Checklist
 
+## BATCH-327 — REQ-318
+
+- [x] CA-1. Chromium validou login e 2FA centralizados em PT-BR e EN a 390 e 1280 px, sem cabeçalho, navegação pública, rodapé ou overflow horizontal.
+- [x] CA-2. Produtos, Tipos de Produto e Métodos de Frete mediram padding de 16 × 24 px no wrapper a 1440 e 1920 px. A largura atingiu o limite normal de 1.280 px a 1920 px e Métodos de Frete apresentou um único gutter.
+- [x] CA-3. Vitest validou foco, tipo, origem e remetente. Chromium fechou o menu com cliques reais no iframe e com `blur` desativado para isolar o `postMessage`.
+- [x] CA-4. Primeiro e segundo acesso, TTFB de cada documento, cache de assets, contagem de tickets e handshake isolado registrados no lote.
+- [x] CA-5. PHPUnit e Vitest passaram, Chromium sem erros, Lab publicado por SSH e alterações selecionadas na branch da REQ-318.
+- [ ] Revisão do Macro-Arquiteto.
+- [ ] Homologação humana.
+
+[Relatório do lote](../implementation/BATCH-327.md) · [Resultado do Chromium](req318/e2e.json)
+
 ## BATCH-326 — REQ-317
 
 - [x] CA-1. `cloud-pro` recebeu 403 em página e AJAX nos quatro módulos do Lab. Menu e Dashboard omitiram os quatro. O teste de API recusou o perfil antes de executar o hook do módulo.

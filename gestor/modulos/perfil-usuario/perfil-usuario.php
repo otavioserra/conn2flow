@@ -1068,7 +1068,11 @@ function perfil_usuario_2fa_bloco($bloco){
 
 /** Campo de código das telas de 2FA. */
 function perfil_usuario_2fa_campo_codigo(){
-	return perfil_usuario_2fa_bloco('campo-codigo');
+	global $_GESTOR;
+	$campo = perfil_usuario_2fa_bloco('campo-codigo');
+	return ($_GESTOR['distributed-frame']['tipo'] ?? '') === 'login'
+		? str_replace(' autofocus', '', $campo)
+		: $campo;
 }
 
 /** Botão de reenvio do código por e-mail. */

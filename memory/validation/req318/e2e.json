@@ -1,0 +1,583 @@
+{
+  "startedAt": "2026-12-01T20:49:08.483Z",
+  "login": [
+    {
+      "width": 390,
+      "lang": "pt-br",
+      "login": {
+        "language": "pt-br",
+        "chrome": 0,
+        "overflow": 0,
+        "mode": "login",
+        "centeredX": true,
+        "centeredY": true,
+        "geometry": [
+          200.984375,
+          635.015625,
+          836,
+          "flex",
+          [
+            "DIV",
+            434.03125
+          ],
+          [
+            "DIV",
+            0
+          ]
+        ]
+      },
+      "factor": {
+        "language": "pt-br",
+        "chrome": 0,
+        "overflow": 0,
+        "mode": "login",
+        "centeredX": true,
+        "centeredY": true,
+        "geometry": [
+          229.15625,
+          606.84375,
+          836,
+          "flex",
+          [
+            "DIV",
+            377.6875
+          ],
+          [
+            "DIV",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "width": 390,
+      "lang": "en",
+      "login": {
+        "language": "en",
+        "chrome": 0,
+        "overflow": 0,
+        "mode": "login",
+        "centeredX": true,
+        "centeredY": true,
+        "geometry": [
+          200.984375,
+          635.015625,
+          836,
+          "flex",
+          [
+            "DIV",
+            434.03125
+          ],
+          [
+            "DIV",
+            0
+          ]
+        ]
+      },
+      "factor": {
+        "language": "en",
+        "chrome": 0,
+        "overflow": 0,
+        "mode": "login",
+        "centeredX": true,
+        "centeredY": true,
+        "geometry": [
+          247.15625,
+          588.84375,
+          836,
+          "flex",
+          [
+            "DIV",
+            341.6875
+          ],
+          [
+            "DIV",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "width": 1280,
+      "lang": "pt-br",
+      "login": {
+        "language": "pt-br",
+        "chrome": 0,
+        "overflow": 0,
+        "mode": "login",
+        "centeredX": true,
+        "centeredY": true,
+        "geometry": [
+          193.984375,
+          642.015625,
+          836,
+          "flex",
+          [
+            "DIV",
+            448.03125
+          ],
+          [
+            "DIV",
+            0
+          ]
+        ]
+      },
+      "factor": {
+        "language": "pt-br",
+        "chrome": 0,
+        "overflow": 0,
+        "mode": "login",
+        "centeredX": true,
+        "centeredY": true,
+        "geometry": [
+          222.15625,
+          613.84375,
+          836,
+          "flex",
+          [
+            "DIV",
+            391.6875
+          ],
+          [
+            "DIV",
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "width": 1280,
+      "lang": "en",
+      "login": {
+        "language": "en",
+        "chrome": 0,
+        "overflow": 0,
+        "mode": "login",
+        "centeredX": true,
+        "centeredY": true,
+        "geometry": [
+          193.984375,
+          642.015625,
+          836,
+          "flex",
+          [
+            "DIV",
+            448.03125
+          ],
+          [
+            "DIV",
+            0
+          ]
+        ]
+      },
+      "factor": {
+        "language": "en",
+        "chrome": 0,
+        "overflow": 0,
+        "mode": "login",
+        "centeredX": true,
+        "centeredY": true,
+        "geometry": [
+          240.15625,
+          595.84375,
+          836,
+          "flex",
+          [
+            "DIV",
+            355.6875
+          ],
+          [
+            "DIV",
+            0
+          ]
+        ]
+      }
+    }
+  ],
+  "panels": [
+    {
+      "width": 1440,
+      "slug": "products",
+      "outer": {
+        "width": 1180,
+        "max": "1280px"
+      },
+      "inner": {
+        "padding": [
+          "16px",
+          "24px"
+        ],
+        "width": 1180,
+        "viewport": 1180,
+        "overflow": 0,
+        "nestedPadding": null
+      },
+      "topbarClosedViaMessage": true
+    },
+    {
+      "width": 1440,
+      "slug": "products",
+      "outer": {
+        "width": 1180,
+        "max": "1280px"
+      },
+      "inner": {
+        "padding": [
+          "16px",
+          "24px"
+        ],
+        "width": 1180,
+        "viewport": 1180,
+        "overflow": 0,
+        "nestedPadding": null
+      },
+      "topbarClosedViaMessage": true
+    },
+    {
+      "width": 1440,
+      "slug": "product-types",
+      "outer": {
+        "width": 1180,
+        "max": "1280px"
+      },
+      "inner": {
+        "padding": [
+          "16px",
+          "24px"
+        ],
+        "width": 1180,
+        "viewport": 1180,
+        "overflow": 0,
+        "nestedPadding": null
+      },
+      "topbarClosedViaMessage": true
+    },
+    {
+      "width": 1440,
+      "slug": "shipping-methods",
+      "outer": {
+        "width": 1180,
+        "max": "1280px"
+      },
+      "inner": {
+        "padding": [
+          "16px",
+          "24px"
+        ],
+        "width": 1180,
+        "viewport": 1180,
+        "overflow": 0,
+        "nestedPadding": "0px"
+      },
+      "topbarClosedViaMessage": true
+    },
+    {
+      "width": 1920,
+      "slug": "products",
+      "outer": {
+        "width": 1280,
+        "max": "1280px"
+      },
+      "inner": {
+        "padding": [
+          "16px",
+          "24px"
+        ],
+        "width": 1280,
+        "viewport": 1280,
+        "overflow": 0,
+        "nestedPadding": null
+      },
+      "topbarClosedViaMessage": true
+    },
+    {
+      "width": 1920,
+      "slug": "product-types",
+      "outer": {
+        "width": 1280,
+        "max": "1280px"
+      },
+      "inner": {
+        "padding": [
+          "16px",
+          "24px"
+        ],
+        "width": 1280,
+        "viewport": 1280,
+        "overflow": 0,
+        "nestedPadding": null
+      },
+      "topbarClosedViaMessage": true
+    },
+    {
+      "width": 1920,
+      "slug": "shipping-methods",
+      "outer": {
+        "width": 1280,
+        "max": "1280px"
+      },
+      "inner": {
+        "padding": [
+          "16px",
+          "24px"
+        ],
+        "width": 1280,
+        "viewport": 1280,
+        "overflow": 0,
+        "nestedPadding": "0px"
+      },
+      "topbarClosedViaMessage": true
+    }
+  ],
+  "timing": [
+    {
+      "width": 1440,
+      "slug": "products",
+      "elapsedMs": 399,
+      "documents": [
+        {
+          "host": "distribuido-conn2flow.local",
+          "route": "/products/",
+          "ttfbMs": 29,
+          "totalMs": 29
+        },
+        {
+          "host": "distribuido-conn2flow.local",
+          "route": "/_distributed/frame/products/",
+          "ttfbMs": 57,
+          "totalMs": 58
+        },
+        {
+          "host": "conn2flow.local",
+          "route": "/_distributed/embed/",
+          "ttfbMs": 24,
+          "totalMs": 25
+        },
+        {
+          "host": "conn2flow.local",
+          "route": "/_distributed/run/[contexto]/products/",
+          "ttfbMs": 145,
+          "totalMs": 146
+        }
+      ],
+      "documentTtfbMs": 229,
+      "domInteractiveMs": 340,
+      "assetCount": 17,
+      "assetCacheCount": 0
+    },
+    {
+      "width": 1440,
+      "slug": "products",
+      "elapsedMs": 334,
+      "documents": [
+        {
+          "host": "distribuido-conn2flow.local",
+          "route": "/products/",
+          "ttfbMs": 35,
+          "totalMs": 36
+        },
+        {
+          "host": "distribuido-conn2flow.local",
+          "route": "/_distributed/frame/products/",
+          "ttfbMs": 49,
+          "totalMs": 49
+        },
+        {
+          "host": "conn2flow.local",
+          "route": "/_distributed/embed/",
+          "ttfbMs": 17,
+          "totalMs": 18
+        },
+        {
+          "host": "conn2flow.local",
+          "route": "/_distributed/run/[contexto]/products/",
+          "ttfbMs": 96,
+          "totalMs": 97
+        }
+      ],
+      "documentTtfbMs": 165,
+      "domInteractiveMs": 219,
+      "assetCount": 17,
+      "assetCacheCount": 14
+    },
+    {
+      "width": 1440,
+      "slug": "product-types",
+      "elapsedMs": 1406,
+      "documents": [
+        {
+          "host": "distribuido-conn2flow.local",
+          "route": "/product-types/",
+          "ttfbMs": 27,
+          "totalMs": 28
+        },
+        {
+          "host": "distribuido-conn2flow.local",
+          "route": "/_distributed/frame/product-types/",
+          "ttfbMs": 48,
+          "totalMs": 49
+        },
+        {
+          "host": "conn2flow.local",
+          "route": "/_distributed/embed/",
+          "ttfbMs": 19,
+          "totalMs": 20
+        },
+        {
+          "host": "conn2flow.local",
+          "route": "/_distributed/run/[contexto]/product-types/",
+          "ttfbMs": 1199,
+          "totalMs": 1200
+        }
+      ],
+      "documentTtfbMs": 1268,
+      "domInteractiveMs": 1324,
+      "assetCount": 17,
+      "assetCacheCount": 14
+    },
+    {
+      "width": 1440,
+      "slug": "shipping-methods",
+      "elapsedMs": 261,
+      "documents": [
+        {
+          "host": "distribuido-conn2flow.local",
+          "route": "/shipping-methods/",
+          "ttfbMs": 28,
+          "totalMs": 29
+        },
+        {
+          "host": "distribuido-conn2flow.local",
+          "route": "/_distributed/frame/shipping-methods/",
+          "ttfbMs": 54,
+          "totalMs": 55
+        },
+        {
+          "host": "conn2flow.local",
+          "route": "/_distributed/embed/",
+          "ttfbMs": 15,
+          "totalMs": 15
+        },
+        {
+          "host": "conn2flow.local",
+          "route": "/_distributed/run/[contexto]/shipping-methods/",
+          "ttfbMs": 95,
+          "totalMs": 96
+        }
+      ],
+      "documentTtfbMs": 166,
+      "domInteractiveMs": 219,
+      "assetCount": 15,
+      "assetCacheCount": 12
+    },
+    {
+      "width": 1920,
+      "slug": "products",
+      "elapsedMs": 259,
+      "documents": [
+        {
+          "host": "distribuido-conn2flow.local",
+          "route": "/products/",
+          "ttfbMs": 33,
+          "totalMs": 33
+        },
+        {
+          "host": "distribuido-conn2flow.local",
+          "route": "/_distributed/frame/products/",
+          "ttfbMs": 48,
+          "totalMs": 49
+        },
+        {
+          "host": "conn2flow.local",
+          "route": "/_distributed/embed/",
+          "ttfbMs": 15,
+          "totalMs": 16
+        },
+        {
+          "host": "conn2flow.local",
+          "route": "/_distributed/run/[contexto]/products/",
+          "ttfbMs": 93,
+          "totalMs": 94
+        }
+      ],
+      "documentTtfbMs": 159,
+      "domInteractiveMs": 212,
+      "assetCount": 17,
+      "assetCacheCount": 14
+    },
+    {
+      "width": 1920,
+      "slug": "product-types",
+      "elapsedMs": 232,
+      "documents": [
+        {
+          "host": "distribuido-conn2flow.local",
+          "route": "/product-types/",
+          "ttfbMs": 24,
+          "totalMs": 25
+        },
+        {
+          "host": "distribuido-conn2flow.local",
+          "route": "/_distributed/frame/product-types/",
+          "ttfbMs": 53,
+          "totalMs": 54
+        },
+        {
+          "host": "conn2flow.local",
+          "route": "/_distributed/embed/",
+          "ttfbMs": 20,
+          "totalMs": 20
+        },
+        {
+          "host": "conn2flow.local",
+          "route": "/_distributed/run/[contexto]/product-types/",
+          "ttfbMs": 68,
+          "totalMs": 69
+        }
+      ],
+      "documentTtfbMs": 143,
+      "domInteractiveMs": 187,
+      "assetCount": 17,
+      "assetCacheCount": 14
+    },
+    {
+      "width": 1920,
+      "slug": "shipping-methods",
+      "elapsedMs": 239,
+      "documents": [
+        {
+          "host": "distribuido-conn2flow.local",
+          "route": "/shipping-methods/",
+          "ttfbMs": 26,
+          "totalMs": 27
+        },
+        {
+          "host": "distribuido-conn2flow.local",
+          "route": "/_distributed/frame/shipping-methods/",
+          "ttfbMs": 52,
+          "totalMs": 53
+        },
+        {
+          "host": "conn2flow.local",
+          "route": "/_distributed/embed/",
+          "ttfbMs": 19,
+          "totalMs": 20
+        },
+        {
+          "host": "conn2flow.local",
+          "route": "/_distributed/run/[contexto]/shipping-methods/",
+          "ttfbMs": 75,
+          "totalMs": 75
+        }
+      ],
+      "documentTtfbMs": 148,
+      "domInteractiveMs": 200,
+      "assetCount": 15,
+      "assetCacheCount": 12
+    }
+  ],
+  "handshake": {
+    "elapsedMs": 103.7,
+    "ttlSeconds": 900
+  }
+}

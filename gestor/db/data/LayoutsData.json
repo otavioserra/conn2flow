@@ -91,6 +91,19 @@
         "checksum": "{\"html\":\"929243be3d2f1b611e572978c2a98367\",\"css\":\"3cb92b2858b7f058956f6b632a804f6a\",\"css_precompiled\":\"\",\"combined\":\"8f215768f26c873c7f5db3998ec26fea\"}"
     },
     {
+        "nome": "Layout de Iframe Distribuído",
+        "id": "layout-distributed-embed",
+        "language": "pt-br",
+        "html": "<!DOCTYPE html>\n<html lang=\"pt-br\">\n<head>\n    <!-- pagina#titulo -->\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <!-- pagina#css -->\n    <!-- pagina#js -->\n<\/head>\n<body data-distributed-embed=\"#distributed-embed-mode#\">\n    <div data-distributed-content>\n        @[[pagina#corpo]]@\n    <\/div>\n    <div id=\"gestor-listener\"><\/div>\n<\/body>\n<\/html>\n",
+        "css": "[data-distributed-embed] { margin: 0; }\n\n[data-distributed-content] {\n    box-sizing: border-box;\n    width: 100%;\n    max-width: var(--c2f-panel-max-width, 100%);\n    margin-inline: auto;\n    \/* Match the administrative shell even when legacy CSS sets the iframe root to 14px. *\/\n    padding: 24px 16px;\n}\n\n\/* Some modules have their own main wrapper. The embed supplies the page gutter. *\/\n[data-distributed-embed=panel] > [data-distributed-content] > main {\n    max-width: none;\n    margin-inline: 0;\n    padding: 0;\n}\n\n[data-distributed-embed=login] {\n    display: flex;\n    flex-direction: column;\n    min-height: 100vh;\n    min-height: 100dvh;\n    background: var(--color-slate-50, #f8fafc);\n    color: var(--color-slate-800, #1e293b);\n}\n\n[data-distributed-embed=login] > [data-distributed-content] {\n    max-width: 30rem;\n    margin-block: auto;\n}\n",
+        "css_precompiled": null,
+        "framework_css": "fomantic-ui",
+        "status": "A",
+        "versao": 1,
+        "file_version": "1.3",
+        "checksum": "{\"html\":\"c35a5f4b64a6ba27c9709cbcd6a8c431\",\"css\":\"0f4fba0a1ee1643c919b48f4bbec3a82\",\"css_precompiled\":\"\",\"combined\":\"5d7f76bad79107196901d904bd59567f\"}"
+    },
+    {
         "nome": "Layout Mínimo Tailwind para Iframe",
         "id": "layout-iframe-tailwindcss",
         "language": "pt-br",
@@ -219,6 +232,19 @@
         "versao": 1,
         "file_version": "1.5",
         "checksum": "{\"html\":\"929243be3d2f1b611e572978c2a98367\",\"css\":\"3cb92b2858b7f058956f6b632a804f6a\",\"css_precompiled\":\"\",\"combined\":\"8f215768f26c873c7f5db3998ec26fea\"}"
+    },
+    {
+        "nome": "Distributed Frame Layout",
+        "id": "layout-distributed-embed",
+        "language": "en",
+        "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <!-- pagina#titulo -->\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <!-- pagina#css -->\n    <!-- pagina#js -->\n<\/head>\n<body data-distributed-embed=\"#distributed-embed-mode#\">\n    <div data-distributed-content>\n        @[[pagina#corpo]]@\n    <\/div>\n    <div id=\"gestor-listener\"><\/div>\n<\/body>\n<\/html>\n",
+        "css": "[data-distributed-embed] { margin: 0; }\n\n[data-distributed-content] {\n    box-sizing: border-box;\n    width: 100%;\n    max-width: var(--c2f-panel-max-width, 100%);\n    margin-inline: auto;\n    \/* Match the administrative shell even when legacy CSS sets the iframe root to 14px. *\/\n    padding: 24px 16px;\n}\n\n\/* Some modules have their own main wrapper. The embed supplies the page gutter. *\/\n[data-distributed-embed=panel] > [data-distributed-content] > main {\n    max-width: none;\n    margin-inline: 0;\n    padding: 0;\n}\n\n[data-distributed-embed=login] {\n    display: flex;\n    flex-direction: column;\n    min-height: 100vh;\n    min-height: 100dvh;\n    background: var(--color-slate-50, #f8fafc);\n    color: var(--color-slate-800, #1e293b);\n}\n\n[data-distributed-embed=login] > [data-distributed-content] {\n    max-width: 30rem;\n    margin-block: auto;\n}\n",
+        "css_precompiled": null,
+        "framework_css": "fomantic-ui",
+        "status": "A",
+        "versao": 1,
+        "file_version": "1.3",
+        "checksum": "{\"html\":\"ab4c1efd32d6568f3266c81e75884859\",\"css\":\"0f4fba0a1ee1643c919b48f4bbec3a82\",\"css_precompiled\":\"\",\"combined\":\"71c78503ba58ec28213a6dc4a6d5c39d\"}"
     },
     {
         "nome": "Minimal Tailwind Iframe Layout",

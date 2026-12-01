@@ -70,11 +70,46 @@ final class ModuloDistribuidoMolduraReq315Test extends TestCase
             $base = CONN2FLOW_GESTOR_ROOT . "/resources/$lang/components/modulo-distribuido-app/modulo-distribuido-app";
             $html = modulo_distribuido_render_componente(file_get_contents($base . '.html'), 'iframe', '/_distributed/frame/products/?a=1&amp;b=2', []);
             self::assertStringContainsString('src="/_distributed/frame/products/?a=1&amp;b=2"', $html);
+            self::assertStringContainsString('data-c2f-md-central="https://central.example/"', $html);
             self::assertStringContainsString('allow-storage-access-by-user-activation', $html);
             self::assertStringNotContainsString('c2f-md-portal', $html);
             self::assertStringNotContainsString('allow-top-navigation', $html);
             self::assertStringContainsString('main[data-admin-main]', file_get_contents($base . '.css'));
         }
+    }
+
+    public function testTicketResolvesTheFrameInOneRequestAndSupportsOlderCentral(): void
+    {
+        $base = ['timestamp' => time(), 'nonce' => 'first', 'modulo' => 'products', 'token' => 'lab-token'];
+        $ticket = str_repeat('a', 64);
+        $calls = [];
+        $responses = [];
+        $config = ['secret' => 'test', 'endpoint' => 'https://central.example/api', 'slug' => 'products',
+            'transporte' => static function ($url, $body) use (&$calls, &$responses) {
+                $calls[basename($url)] = json_decode($body, true);
+                return json_encode(array_shift($responses));
+            }];
+        foreach ([['ticket' => $ticket], ['estado' => 'portal', 'ticket' => $ticket], ['estado' => 'login']] as $data) {
+            $calls = [];
+            $responses = [['status' => 'success', 'data' => $data]];
+            self::assertSame($data['estado'] ?? 'iframe', modulo_distribuido_frame_ticket($config, $base, 'products/', '', false)['estado']);
+            self::assertSame(['iframe-ticket'], array_keys($calls));
+            self::assertTrue($calls['iframe-ticket']['resolver_frame']);
+        }
+        $calls = [];
+        $responses = [
+            ['status' => 'error', 'message' => 'distributed-route-denied'],
+            ['status' => 'success', 'data' => ['estado' => 'sem-permissao']],
+            ['status' => 'success', 'data' => ['ticket' => $ticket]],
+        ];
+        self::assertSame(['estado' => 'portal', 'ticket' => $ticket], modulo_distribuido_frame_ticket($config, $base, 'products/', '', false));
+        self::assertSame(['iframe-ticket', 'permissao', 'portal-ticket'], array_keys($calls));
+        self::assertNotSame($base['nonce'], $calls['portal-ticket']['nonce']);
+
+        $calls = [];
+        $responses = [['status' => 'error']];
+        self::assertSame(['estado' => 'indisponivel'], modulo_distribuido_frame_ticket($config, $base, 'products/', '', false));
+        self::assertSame(['iframe-ticket'], array_keys($calls));
     }
 
     public function testCollisionKeepsTheLocalModuleAndUsesTheNamespace(): void
@@ -292,7 +327,7 @@ final class ModuloDistribuidoMolduraReq315Test extends TestCase
         unset($_GESTOR['distributed-context'], $_GESTOR['distributed-frame']);
         self::assertFalse(modulo_distribuido_layout_minimo());
         $_GESTOR['distributed-frame'] = ['tipo' => 'login'];
-        self::assertFalse(modulo_distribuido_layout_minimo());
+        self::assertTrue(modulo_distribuido_layout_minimo());
         $_GESTOR['distributed-frame'] = ['tipo' => 'portal'];
         self::assertTrue(modulo_distribuido_layout_minimo());
         unset($_GESTOR['distributed-frame']);
@@ -344,7 +379,12 @@ final class ModuloDistribuidoMolduraReq315Test extends TestCase
                 if (' . var_export($estado, true) . ' === "fallback" && $event === "fallback.renderizar" && ($args[0]["perfil"] ?? "") === "operadores") return ["html" => "SERVICO LOCAL"];
                 return $value;
             }
-            function gestor_sessao_variavel($k, $v = null) { static $s = []; if (func_num_args() > 1) $s[$k] = $v; return $s[$k] ?? null; }
+            function gestor_sessao_variavel($k, $v = null) {
+                static $s = [];
+                if (func_num_args() > 1) $s[$k] = $v;
+                if ($k === "modulo-distribuido-token" && ' . var_export($estado !== 'nao-autenticado', true) . ') return "lab-token";
+                return $s[$k] ?? null;
+            }
             function gestor_redirecionar($u, $q = "", $e = false) { echo ($e ? "" : "LOCAL:") . $u; exit; }
             function gestor_variaveis($p) { return $p["id"]; }
             function gestor_componente($p) { return !empty($p["return_css"]) ? ["html" => "SHELL:#c2f-md-state#", "css" => ""] : "#distributed-content#"; }
@@ -359,7 +399,12 @@ final class ModuloDistribuidoMolduraReq315Test extends TestCase
                 }
                 if (' . var_export($estado, true) . ' === "erro") return false;
                 if (strpos($url, "permissao")) return json_encode(["status" => "success", "data" => ["estado" => ' . var_export($estado, true) . ']]);
-                return ' . var_export($ticket, true) . ' === "ok" ? json_encode(["status" => "success", "data" => ["ticket" => str_repeat("a", 64)]]) : json_encode(["status" => "error"]);
+                if (' . var_export($ticket, true) . ' === "antigo" && str_ends_with($url, "/iframe-ticket")) {
+                    return json_encode(["status" => "error", "message" => "distributed-route-denied"]);
+                }
+                $data = ["ticket" => str_repeat("a", 64)];
+                if (' . var_export($estado, true) . ' === "sem-permissao") $data["estado"] = "portal";
+                return ' . var_export($ticket, true) . ' === "ok" ? json_encode(["status" => "success", "data" => $data]) : json_encode(["status" => "error"]);
             }]);');
         $saida = (string)shell_exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($script) . ' 2>&1');
         if ($esperado === 'INDISPONIVEL') {

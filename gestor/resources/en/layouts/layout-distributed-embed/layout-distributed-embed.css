@@ -1,0 +1,31 @@
+[data-distributed-embed] { margin: 0; }
+
+[data-distributed-content] {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--c2f-panel-max-width, 100%);
+    margin-inline: auto;
+    /* Match the administrative shell even when legacy CSS sets the iframe root to 14px. */
+    padding: 24px 16px;
+}
+
+/* Some modules have their own main wrapper. The embed supplies the page gutter. */
+[data-distributed-embed=panel] > [data-distributed-content] > main {
+    max-width: none;
+    margin-inline: 0;
+    padding: 0;
+}
+
+[data-distributed-embed=login] {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--color-slate-50, #f8fafc);
+    color: var(--color-slate-800, #1e293b);
+}
+
+[data-distributed-embed=login] > [data-distributed-content] {
+    max-width: 30rem;
+    margin-block: auto;
+}

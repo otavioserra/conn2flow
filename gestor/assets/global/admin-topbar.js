@@ -75,6 +75,23 @@
         document.addEventListener('focusin', function (event) {
             if (!event.target.closest('[data-topbar-disclosure]')) closeAll(false);
         });
+        var distributedFrame = document.querySelector('iframe[data-c2f-md-central]');
+        if (distributedFrame) {
+            window.addEventListener('blur', function () {
+                // Some browsers update activeElement after dispatching blur.
+                setTimeout(function () {
+                    if (document.activeElement === distributedFrame) closeAll(false);
+                }, 0);
+            });
+            var centralUrl = distributedFrame.dataset.c2fMdCentral;
+            var centralOrigin = URL.canParse(centralUrl) ? new URL(centralUrl).origin : 'null';
+            if (centralOrigin !== 'null') {
+                window.addEventListener('message', function (event) {
+                    if (event.origin === centralOrigin && event.source === distributedFrame.contentWindow
+                        && event.data && event.data.type === 'c2f:distributed:pointerdown') closeAll(false);
+                });
+            }
+        }
         document.addEventListener('keydown', function (event) {
             if (event.key === 'Escape' && toggles.some(function (button) { return button.getAttribute('aria-expanded') === 'true'; })) {
                 event.preventDefault(); closeAll(true);

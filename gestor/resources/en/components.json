@@ -611,12 +611,12 @@
     {
         "name": "Módulo Distribuído App",
         "id": "modulo-distribuido-app",
-        "version": "1.10",
+        "version": "1.12",
         "checksum": {
-            "html": "4333343f23d34c43b3c45667fa32988a",
-            "css": "d95c4181d31a2badd6cdf85fee9185cf",
+            "html": "7275fe01fa1573e7d80faebf7c7c4efc",
+            "css": "142b0f3ee6ef82b84bf20841a27813ca",
             "css_precompiled": "",
-            "combined": "4188b481cf880a90c6e83dda5166caea"
+            "combined": "6eb619aeb082e030d2e35c7ff9b2cc71"
         }
     },
     {
@@ -741,12 +741,12 @@
     {
         "name": "Distributed Module Shell",
         "id": "modulo-distribuido-shell",
-        "version": "1.3",
+        "version": "1.5",
         "checksum": {
-            "html": "ac0708f2237c6186c4f3060ddaa168f3",
+            "html": "aeebd3d94939a2633813edf308dbc10e",
             "css": "",
             "css_precompiled": "",
-            "combined": "ac0708f2237c6186c4f3060ddaa168f3"
+            "combined": "aeebd3d94939a2633813edf308dbc10e"
         }
     },
     {

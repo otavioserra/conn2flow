@@ -109,6 +109,11 @@ function api_module_central_handle(array $rota) {
 				gestor_incluir_biblioteca('oauth2');
 				gestor_incluir_biblioteca('autenticacao');
 				$permissao = modulo_distribuido_middleware_central($payload['token'] ?? '', $slug);
+				if (($payload['resolver_frame'] ?? false) === true && $permissao['estado'] !== 'permitido') {
+					if (!$permissao['id_usuarios']) api_response_success(['estado' => 'login']);
+					api_response_success(['estado' => 'portal', 'ticket' =>
+						api_module_central_emitir_portal_ticket($payload, $permissao['id_usuarios'], $slug, $secret)]);
+				}
 				if ($permissao['estado'] !== 'permitido') api_response_error('distributed-route-denied', 403);
 				$escopo = ['id_usuarios' => $permissao['id_usuarios'], 'token' => $payload['token']];
 			}
@@ -129,8 +134,7 @@ function api_module_central_handle(array $rota) {
 			gestor_incluir_biblioteca('autenticacao');
 			$permissao = modulo_distribuido_middleware_central($payload['token'] ?? '', $slug);
 			if (!$permissao['id_usuarios']) api_response_error('distributed-route-denied', 403);
-			api_response_success(['ticket' => modulo_distribuido_registro_emitir('portal', ['id_usuarios' => $permissao['id_usuarios'],
-				'app_id' => $payload['app_id'], 'modulo' => $slug, 'token' => $payload['token'], 'linguagem' => (string)($payload['linguagem'] ?? '')], $secret, 60)]);
+			api_response_success(['ticket' => api_module_central_emitir_portal_ticket($payload, $permissao['id_usuarios'], $slug, $secret)]);
 			break;
 		case 'refresh':
 			api_module_central_refresh($payload, $secret, $slug);
@@ -143,6 +147,12 @@ function api_module_central_handle(array $rota) {
 		default:
 			api_response_error('Ação central não suportada: ' . $acao, 404);
 	}
+}
+
+function api_module_central_emitir_portal_ticket(array $payload, $usuario, $slug, $secret) {
+	return modulo_distribuido_registro_emitir('portal', ['id_usuarios' => $usuario,
+		'app_id' => $payload['app_id'], 'modulo' => $slug, 'token' => $payload['token'],
+		'linguagem' => (string)($payload['linguagem'] ?? '')], $secret, 60);
 }
 
 /**

@@ -1137,6 +1137,8 @@ function modulo_distribuido_render_componente($html, $estado, $iframe_url = null
 
 	if ($estado === 'iframe') {
 		$html = str_replace('#iframe-src#', (string)$iframe_url, $html);
+		$html = str_replace('#iframe-central#',
+			htmlspecialchars((string)modulo_distribuido_config_get('modulo-distribuido.central-url', ''), ENT_QUOTES, 'UTF-8'), $html);
 	}
 
 	// Mantém apenas o bloco do estado atual; remove os demais.

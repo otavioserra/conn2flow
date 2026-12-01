@@ -68,7 +68,7 @@
 }
 
 /* REQ-315: moldura no layout administrativo; a área central é toda do iframe, abaixo da topbar (4rem). */
-main[data-admin-main]:has(.c2f-md-iframe) { max-width: none !important; padding: 0 !important; }
+main[data-admin-main]:has(.c2f-md-iframe) { padding: 0 !important; }
 main[data-admin-main] .c2f-md-iframe { height: calc(100vh - 4rem); height: calc(100dvh - 4rem); min-height: 480px; }
 .c2f-md-state { display: inline-block; margin: 0 0 0.75rem; padding: 0.2rem 0.7rem; border-radius: 999px; background: #e0f2fe; color: #075985; font-size: 0.8rem; font-weight: 600; }
 .c2f-md-app [hidden] { display: none; }

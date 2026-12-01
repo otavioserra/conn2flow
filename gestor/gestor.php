@@ -3520,11 +3520,23 @@ function gestor_roteador(){
 				}
 			}
 
+			$layoutDistribuido = [];
+			if (modulo_distribuido_layout_minimo()) {
+				gestor_pagina_javascript_incluir(modulo_distribuido_script_ponte($_GESTOR['distributed-parent-url'] ?? null));
+				$layoutDistribuido = gestor_layout(['id' => 'layout-distributed-embed', 'return_css' => true]);
+			}
 			if(isset($_GESTOR['layout'])){
 				$layout = (isset($_GESTOR['layout']['html']) ? $_GESTOR['layout']['html'] : '');
 				$layout_css = (isset($_GESTOR['layout']['css']) ? $_GESTOR['layout']['css'] : '');
 				$layout_css_precompiled = (isset($_GESTOR['layout']['css_precompiled']) ? $_GESTOR['layout']['css_precompiled'] : '');
 				$layout_css_compiled = (isset($_GESTOR['layout']['css_compiled']) ? $_GESTOR['layout']['css_compiled'] : '');
+			} else if(!empty($layoutDistribuido['html'])){
+				$tipoDistribuido = $_GESTOR['distributed-frame']['tipo'] ?? 'panel';
+				$layout = str_replace('#distributed-embed-mode#', $tipoDistribuido, $layoutDistribuido['html']);
+				$layout_css = $layoutDistribuido['css'] ?? '';
+				$layout_css_precompiled = $layoutDistribuido['css_precompiled'] ?? '';
+				$layout_css_compiled = $layoutDistribuido['css_compiled'] ?? '';
+				$_GESTOR['layout#id'] = 'layout-distributed-embed';
 			} else if($paginas[0]['layout_id']){
 				// REQ-315: o painel aberto na moldura do cliente usa o mesmo layout mínimo; menu e topbar são os de lá.
 				if($_GESTOR['paginaIframe'] || modulo_distribuido_layout_minimo()){

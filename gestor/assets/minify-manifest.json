@@ -40,14 +40,19 @@
         "minificado": 8317
     },
     "gestor/assets/global/admin-topbar.js": {
-        "sha1": "f7bf8f3120a21a4495408e296f63e7fc12829d8a",
-        "origem": 20791,
-        "minificado": 11637
+        "sha1": "d387bc3399cc83a972a666f5e674f8677bd8d287",
+        "origem": 21748,
+        "minificado": 12040
     },
     "gestor/assets/global/admin.js": {
         "sha1": "e19154482a728143aa064ba28293cb6ab00b8316",
         "origem": 5959,
         "minificado": 1782
+    },
+    "gestor/assets/global/distributed-frame.js": {
+        "sha1": "b65b2173c8bfa77e1b42855555bb8cbfa703b7ac",
+        "origem": 461,
+        "minificado": 307
     },
     "gestor/assets/global/global.js": {
         "sha1": "a102cbcb2404cdd6585e91d659b7d9264a803ce0",
