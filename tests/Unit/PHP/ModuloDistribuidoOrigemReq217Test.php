@@ -144,6 +144,21 @@ final class ModuloDistribuidoOrigemReq217Test extends TestCase
         self::assertSame(1, $this->sessoes('cliente'));
     }
 
+    public function testRefreshRejectionDoesNotRetryTheAlreadyAcceptedRequest(): void
+    {
+        $this->como('cliente', fn () => modulo_distribuido_enviar($this->pedido(), $this->canal('cliente', 'central', 'estado')));
+        $config = $this->canal('cliente', 'central', 'refresh');
+        $this->chamadas = [];
+        $config['transporte'] = function ($url, $body, $headers) {
+            if (basename($url) !== 'refresh') return ($this->rede())($url, $body, $headers);
+            $this->chamadas[] = 'central:refresh';
+            return $this->recusa('distributed-refresh-scope-invalid');
+        };
+        $result = $this->como('cliente', fn () => modulo_distribuido_enviar($this->pedido(), $config));
+        self::assertSame('distributed-refresh-scope-invalid', $result['message']);
+        self::assertSame(['central:refresh'], $this->chamadas);
+    }
+
     public function testStolenSecretUsedFromElsewhereOpensNothingInEitherDirection(): void
     {
         // Atacante com o segredo fingindo ser o Central: o cliente pergunta ao Central de verdade, que não criou o desafio.

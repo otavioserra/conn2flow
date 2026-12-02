@@ -343,10 +343,11 @@ function modulo_distribuido_enviar(array $payload, array $config) {
 			$bruto = false;
 		}
 
-		// req-217: a sessão guardada pode ter sido esquecida do outro lado (vencida, segredo trocado). O 401
-		// vem antes de qualquer execução, então reabrir e repetir uma vez não repete efeito nenhum.
-		$recusada = (int)($GLOBALS['_MODULO_DISTRIBUIDO_HTTP_STATUS'] ?? 0) === 401
-			|| (is_string($bruto) && strlen($bruto) < 2048 && (json_decode($bruto, true)['message'] ?? null) === 'distributed-session-invalid');
+		// Só a recusa da sessão do canal precede o consumo do nonce. O refresh OAuth também
+		// retorna 401, mas a Central já validou o canal e consumiu o nonce nesse caso.
+		$mensagem = is_string($bruto) && strlen($bruto) < 2048 ? (json_decode($bruto, true)['message'] ?? null) : null;
+		$recusada = in_array($mensagem, ['distributed-session-invalid', 'distributed-session-required'], true)
+			|| ($mensagem === null && (int)($GLOBALS['_MODULO_DISTRIBUIDO_HTTP_STATUS'] ?? 0) === 401);
 		if ($sessao && $recusada && $tentativa === 0 && empty($sessao['nova'])) {
 			$sessao = modulo_distribuido_sessao_saida($config, true);
 			if (!$sessao) return ['status' => 'error', 'message' => 'distributed-origin-unconfirmed'];
