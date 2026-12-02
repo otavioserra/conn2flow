@@ -1764,6 +1764,81 @@ function gestor_canonical_existe($html){
 	return (bool)preg_match('/<link\b[^>]*\brel\s*=\s*("|\')?\s*canonical\b/i', $html);
 }
 
+/** Resolve páginas publicadas por ID e consulta o caminho somente para idiomas sem par. */
+function gestor_pagina_traducoes(string $id, string $caminho, string $idiomaAtual, array $idiomas, string $padrao, string $base): array {
+	$idiomas = array_values(array_unique(array_filter(array_map('trim', $idiomas), 'strlen')));
+	if(count($idiomas) < 2) return Array();
+
+	$buscar = static function(string $campo, string $valor, array $idiomasAlvo): array {
+		$idiomasSql = "'".implode("','", array_map('banco_escape_field', $idiomasAlvo))."'";
+		$registros = banco_select_name(
+			banco_campos_virgulas(Array('language', 'caminho')),
+			'paginas',
+			"WHERE ".$campo."='".banco_escape_field($valor)."'"
+			." AND language IN (".$idiomasSql.") AND status='A'"
+			." AND tipo IN ('sistema','pagina') AND visivel=1"
+			." AND (data_publicacao_inicio IS NULL OR data_publicacao_inicio <= NOW())"
+			." AND (data_publicacao_fim IS NULL OR data_publicacao_fim >= NOW())"
+		);
+		$porIdioma = Array();
+		foreach($registros ?: Array() as $registro){
+			$porIdioma[$registro['language']][] = $registro['caminho'];
+		}
+		return $porIdioma;
+	};
+
+	$porId = $id !== '' ? $buscar('id', $id, $idiomas) : Array();
+	$caminhos = Array();
+	foreach($porId as $idioma => $opcoes){
+		if(count($opcoes) === 1) $caminhos[$idioma] = $opcoes[0];
+	}
+	$faltantes = array_diff($idiomas, array_keys($caminhos));
+	if($faltantes && $caminho !== ''){
+		foreach($buscar('caminho', $caminho, $faltantes) as $idioma => $opcoes){
+			if(count($opcoes) === 1) $caminhos[$idioma] = $opcoes[0];
+		}
+	}
+
+	$urls = Array();
+	foreach($idiomas as $idioma){
+		if(!isset($caminhos[$idioma])) continue;
+		$url = gestor_canonical_url(Array(
+			'base' => $base,
+			'path' => $caminhos[$idioma],
+			'language' => $idioma,
+			'default_language' => $padrao,
+		));
+		if($url !== '') $urls[$idioma] = $url;
+	}
+	// Um endereço resolvido no idioma solicitado pode usar um fallback de conteúdo e não ter URL própria.
+	if(!isset($urls[$idiomaAtual]) || $caminhos[$idiomaAtual] !== $caminho) return Array();
+	return $urls;
+}
+
+/** Acrescenta os idiomas ainda ausentes no HTML fornecido pelo layout ou pela página. */
+function gestor_pagina_hreflang_tags(array $urls, string $html): array {
+	if(count($urls) < 2) return Array();
+
+	preg_match_all('~<link\b(?:[^>"\']|"[^"]*"|\'[^\']*\')*>~i', $html, $links);
+	foreach($links[0] as $link){
+		preg_match_all('~\s+([\w:-]+)\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))~', $link, $atributos, PREG_SET_ORDER | PREG_UNMATCHED_AS_NULL);
+		$valores = Array();
+		foreach($atributos as $atributo){
+			$valores[strtolower($atributo[1])] = strtolower(trim($atributo[2] ?? $atributo[3] ?? $atributo[4]));
+		}
+		if(isset($valores['hreflang']) && in_array('alternate', preg_split('/\s+/', $valores['rel'] ?? ''), true)){
+			unset($urls[$valores['hreflang']]);
+		}
+	}
+
+	$tags = Array();
+	foreach($urls as $idioma => $url){
+		$tags[] = '<link rel="alternate" hreflang="'.htmlspecialchars($idioma, ENT_QUOTES, 'UTF-8')
+			.'" href="'.htmlspecialchars($url, ENT_QUOTES, 'UTF-8').'">';
+	}
+	return $tags;
+}
+
 /**
  * Decide o desfecho da verificação de cookie do navegador (req-111 / CR-001).
  *

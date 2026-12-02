@@ -1138,6 +1138,14 @@ function gestor_pagina_extra_head_e_javascript(){
 	//       página sai do índice (rota de sistema, site com acesso restrito).
 
 	$codigoHttp = (int)http_response_code();
+	if(empty($_GESTOR['paginaIframe']) && ($codigoHttp === 0 || $codigoHttp < 400)){
+		foreach(gestor_pagina_hreflang_tags(
+			$_GESTOR['page-language-urls'] ?? Array(),
+			implode("\n", $_GESTOR['html-extra-head'])."\n".(string)($_GESTOR['pagina'] ?? '')
+		) as $tag){
+			$_GESTOR['html-extra-head'][] = $tag."\n";
+		}
+	}
 	if(
 		empty($_GESTOR['paginaIframe'])
 		&& ($codigoHttp === 0 || $codigoHttp < 400)
@@ -1210,6 +1218,7 @@ function gestor_pagina_extra_head_e_javascript(){
 		'raizSemLang' => $_GESTOR['url-raiz-sem-lang'],
 		'language' => $_GESTOR['linguagem-codigo'],
 		'pageLanguages' => $_GESTOR['page-languages'],
+		'pageLanguageUrls' => (object)($_GESTOR['page-language-urls'] ?? Array()),
 		'languageSystem' => $_GESTOR['linguagem-padrao'],
 		'languageCookie' => $_CONFIG['cookie-language'],
 		'moduloId' => (isset($_GESTOR['modulo-id']) ? $_GESTOR['modulo-id'] : false ),
@@ -2455,6 +2464,8 @@ function gestor_roteador_301_ou_404($params = false){
 		}
 	}
 	
+	if(!empty($somente_301)) return;
+
 	gestor_roteador_erro(Array(
 		'codigo' => 404,
 	));
@@ -2991,6 +3002,7 @@ function gestor_roteador(){
 	$_GESTOR['modulo-registro-id'] = (isset($_REQUEST['ajaxRegistroId']) ? banco_escape_field($_REQUEST['ajaxRegistroId']) : NULL);
 
 	$_GESTOR['page-languages'] = [$_GESTOR['linguagem-codigo']];
+	$_GESTOR['page-language-urls'] = Array();
 	gestor_roteador_central_autorizar($_GESTOR['caminho'][0] ?? '');
 
 	$lang = $_GESTOR['linguagem-codigo'];
@@ -3136,6 +3148,10 @@ function gestor_roteador(){
 			." LIMIT 1"
 		);
 		if($outro_idioma){
+			// O caminho antigo pode continuar ativo em outro idioma após a tradução.
+			if(!$_GESTOR['ajax']){
+				gestor_roteador_301_ou_404(Array('caminho' => $caminho, 'somente_301' => true));
+			}
 			$paginas = banco_select_name
 			(
 				banco_campos_virgulas($campos)
@@ -3214,28 +3230,17 @@ function gestor_roteador(){
 
 		// ===== Verificar linguagens de uma página
 
-		$paginas_languages = banco_select_name
-		(
-			banco_campos_virgulas(Array(
-				'language'
-			))
-			,
-			"paginas",
-			"WHERE caminho='".banco_escape_field($caminho)."'"
-			// REQ-288: idiomas habilitados levam a busca ao índice (language, caminho); roda em toda página.
-			.(!empty($_GESTOR['languages']) ? " AND language IN ('".implode("','", array_map('banco_escape_field', array_map('trim', (array)$_GESTOR['languages'])))."')" : '')
-			." AND (tipo='sistema' OR tipo='pagina')"
-			." AND status='A'"
-		);
-
-		if($paginas_languages){
-			$languages = Array();
-			foreach($paginas_languages as $paginas_language){
-				$languages[] = $paginas_language['language'];
-			}
-
-			if(count($languages) > 1){
-				$_GESTOR['page-languages'] = $languages;
+		if(!$_GESTOR['ajax']){
+			$_GESTOR['page-language-urls'] = gestor_pagina_traducoes(
+				(string)($paginas[0]['id'] ?? ''),
+				(string)($paginas[0]['caminho'] ?? $caminho),
+				$_GESTOR['linguagem-codigo'],
+				(array)$_GESTOR['languages'],
+				$_GESTOR['linguagem-padrao'],
+				$_GESTOR['url-full-http-sem-lang']
+			);
+			if(count($_GESTOR['page-language-urls']) > 1){
+				$_GESTOR['page-languages'] = array_keys($_GESTOR['page-language-urls']);
 			}
 		}
 

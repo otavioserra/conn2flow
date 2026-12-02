@@ -1,6 +1,18 @@
 (function () {
 	'use strict';
 
+	window.gestorUrlIdiomaPagina = function (idioma) {
+		var urls = window.gestor && window.gestor.pageLanguageUrls;
+		if (!urls || !Object.prototype.hasOwnProperty.call(urls, idioma)) return null;
+
+		var url = new URL(urls[idioma], window.location.href);
+		if (url.origin !== window.location.origin) return null;
+
+		url.search = window.location.search;
+		url.hash = window.location.hash;
+		return url.href;
+	};
+
 	// Nome do campo oculto de CSRF. É o contrato lido pelo backend em
 	// `seguranca_csrf_token_requisicao()` (gestor/bibliotecas/seguranca.php).
 	var CSRF_CAMPO = '_csrf_token';
@@ -1202,9 +1214,10 @@ $(document).ready(function () {
 
 			// Escutar mensagens do Iframe
 			window.addEventListener('message', function (event) {
-				// Verificar origem se necessário (aqui é mesmo domínio/subdomínio geralmente)
+				if (event.source !== iframe.contentWindow || event.origin !== window.location.origin) return;
 
 				var data = event.data;
+				if (!data) return;
 
 				if (data.type === 'resize') {
 					$('#' + iframeId).css({
@@ -1216,6 +1229,11 @@ $(document).ready(function () {
 				if (data.type === 'changeLang') {
 					var lang = data.lang;
 					if (lang != gestor.language) {
+						var urlTraduzida = window.gestorUrlIdiomaPagina(lang);
+						if (urlTraduzida) {
+							window.location.assign(urlTraduzida);
+							return;
+						}
 						// Redirecionar (Lógica Centralizada)
 						var rootUrl = gestor.raizSemLang;
 						var pathname = window.location.pathname;

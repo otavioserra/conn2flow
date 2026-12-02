@@ -358,6 +358,11 @@
         });
         language.value = window.gestor.language;
         language.addEventListener('change', function () {
+            var translatedUrl = window.gestorUrlIdiomaPagina && window.gestorUrlIdiomaPagina(language.value);
+            if (translatedUrl) {
+                window.location.assign(translatedUrl);
+                return;
+            }
             var root = new URL(window.gestor.raizSemLang, window.location.origin);
             var relative = window.location.pathname.slice(root.pathname.length);
             if (relative.indexOf(window.gestor.language + '/') === 0) relative = relative.slice(window.gestor.language.length + 1);
