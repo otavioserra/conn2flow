@@ -547,6 +547,62 @@ function api_auth_modules() {
     ));
 }
 
+// =========================== Exclusão de dados da Meta (REQ-323)
+
+/**
+ * Resposta do callback de exclusão da Meta. A Meta lê o JSON cru `{url, confirmation_code}`, sem o
+ * envelope `status/message` da API; erros seguem o mesmo formato enxuto.
+ */
+function api_auth_meta_resposta(int $http, array $corpo): void {
+    http_response_code($http);
+    header('Content-Type: application/json; charset=UTF-8');
+    header('Cache-Control: no-store');
+    echo json_encode($corpo, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+/** URL pública do recibo no idioma padrão (`/exclusao-de-dados/` em PT-BR, `/en/data-deletion/` fora dele). */
+function api_auth_meta_url_recibo(string $codigo): string {
+    global $_GESTOR;
+    gestor_incluir_biblioteca('oauth');
+    $origem = function_exists('oauth_browser_origin') ? oauth_browser_origin() : '';
+    if ($origem === '') $origem = rtrim((string)($_GESTOR['url-full-http'] ?? ''), '/');
+    $caminho = ($_GESTOR['linguagem-padrao'] ?? 'pt-br') === 'pt-br' ? '/exclusao-de-dados/' : '/en/data-deletion/';
+    return rtrim($origem, '/') . $caminho . '?code=' . rawurlencode($codigo);
+}
+
+/**
+ * `POST /_api/auth/meta-data-deletion` — "Data Deletion Request Callback" da Meta.
+ *
+ * Público: a autenticação é o `signed_request` (HMAC-SHA256 com o App Secret). Assinatura inválida
+ * → 403; pedido malformado → 400. O mesmo usuário da Meta pedido de novo devolve o mesmo recibo.
+ */
+function api_auth_meta_data_deletion() {
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        header('Allow: POST');
+        api_auth_meta_resposta(405, ['error' => 'method_not_allowed']);
+    }
+    gestor_incluir_biblioteca('usuario-exclusao');
+    $validacao = usuario_exclusao_signed_request($_POST['signed_request'] ?? null, (string)($_ENV['OAUTH_META_APP_SECRET'] ?? ''));
+    if (!$validacao['ok']) {
+        api_auth_meta_resposta($validacao['http'], ['error' => $validacao['erro']]);
+    }
+    $uid = $validacao['dados']['user_id'];
+    $id_usuarios = usuario_exclusao_usuario_por_provedor('meta', $uid);
+    $resultado = usuario_exclusao_executar($id_usuarios, 'meta_callback', [
+        'referencia' => usuario_exclusao_referencia('meta', $uid),
+        'provedor' => 'meta',
+    ]);
+    if (!$resultado['ok']) {
+        // Último administrador ou recusa do projeto: a Meta recebe o recibo pendente para acompanhar.
+        api_auth_meta_resposta(409, ['error' => $resultado['motivo']]);
+    }
+    api_auth_meta_resposta(200, [
+        'url' => api_auth_meta_url_recibo($resultado['code']),
+        'confirmation_code' => $resultado['code'],
+    ]);
+}
+
 // =========================== Roteamento do sub-controlador
 
 /**
@@ -567,6 +623,9 @@ function api_auth_handle($sub_endpoint) {
             break;
         case 'modules':
             api_auth_modules();
+            break;
+        case 'meta-data-deletion':
+            api_auth_meta_data_deletion();
             break;
         default:
             api_response_error('Sub-endpoint AUTH não encontrado: ' . $sub_endpoint, 404);

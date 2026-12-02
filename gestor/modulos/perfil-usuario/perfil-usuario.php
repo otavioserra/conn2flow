@@ -777,6 +777,10 @@ function perfil_usuario_editar(){
 			$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'<!-- aba-api-tokens > -->','');
 		}
 
+		// ===== Privacidade e exclusão de conta (REQ-323)
+
+		$_GESTOR['pagina'] = perfil_usuario_privacidade_aplicar($_GESTOR['pagina'], (int)(gestor_usuario()['id_usuarios'] ?? 0));
+
 		// ===== Dicionário do runtime do painel (req-118)
 		//
 		// Só os textos que o JS escreve sozinho (força de senha e confirmações de revogação); tudo
@@ -1045,6 +1049,126 @@ function perfil_usuario_login_social($provedores, $temLoginLocal = true){
 	}
 
 	return modelo_var_troca($conteiner,'<!-- social-botao -->','');
+}
+
+// ===== Exclusão de dados do usuário (REQ-323) =====
+
+/** Caminho da página pública de exclusão no idioma corrente (o caminho é traduzido). */
+function perfil_usuario_exclusao_caminho(){
+	global $_GESTOR;
+	return ($_GESTOR['linguagem-codigo'] ?? 'pt-br') === 'pt-br' ? 'exclusao-de-dados/' : 'data-deletion/';
+}
+
+/**
+ * Cartão "Privacidade e exclusão de conta" do /perfil-usuario/: modo de confirmação (senha ou frase)
+ * e trava do último administrador.
+ */
+function perfil_usuario_privacidade_aplicar($pagina, $id_usuarios){
+	global $_GESTOR;
+	gestor_incluir_biblioteca('usuario-exclusao');
+
+	$usuario = usuario_exclusao_usuario((int)$id_usuarios);
+	$ultimoAdmin = usuario_exclusao_ultimo_admin((int)$id_usuarios);
+	$pagina = $ultimoAdmin
+		? perfil_usuario_bloco_remover(perfil_usuario_bloco_manter($pagina,'excluir-bloqueado'),'excluir-acao')
+		: perfil_usuario_bloco_remover(perfil_usuario_bloco_manter($pagina,'excluir-acao'),'excluir-bloqueado');
+
+	return modelo_var_troca_tudo($pagina, Array(
+		'#excluir-modo#' => usuario_exclusao_tem_senha($usuario) ? 'senha' : 'frase',
+		'#excluir-instrucoes-url#' => $_GESTOR['url-raiz'].perfil_usuario_exclusao_caminho(),
+	));
+}
+
+/**
+ * AJAX `excluir-conta` do /perfil-usuario/: confirmação por senha (ou frase + sessão recente para
+ * conta sem senha local), trava do último administrador, fluxo canônico e fim da sessão.
+ */
+function perfil_usuario_ajax_excluir_conta(){
+	global $_GESTOR, $_CONFIG;
+
+	$erro = function($id, $http = 200) use (&$_GESTOR){
+		if($http !== 200) http_response_code($http);
+		$_GESTOR['ajax-json'] = Array('status' => 'error', 'code' => $id, 'message' => perfil_usuario_seguranca_var('privacy-error-'.$id));
+	};
+
+	if(($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST'){ header('Allow: POST'); $erro('generic', 405); return; }
+
+	gestor_incluir_biblioteca('usuario-exclusao');
+	$id_usuarios = (int)(gestor_usuario()['id_usuarios'] ?? 0);
+	$usuario = usuario_exclusao_usuario($id_usuarios);
+	if(!$usuario || ($usuario['status'] ?? '') !== 'A'){ $erro('generic', 403); return; }
+
+	if(usuario_exclusao_tem_senha($usuario)){
+		$senha = isset($_POST['senha']) && is_string($_POST['senha']) ? $_POST['senha'] : '';
+		if($senha === '' || !password_verify($senha, (string)$usuario['senha'])){ $erro('password'); return; }
+	} else {
+		$frase = isset($_POST['frase']) && is_string($_POST['frase']) ? trim($_POST['frase']) : '';
+		if(!hash_equals(mb_strtoupper(perfil_usuario_seguranca_var('privacy-phrase')), mb_strtoupper($frase))){ $erro('phrase'); return; }
+		// Conta sem senha: exige sessão aberta há pouco tempo.
+		$token = banco_select(Array(
+			'unico' => true,
+			'tabela' => 'usuarios_tokens',
+			'campos' => Array('data_criacao'),
+			'extra' => "WHERE pubID='".banco_escape_field((string)($_GESTOR['usuario-token-id'] ?? ''))."' AND id_usuarios='".$id_usuarios."'",
+		));
+		if(!$token || strtotime((string)$token['data_criacao']) < time() - USUARIO_EXCLUSAO_SESSAO_RECENTE){ $erro('session'); return; }
+	}
+
+	$resultado = usuario_exclusao_executar($id_usuarios, 'self_service');
+	if(!$resultado['ok']){
+		$erro($resultado['motivo'] === 'last-admin' ? 'last-admin' : ($resultado['motivo'] === 'receipt' ? 'generic' : 'project'));
+		return;
+	}
+
+	// Encerra a sessão já: os tokens foram apagados pelo fluxo; falta o lado do navegador.
+	gestor_sessao_del();
+	foreach(Array($_CONFIG['cookie-authname'] ?? '', $_CONFIG['cookie-authprofile'] ?? '') as $cookie){
+		if($cookie === '') continue;
+		setcookie($cookie, '', Array('expires' => time() - 3600, 'path' => '/', 'domain' => $_SERVER['SERVER_NAME'] ?? '',
+			'secure' => gestor_cookie_is_secure(), 'httponly' => true, 'samesite' => 'Lax'));
+		unset($_COOKIE[$cookie]);
+	}
+
+	$_GESTOR['ajax-json'] = Array(
+		'status' => 'success',
+		'code' => $resultado['code'],
+		'redirect' => $_GESTOR['url-raiz'].perfil_usuario_exclusao_caminho().'?code='.$resultado['code'],
+	);
+}
+
+/** Página pública /exclusao-de-dados/ (/en/data-deletion/): instruções e recibo por `?code=` sem PII. */
+function perfil_usuario_exclusao_de_dados(){
+	global $_GESTOR;
+	gestor_incluir_biblioteca('usuario-exclusao');
+
+	$pagina = $_GESTOR['pagina'];
+	$codigo = isset($_GET['code']) && is_string($_GET['code']) ? strtolower(trim($_GET['code'])) : '';
+	$recibo = $codigo !== '' ? usuario_exclusao_recibo($codigo) : null;
+
+	if($recibo){
+		$status = in_array($recibo['status'], Array('concluida', 'em_andamento'), true) ? $recibo['status'] : 'em_andamento';
+		$data = strtotime((string)($recibo['data_modificacao'] ?: $recibo['data_criacao']).' UTC');
+		$pagina = perfil_usuario_bloco_remover(perfil_usuario_bloco_manter($pagina,'recibo'),'recibo-invalido');
+		$pagina = modelo_var_troca_tudo($pagina, Array(
+			'#recibo-status#' => $status,
+			'#recibo-status-texto#' => htmlspecialchars(perfil_usuario_seguranca_var('data-deletion-status-'.$status), ENT_QUOTES, 'UTF-8'),
+			'#recibo-codigo#' => htmlspecialchars($recibo['confirmation_code'], ENT_QUOTES, 'UTF-8'),
+			'#recibo-data#' => $data ? gmdate(($_GESTOR['linguagem-codigo'] ?? '') === 'en' ? 'Y-m-d H:i' : 'd/m/Y H:i', $data).' UTC' : '—',
+		));
+	} else {
+		$pagina = perfil_usuario_bloco_remover($pagina,'recibo');
+		$pagina = $codigo !== ''
+			? perfil_usuario_bloco_manter($pagina,'recibo-invalido')
+			: perfil_usuario_bloco_remover($pagina,'recibo-invalido');
+	}
+
+	$logado = !empty(gestor_usuario()['id_usuarios']);
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($pagina, Array(
+		'#perfil-url#' => $_GESTOR['url-raiz'].($logado ? 'perfil-usuario/' : 'signin/'),
+		'#perfil-rotulo#' => htmlspecialchars(perfil_usuario_seguranca_var($logado ? 'data-deletion-profile-link' : 'data-deletion-signin-link'), ENT_QUOTES, 'UTF-8'),
+	));
+	header('Cache-Control: no-store');
+	header('Referrer-Policy: no-referrer');
 }
 
 /**
@@ -4272,6 +4396,7 @@ function perfil_usuario_start(){
 			case 'sessoes-revogar-outras': perfil_usuario_ajax_sessoes_revogar_outras(); break;
 			case 'api-token-gerar': perfil_usuario_ajax_api_token_gerar(); break;
 			case 'api-token-revogar': perfil_usuario_ajax_api_token_revogar(); break;
+			case 'excluir-conta': perfil_usuario_ajax_excluir_conta(); break;
 		}
 		
 		interface_ajax_finalizar();
@@ -4297,6 +4422,7 @@ function perfil_usuario_start(){
 			case 'area-restrita': perfil_usuario_area_restrita(); break;
 			case 'validar-usuario': perfil_usuario_validar_usuario(); break;
 			case 'confirmacao-email': perfil_usuario_confirmacao_email(); break;
+			case 'exclusao-de-dados': perfil_usuario_exclusao_de_dados(); break;
 		}
 		
 		interface_finalizar();

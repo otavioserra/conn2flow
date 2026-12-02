@@ -1,5 +1,16 @@
 # Validation Checklist
 
+## BATCH-332 — REQ-323
+
+- [x] CA-1. `/exclusao-de-dados/` e `/en/data-deletion/` 200 públicas; `?code=` mostra só código, status e data; código desconhecido mostra aviso.
+- [x] CA-2. Autoatendimento com senha (ou frase + sessão recente), trava do último admin, filtro e ação de projeto, anonimização, recibo e fim de sessão (PHPUnit + Lab com usuário descartável pela rota EN).
+- [x] CA-3. `POST /_api/auth/meta-data-deletion`: HMAC-SHA256 com `hash_equals`, 400/403/405, idempotente, `{url, confirmation_code}`.
+- [x] CA-4. URLs de instruções e de callback copiáveis no bloco da Meta (PT-BR/EN).
+- [x] CA-5. PHPUnit 7/7 (+2.178 no export LF), Vitest 757, Chromium/HTTP 5/5, publicação no Lab, commit seletivo e relatório.
+- [ ] Registro PT-BR do `/perfil-usuario/` no Lab (`user_modified=1`) pelo operador e revisão do Macro-Arquiteto.
+
+[Relatório do lote](../implementation/BATCH-332.md)
+
 ## BATCH-331 — REQ-322
 
 - [x] CA-1. Zero marcadores crus em `/admin-environment/` (Central e Distribuído); cada guia mora na seção do provedor e some com o switch.

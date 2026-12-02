@@ -1,5 +1,5 @@
 {
-    "versao": "1.7.4",
+    "versao": "1.7.5",
     "bibliotecas": [
         "interface",
         "html",
@@ -181,6 +181,23 @@
                     "tailwind_sources_reason": "REQ-118/120: o modulo monta blocos em runtime e as classes utilitarias vivem nas VARIAVEIS do sistema (perfil-usuario.json) e no runtime de abas/forca-de-senha (perfil-usuario.js) — sem escanear os tres, o precompiled sai sem as utilities desses paineis (req-124 F6)."
                 },
                 {
+                    "name": "Exclusão de Dados",
+                    "id": "exclusao-de-dados",
+                    "version": "1.1",
+                    "layout": "layout-pagina-sem-permissao-tailwind",
+                    "path": "exclusao-de-dados/",
+                    "type": "system",
+                    "option": "exclusao-de-dados",
+                    "without_permission": true,
+                    "framework_css": "tailwindcss",
+                    "checksum": {
+                        "html": "86aa7be30bee9fa2a585b5855b38d942",
+                        "css": "",
+                        "css_precompiled": "",
+                        "combined": "86aa7be30bee9fa2a585b5855b38d942"
+                    }
+                },
+                {
                     "name": "Callback OAuth",
                     "id": "oauth-callback",
                     "version": "1.6",
@@ -228,12 +245,12 @@
                 {
                     "name": "Perfil Usuário",
                     "id": "perfil-usuario",
-                    "version": "1.11",
+                    "version": "1.15",
                     "checksum": {
-                        "html": "6ed00170400438047a8338ab2fc1bd8c",
+                        "html": "d5bbd6ceceec123a26c8816c3143fa73",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "6ed00170400438047a8338ab2fc1bd8c"
+                        "combined": "d5bbd6ceceec123a26c8816c3143fa73"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "perfil-usuario/",
@@ -655,6 +672,116 @@
                 {
                     "id": "login-with-meta",
                     "value": "Entrar com Facebook",
+                    "type": "string"
+                },
+                {
+                    "id": "data-deletion-status-concluida",
+                    "value": "Concluída",
+                    "type": "string"
+                },
+                {
+                    "id": "data-deletion-status-em_andamento",
+                    "value": "Em andamento",
+                    "type": "string"
+                },
+                {
+                    "id": "data-deletion-profile-link",
+                    "value": "Ir para o meu perfil",
+                    "type": "string"
+                },
+                {
+                    "id": "data-deletion-signin-link",
+                    "value": "Entrar para excluir minha conta",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-title",
+                    "value": "Privacidade e exclusão de conta",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-text",
+                    "value": "Exclui sua conta e anonimiza seus dados pessoais neste site. Não dá para desfazer.",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-more",
+                    "value": "Como funciona",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-button",
+                    "value": "Excluir minha conta e dados pessoais",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-last-admin",
+                    "value": "Você é o único administrador ativo. Promova outro administrador antes de excluir a sua conta.",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-dialog-title",
+                    "value": "Excluir conta e dados pessoais",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-dialog-text",
+                    "value": "Sua conta será desativada, seus dados pessoais anonimizados e você sairá do sistema. Esta ação não pode ser desfeita.",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-password-label",
+                    "value": "Confirme com a sua senha atual",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-phrase-label",
+                    "value": "Digite a frase abaixo para confirmar",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-phrase",
+                    "value": "EXCLUIR MINHA CONTA",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-cancel",
+                    "value": "Cancelar",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-confirm",
+                    "value": "Excluir definitivamente",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-error-password",
+                    "value": "Senha incorreta.",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-error-phrase",
+                    "value": "A frase digitada não confere.",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-error-session",
+                    "value": "Por segurança, saia e entre de novo antes de excluir a conta.",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-error-last-admin",
+                    "value": "Você é o único administrador ativo. Promova outro administrador antes de excluir a sua conta.",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-error-project",
+                    "value": "A exclusão não pode ser feita agora. Fale com o suporte.",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-error-generic",
+                    "value": "Não foi possível excluir a conta agora. Tente de novo.",
                     "type": "string"
                 },
                 {
@@ -2000,6 +2127,23 @@
                     "tailwind_sources_reason": "REQ-118/120: o modulo monta blocos em runtime e as classes utilitarias vivem nas VARIAVEIS do sistema (perfil-usuario.json) e no runtime de abas/forca-de-senha (perfil-usuario.js) — sem escanear os tres, o precompiled sai sem as utilities desses paineis (req-124 F6)."
                 },
                 {
+                    "name": "Data Deletion",
+                    "id": "exclusao-de-dados",
+                    "version": "1.1",
+                    "layout": "layout-pagina-sem-permissao-tailwind",
+                    "path": "data-deletion/",
+                    "type": "system",
+                    "option": "exclusao-de-dados",
+                    "without_permission": true,
+                    "framework_css": "tailwindcss",
+                    "checksum": {
+                        "html": "c61e93f44c075bacfe2c6bba94507467",
+                        "css": "",
+                        "css_precompiled": "",
+                        "combined": "c61e93f44c075bacfe2c6bba94507467"
+                    }
+                },
+                {
                     "name": "OAuth Callback",
                     "id": "oauth-callback",
                     "version": "1.6",
@@ -2047,12 +2191,12 @@
                 {
                     "name": "User Profile",
                     "id": "perfil-usuario",
-                    "version": "1.11",
+                    "version": "1.15",
                     "checksum": {
-                        "html": "6ed00170400438047a8338ab2fc1bd8c",
+                        "html": "d5bbd6ceceec123a26c8816c3143fa73",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "6ed00170400438047a8338ab2fc1bd8c"
+                        "combined": "d5bbd6ceceec123a26c8816c3143fa73"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "perfil-usuario/",
@@ -2572,6 +2716,116 @@
                 {
                     "id": "login-with-meta",
                     "value": "Sign in with Facebook",
+                    "type": "string"
+                },
+                {
+                    "id": "data-deletion-status-concluida",
+                    "value": "Completed",
+                    "type": "string"
+                },
+                {
+                    "id": "data-deletion-status-em_andamento",
+                    "value": "In progress",
+                    "type": "string"
+                },
+                {
+                    "id": "data-deletion-profile-link",
+                    "value": "Go to my profile",
+                    "type": "string"
+                },
+                {
+                    "id": "data-deletion-signin-link",
+                    "value": "Sign in to delete my account",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-title",
+                    "value": "Privacy and account deletion",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-text",
+                    "value": "Deletes your account and anonymizes your personal data on this site. This cannot be undone.",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-more",
+                    "value": "How it works",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-button",
+                    "value": "Delete my account and personal data",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-last-admin",
+                    "value": "You are the only active administrator. Promote another administrator before deleting your account.",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-dialog-title",
+                    "value": "Delete account and personal data",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-dialog-text",
+                    "value": "Your account will be deactivated, your personal data anonymized and you will be signed out. This action cannot be undone.",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-password-label",
+                    "value": "Confirm with your current password",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-phrase-label",
+                    "value": "Type the phrase below to confirm",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-phrase",
+                    "value": "DELETE MY ACCOUNT",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-cancel",
+                    "value": "Cancel",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-confirm",
+                    "value": "Delete permanently",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-error-password",
+                    "value": "Wrong password.",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-error-phrase",
+                    "value": "The phrase you typed does not match.",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-error-session",
+                    "value": "For security, sign out and sign in again before deleting the account.",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-error-last-admin",
+                    "value": "You are the only active administrator. Promote another administrator before deleting your account.",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-error-project",
+                    "value": "The deletion cannot be done right now. Please contact support.",
+                    "type": "string"
+                },
+                {
+                    "id": "privacy-error-generic",
+                    "value": "Could not delete the account right now. Please try again.",
                     "type": "string"
                 },
                 {
@@ -3657,7 +3911,7 @@
             ]
         }
     },
-    "asset_version": "527cb1340253d911",
+    "asset_version": "e34c40d796f10fdd",
     "hooks": {
         "controllers": {
             "perfil-usuario": "perfil-usuario.hooks.php"

@@ -376,6 +376,7 @@ $_GESTOR['bibliotecas-dados'] = Array(
 	'controles' => Array('controles.php'),
 	'html' => Array('html.php'),
 	'usuario' => Array('usuario.php'),
+	'usuario-exclusao' => Array('usuario-exclusao.php'), // REQ-323: exclusão de dados (LGPD/Meta)
 	'comunicacao' => Array('comunicacao.php'),
 	'arquivo' => Array('arquivo.php'),
 	'ftp' => Array('ftp.php'),

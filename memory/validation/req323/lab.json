@@ -1,0 +1,41 @@
+{
+  "checks": [
+    {
+      "nome": "pública /exclusao-de-dados/",
+      "ok": true,
+      "caminho": "/exclusao-de-dados/"
+    },
+    {
+      "nome": "pública /en/data-deletion/",
+      "ok": true,
+      "caminho": "/en/data-deletion/"
+    },
+    {
+      "nome": "admin-environment urls",
+      "ok": true,
+      "url": "https://conn2flow.local/exclusao-de-dados/",
+      "cb": "https://conn2flow.local/_api/auth/meta-data-deletion",
+      "naSecaoMeta": true
+    },
+    {
+      "nome": "meta callback",
+      "ok": true,
+      "http": [
+        400,
+        403,
+        200,
+        405
+      ],
+      "idempotente": true
+    },
+    {
+      "nome": "autoatendimento",
+      "ok": true,
+      "erroSenha": "Wrong password.",
+      "status": "concluida",
+      "sessaoEncerrada": true,
+      "codigo": ""
+    }
+  ],
+  "failures": []
+}

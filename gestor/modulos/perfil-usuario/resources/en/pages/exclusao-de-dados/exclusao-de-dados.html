@@ -1,0 +1,47 @@
+<div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8" data-exclusao-dados>
+    <h1 class="text-2xl font-semibold text-slate-900">User data deletion</h1>
+    <p class="mt-2 text-sm text-slate-600">You can delete your account and your personal data at any time, without contacting support.</p>
+
+    <!-- recibo < -->
+    <section class="mt-6 rounded-xl border px-4 py-3 text-sm data-[status=concluida]:border-emerald-200 data-[status=concluida]:bg-emerald-50 data-[status=concluida]:text-emerald-900 data-[status=em_andamento]:border-amber-200 data-[status=em_andamento]:bg-amber-50 data-[status=em_andamento]:text-amber-900"
+        data-exclusao-recibo data-status="#recibo-status#" aria-live="polite">
+        <h2 class="font-semibold">Request status</h2>
+        <dl class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <div><dt class="text-xs uppercase opacity-75">Code</dt><dd class="font-mono text-xs break-all">#recibo-codigo#</dd></div>
+            <div><dt class="text-xs uppercase opacity-75">Status</dt><dd class="font-semibold">#recibo-status-texto#</dd></div>
+            <div><dt class="text-xs uppercase opacity-75">Date</dt><dd>#recibo-data#</dd></div>
+        </dl>
+    </section>
+    <!-- recibo > -->
+    <!-- recibo-invalido < -->
+    <p class="mt-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" data-exclusao-recibo-invalido>
+        We could not find a deletion request with this code. Please check the address you received.
+    </p>
+    <!-- recibo-invalido > -->
+
+    <h2 class="mt-8 text-lg font-semibold text-slate-900">How to delete your account</h2>
+    <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm text-slate-700">
+        <li>Sign in to your account.</li>
+        <li>Open <strong>User profile</strong> and, on the <strong>Personal data</strong> tab, go to <strong>Privacy and account deletion</strong>.</li>
+        <li>Click <strong>Delete my account and personal data</strong> and confirm with your password. Accounts without their own password confirm by typing the phrase shown on screen.</li>
+        <li>You are signed out right away and get a confirmation code to follow the request on this page.</li>
+    </ol>
+    <p class="mt-4">
+        <a class="inline-flex items-center gap-2 rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-700"
+            href="#perfil-url#">#perfil-rotulo#</a>
+    </p>
+
+    <h2 class="mt-8 text-lg font-semibold text-slate-900">What is removed</h2>
+    <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-700">
+        <li>Name, e-mail and username are replaced with anonymous values and the account is deactivated.</li>
+        <li>Password, second factor (2FA), recovery codes and API keys stop working.</li>
+        <li>Open sessions are ended and social login links (Google, Facebook) are deleted.</li>
+        <li>The modules installed on the site receive the request and remove or anonymize their own data at the same time.</li>
+    </ul>
+
+    <h2 class="mt-8 text-lg font-semibold text-slate-900">What may be kept</h2>
+    <p class="mt-3 text-sm text-slate-700">Records the law requires us to keep, such as invoices and payment receipts, stay for the legal period and are no longer linked to your profile. The deletion receipt keeps only the code, the status and the date.</p>
+
+    <h2 class="mt-8 text-lg font-semibold text-slate-900">Signed in with Facebook?</h2>
+    <p class="mt-3 text-sm text-slate-700">If you remove this app in your Facebook settings, Meta notifies us and the deletion happens the same way. Meta shows you the confirmation code so you can follow it here.</p>
+</div>

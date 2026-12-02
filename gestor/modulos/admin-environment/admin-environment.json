@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.8",
+    "versao": "1.0.9",
     "bibliotecas": [
         "interface",
         "html"
@@ -17,7 +17,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.46",
+                    "version": "1.47",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -43,10 +43,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "ca26a2f0a24b93432972877ec2a25068",
+                        "html": "4d1eb3e2047470dd9ef004b3535a8d36",
                         "css": "9d32f1b3b8fd5f1fcde7b0c4b7cbe58b",
                         "css_precompiled": "",
-                        "combined": "111b791a54b908ff1a657b64fe74549c"
+                        "combined": "828d9f02f6f796b12d2a66ac7580a2a7"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -141,6 +141,21 @@
                 {
                     "id": "oauth-test-hint",
                     "value": "Checks the credentials with the provider. Only a validated provider shows its button on the login page.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-meta-deletion-help",
+                    "value": "In the Meta app, under Settings > Basic, enter the instructions URL in \"User data deletion\" or, for the automatic notice, the deletion callback.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-meta-deletion-url",
+                    "value": "Data deletion instructions URL",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-meta-deletion-callback",
+                    "value": "Data deletion callback URL",
                     "type": "string"
                 },
                 {
@@ -591,7 +606,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.48",
+                    "version": "1.49",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -617,10 +632,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "40f6264949ad309a44aa1792b6857d27",
+                        "html": "338970f7bb26a3916432709a1d2f9c5b",
                         "css": "9d32f1b3b8fd5f1fcde7b0c4b7cbe58b",
                         "css_precompiled": "",
-                        "combined": "579d7fd77c7b225262c9efe33c0568ad"
+                        "combined": "ac1f76ccd257642a5bcb0c50eee4f9ff"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -715,6 +730,21 @@
                 {
                     "id": "oauth-test-hint",
                     "value": "Confere as credenciais no provedor. Só o provedor validado mostra o botão na página de login.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-meta-deletion-help",
+                    "value": "No app da Meta, em Configurações > Básico, informe a URL de instruções em \"Exclusão de dados do usuário\" ou, para o aviso automático, o callback de exclusão.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-meta-deletion-url",
+                    "value": "URL de instruções de exclusão de dados",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-meta-deletion-callback",
+                    "value": "URL de callback de exclusão de dados",
                     "type": "string"
                 },
                 {

@@ -191,8 +191,12 @@ function admin_environment_oauth_marcadores(array $dados, ?array $rotulos = null
         ];
     }
     $html = static fn($valor) => htmlspecialchars((string)$valor, ENT_QUOTES, 'UTF-8');
+    $origem = rtrim((string)($dados['oauth_browser_origin'] ?? ''), '/');
     $marcadores = [
         '#oauth-browser-origin#' => $html($dados['oauth_browser_origin'] ?? ''),
+        // REQ-323: "Exclusão de dados do usuário" exigida pela Meta (página pública e callback).
+        '#oauth-meta-deletion-url#' => $html($origem === '' ? '' : $origem . (($_GESTOR['linguagem-padrao'] ?? 'pt-br') === 'pt-br' ? '/exclusao-de-dados/' : '/en/data-deletion/')),
+        '#oauth-meta-deletion-callback#' => $html($origem === '' ? '' : $origem . '/_api/auth/meta-data-deletion'),
     ];
     foreach (['google' => ['client_id', 'client_secret'], 'meta' => ['app_id', 'app_secret']] as $provider => $campos) {
         $ativo = ($dados['auth_method_' . $provider . '_active'] ?? 'false') === 'true';

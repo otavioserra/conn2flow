@@ -867,6 +867,49 @@ $(document).ready(function(){
 		return true;
 	}
 
+	// ===================================================================================
+	// Privacidade: excluir conta e dados pessoais (REQ-323)
+	// ===================================================================================
+
+	function iniciarExclusao() {
+		var cartao = document.querySelector('[data-perfil-excluir]');
+		if (!cartao) return;
+		var dialogo = cartao.querySelector('dialog[data-perfil-excluir-dialogo]');
+		var abrir = cartao.querySelector('[data-perfil-excluir-abrir]');
+		if (!dialogo || !abrir) return;
+		var modo = cartao.getAttribute('data-modo') === 'frase' ? 'frase' : 'senha';
+		var campo = dialogo.querySelector('[data-perfil-excluir-campo="' + modo + '"]');
+		var outro = dialogo.querySelector('[data-perfil-excluir-campo="' + (modo === 'senha' ? 'frase' : 'senha') + '"]');
+		if (outro) outro.remove();
+		var entrada = campo ? campo.querySelector('input') : null;
+		var aviso = dialogo.querySelector('[data-perfil-excluir-mensagem]');
+		var confirmarBtn = dialogo.querySelector('[data-perfil-excluir-confirmar]');
+
+		abrir.addEventListener('click', function () {
+			if (entrada) entrada.value = '';
+			if (aviso) { aviso.innerHTML = ''; aviso.classList.add('hidden'); }
+			if (typeof dialogo.showModal === 'function') dialogo.showModal(); else dialogo.setAttribute('open', '');
+			if (entrada) entrada.focus();
+		});
+		dialogo.querySelectorAll('[data-perfil-excluir-cancelar]').forEach(function (botao) {
+			botao.addEventListener('click', function () { if (typeof dialogo.close === 'function') dialogo.close(); else dialogo.removeAttribute('open'); });
+		});
+		// Sem <form> no diálogo: a página do perfil já está dentro do formulário do Gestor.
+		function excluir(evento) {
+			if (evento) evento.preventDefault();
+			if (!entrada || !confirmarBtn || entrada.value.trim() === '' || confirmarBtn.disabled) { if (entrada) entrada.focus(); return; }
+			var dados = { ajaxOpcao: 'excluir-conta' };
+			dados[modo] = entrada.value;
+			confirmarBtn.disabled = true;
+			enviar(dados, '[data-perfil-excluir-mensagem]').then(function (json) {
+				confirmarBtn.disabled = false;
+				if (json && json.redirect) window.location.href = json.redirect;
+			});
+		}
+		if (confirmarBtn) confirmarBtn.addEventListener('click', excluir);
+		if (entrada) entrada.addEventListener('keydown', function (evento) { if (evento.key === 'Enter') excluir(evento); });
+	}
+
 	function iniciar() {
 		var painel = document.getElementById('perfil-usuario-painel');
 		if (!painel) return;
@@ -876,6 +919,7 @@ $(document).ready(function(){
 		iniciarSeguranca();
 		iniciarSessoes();
 		iniciarApiTokens();
+		iniciarExclusao();
 	}
 
 	if (document.readyState === 'loading') {

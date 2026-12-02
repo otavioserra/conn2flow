@@ -13970,6 +13970,33 @@
     {
         "language": "pt-br",
         "modulo": "admin-environment",
+        "id": "oauth-meta-deletion-help",
+        "valor": "No app da Meta, em Configurações > Básico, informe a URL de instruções em \"Exclusão de dados do usuário\" ou, para o aviso automático, o callback de exclusão.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-meta-deletion-url",
+        "valor": "URL de instruções de exclusão de dados",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-meta-deletion-callback",
+        "valor": "URL de callback de exclusão de dados",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
         "id": "oauth-test-status-ok",
         "valor": "Conexão validada",
         "tipo": "string",
@@ -14908,6 +14935,33 @@
         "modulo": "admin-environment",
         "id": "oauth-test-hint",
         "valor": "Checks the credentials with the provider. Only a validated provider shows its button on the login page.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-meta-deletion-help",
+        "valor": "In the Meta app, under Settings > Basic, enter the instructions URL in \"User data deletion\" or, for the automatic notice, the deletion callback.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-meta-deletion-url",
+        "valor": "Data deletion instructions URL",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-meta-deletion-callback",
+        "valor": "Data deletion callback URL",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -29630,6 +29684,204 @@
     {
         "language": "pt-br",
         "modulo": "perfil-usuario",
+        "id": "data-deletion-status-concluida",
+        "valor": "Concluída",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "data-deletion-status-em_andamento",
+        "valor": "Em andamento",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "data-deletion-profile-link",
+        "valor": "Ir para o meu perfil",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "data-deletion-signin-link",
+        "valor": "Entrar para excluir minha conta",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "privacy-title",
+        "valor": "Privacidade e exclusão de conta",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "privacy-text",
+        "valor": "Exclui sua conta e anonimiza seus dados pessoais neste site. Não dá para desfazer.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "privacy-more",
+        "valor": "Como funciona",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "privacy-button",
+        "valor": "Excluir minha conta e dados pessoais",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "privacy-last-admin",
+        "valor": "Você é o único administrador ativo. Promova outro administrador antes de excluir a sua conta.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "privacy-dialog-title",
+        "valor": "Excluir conta e dados pessoais",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "privacy-dialog-text",
+        "valor": "Sua conta será desativada, seus dados pessoais anonimizados e você sairá do sistema. Esta ação não pode ser desfeita.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "privacy-password-label",
+        "valor": "Confirme com a sua senha atual",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "privacy-phrase-label",
+        "valor": "Digite a frase abaixo para confirmar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "privacy-phrase",
+        "valor": "EXCLUIR MINHA CONTA",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "privacy-cancel",
+        "valor": "Cancelar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "privacy-confirm",
+        "valor": "Excluir definitivamente",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "privacy-error-password",
+        "valor": "Senha incorreta.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "privacy-error-phrase",
+        "valor": "A frase digitada não confere.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "privacy-error-session",
+        "valor": "Por segurança, saia e entre de novo antes de excluir a conta.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "privacy-error-last-admin",
+        "valor": "Você é o único administrador ativo. Promova outro administrador antes de excluir a sua conta.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "privacy-error-project",
+        "valor": "A exclusão não pode ser feita agora. Fale com o suporte.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "privacy-error-generic",
+        "valor": "Não foi possível excluir a conta agora. Tente de novo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
         "id": "login-2fa-titulo",
         "valor": "Verificação em Duas Etapas",
         "tipo": "string",
@@ -31810,6 +32062,204 @@
         "modulo": "perfil-usuario",
         "id": "login-with-meta",
         "valor": "Sign in with Facebook",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "data-deletion-status-concluida",
+        "valor": "Completed",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "data-deletion-status-em_andamento",
+        "valor": "In progress",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "data-deletion-profile-link",
+        "valor": "Go to my profile",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "data-deletion-signin-link",
+        "valor": "Sign in to delete my account",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "privacy-title",
+        "valor": "Privacy and account deletion",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "privacy-text",
+        "valor": "Deletes your account and anonymizes your personal data on this site. This cannot be undone.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "privacy-more",
+        "valor": "How it works",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "privacy-button",
+        "valor": "Delete my account and personal data",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "privacy-last-admin",
+        "valor": "You are the only active administrator. Promote another administrator before deleting your account.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "privacy-dialog-title",
+        "valor": "Delete account and personal data",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "privacy-dialog-text",
+        "valor": "Your account will be deactivated, your personal data anonymized and you will be signed out. This action cannot be undone.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "privacy-password-label",
+        "valor": "Confirm with your current password",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "privacy-phrase-label",
+        "valor": "Type the phrase below to confirm",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "privacy-phrase",
+        "valor": "DELETE MY ACCOUNT",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "privacy-cancel",
+        "valor": "Cancel",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "privacy-confirm",
+        "valor": "Delete permanently",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "privacy-error-password",
+        "valor": "Wrong password.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "privacy-error-phrase",
+        "valor": "The phrase you typed does not match.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "privacy-error-session",
+        "valor": "For security, sign out and sign in again before deleting the account.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "privacy-error-last-admin",
+        "valor": "You are the only active administrator. Promote another administrator before deleting your account.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "privacy-error-project",
+        "valor": "The deletion cannot be done right now. Please contact support.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "privacy-error-generic",
+        "valor": "Could not delete the account right now. Please try again.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
