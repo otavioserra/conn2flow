@@ -244,9 +244,7 @@
                         </div>
                     </div>
 
-
-                    <section class="rounded border border-slate-200 p-3 space-y-3" aria-labelledby="oauth-guide-title">
-                        <h5 id="oauth-guide-title" class="text-sm font-semibold text-slate-900">@[[oauth-guide-title]]@</h5>
+                    <div id="auth-google-section" class="space-y-3 #auth-google-section-class#">
                         <details name="oauth-guide" class="rounded border border-slate-200 p-3">
                             <summary class="cursor-pointer text-sm font-medium text-slate-900">@[[oauth-guide-google]]@</summary>
                             <ol class="mt-3 list-decimal space-y-3 pl-5 text-sm text-slate-700">
@@ -268,35 +266,6 @@
                                 <li>@[[oauth-guide-google-publish]]@</li>
                             </ol>
                         </details>
-                        <details name="oauth-guide" class="rounded border border-slate-200 p-3">
-                            <summary class="cursor-pointer text-sm font-medium text-slate-900">@[[oauth-guide-meta]]@</summary>
-                            <ol class="mt-3 list-decimal space-y-3 pl-5 text-sm text-slate-700">
-                                <li><a class="underline" href="https://developers.facebook.com/apps/" target="_blank" rel="noopener noreferrer">Meta for Developers</a>. @[[oauth-guide-meta-project]]@</li>
-                                <li>@[[oauth-guide-meta-domain]]@</li>
-                                <li>
-                                    @[[oauth-guide-meta-callback]]@
-                                    <div class="mt-2 space-y-2">
-                                        <label class="block" for="oauth-guide-meta-uri">@[[oauth-guide-callback]]@</label>
-                                        <input class="c2fc-campo w-full" id="oauth-guide-meta-uri" value="#oauth-meta-redirect-uri#" readonly>
-                                        <button type="button" class="c2fc-botao" data-oauth-copy="oauth-guide-meta-uri"
-                                            data-c2f-dica="@[[oauth-guide-callback]]@">@[[oauth-guide-copy]]@</button>
-                                    </div>
-                                </li>
-                                <li>@[[oauth-guide-meta-publish]]@</li>
-                            </ol>
-                        </details>
-                        <p id="oauth-guide-copy-status" aria-live="polite" class="empty:hidden text-sm text-slate-700"
-                            data-copied="@[[oauth-guide-copied]]@" data-manual="@[[oauth-guide-copy-manual]]@"></p>
-                    </section>
-
-                    <div id="auth-google-section" class="#auth-google-section-class#">
-                        <div class="config-notice rounded border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900">
-                            <p>Para configurar: Acesse o <a href="https://console.cloud.google.com/" target="_blank"
-                                    rel="noopener noreferrer">Google Cloud Console</a>, crie um projeto, vá em "Tela de
-                                consentimento OAuth", depois em "Credenciais" -> "Criar credenciais" -> "ID do cliente
-                                OAuth" (Aplicativo Web). Adicione a URI de redirecionamento abaixo em "URIs de
-                                redirecionamento autorizadas".</p>
-                        </div>
                         <div class="space-y-1.5">
                             <label class="text-sm font-medium text-slate-700">Google Client ID</label>
                             <input type="text" id="oauth_google_client_id" name="oauth_google_client_id"
@@ -318,6 +287,14 @@
                             <small class="text-sm text-slate-600">Cadastre esta URI exatamente assim no Google Cloud
                                 Console.</small>
                         </div>
+                        <div class="flex flex-wrap items-center gap-3 pt-1">
+                            <button type="button" class="c2fc-botao" data-oauth-test="google" data-c2f-dica="@[[oauth-test-hint]]@"
+                                data-error-message="@[[oauth-test-network]]@">@[[oauth-test-button]]@</button>
+                            <span class="text-sm font-medium text-slate-600 data-[tested=true]:text-emerald-700"
+                                data-oauth-test-status="google" data-tested="#oauth-google-tested#"
+                                data-label-ok="@[[oauth-test-status-ok]]@" data-label-pending="@[[oauth-test-status-pending]]@"
+                                aria-live="polite">#oauth-google-test-status#</span>
+                        </div>
                     </div>
 
                     <div class="space-y-1.5">
@@ -329,14 +306,24 @@
                         </div>
                     </div>
 
-                    <div id="auth-meta-section" class="#auth-meta-section-class#">
-                        <div class="config-notice rounded border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900">
-                            <p>Para configurar: Acesse o portal <a href="https://developers.facebook.com/"
-                                    target="_blank" rel="noopener noreferrer">Meta for Developers</a>, crie um
-                                aplicativo do tipo "Consumidor", adicione o produto "Login do Facebook", vá em
-                                "Configurações do Login do Facebook" e insira a URI de redirecionamento abaixo em "URIs
-                                de redirecionamento do OAuth válidas".</p>
-                        </div>
+                    <div id="auth-meta-section" class="space-y-3 #auth-meta-section-class#">
+                        <details name="oauth-guide" class="rounded border border-slate-200 p-3">
+                            <summary class="cursor-pointer text-sm font-medium text-slate-900">@[[oauth-guide-meta]]@</summary>
+                            <ol class="mt-3 list-decimal space-y-3 pl-5 text-sm text-slate-700">
+                                <li><a class="underline" href="https://developers.facebook.com/apps/" target="_blank" rel="noopener noreferrer">Meta for Developers</a>. @[[oauth-guide-meta-project]]@</li>
+                                <li>@[[oauth-guide-meta-domain]]@</li>
+                                <li>
+                                    @[[oauth-guide-meta-callback]]@
+                                    <div class="mt-2 space-y-2">
+                                        <label class="block" for="oauth-guide-meta-uri">@[[oauth-guide-callback]]@</label>
+                                        <input class="c2fc-campo w-full" id="oauth-guide-meta-uri" value="#oauth-meta-redirect-uri#" readonly>
+                                        <button type="button" class="c2fc-botao" data-oauth-copy="oauth-guide-meta-uri"
+                                            data-c2f-dica="@[[oauth-guide-callback]]@">@[[oauth-guide-copy]]@</button>
+                                    </div>
+                                </li>
+                                <li>@[[oauth-guide-meta-publish]]@</li>
+                            </ol>
+                        </details>
                         <div class="space-y-1.5">
                             <label class="text-sm font-medium text-slate-700">Meta App ID</label>
                             <input type="text" id="oauth_meta_app_id" name="oauth_meta_app_id"
@@ -356,7 +343,18 @@
                             <small class="text-sm text-slate-600">Cadastre esta URI exatamente assim no painel de Apps
                                 da Meta.</small>
                         </div>
+                        <div class="flex flex-wrap items-center gap-3 pt-1">
+                            <button type="button" class="c2fc-botao" data-oauth-test="meta" data-c2f-dica="@[[oauth-test-hint]]@"
+                                data-error-message="@[[oauth-test-network]]@">@[[oauth-test-button]]@</button>
+                            <span class="text-sm font-medium text-slate-600 data-[tested=true]:text-emerald-700"
+                                data-oauth-test-status="meta" data-tested="#oauth-meta-tested#"
+                                data-label-ok="@[[oauth-test-status-ok]]@" data-label-pending="@[[oauth-test-status-pending]]@"
+                                aria-live="polite">#oauth-meta-test-status#</span>
+                        </div>
                     </div>
+
+                    <p id="oauth-guide-copy-status" aria-live="polite" class="empty:hidden text-sm text-slate-700"
+                        data-copied="@[[oauth-guide-copied]]@" data-manual="@[[oauth-guide-copy-manual]]@"></p>
 
                     <div class="space-y-1.5">
                         <div class="flex items-center gap-2">

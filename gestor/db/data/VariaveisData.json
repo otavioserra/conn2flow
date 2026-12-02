@@ -13952,6 +13952,105 @@
     {
         "language": "pt-br",
         "modulo": "admin-environment",
+        "id": "oauth-test-button",
+        "valor": "Testar conexão",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-test-hint",
+        "valor": "Confere as credenciais no provedor. Só o provedor validado mostra o botão na página de login.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-test-status-ok",
+        "valor": "Conexão validada",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-test-status-pending",
+        "valor": "Ainda não testado: o botão fica oculto na página de login",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-test-ok",
+        "valor": "Conexão validada e credenciais salvas. O botão aparece na página de login enquanto o provedor estiver habilitado.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-test-provider",
+        "valor": "Provedor de login social desconhecido.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-test-missing",
+        "valor": "Preencha as duas credenciais antes de testar.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-test-format",
+        "valor": "O ID não parece correto. O Google usa um ID terminado em .apps.googleusercontent.com; a Meta usa o App ID numérico.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-test-network",
+        "valor": "Não foi possível falar com o provedor. Confira a conexão do servidor e tente de novo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-test-credentials",
+        "valor": "O provedor recusou as credenciais. Confira o ID e o segredo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-test-unexpected",
+        "valor": "O provedor respondeu de forma inesperada. Confira as credenciais e tente de novo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
         "id": "email-tests-head-title",
         "valor": "MODO DE DEBUG",
         "tipo": "string",
@@ -14791,6 +14890,105 @@
         "modulo": "admin-environment",
         "id": "oauth-guide-copy-manual",
         "valor": "The value is selected. Copy it with your keyboard or browser menu.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-test-button",
+        "valor": "Test connection",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-test-hint",
+        "valor": "Checks the credentials with the provider. Only a validated provider shows its button on the login page.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-test-status-ok",
+        "valor": "Connection validated",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-test-status-pending",
+        "valor": "Not tested yet: the button stays hidden on the login page",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-test-ok",
+        "valor": "Connection validated and credentials saved. The button shows on the login page while the provider is enabled.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-test-provider",
+        "valor": "Unknown social login provider.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-test-missing",
+        "valor": "Fill in both credentials before testing.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-test-format",
+        "valor": "The ID does not look right. Google uses an ID ending in .apps.googleusercontent.com; Meta uses the numeric App ID.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-test-network",
+        "valor": "Could not reach the provider. Check the server connection and try again.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-test-credentials",
+        "valor": "The provider refused the credentials. Check the ID and the secret.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-test-unexpected",
+        "valor": "The provider gave an unexpected answer. Check the credentials and try again.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -35274,7 +35472,7 @@
         "language": "pt-br",
         "modulo": "usuarios",
         "id": "form-email-label",
-        "valor": "Email",
+        "valor": "E-mail",
         "tipo": "string",
         "grupo": null,
         "descricao": null

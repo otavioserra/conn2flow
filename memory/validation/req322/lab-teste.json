@@ -1,0 +1,23 @@
+{
+  "fase": "teste",
+  "checks": [
+    {
+      "nome": "testar conexão central",
+      "ok": true,
+      "alvo": "central",
+      "resultado": {
+        "google": {
+          "status": "success",
+          "code": "ok",
+          "selo": "true"
+        },
+        "meta": {
+          "status": "success",
+          "code": "ok",
+          "selo": "true"
+        }
+      }
+    }
+  ],
+  "failures": []
+}

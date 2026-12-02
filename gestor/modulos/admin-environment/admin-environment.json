@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.7",
+    "versao": "1.0.8",
     "bibliotecas": [
         "interface",
         "html"
@@ -17,7 +17,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.44",
+                    "version": "1.46",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -43,10 +43,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "a4482ed938194954b9f9734b73eb4d7b",
+                        "html": "ca26a2f0a24b93432972877ec2a25068",
                         "css": "9d32f1b3b8fd5f1fcde7b0c4b7cbe58b",
                         "css_precompiled": "",
-                        "combined": "f6d2142375c54acfe2a2c299d2f73678"
+                        "combined": "111b791a54b908ff1a657b64fe74549c"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -131,6 +131,61 @@
                 {
                     "id": "oauth-guide-copy-manual",
                     "value": "The value is selected. Copy it with your keyboard or browser menu.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-test-button",
+                    "value": "Test connection",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-test-hint",
+                    "value": "Checks the credentials with the provider. Only a validated provider shows its button on the login page.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-test-status-ok",
+                    "value": "Connection validated",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-test-status-pending",
+                    "value": "Not tested yet: the button stays hidden on the login page",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-test-ok",
+                    "value": "Connection validated and credentials saved. The button shows on the login page while the provider is enabled.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-test-provider",
+                    "value": "Unknown social login provider.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-test-missing",
+                    "value": "Fill in both credentials before testing.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-test-format",
+                    "value": "The ID does not look right. Google uses an ID ending in .apps.googleusercontent.com; Meta uses the numeric App ID.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-test-network",
+                    "value": "Could not reach the provider. Check the server connection and try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-test-credentials",
+                    "value": "The provider refused the credentials. Check the ID and the secret.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-test-unexpected",
+                    "value": "The provider gave an unexpected answer. Check the credentials and try again.",
                     "type": "string"
                 },
                 {
@@ -536,7 +591,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.46",
+                    "version": "1.48",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -562,10 +617,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "e9bc8643273709da30823fd373650694",
+                        "html": "40f6264949ad309a44aa1792b6857d27",
                         "css": "9d32f1b3b8fd5f1fcde7b0c4b7cbe58b",
                         "css_precompiled": "",
-                        "combined": "ec2109905c65d2f51e53defc6ae0463c"
+                        "combined": "579d7fd77c7b225262c9efe33c0568ad"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -650,6 +705,61 @@
                 {
                     "id": "oauth-guide-copy-manual",
                     "value": "O valor foi selecionado. Use o teclado ou o menu do navegador para copiá-lo.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-test-button",
+                    "value": "Testar conexão",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-test-hint",
+                    "value": "Confere as credenciais no provedor. Só o provedor validado mostra o botão na página de login.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-test-status-ok",
+                    "value": "Conexão validada",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-test-status-pending",
+                    "value": "Ainda não testado: o botão fica oculto na página de login",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-test-ok",
+                    "value": "Conexão validada e credenciais salvas. O botão aparece na página de login enquanto o provedor estiver habilitado.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-test-provider",
+                    "value": "Provedor de login social desconhecido.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-test-missing",
+                    "value": "Preencha as duas credenciais antes de testar.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-test-format",
+                    "value": "O ID não parece correto. O Google usa um ID terminado em .apps.googleusercontent.com; a Meta usa o App ID numérico.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-test-network",
+                    "value": "Não foi possível falar com o provedor. Confira a conexão do servidor e tente de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-test-credentials",
+                    "value": "O provedor recusou as credenciais. Confira o ID e o segredo.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-test-unexpected",
+                    "value": "O provedor respondeu de forma inesperada. Confira as credenciais e tente de novo.",
                     "type": "string"
                 },
                 {
@@ -1045,5 +1155,5 @@
             ]
         }
     },
-    "asset_version": "7d3f1d3aed30aaf3"
+    "asset_version": "e86bf291a74f2250"
 }

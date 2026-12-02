@@ -16,6 +16,13 @@
 
 ## Tarefas recentes
 
+### REQ-322 / BATCH-331 — Login Social: teste de conexão e /signin/ (2026-12-02)
+
+- `modelo_var_troca` troca só a 1ª ocorrência: marcador repetido no HTML (guia + campo) sai cru. Use `modelo_var_troca_tudo` com mapa.
+- Teste de credencial do Google: POST no token **sem `redirect_uri`** → `invalid_grant` (cliente ok) / `invalid_client` (errado). Com `redirect_uri` `.local` o Google devolve `invalid_request` antes de olhar o cliente. Meta: `client_credentials`.
+- `sed -i` do Git Bash converte CRLF em LF: em arquivo CRLF use Edit ou script Python que preserva o fim de linha.
+- `update:conflicts`/`update:resolve` com 401: um `project:deploy` renova o token do projeto; CA do Lab via `php -d curl.cainfo=$HOME/.conn2flow-lab-ca.crt cli/c2f.php`.
+
 ### REQ-315 / BATCH-324 — moldura distribuída (2026-12-01)
 
 - Iframe que volta de outro site não leva cookie `Lax`: recarregue do próprio site antes de abrir sessão. Ação nova do Central entra também na lista de `api.php`. Export LF para a suíte: `git -c core.autocrlf=false -c core.eol=lf archive`.

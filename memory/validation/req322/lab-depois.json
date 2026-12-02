@@ -1,0 +1,287 @@
+{
+  "fase": "depois",
+  "checks": [
+    {
+      "nome": "signin pt-br 1280",
+      "ok": true,
+      "alvo": "central",
+      "lang": "pt-br",
+      "width": 1280,
+      "provedores": [
+        "google",
+        "meta"
+      ],
+      "svgs": [
+        4,
+        2
+      ],
+      "alturas": [
+        44,
+        44
+      ],
+      "larguras": [
+        382,
+        382
+      ],
+      "socialAntesDoUsuario": true,
+      "overflow": false,
+      "cru": false
+    },
+    {
+      "nome": "ambiente pt-br 1280",
+      "ok": true,
+      "alvo": "central",
+      "lang": "pt-br",
+      "width": 1280,
+      "crus": 0,
+      "inicial": [
+        {
+          "p": "google",
+          "ligado": true,
+          "secaoVisivel": true,
+          "guiaNaSecao": true,
+          "uri": "https://conn2flow.local/oauth-callback/?provider=google",
+          "testado": "true"
+        },
+        {
+          "p": "meta",
+          "ligado": true,
+          "secaoVisivel": true,
+          "guiaNaSecao": true,
+          "uri": "https://conn2flow.local/oauth-callback/?provider=meta",
+          "testado": "true"
+        }
+      ],
+      "desligado": false
+    },
+    {
+      "nome": "signin pt-br 390",
+      "ok": true,
+      "alvo": "central",
+      "lang": "pt-br",
+      "width": 390,
+      "provedores": [
+        "google",
+        "meta"
+      ],
+      "svgs": [
+        4,
+        2
+      ],
+      "alturas": [
+        44,
+        44
+      ],
+      "larguras": [
+        308,
+        308
+      ],
+      "socialAntesDoUsuario": true,
+      "overflow": false,
+      "cru": false
+    },
+    {
+      "nome": "ambiente pt-br 390",
+      "ok": true,
+      "alvo": "central",
+      "lang": "pt-br",
+      "width": 390,
+      "crus": 0,
+      "inicial": [
+        {
+          "p": "google",
+          "ligado": true,
+          "secaoVisivel": true,
+          "guiaNaSecao": true,
+          "uri": "https://conn2flow.local/oauth-callback/?provider=google",
+          "testado": "true"
+        },
+        {
+          "p": "meta",
+          "ligado": true,
+          "secaoVisivel": true,
+          "guiaNaSecao": true,
+          "uri": "https://conn2flow.local/oauth-callback/?provider=meta",
+          "testado": "true"
+        }
+      ],
+      "desligado": false
+    },
+    {
+      "nome": "usuarios pt-br",
+      "ok": true,
+      "alvo": "central",
+      "lang": "pt-br",
+      "cabecalhos": [
+        "Opções",
+        "Nome do Usuário↑",
+        "E-mail",
+        "Usuário Perfil",
+        "Usuário Pai",
+        "Data Modificação"
+      ]
+    },
+    {
+      "nome": "signin en 1280",
+      "ok": true,
+      "alvo": "central",
+      "lang": "en",
+      "width": 1280,
+      "provedores": [
+        "google",
+        "meta"
+      ],
+      "svgs": [
+        4,
+        2
+      ],
+      "alturas": [
+        44,
+        44
+      ],
+      "larguras": [
+        382,
+        382
+      ],
+      "socialAntesDoUsuario": true,
+      "overflow": false,
+      "cru": false
+    },
+    {
+      "nome": "ambiente en 1280",
+      "ok": true,
+      "alvo": "central",
+      "lang": "en",
+      "width": 1280,
+      "crus": 0,
+      "inicial": [
+        {
+          "p": "google",
+          "ligado": true,
+          "secaoVisivel": true,
+          "guiaNaSecao": true,
+          "uri": "https://conn2flow.local/oauth-callback/?provider=google",
+          "testado": "true"
+        },
+        {
+          "p": "meta",
+          "ligado": true,
+          "secaoVisivel": true,
+          "guiaNaSecao": true,
+          "uri": "https://conn2flow.local/oauth-callback/?provider=meta",
+          "testado": "true"
+        }
+      ],
+      "desligado": false
+    },
+    {
+      "nome": "signin en 390",
+      "ok": true,
+      "alvo": "central",
+      "lang": "en",
+      "width": 390,
+      "provedores": [
+        "google",
+        "meta"
+      ],
+      "svgs": [
+        4,
+        2
+      ],
+      "alturas": [
+        44,
+        44
+      ],
+      "larguras": [
+        308,
+        308
+      ],
+      "socialAntesDoUsuario": true,
+      "overflow": false,
+      "cru": false
+    },
+    {
+      "nome": "ambiente en 390",
+      "ok": true,
+      "alvo": "central",
+      "lang": "en",
+      "width": 390,
+      "crus": 0,
+      "inicial": [
+        {
+          "p": "google",
+          "ligado": true,
+          "secaoVisivel": true,
+          "guiaNaSecao": true,
+          "uri": "https://conn2flow.local/oauth-callback/?provider=google",
+          "testado": "true"
+        },
+        {
+          "p": "meta",
+          "ligado": true,
+          "secaoVisivel": true,
+          "guiaNaSecao": true,
+          "uri": "https://conn2flow.local/oauth-callback/?provider=meta",
+          "testado": "true"
+        }
+      ],
+      "desligado": false
+    },
+    {
+      "nome": "usuarios en",
+      "ok": true,
+      "alvo": "central",
+      "lang": "en",
+      "cabecalhos": [
+        "Options",
+        "User Name↑",
+        "Email",
+        "User Profile",
+        "Parent User",
+        "Modification Date"
+      ]
+    },
+    {
+      "nome": "ambiente distribuido",
+      "ok": true,
+      "alvo": "distribuido",
+      "lang": "pt-br",
+      "width": 1280,
+      "crus": 0,
+      "inicial": [
+        {
+          "p": "google",
+          "ligado": false,
+          "secaoVisivel": false,
+          "guiaNaSecao": true,
+          "uri": "https://distribuido-conn2flow.local/oauth-callback/?provider=google",
+          "testado": "false"
+        },
+        {
+          "p": "meta",
+          "ligado": false,
+          "secaoVisivel": false,
+          "guiaNaSecao": true,
+          "uri": "https://distribuido-conn2flow.local/oauth-callback/?provider=meta",
+          "testado": "false"
+        }
+      ],
+      "desligado": true
+    },
+    {
+      "nome": "usuarios distribuido",
+      "ok": true,
+      "alvo": "distribuido",
+      "lang": "pt-br",
+      "cabecalhos": [
+        "Opções",
+        "Nome do Usuário↑",
+        "E-mail",
+        "Usuário Perfil",
+        "Usuário Pai",
+        "Data Modificação"
+      ]
+    }
+  ],
+  "failures": []
+}

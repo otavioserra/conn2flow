@@ -1,0 +1,34 @@
+{
+  "fase": "antes",
+  "checks": [
+    {
+      "nome": "signin sem teste pt-br",
+      "ok": true,
+      "alvo": "central",
+      "lang": "pt-br",
+      "width": 1280,
+      "provedores": [],
+      "svgs": [],
+      "alturas": [],
+      "larguras": [],
+      "socialAntesDoUsuario": false,
+      "overflow": false,
+      "cru": false
+    },
+    {
+      "nome": "signin sem teste en",
+      "ok": true,
+      "alvo": "central",
+      "lang": "en",
+      "width": 1280,
+      "provedores": [],
+      "svgs": [],
+      "alturas": [],
+      "larguras": [],
+      "socialAntesDoUsuario": false,
+      "overflow": false,
+      "cru": false
+    }
+  ],
+  "failures": []
+}

@@ -1,5 +1,5 @@
 {
-    "versao": "1.7.3",
+    "versao": "1.7.4",
     "bibliotecas": [
         "interface",
         "html",
@@ -92,12 +92,12 @@
                 {
                     "name": "Acessar Sistema",
                     "id": "acessar-sistema",
-                    "version": "1.11",
+                    "version": "1.13",
                     "checksum": {
-                        "html": "d2592b32665ff4b33d6510d034ec8f47",
+                        "html": "0a1c0b5e1a9420659dd51956397fc5cf",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "d2592b32665ff4b33d6510d034ec8f47"
+                        "combined": "0a1c0b5e1a9420659dd51956397fc5cf"
                     },
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "signin/",
@@ -1816,12 +1816,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.3",
+                    "version": "1.5",
                     "checksum": {
-                        "html": "deaab732b308719b1f11eb1efe5d3b2a",
+                        "html": "f4b677028e83bcc419fee1b39c9ae8c8",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "deaab732b308719b1f11eb1efe5d3b2a"
+                        "combined": "f4b677028e83bcc419fee1b39c9ae8c8"
                     }
                 },
                 {
@@ -1911,12 +1911,12 @@
                 {
                     "name": "Access System",
                     "id": "acessar-sistema",
-                    "version": "1.12",
+                    "version": "1.14",
                     "checksum": {
-                        "html": "d2592b32665ff4b33d6510d034ec8f47",
+                        "html": "0a1c0b5e1a9420659dd51956397fc5cf",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "d2592b32665ff4b33d6510d034ec8f47"
+                        "combined": "0a1c0b5e1a9420659dd51956397fc5cf"
                     },
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "signin/",
@@ -2403,12 +2403,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.3",
+                    "version": "1.5",
                     "checksum": {
-                        "html": "deaab732b308719b1f11eb1efe5d3b2a",
+                        "html": "f4b677028e83bcc419fee1b39c9ae8c8",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "deaab732b308719b1f11eb1efe5d3b2a"
+                        "combined": "f4b677028e83bcc419fee1b39c9ae8c8"
                     }
                 },
                 {

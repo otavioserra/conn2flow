@@ -927,7 +927,7 @@ function usuarios_interfaces_padroes(){
 					'nome' => $modulo['tabela']['nome'],
 					'campos' => Array(
 						'nome',
-						'nome_conta',
+						'email',
 						'id_usuarios_perfis',
 						'id_hosts',
 						$modulo['tabela']['data_modificacao'],
@@ -944,8 +944,8 @@ function usuarios_interfaces_padroes(){
 							'ordenar' => 'asc',
 						),
 						Array(
-							'id' => 'nome_conta',
-							'nome' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'form-name-account-label')),
+							'id' => 'email',
+							'nome' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'form-email-label')),
 						),
 						Array(
 							'id' => 'id_usuarios_perfis',

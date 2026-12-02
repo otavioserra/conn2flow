@@ -127,7 +127,9 @@ final class PerfilUsuarioRecursosTest extends TestCase
             'perfil-usuario-2fa-campos' => ['email-enviado', 'ajuda', 'reenviar-email', 'metodo',
                                             'metodo-opcao', 'qr', 'email-bloco', 'campo-codigo',
                                             'recovery-aviso'],
-            'perfil-usuario-login-metodos' => ['switch', 'social-conteiner', 'social-botao'],
+            // REQ-322: um bloco por provedor (logotipo oficial) e o divisor "ou" opcional.
+            'perfil-usuario-login-metodos' => ['switch', 'social-conteiner', 'social-divisor',
+                                               'social-botao-google', 'social-botao-meta'],
         ];
 
         foreach (self::IDIOMAS as $lang) {

@@ -1015,28 +1015,31 @@ function perfil_usuario_login_method_switch($labelSenha,$labelEmail){
 }
 
 /**
- * Monta o bloco de login social (req-120).
+ * Monta o bloco de login social (req-120 / REQ-322).
  *
- * O ícone é uma letra, não uma webfont: as telas públicas não carregam o Fomantic e puxar uma folha
- * de ícones inteira para dois glifos custaria mais que o botão.
+ * Cada provedor tem o próprio botão no componente, com o logotipo oficial em SVG inline (as telas
+ * públicas não carregam webfont de ícones).
  *
- * @param array $provedores Mapa `provider => Array(sigla, rótulo)`.
+ * @param array $provedores Mapa `provider => rótulo`.
+ * @param bool $temLoginLocal Há login por senha/código abaixo: mostra o divisor "ou".
  */
-function perfil_usuario_login_social($provedores){
+function perfil_usuario_login_social($provedores, $temLoginLocal = true){
 	global $_GESTOR;
 
 	if(!$provedores) return '';
 
+	// REQ-322: o login social vem primeiro; o divisor "ou" só aparece quando há login local abaixo.
 	$componente = perfil_usuario_componente('perfil-usuario-login-metodos');
 	$conteiner = perfil_usuario_bloco($componente,'social-conteiner');
-	$modelo = perfil_usuario_bloco($componente,'social-botao');
+	$conteiner = $temLoginLocal
+		? perfil_usuario_bloco_manter($conteiner,'social-divisor')
+		: perfil_usuario_bloco_remover($conteiner,'social-divisor');
 
-	foreach($provedores as $provider => $dados){
-		$botao = $modelo;
+	foreach($provedores as $provider => $rotulo){
+		$botao = perfil_usuario_bloco($componente,'social-botao-'.$provider);
+		if(!$botao) continue;
 		$botao = modelo_var_troca($botao,'#url#',$_GESTOR['url-raiz'].'social-login/?provider='.$provider);
-		$botao = modelo_var_troca($botao,'#cor#',($provider === 'google' ? 'bg-rose-600' : 'bg-sky-700'));
-		$botao = modelo_var_troca($botao,'#sigla#',$dados[0]);
-		$botao = modelo_var_troca($botao,'#rotulo#',$dados[1]);
+		$botao = modelo_var_troca($botao,'#rotulo#',$rotulo);
 
 		$conteiner = modelo_var_in($conteiner,'<!-- social-botao -->',$botao);
 	}
@@ -1144,8 +1147,10 @@ function perfil_usuario_editar_seguranca(){
 
 	$metodoApp = (($_ENV['AUTH_2FA_METHOD_APP'] ?? 'true') === 'true');
 	$metodoEmail = (($_ENV['AUTH_2FA_METHOD_EMAIL'] ?? 'true') === 'true');
-	$googleAtivo = (($_ENV['AUTH_METHOD_GOOGLE_ACTIVE'] ?? 'false') === 'true');
-	$metaAtivo = (($_ENV['AUTH_METHOD_META_ACTIVE'] ?? 'false') === 'true');
+	// REQ-322: provedor social só vale quando ligado E validado pelo "Testar conexão" do painel.
+	gestor_incluir_biblioteca('oauth');
+	$googleAtivo = oauth_provedor_disponivel('google');
+	$metaAtivo = oauth_provedor_disponivel('meta');
 
 	$componente = perfil_usuario_componente('perfil-usuario-seguranca');
 	$qrCodeNecessario = false;
@@ -2266,8 +2271,10 @@ function perfil_usuario_signin(){
 
 	$senhaAtiva = (($_ENV['AUTH_METHOD_PASSWORD_ACTIVE'] ?? 'true') === 'true');
 	$emailAtivo = (($_ENV['AUTH_METHOD_EMAIL_ACTIVE'] ?? 'false') === 'true');
-	$googleAtivo = (($_ENV['AUTH_METHOD_GOOGLE_ACTIVE'] ?? 'false') === 'true');
-	$metaAtivo = (($_ENV['AUTH_METHOD_META_ACTIVE'] ?? 'false') === 'true');
+	// REQ-322: provedor social só vale quando ligado E validado pelo "Testar conexão" do painel.
+	gestor_incluir_biblioteca('oauth');
+	$googleAtivo = oauth_provedor_disponivel('google');
+	$metaAtivo = oauth_provedor_disponivel('meta');
 
 	if(!$senhaAtiva && !$emailAtivo){
 		$_GESTOR['pagina'] = modelo_tag_in($_GESTOR['pagina'], '<!-- login-local < -->', '<!-- login-local > -->', '');
@@ -2297,13 +2304,13 @@ function perfil_usuario_signin(){
 	if(!empty($_GESTOR['distributed-frame'])){ $googleAtivo = false; $metaAtivo = false; }
 
 	if($googleAtivo){
-		$provedores['google'] = Array('G',gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'login-with-google')));
+		$provedores['google'] = gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'login-with-google'));
 	}
 	if($metaAtivo){
-		$provedores['meta'] = Array('f',gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'login-with-meta')));
+		$provedores['meta'] = gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'login-with-meta'));
 	}
 
-	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#login-social#', perfil_usuario_login_social($provedores));
+	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#login-social#', perfil_usuario_login_social($provedores, $senhaAtiva || $emailAtivo));
 
 	// ===== Interface finalizar opções
 
@@ -2435,7 +2442,8 @@ function perfil_usuario_social_login(){
 	gestor_incluir_biblioteca('oauth');
 
 	$provider = isset($_REQUEST['provider']) ? strtolower($_REQUEST['provider']) : '';
-	$url = oauth_redirect_url($provider);
+	// REQ-322: provedor sem teste válido não inicia o fluxo nem por URL direta.
+	$url = oauth_provedor_disponivel($provider) ? oauth_redirect_url($provider) : false;
 
 	if($url){
 		gestor_sessao_variavel('oauth_action', 'login');
@@ -4045,7 +4053,7 @@ function perfil_usuario_ajax_seguranca_social_vincular(){
 		return;
 	}
 
-	$url = oauth_redirect_url($provider);
+	$url = oauth_provedor_disponivel($provider) ? oauth_redirect_url($provider) : false;
 	if(!$url){
 		$_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => perfil_usuario_seguranca_var('security-social-not-configured'));
 		return;

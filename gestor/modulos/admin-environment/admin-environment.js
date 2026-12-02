@@ -82,9 +82,73 @@ $(document).ready(function () {
         }
     });
 
-    function showOauthSection(selector) {
-        $(selector).removeClass('hidden');
+    // REQ-322: "Testar conexão" do Login Social. O status volta a "não testado" assim que a
+    // credencial é editada ou o provedor desligado: o servidor faz o mesmo ao salvar.
+    var oauthCampos = {
+        google: ['#oauth_google_client_id', '#oauth_google_client_secret'],
+        meta: ['#oauth_meta_app_id', '#oauth_meta_app_secret']
+    };
+
+    function oauthStatus(provider, testado, rotulo) {
+        var $status = $('[data-oauth-test-status="' + provider + '"]');
+        $status.attr('data-tested', testado ? 'true' : 'false');
+        $status.text(rotulo || (testado ? $status.data('labelOk') : $status.data('labelPending')));
     }
+
+    // Estado gravado no servidor: religar o provedor com as mesmas credenciais devolve o selo original,
+    // como faz o salvamento (que só zera o teste quando o provedor sai desligado ou a credencial muda).
+    var oauthGravado = {};
+    function oauthCredenciais(provider) {
+        return oauthCampos[provider].map(function (campo) { return $.trim($(campo).val() || ''); }).join('\n');
+    }
+
+    Object.keys(oauthCampos).forEach(function (provider) {
+        oauthGravado[provider] = {
+            testado: $('[data-oauth-test-status="' + provider + '"]').attr('data-tested') === 'true',
+            credenciais: oauthCredenciais(provider)
+        };
+        $(oauthCampos[provider].join(',')).on('input', function () { oauthStatus(provider, false); });
+        $('#auth_method_' + provider + '_active').on('change', function () {
+            var gravado = oauthGravado[provider];
+            oauthStatus(provider, this.checked && gravado.testado && gravado.credenciais === oauthCredenciais(provider));
+        });
+    });
+
+    $('[data-oauth-test]').on('click', function () {
+        var botao = this;
+        var provider = botao.dataset.oauthTest;
+        if (!oauthCampos[provider]) return;
+        botao.disabled = true;
+        $.ajax({
+            type: 'POST',
+            url: window.location.href,
+            data: {
+                ajax: 'sim',
+                ajaxOpcao: 'testar-oauth',
+                provider: provider,
+                client_id: $.trim($(oauthCampos[provider][0]).val() || ''),
+                client_secret: $.trim($(oauthCampos[provider][1]).val() || '')
+            },
+            dataType: 'json',
+            success: function (dados) {
+                var ok = dados && dados.status === 'success';
+                if (ok) oauthGravado[provider] = { testado: true, credenciais: oauthCredenciais(provider) };
+                oauthStatus(provider, ok, ok ? dados.label : null);
+                showMessage(ok ? 'success' : 'error', (dados && dados.message) || botao.dataset.errorMessage);
+            },
+            error: function (txt) {
+                if (txt.status === 401) {
+                    window.open(gestor.raiz + (txt.responseJSON && txt.responseJSON.redirect ? txt.responseJSON.redirect : 'signin/'), '_self');
+                    return;
+                }
+                oauthStatus(provider, false);
+                showMessage('error', botao.dataset.errorMessage);
+            },
+            complete: function () {
+                botao.disabled = false;
+            }
+        });
+    });
 
     $('input[type="checkbox"]:not(.auth-api-profile):not(.language-active-option)').each(function () {
         $(this).val(this.checked ? 'true' : 'false');

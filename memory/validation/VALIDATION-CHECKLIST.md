@@ -1,5 +1,16 @@
 # Validation Checklist
 
+## BATCH-331 — REQ-322
+
+- [x] CA-1. Zero marcadores crus em `/admin-environment/` (Central e Distribuído); cada guia mora na seção do provedor e some com o switch.
+- [x] CA-2. "Testar conexão" validou Google e Meta no Lab Central; antes do teste o `/signin/` PT-BR/EN não mostrava botão social; credencial alterada ou provedor desligado zeram o teste (PHPUnit + Vitest).
+- [x] CA-3. `/signin/` com Google e Facebook acima das abas, SVGs oficiais e botões de 44 px a 1280 e 390 px (PT-BR/EN).
+- [x] CA-4. `/usuarios/` com a coluna E-mail no lugar de Nome da Conta (PT-BR/EN).
+- [x] CA-5. PHPUnit (export LF 2.171 + 28), Vitest 753, Chromium 12/12, publicação no Lab, commit seletivo e relatório.
+- [ ] Login concluído com conta real e revisão do Macro-Arquiteto.
+
+[Relatório do lote](../implementation/BATCH-331.md)
+
 ## BATCH-330 — REQ-321
 
 - [x] CA-1. Guias Google e Meta em PT-BR e EN nos dois hosts do Lab, a 1280 e 390 px. Links e área de transferência conferidos.

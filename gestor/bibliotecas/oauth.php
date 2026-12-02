@@ -238,4 +238,80 @@ function oauth_authenticate_code($provider, $code, $redirectUri = null){
     );
 }
 
+// ===== Disponibilidade e teste de conexão (REQ-322)
+
+/**
+ * O botão do provedor só vai ao login quando ele está ligado E passou no teste do painel.
+ * Ligar o switch sem credenciais válidas publicaria um botão que termina em erro do provedor.
+ *
+ * @param string $provider 'google' ou 'meta'.
+ * @param array|null $env Variáveis de ambiente (padrão: $_ENV).
+ */
+function oauth_provedor_disponivel($provider, ?array $env = null){
+    $env = $env ?? $_ENV;
+    $chave = strtoupper((string)$provider);
+    if(!in_array($chave, ['GOOGLE', 'META'], true)) return false;
+    return ($env['AUTH_METHOD_' . $chave . '_ACTIVE'] ?? 'false') === 'true'
+        && ($env['AUTH_METHOD_' . $chave . '_TESTED'] ?? 'false') === 'true';
+}
+
+/**
+ * Confere as credenciais no provedor sem precisar de um usuário real.
+ *
+ * - Google: troca de um código inválido no endpoint de token. `invalid_grant` prova que o
+ *   cliente (Client ID + Secret) foi aceito; `invalid_client`/`unauthorized_client` recusa.
+ * - Meta: `client_credentials` só devolve o token do app com App ID + App Secret corretos.
+ *
+ * @param string $provider 'google' ou 'meta'.
+ * @param string $clientId Client ID (Google) ou App ID (Meta).
+ * @param string $secret Client Secret (Google) ou App Secret (Meta).
+ * @param callable|null $http fn(string $metodo, string $url, array $dados): array|false — injetável nos testes.
+ * @return array ['ok' => bool, 'code' => 'ok'|'provider'|'missing'|'format'|'network'|'credentials'|'unexpected']
+ */
+function oauth_testar_credenciais($provider, $clientId, $secret, ?callable $http = null){
+    $provider = strtolower((string)$provider);
+    $clientId = trim((string)$clientId);
+    $secret = trim((string)$secret);
+    $cfg = in_array($provider, ['google', 'meta'], true) ? oauth_config($provider) : false;
+
+    if(!$cfg) return ['ok' => false, 'code' => 'provider'];
+    if($clientId === '' || $secret === '') return ['ok' => false, 'code' => 'missing'];
+    if($provider === 'google' && !preg_match('/\A[0-9]+-[a-z0-9_]+\.apps\.googleusercontent\.com\z/i', $clientId)){
+        return ['ok' => false, 'code' => 'format'];
+    }
+    if($provider === 'meta' && !preg_match('/\A[0-9]{5,32}\z/', $clientId)){
+        return ['ok' => false, 'code' => 'format'];
+    }
+
+    $http = $http ?? function($metodo, $url, array $dados){
+        return $metodo === 'POST' ? oauth_http_post($url, $dados) : oauth_http_get($url . '?' . http_build_query($dados));
+    };
+
+    if($provider === 'google'){
+        // Sem `redirect_uri` de propósito: com ela o Google recusa o host (`invalid_request` para `.local`
+        // ou endereço não cadastrado) antes de conferir o cliente. Sem ela, só Client ID + Secret contam.
+        $resposta = $http('POST', $cfg['token_url'], [
+            'grant_type' => 'authorization_code',
+            'code' => 'c2f-connection-test',
+            'client_id' => $clientId,
+            'client_secret' => $secret,
+        ]);
+        if(!is_array($resposta)) return ['ok' => false, 'code' => 'network'];
+        $erro = (string)($resposta['error'] ?? '');
+        if($erro === 'invalid_grant') return ['ok' => true, 'code' => 'ok'];
+        if(in_array($erro, ['invalid_client', 'unauthorized_client'], true)) return ['ok' => false, 'code' => 'credentials'];
+        return ['ok' => false, 'code' => 'unexpected'];
+    }
+
+    $resposta = $http('GET', $cfg['token_url'], [
+        'client_id' => $clientId,
+        'client_secret' => $secret,
+        'grant_type' => 'client_credentials',
+    ]);
+    if(!is_array($resposta)) return ['ok' => false, 'code' => 'network'];
+    if(!empty($resposta['access_token'])) return ['ok' => true, 'code' => 'ok'];
+    if(isset($resposta['error'])) return ['ok' => false, 'code' => 'credentials'];
+    return ['ok' => false, 'code' => 'unexpected'];
+}
+
 ?>

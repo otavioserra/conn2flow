@@ -13,6 +13,7 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 
 | Batch | Status | Escopo | Alvo de validação | Observações |
 | --- | --- | --- | --- | --- |
+| BATCH-331 | implemented-pending-review | Login Social: guias, Testar conexão, /signin/ com social primeiro e E-mail em /usuarios/ (REQ-322) | [BATCH-331.md](BATCH-331.md) | Publicado nos dois destinos do Lab; Google e Meta validados; Chromium 12/12. |
 | BATCH-330 | implemented-pending-review | Guias sociais, host OAuth, renovação distribuída e select com Editbar (REQ-321) | [BATCH-330.md](BATCH-330.md) | Publicado nos dois destinos do Lab. Evidências e limites no relatório. |
 | BATCH-329 | implemented-pending-review | Grupos de módulos, filtro e hooks em perfis e select em modais (REQ-320) | [BATCH-329.md](BATCH-329.md) | Compilação bilíngue, suítes locais e Chromium. Lab pendente de coordenação com a Site REQ-173. |
 | BATCH-328 | implemented-pending-review | Nomes dos grupos do menu na conta assinada do canal distribuído (REQ-319) | [BATCH-328.md](BATCH-328.md) | PHPUnit completo em Linux e navegador 154/154 no Lab. Notas para o release no lote. |

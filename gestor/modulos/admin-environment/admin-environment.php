@@ -64,6 +64,9 @@ function admin_environment_env_read(){
         'AUTH_METHOD_META_ACTIVE' => $_ENV['AUTH_METHOD_META_ACTIVE'] ?? 'false',
         'OAUTH_META_APP_ID' => $_ENV['OAUTH_META_APP_ID'] ?? '',
         'OAUTH_META_APP_SECRET' => $_ENV['OAUTH_META_APP_SECRET'] ?? '',
+        // REQ-322: credenciais validadas pelo botão "Testar conexão".
+        'AUTH_METHOD_GOOGLE_TESTED' => $_ENV['AUTH_METHOD_GOOGLE_TESTED'] ?? 'false',
+        'AUTH_METHOD_META_TESTED' => $_ENV['AUTH_METHOD_META_TESTED'] ?? 'false',
         'AUTH_METHOD_EMAIL_ACTIVE' => $_ENV['AUTH_METHOD_EMAIL_ACTIVE'] ?? 'false',
         'AUTH_2FA_REQUIRED' => $_ENV['AUTH_2FA_REQUIRED'] ?? 'false',
         'AUTH_2FA_METHOD_APP' => $_ENV['AUTH_2FA_METHOD_APP'] ?? 'true',
@@ -167,6 +170,75 @@ function admin_environment_env_write(array $data): bool
         }
         fclose($lock);
     }
+}
+
+/**
+ * REQ-322: marcadores do Login Social, trocados em todas as ocorrências.
+ *
+ * Cada guia fica dentro da seção do seu provedor, então a mesma classe `hidden` esconde guia e campos.
+ *
+ * @param array $dados Valores lidos do .env (chaves em minúsculas, como em admin_environment_raiz()).
+ * @param array|null $rotulos ['ok' => ..., 'pendente' => ...] — padrão: variáveis do módulo.
+ */
+function admin_environment_oauth_marcadores(array $dados, ?array $rotulos = null): array
+{
+    global $_GESTOR;
+
+    if ($rotulos === null) {
+        $rotulos = [
+            'ok' => gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => 'oauth-test-status-ok']),
+            'pendente' => gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => 'oauth-test-status-pending']),
+        ];
+    }
+    $html = static fn($valor) => htmlspecialchars((string)$valor, ENT_QUOTES, 'UTF-8');
+    $marcadores = [
+        '#oauth-browser-origin#' => $html($dados['oauth_browser_origin'] ?? ''),
+    ];
+    foreach (['google' => ['client_id', 'client_secret'], 'meta' => ['app_id', 'app_secret']] as $provider => $campos) {
+        $ativo = ($dados['auth_method_' . $provider . '_active'] ?? 'false') === 'true';
+        $testado = $ativo && ($dados['auth_method_' . $provider . '_tested'] ?? 'false') === 'true';
+        $marcadores['#auth-' . $provider . '-section-class#'] = $ativo ? '' : 'hidden';
+        $marcadores['#oauth-' . $provider . '-redirect-uri#'] = $html($dados['oauth_' . $provider . '_redirect_uri'] ?? '');
+        foreach ($campos as $campo) {
+            $marcadores['#oauth-' . $provider . '-' . str_replace('_', '-', $campo) . '#'] = $html($dados['oauth_' . $provider . '_' . $campo] ?? '');
+        }
+        $marcadores['#oauth-' . $provider . '-tested#'] = $testado ? 'true' : 'false';
+        $marcadores['#oauth-' . $provider . '-test-status#'] = $html($testado ? $rotulos['ok'] : $rotulos['pendente']);
+    }
+    return $marcadores;
+}
+
+/**
+ * REQ-322: zera o teste do provedor quando ele é desligado ou quando as credenciais salvas mudam.
+ *
+ * @param array $data Variáveis que o salvamento vai gravar.
+ * @param array $atual Valores vigentes no .env.
+ */
+function admin_environment_oauth_teste_reset(array $data, array $atual): array
+{
+    $credenciais = [
+        'GOOGLE' => ['OAUTH_GOOGLE_CLIENT_ID', 'OAUTH_GOOGLE_CLIENT_SECRET'],
+        'META' => ['OAUTH_META_APP_ID', 'OAUTH_META_APP_SECRET'],
+    ];
+    foreach ($credenciais as $provider => $campos) {
+        $chaveAtivo = 'AUTH_METHOD_' . $provider . '_ACTIVE';
+        // Salvamento que não toca o provedor (ex.: só idiomas) ou teste que já não vale: nada a gravar.
+        $tocado = array_key_exists($chaveAtivo, $data) || array_intersect_key(array_flip($campos), $data);
+        if (!$tocado || ($atual['AUTH_METHOD_' . $provider . '_TESTED'] ?? 'false') !== 'true') {
+            continue;
+        }
+        $ativo = (string)($data[$chaveAtivo] ?? ($atual[$chaveAtivo] ?? 'false'));
+        $mudou = false;
+        foreach ($campos as $campo) {
+            if (array_key_exists($campo, $data) && trim((string)$data[$campo]) !== trim((string)($atual[$campo] ?? ''))) {
+                $mudou = true;
+            }
+        }
+        if ($ativo !== 'true' || $mudou) {
+            $data['AUTH_METHOD_' . $provider . '_TESTED'] = 'false';
+        }
+    }
+    return $data;
 }
 
 function admin_environment_language_catalog(string $root, array $active): array
@@ -435,6 +507,8 @@ function admin_environment_raiz(){
         'auth_method_meta_active' => $envData['AUTH_METHOD_META_ACTIVE'] ?? 'false',
         'oauth_meta_app_id' => $envData['OAUTH_META_APP_ID'] ?? '',
         'oauth_meta_app_secret' => $envData['OAUTH_META_APP_SECRET'] ?? '',
+        'auth_method_google_tested' => $envData['AUTH_METHOD_GOOGLE_TESTED'] ?? 'false',
+        'auth_method_meta_tested' => $envData['AUTH_METHOD_META_TESTED'] ?? 'false',
         'auth_method_email_active' => $envData['AUTH_METHOD_EMAIL_ACTIVE'] ?? 'false',
         'auth_2fa_required' => $envData['AUTH_2FA_REQUIRED'] ?? 'false',
         'auth_2fa_method_app' => $envData['AUTH_2FA_METHOD_APP'] ?? 'true',
@@ -630,16 +704,10 @@ function admin_environment_raiz(){
     // Autenticação / Login Social / 2FA / JWT (req-030)
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-method-password-active-checked#', $dados['auth_method_password_active'] === 'true' ? 'checked' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-method-google-active-checked#', $dados['auth_method_google_active'] === 'true' ? 'checked' : '');
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-google-section-class#', $dados['auth_method_google_active'] === 'true' ? '' : 'hidden');
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#oauth-google-client-id#', $dados['oauth_google_client_id']);
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#oauth-google-client-secret#', $dados['oauth_google_client_secret']);
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#oauth-browser-origin#', htmlspecialchars($dados['oauth_browser_origin'], ENT_QUOTES, 'UTF-8'));
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#oauth-google-redirect-uri#', htmlspecialchars($dados['oauth_google_redirect_uri'], ENT_QUOTES, 'UTF-8'));
+    // REQ-322: os marcadores do Login Social aparecem mais de uma vez (guia + campo); `modelo_var_troca`
+    // só troca a primeira ocorrência e deixava o marcador cru no campo. Aqui tudo vai por `_tudo`.
+    $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], admin_environment_oauth_marcadores($dados));
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-method-meta-active-checked#', $dados['auth_method_meta_active'] === 'true' ? 'checked' : '');
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-meta-section-class#', $dados['auth_method_meta_active'] === 'true' ? '' : 'hidden');
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#oauth-meta-app-id#', $dados['oauth_meta_app_id']);
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#oauth-meta-app-secret#', $dados['oauth_meta_app_secret']);
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#oauth-meta-redirect-uri#', htmlspecialchars($dados['oauth_meta_redirect_uri'], ENT_QUOTES, 'UTF-8'));
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-method-email-active-checked#', $dados['auth_method_email_active'] === 'true' ? 'checked' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-2fa-required-checked#', $dados['auth_2fa_required'] === 'true' ? 'checked' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-2fa-method-app-checked#', $dados['auth_2fa_method_app'] === 'true' ? 'checked' : '');
@@ -832,6 +900,9 @@ function admin_environment_ajax_salvar(){
     if(isset($_REQUEST['auth_api_2fa_method_app'])) $data['AUTH_API_2FA_METHOD_APP'] = $_REQUEST['auth_api_2fa_method_app'];
     if(isset($_REQUEST['auth_api_2fa_method_email'])) $data['AUTH_API_2FA_METHOD_EMAIL'] = $_REQUEST['auth_api_2fa_method_email'];
 
+    // REQ-322: provedor desligado ou com credencial trocada precisa passar de novo no teste.
+    $data = admin_environment_oauth_teste_reset($data, $_ENV);
+
     // Salvar no .env
     $success = admin_environment_env_write($data);
     
@@ -879,6 +950,62 @@ function admin_environment_ajax_buscar_perfis(){
         'status' => 'Ok',
         'data' => $resultados,
     );
+}
+
+/**
+ * REQ-322: "Testar conexão" do Login Social (Google e Meta).
+ *
+ * Confere as credenciais digitadas no provedor. No sucesso grava as credenciais testadas e
+ * `AUTH_METHOD_<PROVEDOR>_TESTED=true`; na falha nada é gravado.
+ */
+function admin_environment_ajax_testar_oauth(){
+    global $_GESTOR;
+
+    $variavel = static fn($id) => gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => $id]);
+
+    if(($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST'){
+        http_response_code(405);
+        header('Allow: POST');
+        $_GESTOR['ajax-json'] = ['status' => 'error', 'message' => $variavel('msg-post-required')];
+        return;
+    }
+
+    $provider = (string)($_POST['provider'] ?? '');
+    $campos = [
+        'google' => ['OAUTH_GOOGLE_CLIENT_ID', 'OAUTH_GOOGLE_CLIENT_SECRET'],
+        'meta' => ['OAUTH_META_APP_ID', 'OAUTH_META_APP_SECRET'],
+    ];
+    if(!isset($campos[$provider])){
+        $_GESTOR['ajax-json'] = ['status' => 'error', 'message' => $variavel('oauth-test-provider')];
+        return;
+    }
+
+    gestor_incluir_biblioteca('oauth');
+    $clientId = trim((string)($_POST['client_id'] ?? ''));
+    $secret = trim((string)($_POST['client_secret'] ?? ''));
+    $resultado = oauth_testar_credenciais($provider, $clientId, $secret);
+
+    if(!$resultado['ok']){
+        $_GESTOR['ajax-json'] = [
+            'status' => 'error',
+            'code' => $resultado['code'],
+            'message' => $variavel('oauth-test-' . $resultado['code']),
+        ];
+        return;
+    }
+
+    $gravado = admin_environment_env_write([
+        $campos[$provider][0] => $clientId,
+        $campos[$provider][1] => $secret,
+        'AUTH_METHOD_' . strtoupper($provider) . '_TESTED' => 'true',
+    ]);
+
+    $_GESTOR['ajax-json'] = [
+        'status' => $gravado ? 'success' : 'error',
+        'code' => $gravado ? 'ok' : 'save',
+        'message' => $variavel($gravado ? 'oauth-test-ok' : 'save-error'),
+        'label' => $variavel('oauth-test-status-ok'),
+    ];
 }
 
 function admin_environment_ajax_testar_turnstile(){
@@ -1166,6 +1293,7 @@ function admin_environment_start(){
             case 'testar-recaptcha-v2': admin_environment_ajax_testar_recaptcha_v2(); break;
             case 'testar-email': admin_environment_ajax_testar_email(); break;
             case 'testar-paypal': admin_environment_ajax_testar_paypal(); break;
+            case 'testar-oauth': admin_environment_ajax_testar_oauth(); break;
             case 'rotacionar-jwt': admin_environment_ajax_rotacionar_jwt(); break;
             case 'navegador-autorizar': admin_environment_ajax_navegador_autorizar(); break;
             case 'navegador-revogar': admin_environment_ajax_navegador_revogar(); break;

@@ -1,6 +1,7 @@
 # Current Human Request
 
 - **Intakes Ativos / Planejados**:
+  - [req-322.md](req-322.md) (BATCH-331 `implemented-pending-review`, 2026-12-02, Core — Dupla / Autônomo Monitorado em pacote com Site `REQ-175`): Guias do Login Social sem marcador cru e dentro da seção de cada provedor, "Testar conexão" exigido para o botão no `/signin/`, Login Social primeiro com logos oficiais e coluna E-mail em `/usuarios/`. Publicado nos dois destinos do Lab; Google e Meta validados. [Evidências e pendências](../implementation/BATCH-331.md)
   - [req-321.md](req-321.md) (BATCH-330 `implemented-pending-review`, 2026-12-02, Core — Dupla / Autônomo Monitorado): Guias sociais bilíngues, callback OAuth pelo host público, renovação de navegação do iframe e select alinhado com a Editbar. Publicado nos dois destinos do Lab. [Evidências e pendências](../implementation/BATCH-330.md)
   - [req-320.md](req-320.md) (BATCH-329 `implemented-pending-review`, 2026-12-02, Core — Dupla / Autônomo Monitorado): Taxonomia bilíngue de módulos, filtro com preservação do POST, três hooks e correção do select em modais. [Evidências](../implementation/BATCH-329.md)
   - [req-319.md](req-319.md) (BATCH-328 `implemented-pending-review`, 2026-12-01, Core — Dupla / Autônomo Monitorado; fatia de Core da Site `REQ-172`): nomes dos grupos do menu na conta assinada do canal distribuído. [Evidências e notas para o release](../implementation/BATCH-328.md)
