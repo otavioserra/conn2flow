@@ -1,5 +1,16 @@
 # Validation Checklist
 
+## BATCH-333 — REQ-324
+
+- [x] CA-1. Auditoria dos três repositórios com 561/561 pares por ID e gate aprovado pelo Macro-Arquiteto.
+- [x] CA-2. Widget público e Topbar no Lab preservaram query e âncora em ambas as direções. PHPUnit verificou precedência do ID e fallback por caminho.
+- [x] CA-3. Oito páginas do Central e do Distribuído com mapa de URLs e `hreflang` recíprocos. PHPUnit verificou a deduplicação de tags.
+- [x] CA-4. Dez slugs editoriais EN do Site com IDs estáveis, 301 conferidos em `paginas_301`, destinos e originais PT-BR com HTTP 200 e menus apontando para o destino publicado.
+- [x] CA-5. PHPUnit, Vitest, check distribuído 0/0, commits seletivos e publicação no Lab. As condições do export de validação estão documentadas no lote.
+- [ ] Revisão do Macro-Arquiteto.
+
+[Relatório do lote](../implementation/BATCH-333.md) · [Resultado Chromium/HTTP](req324/lab.json)
+
 ## BATCH-332 — REQ-323
 
 - [x] CA-1. `/exclusao-de-dados/` e `/en/data-deletion/` 200 públicas; `?code=` mostra só código, status e data; código desconhecido mostra aviso.

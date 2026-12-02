@@ -1,0 +1,116 @@
+{
+  "redirects": [
+    {
+      "oldPath": "/en/plataforma/",
+      "newPath": "/en/platform/",
+      "oldStatus": 301,
+      "newStatus": 200,
+      "portugueseStatus": 200
+    },
+    {
+      "oldPath": "/en/plataforma/editor/",
+      "newPath": "/en/platform/editor/",
+      "oldStatus": 301,
+      "newStatus": 200,
+      "portugueseStatus": 200
+    },
+    {
+      "oldPath": "/en/plataforma/ia/",
+      "newPath": "/en/platform/ai/",
+      "oldStatus": 301,
+      "newStatus": 200,
+      "portugueseStatus": 200
+    },
+    {
+      "oldPath": "/en/plataforma/modulos-e-plugins/",
+      "newPath": "/en/platform/modules-and-plugins/",
+      "oldStatus": 301,
+      "newStatus": 200,
+      "portugueseStatus": 200
+    },
+    {
+      "oldPath": "/en/plataforma/deploy-e-atualizacao/",
+      "newPath": "/en/platform/deploy-and-updates/",
+      "oldStatus": 301,
+      "newStatus": 200,
+      "portugueseStatus": 200
+    },
+    {
+      "oldPath": "/en/plataforma/seguranca/",
+      "newPath": "/en/platform/security/",
+      "oldStatus": 301,
+      "newStatus": 200,
+      "portugueseStatus": 200
+    },
+    {
+      "oldPath": "/en/plataforma/desenvolvimento-com-agentes/",
+      "newPath": "/en/platform/building-with-agents/",
+      "oldStatus": 301,
+      "newStatus": 200,
+      "portugueseStatus": 200
+    },
+    {
+      "oldPath": "/en/comece-a-construir/",
+      "newPath": "/en/start-building/",
+      "oldStatus": 301,
+      "newStatus": 200,
+      "portugueseStatus": 200
+    },
+    {
+      "oldPath": "/en/apresentacoes/conn2flow/",
+      "newPath": "/en/presentations/conn2flow/",
+      "oldStatus": 301,
+      "newStatus": 200,
+      "portugueseStatus": 200
+    },
+    {
+      "oldPath": "/en/codeflow-para-devs/",
+      "newPath": "/en/codeflow-for-devs/",
+      "oldStatus": 301,
+      "newStatus": 200,
+      "portugueseStatus": 200
+    }
+  ],
+  "hreflang": [
+    "/exclusao-de-dados/",
+    "/en/data-deletion/",
+    "/novidades/",
+    "/en/news/",
+    "/plataforma/",
+    "/en/platform/",
+    "https://distribuido-conn2flow.local/exclusao-de-dados/",
+    "https://distribuido-conn2flow.local/en/data-deletion/"
+  ],
+  "selector": [
+    {
+      "language": "en",
+      "path": "/en/data-deletion/",
+      "queryAndHashPreserved": true,
+      "widgetConfigured": false
+    },
+    {
+      "language": "pt-br",
+      "path": "/exclusao-de-dados/",
+      "queryAndHashPreserved": true,
+      "widgetConfigured": false
+    }
+  ],
+  "menus": [
+    {
+      "path": "/en/platform/",
+      "links": 2
+    }
+  ],
+  "topbar": [
+    {
+      "language": "en",
+      "path": "/en/admin-environment/",
+      "queryAndHashPreserved": true
+    },
+    {
+      "language": "pt-br",
+      "path": "/admin-environment/",
+      "queryAndHashPreserved": true
+    }
+  ]
+}
