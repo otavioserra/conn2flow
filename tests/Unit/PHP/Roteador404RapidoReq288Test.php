@@ -29,13 +29,19 @@ final class Roteador404RapidoReq288Test extends TestCase
         $this->assertStringContainsString('" LIMIT 1"', $trecho);
         $this->assertStringContainsString("\"WHERE id_paginas='\".banco_escape_field(\$outro_idioma[0]['id_paginas']).\"'\"", $trecho, 'Página inteira só por id.');
         $this->assertSame(1, substr_count($trecho, 'banco_campos_virgulas($campos)'), 'As colunas pesadas só na busca por id.');
+        $redirect = strpos($trecho, "gestor_roteador_301_ou_404(Array('caminho'");
+        $foreignPage = strpos($trecho, 'banco_campos_virgulas($campos)');
+        $this->assertNotFalse($redirect);
+        $this->assertLessThan($foreignPage, $redirect);
     }
 
     public function testIdiomasDaPaginaUsamOIndice(): void
     {
         $php = self::roteador();
-        $ini = strpos($php, '$paginas_languages = banco_select_name');
-        $this->assertNotFalse($ini);
-        $this->assertStringContainsString("AND language IN ('", substr($php, (int)$ini, 700));
+        $this->assertStringContainsString("['page-language-urls'] = gestor_pagina_traducoes(", $php);
+        $library = (string)file_get_contents(CONN2FLOW_GESTOR_ROOT . '/bibliotecas/gestor.php');
+        $this->assertStringContainsString('AND language IN (', $library);
+        $this->assertStringContainsString("\$buscar('id', \$id, \$idiomas)", $library);
+        $this->assertStringContainsString("\$buscar('caminho', \$caminho, \$faltantes)", $library);
     }
 }
