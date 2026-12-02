@@ -13808,6 +13808,150 @@
     {
         "language": "pt-br",
         "modulo": "admin-environment",
+        "id": "oauth-guide-title",
+        "valor": "Guias de configuração de login social",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-google",
+        "valor": "Login com Google",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-meta",
+        "valor": "Login com Meta (Facebook)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-google-project",
+        "valor": "Na Plataforma de autenticação do Google, selecione ou crie um projeto. Abra Branding e preencha a tela de consentimento com o nome do app, o e-mail de suporte e o contato do desenvolvedor.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-google-audience",
+        "valor": "Em Público-alvo, selecione Externo. Interno restringe o acesso à sua organização do Google Workspace e bloqueia contas pessoais @gmail.com e clientes de fora da organização.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-google-client",
+        "valor": "Em Clientes, crie um cliente OAuth do tipo Aplicativo da Web. Adicione a origem do site em Origens JavaScript autorizadas e o callback completo em URIs de redirecionamento autorizados. Cole o Client ID e o Client Secret nos campos do Google abaixo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-google-publish",
+        "valor": "Enquanto o app estiver em Teste, adicione as contas que você vai usar em Usuários de teste. Em Público-alvo, use Publicar app para liberar o acesso ao público externo e conclua a verificação se o Google solicitar.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-meta-project",
+        "valor": "Crie um aplicativo e escolha o caso de uso Login do Facebook. Em Configurações do app > Básico, localize o App ID e o App Secret e cole-os nos campos da Meta abaixo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-meta-domain",
+        "valor": "Em Configurações do app > Básico, adicione o hostname deste site em Domínios do app e informe a URL pública da Política de Privacidade.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-meta-callback",
+        "valor": "Nas configurações do Login do Facebook, habilite o Login OAuth da Web e adicione a URL exata em URIs de redirecionamento do OAuth válidos.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-meta-publish",
+        "valor": "Confira se o caso de uso pode solicitar email e public_profile. Em Desenvolvimento, teste com contas que tenham uma função no app. Passe para Ao Vivo quando estiver pronto e conclua a análise ou a solicitação de acesso que a Meta indicar para uso público.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-origin",
+        "valor": "Origem JavaScript autorizada",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-callback",
+        "valor": "URI de callback",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-copy",
+        "valor": "Copiar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-copied",
+        "valor": "Copiado para a área de transferência.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-copy-manual",
+        "valor": "O valor foi selecionado. Use o teclado ou o menu do navegador para copiá-lo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
         "id": "email-tests-head-title",
         "valor": "MODO DE DEBUG",
         "tipo": "string",
@@ -14503,6 +14647,150 @@
         "modulo": "admin-environment",
         "id": "email-redirect-invalid",
         "valor": "O endereço de redirecionamento de teste não é um e-mail válido.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-title",
+        "valor": "Social login setup guides",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-google",
+        "valor": "Google Login",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-meta",
+        "valor": "Meta (Facebook) Login",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-google-project",
+        "valor": "In Google Auth Platform, select or create a project. Open Branding and fill in the consent screen with the app name, support email and developer contact.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-google-audience",
+        "valor": "In Audience, select External. Internal limits access to your Google Workspace organization and blocks personal Gmail accounts and customers outside that organization.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-google-client",
+        "valor": "In Clients, create an OAuth client for a Web application. Add the site origin under Authorized JavaScript origins and the full callback under Authorized redirect URIs. Paste the Client ID and Client Secret into the Google fields below.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-google-publish",
+        "valor": "While the app is in Testing, add the Google accounts you will use under Test users. Use Publish app in Audience to open access to your external audience and complete any verification Google requests.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-meta-project",
+        "valor": "Create an app and choose the Facebook Login use case. In App settings > Basic, locate the App ID and App Secret and paste them into the Meta fields below.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-meta-domain",
+        "valor": "In App settings > Basic, add this site's hostname under App Domains and enter the public Privacy Policy URL.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-meta-callback",
+        "valor": "In Facebook Login settings, enable Web OAuth Login and add this exact URL under Valid OAuth Redirect URIs.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-meta-publish",
+        "valor": "Check that the use case can request email and public_profile. In Development, test with accounts assigned an app role. Switch to Live when ready and complete any review or access upgrade Meta requests for public use.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-origin",
+        "valor": "Authorized JavaScript origin",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-callback",
+        "valor": "Callback URI",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-copy",
+        "valor": "Copy",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-copied",
+        "valor": "Copied to clipboard.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "oauth-guide-copy-manual",
+        "valor": "The value is selected. Copy it with your keyboard or browser menu.",
         "tipo": "string",
         "grupo": null,
         "descricao": null

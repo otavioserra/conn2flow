@@ -1040,28 +1040,80 @@ function modulo_distribuido_com_canal(callable $operacao, array $config) {
  * @return string Token ou string vazia.
  */
 function modulo_distribuido_token_sessao($chave, $slug = null) {
-	if (function_exists('gestor_sessao_variavel')) {
-		$bundle = gestor_sessao_variavel($chave . '-bundle');
-		if (is_array($bundle)) {
-			if (($bundle['expires_at'] ?? 0) > time() + 30) return (string)($bundle['access_token'] ?? '');
-			if (!$slug || empty($bundle['refresh_token'])) return '';
-			$config = modulo_distribuido_canal_distribuido([], ['slug' => $slug]);
-			$resposta = modulo_distribuido_enviar(['modulo' => $slug, 'app_id' => modulo_distribuido_config_get('modulo-distribuido.app-id'),
-				'refresh_token' => $bundle['refresh_token'], 'timestamp' => time(), 'nonce' => bin2hex(random_bytes(16))],
-				array_merge($config, ['acao' => 'refresh']));
-			$envelope = $resposta['data'] ?? [];
-			$body = isset($envelope['body']) ? base64_decode($envelope['body'], true) : false;
-			$tokens = $body === false ? false : modulo_distribuido_validar_envelope($body, $envelope['signature'] ?? '', $config['secret'], $slug);
-			if (!$tokens || empty($tokens['access_token'])) return '';
-			modulo_distribuido_persistir_token($chave, $tokens);
-			return $tokens['access_token'];
-		}
-		$token = gestor_sessao_variavel($chave);
-		if (is_string($token)) {
-			return $token;
-		}
-	}
-	return '';
+    return modulo_distribuido_resolver_token_sessao($chave, $slug)['token'];
+}
+
+/** Distingue uma sessão ausente/revogada de uma falha temporária na renovação. */
+function modulo_distribuido_resolver_token_sessao($chave, $slug, $tokenRecusado = '') {
+    $login = ['estado' => 'login', 'token' => ''];
+    $indisponivel = ['estado' => 'indisponivel', 'token' => ''];
+    if (!function_exists('gestor_sessao_variavel')) return $login;
+    $bundle = gestor_sessao_variavel($chave . '-bundle');
+    if (!is_array($bundle)) {
+        $legado = gestor_sessao_variavel($chave);
+        return is_string($legado) && $legado !== '' && $legado !== $tokenRecusado
+            ? ['estado' => 'ativo', 'token' => $legado] : $login;
+    }
+    if (modulo_distribuido_access_token_atual($bundle, $tokenRecusado)) {
+        return ['estado' => 'ativo', 'token' => $bundle['access_token']];
+    }
+    if (!$slug || empty($bundle['refresh_token'])) return $login;
+
+    // O refresh é de uso único. Abas e módulos do mesmo painel compartilham o bundle.
+    $lock = hash('sha256', 'c2f-distributed-refresh:' . gestor_sessao_id() . ':' . $chave
+        . ':' . modulo_distribuido_config_get('modulo-distribuido.app-id'));
+    try {
+        $pdo = modulo_distribuido_pdo();
+        $stmt = $pdo->prepare('SELECT GET_LOCK(?, 10)');
+        $stmt->execute([$lock]);
+        $adquirida = (int)$stmt->fetchColumn() === 1;
+        $stmt->closeCursor();
+        if (!$adquirida) return $indisponivel;
+        try {
+            $bundle = gestor_sessao_variavel($chave . '-bundle');
+            if (!is_array($bundle)) return $login;
+            if (modulo_distribuido_access_token_atual($bundle, $tokenRecusado)) {
+                return ['estado' => 'ativo', 'token' => $bundle['access_token']];
+            }
+            if (empty($bundle['refresh_token'])) return $login;
+
+            $config = modulo_distribuido_canal_distribuido([], ['slug' => $slug]);
+            $renovacao = modulo_distribuido_renovar_bundle($config, $bundle['refresh_token'], $pdo);
+            if ($renovacao['estado'] !== 'ativo') {
+                return $renovacao['estado'] === 'login' ? $login : $indisponivel;
+            }
+            modulo_distribuido_persistir_token($chave, $renovacao['tokens']);
+            return ['estado' => 'ativo', 'token' => $renovacao['tokens']['access_token']];
+        } finally {
+            $stmt = $pdo->prepare('SELECT RELEASE_LOCK(?)');
+            $stmt->execute([$lock]);
+        }
+    } catch (\Throwable $erro) {
+        error_log('MODULO-DISTRIBUIDO: session refresh failed');
+        return $indisponivel;
+    }
+}
+
+function modulo_distribuido_access_token_atual(array $bundle, $tokenRecusado): bool {
+    return !empty($bundle['access_token']) && $bundle['access_token'] !== $tokenRecusado
+        && ($bundle['expires_at'] ?? 0) > time() + 30;
+}
+
+function modulo_distribuido_renovar_bundle(array $config, $refresh, $pdo = null): array {
+    $slug = $config['slug'];
+    $resposta = modulo_distribuido_enviar(['modulo' => $slug,
+        'app_id' => modulo_distribuido_config_get('modulo-distribuido.app-id'),
+        'refresh_token' => $refresh, 'timestamp' => time(), 'nonce' => bin2hex(random_bytes(16))],
+        array_merge($config, ['acao' => 'refresh']));
+    $envelope = $resposta['data'] ?? [];
+    $body = isset($envelope['body']) ? base64_decode($envelope['body'], true) : false;
+    $tokens = $body === false ? false : modulo_distribuido_validar_envelope($body, $envelope['signature'] ?? '', $config['secret'], $slug, $pdo);
+    if (!empty($tokens['access_token']) && !empty($tokens['refresh_token'])) {
+        return ['estado' => 'ativo', 'tokens' => $tokens];
+    }
+    $recusado = in_array($resposta['message'] ?? '', ['distributed-refresh-invalid', 'distributed-refresh-scope-invalid',
+        'distributed-refresh-used', 'Refresh token inválido ou expirado.'], true);
+    return ['estado' => $recusado ? 'login' : 'indisponivel'];
 }
 
 /**

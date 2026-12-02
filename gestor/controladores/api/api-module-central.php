@@ -224,12 +224,14 @@ function api_module_central_refresh(array $payload, $secret, $slug) {
 	try {
 		$stmt = modulo_distribuido_pdo()->prepare('INSERT INTO distributed_exchanges (id,kind,payload,expires_at,consumed) VALUES (?,?,?,?,1)');
 		$stmt->execute([hash_hmac('sha256', 'refresh:' . $refresh, $secret), 'refresh', '', (int)$claims['exp']]);
-	} catch (\Throwable $e) {
-		api_response_error('distributed-refresh-used', 401);
+	} catch (\PDOException $e) {
+		if ((int)($e->errorInfo[1] ?? 0) === 1062) api_response_error('distributed-refresh-used', 401);
+		error_log('MODULO-DISTRIBUIDO: refresh rotation storage unavailable');
+		api_response_error('distributed-refresh-unavailable', 503);
 	}
 	$novos = oauth2_renovar_token(['refresh_token' => $refresh, 'scope' => 'distributed']);
 	if (!$novos) {
-		api_response_error('Refresh token inválido ou expirado.', 401);
+		api_response_error('distributed-refresh-invalid', 401);
 	}
 
 	$novos['modulo'] = $slug;

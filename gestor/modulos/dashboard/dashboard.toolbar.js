@@ -61,7 +61,8 @@
 		'[id^="c2f-toolbar-"], :not(body):is([class^="c2f-toolbar-"], [class*=" c2f-toolbar-"]), ' +
 		'[class^="c2f-he-"], [class*=" c2f-he-"], #c2f-device-preview, #c2f-save-loader, ' +
 		'#c2f-add-panel, #c2f-backup-panel, #c2f-view-options-panel, #c2f-page-config-panel, ' +
-		'#c2f-page-config-picker, #c2f-code-panel, .html-editor-container, .ui.dimmer.modals';
+		'#c2f-page-config-picker, #c2f-code-panel, .html-editor-container, .ui.dimmer.modals, ' +
+		'[data-c2f-viewport-positioned]';
 
 	// A folha fica fora do HTML editável. Seletores estruturais dispensam atributos no conteúdo,
 	// inclusive durante clonagem de elementos, histórico e extração do HTML para salvamento.
@@ -148,7 +149,7 @@
 				if (!top || String(top) === 'auto' || hasLocalPositioningContext(el, position)) { return; }
 				top = transitionTarget(el, 'top', String(top));
 				if (top === 'auto') { return; }
-				var rule = offsetSelector(el) + ' {top:' + addOffset(top) + ' !important;}';
+				var rule = offsetSelector(el) + ':not([data-c2f-viewport-positioned]) {top:' + addOffset(top) + ' !important;}';
 				offsetSheet.insertRule(rule, offsetSheet.cssRules.length);
 			});
 		} finally {
@@ -159,6 +160,7 @@
 			}
 			measuringOffset = false;
 			offsetSheet.disabled = false;
+			window.dispatchEvent(new window.Event('c2f-toolbar-offset'));
 		}
 	}
 

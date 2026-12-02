@@ -55,21 +55,48 @@ function oauth_config($provider){
     return false;
 }
 
-/**
- * Monta a URI de callback do provedor (calculada a partir do domínio atual).
- *
- * @param string $provider 'google' ou 'meta'.
- * @return string URI de redirecionamento (ex.: https://dominio/_api/auth/callback/google).
- */
-function oauth_redirect_uri($provider){
+/** Valida uma autoridade HTTP completa, inclusive IPv6 entre colchetes e porta. */
+function oauth_http_authority($value){
+    if(!is_string($value) || !preg_match('/\A(\[[0-9a-f:.]+\]|[a-z0-9.-]+)(?::([0-9]{1,5}))?\z/i', $value, $parts)){
+        return '';
+    }
+    $host = $parts[1];
+    $valid = $host[0] === '['
+        ? filter_var(substr($host, 1, -1), FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)
+        : filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME);
+    $port = isset($parts[2]) ? (int)$parts[2] : null;
+    return $valid && ($port === null || ($port >= 1 && $port <= 65535)) ? strtolower($value) : '';
+}
+
+/** Confia em cabeçalhos encaminhados somente do proxy configurado para sobrescrevê-los. */
+function oauth_request_origin(array $server, array $trustedProxies = []){
+    $proxy = in_array($server['REMOTE_ADDR'] ?? '', $trustedProxies, true);
+    $authority = oauth_http_authority($proxy ? ($server['HTTP_X_FORWARDED_HOST'] ?? '') : '');
+    if($authority === '') $authority = oauth_http_authority($server['HTTP_HOST'] ?? '');
+    if($authority === '') return '';
+    $proto = $proxy ? strtolower((string)($server['HTTP_X_FORWARDED_PROTO'] ?? '')) : '';
+    if(!in_array($proto, ['https', 'http'], true)){
+        $https = strtolower((string)($server['HTTPS'] ?? ''));
+        $proto = in_array($https, ['on', '1'], true) || (int)($server['SERVER_PORT'] ?? 0) === 443 ? 'https' : 'http';
+    }
+    return $proto . '://' . $authority;
+}
+
+function oauth_browser_origin(){
+    global $_CONFIG;
+    return oauth_request_origin($_SERVER, $_CONFIG['oauth-trusted-proxy-ips'] ?? []);
+}
+
+/** Monta a URI do provedor com a origem da requisição. A CLI pode usar a URL configurada. */
+function oauth_redirect_uri($provider, ?bool $cli = null){
     global $_GESTOR;
-
-    $base = isset($_GESTOR['url-full-http']) && $_GESTOR['url-full-http']
-        ? $_GESTOR['url-full-http']
-        : ('https://' . ($_SERVER['SERVER_NAME'] ?? 'localhost') . '/');
-
-    // Rota do módulo perfil-usuario (option oauth-callback); o provider acompanha como query.
-    return rtrim($base, '/') . '/oauth-callback/?provider=' . strtolower((string)$provider);
+    $provider = strtolower((string)$provider);
+    if(!in_array($provider, ['google', 'meta'], true)) return '';
+    $base = oauth_browser_origin();
+    if($base === '' && ($cli ?? PHP_SAPI === 'cli')){
+        $base = ($_GESTOR['url-full-http'] ?? '') ?: ($_GESTOR['url-raiz'] ?? '');
+    }
+    return $base === '' ? '' : rtrim($base, '/') . '/oauth-callback/?provider=' . $provider;
 }
 
 // ===== Geração do link de autorização
@@ -85,13 +112,17 @@ function oauth_redirect_url($provider){
     $cfg = oauth_config($provider);
     if(!$cfg || empty($cfg['client_id'])) return false;
 
+    $redirectUri = oauth_redirect_uri($provider);
+    if($redirectUri === '') return false;
+
     $state = bin2hex(random_bytes(16));
     gestor_sessao_variavel('oauth_state', $state);
     gestor_sessao_variavel('oauth_provider', strtolower((string)$provider));
+    gestor_sessao_variavel('oauth_redirect_uri', $redirectUri);
 
     $params = Array(
         'client_id' => $cfg['client_id'],
-        'redirect_uri' => oauth_redirect_uri($provider),
+        'redirect_uri' => $redirectUri,
         'response_type' => 'code',
         'scope' => $cfg['scope'],
         'state' => $state,
@@ -113,9 +144,9 @@ function oauth_redirect_url($provider){
  */
 function oauth_validate_state($state){
     $esperado = gestor_sessao_variavel('oauth_state');
-    if($esperado === '' || $state === '' || $state === null) return false;
+    if(!is_string($esperado) || $esperado === '' || !is_string($state) || $state === '') return false;
 
-    return hash_equals((string)$esperado, (string)$state);
+    return hash_equals($esperado, $state);
 }
 
 // ===== HTTP (cURL)
@@ -165,11 +196,13 @@ function oauth_http_get($url, $bearer = null){
  * @param string $code Código de autorização recebido no callback.
  * @return array|false ['provider','uid','email','nome'] ou false em erro.
  */
-function oauth_authenticate_code($provider, $code){
+function oauth_authenticate_code($provider, $code, $redirectUri = null){
     $provider = strtolower((string)$provider);
     $cfg = oauth_config($provider);
     if(!$cfg || empty($cfg['client_id'])) return false;
-    if($code === '' || $code === null) return false;
+    if(!is_string($code) || $code === '') return false;
+    $redirectUri = $redirectUri ?? oauth_redirect_uri($provider);
+    if($redirectUri === '') return false;
 
     // ===== Trocar o código por token de acesso
 
@@ -177,7 +210,7 @@ function oauth_authenticate_code($provider, $code){
         'client_id' => $cfg['client_id'],
         'client_secret' => $cfg['client_secret'],
         'code' => $code,
-        'redirect_uri' => oauth_redirect_uri($provider),
+        'redirect_uri' => $redirectUri,
         'grant_type' => 'authorization_code',
     ));
 

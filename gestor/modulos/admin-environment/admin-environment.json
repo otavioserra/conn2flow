@@ -17,7 +17,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.42",
+                    "version": "1.43",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -43,16 +43,96 @@
                         }
                     ],
                     "checksum": {
-                        "html": "7a8a5ba8a44689f242655ea97c710072",
+                        "html": "7a0bea352c7b204da7e2d1dc2dd0f7d2",
                         "css": "9d32f1b3b8fd5f1fcde7b0c4b7cbe58b",
                         "css_precompiled": "",
-                        "combined": "7f058010027a6b932d5b321873ff30e2"
+                        "combined": "43f7e09ea6a1fd8fe9bd8c8515285c25"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
             ],
             "components": [],
             "variables": [
+                {
+                    "id": "oauth-guide-title",
+                    "value": "Social login setup guides",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-google",
+                    "value": "Google Login",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-meta",
+                    "value": "Meta (Facebook) Login",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-google-project",
+                    "value": "In Google Auth Platform, select or create a project. Open Branding and fill in the consent screen with the app name, support email and developer contact.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-google-audience",
+                    "value": "In Audience, select External. Internal limits access to your Google Workspace organization and blocks personal Gmail accounts and customers outside that organization.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-google-client",
+                    "value": "In Clients, create an OAuth client for a Web application. Add the site origin under Authorized JavaScript origins and the full callback under Authorized redirect URIs. Paste the Client ID and Client Secret into the Google fields below.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-google-publish",
+                    "value": "While the app is in Testing, add the Google accounts you will use under Test users. Use Publish app in Audience to open access to your external audience and complete any verification Google requests.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-meta-project",
+                    "value": "Create an app and choose the Facebook Login use case. In App settings > Basic, locate the App ID and App Secret and paste them into the Meta fields below.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-meta-domain",
+                    "value": "In App settings > Basic, add this site's hostname under App Domains and enter the public Privacy Policy URL.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-meta-callback",
+                    "value": "In Facebook Login settings, enable Web OAuth Login and add this exact URL under Valid OAuth Redirect URIs.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-meta-publish",
+                    "value": "Check that the use case can request email and public_profile. In Development, test with accounts assigned an app role. Switch to Live when ready and complete any review or access upgrade Meta requests for public use.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-origin",
+                    "value": "Authorized JavaScript origin",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-callback",
+                    "value": "Callback URI",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-copy",
+                    "value": "Copy",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-copied",
+                    "value": "Copied to clipboard.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-copy-manual",
+                    "value": "The value is selected. Copy it with your keyboard or browser menu.",
+                    "type": "string"
+                },
                 {
                     "id": "email-tests-head-title",
                     "value": "DEBUG MODE",
@@ -456,7 +536,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.44",
+                    "version": "1.45",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -482,16 +562,96 @@
                         }
                     ],
                     "checksum": {
-                        "html": "7b0035da80a96fa419bc7e4cdf295814",
+                        "html": "721a45a035a115935ed523db58001f8b",
                         "css": "9d32f1b3b8fd5f1fcde7b0c4b7cbe58b",
                         "css_precompiled": "",
-                        "combined": "a700b57669fec8265ed2b25c086fa38c"
+                        "combined": "782efafa8d0ac8593bb25fa2ddbaf3fc"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
             ],
             "components": [],
             "variables": [
+                {
+                    "id": "oauth-guide-title",
+                    "value": "Guias de configuração de login social",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-google",
+                    "value": "Login com Google",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-meta",
+                    "value": "Login com Meta (Facebook)",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-google-project",
+                    "value": "Na Plataforma de autenticação do Google, selecione ou crie um projeto. Abra Branding e preencha a tela de consentimento com o nome do app, o e-mail de suporte e o contato do desenvolvedor.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-google-audience",
+                    "value": "Em Público-alvo, selecione Externo. Interno restringe o acesso à sua organização do Google Workspace e bloqueia contas pessoais @gmail.com e clientes de fora da organização.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-google-client",
+                    "value": "Em Clientes, crie um cliente OAuth do tipo Aplicativo da Web. Adicione a origem do site em Origens JavaScript autorizadas e o callback completo em URIs de redirecionamento autorizados. Cole o Client ID e o Client Secret nos campos do Google abaixo.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-google-publish",
+                    "value": "Enquanto o app estiver em Teste, adicione as contas que você vai usar em Usuários de teste. Em Público-alvo, use Publicar app para liberar o acesso ao público externo e conclua a verificação se o Google solicitar.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-meta-project",
+                    "value": "Crie um aplicativo e escolha o caso de uso Login do Facebook. Em Configurações do app > Básico, localize o App ID e o App Secret e cole-os nos campos da Meta abaixo.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-meta-domain",
+                    "value": "Em Configurações do app > Básico, adicione o hostname deste site em Domínios do app e informe a URL pública da Política de Privacidade.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-meta-callback",
+                    "value": "Nas configurações do Login do Facebook, habilite o Login OAuth da Web e adicione a URL exata em URIs de redirecionamento do OAuth válidos.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-meta-publish",
+                    "value": "Confira se o caso de uso pode solicitar email e public_profile. Em Desenvolvimento, teste com contas que tenham uma função no app. Passe para Ao Vivo quando estiver pronto e conclua a análise ou a solicitação de acesso que a Meta indicar para uso público.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-origin",
+                    "value": "Origem JavaScript autorizada",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-callback",
+                    "value": "URI de callback",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-copy",
+                    "value": "Copiar",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-copied",
+                    "value": "Copiado para a área de transferência.",
+                    "type": "string"
+                },
+                {
+                    "id": "oauth-guide-copy-manual",
+                    "value": "O valor foi selecionado. Use o teclado ou o menu do navegador para copiá-lo.",
+                    "type": "string"
+                },
                 {
                     "id": "email-tests-head-title",
                     "value": "MODO DE DEBUG",
@@ -885,5 +1045,5 @@
             ]
         }
     },
-    "asset_version": "2b34f852e9d3a697"
+    "asset_version": "7d3f1d3aed30aaf3"
 }

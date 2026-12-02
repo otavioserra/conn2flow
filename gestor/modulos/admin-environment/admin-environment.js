@@ -68,6 +68,20 @@ $(document).ready(function () {
     });
     selecionarAba(tabActive);
 
+    $('[data-oauth-copy]').on('click', async function () {
+        var campo = document.getElementById(this.dataset.oauthCopy);
+        var status = document.getElementById('oauth-guide-copy-status');
+        status.textContent = '';
+        try {
+            await navigator.clipboard.writeText(campo.value);
+            status.textContent = status.dataset.copied;
+        } catch (erro) {
+            campo.focus();
+            campo.select();
+            status.textContent = status.dataset.manual;
+        }
+    });
+
     function showOauthSection(selector) {
         $(selector).removeClass('hidden');
     }

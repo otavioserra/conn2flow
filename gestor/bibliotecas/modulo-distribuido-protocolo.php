@@ -553,18 +553,26 @@ function modulo_distribuido_frame(array $rota, array $opcoes = []) {
     $consulta = modulo_distribuido_consulta_canonica($_GET);
     $caminho = implode('/', $rota) . '/';
     $contexto = ['modulo' => $slug, 'perfil' => $perfil, 'operador_local' => $operador, 'delegado' => $delegado];
-    $token = $delegado ? '' : modulo_distribuido_token_sessao('modulo-distribuido-token', $slug);
-    if (!$delegado && $token === '') {
-        modulo_distribuido_frame_fallback('login', $contexto + ['motivo' => 'sessao'], $config, $caminho, $consulta);
+    $chaveToken = 'modulo-distribuido-token';
+    $sessao = $delegado ? ['estado' => 'ativo', 'token' => ''] : modulo_distribuido_resolver_token_sessao($chaveToken, $slug);
+    if ($sessao['estado'] !== 'ativo') {
+        modulo_distribuido_frame_fallback($sessao['estado'], $contexto + ['motivo' => 'sessao'], $config, $caminho, $consulta);
     }
-    $base = ['modulo' => $slug, 'app_id' => modulo_distribuido_config_get('modulo-distribuido.app-id'), 'token' => $token,
+    $base = ['modulo' => $slug, 'app_id' => modulo_distribuido_config_get('modulo-distribuido.app-id'), 'token' => $sessao['token'],
         'linguagem' => (string)($GLOBALS['_GESTOR']['linguagem-codigo'] ?? ''),
         'timestamp' => time(), 'nonce' => bin2hex(random_bytes(16))];
     if ($delegado) $base += ['delegado' => true, 'operador_local' => $operador,
         'operacoes_permitidas' => modulo_distribuido_operacoes_locais($perfil, $id)];
     $dados = modulo_distribuido_frame_ticket($config, $base, $caminho, $consulta, $delegado);
-    if ($dados['estado'] === 'login') {
-        modulo_distribuido_frame_fallback('login', $contexto + ['motivo' => 'sessao'], $config, $caminho, $consulta);
+    if (!$delegado && $dados['estado'] === 'login') {
+        // O Central pode recusar um access token antes do prazo calculado no cliente.
+        $sessao = modulo_distribuido_resolver_token_sessao($chaveToken, $slug, $base['token']);
+        if ($sessao['estado'] !== 'ativo') {
+            modulo_distribuido_frame_fallback($sessao['estado'], $contexto + ['motivo' => 'sessao'], $config, $caminho, $consulta);
+        }
+        $base = array_replace($base, ['token' => $sessao['token'], 'timestamp' => time(), 'nonce' => bin2hex(random_bytes(16))]);
+        $dados = modulo_distribuido_frame_ticket($config, $base, $caminho, $consulta, false);
+        if ($dados['estado'] === 'login') $dados['estado'] = 'indisponivel';
     }
     if ($dados['estado'] === 'indisponivel') {
         modulo_distribuido_frame_fallback('indisponivel', $contexto + ['motivo' => 'conexao'], $config, $caminho, $consulta);
@@ -988,7 +996,7 @@ function modulo_distribuido_central_rota() {
             usuario_gerar_token_autorizacao(['id_usuarios' => $dados['id_usuarios'], 'sessao' => true]);
         }
         $id = bin2hex(random_bytes(32));
-        $dados['expires_at'] = time() + 900;
+        $dados['expires_at'] = time() + modulo_distribuido_contexto_ttl();
         gestor_sessao_variavel('distributed-context-' . $id, $dados);
         header('Referrer-Policy: no-referrer');
         header('Cache-Control: no-store');
@@ -1016,12 +1024,10 @@ function modulo_distribuido_central_rota() {
     $dados = gestor_sessao_variavel('distributed-context-' . $_GESTOR['distributed-context-id']);
     if (!is_array($dados)) modulo_distribuido_sem_contexto();
     $instalacao = modulo_distribuido_instalacao($dados['app_id'] ?? '', $dados['modulo'] ?? '');
-    if (($dados['expires_at'] ?? 0) < time()) {
-        // Navigation with an expired context goes back to the customer's frame, which opens a new one.
-        if (!$instalacao || ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' || !empty($_GESTOR['ajax'])) { http_response_code(401); exit; }
-        gestor_redirecionar($instalacao['url'] . '/_distributed/frame/' . ($dados['route'] ?? ($dados['modulo'] . '/')), '', true);
-    }
     if (!$instalacao) { http_response_code(403); exit; }
+    if (($dados['expires_at'] ?? 0) < time()) {
+        modulo_distribuido_contexto_renovar($dados, $instalacao, $caminho);
+    }
     modulo_distribuido_cabecalhos_frame("'self' " . $instalacao['url']);
     $_GESTOR['distributed-parent-url'] = $instalacao['url'];
     modulo_distribuido_linguagem($dados);
@@ -1045,8 +1051,43 @@ function modulo_distribuido_central_rota() {
             gestor_redirecionar($instalacao['url'] . '/_distributed/frame/' . $dados['modulo'] . '/', '', true);
         }
         $_GESTOR['distributed-account'] = $conta;
+        modulo_distribuido_contexto_deslizar($dados);
     }
     $_GESTOR['distributed-context'] = $dados;
+}
+
+/** Contexto de módulo acompanha a janela de inatividade da sessão administrativa. */
+function modulo_distribuido_contexto_ttl(): int {
+    global $_CONFIG;
+    return max(1, (int)($_CONFIG['session-lifetime'] ?? 10800));
+}
+
+function modulo_distribuido_contexto_deslizar(array &$dados): void {
+    global $_GESTOR;
+    $agora = time();
+    $ttl = modulo_distribuido_contexto_ttl();
+    if ($dados['expires_at'] > $agora + max(0, $ttl - 60)) return;
+    $dados['expires_at'] = $agora + $ttl;
+    gestor_sessao_variavel('distributed-context-' . $_GESTOR['distributed-context-id'], $dados);
+}
+
+/** O cliente volta a verificar o login local e emite outro ticket, com refresh se necessário. */
+function modulo_distribuido_contexto_renovar(array $dados, array $instalacao, array $caminho): void {
+    global $_GESTOR;
+    header('Cache-Control: no-store');
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' || !empty($_GESTOR['ajax']) || isset($_REQUEST['ajax'])) {
+        http_response_code(401);
+        exit;
+    }
+    gestor_redirecionar(modulo_distribuido_contexto_reentrada_url($dados, $instalacao, $caminho, $_GET), '', true);
+}
+
+function modulo_distribuido_contexto_reentrada_url(array $dados, array $instalacao, array $caminho, array $get): string {
+    $modulo = $dados['modulo'];
+    $rota = ($caminho[0] ?? '') === $modulo ? implode('/', array_map('rawurlencode', $caminho)) . '/'
+        : ($dados['route'] ?? ($modulo . '/'));
+    $consulta = modulo_distribuido_consulta_canonica($get);
+    return $instalacao['url'] . '/_distributed/frame/' . $rota . ($consulta === '' ? '' : '?' . $consulta);
 }
 
 /** The iframe speaks the language of the site around it (the address of the context carries none). */
@@ -1185,8 +1226,12 @@ function modulo_distribuido_modulo_iniciar($slug) {
         gestor_incluir_biblioteca('oauth2');
         gestor_incluir_biblioteca('autenticacao');
         $permissao = modulo_distribuido_middleware_central($dados['token'], $slug);
+        if ($permissao['estado'] === 'nao-autenticado' || !gestor_permissao_token()) {
+            modulo_distribuido_contexto_renovar($dados, $instalacao, $_GESTOR['caminho'] ?? []);
+        }
         if ($permissao['estado'] !== 'permitido' || $permissao['id_usuarios'] !== $dados['id_usuarios']
-            || !gestor_permissao_token() || (int)($_GESTOR['usuario-id'] ?? 0) !== $dados['id_usuarios']) { http_response_code(403); exit; }
+            || (int)($_GESTOR['usuario-id'] ?? 0) !== $dados['id_usuarios']) { http_response_code(403); exit; }
+        modulo_distribuido_contexto_deslizar($dados);
         $conta = modulo_distribuido_conta($dados['app_id']);
     }
     // req-216: a closed account leaves the panel for the subscription screen; a suspended one sees,

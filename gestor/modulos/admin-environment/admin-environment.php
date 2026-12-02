@@ -452,6 +452,7 @@ function admin_environment_raiz(){
     // ===== URIs de callback OAuth calculadas (somente leitura)
 
     gestor_incluir_biblioteca('oauth');
+    $dados['oauth_browser_origin'] = oauth_browser_origin();
     $dados['oauth_google_redirect_uri'] = function_exists('oauth_redirect_uri') ? oauth_redirect_uri('google') : '';
     $dados['oauth_meta_redirect_uri'] = function_exists('oauth_redirect_uri') ? oauth_redirect_uri('meta') : '';
 
@@ -632,12 +633,13 @@ function admin_environment_raiz(){
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-google-section-class#', $dados['auth_method_google_active'] === 'true' ? '' : 'hidden');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#oauth-google-client-id#', $dados['oauth_google_client_id']);
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#oauth-google-client-secret#', $dados['oauth_google_client_secret']);
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#oauth-google-redirect-uri#', $dados['oauth_google_redirect_uri']);
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#oauth-browser-origin#', htmlspecialchars($dados['oauth_browser_origin'], ENT_QUOTES, 'UTF-8'));
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#oauth-google-redirect-uri#', htmlspecialchars($dados['oauth_google_redirect_uri'], ENT_QUOTES, 'UTF-8'));
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-method-meta-active-checked#', $dados['auth_method_meta_active'] === 'true' ? 'checked' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-meta-section-class#', $dados['auth_method_meta_active'] === 'true' ? '' : 'hidden');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#oauth-meta-app-id#', $dados['oauth_meta_app_id']);
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#oauth-meta-app-secret#', $dados['oauth_meta_app_secret']);
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#oauth-meta-redirect-uri#', $dados['oauth_meta_redirect_uri']);
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#oauth-meta-redirect-uri#', htmlspecialchars($dados['oauth_meta_redirect_uri'], ENT_QUOTES, 'UTF-8'));
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-method-email-active-checked#', $dados['auth_method_email_active'] === 'true' ? 'checked' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-2fa-required-checked#', $dados['auth_2fa_required'] === 'true' ? 'checked' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-2fa-method-app-checked#', $dados['auth_2fa_method_app'] === 'true' ? 'checked' : '');

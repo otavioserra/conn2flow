@@ -2457,18 +2457,21 @@ function perfil_usuario_oauth_callback(){
 	$code = isset($_REQUEST['code']) ? $_REQUEST['code'] : '';
 	$state = isset($_REQUEST['state']) ? $_REQUEST['state'] : '';
 	$provider = gestor_sessao_variavel('oauth_provider');
-	if(!existe($provider)) $provider = isset($_REQUEST['provider']) ? strtolower($_REQUEST['provider']) : '';
+	$redirectUri = gestor_sessao_variavel('oauth_redirect_uri');
 	$action = gestor_sessao_variavel('oauth_action');
 	if(!existe($action)) $action = 'login';
 
 	// Proteção CSRF via state.
-	if($code === '' || !oauth_validate_state($state)){
+	if(!is_string($code) || $code === '' || !is_string($redirectUri) || $redirectUri === '' || !oauth_validate_state($state)){
 		interface_alerta(Array('redirect' => true, 'msg' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'alert-user-or-password-invalid'))));
 		gestor_redirecionar('signin/');
 		return;
 	}
 
-	$perfil = oauth_authenticate_code($provider, $code);
+	gestor_sessao_variavel_del('oauth_state');
+	gestor_sessao_variavel_del('oauth_provider');
+	gestor_sessao_variavel_del('oauth_redirect_uri');
+	$perfil = oauth_authenticate_code($provider, $code, $redirectUri);
 
 	if(!$perfil || empty($perfil['uid'])){
 		interface_alerta(Array('redirect' => true, 'msg' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'alert-user-or-password-invalid'))));

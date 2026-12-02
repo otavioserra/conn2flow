@@ -86,6 +86,7 @@ describe('REQ-302 — deslocamento na página hospedeira', () => {
         <header id="header" style="position:fixed;top:5px">Header</header>
         <div id="sticky" class="pinned">Sticky</div>
         <div id="footer" style="position:fixed;bottom:0">Footer</div>
+        <div id="select-panel" data-c2f-viewport-positioned style="position:fixed;top:80px"></div>
         <div id="flow">Flow</div>
       </main>`;
     vm.runInContext(source('toolbar'), context);
@@ -105,7 +106,7 @@ describe('REQ-302 — deslocamento na página hospedeira', () => {
     expect(byId('c2f-site-toolbar').style.height).toBe('210px');
     expect(ruleFor(byId('header'))).toContain('top:calc(5px + var(--c2f-toolbar-offset))');
     expect(ruleFor(byId('sticky'))).toContain('top:calc(3px + var(--c2f-toolbar-offset))');
-    for (const id of ['c2f-site-toolbar', 'editor-child', 'footer', 'flow']) {
+    for (const id of ['c2f-site-toolbar', 'editor-child', 'footer', 'select-panel', 'flow']) {
       expect(ruleFor(byId(id))).toBeUndefined();
     }
     expect(byId('c2f-page-content').innerHTML).toBe(original);

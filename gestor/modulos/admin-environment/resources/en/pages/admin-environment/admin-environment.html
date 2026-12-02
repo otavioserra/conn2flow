@@ -193,6 +193,48 @@
                         </div>
                     </div>
 
+
+                    <section class="rounded border border-slate-200 p-3 space-y-3" aria-labelledby="oauth-guide-title">
+                        <h5 id="oauth-guide-title" class="text-sm font-semibold text-slate-900">@[[oauth-guide-title]]@</h5>
+                        <details name="oauth-guide" class="rounded border border-slate-200 p-3">
+                            <summary class="cursor-pointer text-sm font-medium text-slate-900">@[[oauth-guide-google]]@</summary>
+                            <ol class="mt-3 list-decimal space-y-3 pl-5 text-sm text-slate-700">
+                                <li><a class="underline" href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">Google Cloud Console</a>. @[[oauth-guide-google-project]]@</li>
+                                <li>@[[oauth-guide-google-audience]]@</li>
+                                <li>
+                                    @[[oauth-guide-google-client]]@
+                                    <div class="mt-2 space-y-2">
+                                        <label class="block" for="oauth-guide-origin">@[[oauth-guide-origin]]@</label>
+                                        <input class="c2fc-campo w-full" id="oauth-guide-origin" value="#oauth-browser-origin#" readonly>
+                                        <button type="button" class="c2fc-botao" data-oauth-copy="oauth-guide-origin">@[[oauth-guide-copy]]@</button>
+                                        <label class="block" for="oauth-guide-google-uri">@[[oauth-guide-callback]]@</label>
+                                        <input class="c2fc-campo w-full" id="oauth-guide-google-uri" value="#oauth-google-redirect-uri#" readonly>
+                                        <button type="button" class="c2fc-botao" data-oauth-copy="oauth-guide-google-uri">@[[oauth-guide-copy]]@</button>
+                                    </div>
+                                </li>
+                                <li>@[[oauth-guide-google-publish]]@</li>
+                            </ol>
+                        </details>
+                        <details name="oauth-guide" class="rounded border border-slate-200 p-3">
+                            <summary class="cursor-pointer text-sm font-medium text-slate-900">@[[oauth-guide-meta]]@</summary>
+                            <ol class="mt-3 list-decimal space-y-3 pl-5 text-sm text-slate-700">
+                                <li><a class="underline" href="https://developers.facebook.com/apps/" target="_blank" rel="noopener noreferrer">Meta for Developers</a>. @[[oauth-guide-meta-project]]@</li>
+                                <li>@[[oauth-guide-meta-domain]]@</li>
+                                <li>
+                                    @[[oauth-guide-meta-callback]]@
+                                    <div class="mt-2 space-y-2">
+                                        <label class="block" for="oauth-guide-meta-uri">@[[oauth-guide-callback]]@</label>
+                                        <input class="c2fc-campo w-full" id="oauth-guide-meta-uri" value="#oauth-meta-redirect-uri#" readonly>
+                                        <button type="button" class="c2fc-botao" data-oauth-copy="oauth-guide-meta-uri">@[[oauth-guide-copy]]@</button>
+                                    </div>
+                                </li>
+                                <li>@[[oauth-guide-meta-publish]]@</li>
+                            </ol>
+                        </details>
+                        <p id="oauth-guide-copy-status" aria-live="polite" class="empty:hidden text-sm text-slate-700"
+                            data-copied="@[[oauth-guide-copied]]@" data-manual="@[[oauth-guide-copy-manual]]@"></p>
+                    </section>
+
                     <div id="auth-google-section" class="#auth-google-section-class#">
                         <div class="config-notice rounded border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900">
                             <p>To configure: Open the <a href="https://console.cloud.google.com/" target="_blank"

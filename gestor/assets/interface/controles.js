@@ -374,7 +374,7 @@
             this.raiz.c2fcViva = true;
             this.gatilho = el('div', { 'class': 'c2fc-select-gatilho', role: 'combobox', tabindex: nativo.disabled ? '-1' : '0', 'aria-haspopup': 'listbox',
                 'aria-expanded': 'false', 'aria-controls': idLista, 'aria-label': nativo.getAttribute('aria-label') || nativo.getAttribute('name') || '' });
-            this.painel = el('div', { 'class': 'c2fc-select-painel c2fc-oculto' });
+            this.painel = el('div', { 'class': 'c2fc-select-painel c2fc-oculto', 'data-c2f-viewport-positioned': '' });
             this.busca = comBusca ? el('input', { type: 'search', 'class': 'c2fc-select-busca', placeholder: texto('buscar'), 'aria-label': texto('buscar') }) : null;
             this.lista = el('ul', { 'class': 'c2fc-select-lista', role: 'listbox', id: idLista, 'aria-multiselectable': this.multiplo ? 'true' : null });
             if (this.busca) this.painel.appendChild(this.busca);
@@ -589,6 +589,7 @@
             };
             global.addEventListener('scroll', this._reposicionar, true);
             global.addEventListener('resize', this._reposicionar);
+            global.addEventListener('c2f-toolbar-offset', this._reposicionar);
             this._dialogo = this.raiz.closest('dialog[open]');
             if (this._dialogo) {
                 this._aoFecharDialogo = function () { self.fechar(false); };
@@ -644,6 +645,7 @@
             if (this._reposicionar) {
                 global.removeEventListener('scroll', this._reposicionar, true);
                 global.removeEventListener('resize', this._reposicionar);
+                global.removeEventListener('c2f-toolbar-offset', this._reposicionar);
                 this._reposicionar = null;
             }
             if (this._dialogo) {
