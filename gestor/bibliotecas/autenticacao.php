@@ -488,7 +488,7 @@ function autenticacao_validar_jwt_chave_publica($params = false){
 		
 		$part = explode(".",$token);
 		
-		if(gettype($part) != 'array'){
+		if(count($part) !== 3 || in_array('', $part, true)){
 			return false;
 		}
 		

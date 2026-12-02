@@ -403,7 +403,8 @@ function modulo_distribuido_http_post($url, $corpo, array $headers, $timeout = 1
 		curl_close($ch);
 		$ch = null;
 	}
-	return $status >= 200 && $status < 300 ? $resposta : false;
+	// O JSON de 401 carrega a diferença entre sessão do canal e credencial OAuth recusada.
+	return ($status >= 200 && $status < 300) || $status === 401 ? $resposta : false;
 }
 
 /**

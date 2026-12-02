@@ -68,4 +68,13 @@ final class ModuloDistribuidoSessaoReq321Test extends TestCase
             $_CONFIG = $configAnterior;
         }
     }
+
+    public function testMalformedRefreshTokenIsRejectedBeforePublicKeyValidation(): void
+    {
+        foreach (['invalid-fixture-token', 'one.two', 'one.two.', 'one.two.three.four'] as $token) {
+            self::assertFalse(autenticacao_validar_jwt_chave_publica([
+                'token' => $token, 'chavePublica' => 'unused', 'retornarPayloadCompleto' => true,
+            ]));
+        }
+    }
 }
