@@ -58,6 +58,11 @@ describe('Troca de idioma com o slug da tradução', () => {
 		expect(location.assign).toHaveBeenCalledWith('https://example.test/exclusao-de-dados/?code=123#status');
 	});
 
+	it('preserva protocolo e porta da instalação ao seguir a URL canônica', () => {
+		const location = selecionarIdioma('http://example.test:8080/exclusao-de-dados/?code=123#status', 'pt-br', 'en', urls);
+		expect(location.assign).toHaveBeenCalledWith('http://example.test:8080/en/data-deletion/?code=123#status');
+	});
+
 	it('preserva a navegação anterior quando não há URL para o idioma', () => {
 		const location = selecionarIdioma('https://example.test/pricing/?ref=123#plans', 'pt-br', 'en', {});
 		expect(location.assign).not.toHaveBeenCalled();

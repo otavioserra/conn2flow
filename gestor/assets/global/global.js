@@ -5,11 +5,11 @@
 		var urls = window.gestor && window.gestor.pageLanguageUrls;
 		if (!urls || !Object.prototype.hasOwnProperty.call(urls, idioma)) return null;
 
-		var url = new URL(urls[idioma], window.location.href);
-		if (url.origin !== window.location.origin) return null;
+		var url = new URL(window.location.href);
+		var traducao = new URL(urls[idioma], url);
+		if (traducao.hostname !== url.hostname) return null;
 
-		url.search = window.location.search;
-		url.hash = window.location.hash;
+		url.pathname = traducao.pathname;
 		return url.href;
 	};
 

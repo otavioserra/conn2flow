@@ -1,12 +1,12 @@
 {
     "version": 1,
-    "system": "2b452e08024e01d1",
+    "system": "7f65449f49532487",
     "owners": {
         "configuracao": "f77e33f9ab493c29",
         "dashboard": "53cb122b5ed32235",
         "datatables": "1f891b34018f0e5a",
         "favicon": "8587a3f200e38cbe",
-        "global": "d1babaeca343fc47",
+        "global": "5a84421e655cdf7a",
         "images": "24911cddaa3f5975",
         "interface": "4b7c8bf3d5bfa192",
         "interface-v2": "a9a73a48a7084cab",
