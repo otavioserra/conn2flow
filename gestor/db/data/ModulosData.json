@@ -1,6 +1,6 @@
 [
     {
-        "modulo_grupo_id": "administracao-gestor",
+        "modulo_grupo_id": "publicacao-midia",
         "nome": "Admin Files",
         "id": "admin-arquivos",
         "titulo": "Files",
@@ -13,8 +13,8 @@
         "host": null,
         "status": "A",
         "language": "en",
-        "versao": 2,
-        "checksum": "fc667cc3768a239cd9b6a44f763450c3",
+        "versao": 3,
+        "checksum": "7c087830cc1a199e171a2e3c479d2ca1",
         "user_modified": 0
     },
     {
@@ -72,7 +72,7 @@
         "user_modified": 0
     },
     {
-        "modulo_grupo_id": "administracao-sistema",
+        "modulo_grupo_id": "administracao-comunicacao",
         "nome": "Admin Comunicação",
         "id": "admin-comunicacao",
         "titulo": "Communication",
@@ -85,8 +85,8 @@
         "host": null,
         "status": "A",
         "language": "en",
-        "versao": 1,
-        "checksum": "01c15631a4ac88f22fb419b5cdab5cbf",
+        "versao": 2,
+        "checksum": "ed697afccdc88e8c4288fd634d3d87dd",
         "user_modified": 0
     },
     {
@@ -270,7 +270,7 @@
         "user_modified": 0
     },
     {
-        "modulo_grupo_id": "administracao-gestor",
+        "modulo_grupo_id": "administracao-comunicacao",
         "nome": "Cookie Consent",
         "id": "cookie-consent",
         "titulo": "Cookie Consent",
@@ -283,8 +283,8 @@
         "host": null,
         "status": "A",
         "language": "en",
-        "versao": 1,
-        "checksum": "6b9a1f7cc9fd29cd3734f3e8634f3c08",
+        "versao": 2,
+        "checksum": "b1757655878db68a56d330eadb05f033",
         "user_modified": 0
     },
     {
@@ -414,7 +414,7 @@
         "user_modified": 0
     },
     {
-        "modulo_grupo_id": "administracao-gestor",
+        "modulo_grupo_id": "publicacao-midia",
         "nome": "Image Galleries",
         "id": "galleries",
         "titulo": "Image Galleries",
@@ -427,8 +427,8 @@
         "host": null,
         "status": "A",
         "language": "en",
-        "versao": 2,
-        "checksum": "8e98c1f6c5801a7f95565dd880fe9ad3",
+        "versao": 3,
+        "checksum": "5d5dc974a414693136fbf949610a1690",
         "user_modified": 0
     },
     {
@@ -558,7 +558,7 @@
         "user_modified": 0
     },
     {
-        "modulo_grupo_id": "administracao-gestor",
+        "modulo_grupo_id": "publicacao-midia",
         "nome": "Publisher Definitions",
         "id": "publisher",
         "titulo": "Publisher Definitions",
@@ -571,12 +571,12 @@
         "host": null,
         "status": "A",
         "language": "en",
-        "versao": 2,
-        "checksum": "9e3935be40446d4be563d63f9b8a19f0",
+        "versao": 3,
+        "checksum": "0bf731fe8420b005a9c2442de20d522f",
         "user_modified": 0
     },
     {
-        "modulo_grupo_id": "administracao-gestor",
+        "modulo_grupo_id": "publicacao-midia",
         "nome": "Publisher Highlights",
         "id": "publisher-highlights",
         "titulo": "Publisher Highlights",
@@ -589,12 +589,12 @@
         "host": null,
         "status": "A",
         "language": "en",
-        "versao": 2,
-        "checksum": "d02096fc8452eae7bef4befe36f07680",
+        "versao": 3,
+        "checksum": "fe1cc10feb21beeac5c8a13acaec2a9a",
         "user_modified": 0
     },
     {
-        "modulo_grupo_id": "administracao-gestor",
+        "modulo_grupo_id": "publicacao-midia",
         "nome": "Publisher Index",
         "id": "publisher-index",
         "titulo": "Publisher Index",
@@ -607,12 +607,12 @@
         "host": null,
         "status": "A",
         "language": "en",
-        "versao": 2,
-        "checksum": "738f55b3c7a9def1c923fc39fed5a478",
+        "versao": 3,
+        "checksum": "576959338ad21053a0d79b00a7534032",
         "user_modified": 0
     },
     {
-        "modulo_grupo_id": "administracao-gestor",
+        "modulo_grupo_id": "publicacao-midia",
         "nome": "Publisher Pages",
         "id": "publisher-pages",
         "titulo": "Publisher Pages",
@@ -625,8 +625,8 @@
         "host": null,
         "status": "A",
         "language": "en",
-        "versao": 2,
-        "checksum": "c526a4518f41d5293da897a75a72699f",
+        "versao": 3,
+        "checksum": "bf7514f6b779a2f8662259b6f7b6abba",
         "user_modified": 0
     },
     {
@@ -684,7 +684,7 @@
         "user_modified": 0
     },
     {
-        "modulo_grupo_id": "administracao-gestor",
+        "modulo_grupo_id": "publicacao-midia",
         "nome": "Admin Arquivos",
         "id": "admin-arquivos",
         "titulo": "Arquivos",
@@ -697,8 +697,8 @@
         "host": null,
         "status": "A",
         "language": "pt-br",
-        "versao": 2,
-        "checksum": "51067b49e8548ef273eceda923008105",
+        "versao": 3,
+        "checksum": "6e8649f725169d6384748f482cd84899",
         "user_modified": 0
     },
     {
@@ -756,7 +756,7 @@
         "user_modified": 0
     },
     {
-        "modulo_grupo_id": "administracao-sistema",
+        "modulo_grupo_id": "administracao-comunicacao",
         "nome": "Admin Comunicação",
         "id": "admin-comunicacao",
         "titulo": "Comunicação",
@@ -769,8 +769,8 @@
         "host": null,
         "status": "A",
         "language": "pt-br",
-        "versao": 1,
-        "checksum": "d341f83354f465ab51ad6ddd3ff5508b",
+        "versao": 2,
+        "checksum": "a4ee409efbcb08c80b51e37622834b95",
         "user_modified": 0
     },
     {
@@ -954,7 +954,7 @@
         "user_modified": 0
     },
     {
-        "modulo_grupo_id": "administracao-gestor",
+        "modulo_grupo_id": "administracao-comunicacao",
         "nome": "Consentimento de Cookies",
         "id": "cookie-consent",
         "titulo": "Consentimento de Cookies",
@@ -967,8 +967,8 @@
         "host": null,
         "status": "A",
         "language": "pt-br",
-        "versao": 1,
-        "checksum": "3ba7e0da90b89992e907f6c918216e64",
+        "versao": 2,
+        "checksum": "9113d29b83e58d7fe1c84afaa2dc0d21",
         "user_modified": 0
     },
     {
@@ -1098,7 +1098,7 @@
         "user_modified": 0
     },
     {
-        "modulo_grupo_id": "administracao-gestor",
+        "modulo_grupo_id": "publicacao-midia",
         "nome": "Galerias de Imagens",
         "id": "galleries",
         "titulo": "Galerias de Imagens",
@@ -1111,8 +1111,8 @@
         "host": null,
         "status": "A",
         "language": "pt-br",
-        "versao": 2,
-        "checksum": "642dd0a1e23110e6ba9e8de766fba186",
+        "versao": 3,
+        "checksum": "7c3a380420cb18b75e3e7c524712d1ec",
         "user_modified": 0
     },
     {
@@ -1242,7 +1242,7 @@
         "user_modified": 0
     },
     {
-        "modulo_grupo_id": "administracao-gestor",
+        "modulo_grupo_id": "publicacao-midia",
         "nome": "Publicador Definições",
         "id": "publisher",
         "titulo": "Publicador Definições",
@@ -1255,12 +1255,12 @@
         "host": null,
         "status": "A",
         "language": "pt-br",
-        "versao": 2,
-        "checksum": "104ecac0fe4889fd493ca4ecf089293e",
+        "versao": 3,
+        "checksum": "3a86ed6a52805e39998de0095c80352c",
         "user_modified": 0
     },
     {
-        "modulo_grupo_id": "administracao-gestor",
+        "modulo_grupo_id": "publicacao-midia",
         "nome": "Publicador Destaques",
         "id": "publisher-highlights",
         "titulo": "Publicador Destaques",
@@ -1273,12 +1273,12 @@
         "host": null,
         "status": "A",
         "language": "pt-br",
-        "versao": 2,
-        "checksum": "e3183a07226db555da08ca75003ee1a5",
+        "versao": 3,
+        "checksum": "3bb292ee880c1b0dc2cabf809d3cc882",
         "user_modified": 0
     },
     {
-        "modulo_grupo_id": "administracao-gestor",
+        "modulo_grupo_id": "publicacao-midia",
         "nome": "Publicador Índice",
         "id": "publisher-index",
         "titulo": "Publicador Índice",
@@ -1291,12 +1291,12 @@
         "host": null,
         "status": "A",
         "language": "pt-br",
-        "versao": 2,
-        "checksum": "7b93652fa419207195352b56074231fa",
+        "versao": 3,
+        "checksum": "29ea786a496602b91f26d95444e5eaf6",
         "user_modified": 0
     },
     {
-        "modulo_grupo_id": "administracao-gestor",
+        "modulo_grupo_id": "publicacao-midia",
         "nome": "Publicador Páginas",
         "id": "publisher-pages",
         "titulo": "Publicador Páginas",
@@ -1309,8 +1309,8 @@
         "host": null,
         "status": "A",
         "language": "pt-br",
-        "versao": 2,
-        "checksum": "d734c9fcee99085d68f097deecc109e2",
+        "versao": 3,
+        "checksum": "418c7f5c16f78753a4f71d2196b7a196",
         "user_modified": 0
     },
     {

@@ -9009,8 +9009,8 @@
             "built_at": "2026-12-01T15:20:37+00:00"
         },
         "module|usuarios-perfis|en|pages|usuarios-perfis-adicionar": {
-            "fingerprint": "fefba39f9592c227274ebb9adef4ff231c063278b061f4e3fde5b15a49a4390a",
-            "output_hash": "55d7fb1552f01ee20cf9da2f216420b4ecc3f87c3037d3b21004c28bcd741cdb",
+            "fingerprint": "0a460f1473bfa40e66a372c1bb089a787fd1aed71b389c49e7a09cae2141835f",
+            "output_hash": "38459edca4f57bc906a2d5d861a24e4d95e86ee71a84e5783ad7fadcc4512aab",
             "output": "modulos/usuarios-perfis/resources/en/pages/usuarios-perfis-adicionar/usuarios-perfis-adicionar.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -9028,11 +9028,11 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-01T15:20:37+00:00"
+            "built_at": "2026-12-02T13:27:54+00:00"
         },
         "module|usuarios-perfis|en|pages|usuarios-perfis-editar": {
-            "fingerprint": "5a8fc0e1e63c6fbc4189c17e2ee4a7f8fdf9c852f994fd88f3a9adeca5bb4857",
-            "output_hash": "55d7fb1552f01ee20cf9da2f216420b4ecc3f87c3037d3b21004c28bcd741cdb",
+            "fingerprint": "7cb3de13ddceaf18c66a293b5f04d144eb6d75846123c7c811b01fed1df1afbb",
+            "output_hash": "38459edca4f57bc906a2d5d861a24e4d95e86ee71a84e5783ad7fadcc4512aab",
             "output": "modulos/usuarios-perfis/resources/en/pages/usuarios-perfis-editar/usuarios-perfis-editar.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -9049,7 +9049,7 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-01T15:20:38+00:00"
+            "built_at": "2026-12-02T13:27:54+00:00"
         },
         "module|usuarios-perfis|pt-br|components|home-page-autocomplete-tailwind": {
             "fingerprint": "379918b9eb348fb9a253a7018a3aa49d44aa7d67049e8806d327f83a7909b7bf",
@@ -9084,8 +9084,8 @@
             "built_at": "2026-12-01T15:20:38+00:00"
         },
         "module|usuarios-perfis|pt-br|pages|usuarios-perfis-adicionar": {
-            "fingerprint": "4cf06621463e4348c6ff8fbb6e11a97e6cb98bc8ad97d6ef3b0c7c2ec4c3c628",
-            "output_hash": "0253aad5d18a3df1a78f6cd4334976a63c5f188f707d444e04e61613acdfe102",
+            "fingerprint": "d3f9058ee01a42bb2557bbf7bc1125e41543fe3e0a56150a6cad6ce5c264b724",
+            "output_hash": "040556967781501e43ef5953c94eef0d2a9586875367c46e0ed196fef252a8ba",
             "output": "modulos/usuarios-perfis/resources/pt-br/pages/usuarios-perfis-adicionar/usuarios-perfis-adicionar.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -9103,11 +9103,11 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-01T15:20:39+00:00"
+            "built_at": "2026-12-02T13:27:55+00:00"
         },
         "module|usuarios-perfis|pt-br|pages|usuarios-perfis-editar": {
-            "fingerprint": "017f9a6042e764b9e4c319e2c34eb48d64191d4db9bddb628c2db4c45fa49c62",
-            "output_hash": "0253aad5d18a3df1a78f6cd4334976a63c5f188f707d444e04e61613acdfe102",
+            "fingerprint": "eaf49ee4b830765072a58a66b0b872dd70d8a43824818c532ee879fbe355fb65",
+            "output_hash": "040556967781501e43ef5953c94eef0d2a9586875367c46e0ed196fef252a8ba",
             "output": "modulos/usuarios-perfis/resources/pt-br/pages/usuarios-perfis-editar/usuarios-perfis-editar.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -9124,7 +9124,7 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-01T15:20:39+00:00"
+            "built_at": "2026-12-02T13:27:55+00:00"
         },
         "module|usuarios|en|pages|usuarios": {
             "fingerprint": "957ec613876df8b6999530ef69fde357c8cc381e7e1bed7fc48d96948467cebd",

@@ -46,6 +46,32 @@ beforeEach(() => {
   window.gestor = { controlesTextos: { ok: 'OK', cancelar: 'Cancelar', buscar: 'Buscar…', semResultado: 'Nenhum resultado' } };
 });
 
+it('posiciona o select na viewport em modal e libera o painel ao fechar', () => {
+  document.body.innerHTML = '<dialog open><select><option>Grupo</option></select></dialog>';
+  const c = carregar();
+  const controle = c.select(document.querySelector('select'), { busca: false });
+  const mostrar = vi.fn();
+  const ocultar = vi.fn();
+  controle.painel.showPopover = mostrar;
+  controle.painel.hidePopover = ocultar;
+  let y = 50;
+  controle.gatilho.getBoundingClientRect = () => ({ left: 20, top: y, bottom: y + 30, width: 185 });
+
+  controle.abrir();
+  expect(mostrar).toHaveBeenCalledOnce();
+  expect(controle.painel.getAttribute('popover')).toBe('manual');
+  expect(controle.painel.style.top).toBe('84px');
+  expect(controle.painel.style.width).toBe('185px');
+  y += 25;
+  window.dispatchEvent(new Event('resize'));
+  expect(controle.painel.style.top).toBe('109px');
+
+  document.querySelector('dialog').dispatchEvent(new Event('close'));
+  expect(ocultar).toHaveBeenCalledOnce();
+  expect(controle.painel.hasAttribute('popover')).toBe(false);
+  expect(controle.gatilho.getAttribute('aria-expanded')).toBe('false');
+});
+
 describe('diálogos', () => {
   it('confirmar resolve true no OK e false no Cancelar ou Escape, com os textos das variáveis', async () => {
     const c = carregar();

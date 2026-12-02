@@ -92,22 +92,49 @@ $(document).ready(function(){
 		if(event.key === 'Escape') hideHomeSuggestions();
 	});
 	
-	if($('#_gestor-interface-edit-dados').length > 0 || $('#_gestor-interface-insert-dados').length > 0){
-		$('.selectAll').on('mouseup tap',function(e){
-			if(e.which != 1 && e.which != 0 && e.which != undefined) return false;
-			
-			var pai = $(this).parent().parent().parent();
-			
-			pai.find('input[type="checkbox"]').prop( "checked", true );
-		});
-		
-		$('.unselectAll').on('mouseup tap',function(e){
-			if(e.which != 1 && e.which != 0 && e.which != undefined) return false;
-			
-			var pai = $(this).parent().parent().parent();
-			
-			pai.find('input[type="checkbox"]').prop( "checked", false );
-		});
+	var filtro = document.querySelector('[data-perfis-modulos-filtro]');
+	if (!filtro) return;
+
+	var painel = filtro.closest('[data-tab="profile-modules"]');
+	var limpar = painel.querySelector('[data-perfis-modulos-limpar]');
+	var vazio = painel.querySelector('[data-perfis-modulos-vazio]');
+
+	function normalizar(texto){
+		return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 	}
-	
+
+	function filtrarModulos(){
+		var termo = normalizar(filtro.value);
+		var encontrou = false;
+		painel.querySelectorAll('[data-perfis-grupo]').forEach(function(grupo){
+			var nomeGrupo = normalizar(grupo.querySelector('[data-perfis-grupo-nome]').textContent);
+			var grupoVisivel = false;
+			grupo.querySelectorAll('[data-perfis-modulo]').forEach(function(modulo){
+				var nome = normalizar(modulo.querySelector('[data-perfis-modulo-nome]').textContent);
+				modulo.hidden = !nomeGrupo.includes(termo) && !nome.includes(termo);
+				grupoVisivel = grupoVisivel || !modulo.hidden;
+			});
+			grupo.hidden = !grupoVisivel;
+			encontrou = encontrou || grupoVisivel;
+		});
+		vazio.hidden = !termo || encontrou;
+	}
+
+	filtro.addEventListener('input', filtrarModulos);
+	filtro.addEventListener('keydown', function(event){
+		if (event.key === 'Enter') event.preventDefault();
+	});
+	limpar.addEventListener('click', function(){
+		filtro.value = '';
+		filtrarModulos();
+		filtro.focus();
+	});
+	painel.addEventListener('click', function(event){
+		var botao = event.target.closest('.selectAll, .unselectAll');
+		if (!botao) return;
+		var grupo = botao.closest('[data-perfis-grupo]');
+		grupo.querySelectorAll('[data-perfis-modulo]:not([hidden]) [data-perfis-permissao]').forEach(function(campo){
+			campo.checked = botao.classList.contains('selectAll');
+		});
+	});
 });

@@ -35876,6 +35876,33 @@
     {
         "language": "pt-br",
         "modulo": "usuarios-perfis",
+        "id": "module-filter-label",
+        "valor": "Buscar grupo ou módulo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios-perfis",
+        "id": "module-filter-clear",
+        "valor": "Limpar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios-perfis",
+        "id": "module-filter-empty",
+        "valor": "Nenhum módulo corresponde à busca.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios-perfis",
         "id": "module-select-all",
         "valor": "Selecionar Todos",
         "tipo": "string",
@@ -36031,6 +36058,33 @@
         "modulo": "usuarios-perfis",
         "id": "modules-name",
         "valor": "Modules",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios-perfis",
+        "id": "module-filter-label",
+        "valor": "Search for a group or module",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios-perfis",
+        "id": "module-filter-clear",
+        "valor": "Clear",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios-perfis",
+        "id": "module-filter-empty",
+        "valor": "No modules match your search.",
         "tipo": "string",
         "grupo": null,
         "descricao": null

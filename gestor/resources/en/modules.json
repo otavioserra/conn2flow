@@ -1,6 +1,6 @@
 [
     {
-        "modulo_grupo_id": "administracao-gestor",
+        "modulo_grupo_id": "publicacao-midia",
         "nome": "Admin Files",
         "id": "admin-arquivos",
         "titulo": "Files",
@@ -70,7 +70,7 @@
         "status": "A"
     },
     {
-        "modulo_grupo_id": "administracao-sistema",
+        "modulo_grupo_id": "administracao-comunicacao",
         "nome": "Admin Comunicação",
         "id": "admin-comunicacao",
         "titulo": "Communication",
@@ -280,7 +280,7 @@
         "status": "A"
     },
     {
-        "modulo_grupo_id": "administracao-gestor",
+        "modulo_grupo_id": "publicacao-midia",
         "nome": "Image Galleries",
         "id": "galleries",
         "titulo": "Image Galleries",
@@ -294,7 +294,7 @@
         "status": "A"
     },
     {
-        "modulo_grupo_id": "administracao-gestor",
+        "modulo_grupo_id": "administracao-comunicacao",
         "nome": "Cookie Consent",
         "id": "cookie-consent",
         "titulo": "Cookie Consent",
@@ -420,7 +420,7 @@
         "status": "A"
     },
     {
-        "modulo_grupo_id": "administracao-gestor",
+        "modulo_grupo_id": "publicacao-midia",
         "nome": "Publisher Definitions",
         "id": "publisher",
         "titulo": "Publisher Definitions",
@@ -434,7 +434,7 @@
         "status": "A"
     },
     {
-        "modulo_grupo_id": "administracao-gestor",
+        "modulo_grupo_id": "publicacao-midia",
         "nome": "Publisher Highlights",
         "id": "publisher-highlights",
         "titulo": "Publisher Highlights",
@@ -448,7 +448,7 @@
         "status": "A"
     },
     {
-        "modulo_grupo_id": "administracao-gestor",
+        "modulo_grupo_id": "publicacao-midia",
         "nome": "Publisher Index",
         "id": "publisher-index",
         "titulo": "Publisher Index",
@@ -476,7 +476,7 @@
         "status": "A"
     },
     {
-        "modulo_grupo_id": "administracao-gestor",
+        "modulo_grupo_id": "publicacao-midia",
         "nome": "Publisher Pages",
         "id": "publisher-pages",
         "titulo": "Publisher Pages",

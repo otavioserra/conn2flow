@@ -230,8 +230,14 @@ function modulo_distribuido_exige_contexto_central($modulo): bool {
 
 function modulo_distribuido_permitido_acesso_direto_central($modulo, $perfil): bool {
     if (!modulo_distribuido_exige_contexto_central($modulo)) return true;
+    if ($perfil === 'administradores') return true;
+    if (!is_string($perfil) || $perfil === '') return false;
+
     $perfis = modulo_distribuido_config_get('modulo-distribuido.central_direct_profiles', ['administradores']);
-    return $perfil === 'administradores' || (is_string($perfil) && $perfil !== '' && in_array($perfil, (array)$perfis, true));
+    $padrao = in_array($perfil, (array)$perfis, true);
+    require_once __DIR__ . '/hooks.php';
+    $permitido = hook_apply_filters('modulo-distribuido', 'acesso-direto.permitido', $padrao, strtolower($modulo), $perfil);
+    return is_bool($permitido) ? $permitido : $padrao;
 }
 
 function modulo_distribuido_contexto_ativo($modulo): bool {

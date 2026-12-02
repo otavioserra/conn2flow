@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.5",
+    "versao": "1.0.6",
     "bibliotecas": [
         "interface",
         "html",
@@ -85,12 +85,12 @@
                 {
                     "name": "Usuários Perfis - Adicionar",
                     "id": "usuarios-perfis-adicionar",
-                    "version": "1.16",
+                    "version": "1.17",
                     "checksum": {
-                        "html": "569a23523168c35fd66f1ad2462a0eec",
+                        "html": "8c5f1f38dc19c03be1d95c96013f39ee",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "569a23523168c35fd66f1ad2462a0eec"
+                        "combined": "8c5f1f38dc19c03be1d95c96013f39ee"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "usuarios-perfis/adicionar/",
@@ -139,12 +139,12 @@
                 {
                     "name": "Usuários Perfis - Editar",
                     "id": "usuarios-perfis-editar",
-                    "version": "1.16",
+                    "version": "1.17",
                     "checksum": {
-                        "html": "9897401a4885f6dcf2895ff9880ef8cc",
+                        "html": "b6a17f292d7a829115cc26d459bd5e4f",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "9897401a4885f6dcf2895ff9880ef8cc"
+                        "combined": "b6a17f292d7a829115cc26d459bd5e4f"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "usuarios-perfis/editar/",
@@ -278,6 +278,21 @@
                     "type": "string"
                 },
                 {
+                    "id": "module-filter-label",
+                    "value": "Buscar grupo ou módulo",
+                    "type": "string"
+                },
+                {
+                    "id": "module-filter-clear",
+                    "value": "Limpar",
+                    "type": "string"
+                },
+                {
+                    "id": "module-filter-empty",
+                    "value": "Nenhum módulo corresponde à busca.",
+                    "type": "string"
+                },
+                {
                     "id": "module-select-all",
                     "value": "Selecionar Todos",
                     "type": "string"
@@ -370,12 +385,12 @@
                 {
                     "name": "User Profiles - Add",
                     "id": "usuarios-perfis-adicionar",
-                    "version": "1.16",
+                    "version": "1.17",
                     "checksum": {
-                        "html": "569a23523168c35fd66f1ad2462a0eec",
+                        "html": "8c5f1f38dc19c03be1d95c96013f39ee",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "569a23523168c35fd66f1ad2462a0eec"
+                        "combined": "8c5f1f38dc19c03be1d95c96013f39ee"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "usuarios-perfis/adicionar/",
@@ -424,12 +439,12 @@
                 {
                     "name": "User Profiles - Edit",
                     "id": "usuarios-perfis-editar",
-                    "version": "1.16",
+                    "version": "1.17",
                     "checksum": {
-                        "html": "9897401a4885f6dcf2895ff9880ef8cc",
+                        "html": "b6a17f292d7a829115cc26d459bd5e4f",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "9897401a4885f6dcf2895ff9880ef8cc"
+                        "combined": "b6a17f292d7a829115cc26d459bd5e4f"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "usuarios-perfis/editar/",
@@ -563,6 +578,21 @@
                     "type": "string"
                 },
                 {
+                    "id": "module-filter-label",
+                    "value": "Search for a group or module",
+                    "type": "string"
+                },
+                {
+                    "id": "module-filter-clear",
+                    "value": "Clear",
+                    "type": "string"
+                },
+                {
+                    "id": "module-filter-empty",
+                    "value": "No modules match your search.",
+                    "type": "string"
+                },
+                {
                     "id": "module-select-all",
                     "value": "Select All",
                     "type": "string"
@@ -595,5 +625,5 @@
             ]
         }
     },
-    "asset_version": "6269b3481f059270"
+    "asset_version": "fba8159158e551b2"
 }

@@ -16,8 +16,18 @@ $db = new PDO('sqlite::memory:');
 $db->exec('CREATE TABLE usuarios_perfis_modulos (perfil TEXT, modulo TEXT)');
 $db->exec('CREATE TABLE usuarios_perfis_modulos_operacoes (perfil TEXT, operacao TEXT)');
 $_GESTOR = ['linguagem-codigo' => 'pt-br', 'modulo' => 'usuarios-perfis', 'opcao' => 'adicionar', 'adicionar-banco' => true];
+$edicao = ($argv[3] ?? '') === 'editar';
+if ($edicao) {
+    $_GESTOR['opcao'] = 'editar';
+    $_GESTOR['atualizar-banco'] = true;
+    $_GESTOR['modulo-registro-id'] = 'operadores';
+    $db->exec("INSERT INTO usuarios_perfis_modulos VALUES ('operadores', 'fisico'), ('operadores', 'virtual')");
+    $db->exec("INSERT INTO usuarios_perfis_modulos_operacoes VALUES ('operadores', 'virtual:editar')");
+}
 $_REQUEST = ['nome' => 'operadores', 'padrao' => '', 'modulo-1' => 'virtual', 'modulo-2' => 'fisico', 'modulo-3' => 'forjado',
     'operacao-1' => 'virtual:editar', 'operacao-2' => 'forjada'];
+$_POST = $_REQUEST + ['opcoes_extras' => ['virtual' => 'central', 'forjado' => 'central']];
+$eventosExtras = [];
 function gestor_incluir_biblioteca($id) {}
 function gestor_usuario() { return []; }
 function gestor_variaveis($opcoes) { return ''; }
@@ -28,7 +38,17 @@ function banco_update_campo(...$args) {}
 function banco_update_executar(...$args) {}
 function banco_campos_virgulas($campos) { return implode(',', $campos); }
 function banco_select($opcoes) { return []; }
-function banco_select_name($campos, $tabela, $filtro) { return $tabela === 'modulos' ? [['id' => 'fisico']] : []; }
+function banco_select_name($campos, $tabela, $filtro) {
+    global $db;
+    return match ($tabela) {
+        'modulos' => [['id' => 'fisico']],
+        'usuarios_perfis_modulos', 'usuarios_perfis_modulos_operacoes' => $db->query("SELECT * FROM $tabela")->fetchAll(PDO::FETCH_ASSOC),
+        default => [],
+    };
+}
+function banco_select_campos_antes_iniciar(...$args) { return true; }
+function banco_select_campos_antes($campo) { return $campo === 'nome' ? 'operadores' : null; }
+function banco_select_editar(...$args) { return []; }
 function gestor_sessao_variavel($chave) { return 4; }
 function banco_insert_name_campo($chave, $valor) { $GLOBALS['campos'][] = [$chave, $valor]; }
 function banco_insert_name_campos() { $campos = $GLOBALS['campos']; $GLOBALS['campos'] = []; return $campos; }
@@ -37,9 +57,9 @@ function banco_insert_name($dados, $tabela) {
     $GLOBALS['db']->prepare("INSERT INTO $tabela VALUES (?, ?)")->execute(array_column($dados, 1));
 }
 function gestor_redirecionar($url) {
-    global $db;
+    global $db, $eventosExtras;
     echo json_encode([$db->query('SELECT * FROM usuarios_perfis_modulos ORDER BY modulo')->fetchAll(PDO::FETCH_NUM),
-        $db->query('SELECT * FROM usuarios_perfis_modulos_operacoes')->fetchAll(PDO::FETCH_NUM)]);
+        $db->query('SELECT * FROM usuarios_perfis_modulos_operacoes')->fetchAll(PDO::FETCH_NUM), $eventosExtras]);
     exit;
 }
 if ($argv[2] === 'hooks') {
@@ -53,12 +73,27 @@ if ($argv[2] === 'hooks') {
         $loaded['usuarios-perfis'][$evento] = true;
         $loaded['*'][$evento] = true;
         $filters['usuarios-perfis'][$evento][] = ['callback' => static function ($linhas, $contexto) use ($linha) {
-            if ($contexto['acao'] !== 'adicionar' || $contexto['linguagem'] !== 'pt-br') return $linhas;
+            if ($contexto['linguagem'] !== 'pt-br') return $linhas;
             return [...$linhas, $linha];
         }, 'prioridade' => 10];
     }
     (new ReflectionProperty(HookManager::class, 'loaded'))->setValue($manager, $loaded);
+    $filters['usuarios-perfis']['modulo.opcoes-extra.render'][] = [
+        'callback' => static fn ($html, $perfil, $modulo, $acao) => $modulo === 'virtual'
+            ? $html . '<input name="opcoes_extras[virtual]" value="' . ($perfil ?? $acao) . '">'
+            : $html,
+        'prioridade' => 10,
+    ];
     (new ReflectionProperty(HookManager::class, 'filters'))->setValue($manager, $filters);
+    (new ReflectionProperty(HookManager::class, 'actions'))->setValue($manager, [
+        'usuarios-perfis' => ['modulo.opcoes-extra.salvar' => [[
+            'callback' => static function ($perfil, $modulo, $post) use (&$eventosExtras, $db) {
+                $eventosExtras[] = [$perfil, $modulo, $post['opcoes_extras'][$modulo] ?? null,
+                    (int)$db->query('SELECT COUNT(*) FROM usuarios_perfis_modulos')->fetchColumn()];
+            },
+            'prioridade' => 10,
+        ]]],
+    ]);
 }
 // The regular controller dispatch ends in a redirect. Call its add handler with the test session.
 $arquivo = file_get_contents($gestor . '/modulos/usuarios-perfis/usuarios-perfis.php');
@@ -68,17 +103,26 @@ if ($argv[2] === 'hooks') {
     foreach (['grupos.listar' => 'externos', 'modulos.listar' => 'virtual', 'operacoes.listar' => 'virtual:editar'] as $evento => $id) {
         if (array_column(usuarios_perfis_filtrar_catalogo($evento, [], 'adicionar'), 'id') !== [$id]) exit(2);
     }
+    if (usuarios_perfis_opcoes_extra_render(null, 'virtual', 'adicionar') !== '<input name="opcoes_extras[virtual]" value="adicionar">') exit(3);
+    if (usuarios_perfis_opcoes_extra_render('operadores', 'virtual', 'editar') !== '<input name="opcoes_extras[virtual]" value="operadores">') exit(4);
+    if (usuarios_perfis_opcoes_extra_render('operadores', 'fisico', 'editar') !== '') exit(5);
+} elseif (usuarios_perfis_opcoes_extra_render(null, 'virtual', 'adicionar') !== '') {
+    exit(6);
 }
-usuarios_perfis_adicionar();
+if ($edicao) usuarios_perfis_editar();
+else usuarios_perfis_adicionar();
 PHP;
         try {
             file_put_contents($script, $programa);
             $comando = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($script) . ' ' . escapeshellarg(CONN2FLOW_GESTOR_ROOT);
             $semHooks = shell_exec($comando . ' sem-hooks 2>&1');
             $comHooks = shell_exec($comando . ' hooks 2>&1');
-            self::assertSame([[['operadores', 'fisico']], []], json_decode((string)$semHooks, true), (string)$semHooks);
-            self::assertSame([[['operadores', 'fisico'], ['operadores', 'virtual']], [['operadores', 'virtual:editar']]],
+            $edicao = shell_exec($comando . ' hooks editar 2>&1');
+            self::assertSame([[['operadores', 'fisico']], [], []], json_decode((string)$semHooks, true), (string)$semHooks);
+            self::assertSame([[['operadores', 'fisico'], ['operadores', 'virtual']], [['operadores', 'virtual:editar']],
+                [['operadores', 'fisico', null, 2], ['operadores', 'virtual', 'central', 2]]],
                 json_decode((string)$comHooks, true), (string)$comHooks);
+            self::assertSame(json_decode((string)$comHooks, true), json_decode((string)$edicao, true), (string)$edicao);
         } finally {
             unlink($script);
         }

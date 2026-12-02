@@ -1,6 +1,7 @@
 # Current Human Request
 
 - **Intakes Ativos / Planejados**:
+  - [req-320.md](req-320.md) (BATCH-329 `implemented-pending-review`, 2026-12-02, Core — Dupla / Autônomo Monitorado): Taxonomia bilíngue de módulos, filtro com preservação do POST, três hooks e correção do select em modais. [Evidências](../implementation/BATCH-329.md)
   - [req-319.md](req-319.md) (BATCH-328 `implemented-pending-review`, 2026-12-01, Core — Dupla / Autônomo Monitorado; fatia de Core da Site `REQ-172`): nomes dos grupos do menu na conta assinada do canal distribuído. [Evidências e notas para o release](../implementation/BATCH-328.md)
   - [req-318.md](req-318.md) (BATCH-327 `implemented-pending-review`, 2026-12-01, Core — Dupla / Autônomo Monitorado): Login e 2FA sem cabeçalho nem rodapé público no iframe, padding e largura iguais aos do painel, fechamento da Topbar e latência auditada no Lab. [Evidências](../implementation/BATCH-327.md)
   - [req-317.md](req-317.md) (BATCH-326 `implemented-pending-review`, **P0 Segurança**, 2026-12-01, Core — Dupla / Autônomo Monitorado): Central bloqueia acesso direto de perfis clientes aos módulos distribuídos. PHPUnit e Lab autenticado validaram o bloqueio, as exceções e a listagem no iframe do cliente. [Evidências](../implementation/BATCH-326.md)

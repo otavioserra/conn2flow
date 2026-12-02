@@ -1,38 +1,38 @@
 [
     {
-        "nome": "AI Assistants Administration",
+        "nome": "Artificial Intelligence",
         "id": "administracao-assistentes-ia",
         "host": null,
         "status": "A",
-        "ordemMenu": null
+        "ordemMenu": 60
     },
     {
-        "nome": "Communication Administration",
+        "nome": "Forms and Interaction",
         "id": "administracao-comunicacao",
         "host": null,
         "status": "A",
-        "ordemMenu": null
+        "ordemMenu": 40
     },
     {
-        "nome": "Manager Administration",
+        "nome": "Content and Pages",
         "id": "administracao-gestor",
         "host": null,
         "status": "A",
-        "ordemMenu": null
+        "ordemMenu": 20
     },
     {
-        "nome": "System Administration",
+        "nome": "System and Infrastructure",
         "id": "administracao-sistema",
         "host": null,
         "status": "A",
-        "ordemMenu": null
+        "ordemMenu": 70
     },
     {
-        "nome": "Users Administration",
+        "nome": "Users and Permissions",
         "id": "administracao-usuarios",
         "host": null,
         "status": "A",
-        "ordemMenu": null
+        "ordemMenu": 50
     },
     {
         "nome": "Libraries",
@@ -42,10 +42,17 @@
         "ordemMenu": null
     },
     {
-        "nome": "General",
+        "nome": "Workspace",
         "id": "geral",
         "host": null,
         "status": "A",
-        "ordemMenu": null
+        "ordemMenu": 10
+    },
+    {
+        "nome": "Publishing and Media",
+        "id": "publicacao-midia",
+        "host": null,
+        "status": "A",
+        "ordemMenu": 30
     }
 ]

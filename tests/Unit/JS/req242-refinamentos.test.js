@@ -33,7 +33,7 @@ describe('select em container que recorta (req-242)', () => {
     const c = controles();
     document.body.innerHTML = '<div style="overflow-x:auto"><table><tbody><tr><td><select><option value="a">Alfa</option><option value="b">Beta</option></select></td></tr></tbody></table></div>';
     const s = c.select(document.querySelector('select'));
-    const raiz = document.querySelector('.c2fc-select');
+    const raiz = document.querySelector('.c2fc-select-gatilho');
     raiz.getBoundingClientRect = () => ({ left: 40, top: 100, bottom: 138, right: 240, width: 200, height: 38 });
     document.querySelector('.c2fc-select-gatilho').click();
     const painel = document.querySelector('.c2fc-select-painel');
@@ -49,14 +49,14 @@ describe('select em container que recorta (req-242)', () => {
     expect(painel.classList.contains('c2fc-oculto')).toBe(true);
     raiz.getBoundingClientRect = () => ({ left: 40, top: 10, bottom: 48, right: 240, width: 200, height: 38 });
     window.dispatchEvent(new Event('scroll'));
-    expect(painel.style.top).toBe('102px');
+    expect(painel.style.top).toBe('');
   });
 
   it('sem espaço embaixo o painel flutuante abre para cima', () => {
     const c = controles();
     document.body.innerHTML = '<div style="overflow:hidden"><select><option value="a">Alfa</option></select></div>';
     c.select(document.querySelector('select'));
-    const raiz = document.querySelector('.c2fc-select');
+    const raiz = document.querySelector('.c2fc-select-gatilho');
     const altura = window.innerHeight;
     raiz.getBoundingClientRect = () => ({ left: 0, top: altura - 60, bottom: altura - 22, right: 200, width: 200, height: 38 });
     document.querySelector('.c2fc-select-gatilho').click();

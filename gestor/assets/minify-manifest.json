@@ -70,9 +70,9 @@
         "minificado": 2594
     },
     "gestor/assets/interface/controles.js": {
-        "sha1": "a8aefeb5ef468a662e02e8d54d02c30dacb3cf5b",
-        "origem": 98110,
-        "minificado": 49985
+        "sha1": "fde49608ce2ad03f2c0fe54e3507a7facf09b4e5",
+        "origem": 99560,
+        "minificado": 50964
     },
     "gestor/assets/interface/editor-texto.js": {
         "sha1": "3a4a2787e357221082a3ec7566bc939804c7a12c",
@@ -365,9 +365,9 @@
         "minificado": 13294
     },
     "gestor/modulos/usuarios-perfis/usuarios-perfis.js": {
-        "sha1": "91d33da28fac0b466c05e85e57f5d0379f095872",
-        "origem": 3881,
-        "minificado": 2148
+        "sha1": "d36c1714313824e1808d47b3f1ace6677c041cfc",
+        "origem": 5030,
+        "minificado": 2829
     },
     "gestor/modulos/usuarios/usuarios.js": {
         "sha1": "2f99065fbfeb7a65a06a61d6a6986ad078ba8cb5",

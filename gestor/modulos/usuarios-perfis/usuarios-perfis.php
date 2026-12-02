@@ -15,6 +15,23 @@ function usuarios_perfis_filtrar_catalogo($evento, $linhas, $acao, $perfil = nul
 	]);
 }
 
+/** Filtro de HTML de extensão dentro do formulário. Listeners escapam seus próprios dados. */
+function usuarios_perfis_opcoes_extra_render($perfil, $modulo, $acao): string {
+	gestor_incluir_biblioteca('hooks');
+	$html = hook_apply_filters('usuarios-perfis', 'modulo.opcoes-extra.render', '', $perfil, $modulo, $acao);
+	return is_string($html) ? $html : '';
+}
+
+/** O catálogo já passou por modulos.validar-gravacao; o POST contém dados brutos. */
+function usuarios_perfis_opcoes_extra_salvar($perfil, array $modulos, array $post): void {
+	gestor_incluir_biblioteca('hooks');
+	if (!hook_has_actions('usuarios-perfis', 'modulo.opcoes-extra.salvar')) return;
+
+	foreach (array_unique(array_column($modulos, 'id')) as $modulo) {
+		hook_do_action('usuarios-perfis', 'modulo.opcoes-extra.salvar', $perfil, $modulo, $post);
+	}
+}
+
 function usuarios_perfis_pagina_inicial($caminho){
 	global $_GESTOR;
 	if(!is_scalar($caminho)) return null;
@@ -286,6 +303,7 @@ function usuarios_perfis_adicionar(){
 		}
 		
 		usuarios_perfis_equipe_modulo($id,($_REQUEST['sub_users_active'] ?? '') === 'on' && usuarios_perfis_max_sub_users($_REQUEST['max_sub_users'] ?? 0) !== 0);
+		usuarios_perfis_opcoes_extra_salvar($id, $modulos, $_POST);
 		
 		// ===== Redirecionar
 		
@@ -327,7 +345,7 @@ function usuarios_perfis_adicionar(){
 		"WHERE status='A'"
 		." AND id!='bibliotecas'"
 		." AND language='".$_GESTOR['linguagem-codigo']."'"
-		." ORDER BY nome ASC"
+		." ORDER BY CASE WHEN ordemMenu IS NULL THEN 1 ELSE 0 END, ordemMenu ASC, nome ASC"
 	);
     
 	$modulos = banco_select_name
@@ -420,6 +438,7 @@ function usuarios_perfis_adicionar(){
 						$cel_aux_2 = modelo_var_troca($cel_aux_2,"#id#",$m['id']);
 						$cel_aux_2 = modelo_var_troca($cel_aux_2,"#num#",$count);
 						$cel_aux_2 = modelo_var_troca($cel_aux_2,"#checked#",'');
+						$cel_aux_2 = modelo_var_troca($cel_aux_2,'<!-- modulo-opcoes-extra -->',usuarios_perfis_opcoes_extra_render(null, $m['id'], 'adicionar'));
 						
 						$cel_aux = modelo_var_in($cel_aux,'<!-- '.$cel_nome_2.' -->',$cel_aux_2);
 						
@@ -1101,6 +1120,7 @@ function usuarios_perfis_editar(){
 		
 		// ===== Reler URL.
 		
+		usuarios_perfis_opcoes_extra_salvar($id_novo ?? $id, $modulos, $_POST);
 		gestor_redirecionar($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.(isset($id_novo) ? $id_novo : $id));
 	}
 	
@@ -1167,7 +1187,7 @@ function usuarios_perfis_editar(){
 					"WHERE status='A'"
 					." AND id!='bibliotecas'"
 					." AND language='".$_GESTOR['linguagem-codigo']."'"
-					." ORDER BY nome ASC"
+					." ORDER BY CASE WHEN ordemMenu IS NULL THEN 1 ELSE 0 END, ordemMenu ASC, nome ASC"
 				);
         
 				$modulos = banco_select_name
@@ -1304,6 +1324,7 @@ function usuarios_perfis_editar(){
 							}
 							
 							$cel_aux_2 = modelo_var_troca($cel_aux_2,"#checked#",$checked);
+							$cel_aux_2 = modelo_var_troca($cel_aux_2,'<!-- modulo-opcoes-extra -->',usuarios_perfis_opcoes_extra_render($id, $m['id'], 'editar'));
 							
 							$cel_aux = modelo_var_in($cel_aux,'<!-- '.$cel_nome_2.' -->',$cel_aux_2);
 							

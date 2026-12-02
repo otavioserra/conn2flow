@@ -51,6 +51,8 @@
 | BATCH-325 | REQ-316 — Hooks de perfis e escopo delegado no iframe distribuído | Hooks genéricos no editor de perfis, interseção do plano com RBAC local e operações assinadas por instalação. | [source](<BATCH-325.md>) | implemented-pending-review |
 | BATCH-326 | REQ-317 — Isolamento do acesso direto a módulos distribuídos no Central | O Central bloqueia acesso direto de perfis de clientes aos módulos distribuídos e limita o iframe à instalação e ao módulo do contexto. | [source](<BATCH-326.md>) | implemented-pending-review |
 | BATCH-327 | REQ-318 — Refinamentos de UX do iframe distribuído | Login e 2FA no iframe, margens iguais às do painel, fechamento da Topbar e auditoria de latência no Lab. | [source](<BATCH-327.md>) | implemented-pending-review |
+| BATCH-328 | REQ-319 — Nomes dos grupos do menu na conta assinada | O provedor de conta do Central informa os nomes dos grupos do menu, e o cliente os recebe na resposta assinada. | [source](<BATCH-328.md>) | implemented-pending-review |
+| BATCH-329 | REQ-320 — Grupos de módulos, perfis e select em modais | Taxonomia bilíngue do Core, filtro e hooks em perfis e ajuste do select em modais com scroll e transformações. | [source](<BATCH-329.md>) | implemented-pending-review |
 | RELATORIO-REQ-297 | REQ-297: relatório ao Arquiteto-Chefe | A REQ-297 cresceu para módulo Equipe, perfis por conta, dados por organização e autoria clínica no Photon. | [source](<RELATORIO-REQ-297-ARQUITETO.md>) | ready-for-review |
 
 ## Directories

@@ -575,12 +575,24 @@
             this.painel.classList.remove('c2fc-oculto');
             this.raiz.classList.add('c2fc-select-aberto');
             this.gatilho.setAttribute('aria-expanded', 'true');
+            if (this._precisaFlutuar()) {
+                this.painel.classList.add('c2fc-flutuante');
+                if (typeof this.painel.showPopover === 'function') {
+                    this.painel.setAttribute('popover', 'manual');
+                    this.painel.showPopover();
+                }
+            }
             this._posicionar();
-            if (this._recortado()) {
-                var self = this;
-                this._reposicionar = function (ev) { if (!ev || !ev.target || !self.painel.contains(ev.target)) self._posicionar(); };
-                global.addEventListener('scroll', this._reposicionar, true);
-                global.addEventListener('resize', this._reposicionar);
+            var self = this;
+            this._reposicionar = function (ev) {
+                if (!ev.target || !ev.target.nodeType || !self.painel.contains(ev.target)) self._posicionar();
+            };
+            global.addEventListener('scroll', this._reposicionar, true);
+            global.addEventListener('resize', this._reposicionar);
+            this._dialogo = this.raiz.closest('dialog[open]');
+            if (this._dialogo) {
+                this._aoFecharDialogo = function () { self.fechar(false); };
+                this._dialogo.addEventListener('close', this._aoFecharDialogo, { once: true });
             }
             if (this.busca) { this.busca.value = ''; this.busca.focus({ preventScroll: true }); }
             // BL-048: reabrir mostra de novo a lista inicial, não o resultado da última busca remota.
@@ -589,12 +601,17 @@
             return this;
         },
 
-        // Algum ancestral recorta o que sai dele (tabela com rolagem, cartão com overflow)? Aí o painel
-        // absoluto seria cortado e o container ganharia barra de rolagem.
-        _recortado: function () {
-            for (var no = this.raiz.parentElement; no && no !== document.body && no !== document.documentElement; no = no.parentElement) {
+        // A top layer libera o painel do recorte e dos containing blocks de ancestrais transformados,
+        // mantendo o DOM dentro do controle e do dialog para foco, teclado e eventos.
+        _precisaFlutuar: function () {
+            for (var no = this.raiz.parentElement; no; no = no.parentElement) {
+                if (no.matches('dialog, .modal')) return true;
                 var estilo = global.getComputedStyle(no);
                 if (/(auto|scroll|hidden|clip)/.test(estilo.overflow + ' ' + estilo.overflowX + ' ' + estilo.overflowY)) return true;
+                if (['transform', 'translate', 'rotate', 'scale', 'filter', 'backdropFilter', 'perspective'].some(function (prop) {
+                    return estilo[prop] && estilo[prop] !== 'none';
+                })) return true;
+                if (/(layout|paint|strict|content)/.test(estilo.contain) || /(transform|translate|rotate|scale|filter|perspective|contain)/.test(estilo.willChange)) return true;
             }
             return false;
         },
@@ -602,13 +619,11 @@
         // Abre para cima quando falta espaço embaixo. Dentro de ancestral que recorta, o painel passa a
         // `position: fixed` na medida do gatilho e acompanha a rolagem enquanto estiver aberto.
         _posicionar: function () {
-            var caixa = this.raiz.getBoundingClientRect();
+            var caixa = this.gatilho.getBoundingClientRect();
             var acima = caixa.bottom + 300 > global.innerHeight && caixa.top > 300;
-            var flutua = this._recortado();
             var estilo = this.painel.style;
             this.painel.classList.toggle('c2fc-acima', acima);
-            this.painel.classList.toggle('c2fc-flutuante', flutua);
-            if (!flutua) { estilo.left = estilo.top = estilo.bottom = estilo.width = ''; return; }
+            if (!this.painel.classList.contains('c2fc-flutuante')) return;
             estilo.left = Math.round(caixa.left) + 'px';
             estilo.width = Math.round(caixa.width) + 'px';
             estilo.top = acima ? 'auto' : Math.round(caixa.bottom + 4) + 'px';
@@ -617,6 +632,12 @@
 
         fechar: function (focar) {
             if (this.painel.classList.contains('c2fc-oculto')) return this;
+            if (this.painel.hasAttribute('popover')) {
+                this.painel.hidePopover();
+                this.painel.removeAttribute('popover');
+            }
+            this.painel.classList.remove('c2fc-flutuante', 'c2fc-acima');
+            this.painel.style.left = this.painel.style.top = this.painel.style.bottom = this.painel.style.width = '';
             this.painel.classList.add('c2fc-oculto');
             this.raiz.classList.remove('c2fc-select-aberto');
             this.gatilho.setAttribute('aria-expanded', 'false');
@@ -624,6 +645,10 @@
                 global.removeEventListener('scroll', this._reposicionar, true);
                 global.removeEventListener('resize', this._reposicionar);
                 this._reposicionar = null;
+            }
+            if (this._dialogo) {
+                this._dialogo.removeEventListener('close', this._aoFecharDialogo);
+                this._dialogo = this._aoFecharDialogo = null;
             }
             if (focar === true) this.gatilho.focus();
             return this;

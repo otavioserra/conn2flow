@@ -1,5 +1,17 @@
 # Validation Checklist
 
+## BATCH-329 — REQ-320
+
+- [x] CA-1. Catálogos PT-BR e EN compilados, com paridade de vínculos, 16 remanejamentos e preservação dos IDs de todos os módulos e grupos preexistentes.
+- [x] CA-2. Chromium verificou inclusão e edição nos dois idiomas, busca por grupo e módulo, limpeza, estado vazio e permissões ocultas serializadas no POST.
+- [x] CA-3. PHPUnit focado 7/7, com renderização de extras, ação de salvamento em inclusão e edição, política de acesso direto e comportamento padrão sem listeners.
+- [x] CA-4. Vitest e Chromium verificaram o posicionamento. A distância ficou entre 3,72 e 4,00 px na abertura e depois de scroll e resize em página, `dialog` e modal legado.
+- [x] CA-5. PHPUnit em dois processos (2.154 + 28 casos, seis skips), Vitest 750/750 e Chromium 7/7. Commit seletivo na branch da REQ-320 e evidências no lote.
+- [ ] Validação autenticada no Lab em janela coordenada com a Site REQ-173.
+- [ ] Revisão do Macro-Arquiteto e homologação humana.
+
+[Relatório do lote](../implementation/BATCH-329.md)
+
 ## BATCH-328 — REQ-319
 
 - [x] CA-1. Formato e assinatura inválidos cobertos por PHPUnit.

@@ -54,6 +54,8 @@
 | REQ-316 | REQ-316 — Core Open Source: Hooks Genéricos em `usuarios-perfis` (Módulos/Operações Externos) + Suporte a Escopo Delegado e Fallback de Sessão no Protocolo `modulo-distribuido` | O Core (`conn2flow`) **não** deve conter lógica comercial específica do `conn2flow-site` (como o módulo "Painel de Co... | [source](<req-316.md>) | ready-for-intake` (aprovada pelo Engenheiro Chefe Humano em 2026-12-01 — **pode rodar em paralelo com a REQ-169 do `conn2flow-site`**) |
 | REQ-317 | REQ-317 (P0 Segurança — Bloqueador de Produção) — Isolamento de Acesso Direto no Central para Módulos Distribuídos (Impedir Cliente `cloud-*` de Acessar Dados da Própria Conn2Flow Fora do Iframe) | No Central (`conn2flow.local`), ao liberar os módulos distribuídos (`orders`, `products`, `subscriptions`, `gateways-... | [source](<req-317.md>) | ready-for-intake` (**PRIORIDADE P0 — bloqueia ida a produção de perfis de clientes com módulos distribuídos**) |
 | REQ-318 | Refinamentos de UX do iframe distribuído | Login e 2FA sem cabeçalho nem rodapé no iframe, alinhamento com o painel, fechamento da Topbar e medição de latência. | [source](<req-318.md>) | implemented-pending-review |
+| REQ-319 | REQ-319 — Core: nomes dos grupos do menu na conta assinada do canal distribuído | O provedor de conta do projeto já pode informar o nome atual dos grupos do menu, mas a Core descartava a chave `grupo... | [source](<req-319.md>) | implemented-pending-review` (2026-12-01) |
+| REQ-320 | Core — Grupos de módulos, filtro e hooks em perfis e select em modais | Reorganização bilíngue de grupos, filtro e extensões em perfis e correção do select em modais. | [source](<req-320.md>) | implemented-pending-review |
 
 ## Directories
 

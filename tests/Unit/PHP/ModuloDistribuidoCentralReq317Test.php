@@ -4,12 +4,14 @@ declare(strict_types=1);
 use PHPUnit\Framework\TestCase;
 
 require_once CONN2FLOW_GESTOR_ROOT . '/bibliotecas/modulo-distribuido.php';
+require_once CONN2FLOW_GESTOR_ROOT . '/bibliotecas/hooks.php';
 
 final class ModuloDistribuidoCentralReq317Test extends TestCase
 {
     private array $gestorAntes;
     private array $configAntes;
     private string $raiz;
+    private ?HookManager $hooksAnteriores;
     private const RESTRITOS = ['orders', 'products', 'subscriptions', 'gateways-pagamentos'];
 
     protected function setUp(): void
@@ -27,6 +29,13 @@ final class ModuloDistribuidoCentralReq317Test extends TestCase
         $_GESTOR['ROOT_PATH'] = $this->raiz . '/';
         unset($_GESTOR['distributed-context']);
         $_CONFIG['modulo-distribuido'] = ['role' => 'central'];
+        $instance = new ReflectionProperty(HookManager::class, 'instance');
+        $this->hooksAnteriores = $instance->getValue();
+        $instance->setValue(null, null);
+        $evento = ['acesso-direto.permitido' => true];
+        (new ReflectionProperty(HookManager::class, 'loaded'))->setValue(
+            HookManager::getInstance(), ['modulo-distribuido' => $evento, '*' => $evento]
+        );
     }
 
     protected function tearDown(): void
@@ -34,6 +43,7 @@ final class ModuloDistribuidoCentralReq317Test extends TestCase
         global $_CONFIG, $_GESTOR;
         $_GESTOR = $this->gestorAntes;
         $_CONFIG = $this->configAntes;
+        (new ReflectionProperty(HookManager::class, 'instance'))->setValue(null, $this->hooksAnteriores);
         unlink($this->raiz . '/project/distributed-modules.json');
         rmdir($this->raiz . '/project');
         rmdir($this->raiz);
@@ -83,6 +93,36 @@ final class ModuloDistribuidoCentralReq317Test extends TestCase
         self::assertSame($ids, array_column($modulos, 'id'));
     }
 
+    public function testDirectAccessFilterCanChangeOnlyEligibleModuleAndProfilePairs(): void
+    {
+        global $_CONFIG;
+        $_CONFIG['modulo-distribuido']['central_direct_profiles'] = ['suporte'];
+        $chamadas = [];
+        $callback = static function (bool $padrao, string $modulo, string $perfil) use (&$chamadas) {
+            $chamadas[] = [$padrao, $modulo, $perfil];
+            return match ([$modulo, $perfil]) {
+                ['orders', 'cloud-pro'] => true,
+                ['orders', 'suporte'] => false,
+                default => 'invalid',
+            };
+        };
+        (new ReflectionProperty(HookManager::class, 'filters'))->setValue(HookManager::getInstance(), [
+            'modulo-distribuido' => ['acesso-direto.permitido' => [['callback' => $callback, 'prioridade' => 10]]],
+        ]);
+
+        self::assertTrue(modulo_distribuido_permitido_acesso_direto_central('ORDERS', 'cloud-pro'));
+        self::assertFalse(modulo_distribuido_permitido_acesso_direto_central('orders', 'suporte'));
+        self::assertFalse(modulo_distribuido_permitido_acesso_direto_central('products', 'cloud-pro'));
+        self::assertTrue(modulo_distribuido_permitido_acesso_direto_central('products', 'suporte'));
+        self::assertTrue(modulo_distribuido_permitido_acesso_direto_central('orders', 'administradores'));
+        self::assertFalse(modulo_distribuido_permitido_acesso_direto_central('orders', null));
+        self::assertTrue(modulo_distribuido_permitido_acesso_direto_central('marketplace', 'cloud-pro'));
+        self::assertSame([
+            [false, 'orders', 'cloud-pro'], [true, 'orders', 'suporte'],
+            [false, 'products', 'cloud-pro'], [true, 'products', 'suporte'],
+        ], $chamadas);
+    }
+
     public function testPageAndAjaxGuardStopsDispatchOutsideTheValidatedContext(): void
     {
         $fonte = file_get_contents(CONN2FLOW_GESTOR_ROOT . '/gestor.php');
@@ -95,6 +135,8 @@ final class ModuloDistribuidoCentralReq317Test extends TestCase
         $_CONFIG['modulo-distribuido'] = ['role' => 'central'];
         function gestor_usuario() { return ['perfil_slug' => $GLOBALS['argv'][4]]; }
         function gestor_permissao_token() { return true; }
+        function banco_escape_field($valor) { return $valor; }
+        function banco_select_name($campos, $tabela, $extra) { return []; }
         if ($argv[5] === 'iframe') $_GESTOR['distributed-context'] = ['app_id' => 'cliente', 'modulo' => 'orders', 'expires_at' => time() + 60];
         register_shutdown_function(static function () { echo ' CODE=' . (http_response_code() ?: 200); });
         gestor_roteador_central_autorizar($argv[6]);
@@ -149,6 +191,8 @@ final class ModuloDistribuidoCentralReq317Test extends TestCase
             if ($params['tabela'] === 'usuarios_perfis') return ['id' => 'cloud-pro'];
             throw new RuntimeException('Module dispatch should never run');
         }
+        function banco_escape_field($valor) { return $valor; }
+        function banco_select_name($campos, $tabela, $extra) { return []; }
         register_shutdown_function(static function () { echo '\nCODE=' . http_response_code(); });
         api_handle_modulo('products', 'list');
         PHP);
