@@ -1,5 +1,16 @@
 # Validation Checklist
 
+## BATCH-330 — REQ-321
+
+- [x] CA-1. Guias Google e Meta em PT-BR e EN nos dois hosts do Lab, a 1280 e 390 px. Links e área de transferência conferidos.
+- [x] CA-2. Origem local, proxy confiável, autoridade inválida e fallback CLI no PHPUnit. Na rota do túnel, a autorização e a sessão usaram a mesma URI. O callback consumiu o estado na troca com código inválido.
+- [x] CA-3. PHPUnit exercitou sucesso assinado, recusa e falhas transitórias. No Lab, contexto e access token expiraram e o iframe reabriu com novo ticket e tokens rotacionados. Com refresh inválido, o login abriu no iframe.
+- [x] CA-4. Chromium na rota Nova Conta com a Editbar real montada pelo teste. Medições de 34,5 px na base e 4,5 px após a correção, com 30 px de offset ativo. Vitest e os seis cenários geométricos locais passaram.
+- [x] CA-5. Publicação e verificação de hashes concluídas no Central e Distribuído. PHPUnit em dois processos, recorte direcionado no código final, Vitest e Playwright concluídos. Commits seletivos e evidências no lote.
+- [ ] Evidência de login com conta real no provedor e revisão do Macro-Arquiteto.
+
+[Relatório do lote](../implementation/BATCH-330.md)
+
 ## BATCH-329 — REQ-320
 
 - [x] CA-1. Catálogos PT-BR e EN compilados, com paridade de vínculos, 16 remanejamentos e preservação dos IDs de todos os módulos e grupos preexistentes.

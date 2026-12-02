@@ -1,0 +1,131 @@
+{
+  "select": [
+    {
+      "origin": "https://conn2flow-dev.conn2flow.com",
+      "width": 1280,
+      "baseline": false,
+      "fixture": true,
+      "toolbar": 30,
+      "offset": 30,
+      "gap": 4.5,
+      "dx": 0,
+      "dw": 0,
+      "popover": true,
+      "errors": []
+    },
+    {
+      "origin": "https://conn2flow-dev.conn2flow.com",
+      "width": 390,
+      "baseline": false,
+      "fixture": true,
+      "toolbar": 30,
+      "offset": 30,
+      "gap": 4.5,
+      "dx": 0,
+      "dw": 0,
+      "popover": true,
+      "errors": []
+    },
+    {
+      "origin": "https://conn2flow.local",
+      "width": 1280,
+      "baseline": false,
+      "fixture": true,
+      "toolbar": 30,
+      "offset": 30,
+      "gap": 4.5,
+      "dx": 0,
+      "dw": 0,
+      "popover": true,
+      "errors": []
+    },
+    {
+      "origin": "https://conn2flow.local",
+      "width": 390,
+      "baseline": false,
+      "fixture": true,
+      "toolbar": 30,
+      "offset": 30,
+      "gap": 4.5,
+      "dx": 0,
+      "dw": 0,
+      "popover": true,
+      "errors": []
+    }
+  ],
+  "guides": [
+    {
+      "origin": "https://conn2flow-dev.conn2flow.com",
+      "lang": "pt-br",
+      "width": 1280,
+      "copied": 3,
+      "providers": 2,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "origin": "https://conn2flow-dev.conn2flow.com",
+      "lang": "pt-br",
+      "width": 390,
+      "copied": 3,
+      "providers": 2,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "origin": "https://conn2flow-dev.conn2flow.com",
+      "lang": "en",
+      "width": 1280,
+      "copied": 3,
+      "providers": 2,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "origin": "https://conn2flow-dev.conn2flow.com",
+      "lang": "en",
+      "width": 390,
+      "copied": 3,
+      "providers": 2,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "origin": "https://conn2flow.local",
+      "lang": "pt-br",
+      "width": 1280,
+      "copied": 3,
+      "providers": 2,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "origin": "https://conn2flow.local",
+      "lang": "pt-br",
+      "width": 390,
+      "copied": 3,
+      "providers": 2,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "origin": "https://conn2flow.local",
+      "lang": "en",
+      "width": 1280,
+      "copied": 3,
+      "providers": 2,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "origin": "https://conn2flow.local",
+      "lang": "en",
+      "width": 390,
+      "copied": 3,
+      "providers": 2,
+      "overflow": 0,
+      "errors": []
+    }
+  ],
+  "failures": []
+}

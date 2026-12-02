@@ -1,0 +1,27 @@
+{
+  "cookie": {
+    "secure": true,
+    "sameSite": "None",
+    "partitioned": true,
+    "path": "/_distributed/"
+  },
+  "invalidRefresh": {
+    "navigatedToLogin": true
+  },
+  "oauth": {
+    "authorizationRedirect": "https://conn2flow-dev.conn2flow.com/oauth-callback/?provider=google",
+    "stateBound": true,
+    "callbackConsumedState": true,
+    "providerGrant": false
+  },
+  "renewal": {
+    "status": 200,
+    "initialTtl": 10799,
+    "newContext": true,
+    "rotatedAccess": true,
+    "rotatedRefresh": true,
+    "queryPreserved": true,
+    "navigatedToLogin": false
+  },
+  "errors": []
+}

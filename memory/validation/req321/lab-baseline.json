@@ -1,0 +1,19 @@
+{
+  "select": [
+    {
+      "origin": "https://conn2flow-dev.conn2flow.com",
+      "width": 1280,
+      "baseline": true,
+      "fixture": true,
+      "toolbar": 30,
+      "offset": 30,
+      "gap": 34.5,
+      "dx": 0,
+      "dw": 0,
+      "popover": true,
+      "errors": []
+    }
+  ],
+  "guides": [],
+  "failures": []
+}
