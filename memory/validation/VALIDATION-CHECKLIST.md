@@ -1,5 +1,17 @@
 # Validation Checklist
 
+## BATCH-336 — REQ-327
+
+- [x] CA-1. Parque bilíngue renderizado nos dois Labs. Campo, botão e domínios protegidos verificados em 390 e 1280 px.
+- [x] CA-2. Inclusão, validação, persistência, recusa de domínio protegido no conjunto editável e fallback de seleção após remoção. Configuração original restaurada.
+- [x] CA-3. Canonical, hreflang, URLs copiáveis, resposta HTTP e domínio dos cookies verificados nos dois Labs. Início de OAuth com primário no Central e cenários de origem e callback no PHPUnit.
+- [x] CA-4. Escape do User-Agent nos quatro inserts de tokens e descarte de IPs/CIDRs inválidos com suíte dedicada.
+- [x] CA-5. PHPUnit com MariaDB isolado, suíte Tailwind e Vitest.
+- [x] CA-6. Deploy via SSH nos dois Labs, commits seletivos e evidências Chromium.
+- [ ] Revisão do Arquiteto Master e homologação humana.
+
+[Relatório](../implementation/BATCH-336.md) · [Resultados Chromium](req327/lab.json) · [Central desktop](req327/central.png) · [Distribuído mobile](req327/distribuido.png)
+
 ## BATCH-335 — REQ-326
 
 - [x] CA-1. `ip_get()` lê `CF-Connecting-IP` e `X-Forwarded-For` só atrás de proxy confiável (loopback + `OAUTH_TRUSTED_PROXY_IPS` + `TRUSTED_PROXY_IPS` com CIDR), ignora headers forjados e cai no `REMOTE_ADDR` em vez de `null` (PHPUnit). No Lab o PHP vê o Caddy (`172.18.0.3`); IP do navegador exige `TRUSTED_PROXY_IPS` no `.env`.

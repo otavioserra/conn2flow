@@ -1,0 +1,158 @@
+[
+  {
+    "origin": "https://conn2flow.local",
+    "views": [
+      {
+        "language": "pt-br",
+        "width": 1280,
+        "title": "Domínios do Site (Parque de Domínios)",
+        "protected": 1,
+        "overflow": 0,
+        "field": {
+          "border": "1px",
+          "radius": "8px",
+          "height": 42,
+          "buttonHeight": 42,
+          "placeholder": "Ex.: www.exemplo.com"
+        }
+      },
+      {
+        "language": "pt-br",
+        "width": 390,
+        "title": "Domínios do Site (Parque de Domínios)",
+        "protected": 1,
+        "overflow": 0,
+        "field": {
+          "border": "1px",
+          "radius": "8px",
+          "height": 42,
+          "buttonHeight": 42,
+          "placeholder": "Ex.: www.exemplo.com"
+        }
+      },
+      {
+        "language": "en",
+        "width": 1280,
+        "title": "Site domains (Domain park)",
+        "protected": 1,
+        "overflow": 0,
+        "field": {
+          "border": "1px",
+          "radius": "8px",
+          "height": 42,
+          "buttonHeight": 42,
+          "placeholder": "e.g. www.example.com"
+        }
+      },
+      {
+        "language": "en",
+        "width": 390,
+        "title": "Site domains (Domain park)",
+        "protected": 1,
+        "overflow": 0,
+        "field": {
+          "border": "1px",
+          "radius": "8px",
+          "height": 42,
+          "buttonHeight": 42,
+          "placeholder": "e.g. www.example.com"
+        }
+      }
+    ],
+    "errors": [],
+    "rejectedProtectedChange": true,
+    "persistedAndCopied": true,
+    "publicUrls": {
+      "canonical": "https://req327-check.example.com/",
+      "alternates": [
+        "https://req327-check.example.com/",
+        "https://req327-check.example.com/en/"
+      ],
+      "cookieDomains": [
+        "conn2flow.local",
+        "conn2flow.local"
+      ]
+    },
+    "oauthStart": "primary",
+    "removedPrimaryFallback": true,
+    "restored": true
+  },
+  {
+    "origin": "https://distribuido-conn2flow.local",
+    "views": [
+      {
+        "language": "pt-br",
+        "width": 1280,
+        "title": "Domínios do Site (Parque de Domínios)",
+        "protected": 1,
+        "overflow": 0,
+        "field": {
+          "border": "1px",
+          "radius": "8px",
+          "height": 42,
+          "buttonHeight": 42,
+          "placeholder": "Ex.: www.exemplo.com"
+        }
+      },
+      {
+        "language": "pt-br",
+        "width": 390,
+        "title": "Domínios do Site (Parque de Domínios)",
+        "protected": 1,
+        "overflow": 0,
+        "field": {
+          "border": "1px",
+          "radius": "8px",
+          "height": 42,
+          "buttonHeight": 42,
+          "placeholder": "Ex.: www.exemplo.com"
+        }
+      },
+      {
+        "language": "en",
+        "width": 1280,
+        "title": "Site domains (Domain park)",
+        "protected": 1,
+        "overflow": 0,
+        "field": {
+          "border": "1px",
+          "radius": "8px",
+          "height": 42,
+          "buttonHeight": 42,
+          "placeholder": "e.g. www.example.com"
+        }
+      },
+      {
+        "language": "en",
+        "width": 390,
+        "title": "Site domains (Domain park)",
+        "protected": 1,
+        "overflow": 0,
+        "field": {
+          "border": "1px",
+          "radius": "8px",
+          "height": 42,
+          "buttonHeight": 42,
+          "placeholder": "e.g. www.example.com"
+        }
+      }
+    ],
+    "errors": [],
+    "rejectedProtectedChange": true,
+    "persistedAndCopied": true,
+    "publicUrls": {
+      "canonical": "https://req327-check.example.com/",
+      "alternates": [
+        "https://req327-check.example.com/",
+        "https://req327-check.example.com/en/"
+      ],
+      "cookieDomains": [
+        "distribuido-conn2flow.local",
+        "distribuido-conn2flow.local"
+      ]
+    },
+    "oauthStart": "provider-unavailable",
+    "removedPrimaryFallback": true,
+    "restored": true
+  }
+]

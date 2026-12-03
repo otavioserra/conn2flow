@@ -13,6 +13,7 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 
 | Batch | Status | Escopo | Alvo de validação | Observações |
 | --- | --- | --- | --- | --- |
+| BATCH-336 | implemented-pending-review | Parque de domínios, domínio primário, OAuth e adendo de segurança no Core (REQ-327) | [BATCH-336.md](BATCH-336.md) | Suítes PHPUnit, Tailwind e Vitest e publicação nos dois Labs. Campo UI 3.0 validado em PT-BR e EN no Chromium. |
 | BATCH-335 | implemented-pending-review | IP real (`ip_get` com proxy confiável) e método do login com selo 2FA nos cartões de sessão (REQ-326) | [BATCH-335.md](BATCH-335.md) | PHPUnit 2.212 (LF) + Tailwind 28/28, Vitest 771. Publicado nos dois alvos do Lab com a migration `metodo_login`. Na `main` e na release `gestor-v3.1.0` (`593f5e6c`, CI verde na 3ª execução). Login real e `TRUSTED_PROXY_IPS` com o operador. |
 | BATCH-334 | implemented-pending-review | Abas de login como botões segmentados, login social do iframe distribuído em popup e cadastro em nova aba (REQ-325) | [BATCH-334.md](BATCH-334.md) | PHPUnit 2.186 (LF) + Tailwind 28/28, Vitest 771. Publicado nos dois alvos do Lab. Conclusão real do OAuth na popup com o operador. |
 | BATCH-333 | implemented-pending-review | Troca de idioma por ID, hreflang e slugs públicos EN (REQ-324) | [BATCH-333.md](BATCH-333.md) | Core publicado nos dois alvos do Lab. Site no Central com 10 redirects 301 verificados. |
