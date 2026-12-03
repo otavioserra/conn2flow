@@ -16,11 +16,37 @@ final class ExclusaoDadosReq323Test extends TestCase
 {
     private PDO $pdo;
 
+    private static function registrarHooksNoGerenciador(): void
+    {
+        $validar = 'usuario.excluir-dados.validar';
+        $executar = 'usuario.excluir-dados';
+        $manager = HookManager::getInstance();
+        $carregado = [$validar => true, $executar => true];
+        (new ReflectionProperty(HookManager::class, 'loaded'))->setValue($manager, ['perfil-usuario' => $carregado, '*' => $carregado]);
+        (new ReflectionProperty(HookManager::class, 'filters'))->setValue($manager, ['perfil-usuario' => [$validar => [[
+            'callback' => static function ($valor, $contexto = null) use ($validar) {
+                $GLOBALS['req323_hooks']['filtro'] = ['perfil-usuario', $validar, $contexto];
+                return $GLOBALS['req323_hooks']['recusar'] ? ['permitido' => false, 'motivo' => 'assinatura-ativa'] : $valor;
+            },
+            'prioridade' => 10,
+        ]]]]);
+        (new ReflectionProperty(HookManager::class, 'actions'))->setValue($manager, ['perfil-usuario' => [$executar => [[
+            'callback' => static function ($contexto = null) use ($executar) {
+                $GLOBALS['req323_hooks']['acoes'][] = ['perfil-usuario', $executar, $contexto];
+            },
+            'prioridade' => 10,
+        ]]]]);
+    }
+
     protected function setUp(): void
     {
         global $_GESTOR;
         $GLOBALS['req323_hooks'] = ['filtro' => null, 'acoes' => [], 'recusar' => false];
-        if (!function_exists('hook_apply_filters')) {
+        if (class_exists('HookManager', false)) {
+            // Com a config completa (CI) o `config.php` já carregou o `hooks.php` real: os callbacks
+            // do teste entram no HookManager, sem consultar a tabela `hooks`.
+            self::registrarHooksNoGerenciador();
+        } elseif (!function_exists('hook_apply_filters')) {
             eval('function hook_apply_filters(string $ns, string $ev, $valor, ...$args) {
                 $GLOBALS["req323_hooks"]["filtro"] = [$ns, $ev, $args[0] ?? null];
                 return $GLOBALS["req323_hooks"]["recusar"] ? ["permitido" => false, "motivo" => "assinatura-ativa"] : $valor;
