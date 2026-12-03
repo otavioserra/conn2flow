@@ -331,6 +331,82 @@ $(document).ready(function () {
         restritoSincronizar();
     });
 
+    var domains = document.getElementById('site-domains');
+    var parkedDomains = new Set();
+    if (domains) {
+        var installationDomains = new Set(domains.dataset.installation.split(',').filter(Boolean));
+        parkedDomains = new Set(domains.dataset.parked.split(',').filter(Boolean));
+        var domainList = domains.querySelector('[data-domain-list]');
+        var domainTemplate = domains.querySelector('[data-domain-row]');
+        var defaultDomain = domains.querySelector('input[type="radio"]');
+        var domainInput = document.getElementById('site-domain-new');
+        var domainMessage = document.getElementById('site-domain-message');
+
+        function addDomainRow(domain, installation) {
+            var row = domainTemplate.content.firstElementChild.cloneNode(true);
+            var radio = row.querySelector('input');
+            radio.value = domain;
+            row.querySelector('[data-domain-name]').textContent = domain;
+            if (installation) {
+                row.querySelector('[data-domain-parked]').remove();
+                row.querySelector('[data-domain-remove]').remove();
+            } else {
+                row.querySelector('[data-domain-installation]').remove();
+                var remove = row.querySelector('[data-domain-remove]');
+                remove.setAttribute('aria-label', remove.textContent.trim() + ' ' + domain);
+                remove.addEventListener('click', function () {
+                    if (radio.checked) defaultDomain.checked = true;
+                    parkedDomains.delete(domain);
+                    row.remove();
+                    domainInput.focus();
+                });
+            }
+            domainList.appendChild(row);
+            return radio;
+        }
+
+        for (var domain of installationDomains) {
+            var radio = addDomainRow(domain, true);
+            if (domain === domains.dataset.primary) radio.checked = true;
+        }
+        for (var domain of parkedDomains) {
+            var radio = addDomainRow(domain, false);
+            if (domain === domains.dataset.primary) radio.checked = true;
+        }
+
+        function addParkedDomain() {
+            var hostname = domainInput.value.replace(/^ +| +$/g, '').toLowerCase();
+            if (!/[\x00-\x20\x7f*]/.test(hostname)) {
+                hostname = hostname.replace(/^https?:\/\//, '').split(/[/?#]/, 1)[0]
+                    .replace(/:[0-9]+$/, '').replace(/\.$/, '');
+            }
+            var valid = hostname.length <= 253 && hostname.split('.').every(function (label) {
+                return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label);
+            });
+            var error = '';
+            if (!valid) error = domains.dataset.invalid;
+            else if (installationDomains.has(hostname) || parkedDomains.has(hostname)) error = domains.dataset.duplicate;
+            domainMessage.textContent = error;
+            domainInput.toggleAttribute('aria-invalid', Boolean(error));
+            if (error) {
+                domainInput.focus();
+                return;
+            }
+            parkedDomains.add(hostname);
+            addDomainRow(hostname, false);
+            domainInput.value = '';
+            domainInput.focus();
+        }
+
+        domains.querySelector('[data-domain-add]').addEventListener('click', addParkedDomain);
+        domainInput.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                addParkedDomain();
+            }
+        });
+    }
+
     // Botão Salvar
     $('#btn-salvar').click(function () {
         var data = {
@@ -398,6 +474,10 @@ $(document).ready(function () {
         if (languageOptions.length) {
             data.languages = activeLanguages().map(function (input) { return input.value; }).join(',');
         }
+        if (domains) {
+            data.site_primary_domain = domains.querySelector('input[name="site_primary_domain"]:checked').value;
+            data.site_parked_domains = Array.from(parkedDomains).join(',');
+        }
 
         $.ajax({
             type: 'POST',
@@ -410,6 +490,13 @@ $(document).ready(function () {
             success: function (dados) {
                 switch (dados.status) {
                     case 'success':
+                        if (dados.oauthUrls) {
+                            $('#oauth-guide-origin').val(dados.oauthUrls.origin);
+                            $('#oauth-guide-google-uri, #oauth_google_redirect_uri').val(dados.oauthUrls.google);
+                            $('#oauth-guide-meta-uri, #oauth_meta_redirect_uri').val(dados.oauthUrls.meta);
+                            $('#oauth-meta-deletion-url').val(dados.oauthUrls.deletionUrl);
+                            $('#oauth-meta-deletion-callback').val(dados.oauthUrls.deletionCallback);
+                        }
                         showMessage('success', dados.message);
                         break;
                     case 'error':

@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.9",
+    "versao": "1.0.10",
     "bibliotecas": [
         "interface",
         "html"
@@ -17,7 +17,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.47",
+                    "version": "1.48",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -43,16 +43,81 @@
                         }
                     ],
                     "checksum": {
-                        "html": "4d1eb3e2047470dd9ef004b3535a8d36",
+                        "html": "a20e930384be1ac6deec109cccd3042c",
                         "css": "9d32f1b3b8fd5f1fcde7b0c4b7cbe58b",
                         "css_precompiled": "",
-                        "combined": "828d9f02f6f796b12d2a66ac7580a2a7"
+                        "combined": "dcba19f0c1041a48e6816b37392b57c1"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
             ],
             "components": [],
             "variables": [
+                {
+                    "id": "site-domains-title",
+                    "value": "Site domains (Domain park)",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-description",
+                    "value": "Domains in /autenticacoes/ are protected and can only be changed on the server. Nginx or Apache controls which domains receive HTTP traffic. The primary domain is the official address for SEO URLs, email, OAuth, and modules.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-primary-label",
+                    "value": "Primary domain",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-default",
+                    "value": "Server default",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-installation",
+                    "value": "Installation",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-parked",
+                    "value": "Parked",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-remove",
+                    "value": "Remove",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-new",
+                    "value": "Add a parked domain",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-add",
+                    "value": "Add",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-invalid",
+                    "value": "Enter a valid hostname.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-duplicate",
+                    "value": "This domain is already in the domain park.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-protected",
+                    "value": "Installation domains are protected and can only be changed on the server.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-primary-invalid",
+                    "value": "Choose a primary domain from the domain park.",
+                    "type": "string"
+                },
                 {
                     "id": "oauth-guide-title",
                     "value": "Social login setup guides",
@@ -606,7 +671,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.49",
+                    "version": "1.50",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -632,16 +697,81 @@
                         }
                     ],
                     "checksum": {
-                        "html": "338970f7bb26a3916432709a1d2f9c5b",
+                        "html": "364dcd020342a22425b84367bea683da",
                         "css": "9d32f1b3b8fd5f1fcde7b0c4b7cbe58b",
                         "css_precompiled": "",
-                        "combined": "ac1f76ccd257642a5bcb0c50eee4f9ff"
+                        "combined": "55e69aae37ccb401470cb90fec350af6"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
             ],
             "components": [],
             "variables": [
+                {
+                    "id": "site-domains-title",
+                    "value": "Domínios do Site (Parque de Domínios)",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-description",
+                    "value": "Os domínios em /autenticacoes/ são protegidos e só podem ser alterados no servidor. O Nginx ou Apache controla quais domínios recebem acesso HTTP. O domínio primário é o endereço oficial usado em URLs de SEO, e-mails, OAuth e módulos.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-primary-label",
+                    "value": "Domínio primário",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-default",
+                    "value": "Padrão do servidor",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-installation",
+                    "value": "Instalação",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-parked",
+                    "value": "Estacionado",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-remove",
+                    "value": "Remover",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-new",
+                    "value": "Adicionar domínio estacionado",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-add",
+                    "value": "Adicionar",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-invalid",
+                    "value": "Informe um hostname válido.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-duplicate",
+                    "value": "Esse domínio já está no parque.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-protected",
+                    "value": "Os domínios da instalação são protegidos e não podem ser alterados pelo painel.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-primary-invalid",
+                    "value": "Escolha um domínio primário que faça parte do parque.",
+                    "type": "string"
+                },
                 {
                     "id": "oauth-guide-title",
                     "value": "Guias de configuração de login social",
@@ -1185,5 +1315,5 @@
             ]
         }
     },
-    "asset_version": "e86bf291a74f2250"
+    "asset_version": "c82d32319f304c8d"
 }

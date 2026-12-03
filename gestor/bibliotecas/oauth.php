@@ -87,16 +87,42 @@ function oauth_browser_origin(){
     return oauth_request_origin($_SERVER, $_CONFIG['oauth-trusted-proxy-ips'] ?? []);
 }
 
-/** Monta a URI do provedor com a origem da requisição. A CLI pode usar a URL configurada. */
+/** Identifica origens locais sem depender de DNS ou dos endereços do proxy. */
+function oauth_host_publico(string $host): bool {
+    $host = strtolower(rtrim(trim($host, '[]'), '.'));
+    if (filter_var($host, FILTER_VALIDATE_IP)) {
+        $flags = defined('FILTER_FLAG_GLOBAL_RANGE') ? FILTER_FLAG_GLOBAL_RANGE : FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE;
+        return filter_var($host, FILTER_VALIDATE_IP, $flags) !== false;
+    }
+    return str_contains($host, '.')
+        && !preg_match('/\.(local|localhost|internal|lan|home\.arpa|test|invalid)$/D', $host);
+}
+
+function oauth_redirect_origin(): string {
+    $origem = oauth_browser_origin();
+    $primario = gestor_dominio_primario_configurado();
+    if ($origem === '' || !oauth_host_publico($primario)) return $origem;
+
+    $host = rtrim((string)parse_url($origem, PHP_URL_HOST), '.');
+    if (oauth_host_publico($host) && in_array($host, gestor_dominios_parque(), true)) return $origem;
+
+    return 'https://' . $primario;
+}
+
+function oauth_callback_uri($provider, string $base): string {
+    $provider = strtolower((string)$provider);
+    if (!in_array($provider, ['google', 'meta'], true) || $base === '') return '';
+    return rtrim($base, '/') . '/oauth-callback/?provider=' . $provider;
+}
+
+/** Usa a origem pública do fluxo OAuth. A CLI pode usar a base da instalação. */
 function oauth_redirect_uri($provider, ?bool $cli = null){
     global $_GESTOR;
-    $provider = strtolower((string)$provider);
-    if(!in_array($provider, ['google', 'meta'], true)) return '';
-    $base = oauth_browser_origin();
+    $base = oauth_redirect_origin();
     if($base === '' && ($cli ?? PHP_SAPI === 'cli')){
         $base = ($_GESTOR['url-full-http'] ?? '') ?: ($_GESTOR['url-raiz'] ?? '');
     }
-    return $base === '' ? '' : rtrim($base, '/') . '/oauth-callback/?provider=' . $provider;
+    return oauth_callback_uri($provider, $base);
 }
 
 // ===== Geração do link de autorização

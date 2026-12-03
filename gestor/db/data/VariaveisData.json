@@ -13862,6 +13862,123 @@
     {
         "language": "pt-br",
         "modulo": "admin-environment",
+        "id": "site-domains-title",
+        "valor": "Domínios do Site (Parque de Domínios)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-domains-description",
+        "valor": "Os domínios em \/autenticacoes\/ são protegidos e só podem ser alterados no servidor. O Nginx ou Apache controla quais domínios recebem acesso HTTP. O domínio primário é o endereço oficial usado em URLs de SEO, e-mails, OAuth e módulos.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-domains-primary-label",
+        "valor": "Domínio primário",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-domains-default",
+        "valor": "Padrão do servidor",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-domains-installation",
+        "valor": "Instalação",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-domains-parked",
+        "valor": "Estacionado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-domains-remove",
+        "valor": "Remover",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-domains-new",
+        "valor": "Adicionar domínio estacionado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-domains-add",
+        "valor": "Adicionar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-domains-invalid",
+        "valor": "Informe um hostname válido.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-domains-duplicate",
+        "valor": "Esse domínio já está no parque.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-domains-protected",
+        "valor": "Os domínios da instalação são protegidos e não podem ser alterados pelo painel.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-domains-primary-invalid",
+        "valor": "Escolha um domínio primário que faça parte do parque.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
         "id": "oauth-guide-title",
         "valor": "Guias de configuração de login social",
         "tipo": "string",
@@ -14827,6 +14944,123 @@
         "modulo": "admin-environment",
         "id": "email-redirect-invalid",
         "valor": "O endereço de redirecionamento de teste não é um e-mail válido.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-domains-title",
+        "valor": "Site domains (Domain park)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-domains-description",
+        "valor": "Domains in \/autenticacoes\/ are protected and can only be changed on the server. Nginx or Apache controls which domains receive HTTP traffic. The primary domain is the official address for SEO URLs, email, OAuth, and modules.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-domains-primary-label",
+        "valor": "Primary domain",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-domains-default",
+        "valor": "Server default",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-domains-installation",
+        "valor": "Installation",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-domains-parked",
+        "valor": "Parked",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-domains-remove",
+        "valor": "Remove",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-domains-new",
+        "valor": "Add a parked domain",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-domains-add",
+        "valor": "Add",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-domains-invalid",
+        "valor": "Enter a valid hostname.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-domains-duplicate",
+        "valor": "This domain is already in the domain park.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-domains-protected",
+        "valor": "Installation domains are protected and can only be changed on the server.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-domains-primary-invalid",
+        "valor": "Choose a primary domain from the domain park.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -29702,6 +29936,15 @@
     {
         "language": "pt-br",
         "modulo": "perfil-usuario",
+        "id": "security-social-use-primary",
+        "valor": "Para vincular a conta, acesse o domínio primário e entre novamente.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
         "id": "security-social-unlinked-ok",
         "valor": "Conta desvinculada com sucesso.",
         "tipo": "string",
@@ -32179,6 +32422,15 @@
         "modulo": "perfil-usuario",
         "id": "security-social-not-configured",
         "valor": "Social provider not configured.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "security-social-use-primary",
+        "valor": "To link your account, open the primary domain and sign in again.",
         "tipo": "string",
         "grupo": null,
         "descricao": null

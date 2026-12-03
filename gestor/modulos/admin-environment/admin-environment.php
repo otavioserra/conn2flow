@@ -191,12 +191,12 @@ function admin_environment_oauth_marcadores(array $dados, ?array $rotulos = null
         ];
     }
     $html = static fn($valor) => htmlspecialchars((string)$valor, ENT_QUOTES, 'UTF-8');
-    $origem = rtrim((string)($dados['oauth_browser_origin'] ?? ''), '/');
+    $urls = admin_environment_oauth_urls((string)($dados['oauth_browser_origin'] ?? ''));
     $marcadores = [
         '#oauth-browser-origin#' => $html($dados['oauth_browser_origin'] ?? ''),
         // REQ-323: "Exclusão de dados do usuário" exigida pela Meta (página pública e callback).
-        '#oauth-meta-deletion-url#' => $html($origem === '' ? '' : $origem . (($_GESTOR['linguagem-padrao'] ?? 'pt-br') === 'pt-br' ? '/exclusao-de-dados/' : '/en/data-deletion/')),
-        '#oauth-meta-deletion-callback#' => $html($origem === '' ? '' : $origem . '/_api/auth/meta-data-deletion'),
+        '#oauth-meta-deletion-url#' => $html($urls['deletionUrl']),
+        '#oauth-meta-deletion-callback#' => $html($urls['deletionCallback']),
     ];
     foreach (['google' => ['client_id', 'client_secret'], 'meta' => ['app_id', 'app_secret']] as $provider => $campos) {
         $ativo = ($dados['auth_method_' . $provider . '_active'] ?? 'false') === 'true';
@@ -210,6 +210,20 @@ function admin_environment_oauth_marcadores(array $dados, ?array $rotulos = null
         $marcadores['#oauth-' . $provider . '-test-status#'] = $html($testado ? $rotulos['ok'] : $rotulos['pendente']);
     }
     return $marcadores;
+}
+
+function admin_environment_oauth_urls(string $origem): array
+{
+    global $_GESTOR;
+    $origem = rtrim($origem, '/');
+    $exclusao = ($_GESTOR['linguagem-padrao'] ?? 'pt-br') === 'pt-br' ? '/exclusao-de-dados/' : '/en/data-deletion/';
+    return [
+        'origin' => $origem,
+        'google' => oauth_callback_uri('google', $origem),
+        'meta' => oauth_callback_uri('meta', $origem),
+        'deletionUrl' => $origem === '' ? '' : $origem . $exclusao,
+        'deletionCallback' => $origem === '' ? '' : $origem . '/_api/auth/meta-data-deletion',
+    ];
 }
 
 /**
@@ -316,6 +330,31 @@ function admin_environment_language_settings(array $input, array $active, string
     }
 
     return ['LANGUAGES' => implode(',', $active), 'LANGUAGE_DEFAULT' => $default];
+}
+
+/** Valida o estado completo do parque antes de gravar as duas chaves juntas. */
+function admin_environment_domain_settings(array $input, array $installation): array
+{
+    $primary = $input['site_primary_domain'] ?? null;
+    $parked = $input['site_parked_domains'] ?? null;
+    if (!is_string($primary) || !is_string($parked)) return ['error' => 'site-domains-invalid'];
+
+    $domains = [];
+    foreach ($parked === '' ? [] : explode(',', $parked) as $item) {
+        $domain = gestor_dominio_normalizar($item);
+        if ($domain === '') return ['error' => 'site-domains-invalid'];
+        if (in_array($domain, $installation, true)) return ['error' => 'site-domains-protected'];
+        if (in_array($domain, $domains, true)) return ['error' => 'site-domains-duplicate'];
+        $domains[] = $domain;
+    }
+
+    if ($primary !== '') {
+        $primary = gestor_dominio_normalizar($primary);
+        if (!in_array($primary, array_merge($installation, $domains), true)) {
+            return ['error' => 'site-domains-primary-invalid'];
+        }
+    }
+    return ['SITE_PRIMARY_DOMAIN' => $primary, 'SITE_PARKED_DOMAINS' => implode(',', $domains)];
 }
 
 function admin_environment_test_recaptcha($token, $serverKey){
@@ -530,9 +569,12 @@ function admin_environment_raiz(){
     // ===== URIs de callback OAuth calculadas (somente leitura)
 
     gestor_incluir_biblioteca('oauth');
-    $dados['oauth_browser_origin'] = oauth_browser_origin();
-    $dados['oauth_google_redirect_uri'] = function_exists('oauth_redirect_uri') ? oauth_redirect_uri('google') : '';
-    $dados['oauth_meta_redirect_uri'] = function_exists('oauth_redirect_uri') ? oauth_redirect_uri('meta') : '';
+    $primario = gestor_dominio_primario_configurado();
+    $origemOAuth = $primario === '' ? oauth_browser_origin() : 'https://' . $primario;
+    $urlsOAuth = admin_environment_oauth_urls($origemOAuth);
+    $dados['oauth_browser_origin'] = $urlsOAuth['origin'];
+    $dados['oauth_google_redirect_uri'] = $urlsOAuth['google'];
+    $dados['oauth_meta_redirect_uri'] = $urlsOAuth['meta'];
 
     // ===== Perfis autorizados para emissÃ£o de chaves de API
 
@@ -613,6 +655,15 @@ function admin_environment_raiz(){
     
     // Site
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#site-name#', $dados['site_name']);
+    $dominios = [
+        '#site-domains-installation#' => implode(',', gestor_dominios_instalacao()),
+        '#site-domains-parked#' => implode(',', gestor_dominios_estacionados()),
+        '#site-domains-primary#' => $primario,
+        '#site-domains-default-host#' => $_SERVER['SERVER_NAME'] ?? 'localhost',
+    ];
+    foreach ($dominios as $marcador => $valor) {
+        $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], $marcador, htmlspecialchars($valor, ENT_QUOTES, 'UTF-8'));
+    }
 
     // req-132: o `selected` de cada opcao vem pronto do controlador. Montar isso no HTML exigiria
     // logica no recurso, que nao e o lugar dela.
@@ -779,6 +830,18 @@ function admin_environment_ajax_salvar(){
     }
     
     $data = [];
+
+    if (array_key_exists('site_primary_domain', $_POST) || array_key_exists('site_parked_domains', $_POST)) {
+        $settings = admin_environment_domain_settings($_POST, gestor_dominios_instalacao());
+        if (isset($settings['error'])) {
+            $_GESTOR['ajax-json'] = [
+                'status' => 'error',
+                'message' => gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => $settings['error']]),
+            ];
+            return;
+        }
+        $data += $settings;
+    }
     
     // Coletar dados do formulário — Site
     if(isset($_REQUEST['site_name'])) $data['SITE_NAME'] = $_REQUEST['site_name'];
@@ -916,6 +979,12 @@ function admin_environment_ajax_salvar(){
             ? gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'save-success'))
             : gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'save-error'))
     ];
+    if ($success && isset($data['SITE_PRIMARY_DOMAIN'])) {
+        gestor_incluir_biblioteca('oauth');
+        $primario = $data['SITE_PRIMARY_DOMAIN'];
+        $origemOAuth = $primario === '' ? oauth_browser_origin() : 'https://' . $primario;
+        $_GESTOR['ajax-json']['oauthUrls'] = admin_environment_oauth_urls($origemOAuth);
+    }
 }
 
 /**

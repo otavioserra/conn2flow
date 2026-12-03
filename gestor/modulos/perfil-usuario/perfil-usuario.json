@@ -655,6 +655,11 @@
                     "type": "string"
                 },
                 {
+                    "id": "security-social-use-primary",
+                    "value": "Para vincular a conta, acesse o domínio primário e entre novamente.",
+                    "type": "string"
+                },
+                {
                     "id": "security-social-unlinked-ok",
                     "value": "Conta desvinculada com sucesso.",
                     "type": "string"
@@ -2751,6 +2756,11 @@
                 {
                     "id": "security-social-not-configured",
                     "value": "Social provider not configured.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-social-use-primary",
+                    "value": "To link your account, open the primary domain and sign in again.",
                     "type": "string"
                 },
                 {

@@ -2729,6 +2729,19 @@ function perfil_usuario_social_login(){
 
 	$provider = isset($_REQUEST['provider']) && is_string($_REQUEST['provider']) ? strtolower($_REQUEST['provider']) : '';
 
+	// O state e o callback precisam da mesma sessão de navegador. Abra o fluxo
+	// na origem pública antes de consumir o código da popup ou gravar o state.
+	$origem = oauth_redirect_origin();
+	if ($origem !== '' && $origem !== oauth_browser_origin() && oauth_provedor_disponivel($provider)) {
+		$query = ['provider' => $provider];
+		foreach (['distributed_popup', 'app_id', 'modulo'] as $campo) {
+			if (is_string($_GET[$campo] ?? null)) $query[$campo] = $_GET[$campo];
+		}
+		header('Cache-Control: no-store');
+		header('Location: ' . $origem . $_GESTOR['url-raiz'] . 'social-login/?' . http_build_query($query));
+		exit;
+	}
+
 	// REQ-325: popup aberta pelo iframe distribuído. O contexto de login do iframe passa para esta
 	// janela (código de uso único) e segue na sessão por todo o fluxo, inclusive pelo 2FA.
 	if(isset($_GET['distributed_popup'])){
@@ -4347,9 +4360,14 @@ function perfil_usuario_ajax_seguranca_social_vincular(){
 
 	gestor_incluir_biblioteca('oauth');
 
-	$provider = isset($_REQUEST['provider']) ? strtolower($_REQUEST['provider']) : '';
+	$provider = is_string($_REQUEST['provider'] ?? null) ? strtolower($_REQUEST['provider']) : '';
 	if($provider !== 'google' && $provider !== 'meta'){
 		$_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => perfil_usuario_seguranca_var('security-social-not-configured'));
+		return;
+	}
+
+	if (oauth_redirect_origin() !== oauth_browser_origin()) {
+		$_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => perfil_usuario_seguranca_var('security-social-use-primary'));
 		return;
 	}
 

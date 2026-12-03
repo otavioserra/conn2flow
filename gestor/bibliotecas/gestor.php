@@ -31,6 +31,63 @@ $_GESTOR['biblioteca-gestor']							=	Array(
 
 // =========================== Funções Auxiliares
 
+/** Extrai um hostname de uma URL ou autoridade HTTP informada pelo operador. */
+function gestor_dominio_normalizar(string $valor): string {
+	$valor = strtolower(trim($valor, ' '));
+	if (preg_match('/[\x00-\x20\x7f*]/', $valor)) return '';
+
+	$valor = preg_replace('#^https?://#', '', $valor);
+	$host = preg_split('#[/?\#]#', $valor, 2)[0];
+	$host = preg_replace('/:[0-9]+$/D', '', $host);
+	if (str_ends_with($host, '.')) $host = substr($host, 0, -1);
+
+	return $host !== '' && !str_ends_with($host, '.')
+		&& filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) !== false ? $host : '';
+}
+
+/** Lista os hostnames correspondentes a diretórios da instalação. */
+function gestor_dominios_instalacao(): array {
+	global $_GESTOR;
+	$base = $_GESTOR['AUTH_PATH'] ?? '';
+	if ($base === '' || !is_dir($base)) return [];
+
+	$dominios = [];
+	foreach (glob(rtrim($base, '/\\') . '/*', GLOB_ONLYDIR) ?: [] as $pasta) {
+		$nome = strtolower(basename($pasta));
+		$dominio = gestor_dominio_normalizar($nome);
+		if ($dominio !== '' && $dominio !== 'localhost' && $dominio === $nome) {
+			$dominios[] = $dominio;
+		}
+	}
+	return array_values(array_unique($dominios));
+}
+
+function gestor_dominios_estacionados(): array {
+	$dominios = array_map('gestor_dominio_normalizar', explode(',', $_ENV['SITE_PARKED_DOMAINS'] ?? ''));
+	return array_values(array_diff(array_unique($dominios), [''], gestor_dominios_instalacao()));
+}
+
+function gestor_dominios_parque(): array {
+	return array_merge(gestor_dominios_instalacao(), gestor_dominios_estacionados());
+}
+
+/** Retorna o primário explícito somente enquanto ele pertencer ao parque. */
+function gestor_dominio_primario_configurado(): string {
+	$dominio = gestor_dominio_normalizar($_ENV['SITE_PRIMARY_DOMAIN'] ?? '');
+	return $dominio !== '' && in_array($dominio, gestor_dominios_parque(), true) ? $dominio : '';
+}
+
+function gestor_dominio_primario(bool $aplicarFiltro = true): string {
+	$dominio = gestor_dominio_primario_configurado() ?: ($_SERVER['SERVER_NAME'] ?? 'localhost');
+	if ($aplicarFiltro && function_exists('hook_apply_filters')) {
+		$filtrado = hook_apply_filters('gestor', 'dominio.primario', $dominio);
+		if (is_string($filtrado) && $filtrado !== $dominio) {
+			$dominio = gestor_dominio_normalizar($filtrado) ?: $dominio;
+		}
+	}
+	return $dominio;
+}
+
 /**
  * Verifica se um dado existe e não está vazio.
  *
@@ -3771,7 +3828,13 @@ function gestor_componentes_incluir_pagina($params = false){
 /** Distributed iframe cookies are host-only and partitioned by the embedding site. */
 function gestor_cookie_emitir($nome, $valor, array $opcoes) {
 	global $_GESTOR;
-	if (empty($_GESTOR['distributed-cookie'])) return setcookie($nome, $valor, $opcoes);
+	if (empty($_GESTOR['distributed-cookie'])) {
+		if (isset($opcoes['domain'], $_SERVER['HTTP_HOST'])) {
+			$host = parse_url('http://' . $_SERVER['HTTP_HOST'], PHP_URL_HOST);
+			if (!is_string($host) || strcasecmp($host, $opcoes['domain']) !== 0) unset($opcoes['domain']);
+		}
+		return setcookie($nome, $valor, $opcoes);
+	}
 	if (!gestor_cookie_is_secure()) return false;
 	$cookie = rawurlencode($nome) . '=' . rawurlencode($valor) . '; Path=/_distributed/; Secure; SameSite=None; Partitioned';
 	if (!empty($opcoes['httponly'])) $cookie .= '; HttpOnly';

@@ -130,6 +130,48 @@
                         </div>
                     </div>
 
+                    <section id="site-domains" class="space-y-3" aria-labelledby="site-domains-title"
+                        data-installation="#site-domains-installation#" data-parked="#site-domains-parked#"
+                        data-primary="#site-domains-primary#" data-invalid="@[[site-domains-invalid]]@"
+                        data-duplicate="@[[site-domains-duplicate]]@">
+                        <h4 id="site-domains-title" class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">
+                            <i data-lucide="globe" class="size-4 shrink-0"></i> @[[site-domains-title]]@
+                        </h4>
+                        <p class="text-sm text-slate-600">@[[site-domains-description]]@</p>
+
+                        <fieldset class="space-y-2">
+                            <legend class="text-sm font-medium text-slate-700">@[[site-domains-primary-label]]@</legend>
+                            <label class="flex cursor-pointer flex-wrap items-center gap-x-2 gap-y-1 rounded border border-slate-200 px-3 py-2 text-sm">
+                                <input type="radio" name="site_primary_domain" value="" checked>
+                                <span>@[[site-domains-default]]@</span>
+                                <span class="break-all text-slate-600">#site-domains-default-host#</span>
+                            </label>
+                            <ul class="space-y-2" data-domain-list></ul>
+                        </fieldset>
+
+                        <template data-domain-row>
+                            <li class="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 px-3 py-2 text-sm">
+                                <label class="flex min-w-0 flex-1 cursor-pointer flex-wrap items-center gap-2">
+                                    <input type="radio" name="site_primary_domain">
+                                    <span class="min-w-0 break-all font-medium" data-domain-name></span>
+                                    <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700" data-domain-installation>@[[site-domains-installation]]@</span>
+                                    <span class="rounded-full bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-700" data-domain-parked>@[[site-domains-parked]]@</span>
+                                </label>
+                                <button type="button" class="c2fc-botao c2fc-botao-perigo-suave" data-domain-remove>@[[site-domains-remove]]@</button>
+                            </li>
+                        </template>
+
+                        <div class="space-y-1.5">
+                            <label for="site-domain-new" class="text-sm font-medium text-slate-700">@[[site-domains-new]]@</label>
+                            <div class="flex flex-wrap gap-2">
+                                <input type="text" id="site-domain-new" class="c2fc-campo min-w-0 flex-1" inputmode="url"
+                                    autocomplete="off" spellcheck="false" aria-describedby="site-domain-message">
+                                <button type="button" class="c2fc-botao" data-domain-add>@[[site-domains-add]]@</button>
+                            </div>
+                            <p id="site-domain-message" role="status" class="text-sm text-rose-700"></p>
+                        </div>
+                    </section>
+
                     <!-- ===== Limpeza do HTML entregue ao navegador (req-132) ===== -->
                     <h4
                         class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">

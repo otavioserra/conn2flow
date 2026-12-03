@@ -355,15 +355,6 @@ $_GESTOR['url-raiz'] = $_ENV['URL_RAIZ'] ?? '/';
 $_GESTOR['url-raiz-sem-lang'] = $_GESTOR['url-raiz'];
 $_GESTOR['development-env'] = filter_var($_ENV['DEVELOPMENT_ENV'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
-// ===== Definições de variáveis padrões do sistema que dependem de host 
-
-$_GESTOR['url-full']							=	'//'.$_SERVER['SERVER_NAME'].$_GESTOR['url-raiz'];
-$_GESTOR['url-full-http']						=	'https://'.$_SERVER['SERVER_NAME'].$_GESTOR['url-raiz'];
-// req-110: base absoluta SEM o prefixo de idioma. `url-full-http` recebe o idioma quando ele está na
-// URL (gestor_config), o que serve para links da requisição corrente mas não para o sitemap, onde o
-// prefixo é decidido pelo idioma de CADA página.
-$_GESTOR['url-full-http-sem-lang']				=	'https://'.$_SERVER['SERVER_NAME'].$_GESTOR['url-raiz-sem-lang'];
-
 // ===== Definições dos caminhos relativos.
 
 $_GESTOR['modulos-bibliotecas']					=	'bibliotecas/'; // Caminho relativo a raiz dos módulos bibliotecas do gestor
@@ -451,6 +442,14 @@ foreach($_GESTOR['bibliotecas'] as $_biblioteca){
         }
     }
 }
+
+// O filtro consulta os hooks da instalação. A CLI também carrega o config antes
+// de o banco estar disponível, por exemplo durante instalação e migrações.
+$dominioPrimario = gestor_dominio_primario(PHP_SAPI !== 'cli' || isset($_BANCO['conexao']));
+$_GESTOR['url-full'] = '//' . $dominioPrimario . $_GESTOR['url-raiz'];
+$_GESTOR['url-full-http'] = 'https://' . $dominioPrimario . $_GESTOR['url-raiz'];
+// O roteador acrescenta o idioma à base acima. O sitemap escolhe o idioma de cada página.
+$_GESTOR['url-full-http-sem-lang'] = 'https://' . $dominioPrimario . $_GESTOR['url-raiz-sem-lang'];
 
 // Adicionar o config do projeto caso exista, para adcionar configurações específicas do projeto.
 if(isset($_GESTOR['ROOT_PATH']) && file_exists($_GESTOR['ROOT_PATH'].'config-project.php')){
