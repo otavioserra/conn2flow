@@ -500,6 +500,10 @@ PHP);
         }
     }
 
+    // Também carrega o compilador de recursos: em processo próprio, como o teste de cache acima.
+    // No processo da suíte ele colide com `dataFileNameFromTable()` do sincronizador de banco.
+    #[PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
     public function testPaginaHerdaFontesESafelistDosLayoutsComCicloInclusiveNoCore(): void
     {
         require_once CONN2FLOW_GESTOR_ROOT . '/controladores/agents/arquitetura/atualizacao-dados-recursos.php';
