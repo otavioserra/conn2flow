@@ -5,6 +5,20 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado]
 
+## [3.1.1] - 2026-12-03
+
+### Added
+- Gerencie o parque de domínios e escolha o domínio primário em `/admin-environment/` (`SITE_PARKED_DOMAINS` e `SITE_PRIMARY_DOMAIN`). Os domínios da instalação em `/autenticacoes/` ficam protegidos contra remoção pelo painel. O domínio primário é usado na resolução de URLs externas e do OAuth, e os cookies usam o host da requisição (`REQ-327`).
+
+### Changed
+- Todos os controles de `/admin-environment/` seguem a UI 3.0 (`c2fc-*`) em português e inglês (`REQ-328`).
+
+### Fixed
+- Os selects de limpeza de HTML em inglês agora têm paridade com seus equivalentes em português (`REQ-328`).
+
+### Security
+- Escape de `HTTP_USER_AGENT` antes da gravação em `usuarios_tokens` e `oauth2_tokens`, e validação estrita das faixas CIDR em `TRUSTED_PROXY_IPS` (`REQ-327`, P0).
+
 ## [3.1.0] - 2026-12-03
 
 ### Added

@@ -5,6 +5,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.1.1] - 2026-12-03
+
+### Added
+- Manage parked domains and choose the primary domain in `/admin-environment/` (`SITE_PARKED_DOMAINS` and `SITE_PRIMARY_DOMAIN`). Installation domains under `/autenticacoes/` are protected from removal in the panel. The primary domain is used to resolve external URLs and OAuth endpoints, and cookies use the request host (`REQ-327`).
+
+### Changed
+- All controls in `/admin-environment/` now follow UI 3.0 (`c2fc-*`) in both Portuguese and English (`REQ-328`).
+
+### Fixed
+- The English HTML sanitization selects now match their Portuguese equivalents (`REQ-328`).
+
+### Security
+- Escape `HTTP_USER_AGENT` before writing to `usuarios_tokens` and `oauth2_tokens`, and strictly validate CIDR ranges in `TRUSTED_PROXY_IPS` (`REQ-327`, P0).
+
 ## [3.1.0] - 2026-12-03
 
 ### Added
