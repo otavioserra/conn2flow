@@ -4,3 +4,28 @@
 .container-fluid{
     margin-bottom: 20px;
 }
+
+.admin-environment-radio {
+    accent-color: var(--c2fc-acao);
+}
+
+.admin-environment-radio:focus-visible {
+    outline: 2px solid var(--c2fc-acao);
+    outline-offset: 2px;
+}
+
+.admin-environment .c2fc-botao {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.oauth-test-status[data-tested="true"] {
+    border-color: var(--c2fc-acao-borda);
+    background: var(--c2fc-acao-suave);
+    color: var(--c2fc-acao-texto);
+}
+
+.language-default-badge[hidden] {
+    display: none;
+}

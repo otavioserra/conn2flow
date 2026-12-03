@@ -230,13 +230,16 @@ $(document).ready(function () {
         if (!perfil || !/^[1-9][0-9]*$/.test(String(perfil.id))) return;
         if (restritoLista().indexOf(String(perfil.id)) !== -1) return;
 
-        $restritoTags.append(
-            '<span class="site-restricted-profile inline-flex items-center gap-1 rounded bg-sky-100 px-2 py-1 text-sm text-sky-900" data-id="' + restritoEscapar(perfil.id) + '">'
-            + (perfil.nome ? restritoEscapar(perfil.nome) + ' ' : '')
-            + '<span class="text-xs">#' + restritoEscapar(perfil.id) + '</span>'
-            + '<a href="#" class="site-restricted-profile-remove ml-1 cursor-pointer"><i class="delete icon" aria-hidden="true"></i></a>'
+        var nome = perfil.nome ? perfil.nome + ' ' : '';
+        var acao = $restritoTags.attr('data-remove-label') + ' ' + nome + '#' + perfil.id;
+        var $badge = $(
+            '<span class="site-restricted-profile c2fc-rotulo c2fc-cor-blue flex-wrap gap-1" data-id="' + restritoEscapar(perfil.id) + '">'
+            + restritoEscapar(nome) + '<span>#' + restritoEscapar(perfil.id) + '</span>'
+            + '<a href="#" class="site-restricted-profile-remove c2fc-botao c2fc-botao-perigo-suave c2fc-botao-pequeno c2fc-botao-icone"><span aria-hidden="true">&times;</span></a>'
             + '</span>'
         );
+        $badge.find('.site-restricted-profile-remove').attr('aria-label', acao);
+        $restritoTags.append($badge);
         restritoSincronizar();
     }
 
@@ -253,11 +256,11 @@ $(document).ready(function () {
         $restritoResultados.empty();
 
         if (!disponiveis.length) {
-            $restritoResultados.append('<div class="px-2 py-2 text-sm text-slate-600">' + restritoEscapar($restritoResultados.attr('data-sem-resultados')) + '</div>');
+            $restritoResultados.append($('<div class="c2fc-nota">').text($restritoResultados.attr('data-sem-resultados')));
         } else {
             disponiveis.forEach(function (perfil) {
-                $('<div class="site-restricted-profile-resultado cursor-pointer rounded px-2 py-2 hover:bg-slate-50"></div>')
-                    .html(restritoEscapar(perfil.nome) + ' <small class="text-xs text-slate-600">' + restritoEscapar(perfil.slug) + ' #' + restritoEscapar(perfil.id) + '</small>')
+                $('<button type="button" class="site-restricted-profile-resultado c2fc-botao c2fc-botao-fantasma w-full flex-wrap text-left">')
+                    .html(restritoEscapar(perfil.nome) + ' <small class="c2fc-campo-ajuda">' + restritoEscapar(perfil.slug) + ' #' + restritoEscapar(perfil.id) + '</small>')
                     .data('perfil', perfil)
                     .appendTo($restritoResultados);
             });
@@ -309,20 +312,23 @@ $(document).ready(function () {
         if (evento.key === 'Enter') {
             evento.preventDefault();
             var primeiro = $restritoResultados.find('.site-restricted-profile-resultado').first();
-            if (primeiro.length) primeiro.trigger('mousedown');
+            if (primeiro.length) primeiro.trigger('click');
         }
     });
 
-    // `mousedown` e não `click`: o blur do input fecharia a lista antes do click chegar.
+    // Mantenha o foco na busca no mouse e deixe o botão receber ativação por teclado.
     $restritoResultados.on('mousedown', '.site-restricted-profile-resultado', function (evento) {
         evento.preventDefault();
+    }).on('click', '.site-restricted-profile-resultado', function () {
         restritoAdicionar($(this).data('perfil'));
         $restritoBusca.val('');
         restritoFecharResultados();
     });
 
-    $restritoBusca.on('blur', function () {
-        setTimeout(restritoFecharResultados, 150);
+    $restritoBusca.add($restritoResultados).on('focusout', function (evento) {
+        if (!this.closest('.site-restricted-profiles-busca').contains(evento.relatedTarget)) {
+            restritoFecharResultados();
+        }
     });
 
     $restritoTags.on('click', '.site-restricted-profile-remove', function (evento) {
@@ -1015,8 +1021,8 @@ $(document).ready(function () {
     function showMessage(type, message) {
         var $message = $('#status-message');
         var className = type === 'success'
-            ? 'rounded border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900'
-            : 'rounded border border-rose-300 bg-rose-50 p-3 text-sm text-rose-900';
+            ? 'c2fc-nota c2fc-nota-sucesso'
+            : 'c2fc-nota c2fc-nota-erro';
 
         $message.removeClass().addClass(className).text(message).show();
 

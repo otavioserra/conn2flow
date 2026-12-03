@@ -53,11 +53,11 @@
                     emails, page titles and system references.</p>
 
                 <form class="space-y-4" id="form-site" autocomplete="off">
-                    <div class="space-y-1.5">
-                        <label class="text-sm font-medium text-slate-700">Site Name</label>
+                    <div class="c2fc-campo">
+                        <label for="site_name" class="c2fc-campo-rotulo">Site Name</label>
                         <input type="text" id="site_name" name="site_name" value="#site-name#"
                             placeholder="Ex: My Website"
-                            class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                            class="c2fc-campo-entrada">
                     </div>
 
                     <!-- ===== Restricted Site Access (req-163) ===== -->
@@ -71,21 +71,21 @@
                         files keep working.</p>
 
                     <div class="space-y-1.5">
-                        <div class="flex items-center gap-2">
+                        <label class="c2fc-chave">
                             <input type="checkbox" id="site_restricted_access" name="site_restricted_access"
-                                #site-restricted-access-checked#
-                                class="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
-                            <label class="text-sm font-medium text-slate-700">Enable restricted site access</label>
-                        </div>
+                                #site-restricted-access-checked#>
+                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                            <span class="c2fc-chave-rotulo">Enable restricted site access</span>
+                        </label>
                     </div>
 
-                    <div class="space-y-1.5">
-                        <label class="text-sm font-medium text-slate-700">Authorized user profiles</label>
+                    <div class="c2fc-campo">
+                        <label for="site_restricted_profiles_busca" class="c2fc-campo-rotulo">Authorized user profiles</label>
                         <div class="site-restricted-profiles-busca relative">
                             <div class="flex items-center gap-2">
                                 <input type="text" id="site_restricted_profiles_busca"
                                     placeholder="Type the profile name to search and add" autocomplete="off"
-                                    class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                                    class="c2fc-campo-entrada">
                                 <i data-lucide="search" class="size-4 shrink-0 text-slate-400"></i>
                             </div>
                             <div id="site-restricted-profiles-resultados"
@@ -94,7 +94,8 @@
                         </div>
                         <input type="hidden" id="site_restricted_profiles" name="site_restricted_profiles"
                             value="#site-restricted-profiles#">
-                        <div id="site-restricted-profiles-tags" class="mt-2 flex flex-wrap gap-2">
+                        <div id="site-restricted-profiles-tags" class="mt-2 flex flex-wrap gap-2"
+                            data-remove-label="@[[restricted-profile-remove]]@">
                             #site-restricted-profiles-badges#</div>
                         <div class="text-xs text-slate-600" style="margin-top:6px;">
                             Click the <b>x</b> on a profile to remove it. With an empty list, any signed in user
@@ -104,10 +105,10 @@
                     </div>
 
                     <!-- ===== Trusted browser for the restricted site (req-274) ===== -->
-                    <div class="space-y-2 rounded border border-slate-200 bg-slate-50 p-3" id="site-restricted-bypass"
+                    <div class="c2fc-cartao" id="site-restricted-bypass"
                         data-state="#site-restricted-bypass-state#"
                         data-confirm-revoke-all="@[[site-restricted-bypass-revoke-all-confirm]]@">
-                        <label class="flex items-center gap-2 text-sm font-medium text-slate-700">
+                        <label class="c2fc-cartao-titulo flex items-center gap-2">
                             <i data-lucide="shield-check" class="size-4 shrink-0"></i>
                             @[[site-restricted-bypass-title]]@</label>
                         <p class="text-xs text-slate-600">@[[site-restricted-bypass-text]]@</p>
@@ -135,9 +136,9 @@
                         <p class="text-sm text-slate-600">@[[site-domains-description]]@</p>
 
                         <fieldset class="space-y-2">
-                            <legend class="text-sm font-medium text-slate-700">@[[site-domains-primary-label]]@</legend>
+                            <legend class="c2fc-campo-rotulo">@[[site-domains-primary-label]]@</legend>
                             <label class="flex cursor-pointer flex-wrap items-center gap-x-2 gap-y-1 rounded border border-slate-200 px-3 py-2 text-sm">
-                                <input type="radio" name="site_primary_domain" value="" checked>
+                                <input type="radio" class="admin-environment-radio" name="site_primary_domain" value="" checked>
                                 <span>@[[site-domains-default]]@</span>
                                 <span class="break-all text-slate-600">#site-domains-default-host#</span>
                             </label>
@@ -147,10 +148,10 @@
                         <template data-domain-row>
                             <li class="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 px-3 py-2 text-sm">
                                 <label class="flex min-w-0 flex-1 cursor-pointer flex-wrap items-center gap-2">
-                                    <input type="radio" name="site_primary_domain">
+                                    <input type="radio" class="admin-environment-radio" name="site_primary_domain">
                                     <span class="min-w-0 break-all font-medium" data-domain-name></span>
-                                    <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700" data-domain-installation>@[[site-domains-installation]]@</span>
-                                    <span class="rounded-full bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-700" data-domain-parked>@[[site-domains-parked]]@</span>
+                                    <span class="c2fc-rotulo" data-domain-installation>@[[site-domains-installation]]@</span>
+                                    <span class="c2fc-rotulo c2fc-cor-blue" data-domain-parked>@[[site-domains-parked]]@</span>
                                 </label>
                                 <button type="button" class="c2fc-botao c2fc-botao-perigo-suave" data-domain-remove
                                     data-c2f-dica="@[[site-domains-remove]]@">@[[site-domains-remove]]@</button>
@@ -173,6 +174,37 @@
                         </div>
                     </section>
 
+                    <!-- ===== Browser HTML cleanup (req-132) ===== -->
+                    <h4
+                        class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">
+                        <i data-lucide="code" class="size-4 shrink-0"></i> @[[sanitize-title]]@</h4>
+                    <p class="text-sm text-slate-600">@[[sanitize-help]]@</p>
+
+                    <div class="c2fc-campo">
+                        <label for="html_sanitize" class="c2fc-campo-rotulo">@[[sanitize-mode]]@</label>
+                        <select data-c2f-select="1" id="html_sanitize" name="html_sanitize"
+                            class="c2fc-campo-selecao">
+                            <option value="auto" #html-sanitize-auto-selected#>@[[sanitize-mode-auto]]@</option>
+                            <option value="on" #html-sanitize-on-selected#>@[[sanitize-mode-on]]@</option>
+                            <option value="off" #html-sanitize-off-selected#>@[[sanitize-mode-off]]@</option>
+                        </select>
+                        <div class="text-xs text-slate-600" style="margin-top:6px;">
+                            @[[sanitize-mode-help]]@
+                        </div>
+                    </div>
+
+                    <div class="c2fc-campo">
+                        <label for="html_sanitize_js" class="c2fc-campo-rotulo">@[[sanitize-js]]@</label>
+                        <select data-c2f-select="1" id="html_sanitize_js" name="html_sanitize_js"
+                            class="c2fc-campo-selecao">
+                            <option value="auto" #html-sanitize-js-auto-selected#>@[[sanitize-js-auto]]@</option>
+                            <option value="off" #html-sanitize-js-off-selected#>@[[sanitize-js-off]]@</option>
+                        </select>
+                        <div class="text-xs text-slate-600" style="margin-top:6px;">
+                            @[[sanitize-js-help]]@
+                        </div>
+                    </div>
+
                     <!-- ===== Bots and Crawlers (req-111) ===== -->
                     <h4
                         class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">
@@ -182,19 +214,19 @@
                         specific bot that is not in the list below yet.</p>
 
                     <div class="space-y-1.5">
-                        <div class="flex items-center gap-2">
+                        <label class="c2fc-chave">
                             <input type="checkbox" id="crawler_tokens_extra_ativo" name="crawler_tokens_extra_ativo"
-                                #crawler-tokens-extra-ativo-checked#
-                                class="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
-                            <label class="text-sm font-medium text-slate-700">Enable additional bot tokens</label>
-                        </div>
+                                #crawler-tokens-extra-ativo-checked#>
+                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                            <span class="c2fc-chave-rotulo">Enable additional bot tokens</span>
+                        </label>
                     </div>
 
-                    <div class="space-y-1.5">
-                        <label class="text-sm font-medium text-slate-700">Additional tokens</label>
+                    <div class="c2fc-campo">
+                        <label for="crawler_tokens_extra" class="c2fc-campo-rotulo">Additional tokens</label>
                         <textarea id="crawler_tokens_extra" name="crawler_tokens_extra" rows="3"
                             placeholder="One per line, or comma separated. Ex: mybot, other-bot"
-                            class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">#crawler-tokens-extra#</textarea>
+                            class="c2fc-campo-entrada resize-y">#crawler-tokens-extra#</textarea>
                         <div class="text-xs text-slate-600" style="margin-top:6px;">
                             Matching is done by User-Agent substring, case insensitive.
                         </div>
@@ -224,25 +256,25 @@
                         <i data-lucide="log-in" class="size-4 shrink-0"></i> Login Methods</h4>
 
                     <div class="space-y-1.5">
-                        <div class="flex items-center gap-2">
+                        <label class="c2fc-chave">
                             <input type="checkbox" id="auth_method_password_active" name="auth_method_password_active"
-                                #auth-method-password-active-checked#
-                                class="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
-                            <label class="text-sm font-medium text-slate-700">Allow Username/Password login</label>
-                        </div>
+                                #auth-method-password-active-checked#>
+                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                            <span class="c2fc-chave-rotulo">Allow Username/Password login</span>
+                        </label>
                     </div>
 
                     <div class="space-y-1.5">
-                        <div class="flex items-center gap-2">
+                        <label class="c2fc-chave">
                             <input type="checkbox" id="auth_method_google_active" name="auth_method_google_active"
-                                #auth-method-google-active-checked#
-                                class="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
-                            <label class="text-sm font-medium text-slate-700">Enable Google login</label>
-                        </div>
+                                #auth-method-google-active-checked#>
+                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                            <span class="c2fc-chave-rotulo">Enable Google login</span>
+                        </label>
                     </div>
 
                     <div id="auth-google-section" class="space-y-3 #auth-google-section-class#">
-                        <details name="oauth-guide" class="rounded border border-slate-200 p-3">
+                        <details name="oauth-guide" class="c2fc-cartao">
                             <summary class="cursor-pointer text-sm font-medium text-slate-900">@[[oauth-guide-google]]@</summary>
                             <ol class="mt-3 list-decimal space-y-3 pl-5 text-sm text-slate-700">
                                 <li><a class="underline" href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">Google Cloud Console</a>. @[[oauth-guide-google-project]]@</li>
@@ -250,44 +282,52 @@
                                 <li>
                                     @[[oauth-guide-google-client]]@
                                     <div class="mt-2 space-y-2">
-                                        <label class="block" for="oauth-guide-origin">@[[oauth-guide-origin]]@</label>
-                                        <input class="c2fc-campo w-full" id="oauth-guide-origin" value="#oauth-browser-origin#" readonly>
-                                        <button type="button" class="c2fc-botao" data-oauth-copy="oauth-guide-origin"
-                                            data-c2f-dica="@[[oauth-guide-origin]]@">@[[oauth-guide-copy]]@</button>
-                                        <label class="block" for="oauth-guide-google-uri">@[[oauth-guide-callback]]@</label>
-                                        <input class="c2fc-campo w-full" id="oauth-guide-google-uri" value="#oauth-google-redirect-uri#" readonly>
-                                        <button type="button" class="c2fc-botao" data-oauth-copy="oauth-guide-google-uri"
-                                            data-c2f-dica="@[[oauth-guide-callback]]@">@[[oauth-guide-copy]]@</button>
+                                        <div class="c2fc-campo">
+                                            <label class="c2fc-campo-rotulo" for="oauth-guide-origin">@[[oauth-guide-origin]]@</label>
+                                            <div class="flex items-stretch gap-2">
+                                                <input class="c2fc-campo-entrada min-w-0 flex-1" id="oauth-guide-origin" value="#oauth-browser-origin#" readonly>
+                                                <button type="button" class="c2fc-botao" data-oauth-copy="oauth-guide-origin"
+                                                    data-c2f-dica="@[[oauth-guide-origin]]@">@[[oauth-guide-copy]]@</button>
+                                            </div>
+                                        </div>
+                                        <div class="c2fc-campo">
+                                            <label class="c2fc-campo-rotulo" for="oauth-guide-google-uri">@[[oauth-guide-callback]]@</label>
+                                            <div class="flex items-stretch gap-2">
+                                                <input class="c2fc-campo-entrada min-w-0 flex-1" id="oauth-guide-google-uri" value="#oauth-google-redirect-uri#" readonly>
+                                                <button type="button" class="c2fc-botao" data-oauth-copy="oauth-guide-google-uri"
+                                                    data-c2f-dica="@[[oauth-guide-callback]]@">@[[oauth-guide-copy]]@</button>
+                                            </div>
+                                        </div>
                                     </div>
                                 </li>
                                 <li>@[[oauth-guide-google-publish]]@</li>
                             </ol>
                         </details>
-                        <div class="space-y-1.5">
-                            <label class="text-sm font-medium text-slate-700">Google Client ID</label>
+                        <div class="c2fc-campo">
+                            <label for="oauth_google_client_id" class="c2fc-campo-rotulo">Google Client ID</label>
                             <input type="text" id="oauth_google_client_id" name="oauth_google_client_id"
                                 value="#oauth-google-client-id#"
                                 placeholder="Ex: 1234567890-abc.apps.googleusercontent.com"
-                                class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                                class="c2fc-campo-entrada">
                         </div>
-                        <div class="space-y-1.5">
-                            <label class="text-sm font-medium text-slate-700">Google Client Secret</label>
+                        <div class="c2fc-campo">
+                            <label for="oauth_google_client_secret" class="c2fc-campo-rotulo">Google Client Secret</label>
                             <input type="password" id="oauth_google_client_secret" name="oauth_google_client_secret"
                                 value="#oauth-google-client-secret#" placeholder="Enter the Client Secret"
-                                class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                                class="c2fc-campo-entrada">
                         </div>
-                        <div class="space-y-1.5">
-                            <label class="text-sm font-medium text-slate-700">Redirect URI (Google)</label>
+                        <div class="c2fc-campo">
+                            <label for="oauth_google_redirect_uri" class="c2fc-campo-rotulo">Redirect URI (Google)</label>
                             <input type="text" id="oauth_google_redirect_uri" value="#oauth-google-redirect-uri#"
                                 readonly
-                                class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                                class="c2fc-campo-entrada">
                             <small class="text-sm text-slate-600">Register this exact URI in the Google Cloud
                                 Console.</small>
                         </div>
                         <div class="flex flex-wrap items-center gap-3 pt-1">
                             <button type="button" class="c2fc-botao" data-oauth-test="google" data-c2f-dica="@[[oauth-test-hint]]@"
                                 data-error-message="@[[oauth-test-network]]@">@[[oauth-test-button]]@</button>
-                            <span class="text-sm font-medium text-slate-600 data-[tested=true]:text-emerald-700"
+                            <span class="c2fc-rotulo oauth-test-status"
                                 data-oauth-test-status="google" data-tested="#oauth-google-tested#"
                                 data-label-ok="@[[oauth-test-status-ok]]@" data-label-pending="@[[oauth-test-status-pending]]@"
                                 aria-live="polite">#oauth-google-test-status#</span>
@@ -295,16 +335,16 @@
                     </div>
 
                     <div class="space-y-1.5">
-                        <div class="flex items-center gap-2">
+                        <label class="c2fc-chave">
                             <input type="checkbox" id="auth_method_meta_active" name="auth_method_meta_active"
-                                #auth-method-meta-active-checked#
-                                class="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
-                            <label class="text-sm font-medium text-slate-700">Enable Facebook/Meta login</label>
-                        </div>
+                                #auth-method-meta-active-checked#>
+                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                            <span class="c2fc-chave-rotulo">Enable Facebook/Meta login</span>
+                        </label>
                     </div>
 
                     <div id="auth-meta-section" class="space-y-3 #auth-meta-section-class#">
-                        <details name="oauth-guide" class="rounded border border-slate-200 p-3">
+                        <details name="oauth-guide" class="c2fc-cartao">
                             <summary class="cursor-pointer text-sm font-medium text-slate-900">@[[oauth-guide-meta]]@</summary>
                             <ol class="mt-3 list-decimal space-y-3 pl-5 text-sm text-slate-700">
                                 <li><a class="underline" href="https://developers.facebook.com/apps/" target="_blank" rel="noopener noreferrer">Meta for Developers</a>. @[[oauth-guide-meta-project]]@</li>
@@ -312,49 +352,61 @@
                                 <li>
                                     @[[oauth-guide-meta-callback]]@
                                     <div class="mt-2 space-y-2">
-                                        <label class="block" for="oauth-guide-meta-uri">@[[oauth-guide-callback]]@</label>
-                                        <input class="c2fc-campo w-full" id="oauth-guide-meta-uri" value="#oauth-meta-redirect-uri#" readonly>
-                                        <button type="button" class="c2fc-botao" data-oauth-copy="oauth-guide-meta-uri"
-                                            data-c2f-dica="@[[oauth-guide-callback]]@">@[[oauth-guide-copy]]@</button>
+                                        <div class="c2fc-campo">
+                                            <label class="c2fc-campo-rotulo" for="oauth-guide-meta-uri">@[[oauth-guide-callback]]@</label>
+                                            <div class="flex items-stretch gap-2">
+                                                <input class="c2fc-campo-entrada min-w-0 flex-1" id="oauth-guide-meta-uri" value="#oauth-meta-redirect-uri#" readonly>
+                                                <button type="button" class="c2fc-botao" data-oauth-copy="oauth-guide-meta-uri"
+                                                    data-c2f-dica="@[[oauth-guide-callback]]@">@[[oauth-guide-copy]]@</button>
+                                            </div>
+                                        </div>
                                     </div>
                                 </li>
                                 <li>@[[oauth-guide-meta-publish]]@</li>
                             </ol>
                         </details>
-                        <div class="space-y-1.5">
-                            <label class="text-sm font-medium text-slate-700">Meta App ID</label>
+                        <div class="c2fc-campo">
+                            <label for="oauth_meta_app_id" class="c2fc-campo-rotulo">Meta App ID</label>
                             <input type="text" id="oauth_meta_app_id" name="oauth_meta_app_id"
                                 value="#oauth-meta-app-id#" placeholder="Enter the App ID"
-                                class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                                class="c2fc-campo-entrada">
                         </div>
-                        <div class="space-y-1.5">
-                            <label class="text-sm font-medium text-slate-700">Meta App Secret</label>
+                        <div class="c2fc-campo">
+                            <label for="oauth_meta_app_secret" class="c2fc-campo-rotulo">Meta App Secret</label>
                             <input type="password" id="oauth_meta_app_secret" name="oauth_meta_app_secret"
                                 value="#oauth-meta-app-secret#" placeholder="Enter the App Secret"
-                                class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                                class="c2fc-campo-entrada">
                         </div>
-                        <div class="space-y-1.5">
-                            <label class="text-sm font-medium text-slate-700">Redirect URI (Meta)</label>
+                        <div class="c2fc-campo">
+                            <label for="oauth_meta_redirect_uri" class="c2fc-campo-rotulo">Redirect URI (Meta)</label>
                             <input type="text" id="oauth_meta_redirect_uri" value="#oauth-meta-redirect-uri#" readonly
-                                class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                                class="c2fc-campo-entrada">
                             <small class="text-sm text-slate-600">Register this exact URI in the Meta Apps
                                 dashboard.</small>
                         </div>
-                        <div class="space-y-2 rounded border border-slate-200 p-3" data-oauth-meta-exclusao>
+                        <div class="c2fc-cartao" data-oauth-meta-exclusao>
                             <p class="text-sm text-slate-700">@[[oauth-meta-deletion-help]]@</p>
-                            <label class="block text-sm font-medium text-slate-700" for="oauth-meta-deletion-url">@[[oauth-meta-deletion-url]]@</label>
-                            <input class="c2fc-campo w-full" id="oauth-meta-deletion-url" value="#oauth-meta-deletion-url#" readonly>
-                            <button type="button" class="c2fc-botao" data-oauth-copy="oauth-meta-deletion-url"
-                                data-c2f-dica="@[[oauth-meta-deletion-url]]@">@[[oauth-guide-copy]]@</button>
-                            <label class="block text-sm font-medium text-slate-700" for="oauth-meta-deletion-callback">@[[oauth-meta-deletion-callback]]@</label>
-                            <input class="c2fc-campo w-full" id="oauth-meta-deletion-callback" value="#oauth-meta-deletion-callback#" readonly>
-                            <button type="button" class="c2fc-botao" data-oauth-copy="oauth-meta-deletion-callback"
-                                data-c2f-dica="@[[oauth-meta-deletion-callback]]@">@[[oauth-guide-copy]]@</button>
+                            <div class="c2fc-campo">
+                                <label class="c2fc-campo-rotulo" for="oauth-meta-deletion-url">@[[oauth-meta-deletion-url]]@</label>
+                                <div class="flex items-stretch gap-2">
+                                    <input class="c2fc-campo-entrada min-w-0 flex-1" id="oauth-meta-deletion-url" value="#oauth-meta-deletion-url#" readonly>
+                                    <button type="button" class="c2fc-botao" data-oauth-copy="oauth-meta-deletion-url"
+                                        data-c2f-dica="@[[oauth-meta-deletion-url]]@">@[[oauth-guide-copy]]@</button>
+                                </div>
+                            </div>
+                            <div class="c2fc-campo">
+                                <label class="c2fc-campo-rotulo" for="oauth-meta-deletion-callback">@[[oauth-meta-deletion-callback]]@</label>
+                                <div class="flex items-stretch gap-2">
+                                    <input class="c2fc-campo-entrada min-w-0 flex-1" id="oauth-meta-deletion-callback" value="#oauth-meta-deletion-callback#" readonly>
+                                    <button type="button" class="c2fc-botao" data-oauth-copy="oauth-meta-deletion-callback"
+                                        data-c2f-dica="@[[oauth-meta-deletion-callback]]@">@[[oauth-guide-copy]]@</button>
+                                </div>
+                            </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-3 pt-1">
                             <button type="button" class="c2fc-botao" data-oauth-test="meta" data-c2f-dica="@[[oauth-test-hint]]@"
                                 data-error-message="@[[oauth-test-network]]@">@[[oauth-test-button]]@</button>
-                            <span class="text-sm font-medium text-slate-600 data-[tested=true]:text-emerald-700"
+                            <span class="c2fc-rotulo oauth-test-status"
                                 data-oauth-test-status="meta" data-tested="#oauth-meta-tested#"
                                 data-label-ok="@[[oauth-test-status-ok]]@" data-label-pending="@[[oauth-test-status-pending]]@"
                                 aria-live="polite">#oauth-meta-test-status#</span>
@@ -365,13 +417,13 @@
                         data-copied="@[[oauth-guide-copied]]@" data-manual="@[[oauth-guide-copy-manual]]@"></p>
 
                     <div class="space-y-1.5">
-                        <div class="flex items-center gap-2">
+                        <label class="c2fc-chave">
                             <input type="checkbox" id="auth_method_email_active" name="auth_method_email_active"
-                                #auth-method-email-active-checked#
-                                class="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
-                            <label class="text-sm font-medium text-slate-700">Enable passwordless login via Email
-                                Code</label>
-                        </div>
+                                #auth-method-email-active-checked#>
+                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                            <span class="c2fc-chave-rotulo">Enable passwordless login via Email
+                                Code</span>
+                        </label>
                         <small class="text-sm text-slate-600">Allows users to authenticate with their registered email
                             and a 6-digit access code.</small>
                     </div>
@@ -382,30 +434,30 @@
                         <i data-lucide="lock" class="size-4 shrink-0"></i> Two-Factor Authentication (2FA)</h4>
 
                     <div class="space-y-1.5">
-                        <div class="flex items-center gap-2">
+                        <label class="c2fc-chave">
                             <input type="checkbox" id="auth_2fa_required" name="auth_2fa_required"
-                                #auth-2fa-required-checked#
-                                class="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
-                            <label class="text-sm font-medium text-slate-700">Require 2FA for all panel users</label>
-                        </div>
+                                #auth-2fa-required-checked#>
+                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                            <span class="c2fc-chave-rotulo">Require 2FA for all panel users</span>
+                        </label>
                     </div>
 
                     <div class="space-y-1.5">
-                        <div class="flex items-center gap-2">
+                        <label class="c2fc-chave">
                             <input type="checkbox" id="auth_2fa_method_app" name="auth_2fa_method_app"
-                                #auth-2fa-method-app-checked#
-                                class="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
-                            <label class="text-sm font-medium text-slate-700">Allow Authenticator App (TOTP)</label>
-                        </div>
+                                #auth-2fa-method-app-checked#>
+                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                            <span class="c2fc-chave-rotulo">Allow Authenticator App (TOTP)</span>
+                        </label>
                     </div>
 
                     <div class="space-y-1.5">
-                        <div class="flex items-center gap-2">
+                        <label class="c2fc-chave">
                             <input type="checkbox" id="auth_2fa_method_email" name="auth_2fa_method_email"
-                                #auth-2fa-method-email-checked#
-                                class="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
-                            <label class="text-sm font-medium text-slate-700">Allow Email code</label>
-                        </div>
+                                #auth-2fa-method-email-checked#>
+                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                            <span class="c2fc-chave-rotulo">Allow Email code</span>
+                        </label>
                     </div>
 
                     <!-- ===== JWT Keys ===== -->
@@ -414,17 +466,17 @@
                         <i data-lucide="key-round" class="size-4 shrink-0"></i> JWT Keys</h4>
 
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                        <div class="space-y-1.5">
-                            <label class="text-sm font-medium text-slate-700">Active key expiration (days)</label>
+                        <div class="c2fc-campo">
+                            <label for="auth_jwt_rotation_days" class="c2fc-campo-rotulo">Active key expiration (days)</label>
                             <input type="number" id="auth_jwt_rotation_days" name="auth_jwt_rotation_days"
                                 value="#auth-jwt-rotation-days#" placeholder="30"
-                                class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                                class="c2fc-campo-entrada">
                         </div>
-                        <div class="space-y-1.5">
-                            <label class="text-sm font-medium text-slate-700">Grace period (hours)</label>
+                        <div class="c2fc-campo">
+                            <label for="auth_jwt_grace_hours" class="c2fc-campo-rotulo">Grace period (hours)</label>
                             <input type="number" id="auth_jwt_grace_hours" name="auth_jwt_grace_hours"
                                 value="#auth-jwt-grace-hours#" placeholder="24"
-                                class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                                class="c2fc-campo-entrada">
                         </div>
                     </div>
 
@@ -436,8 +488,8 @@
                         </button>
                     </div>
 
-                    <div class="space-y-1.5">
-                        <label class="text-sm font-medium text-slate-700">@[[captcha-provider-label]]@</label>
+                    <div class="c2fc-campo">
+                        <label for="captcha_provider" class="c2fc-campo-rotulo">@[[captcha-provider-label]]@</label>
                         <select data-c2f-select="1" id="captcha_provider" name="captcha_provider"
                             class="c2fc-campo-selecao"
                             data-current="#captcha-provider#">
@@ -447,18 +499,18 @@
                         </select>
                     </div>
                     <div id="turnstile-section" class="hidden">
-                        <div class="space-y-1.5"><label
-                                class="text-sm font-medium text-slate-700">@[[turnstile-site-label]]@</label><input
+                        <div class="c2fc-campo"><label for="turnstile_site_key"
+                                class="c2fc-campo-rotulo">@[[turnstile-site-label]]@</label><input
                                 type="text" id="turnstile_site_key" value="#turnstile-site-key#"
-                                class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                                class="c2fc-campo-entrada">
                         </div>
-                        <div class="space-y-1.5"><label
-                                class="text-sm font-medium text-slate-700">@[[turnstile-secret-label]]@</label><input
+                        <div class="c2fc-campo"><label for="turnstile_secret_key"
+                                class="c2fc-campo-rotulo">@[[turnstile-secret-label]]@</label><input
                                 type="password" id="turnstile_secret_key" value="#turnstile-secret-key#"
-                                class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                                class="c2fc-campo-entrada">
                         </div>
-                        <div class="space-y-1.5"><label
-                                class="text-sm font-medium text-slate-700">@[[turnstile-mode-label]]@</label><select data-c2f-select="1"
+                        <div class="c2fc-campo"><label for="turnstile_mode"
+                                class="c2fc-campo-rotulo">@[[turnstile-mode-label]]@</label><select data-c2f-select="1"
                                 id="turnstile_mode"
                                 class="c2fc-campo-selecao"
                                 data-current="#turnstile-mode#">
@@ -478,28 +530,28 @@
                             <i data-lucide="shield" class="size-4 shrink-0"></i> reCAPTCHA Protection</h4>
 
                         <div class="space-y-1.5">
-                            <div class="flex items-center gap-2">
+                            <label class="c2fc-chave">
                                 <input type="checkbox" id="usuario_recaptcha_active" name="usuario_recaptcha_active"
-                                    #usuario-recaptcha-active-checked#
-                                    class="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
-                                <label class="text-sm font-medium text-slate-700">Enable Google reCAPTCHA v3</label>
-                            </div>
+                                    #usuario-recaptcha-active-checked#>
+                                <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                                <span class="c2fc-chave-rotulo">Enable Google reCAPTCHA v3</span>
+                            </label>
                         </div>
 
-                        <div class="space-y-1.5">
-                            <label class="text-sm font-medium text-slate-700">reCAPTCHA Site Key</label>
+                        <div class="c2fc-campo">
+                            <label for="usuario_recaptcha_site" class="c2fc-campo-rotulo">reCAPTCHA Site Key</label>
                             <input type="text" id="usuario_recaptcha_site" name="usuario_recaptcha_site"
                                 value="#usuario-recaptcha-site#"
                                 placeholder="Ex: 6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"
-                                class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                                class="c2fc-campo-entrada">
                         </div>
 
-                        <div class="space-y-1.5">
-                            <label class="text-sm font-medium text-slate-700">reCAPTCHA Server Key</label>
+                        <div class="c2fc-campo">
+                            <label for="usuario_recaptcha_server" class="c2fc-campo-rotulo">reCAPTCHA Server Key</label>
                             <input type="password" id="usuario_recaptcha_server" name="usuario_recaptcha_server"
                                 value="#usuario-recaptcha-server#"
                                 placeholder="Ex: 6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe"
-                                class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                                class="c2fc-campo-entrada">
                         </div>
 
                         <div class="space-y-1.5">
@@ -517,28 +569,28 @@
                                 reCAPTCHA V2 (Checkbox)</h4>
 
                             <div class="space-y-1.5">
-                                <div class="flex items-center gap-2">
+                                <label class="c2fc-chave">
                                     <input type="checkbox" id="usuario_recaptcha_v2_active"
-                                        name="usuario_recaptcha_v2_active" #usuario-recaptcha-v2-active-checked#
-                                        class="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
-                                    <label class="text-sm font-medium text-slate-700">Enable Google reCAPTCHA v2</label>
-                                </div>
+                                        name="usuario_recaptcha_v2_active" #usuario-recaptcha-v2-active-checked#>
+                                    <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                                    <span class="c2fc-chave-rotulo">Enable Google reCAPTCHA v2</span>
+                                </label>
                             </div>
 
-                            <div class="space-y-1.5">
-                                <label class="text-sm font-medium text-slate-700">reCAPTCHA V2 Site Key</label>
+                            <div class="c2fc-campo">
+                                <label for="usuario_recaptcha_v2_site" class="c2fc-campo-rotulo">reCAPTCHA V2 Site Key</label>
                                 <input type="text" id="usuario_recaptcha_v2_site" name="usuario_recaptcha_v2_site"
                                     value="#usuario-recaptcha-v2-site#"
                                     placeholder="Ex: 6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"
-                                    class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                                    class="c2fc-campo-entrada">
                             </div>
 
-                            <div class="space-y-1.5">
-                                <label class="text-sm font-medium text-slate-700">reCAPTCHA V2 Server Key</label>
+                            <div class="c2fc-campo">
+                                <label for="usuario_recaptcha_v2_server" class="c2fc-campo-rotulo">reCAPTCHA V2 Server Key</label>
                                 <input type="password" id="usuario_recaptcha_v2_server"
                                     name="usuario_recaptcha_v2_server" value="#usuario-recaptcha-v2-server#"
                                     placeholder="Ex: 6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe"
-                                    class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                                    class="c2fc-campo-entrada">
                             </div>
 
                             <div class="space-y-1.5">
@@ -566,80 +618,80 @@
 
                 <form class="space-y-4" id="form-email" autocomplete="off">
                     <div class="space-y-1.5">
-                        <div class="flex items-center gap-2">
-                            <input type="checkbox" id="email_active" name="email_active" #email-active-checked#
-                                class="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
-                            <label class="text-sm font-medium text-slate-700">Enable email sending</label>
-                        </div>
+                        <label class="c2fc-chave">
+                            <input type="checkbox" id="email_active" name="email_active" #email-active-checked#>
+                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                            <span class="c2fc-chave-rotulo">Enable email sending</span>
+                        </label>
                     </div>
 
-                    <div class="space-y-1.5">
-                        <label class="text-sm font-medium text-slate-700">SMTP Host</label>
+                    <div class="c2fc-campo">
+                        <label for="email_host" class="c2fc-campo-rotulo">SMTP Host</label>
                         <input type="text" id="email_host" name="email_host" value="#email-host#"
                             placeholder="Ex: smtp.gmail.com"
-                            class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                            class="c2fc-campo-entrada">
                     </div>
 
-                    <div class="space-y-1.5">
-                        <label class="text-sm font-medium text-slate-700">SMTP User</label>
+                    <div class="c2fc-campo">
+                        <label for="email_user" class="c2fc-campo-rotulo">SMTP User</label>
                         <input type="text" id="email_user" name="email_user" value="#email-user#"
                             placeholder="Ex: your-email@gmail.com"
-                            class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                            class="c2fc-campo-entrada">
                     </div>
 
-                    <div class="space-y-1.5">
-                        <label class="text-sm font-medium text-slate-700">SMTP Password</label>
+                    <div class="c2fc-campo">
+                        <label for="email_pass" class="c2fc-campo-rotulo">SMTP Password</label>
                         <input type="password" id="email_pass" name="email_pass" value="#email-pass#"
                             placeholder="Enter password"
-                            class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                            class="c2fc-campo-entrada">
                     </div>
 
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                         <div class="space-y-1.5">
-                            <div class="flex items-center gap-2">
-                                <input type="checkbox" id="email_secure" name="email_secure" #email-secure-checked#
-                                    class="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
-                                <label class="text-sm font-medium text-slate-700">Secure Connection (SSL/TLS)</label>
-                            </div>
+                            <label class="c2fc-chave">
+                                <input type="checkbox" id="email_secure" name="email_secure" #email-secure-checked#>
+                                <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                                <span class="c2fc-chave-rotulo">Secure Connection (SSL/TLS)</span>
+                            </label>
                         </div>
 
-                        <div class="space-y-1.5">
-                            <label class="text-sm font-medium text-slate-700">SMTP Port</label>
+                        <div class="c2fc-campo">
+                            <label for="email_port" class="c2fc-campo-rotulo">SMTP Port</label>
                             <input type="number" id="email_port" name="email_port" value="#email-port#"
                                 placeholder="587"
-                                class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                                class="c2fc-campo-entrada">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                        <div class="space-y-1.5">
-                            <label class="text-sm font-medium text-slate-700">From Email</label>
+                        <div class="c2fc-campo">
+                            <label for="email_from" class="c2fc-campo-rotulo">From Email</label>
                             <input type="email" id="email_from" name="email_from" value="#email-from#"
                                 placeholder="Ex: noreply@yourdomain.com"
-                                class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                                class="c2fc-campo-entrada">
                         </div>
 
-                        <div class="space-y-1.5">
-                            <label class="text-sm font-medium text-slate-700">From Name</label>
+                        <div class="c2fc-campo">
+                            <label for="email_from_name" class="c2fc-campo-rotulo">From Name</label>
                             <input type="text" id="email_from_name" name="email_from_name" value="#email-from-name#"
                                 placeholder="Ex: Conn2Flow System"
-                                class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                                class="c2fc-campo-entrada">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                        <div class="space-y-1.5">
-                            <label class="text-sm font-medium text-slate-700">Reply-To Email</label>
+                        <div class="c2fc-campo">
+                            <label for="email_reply_to" class="c2fc-campo-rotulo">Reply-To Email</label>
                             <input type="email" id="email_reply_to" name="email_reply_to" value="#email-reply-to#"
                                 placeholder="Ex: support@yourdomain.com"
-                                class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                                class="c2fc-campo-entrada">
                         </div>
 
-                        <div class="space-y-1.5">
-                            <label class="text-sm font-medium text-slate-700">Reply-To Name</label>
+                        <div class="c2fc-campo">
+                            <label for="email_reply_to_name" class="c2fc-campo-rotulo">Reply-To Name</label>
                             <input type="text" id="email_reply_to_name" name="email_reply_to_name"
                                 value="#email-reply-to-name#" placeholder="Ex: Support"
-                                class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                                class="c2fc-campo-entrada">
                         </div>
                     </div>
 
@@ -647,7 +699,7 @@
                         <label for="mail_redirect_to" class="text-sm font-medium">@[[email-redirect-label]]@</label>
                         <input type="email" id="mail_redirect_to" name="mail_redirect_to" value="#mail-redirect-to#"
                             placeholder="@[[email-redirect-placeholder]]@" autocomplete="off"
-                            class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                            class="c2fc-campo-entrada">
                         <p class="text-xs">@[[email-redirect-help]]@</p>
                         <p class="text-xs font-semibold"><span>#mail-redirect-state#</span> <span class="font-normal">(APP_ENV: #mail-redirect-env#)</span></p>
                     </div>
@@ -659,11 +711,11 @@
                             <i data-lucide="send" class="size-4 shrink-0"></i> Send Test Email
                         </button>
 
-                        <div class="flex items-center gap-2">
-                            <input type="checkbox" id="testar-email-debug" name="testar-email-debug"
-                                class="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
-                            <label class="text-sm font-medium text-slate-700">Debug Mode</label>
-                        </div>
+                        <label class="c2fc-chave">
+                            <input type="checkbox" id="testar-email-debug" name="testar-email-debug">
+                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                            <span class="c2fc-chave-rotulo">Debug Mode</span>
+                        </label>
                     </div>
 
                     <div class="hidden space-y-1.5 debug-logs">
@@ -688,26 +740,26 @@
                         </div>
                     </fieldset>
                     <div class="space-y-1.5">
-                        <div class="flex items-center gap-2">
+                        <label class="c2fc-chave">
                             <input type="checkbox" id="language_widget_active" name="language_widget_active"
-                                #language-widget-active-checked#
-                                class="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
-                            <label class="text-sm font-medium text-slate-700">Enable Language Selection Widget</label>
-                        </div>
+                                #language-widget-active-checked#>
+                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                            <span class="c2fc-chave-rotulo">Enable Language Selection Widget</span>
+                        </label>
                     </div>
 
                     <div class="space-y-1.5">
-                        <div class="flex items-center gap-2">
+                        <label class="c2fc-chave">
                             <input type="checkbox" id="language_auto_detect" name="language_auto_detect"
-                                #language-auto-detect-checked#
-                                class="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
-                            <label class="text-sm font-medium text-slate-700">Enable Automatic Language
-                                Detection</label>
-                        </div>
+                                #language-auto-detect-checked#>
+                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                            <span class="c2fc-chave-rotulo">Enable Automatic Language
+                                Detection</span>
+                        </label>
                     </div>
 
-                    <div class="space-y-1.5">
-                        <label for="language_default" class="text-sm font-medium text-slate-700">System Default Language</label>
+                    <div class="c2fc-campo">
+                        <label for="language_default" class="c2fc-campo-rotulo">System Default Language</label>
                         <select data-c2f-select="1"
                             class="c2fc-campo-selecao"
                             id="language_default" name="language_default">
@@ -726,8 +778,8 @@
                     credentials managed by the Payment Gateways module.</p>
 
                 <form class="space-y-4" id="form-paypal" autocomplete="off">
-                    <div class="space-y-1.5">
-                        <label class="text-sm font-medium text-slate-700">Integration Mode</label>
+                    <div class="c2fc-campo">
+                        <label for="paypal_default" class="c2fc-campo-rotulo">Integration Mode</label>
                         <select data-c2f-select="1"
                             class="c2fc-campo-selecao"
                             id="paypal_default" name="paypal_default">
@@ -746,8 +798,8 @@
                             <a href="https://developer.paypal.com/dashboard/applications" target="_blank">PayPal
                                 Developer Dashboard</a>.</p>
 
-                        <div class="space-y-1.5">
-                            <label class="text-sm font-medium text-slate-700">Environment</label>
+                        <div class="c2fc-campo">
+                            <label for="paypal_mode" class="c2fc-campo-rotulo">Environment</label>
                             <select data-c2f-select="1"
                                 class="c2fc-campo-selecao"
                                 id="paypal_mode" name="paypal_mode">
@@ -756,25 +808,25 @@
                             </select>
                         </div>
 
-                        <div class="space-y-1.5">
-                            <label class="text-sm font-medium text-slate-700">Client ID</label>
+                        <div class="c2fc-campo">
+                            <label for="paypal_client_id" class="c2fc-campo-rotulo">Client ID</label>
                             <input type="text" id="paypal_client_id" name="paypal_client_id" value="#paypal-client-id#"
                                 placeholder="Ex: AaBbCcDdEeFf..."
-                                class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                                class="c2fc-campo-entrada">
                         </div>
 
-                        <div class="space-y-1.5">
-                            <label class="text-sm font-medium text-slate-700">Secret</label>
+                        <div class="c2fc-campo">
+                            <label for="paypal_secret" class="c2fc-campo-rotulo">Secret</label>
                             <input type="password" id="paypal_secret" name="paypal_secret" value="#paypal-secret#"
                                 placeholder="Ex: EeFfGgHhIiJj..."
-                                class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                                class="c2fc-campo-entrada">
                         </div>
 
-                        <div class="space-y-1.5">
-                            <label class="text-sm font-medium text-slate-700">Webhook ID</label>
+                        <div class="c2fc-campo">
+                            <label for="paypal_webhook_id" class="c2fc-campo-rotulo">Webhook ID</label>
                             <input type="text" id="paypal_webhook_id" name="paypal_webhook_id"
                                 value="#paypal-webhook-id#" placeholder="Ex: 5GP028458E..."
-                                class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700">
+                                class="c2fc-campo-entrada">
                         </div>
                     </div>
 
@@ -809,52 +861,52 @@
                         class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">
                         <i data-lucide="log-in" class="size-4 shrink-0"></i> Authentication Methods</h4>
                     <div class="space-y-1.5">
-                        <div class="flex items-center gap-2">
+                        <label class="c2fc-chave">
                             <input type="checkbox" id="auth_api_method_password_active"
-                                name="auth_api_method_password_active" #auth-api-method-password-active-checked#
-                                class="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
-                            <label class="text-sm font-medium text-slate-700">Allow password authentication</label>
-                        </div>
+                                name="auth_api_method_password_active" #auth-api-method-password-active-checked#>
+                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                            <span class="c2fc-chave-rotulo">Allow password authentication</span>
+                        </label>
                     </div>
 
                     <div class="space-y-1.5">
-                        <div class="flex items-center gap-2">
+                        <label class="c2fc-chave">
                             <input type="checkbox" id="auth_api_method_email_active" name="auth_api_method_email_active"
-                                #auth-api-method-email-active-checked#
-                                class="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
-                            <label class="text-sm font-medium text-slate-700">Allow email code authentication</label>
-                        </div>
+                                #auth-api-method-email-active-checked#>
+                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                            <span class="c2fc-chave-rotulo">Allow email code authentication</span>
+                        </label>
                     </div>
 
                     <h4
                         class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">
                         <i data-lucide="lock" class="size-4 shrink-0"></i> 2FA for API Keys</h4>
                     <div class="space-y-1.5">
-                        <div class="flex items-center gap-2">
+                        <label class="c2fc-chave">
                             <input type="checkbox" id="auth_api_2fa_required" name="auth_api_2fa_required"
-                                #auth-api-2fa-required-checked#
-                                class="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
-                            <label class="text-sm font-medium text-slate-700">Require 2FA before issuing API
-                                tokens</label>
-                        </div>
+                                #auth-api-2fa-required-checked#>
+                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                            <span class="c2fc-chave-rotulo">Require 2FA before issuing API
+                                tokens</span>
+                        </label>
                     </div>
 
                     <div class="space-y-1.5">
-                        <div class="flex items-center gap-2">
+                        <label class="c2fc-chave">
                             <input type="checkbox" id="auth_api_2fa_method_app" name="auth_api_2fa_method_app"
-                                #auth-api-2fa-method-app-checked#
-                                class="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
-                            <label class="text-sm font-medium text-slate-700">Allow Authenticator App (TOTP)</label>
-                        </div>
+                                #auth-api-2fa-method-app-checked#>
+                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                            <span class="c2fc-chave-rotulo">Allow Authenticator App (TOTP)</span>
+                        </label>
                     </div>
 
                     <div class="space-y-1.5">
-                        <div class="flex items-center gap-2">
+                        <label class="c2fc-chave">
                             <input type="checkbox" id="auth_api_2fa_method_email" name="auth_api_2fa_method_email"
-                                #auth-api-2fa-method-email-checked#
-                                class="h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600">
-                            <label class="text-sm font-medium text-slate-700">Allow Email code</label>
-                        </div>
+                                #auth-api-2fa-method-email-checked#>
+                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                            <span class="c2fc-chave-rotulo">Allow Email code</span>
+                        </label>
                     </div>
                 </form>
             </div>
@@ -862,7 +914,7 @@
             <!-- Action Buttons -->
             <div class="my-4 border-t border-slate-200"></div>
 
-            <div class="space-y-1.5">
+            <div class="flex flex-wrap gap-2">
                 <button type="button"
                     class="c2fc-botao c2fc-botao-primario"
                     id="btn-salvar" data-c2f-dica="@[[tip-save]]@" data-c2f-dica-pos="top left">
@@ -876,7 +928,7 @@
             </div>
 
             <!-- Status Messages -->
-            <div id="status-message" class="hidden rounded border p-3 text-sm" role="status" aria-live="polite"></div>
+            <div id="status-message" class="c2fc-nota hidden" role="status" aria-live="polite"></div>
         </div>
     </div>
 </div>

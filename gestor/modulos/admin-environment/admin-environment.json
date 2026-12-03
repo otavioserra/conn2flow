@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.10",
+    "versao": "1.0.11",
     "bibliotecas": [
         "interface",
         "html"
@@ -17,7 +17,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.50",
+                    "version": "1.52",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -43,10 +43,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "8f29dd18ed6bcc67ed275a55dc861f17",
-                        "css": "9d32f1b3b8fd5f1fcde7b0c4b7cbe58b",
+                        "html": "fff1dd63d4052267bb2a281a461d4d36",
+                        "css": "6854c853aa50f939254168ff2df5bf2a",
                         "css_precompiled": "",
-                        "combined": "0e3f2731d5d3857cb4f611631cbea441"
+                        "combined": "9f6ae96f541d217b69132f5ea2d7fcfc"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -504,8 +504,73 @@
                     "type": "string"
                 },
                 {
+                    "id": "sanitize-title",
+                    "value": "HTML sent to the browser",
+                    "type": "string"
+                },
+                {
+                    "id": "sanitize-help",
+                    "value": "Removes development comments and indentation from the page source. This can reduce the file size by about a third and keeps internal notes about the system structure out of the source. The displayed content stays the same.",
+                    "type": "string"
+                },
+                {
+                    "id": "sanitize-mode",
+                    "value": "Cleanup mode",
+                    "type": "string"
+                },
+                {
+                    "id": "sanitize-mode-auto",
+                    "value": "Automatic — clean in production and keep the source readable in development",
+                    "type": "string"
+                },
+                {
+                    "id": "sanitize-mode-on",
+                    "value": "Always on — including locally so you can check the result",
+                    "type": "string"
+                },
+                {
+                    "id": "sanitize-mode-off",
+                    "value": "Always off",
+                    "type": "string"
+                },
+                {
+                    "id": "sanitize-mode-help",
+                    "value": "The contents of <code>&lt;pre&gt;</code>, <code>&lt;textarea&gt;</code> and <code>&lt;script&gt;</code> and any conditional comments are preserved.",
+                    "type": "string"
+                },
+                {
+                    "id": "sanitize-js",
+                    "value": "Inline JavaScript",
+                    "type": "string"
+                },
+                {
+                    "id": "sanitize-js-auto",
+                    "value": "Clean too — remove inline JavaScript comments and indentation",
+                    "type": "string"
+                },
+                {
+                    "id": "sanitize-js-off",
+                    "value": "Keep JavaScript as written",
+                    "type": "string"
+                },
+                {
+                    "id": "sanitize-js-help",
+                    "value": "JavaScript cleanup recognizes strings, template literals and regular expressions. It preserves <code>//</code> inside URLs and other strings, along with <code>&lt;script&gt;</code> blocks that store data (<code>application/json</code> and <code>text/template</code>). Turn off JavaScript cleanup separately to troubleshoot while keeping HTML and CSS cleanup enabled.",
+                    "type": "string"
+                },
+                {
                     "id": "language-default-badge",
                     "value": "Default",
+                    "type": "string"
+                },
+                {
+                    "id": "restricted-profile-remove",
+                    "value": "Remove profile",
+                    "type": "string"
+                },
+                {
+                    "id": "api-profiles-empty",
+                    "value": "No active profiles found.",
                     "type": "string"
                 },
                 {
@@ -676,7 +741,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.52",
+                    "version": "1.54",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -702,10 +767,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "52171aa12b925960b84b6a3d38e64dcc",
-                        "css": "9d32f1b3b8fd5f1fcde7b0c4b7cbe58b",
+                        "html": "f204d7d964b375a0ff4fa2276ea551dc",
+                        "css": "6854c853aa50f939254168ff2df5bf2a",
                         "css_precompiled": "",
-                        "combined": "2ab24976258188d6cbe9de4d6e0ce37b"
+                        "combined": "98e35b45233d18c6607d454d48729623"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -1163,8 +1228,73 @@
                     "type": "string"
                 },
                 {
+                    "id": "sanitize-title",
+                    "value": "HTML entregue ao navegador",
+                    "type": "string"
+                },
+                {
+                    "id": "sanitize-help",
+                    "value": "Remove do código-fonte das páginas os comentários de desenvolvimento e a indentação. Numa página real isso reduz cerca de um terço do arquivo, e evita que anotações internas sobre a estrutura do sistema fiquem visíveis para quem abre o código-fonte. O conteúdo exibido não muda.",
+                    "type": "string"
+                },
+                {
+                    "id": "sanitize-mode",
+                    "value": "Modo de limpeza",
+                    "type": "string"
+                },
+                {
+                    "id": "sanitize-mode-auto",
+                    "value": "Automático — limpa em produção, mantém legível no ambiente de desenvolvimento",
+                    "type": "string"
+                },
+                {
+                    "id": "sanitize-mode-on",
+                    "value": "Sempre ativo — inclusive no ambiente local, para conferir o resultado",
+                    "type": "string"
+                },
+                {
+                    "id": "sanitize-mode-off",
+                    "value": "Sempre desativado",
+                    "type": "string"
+                },
+                {
+                    "id": "sanitize-mode-help",
+                    "value": "O conteúdo de <code>&lt;pre&gt;</code>, <code>&lt;textarea&gt;</code> e <code>&lt;script&gt;</code> nunca é alterado, e os comentários condicionais são preservados.",
+                    "type": "string"
+                },
+                {
+                    "id": "sanitize-js",
+                    "value": "JavaScript embutido na página",
+                    "type": "string"
+                },
+                {
+                    "id": "sanitize-js-auto",
+                    "value": "Limpar junto — remove comentários e indentação do JavaScript embutido",
+                    "type": "string"
+                },
+                {
+                    "id": "sanitize-js-off",
+                    "value": "Não tocar no JavaScript",
+                    "type": "string"
+                },
+                {
+                    "id": "sanitize-js-help",
+                    "value": "A limpeza do JavaScript usa um leitor que reconhece strings, template literals e expressões regulares, então <code>//</code> dentro de uma URL ou de um texto não é confundido com comentário. Blocos <code>&lt;script&gt;</code> que guardam dados (<code>application/json</code>, <code>text/template</code>) nunca são processados. Esta chave existe separada para você poder desligar apenas esta parte diante de uma suspeita, sem devolver os comentários de HTML e CSS à página.",
+                    "type": "string"
+                },
+                {
                     "id": "language-default-badge",
                     "value": "Padrão",
+                    "type": "string"
+                },
+                {
+                    "id": "restricted-profile-remove",
+                    "value": "Remover perfil",
+                    "type": "string"
+                },
+                {
+                    "id": "api-profiles-empty",
+                    "value": "Nenhum perfil ativo encontrado.",
                     "type": "string"
                 },
                 {
@@ -1325,5 +1455,5 @@
             ]
         }
     },
-    "asset_version": "c82d32319f304c8d"
+    "asset_version": "49d557d6c9098ba1"
 }

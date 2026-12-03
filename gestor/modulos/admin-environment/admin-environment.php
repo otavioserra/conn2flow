@@ -483,13 +483,14 @@ function admin_environment_env_format_value($value){
  * Badge de perfil do Acesso Restrito ao Site (req-163). O JavaScript monta o mesmo markup ao
  * adicionar um perfil pela busca — mudar um lado exige mudar o outro.
  */
-function admin_environment_perfil_badge($perfilId, $perfilNome){
-    $perfilId = (string)$perfilId;
+function admin_environment_perfil_badge($perfilId, $perfilNome, $remover){
+    $perfilId = htmlspecialchars((string)$perfilId, ENT_QUOTES, 'UTF-8');
     $rotulo = $perfilNome !== '' ? htmlspecialchars((string)$perfilNome, ENT_QUOTES, 'UTF-8').' ' : '';
+    $acao = htmlspecialchars($remover, ENT_QUOTES, 'UTF-8');
 
-    return '<span class="site-restricted-profile inline-flex items-center gap-1 rounded bg-sky-100 px-2 py-1 text-sm text-sky-900" data-id="'.htmlspecialchars($perfilId, ENT_QUOTES, 'UTF-8').'">'
-        . $rotulo.'<span class="text-xs">#'.htmlspecialchars($perfilId, ENT_QUOTES, 'UTF-8').'</span>'
-        . '<a href="#" class="site-restricted-profile-remove ml-1 cursor-pointer"><i class="delete icon" aria-hidden="true"></i></a>'
+    return '<span class="site-restricted-profile c2fc-rotulo c2fc-cor-blue flex-wrap gap-1" data-id="'.$perfilId.'">'
+        . $rotulo.'<span>#'.$perfilId.'</span>'
+        . '<a href="#" class="site-restricted-profile-remove c2fc-botao c2fc-botao-perigo-suave c2fc-botao-pequeno c2fc-botao-icone" aria-label="'.$acao.' '.$rotulo.'#'.$perfilId.'"><span aria-hidden="true">&times;</span></a>'
         . '</span>';
 }
 
@@ -591,13 +592,15 @@ function admin_environment_raiz(){
             $perfilId = (string)$perfil['id_usuarios_perfis'];
             $perfilNome = isset($perfil['nome']) && $perfil['nome'] !== '' ? $perfil['nome'] : $perfil['id'];
             $checked = in_array($perfilId, $perfisPermitidos, true) ? ' checked' : '';
-            $apiProfilesHtml .= '<label class="flex items-center gap-2">'
+            $apiProfilesHtml .= '<label class="c2fc-chave flex">'
                 . '<input type="checkbox" class="auth-api-profile" name="auth_api_allowed_profiles[]" value="'.htmlspecialchars($perfilId, ENT_QUOTES).'"'.$checked.'>'
-                . '<span>'.htmlspecialchars($perfilNome).' <small class="text-xs text-slate-600">#'.htmlspecialchars($perfilId).'</small></span>'
+                . '<span class="c2fc-chave-trilho" aria-hidden="true"></span>'
+                . '<span class="c2fc-chave-rotulo">'.htmlspecialchars($perfilNome).' <small class="c2fc-campo-ajuda">#'.htmlspecialchars($perfilId).'</small></span>'
                 . '</label>';
         }
     } else {
-        $apiProfilesHtml = '<div class="rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Nenhum perfil ativo encontrado.</div>';
+        $apiProfilesHtml = '<div class="c2fc-nota c2fc-nota-alerta">'
+            . htmlspecialchars(gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => 'api-profiles-empty']), ENT_QUOTES, 'UTF-8').'</div>';
     }
     $dados['auth-api-profiles'] = $apiProfilesHtml;
 
@@ -614,8 +617,9 @@ function admin_environment_raiz(){
     }
 
     $restritoBadges = '';
+    $removerPerfil = gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => 'restricted-profile-remove']);
     foreach($restritoIds as $perfilId){
-        $restritoBadges .= admin_environment_perfil_badge($perfilId, $perfisPorId[$perfilId] ?? '');
+        $restritoBadges .= admin_environment_perfil_badge($perfilId, $perfisPorId[$perfilId] ?? '', $removerPerfil);
     }
     $dados['site-restricted-profiles-badges'] = $restritoBadges;
     $dados['site_restricted_profiles'] = implode(',', $restritoIds);
@@ -633,12 +637,13 @@ function admin_environment_raiz(){
         $code = $escape($lang);
         $isDefault = $dados['language_default'] === $lang;
         $active = in_array($lang, $languages, true);
-        $languageList .= '<label class="flex items-center gap-2">'
-            . '<input type="checkbox" class="language-active-option h-4 w-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600"'
+        $languageList .= '<label class="c2fc-chave flex flex-wrap">'
+            . '<input type="checkbox" class="language-active-option"'
             . ' name="languages[]" value="' . $code . '" data-language-label="' . $label . '"'
             . ($active ? ' checked' : '') . ($isDefault ? ' disabled' : '') . '>'
-            . '<span>' . $label . ' <small class="text-xs text-slate-600">(' . $code . ')</small></span>'
-            . '<small class="language-default-badge text-xs font-semibold text-slate-600"'
+            . '<span class="c2fc-chave-trilho" aria-hidden="true"></span>'
+            . '<span class="c2fc-chave-rotulo">' . $label . ' <small class="c2fc-campo-ajuda">(' . $code . ')</small></span>'
+            . '<small class="language-default-badge c2fc-rotulo"'
             . ($isDefault ? '' : ' hidden') . '>' . $defaultBadge . '</small></label>';
         if ($active) {
             $languageOptions .= '<option value="' . $code . '"' . ($isDefault ? ' selected' : '') . '>' . $label . '</option>';
@@ -734,8 +739,8 @@ function admin_environment_raiz(){
     $redirect = comunicacao_redirecionamento_status();
     $redirectEstado = $redirect['ativo'] ? 'email-redirect-state-active' : ($redirect['bloqueado'] ? 'email-redirect-state-blocked' : 'email-redirect-state-off');
     $redirectClasse = $redirect['ativo']
-        ? 'border-amber-300 bg-amber-50 text-amber-900'
-        : ($redirect['bloqueado'] ? 'border-rose-300 bg-rose-50 text-rose-900' : 'border-slate-200 bg-slate-50 text-slate-700');
+        ? 'c2fc-nota-alerta'
+        : ($redirect['bloqueado'] ? 'c2fc-nota-erro' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#mail-redirect-to#', htmlspecialchars((string)$dados['mail_redirect_to'], ENT_QUOTES, 'UTF-8'));
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#mail-redirect-state#', htmlspecialchars(gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => $redirectEstado)), ENT_QUOTES, 'UTF-8'));
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#mail-redirect-state-class#', $redirectClasse);
