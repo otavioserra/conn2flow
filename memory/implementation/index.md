@@ -61,6 +61,7 @@
 | BATCH-335 | IP real e método do login nos cartões de Sessões &amp; Dispositivos | ip_get sem 'IP desconhecido' e com headers só de proxy confiável; usuarios_tokens.metodo_login com rótulo e selo 2FA. | [source](<BATCH-335.md>) | implemented-pending-review |
 | BATCH-336 | Parque de domínios e domínio primário | Gestão bilíngue do parque de domínios e resolução do domínio primário no Core. | [source](<BATCH-336.md>) | implemented-pending-review |
 | BATCH-337 | Controles UI 3.0 do admin-environment | Migração dos controles de admin-environment para UI 3.0 em PT-BR e EN. | [source](<BATCH-337.md>) | implemented-pending-review |
+| BATCH-338 | Consolidação do Core e release gestor-v3.1.1 | Integra REQ-327 e REQ-328 por fast-forward e publica a versão 3.1.1 do Gestor. | [source](<BATCH-338.md>) | implemented-pending-review |
 | RELATORIO-REQ-297 | REQ-297: relatório ao Arquiteto-Chefe | A REQ-297 cresceu para módulo Equipe, perfis por conta, dados por organização e autoria clínica no Photon. | [source](<RELATORIO-REQ-297-ARQUITETO.md>) | ready-for-review |
 
 ## Directories

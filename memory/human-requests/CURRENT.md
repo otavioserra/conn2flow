@@ -1,6 +1,7 @@
 # Current Human Request
 
 - **Intakes Ativos / Planejados**:
+  - [req-329.md](req-329.md) (BATCH-338 `implemented-pending-review`, 2026-12-03, Core — Dupla / Autônomo Monitorado). REQ-327 e REQ-328 integradas por fast-forward em `main` e `3.1`. [Release gestor-v3.1.1](https://github.com/otavioserra/conn2flow/releases/tag/gestor-v3.1.1) publicada como Latest. [Evidências](../implementation/BATCH-338.md)
   - [req-328.md](req-328.md) (BATCH-337 `implemented-pending-review`, 2026-12-03, Core — Dupla / Autônomo Monitorado). UI 3.0 nos controles de `/admin-environment/`, com paridade PT-BR e EN. Pipeline completo via SSH nos dois Labs e 48 combinações verificadas no Chromium. [Evidências](../implementation/BATCH-337.md)
   - [req-327.md](req-327.md) (BATCH-336 `implemented-pending-review`, 2026-12-03, Core — Dupla / Autônomo Monitorado). Parque de domínios e domínio primário em `/admin-environment/`, URLs externas e OAuth, adendo de segurança na gravação de tokens e validação CIDR. Publicado e conferido no Chromium nos dois Labs, com o campo de domínio na UI 3.0. [Evidências](../implementation/BATCH-336.md)
   - [req-326.md](req-326.md) (BATCH-335 `implemented-pending-review`, 2026-12-03, Core — Dupla / Autônomo Monitorado): `ip_get()` com headers só de proxy confiável e fallback para `REMOTE_ADDR` (fim do "IP desconhecido"), coluna `usuarios_tokens.metodo_login` gravada em todos os fluxos e exibida com selo 2FA em `/perfil-usuario/`. Publicado nos dois destinos do Lab; REQ-325 + REQ-326 integradas na `main` e lançadas na `gestor-v3.1.0` (`593f5e6c`). Login real e `TRUSTED_PROXY_IPS` por ambiente ficam com o operador. [Evidências e pendências](../implementation/BATCH-335.md)
@@ -155,4 +156,4 @@
 - **Intakes Históricos Arquivados**:
   - Requisições anteriores (req-001 a req-178) arquivadas em [archive/](archive/).
 
-- **Status**: REQ-314 / BATCH-323 (`implemented-pending-homologation`) | REQ-313 / BATCH-322 (`implemented-pending-homologation`) | Última release: REQ-312 / BATCH-321 (`gestor-v3.0.21`) `released`. `gestor-v3.0.21` publicada e validada. REQ-310 (`f573fe26`) e REQ-311 (`BATCH-320`) revisadas pelo Macro-Arquiteto.
+- **Status**: Última release do Gestor: REQ-329 / BATCH-338 (`gestor-v3.1.1`, publicada e validada). REQ-314 / BATCH-323 (`implemented-pending-homologation`) | REQ-313 / BATCH-322 (`implemented-pending-homologation`) | REQ-312 / BATCH-321 (`gestor-v3.0.21`, publicada e validada). REQ-310 (`f573fe26`) e REQ-311 (`BATCH-320`) revisadas pelo Macro-Arquiteto.

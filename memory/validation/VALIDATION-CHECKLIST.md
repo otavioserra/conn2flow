@@ -1,5 +1,16 @@
 # Validation Checklist
 
+## BATCH-338 — REQ-329
+
+- [x] CA-1. `main` e `3.1` avançadas por fast-forward com REQ-327 e REQ-328. A ponta da branch da REQ-306 está fora do histórico da tag.
+- [x] CA-2. Configuração e READMEs em 3.1.1, changelogs PT-BR e EN datados de 2026-12-03, e step `Verify synchronized release documentation` aprovado localmente e no workflow.
+- [x] Validação pré-tag. PHPUnit completo com 2.247 testes, 26.239 asserções, zero falhas e dois skips do checkout irmão. Tailwind, SQLite/hooks e MySQL executados na mesma suíte. Vitest 775/775.
+- [x] CA-3. [Release Gestor 47130244991](https://github.com/otavioserra/conn2flow/actions/runs/47130244991) verde. [Gestor v3.1.1](https://github.com/otavioserra/conn2flow/releases/tag/gestor-v3.1.1) publicada como Latest com `gestor.zip` e `gestor.zip.sha256`.
+- [x] CA-4. Relatório do lote, `CURRENT.md`, índices MDD e checklist atualizados.
+- [ ] Revisão do Arquiteto Master e homologação humana.
+
+[Relatório](../implementation/BATCH-338.md)
+
 ## BATCH-337 — REQ-328
 
 - [x] CA-1. 92 controles estáticos por idioma, saída dinâmica padronizada e CSS pré-compilado nos dois idiomas. Estrutura dos templates em paridade.

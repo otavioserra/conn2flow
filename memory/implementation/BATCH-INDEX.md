@@ -13,6 +13,7 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 
 | Batch | Status | Escopo | Alvo de validação | Observações |
 | --- | --- | --- | --- | --- |
+| BATCH-338 | implemented-pending-review | Integração da REQ-327 e da REQ-328 e release `gestor-v3.1.1` (REQ-329) | [BATCH-338.md](BATCH-338.md) | Fast-forward em `main` e `3.1`, PHPUnit sem falhas, Vitest 775/775 e [workflow verde](https://github.com/otavioserra/conn2flow/actions/runs/47130244991). |
 | BATCH-337 | implemented-pending-review | Padronização UI 3.0 de `admin-environment` em PT-BR e EN (REQ-328) | [BATCH-337.md](BATCH-337.md) | PHPUnit 2.247, Tailwind 28/28, Vitest 775/775. Deploy completo nos dois Labs e Chromium 48 combinações. |
 | BATCH-336 | implemented-pending-review | Parque de domínios, domínio primário, OAuth e adendo de segurança no Core (REQ-327) | [BATCH-336.md](BATCH-336.md) | Suítes PHPUnit, Tailwind e Vitest e publicação nos dois Labs. Campo UI 3.0 validado em PT-BR e EN no Chromium. |
 | BATCH-335 | implemented-pending-review | IP real (`ip_get` com proxy confiável) e método do login com selo 2FA nos cartões de sessão (REQ-326) | [BATCH-335.md](BATCH-335.md) | PHPUnit 2.212 (LF) + Tailwind 28/28, Vitest 771. Publicado nos dois alvos do Lab com a migration `metodo_login`. Na `main` e na release `gestor-v3.1.0` (`593f5e6c`, CI verde na 3ª execução). Login real e `TRUSTED_PROXY_IPS` com o operador. |
