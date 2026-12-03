@@ -3902,6 +3902,7 @@ function gestor_sessao_iniciar(){
 function gestor_sessao_id(){
 	global $_GESTOR;
 	global $_CONFIG;
+	global $_BANCO;
 	
 	$sessoes = banco_select_name
 	(
@@ -3949,13 +3950,20 @@ function gestor_sessao_id(){
 	
 	if(!isset($_GESTOR['session-accessed-clean'])){
 		if(rand(0,50) == 0){
-			$res = banco_query(
-				"DELETE sess,sess_v 
-				FROM sessoes AS sess 
-					LEFT JOIN sessoes_variaveis AS sess_v 
-						ON sess.id_sessoes=sess_v.id_sessoes 
-				WHERE sess.acesso + ".$_CONFIG['session-lifetime']." < ".time()
+			if(($_BANCO['tipo'] ?? '') === 'sqlite'){
+				$cutoff = time() - (int)$_CONFIG['session-lifetime'];
+				$pdo = $_BANCO['conexao'];
+				$pdo->exec('DELETE FROM sessoes_variaveis WHERE id_sessoes IN (SELECT id_sessoes FROM sessoes WHERE acesso < '.$cutoff.')');
+				$pdo->exec('DELETE FROM sessoes WHERE acesso < '.$cutoff);
+			} else {
+				banco_query(
+					"DELETE sess,sess_v
+					FROM sessoes AS sess
+						LEFT JOIN sessoes_variaveis AS sess_v
+							ON sess.id_sessoes=sess_v.id_sessoes
+					WHERE sess.acesso + ".$_CONFIG['session-lifetime']." < ".time()
 				);
+			}
 		}
 		
 		$_GESTOR['session-accessed-clean'] = true;
@@ -4032,6 +4040,7 @@ function gestor_sessao_variavel($variavel,$valor = NULL){
 	$id_sessoes = gestor_sessao_id();
 	
 	if(isset($valor)){
+		$valorSql = banco_escape_field(json_encode($valor));
 		$sessoes_variaveis = banco_select_name
 		(
 			banco_campos_virgulas(Array(
@@ -4046,7 +4055,7 @@ function gestor_sessao_variavel($variavel,$valor = NULL){
 		if($sessoes_variaveis){
 			banco_update
 			(
-				"valor='".addslashes(json_encode($valor))."'",
+				"valor='".$valorSql."'",
 				"sessoes_variaveis",
 				"WHERE id_sessoes='".$id_sessoes."'"
 				." AND variavel='".$variavel."'"
@@ -4056,7 +4065,7 @@ function gestor_sessao_variavel($variavel,$valor = NULL){
 			
 			$campo_nome = "id_sessoes"; $campo_valor = $id_sessoes; 										$campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
 			$campo_nome = "variavel"; $campo_valor = $variavel; 										$campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
-			$campo_nome = "valor"; $campo_valor = addslashes(json_encode($valor)); 										$campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
+			$campo_nome = "valor"; $campo_valor = $valorSql; 										$campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
 			
 			banco_insert_name
 			(

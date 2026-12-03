@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.32",
+    "versao": "1.0.33",
     "core_modules": [
         "admin-arquivos",
         "admin-atualizacoes",
@@ -286,6 +286,28 @@
                     }
                 },
                 {
+                    "name": "Barra do Modo Demonstração",
+                    "id": "demo-toolbar",
+                    "version": "1.2",
+                    "checksum": {
+                        "html": "e70c266082051bf479bfa0b0904bccc3",
+                        "css": "1cea69714f709c896143adb953bd5614",
+                        "css_precompiled": "",
+                        "combined": "06dd0acead41d58d57db116116bd5837"
+                    }
+                },
+                {
+                    "name": "Configuração de Ambiente",
+                    "id": "demo-environment-readonly",
+                    "version": "1.2",
+                    "checksum": {
+                        "html": "3482607e2b0526298842e8709413ad9f",
+                        "css": "",
+                        "css_precompiled": "",
+                        "combined": "3482607e2b0526298842e8709413ad9f"
+                    }
+                },
+                {
                     "name": "Menu da Toolbar do Site",
                     "id": "dashboard-site-toolbar-menu",
                     "framework_css": "tailwindcss",
@@ -370,6 +392,66 @@
                 {
                     "id": "logout-grup",
                     "value": "Sair",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-label",
+                    "value": "Modo Demonstração",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-view-site",
+                    "value": "Ver Site",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-dashboard",
+                    "value": "Painel",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-reset",
+                    "value": "Resetar Demo",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-export",
+                    "value": "Exportar .c2fdemo",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-action",
+                    "value": "Mais informações",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-saved",
+                    "value": "Salvo neste navegador",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-saving",
+                    "value": "Salvando…",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-error",
+                    "value": "Falha ao sincronizar o salvamento",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-confirm",
+                    "value": "Resetar a demonstração e apagar o backup deste navegador?",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-environment-title",
+                    "value": "Configuração de Ambiente",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-environment-readonly",
+                    "value": "A configuração do ambiente fica protegida no Modo Demonstração.",
                     "type": "string"
                 },
                 {
@@ -1559,6 +1641,28 @@
                     }
                 },
                 {
+                    "name": "Demo toolbar",
+                    "id": "demo-toolbar",
+                    "version": "1.2",
+                    "checksum": {
+                        "html": "e70c266082051bf479bfa0b0904bccc3",
+                        "css": "1cea69714f709c896143adb953bd5614",
+                        "css_precompiled": "",
+                        "combined": "06dd0acead41d58d57db116116bd5837"
+                    }
+                },
+                {
+                    "name": "Environment Settings",
+                    "id": "demo-environment-readonly",
+                    "version": "1.2",
+                    "checksum": {
+                        "html": "3482607e2b0526298842e8709413ad9f",
+                        "css": "",
+                        "css_precompiled": "",
+                        "combined": "3482607e2b0526298842e8709413ad9f"
+                    }
+                },
+                {
                     "name": "Site Toolbar Menu",
                     "id": "dashboard-site-toolbar-menu",
                     "framework_css": "tailwindcss",
@@ -1643,6 +1747,66 @@
                 {
                     "id": "logout-grup",
                     "value": "Logout",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-label",
+                    "value": "Demo Mode",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-view-site",
+                    "value": "View Site",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-dashboard",
+                    "value": "Dashboard",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-reset",
+                    "value": "Reset Demo",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-export",
+                    "value": "Export .c2fdemo",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-action",
+                    "value": "Learn more",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-saved",
+                    "value": "Saved in this browser",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-saving",
+                    "value": "Saving…",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-error",
+                    "value": "Could not sync the backup",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-confirm",
+                    "value": "Reset the demo and clear this browser’s backup?",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-environment-title",
+                    "value": "Environment Settings",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-environment-readonly",
+                    "value": "Environment settings are protected in Demo Mode.",
                     "type": "string"
                 },
                 {
@@ -2598,5 +2762,5 @@
             ]
         }
     },
-    "asset_version": "8639c1e97fc6f6c2"
+    "asset_version": "bc0fe630c40c6a86"
 }

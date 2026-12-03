@@ -115,6 +115,7 @@ function regenerarCredenciais(string $gestorPath, string $envFile): array
     }
 
     return [
+        'driver' => $cfg['DB_CONNECTION'] ?? 'mysqli',
         'host' => $cfg['DB_HOST'] ?? '127.0.0.1',
         'porta' => (int)($cfg['DB_PORT'] ?? 3306),
         'base' => $cfg['DB_DATABASE'] ?? '',
@@ -144,7 +145,7 @@ echo "  alvo da gravação:  base '{$cred['base']}' em '{$cred['host']}'
 echo "  .env em uso:       {$cred['arquivo']}
 ";
 
-if (!$ehLocal && empty($args['confirmar-remoto'])) {
+if ($cred['driver'] !== 'sqlite' && !$ehLocal && empty($args['confirmar-remoto'])) {
     fwrite(STDERR,
         "
 RECUSADO: '{$cred['host']}' não é um banco local.
@@ -158,27 +159,49 @@ RECUSADO: '{$cred['host']}' não é um banco local.
     exit(1);
 }
 
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $conexao = null;
-foreach (array_unique([$cred['host'], '127.0.0.1']) as $host) {
-    try {
-        $conexao = new mysqli($host, $cred['usuario'], $cred['senha'], $cred['base'], $cred['porta']);
-        break;
-    } catch (Throwable $e) {
-        $conexao = null;
+if ($cred['driver'] === 'sqlite') {
+    if (!is_file($cred['base']) || !in_array('sqlite', PDO::getAvailableDrivers(), true)) {
+        fwrite(STDERR, "ERRO: SQLite requer PDO e um arquivo de banco existente.\n");
+        exit(1);
+    }
+    require_once $GESTOR_DIR . 'bibliotecas/banco-sqlite.php';
+    $conexao = banco_sqlite_conectar($cred['base']);
+} else {
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+    foreach (array_unique([$cred['host'], '127.0.0.1']) as $host) {
+        try {
+            $conexao = new mysqli($host, $cred['usuario'], $cred['senha'], $cred['base'], $cred['porta']);
+            $conexao->set_charset('utf8mb4');
+            break;
+        } catch (Throwable $e) {
+            $conexao = null;
+        }
     }
 }
 if ($conexao === null) {
     fwrite(STDERR, "ERRO: falha ao conectar em '{$cred['base']}'.\n");
     exit(1);
 }
-$conexao->set_charset('utf8mb4');
 
 /** A coluna existe nesta tabela? */
-function regenerarTemColuna(mysqli $c, string $tabela, string $coluna): bool
+function regenerarTemColuna(mysqli|PDO $c, string $tabela, string $coluna): bool
 {
+    if ($c instanceof PDO) {
+        $res = $c->query("PRAGMA table_info(`{$tabela}`)");
+        return in_array($coluna, array_column($res->fetchAll(PDO::FETCH_ASSOC), 'name'), true);
+    }
     $res = $c->query("SHOW COLUMNS FROM `{$tabela}` LIKE '" . $c->real_escape_string($coluna) . "'");
     return $res instanceof mysqli_result && $res->num_rows > 0;
+}
+
+function regenerarLinhas(mysqli_result|PDOStatement|bool $resultado): iterable
+{
+    if ($resultado instanceof PDOStatement) {
+        yield from $resultado->fetchAll(PDO::FETCH_ASSOC);
+    } elseif ($resultado instanceof mysqli_result) {
+        while ($linha = $resultado->fetch_assoc()) yield $linha;
+    }
 }
 
 // ========================= COMPILADOR =========================
@@ -428,11 +451,9 @@ $tabelas = $soTipo !== '' ? [$soTipo] : ['layouts', 'componentes', 'templates', 
 $cssLayouts = [];
 $htmlLayouts = [];
 
-if ($res = $conexao->query("SELECT id, language, html, css_precompiled FROM layouts WHERE status!='D'")) {
-    while ($linha = $res->fetch_assoc()) {
-        $cssLayouts[$linha['id'] . '|' . $linha['language']] = (string)($linha['css_precompiled'] ?? '');
-        $htmlLayouts[$linha['id'] . '|' . $linha['language']] = (string)($linha['html'] ?? '');
-    }
+foreach (regenerarLinhas($conexao->query("SELECT id, language, html, css_precompiled FROM layouts WHERE status!='D'")) as $linha) {
+    $cssLayouts[$linha['id'] . '|' . $linha['language']] = (string)($linha['css_precompiled'] ?? '');
+    $htmlLayouts[$linha['id'] . '|' . $linha['language']] = (string)($linha['html'] ?? '');
 }
 
 $stats = ['analisados' => 0, 'regenerados' => 0, 'ja_coerentes' => 0, 'sem_tailwind' => 0, 'erros' => 0];
@@ -463,7 +484,8 @@ foreach ($tabelas as $tabela) {
 
     $where = "status!='D'";
     if ($soId !== '') {
-        $where .= " AND id='" . $conexao->real_escape_string($soId) . "'";
+        $idSql = $conexao instanceof PDO ? $conexao->quote($soId) : "'" . $conexao->real_escape_string($soId) . "'";
+        $where .= ' AND id=' . $idSql;
     }
 
     // ESCOPO: por padrão só os recursos editados ONLINE (req-141 / BATCH-149).
@@ -490,11 +512,7 @@ foreach ($tabelas as $tabela) {
     }
 
     $res = $conexao->query("SELECT {$campos} FROM `{$tabela}` WHERE {$where}");
-    if (!($res instanceof mysqli_result)) {
-        continue;
-    }
-
-    while ($linha = $res->fetch_assoc()) {
+    foreach (regenerarLinhas($res) as $linha) {
         if ($limite > 0 && $processados >= $limite) {
             break 2;
         }
@@ -625,13 +643,15 @@ foreach ($tabelas as $tabela) {
             . " WHERE id=? AND language=?";
         $st = $conexao->prepare($sql);
 
-        if ($temHash) {
-            $st->bind_param('ssss', $compilado['css'], $assinatura, $linha['id'], $linha['language']);
+        $values = [$compilado['css']];
+        if ($temHash) $values[] = $assinatura;
+        array_push($values, $linha['id'], $linha['language']);
+        if ($st instanceof PDOStatement) {
+            $st->execute($values);
         } else {
-            $st->bind_param('sss', $compilado['css'], $linha['id'], $linha['language']);
+            $st->bind_param(str_repeat('s', count($values)), ...$values);
+            $st->execute();
         }
-
-        $st->execute();
         $stats['regenerados']++;
     }
 }
@@ -641,7 +661,7 @@ foreach (glob($tempDir . DIRECTORY_SEPARATOR . '*') ?: [] as $f) {
     @unlink($f);
 }
 
-$conexao->close();
+if ($conexao instanceof mysqli) $conexao->close();
 
 echo "\n";
 printf(

@@ -415,6 +415,7 @@ $_GESTOR['bibliotecas-dados'] = Array(
     'seguranca' => Array('seguranca.php'),
     'modulo-distribuido' => Array('modulo-distribuido.php'),
     'demo-sqlite' => Array('demo-sqlite.php'),
+    'demo' => Array('demo.php'),
     'cookie-consent' => Array('cookie-consent.php'),
     // req-032: executor e vocabulário das rotinas automáticas, compartilhados entre a engine
     // gestor/cron.php e o módulo administrativo admin-cron.
@@ -450,7 +451,15 @@ foreach($_GESTOR['bibliotecas'] as $_biblioteca){
 
 // O filtro consulta os hooks da instalação. A CLI também carrega o config antes
 // de o banco estar disponível, por exemplo durante instalação e migrações.
-$dominioPrimario = gestor_dominio_primario(PHP_SAPI !== 'cli' || isset($_BANCO['conexao']));
+$_CONFIG['demo'] = [
+    'mode' => $_ENV['DEMO_MODE'] ?? '',
+    'seed' => $_ENV['DEMO_SEED_PATH'] ?? ($_GESTOR['ROOT_PATH'].'temp/demo/seed.sqlite'),
+    'storage' => $_ENV['DEMO_STORAGE_PATH'] ?? '',
+    'ttl' => max(1, (int)($_ENV['DEMO_TTL_SECONDS'] ?? 3600)),
+    'action-url' => $_ENV['DEMO_ACTION_URL'] ?? '',
+];
+$dominioPrimario = gestor_dominio_primario($_CONFIG['demo']['mode'] !== 'ephemeral'
+    && (PHP_SAPI !== 'cli' || isset($_BANCO['conexao'])));
 $_GESTOR['url-full'] = '//' . $dominioPrimario . $_GESTOR['url-raiz'];
 $_GESTOR['url-full-http'] = 'https://' . $dominioPrimario . $_GESTOR['url-raiz'];
 // O roteador acrescenta o idioma à base acima. O sitemap escolhe o idioma de cada página.

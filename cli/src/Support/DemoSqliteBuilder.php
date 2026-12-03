@@ -6,11 +6,7 @@ namespace Conn2Flow\Cli\Support;
 use DateTimeImmutable;
 use DateTimeZone;
 use PDO;
-use Phinx\Config\Config;
-use Phinx\Migration\Manager;
 use RuntimeException;
-use Symfony\Component\Console\Input\ArrayInput;
-use Symfony\Component\Console\Output\NullOutput;
 
 final class DemoSqliteBuilder
 {
@@ -24,6 +20,7 @@ final class DemoSqliteBuilder
         require_once $root . '/vendor/autoload.php';
         require_once $root . '/bibliotecas/banco-sqlite.php';
         require_once $root . '/bibliotecas/db-data.php';
+        require_once $root . '/bibliotecas/demo-snapshot.php';
 
         $data = $root . '/db/data';
         $metadata = db_data_json($data . '/schema-metadata.json');
@@ -33,7 +30,7 @@ final class DemoSqliteBuilder
         $date = $timestamp->format('Y-m-d H:i:s');
 
         $pdo = banco_sqlite_conectar(':memory:');
-        $this->migrate($pdo);
+        DemoSqlitePhinxAdapter::migrate($pdo, $root);
         $pdo->beginTransaction();
         $pdo->prepare('UPDATE phinxlog SET start_time = ?, end_time = ?')->execute([$date, $date]);
         $tables = db_data_list_tables($data);
@@ -43,6 +40,7 @@ final class DemoSqliteBuilder
             }
             $this->insertResources($pdo, $table, db_data_read_table($table, $data), $date);
         }
+        demo_registrar_origens_semente($pdo, array_intersect_key($metadata['tables'], array_fill_keys($tables, true)));
         $this->provisionAdmin($pdo, $language, $date);
         $pdo->commit();
         $pdo->exec('VACUUM INTO ' . $pdo->quote($output));
@@ -64,22 +62,6 @@ final class DemoSqliteBuilder
             'gzip_size_bytes' => strlen($gzip),
             'timestamp' => $timestamp->format(DATE_ATOM),
         ];
-    }
-
-    private function migrate(PDO $pdo): void
-    {
-        $options = ['adapter' => 'sqlite', 'connection' => $pdo, 'version_order' => 'creation'];
-        $config = new Config([
-            'paths' => ['migrations' => $this->gestorPath . '/db/migrations'],
-            'environments' => ['default_environment' => 'demo', 'demo' => $options],
-        ]);
-        $manager = new Manager($config, new ArrayInput([]), new NullOutput());
-        $environment = $manager->getEnvironment('demo');
-        $environment->setAdapter(new DemoSqlitePhinxAdapter($options));
-        $manager->migrate('demo');
-        if (count($environment->getVersions()) !== count($manager->getMigrations('demo'))) {
-            throw new RuntimeException('SQLITE_SEED_MIGRATIONS_INCOMPLETE');
-        }
     }
 
     private function insertResources(PDO $pdo, string $table, array $rows, string $date): void

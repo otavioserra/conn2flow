@@ -4,6 +4,8 @@ declare(strict_types=1);
 use PHPUnit\Framework\TestCase;
 
 require_once CONN2FLOW_GESTOR_ROOT . '/bibliotecas/db-data.php';
+require_once CONN2FLOW_GESTOR_ROOT . '/bibliotecas/demo.php';
+require_once CONN2FLOW_GESTOR_ROOT . '/bibliotecas/demo-snapshot.php';
 
 final class DemoSqliteSeedTest extends TestCase
 {
@@ -49,9 +51,28 @@ final class DemoSqliteSeedTest extends TestCase
             );
             $db = null;
 
+            $previous = $workspace . '/second/seed.sqlite';
+            $db = demo_sqlite_abrir($previous);
+            $db->exec('ALTER TABLE usuarios_tokens DROP COLUMN metodo_login');
+            $db->exec('DELETE FROM phinxlog WHERE version = 20261203140000');
+            $db->exec("UPDATE paginas SET html='Demo edited', user_modified=1 WHERE id='pagina-raiz-do-sistema' AND language='pt-br'");
+            $db->exec("UPDATE paginas SET html='Older resource' WHERE id='dashboard' AND language='pt-br'");
+            $db->exec("DELETE FROM demo_resource_origins WHERE table_name='paginas' AND record_id IN
+                (SELECT id_paginas FROM paginas WHERE id='dashboard' AND language='en')");
+            $db->exec("UPDATE paginas SET html='Visitor page occupying a new resource key' WHERE id='dashboard' AND language='en'");
+            $db = null;
+            require_once CONN2FLOW_GESTOR_ROOT . '/vendor/autoload.php';
+            demo_migrar_snapshot($previous, $seed, CONN2FLOW_GESTOR_ROOT);
+            $db = demo_sqlite_abrir($previous);
+            self::assertSame($migrations, $db->query('SELECT version FROM phinxlog ORDER BY version')->fetchAll(PDO::FETCH_COLUMN));
+            self::assertSame('Demo edited', $db->query("SELECT html FROM paginas WHERE id='pagina-raiz-do-sistema' AND language='pt-br'")->fetchColumn());
+            self::assertNotSame('Older resource', $db->query("SELECT html FROM paginas WHERE id='dashboard' AND language='pt-br'")->fetchColumn());
+            self::assertSame('Visitor page occupying a new resource key', $db->query("SELECT html FROM paginas WHERE id='dashboard' AND language='en'")->fetchColumn());
+            $db = null;
+
             mkdir($auth . '/chaves/gestor', 0700, true);
             $path = str_replace('\\', '/', $seed);
-            file_put_contents($auth . '/.env', "DB_CONNECTION=sqlite\nDB_DATABASE=\"$path\"\nDEMO_MODE=ephemeral\n"
+            file_put_contents($auth . '/.env', "DB_CONNECTION=sqlite\nDB_DATABASE=\"$path\"\nDEMO_MODE=wasm\n"
                 . "LANGUAGE_DEFAULT=pt-br\nLANGUAGES=pt-br,en\nOPENSSL_PASSWORD=req330-test-only\nUSUARIO_HASH_PASSWORD=req330-test-only\n");
 
             $public = $this->runPhp('tests/Fixtures/DemoSqliteBoot.php', $host, '/', $seed);

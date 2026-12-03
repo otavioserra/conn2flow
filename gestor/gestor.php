@@ -400,6 +400,7 @@ function gestor_pagina_menu($params = false){
 
 	if($modulos)
 	foreach($modulos as $modulo){
+		if(($_ENV['DEMO_MODE'] ?? '') === 'ephemeral' && !demo_modulo_permitido($modulo['id'], $modulo['plugin'] ?? null)) continue;
 		// ===== Se o módulo tiver permissão de acesso incluir
 		$modulo_perfil = false;
 
@@ -1355,6 +1356,8 @@ function gestor_dashboard_toolbar_ativo(){
 	} else if(!(isset($_GESTOR['usuario-id']) && (int)$_GESTOR['usuario-id'] > 0)){
 		$ativo = false;
 	} else if(isset($_GESTOR['layout#id']) && $_GESTOR['layout#id'] == 'layout-administrativo-do-gestor'){
+		$ativo = false;
+	} else if(demo_efemero_ativo() && str_starts_with((string)($_GESTOR['layout#id'] ?? ''), 'layout-administrativo')){
 		$ativo = false;
 	} else if(isset($_GESTOR['paginaIframe']) && $_GESTOR['paginaIframe']){
 		$ativo = false;
@@ -3226,6 +3229,9 @@ function gestor_roteador(){
 	// ===== Verificar se a página existe. Se sim, montar a página, executar módulo se houver e imprimir. Senão gerar erro 404 ou redirecionar para página 404.
 
 	if(isset($paginas)){
+		if(demo_efemero_ativo() && !demo_modulo_permitido((string)($paginas[0]['modulo'] ?? ''), $paginas[0]['plugin'] ?? null)){
+			demo_responder(403);
+		}
 		// ===== Definir o módulo alvo da página.
 		// A pagina 404 existente deve renderizar seu conteudo sem transformar o erro em HTTP 200.
 		$pagina_status_http = gestor_roteador_pagina_status_http($caminho);
@@ -3654,6 +3660,7 @@ function gestor_roteador(){
 			//       Antes de gestor_pagina_extra_head_e_javascript() para o JS auxiliar ser incluído.
 
 			gestor_dashboard_toolbar(Array('caminho' => $caminho));
+			if(demo_efemero_ativo()) demo_toolbar();
 
 			// ===== Motor de exibição PDF.js (req-096): assets incluídos só se a página usa o leitor.
 
@@ -3805,6 +3812,15 @@ function gestor_config(){
 		);
 	}
 
+	if(demo_efemero_ativo()){
+		try {
+			demo_preparar_requisicao((bool)$_GESTOR['arquivo-estatico']);
+		} catch(Throwable $error) {
+			error_log('Conn2Flow Demo bootstrap: '.$error->getMessage());
+			demo_responder(503);
+		}
+	}
+
 	if($_GESTOR['arquivo-estatico']){
 		require_once($_GESTOR['controladores-path'].'arquivo-estatico/arquivo-estatico.php');
 		exit;
@@ -3818,6 +3834,13 @@ function gestor_config(){
 			require_once($_GESTOR['controladores-path'].'plataforma-gateways/plataforma-gateways.php'); exit;
 		break;
 		case '_api':
+			if(($_GESTOR['caminho'][1] ?? '') === 'demo'){
+				if(!demo_efemero_ativo()) demo_responder(404);
+				gestor_incluir_biblioteca('seguranca');
+				gestor_sessao_iniciar();
+				require_once __DIR__.'/bibliotecas/demo-snapshot.php';
+				demo_api($_GESTOR['caminho']);
+			}
 			require_once($_GESTOR['controladores-path'].'api/api.php'); exit;
 		break;
 	}
@@ -3914,17 +3937,19 @@ function gestor_csrf_resposta_invalida(){
 
 function gestor_start(){
 	gestor_cabecalhos_seguranca();
+	require_once __DIR__.'/bibliotecas/demo.php';
 	gestor_incluir_biblioteca('modulo-distribuido');
 	gestor_config();
-	modulo_distribuido_cookie_contexto();
+	if(!demo_efemero_ativo()) modulo_distribuido_cookie_contexto();
 	gestor_sessao_iniciar();
 	gestor_incluir_biblioteca('modulo-distribuido');
 	gestor_incluir_biblioteca('seguranca');
-	modulo_distribuido_central_rota();
+	if(demo_efemero_ativo()) demo_autenticar();
+	else modulo_distribuido_central_rota();
 	if(!seguranca_csrf_requisicao_validar()){
 		gestor_csrf_resposta_invalida();
 	}
-	modulo_distribuido_proxy_rota();
+	if(!demo_efemero_ativo()) modulo_distribuido_proxy_rota();
 	gestor_roteador();
 }
 
