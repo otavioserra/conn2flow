@@ -54,6 +54,11 @@
         "origem": 461,
         "minificado": 307
     },
+    "gestor/assets/global/distributed-popup.js": {
+        "sha1": "0ad9353190f0bd38c8191bc8bfcb7eb7db0a26de",
+        "origem": 933,
+        "minificado": 405
+    },
     "gestor/assets/global/global.js": {
         "sha1": "49975c58819c2060f50eace26cb977ee6839a795",
         "origem": 49219,
@@ -335,9 +340,9 @@
         "minificado": 5338
     },
     "gestor/modulos/perfil-usuario/perfil-usuario.js": {
-        "sha1": "3f1ef2d23b6046bfeb535ccd6543c79f066e8fcb",
-        "origem": 34733,
-        "minificado": 17114
+        "sha1": "1fdbc7d8f5aab21a17ff65d6358730c90c70b8ae",
+        "origem": 39381,
+        "minificado": 19366
     },
     "gestor/modulos/publisher-highlights/publisher-highlights.js": {
         "sha1": "2c84f7c4bb0094fc9a2729fdf82ce82226210161",

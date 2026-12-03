@@ -611,12 +611,12 @@
     {
         "name": "Módulo Distribuído App",
         "id": "modulo-distribuido-app",
-        "version": "1.12",
+        "version": "1.13",
         "checksum": {
-            "html": "7275fe01fa1573e7d80faebf7c7c4efc",
+            "html": "5bc8331f707182affcddd708211dba5c",
             "css": "142b0f3ee6ef82b84bf20841a27813ca",
             "css_precompiled": "",
-            "combined": "6eb619aeb082e030d2e35c7ff9b2cc71"
+            "combined": "7a2b8996bd82094d4b9e656c6ae57ec1"
         }
     },
     {

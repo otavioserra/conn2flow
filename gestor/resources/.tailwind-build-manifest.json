@@ -6875,8 +6875,8 @@
             "built_at": "2026-10-20T15:11:25+00:00"
         },
         "module|perfil-usuario|en|components|perfil-usuario-2fa-campos": {
-            "fingerprint": "5e079de0dcaacd5c8422c2fa695f7c6074e58070d4e8554f0ce53d6fbb50f9de",
-            "output_hash": "e2a6c3ca22984ff0729b47b9408f37ebc8b9b7362d849998d35ab7b12fe0f400",
+            "fingerprint": "2329c3ac72a392ed115d1a48ef87c889ae7c61962d9959449f000cc907891f95",
+            "output_hash": "d27e176deda5ab4b63589cc7e67252dcd8dfc237ac2f16d15107883317b5edf5",
             "output": "modulos/perfil-usuario/resources/en/components/perfil-usuario-2fa-campos/perfil-usuario-2fa-campos.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -6885,11 +6885,11 @@
                 "modulos/perfil-usuario/perfil-usuario.json"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:04+00:00"
+            "built_at": "2026-12-03T12:58:46+00:00"
         },
         "module|perfil-usuario|en|components|perfil-usuario-api-tokens": {
-            "fingerprint": "203b7c33b8e55e33941a9c856f46600055afaa8dba1a2c4d99b86d489075ec04",
-            "output_hash": "aa37d2cfb56a354effd2a89ca5f3e46ed54d80258fce31c3035126c55aca4301",
+            "fingerprint": "e91ccbad653cd91f086fca46e20084ff4dacae81ed24aefd3f96a61cdc238573",
+            "output_hash": "bd5c746d2af54c37ebe7d92ab6ca17d3916e7fc36240d1d64274d8bd97811fd0",
             "output": "modulos/perfil-usuario/resources/en/components/perfil-usuario-api-tokens/perfil-usuario-api-tokens.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -6898,11 +6898,11 @@
                 "modulos/perfil-usuario/perfil-usuario.json"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:05+00:00"
+            "built_at": "2026-12-03T12:58:46+00:00"
         },
         "module|perfil-usuario|en|components|perfil-usuario-login-metodos": {
-            "fingerprint": "f0a4644c71f32c1bdc0de96f57f3942e85a1dccebfbd3a7d6ed4d6512b78af03",
-            "output_hash": "16f66f0bdbf9853d9256dc25f51147d03de8de5f8c422e5d07dba262b81dd00b",
+            "fingerprint": "f61ae3f0fdd863d7cd98e2ce2b3b9b0383a2196dceafd41dd5320e9df4f0afe4",
+            "output_hash": "58cf9634bf5ad5b2640597502548065ba7e029357973593886a981c60854be83",
             "output": "modulos/perfil-usuario/resources/en/components/perfil-usuario-login-metodos/perfil-usuario-login-metodos.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -6911,11 +6911,11 @@
                 "modulos/perfil-usuario/perfil-usuario.json"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:05+00:00"
+            "built_at": "2026-12-03T12:58:47+00:00"
         },
         "module|perfil-usuario|en|components|perfil-usuario-seguranca": {
-            "fingerprint": "2968e25207221b56ab85aa01c23bba1c654233c1cb8fd97d70981712f4413de2",
-            "output_hash": "3c28892b4e64eccfc729f95eb10c8c0eef214e873034679bae49efa275dd336b",
+            "fingerprint": "2bf012df03deaba7b394db984388e05427cb53bbb7d0a2b714100c32eacd64e2",
+            "output_hash": "066764b915ad499200c3d3a941dd26052fb0fc446bcb3c290bd9099eeb24caed",
             "output": "modulos/perfil-usuario/resources/en/components/perfil-usuario-seguranca/perfil-usuario-seguranca.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -6924,11 +6924,11 @@
                 "modulos/perfil-usuario/perfil-usuario.json"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:06+00:00"
+            "built_at": "2026-12-03T12:58:47+00:00"
         },
         "module|perfil-usuario|en|components|perfil-usuario-sessoes": {
-            "fingerprint": "623756e13c52ba3640f4fed3013c7c7cb1a3e7e6207ff597ce7d17816ddf9c57",
-            "output_hash": "4f09822557ce700fded74605057fd8654e20d89e19ef01921184b2429b6f8806",
+            "fingerprint": "a92a081f1b611b6ac065413c37177cc4e5261165c3b0699276e551b6c17c27d7",
+            "output_hash": "8908b3a5464dc3375bd3ca96752246699f4a2780435beb5cd251a57e46538f49",
             "output": "modulos/perfil-usuario/resources/en/components/perfil-usuario-sessoes/perfil-usuario-sessoes.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -6937,7 +6937,7 @@
                 "modulos/perfil-usuario/perfil-usuario.json"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:06+00:00"
+            "built_at": "2026-12-03T12:58:48+00:00"
         },
         "module|perfil-usuario|en|pages|Area-restrita": {
             "fingerprint": "cffe65b0f2bf2028aa5cb2b8563db1a91814ee574d0a85b84087fc998027b8a2",
@@ -6960,8 +6960,8 @@
             "built_at": "2026-12-01T15:20:11+00:00"
         },
         "module|perfil-usuario|en|pages|acessar-sistema": {
-            "fingerprint": "5c2aa244ea88bba6ac3e617cf08e31fd490e64a2de094142b42b4f4d241e9f34",
-            "output_hash": "2802e7103be0db690a63d648dbe47270a6ec74e2c3aebffeea3b5c78ce09c5c1",
+            "fingerprint": "07f86374919080dd0d6f7768706dfb2f0a856fd3d57f6aa6f2e211eb452d75bc",
+            "output_hash": "7815a95db8ed060f5789142a5d9457fae440bf4ea4104fe685aca289507d7197",
             "output": "modulos/perfil-usuario/resources/en/pages/acessar-sistema/acessar-sistema.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -6977,11 +6977,11 @@
                 "resources/en/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:07+00:00"
+            "built_at": "2026-12-03T12:58:48+00:00"
         },
         "module|perfil-usuario|en|pages|cadastrar-no-sistema": {
-            "fingerprint": "7770b9b8a917d0b95cc05643b59914599178c48a0921dd82d41ec9459d5e9551",
-            "output_hash": "67f5deca6a6510d75197fe7aede2873afa90bff20fdd58aaf1266cc7a3538c88",
+            "fingerprint": "c6aac9bc6271454533a42c56b4c598bae8c72fdeffa5befea06b01301e08c4f1",
+            "output_hash": "b87998eb8fca5b4788f63648174b97dcf3f5e8a9f487ed42eeabd7c391a14879",
             "output": "modulos/perfil-usuario/resources/en/pages/cadastrar-no-sistema/cadastrar-no-sistema.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -6995,11 +6995,11 @@
                 "resources/en/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:07+00:00"
+            "built_at": "2026-12-03T12:58:49+00:00"
         },
         "module|perfil-usuario|en|pages|confirmacao-de-email": {
-            "fingerprint": "addf19b43c63995cabc709423543fa15355ba1f4992f06fecd949db7a1e909d6",
-            "output_hash": "302fc86627c2a12f8bc51b1c3eed02b58bb1583f9e098e2dd1d7226cda9e93f3",
+            "fingerprint": "0134688df4e772053f5c8130cb6cf615c03fc6bb468991ce047ae57d742328a3",
+            "output_hash": "c90da2195223c7df933a0d417aeb87395b75ffc32d7cd0743ceab71a7cd835f2",
             "output": "modulos/perfil-usuario/resources/en/pages/confirmacao-de-email/confirmacao-de-email.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7013,11 +7013,11 @@
                 "resources/en/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:08+00:00"
+            "built_at": "2026-12-03T12:58:49+00:00"
         },
         "module|perfil-usuario|en|pages|esqueceu-a-senha": {
-            "fingerprint": "b254640549fbd055dbd8269a1e91321649034f571cc91acd84789745985b35af",
-            "output_hash": "984538df6417320a4c9c5f790fb5e6d205b5c1c987b87bff2f1f703e59599edc",
+            "fingerprint": "1f6a08a79bfeadfc3b0aa2732809d1bfdc9e6873284ebb11a488d0e6b55619cd",
+            "output_hash": "5f55f8976543edb6776e3d0621cbebad862deb9c04b2b426c787be0d60f3c5dd",
             "output": "modulos/perfil-usuario/resources/en/pages/esqueceu-a-senha/esqueceu-a-senha.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7031,11 +7031,11 @@
                 "resources/en/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:08+00:00"
+            "built_at": "2026-12-03T12:58:50+00:00"
         },
         "module|perfil-usuario|en|pages|esqueceu-a-senha-email-enviado": {
-            "fingerprint": "4ad1a9b11a0823b65a2ad32da5803fcc4b7fa25140b054fdba24c083dc210fac",
-            "output_hash": "3de62a8f570bf3c2a452e370466dbe47a14a995416feee84125338b1a460af52",
+            "fingerprint": "0eae1009c19089cd264c1013bc178daa140ba230a2091ada98ec89ddbda8b477",
+            "output_hash": "a59defbd9e025f8c1ade5d053dc49fcfc45720f47e48ae6387572a7c198b59a4",
             "output": "modulos/perfil-usuario/resources/en/pages/esqueceu-a-senha-email-enviado/esqueceu-a-senha-email-enviado.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7049,7 +7049,7 @@
                 "resources/en/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:09+00:00"
+            "built_at": "2026-12-03T12:58:50+00:00"
         },
         "module|perfil-usuario|en|pages|exclusao-de-dados": {
             "fingerprint": "d08c8c54142b42bc4112e57a4ccc40e4b64392ca3a49227c08da9bb58af42b1f",
@@ -7067,8 +7067,8 @@
             "built_at": "2026-12-02T18:38:10+00:00"
         },
         "module|perfil-usuario|en|pages|oauth-authenticate": {
-            "fingerprint": "e6ca056d1a63e631a6efde9e19399c726bebd50ca268696a59b97932bcb3388e",
-            "output_hash": "14e1e25deb9309405d649a679c8eae96777cbbc5556e45fe75c744bb92e8cc7d",
+            "fingerprint": "a531d083e4cd2fe7667cd84b04b7537e0f09170a9e9aae5a8b9db9802b77f359",
+            "output_hash": "c68fdd56fb00114ed1a4c8537c167c53b0016542f951a119c9015680192f2240",
             "output": "modulos/perfil-usuario/resources/en/pages/oauth-authenticate/oauth-authenticate.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7084,11 +7084,11 @@
                 "resources/en/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:09+00:00"
+            "built_at": "2026-12-03T12:58:51+00:00"
         },
         "module|perfil-usuario|en|pages|oauth-authenticate-2fa": {
-            "fingerprint": "836ea14b28036804de38a1b1f8793e8a3330621408b9caef10c450807b46acc3",
-            "output_hash": "de1cd1a4ea1322d7d96dafac078c4020d98e68c0662831a7949a342561004a56",
+            "fingerprint": "8b0f01722e8082788883818b4b4469175b7ca48d38edb89379bfe46486bdf48b",
+            "output_hash": "cf57903c6e561774b73cf870f9c17d1e268b94549be23f99c7039b0840db6cd0",
             "output": "modulos/perfil-usuario/resources/en/pages/oauth-authenticate-2fa/oauth-authenticate-2fa.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7104,11 +7104,11 @@
                 "resources/en/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:09+00:00"
+            "built_at": "2026-12-03T12:58:51+00:00"
         },
         "module|perfil-usuario|en|pages|oauth-callback": {
-            "fingerprint": "075facd8cd3cbc54db0f067406d29d84cbe696238b8c3d9851862be84be8071c",
-            "output_hash": "0683b9a88d3ee251c4c241c3cf22c97862b6528055112c940dc6ff5c50574106",
+            "fingerprint": "b6d651d5da4a68fe44ced4261ab0db6b43957847e31e84b06bf7ced5e0886894",
+            "output_hash": "0ec1f918485c8f27651b6762cca9adbb26ed315a7e5cb97d6c09d7bc241d451c",
             "output": "modulos/perfil-usuario/resources/en/pages/oauth-callback/oauth-callback.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7122,11 +7122,11 @@
                 "resources/en/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:10+00:00"
+            "built_at": "2026-12-03T12:58:52+00:00"
         },
         "module|perfil-usuario|en|pages|perfil-usuario": {
-            "fingerprint": "86d4e3b5ecdbadb0d63d949dbf1ebee767da2610bb7eca7e126278ebee990ab6",
-            "output_hash": "b2d0fb6f274feb1bed37c86dc861150a9bfbd7c9603e58b15ccbb3b63d103cb9",
+            "fingerprint": "71b0454f0d734ab99703c6d353e406fe00fa44f9acbdb46faf8f6ab2c419acf6",
+            "output_hash": "e4860d74127e40434348edba572a184f35aab50ef012db558449c60d39ea2e21",
             "output": "modulos/perfil-usuario/resources/en/pages/perfil-usuario/perfil-usuario.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7148,11 +7148,11 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:11+00:00"
+            "built_at": "2026-12-03T12:58:52+00:00"
         },
         "module|perfil-usuario|en|pages|redefinir-senha": {
-            "fingerprint": "7a4952daa5bd6964bb0087bf929353db3ce91feb1bddf07a17f99772fec2d948",
-            "output_hash": "ac263f7ebb5fbc7bed8025227d8d2731897a1047aff561dafa9a84ba12f73f90",
+            "fingerprint": "433c95116930e814bd78cb7e2b8ab8ebc4352b693ad01006bf1b5362a6f6faca",
+            "output_hash": "80da94deaa036791e8775ced9dafdc2eff78911f127a422739ce4495eac66739",
             "output": "modulos/perfil-usuario/resources/en/pages/redefinir-senha/redefinir-senha.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7166,11 +7166,11 @@
                 "resources/en/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:11+00:00"
+            "built_at": "2026-12-03T12:58:53+00:00"
         },
         "module|perfil-usuario|en|pages|redefinir-senha-confirmacao": {
-            "fingerprint": "a062d0ba57dd1a54ba152c3be714381ab2ee3c267ee50a6ee8cda75e90c7051a",
-            "output_hash": "c19a58117e5d2fc04e73b7072762d4aab9fa932f5de6d57de88f8a8fb3b31a71",
+            "fingerprint": "e231dda751e2996dfc4c6b0a931ae4b935c87013be63bed391a53bb8ee6277d3",
+            "output_hash": "c466a93b5945b3be496cd4735cdbba78b38a967d7cd80b6e2ec021e5bfa8a81f",
             "output": "modulos/perfil-usuario/resources/en/pages/redefinir-senha-confirmacao/redefinir-senha-confirmacao.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7184,11 +7184,11 @@
                 "resources/en/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:11+00:00"
+            "built_at": "2026-12-03T12:58:53+00:00"
         },
         "module|perfil-usuario|en|pages|sair-sistema": {
-            "fingerprint": "876ada45e61eb62be50d9860f6d26548f1d888a984c4cd529158982a1b9e0ec3",
-            "output_hash": "0683b9a88d3ee251c4c241c3cf22c97862b6528055112c940dc6ff5c50574106",
+            "fingerprint": "a6b942a2622de6d607486368f9e8fc6075c7f9b52b060bb68713eb0d80c37fd0",
+            "output_hash": "0ec1f918485c8f27651b6762cca9adbb26ed315a7e5cb97d6c09d7bc241d451c",
             "output": "modulos/perfil-usuario/resources/en/pages/sair-sistema/sair-sistema.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7202,11 +7202,11 @@
                 "resources/en/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:12+00:00"
+            "built_at": "2026-12-03T12:58:54+00:00"
         },
         "module|perfil-usuario|en|pages|signin-2fa": {
-            "fingerprint": "4befc3a2799a841cf5b3e0d46a0d6720e045e3a52dd0752da9bdedb258a0e0a9",
-            "output_hash": "de1cd1a4ea1322d7d96dafac078c4020d98e68c0662831a7949a342561004a56",
+            "fingerprint": "8b92c1e7a423956d8f1f1cc5a1374d154d6ac17d78d93fb8f0a6d89a8fee3445",
+            "output_hash": "cf57903c6e561774b73cf870f9c17d1e268b94549be23f99c7039b0840db6cd0",
             "output": "modulos/perfil-usuario/resources/en/pages/signin-2fa/signin-2fa.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7222,11 +7222,11 @@
                 "resources/en/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:12+00:00"
+            "built_at": "2026-12-03T12:58:54+00:00"
         },
         "module|perfil-usuario|en|pages|social-login": {
-            "fingerprint": "cc9ea27b1a9382ad52ea06ab842f6e3233fd754de01651d14818b5d9d96275a8",
-            "output_hash": "0683b9a88d3ee251c4c241c3cf22c97862b6528055112c940dc6ff5c50574106",
+            "fingerprint": "e85db6f9551ed3826e16c9687cd5a3acfe1ad549369011a53a77aca1c8afc94b",
+            "output_hash": "0ec1f918485c8f27651b6762cca9adbb26ed315a7e5cb97d6c09d7bc241d451c",
             "output": "modulos/perfil-usuario/resources/en/pages/social-login/social-login.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7240,11 +7240,11 @@
                 "resources/en/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:13+00:00"
+            "built_at": "2026-12-03T12:58:55+00:00"
         },
         "module|perfil-usuario|en|pages|validar-usuario": {
-            "fingerprint": "42583f0951b8b54e115e93dffa2056de2ddb0fc9713575f94bb9eeff9230e344",
-            "output_hash": "31e64b0fea93b5f8bb7017eb0846d1bbb73117d8da78fdf3ede1846bc4829d7e",
+            "fingerprint": "f28dfe323df9e4f6dafc2dfc38dec2d6db9033b9df5bedd9bffc4ebfd8415f32",
+            "output_hash": "ef9832f2d6d4da0ce012cfa5c1ef903e5d9ec647bad4d201040ca6d28d3b7938",
             "output": "modulos/perfil-usuario/resources/en/pages/validar-usuario/validar-usuario.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7258,11 +7258,11 @@
                 "resources/en/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:13+00:00"
+            "built_at": "2026-12-03T12:58:55+00:00"
         },
         "module|perfil-usuario|pt-br|components|perfil-usuario-2fa-campos": {
-            "fingerprint": "94dbbe1c68c8701b39240f35dc1baa110850d6a62dd4c04dfaeb1b754865f0f4",
-            "output_hash": "e2a6c3ca22984ff0729b47b9408f37ebc8b9b7362d849998d35ab7b12fe0f400",
+            "fingerprint": "87527d2de2ce7aa5aebb639ef6bcd9ec4bb2d8c9ebd32889c9e0ff1c4298d0e1",
+            "output_hash": "d27e176deda5ab4b63589cc7e67252dcd8dfc237ac2f16d15107883317b5edf5",
             "output": "modulos/perfil-usuario/resources/pt-br/components/perfil-usuario-2fa-campos/perfil-usuario-2fa-campos.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7271,11 +7271,11 @@
                 "modulos/perfil-usuario/perfil-usuario.json"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:14+00:00"
+            "built_at": "2026-12-03T12:58:56+00:00"
         },
         "module|perfil-usuario|pt-br|components|perfil-usuario-api-tokens": {
-            "fingerprint": "84587d4911f83e4486b9cfd4de27a029cb4f4a3d5cbb3941061df858898180b0",
-            "output_hash": "aa37d2cfb56a354effd2a89ca5f3e46ed54d80258fce31c3035126c55aca4301",
+            "fingerprint": "edb74f56e943e1892b6a7052254ed86daa7ab07f8a0ef362976a997c9c0bb210",
+            "output_hash": "bd5c746d2af54c37ebe7d92ab6ca17d3916e7fc36240d1d64274d8bd97811fd0",
             "output": "modulos/perfil-usuario/resources/pt-br/components/perfil-usuario-api-tokens/perfil-usuario-api-tokens.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7284,11 +7284,11 @@
                 "modulos/perfil-usuario/perfil-usuario.json"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:14+00:00"
+            "built_at": "2026-12-03T12:58:56+00:00"
         },
         "module|perfil-usuario|pt-br|components|perfil-usuario-login-metodos": {
-            "fingerprint": "dce1098d90d6f2bcfcb89b1656a2600435c068323985432c543b25a1ccf1aa32",
-            "output_hash": "16f66f0bdbf9853d9256dc25f51147d03de8de5f8c422e5d07dba262b81dd00b",
+            "fingerprint": "ed436b19e456d0bfc14177728aa61f7b9beeaccd0403efb3514b1b8607eefdf1",
+            "output_hash": "58cf9634bf5ad5b2640597502548065ba7e029357973593886a981c60854be83",
             "output": "modulos/perfil-usuario/resources/pt-br/components/perfil-usuario-login-metodos/perfil-usuario-login-metodos.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7297,11 +7297,11 @@
                 "modulos/perfil-usuario/perfil-usuario.json"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:14+00:00"
+            "built_at": "2026-12-03T12:58:57+00:00"
         },
         "module|perfil-usuario|pt-br|components|perfil-usuario-seguranca": {
-            "fingerprint": "0b2042a79d1355fcaa0e56a5a91038535c38f5b9585fa9b9554c3c33e2597aa0",
-            "output_hash": "3c28892b4e64eccfc729f95eb10c8c0eef214e873034679bae49efa275dd336b",
+            "fingerprint": "4e8dc5029cd0d360ee492155f745ec7423e78291ca454ed8d47d0937101fe79d",
+            "output_hash": "066764b915ad499200c3d3a941dd26052fb0fc446bcb3c290bd9099eeb24caed",
             "output": "modulos/perfil-usuario/resources/pt-br/components/perfil-usuario-seguranca/perfil-usuario-seguranca.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7310,11 +7310,11 @@
                 "modulos/perfil-usuario/perfil-usuario.json"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:15+00:00"
+            "built_at": "2026-12-03T12:58:57+00:00"
         },
         "module|perfil-usuario|pt-br|components|perfil-usuario-sessoes": {
-            "fingerprint": "2a06e4ba831b641934aaeb9f646f3d1be71a648b80d2db936502e7f701ae1813",
-            "output_hash": "4f09822557ce700fded74605057fd8654e20d89e19ef01921184b2429b6f8806",
+            "fingerprint": "cd1bb2c20147d2036c095cf57cb1821fb7a2e3a67340c3c49f666c909b7c36dc",
+            "output_hash": "8908b3a5464dc3375bd3ca96752246699f4a2780435beb5cd251a57e46538f49",
             "output": "modulos/perfil-usuario/resources/pt-br/components/perfil-usuario-sessoes/perfil-usuario-sessoes.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7323,7 +7323,7 @@
                 "modulos/perfil-usuario/perfil-usuario.json"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:15+00:00"
+            "built_at": "2026-12-03T12:58:58+00:00"
         },
         "module|perfil-usuario|pt-br|pages|Area-restrita": {
             "fingerprint": "5af162c046b87c28390af3b020a3aa806036bbaa7143991763357e73d4634a3c",
@@ -7346,8 +7346,8 @@
             "built_at": "2026-12-01T15:20:17+00:00"
         },
         "module|perfil-usuario|pt-br|pages|acessar-sistema": {
-            "fingerprint": "ed250294a86f122bf011554ac18b7d65ddfc25a90d4b68ea52b2f7fcc6ef306c",
-            "output_hash": "2802e7103be0db690a63d648dbe47270a6ec74e2c3aebffeea3b5c78ce09c5c1",
+            "fingerprint": "6bb802504813bc94a776c484084c267033fe03f518c64ff6a19b21688699ebeb",
+            "output_hash": "7815a95db8ed060f5789142a5d9457fae440bf4ea4104fe685aca289507d7197",
             "output": "modulos/perfil-usuario/resources/pt-br/pages/acessar-sistema/acessar-sistema.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7363,11 +7363,11 @@
                 "resources/pt-br/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:16+00:00"
+            "built_at": "2026-12-03T12:58:58+00:00"
         },
         "module|perfil-usuario|pt-br|pages|cadastrar-no-sistema": {
-            "fingerprint": "7966d6f58c58d3893e41ec0a6d511b7f22c4d19661efa67bbf56b5b216841024",
-            "output_hash": "67f5deca6a6510d75197fe7aede2873afa90bff20fdd58aaf1266cc7a3538c88",
+            "fingerprint": "666e315256c872b12ef5c94878f50f17a2666fb1a112d1dec041d085f33b48d4",
+            "output_hash": "b87998eb8fca5b4788f63648174b97dcf3f5e8a9f487ed42eeabd7c391a14879",
             "output": "modulos/perfil-usuario/resources/pt-br/pages/cadastrar-no-sistema/cadastrar-no-sistema.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7381,11 +7381,11 @@
                 "resources/pt-br/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:16+00:00"
+            "built_at": "2026-12-03T12:58:59+00:00"
         },
         "module|perfil-usuario|pt-br|pages|confirmacao-de-email": {
-            "fingerprint": "32ca9b25d81ff109bec2636244cedb5db52d6381956f022a07af4cf3d79a8ffc",
-            "output_hash": "302fc86627c2a12f8bc51b1c3eed02b58bb1583f9e098e2dd1d7226cda9e93f3",
+            "fingerprint": "86a4ecbf7382ea539c8cad55780271a312ebf6495495d1ccb65607a4bcec56e4",
+            "output_hash": "c90da2195223c7df933a0d417aeb87395b75ffc32d7cd0743ceab71a7cd835f2",
             "output": "modulos/perfil-usuario/resources/pt-br/pages/confirmacao-de-email/confirmacao-de-email.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7399,11 +7399,11 @@
                 "resources/pt-br/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:17+00:00"
+            "built_at": "2026-12-03T12:58:59+00:00"
         },
         "module|perfil-usuario|pt-br|pages|esqueceu-a-senha": {
-            "fingerprint": "56aa6edb3e0a67f5e11234ae773c3985ecfc1ed0e5d1c09f7fabf722cebb2fbf",
-            "output_hash": "984538df6417320a4c9c5f790fb5e6d205b5c1c987b87bff2f1f703e59599edc",
+            "fingerprint": "09e65b05e6da028c69b3d6764bee185ded632190b8b54ce54487aebb81cbf39c",
+            "output_hash": "5f55f8976543edb6776e3d0621cbebad862deb9c04b2b426c787be0d60f3c5dd",
             "output": "modulos/perfil-usuario/resources/pt-br/pages/esqueceu-a-senha/esqueceu-a-senha.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7417,11 +7417,11 @@
                 "resources/pt-br/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:17+00:00"
+            "built_at": "2026-12-03T12:59:00+00:00"
         },
         "module|perfil-usuario|pt-br|pages|esqueceu-a-senha-email-enviado": {
-            "fingerprint": "d6a864a1ae734eb22fee5a08ac07c869570e61c414bc96e49c67ccc96bdbe18b",
-            "output_hash": "3de62a8f570bf3c2a452e370466dbe47a14a995416feee84125338b1a460af52",
+            "fingerprint": "8a75547d14050307775bc695bce311ca9200458a48bc7b50c0a85d1ca85269c8",
+            "output_hash": "a59defbd9e025f8c1ade5d053dc49fcfc45720f47e48ae6387572a7c198b59a4",
             "output": "modulos/perfil-usuario/resources/pt-br/pages/esqueceu-a-senha-email-enviado/esqueceu-a-senha-email-enviado.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7435,7 +7435,7 @@
                 "resources/pt-br/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:18+00:00"
+            "built_at": "2026-12-03T12:59:00+00:00"
         },
         "module|perfil-usuario|pt-br|pages|exclusao-de-dados": {
             "fingerprint": "cac1220095141d1680741d271570a379420dcfc07138a7ecc398012f0301d3ca",
@@ -7453,8 +7453,8 @@
             "built_at": "2026-12-02T18:38:16+00:00"
         },
         "module|perfil-usuario|pt-br|pages|oauth-authenticate": {
-            "fingerprint": "a06bae8dafe2e10907a7b869ac89751a6b882fddda2ade50a92a92458519a262",
-            "output_hash": "14e1e25deb9309405d649a679c8eae96777cbbc5556e45fe75c744bb92e8cc7d",
+            "fingerprint": "4af4c78e9804d05f65890fd73418369b6f1d5f54d4fa0aaa78724e7db3a745bb",
+            "output_hash": "c68fdd56fb00114ed1a4c8537c167c53b0016542f951a119c9015680192f2240",
             "output": "modulos/perfil-usuario/resources/pt-br/pages/oauth-authenticate/oauth-authenticate.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7470,11 +7470,11 @@
                 "resources/pt-br/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:18+00:00"
+            "built_at": "2026-12-03T12:59:01+00:00"
         },
         "module|perfil-usuario|pt-br|pages|oauth-authenticate-2fa": {
-            "fingerprint": "1197dfbe7a956077a3a662ef9e56078368289c23a53d43d57e7031d1e2e543bc",
-            "output_hash": "de1cd1a4ea1322d7d96dafac078c4020d98e68c0662831a7949a342561004a56",
+            "fingerprint": "aa2c64a647fb276c6910d98bfdf8e7bcf211c9eb63a7ce0501a974a3c37ed07e",
+            "output_hash": "cf57903c6e561774b73cf870f9c17d1e268b94549be23f99c7039b0840db6cd0",
             "output": "modulos/perfil-usuario/resources/pt-br/pages/oauth-authenticate-2fa/oauth-authenticate-2fa.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7490,11 +7490,11 @@
                 "resources/pt-br/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:19+00:00"
+            "built_at": "2026-12-03T12:59:01+00:00"
         },
         "module|perfil-usuario|pt-br|pages|oauth-callback": {
-            "fingerprint": "5c0b020934c90e940bd42f2cc5c78092756dafaf84100138838055fe9af08c0e",
-            "output_hash": "0683b9a88d3ee251c4c241c3cf22c97862b6528055112c940dc6ff5c50574106",
+            "fingerprint": "4f5cf75b7402b5e86f7982fdbc0a9a6bc49d2e0d9abce4d429389af8e0284455",
+            "output_hash": "0ec1f918485c8f27651b6762cca9adbb26ed315a7e5cb97d6c09d7bc241d451c",
             "output": "modulos/perfil-usuario/resources/pt-br/pages/oauth-callback/oauth-callback.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7508,11 +7508,11 @@
                 "resources/pt-br/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:19+00:00"
+            "built_at": "2026-12-03T12:59:02+00:00"
         },
         "module|perfil-usuario|pt-br|pages|perfil-usuario": {
-            "fingerprint": "bf41a728c73ca3af80e6d610387f3e1a3dcd586edd21c2f20d880204a6a7f02c",
-            "output_hash": "431393e046d02135a40525a17263893364b8fc307abc75ac0fb562ff688fd354",
+            "fingerprint": "ea33541a99e9c0c39f835c88541d2d90a8fcd636f4aa1438741a83e40f52272e",
+            "output_hash": "fc4bccf4456a6b234fb08e0588a4f8d4eb9ef0bd1697713bfbae4acfa1cb6263",
             "output": "modulos/perfil-usuario/resources/pt-br/pages/perfil-usuario/perfil-usuario.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7534,11 +7534,11 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:20+00:00"
+            "built_at": "2026-12-03T12:59:02+00:00"
         },
         "module|perfil-usuario|pt-br|pages|redefinir-senha": {
-            "fingerprint": "2ec1dd3434f131e1a9af02a14498fdf16f4fdb0cf3376fb5fa224e2139acc094",
-            "output_hash": "ac263f7ebb5fbc7bed8025227d8d2731897a1047aff561dafa9a84ba12f73f90",
+            "fingerprint": "384306603c816e9eeed6d881100bbe0f2bffeacb147a44ecfe1d6ecab51fe542",
+            "output_hash": "80da94deaa036791e8775ced9dafdc2eff78911f127a422739ce4495eac66739",
             "output": "modulos/perfil-usuario/resources/pt-br/pages/redefinir-senha/redefinir-senha.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7552,11 +7552,11 @@
                 "resources/pt-br/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:20+00:00"
+            "built_at": "2026-12-03T12:59:02+00:00"
         },
         "module|perfil-usuario|pt-br|pages|redefinir-senha-confirmacao": {
-            "fingerprint": "3b7a0f31698fe472ce8f3e712173b20456d299afd0160059f4721cf151483387",
-            "output_hash": "c19a58117e5d2fc04e73b7072762d4aab9fa932f5de6d57de88f8a8fb3b31a71",
+            "fingerprint": "36f9bc20b667e0173b7963f66118390d7b392cd1f3353fc36cfacf895ed3bbcd",
+            "output_hash": "c466a93b5945b3be496cd4735cdbba78b38a967d7cd80b6e2ec021e5bfa8a81f",
             "output": "modulos/perfil-usuario/resources/pt-br/pages/redefinir-senha-confirmacao/redefinir-senha-confirmacao.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7570,11 +7570,11 @@
                 "resources/pt-br/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:21+00:00"
+            "built_at": "2026-12-03T12:59:03+00:00"
         },
         "module|perfil-usuario|pt-br|pages|sair-sistema": {
-            "fingerprint": "9f75e3a53e9bee87d6506a5ddd09b254ebcdee90bed06bb77aac0c9a91848979",
-            "output_hash": "0683b9a88d3ee251c4c241c3cf22c97862b6528055112c940dc6ff5c50574106",
+            "fingerprint": "bb2cc39526a374514ccfd60e0a8143f06e7d201af523595418aa393ffacff8ed",
+            "output_hash": "0ec1f918485c8f27651b6762cca9adbb26ed315a7e5cb97d6c09d7bc241d451c",
             "output": "modulos/perfil-usuario/resources/pt-br/pages/sair-sistema/sair-sistema.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7588,11 +7588,11 @@
                 "resources/pt-br/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:21+00:00"
+            "built_at": "2026-12-03T12:59:03+00:00"
         },
         "module|perfil-usuario|pt-br|pages|signin-2fa": {
-            "fingerprint": "8e48991a523cdd3cb1127ef02816d34f4d1f8e402164345eb485764e4fc72b8e",
-            "output_hash": "de1cd1a4ea1322d7d96dafac078c4020d98e68c0662831a7949a342561004a56",
+            "fingerprint": "c2b56ce324da991d501391cd6798742300a17e75f4324a31f4c78da02d29b9c4",
+            "output_hash": "cf57903c6e561774b73cf870f9c17d1e268b94549be23f99c7039b0840db6cd0",
             "output": "modulos/perfil-usuario/resources/pt-br/pages/signin-2fa/signin-2fa.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7608,11 +7608,11 @@
                 "resources/pt-br/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:22+00:00"
+            "built_at": "2026-12-03T12:59:04+00:00"
         },
         "module|perfil-usuario|pt-br|pages|social-login": {
-            "fingerprint": "9bff75c727ddb6b1d6a51e463de6019e7041b5c66dfe8d2de6c729c09a28c453",
-            "output_hash": "0683b9a88d3ee251c4c241c3cf22c97862b6528055112c940dc6ff5c50574106",
+            "fingerprint": "32f2310a4be2bf54954298aeda41bc7bae1c77d86d1bcbb7d909ae7b07213d0a",
+            "output_hash": "0ec1f918485c8f27651b6762cca9adbb26ed315a7e5cb97d6c09d7bc241d451c",
             "output": "modulos/perfil-usuario/resources/pt-br/pages/social-login/social-login.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7626,11 +7626,11 @@
                 "resources/pt-br/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:22+00:00"
+            "built_at": "2026-12-03T12:59:04+00:00"
         },
         "module|perfil-usuario|pt-br|pages|validar-usuario": {
-            "fingerprint": "0dd02bd795639cffeaf9c27a7ce5d6be28d898c392e465a425b25b7a0e3ac56c",
-            "output_hash": "31e64b0fea93b5f8bb7017eb0846d1bbb73117d8da78fdf3ede1846bc4829d7e",
+            "fingerprint": "aeefa5e6e6bd750b228edc54c927c7dd801f3020c0289a81442a0e60d940fc4f",
+            "output_hash": "ef9832f2d6d4da0ce012cfa5c1ef903e5d9ec647bad4d201040ca6d28d3b7938",
             "output": "modulos/perfil-usuario/resources/pt-br/pages/validar-usuario/validar-usuario.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -7644,7 +7644,7 @@
                 "resources/pt-br/layouts/layout-pagina-sem-permissao-tailwind/layout-pagina-sem-permissao-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-02T18:46:23+00:00"
+            "built_at": "2026-12-03T12:59:05+00:00"
         },
         "module|publisher-highlights|en|pages|publisher-highlights": {
             "fingerprint": "86d0dec9d1759679b907a643542fc8c8b3e811eb184f587f1a45243888d0aab2",

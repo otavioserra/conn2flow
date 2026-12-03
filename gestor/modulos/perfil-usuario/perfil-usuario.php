@@ -1026,8 +1026,10 @@ function perfil_usuario_login_method_switch($labelSenha,$labelEmail){
  *
  * @param array $provedores Mapa `provider => rótulo`.
  * @param bool $temLoginLocal Há login por senha/código abaixo: mostra o divisor "ou".
+ * @param string|null $popup REQ-325: raiz do contexto do iframe distribuído. Com ela, cada botão abre o
+ *   provedor numa janela popup (o Google e a Meta recusam abrir dentro de iframe).
  */
-function perfil_usuario_login_social($provedores, $temLoginLocal = true){
+function perfil_usuario_login_social($provedores, $temLoginLocal = true, $popup = null){
 	global $_GESTOR;
 
 	if(!$provedores) return '';
@@ -1039,16 +1041,97 @@ function perfil_usuario_login_social($provedores, $temLoginLocal = true){
 		? perfil_usuario_bloco_manter($conteiner,'social-divisor')
 		: perfil_usuario_bloco_remover($conteiner,'social-divisor');
 
+	$h = static function($v){ return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
+	if($popup !== null){
+		$conteiner = perfil_usuario_bloco_manter($conteiner,'social-popup-aviso');
+		$conteiner = modelo_var_troca($conteiner,'#social-atributos#',
+			' data-distributed-popup-status="'.$h($popup.'signin/?distributed_oauth=status').'"'
+			.' data-distributed-popup-done="'.$h($popup.'signin/?distributed_oauth=done').'"');
+	} else {
+		$conteiner = perfil_usuario_bloco_remover($conteiner,'social-popup-aviso');
+		$conteiner = modelo_var_troca($conteiner,'#social-atributos#','');
+	}
+
 	foreach($provedores as $provider => $rotulo){
 		$botao = perfil_usuario_bloco($componente,'social-botao-'.$provider);
 		if(!$botao) continue;
-		$botao = modelo_var_troca($botao,'#url#',$_GESTOR['url-raiz'].'social-login/?provider='.$provider);
+		if($popup !== null){
+			$url = $popup.'signin/?'.http_build_query(['distributed_oauth' => 'start', 'provider' => $provider]);
+			$botao = str_replace(' data-login-social="',' data-distributed-popup="1" data-login-social="',$botao);
+		} else {
+			$url = $_GESTOR['url-raiz'].'social-login/?provider='.$provider;
+		}
+		$botao = modelo_var_troca($botao,'#url#',$h($url));
 		$botao = modelo_var_troca($botao,'#rotulo#',$rotulo);
 
 		$conteiner = modelo_var_in($conteiner,'<!-- social-botao -->',$botao);
 	}
 
 	return modelo_var_troca($conteiner,'<!-- social-botao -->','');
+}
+
+/**
+ * REQ-325: no iframe distribuído, o link de cadastro abre o cadastro do Central numa nova aba.
+ *
+ * Dentro do iframe o `/signup/` levaria a páginas públicas que não respondem no contexto do iframe
+ * (no conn2flow-site, os planos em `/pro/`). Os links marcados com `data-c2f-signup` passam a apontar
+ * para a raiz do Central fora do contexto e ganham `target="_blank" rel="noopener noreferrer"`.
+ *
+ * @param string $html Página.
+ * @param string $raiz Raiz do Central fora do contexto do iframe.
+ */
+function perfil_usuario_signup_nova_aba($html, $raiz){
+	$href = htmlspecialchars($raiz.'signup/', ENT_QUOTES, 'UTF-8');
+	return (string)preg_replace_callback('/<a\b[^>]*\bdata-c2f-signup\b[^>]*>/i', static function($m) use ($href){
+		$tag = preg_replace('/\s(?:href|target|rel)="[^"]*"/i', '', $m[0]);
+		return preg_replace('/^<a\b/i', '<a href="'.$href.'" target="_blank" rel="noopener noreferrer"', $tag);
+	}, (string)$html);
+}
+
+/**
+ * REQ-325: rotas do login social em popup, respondidas dentro do iframe distribuído.
+ *
+ * - `start`: devolve em JSON o endereço da popup, com código novo de uso único;
+ * - `status`: diz em JSON se a popup já concluiu o login;
+ * - `done`: segue o retorno da instalação deixado pela popup (só ele é aceito).
+ */
+function perfil_usuario_distribuido_oauth_rota($acao){
+	global $_GESTOR;
+
+	header('Cache-Control: no-store');
+	// Só o próprio iframe chama estas rotas.
+	if(($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') !== 'same-origin'){
+		http_response_code(403);
+		exit;
+	}
+
+	$raizIframe = (string)parse_url($_GESTOR['url-raiz'], PHP_URL_PATH);
+
+	if($acao === 'done'){
+		$retorno = modulo_distribuido_popup_concluir();
+		if($retorno === '') gestor_redirecionar('signin/');
+		header('Referrer-Policy: no-referrer');
+		gestor_redirecionar($retorno, '', true);
+	}
+
+	$resposta = Array();
+	if($acao === 'start'){
+		gestor_incluir_biblioteca('oauth');
+		$provider = is_string($_GET['provider'] ?? null) ? strtolower($_GET['provider']) : '';
+		$url = oauth_provedor_disponivel($provider)
+			? modulo_distribuido_popup_iniciar($provider, modulo_distribuido_popup_raiz($_GESTOR['url-raiz']), $raizIframe)
+			: false;
+		if(!$url) http_response_code(409);
+		$resposta = $url ? Array('url' => $url) : Array('url' => null);
+	} else if($acao === 'status'){
+		$resposta = Array('pronto' => modulo_distribuido_popup_pronto());
+	} else {
+		http_response_code(404);
+	}
+
+	header('Content-Type: application/json; charset=utf-8');
+	echo json_encode($resposta, JSON_UNESCAPED_SLASHES);
+	exit;
 }
 
 // ===== Exclusão de dados do usuário (REQ-323) =====
@@ -2128,6 +2211,11 @@ function perfil_usuario_signin(){
 	global $_GESTOR;
 	global $_CONFIG;
 	gestor_incluir_biblioteca('modulo-distribuido');
+	// REQ-325: rotas do login social em popup, só no iframe de login distribuído.
+	if(isset($_GET['distributed_oauth']) && is_string($_GET['distributed_oauth'])
+		&& ($_GESTOR['distributed-frame']['tipo'] ?? '') === 'login'){
+		perfil_usuario_distribuido_oauth_rota($_GET['distributed_oauth']);
+	}
 	$contextoDistribuido = modulo_distribuido_login_contexto();
 	if ($contextoDistribuido) {
 		$camposContexto = gestor_componente(['id' => 'perfil-usuario-distribuido-contexto', 'modulo' => 'perfil-usuario']);
@@ -2424,8 +2512,17 @@ function perfil_usuario_signin(){
 
 	$provedores = Array();
 
-	// REQ-315: o provedor social recusa abrir dentro de iframe e volta por um endereço fixo fora do contexto.
-	if(!empty($_GESTOR['distributed-frame'])){ $googleAtivo = false; $metaAtivo = false; }
+	// REQ-325: o provedor social recusa abrir dentro de iframe (REQ-315). No iframe distribuído, cada botão
+	// abre o provedor numa popup do Central; ao fim, a popup devolve o login ao iframe.
+	$popupSocial = null;
+	if(!empty($_GESTOR['distributed-frame'])){
+		$raizIframe = (string)parse_url($_GESTOR['url-raiz'], PHP_URL_PATH);
+		if(($_GESTOR['distributed-frame']['tipo'] ?? '') === 'login' && modulo_distribuido_popup_retorno($raizIframe) !== ''){
+			$popupSocial = $_GESTOR['url-raiz'];
+		} else {
+			$googleAtivo = false; $metaAtivo = false;
+		}
+	}
 
 	if($googleAtivo){
 		$provedores['google'] = gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'login-with-google'));
@@ -2434,7 +2531,12 @@ function perfil_usuario_signin(){
 		$provedores['meta'] = gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'login-with-meta'));
 	}
 
-	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#login-social#', perfil_usuario_login_social($provedores, $senhaAtiva || $emailAtivo));
+	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#login-social#', perfil_usuario_login_social($provedores, $senhaAtiva || $emailAtivo, $popupSocial));
+
+	// REQ-325: no iframe distribuído, "Faça seu cadastro" abre o cadastro do Central numa nova aba.
+	if(!empty($_GESTOR['distributed-frame'])){
+		$_GESTOR['pagina'] = perfil_usuario_signup_nova_aba($_GESTOR['pagina'], modulo_distribuido_popup_raiz($_GESTOR['url-raiz']));
+	}
 
 	// ===== Interface finalizar opções
 
@@ -2565,7 +2667,19 @@ function perfil_usuario_social_login(){
 
 	gestor_incluir_biblioteca('oauth');
 
-	$provider = isset($_REQUEST['provider']) ? strtolower($_REQUEST['provider']) : '';
+	$provider = isset($_REQUEST['provider']) && is_string($_REQUEST['provider']) ? strtolower($_REQUEST['provider']) : '';
+
+	// REQ-325: popup aberta pelo iframe distribuído. O contexto de login do iframe passa para esta
+	// janela (código de uso único) e segue na sessão por todo o fluxo, inclusive pelo 2FA.
+	if(isset($_GET['distributed_popup'])){
+		gestor_incluir_biblioteca('modulo-distribuido');
+		if(!oauth_provedor_disponivel($provider)
+			|| !modulo_distribuido_popup_receber($_GET['distributed_popup'], $_GET['app_id'] ?? '', $_GET['modulo'] ?? '')){
+			header('Cache-Control: no-store');
+			gestor_redirecionar('signin/');
+		}
+	}
+
 	// REQ-322: provedor sem teste válido não inicia o fluxo nem por URL direta.
 	$url = oauth_provedor_disponivel($provider) ? oauth_redirect_url($provider) : false;
 

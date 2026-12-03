@@ -158,8 +158,8 @@ $(document).ready(function(){
 			var isEmail = method === 'email';
 
 			$form.find('#login_method').val(isEmail ? 'email' : 'password');
-			$form.find('.login-method-toggle').removeClass('active');
-			$form.find('.login-method-toggle[data-method="' + (isEmail ? 'email' : 'password') + '"]').addClass('active');
+			$form.find('.login-method-toggle').removeClass('active').attr('aria-selected', 'false');
+			$form.find('.login-method-toggle[data-method="' + (isEmail ? 'email' : 'password') + '"]').addClass('active').attr('aria-selected', 'true');
 			$form.find('.password-login-field').toggle(!isEmail);
 			$senha.prop('disabled', isEmail);
 
@@ -934,4 +934,141 @@ $(document).ready(function(){
 		abaDaUrl: abaDaUrl,
 		mostrarRecoveryCodes: mostrarRecoveryCodes
 	};
+})();
+
+/*
+ * REQ-325: login social do iframe distribuído numa janela popup do Central.
+ *
+ * O Google e a Meta recusam abrir dentro de iframe. O botão pede ao próprio iframe o endereço da popup
+ * (código novo de uso único) e abre o provedor numa janela de topo. Ao fim, a popup avisa por
+ * `postMessage` (mesma origem) e fecha. Quando o provedor corta o `window.opener`, o iframe descobre
+ * o resultado sozinho consultando o próprio servidor a cada poucos segundos.
+ */
+(function () {
+	'use strict';
+
+	var TIPO = 'c2f:distributed-oauth-done';
+	var INTERVALO = 2000;
+	var LIMITE = 10 * 60 * 1000;
+
+	function mesmaOrigem(endereco) {
+		if (typeof endereco !== 'string' || endereco === '') return null;
+		try {
+			var url = new URL(endereco, window.location.href);
+			return url.origin === window.location.origin ? url : null;
+		} catch (e) {
+			return null;
+		}
+	}
+
+	function json(url) {
+		return window.fetch(url.href, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+			.then(function (r) { return r.ok ? r.json() : null; });
+	}
+
+	function iniciar(raiz) {
+		var conteiner = (raiz || document).querySelector('[data-distributed-popup-status]');
+		if (!conteiner || conteiner.getAttribute('data-c2f-popup-pronto')) return null;
+		var status = mesmaOrigem(conteiner.getAttribute('data-distributed-popup-status'));
+		var concluir = mesmaOrigem(conteiner.getAttribute('data-distributed-popup-done'));
+		if (!status || !concluir) return null;
+		conteiner.setAttribute('data-c2f-popup-pronto', '1');
+
+		var aviso = conteiner.querySelector('[data-distributed-popup-aviso]');
+		var timer = null;
+		var inicio = 0;
+		var saindo = false;
+
+		function parar() {
+			if (timer) {
+				window.clearInterval(timer);
+				timer = null;
+			}
+		}
+
+		function ir() {
+			if (saindo) return;
+			saindo = true;
+			parar();
+			window.location.assign(concluir.href);
+		}
+
+		function verificar() {
+			if (inicio && Date.now() - inicio > LIMITE) {
+				parar();
+				return Promise.resolve();
+			}
+			return json(status).then(function (d) {
+				if (d && d.pronto === true) ir();
+			}).catch(function () {});
+		}
+
+		function acompanhar() {
+			inicio = Date.now();
+			if (!timer) timer = window.setInterval(verificar, INTERVALO);
+		}
+
+		function mostrarAviso(destino) {
+			if (!aviso) return;
+			var link = aviso.querySelector('[data-distributed-popup-link]');
+			if (link) link.setAttribute('href', destino.href);
+			aviso.hidden = false;
+		}
+
+		window.addEventListener('message', function (event) {
+			// Só a popup desta origem, com o tipo exato e o endereço de conclusão deste iframe.
+			if (event.origin !== window.location.origin) return;
+			var dados = event.data;
+			if (!dados || typeof dados !== 'object' || dados.type !== TIPO) return;
+			var url = mesmaOrigem(dados.redirectUrl);
+			if (!url || url.href !== concluir.href) return;
+			ir();
+		});
+
+		conteiner.addEventListener('click', function (e) {
+			var botao = e.target && e.target.closest ? e.target.closest('[data-distributed-popup]') : null;
+			if (!botao) return;
+			e.preventDefault();
+			var pedido = mesmaOrigem(botao.getAttribute('href'));
+			if (!pedido) return;
+			var largura = 520;
+			var altura = 680;
+			var esquerda = Math.max(0, Math.round((window.screenX || 0) + ((window.outerWidth || largura) - largura) / 2));
+			var topo = Math.max(0, Math.round((window.screenY || 0) + ((window.outerHeight || altura) - altura) / 2));
+			var popup = null;
+			// A janela abre já no clique (senão o navegador bloqueia) e recebe o endereço em seguida.
+			try {
+				popup = window.open('', 'c2f_social_login', 'popup=yes,width=' + largura + ',height=' + altura + ',left=' + esquerda + ',top=' + topo);
+			} catch (erro) {
+				popup = null;
+			}
+			if (aviso) aviso.hidden = true;
+			json(pedido).then(function (d) {
+				var destino = d && mesmaOrigem(d.url);
+				if (!destino) {
+					if (popup && !popup.closed) popup.close();
+					return;
+				}
+				if (popup && !popup.closed) {
+					popup.location.href = destino.href;
+					if (popup.focus) popup.focus();
+				} else {
+					mostrarAviso(destino);
+				}
+				acompanhar();
+			}).catch(function () {
+				if (popup && !popup.closed) popup.close();
+			});
+		});
+
+		return { verificar: verificar, parar: parar };
+	}
+
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', function () { iniciar(); });
+	} else {
+		iniciar();
+	}
+
+	window.perfilUsuarioSocialPopup = { iniciar: iniciar, TIPO: TIPO };
 })();

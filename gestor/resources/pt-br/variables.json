@@ -711,6 +711,21 @@
         "type": "string"
     },
     {
+        "id": "c2f-md-popup-title",
+        "value": "Login concluído",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-popup-message",
+        "value": "Esta janela vai fechar sozinha e o módulo abre no site. Se ela continuar aberta, pode fechá-la e voltar à página do site.",
+        "type": "string"
+    },
+    {
+        "id": "c2f-md-popup-continue",
+        "value": "Continuar no site",
+        "type": "string"
+    },
+    {
         "id": "c2f-md-menu-group",
         "value": "Módulos Conn2Flow",
         "type": "string"

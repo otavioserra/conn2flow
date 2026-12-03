@@ -1217,6 +1217,33 @@
     {
         "language": "pt-br",
         "modulo": null,
+        "id": "c2f-md-popup-title",
+        "valor": "Login concluído",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "c2f-md-popup-message",
+        "valor": "Esta janela vai fechar sozinha e o módulo abre no site. Se ela continuar aberta, pode fechá-la e voltar à página do site.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "c2f-md-popup-continue",
+        "valor": "Continuar no site",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
         "id": "c2f-md-menu-group",
         "valor": "Módulos Conn2Flow",
         "tipo": "string",
@@ -3316,6 +3343,33 @@
         "modulo": null,
         "id": "c2f-md-cookies-tab",
         "valor": "Sign in on a new tab",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "c2f-md-popup-title",
+        "valor": "Signed in",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "c2f-md-popup-message",
+        "valor": "This window closes by itself and the module opens on the site. If it stays open, close it and go back to the site page.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "c2f-md-popup-continue",
+        "valor": "Continue on the site",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -29684,6 +29738,24 @@
     {
         "language": "pt-br",
         "modulo": "perfil-usuario",
+        "id": "login-social-popup-blocked",
+        "valor": "O navegador bloqueou a janela de login.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "login-social-popup-open-tab",
+        "valor": "Abrir em uma nova aba",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
         "id": "data-deletion-status-concluida",
         "valor": "Concluída",
         "tipo": "string",
@@ -31791,7 +31863,7 @@
         "language": "pt-br",
         "modulo": "perfil-usuario",
         "id": "classe-publico-aba",
-        "valor": "flex-1 rounded-md px-3 py-2 text-sm font-medium text-slate-600 transition hover:text-slate-900",
+        "valor": "cursor-pointer rounded-lg px-3 py-2 text-center text-sm font-medium text-slate-600 transition hover:bg-white\/60 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-sky-600\/40 focus-visible:outline-none [&.active]:bg-white [&.active]:font-semibold [&.active]:text-slate-900 [&.active]:shadow-xs [&.active]:ring-1 [&.active]:ring-slate-200\/80",
         "tipo": "string",
         "grupo": null,
         "descricao": "Classes utilitarias do painel (req-118\/119\/120). Editavel por instancia; o compilador Tailwind le este JSON via tailwind_sources."
@@ -32062,6 +32134,24 @@
         "modulo": "perfil-usuario",
         "id": "login-with-meta",
         "valor": "Sign in with Facebook",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "login-social-popup-blocked",
+        "valor": "Your browser blocked the sign-in window.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "login-social-popup-open-tab",
+        "valor": "Open in a new tab",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -34176,7 +34266,7 @@
         "language": "en",
         "modulo": "perfil-usuario",
         "id": "classe-publico-aba",
-        "valor": "flex-1 rounded-md px-3 py-2 text-sm font-medium text-slate-600 transition hover:text-slate-900",
+        "valor": "cursor-pointer rounded-lg px-3 py-2 text-center text-sm font-medium text-slate-600 transition hover:bg-white\/60 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-sky-600\/40 focus-visible:outline-none [&.active]:bg-white [&.active]:font-semibold [&.active]:text-slate-900 [&.active]:shadow-xs [&.active]:ring-1 [&.active]:ring-slate-200\/80",
         "tipo": "string",
         "grupo": null,
         "descricao": "Classes utilitarias do painel (req-118\/119\/120). Editavel por instancia; o compilador Tailwind le este JSON via tailwind_sources."

@@ -92,12 +92,12 @@
                 {
                     "name": "Acessar Sistema",
                     "id": "acessar-sistema",
-                    "version": "1.13",
+                    "version": "1.14",
                     "checksum": {
-                        "html": "0a1c0b5e1a9420659dd51956397fc5cf",
+                        "html": "429a5676bce6c0ba31fcfd0b5079d775",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "0a1c0b5e1a9420659dd51956397fc5cf"
+                        "combined": "429a5676bce6c0ba31fcfd0b5079d775"
                     },
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "signin/",
@@ -672,6 +672,16 @@
                 {
                     "id": "login-with-meta",
                     "value": "Entrar com Facebook",
+                    "type": "string"
+                },
+                {
+                    "id": "login-social-popup-blocked",
+                    "value": "O navegador bloqueou a janela de login.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-social-popup-open-tab",
+                    "value": "Abrir em uma nova aba",
                     "type": "string"
                 },
                 {
@@ -1860,7 +1870,7 @@
                 },
                 {
                     "id": "classe-publico-aba",
-                    "value": "flex-1 rounded-md px-3 py-2 text-sm font-medium text-slate-600 transition hover:text-slate-900",
+                    "value": "cursor-pointer rounded-lg px-3 py-2 text-center text-sm font-medium text-slate-600 transition hover:bg-white/60 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-sky-600/40 focus-visible:outline-none [&.active]:bg-white [&.active]:font-semibold [&.active]:text-slate-900 [&.active]:shadow-xs [&.active]:ring-1 [&.active]:ring-slate-200/80",
                     "type": "string",
                     "description": "Classes utilitarias do painel (req-118/119/120). Editavel por instancia; o compilador Tailwind le este JSON via tailwind_sources."
                 }
@@ -1943,12 +1953,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.5",
+                    "version": "1.6",
                     "checksum": {
-                        "html": "f4b677028e83bcc419fee1b39c9ae8c8",
+                        "html": "2794aaad1fee5a708edd9f4a2b4bb67c",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "f4b677028e83bcc419fee1b39c9ae8c8"
+                        "combined": "2794aaad1fee5a708edd9f4a2b4bb67c"
                     }
                 },
                 {
@@ -2038,12 +2048,12 @@
                 {
                     "name": "Access System",
                     "id": "acessar-sistema",
-                    "version": "1.14",
+                    "version": "1.15",
                     "checksum": {
-                        "html": "0a1c0b5e1a9420659dd51956397fc5cf",
+                        "html": "429a5676bce6c0ba31fcfd0b5079d775",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "0a1c0b5e1a9420659dd51956397fc5cf"
+                        "combined": "429a5676bce6c0ba31fcfd0b5079d775"
                     },
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "signin/",
@@ -2547,12 +2557,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.5",
+                    "version": "1.6",
                     "checksum": {
-                        "html": "f4b677028e83bcc419fee1b39c9ae8c8",
+                        "html": "2794aaad1fee5a708edd9f4a2b4bb67c",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "f4b677028e83bcc419fee1b39c9ae8c8"
+                        "combined": "2794aaad1fee5a708edd9f4a2b4bb67c"
                     }
                 },
                 {
@@ -2716,6 +2726,16 @@
                 {
                     "id": "login-with-meta",
                     "value": "Sign in with Facebook",
+                    "type": "string"
+                },
+                {
+                    "id": "login-social-popup-blocked",
+                    "value": "Your browser blocked the sign-in window.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-social-popup-open-tab",
+                    "value": "Open in a new tab",
                     "type": "string"
                 },
                 {
@@ -3904,14 +3924,14 @@
                 },
                 {
                     "id": "classe-publico-aba",
-                    "value": "flex-1 rounded-md px-3 py-2 text-sm font-medium text-slate-600 transition hover:text-slate-900",
+                    "value": "cursor-pointer rounded-lg px-3 py-2 text-center text-sm font-medium text-slate-600 transition hover:bg-white/60 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-sky-600/40 focus-visible:outline-none [&.active]:bg-white [&.active]:font-semibold [&.active]:text-slate-900 [&.active]:shadow-xs [&.active]:ring-1 [&.active]:ring-slate-200/80",
                     "type": "string",
                     "description": "Classes utilitarias do painel (req-118/119/120). Editavel por instancia; o compilador Tailwind le este JSON via tailwind_sources."
                 }
             ]
         }
     },
-    "asset_version": "e34c40d796f10fdd",
+    "asset_version": "aaec512bdfeb7014",
     "hooks": {
         "controllers": {
             "perfil-usuario": "perfil-usuario.hooks.php"

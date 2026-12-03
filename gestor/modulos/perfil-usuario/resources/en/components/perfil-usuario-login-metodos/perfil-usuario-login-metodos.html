@@ -1,11 +1,15 @@
 <!-- switch < -->
-<div class="login-method-menu flex gap-1 rounded-lg bg-slate-100 p-1">
-    <a class="login-method-toggle active @[[classe-publico-aba]]@" data-method="password">#label-senha#</a>
-    <a class="login-method-toggle @[[classe-publico-aba]]@" data-method="email">#label-email#</a>
+<div class="login-method-menu grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1" role="tablist">
+    <button type="button" class="login-method-toggle active @[[classe-publico-aba]]@" data-method="password" role="tab" aria-selected="true">#label-senha#</button>
+    <button type="button" class="login-method-toggle @[[classe-publico-aba]]@" data-method="email" role="tab" aria-selected="false">#label-email#</button>
 </div><!-- switch > -->
 <!-- social-conteiner < -->
-<div class="login-social space-y-2.5">
+<div class="login-social space-y-2.5"#social-atributos#>
     <!-- social-botao -->
+    <!-- social-popup-aviso < -->
+    <p class="rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-800" data-distributed-popup-aviso hidden>@[[login-social-popup-blocked]]@
+        <a class="font-medium underline underline-offset-2" href="#" target="_blank" rel="noopener" data-distributed-popup-link>@[[login-social-popup-open-tab]]@</a></p>
+    <!-- social-popup-aviso > -->
 </div>
 <!-- social-divisor < -->
 <div class="my-5 flex items-center gap-3 text-xs font-medium text-slate-400 uppercase">

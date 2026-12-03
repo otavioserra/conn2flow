@@ -16,18 +16,34 @@ function modulo_distribuido_pdo() {
     return $conexoes[$chave];
 }
 
-function modulo_distribuido_registro_emitir($tipo, array $dados, $secret, $ttl = 120, $pdo = null) {
+/**
+ * `$codigo` (REQ-325) lets the caller choose the key of the record: a secret that only the two sides of
+ * the exchange already share. A record with the same key is replaced.
+ */
+function modulo_distribuido_registro_emitir($tipo, array $dados, $secret, $ttl = 120, $pdo = null, $codigo = null) {
     if ($secret === '') return false;
+    if ($codigo !== null && (!is_string($codigo) || !preg_match('/^[a-f0-9]{64}$/D', $codigo))) return false;
     $pdo = $pdo ?? modulo_distribuido_pdo();
-    $codigo = bin2hex(random_bytes(32));
+    $codigo = $codigo ?? bin2hex(random_bytes(32));
     $iv = random_bytes(12);
     $tag = '';
     $cifrado = openssl_encrypt(json_encode($dados, JSON_THROW_ON_ERROR), 'aes-256-gcm',
         hash('sha256', $secret, true), OPENSSL_RAW_DATA, $iv, $tag, $tipo);
     if ($cifrado === false) return false;
+    $id = hash_hmac('sha256', $codigo, $secret);
+    $pdo->prepare('DELETE FROM distributed_exchanges WHERE id=?')->execute([$id]);
     $stmt = $pdo->prepare('INSERT INTO distributed_exchanges (id,kind,payload,expires_at,consumed) VALUES (?,?,?,?,0)');
-    $stmt->execute([hash_hmac('sha256', $codigo, $secret), $tipo, base64_encode($iv . $tag . $cifrado), time() + $ttl]);
+    $stmt->execute([$id, $tipo, base64_encode($iv . $tag . $cifrado), time() + $ttl]);
     return $codigo;
+}
+
+/** REQ-325: the record exists and was not consumed yet (nothing is read or changed). */
+function modulo_distribuido_registro_disponivel($codigo, $tipo, $secret, $pdo = null) {
+    if (!is_string($codigo) || !preg_match('/^[a-f0-9]{64}$/D', $codigo) || $secret === '') return false;
+    $pdo = $pdo ?? modulo_distribuido_pdo();
+    $stmt = $pdo->prepare('SELECT 1 FROM distributed_exchanges WHERE id=? AND kind=? AND consumed=0 AND expires_at>=?');
+    $stmt->execute([hash_hmac('sha256', $codigo, $secret), $tipo, time()]);
+    return (bool)$stmt->fetchColumn();
 }
 
 function modulo_distribuido_registro_consumir($codigo, $tipo, $secret, $pdo = null) {
@@ -169,8 +185,135 @@ function modulo_distribuido_login_sucesso($id_usuarios) {
     gestor_sessao_variavel_del('distributed-login');
     header('Cache-Control: no-store');
     header('Referrer-Policy: no-referrer');
-    gestor_redirecionar($instalacao['url'] . '/_distributed/callback/?' . http_build_query([
-        'code' => $codigo, 'state' => $dados['state'], 'modulo' => $dados['modulo']]), '', true);
+    $retorno = $instalacao['url'] . '/_distributed/callback/?' . http_build_query([
+        'code' => $codigo, 'state' => $dados['state'], 'modulo' => $dados['modulo']]);
+    // REQ-325: social sign-in started in a popup by the iframe. The iframe follows the return itself.
+    $pagina = modulo_distribuido_popup_finalizar($dados, $instalacao, $retorno);
+    if ($pagina !== false) {
+        echo $pagina;
+        exit;
+    }
+    gestor_redirecionar($retorno, '', true);
+}
+
+// ===== REQ-325: social sign-in of the distributed iframe in a popup =====
+//
+// Google and Meta refuse to open inside an iframe, so the iframe opens the provider in a top-level popup
+// of the central. The iframe's cookies are partitioned by the customer's site: the popup does not share
+// its session. Both sides meet through two single-use records:
+//   1. `oauth-popup`: the iframe hands its sign-in context to the popup (random code in the popup URL);
+//   2. `oauth-popup-done`: the popup leaves the installation's return under the iframe's wait key.
+// The wait key never leaves the central: it lives in the iframe's session and inside the encrypted record.
+
+const MODULO_DISTRIBUIDO_POPUP_TTL = 900;
+const MODULO_DISTRIBUIDO_POPUP_PROVEDORES = ['google', 'meta'];
+
+/** Path of the iframe's context (`[/base]/_distributed/run/<id>/`), or '' for anything else. */
+function modulo_distribuido_popup_retorno($caminho) {
+    return is_string($caminho) && preg_match('#^(?:/[A-Za-z0-9._~-]+)*/_distributed/run/[a-f0-9]{64}/$#D', $caminho) ? $caminho : '';
+}
+
+/** Root of the central outside the iframe's context (`url-raiz` without `_distributed/run/<id>/`). */
+function modulo_distribuido_popup_raiz($urlRaiz) {
+    return (string)preg_replace('#_distributed/run/[a-f0-9]{64}/$#D', '', (string)$urlRaiz);
+}
+
+/** Wait key of the iframe's sign-in: stable while it lasts, so a reloaded iframe still gets the result. */
+function modulo_distribuido_popup_espera(?array $login = null) {
+    $sessao = gestor_sessao_variavel('distributed-oauth-popup');
+    $valida = is_array($sessao) && preg_match('/^[a-f0-9]{64}$/D', (string)($sessao['espera'] ?? ''))
+        && ($sessao['expires_at'] ?? 0) >= time();
+    if ($login === null) return $valida ? $sessao : false;
+    if (!$valida || ($sessao['app_id'] ?? '') !== $login['app_id'] || ($sessao['modulo'] ?? '') !== $login['modulo']) {
+        $sessao = ['espera' => bin2hex(random_bytes(32)), 'app_id' => $login['app_id'], 'modulo' => $login['modulo']];
+    }
+    $sessao['expires_at'] = time() + MODULO_DISTRIBUIDO_POPUP_TTL;
+    gestor_sessao_variavel('distributed-oauth-popup', $sessao);
+    return $sessao;
+}
+
+/**
+ * Inside the iframe: address of the popup for `$provider`, with a fresh single-use code, or false.
+ *
+ * @param string $raiz    Root of the central outside the iframe (see modulo_distribuido_popup_raiz()).
+ * @param string $retorno Path of the iframe's context, where the popup sends the iframe back.
+ */
+function modulo_distribuido_popup_iniciar($provider, $raiz, $retorno, $pdo = null) {
+    if (!in_array($provider, MODULO_DISTRIBUIDO_POPUP_PROVEDORES, true) || modulo_distribuido_popup_retorno($retorno) === '') return false;
+    $login = gestor_sessao_variavel('distributed-login');
+    if (!is_array($login) || empty($login['embutido']) || ($login['expires_at'] ?? 0) < time()) return false;
+    $instalacao = modulo_distribuido_instalacao($login['app_id'] ?? '', $login['modulo'] ?? '');
+    if (!$instalacao) return false;
+    $login = array_intersect_key($login, array_flip(['contexto', 'app_id', 'distribuido_url', 'modulo', 'state', 'embutido', 'linguagem']));
+    $espera = modulo_distribuido_popup_espera($login);
+    $codigo = modulo_distribuido_registro_emitir('oauth-popup', ['login' => $login, 'espera' => $espera['espera'], 'retorno' => $retorno],
+        $instalacao['secret'], 300, $pdo);
+    if (!$codigo) return false;
+    return $raiz . 'social-login/?' . http_build_query(['provider' => $provider, 'distributed_popup' => $codigo,
+        'app_id' => $login['app_id'], 'modulo' => $login['modulo']]);
+}
+
+/** In the popup: takes the iframe's sign-in context into this window's session. */
+function modulo_distribuido_popup_receber($codigo, $app, $modulo, $pdo = null) {
+    if (!is_string($app) || !is_string($modulo)) return false;
+    $instalacao = modulo_distribuido_instalacao($app, $modulo);
+    if (!$instalacao) return false;
+    $dados = modulo_distribuido_registro_consumir($codigo, 'oauth-popup', $instalacao['secret'], $pdo);
+    $login = is_array($dados) ? ($dados['login'] ?? null) : null;
+    if (!is_array($login) || ($login['app_id'] ?? null) !== $app || ($login['modulo'] ?? null) !== $modulo
+        || ($login['distribuido_url'] ?? null) !== $instalacao['url'] || ($login['contexto'] ?? null) !== 'modulo-distribuido'
+        || !preg_match('/^[a-f0-9]{64}$/D', (string)($login['state'] ?? ''))
+        || !preg_match('/^[a-f0-9]{64}$/D', (string)($dados['espera'] ?? ''))
+        || modulo_distribuido_popup_retorno($dados['retorno'] ?? '') === '') return false;
+    $login['expires_at'] = time() + MODULO_DISTRIBUIDO_POPUP_TTL;
+    gestor_sessao_variavel('distributed-login', $login);
+    gestor_sessao_variavel('distributed-popup', ['espera' => $dados['espera'], 'retorno' => $dados['retorno'],
+        'app_id' => $app, 'modulo' => $modulo, 'expires_at' => time() + MODULO_DISTRIBUIDO_POPUP_TTL]);
+    return $login;
+}
+
+/**
+ * In the popup, after the complete sign-in: leaves the installation's return to the iframe and gives the
+ * page that tells the iframe and closes the popup. False when this sign-in was not started by a popup.
+ */
+function modulo_distribuido_popup_finalizar(array $dados, array $instalacao, $retorno, $pdo = null) {
+    $popup = gestor_sessao_variavel('distributed-popup');
+    if (!is_array($popup)) return false;
+    gestor_sessao_variavel_del('distributed-popup');
+    if (($popup['expires_at'] ?? 0) < time() || ($popup['app_id'] ?? null) !== ($dados['app_id'] ?? '')
+        || ($popup['modulo'] ?? null) !== ($dados['modulo'] ?? '') || modulo_distribuido_popup_retorno($popup['retorno'] ?? '') === '') return false;
+    if (!modulo_distribuido_registro_emitir('oauth-popup-done', ['retorno' => $retorno, 'app_id' => $popup['app_id'], 'modulo' => $popup['modulo']],
+        $instalacao['secret'], 300, $pdo, $popup['espera'] ?? '')) return false;
+    $concluir = $popup['retorno'] . 'signin/?distributed_oauth=done';
+    $h = static function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
+    $script = recursos_tag_js('global/distributed-popup.js', gestor_asset_version('global'),
+        'defer data-distributed-popup-done="' . $h($concluir) . '"');
+    return modulo_distribuido_shell('popup', null, [
+        'c2f-md-popup-continue-url' => $h($instalacao['url'] . '/_distributed/login/' . rawurlencode($popup['modulo']) . '/')], null, $script);
+}
+
+/** Inside the iframe: the popup already left the result (nothing is consumed). */
+function modulo_distribuido_popup_pronto($pdo = null) {
+    $espera = modulo_distribuido_popup_espera();
+    if (!$espera) return false;
+    $instalacao = modulo_distribuido_instalacao($espera['app_id'] ?? '', $espera['modulo'] ?? '');
+    return $instalacao ? modulo_distribuido_registro_disponivel($espera['espera'], 'oauth-popup-done', $instalacao['secret'], $pdo) : false;
+}
+
+/** Inside the iframe: the installation's return left by the popup, or ''. Only that address is accepted. */
+function modulo_distribuido_popup_concluir($pdo = null) {
+    $espera = modulo_distribuido_popup_espera();
+    if (!$espera) return '';
+    $instalacao = modulo_distribuido_instalacao($espera['app_id'] ?? '', $espera['modulo'] ?? '');
+    if (!$instalacao) return '';
+    $dados = modulo_distribuido_registro_consumir($espera['espera'], 'oauth-popup-done', $instalacao['secret'], $pdo);
+    if (!is_array($dados)) return '';
+    gestor_sessao_variavel_del('distributed-oauth-popup');
+    $retorno = (string)($dados['retorno'] ?? '');
+    $prefixo = $instalacao['url'] . '/_distributed/callback/?';
+    if (($dados['app_id'] ?? null) !== $espera['app_id'] || ($dados['modulo'] ?? null) !== $espera['modulo']
+        || strncmp($retorno, $prefixo, strlen($prefixo)) !== 0 || preg_match('/[\s\\\\]/', $retorno)) return '';
+    return $retorno;
 }
 
 /**
@@ -783,7 +926,7 @@ function modulo_distribuido_sincronizar_login(array $opcoes = []) {
     }
 }
 
-function modulo_distribuido_shell($estado, $src = null, array $textosExtra = [], $parentUrl = null) {
+function modulo_distribuido_shell($estado, $src = null, array $textosExtra = [], $parentUrl = null, $script = null) {
     global $_GESTOR;
     $componente = gestor_componente(['id' => 'modulo-distribuido-app', 'return_css' => true]);
     $textos = modulo_distribuido_textos(null, $textosExtra);
@@ -792,7 +935,7 @@ function modulo_distribuido_shell($estado, $src = null, array $textosExtra = [],
     return str_replace(['#distributed-language#', '#distributed-title#', '#distributed-css#', '#distributed-content#', '#distributed-script#'],
         [htmlspecialchars($_GESTOR['linguagem-codigo'] ?? 'pt-br', ENT_QUOTES, 'UTF-8'),
          htmlspecialchars($textos['c2f-md-iframe-title'], ENT_QUOTES, 'UTF-8'), $componente['css'] ?? '', $html,
-         modulo_distribuido_script_ponte($parentUrl)], (string)$shell);
+         $script ?? modulo_distribuido_script_ponte($parentUrl)], (string)$shell);
 }
 
 function modulo_distribuido_indisponivel($delegado = false) {

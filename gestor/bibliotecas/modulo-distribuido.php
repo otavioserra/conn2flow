@@ -1162,7 +1162,8 @@ function modulo_distribuido_textos($lang = null, array $overrides = [], $resolve
     $resolver = $resolver ?? function ($id) { return (string)gestor_variaveis(['id' => $id]); };
     $textos = [];
     foreach (['c2f-md-iframe-title', 'c2f-md-login-error', 'c2f-md-login-submit', 'c2f-md-login-subtitle', 'c2f-md-login-title', 'c2f-md-noperm-message', 'c2f-md-noperm-support', 'c2f-md-noperm-title', 'c2f-md-signin-action', 'c2f-md-support-url', 'c2f-md-unavailable', 'c2f-md-portal-title', 'c2f-md-portal-modules-label', 'c2f-md-portal-action',
-        'c2f-md-cookies-title', 'c2f-md-cookies-message', 'c2f-md-cookies-allow', 'c2f-md-cookies-tab'] as $id) $textos[$id] = (string)$resolver($id);
+        'c2f-md-cookies-title', 'c2f-md-cookies-message', 'c2f-md-cookies-allow', 'c2f-md-cookies-tab',
+        'c2f-md-popup-title', 'c2f-md-popup-message', 'c2f-md-popup-continue'] as $id) $textos[$id] = (string)$resolver($id);
     return array_merge($textos, $overrides);
 }
 
@@ -1196,7 +1197,7 @@ function modulo_distribuido_render_componente($html, $estado, $iframe_url = null
 	}
 
 	// Mantém apenas o bloco do estado atual; remove os demais.
-	foreach (['login', 'sem-permissao', 'iframe', 'portal', 'cookies'] as $e) {
+	foreach (['login', 'sem-permissao', 'iframe', 'portal', 'cookies', 'popup'] as $e) {
 		$tagIn  = '<!-- ' . $e . ' < -->';
 		$tagOut = '<!-- ' . $e . ' > -->';
 		if ($e === $estado) {
