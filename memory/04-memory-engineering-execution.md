@@ -16,6 +16,14 @@
 
 ## Tarefas recentes
 
+### REQ-325 / BATCH-334 — login social do iframe em popup (2026-12-03)
+
+- Cookies do iframe distribuído são `Partitioned` (`Path=/_distributed/`): popup ou nova aba aberta pelo iframe não vê a sessão dele. Contexto atravessa por registro de uso único em `distributed_exchanges`; link para janela de topo usa a raiz sem `_distributed/run/<id>/` (`modulo_distribuido_popup_raiz`).
+- O COOP das páginas do Google costuma cortar o `window.opener` da popup: `postMessage` é só o caminho rápido; o iframe consulta o próprio servidor (`?distributed_oauth=status`).
+- `TailwindRecursosTest` no mesmo processo da suíte dá fatal (`dataFileNameFromTable()` redeclarada): rodar `--exclude-filter TailwindRecursosTest` e depois o arquivo sozinho.
+- Variável de classes do módulo (`classe-publico-aba`) é fonte Tailwind de todos os recursos do módulo: mudar o valor recompila os 40 `.precompiled.css` do `perfil-usuario`.
+- Criar usuário no banco do Lab via `ssh lab mariadb` foi barrado pelo classificador do agente; Google recusa `redirect_uri` `.local` — conclusão real de OAuth fica com o operador.
+
 ### REQ-323 / BATCH-332 — exclusão de dados do usuário (LGPD/Meta) (2026-12-02)
 
 - `db:check-migrations` só olha o core: versão `20261202120000` colidiu com migração do conn2flow-site no deploy. Antes de criar migração, liste também `../<projeto>/gestor/db/migrations`. Renomear migração deixa o arquivo antigo no destino (DEC-136) e o Phinx recusa classe repetida.

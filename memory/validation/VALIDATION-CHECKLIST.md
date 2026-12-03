@@ -1,5 +1,16 @@
 # Validation Checklist
 
+## BATCH-334 — REQ-325
+
+- [x] CA-1. `/signin/` e `/en/signin/`, direto e no iframe: `<button>` com `cursor-pointer`, controle segmentado com ativo destacado e alternância senha/código funcional (Chromium e PHPUnit).
+- [ ] CA-2. Botões sociais no iframe e popup aberta no clique com código de uso único (Chromium). Retorno ao iframe por `postMessage` com checagem de origem e por consulta periódica (PHPUnit ponta a ponta + Vitest). **Pendente:** conclusão real com o provedor pelo operador (Google recusa `.local`; Meta exige a conta).
+- [x] CA-3. "Faça seu cadastro" no iframe abriu nova aba em `/pro/` com `target=_blank rel="noopener noreferrer"`, e o iframe ficou no login.
+- [x] CA-4. PHPUnit 2.186 sem falhas (export LF), `TailwindRecursosTest` 28/28 em processo separado, Vitest 771/771.
+- [x] CA-5. Publicado no Central e no Distribuído via `manager:update-all --transport=ssh`, commits seletivos e relatório.
+- [ ] Revisão do Macro-Arquiteto.
+
+[Relatório do lote](../implementation/BATCH-334.md)
+
 ## BATCH-333 — REQ-324
 
 - [x] CA-1. Auditoria dos três repositórios com 561/561 pares por ID e gate aprovado pelo Macro-Arquiteto.

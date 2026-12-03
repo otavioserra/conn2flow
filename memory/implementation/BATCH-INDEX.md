@@ -13,6 +13,7 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 
 | Batch | Status | Escopo | Alvo de validação | Observações |
 | --- | --- | --- | --- | --- |
+| BATCH-334 | implemented-pending-review | Abas de login como botões segmentados, login social do iframe distribuído em popup e cadastro em nova aba (REQ-325) | [BATCH-334.md](BATCH-334.md) | PHPUnit 2.186 (LF) + Tailwind 28/28, Vitest 771. Publicado nos dois alvos do Lab. Conclusão real do OAuth na popup com o operador. |
 | BATCH-333 | implemented-pending-review | Troca de idioma por ID, hreflang e slugs públicos EN (REQ-324) | [BATCH-333.md](BATCH-333.md) | Core publicado nos dois alvos do Lab. Site no Central com 10 redirects 301 verificados. |
 | BATCH-332 | implemented-pending-review | Exclusão de dados do usuário: página pública, autoatendimento, callback da Meta e hooks (REQ-323) | [BATCH-332.md](BATCH-332.md) | Publicado nos dois destinos do Lab; Chromium/HTTP 5/5. Registro PT-BR do perfil com `user_modified=1` fica com o operador. |
 | BATCH-331 | implemented-pending-review | Login Social: guias, Testar conexão, /signin/ com social primeiro e E-mail em /usuarios/ (REQ-322) | [BATCH-331.md](BATCH-331.md) | Publicado nos dois destinos do Lab; Google e Meta validados; Chromium 12/12. |
