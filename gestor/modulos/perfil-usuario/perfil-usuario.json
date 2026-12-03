@@ -1440,6 +1440,51 @@
                     "type": "string"
                 },
                 {
+                    "id": "sessions-method-label",
+                    "value": "Login com",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-method-password",
+                    "value": "Senha",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-method-email-code",
+                    "value": "Código por e-mail",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-method-google",
+                    "value": "Google",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-method-meta",
+                    "value": "Facebook",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-method-signup",
+                    "value": "Cadastro",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-method-distributed",
+                    "value": "Módulo em site parceiro",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-method-2fa",
+                    "value": "2FA",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-method-2fa-title",
+                    "value": "Confirmado com verificação em duas etapas",
+                    "type": "string"
+                },
+                {
                     "id": "sessions-type-browser",
                     "value": "Sessão do navegador",
                     "type": "string"
@@ -1902,12 +1947,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.4",
+                    "version": "1.5",
                     "checksum": {
-                        "html": "668e857f688b292743ff479ef68fd4af",
+                        "html": "d1820f68f9e79c22d18a9c7967abe333",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "668e857f688b292743ff479ef68fd4af"
+                        "combined": "d1820f68f9e79c22d18a9c7967abe333"
                     }
                 },
                 {
@@ -2506,12 +2551,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.4",
+                    "version": "1.5",
                     "checksum": {
-                        "html": "668e857f688b292743ff479ef68fd4af",
+                        "html": "d1820f68f9e79c22d18a9c7967abe333",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "668e857f688b292743ff479ef68fd4af"
+                        "combined": "d1820f68f9e79c22d18a9c7967abe333"
                     }
                 },
                 {
@@ -3491,6 +3536,51 @@
                 {
                     "id": "sessions-origin-label",
                     "value": "Origin",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-method-label",
+                    "value": "Signed in with",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-method-password",
+                    "value": "Password",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-method-email-code",
+                    "value": "Email code",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-method-google",
+                    "value": "Google",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-method-meta",
+                    "value": "Facebook",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-method-signup",
+                    "value": "Sign-up",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-method-distributed",
+                    "value": "Module on a partner site",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-method-2fa",
+                    "value": "2FA",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-method-2fa-title",
+                    "value": "Confirmed with two-step verification",
                     "type": "string"
                 },
                 {

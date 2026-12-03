@@ -1844,6 +1844,7 @@ function gestor_permissao_token_processar(){
 								
 								usuario_gerar_token_autorizacao(Array(
 									'id_usuarios' => $id_usuarios,
+									'metodo_login' => function_exists('usuario_token_metodo_login') ? usuario_token_metodo_login($tokenPubId) : null, // REQ-326
 								));
 								
 								$id_usuarios_tokens = $usuarios_tokens[0]['id_usuarios_tokens'];

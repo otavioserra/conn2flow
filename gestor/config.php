@@ -229,6 +229,12 @@ $_CONFIG = [
         array_map('trim', explode(',', $_ENV['OAUTH_TRUSTED_PROXY_IPS'] ?? '')),
         static fn ($ip) => filter_var($ip, FILTER_VALIDATE_IP) !== false
     )),
+    // Proxies reversos cujo X-Forwarded-For / CF-Connecting-IP vale como IP do cliente (REQ-326).
+    // Aceita IP ou faixa CIDR; loopback já é confiável sem configuração.
+    'trusted-proxy-ips' => array_values(array_filter(
+        array_map('trim', explode(',', $_ENV['TRUSTED_PROXY_IPS'] ?? '')),
+        static fn ($regra) => filter_var(explode('/', $regra, 2)[0], FILTER_VALIDATE_IP) !== false
+    )),
     'oauth2'  => [
         'token-expiration'            => (int)($_ENV['OAUTH2_TOKEN_EXPIRATION'] ?? 3600),
         'refresh-token-expiration'    => (int)($_ENV['OAUTH2_REFRESH_TOKEN_EXPIRATION'] ?? 2592000),

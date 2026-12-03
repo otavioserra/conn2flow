@@ -1136,7 +1136,7 @@ function modulo_distribuido_central_rota() {
             $permissao = modulo_distribuido_middleware_central($dados['token'], $slug);
             if ($permissao['estado'] !== 'permitido' || $permissao['id_usuarios'] !== $dados['id_usuarios']) { http_response_code(403); exit; }
             gestor_incluir_biblioteca('usuario');
-            usuario_gerar_token_autorizacao(['id_usuarios' => $dados['id_usuarios'], 'sessao' => true]);
+            usuario_gerar_token_autorizacao(['id_usuarios' => $dados['id_usuarios'], 'sessao' => true, 'metodo_login' => 'distributed']);
         }
         $id = bin2hex(random_bytes(32));
         $dados['expires_at'] = time() + modulo_distribuido_contexto_ttl();
@@ -1300,7 +1300,7 @@ function modulo_distribuido_portal(array $dados, array $instalacao) {
     $conta = modulo_distribuido_conta($dados['app_id']);
     if (!empty($conta['portal'])) {
         gestor_incluir_biblioteca('usuario');
-        usuario_gerar_token_autorizacao(['id_usuarios' => $dados['id_usuarios'], 'sessao' => true]);
+        usuario_gerar_token_autorizacao(['id_usuarios' => $dados['id_usuarios'], 'sessao' => true, 'metodo_login' => 'distributed']);
         modulo_distribuido_contexto_abrir('portal', ['portal' => $conta['portal']] + $dados, $conta['portal']);
     }
     modulo_distribuido_portal_responder($conta, $instalacao);

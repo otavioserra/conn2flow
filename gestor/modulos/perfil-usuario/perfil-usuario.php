@@ -651,6 +651,7 @@ function perfil_usuario_editar(){
 			
 			//$fingerprint = $usuarios_tokens[0]['fingerprint'];
 			$expiration = $usuarios_tokens[0]['expiration'];
+			$metodoLogin = usuario_token_metodo_login($tokenPubId); // REQ-326
 			
 			// ===== Remover todos os usuários tokens do usuário atual.
 			
@@ -668,11 +669,13 @@ function perfil_usuario_editar(){
 			if((int)$expiration > 0){
 				usuario_gerar_token_autorizacao(Array(
 					'id_usuarios' => $id_usuarios,
+					'metodo_login' => $metodoLogin,
 					//'fingerprint' => $fingerprint,
 				));
 			} else {
 				usuario_gerar_token_autorizacao(Array(
 					'id_usuarios' => $id_usuarios,
+					'metodo_login' => $metodoLogin,
 					//'fingerprint' => $fingerprint,
 					'sessao' => true,
 				));
@@ -948,6 +951,27 @@ function perfil_usuario_editar(){
 function perfil_usuario_seguranca_var($id){
 	global $_GESTOR;
 	return gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => $id));
+}
+
+/**
+ * Rótulo do método de login de uma sessão (REQ-326). Método sem rótulo conhecido devolve ''.
+ *
+ * @param string $metodoBase Método sem o sufixo `+2fa` (`usuario_metodo_login_partes`).
+ * @return string
+ */
+function perfil_usuario_sessao_metodo_rotulo($metodoBase){
+	$variaveis = Array(
+		'password' => 'sessions-method-password',
+		'email_code' => 'sessions-method-email-code',
+		'oauth_google' => 'sessions-method-google',
+		'oauth_meta' => 'sessions-method-meta',
+		'signup' => 'sessions-method-signup',
+		'distributed' => 'sessions-method-distributed',
+	);
+
+	if(!is_string($metodoBase) || !isset($variaveis[$metodoBase])) return '';
+
+	return (string)perfil_usuario_seguranca_var($variaveis[$metodoBase]);
 }
 
 // ===== Blocos de interface do módulo (req-118/119/120) =====
@@ -1606,6 +1630,18 @@ function perfil_usuario_editar_sessoes(){
 			$cartao = ($sessao['origem'] !== '')
 				? modelo_var_troca(perfil_usuario_bloco_manter($cartao,'origem'),'#origem#',htmlspecialchars($sessao['origem']))
 				: perfil_usuario_bloco_remover($cartao,'origem');
+
+			// REQ-326: método do login. Sessões antigas (NULL) ou método sem rótulo omitem a linha.
+			$metodoRotulo = perfil_usuario_sessao_metodo_rotulo($sessao['metodo_base']);
+
+			if($metodoRotulo !== ''){
+				$cartao = modelo_var_troca(perfil_usuario_bloco_manter($cartao,'metodo'),'#metodo#',htmlspecialchars($metodoRotulo));
+				$cartao = $sessao['metodo_2fa']
+					? perfil_usuario_bloco_manter($cartao,'metodo-2fa')
+					: perfil_usuario_bloco_remover($cartao,'metodo-2fa');
+			} else {
+				$cartao = perfil_usuario_bloco_remover($cartao,'metodo');
+			}
 
 			$cartao = modelo_var_troca($cartao,'#destaque#',($sessao['atual'] ? ' ring-2 ring-emerald-500' : ''));
 			$cartao = modelo_var_troca($cartao,'#icone#',$icone);
@@ -2306,6 +2342,7 @@ function perfil_usuario_signin(){
 						gestor_sessao_variavel('pending_2fa_keep', 0);
 						gestor_sessao_variavel('pending_2fa_mode', 'verify');
 						gestor_sessao_variavel('pending_2fa_type', 'email');
+						gestor_sessao_variavel('pending_2fa_origin', 'email_code');
 
 						gestor_redirecionar('signin-2fa/');
 						return;
@@ -2359,7 +2396,7 @@ function perfil_usuario_signin(){
 
 							// ===== Interceptador 2FA (req-030): se o 2FA se aplicar, interrompe o login até a verificação do segundo fator.
 
-							if(perfil_usuario_2fa_interceptar($id_usuarios, isset($_REQUEST['permanecer-logado']))){
+							if(perfil_usuario_2fa_interceptar($id_usuarios, isset($_REQUEST['permanecer-logado']), 'password')){
 								return;
 							}
 
@@ -2368,10 +2405,12 @@ function perfil_usuario_signin(){
 							if(isset($_REQUEST['permanecer-logado'])){
 								usuario_gerar_token_autorizacao(Array(
 									'id_usuarios' => $id_usuarios,
+									'metodo_login' => 'password',
 								));
 							} else {
 								usuario_gerar_token_autorizacao(Array(
 									'id_usuarios' => $id_usuarios,
+									'metodo_login' => 'password',
 									'sessao' => true,
 								));
 							}
@@ -2569,6 +2608,7 @@ function perfil_usuario_2fa_limpar_sessao(){
 	gestor_sessao_variavel_del('pending_2fa_keep');
 	gestor_sessao_variavel_del('pending_2fa_mode');
 	gestor_sessao_variavel_del('pending_2fa_type');
+	gestor_sessao_variavel_del('pending_2fa_origin');
 }
 
 /**
@@ -2589,13 +2629,13 @@ function perfil_usuario_destino_inicial($id_usuarios){
 	return $pagina ? $pagina['caminho'] : 'dashboard/';
 }
 
-function perfil_usuario_finalizar_login($id_usuarios, $permanecerLogado){
+function perfil_usuario_finalizar_login($id_usuarios, $permanecerLogado, $metodoLogin = null){
 	$id_usuarios = (int)$id_usuarios;
 
 	if($permanecerLogado){
-		usuario_gerar_token_autorizacao(Array('id_usuarios' => $id_usuarios));
+		usuario_gerar_token_autorizacao(Array('id_usuarios' => $id_usuarios, 'metodo_login' => $metodoLogin));
 	} else {
-		usuario_gerar_token_autorizacao(Array('id_usuarios' => $id_usuarios, 'sessao' => true));
+		usuario_gerar_token_autorizacao(Array('id_usuarios' => $id_usuarios, 'metodo_login' => $metodoLogin, 'sessao' => true));
 	}
 
 	// ===== Registrar marcadores de Session Hijacking (req-030)
@@ -2613,11 +2653,29 @@ function perfil_usuario_finalizar_login($id_usuarios, $permanecerLogado){
 }
 
 /**
+ * Método de login gravado depois do desafio 2FA (REQ-326).
+ *
+ * O código por e-mail é o próprio fator único, então fica sem o sufixo. Os demais métodos ganham
+ * `+2fa`. Sem origem na sessão (desafio aberto antes da atualização), não há o que gravar.
+ *
+ * @param mixed $origem Valor de `pending_2fa_origin`.
+ * @return string|null
+ */
+function perfil_usuario_2fa_metodo_login($origem){
+	$origem = usuario_metodo_login_normalizar($origem);
+
+	if($origem === null) return null;
+	if($origem === 'email_code' || substr($origem, -4) === '+2fa') return $origem;
+
+	return $origem.'+2fa';
+}
+
+/**
  * Interceptador 2FA pós-credenciais. Retorna true (e redireciona) quando o 2FA
  * se aplica ao usuário (já habilitado, ou obrigatório globalmente). Caso contrário
  * retorna false e o login segue normalmente.
  */
-function perfil_usuario_2fa_interceptar($id_usuarios, $permanecerLogado){
+function perfil_usuario_2fa_interceptar($id_usuarios, $permanecerLogado, $metodoLogin = 'password'){
 	global $_GESTOR;
 
 	gestor_incluir_biblioteca('2fa');
@@ -2642,6 +2700,8 @@ function perfil_usuario_2fa_interceptar($id_usuarios, $permanecerLogado){
 
 	gestor_sessao_variavel('pending_2fa_user', $id_usuarios);
 	gestor_sessao_variavel('pending_2fa_keep', $permanecerLogado ? 1 : 0);
+	// REQ-326: o método do primeiro fator acompanha o desafio até a sessão ser criada.
+	gestor_sessao_variavel('pending_2fa_origin', $metodoLogin);
 
 	if($habilitado){
 		gestor_sessao_variavel('pending_2fa_mode', 'verify');
@@ -2794,11 +2854,11 @@ function perfil_usuario_oauth_callback(){
 	}
 
 	// Interceptador 2FA também no login social.
-	if(perfil_usuario_2fa_interceptar($id_usuarios, true)){
+	if(perfil_usuario_2fa_interceptar($id_usuarios, true, 'oauth_'.$provider)){
 		return;
 	}
 
-	perfil_usuario_finalizar_login($id_usuarios, true);
+	perfil_usuario_finalizar_login($id_usuarios, true, 'oauth_'.$provider);
 }
 
 /**
@@ -2867,8 +2927,9 @@ function perfil_usuario_signin_2fa(){
 		}
 
 		if($valido){
+			$metodoLogin = perfil_usuario_2fa_metodo_login(gestor_sessao_variavel('pending_2fa_origin'));
 			perfil_usuario_2fa_limpar_sessao();
-			perfil_usuario_finalizar_login($id_usuarios, $permanecer);
+			perfil_usuario_finalizar_login($id_usuarios, $permanecer, $metodoLogin);
 			return;
 		}
 
@@ -3142,6 +3203,7 @@ function perfil_usuario_signup(){
 			
 			usuario_gerar_token_autorizacao(Array(
 				'id_usuarios' => $id_usuarios,
+				'metodo_login' => 'signup',
 			));
 			
 			// ===== Criar o token e guardar o mesmo no banco

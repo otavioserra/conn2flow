@@ -160,7 +160,9 @@ function usuario_gerar_jwt($params = false){
  * @param array|false $params Parâmetros da função.
  * @param int $params['id_usuarios'] ID do usuário (obrigatório).
  * @param bool $params['sessao'] Se true, cria cookie de sessão que expira ao fechar navegador (opcional).
- * 
+ * @param string $params['metodo_login'] Método do login (`password`, `email_code`, `oauth_google`,
+ *                                       `oauth_meta`, sufixo `+2fa`) (opcional, REQ-326).
+ *
  * @return bool True se token criado com sucesso, false caso contrário.
  */
 function usuario_gerar_token_autorizacao($params = false){
@@ -256,13 +258,19 @@ function usuario_gerar_token_autorizacao($params = false){
 		$campo_nome = "ip"; $campo_valor = $ip; 		$campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
 		$campo_nome = "user_agent"; $campo_valor = $_SERVER['HTTP_USER_AGENT']; 		$campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
 		$campo_nome = "data_criacao"; $campo_valor = 'NOW()'; 		$campos[] = Array($campo_nome,$campo_valor,true);
-		
+
+		// REQ-326: só grava depois que a migration criou a coluna (atualização em andamento).
+		$metodo_login = usuario_metodo_login_normalizar(isset($metodo_login) ? $metodo_login : null);
+		if($metodo_login !== null && usuario_tokens_tem_metodo_login()){
+			$campos[] = Array('metodo_login',$metodo_login,null);
+		}
+
 		banco_insert_name
 		(
 			$campos,
 			"usuarios_tokens"
 		);
-		
+
 		return true;
 	} else {
 		return false;
@@ -571,6 +579,81 @@ function usuario_user_agent_analisar($userAgent){
 }
 
 /**
+ * Normaliza o método de login gravado na sessão (REQ-326).
+ *
+ * Aceita um identificador minúsculo (`password`, `email_code`, `oauth_google`, `oauth_meta`,
+ * `distributed`...) com o sufixo opcional `+2fa`. Qualquer outra coisa vira null: o valor vai ao
+ * INSERT sem aspas extras, então só passa o formato estrito.
+ *
+ * @param mixed $metodo Valor informado.
+ * @return string|null Método normalizado ou null.
+ */
+function usuario_metodo_login_normalizar($metodo){
+	if(!is_string($metodo)) return null;
+
+	$metodo = strtolower(trim($metodo));
+
+	return preg_match('/^[a-z][a-z0-9_]{0,47}(\+2fa)?$/D', $metodo) ? $metodo : null;
+}
+
+/**
+ * Indica se `usuarios_tokens` já tem a coluna `metodo_login` (REQ-326).
+ *
+ * Durante uma atualização os arquivos chegam antes da migration; sem a coluna, o INSERT do login
+ * falharia e ninguém entraria. O resultado fica em cache por requisição.
+ *
+ * @return bool
+ */
+function usuario_tokens_tem_metodo_login(){
+	static $existe = null;
+
+	if($existe === null){
+		$existe = function_exists('banco_campo_existe') && banco_campo_existe('metodo_login','usuarios_tokens');
+	}
+
+	return $existe;
+}
+
+/**
+ * Lê o método de login de um token, para a renovação herdar a origem da sessão (REQ-326).
+ *
+ * @param string $pubID Identificador público do token.
+ * @return string|null Método gravado ou null.
+ */
+function usuario_token_metodo_login($pubID){
+	if(!is_string($pubID) || $pubID === '' || !usuario_tokens_tem_metodo_login()) return null;
+
+	$registro = banco_select(Array(
+		'unico' => true,
+		'tabela' => 'usuarios_tokens',
+		'campos' => Array('metodo_login'),
+		'extra' => "WHERE pubID='".banco_escape_field($pubID)."'",
+	));
+
+	return usuario_metodo_login_normalizar(is_array($registro) && isset($registro['metodo_login']) ? $registro['metodo_login'] : null);
+}
+
+/**
+ * Separa o método de login no método base e no selo de 2FA (REQ-326).
+ *
+ * @param mixed $metodo Valor de `usuarios_tokens.metodo_login` (pode ser NULL em sessões antigas).
+ * @return array `metodo_login` (normalizado ou ''), `metodo_base` ('' quando ausente) e `metodo_2fa`.
+ */
+function usuario_metodo_login_partes($metodo){
+	$metodo = usuario_metodo_login_normalizar($metodo);
+
+	if($metodo === null) return Array('metodo_login' => '', 'metodo_base' => '', 'metodo_2fa' => false);
+
+	$doisFatores = substr($metodo, -4) === '+2fa';
+
+	return Array(
+		'metodo_login' => $metodo,
+		'metodo_base' => $doisFatores ? substr($metodo, 0, -4) : $metodo,
+		'metodo_2fa' => $doisFatores,
+	);
+}
+
+/**
  * Normaliza uma linha de `usuarios_tokens` para exibição no painel de sessões.
  *
  * Função PURA. Separada da consulta de propósito: é aqui que se decide qual sessão é marcada como
@@ -591,8 +674,13 @@ function usuario_sessao_formatar($registro, $tokenAtual = null){
 	$expiration = isset($registro['expiration']) ? (int)$registro['expiration'] : 0;
 
 	$agente = usuario_user_agent_analisar($userAgent);
+	$metodo = usuario_metodo_login_partes(isset($registro['metodo_login']) ? $registro['metodo_login'] : null);
 
 	return Array(
+		// REQ-326: '' em sessões anteriores à coluna (NULL); o painel omite o rótulo.
+		'metodo_login' => $metodo['metodo_login'],
+		'metodo_base' => $metodo['metodo_base'],
+		'metodo_2fa' => $metodo['metodo_2fa'],
 		'pubID' => $pubID,
 		'ip' => isset($registro['ip']) && $registro['ip'] !== null ? (string)$registro['ip'] : '',
 		'user_agent' => $userAgent,
@@ -624,16 +712,21 @@ function usuario_sessoes_listar($id_usuario, $token_atual_pubID = null){
 
 	if($id_usuario <= 0) return Array();
 
+	$campos = Array(
+		'pubID',
+		'ip',
+		'user_agent',
+		'origem',
+		'expiration',
+		'data_criacao',
+	);
+
+	// REQ-326: a coluna só existe depois da migration.
+	if(usuario_tokens_tem_metodo_login()) $campos[] = 'metodo_login';
+
 	$registros = banco_select(Array(
 		'tabela' => 'usuarios_tokens',
-		'campos' => Array(
-			'pubID',
-			'ip',
-			'user_agent',
-			'origem',
-			'expiration',
-			'data_criacao',
-		),
+		'campos' => $campos,
 		'extra' => "WHERE id_usuarios='".$id_usuario."' ORDER BY data_criacao DESC",
 	));
 
