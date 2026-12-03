@@ -1,5 +1,16 @@
 # Validation Checklist
 
+## BATCH-337 — REQ-328
+
+- [x] CA-1. 92 controles estáticos por idioma, saída dinâmica padronizada e CSS pré-compilado nos dois idiomas. Estrutura dos templates em paridade.
+- [x] CA-2. Atributos funcionais preservados. Salvamento real e restauração do nome, perfis, bypass, domínios, cópia das URLs e seleção de idioma exercitados. O relatório detalha a cobertura de OAuth e SMTP.
+- [x] CA-3. Seis abas em PT-BR e EN, a 390 e 1280 px, nos dois Labs. Zero rolagem horizontal e zero sobreposição de switches.
+- [x] CA-4. PHPUnit 2.247 testes e Tailwind 28/28, Vitest 775/775.
+- [x] CA-5. Pipelines completos via SSH e commits seletivos. Evidências no lote e entrada em `CURRENT.md`.
+- [ ] Revisão do Arquiteto Master e homologação humana.
+
+[Relatório](../implementation/BATCH-337.md) · [Resultados Chromium](req328/lab.json) · [Capturas do Central](req328/central-390.webp) · [Capturas do Distribuído](req328/distribuido-390.webp)
+
 ## BATCH-336 — REQ-327
 
 - [x] CA-1. Parque bilíngue renderizado nos dois Labs. Campo, botão e domínios protegidos verificados em 390 e 1280 px.
