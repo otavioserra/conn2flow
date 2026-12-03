@@ -1,5 +1,16 @@
 # Validation Checklist
 
+## BATCH-335 — REQ-326
+
+- [x] CA-1. `ip_get()` lê `CF-Connecting-IP` e `X-Forwarded-For` só atrás de proxy confiável (loopback + `OAUTH_TRUSTED_PROXY_IPS` + `TRUSTED_PROXY_IPS` com CIDR), ignora headers forjados e cai no `REMOTE_ADDR` em vez de `null` (PHPUnit). No Lab o PHP vê o Caddy (`172.18.0.3`); IP do navegador exige `TRUSTED_PROXY_IPS` no `.env`.
+- [x] CA-2. Migration `20261203140000` sem colisão (`db:check-migrations` core e core + projeto), aplicada nos dois bancos do Lab. Método gravado em senha, código, Google/Meta, `+2fa`, cadastro, distribuído, renovação e troca de senha (PHPUnit).
+- [ ] CA-3. Cartões com método e selo 2FA em PT-BR/EN (template, variáveis e CSS testados; sessão `NULL` validada no Chromium sem a linha). **Pendente:** cartão de login HTTP real pelo operador.
+- [x] CA-4. PHPUnit 2.212 sem falhas (export LF), `TailwindRecursosTest` 28/28, Vitest 771/771.
+- [x] CA-5. Publicado no Central e no Distribuído via `manager:update-all --transport=ssh`, commits seletivos e relatório.
+- [ ] Revisão do Macro-Arquiteto.
+
+[Relatório do lote](../implementation/BATCH-335.md)
+
 ## BATCH-334 — REQ-325
 
 - [x] CA-1. `/signin/` e `/en/signin/`, direto e no iframe: `<button>` com `cursor-pointer`, controle segmentado com ativo destacado e alternância senha/código funcional (Chromium e PHPUnit).

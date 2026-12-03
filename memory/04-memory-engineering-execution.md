@@ -16,6 +16,14 @@
 
 ## Tarefas recentes
 
+### REQ-326 / BATCH-335 — IP real e método do login nas sessões (2026-12-03)
+
+- **"IP desconhecido" era o `ip_get()`**: fora de `SERVER_NAME=localhost`, IP privado virava `null`. No Lab, o PHP-FPM recebe `REMOTE_ADDR=172.18.0.3` (o Caddy na rede Docker, direto no nginx do Hestia, sem Apache); 33/33 tokens do Central estavam sem IP.
+- **Headers de IP só atrás de proxy confiável**: loopback + `OAUTH_TRUSTED_PROXY_IPS` + `TRUSTED_PROXY_IPS` (aceita CIDR). Para o Lab ler o `X-Forwarded-For` do Caddy: `TRUSTED_PROXY_IPS=172.18.0.0/16`.
+- **Coluna nova lida e gravada só depois de `banco_campo_existe`** (cache estático): os arquivos chegam antes da migration no `update-all`, e um INSERT com coluna inexistente derruba todo login.
+- **`banco_insert_name` não escapa valores**: valide no formato estrito (regex) ou passe `banco_escape_field`. O `user_agent` do token segue sem escape (achado pré-existente, registrado no BATCH-335).
+- **A sessão do `auth:cookie` nasce pela CLI**: sem IP, sem método e sem requisição HTTP. Não serve para provar o que só o login real grava.
+
 ### REQ-325 / BATCH-334 — login social do iframe em popup (2026-12-03)
 
 - Cookies do iframe distribuído são `Partitioned` (`Path=/_distributed/`): popup ou nova aba aberta pelo iframe não vê a sessão dele. Contexto atravessa por registro de uso único em `distributed_exchanges`; link para janela de topo usa a raiz sem `_distributed/run/<id>/` (`modulo_distribuido_popup_raiz`).
@@ -211,4 +219,3 @@ BATCH-249 a BATCH-266 (2026-10-05 a 2026-10-07: harmonização e auditoria human
 - **Controlador com autostart no fim** (`plataforma_gateways_start()`): a guarda `PLATAFORMA_GATEWAYS_SEM_INICIAR` deixa o arnês incluir o arquivo e testar só funções puras. A REQ-265 extrai `plataforma_gateways_stripe_confirmar_recebimento` por regex, então ela precisa continuar autocontida.
 - **Números atravessando JSON entre processos** (`10.0` volta como `10`): em teste com subprocesso, comparar com `assertEquals`.
 - **`gateways_pagamentos` é tabela do `conn2flow-site`** (sem coluna `prioridade` até a REQ-149/151): o Core usa `banco_campo_existe` e ordenação em PHP como fallback.
-
