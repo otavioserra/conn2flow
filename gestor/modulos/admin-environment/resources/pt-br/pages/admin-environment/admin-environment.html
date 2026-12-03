@@ -162,15 +162,19 @@
                             </li>
                         </template>
 
-                        <div class="space-y-1.5">
-                            <label for="site-domain-new" class="text-sm font-medium text-slate-700">@[[site-domains-new]]@</label>
-                            <div class="flex flex-wrap gap-2">
-                                <input type="text" id="site-domain-new" class="c2fc-campo min-w-0 flex-1" inputmode="url"
-                                    autocomplete="off" spellcheck="false" aria-describedby="site-domain-message">
-                                <button type="button" class="c2fc-botao" data-domain-add
-                                    data-c2f-dica="@[[site-domains-new]]@">@[[site-domains-add]]@</button>
+                        <div class="c2fc-campo">
+                            <label for="site-domain-new" class="c2fc-campo-rotulo">@[[site-domains-new]]@</label>
+                            <div class="flex items-stretch gap-2">
+                                <input type="text" id="site-domain-new" class="c2fc-campo-entrada min-h-10 min-w-0 flex-1"
+                                    placeholder="@[[site-domains-placeholder]]@" inputmode="url" autocomplete="off"
+                                    spellcheck="false" aria-describedby="site-domain-message">
+                                <button type="button" class="c2fc-botao c2fc-botao-primario shrink-0" data-domain-add
+                                    data-c2f-dica="@[[site-domains-new]]@">
+                                    <i data-lucide="plus" class="size-4 shrink-0" aria-hidden="true"></i>
+                                    @[[site-domains-add]]@
+                                </button>
                             </div>
-                            <p id="site-domain-message" role="status" class="text-sm text-rose-700"></p>
+                            <p id="site-domain-message" role="status" class="c2fc-campo-erro"></p>
                         </div>
                     </section>
 

@@ -13934,6 +13934,15 @@
     {
         "language": "pt-br",
         "modulo": "admin-environment",
+        "id": "site-domains-placeholder",
+        "valor": "Ex.: www.exemplo.com",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
         "id": "site-domains-add",
         "valor": "Adicionar",
         "tipo": "string",
@@ -15016,6 +15025,15 @@
         "modulo": "admin-environment",
         "id": "site-domains-new",
         "valor": "Add a parked domain",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-domains-placeholder",
+        "valor": "e.g. www.example.com",
         "tipo": "string",
         "grupo": null,
         "descricao": null

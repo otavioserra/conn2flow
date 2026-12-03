@@ -17,7 +17,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.49",
+                    "version": "1.50",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -43,10 +43,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "32ac6b458515a0fcaee35b7dfa9fdabe",
+                        "html": "8f29dd18ed6bcc67ed275a55dc861f17",
                         "css": "9d32f1b3b8fd5f1fcde7b0c4b7cbe58b",
                         "css_precompiled": "",
-                        "combined": "b47b3716d0f9e8ea4e6f930f65484e57"
+                        "combined": "0e3f2731d5d3857cb4f611631cbea441"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -91,6 +91,11 @@
                 {
                     "id": "site-domains-new",
                     "value": "Add a parked domain",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-placeholder",
+                    "value": "e.g. www.example.com",
                     "type": "string"
                 },
                 {
@@ -671,7 +676,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.51",
+                    "version": "1.52",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -697,10 +702,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "6118bcde02787ae5e9783bf42dc3eeb4",
+                        "html": "52171aa12b925960b84b6a3d38e64dcc",
                         "css": "9d32f1b3b8fd5f1fcde7b0c4b7cbe58b",
                         "css_precompiled": "",
-                        "combined": "0dc6e6e6a5ab97e2da9c0c0f8338d804"
+                        "combined": "2ab24976258188d6cbe9de4d6e0ce37b"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -745,6 +750,11 @@
                 {
                     "id": "site-domains-new",
                     "value": "Adicionar domínio estacionado",
+                    "type": "string"
+                },
+                {
+                    "id": "site-domains-placeholder",
+                    "value": "Ex.: www.exemplo.com",
                     "type": "string"
                 },
                 {
