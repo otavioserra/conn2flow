@@ -2241,7 +2241,7 @@
             "built_at": "2026-12-01T15:19:15+00:00"
         },
         "module|admin-environment|en|pages|admin-environment": {
-            "fingerprint": "1e99cc266d154ac1090b84d8b012192ab630da54fd8d63d6b5d6843a5c56e6e3",
+            "fingerprint": "fc9ebb9a57ff664fa0fddc93b816a199d9e6f3bd6b14541423f870733fbb35a5",
             "output_hash": "e42463c67988f21b2c127cb212adef9278acccf4612d14508d62906621119bd4",
             "output": "modulos/admin-environment/resources/en/pages/admin-environment/admin-environment.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -2260,10 +2260,10 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-03T13:51:09+00:00"
+            "built_at": "2026-12-03T13:57:30+00:00"
         },
         "module|admin-environment|pt-br|pages|admin-environment": {
-            "fingerprint": "7a3f0df340217b3d55077cdcca6e4494f2f32108cb1647f19c6ef4566322947c",
+            "fingerprint": "eb6b1bc900ac9bc601bd9d44f17ce8755727a2ca8bef45b2d901492e81e9c7b6",
             "output_hash": "a3d1757c29f2505926e4cd75263b518c28c5c78db425644c67a7a9710e073c57",
             "output": "modulos/admin-environment/resources/pt-br/pages/admin-environment/admin-environment.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -2282,7 +2282,7 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-03T13:51:09+00:00"
+            "built_at": "2026-12-03T13:57:30+00:00"
         },
         "module|admin-ia|en|pages|admin-ia-adicionar": {
             "fingerprint": "5cd157307feb69bf3c22d402893ff55bd2c49d81eee2e09bbbda2b81fcf2b61c",

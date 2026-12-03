@@ -154,6 +154,7 @@ if (isset($domainBase) && $domainBase !== '') {
 }
 
 // Configurações Gerais
+require_once __DIR__ . '/bibliotecas/ip.php';
 $_CONFIG = [
     'session-authname'                  => ($_ENV['SESSION_AUTHNAME'] ?? '_C2FSID') . $cookieHostSuffix,
     'session-lifetime'                  => (int)($_ENV['SESSION_LIFETIME'] ?? 10800),
@@ -233,7 +234,7 @@ $_CONFIG = [
     // Aceita IP ou faixa CIDR; loopback já é confiável sem configuração.
     'trusted-proxy-ips' => array_values(array_filter(
         array_map('trim', explode(',', $_ENV['TRUSTED_PROXY_IPS'] ?? '')),
-        static fn ($regra) => filter_var(explode('/', $regra, 2)[0], FILTER_VALIDATE_IP) !== false
+        'ip_regra_valida'
     )),
     'oauth2'  => [
         'token-expiration'            => (int)($_ENV['OAUTH2_TOKEN_EXPIRATION'] ?? 3600),

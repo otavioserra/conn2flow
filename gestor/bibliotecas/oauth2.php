@@ -193,7 +193,7 @@ function oauth2_gerar_token_client_credentials($params = false){
 
     // ===== Armazenar tokens na tabela oauth2_tokens
 
-    $user_agent = isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '';
+    $user_agent = banco_escape_field($_SERVER['HTTP_USER_AGENT'] ?? '');
 
     // ===== Inserir access_token
 

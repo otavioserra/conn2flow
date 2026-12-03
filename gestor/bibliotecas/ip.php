@@ -71,6 +71,12 @@ function ip_corresponde($ip, $regra){
 	return (ord($ipBin[$bytes]) & $mascara) === (ord($redeBin[$bytes]) & $mascara);
 }
 
+/** Valida IP ou CIDR com o mesmo parser usado para conferir proxies. */
+function ip_regra_valida(string $regra): bool {
+	$regra = trim($regra);
+	return ip_corresponde(explode('/', $regra, 2)[0], $regra);
+}
+
 /**
  * Lista os proxies reversos confiáveis: loopback (`127.0.0.1`, `::1`) e os IPs ou faixas de
  * `$_CONFIG['oauth-trusted-proxy-ips']` e `$_CONFIG['trusted-proxy-ips']`.

@@ -152,7 +152,8 @@
                                     <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700" data-domain-installation>@[[site-domains-installation]]@</span>
                                     <span class="rounded-full bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-700" data-domain-parked>@[[site-domains-parked]]@</span>
                                 </label>
-                                <button type="button" class="c2fc-botao c2fc-botao-perigo-suave" data-domain-remove>@[[site-domains-remove]]@</button>
+                                <button type="button" class="c2fc-botao c2fc-botao-perigo-suave" data-domain-remove
+                                    data-c2f-dica="@[[site-domains-remove]]@">@[[site-domains-remove]]@</button>
                             </li>
                         </template>
 
@@ -161,7 +162,8 @@
                             <div class="flex flex-wrap gap-2">
                                 <input type="text" id="site-domain-new" class="c2fc-campo min-w-0 flex-1" inputmode="url"
                                     autocomplete="off" spellcheck="false" aria-describedby="site-domain-message">
-                                <button type="button" class="c2fc-botao" data-domain-add>@[[site-domains-add]]@</button>
+                                <button type="button" class="c2fc-botao" data-domain-add
+                                    data-c2f-dica="@[[site-domains-new]]@">@[[site-domains-add]]@</button>
                             </div>
                             <p id="site-domain-message" role="status" class="text-sm text-rose-700"></p>
                         </div>
