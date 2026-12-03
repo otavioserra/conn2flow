@@ -139,6 +139,30 @@ function db_data_list_tables(string $dir): array {
     return array_keys($tables);
 }
 
+/** Prepare a compiled resource row for the Core's runtime schema. */
+function db_data_prepare_row(string $table, array $row): array {
+    if ($table === 'paginas') {
+        if (isset($row['type']) && !isset($row['tipo'])) {
+            $row['tipo'] = $row['type'];
+            unset($row['type']);
+        }
+        if (isset($row['tipo'])) {
+            $types = ['page' => 'pagina', 'system' => 'sistema'];
+            $row['tipo'] = $types[strtolower((string)$row['tipo'])] ?? $row['tipo'];
+        }
+    }
+    if (in_array($table, ['paginas', 'componentes', 'templates'], true)) unset($row['plugin']);
+    if (in_array($table, ['paginas', 'layouts', 'componentes', 'templates'], true)) {
+        $row += ['system_updated' => 0, 'html_updated' => null, 'css_updated' => null];
+    }
+    if ($table === 'variaveis') {
+        if (!isset($row['linguagem_codigo']) && isset($row['language'])) $row['linguagem_codigo'] = $row['language'];
+        if (isset($row['linguagem_codigo']) && !isset($row['language'])) $row['language'] = $row['linguagem_codigo'];
+        $row += ['user_modified' => 0, 'system_updated' => 0, 'value_updated' => null];
+    }
+    return $row;
+}
+
 /** Only export the files of a validated, complete table. */
 function db_data_table_files(string $table, string $dir): array {
     $m = db_data_table_manifest($table, $dir);

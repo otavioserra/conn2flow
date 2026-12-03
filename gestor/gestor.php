@@ -1671,6 +1671,7 @@ function gestor_permissao_token(){
 function gestor_permissao_token_processar(){
 	global $_GESTOR;
 	global $_CONFIG;
+	global $_BANCO;
 
 	// ===== Verifica se cookie no navegador está ativo.
 
@@ -1730,12 +1731,16 @@ function gestor_permissao_token_processar(){
 			
 			if(!existe(gestor_sessao_variavel('usuario-tokens-limpeza'))){
 				// ===== Deletar todos os tokens de sessão (expiration == 0) quando as datas de criação mais o tempo de limpeza dos mesmos forem menor que o tempo agora.
+				$garbageTime = $_CONFIG['session-garbagetime'];
+				$limiteSessao = ($_BANCO['tipo'] ?? '') === 'sqlite'
+					? "datetime(data_criacao, '$garbageTime seconds')"
+					: "TIMESTAMPADD(SECOND,$garbageTime,data_criacao)";
 				
 				banco_delete
 				(
 					"usuarios_tokens",
 					"WHERE expiration=0"
-					." AND TIMESTAMPADD(SECOND,".$_CONFIG['session-garbagetime'].",data_criacao) < NOW()"
+					." AND ".$limiteSessao." < NOW()"
 				);
 				
 				// ===== Deletar todos os tokens persistentes (expiration != 0) quando o tempo de expiração mais o tempo de vida dos tokens forem menor que o tempo agora.

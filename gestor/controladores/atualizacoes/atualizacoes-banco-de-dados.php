@@ -1224,34 +1224,7 @@ function comparacaoDados(?PDO $connection = null): array {
             continue;
         }
         $registros = db_data_read_table($tabela, $DB_DATA_DIR);
-        // Ajustes específicos pré-sincronização
-        if ($tabela === 'paginas' && $registros) {
-            foreach ($registros as &$r) {
-                if (isset($r['type']) && !isset($r['tipo'])) { $r['tipo']=$r['type']; unset($r['type']); }
-                if (isset($r['tipo'])) { $map=['page'=>'pagina','system'=>'sistema']; $orig=strtolower((string)$r['tipo']); if(isset($map[$orig])) $r['tipo']=$map[$orig]; }
-                // Campo 'plugin' não existe mais na estrutura da tabela paginas
-                if (array_key_exists('plugin', $r)) { unset($r['plugin']); }
-                $r += ['system_updated'=>0,'html_updated'=>null,'css_updated'=>null];
-            } unset($r);
-        } elseif (in_array($tabela,['layouts','componentes','templates'],true) && $registros) {
-            foreach ($registros as &$r) {
-                if (($tabela==='componentes' || $tabela==='templates') && array_key_exists('plugin',$r)) { unset($r['plugin']); }
-                $r += ['system_updated'=>0,'html_updated'=>null,'css_updated'=>null];
-            } unset($r);
-        } elseif ($tabela==='variaveis' && $registros) {
-            foreach ($registros as &$r) {
-                // Garantir que a coluna real do banco (linguagem_codigo) permaneça presente.
-                // Se existir apenas alias 'language' em alguma fonte futura, copiar para linguagem_codigo.
-                if (!isset($r['linguagem_codigo']) && isset($r['language'])) {
-                    $r['linguagem_codigo'] = $r['language'];
-                }
-                // Manter também um campo auxiliar 'language' (usado por chave natural) se só houver linguagem_codigo.
-                if (isset($r['linguagem_codigo']) && !isset($r['language'])) {
-                    $r['language'] = $r['linguagem_codigo'];
-                }
-                $r += ['user_modified'=>0,'system_updated'=>0,'value_updated'=>null];
-            } unset($r);
-        }
+        $registros = array_map(static fn(array $row): array => db_data_prepare_row($tabela, $row), $registros);
         if (!$registros) { log_unificado(tr('_compare_no_changes',['tabela'=>$tabela]), $LOG_FILE_DB); continue; }
         log_unificado(tr('_executing_table',['tabela'=>$tabela]), $LOG_FILE_DB);
         $resultado = sincronizarTabela($pdo, $tabela, $registros, !empty($CLI_OPTS['log-diff']), !empty($CLI_OPTS['dry-run']));

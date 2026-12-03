@@ -11,6 +11,7 @@ use Conn2Flow\Cli\Commands\AiSyncCommand;
 use Conn2Flow\Cli\Commands\AuthCookieCommand;
 use Conn2Flow\Cli\Commands\DbTestCommand;
 use Conn2Flow\Cli\Commands\DbCheckMigrationsCommand;
+use Conn2Flow\Cli\Commands\DemoBuildSqliteCommand;
 use Conn2Flow\Cli\Commands\UpdateRollbackCommand;
 use Conn2Flow\Cli\Commands\UpdateConflictsCommand;
 use Conn2Flow\Cli\Commands\UpdateResolveCommand;
@@ -100,6 +101,7 @@ final class Application
         $this->register(new AssetsPublishCommand($this->rootPath));
         $this->register(new DbTestCommand($this->rootPath));
         $this->register(new DbCheckMigrationsCommand($this->rootPath));
+        $this->register(new DemoBuildSqliteCommand($this->rootPath));
         $this->register(new UpdateRollbackCommand($this->rootPath));
         $this->register(new UpdateConflictsCommand($this->rootPath));
         $this->register(new UpdateResolveCommand($this->rootPath));

@@ -140,6 +140,9 @@ $_BANCO = [
     'usuario' => $_ENV['DB_USERNAME'] ?? '',
     'senha'   => $_ENV['DB_PASSWORD'] ?? '',
 ];
+if ($_BANCO['tipo'] === 'sqlite') {
+    $_BANCO['arquivo'] = $_BANCO['nome'];
+}
 
 // Linguagem padrão do gestor e listagem de códigos de linguagens.
 require_once __DIR__ . '/bibliotecas/idiomas.php';
@@ -411,6 +414,7 @@ $_GESTOR['bibliotecas-dados'] = Array(
     'oauth' => Array('oauth.php'),
     'seguranca' => Array('seguranca.php'),
     'modulo-distribuido' => Array('modulo-distribuido.php'),
+    'demo-sqlite' => Array('demo-sqlite.php'),
     'cookie-consent' => Array('cookie-consent.php'),
     // req-032: executor e vocabulário das rotinas automáticas, compartilhados entre a engine
     // gestor/cron.php e o módulo administrativo admin-cron.

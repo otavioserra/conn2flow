@@ -1,5 +1,16 @@
 # Validation Checklist
 
+## BATCH-339 — REQ-330
+
+- [x] CA-1. CRUD, cursor, escape e introspecção validados com PDO SQLite. O caminho `mysqli` passou pelas migrations e pela suíte com MariaDB isolado.
+- [x] CA-2. Polyfills testados com os exemplos da RFC 7396, aspas simples, Unicode, números exatos, `NULL` SQL e chaves nulas em JSON.
+- [x] CA-3. Seed e manifesto reproduzíveis. 114 migrations e 5.277 registros dos 20 arquivos do Core conferidos. Admin ativo, perfil e widgets do idioma selecionado.
+- [x] CA-4. Página pública e Dashboard com menu administrativo renderizados pelo Core usando a seed SQLite. Emissão de sessão recusada sem `DEMO_MODE`.
+- [x] CA-5. PHPUnit 2.269 testes e 26.411 asserções, sem falhas, erros ou skips. Vitest 775/775. Evidências no lote e entrada de `CURRENT.md` atualizada.
+- [ ] Revisão do Macro-Arquiteto e homologação humana.
+
+[Relatório](../implementation/BATCH-339.md)
+
 ## BATCH-338 — REQ-329
 
 - [x] CA-1. `main` e `3.1` avançadas por fast-forward com REQ-327 e REQ-328. A ponta da branch da REQ-306 está fora do histórico da tag.
