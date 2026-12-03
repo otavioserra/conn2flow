@@ -704,7 +704,7 @@
                         <p class="text-xs font-semibold"><span>#mail-redirect-state#</span> <span class="font-normal">(APP_ENV: #mail-redirect-env#)</span></p>
                     </div>
 
-                    <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-3">
                         <button type="button"
                             class="c2fc-botao"
                             id="btn-testar-email" data-c2f-dica="@[[tip-test-email]]@" data-c2f-dica-pos="top left">
@@ -735,7 +735,7 @@
                 <form class="space-y-4" id="form-linguagem" autocomplete="off">
                     <fieldset class="space-y-1.5">
                         <legend class="text-sm font-medium text-slate-700">@[[languages-active-label]]@</legend>
-                        <div id="language-active-list" class="space-y-1.5 text-sm text-slate-700">
+                        <div id="language-active-list" class="grid justify-items-start gap-2">
                             #language-active-list#
                         </div>
                     </fieldset>
@@ -853,7 +853,7 @@
                     <h4
                         class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">
                         <i data-lucide="users" class="size-4 shrink-0"></i> Authorized Profiles</h4>
-                    <div class="space-y-2">
+                    <div class="grid justify-items-start gap-2">
                         #auth-api-profiles#
                     </div>
 

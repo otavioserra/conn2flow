@@ -2241,8 +2241,8 @@
             "built_at": "2026-12-01T15:19:15+00:00"
         },
         "module|admin-environment|en|pages|admin-environment": {
-            "fingerprint": "5a48d71d170d5b9e792bd994460e72c1f05fe6b2c8fdd33a6e4180e7d00b5f8a",
-            "output_hash": "2883dd64d1a3890726c62e3a6afbd81a77c64c2282308552dc884be51caacf0e",
+            "fingerprint": "110cbf16d0a6e7405fcd2b416caeca63b7297c6922732d992275fb4a48579c18",
+            "output_hash": "f461a81f4b2cdf8488fc888310652b18b448120df86f6d373da560abc6d47d2b",
             "output": "modulos/admin-environment/resources/en/pages/admin-environment/admin-environment.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -2260,11 +2260,11 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-03T14:19:35+00:00"
+            "built_at": "2026-12-03T14:26:31+00:00"
         },
         "module|admin-environment|pt-br|pages|admin-environment": {
-            "fingerprint": "466e6a0713f581d67a2eeecb6d228039ff790f226ae9c962228ee7171a05fa5f",
-            "output_hash": "a2613b226eab9ffe0067af316be232e14775283603abfe2e152e702859fb99f6",
+            "fingerprint": "6d1d4e216757e0d0343f0a71cc06648e47d8e3d354202f37dafcb0209089d802",
+            "output_hash": "4ed40ec0015620349c29804a0d7c5d0300c6b96e274ed6e606309a5f01adaa58",
             "output": "modulos/admin-environment/resources/pt-br/pages/admin-environment/admin-environment.precompiled.css",
             "tailwind_version": "4.3.3",
             "sources": [
@@ -2282,7 +2282,7 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-03T14:19:35+00:00"
+            "built_at": "2026-12-03T14:26:31+00:00"
         },
         "module|admin-ia|en|pages|admin-ia-adicionar": {
             "fingerprint": "5cd157307feb69bf3c22d402893ff55bd2c49d81eee2e09bbbda2b81fcf2b61c",

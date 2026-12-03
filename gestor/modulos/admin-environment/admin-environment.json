@@ -17,7 +17,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.52",
+                    "version": "1.53",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -43,10 +43,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "fff1dd63d4052267bb2a281a461d4d36",
+                        "html": "6df7fc8ee671c280a200a8be9c171430",
                         "css": "6854c853aa50f939254168ff2df5bf2a",
                         "css_precompiled": "",
-                        "combined": "9f6ae96f541d217b69132f5ea2d7fcfc"
+                        "combined": "de3c0c112aa262bb03cc90e356ccc179"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -741,7 +741,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.54",
+                    "version": "1.55",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -767,10 +767,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "f204d7d964b375a0ff4fa2276ea551dc",
+                        "html": "644ed0c5d03c6e71ff97e73a9d80f6e0",
                         "css": "6854c853aa50f939254168ff2df5bf2a",
                         "css_precompiled": "",
-                        "combined": "98e35b45233d18c6607d454d48729623"
+                        "combined": "7686c48b0724c1c38146fd5b002c8dc9"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }

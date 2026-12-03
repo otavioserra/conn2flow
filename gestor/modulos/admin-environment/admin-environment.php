@@ -592,7 +592,7 @@ function admin_environment_raiz(){
             $perfilId = (string)$perfil['id_usuarios_perfis'];
             $perfilNome = isset($perfil['nome']) && $perfil['nome'] !== '' ? $perfil['nome'] : $perfil['id'];
             $checked = in_array($perfilId, $perfisPermitidos, true) ? ' checked' : '';
-            $apiProfilesHtml .= '<label class="c2fc-chave flex">'
+            $apiProfilesHtml .= '<label class="c2fc-chave">'
                 . '<input type="checkbox" class="auth-api-profile" name="auth_api_allowed_profiles[]" value="'.htmlspecialchars($perfilId, ENT_QUOTES).'"'.$checked.'>'
                 . '<span class="c2fc-chave-trilho" aria-hidden="true"></span>'
                 . '<span class="c2fc-chave-rotulo">'.htmlspecialchars($perfilNome).' <small class="c2fc-campo-ajuda">#'.htmlspecialchars($perfilId).'</small></span>'
@@ -637,7 +637,7 @@ function admin_environment_raiz(){
         $code = $escape($lang);
         $isDefault = $dados['language_default'] === $lang;
         $active = in_array($lang, $languages, true);
-        $languageList .= '<label class="c2fc-chave flex flex-wrap">'
+        $languageList .= '<label class="c2fc-chave flex-wrap">'
             . '<input type="checkbox" class="language-active-option"'
             . ' name="languages[]" value="' . $code . '" data-language-label="' . $label . '"'
             . ($active ? ' checked' : '') . ($isDefault ? ' disabled' : '') . '>'
