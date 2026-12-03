@@ -170,15 +170,15 @@ final class SiteAcessoRestritoReq163Test extends TestCase
     public function testSecaoVemAntesDoHtmlEntregueNosDoisIdiomas(): void
     {
         $ptbr = self::fonte('gestor/modulos/admin-environment/resources/pt-br/pages/admin-environment/admin-environment.html');
-        $restrito = strpos($ptbr, 'Acesso Restrito ao Site');
-        $html = strpos($ptbr, 'HTML entregue ao navegador');
-        self::assertNotFalse($restrito);
-        self::assertLessThan($html, $restrito);
-
         $en = self::fonte('gestor/modulos/admin-environment/resources/en/pages/admin-environment/admin-environment.html');
-        self::assertStringContainsString('Restricted Site Access', $en);
 
         foreach ([$ptbr, $en] as $template) {
+            $restrito = strpos($template, 'id="site_restricted_access"');
+            $html = strpos($template, 'id="html_sanitize"');
+            self::assertNotFalse($restrito);
+            self::assertNotFalse($html);
+            self::assertLessThan($html, $restrito);
+
             foreach (['#site-restricted-access-checked#', '#site-restricted-profiles#', '#site-restricted-profiles-badges#'] as $marcador) {
                 self::assertStringContainsString($marcador, $template);
             }
