@@ -63,6 +63,7 @@
 | BATCH-337 | Controles UI 3.0 do admin-environment | Migração dos controles de admin-environment para UI 3.0 em PT-BR e EN. | [source](<BATCH-337.md>) | implemented-pending-review |
 | BATCH-338 | Consolidação do Core e release gestor-v3.1.1 | Integra REQ-327 e REQ-328 por fast-forward e publica a versão 3.1.1 do Gestor. | [source](<BATCH-338.md>) | implemented-pending-review |
 | BATCH-339 | Driver SQLite e semente do Modo Demonstrativo | Entrega o driver PDO SQLite, os polyfills SQL e a semente determinística com Administrador Demo. | [source](<BATCH-339.md>) | implemented-pending-review |
+| BATCH-340 | Modo Demo efêmero, IndexedDB e barra Demo | SQLite descartável por visitante, recuperação pelo IndexedDB e barra Demo PT-BR e EN. | [source](<BATCH-340.md>) | implemented-pending-review |
 | RELATORIO-REQ-297 | REQ-297: relatório ao Arquiteto-Chefe | A REQ-297 cresceu para módulo Equipe, perfis por conta, dados por organização e autoria clínica no Photon. | [source](<RELATORIO-REQ-297-ARQUITETO.md>) | ready-for-review |
 
 ## Directories

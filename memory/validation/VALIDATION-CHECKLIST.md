@@ -1,5 +1,16 @@
 # Validation Checklist
 
+## BATCH-340 — REQ-331
+
+- [x] CA-1. Chromium abriu o Dashboard com Admin Demo, cookie HttpOnly e SQLite isolado.
+- [x] CA-2. Edição real da Editbar persistida no IndexedDB, isolada de outro visitante e restaurada após remoção do SQLite. PHPUnit verificou migração pendente, atualização da seed e preservação das edições.
+- [x] CA-3. Barra Demo PT-BR e EN em painel e site, com viewport de 390 px e desktop, offsets compartilhados para elementos fixed/sticky, download e reset. Vitest exercitou a extração limpa de HTML.
+- [x] CA-4. Requisições de upload `.php`, configuração do ambiente e snapshot sem CSRF receberam HTTP 403. PHPUnit verificou o bloqueio de ZIP, o isolamento do `.env`, a simulação SMTP e a coleta.
+- [x] CA-5. `resources:sync`, `css:rebuild` nas duas variantes da Editbar, 78 fontes com minificados vigentes, PHPUnit 2.274/2.274 e Vitest 775/775. Evidências em BATCH-340 e entrada de CURRENT atualizada.
+- [ ] Revisão do Macro-Arquiteto e homologação humana.
+
+[Relatório](../implementation/BATCH-340.md)
+
 ## BATCH-339 — REQ-330
 
 - [x] CA-1. CRUD, cursor, escape e introspecção validados com PDO SQLite. O caminho `mysqli` passou pelas migrations e pela suíte com MariaDB isolado.
