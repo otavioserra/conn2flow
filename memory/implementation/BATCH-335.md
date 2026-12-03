@@ -76,6 +76,16 @@ Topologia `dupla`, autonomia `autonomo_monitorado`. A req classifica como Catego
 - **Achado fora do escopo (pré-existente)**: `usuario_gerar_token_autorizacao()` grava `user_agent` no INSERT sem escape (`banco_insert_name` não escapa). Um User-Agent com aspas quebra o login e abre injeção SQL. Correção sugerida em req própria: `banco_escape_field($_SERVER['HTTP_USER_AGENT'] ?? '')`.
 - Revisão do Macro-Arquiteto.
 
+## Rodada 2 — Consolidação na `main` e release `gestor-v3.1.0`
+
+- `main` avançada por `--ff-only` de `3f6a4e68` para a ponta da REQ-326 (só REQ-325 + REQ-326; `feat/req-306-listagem-idiomas-e-ai-assistant` fora).
+- `47117b35` `release(core): prepara gestor-v3.1.0`: `config.php` 3.1.0, README EN/PT-BR (selo, versão atual e linha 3.1), CHANGELOG EN/PT-BR `[3.1.0] - 2026-12-03` (REQ-313 a REQ-326) e destaques da 3.1 no corpo da release do `release-gestor.yml`. O check `Verify synchronized release documentation` foi simulado localmente.
+- Na `main`, export LF: PHPUnit 2.212 + Tailwind 28/28 + Vitest 771/771. Push de `main` e de `3.1` (fast-forward de `f8db1f50`), tag anotada e push.
+- **Execução 1 do CI (47116432208) falhou**: fatal `Cannot redeclare dataFileNameFromTable()`. O teste da REQ-313 em `TailwindRecursosTest` carrega o compilador de recursos no processo da suíte. Correção em `98b4231c`: `RunInSeparateProcess` + `PreserveGlobalState(false)`, como o teste de cache vizinho. Suíte inteira num processo só: 2.240 testes, sem fatal.
+- **Execução 2 (47117171550) falhou**: `ExclusaoDadosReq323Test::testHooksDeProjetoValidamEExecutam` (`array_slice` com null). No CI, `CONN2FLOW_TEST_BOOTSTRAP_CONFIG=1` faz o `config.php` carregar o `hooks.php` real, e o dublê não é instalado. Localmente o teste é pulado (Windows sem `pdo_sqlite`). Correção em `593f5e6c`: com o `HookManager` carregado, os callbacks entram por Reflection, padrão das REQ-316/317. No `ssh lab`, com bootstrap que carrega o `hooks.php`, a versão anterior dá 3 erros e a corrigida 7/7.
+- Sem release publicada nas falhas: tag apagada e recriada no commit corrigido nas duas vezes.
+- **Execução 3 (47118007358) verde**: PHPUnit, Vitest, Playwright, zip e release. `gestor-v3.1.0` publicada às 2026-12-03T13:41:44Z como Latest, com `gestor.zip` (19.300.971 bytes) e `gestor.zip.sha256`. `main`, `3.1` e a tag apontam para `593f5e6c`.
+
 ## Relatório para o AI Workspace (REQ-081)
 
 1. **Contexto**: Core `conn2flow`, REQ-326 / BATCH-335, biblioteca `ip`, migration, `usuario` e `perfil-usuario`.
@@ -89,3 +99,4 @@ Topologia `dupla`, autonomia `autonomo_monitorado`. A req classifica como Catego
    - checar a coluna antes de gravar ou ler evita quebrar o login entre a cópia dos arquivos e a migration;
    - medição: 33/33 tokens sem IP antes; `172.18.0.3` como única origem no access log.
 5. **Sugestões**: registrar em `c2f-docker-environment` ou `c2f-environment-configuration` a topologia do Lab e o `TRUSTED_PROXY_IPS`. Rodar `mdd-memory-gardening` nos três índices.
+6. **Release (rodada 2)**: o CI roda `composer test` num processo só, com `CONN2FLOW_TEST_BOOTSTRAP_CONFIG=1` e banco. A validação local (Tailwind separado, SQLite pulado no Windows) não reproduz nenhum dos dois modos, e duas falhas chegaram ao CI. Sugestão para `project-validation`: antes de taguear, rodar a suíte inteira num processo só e os testes SQLite no `ssh lab` com um bootstrap que carregue o `hooks.php`.

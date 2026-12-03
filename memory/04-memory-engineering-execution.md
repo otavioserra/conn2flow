@@ -23,6 +23,7 @@
 - **Coluna nova lida e gravada só depois de `banco_campo_existe`** (cache estático): os arquivos chegam antes da migration no `update-all`, e um INSERT com coluna inexistente derruba todo login.
 - **`banco_insert_name` não escapa valores**: valide no formato estrito (regex) ou passe `banco_escape_field`. O `user_agent` do token segue sem escape (achado pré-existente, registrado no BATCH-335).
 - **A sessão do `auth:cookie` nasce pela CLI**: sem IP, sem método e sem requisição HTTP. Não serve para provar o que só o login real grava.
+- **Release 3.1.0, duas falhas que só o CI mostra**: (1) o CI roda `composer test` num processo só, e teste que carrega `atualizacao-dados-recursos.php` precisa de `RunInSeparateProcess`; (2) `CONN2FLOW_TEST_BOOTSTRAP_CONFIG=1` carrega o `hooks.php` real pelo `config.php`, então dublê `if(!function_exists('hook_*'))` não entra. Injete pelo `HookManager` com Reflection. Testes SQLite são pulados no Windows: rode no `ssh lab` com bootstrap que carregue o `hooks.php`.
 
 ### REQ-325 / BATCH-334 — login social do iframe em popup (2026-12-03)
 
