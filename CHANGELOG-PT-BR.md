@@ -5,6 +5,29 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado]
 
+## [3.1.0] - 2026-12-03
+
+### Added
+- Módulos distribuídos (`REQ-315`/`REQ-316`/`REQ-319`): moldura universal no site do cliente, login oficial e portal da conta dentro da moldura, menu e Dashboard do plano com os nomes dos grupos, hooks genéricos em `usuarios-perfis` para módulos e operações externos, escopo delegado e fallback de sessão no protocolo.
+- Login social (`REQ-321`/`REQ-322`): guias passo a passo de Google e Meta no `admin-environment`, teste de conexão, provedores sociais primeiro no `/signin/` e coluna de e-mail do usuário em `/usuarios/`.
+- Exclusão de dados do usuário para LGPD e Meta (`REQ-323`): instruções públicas em `/exclusao-de-dados/` e `/en/data-deletion/` com recibo sem dados pessoais, autoatendimento em `/perfil-usuario/` que protege o último admin, callback assinado `POST /_api/auth/meta-data-deletion` e hooks `usuario.excluir-dados`.
+- O login social dentro da moldura do módulo distribuído abre uma janela do Central e volta à moldura por códigos de uso único, `postMessage` e consulta periódica (`REQ-325`). "Faça seu cadastro" abre em nova aba a partir da moldura.
+- `usuarios_tokens.metodo_login` (migration `20261203140000`): as sessões registram como entraram (senha, código por e-mail, Google, Meta, cadastro, distribuído, com `+2fa`), e os cartões de Sessões & Dispositivos mostram o método e o selo 2FA (`REQ-326`).
+- `TRUSTED_PROXY_IPS` (IP ou CIDR) lista os proxies reversos cujo `X-Forwarded-For` / `CF-Connecting-IP` identifica o cliente.
+
+### Changed
+- O pipeline do Core resolve o transporte sem depender do Docker: HestiaCP por SSH, Docker ativo ou API remota, com `--target` (`REQ-314`).
+- Grupos de módulos reorganizados, com filtro em tempo real e hooks por módulo em `/usuarios-perfis/` (`REQ-320`).
+- A troca de idioma pareia as páginas por `id` e resolve slugs traduzidos e `hreflang`, conservando a origem da instalação (`REQ-324`).
+- O alternador de método do `/signin/` é um controle segmentado de `<button>` com estado ativo e `aria-selected` (`REQ-325`).
+
+### Fixed
+- A Editbar não compensa mais o deslocamento da barra duas vezes, e as `tailwind_dependencies` dos layouts chegam de forma transitiva aos bundles das páginas (`REQ-313`).
+- Acesso direto a módulos distribuídos no Central bloqueado para contas de clientes (`REQ-317`, segurança).
+- Moldura distribuída: login sem cabeçalho e rodapé, espaçamento e largura consistentes, e a barra superior fecha com clique dentro da moldura (`REQ-318`).
+- OAuth: recusas de renovação são distinguidas e preservadas no transporte HTTP; selects do `c2fControles` funcionam dentro de modais (`REQ-320`) e com a Editbar (`REQ-321`).
+- As sessões não mostram mais "IP desconhecido": `ip_get()` só lê headers de encaminhamento atrás de proxy confiável, reconhece loopback (`127.0.0.0/8`, `::1`) e cai no `REMOTE_ADDR` em vez de `null` (`REQ-326`).
+
 ## [3.0.21] - 2026-12-01
 
 ### Added

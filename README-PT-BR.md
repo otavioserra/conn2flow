@@ -3,7 +3,7 @@
 **Plataforma PHP open source para construir e operar produtos digitais com IA — e um Agent Management System (AMS) para os agentes que ajudam nesse trabalho.**
 
 [![Licença: MIT](https://img.shields.io/badge/Licen%C3%A7a-MIT-blue.svg)](LICENSE)
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-v3.0.21-1daac6.svg)](CHANGELOG-PT-BR.md)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-v3.1.0-1daac6.svg)](CHANGELOG-PT-BR.md)
 [![PHP](https://img.shields.io/badge/PHP-8.1%2B-777bb4.svg)](ai-workspace/pt-br/docs/guides/installation.md)
 
 [🇺🇸 English](README.md) · 🇧🇷 Português · [Site](https://conn2flow.com/) · [Plataforma](https://conn2flow.com/plataforma/) · [Conn2Flow Pro](https://conn2flow.com/pro/)
@@ -122,7 +122,7 @@ A documentação é Markdown, versionada com o código, conferida contra ele e g
 
 ## Situação
 
-Versão atual: **v3.0.21**. Trabalho recente, na ordem em que chegou:
+Versão atual: **v3.1.0**. Trabalho recente, na ordem em que chegou:
 
 - Painel administrativo refeito em Tailwind CSS v4, módulo a módulo
 - Área de widgets do Dashboard e a lousa livre, com páginas de lousa e modelos prontos
@@ -132,6 +132,10 @@ Versão atual: **v3.0.21**. Trabalho recente, na ordem em que chegou:
 - Página inicial e layout por perfil de usuário
 - Interface 3.0 com um padrão único de abas, diálogos e avisos: abas que quebram linha e viram seletor compacto no celular, `<dialog>` que fecha com clique no fundo e aviso (toast) unificado
 - A aba Configurações de Linguagem do painel permite gerenciar os idiomas ativos e protege o idioma padrão.
+- Módulos distribuídos rodam numa moldura no site do cliente, com login, portal da conta e menu do plano dentro dela
+- Login social com Google e Meta: guias de configuração, teste de conexão, janela própria dentro da moldura do módulo e exclusão de dados do usuário para LGPD e Meta
+- A troca de idioma pareia as páginas pelo ID, mantendo corretos os caminhos traduzidos e o `hreflang`
+- As sessões ativas mostram o IP real e como cada sessão entrou, com selo de 2FA
 
 Detalhes por versão em [Novidades](ai-workspace/pt-br/docs/whats-new/index.md).
 

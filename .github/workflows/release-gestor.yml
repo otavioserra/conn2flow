@@ -222,7 +222,14 @@ jobs:
           body: |
             ## 🚀 Conn2Flow Gestor Release ${{ steps.tag.outputs.TAG_NAME }}
 
-            Versão principal: o painel administrativo passa para Tailwind CSS, o Dashboard ganha a área de widgets e a lousa, e a atualização do sistema fica segura, automática e reversível. Lista completa no [CHANGELOG](https://github.com/otavioserra/conn2flow/blob/main/CHANGELOG-PT-BR.md).
+            Linha 3.1: módulos distribuídos numa moldura no site do cliente, login social completo (Google e Meta, inclusive dentro da moldura), exclusão de dados para LGPD e Meta, idiomas pareados por ID e sessões com IP real e método do login. Lista completa no [CHANGELOG](https://github.com/otavioserra/conn2flow/blob/main/CHANGELOG-PT-BR.md).
+
+            ### 🆕 Destaques da linha 3.1:
+            - ✅ **Módulos distribuídos**: moldura universal, login e portal da conta dentro da moldura, menu e Dashboard do plano, escopo delegado e bloqueio de acesso direto no Central.
+            - ✅ **Login social**: guias de Google e Meta, teste de conexão, janela do Central para a moldura e exclusão de dados do usuário (LGPD/Meta).
+            - ✅ **Multilíngue**: troca de idioma pareada por ID, slugs traduzidos e `hreflang`.
+            - ✅ **Sessões**: IP real com proxies confiáveis (`TRUSTED_PROXY_IPS`) e método do login com selo 2FA.
+            - ✅ **Pipeline**: transporte do Core por SSH, Docker ou API, sem depender do Docker.
 
             ### 🎯 Destaques da linha 3.0 (correções de cada versão no CHANGELOG):
             - ✅ **Painel em Tailwind CSS v4**: todos os módulos administrativos migrados do Fomantic-UI, com biblioteca de controles, listagem nova e design system harmonizado.

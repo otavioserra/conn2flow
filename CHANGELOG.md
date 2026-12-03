@@ -5,6 +5,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-03
+
+### Added
+- Distributed modules (`REQ-315`/`REQ-316`/`REQ-319`): a universal frame on the customer's site, the official sign-in and the account portal inside the frame, the plan's menu and Dashboard with group names, generic `usuarios-perfis` hooks for external modules and operations, delegated scope and a session fallback in the protocol.
+- Social sign-in (`REQ-321`/`REQ-322`): step-by-step Google and Meta guides in `admin-environment`, a connection test, social providers first on `/signin/`, and the user email column in `/usuarios/`.
+- User data deletion for LGPD and Meta (`REQ-323`): public instructions at `/exclusao-de-dados/` and `/en/data-deletion/` with a receipt without personal data, self-service in `/perfil-usuario/` that protects the last admin, the signed `POST /_api/auth/meta-data-deletion` callback and the `usuario.excluir-dados` hooks.
+- Social sign-in inside the distributed module frame opens a Central popup and returns to the frame through single-use codes, `postMessage` and polling (`REQ-325`). "Sign up" opens in a new tab from the frame.
+- `usuarios_tokens.metodo_login` (migration `20261203140000`): sessions record how they signed in (password, email code, Google, Meta, sign-up, distributed, with `+2fa`), and the Sessions & Devices cards show the method and a 2FA badge (`REQ-326`).
+- `TRUSTED_PROXY_IPS` (IP or CIDR) lists reverse proxies whose `X-Forwarded-For` / `CF-Connecting-IP` identify the client.
+
+### Changed
+- The Core pipeline resolves its transport without depending on Docker: HestiaCP over SSH, an active Docker or the remote API, with `--target` (`REQ-314`).
+- Module groups were reorganized, with a live filter and per-module hooks in `/usuarios-perfis/` (`REQ-320`).
+- The language switch pairs pages by `id` and resolves translated slugs and `hreflang`, keeping the installation origin (`REQ-324`).
+- The `/signin/` method switch is a segmented control of `<button>` elements with an active state and `aria-selected` (`REQ-325`).
+
+### Fixed
+- Editbar no longer compensates the toolbar offset twice, and layout `tailwind_dependencies` propagate transitively to page bundles (`REQ-313`).
+- Direct access to distributed modules in the Central is blocked for customer accounts (`REQ-317`, security).
+- Distributed frame: sign-in without header and footer, consistent padding and width, and the top bar closes on a click inside the frame (`REQ-318`).
+- OAuth: refresh refusals are told apart and preserved over the HTTP transport; `c2fControles` selects work inside modals (`REQ-320`) and with the Editbar (`REQ-321`).
+- Sessions no longer show "Unknown IP": `ip_get()` reads forwarding headers only behind a trusted proxy, recognizes loopback (`127.0.0.0/8`, `::1`) and falls back to `REMOTE_ADDR` instead of `null` (`REQ-326`).
+
 ## [3.0.21] - 2026-12-01
 
 ### Added
