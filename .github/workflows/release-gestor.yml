@@ -232,6 +232,7 @@ jobs:
             - ✅ **Pipeline**: transporte do Core por SSH, Docker ou API, sem depender do Docker.
             - ✅ **Configurações de Ambiente**: parque de domínios, domínio primário para URLs externas e OAuth, e controles UI 3.0 em português e inglês com paridade nos selects de limpeza de HTML.
             - ✅ **Segurança**: escape do User-Agent na gravação de tokens e validação estrita de CIDR nos proxies confiáveis.
+            - ✅ **Módulos Distribuídos**: conexão da instalação cifrada e imune ao logout local, seletor de arquivos do próprio cliente, pausa global e plano assinado no Painel Premium.
 
             ### 🎯 Destaques da linha 3.0 (correções de cada versão no CHANGELOG):
             - ✅ **Painel em Tailwind CSS v4**: todos os módulos administrativos migrados do Fomantic-UI, com biblioteca de controles, listagem nova e design system harmonizado.

@@ -5,6 +5,18 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado]
 
+## [3.1.2] - 2026-12-04
+
+### Added
+- Painel Conn2Flow Premium: exibe o plano assinado e a ação "Desconectar", que pausa todos os painéis distribuídos da instalação até um administrador reconectar (`REQ-334`).
+
+### Changed
+- A conexão dos módulos distribuídos passa a pertencer à instalação. O bundle de acesso/renovação fica cifrado (AES-256-GCM, `MODULO_DISTRIBUIDO_SECRET`) no banco do cliente, é renovado sob trava por instalação e sobrevive ao logout local, à troca de usuário, a outros navegadores e à expiração da sessão PHP. Só "Desconectar" ou a recusa do Central a encerram (`REQ-336`).
+- O seletor de arquivos e imagens dentro de um módulo distribuído abre o `admin-arquivos` do próprio cliente e grava a URL pública do cliente (`REQ-335`).
+
+### Fixed
+- A moldura distribuída segue o layout Tailwind do cliente, as permissões por perfil redirecionam para uma página permitida com o alerta de acesso negado e a tela de envio de arquivos recebeu o acabamento final da UI 3.0 (`REQ-334`, `REQ-184`).
+
 ## [3.1.1] - 2026-12-03
 
 ### Added

@@ -3,7 +3,7 @@
 **Plataforma PHP open source para construir e operar produtos digitais com IA — e um Agent Management System (AMS) para os agentes que ajudam nesse trabalho.**
 
 [![Licença: MIT](https://img.shields.io/badge/Licen%C3%A7a-MIT-blue.svg)](LICENSE)
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-v3.1.1-1daac6.svg)](CHANGELOG-PT-BR.md)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-v3.1.2-1daac6.svg)](CHANGELOG-PT-BR.md)
 [![PHP](https://img.shields.io/badge/PHP-8.1%2B-777bb4.svg)](ai-workspace/pt-br/docs/guides/installation.md)
 
 [🇺🇸 English](README.md) · 🇧🇷 Português · [Site](https://conn2flow.com/) · [Plataforma](https://conn2flow.com/plataforma/) · [Conn2Flow Pro](https://conn2flow.com/pro/)
@@ -122,7 +122,7 @@ A documentação é Markdown, versionada com o código, conferida contra ele e g
 
 ## Situação
 
-Versão atual: **v3.1.1**. Trabalho recente, na ordem em que chegou:
+Versão atual: **v3.1.2**. Trabalho recente, na ordem em que chegou:
 
 - Painel administrativo refeito em Tailwind CSS v4, módulo a módulo
 - Área de widgets do Dashboard e a lousa livre, com páginas de lousa e modelos prontos
@@ -138,6 +138,9 @@ Versão atual: **v3.1.1**. Trabalho recente, na ordem em que chegou:
 - As sessões ativas mostram o IP real e como cada sessão entrou, com selo de 2FA
 - Configurações de Ambiente permite gerenciar o parque de domínios e o domínio primário usado em URLs externas e no OAuth. A gravação de tokens escapa o User-Agent e a configuração de proxies confiáveis valida faixas CIDR de forma estrita
 - Os controles de Configurações de Ambiente seguem a UI 3.0 em português e inglês, com paridade nos selects de limpeza de HTML
+- Módulos distribuídos: a moldura segue o layout Tailwind do cliente, as permissões por perfil redirecionam sem erro e o Painel Premium mostra o plano assinado e desconecta todos os painéis da instalação
+- O seletor de arquivos e imagens dentro de um módulo distribuído abre os arquivos do próprio cliente
+- A conexão distribuída pertence à instalação: fica cifrada no banco do cliente e sobrevive ao logout e à troca de usuário local
 
 Detalhes por versão em [Novidades](ai-workspace/pt-br/docs/whats-new/index.md).
 

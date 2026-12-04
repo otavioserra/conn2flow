@@ -5,6 +5,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.1.2] - 2026-12-04
+
+### Added
+- Conn2Flow Premium panel: shows the signed plan and a "Disconnect" action that pauses every distributed panel of the installation until an administrator reconnects (`REQ-334`).
+
+### Changed
+- The distributed module connection now belongs to the installation. The access/refresh bundle is stored encrypted (AES-256-GCM, `MODULO_DISTRIBUIDO_SECRET`) in the client database, refreshed under a per-installation lock, and survives local logout, user switches, other browsers and PHP session expiry. Only "Disconnect" or a refusal from the Central ends it (`REQ-336`).
+- The file and image picker inside a distributed module opens the client's own `admin-arquivos` and stores the client's public URL (`REQ-335`).
+
+### Fixed
+- The distributed frame follows the client's Tailwind layout, profile permissions redirect to an allowed page with the access-denied alert, and the file upload screen got its final UI 3.0 finish (`REQ-334`, `REQ-184`).
+
 ## [3.1.1] - 2026-12-03
 
 ### Added
