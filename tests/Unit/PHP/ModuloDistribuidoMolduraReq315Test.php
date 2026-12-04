@@ -384,7 +384,6 @@ final class ModuloDistribuidoMolduraReq315Test extends TestCase
             function gestor_sessao_variavel($k, $v = null) {
                 static $s = [];
                 if (func_num_args() > 1) $s[$k] = $v;
-                if ($k === "modulo-distribuido-token" && ' . var_export($estado !== 'nao-autenticado', true) . ') return "lab-token";
                 return $s[$k] ?? null;
             }
             function gestor_redirecionar($u, $q = "", $e = false) { echo ($e ? "" : "LOCAL:") . $u; exit; }
@@ -397,6 +396,8 @@ final class ModuloDistribuidoMolduraReq315Test extends TestCase
             $pdo->exec("CREATE TABLE distributed_exchanges (id TEXT PRIMARY KEY, kind TEXT, payload TEXT, expires_at INTEGER, consumed INTEGER)");
             $estado = ' . var_export($estado, true) . ';
             if ($estado === "pausado") modulo_distribuido_pausa_gravar(null, $pdo);
+            // REQ-336: a conexão do administrador fica no banco da instalação, não na sessão.
+            if ($estado !== "nao-autenticado") modulo_distribuido_persistir_token("modulo-distribuido-token", ["access_token" => "lab-token", "refresh_token" => "lab-refresh", "expires_in" => 3600], null, $pdo);
             $pdo->prepare("INSERT INTO distributed_exchanges VALUES (?,?,?,?,1)")->execute([
                 hash("sha256", "conta|req315-app"), "conta",
                 json_encode(["conhecido" => true, "estado" => $estado === "encerrado" ? "encerrado" : "ativo", "valido_ate" => time() + 60]),

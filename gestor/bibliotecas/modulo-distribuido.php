@@ -1035,9 +1035,12 @@ function modulo_distribuido_com_canal(callable $operacao, array $config) {
 }
 
 /**
- * Lê, da sessão, o token de acesso ao central guardado por um módulo distribuído.
+ * Lê o token de acesso ao central guardado para esta instalação.
  *
- * @param string $chave Chave da variável de sessão.
+ * REQ-336: a conexão pertence à instalação, não à sessão do usuário local. O bundle fica cifrado no
+ * banco do cliente e sobrevive a logout, troca de usuário, troca de navegador e expiração da sessão.
+ *
+ * @param string $chave Chave lógica do token (compatível com a sessão antiga).
  *
  * @return string Token ou string vazia.
  */
@@ -1045,53 +1048,149 @@ function modulo_distribuido_token_sessao($chave, $slug = null) {
     return modulo_distribuido_resolver_token_sessao($chave, $slug)['token'];
 }
 
-/** Distingue uma sessão ausente/revogada de uma falha temporária na renovação. */
-function modulo_distribuido_resolver_token_sessao($chave, $slug, $tokenRecusado = '') {
+/** REQ-336: tipo do registro em `distributed_exchanges` que guarda o bundle da instalação. */
+const MODULO_DISTRIBUIDO_BUNDLE_KIND = 'install-bundle';
+
+/** Chave do registro e dado autenticado (AAD) do bundle desta instalação; null fora de um site cliente. */
+function modulo_distribuido_bundle_chave(): ?array {
+    $app = (string)modulo_distribuido_config_get('modulo-distribuido.app-id', '');
+    $secret = (string)modulo_distribuido_config_get('modulo-distribuido.secret', '');
+    if ($app === '' || $secret === '') return null;
+    return ['id' => hash('sha256', MODULO_DISTRIBUIDO_BUNDLE_KIND . '|' . $app),
+        'aad' => MODULO_DISTRIBUIDO_BUNDLE_KIND . '|' . $app, 'secret' => $secret, 'app' => $app];
+}
+
+/** Bundle persistido (decifrado), null quando não há nenhum e false quando o banco não respondeu. */
+function modulo_distribuido_bundle_ler($pdo = null) {
+    $chave = modulo_distribuido_bundle_chave();
+    if (!$chave) return null;
+    try {
+        $pdo = $pdo ?? modulo_distribuido_pdo();
+        $stmt = $pdo->prepare('SELECT payload FROM distributed_exchanges WHERE id=? AND kind=?');
+        $stmt->execute([$chave['id'], MODULO_DISTRIBUIDO_BUNDLE_KIND]);
+        $bruto = $stmt->fetchColumn();
+        $stmt->closeCursor();
+    } catch (\Throwable $e) {
+        error_log('MODULO-DISTRIBUIDO: installation bundle not read');
+        return false;
+    }
+    if (!is_string($bruto) || $bruto === '') return null;
+    // Cifra autenticada: um registro adulterado ou de outra chave simplesmente não abre.
+    $bundle = modulo_distribuido_decifrar($bruto, $chave['secret'], $chave['aad']);
+    return is_array($bundle) ? $bundle : null;
+}
+
+/** Grava o bundle cifrado (AES-256-GCM). O registro nunca expira pela varredura e não depende da sessão. */
+function modulo_distribuido_bundle_gravar(array $bundle, $pdo = null): bool {
+    $chave = modulo_distribuido_bundle_chave();
+    if (!$chave) return false;
+    $cifrado = modulo_distribuido_cifrar($bundle, $chave['secret'], $chave['aad']);
+    if ($cifrado === false) return false;
+    try {
+        $pdo = $pdo ?? modulo_distribuido_pdo();
+        $pdo->prepare('DELETE FROM distributed_exchanges WHERE id=?')->execute([$chave['id']]);
+        $stmt = $pdo->prepare('INSERT INTO distributed_exchanges (id,kind,payload,expires_at,consumed) VALUES (?,?,?,?,1)');
+        return $stmt->execute([$chave['id'], MODULO_DISTRIBUIDO_BUNDLE_KIND, $cifrado, 2147483647]);
+    } catch (\Throwable $e) {
+        error_log('MODULO-DISTRIBUIDO: installation bundle not written');
+        return false;
+    }
+}
+
+/** Apaga o bundle da instalação ("Desconectar" no Painel Premium ou refresh recusado pelo Central). */
+function modulo_distribuido_bundle_apagar($pdo = null): bool {
+    $chave = modulo_distribuido_bundle_chave();
+    if (!$chave) return false;
+    try {
+        $pdo = $pdo ?? modulo_distribuido_pdo();
+        $stmt = $pdo->prepare('DELETE FROM distributed_exchanges WHERE id=? AND kind=?');
+        return $stmt->execute([$chave['id'], MODULO_DISTRIBUIDO_BUNDLE_KIND]);
+    } catch (\Throwable $e) {
+        error_log('MODULO-DISTRIBUIDO: installation bundle not removed');
+        return false;
+    }
+}
+
+/** A instalação tem conexão com o Central guardada (independente do navegador e do usuário local)? */
+function modulo_distribuido_bundle_existe($pdo = null): bool {
+    $bundle = modulo_distribuido_bundle_ler($pdo);
+    return is_array($bundle) && (!empty($bundle['access_token']) || !empty($bundle['refresh_token']));
+}
+
+/** Chaves da sessão antiga (antes da REQ-336), lidas só uma vez para migrar e depois apagadas. */
+function modulo_distribuido_bundle_sessao_legada($chave) {
+    if (!function_exists('gestor_sessao_variavel') || empty($GLOBALS['_GESTOR']['session-id'])) return null;
+    $bundle = gestor_sessao_variavel($chave . '-bundle');
+    if (function_exists('gestor_sessao_variavel_del')) {
+        foreach (['-bundle', '-refresh', ''] as $sufixo) gestor_sessao_variavel_del($chave . $sufixo);
+    }
+    return is_array($bundle) && !empty($bundle['refresh_token']) ? $bundle : null;
+}
+
+/** Trava por `app_id`: o refresh é de uso único e todas as abas/usuários desta instalação dividem o bundle. */
+function modulo_distribuido_bundle_lock($pdo, bool $adquirir): bool {
+    if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) !== 'mysql') return true; // SQLite (demo/testes): processo único
+    $nome = hash('sha256', 'c2f-distributed-refresh:' . modulo_distribuido_config_get('modulo-distribuido.app-id'));
+    $stmt = $pdo->prepare($adquirir ? 'SELECT GET_LOCK(?, 10)' : 'SELECT RELEASE_LOCK(?)');
+    $stmt->execute([$nome]);
+    $ok = (int)$stmt->fetchColumn() === 1;
+    $stmt->closeCursor();
+    return $ok;
+}
+
+/** Distingue uma conexão ausente/revogada de uma falha temporária na renovação. */
+function modulo_distribuido_resolver_token_sessao($chave, $slug, $tokenRecusado = '', $pdo = null, ?callable $transporte = null) {
     $login = ['estado' => 'login', 'token' => ''];
     $indisponivel = ['estado' => 'indisponivel', 'token' => ''];
-    if (!function_exists('gestor_sessao_variavel')) return $login;
-    $bundle = gestor_sessao_variavel($chave . '-bundle');
-    if (!is_array($bundle)) {
-        $legado = gestor_sessao_variavel($chave);
-        return is_string($legado) && $legado !== '' && $legado !== $tokenRecusado
-            ? ['estado' => 'ativo', 'token' => $legado] : $login;
+    if (!modulo_distribuido_bundle_chave()) return $login;
+    try {
+        $pdo = $pdo ?? modulo_distribuido_pdo();
+    } catch (\Throwable $e) {
+        return $indisponivel;
+    }
+    // REQ-334: com o painel pausado pelo administrador, nenhum bundle guardado é usado.
+    $pausa = modulo_distribuido_pausa_local($pdo);
+    if ($pausa === null) return $indisponivel;
+    if ($pausa !== '') return $login;
+
+    $bundle = modulo_distribuido_bundle_ler($pdo);
+    if ($bundle === false) return $indisponivel;
+    if ($bundle === null) {
+        // Instalação conectada antes da REQ-336: a sessão de quem conectou migra o bundle uma vez.
+        $legado = modulo_distribuido_bundle_sessao_legada($chave);
+        if (!$legado || !modulo_distribuido_bundle_gravar($legado, $pdo)) return $login;
+        $bundle = $legado;
     }
     if (modulo_distribuido_access_token_atual($bundle, $tokenRecusado)) {
         return ['estado' => 'ativo', 'token' => $bundle['access_token']];
     }
     if (!$slug || empty($bundle['refresh_token'])) return $login;
 
-    // O refresh é de uso único. Abas e módulos do mesmo painel compartilham o bundle.
-    $lock = hash('sha256', 'c2f-distributed-refresh:' . gestor_sessao_id() . ':' . $chave
-        . ':' . modulo_distribuido_config_get('modulo-distribuido.app-id'));
     try {
-        $pdo = modulo_distribuido_pdo();
-        $stmt = $pdo->prepare('SELECT GET_LOCK(?, 10)');
-        $stmt->execute([$lock]);
-        $adquirida = (int)$stmt->fetchColumn() === 1;
-        $stmt->closeCursor();
-        if (!$adquirida) return $indisponivel;
+        if (!modulo_distribuido_bundle_lock($pdo, true)) return $indisponivel;
         try {
-            $bundle = gestor_sessao_variavel($chave . '-bundle');
-            if (!is_array($bundle)) return $login;
+            // Outra aba (ou outro usuário) pode ter renovado enquanto esta esperava a trava.
+            $bundle = modulo_distribuido_bundle_ler($pdo);
+            if ($bundle === false) return $indisponivel;
+            if (!is_array($bundle) || empty($bundle['refresh_token'])) return $login;
             if (modulo_distribuido_access_token_atual($bundle, $tokenRecusado)) {
                 return ['estado' => 'ativo', 'token' => $bundle['access_token']];
             }
-            if (empty($bundle['refresh_token'])) return $login;
-
-            $config = modulo_distribuido_canal_distribuido([], ['slug' => $slug]);
+            $config = modulo_distribuido_canal_distribuido([], ['slug' => $slug] + ($transporte ? ['transporte' => $transporte] : []));
             $renovacao = modulo_distribuido_renovar_bundle($config, $bundle['refresh_token'], $pdo);
-            if ($renovacao['estado'] !== 'ativo') {
-                return $renovacao['estado'] === 'login' ? $login : $indisponivel;
+            if ($renovacao['estado'] === 'login') {
+                // Recusa efetiva do Central (revogado/usado/expirado): a instalação precisa reconectar.
+                modulo_distribuido_bundle_apagar($pdo);
+                return $login;
             }
-            modulo_distribuido_persistir_token($chave, $renovacao['tokens']);
+            if ($renovacao['estado'] !== 'ativo') return $indisponivel; // falha transitória preserva o bundle
+            modulo_distribuido_persistir_token($chave, $renovacao['tokens'], null, $pdo);
             return ['estado' => 'ativo', 'token' => $renovacao['tokens']['access_token']];
         } finally {
-            $stmt = $pdo->prepare('SELECT RELEASE_LOCK(?)');
-            $stmt->execute([$lock]);
+            modulo_distribuido_bundle_lock($pdo, false);
         }
     } catch (\Throwable $erro) {
-        error_log('MODULO-DISTRIBUIDO: session refresh failed');
+        error_log('MODULO-DISTRIBUIDO: installation refresh failed');
         return $indisponivel;
     }
 }
@@ -1121,30 +1220,26 @@ function modulo_distribuido_renovar_bundle(array $config, $refresh, $pdo = null)
 /**
  * Persiste os tokens obtidos no login/ativação distribuído.
  *
- * Por padrão grava o access_token (e o refresh, quando houver) nas variáveis de sessão do
- * gestor. A persistência é injetável (callable) para permitir testes sem sessão/banco.
+ * REQ-336: grava o bundle cifrado no banco da instalação (nunca na sessão do usuário local). A
+ * persistência é injetável (callable) para permitir testes sem banco.
  *
- * @param string        $chave      Chave base da variável de sessão do token.
+ * @param string        $chave      Chave lógica do token.
  * @param array         $tokens     Tokens retornados pelo central (access_token, refresh_token, ...).
  * @param callable|null $persistir  Persistência customizada: function($chave, array $tokens): void.
  *
- * @return void
+ * @return bool Se o bundle foi guardado.
  */
-function modulo_distribuido_persistir_token($chave, array $tokens, $persistir = null) {
+function modulo_distribuido_persistir_token($chave, array $tokens, $persistir = null, $pdo = null) {
 	if (is_callable($persistir)) {
 		$persistir($chave, $tokens);
-		return;
+		return true;
 	}
-	if (function_exists('gestor_sessao_variavel')) {
-		if (!empty($tokens['access_token'])) {
-			$tokens['expires_at'] = time() + (int)($tokens['expires_in'] ?? 0);
-			gestor_sessao_variavel($chave . '-bundle', $tokens);
-			gestor_sessao_variavel($chave, $tokens['access_token']);
-		}
-		if (!empty($tokens['refresh_token'])) {
-			gestor_sessao_variavel($chave . '-refresh', $tokens['refresh_token']);
-		}
-	}
+	if (empty($tokens['access_token'])) return false;
+	$bundle = ['access_token' => (string)$tokens['access_token'],
+		'refresh_token' => (string)($tokens['refresh_token'] ?? ''),
+		'expires_at' => time() + (int)($tokens['expires_in'] ?? 0),
+		'atualizado_em' => time()];
+	return modulo_distribuido_bundle_gravar($bundle, $pdo);
 }
 
 /**

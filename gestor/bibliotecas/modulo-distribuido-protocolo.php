@@ -578,7 +578,9 @@ function modulo_distribuido_pausa_gravar(?string $retomar = null, $pdo = null): 
             return $stmt->rowCount() === 1;
         }
         $stmt = $pdo->prepare("REPLACE INTO distributed_exchanges (id,kind,payload,expires_at,consumed) VALUES (?,'panel-pause',?,2147483647,1)");
-        return $stmt->execute([$id, bin2hex(random_bytes(32))]);
+        if (!$stmt->execute([$id, bin2hex(random_bytes(32))])) return false;
+        // REQ-336: "Desconectar" encerra a conexão da instalação, não só a deste navegador.
+        return modulo_distribuido_bundle_apagar($pdo);
     } catch (\Throwable $e) {
         error_log('MODULO-DISTRIBUIDO: panel state not written');
         return false;
@@ -633,7 +635,7 @@ function modulo_distribuido_proxy_rota() {
         $tokens = $corpo === false ? false : modulo_distribuido_validar_envelope($corpo, $envelope['signature'] ?? '', $config['secret'], $config['slug']);
         if (!$tokens || ($tokens['state'] ?? '') !== $pendente['state'] || empty($tokens['access_token'])) modulo_distribuido_indisponivel();
         if ($reconexao !== '' && !modulo_distribuido_pausa_gravar($reconexao)) modulo_distribuido_indisponivel(true);
-        modulo_distribuido_persistir_token('modulo-distribuido-token', $tokens);
+        if (!modulo_distribuido_persistir_token('modulo-distribuido-token', $tokens)) modulo_distribuido_indisponivel(true);
         gestor_sessao_variavel_del('distributed-login');
         header('Cache-Control: no-store');
         header('Referrer-Policy: no-referrer');
@@ -791,7 +793,10 @@ function modulo_distribuido_frame(array $rota, array $opcoes = []) {
         modulo_distribuido_portal_responder($conta, null);
     }
     $chaveToken = 'modulo-distribuido-token';
-    $sessao = $delegado ? ['estado' => 'ativo', 'token' => ''] : modulo_distribuido_resolver_token_sessao($chaveToken, $slug);
+    $pdoSessao = $opcoes['pdo'] ?? null;
+    $transporteSessao = $opcoes['transporte'] ?? null;
+    $sessao = $delegado ? ['estado' => 'ativo', 'token' => '']
+        : modulo_distribuido_resolver_token_sessao($chaveToken, $slug, '', $pdoSessao, $transporteSessao);
     if ($sessao['estado'] !== 'ativo') {
         modulo_distribuido_frame_fallback($sessao['estado'], $contexto + ['motivo' => 'sessao'], $config, $caminho, $consulta);
     }
@@ -803,7 +808,7 @@ function modulo_distribuido_frame(array $rota, array $opcoes = []) {
     $dados = modulo_distribuido_frame_ticket($config, $base, $caminho, $consulta, $delegado);
     if (!$delegado && $dados['estado'] === 'login') {
         // O Central pode recusar um access token antes do prazo calculado no cliente.
-        $sessao = modulo_distribuido_resolver_token_sessao($chaveToken, $slug, $base['token']);
+        $sessao = modulo_distribuido_resolver_token_sessao($chaveToken, $slug, $base['token'], $pdoSessao, $transporteSessao);
         if ($sessao['estado'] !== 'ativo') {
             modulo_distribuido_frame_fallback($sessao['estado'], $contexto + ['motivo' => 'sessao'], $config, $caminho, $consulta);
         }
