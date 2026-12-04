@@ -13,6 +13,7 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 
 | Batch | Status | Escopo | Alvo de validação | Observações |
 | --- | --- | --- | --- | --- |
+| BATCH-344 | implemented-pending-review | REQ-335 · seletor de arquivos local no iframe distribuído | [BATCH-344.md](BATCH-344.md) | Core nos três Labs, produtos com imagem verificados no Chromium e 14 diretórios residuais retirados no SnapPhoton. |
 | BATCH-343 | homologated | REQ-334 · iframe distribuído, Painel Premium e Arquivos | [BATCH-343.md](BATCH-343.md) | Core e Site publicados nos dois Labs e validados em Chromium e Firefox. |
 | BATCH-338 | implemented-pending-review | Integração da REQ-327 e da REQ-328 e release `gestor-v3.1.1` (REQ-329) | [BATCH-338.md](BATCH-338.md) | Fast-forward em `main` e `3.1`, PHPUnit sem falhas, Vitest 775/775 e [workflow verde](https://github.com/otavioserra/conn2flow/actions/runs/47130244991). |
 | BATCH-337 | implemented-pending-review | Padronização UI 3.0 de `admin-environment` em PT-BR e EN (REQ-328) | [BATCH-337.md](BATCH-337.md) | PHPUnit 2.247, Tailwind 28/28, Vitest 775/775. Deploy completo nos dois Labs e Chromium 48 combinações. |

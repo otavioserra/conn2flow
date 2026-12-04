@@ -1,0 +1,24 @@
+{
+  "conn2flow-site-local": {
+    "errors": [],
+    "picker": "https://conn2flow.local/admin-arquivos/",
+    "preview": true,
+    "path": "e2e-req222-1791127366058.png"
+  },
+  "conn2flow-site-distribuido-lab": {
+    "errors": [],
+    "picker": "https://distribuido-conn2flow.local/admin-arquivos/",
+    "preview": true,
+    "path": "https://distribuido-conn2flow.local/Criar-uma-imagem-de-fundo-para-encontros-virtuais.-No-meio-dessa-imagem-n%C3%A3o-coloque-nada,-uma-vez-que-ser%C3%A1-o-local-que-minha-imagem-aparecer%C3%A1-dinamicamente.-Logo,-crie-um-mundo-visto-do-espa%C3%A7o,-os-e.jpg",
+    "saved": true,
+    "publicUrl": "https://distribuido-conn2flow.local/store/req335-picker-1796414317612/"
+  },
+  "snapphoton-local": {
+    "errors": [],
+    "picker": "https://snapphoton.local/admin-arquivos/",
+    "preview": true,
+    "path": "https://snapphoton.local/project/ativo-12ww3.png",
+    "saved": true,
+    "publicUrl": "https://snapphoton.local/store/req335-picker-1796414370512/"
+  }
+}

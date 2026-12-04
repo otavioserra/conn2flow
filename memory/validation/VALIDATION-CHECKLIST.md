@@ -1,5 +1,16 @@
 # Validation Checklist
 
+## BATCH-344 — REQ-335
+
+- [x] CA-1. Chromium nos dois clientes confirmou arquivos locais, preview, gravação de produto e imagem na página pública. A rota publicada do formulário é `/products/add/`.
+- [x] CA-2. Chromium no Central selecionou e exibiu a imagem local no fluxo direto.
+- [x] CA-3. Vitest verificou origem, janela emissora, correlação do pedido e confinamento da URL do seletor ao cliente.
+- [x] CA-4. Retirada de 14 diretórios residuais autorizados, backup registrado e preservação de Core, 15 módulos próprios e overlay confirmada.
+- [x] CA-5. Core publicado por SSH nos três Labs, overlay publicado e conferido por hash, Chromium em Produtos, PHPUnit e Vitest completos, relatório e commits seletivos.
+- [ ] Revisão do Macro-Arquiteto e homologação humana.
+
+[Relatório](../implementation/BATCH-344.md) · [Chromium](req335-lab.json)
+
 ## BATCH-343 — REQ-334
 
 - [x] CA-1. Pedidos no iframe usa tipografia, fundo e controles do painel. Caixa e Recuperação renderizam os ícones Lucide.

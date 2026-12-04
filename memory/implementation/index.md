@@ -63,6 +63,7 @@
 | BATCH-337 | Controles UI 3.0 do admin-environment | Migração dos controles de admin-environment para UI 3.0 em PT-BR e EN. | [source](<BATCH-337.md>) | implemented-pending-review |
 | BATCH-338 | Consolidação do Core e release gestor-v3.1.1 | Integra REQ-327 e REQ-328 por fast-forward e publica a versão 3.1.1 do Gestor. | [source](<BATCH-338.md>) | implemented-pending-review |
 | BATCH-343 | Paridade do iframe, Painel Premium e UI 3.0 em Arquivos | Refina o iframe e Arquivos, corrige permissões e desconexão e mostra o plano no Painel Premium. | [source](<BATCH-343.md>) | homologated |
+| BATCH-344 | Seletor de arquivos no iframe distribuído | Delega o seletor de arquivos ao cliente e audita resíduos de módulos migrados no SnapPhoton. | [source](<BATCH-344.md>) | implemented-pending-review |
 | RELATORIO-REQ-297 | REQ-297: relatório ao Arquiteto-Chefe | A REQ-297 cresceu para módulo Equipe, perfis por conta, dados por organização e autoria clínica no Photon. | [source](<RELATORIO-REQ-297-ARQUITETO.md>) | ready-for-review |
 
 ## Directories

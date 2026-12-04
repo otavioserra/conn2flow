@@ -1,6 +1,7 @@
 # Current Human Request
 
 - **Intakes Ativos / Planejados**:
+  - [req-335.md](req-335.md) (BATCH-344 `implemented-pending-review`, 2026-12-04, Core + overlay do Site, Dupla / Autônomo Monitorado): seletor de arquivos local no iframe distribuído, produtos salvos com imagem nos dois clientes e retirada de 14 diretórios residuais do SnapPhoton. [Evidências](../implementation/BATCH-344.md)
   - [req-334.md](req-334.md) (BATCH-343 `homologated` em 2026-12-04, integrada na `main` com a REQ-184 do Site, Core + Site, Dupla / Autônomo Monitorado): paridade do iframe, redirecionamento por perfil, pausa global, plano no Painel Premium e UI 3.0 de Arquivos. Publicação nos dois Labs e validação em Chromium e Firefox. [Evidências](../implementation/BATCH-343.md)
   - [req-329.md](req-329.md) (BATCH-338 `implemented-pending-review`, 2026-12-03, Core — Dupla / Autônomo Monitorado). REQ-327 e REQ-328 integradas por fast-forward em `main` e `3.1`. [Release gestor-v3.1.1](https://github.com/otavioserra/conn2flow/releases/tag/gestor-v3.1.1) publicada como Latest. [Evidências](../implementation/BATCH-338.md)
   - [req-328.md](req-328.md) (BATCH-337 `implemented-pending-review`, 2026-12-03, Core — Dupla / Autônomo Monitorado). UI 3.0 nos controles de `/admin-environment/`, com paridade PT-BR e EN. Pipeline completo via SSH nos dois Labs e 48 combinações verificadas no Chromium. [Evidências](../implementation/BATCH-337.md)
