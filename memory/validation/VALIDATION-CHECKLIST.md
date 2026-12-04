@@ -1,5 +1,18 @@
 # Validation Checklist
 
+## BATCH-343 — REQ-334
+
+- [x] CA-1. Pedidos no iframe usa tipografia, fundo e controles do painel. Caixa e Recuperação renderizam os ícones Lucide.
+- [x] CA-2. Acesso direto do Operador a Produtos exibe o alerta padrão PT-BR/EN no dashboard do perfil, sem iframe.
+- [x] CA-3. Desconexão do Admin pausa a integração para os operadores. Reconexão do Admin restaura o acesso.
+- [x] CA-4. Firefox e Chromium renderizam a indisponibilidade e a conta encerrada sem bloqueio de iframe. Painel Premium informa o estado correspondente.
+- [x] CA-5. O nome assinado do plano aparece nos dois idiomas. `build.py --check` confirmou 0 divergências e 0 pendências.
+- [x] CA-6. Arquivos usa controles da UI 3.0. Barra de progresso conferida com espaçamento e sem rolagem horizontal a 390 e 1280 px nos dois Labs.
+- [x] CA-7. PHPUnit com `TailwindRecursosTest` e `DistributedSyncGuardTest`, Vitest e publicação nos dois Labs com verificação em navegador.
+- [ ] Revisão do Arquiteto Master e homologação humana.
+
+[Relatório](../implementation/BATCH-343.md) · [Resultados Chromium e Firefox](req334-lab.json)
+
 ## BATCH-338 — REQ-329
 
 - [x] CA-1. `main` e `3.1` avançadas por fast-forward com REQ-327 e REQ-328. A ponta da branch da REQ-306 está fora do histórico da tag.

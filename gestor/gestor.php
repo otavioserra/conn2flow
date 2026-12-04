@@ -2157,11 +2157,7 @@ function gestor_permissao(){
 	}
 }
 
-/**
- * REQ-298: primeira página que o usuário autenticado pode abrir, na ordem do menu.
- *
- * @return string Caminho relativo com barra final, ou vazio quando o perfil não abre nada.
- */
+/** Resolve a página inicial configurada do perfil, com fallback para o dashboard. */
 function gestor_perfil_pagina_inicial($idPerfil){
 	global $_GESTOR;
 
@@ -2176,6 +2172,11 @@ function gestor_perfil_pagina_inicial($idPerfil){
 	return $pagina ? $pagina['caminho'] : 'dashboard/';
 }
 
+/**
+ * REQ-298: primeira página que o usuário autenticado pode abrir, na ordem do menu.
+ *
+ * @return string Caminho relativo com barra final, ou vazio quando o perfil não abre nada.
+ */
 function gestor_permissao_rota_inicial(){
 	global $_GESTOR;
 

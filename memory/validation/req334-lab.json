@@ -1,0 +1,188 @@
+{
+    "request": "REQ-334",
+    "batch": "BATCH-343",
+    "date": "2026-12-04",
+    "validation": [
+        {
+            "browser": "chromium",
+            "checks": {
+                "Operador autenticado": true,
+                "Pedidos e Lucide": {
+                    "title": "Pedidos",
+                    "background": "oklch(0.968 0.007 247.896)"
+                },
+                "Plano assinado PT-BR e EN": true,
+                "Desconexão global e iframe já aberto": true,
+                "Reconexão pelo Admin": {
+                    "body": "min-h-screen bg-slate-100 text-slate-800 antialiased",
+                    "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+                    "controls": true,
+                    "actions": [
+                        {
+                            "name": "Caixa",
+                            "icon": true,
+                            "display": "flex"
+                        },
+                        {
+                            "name": "Recuperação",
+                            "icon": true,
+                            "display": "flex"
+                        }
+                    ]
+                },
+                "Conta encerrada sem navegação bloqueada": true,
+                "Arquivos central 1280/pt-br": {
+                    "gap": 37.5,
+                    "width": 1280,
+                    "viewport": 1280,
+                    "c2fc": true
+                },
+                "Arquivos central 1280/en": {
+                    "gap": 37.5,
+                    "width": 1280,
+                    "viewport": 1280,
+                    "c2fc": true
+                },
+                "Arquivos central 390/pt-br": {
+                    "gap": 37.5,
+                    "width": 390,
+                    "viewport": 390,
+                    "c2fc": true
+                },
+                "Arquivos central 390/en": {
+                    "gap": 37.5,
+                    "width": 390,
+                    "viewport": 390,
+                    "c2fc": true
+                },
+                "Arquivos distributed 1280/pt-br": {
+                    "gap": 37.5,
+                    "width": 1280,
+                    "viewport": 1280,
+                    "c2fc": true
+                },
+                "Arquivos distributed 1280/en": {
+                    "gap": 37.5,
+                    "width": 1280,
+                    "viewport": 1280,
+                    "c2fc": true
+                },
+                "Arquivos distributed 390/pt-br": {
+                    "gap": 37.5,
+                    "width": 390,
+                    "viewport": 390,
+                    "c2fc": true
+                },
+                "Arquivos distributed 390/en": {
+                    "gap": 37.5,
+                    "width": 390,
+                    "viewport": 390,
+                    "c2fc": true
+                },
+                "CSP e X-Frame-Options": 11,
+                "RBAC PT-BR e EN": {
+                    "/pt-br": "Você não tem permissão para acessar este local.",
+                    "/en": "You do not have permission to access this location."
+                }
+            }
+        },
+        {
+            "browser": "firefox",
+            "checks": {
+                "Operador autenticado": true,
+                "Pedidos e Lucide": {
+                    "title": "Pedidos",
+                    "background": "oklch(0.968 0.007 247.896)"
+                },
+                "Plano assinado PT-BR e EN": true,
+                "Desconexão global e iframe já aberto": true,
+                "Reconexão pelo Admin": {
+                    "body": "min-h-screen bg-slate-100 text-slate-800 antialiased",
+                    "font": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+                    "controls": true,
+                    "actions": [
+                        {
+                            "name": "Caixa",
+                            "icon": true,
+                            "display": "flex"
+                        },
+                        {
+                            "name": "Recuperação",
+                            "icon": true,
+                            "display": "flex"
+                        }
+                    ]
+                },
+                "Conta encerrada sem navegação bloqueada": true,
+                "Arquivos central 1280/pt-br": {
+                    "gap": 37.5,
+                    "width": 1280,
+                    "viewport": 1280,
+                    "c2fc": true
+                },
+                "Arquivos central 1280/en": {
+                    "gap": 37.5,
+                    "width": 1280,
+                    "viewport": 1280,
+                    "c2fc": true
+                },
+                "Arquivos central 390/pt-br": {
+                    "gap": 37.5,
+                    "width": 390,
+                    "viewport": 390,
+                    "c2fc": true
+                },
+                "Arquivos central 390/en": {
+                    "gap": 37.5,
+                    "width": 390,
+                    "viewport": 390,
+                    "c2fc": true
+                },
+                "Arquivos distributed 1280/pt-br": {
+                    "gap": 37.5,
+                    "width": 1280,
+                    "viewport": 1280,
+                    "c2fc": true
+                },
+                "Arquivos distributed 1280/en": {
+                    "gap": 37.5,
+                    "width": 1280,
+                    "viewport": 1280,
+                    "c2fc": true
+                },
+                "Arquivos distributed 390/pt-br": {
+                    "gap": 37.5,
+                    "width": 390,
+                    "viewport": 390,
+                    "c2fc": true
+                },
+                "Arquivos distributed 390/en": {
+                    "gap": 37.5,
+                    "width": 390,
+                    "viewport": 390,
+                    "c2fc": true
+                },
+                "CSP e X-Frame-Options": 11,
+                "RBAC PT-BR e EN": {
+                    "/pt-br": "Você não tem permissão para acessar este local.",
+                    "/en": "You do not have permission to access this location."
+                }
+            }
+        }
+    ],
+    "core": [
+        "1037af4d",
+        "b855f0b9",
+        "6d690de9"
+    ],
+    "site": [
+        "79a08cb5",
+        "e67ba24d"
+    ],
+    "siteDeploy": {
+        "central": "api-20261204-083828-dc86",
+        "distributed": "api-20261204-083922-43da",
+        "overlayFileConflict": 4610,
+        "overlay": "dd00259d56cea20a"
+    }
+}
