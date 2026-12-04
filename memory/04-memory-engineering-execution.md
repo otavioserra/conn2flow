@@ -230,3 +230,12 @@ BATCH-249 a BATCH-266 (2026-10-05 a 2026-10-07: harmonização e auditoria human
 - **Controlador com autostart no fim** (`plataforma_gateways_start()`): a guarda `PLATAFORMA_GATEWAYS_SEM_INICIAR` deixa o arnês incluir o arquivo e testar só funções puras. A REQ-265 extrai `plataforma_gateways_stripe_confirmar_recebimento` por regex, então ela precisa continuar autocontida.
 - **Números atravessando JSON entre processos** (`10.0` volta como `10`): em teste com subprocesso, comparar com `assertEquals`.
 - **`gateways_pagamentos` é tabela do `conn2flow-site`** (sem coluna `prioridade` até a REQ-149/151): o Core usa `banco_campo_existe` e ordenação em PHP como fallback.
+
+### REQ-336 / BATCH-345 + release 3.1.2 — conexão distribuída da instalação (2026-12-04)
+
+- **Sessão do gestor fica no banco (`sessoes_variaveis`) presa ao cookie**: logout ou expiração apaga o que estiver lá. Estado de instalação vai para `distributed_exchanges` com `kind` próprio e `expires_at` 2147483647 (a varredura apaga `expires_at<now`).
+- **`c2f auth:cookie` do mesmo usuário encerra a sessão anterior**: serve como logout no roteiro, mas gere cada jar só na hora da etapa (`memory/validation/req336-lab.cjs`).
+- **Teste com subprocesso que injeta `pdo`/`transporte`**: toda função nova no caminho precisa repassar os dois, senão cai no MySQL real e o teste vira `indisponivel`.
+- **Suíte confiável = clone LF no `ssh lab`** (`git clone --no-checkout` do repositório principal, não da worktree, e `checkout` com `core.autocrlf=false`; copiar `vendor/`). Os testes do Site esperam o Core irmão em `../conn2flow`: `ln -s` para o clone do Core.
+- **`project:update-all` a partir de worktree Windows deixa derivados com hash de CRLF** (`asset-versions.json`, `*Data.json`, `precompiled.css`): não commitar; restaurar antes de trocar de branch.
+- **`gh release view --json isLatest` não existe**: usar `gh api repos/<o>/<r>/releases/latest -q .tag_name`.
