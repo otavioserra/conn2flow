@@ -1,7 +1,7 @@
 ---
 id: "BATCH-343"
 title: "Paridade do iframe, Painel Premium e UI 3.0 em Arquivos"
-status: "implemented-pending-review"
+status: "homologated"
 date: "2026-12-03"
 author: "executor"
 target_repo: "conn2flow"

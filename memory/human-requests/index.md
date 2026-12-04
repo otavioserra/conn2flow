@@ -65,7 +65,7 @@
 | REQ-327 | REQ-327 — Core: Parque de Domínios e Domínio Primário em `/admin-environment/` (`SITE_PRIMARY_DOMAIN` + `SITE_PARKED_DOMAINS`) | Parque de domínios, domínio primário e adendo de segurança no Core. | [source](<req-327.md>) | implemented-pending-review |
 | REQ-328 | REQ-328 — Core (`admin-environment`): Padronização Integral dos Controles (Inputs, Selects, Textareas, Botões, Checkboxes/Switches) para UI 3.0 (`c2fc-*`) | Na `REQ-327`, o campo **Adicionar domínio estacionado** (`#site-domain-new`) foi migrado para os controles oficiais d... | [source](<req-328.md>) | ready-for-intake` *(aprovada pelo Engenheiro Chefe Humano em 2026-12-03) |
 | REQ-329 | REQ-329 — Core: Consolidação na `main` (`REQ-327` + `REQ-328`) e Publicação da Release Oficial `gestor-v3.1.1` |  | [source](<req-329.md>) | ready-for-intake` *(aprovada pelo Engenheiro Chefe Humano em 2026-12-03) |
-| REQ-334 | Paridade do iframe, Painel Premium e UI 3.0 em Arquivos | Alinha o iframe, corrige permissões e desconexão, mostra o plano e refina Arquivos. | [source](<req-334.md>) | implemented-pending-review |
+| REQ-334 | Paridade do iframe, Painel Premium e UI 3.0 em Arquivos | Alinha o iframe, corrige permissões e desconexão, mostra o plano e refina Arquivos. | [source](<req-334.md>) | homologated |
 
 ## Directories
 
