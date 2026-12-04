@@ -373,7 +373,7 @@ $(document).ready(function () {
 	function interface_start() {
 		// ===== Widget ImagePick
 
-		if ($('._gestor-widgetImage-cont').length > 0) {
+		if (!window.c2fDistributedFilePicker && $('._gestor-widgetImage-cont').length > 0) {
 			$('._gestor-widgetImage-btn-add').on('mouseup tap', function (e) {
 				if (e.which != 1 && e.which != 0 && e.which != undefined) return false;
 

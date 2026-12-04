@@ -892,6 +892,8 @@ function modulo_distribuido_pagina_moldura() {
     $textos = modulo_distribuido_textos(null, ['c2f-md-iframe-title' => htmlspecialchars($item['nome'], ENT_QUOTES, 'UTF-8')]);
     $_GESTOR['opcao'] = '';
     $_GESTOR['distributed-menu-ativo'] = $item['id'];
+    gestor_pagina_javascript_incluir(recursos_tag_js('global/distributed-frame.js', gestor_asset_version('global'),
+        'defer data-distributed-picker="' . htmlspecialchars($_GESTOR['url-full'] . 'admin-arquivos/', ENT_QUOTES, 'UTF-8') . '"'));
     return [['id' => 'modulo-distribuido-moldura', 'id_paginas' => 0, 'caminho' => null, 'layout_id' => 'layout-administrativo-tailwind',
         'layouts_users_profiles' => '', 'html' => modulo_distribuido_render_componente($componente['html'] ?? '', 'iframe',
             htmlspecialchars($moldura['src'], ENT_QUOTES, 'UTF-8'), $textos),

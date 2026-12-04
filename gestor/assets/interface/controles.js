@@ -1509,9 +1509,18 @@
     function imagemSeletor() {
         var $ = global.jQuery;
         var config = global.gestor && global.gestor.interface && global.gestor.interface.imagepick;
-        if (!global.c2fControles.ponteAtiva || !$ || !config || global.c2fControles.imagemLigada || !document.querySelector('._gestor-widgetImage-cont')) return;
+        if ((!global.c2fControles.ponteAtiva && !global.c2fDistributedFilePicker)
+            || !$ || !config || global.c2fControles.imagemLigada || !document.querySelector('._gestor-widgetImage-cont')) return;
         global.c2fControles.imagemLigada = true;
         var atual = null;
+        function selecionar(caixa, dados) {
+            if (!/^image\//.test(String(dados.tipo || ''))) {
+                dialogo('alerta', (config.alertas && config.alertas.naoImagem) || texto('atencao'), null, { formatado: true });
+                return false;
+            }
+            imagemPreencher(caixa, dados);
+            return true;
+        }
         document.addEventListener('input', function (ev) {
             if (!ev.target.matches('[data-c2f-imagem-url]')) return;
             var url = ev.target.value.trim();
@@ -1524,9 +1533,16 @@
             if (remover) { ev.preventDefault(); imagemPreencher(remover.closest('._gestor-widgetImage-cont'), config.padroes || {}); return; }
             if (!adicionar) return;
             ev.preventDefault();
+            var caixa = adicionar.closest('._gestor-widgetImage-cont');
+            if (global.c2fDistributedFilePicker) {
+                global.c2fDistributedFilePicker(config.modal, function (dados) {
+                    selecionar(caixa, Object.assign({}, dados, { caminho: dados.url }));
+                });
+                return;
+            }
             var modal = document.querySelector('.ui.modal.iframePagina');
             if (!modal) return;
-            atual = adicionar.closest('._gestor-widgetImage-cont');
+            atual = caixa;
             var cabeca = modal.querySelector('.header');
             var cancelar = modal.querySelector('.cancel');
             if (cabeca && config.modal) cabeca.textContent = config.modal.head || '';
@@ -1547,11 +1563,7 @@
                 if (msg.moduloId !== 'admin-arquivos') return;
                 dados = JSON.parse(decodeURI(msg.data));
             } catch (e) { return; }
-            if (!/^image\//.test(String(dados.tipo || ''))) {
-                dialogo('alerta', (config.alertas && config.alertas.naoImagem) || texto('atencao'), null, { formatado: true });
-                return;
-            }
-            imagemPreencher(atual, dados);
+            if (!selecionar(atual, dados)) return;
             atual = null;
             $('.ui.modal.iframePagina').modal('hide');
         });

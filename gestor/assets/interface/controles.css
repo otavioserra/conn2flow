@@ -60,6 +60,25 @@ input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), label
 .c2fc-dialogo-corpo { padding: 16px 20px; }
 .c2fc-dialogo-corpo p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .c2fc-dialogo-acoes { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid #e2e8f0; }
+
+.c2f-distributed-picker {
+    position: fixed;
+    inset: 0;
+    width: min(96vw, 80rem);
+    height: 92dvh;
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 1rem;
+    border: 0;
+    border-radius: .75rem;
+    background: #fff;
+    color: #0f172a;
+}
+.c2f-distributed-picker[open] { display: grid; grid-template: auto minmax(0, 1fr) / 1fr auto; align-items: center; gap: .75rem; }
+.c2f-distributed-picker h2 { margin: 0; font-size: 1rem; font-weight: 600; }
+.c2f-distributed-picker iframe { grid-column: 1 / -1; width: 100%; height: 100%; border: 0; }
+.c2f-distributed-picker::backdrop { background: rgb(15 23 42 / 65%); }
 .c2fc-botao { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; border-radius: 8px; padding: 8px 16px; font: 500 14px/1.2 inherit; cursor: pointer; box-shadow: 0 1px 2px rgba(15,23,42,.06); transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s, transform .15s; }
 .c2fc-botao:hover { background: #f1f5f9; border-color: #94a3b8; box-shadow: 0 4px 10px -3px rgba(15,23,42,.2); transform: translateY(-1px); }
 .c2fc-botao:active { transform: translateY(0); box-shadow: 0 1px 2px rgba(15,23,42,.12); }

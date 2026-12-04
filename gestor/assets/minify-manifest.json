@@ -50,9 +50,9 @@
         "minificado": 1782
     },
     "gestor/assets/global/distributed-frame.js": {
-        "sha1": "b65b2173c8bfa77e1b42855555bb8cbfa703b7ac",
-        "origem": 461,
-        "minificado": 307
+        "sha1": "731a5385ea77f07c55cbdd189e7860a6a765a7ff",
+        "origem": 5885,
+        "minificado": 3043
     },
     "gestor/assets/global/distributed-popup.js": {
         "sha1": "0ad9353190f0bd38c8191bc8bfcb7eb7db0a26de",
@@ -75,9 +75,9 @@
         "minificado": 2594
     },
     "gestor/assets/interface/controles.js": {
-        "sha1": "ba54added53395b8694651bef697a73af9088754",
-        "origem": 99763,
-        "minificado": 51121
+        "sha1": "e80a78544eb08ae306f26ef241277d4be2a9378b",
+        "origem": 100271,
+        "minificado": 51325
     },
     "gestor/assets/interface/editor-texto.js": {
         "sha1": "3a4a2787e357221082a3ec7566bc939804c7a12c",
@@ -130,9 +130,9 @@
         "minificado": 6382
     },
     "gestor/assets/interface/interface.js": {
-        "sha1": "2be8c0874088c5b7c630db38e6dbfb118db2e3b1",
-        "origem": 34546,
-        "minificado": 17920
+        "sha1": "298d07c58dc76623ee44c44e8a8d11c4f666c9cd",
+        "origem": 35777,
+        "minificado": 17954
     },
     "gestor/assets/interface/pdf-viewer.js": {
         "sha1": "6aa8f3569e666c772d4248233d566aa7a02bf394",
