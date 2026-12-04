@@ -663,7 +663,7 @@ function modulo_distribuido_proxy_rota() {
             'msg' => gestor_variaveis(['modulo' => 'usuarios', 'id' => 'alert-without-permission'])]);
         $destino = gestor_perfil_pagina_inicial(gestor_usuario()['id_usuarios_perfis'] ?? 0);
         if (trim($destino, '/') === implode('/', $caminho)) $destino = 'dashboard/';
-        gestor_redirecionar($destino);
+        gestor_redirecionar($destino, '_gestor_md_alerta=1');
     }
     // REQ-315: every distributed panel opens inside this site's own administrative layout. The router
     // renders the frame as one more protected page, so the local session and menu stay in charge.

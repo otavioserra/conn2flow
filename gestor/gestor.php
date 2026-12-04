@@ -3501,6 +3501,17 @@ function gestor_roteador(){
 				}
 			}
 
+			// O dashboard e outras páginas iniciais podem ser renderizados fora de interface_finalizar().
+			// O parâmetro aciona o alerta de sessão que veio da recusa da rota distribuída.
+			if(($_GET['_gestor_md_alerta'] ?? '') === '1' && empty($_GESTOR['javascript-vars']['interface']['alert'])){
+				gestor_incluir_biblioteca('interface');
+				interface_alerta(['imprimir' => true]);
+				if(!empty($_GESTOR['javascript-vars']['interface']['alert'])){
+					interface_assets_incluir();
+					interface_componentes();
+				}
+			}
+
 			// ===== Incluir componentes na página.
 
 			gestor_componentes_incluir_pagina();
