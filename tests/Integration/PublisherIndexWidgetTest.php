@@ -15,6 +15,7 @@ final class PublisherIndexWidgetTest extends TestCase
         $_GESTOR['linguagem-codigo'] = 'pt-br';
         $_GESTOR['url-raiz'] = '/';
         $_GESTOR['bibliotecas-dados'] = $_GESTOR['bibliotecas-dados'] ?? [];
+        $_GESTOR['bibliotecas-dados']['banco'] = ['banco.php'];
         $_GESTOR['bibliotecas-dados']['formato'] = ['formato.php'];
         $_GESTOR['bibliotecas-inseridas'] = $_GESTOR['bibliotecas-inseridas'] ?? [];
         $_GESTOR['recursos-incluidos-hashes'] = [];
