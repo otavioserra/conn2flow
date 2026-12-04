@@ -2615,18 +2615,9 @@ function perfil_usuario_2fa_limpar_sessao(){
  * Conclui o login gerando o token de autorização e redirecionando ao destino.
  */
 function perfil_usuario_destino_inicial($id_usuarios){
-	global $_GESTOR;
 	$usuario = banco_select(Array('unico' => true, 'tabela' => 'usuarios', 'campos' => Array('id_usuarios_perfis'),
 		'extra' => "WHERE id_usuarios='".(int)$id_usuarios."' AND status='A'"));
-	if(!$usuario || !$usuario['id_usuarios_perfis']) return 'dashboard/';
-	$perfil = banco_select(Array('unico' => true, 'tabela' => 'usuarios_perfis', 'campos' => Array('pagina_inicial'),
-		'extra' => "WHERE id_usuarios_perfis='".(int)$usuario['id_usuarios_perfis']."' AND status='A'"));
-	$caminho = trim((string)($perfil['pagina_inicial'] ?? ''));
-	if($caminho === '') return 'dashboard/';
-	$caminho = $caminho === '/' ? '/' : trim($caminho, '/').'/';
-	$pagina = banco_select(Array('unico' => true, 'tabela' => 'paginas', 'campos' => Array('caminho'),
-		'extra' => "WHERE caminho='".banco_escape_field($caminho)."' AND status='A' AND language='".banco_escape_field($_GESTOR['linguagem-codigo'])."'"));
-	return $pagina ? $pagina['caminho'] : 'dashboard/';
+	return gestor_perfil_pagina_inicial($usuario['id_usuarios_perfis'] ?? 0);
 }
 
 function perfil_usuario_finalizar_login($id_usuarios, $permanecerLogado, $metodoLogin = null){

@@ -1352,6 +1352,15 @@
     {
         "language": "pt-br",
         "modulo": null,
+        "id": "c2f-md-unavailable-title",
+        "valor": "Serviço temporariamente indisponível",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
         "id": "controles-ok",
         "valor": "OK",
         "tipo": "string",
@@ -3478,6 +3487,15 @@
         "modulo": null,
         "id": "c2f-md-unavailable",
         "valor": "The service is temporarily unavailable. Please try again shortly.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "c2f-md-unavailable-title",
+        "valor": "Service temporarily unavailable",
         "tipo": "string",
         "grupo": null,
         "descricao": null

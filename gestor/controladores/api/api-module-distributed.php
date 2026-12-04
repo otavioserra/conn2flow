@@ -86,6 +86,13 @@ function api_module_distributed_handle(array $rota) {
 
 	switch ($acao) {
 		case 'ping':
+			$pedido = json_decode($corpo_cru, true);
+			if ($slug === MODULO_DISTRIBUIDO_SLUG_CONTA && ($pedido['painel'] ?? false) === true) {
+				api_response_success(modulo_distribuido_envelope_assinado([
+					'painel_ativo' => modulo_distribuido_pausa_local() === '',
+					'pedido' => $pedido['nonce'],
+				], $secret));
+			}
 			api_response_success(['pong' => true, 'modulo' => $slug], 'Canal distribuído operacional');
 			break;
 

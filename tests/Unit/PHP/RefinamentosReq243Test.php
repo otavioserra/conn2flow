@@ -66,9 +66,21 @@ final class RefinamentosReq243Test extends TestCase
         }
         $this->assertStringContainsString('id="c2f-pick-tray-empty"', $html);
         $this->assertStringContainsString('@[[picker-tray-confirm]]@', $html);
-        // Ação e visualização na mesma altura: o mesmo respiro vertical nos dois grupos.
-        $this->assertSame(4, substr_count($html, 'c2f-view-btn rounded-lg border px-2.5 py-1.5'));
-        $this->assertStringContainsString('px-3 py-1.5 text-sm font-medium shadow-sm transition-colors hover:bg-slate-100" id="c2f-new-folder"', $html);
+        // Os dois grupos usam o mesmo controle e compartilham a altura mínima da tela.
+        preg_match_all('/<button\b[^>]*\bclass="([^"]+)"[^>]*>/s', $html, $botoes, PREG_SET_ORDER);
+        $visualizacoes = 0;
+        foreach ($botoes as [$tag, $classes]) {
+            $classes = preg_split('/\s+/', $classes);
+            if (in_array('c2f-view-btn', $classes, true)) {
+                $visualizacoes++;
+                $this->assertContains('c2fc-botao', $classes);
+                $this->assertContains('c2fc-botao-icone', $classes);
+            }
+            if (str_contains($tag, 'id="c2f-new-folder"')) $this->assertContains('c2fc-botao', $classes);
+        }
+        $this->assertSame(4, $visualizacoes);
+        $css = $this->ler("modulos/admin-arquivos/resources/$idioma/pages/admin-arquivos/admin-arquivos.css");
+        $this->assertMatchesRegularExpression('/\.c2f-files-app \.c2fc-botao\s*\{[^}]*min-height:\s*2\.125rem;/s', $css);
 
         $variaveis = $this->variaveisDoModulo('admin-arquivos', $idioma);
         foreach (['picker-tray-confirm', 'picker-tray-empty', 'add-button-tooltip', 'folder-new-tooltip', 'select-all-tooltip'] as $id) {

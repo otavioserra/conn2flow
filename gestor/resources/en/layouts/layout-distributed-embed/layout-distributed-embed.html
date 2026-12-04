@@ -4,11 +4,12 @@
     <!-- pagina#titulo -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script defer src="@[[pagina#url-raiz]]@vendor/lucide/0.544.0/lucide.min.js"></script>
     <!-- pagina#css -->
     <!-- pagina#js -->
 </head>
-<body data-distributed-embed="#distributed-embed-mode#">
-    <div data-distributed-content>
+<body class="#distributed-embed-class#" data-distributed-embed="#distributed-embed-mode#">
+    <div data-distributed-content data-distributed-icon="#distributed-embed-icon#">
         @[[pagina#corpo]]@
     </div>
     <div id="gestor-listener"></div>

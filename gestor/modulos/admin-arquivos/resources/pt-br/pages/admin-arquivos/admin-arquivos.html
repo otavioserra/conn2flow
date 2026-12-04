@@ -8,19 +8,19 @@
         </div>
         <div class="flex items-center justify-end lg:col-span-2">
             <div class="flex gap-1 c2f-views">
-                <button class="c2f-view-btn rounded-lg border px-2.5 py-1.5 text-sm font-medium shadow-sm transition-colors border-slate-300 bg-white hover:bg-slate-100" data-view="large"
+                <button class="c2fc-botao c2fc-botao-icone c2f-view-btn" data-view="large"
                     data-content="@[[view-large]]@" data-c2f-dica="@[[view-large]]@" aria-label="@[[view-large]]@"><i data-lucide="layout-grid" class="size-4" aria-hidden="true"></i></button>
-                <button class="c2f-view-btn rounded-lg border px-2.5 py-1.5 text-sm font-medium shadow-sm transition-colors border-slate-300 bg-white hover:bg-slate-100" data-view="medium"
+                <button class="c2fc-botao c2fc-botao-icone c2f-view-btn" data-view="medium"
                     data-content="@[[view-medium]]@" data-c2f-dica="@[[view-medium]]@" aria-label="@[[view-medium]]@"><i data-lucide="grid-2x2" class="size-4" aria-hidden="true"></i></button>
-                <button class="c2f-view-btn rounded-lg border px-2.5 py-1.5 text-sm font-medium shadow-sm transition-colors border-slate-300 bg-white hover:bg-slate-100" data-view="small"
+                <button class="c2fc-botao c2fc-botao-icone c2f-view-btn" data-view="small"
                     data-content="@[[view-small]]@" data-c2f-dica="@[[view-small]]@" aria-label="@[[view-small]]@"><i data-lucide="grid-3x3" class="size-4" aria-hidden="true"></i></button>
-                <button class="c2f-view-btn rounded-lg border px-2.5 py-1.5 text-sm font-medium shadow-sm transition-colors border-slate-300 bg-white hover:bg-slate-100" data-view="list" data-content="@[[view-list]]@" data-c2f-dica="@[[view-list]]@" aria-label="@[[view-list]]@"><i data-lucide="list" class="size-4" aria-hidden="true"></i></button>
+                <button class="c2fc-botao c2fc-botao-icone c2f-view-btn" data-view="list" data-content="@[[view-list]]@" data-c2f-dica="@[[view-list]]@" aria-label="@[[view-list]]@"><i data-lucide="list" class="size-4" aria-hidden="true"></i></button>
             </div>
         </div>
     </div>
 
     <div class="relative c2f-search-box">
-        <input class="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-9" type="text" id="c2f-search"
+        <input class="c2fc-campo-entrada" type="text" id="c2f-search"
             placeholder="@[[search-files-placeholder]]@" autocomplete="off">
         <i data-lucide="search" class="size-4 icon c2f-search-icon" aria-hidden="true"></i>
         <i data-lucide="circle-x" class="size-4 link icon c2f-search-clear hidden"></i>
@@ -28,12 +28,12 @@
 
     <!-- normal-tools < -->
     <div class="flex flex-wrap items-center gap-2 c2f-folder-tools">
-        <a class="inline-flex items-center gap-2 rounded-lg border border-emerald-700 bg-emerald-700 px-3 py-1.5 text-white text-sm font-medium shadow-sm transition-colors hover:bg-emerald-800"
+        <a class="c2fc-botao c2fc-botao-primario"
             href="@[[pagina#url-raiz]]@@[[pagina#modulo-id]]@/adicionar/#paginaIframe#" data-id="adicionar" data-c2f-dica="@[[add-button-tooltip]]@" data-c2f-dica-pos="bottom left">
             <i data-lucide="upload" class="size-4" aria-hidden="true"></i> @[[add-button-label]]@
         </a>
-        <button type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium shadow-sm transition-colors hover:bg-slate-100" id="c2f-new-folder" data-c2f-dica="@[[folder-new-tooltip]]@" data-c2f-dica-pos="bottom left"><i data-lucide="folder-plus" class="size-4" aria-hidden="true"></i> @[[folder-new]]@</button>
-        <label class="ml-auto inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium shadow-sm transition-colors hover:bg-slate-100 c2f-select-all-box" data-c2f-dica="@[[select-all-tooltip]]@" data-c2f-dica-pos="bottom right">
+        <button type="button" class="c2fc-botao" id="c2f-new-folder" data-c2f-dica="@[[folder-new-tooltip]]@" data-c2f-dica-pos="bottom left"><i data-lucide="folder-plus" class="size-4" aria-hidden="true"></i> @[[folder-new]]@</button>
+        <label class="ml-auto c2fc-botao c2f-select-all-box" data-c2f-dica="@[[select-all-tooltip]]@" data-c2f-dica-pos="bottom right">
             <input type="checkbox" id="c2f-select-all">@[[select-all]]@
         </label>
     </div>
@@ -43,11 +43,11 @@
         id="c2f-selection-bar">
         <span><b id="c2f-selection-count">0</b> @[[selected-count-label]]@</span>
         <div class="c2f-selection-actions">
-            <button class="hidden rounded-lg bg-sky-700 px-3 py-1 text-white text-sm font-medium shadow-sm transition-colors hover:bg-sky-800" id="c2f-pick-selected"><i data-lucide="check" class="size-4" aria-hidden="true"></i>
+            <button class="hidden c2fc-botao c2fc-botao-primario" id="c2f-pick-selected"><i data-lucide="check" class="size-4" aria-hidden="true"></i>
                 @[[pick-selected]]@</button>
-            <button class="rounded-lg border border-slate-300 bg-white px-3 py-1 text-slate-800 text-sm font-medium shadow-sm transition-colors hover:bg-slate-100" id="c2f-cut-selected"><i data-lucide="scissors" class="size-4" aria-hidden="true"></i>
+            <button class="c2fc-botao" id="c2f-cut-selected"><i data-lucide="scissors" class="size-4" aria-hidden="true"></i>
                 @[[move-cut]]@</button>
-            <button class="rounded-lg bg-rose-700 px-3 py-1 text-white text-sm font-medium shadow-sm transition-colors hover:bg-rose-800" id="c2f-delete-selected"><i data-lucide="trash-2" class="size-4" aria-hidden="true"></i>
+            <button class="c2fc-botao c2fc-botao-perigo" id="c2f-delete-selected"><i data-lucide="trash-2" class="size-4" aria-hidden="true"></i>
                 @[[delete-selected]]@</button>
         </div>
     </div>
@@ -55,9 +55,9 @@
     <div class="hidden flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-300 bg-sky-50 p-3" id="c2f-move-bar" role="status">
         <span><i data-lucide="scissors" class="size-4" aria-hidden="true"></i> <b id="c2f-move-count">0</b> @[[move-pending]]@</span>
         <div class="flex flex-wrap items-center gap-2">
-            <button class="rounded-lg bg-sky-700 px-3 py-1 text-white text-sm font-medium shadow-sm transition-colors hover:bg-sky-800" id="c2f-move-paste"><i data-lucide="clipboard-paste" class="size-4" aria-hidden="true"></i>
+            <button class="c2fc-botao c2fc-botao-primario" id="c2f-move-paste"><i data-lucide="clipboard-paste" class="size-4" aria-hidden="true"></i>
                 @[[move-paste]]@</button>
-            <button class="rounded-lg border border-slate-300 bg-white px-3 py-1 text-slate-800 text-sm font-medium shadow-sm transition-colors hover:bg-slate-100" id="c2f-move-cancel">@[[move-cancel]]@</button>
+            <button class="c2fc-botao" id="c2f-move-cancel">@[[move-cancel]]@</button>
         </div>
     </div>
 
@@ -81,11 +81,11 @@
                     <div>
                         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div>
-                                <input class="w-full rounded-lg border border-slate-300 px-3 py-2" type="month"
+                                <input class="c2fc-campo-entrada" type="month"
                                     id="rangestart" aria-label="@[[date-start-label]]@">
                             </div>
                             <div>
-                                <input class="w-full rounded-lg border border-slate-300 px-3 py-2" type="month"
+                                <input class="c2fc-campo-entrada" type="month"
                                     id="rangeend" aria-label="@[[date-end-label]]@">
                             </div>
                         </div>
@@ -100,9 +100,9 @@
                     <span>#select-order#</span>
                 </div>
                 <div class="flex gap-2 lg:col-span-4">
-                    <button class="rounded-lg bg-emerald-700 px-3 py-2 text-white text-sm font-medium shadow-sm transition-colors hover:bg-emerald-800"
+                    <button class="c2fc-botao c2fc-botao-primario"
                         id="c2f-filter">@[[filter-button]]@</button>
-                    <button class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium shadow-sm transition-colors hover:bg-slate-100" id="c2f-clear">@[[clear-button]]@</button>
+                    <button class="c2fc-botao" id="c2f-clear">@[[clear-button]]@</button>
                 </div>
             </div>
         </div>
@@ -117,7 +117,7 @@
     <div class="hidden" id="c2f-empty">#without-results-cont#</div>
 
     <div class="hidden text-center" id="c2f-more">
-        <button class="rounded-lg bg-sky-700 px-3 py-2 text-white text-sm font-medium shadow-sm transition-colors hover:bg-sky-800">@[[more-results-button]]@</button>
+        <button class="c2fc-botao c2fc-botao-primario">@[[more-results-button]]@</button>
     </div>
 
     <div class="hidden c2f-pick-tray" id="c2f-pick-tray" role="region" aria-label="@[[picker-tray-label]]@" data-remove-label="@[[picker-tray-remove]]@">
@@ -125,8 +125,8 @@
         <div class="c2f-pick-tray-thumbs" id="c2f-pick-tray-thumbs" role="list"></div>
         <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
             <span class="hidden text-sm text-slate-600 sm:inline"><b id="c2f-pick-tray-count">0</b> @[[selected-count-label]]@</span>
-            <button type="button" class="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100" id="c2f-pick-tray-cancel">@[[picker-tray-cancel]]@</button>
-            <button type="button" class="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-sky-700 px-3 py-2 text-sm font-medium text-white hover:bg-sky-800 disabled:cursor-not-allowed disabled:opacity-50" id="c2f-pick-tray-confirm"><i data-lucide="check" class="size-4" aria-hidden="true"></i> @[[picker-tray-confirm]]@</button>
+            <button type="button" class="c2fc-botao whitespace-nowrap" id="c2f-pick-tray-cancel">@[[picker-tray-cancel]]@</button>
+            <button type="button" class="c2fc-botao c2fc-botao-primario whitespace-nowrap" id="c2f-pick-tray-confirm"><i data-lucide="check" class="size-4" aria-hidden="true"></i> @[[picker-tray-confirm]]@</button>
         </div>
     </div>
 

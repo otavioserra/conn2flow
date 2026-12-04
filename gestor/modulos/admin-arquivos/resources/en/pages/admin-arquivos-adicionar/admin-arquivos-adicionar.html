@@ -24,7 +24,7 @@
             <p>@[[dropzone-hint]]@</p>
             <input id="fileupload" type="file" name="files[]" multiple="">
             <label for="fileupload"
-                class="inline-flex cursor-pointer rounded bg-emerald-700 px-3 py-2 text-white">@[[add-button-label]]@</label>
+                class="c2fc-botao c2fc-botao-primario cursor-pointer">@[[add-button-label]]@</label>
         </div>
     </div>
 
@@ -35,30 +35,27 @@
     </div>
 
     <div class="lg:col-span-5">
-        <div class="fileButtonsAll hidden">
-            <div class="mb-2 font-medium">@[[add-buttons-header]]@</div>
+        <div class="fileButtonsAll flex flex-wrap items-center gap-2 hidden">
+            <div class="w-full c2fc-campo-rotulo">@[[add-buttons-header]]@</div>
             <button
-                class="rounded bg-emerald-700 px-3 py-2 text-white fileSendAll">@[[add-file-buton-all-send]]@</button>
+                type="button" class="c2fc-botao c2fc-botao-primario fileSendAll">@[[add-file-buton-all-send]]@</button>
             <button
-                class="rounded bg-rose-700 px-3 py-2 text-white fileCancelAll">@[[add-file-buton-all-cancel]]@</button>
+                type="button" class="c2fc-botao fileCancelAll">@[[add-file-buton-all-cancel]]@</button>
         </div>
     </div>
-    <div class="lg:col-span-7">
+    <div class="min-w-0 lg:col-span-7" aria-live="polite">
         <div class="fileWaitAll hidden">
             <div class="mb-2 font-medium">@[[add-status-header]]@</div>
             <div class="c2f-progress c2f-progress-indeterminate">
-                <div class="bar">
-                    <div class="progress">@[[add-file-progress-waiting]]@</div>
-                </div>
+                <div class="c2f-progress-track"><div class="bar"></div></div>
+                <div class="progress">@[[add-file-progress-waiting]]@</div>
             </div>
         </div>
         <div class="fileProgressAll hidden">
             <div class="mb-2 font-medium">@[[add-status-header]]@</div>
-            <div class="c2f-progress" data-percent="0">
-                <div class="bar">
-                    <div class="progress"></div>
-                </div>
-                <div class="label">@[[add-file-progress-all]]@</div>
+            <div class="c2f-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="@[[add-file-progress-all]]@">
+                <div class="c2f-progress-track"><div class="bar"></div></div>
+                <div class="progress"></div>
             </div>
         </div>
     </div>
@@ -68,10 +65,10 @@
     @[[add-files-header]]@
     <div class="ml-auto inline-flex items-center gap-1 c2f-preview-sizes">
         <span class="c2f-preview-size-label">@[[preview-size]]@:</span>
-        <button class="rounded border p-1 c2f-preview-size" data-size="s"><i data-lucide="info" class="size-4" aria-hidden="true"></i></button>
-        <button class="active rounded border p-1 c2f-preview-size" data-size="m"><i data-lucide="info" class="size-4" aria-hidden="true"></i></button>
-        <button class="rounded border p-1 c2f-preview-size" data-size="l"><i data-lucide="info" class="size-4" aria-hidden="true"></i></button>
-        <button class="rounded border p-1 c2f-preview-size" data-size="xl"><i data-lucide="layout-grid" class="size-4" aria-hidden="true"></i></button>
+        <button type="button" class="c2fc-botao c2fc-botao-icone c2f-preview-size" data-size="s" aria-label="@[[view-small]]@" aria-pressed="false"><i data-lucide="grid-3x3" class="size-4" aria-hidden="true"></i></button>
+        <button type="button" class="active c2fc-botao c2fc-botao-icone c2f-preview-size" data-size="m" aria-label="@[[view-medium]]@" aria-pressed="true"><i data-lucide="grid-2x2" class="size-4" aria-hidden="true"></i></button>
+        <button type="button" class="c2fc-botao c2fc-botao-icone c2f-preview-size" data-size="l" aria-label="@[[view-large]]@" aria-pressed="false"><i data-lucide="layout-grid" class="size-4" aria-hidden="true"></i></button>
+        <button type="button" class="c2fc-botao c2fc-botao-icone c2f-preview-size" data-size="xl" aria-label="@[[view-list]]@" aria-pressed="false"><i data-lucide="list" class="size-4" aria-hidden="true"></i></button>
     </div>
 </h2>
 <div id="files-cont"></div>
@@ -102,29 +99,26 @@
         <div class="c2f-upload-controls">
             <div class="fileWait">
                 <div class="c2f-progress c2f-progress-indeterminate">
-                    <div class="bar">
-                        <div class="progress">@[[add-file-progress-waiting]]@</div>
-                    </div>
+                    <div class="c2f-progress-track"><div class="bar"></div></div>
+                    <div class="progress">@[[add-file-progress-waiting]]@</div>
                 </div>
             </div>
             <div class="fileProgress hidden">
-                <div class="c2f-progress" data-percent="0">
-                    <div class="bar">
-                        <div class="progress"></div>
-                    </div>
-                    <div class="label">@[[add-file-progress]]@</div>
+                <div class="c2f-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="@[[add-file-progress]]@">
+                    <div class="c2f-progress-track"><div class="bar"></div></div>
+                    <div class="progress"></div>
                 </div>
             </div>
             <div class="flex flex-wrap justify-center gap-2 c2f-upload-buttons">
-                <button class="rounded bg-emerald-700 px-3 py-2 text-white fileSend">@[[add-file-buton-send]]@</button>
-                <button class="rounded bg-rose-700 px-3 py-2 text-white fileCancel">@[[add-file-buton-cancel]]@</button>
-                <div class="fileDone hidden">
+                <button type="button" class="c2fc-botao c2fc-botao-primario fileSend">@[[add-file-buton-send]]@</button>
+                <button type="button" class="c2fc-botao fileCancel">@[[add-file-buton-cancel]]@</button>
+                <div class="fileDone flex flex-wrap justify-center gap-2 hidden">
                     <!-- btn-select < -->
                     <button
-                        class="rounded bg-sky-700 px-3 py-2 text-white fileSelect">@[[add-files-select]]@</button><!-- btn-select > -->
+                        type="button" class="c2fc-botao c2fc-botao-primario fileSelect">@[[add-files-select]]@</button><!-- btn-select > -->
                     <!-- btn-copy < -->
                     <button
-                        class="rounded bg-sky-700 px-3 py-2 text-white fileCopyClipboard">@[[add-files-copy-clipboard]]@</button><!-- btn-copy > -->
+                        type="button" class="c2fc-botao c2fc-botao-primario fileCopyClipboard">@[[add-files-copy-clipboard]]@</button><!-- btn-copy > -->
                 </div>
             </div>
             <div class="fileError hidden">

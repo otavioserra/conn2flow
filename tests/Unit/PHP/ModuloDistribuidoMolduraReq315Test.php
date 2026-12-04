@@ -360,6 +360,8 @@ final class ModuloDistribuidoMolduraReq315Test extends TestCase
             'Central fora do ar' => ['erro', '', 'INDISPONIVEL'],
             'operador delegado tira ticket' => ['delegado', 'ok', 'https://central.example/_distributed/embed/?ticket='],
             'operador sem conexão usa o fallback do projeto' => ['fallback', '', 'SERVICO LOCAL'],
+            'operador de instalação pausada recebe aviso sem alcançar o Central' => ['pausado', '', 'SHELL:portal'],
+            'admin com conta encerrada recebe o portal local' => ['encerrado', '', 'SHELL:portal'],
         ];
     }
 
@@ -367,7 +369,7 @@ final class ModuloDistribuidoMolduraReq315Test extends TestCase
     public function testFrameDecidesInsideTheIframe(string $estado, string $ticket, string $esperado): void
     {
         $script = $this->raiz . 'frame.php';
-        $perfil = in_array($estado, ['delegado', 'fallback'], true) ? 'operadores' : 'administradores';
+        $perfil = in_array($estado, ['delegado', 'fallback', 'pausado'], true) ? 'operadores' : 'administradores';
         file_put_contents($script, '<?php
             function gestor_permissao_token() { return true; }
             function gestor_usuario() { return ["id_usuarios" => 3, "perfil_slug" => ' . var_export($perfil, true) . ']; }
@@ -391,7 +393,17 @@ final class ModuloDistribuidoMolduraReq315Test extends TestCase
             $_CONFIG["modulo-distribuido"] = ["app-id" => "req315-app", "secret" => "s", "url" => "https://cliente.example/", "central-url" => "https://central.example/", "confirmacao-origem" => false];
             $_GESTOR = ["ROOT_PATH" => ' . var_export($this->raiz, true) . ', "modulos-path" => ' . var_export($this->raiz . 'modulos/', true) . ', "url-raiz" => "/", "linguagem-codigo" => "pt-br"];
             require ' . var_export(CONN2FLOW_GESTOR_ROOT . '/bibliotecas/modulo-distribuido.php', true) . ';
-            modulo_distribuido_frame(["products"], ["transporte" => function ($url, $corpo, $headers) {
+            $pdo = new PDO("sqlite::memory:");
+            $pdo->exec("CREATE TABLE distributed_exchanges (id TEXT PRIMARY KEY, kind TEXT, payload TEXT, expires_at INTEGER, consumed INTEGER)");
+            $estado = ' . var_export($estado, true) . ';
+            if ($estado === "pausado") modulo_distribuido_pausa_gravar(null, $pdo);
+            $pdo->prepare("INSERT INTO distributed_exchanges VALUES (?,?,?,?,1)")->execute([
+                hash("sha256", "conta|req315-app"), "conta",
+                json_encode(["conhecido" => true, "estado" => $estado === "encerrado" ? "encerrado" : "ativo", "valido_ate" => time() + 60]),
+                time() + 60,
+            ]);
+            modulo_distribuido_frame(["products"], ["pdo" => $pdo, "transporte" => function ($url, $corpo, $headers) use ($estado) {
+                if (in_array($estado, ["pausado", "encerrado"], true)) { echo "CENTRAL"; exit; }
                 if (' . var_export($estado, true) . ' === "delegado") {
                     $dados = json_decode($corpo, true);
                     if (!str_ends_with($url, "/iframe-ticket") || ($dados["delegado"] ?? null) !== true || $dados["token"] !== ""

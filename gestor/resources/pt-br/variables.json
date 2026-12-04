@@ -786,6 +786,11 @@
         "type": "string"
     },
     {
+        "id": "c2f-md-unavailable-title",
+        "value": "Serviço temporariamente indisponível",
+        "type": "string"
+    },
+    {
         "id": "controles-ok",
         "value": "OK",
         "type": "string"

@@ -2162,6 +2162,20 @@ function gestor_permissao(){
  *
  * @return string Caminho relativo com barra final, ou vazio quando o perfil não abre nada.
  */
+function gestor_perfil_pagina_inicial($idPerfil){
+	global $_GESTOR;
+
+	if(!(int)$idPerfil) return 'dashboard/';
+	$perfil = banco_select(Array('unico' => true, 'tabela' => 'usuarios_perfis', 'campos' => Array('pagina_inicial'),
+		'extra' => "WHERE id_usuarios_perfis='".(int)$idPerfil."' AND status='A'"));
+	$caminho = trim((string)($perfil['pagina_inicial'] ?? ''));
+	if($caminho === '') return 'dashboard/';
+	$caminho = $caminho === '/' ? '/' : trim($caminho, '/').'/';
+	$pagina = banco_select(Array('unico' => true, 'tabela' => 'paginas', 'campos' => Array('caminho'),
+		'extra' => "WHERE caminho='".banco_escape_field($caminho)."' AND status='A' AND language='".banco_escape_field($_GESTOR['linguagem-codigo'])."'"));
+	return $pagina ? $pagina['caminho'] : 'dashboard/';
+}
+
 function gestor_permissao_rota_inicial(){
 	global $_GESTOR;
 
@@ -3470,7 +3484,7 @@ function gestor_roteador(){
 			$layoutsComControles = is_array($_GESTOR['project-controles-layouts'] ?? null) ? $_GESTOR['project-controles-layouts'] : array();
 			$layoutDaPagina = (string)($paginas[0]['layout_id'] ?? '');
 			$layoutDoProjeto = gestor_roteador_layout_projeto((string)($paginas[0]['id'] ?? ''), $layoutDaPagina);
-			if(strpos($layoutDaPagina, 'layout-administrativo-tailwind') === 0
+			if(!empty($_GESTOR['distributed-context']) || strpos($layoutDaPagina, 'layout-administrativo-tailwind') === 0
 				|| in_array($layoutDaPagina, $layoutsComControles, true)
 				|| in_array($layoutDoProjeto, $layoutsComControles, true)){
 				gestor_incluir_biblioteca('controles');
@@ -3479,7 +3493,7 @@ function gestor_roteador(){
 				// Em iframe a casca do painel não existe, e é ela que carrega o Lucide e o script que desenha
 				// os ícones. Entram aqui, só para página do painel: o layout mínimo de iframe é usado também
 				// pela barra de edição do site, que não pode receber scripts nem margens do painel.
-				if(!empty($_GESTOR['paginaIframe']) || modulo_distribuido_layout_minimo()){
+				if(!empty($_GESTOR['paginaIframe']) && !modulo_distribuido_layout_minimo()){
 					gestor_incluir_biblioteca('assets-externos');
 					if(function_exists('assets_externos_incluir')) assets_externos_incluir('lucide');
 					if(!isset($_GESTOR['javascript']) || !is_array($_GESTOR['javascript'])) $_GESTOR['javascript'] = Array();
@@ -3529,6 +3543,7 @@ function gestor_roteador(){
 			$layoutDistribuido = [];
 			if (modulo_distribuido_layout_minimo()) {
 				gestor_pagina_javascript_incluir(modulo_distribuido_script_ponte($_GESTOR['distributed-parent-url'] ?? null));
+				gestor_pagina_javascript_incluir(recursos_tag_js('global/admin-tailwind.js', gestor_asset_version('global')));
 				$layoutDistribuido = gestor_layout(['id' => 'layout-distributed-embed', 'return_css' => true]);
 			}
 			if(isset($_GESTOR['layout'])){
@@ -3538,7 +3553,12 @@ function gestor_roteador(){
 				$layout_css_compiled = (isset($_GESTOR['layout']['css_compiled']) ? $_GESTOR['layout']['css_compiled'] : '');
 			} else if(!empty($layoutDistribuido['html'])){
 				$tipoDistribuido = $_GESTOR['distributed-frame']['tipo'] ?? 'panel';
-				$layout = str_replace('#distributed-embed-mode#', $tipoDistribuido, $layoutDistribuido['html']);
+				$icone = $tipoDistribuido === 'panel' ? modulo_distribuido_menu_item($_GESTOR['distributed-context']['modulo'] ?? '')['icone'] : '';
+				$layout = strtr($layoutDistribuido['html'], [
+					'#distributed-embed-mode#' => $tipoDistribuido,
+					'#distributed-embed-class#' => $tipoDistribuido === 'panel' ? 'min-h-screen bg-slate-100 text-slate-800 antialiased' : '',
+					'#distributed-embed-icon#' => htmlspecialchars($icone, ENT_QUOTES, 'UTF-8'),
+				]);
 				$layout_css = $layoutDistribuido['css'] ?? '';
 				$layout_css_precompiled = $layoutDistribuido['css_precompiled'] ?? '';
 				$layout_css_compiled = $layoutDistribuido['css_compiled'] ?? '';

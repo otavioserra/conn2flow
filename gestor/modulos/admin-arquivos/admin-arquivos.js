@@ -238,8 +238,8 @@ $(document).ready(function () {
 
 		function aplicarView() {
 			$app.removeClass('view-large view-list view-small view-medium').addClass('view-' + estado.view);
-			$('.c2f-view-btn').removeClass('active');
-			$('.c2f-view-btn[data-view="' + estado.view + '"]').addClass('active');
+			$('.c2f-view-btn').removeClass('active').attr('aria-pressed', 'false');
+			$('.c2f-view-btn[data-view="' + estado.view + '"]').addClass('active').attr('aria-pressed', 'true');
 		}
 
 		$('.c2f-view-btn').on('click', function () {
@@ -285,8 +285,8 @@ $(document).ready(function () {
 				'    <div class="c2f-sub c2f-col-size">—</div>' +
 				'  </div>' +
 				'  <div class="c2f-actions">' +
-				'    <button class="rounded-lg border bg-white p-1.5 c2f-rename text-sm font-medium shadow-sm transition-colors hover:bg-slate-100 border-slate-300" title="' + adminArquivosEsc(t('folder-rename')) + '"><i data-lucide="pencil" class="size-4" aria-hidden="true"></i></button>' +
-				'    <button class="rounded-lg border bg-white p-1.5 text-rose-700 c2f-del text-sm font-medium shadow-sm transition-colors hover:bg-slate-100 border-slate-300" title="' + adminArquivosEsc(t('list-button-del')) + '"><i data-lucide="trash-2" class="size-4" aria-hidden="true"></i></button>' +
+				'    <button class="c2fc-botao c2fc-botao-icone c2f-rename" title="' + adminArquivosEsc(t('folder-rename')) + '"><i data-lucide="pencil" class="size-4" aria-hidden="true"></i></button>' +
+				'    <button class="c2fc-botao c2fc-botao-icone c2f-del" title="' + adminArquivosEsc(t('list-button-del')) + '"><i data-lucide="trash-2" class="size-4" aria-hidden="true"></i></button>' +
 				'  </div>' +
 				'</div>';
 		}
@@ -295,8 +295,8 @@ $(document).ready(function () {
 			var cam = adminArquivosEsc(a.caminho);
 			var img = a.imgSrc || iconePadrao[a.tipo] || iconePadrao.file;
 			var acaoSelecionar = cfg.paginaIframe
-				? '<button class="rounded-lg border bg-white p-1.5 text-sky-700 c2f-select text-sm font-medium shadow-sm transition-colors hover:bg-slate-100 border-slate-300" title="' + adminArquivosEsc(t('list-button-select')) + '"><i data-lucide="check" class="size-4" aria-hidden="true"></i></button>'
-				: '<button class="rounded-lg border bg-white p-1.5 c2f-copy text-sm font-medium shadow-sm transition-colors hover:bg-slate-100 border-slate-300" title="' + adminArquivosEsc(t('list-button-copy')) + '"><i data-lucide="link" class="size-4" aria-hidden="true"></i></button>';
+				? '<button class="c2fc-botao c2fc-botao-icone c2fc-botao-primario c2f-select" title="' + adminArquivosEsc(t('list-button-select')) + '"><i data-lucide="check" class="size-4" aria-hidden="true"></i></button>'
+				: '<button class="c2fc-botao c2fc-botao-icone c2f-copy" title="' + adminArquivosEsc(t('list-button-copy')) + '"><i data-lucide="link" class="size-4" aria-hidden="true"></i></button>';
 			return '' +
 				'<div class="c2f-item c2f-file" data-tipo="arquivo" data-caminho="' + cam + '" data-nome="' + adminArquivosEsc(a.nome) + '"' +
 				'     data-url="' + adminArquivosEsc(a.url) + '" data-mime="' + adminArquivosEsc(a.mime) + '" data-tipoarq="' + adminArquivosEsc(a.tipo) + '"' +
@@ -311,8 +311,8 @@ $(document).ready(function () {
 				'  </div>' +
 				'  <div class="c2f-actions">' +
 				acaoSelecionar +
-				'    <button class="rounded-lg border bg-white p-1.5 c2f-rename text-sm font-medium shadow-sm transition-colors hover:bg-slate-100 border-slate-300" title="' + adminArquivosEsc(t('folder-rename')) + '"><i data-lucide="pencil" class="size-4" aria-hidden="true"></i></button>' +
-				'    <button class="rounded-lg border bg-white p-1.5 text-rose-700 c2f-del text-sm font-medium shadow-sm transition-colors hover:bg-slate-100 border-slate-300" title="' + adminArquivosEsc(t('list-button-del')) + '"><i data-lucide="trash-2" class="size-4" aria-hidden="true"></i></button>' +
+				'    <button class="c2fc-botao c2fc-botao-icone c2f-rename" title="' + adminArquivosEsc(t('folder-rename')) + '"><i data-lucide="pencil" class="size-4" aria-hidden="true"></i></button>' +
+				'    <button class="c2fc-botao c2fc-botao-icone c2f-del" title="' + adminArquivosEsc(t('list-button-del')) + '"><i data-lucide="trash-2" class="size-4" aria-hidden="true"></i></button>' +
 				'  </div>' +
 				'</div>';
 		}
@@ -511,22 +511,22 @@ $(document).ready(function () {
 			// copiar URL, além de renomear e excluir.
 			var acoes = '';
 			if (cfg.paginaIframe) {
-				acoes += '<button class="rounded-lg bg-sky-700 px-3 py-2 text-white c2f-gal-select text-sm font-medium shadow-sm transition-colors hover:bg-sky-800"><i data-lucide="check" class="size-4" aria-hidden="true"></i> ' + adminArquivosEsc(t('list-button-select')) + '</button>';
+				acoes += '<button class="c2fc-botao c2fc-botao-primario c2f-gal-select"><i data-lucide="check" class="size-4" aria-hidden="true"></i> ' + adminArquivosEsc(t('list-button-select')) + '</button>';
 			} else {
-				acoes += '<button class="rounded-lg border px-3 py-2 c2f-gal-copy text-sm font-medium shadow-sm transition-colors border-slate-300 bg-white hover:bg-slate-100"><i data-lucide="link" class="size-4" aria-hidden="true"></i> ' + adminArquivosEsc(t('list-button-copy')) + '</button>';
+				acoes += '<button class="c2fc-botao c2f-gal-copy"><i data-lucide="link" class="size-4" aria-hidden="true"></i> ' + adminArquivosEsc(t('list-button-copy')) + '</button>';
 			}
-			acoes += '<a class="rounded-lg border px-3 py-2 c2f-gal-open text-sm font-medium shadow-sm transition-colors border-slate-300 bg-white hover:bg-slate-100" target="_blank" rel="noopener"><i data-lucide="external-link" class="size-4" aria-hidden="true"></i> ' + adminArquivosEsc(t('open-new-tab')) + '</a>';
-			acoes += '<button class="rounded-lg border px-3 py-2 c2f-gal-rename text-sm font-medium shadow-sm transition-colors border-slate-300 bg-white hover:bg-slate-100"><i data-lucide="pencil" class="size-4" aria-hidden="true"></i> ' + adminArquivosEsc(t('folder-rename')) + '</button>';
-			acoes += '<button class="rounded-lg bg-rose-700 px-3 py-2 text-white c2f-gal-del text-sm font-medium shadow-sm transition-colors hover:bg-rose-800"><i data-lucide="trash-2" class="size-4" aria-hidden="true"></i> ' + adminArquivosEsc(t('list-button-del')) + '</button>';
+			acoes += '<a class="c2fc-botao c2f-gal-open" target="_blank" rel="noopener"><i data-lucide="external-link" class="size-4" aria-hidden="true"></i> ' + adminArquivosEsc(t('open-new-tab')) + '</a>';
+			acoes += '<button class="c2fc-botao c2f-gal-rename"><i data-lucide="pencil" class="size-4" aria-hidden="true"></i> ' + adminArquivosEsc(t('folder-rename')) + '</button>';
+			acoes += '<button class="c2fc-botao c2fc-botao-perigo c2f-gal-del"><i data-lucide="trash-2" class="size-4" aria-hidden="true"></i> ' + adminArquivosEsc(t('list-button-del')) + '</button>';
 
 			var html =
 				'<dialog class="c2f-gallery-modal" id="c2f-gallery-modal">' +
 				'  <button type="button" class="c2f-gallery-close" aria-label="' + adminArquivosEsc(window.c2fControles.texto('fechar')) + '">×</button>' +
 				'  <div class="c2f-gallery-header"><span class="c2f-gallery-name"></span> <span class="c2f-gallery-counter"></span></div>' +
 				'  <div class="content c2f-gallery-content">' +
-				'    <button class="rounded-lg border p-2 c2f-gallery-prev text-sm font-medium shadow-sm transition-colors border-slate-300 bg-white hover:bg-slate-100" aria-label="Previous"><i data-lucide="chevron-left" class="size-5" aria-hidden="true"></i></button>' +
+				'    <button class="c2fc-botao c2fc-botao-icone c2f-gallery-prev" aria-label="Previous"><i data-lucide="chevron-left" class="size-5" aria-hidden="true"></i></button>' +
 				'    <div class="c2f-gallery-stage"><img class="c2f-gallery-img" src=""></div>' +
-				'    <button class="rounded-lg border p-2 c2f-gallery-next text-sm font-medium shadow-sm transition-colors border-slate-300 bg-white hover:bg-slate-100" aria-label="Next"><i data-lucide="chevron-right" class="size-5" aria-hidden="true"></i></button>' +
+				'    <button class="c2fc-botao c2fc-botao-icone c2f-gallery-next" aria-label="Next"><i data-lucide="chevron-right" class="size-5" aria-hidden="true"></i></button>' +
 				'  </div>' +
 				'  <div class="c2f-gallery-strip"></div>' +
 				'  <div class="c2f-gallery-actions">' + acoes + '</div>' +
@@ -1007,8 +1007,8 @@ $(document).ready(function () {
 		// Seletor de tamanho de pré-visualização
 		$('.c2f-preview-size').on('click', function () {
 			var size = $(this).attr('data-size');
-			$('.c2f-preview-size').removeClass('active');
-			$(this).addClass('active');
+			$('.c2f-preview-size').removeClass('active').attr('aria-pressed', 'false');
+			$(this).addClass('active').attr('aria-pressed', 'true');
 			$('#files-cont').removeClass('preview-s preview-m preview-l preview-xl').addClass('preview-' + size);
 		});
 		$('#files-cont').addClass('preview-m');

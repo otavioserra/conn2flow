@@ -503,15 +503,16 @@
     display: none !important;
 }
 
+.c2f-search-box .c2fc-campo-entrada {
+    padding-inline: 2.25rem;
+}
+
+.c2f-files-app .c2fc-botao {
+    min-height: 2.125rem;
+}
+
 .c2f-view-btn {
-    display: inline-flex;
-    align-items: center;
     justify-content: center;
-    /* REQ-243: mesma altura dos botões de ação ao lado (texto de 20 px de linha + respiro + borda). */
-    min-height: 34px;
-    border-color: #cbd5e1;
-    background: #fff;
-    color: #475569;
 }
 
 .c2f-view-btn.active {
@@ -522,8 +523,8 @@
 
 .c2f-folder-tools > a,
 .c2f-folder-tools > button,
-.c2f-selection-actions button,
-#c2f-move-bar button {
+.c2f-selection-actions button:not(.hidden),
+#c2f-move-bar button:not(.hidden) {
     display: inline-flex;
     align-items: center;
     gap: 6px;

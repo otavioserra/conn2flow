@@ -79,12 +79,12 @@
     {
         "name": "Distributed Frame Layout",
         "id": "layout-distributed-embed",
-        "version": "1.3",
+        "version": "1.4",
         "checksum": {
-            "html": "ab4c1efd32d6568f3266c81e75884859",
-            "css": "0f4fba0a1ee1643c919b48f4bbec3a82",
+            "html": "4622965f746b92a1da134e4e9f1bebe8",
+            "css": "cf6a97919a6eb6bb3f60777520f32237",
             "css_precompiled": "",
-            "combined": "71c78503ba58ec28213a6dc4a6d5c39d"
+            "combined": "b6d265a4f9745b183ed454993f669136"
         }
     },
     {

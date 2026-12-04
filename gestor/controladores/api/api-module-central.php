@@ -80,7 +80,8 @@ function api_module_central_handle(array $rota) {
 			$conta = modulo_distribuido_conta($payload['app_id']);
 			$catalogo = modulo_distribuido_catalogo_local()['modules'];
 			$dados = ['estado' => $conta['estado'], 'modulos' => $conta['modulos'] ?? $catalogo, 'destino' => $conta['destino'],
-				'grupos' => $conta['grupos'] ?? [], 'modulo' => $slug, 'timestamp' => time(), 'nonce' => bin2hex(random_bytes(16))];
+				'grupos' => $conta['grupos'] ?? [], 'plano' => $conta['plano'] ?? [], 'modulo' => $slug,
+				'timestamp' => time(), 'nonce' => bin2hex(random_bytes(16))];
 			$body = json_encode($dados, JSON_UNESCAPED_SLASHES);
 			api_response_success(['body' => base64_encode($body), 'signature' => modulo_distribuido_assinar($body, $secret)]);
 			break;
@@ -109,6 +110,7 @@ function api_module_central_handle(array $rota) {
 				gestor_incluir_biblioteca('oauth2');
 				gestor_incluir_biblioteca('autenticacao');
 				$permissao = modulo_distribuido_middleware_central($payload['token'] ?? '', $slug);
+				if (modulo_distribuido_conta($payload['app_id'])['estado'] === 'encerrado') $permissao['estado'] = 'sem-permissao';
 				if (($payload['resolver_frame'] ?? false) === true && $permissao['estado'] !== 'permitido') {
 					if (!$permissao['id_usuarios']) api_response_success(['estado' => 'login']);
 					api_response_success(['estado' => 'portal', 'ticket' =>

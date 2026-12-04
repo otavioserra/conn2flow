@@ -99,10 +99,20 @@
     // sem isto os `<i data-lucide>` ficavam invisíveis no modo seletor.
     function iniciarSemCasca() {
         if (!document.body) return;
+        var iframePainel = document.querySelector('[data-distributed-embed="panel"] [data-distributed-icon]');
+        var titulo = iframePainel && iframePainel.querySelector('h1');
+        if (titulo && iframePainel.dataset.distributedIcon && !titulo.querySelector('svg, [data-lucide]')) {
+            var icone = document.createElement('i');
+            icone.setAttribute('data-lucide', iframePainel.dataset.distributedIcon);
+            icone.setAttribute('aria-hidden', 'true');
+            titulo.prepend(icone);
+        }
         if (!desenharIcones()) window.addEventListener('load', desenharIcones);
         var pendente = false;
         new MutationObserver(function (mutations) {
-            if (pendente || !mutations.some(function (m) { return Array.from(m.addedNodes).some(function (n) { return n.nodeType === 1 && n.tagName !== 'svg'; }); })) return;
+            if (pendente || !mutations.some(function (m) { return Array.from(m.addedNodes).some(function (n) {
+                return n.nodeType === 1 && n.localName !== 'svg';
+            }); })) return;
             pendente = true;
             requestAnimationFrame(function () { pendente = false; desenharIcones(); });
         }).observe(document.body, {childList: true, subtree: true});

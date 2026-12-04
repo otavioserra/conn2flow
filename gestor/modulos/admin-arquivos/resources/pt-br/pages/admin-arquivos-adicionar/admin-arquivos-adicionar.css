@@ -105,34 +105,53 @@ input[type="file"] {
     white-space: nowrap;
 }
 
-.c2f-upload-buttons button {
-    margin: 0 2px 4px;
+.c2f-upload-controls {
+    display: grid;
+    gap: .75rem;
+}
+
+.c2f-preview-size.active {
+    border-color: var(--c2fc-acao);
+    background: var(--c2fc-acao-fundo, #f0f9ff);
+    color: var(--c2fc-acao-escuro);
+}
+
+.c2f-dropzone:focus-within {
+    outline: 2px solid var(--c2fc-acao);
+    outline-offset: 2px;
 }
 
 .c2f-progress {
-    height: 16px;
+    display: grid;
+    gap: .375rem;
+}
+
+.c2f-progress-track {
+    height: .625rem;
     overflow: hidden;
     border-radius: 999px;
     background: #e2e8f0;
+    box-shadow: inset 0 0 0 1px #cbd5e1;
 }
 
 .c2f-progress .bar {
     width: 0;
     height: 100%;
-    overflow: hidden;
-    background: #0e7490;
+    border-radius: inherit;
+    background: var(--c2fc-acao, #0369a1);
     transition: width .15s ease;
 }
 
 .c2f-progress .progress {
-    display: block;
-    overflow: hidden;
-    padding-right: 6px;
-    color: #fff;
-    font-size: .7rem;
-    line-height: 16px;
-    text-align: right;
-    white-space: nowrap;
+    color: #334155;
+    font-size: .8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.c2f-progress .progress:empty {
+    display: none;
 }
 
 .c2f-progress-error .bar {
@@ -147,6 +166,13 @@ input[type="file"] {
 @keyframes c2f-upload-progress {
     from { transform: translateX(0); }
     to { transform: translateX(180%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .c2f-progress .bar {
+        animation: none;
+        transition: none;
+    }
 }
 
 /* --- XL: 1 por linha, thumb grande à esquerda, corpo à direita --- */
@@ -166,14 +192,14 @@ input[type="file"] {
 #files-cont.preview-m .c2f-upload-image { width: 100%; height: 160px; }
 #files-cont.preview-m .c2f-upload-details tr:nth-child(1),
 #files-cont.preview-m .c2f-upload-details tr:nth-child(3) { display: none; }
-#files-cont.preview-m .c2f-upload-buttons button { font-size: .85rem; }
+
 
 /* --- S: ~6 por linha, mínimo: thumb + nome + botões (sem tabela de detalhes) --- */
 #files-cont.preview-s .c2f-upload-cel { width: calc(16.66% - 12px); padding: 8px !important; }
 #files-cont.preview-s .c2f-upload-image { width: 100%; height: 100px; }
 #files-cont.preview-s .c2f-upload-details { display: none; }
 #files-cont.preview-s .c2f-upload-name { font-size: .82em; margin: 6px 0 2px; }
-#files-cont.preview-s .c2f-upload-buttons button { font-size: .72rem; padding: .5em .7em; margin: 0 1px 3px; }
+
 
 /* Responsividade */
 @media only screen and (max-width: 991px) {

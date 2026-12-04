@@ -113,6 +113,26 @@ final class ModuloDistribuidoContaReq216Test extends TestCase
         self::assertMatchesRegularExpression("/case 'estado':.*?'grupos' => \\\$conta\['grupos'\] \?\? \[\].*?modulo_distribuido_assinar/s", $fonte);
     }
 
+    public function testPlanoAssinadoEPausaComReconexaoConcorrente(): void
+    {
+        $pdo = $this->pdo();
+        $chamadas = [];
+        $dados = ['estado' => 'ativo', 'plano' => ['pt-br' => ' Conn2Flow Pro ', 'en' => 'Conn2Flow Pro', '../en' => 'inválido']];
+        $conta = modulo_distribuido_conta_local(['forcar' => true, 'pdo' => $pdo, 'transporte' => $this->central($chamadas, $dados)]);
+        self::assertSame(['pt-br' => 'Conn2Flow Pro', 'en' => 'Conn2Flow Pro'], $conta['plano']);
+        self::assertSame('', modulo_distribuido_pausa_local($pdo));
+        self::assertTrue(modulo_distribuido_pausa_gravar(null, $pdo));
+        $anterior = modulo_distribuido_pausa_local($pdo);
+        self::assertNotEmpty($anterior);
+        self::assertTrue(modulo_distribuido_pausa_gravar(null, $pdo));
+        $atual = modulo_distribuido_pausa_local($pdo);
+        self::assertNotSame($anterior, $atual);
+        self::assertFalse(modulo_distribuido_pausa_gravar($anterior, $pdo));
+        self::assertSame($atual, modulo_distribuido_pausa_local($pdo));
+        self::assertTrue(modulo_distribuido_pausa_gravar($atual, $pdo));
+        self::assertSame('', modulo_distribuido_pausa_local($pdo));
+    }
+
     public function testCustomerAsksTheCentralCachesAndKeepsActivatedModules(): void
     {
         $pdo = $this->pdo();
