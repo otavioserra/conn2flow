@@ -79,12 +79,13 @@
     {
         "name": "Layout de Iframe Distribuído",
         "id": "layout-distributed-embed",
-        "version": "1.4",
+        "framework_css": "tailwindcss",
+        "version": "1.6",
         "checksum": {
             "html": "09fa91a31f88efbff7da73cc6ed00578",
-            "css": "cf6a97919a6eb6bb3f60777520f32237",
+            "css": "6f4450418447bc5a006fd9be0ac42db5",
             "css_precompiled": "",
-            "combined": "0afd37a6a352650160ae02adc07bf5c0"
+            "combined": "0255705e733d79107a942ce5065cda80"
         }
     },
     {

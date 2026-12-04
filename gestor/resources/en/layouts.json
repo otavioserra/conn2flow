@@ -79,12 +79,13 @@
     {
         "name": "Distributed Frame Layout",
         "id": "layout-distributed-embed",
-        "version": "1.4",
+        "framework_css": "tailwindcss",
+        "version": "1.6",
         "checksum": {
             "html": "4622965f746b92a1da134e4e9f1bebe8",
-            "css": "cf6a97919a6eb6bb3f60777520f32237",
+            "css": "6f4450418447bc5a006fd9be0ac42db5",
             "css_precompiled": "",
-            "combined": "b6d265a4f9745b183ed454993f669136"
+            "combined": "5c130ed05542394b743425e6c4e532e6"
         }
     },
     {

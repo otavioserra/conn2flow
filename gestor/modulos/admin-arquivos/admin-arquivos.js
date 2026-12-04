@@ -988,21 +988,70 @@ $(document).ready(function () {
 	if ($(fileUploadSelector).length > 0) {
 
 		// Pasta de destino: vem da URL (botão "Adicionar" da listagem) ou, na sua
-		// ausência, da última pasta acessada em cache (localStorage). Sem navegação aqui.
+		// ausência, da última pasta acessada em cache (localStorage).
 		var upDir = cfg.dirExplicito ? (cfg.dirInicial || '') : (localStorage.getItem('adminArquivosDir') || '');
 		var upState = { dir: upDir, total: 0, subTotal: 0, files: [] };
 
-		function atualizarProgresso($container, percentual, rotulo, erro) {
+		// REQ-184 (site): estado da barra — `ativo` (listras animadas), `concluido` (verde) ou `erro` (vermelho).
+		function atualizarProgresso($container, percentual, rotulo, estado) {
 			var $progresso = $container.find('.c2f-progress').first();
 			if (!$progresso.length) return;
 			percentual = Math.max(0, Math.min(100, percentual));
 			$progresso.attr({ role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': percentual });
-			$progresso.toggleClass('c2f-progress-error', !!erro);
+			$progresso.toggleClass('c2f-progress-ativo', estado === 'ativo');
+			$progresso.toggleClass('c2f-progress-concluido', estado === 'concluido');
+			$progresso.toggleClass('c2f-progress-error', estado === 'erro');
 			$progresso.find('.bar').first().css('width', percentual + '%');
 			$progresso.find('.progress').first().text(rotulo || (percentual + '%'));
 		}
 
-		$('#c2f-dest-path').text(upState.dir === '' ? '/' : '/' + upState.dir);
+		// REQ-184 (site): destino em trilha, como na listagem. Cada pasta acima troca o destino aqui
+		// mesmo (sem recarregar, para não perder os arquivos já escolhidos) e o "Voltar" leva à
+		// listagem na pasta de destino. O modo seletor (iframe) é preservado nos dois endereços.
+		var $trilhaDestino = $('#c2f-dest-breadcrumb');
+		function consultaSeletor() {
+			return cfg.paginaIframe ? '&paginaIframe=sim' + (cfg.selecaoMultipla ? '&multiplo=sim' : '') : '';
+		}
+		function urlEnvio(dir) {
+			return gestor.raiz + gestor.moduloId + '/adicionar/?dir=' + encodeURIComponent(dir) + consultaSeletor();
+		}
+		function segmentosDestino(dir) {
+			var escopo = cfg.escopo || '';
+			var itens = [{ nome: '', caminho: escopo, raiz: true }];
+			if (dir === '' || dir === escopo) return itens;
+			var resto = escopo === '' ? dir : dir.substr(escopo.length + 1);
+			var acc = escopo;
+			resto.split('/').forEach(function (seg) {
+				if (seg === '') return;
+				acc = acc === '' ? seg : acc + '/' + seg;
+				itens.push({ nome: seg, caminho: acc });
+			});
+			return itens;
+		}
+		function renderDestino() {
+			if (!cfg.provider) {
+				$('#c2f-back-to-files').attr('href', gestor.raiz + gestor.moduloId + '/?dir=' + encodeURIComponent(upState.dir) + consultaSeletor());
+			}
+			if (!$trilhaDestino.length) return;
+			var itens = segmentosDestino(upState.dir), html = '';
+			for (var i = 0; i < itens.length; i++) {
+				var nome = itens[i].raiz ? t('breadcrumb-root') : itens[i].nome;
+				if (i > 0) html += '<span class="c2f-crumb-sep" aria-hidden="true">/</span>';
+				if (i === itens.length - 1) {
+					html += '<span aria-current="location" id="c2f-dest-path">' + adminArquivosEsc(nome) + '</span>';
+				} else {
+					html += '<a class="c2f-crumb" href="' + adminArquivosEsc(urlEnvio(itens[i].caminho)) + '" data-dir="' + adminArquivosEsc(itens[i].caminho) + '">' + adminArquivosEsc(nome) + '</a>';
+				}
+			}
+			$trilhaDestino.html(html);
+		}
+		$trilhaDestino.on('click', '.c2f-crumb', function (e) {
+			e.preventDefault();
+			upState.dir = $(this).attr('data-dir') || '';
+			if (window.history && history.replaceState) history.replaceState(null, '', urlEnvio(upState.dir));
+			renderDestino();
+		});
+		renderDestino();
 
 		// Seletor de tamanho de pré-visualização
 		$('.c2f-preview-size').on('click', function () {
@@ -1059,9 +1108,12 @@ $(document).ready(function () {
 				fileCel = fileCel.replace('#file-type#', adminArquivosEsc(file.type || tipo));
 
 				var fileObj = $(fileCel).prependTo('#files-cont');
+				// REQ-184 (site): prévia que o navegador não consegue desenhar (conteúdo que não é imagem) mostra o ícone padrão.
+				fileObj.find('.c2f-upload-image').one('error', function () { this.src = iconePadrao.file; });
 
 				fileObj.find('.fileSend').click(function () {
 					fileObj.find('.fileProgress').removeClass('hidden');
+					atualizarProgresso(fileObj.find('.fileProgress'), 0, '', 'ativo');
 					fileObj.find('.fileWait').remove();
 					$('.fileProgressAll').removeClass('hidden');
 					$('.fileWaitAll').addClass('hidden');
@@ -1104,9 +1156,9 @@ $(document).ready(function () {
 			progress: function (e, data) {
 				var progress = parseInt((data.loaded / data.total) * 100, 10);
 				if (progress >= 100) {
-					atualizarProgresso(data.context.find('.fileProgress'), 100, gestor.arquivosProcessando, false);
+					atualizarProgresso(data.context.find('.fileProgress'), 100, gestor.arquivosProcessando, 'ativo');
 				} else {
-					atualizarProgresso(data.context.find('.fileProgress'), progress, '', false);
+					atualizarProgresso(data.context.find('.fileProgress'), progress, '', 'ativo');
 				}
 				progressAll(data.loaded);
 			},
@@ -1117,9 +1169,9 @@ $(document).ready(function () {
 				if (result && result.error) {
 					data.context.find('.fileError').find('.fileErrorBody').html(result.error);
 					data.context.find('.fileError').removeClass('hidden');
-					atualizarProgresso(data.context.find('.fileProgress'), 100, gestor.arquivosErro, true);
+					atualizarProgresso(data.context.find('.fileProgress'), 100, gestor.arquivosErro, 'erro');
 				} else {
-					atualizarProgresso(data.context.find('.fileProgress'), 100, gestor.arquivosConcluido, false);
+					atualizarProgresso(data.context.find('.fileProgress'), 100, gestor.arquivosConcluido, 'concluido');
 					data.context.find('.fileDone').removeClass('hidden');
 
 					if (data.context.find('.fileDone').find('.fileCopyClipboard').length > 0) {
@@ -1167,7 +1219,7 @@ $(document).ready(function () {
 			if (!done) loaded += fileLoaded;
 			var pct = total > 0 ? parseInt((loaded / total) * 100, 10) : 0;
 			if (pct >= 100) pct = 100;
-			atualizarProgresso($('.fileProgressAll'), pct, pct === 100 ? gestor.arquivosConcluido : '', false);
+			atualizarProgresso($('.fileProgressAll'), pct, pct === 100 ? gestor.arquivosConcluido : '', pct === 100 ? 'concluido' : 'ativo');
 		}
 
 		$('.fileSendAll').click(function () { $('.fileSend').trigger('click'); });

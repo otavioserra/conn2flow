@@ -30,8 +30,8 @@
     width: 100%;
     max-width: var(--c2f-panel-max-width, 100%);
     margin-inline: auto;
-    /* Match the administrative shell even when legacy CSS sets the iframe root to 14px. */
-    padding: 24px 16px;
+    /* REQ-184: same gutter as the administrative <main> (px-4 py-6); the iframe root is 16px without Fomantic. */
+    padding: 1.5rem 1rem;
 }
 
 /* Some modules have their own main wrapper. The embed supplies the page gutter. */

@@ -1,5 +1,5 @@
 {
-    "versao": "1.1.13",
+    "versao": "1.1.14",
     "bibliotecas": [
         "interface",
         "html",
@@ -75,7 +75,7 @@
                     "path": "admin-arquivos/adicionar/",
                     "type": "system",
                     "option": "upload",
-                    "version": "1.14",
+                    "version": "1.17",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -94,10 +94,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "86ff7c4f92638362536e0db577cfb419",
-                        "css": "ce0984d3fac411babc1a8072477f7ef8",
+                        "html": "d5c2af14af61f03d72ded18a77140706",
+                        "css": "857d6abd93fb747417434881ebb7e888",
                         "css_precompiled": "",
-                        "combined": "ac3c619886a65a795f22f2c02aeb911f"
+                        "combined": "40d0cfd1683912cc00cc5bbcb604ccf1"
                     },
                     "tailwind_sources_reason": "REQ-236: fontes dinâmicas declaradas pela migração do painel em Tailwind.",
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
@@ -578,7 +578,12 @@
                 },
                 {
                     "id": "destination-hint",
-                    "value": "Os arquivos serão enviados para esta pasta (a pasta atual navegada na lista de arquivos).",
+                    "value": "Os arquivos serão enviados para esta pasta. Clique numa pasta acima no caminho para enviar para ela.",
+                    "type": "string"
+                },
+                {
+                    "id": "back-to-files",
+                    "value": "Voltar para os arquivos",
                     "type": "string"
                 },
                 {
@@ -698,7 +703,7 @@
                     "path": "admin-arquivos/adicionar/",
                     "type": "system",
                     "option": "upload",
-                    "version": "1.14",
+                    "version": "1.17",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -717,10 +722,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "86ff7c4f92638362536e0db577cfb419",
-                        "css": "ce0984d3fac411babc1a8072477f7ef8",
+                        "html": "d5c2af14af61f03d72ded18a77140706",
+                        "css": "857d6abd93fb747417434881ebb7e888",
                         "css_precompiled": "",
-                        "combined": "ac3c619886a65a795f22f2c02aeb911f"
+                        "combined": "40d0cfd1683912cc00cc5bbcb604ccf1"
                     },
                     "tailwind_sources_reason": "REQ-236: fontes dinâmicas declaradas pela migração do painel em Tailwind.",
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
@@ -1201,7 +1206,12 @@
                 },
                 {
                     "id": "destination-hint",
-                    "value": "Files will be uploaded to this folder (the current folder navigated in the file list).",
+                    "value": "Files will be uploaded to this folder. Click a parent folder in the path to upload there instead.",
+                    "type": "string"
+                },
+                {
+                    "id": "back-to-files",
+                    "value": "Back to files",
                     "type": "string"
                 },
                 {
@@ -1272,5 +1282,5 @@
             ]
         }
     },
-    "asset_version": "2d746c5aae7ca9c3"
+    "asset_version": "3698d57752d8048f"
 }

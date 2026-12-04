@@ -1,6 +1,7 @@
 /* BATCH-090: Upload com drag & drop, destino e tamanho de pré-visualização.
    O tamanho selecionado reorganiza o cartão inteiro (thumb, detalhes e botões),
-   espelhando os modos de visualização da listagem. */
+   espelhando os modos de visualização da listagem.
+   REQ-184 (site): ícones Lucide, destino em trilha navegável e barras de envio com estado. */
 
 input[type="file"] {
     opacity: 0;
@@ -12,43 +13,115 @@ input[type="file"] {
     clip-path: inset(50%);
 }
 
-.hidden {
-    display: none;
+/* Blocos que o JS mostra e esconde com `hidden`: o arranjo flex só vale quando visíveis. */
+.fileButtonsAll:not(.hidden) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.fileDone:not(.hidden) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .5rem;
+}
+
+.filesHeader:not(.hidden) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+/* ===== Cabeçalho ===== */
+
+.c2f-upload-header h1 {
+    margin: 0;
+}
+
+/* ===== Destino (trilha de pastas) ===== */
+
+.c2f-dest-label .c2f-breadcrumb a {
+    color: var(--c2fc-acao-escuro, #0369a1);
+    font-weight: 500;
+    text-decoration: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.c2f-dest-label .c2f-breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.c2f-dest-label .c2f-breadcrumb a:focus-visible {
+    outline: 2px solid var(--c2fc-acao, #0284c7);
+    outline-offset: 2px;
+}
+
+.c2f-dest-label .c2f-breadcrumb [aria-current] {
+    color: #0f172a;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.c2f-dest-label .c2f-crumb-sep {
+    color: #94a3b8;
 }
 
 /* ===== Dropzone ===== */
 
 .c2f-dropzone {
-    border: 2px dashed rgba(34, 36, 38, .25);
-    border-radius: 8px;
-    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .75rem;
+    border: 2px dashed #cbd5e1;
+    border-radius: .75rem;
+    background: #f8fafc;
+    padding: 1.5rem;
     text-align: center;
-    transition: background .15s ease, border-color .15s ease;
+    color: #475569;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+
+.c2f-dropzone > svg {
+    color: #94a3b8;
+}
+
+.c2f-dropzone p {
+    margin: 0;
+    font-size: .875rem;
 }
 
 .c2f-dropzone.c2f-drag {
-    border-color: #2185d0;
-    background: rgba(33, 133, 208, .06);
+    border-color: var(--c2fc-acao, #0284c7);
+    background: var(--c2fc-acao-fundo, #f0f9ff);
 }
 
-.c2f-dropzone i {
-    color: rgba(0, 0, 0, .35);
+.c2f-dropzone.c2f-drag > svg {
+    color: var(--c2fc-acao, #0284c7);
 }
 
-.c2f-destination .c2f-dest-label {
-    max-width: 60%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+.c2f-dropzone:focus-within {
+    outline: 2px solid var(--c2fc-acao, #0284c7);
+    outline-offset: 2px;
 }
 
 /* ===== Seletor de tamanho de pré-visualização ===== */
 
 .c2f-preview-size-label {
-    font-size: .7em;
-    color: rgba(0, 0, 0, .5);
-    vertical-align: middle;
-    margin-right: 4px;
+    margin-right: .25rem;
+    color: #64748b;
+    font-size: .875rem;
+    font-weight: 500;
+}
+
+.c2f-preview-size.active {
+    border-color: var(--c2fc-acao);
+    background: var(--c2fc-acao-fundo, #f0f9ff);
+    color: var(--c2fc-acao-escuro);
 }
 
 /* ===== Grade de cartões de upload ===== */
@@ -63,6 +136,7 @@ input[type="file"] {
 
 .c2f-upload-cel {
     box-sizing: border-box;
+    min-width: 0;
     margin: 0 !important;
     display: flex;
     flex-direction: column;
@@ -76,7 +150,7 @@ input[type="file"] {
     display: inline-block;
     margin: 0 auto;
     object-fit: cover;
-    border-radius: 4px;
+    border-radius: 6px;
 }
 
 .c2f-upload-body {
@@ -84,8 +158,9 @@ input[type="file"] {
 }
 
 .c2f-upload-name {
-    font-weight: 600;
     margin: 8px 0 4px;
+    color: #0f172a;
+    font-weight: 600;
     word-break: break-word;
 }
 
@@ -93,6 +168,7 @@ input[type="file"] {
     margin: 0 0 8px !important;
     width: 100%;
     border-collapse: collapse;
+    font-size: .8125rem;
 }
 
 .c2f-upload-details td {
@@ -101,33 +177,44 @@ input[type="file"] {
 }
 
 .c2f-upload-details td:first-child {
-    color: rgba(0, 0, 0, .5);
+    color: #64748b;
     white-space: nowrap;
 }
 
 .c2f-upload-controls {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: .75rem;
 }
 
-.c2f-preview-size.active {
-    border-color: var(--c2fc-acao);
-    background: var(--c2fc-acao-fundo, #f0f9ff);
-    color: var(--c2fc-acao-escuro);
+/* O botão nunca alarga o cartão: em cartões estreitos (tamanhos S e M) o texto quebra dentro dele. */
+.c2f-upload-buttons,
+.c2f-upload-buttons .fileDone {
+    min-width: 0;
+    max-width: 100%;
 }
 
-.c2f-dropzone:focus-within {
-    outline: 2px solid var(--c2fc-acao);
-    outline-offset: 2px;
+.c2f-upload-buttons .c2fc-botao {
+    max-width: 100%;
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
 }
+
+/* ===== Barras de envio =====
+   Rótulo abaixo da trilha (nunca recortado). Uma cor só, a de ação do painel, com listras que
+   correm enquanto o envio está ativo; verde ao concluir, vermelho no erro. A cor por faixa do
+   Fomantic (vermelho ➔ amarelo ➔ verde) fazia o começo de todo envio parecer um erro. */
 
 .c2f-progress {
     display: grid;
     gap: .375rem;
+    min-width: 0;
 }
 
 .c2f-progress-track {
-    height: .625rem;
+    position: relative;
+    height: .75rem;
     overflow: hidden;
     border-radius: 999px;
     background: #e2e8f0;
@@ -138,8 +225,8 @@ input[type="file"] {
     width: 0;
     height: 100%;
     border-radius: inherit;
-    background: var(--c2fc-acao, #0369a1);
-    transition: width .15s ease;
+    background-color: var(--c2fc-acao, #0284c7);
+    transition: width .2s ease, background-color .2s ease;
 }
 
 .c2f-progress .progress {
@@ -154,24 +241,62 @@ input[type="file"] {
     display: none;
 }
 
+.c2f-progress-ativo .bar {
+    background-image: linear-gradient(45deg,
+        rgba(255, 255, 255, .3) 25%, transparent 25%, transparent 50%,
+        rgba(255, 255, 255, .3) 50%, rgba(255, 255, 255, .3) 75%, transparent 75%, transparent);
+    background-size: 1rem 1rem;
+    animation: c2f-upload-listras .8s linear infinite;
+}
+
+.c2f-progress-concluido .bar {
+    background-color: #059669;
+}
+
+.c2f-progress-concluido .progress {
+    color: #047857;
+}
+
 .c2f-progress-error .bar {
-    background: #be123c;
+    background-color: #e11d48;
 }
 
+.c2f-progress-error .progress {
+    color: #be123c;
+}
+
+/* Pronto para enviar: faixa que vai e volta na trilha, com o rótulo legível abaixo. */
 .c2f-progress-indeterminate .bar {
-    width: 36%;
-    animation: c2f-upload-progress 1.4s ease-in-out infinite alternate;
+    width: 40%;
+    background-color: #7dd3fc;
+    animation: c2f-upload-vaivem 1.4s ease-in-out infinite alternate;
 }
 
-@keyframes c2f-upload-progress {
+.c2f-progress-indeterminate .progress {
+    color: #475569;
+    font-weight: 500;
+}
+
+@keyframes c2f-upload-listras {
+    from { background-position: 1rem 0; }
+    to { background-position: 0 0; }
+}
+
+@keyframes c2f-upload-vaivem {
     from { transform: translateX(0); }
-    to { transform: translateX(180%); }
+    to { transform: translateX(150%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .c2f-progress .bar {
-        animation: none;
+        animation: none !important;
         transition: none;
+    }
+
+    .c2f-progress-indeterminate .bar {
+        width: 100%;
+        opacity: .5;
+        transform: none;
     }
 }
 

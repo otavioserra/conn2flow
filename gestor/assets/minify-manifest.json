@@ -155,9 +155,9 @@
         "minificado": 1020
     },
     "gestor/modulos/admin-arquivos/admin-arquivos.js": {
-        "sha1": "70922ce418e231feab74423370831d51c3fe4427",
-        "origem": 51466,
-        "minificado": 30215
+        "sha1": "e6688e238db1efe886db2cf54dad4a4a3989e631",
+        "origem": 55428,
+        "minificado": 31619
     },
     "gestor/modulos/admin-atualizacoes/admin-atualizacoes.js": {
         "sha1": "0fd307ec09cb29affc03d236acc147ef0610677f",

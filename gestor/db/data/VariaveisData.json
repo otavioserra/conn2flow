@@ -5088,7 +5088,16 @@
         "language": "pt-br",
         "modulo": "admin-arquivos",
         "id": "destination-hint",
-        "valor": "Os arquivos serão enviados para esta pasta (a pasta atual navegada na lista de arquivos).",
+        "valor": "Os arquivos serão enviados para esta pasta. Clique numa pasta acima no caminho para enviar para ela.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-arquivos",
+        "id": "back-to-files",
+        "valor": "Voltar para os arquivos",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -6015,7 +6024,16 @@
         "language": "en",
         "modulo": "admin-arquivos",
         "id": "destination-hint",
-        "valor": "Files will be uploaded to this folder (the current folder navigated in the file list).",
+        "valor": "Files will be uploaded to this folder. Click a parent folder in the path to upload there instead.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-arquivos",
+        "id": "back-to-files",
+        "valor": "Back to files",
         "tipo": "string",
         "grupo": null,
         "descricao": null

@@ -16,6 +16,16 @@
 
 ## Tarefas recentes
 
+### Site REQ-184 / BATCH-177 — iframe distribuído em Tailwind e tela de envio (2026-12-04)
+
+- **Layout sem `framework_css` vira `fomantic-ui` no compilador**, e o resolver injeta o Fomantic em página Tailwind (modo `hibrido`). Todo layout Tailwind declara `"framework_css": "tailwindcss"` no `layouts.json`. Guarda: `DistributedEmbedTailwindReq184Test`.
+- **O compilador sobe a versão do recurso sozinho** quando o checksum muda. Bump manual junto vira duplo (1.4 → 1.5 → 1.6); o teste só exige `>=`.
+- **Iframe distribuído no Playwright**: cookie `Partitioned` exige `partitionKey`; o jar do dono não abre o iframe (sessão particionada separada). Use o operador delegado (`auth:cookie --user=<id>`), nunca a conta pessoal do operador.
+- **Comparar com a base sem outra worktree**: `git archive <sha> | tar -x` numa pasta temporária mais junction de `vendor`, depois `comm` das listas de falhas. Mesmas 29+1 falhas no Windows (CRLF do `TailwindRecursosTest`, OpenSSL, `Dashboard*`).
+- **A suíte PHPUnit deixa resíduo** na árvore: `gestor/bibliotecas/y.php`, `gestor/controladores/x.php`, `gestor/gestor.zip`, `gestor/installation/`. Não entram em commit.
+- **Antes de medir transbordo, mova o mouse para (0,0)**: uma dica aberta sob o cursor na borda gera 28px falsos.
+- Achado sem dono: a listagem AJAX delegada (`opcao=listar`) responde 403 ao operador no iframe.
+
 ### REQ-326 / BATCH-335 — IP real e método do login nas sessões (2026-12-03)
 
 - **"IP desconhecido" era o `ip_get()`**: fora de `SERVER_NAME=localhost`, IP privado virava `null`. No Lab, o PHP-FPM recebe `REMOTE_ADDR=172.18.0.3` (o Caddy na rede Docker, direto no nginx do Hestia, sem Apache); 33/33 tokens do Central estavam sem IP.

@@ -1,58 +1,70 @@
-<!-- botao-voltar < -->
-<a class="botaoVoltar" href="#url#">
-    <i data-lucide="info" class="size-4" aria-hidden="true"></i>
-</a><!-- botao-voltar > -->
-<h1 class="text-xl font-semibold text-slate-900">@[[pagina#titulo]]@</h1>
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3 c2f-upload-header">
+    <h1 class="text-xl font-semibold text-slate-900"><i data-lucide="upload" class="size-6" aria-hidden="true"></i>@[[pagina#titulo]]@</h1>
+    <!-- botao-voltar < -->
+    <a class="c2fc-botao botaoVoltar" id="c2f-back-to-files" href="#url#">
+        <i data-lucide="arrow-left" class="size-4" aria-hidden="true"></i> @[[back-to-files]]@
+    </a><!-- botao-voltar > -->
+</div>
 
 <div class="min-w-0 space-y-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm" data-req238-upload-card>
-<h2 class="mt-4 text-lg font-semibold">@[[add-files-options-header]]@</h2>
+<h2 class="text-lg font-semibold text-slate-900">@[[add-files-options-header]]@</h2>
 
 <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
     <div class="lg:col-span-12">
-        <div class="rounded border border-slate-200 p-4 c2f-destination">
-            <div class="mb-2 font-medium">@[[destination-folder]]@</div>
-            <div class="inline-flex items-center gap-2 rounded bg-slate-100 px-3 py-2 c2f-dest-label"><i
-                    class="folder open icon"></i> <span id="c2f-dest-path">/</span></div>
-            <div class="mt-3 rounded bg-sky-50 p-3">@[[destination-hint]]@</div>
+        <div class="rounded-lg border border-slate-200 p-4 c2f-destination">
+            <div class="mb-2 c2fc-campo-rotulo">@[[destination-folder]]@</div>
+            <div class="flex min-w-0 items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 c2f-dest-label">
+                <i data-lucide="folder-open" class="size-4 shrink-0 text-amber-500" aria-hidden="true"></i>
+                <nav class="c2f-breadcrumb flex min-w-0 flex-wrap items-center gap-1.5 text-sm" id="c2f-dest-breadcrumb"
+                    aria-label="@[[destination-folder]]@"><span id="c2f-dest-path">/</span></nav>
+            </div>
+            <div class="mt-3 flex items-start gap-2 rounded-lg bg-sky-50 p-3 text-sm text-sky-900">
+                <i data-lucide="lightbulb" class="mt-0.5 size-4 shrink-0" aria-hidden="true"></i>
+                <span>@[[destination-hint]]@</span>
+            </div>
         </div>
     </div>
 
     <div class="lg:col-span-5">
-        <div class="mb-2 font-medium">@[[add-files-label]]@</div>
+        <div class="mb-2 c2fc-campo-rotulo">@[[add-files-label]]@</div>
         <div id="c2f-dropzone" class="c2f-dropzone">
-            <i data-lucide="info" class="size-4" aria-hidden="true"></i>
+            <i data-lucide="cloud-upload" class="size-10" aria-hidden="true"></i>
             <p>@[[dropzone-hint]]@</p>
             <input id="fileupload" type="file" name="files[]" multiple="">
-            <label for="fileupload"
-                class="c2fc-botao c2fc-botao-primario cursor-pointer">@[[add-button-label]]@</label>
+            <label for="fileupload" class="c2fc-botao c2fc-botao-primario cursor-pointer">
+                <i data-lucide="file-plus" class="size-4" aria-hidden="true"></i> @[[add-button-label]]@
+            </label>
         </div>
     </div>
 
     <div class="lg:col-span-7">
-        <div class="mb-2 font-medium">@[[add-categories-label]]@</div>
-        <div class="mb-3 rounded bg-sky-50 p-3">@[[add-categories-info]]@</div>
+        <div class="mb-2 c2fc-campo-rotulo">@[[add-categories-label]]@</div>
+        <div class="mb-3 flex items-start gap-2 rounded-lg bg-sky-50 p-3 text-sm text-sky-900">
+            <i data-lucide="tags" class="mt-0.5 size-4 shrink-0" aria-hidden="true"></i>
+            <span>@[[add-categories-info]]@</span>
+        </div>
         <span>#select-categories#</span>
     </div>
 
     <div class="lg:col-span-5">
-        <div class="fileButtonsAll flex flex-wrap items-center gap-2 hidden">
+        <div class="fileButtonsAll hidden">
             <div class="w-full c2fc-campo-rotulo">@[[add-buttons-header]]@</div>
-            <button
-                type="button" class="c2fc-botao c2fc-botao-primario fileSendAll">@[[add-file-buton-all-send]]@</button>
-            <button
-                type="button" class="c2fc-botao fileCancelAll">@[[add-file-buton-all-cancel]]@</button>
+            <button type="button" class="c2fc-botao c2fc-botao-primario fileSendAll">
+                <i data-lucide="upload" class="size-4" aria-hidden="true"></i> @[[add-file-buton-all-send]]@</button>
+            <button type="button" class="c2fc-botao fileCancelAll">
+                <i data-lucide="x" class="size-4" aria-hidden="true"></i> @[[add-file-buton-all-cancel]]@</button>
         </div>
     </div>
     <div class="min-w-0 lg:col-span-7" aria-live="polite">
         <div class="fileWaitAll hidden">
-            <div class="mb-2 font-medium">@[[add-status-header]]@</div>
+            <div class="mb-2 c2fc-campo-rotulo">@[[add-status-header]]@</div>
             <div class="c2f-progress c2f-progress-indeterminate">
                 <div class="c2f-progress-track"><div class="bar"></div></div>
                 <div class="progress">@[[add-file-progress-waiting]]@</div>
             </div>
         </div>
         <div class="fileProgressAll hidden">
-            <div class="mb-2 font-medium">@[[add-status-header]]@</div>
+            <div class="mb-2 c2fc-campo-rotulo">@[[add-status-header]]@</div>
             <div class="c2f-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="@[[add-file-progress-all]]@">
                 <div class="c2f-progress-track"><div class="bar"></div></div>
                 <div class="progress"></div>
@@ -61,7 +73,7 @@
     </div>
 </div>
 
-<h2 class="hidden text-lg font-semibold filesHeader">
+<h2 class="hidden text-lg font-semibold text-slate-900 filesHeader">
     @[[add-files-header]]@
     <div class="ml-auto inline-flex items-center gap-1 c2f-preview-sizes">
         <span class="c2f-preview-size-label">@[[preview-size]]@:</span>
@@ -74,7 +86,7 @@
 <div id="files-cont"></div>
 
 <!-- files-cel < -->
-<div class="rounded border border-slate-200 p-3 c2f-upload-cel">
+<div class="rounded-lg border border-slate-200 bg-white p-3 shadow-sm c2f-upload-cel">
     <div class="c2f-upload-thumb">
         <img class="c2f-upload-image" id="#file-img-id#" src="#file-img-src#">
     </div>
@@ -110,21 +122,26 @@
                 </div>
             </div>
             <div class="flex flex-wrap justify-center gap-2 c2f-upload-buttons">
-                <button type="button" class="c2fc-botao c2fc-botao-primario fileSend">@[[add-file-buton-send]]@</button>
-                <button type="button" class="c2fc-botao fileCancel">@[[add-file-buton-cancel]]@</button>
-                <div class="fileDone flex flex-wrap justify-center gap-2 hidden">
+                <button type="button" class="c2fc-botao c2fc-botao-primario fileSend">
+                    <i data-lucide="upload" class="size-4" aria-hidden="true"></i> @[[add-file-buton-send]]@</button>
+                <button type="button" class="c2fc-botao fileCancel">
+                    <i data-lucide="x" class="size-4" aria-hidden="true"></i> @[[add-file-buton-cancel]]@</button>
+                <div class="fileDone hidden">
                     <!-- btn-select < -->
-                    <button
-                        type="button" class="c2fc-botao c2fc-botao-primario fileSelect">@[[add-files-select]]@</button><!-- btn-select > -->
+                    <button type="button" class="c2fc-botao c2fc-botao-primario fileSelect">
+                        <i data-lucide="check" class="size-4" aria-hidden="true"></i> @[[add-files-select]]@</button><!-- btn-select > -->
                     <!-- btn-copy < -->
-                    <button
-                        type="button" class="c2fc-botao c2fc-botao-primario fileCopyClipboard">@[[add-files-copy-clipboard]]@</button><!-- btn-copy > -->
+                    <button type="button" class="c2fc-botao fileCopyClipboard">
+                        <i data-lucide="link" class="size-4" aria-hidden="true"></i> @[[add-files-copy-clipboard]]@</button><!-- btn-copy > -->
                 </div>
             </div>
             <div class="fileError hidden">
-                <div class="rounded border border-rose-300 bg-rose-50 p-3">
-                    <div class="font-semibold"> @[[add-file-progress-error-head]]@ </div>
-                    <p class="fileErrorBody">erro</p>
+                <div class="flex items-start gap-2 rounded-lg border border-rose-300 bg-rose-50 p-3 text-rose-900">
+                    <i data-lucide="circle-alert" class="mt-0.5 size-4 shrink-0" aria-hidden="true"></i>
+                    <div class="min-w-0">
+                        <div class="font-semibold">@[[add-file-progress-error-head]]@</div>
+                        <p class="fileErrorBody">erro</p>
+                    </div>
                 </div>
             </div>
         </div>
