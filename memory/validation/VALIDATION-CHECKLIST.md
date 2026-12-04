@@ -1,5 +1,15 @@
 # Validation Checklist
 
+## BATCH-345 — REQ-336
+
+- [x] CA-1 admin ➔ logout ➔ operador ➔ logout ➔ admin sem login do Central (Distribuído e SnapPhoton, Chromium).
+- [x] CA-2 Desconectar apaga o bundle e pausa todos até a reconexão (PHPUnit).
+- [x] CA-3 AES-256-GCM no banco, sem token em claro, lock por `app_id`.
+- [x] CA-4 PHPUnit Linux 2.261/0 falhas, Vitest 777/777.
+- [x] CA-5 Publicado nos 3 Labs.
+
+[Relatório](../implementation/BATCH-345.md) · [Chromium](req336-lab.json)
+
 ## BATCH-344 — REQ-335
 
 - [x] CA-1. Chromium nos dois clientes confirmou arquivos locais, preview, gravação de produto e imagem na página pública. A rota publicada do formulário é `/products/add/`.

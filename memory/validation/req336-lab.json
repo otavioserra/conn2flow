@@ -1,0 +1,84 @@
+{
+  "request": "REQ-336",
+  "batch": "BATCH-345",
+  "date": "2026-12-04T20:41:14.441Z",
+  "targets": {
+    "conn2flow-site-distribuido-lab": [
+      {
+        "usuario": "admin",
+        "pediuLogin": false,
+        "aindaLogin": false,
+        "framesCentral": [
+          "/_distributed/run/1cba5b619bdcf0dda1d9331964c27d5056f9f2a6a12b7372b6629d7cea127119/products/"
+        ],
+        "logout": "/signout/",
+        "dashboardDepois": "/signin",
+        "status": 200,
+        "erros": []
+      },
+      {
+        "usuario": "operador",
+        "pediuLogin": false,
+        "aindaLogin": false,
+        "framesCentral": [
+          "/_distributed/run/4e8b3e540535756e01db7861643db88f806431b682e1ba3db55855421a7da432/products/"
+        ],
+        "logout": "/signout/",
+        "dashboardDepois": "/signin",
+        "status": 200,
+        "erros": []
+      },
+      {
+        "usuario": "admin",
+        "pediuLogin": false,
+        "aindaLogin": false,
+        "framesCentral": [
+          "/_distributed/run/6f1c1f76f2c051fce1a5fc0982ee17ac3ae1ea7c52bb507ee1b4ac82c24768fa/products/"
+        ],
+        "logout": "/signout/",
+        "dashboardDepois": "/signin",
+        "status": 200,
+        "erros": []
+      }
+    ],
+    "snapphoton-local": [
+      {
+        "usuario": "admin",
+        "pediuLogin": true,
+        "aindaLogin": false,
+        "framesCentral": [
+          "/_distributed/run/7538e49da98e560dd108bc7deecda28d82e8919b54011353e160cd2d7b53001b/products/"
+        ],
+        "logout": "/signout/",
+        "dashboardDepois": "/signin",
+        "status": 200,
+        "erros": []
+      },
+      {
+        "usuario": "operador",
+        "pediuLogin": false,
+        "aindaLogin": false,
+        "framesCentral": [
+          "/_distributed/run/cb26fa92718c6ca9ef3728249d1883df04560f420eb91adc6c5fad5b4cc0c1f9/products/"
+        ],
+        "logout": "/signout/",
+        "dashboardDepois": "/signin",
+        "status": 200,
+        "erros": []
+      },
+      {
+        "usuario": "admin",
+        "pediuLogin": false,
+        "aindaLogin": false,
+        "framesCentral": [
+          "/_distributed/run/3e4b15b0daf560cdeeb065698bb5194693be021b6fe7ce73370a323bb48c66c6/products/"
+        ],
+        "logout": "/signout/",
+        "dashboardDepois": "/signin",
+        "status": 200,
+        "erros": []
+      }
+    ]
+  },
+  "ok": true
+}

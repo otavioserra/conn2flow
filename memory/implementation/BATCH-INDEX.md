@@ -13,6 +13,7 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 
 | Batch | Status | Escopo | Alvo de validação | Observações |
 | --- | --- | --- | --- | --- |
+| BATCH-345 | implemented-pending-review | REQ-336 · conexão distribuída persistente por instalação | [BATCH-345.md](BATCH-345.md) | Bundle cifrado no banco, lock por app_id; 3 Labs e Chromium admin ➔ operador ➔ admin sem novo login. |
 | BATCH-344 | implemented-pending-review | REQ-335 · seletor de arquivos local no iframe distribuído | [BATCH-344.md](BATCH-344.md) | Core nos três Labs, produtos com imagem verificados no Chromium e 14 diretórios residuais retirados no SnapPhoton. |
 | BATCH-343 | homologated | REQ-334 · iframe distribuído, Painel Premium e Arquivos | [BATCH-343.md](BATCH-343.md) | Core e Site publicados nos dois Labs e validados em Chromium e Firefox. |
 | BATCH-338 | implemented-pending-review | Integração da REQ-327 e da REQ-328 e release `gestor-v3.1.1` (REQ-329) | [BATCH-338.md](BATCH-338.md) | Fast-forward em `main` e `3.1`, PHPUnit sem falhas, Vitest 775/775 e [workflow verde](https://github.com/otavioserra/conn2flow/actions/runs/47130244991). |
