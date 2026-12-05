@@ -1,6 +1,7 @@
 # Current Human Request
 
 - **Intakes Ativos / Planejados**:
+  - [req-332.md](req-332.md) (BATCH-341 `implemented-pending-review`, 2026-12-05, Core — Dupla / Autônomo Monitorado, Etapa 3/4 da [DEC-138](../decisions/DECISION-LOG.md)): PHP-WASM com Service Worker, SQLite em OPFS/IndexedDB, atualização via CDN, módulo Contatos sob demanda e ponte remota assinada para `central-module`. [Evidências](../implementation/BATCH-341.md)
   - [req-331.md](req-331.md) (BATCH-340 `implemented-pending-review`, 2026-12-03, Core — Dupla / Autônomo Monitorado, Etapa 2/4 da [DEC-138](../decisions/DECISION-LOG.md)): Modo Demo Efêmero com SQLite por sessão, auto-login, snapshots IndexedDB e barra Demo em PT-BR e EN. [Evidências](../implementation/BATCH-340.md)
   - [req-329.md](req-329.md) (BATCH-338 `implemented-pending-review`, 2026-12-03, Core — Dupla / Autônomo Monitorado). REQ-327 e REQ-328 integradas por fast-forward em `main` e `3.1`. [Release gestor-v3.1.1](https://github.com/otavioserra/conn2flow/releases/tag/gestor-v3.1.1) publicada como Latest. [Evidências](../implementation/BATCH-338.md)
   - [req-328.md](req-328.md) (BATCH-337 `implemented-pending-review`, 2026-12-03, Core — Dupla / Autônomo Monitorado). UI 3.0 nos controles de `/admin-environment/`, com paridade PT-BR e EN. Pipeline completo via SSH nos dois Labs e 48 combinações verificadas no Chromium. [Evidências](../implementation/BATCH-337.md)

@@ -1,5 +1,17 @@
 # Validation Checklist
 
+## BATCH-341 — REQ-332
+
+- [x] CA-1. O PHPUnit inspecionou o bundle real e reprovou `.env`, chave privada, credenciais, dados de usuários da instalação e escopo `central-module`. O Chromium verificou HTML e JSON assinados e a recusa de assinatura alterada.
+- [x] CA-2. Dashboard com auto-login, edição marcada com `user_modified = 1`, navegação e upload PNG rodaram por PHP-WASM sobre servidor estático. A reabertura offline recuperou edição e upload do OPFS. A inicialização e a reabertura offline também passaram com IndexedDB e OPFS indisponível.
+- [x] CA-3. Toolbar compartilhada com reset e exportação nos fluxos WASM e efêmero. A barra WASM passou em PT-BR e EN, com viewport desktop e móvel. Ambos exportaram o snapshot SQLite `C2F-DEMO-SNAPSHOT/1`.
+- [x] CA-4. O Chromium baixou e instalou Contatos via CDN e exibiu o módulo no menu.
+- [x] Distribuição e atualização. CDN e fallback para o host, reabertura sem novo download na mesma versão, atualização preservando edição e mídia e rollback de pacote inválido.
+- [x] CA-5. PHPUnit 2.283/2.283, Vitest 775/775 e E2E Chromium aprovados. Verificação de minificados sem derivados desatualizados. Evidências no BATCH-341 e em CURRENT.
+- [ ] Revisão do Macro-Arquiteto e homologação humana.
+
+[Relatório](../implementation/BATCH-341.md)
+
 ## BATCH-340 — REQ-331
 
 - [x] CA-1. Chromium abriu o Dashboard com Admin Demo, cookie HttpOnly e SQLite isolado.
