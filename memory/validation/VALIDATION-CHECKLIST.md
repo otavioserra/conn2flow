@@ -1,5 +1,17 @@
 # Validation Checklist
 
+## BATCH-342 — REQ-333
+
+- [x] CA-1. Chromium abriu o Demo efêmero sem cadastro e mostrou as duas contagens em PT-BR e EN a 390 px. Em PHP-WASM, o download seletivo continha a página editada e os bytes do PNG. O snapshot de sessão, a reabertura offline, a atualização e o rollback também passaram.
+- [x] CA-2 (SQLite). O Dashboard aceitou o arquivo por POST autenticado, mostrou as contagens e importou uma página pelo escopo seletivo. O Chromium abriu a página publicada e mediu o espaçamento gerado pelo Tailwind. A CLI retornou `css: ok` no SQLite do teste.
+- [x] CA-2 (MariaDB). Migrations reais e comando `c2f demo:import` executados em MariaDB 11.8.8 isolado. A página importada apareceu com autoria do usuário 42.
+- [x] CA-3. PHPUnit verificou tabelas e colunas proibidas, pontuação SQL em identificador, extensão PHP, MIME divergente e caminho inválido. Usuários, tokens e `.env` de teste permaneceram intactos em SQLite e MariaDB.
+- [x] CA-4. Os três hooks nativos dispararam para callbacks de projeto. O teste conferiu manifesto, escopo e recibo da importação.
+- [x] CA-5. PHPUnit 2.293/2.293 e 30.943 asserções, com oito depreciações e sem falhas ou skips. Vitest 775/775. Playwright Chromium passou. Tailwind compilou os dois componentes e a verificação de minificados apontou zero desatualizados.
+- [ ] Revisão do Macro-Arquiteto e homologação humana.
+
+[Relatório](../implementation/BATCH-342.md)
+
 ## BATCH-341 — REQ-332
 
 - [x] CA-1. O PHPUnit inspecionou o bundle real e reprovou `.env`, chave privada, credenciais, dados de usuários da instalação e escopo `central-module`. O Chromium verificou HTML e JSON assinados e a recusa de assinatura alterada.

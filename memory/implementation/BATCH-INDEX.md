@@ -13,6 +13,7 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 
 | Batch | Status | Escopo | Alvo de validação | Observações |
 | --- | --- | --- | --- | --- |
+| BATCH-342 | implemented-pending-review | Exportação e importação seletiva `.c2fdemo` com hooks (REQ-333) | [BATCH-342.md](BATCH-342.md) | Demo efêmero e PHP-WASM, Dashboard e CLI, SQLite e MariaDB de teste. |
 | BATCH-341 | implemented-pending-review | PHP-WASM, OPFS/IndexedDB, CDN e ponte assinada para `central-module` (REQ-332) | [BATCH-341.md](BATCH-341.md) | Coexiste com o modo efêmero e preserva edições e uploads após atualização. |
 | BATCH-340 | implemented-pending-review | Modo Demo efêmero, IndexedDB e barra Demo (REQ-331) | [BATCH-340.md](BATCH-340.md) | Chromium validou auto-login, edição, restauração, reset e barra em PT-BR e EN. |
 | BATCH-338 | implemented-pending-review | Integração da REQ-327 e da REQ-328 e release `gestor-v3.1.1` (REQ-329) | [BATCH-338.md](BATCH-338.md) | Fast-forward em `main` e `3.1`, PHPUnit sem falhas, Vitest 775/775 e [workflow verde](https://github.com/otavioserra/conn2flow/actions/runs/47130244991). |
