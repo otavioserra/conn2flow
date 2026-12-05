@@ -62,8 +62,13 @@
 | BATCH-336 | Parque de domínios e domínio primário | Gestão bilíngue do parque de domínios e resolução do domínio primário no Core. | [source](<BATCH-336.md>) | implemented-pending-review |
 | BATCH-337 | Controles UI 3.0 do admin-environment | Migração dos controles de admin-environment para UI 3.0 em PT-BR e EN. | [source](<BATCH-337.md>) | implemented-pending-review |
 | BATCH-338 | Consolidação do Core e release gestor-v3.1.1 | Integra REQ-327 e REQ-328 por fast-forward e publica a versão 3.1.1 do Gestor. | [source](<BATCH-338.md>) | implemented-pending-review |
+| BATCH-339 | Driver SQLite e semente do Modo Demonstrativo | Entrega o driver PDO SQLite, os polyfills SQL e a semente determinística com Administrador Demo. | [source](<BATCH-339.md>) | implemented-pending-review |
+| BATCH-340 | Modo Demo efêmero, IndexedDB e barra Demo | SQLite descartável por visitante, recuperação pelo IndexedDB e barra Demo PT-BR e EN. | [source](<BATCH-340.md>) | implemented-pending-review |
+| BATCH-341 | Modo Demo PHP-WASM, persistência local e ponte assinada | O Gestor Demo roda no Chromium com SQLite local, atualização via CDN e ponte assinada para o Central. | [source](<BATCH-341.md>) | implemented-pending-review |
+| BATCH-342 | Exportação e importação seletiva de pacotes .c2fdemo | Pacote portável e gratuito do Demo com dois escopos, importação sanitizada e hooks. | [source](<BATCH-342.md>) | implemented-pending-review |
 | BATCH-343 | Paridade do iframe, Painel Premium e UI 3.0 em Arquivos | Refina o iframe e Arquivos, corrige permissões e desconexão e mostra o plano no Painel Premium. | [source](<BATCH-343.md>) | homologated |
 | BATCH-344 | Seletor de arquivos no iframe distribuído | Delega o seletor de arquivos ao cliente e audita resíduos de módulos migrados no SnapPhoton. | [source](<BATCH-344.md>) | implemented-pending-review |
+| BATCH-345 | Conexão distribuída persistente por instalação | Bundle cifrado no banco, imune a logout e troca de usuário local. | [source](<BATCH-345.md>) | implemented-pending-review |
 | RELATORIO-REQ-297 | REQ-297: relatório ao Arquiteto-Chefe | A REQ-297 cresceu para módulo Equipe, perfis por conta, dados por organização e autoria clínica no Photon. | [source](<RELATORIO-REQ-297-ARQUITETO.md>) | ready-for-review |
 
 ## Directories

@@ -215,7 +215,7 @@ function arquivo_estatico_range($header, $tamanho){
  * @param string $file Caminho físico já validado.
  * @param string $ext Extensão requisitada.
  */
-function arquivo_estatico_enviar($file, $ext){
+function arquivo_estatico_enviar($file, $ext, $privado = false){
 	$tamanho = filesize($file);
 	$lastModified = filemtime($file);
 	$etag = arquivo_estatico_etag($tamanho, $lastModified);
@@ -226,11 +226,11 @@ function arquivo_estatico_enviar($file, $ext){
 
 	header('Last-Modified: '.gmdate('D, d M Y H:i:s', $lastModified).' GMT');
 	header('ETag: '.$etag);
-	header('Cache-Control: '.arquivo_estatico_cache_control(isset($_GET) ? $_GET : Array()));
+	header('Cache-Control: '.($privado ? 'private, no-store' : arquivo_estatico_cache_control(isset($_GET) ? $_GET : Array())));
 	header('Content-Type: '.arquivo_estatico_content_type($ext, $file));
 	header('Accept-Ranges: bytes');
 
-	if(($metodo === 'GET' || $metodo === 'HEAD') && arquivo_estatico_nao_modificado(
+	if(!$privado && ($metodo === 'GET' || $metodo === 'HEAD') && arquivo_estatico_nao_modificado(
 		$_SERVER['HTTP_IF_NONE_MATCH'] ?? '',
 		$_SERVER['HTTP_IF_MODIFIED_SINCE'] ?? '',
 		$etag,
@@ -563,12 +563,14 @@ function arquivo_estatico_start(){
 
 		// ===== Arquivos gerenciado pelos usuários via módulo arquivos.
 
+		if($_GESTOR['contents-path'] === '') arquivo_estatico_404();
+		$privado = !empty($_GESTOR['demo-base']);
 		$variantes = arquivo_estatico_caminho_variantes($caminhoTotal);
 
 		foreach($variantes as $variante){
 			$fileResolvido = arquivo_estatico_resolver_autorizado($_GESTOR['contents-path'].$variante, $basesAutorizadas);
 			if($fileResolvido !== false){
-				arquivo_estatico_enviar($fileResolvido, $ext);
+				arquivo_estatico_enviar($fileResolvido, $ext, $privado);
 			}
 		}
 
@@ -593,7 +595,7 @@ function arquivo_estatico_start(){
 
 				$fileResolvido = arquivo_estatico_resolver_autorizado($fisico, $basesAutorizadas);
 				if($fileResolvido !== false){
-					arquivo_estatico_enviar($fileResolvido, $ext);
+					arquivo_estatico_enviar($fileResolvido, $ext, $privado);
 				}
 			}
 		}

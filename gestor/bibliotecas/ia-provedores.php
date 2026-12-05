@@ -314,6 +314,7 @@ function ia_provedor_banco_soltar(){
 	global $_BANCO;
 
 	if(!isset($_BANCO['conexao']) || !function_exists('banco_fechar_conexao')) return;
+	if (($_BANCO['tipo'] ?? '') === 'sqlite') return;
 	try {
 		if($_BANCO['conexao']) @mysqli_close($_BANCO['conexao']);
 	} catch (\Throwable $e) {

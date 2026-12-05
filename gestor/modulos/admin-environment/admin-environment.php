@@ -10,6 +10,7 @@ $_GESTOR['modulo#'.$_GESTOR['modulo-id']] = json_decode(file_get_contents(__DIR_
 // ===== Interfaces Auxiliares
 
 function admin_environment_env_read(){
+    if ((function_exists('demo_ativo') && demo_ativo())) return [];
     global $_GESTOR;
     
     // Usar as variáveis já carregadas pelo config.php via $_ENV
@@ -128,6 +129,7 @@ PATTERN
 
 function admin_environment_env_write(array $data): bool
 {
+    if ((function_exists('demo_ativo') && demo_ativo())) return false;
     global $_GESTOR;
 
     $envPath = $_GESTOR['AUTH_PATH_SERVER'] . '.env';
@@ -1356,6 +1358,18 @@ function admin_environment_ajax_navegador_revogar_todos(){
 
 function admin_environment_start(){
     global $_GESTOR;
+
+    if ((function_exists('demo_ativo') && demo_ativo())) {
+        if ($_GESTOR['ajax'] || !in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+            demo_responder(403);
+        }
+        $notice = gestor_componente(['id' => 'demo-environment-readonly', 'modulo' => 'dashboard']);
+        $_GESTOR['pagina'] = strtr($notice, [
+            '#title#' => htmlspecialchars(gestor_variaveis(['id' => 'demo-environment-title', 'modulo' => 'dashboard']), ENT_QUOTES, 'UTF-8'),
+            '#message#' => htmlspecialchars(gestor_variaveis(['id' => 'demo-environment-readonly', 'modulo' => 'dashboard']), ENT_QUOTES, 'UTF-8'),
+        ]);
+        return;
+    }
 
     gestor_incluir_bibliotecas();
 

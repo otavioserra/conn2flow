@@ -160,7 +160,7 @@ final class HardeningReq107Test extends TestCase
     {
         global $_BANCO;
         $anterior = $_BANCO;
-        $_BANCO = ['tipo' => 'sqlite'];
+        $_BANCO = ['tipo' => 'mysqli', 'conexao' => new stdClass()];
 
         try {
             banco_escape_field("valor' sem conexao");

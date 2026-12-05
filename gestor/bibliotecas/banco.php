@@ -30,6 +30,15 @@ $_GESTOR['biblioteca-banco']							=	Array(
 function banco_escape_field($field){
 	global $_BANCO;
 
+	if (($_BANCO['tipo'] ?? '') === 'sqlite') {
+		$value = (string)$field;
+		if (str_contains($value, "\0")) {
+			throw new InvalidArgumentException('SQLITE_LITERAL_CONTAINS_NUL');
+		}
+		if (!isset($_BANCO['conexao'])) banco_conectar();
+		return substr($_BANCO['conexao']->quote($value), 1, -1);
+	}
+
 	// Verifica se precisa conectar ao banco (apenas quando o driver é mysqli).
 	$connect_db = false;
 	if(!isset($_BANCO['conexao']))$connect_db = true;
@@ -94,6 +103,13 @@ function banco_erro_debug(){
  */
 function banco_conectar(){
 	global $_BANCO;
+
+	if ($_BANCO['tipo'] === 'sqlite') {
+		if (isset($_BANCO['conexao'])) return;
+		require_once __DIR__ . '/banco-sqlite.php';
+		$_BANCO['conexao'] = banco_sqlite_conectar($_BANCO['arquivo'] ?? $_BANCO['nome'] ?? '');
+		return;
+	}
 	
 	// Configura conexão MySQLi
  	if($_BANCO['tipo'] == "mysqli"){
@@ -147,7 +163,7 @@ function banco_fechar_conexao(){
  		$_BANCO['conexao'] = mysqli_close($_BANCO['conexao']) or die("<p><b>ERRO BANCO:</b> Impossível fechar conexão com o banco de dados!</p><p><b>Erro MySQL:</b> ".mysqli_error($_BANCO['conexao']).'</p>'.banco_erro_debug());
 	
 	// Remove a variável de conexão
-	unset($_BANCO['conexao']);
+	unset($_BANCO['conexao'], $_BANCO['sqlite-linhas-afetadas']);
 }
 
 /**
@@ -196,6 +212,24 @@ function banco_query($query){
     if(!isset($_BANCO['conexao']))$connect_db = true;
     if($connect_db)banco_conectar();
 
+    if ($_BANCO['tipo'] === 'sqlite') {
+        try {
+            $stmt = $_BANCO['conexao']->query(banco_sqlite_dialeto($query));
+            $_BANCO['sqlite-linhas-afetadas'] = $stmt->rowCount();
+            if ($stmt->columnCount() === 0) return true;
+            require_once __DIR__ . '/modulo-distribuido.php';
+            $fields = [];
+            for ($i = 0; $i < $stmt->columnCount(); $i++) {
+                $fields[] = $stmt->getColumnMeta($i)['name'];
+            }
+            return new BancoResultadoRemoto($fields, $stmt->fetchAll(PDO::FETCH_NUM));
+        } catch (PDOException | JsonException $e) {
+            $_BANCO['sqlite-linhas-afetadas'] = -1;
+            error_log('SQLITE_QUERY_FAILED: ' . $e->getMessage());
+            return false;
+        }
+    }
+
     // Executa a query com tratamento de exceções
     if($_BANCO['tipo'] == "mysqli"){
         try {
@@ -226,6 +260,8 @@ function banco_linhas_afetadas(){
 	// Módulo distribuído: a escrita roda na instalação remota e o driver local não tem o contador.
 	if(!empty($_BANCO['distribuido-ultima-query'])) return $_BANCO['distribuido-affected-rows'] ?? null;
 	if(!isset($_BANCO['conexao'])) return null;
+
+	if ($_BANCO['tipo'] === 'sqlite') return $_BANCO['sqlite-linhas-afetadas'] ?? null;
 
 	if($_BANCO['tipo'] == "mysqli")
 		return mysqli_affected_rows($_BANCO['conexao']);
@@ -315,6 +351,13 @@ function banco_field_name($result,$num_field){
  */
 function banco_fields_names($table){
 	global $_BANCO;
+
+	if ($_BANCO['tipo'] === 'sqlite') {
+		$result = banco_query('PRAGMA table_info("' . str_replace('"', '""', $table) . '")');
+		$fields = [];
+		while ($row = banco_fetch_assoc($result)) $fields[] = $row['name'];
+		return $fields ?: null;
+	}
 	
 	if($_BANCO['tipo'] == "mysqli"){
 		// Busca um registro para obter os nomes dos campos
@@ -1168,8 +1211,15 @@ function banco_last_id(){
 	if(!empty($_BANCO['distribuido-ultima-query']) && isset($_BANCO['distribuido-insert-id']))
 		return $_BANCO['distribuido-insert-id'];
 
+	if ($_BANCO['tipo'] === 'sqlite' && isset($_BANCO['conexao']))
+		return (int)$_BANCO['conexao']->lastInsertId();
+
 	if($_BANCO['tipo'] == "mysqli")
 		return mysqli_insert_id($_BANCO['conexao']);
+}
+
+function banco_ultimo_id(){
+	return banco_last_id();
 }
 
 /**
@@ -1293,7 +1343,7 @@ function banco_campos_nomes($tabela){
 	// Processa resultados removendo chaves numéricas
 	if($rows){
 		foreach($rows as $row){
-			$campos_params = false;
+			$campos_params = [];
 			foreach($row as $chave => $valor){
 				// Mantém apenas chaves não-numéricas
 				if(!is_numeric($chave)){
@@ -1645,6 +1695,13 @@ function banco_insert_update($params = false){
  */
 function banco_tabelas_lista(){
 	global $_BANCO;
+
+	if ($_BANCO['tipo'] === 'sqlite') {
+		$result = banco_query('SHOW TABLES');
+		$tables = [];
+		while ($row = banco_row($result)) $tables[] = $row[0];
+		return $tables;
+	}
 	
 	if($_BANCO['tipo'] == "mysqli"){
 		$tabelaLista = Array();

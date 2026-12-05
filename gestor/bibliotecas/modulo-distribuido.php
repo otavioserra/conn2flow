@@ -1338,6 +1338,21 @@ function modulo_distribuido_render_estado($estado, $iframe_url = null) {
 	return $estado;
 }
 
+/** Autoriza a consulta de uma saída renderizada do Central pela Demo WASM. */
+function modulo_distribuido_demo_rota(array $route, array $modules): never
+{
+    $slug = $route[1] ?? '';
+    $type = $route[2] ?? 'html';
+    if (!demo_wasm_ativo() || !in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)
+        || count($route) > 3 || !preg_match('/\A[a-z0-9-]+\z/D', $slug)
+        || ($modules[$slug] ?? null) !== C2F_SCOPE_CENTRAL
+        || !in_array($type, ['html', 'json'], true)) demo_responder(404);
+
+    // The worker resolves only declarations from its static deployment configuration.
+    header('X-C2F-Demo-Central: ' . $slug . '/' . $type);
+    demo_responder(204);
+}
+
 /**
  * Orquestração completa do "app" de um módulo distribuído (fachada de alto nível).
  *

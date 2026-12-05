@@ -53,6 +53,7 @@ final class CssRebuildCommand implements CommandInterface
                "  --project=ID  Resolve the gestor path from environment.json (devProjects).\n" .
                "                (alias: --target=ID).\n" .
                "  --gestor=PATH Use this gestor path directly.\n" .
+               "  --env=PATH    Use the named .env with --gestor.\n" .
                "  --tipo=T      Restrict to one table (paginas, layouts, componentes, templates).\n" .
                "  --id=ID       Restrict to a single resource id.\n" .
                "  --limite=N    Stop after N recompilations.\n" .
@@ -68,7 +69,11 @@ final class CssRebuildCommand implements CommandInterface
     {
         $gestorPath = (string)($input->getOption('gestor') ?? '');
         $projectId = (string)($input->getOption('project') ?? $input->getOption('target') ?? '');
-        $envFile = '';
+        $envFile = (string)($input->getOption('env') ?? '');
+        if ($envFile !== '' && ($gestorPath === '' || !is_file($envFile))) {
+            $output->error('--env requires --gestor and an existing .env file.');
+            return 1;
+        }
 
         if ($gestorPath === '' && $projectId !== '') {
             try {

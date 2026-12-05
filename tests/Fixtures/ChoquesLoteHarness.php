@@ -2,37 +2,25 @@
 /**
  * REQ-286 — arnês da biblioteca de choques (superados e decisão em lote), executado num processo à parte.
  *
- * Só a E/S do banco é simulada sobre um SQLite em memória (`SHOW TABLES` e `NOW()` traduzidos); o motor
- * (`instalacao-manifesto.php`) e a biblioteca (`atualizacoes-choques.php`) rodam de verdade sobre uma instalação
+ * O motor (`instalacao-manifesto.php`) e a biblioteca (`atualizacoes-choques.php`) usam SQLite em memória em uma instalação
  * temporária. Imprime um JSON com o resultado de cada passo.
  */
 
 $raiz = dirname(__DIR__, 2) . '/gestor/';
-$pdo = new PDO('sqlite::memory:');
-$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+require $raiz . 'bibliotecas/banco.php';
+$_BANCO = ['tipo' => 'sqlite', 'arquivo' => ':memory:'];
+banco_conectar();
+$pdo = $_BANCO['conexao'];
 $pdo->exec("CREATE TABLE atualizacoes_choques (id_atualizacoes_choques INTEGER PRIMARY KEY AUTOINCREMENT, execucao TEXT, origem TEXT, camada TEXT, versao TEXT,
     caminho TEXT, tipo TEXT DEFAULT 'arquivo', motivo TEXT, camada_dona TEXT, hash_disco TEXT, hash_novo TEXT, copia TEXT, diff TEXT, resolucao TEXT,
     resolvido_em TEXT, resolvido_por TEXT, data_criacao TEXT DEFAULT CURRENT_TIMESTAMP)");
 $pdo->exec('CREATE TABLE paginas (id TEXT, language TEXT, status TEXT)');
-$GLOBALS['pdo'] = $pdo;
-
-final class ChoquesResultado { public array $linhas; public int $pos = 0; public function __construct(array $l) { $this->linhas = $l; } }
-function banco_escape_field($v) { return str_replace("'", "''", (string)$v); }
-function banco_query($sql) {
-    $sql = (string)$sql;
-    if (preg_match("/^SHOW TABLES LIKE '([a-z_]+)'$/", $sql, $m)) $sql = "SELECT name FROM sqlite_master WHERE type='table' AND name='" . $m[1] . "'";
-    if (preg_match('/^SHOW COLUMNS FROM `([a-z_]+)`$/', $sql, $m)) $sql = "SELECT name AS Field FROM pragma_table_info('" . $m[1] . "')";
-    $sql = str_replace('NOW()', 'CURRENT_TIMESTAMP', $sql);
-    try { $st = $GLOBALS['pdo']->query($sql); } catch (Throwable $e) { $GLOBALS['erros'][] = $e->getMessage() . ' | ' . $sql; return false; }
-    return stripos(ltrim($sql), 'SELECT') === 0 ? new ChoquesResultado($st->fetchAll(PDO::FETCH_ASSOC)) : true;
-}
-function banco_fetch_assoc($r) { return $r instanceof ChoquesResultado ? ($r->linhas[$r->pos++] ?? null) : null; }
-function banco_num_rows($r) { return $r instanceof ChoquesResultado ? count($r->linhas) : 0; }
-
 require $raiz . 'bibliotecas/instalacao-manifesto.php';
 require $raiz . 'bibliotecas/atualizacoes-choques.php';
 
 $base = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'c2f-choques-' . uniqid() . DIRECTORY_SEPARATOR;
+$log = $base . 'banco.log';
+ini_set('error_log', $log);
 $escrever = function (string $rel, string $c) use ($base) { @mkdir(dirname($base . $rel), 0777, true); file_put_contents($base . $rel, $c); };
 $escrever('a.php', 'novo');          // editado, disco já igual ao novo → superado
 $escrever('b.php', 'b-servidor');    // editado de verdade → fica
@@ -65,5 +53,5 @@ $out['disco_vendor'] = file_get_contents($base . 'vendor/x.php');
 $out['lote_resto'] = atualizacoes_choques_resolver_lote($base, [], 'manter', 'teste');
 $out['final'] = $pdo->query("SELECT caminho, IFNULL(resolucao,'') AS r FROM atualizacoes_choques ORDER BY id_atualizacoes_choques")->fetchAll(PDO::FETCH_KEY_PAIR);
 $out['pagina_status'] = $pdo->query("SELECT status FROM paginas WHERE id='home'")->fetchColumn();
-$out['erros'] = $GLOBALS['erros'] ?? [];
+$out['erros'] = is_file($log) ? file($log, FILE_IGNORE_NEW_LINES) : [];
 echo json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);

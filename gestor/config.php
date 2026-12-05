@@ -54,7 +54,10 @@ $_GESTOR['AUTH_PATH_SERVER']					=	$_GESTOR['AUTH_PATH'] . $_SERVER['SERVER_NAME
 
 require_once $_GESTOR['ROOT_PATH'] . 'vendor/autoload.php';
 
-if (class_exists(Dotenv\Dotenv::class)) {
+$demoWasm = defined('C2F_DEMO_WASM') && C2F_DEMO_WASM === true;
+if ($demoWasm) {
+    $domainBase = $_GESTOR['AUTH_PATH_SERVER'];
+} elseif (class_exists(Dotenv\Dotenv::class)) {
     $loaded = false;
 
     // candidato principal: pasta do domínio atual
@@ -128,6 +131,12 @@ if (class_exists(Dotenv\Dotenv::class)) {
     exit(1); // Sai com um código de erro para scripts de linha de comando.
 }
 
+if (!$demoWasm && PHP_SAPI !== 'cli' && ($_ENV['DEMO_MODE'] ?? '') === 'wasm') {
+    require_once __DIR__ . '/bibliotecas/demo.php';
+    require_once __DIR__ . '/demo-wasm/host.php';
+    demo_wasm_host($_ENV['DEMO_WASM_PATH'] ?? __DIR__ . '/temp/demo-wasm');
+}
+
 // ===== Popular as configurações globais a partir do .env =====
 
 global $_BANCO, $_CONFIG;
@@ -140,6 +149,9 @@ $_BANCO = [
     'usuario' => $_ENV['DB_USERNAME'] ?? '',
     'senha'   => $_ENV['DB_PASSWORD'] ?? '',
 ];
+if ($_BANCO['tipo'] === 'sqlite') {
+    $_BANCO['arquivo'] = $_BANCO['nome'];
+}
 
 // Linguagem padrão do gestor e listagem de códigos de linguagens.
 require_once __DIR__ . '/bibliotecas/idiomas.php';
@@ -336,6 +348,7 @@ $_CONFIG = [
 
 // O caminho das chaves agora também vem do .env, mas a pasta base é a do ambiente.
 $_GESTOR['openssl-path'] = $_GESTOR['AUTH_PATH_SERVER'] . ($_ENV['OPENSSL_KEYS_SUBDIR'] ?? 'chaves/gestor/');
+if ($demoWasm) $_GESTOR['openssl-path'] = '/demo/keys/';
 
 // ===== Definição do caminho em disco dos plugins.
 
@@ -411,6 +424,8 @@ $_GESTOR['bibliotecas-dados'] = Array(
     'oauth' => Array('oauth.php'),
     'seguranca' => Array('seguranca.php'),
     'modulo-distribuido' => Array('modulo-distribuido.php'),
+    'demo-sqlite' => Array('demo-sqlite.php'),
+    'demo' => Array('demo.php'),
     'cookie-consent' => Array('cookie-consent.php'),
     // req-032: executor e vocabulário das rotinas automáticas, compartilhados entre a engine
     // gestor/cron.php e o módulo administrativo admin-cron.
@@ -446,11 +461,20 @@ foreach($_GESTOR['bibliotecas'] as $_biblioteca){
 
 // O filtro consulta os hooks da instalação. A CLI também carrega o config antes
 // de o banco estar disponível, por exemplo durante instalação e migrações.
-$dominioPrimario = gestor_dominio_primario(PHP_SAPI !== 'cli' || isset($_BANCO['conexao']));
-$_GESTOR['url-full'] = '//' . $dominioPrimario . $_GESTOR['url-raiz'];
-$_GESTOR['url-full-http'] = 'https://' . $dominioPrimario . $_GESTOR['url-raiz'];
+$_CONFIG['demo'] = [
+    'mode' => $_ENV['DEMO_MODE'] ?? '',
+    'seed' => $_ENV['DEMO_SEED_PATH'] ?? ($_GESTOR['ROOT_PATH'].'temp/demo/seed.sqlite'),
+    'storage' => $_ENV['DEMO_STORAGE_PATH'] ?? '',
+    'ttl' => max(1, (int)($_ENV['DEMO_TTL_SECONDS'] ?? 3600)),
+    'action-url' => $_ENV['DEMO_ACTION_URL'] ?? '',
+];
+$dominioPrimario = gestor_dominio_primario(!in_array($_CONFIG['demo']['mode'], ['ephemeral', 'wasm'], true)
+    && (PHP_SAPI !== 'cli' || isset($_BANCO['conexao'])));
+$origem = $demoWasm ? $_SERVER['C2F_DEMO_ORIGIN'] : 'https://' . $dominioPrimario;
+$_GESTOR['url-full'] = substr($origem, strpos($origem, ':') + 1) . $_GESTOR['url-raiz'];
+$_GESTOR['url-full-http'] = $origem . $_GESTOR['url-raiz'];
 // O roteador acrescenta o idioma à base acima. O sitemap escolhe o idioma de cada página.
-$_GESTOR['url-full-http-sem-lang'] = 'https://' . $dominioPrimario . $_GESTOR['url-raiz-sem-lang'];
+$_GESTOR['url-full-http-sem-lang'] = $origem . $_GESTOR['url-raiz-sem-lang'];
 
 // Adicionar o config do projeto caso exista, para adcionar configurações específicas do projeto.
 if(isset($_GESTOR['ROOT_PATH']) && file_exists($_GESTOR['ROOT_PATH'].'config-project.php')){

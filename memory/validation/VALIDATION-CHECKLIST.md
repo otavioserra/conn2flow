@@ -34,6 +34,52 @@
 
 [Relatório](../implementation/BATCH-343.md) · [Resultados Chromium e Firefox](req334-lab.json)
 
+## BATCH-342 — REQ-333
+
+- [x] CA-1. Chromium abriu o Demo efêmero sem cadastro e mostrou as duas contagens em PT-BR e EN a 390 px. Em PHP-WASM, o download seletivo continha a página editada e os bytes do PNG. O snapshot de sessão, a reabertura offline, a atualização e o rollback também passaram.
+- [x] CA-2 (SQLite). O Dashboard aceitou o arquivo por POST autenticado, mostrou as contagens e importou uma página pelo escopo seletivo. O Chromium abriu a página publicada e mediu o espaçamento gerado pelo Tailwind. A CLI retornou `css: ok` no SQLite do teste.
+- [x] CA-2 (MariaDB). Migrations reais e comando `c2f demo:import` executados em MariaDB 11.8.8 isolado. A página importada apareceu com autoria do usuário 42.
+- [x] CA-3. PHPUnit verificou tabelas e colunas proibidas, pontuação SQL em identificador, extensão PHP, MIME divergente e caminho inválido. Usuários, tokens e `.env` de teste permaneceram intactos em SQLite e MariaDB.
+- [x] CA-4. Os três hooks nativos dispararam para callbacks de projeto. O teste conferiu manifesto, escopo e recibo da importação.
+- [x] CA-5. PHPUnit 2.293/2.293 e 30.943 asserções, com oito depreciações e sem falhas ou skips. Vitest 775/775. Playwright Chromium passou. Tailwind compilou os dois componentes e a verificação de minificados apontou zero desatualizados.
+- [ ] Revisão do Macro-Arquiteto e homologação humana.
+
+[Relatório](../implementation/BATCH-342.md)
+
+## BATCH-341 — REQ-332
+
+- [x] CA-1. O PHPUnit inspecionou o bundle real e reprovou `.env`, chave privada, credenciais, dados de usuários da instalação e escopo `central-module`. O Chromium verificou HTML e JSON assinados e a recusa de assinatura alterada.
+- [x] CA-2. Dashboard com auto-login, edição marcada com `user_modified = 1`, navegação e upload PNG rodaram por PHP-WASM sobre servidor estático. A reabertura offline recuperou edição e upload do OPFS. A inicialização e a reabertura offline também passaram com IndexedDB e OPFS indisponível.
+- [x] CA-3. Toolbar compartilhada com reset e exportação nos fluxos WASM e efêmero. A barra WASM passou em PT-BR e EN, com viewport desktop e móvel. Ambos exportaram o snapshot SQLite `C2F-DEMO-SNAPSHOT/1`.
+- [x] CA-4. O Chromium baixou e instalou Contatos via CDN e exibiu o módulo no menu.
+- [x] Distribuição e atualização. CDN e fallback para o host, reabertura sem novo download na mesma versão, atualização preservando edição e mídia e rollback de pacote inválido.
+- [x] CA-5. PHPUnit 2.283/2.283, Vitest 775/775 e E2E Chromium aprovados. Verificação de minificados sem derivados desatualizados. Evidências no BATCH-341 e em CURRENT.
+- [ ] Revisão do Macro-Arquiteto e homologação humana.
+
+[Relatório](../implementation/BATCH-341.md)
+
+## BATCH-340 — REQ-331
+
+- [x] CA-1. Chromium abriu o Dashboard com Admin Demo, cookie HttpOnly e SQLite isolado.
+- [x] CA-2. Edição real da Editbar persistida no IndexedDB, isolada de outro visitante e restaurada após remoção do SQLite. PHPUnit verificou migração pendente, atualização da seed e preservação das edições.
+- [x] CA-3. Barra Demo PT-BR e EN em painel e site, com viewport de 390 px e desktop, offsets compartilhados para elementos fixed/sticky, download e reset. Vitest exercitou a extração limpa de HTML.
+- [x] CA-4. Requisições de upload `.php`, configuração do ambiente e snapshot sem CSRF receberam HTTP 403. PHPUnit verificou o bloqueio de ZIP, o isolamento do `.env`, a simulação SMTP e a coleta.
+- [x] CA-5. `resources:sync`, `css:rebuild` nas duas variantes da Editbar, 78 fontes com minificados vigentes, PHPUnit 2.274/2.274 e Vitest 775/775. Evidências em BATCH-340 e entrada de CURRENT atualizada.
+- [ ] Revisão do Macro-Arquiteto e homologação humana.
+
+[Relatório](../implementation/BATCH-340.md)
+
+## BATCH-339 — REQ-330
+
+- [x] CA-1. CRUD, cursor, escape e introspecção validados com PDO SQLite. O caminho `mysqli` passou pelas migrations e pela suíte com MariaDB isolado.
+- [x] CA-2. Polyfills testados com os exemplos da RFC 7396, aspas simples, Unicode, números exatos, `NULL` SQL e chaves nulas em JSON.
+- [x] CA-3. Seed e manifesto reproduzíveis. 114 migrations e 5.277 registros dos 20 arquivos do Core conferidos. Admin ativo, perfil e widgets do idioma selecionado.
+- [x] CA-4. Página pública e Dashboard com menu administrativo renderizados pelo Core usando a seed SQLite. Emissão de sessão recusada sem `DEMO_MODE`.
+- [x] CA-5. PHPUnit 2.269 testes e 26.411 asserções, sem falhas, erros ou skips. Vitest 775/775. Evidências no lote e entrada de `CURRENT.md` atualizada.
+- [ ] Revisão do Macro-Arquiteto e homologação humana.
+
+[Relatório](../implementation/BATCH-339.md)
+
 ## BATCH-338 — REQ-329
 
 - [x] CA-1. `main` e `3.1` avançadas por fast-forward com REQ-327 e REQ-328. A ponta da branch da REQ-306 está fora do histórico da tag.

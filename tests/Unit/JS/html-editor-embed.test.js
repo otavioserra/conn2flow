@@ -379,6 +379,14 @@ describe('html-editor.js — embeds e motores de PDF (BATCH-096)', () => {
     const toolbar = document.createElement('iframe');
     toolbar.id = 'c2f-site-toolbar';
     conteudo.appendChild(toolbar);
+    const demo = document.createElement('iframe');
+    demo.id = 'c2f-demo-toolbar';
+    demo.dataset.generation = 'runtime-only';
+    conteudo.appendChild(demo);
+    const pacote = document.createElement('dialog');
+    pacote.id = 'c2f-demo-package';
+    pacote.innerHTML = '<button type="button">Demo export</button>';
+    conteudo.appendChild(pacote);
     const preview = document.createElement('div');
     preview.id = 'c2f-device-preview';
     preview.innerHTML = '<iframe src="/preview/"></iframe>';
@@ -388,9 +396,15 @@ describe('html-editor.js — embeds e motores de PDF (BATCH-096)', () => {
     expect(ed.contentRoot.querySelectorAll('.conn2flow-embed-wrapper').length).toBe(0);
     expect(ed.isEditorOwned(toolbar)).toBe(true);
     expect(ed.resolveEditable(toolbar)).toBeNull();
+    expect(ed.isEditorOwned(demo)).toBe(true);
+    expect(ed.resolveEditable(demo)).toBeNull();
+    expect(ed.isEditorOwned(pacote.querySelector('button'))).toBe(true);
 
     const clean = ed.getCleanHtml();
     expect(clean).not.toContain('c2f-site-toolbar');
+    expect(clean).not.toContain('c2f-demo-toolbar');
+    expect(clean).not.toContain('c2f-demo-package');
+    expect(clean).not.toContain('runtime-only');
     expect(clean).not.toContain('c2f-device-preview');
   });
 

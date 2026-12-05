@@ -888,6 +888,7 @@ function dashboard_cards(){
 	
 	if($modulos)
 	foreach($modulos as $modulo){
+		if((function_exists('demo_ativo') && demo_ativo()) && !demo_modulo_permitido($modulo['id'], $modulo['plugin'] ?? null)) continue;
 		$modulo_perfil = false;
 		
 		if($usuarios_perfis_modulos)
@@ -1167,6 +1168,7 @@ function dashboard_3d(){
 	
 	if($modulos){
 		foreach($modulos as $modulo){
+			if((function_exists('demo_ativo') && demo_ativo()) && !demo_modulo_permitido($modulo['id'], $modulo['plugin'] ?? null)) continue;
 			// Verificar permissão
 			$modulo_perfil = false;
 			if($usuarios_perfis_modulos){
@@ -1493,6 +1495,7 @@ function dashboard_menu(){
         
 		if($modulos)
 		foreach($modulos as $modulo){
+			if((function_exists('demo_ativo') && demo_ativo()) && !demo_modulo_permitido($modulo['id'], $modulo['plugin'] ?? null)) continue;
 			if($mg['id'] == $modulo['modulo_grupo_id']){
 				$modulo_perfil = false;
 				
@@ -2962,6 +2965,16 @@ function dashboard_pagina_inicial(){
 
 	// ===== Cards do Dashboard com drag-and-drop
 	
+	if (!demo_ativo() && dashboard_widgets_perfil_atual() === 'administradores') {
+		require_once __DIR__ . '/../../bibliotecas/demo-pacote.php';
+		$dialogo = demo_pacote_dialogo('import', $_GESTOR['url-raiz'].'dashboard/');
+		$rotulo = htmlspecialchars(gestor_variaveis(['id' => 'demo-import', 'modulo' => 'dashboard']), ENT_QUOTES, 'UTF-8');
+		if ($dialogo !== '') {
+			$botao = '<button type="button" class="c2fc-botao c2fc-botao-pequeno" data-package-open>' . $rotulo . '</button>';
+			$_GESTOR['pagina'] = str_replace('<!-- dashboard-cards -->', $botao . $dialogo . '<!-- dashboard-cards -->', $_GESTOR['pagina']);
+		}
+	}
+
 	dashboard_cards();
 	
 	// ===== Verificar atualizações disponíveis
@@ -3780,6 +3793,8 @@ function dashboard_start(){
 		}
 
 		switch($_GESTOR['ajax-opcao']){
+			case 'demo-package-preview': dashboard_ajax_demo_pacote(false); break;
+			case 'demo-package-import': dashboard_ajax_demo_pacote(true); break;
 			// req-226: Persistência de preferências do usuário e painel operacional de widgets
 			case 'salvar-preferencias': dashboard_ajax_preferencia_salvar(); break;
 			case 'widgets-catalogo': dashboard_ajax_widgets_catalogo(); break;
@@ -3839,6 +3854,37 @@ function dashboard_start(){
 		}
 
 		interface_finalizar();
+	}
+}
+
+function dashboard_ajax_demo_pacote(bool $importar): void
+{
+	global $_GESTOR, $_BANCO;
+	$erro = ['status' => 'error', 'message' => gestor_variaveis(['id' => 'demo-package-error', 'modulo' => 'dashboard'])];
+	$_GESTOR['ajax-json'] = $erro;
+	if (demo_ativo() || dashboard_widgets_perfil_atual() !== 'administradores'
+		|| ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') return;
+	if (!gestor_csrf_validar(seguranca_csrf_token_requisicao())) return;
+	require_once __DIR__ . '/../../bibliotecas/demo-pacote.php';
+	$arquivo = $_FILES['package'] ?? [];
+	if (($arquivo['error'] ?? null) !== UPLOAD_ERR_OK || !is_string($arquivo['tmp_name'] ?? null)
+		|| !is_uploaded_file($arquivo['tmp_name'])) return;
+	try {
+		$bytes = file_get_contents($arquivo['tmp_name'], false, null, 0, DemoPacote::MAX_ARQUIVO + 1);
+		if ($bytes === false) return;
+		$resultado = $importar
+			? DemoPacote::importar($_BANCO['conexao'], $_GESTOR['contents-path'], $bytes,
+				(string)($_POST['scope'] ?? ''), (int)$_GESTOR['usuario-id'])
+			: DemoPacote::previa(DemoPacote::ler($bytes));
+		if ($importar) {
+			$resultado['css'] = !demo_pacote_recompilar($resultado['css'], rtrim($_GESTOR['ROOT_PATH'], '/\\'),
+				$_GESTOR['AUTH_PATH_SERVER'] . '/.env');
+		}
+		$_GESTOR['ajax-json'] = ['status' => 'success', 'data' => $resultado];
+	} catch (UnexpectedValueException | LengthException | JsonException) {
+		// The response excludes untrusted package data.
+	} catch (Throwable $e) {
+		error_log('Conn2Flow demo import: ' . get_class($e));
 	}
 }
 

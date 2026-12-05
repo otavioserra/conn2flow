@@ -1,4 +1,5 @@
 {
+    "scope": "distributed-module",
     "versao": "1.1.0",
     "bibliotecas": [
         "html"
@@ -209,5 +210,5 @@
             ]
         }
     },
-    "asset_version": "c57eb38bd9a0d5f6"
+    "asset_version": "aab928f0bdc210bf"
 }

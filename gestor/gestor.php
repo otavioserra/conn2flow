@@ -400,6 +400,7 @@ function gestor_pagina_menu($params = false){
 
 	if($modulos)
 	foreach($modulos as $modulo){
+		if(demo_ativo() && !demo_modulo_permitido($modulo['id'], $modulo['plugin'] ?? null)) continue;
 		// ===== Se o módulo tiver permissão de acesso incluir
 		$modulo_perfil = false;
 
@@ -1356,6 +1357,8 @@ function gestor_dashboard_toolbar_ativo(){
 		$ativo = false;
 	} else if(isset($_GESTOR['layout#id']) && $_GESTOR['layout#id'] == 'layout-administrativo-do-gestor'){
 		$ativo = false;
+	} else if(demo_ativo() && str_starts_with((string)($_GESTOR['layout#id'] ?? ''), 'layout-administrativo')){
+		$ativo = false;
 	} else if(isset($_GESTOR['paginaIframe']) && $_GESTOR['paginaIframe']){
 		$ativo = false;
 	} else if(isset($_REQUEST['c2f-device-preview'])){
@@ -1671,6 +1674,7 @@ function gestor_permissao_token(){
 function gestor_permissao_token_processar(){
 	global $_GESTOR;
 	global $_CONFIG;
+	global $_BANCO;
 
 	// ===== Verifica se cookie no navegador está ativo.
 
@@ -1730,12 +1734,16 @@ function gestor_permissao_token_processar(){
 			
 			if(!existe(gestor_sessao_variavel('usuario-tokens-limpeza'))){
 				// ===== Deletar todos os tokens de sessão (expiration == 0) quando as datas de criação mais o tempo de limpeza dos mesmos forem menor que o tempo agora.
+				$garbageTime = $_CONFIG['session-garbagetime'];
+				$limiteSessao = ($_BANCO['tipo'] ?? '') === 'sqlite'
+					? "datetime(data_criacao, '$garbageTime seconds')"
+					: "TIMESTAMPADD(SECOND,$garbageTime,data_criacao)";
 				
 				banco_delete
 				(
 					"usuarios_tokens",
 					"WHERE expiration=0"
-					." AND TIMESTAMPADD(SECOND,".$_CONFIG['session-garbagetime'].",data_criacao) < NOW()"
+					." AND ".$limiteSessao." < NOW()"
 				);
 				
 				// ===== Deletar todos os tokens persistentes (expiration != 0) quando o tempo de expiração mais o tempo de vida dos tokens forem menor que o tempo agora.
@@ -3033,6 +3041,12 @@ function gestor_roteador(){
 	
 	if(isset($_GESTOR['caminho']) && isset($_GESTOR['caminho'][0]))
 	switch($_GESTOR['caminho'][0]){
+		case 'demo-central':
+			if(demo_wasm_ativo()) {
+				modulo_distribuido_demo_rota($_GESTOR['caminho'],
+					json_decode($_ENV['C2F_DEMO_CENTRAL_MODULES'] ?? '{}', true, 512, JSON_THROW_ON_ERROR));
+			}
+		break;
 		case '_gestor-cookie-verify':
 			// ===== Verifica se é retorno de redirecionamento veio junto com o cookie. Se sim redirecionar usuário para a URL com queryString. Senão redireciona automaticamente para página informando a obrigatoriedade do uso de cookies para funcionar a página com permissão.
 
@@ -3236,6 +3250,9 @@ function gestor_roteador(){
 	// ===== Verificar se a página existe. Se sim, montar a página, executar módulo se houver e imprimir. Senão gerar erro 404 ou redirecionar para página 404.
 
 	if(isset($paginas)){
+		if(demo_ativo() && !demo_modulo_permitido((string)($paginas[0]['modulo'] ?? ''), $paginas[0]['plugin'] ?? null)){
+			demo_responder(403);
+		}
 		// ===== Definir o módulo alvo da página.
 		// A pagina 404 existente deve renderizar seu conteudo sem transformar o erro em HTTP 200.
 		$pagina_status_http = gestor_roteador_pagina_status_http($caminho);
@@ -3681,6 +3698,7 @@ function gestor_roteador(){
 			//       Antes de gestor_pagina_extra_head_e_javascript() para o JS auxiliar ser incluído.
 
 			gestor_dashboard_toolbar(Array('caminho' => $caminho));
+			if(demo_ativo()) demo_toolbar();
 
 			// ===== Motor de exibição PDF.js (req-096): assets incluídos só se a página usa o leitor.
 
@@ -3832,6 +3850,15 @@ function gestor_config(){
 		);
 	}
 
+	if(demo_ativo()){
+		try {
+			demo_preparar_requisicao((bool)$_GESTOR['arquivo-estatico']);
+		} catch(Throwable $error) {
+			error_log('Conn2Flow Demo bootstrap: '.$error->getMessage());
+			demo_responder(503);
+		}
+	}
+
 	if($_GESTOR['arquivo-estatico']){
 		require_once($_GESTOR['controladores-path'].'arquivo-estatico/arquivo-estatico.php');
 		exit;
@@ -3845,6 +3872,13 @@ function gestor_config(){
 			require_once($_GESTOR['controladores-path'].'plataforma-gateways/plataforma-gateways.php'); exit;
 		break;
 		case '_api':
+			if(($_GESTOR['caminho'][1] ?? '') === 'demo'){
+				if(!demo_ativo()) demo_responder(404);
+				gestor_incluir_biblioteca('seguranca');
+				gestor_sessao_iniciar();
+				require_once __DIR__.'/bibliotecas/demo-snapshot.php';
+				demo_api($_GESTOR['caminho']);
+			}
 			require_once($_GESTOR['controladores-path'].'api/api.php'); exit;
 		break;
 	}
@@ -3941,17 +3975,19 @@ function gestor_csrf_resposta_invalida(){
 
 function gestor_start(){
 	gestor_cabecalhos_seguranca();
+	require_once __DIR__.'/bibliotecas/demo.php';
 	gestor_incluir_biblioteca('modulo-distribuido');
 	gestor_config();
-	modulo_distribuido_cookie_contexto();
+	if(!demo_ativo()) modulo_distribuido_cookie_contexto();
 	gestor_sessao_iniciar();
 	gestor_incluir_biblioteca('modulo-distribuido');
 	gestor_incluir_biblioteca('seguranca');
-	modulo_distribuido_central_rota();
+	if(demo_ativo()) demo_autenticar();
+	else modulo_distribuido_central_rota();
 	if(!seguranca_csrf_requisicao_validar()){
 		gestor_csrf_resposta_invalida();
 	}
-	modulo_distribuido_proxy_rota();
+	if(!demo_ativo()) modulo_distribuido_proxy_rota();
 	gestor_roteador();
 }
 

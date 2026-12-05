@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.32",
+    "versao": "1.0.35",
     "core_modules": [
         "admin-arquivos",
         "admin-atualizacoes",
@@ -286,6 +286,40 @@
                     }
                 },
                 {
+                    "name": "Barra do Modo Demonstração",
+                    "id": "demo-toolbar",
+                    "version": "1.2",
+                    "checksum": {
+                        "html": "e70c266082051bf479bfa0b0904bccc3",
+                        "css": "1cea69714f709c896143adb953bd5614",
+                        "css_precompiled": "",
+                        "combined": "06dd0acead41d58d57db116116bd5837"
+                    }
+                },
+                {
+                    "name": "Pacote da demonstração",
+                    "id": "demo-package",
+                    "version": "1.3",
+                    "framework_css": "tailwindcss",
+                    "checksum": {
+                        "html": "8aabe98cfce55aaa8e91ec4e096a7222",
+                        "css": "40a2462c96cc0f0739147a369fb04abf",
+                        "css_precompiled": "",
+                        "combined": "adc486d4cd06b2558648cd69da25b210"
+                    }
+                },
+                {
+                    "name": "Configuração de Ambiente",
+                    "id": "demo-environment-readonly",
+                    "version": "1.2",
+                    "checksum": {
+                        "html": "3482607e2b0526298842e8709413ad9f",
+                        "css": "",
+                        "css_precompiled": "",
+                        "combined": "3482607e2b0526298842e8709413ad9f"
+                    }
+                },
+                {
                     "name": "Menu da Toolbar do Site",
                     "id": "dashboard-site-toolbar-menu",
                     "framework_css": "tailwindcss",
@@ -370,6 +404,151 @@
                 {
                     "id": "logout-grup",
                     "value": "Sair",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-label",
+                    "value": "Modo Demonstração",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-view-site",
+                    "value": "Ver Site",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-dashboard",
+                    "value": "Painel",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-reset",
+                    "value": "Resetar Demo",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-export",
+                    "value": "Exportar .c2fdemo",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-import",
+                    "value": "Importar .c2fdemo",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-close",
+                    "value": "Fechar",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-file",
+                    "value": "Arquivo .c2fdemo",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-full",
+                    "value": "Com dados do Demo",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-full-text",
+                    "value": "Inclui exemplos e suas criações e edições.",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-user",
+                    "value": "Somente meus dados",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-user-text",
+                    "value": "Inclui apenas o que você criou ou editou.",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-user-scope",
+                    "value": "Este pacote contém somente suas criações e edições.",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-choose",
+                    "value": "Usar este escopo",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-pages",
+                    "value": "páginas e recursos visuais",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-modules",
+                    "value": "módulos",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-records",
+                    "value": "cadastros de formulários",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-media",
+                    "value": "arquivos",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-loading",
+                    "value": "Processando pacote…",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-error",
+                    "value": "Não foi possível processar este pacote.",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-done",
+                    "value": "Pacote processado.",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-css",
+                    "value": "Pacote importado. Execute c2f css:rebuild para gerar o Tailwind.",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-action",
+                    "value": "Mais informações",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-saved",
+                    "value": "Salvo neste navegador",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-saving",
+                    "value": "Salvando…",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-error",
+                    "value": "Falha ao sincronizar o salvamento",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-confirm",
+                    "value": "Resetar a demonstração e apagar o backup deste navegador?",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-environment-title",
+                    "value": "Configuração de Ambiente",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-environment-readonly",
+                    "value": "A configuração do ambiente fica protegida no Modo Demonstração.",
                     "type": "string"
                 },
                 {
@@ -1559,6 +1738,40 @@
                     }
                 },
                 {
+                    "name": "Demo toolbar",
+                    "id": "demo-toolbar",
+                    "version": "1.2",
+                    "checksum": {
+                        "html": "e70c266082051bf479bfa0b0904bccc3",
+                        "css": "1cea69714f709c896143adb953bd5614",
+                        "css_precompiled": "",
+                        "combined": "06dd0acead41d58d57db116116bd5837"
+                    }
+                },
+                {
+                    "name": "Demo package",
+                    "id": "demo-package",
+                    "version": "1.3",
+                    "framework_css": "tailwindcss",
+                    "checksum": {
+                        "html": "8aabe98cfce55aaa8e91ec4e096a7222",
+                        "css": "40a2462c96cc0f0739147a369fb04abf",
+                        "css_precompiled": "",
+                        "combined": "adc486d4cd06b2558648cd69da25b210"
+                    }
+                },
+                {
+                    "name": "Environment Settings",
+                    "id": "demo-environment-readonly",
+                    "version": "1.2",
+                    "checksum": {
+                        "html": "3482607e2b0526298842e8709413ad9f",
+                        "css": "",
+                        "css_precompiled": "",
+                        "combined": "3482607e2b0526298842e8709413ad9f"
+                    }
+                },
+                {
                     "name": "Site Toolbar Menu",
                     "id": "dashboard-site-toolbar-menu",
                     "framework_css": "tailwindcss",
@@ -1643,6 +1856,151 @@
                 {
                     "id": "logout-grup",
                     "value": "Logout",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-label",
+                    "value": "Demo Mode",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-view-site",
+                    "value": "View Site",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-dashboard",
+                    "value": "Dashboard",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-reset",
+                    "value": "Reset Demo",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-export",
+                    "value": "Export .c2fdemo",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-import",
+                    "value": "Import .c2fdemo",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-close",
+                    "value": "Close",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-file",
+                    "value": ".c2fdemo file",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-full",
+                    "value": "With demo data",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-full-text",
+                    "value": "Includes examples and everything you created or edited.",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-user",
+                    "value": "Only my data",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-user-text",
+                    "value": "Includes only what you created or edited.",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-user-scope",
+                    "value": "This package contains only your creations and edits.",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-choose",
+                    "value": "Use this scope",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-pages",
+                    "value": "pages and visual resources",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-modules",
+                    "value": "modules",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-records",
+                    "value": "form definitions",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-media",
+                    "value": "files",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-loading",
+                    "value": "Processing package…",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-error",
+                    "value": "Unable to process this package.",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-done",
+                    "value": "Package processed.",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-package-css",
+                    "value": "Package imported. Run c2f css:rebuild to generate Tailwind CSS.",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-action",
+                    "value": "Learn more",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-saved",
+                    "value": "Saved in this browser",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-saving",
+                    "value": "Saving…",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-error",
+                    "value": "Could not sync the backup",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-confirm",
+                    "value": "Reset the demo and clear this browser’s backup?",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-environment-title",
+                    "value": "Environment Settings",
+                    "type": "string"
+                },
+                {
+                    "id": "demo-environment-readonly",
+                    "value": "Environment settings are protected in Demo Mode.",
                     "type": "string"
                 },
                 {
@@ -2598,5 +2956,5 @@
             ]
         }
     },
-    "asset_version": "7b4ffbf47d499bfd"
+    "asset_version": "e1ffe751f45c6166"
 }

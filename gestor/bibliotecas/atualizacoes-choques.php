@@ -173,7 +173,6 @@ function atualizacoes_choques_resolver(string $base, int $id, string $acao, ?str
     $e = function ($v) { return banco_escape_field((string)$v); };
     banco_query("UPDATE atualizacoes_choques SET resolucao='" . $e($acao) . "', resolvido_em=NOW(), resolvido_por='" . $e(substr($quem, 0, 150)) . "'"
         . " WHERE resolucao IS NULL AND caminho='" . $e($c['caminho']) . "' AND camada='" . $e($c['camada']) . "'");
-    global $_BANCO;
-    $n = !empty($_BANCO['conexao']) ? (int)mysqli_affected_rows($_BANCO['conexao']) : 1;
+    $n = banco_linhas_afetadas() ?? 1;
     return ['ok' => true, 'erro' => '', 'acao' => $acao, 'resolvidos' => max(1, $n)];
 }

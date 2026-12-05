@@ -21,6 +21,7 @@
 	'use strict';
 
 	var TOOLBAR_ID = 'c2f-site-toolbar';
+	var DEMO_TOOLBAR_ID = 'c2f-demo-toolbar';
 	var CONTENT_ID = 'c2f-page-content';
 	var LAYOUT_ROOT_ID = 'c2f-layout-root';
 
@@ -57,7 +58,7 @@
 	var offsetObserver;
 	var measuringOffset = false;
 	var offsetProperty = '--c2f-toolbar-offset';
-	var editorUi = '#c2f-site-toolbar, [id^="c2f-he-"], [id^="html-editor-"], ' +
+	var editorUi = '#c2f-site-toolbar, #c2f-demo-toolbar, [id^="c2f-he-"], [id^="html-editor-"], ' +
 		'[id^="c2f-toolbar-"], :not(body):is([class^="c2f-toolbar-"], [class*=" c2f-toolbar-"]), ' +
 		'[class^="c2f-he-"], [class*=" c2f-he-"], #c2f-device-preview, #c2f-save-loader, ' +
 		'#c2f-add-panel, #c2f-backup-panel, #c2f-view-options-panel, #c2f-page-config-panel, ' +
@@ -118,8 +119,11 @@
 	function refreshPageOffset() {
 		if (!offsetSheet || measuringOffset) { return; }
 		var body = document.body;
-		var measure = pageOffset > 0 && document.getElementById(TOOLBAR_ID);
-		var toolbarActive = measure && body.classList.contains('c2f-toolbar-ativa');
+		var editbar = document.getElementById(TOOLBAR_ID);
+		var demoBar = document.getElementById(DEMO_TOOLBAR_ID);
+		var demoOffset = demoBar ? Math.ceil(demoBar.getBoundingClientRect().height) : 0;
+		var total = (editbar ? pageOffset || 0 : 0) + demoOffset;
+		var toolbarActive = total > 0 && body.classList.contains('c2f-toolbar-ativa');
 		if (toolbarActive && offsetObserver) { handleOffsetMutations(offsetObserver.takeRecords()); }
 		measuringOffset = true;
 		// Leia os estilos do projeto com as regras temporárias desativadas. Isso também resolve
@@ -127,7 +131,7 @@
 		offsetSheet.disabled = true;
 		try {
 			while (offsetSheet.cssRules.length) { offsetSheet.deleteRule(offsetSheet.cssRules.length - 1); }
-			if (!measure) { return; }
+			if (!total) { return; }
 			// CSS legado pode já ter somado a altura da barra ao top dos elementos.
 			if (toolbarActive) { body.classList.remove('c2f-toolbar-ativa'); }
 			var root = document.documentElement;
@@ -135,9 +139,12 @@
 			var margin = transitionTarget(root, 'margin-top', rootStyle.marginTop) || '0px';
 			var padding = transitionTarget(root, 'scroll-padding-top', rootStyle.scrollPaddingTop);
 			if (!padding || padding === 'auto') { padding = '0px'; }
-			offsetSheet.insertRule(offsetRootSelector + ' {' + offsetProperty + ':' + pageOffset + 'px;' +
+			offsetSheet.insertRule(offsetRootSelector + ' {' + offsetProperty + ':' + total + 'px;' +
 				'margin-top:' + addOffset(margin) + ' !important;' +
 				'scroll-padding-top:' + addOffset(padding) + ' !important;}');
+			if (editbar && demoOffset) {
+				offsetSheet.insertRule('#' + TOOLBAR_ID + ' {top:' + demoOffset + 'px !important;}');
+			}
 
 			body.querySelectorAll('*').forEach(function (el) {
 				if (el.closest(editorUi)) { return; }
@@ -195,11 +202,16 @@
 
 	function applyOffset() {
 		var toolbar = document.getElementById(TOOLBAR_ID);
-		if (!toolbar) { return; }
+		var demoBar = document.getElementById(DEMO_TOOLBAR_ID);
+		if (!toolbar && !demoBar) { return; }
 		var style = document.createElement('style');
 		document.head.appendChild(style);
 		offsetSheet = style.sheet;
-		setPageOffset(pageOffset === undefined ? toolbar.getBoundingClientRect().height : pageOffset);
+		if (toolbar && pageOffset === undefined) pageOffset = toolbar.getBoundingClientRect().height;
+		refreshPageOffset();
+		if (demoBar && window.ResizeObserver) {
+			new window.ResizeObserver(schedulePageOffset).observe(demoBar);
+		}
 		window.addEventListener('resize', schedulePageOffset);
 		document.addEventListener('load', function (ev) {
 			if (ev.target.tagName === 'LINK' && ev.target.rel === 'stylesheet') { schedulePageOffset(); }
