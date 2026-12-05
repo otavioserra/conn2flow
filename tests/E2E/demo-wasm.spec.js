@@ -165,10 +165,26 @@ test('executa o Gestor no Chromium, persiste edições e uploads e atualiza offl
 
         const download = page.waitForEvent('download');
         await toolbar().getByRole('button', { name: 'Exportar .c2fdemo' }).click();
+        const pacote = page.getByRole('dialog', { name: 'Exportar .c2fdemo' });
+        await expect(pacote).toBeVisible();
+        await expect(pacote.getByRole('heading', { name: 'Com dados do Demo' })).toBeVisible();
+        const somenteUsuario = pacote.locator('[data-package-scope="user_only"]');
+        await expect(somenteUsuario).toContainText('1 arquivos');
+        await somenteUsuario.getByRole('button', { name: 'Usar este escopo' }).click();
         const exported = readFileSync(await (await download).path());
-        const boundary = exported.indexOf(10, exported.indexOf(10) + 1);
-        expect(exported.subarray(0, boundary).toString()).toMatch(/^C2F-DEMO-SNAPSHOT\/1\n[a-f0-9]{64}$/);
-        const sqlite = gunzipSync(exported.subarray(boundary + 1));
+        const data = JSON.parse(gunzipSync(exported));
+        expect(data.manifesto.escopo).toBe('user_only');
+        expect(data.dados.paginas.some((item) => item.campos.html.includes(label))).toBe(true);
+        expect(data.midias['req332.png']).toBe(png);
+        await pacote.getByRole('button', { name: 'Fechar' }).click();
+        const snapshot = await page.evaluate(async () => {
+            const frame = document.querySelector('#c2f-demo-toolbar');
+            const response = await fetch('/_api/demo/export-snapshot', { method: 'POST', headers: {
+                'X-CSRF-Token': frame.dataset.token, 'X-Demo-Generation': frame.dataset.generation,
+            } });
+            return Array.from(new Uint8Array(await response.arrayBuffer()));
+        });
+        const sqlite = gunzipSync(Buffer.from(snapshot));
         expect(sqlite.subarray(0, 16).toString()).toBe('SQLite format 3\0');
         const exportPath = join(directory, 'visitor-test.sqlite');
         writeFileSync(exportPath, sqlite);

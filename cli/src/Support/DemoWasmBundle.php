@@ -137,7 +137,7 @@ final class DemoWasmBundle
         mkdir($temporary, 0700);
         try {
             foreach ($core as $path => $base64) {
-                if (!preg_match('~\A(?:config\.php|db/|vendor/|bibliotecas/(?:banco-sqlite|db-data|demo-snapshot)\.php)~', $path)) continue;
+                if (!preg_match('~\A(?:config\.php|db/|vendor/|bibliotecas/(?:banco-sqlite|db-data|demo-pacote|demo-snapshot)\.php)~', $path)) continue;
                 $target = $temporary . '/' . $path;
                 if (!is_dir(dirname($target))) mkdir(dirname($target), 0700, true);
                 $bytes = base64_decode($base64, true);

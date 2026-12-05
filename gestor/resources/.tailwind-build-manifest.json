@@ -4130,6 +4130,17 @@
             "safelist": [],
             "built_at": "2026-10-20T15:10:59+00:00"
         },
+        "module|dashboard|en|components|demo-package": {
+            "fingerprint": "ba04ee3dedd767dd09281a241452cc22e69cabf15085ce426d5a103ec665e075",
+            "output_hash": "236dc658a04c4871119d243763975a44685b6aabe4194c0ffd42bb16de0b7153",
+            "output": "modulos/dashboard/resources/en/components/demo-package/demo-package.precompiled.css",
+            "tailwind_version": "4.3.3",
+            "sources": [
+                "modulos/dashboard/resources/en/components/demo-package/demo-package.html"
+            ],
+            "safelist": [],
+            "built_at": "2026-12-05T09:52:33+00:00"
+        },
         "module|dashboard|en|pages|dashboard": {
             "fingerprint": "9637ab85c5089a418b76499dbb202f41105e7be2c8ee74d68edfb25fa12e7ee8",
             "output_hash": "2eb9b7f3ab1c93566920d491e802d1188f76c84ad51c817484a3efdf4aa5f663",
@@ -4225,6 +4236,17 @@
             ],
             "safelist": [],
             "built_at": "2026-10-20T15:11:00+00:00"
+        },
+        "module|dashboard|pt-br|components|demo-package": {
+            "fingerprint": "501b726fbbfd2325014631dc4829ff2956ead8565b6c4dfec79729cd3017dc2f",
+            "output_hash": "236dc658a04c4871119d243763975a44685b6aabe4194c0ffd42bb16de0b7153",
+            "output": "modulos/dashboard/resources/pt-br/components/demo-package/demo-package.precompiled.css",
+            "tailwind_version": "4.3.3",
+            "sources": [
+                "modulos/dashboard/resources/pt-br/components/demo-package/demo-package.html"
+            ],
+            "safelist": [],
+            "built_at": "2026-12-05T09:52:33+00:00"
         },
         "module|dashboard|pt-br|pages|dashboard": {
             "fingerprint": "2693d85859ecc31bcbc944703052fa4ea27bf8d83a2e1b04ae47fa69aa61d6df",

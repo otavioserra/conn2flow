@@ -13,6 +13,7 @@ use Conn2Flow\Cli\Commands\DbTestCommand;
 use Conn2Flow\Cli\Commands\DbCheckMigrationsCommand;
 use Conn2Flow\Cli\Commands\DemoBuildSqliteCommand;
 use Conn2Flow\Cli\Commands\DemoBuildWasmCommand;
+use Conn2Flow\Cli\Commands\DemoImportCommand;
 use Conn2Flow\Cli\Commands\UpdateRollbackCommand;
 use Conn2Flow\Cli\Commands\UpdateConflictsCommand;
 use Conn2Flow\Cli\Commands\UpdateResolveCommand;
@@ -104,6 +105,7 @@ final class Application
         $this->register(new DbCheckMigrationsCommand($this->rootPath));
         $this->register(new DemoBuildSqliteCommand($this->rootPath));
         $this->register(new DemoBuildWasmCommand($this->rootPath));
+        $this->register(new DemoImportCommand($this->rootPath));
         $this->register(new UpdateRollbackCommand($this->rootPath));
         $this->register(new UpdateConflictsCommand($this->rootPath));
         $this->register(new UpdateResolveCommand($this->rootPath));

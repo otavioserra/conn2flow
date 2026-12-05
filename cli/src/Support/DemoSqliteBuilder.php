@@ -21,6 +21,7 @@ final class DemoSqliteBuilder
         require_once $root . '/bibliotecas/banco-sqlite.php';
         require_once $root . '/bibliotecas/db-data.php';
         require_once $root . '/bibliotecas/demo-snapshot.php';
+        require_once $root . '/bibliotecas/demo-pacote.php';
 
         $data = $root . '/db/data';
         $metadata = db_data_json($data . '/schema-metadata.json');
@@ -41,6 +42,7 @@ final class DemoSqliteBuilder
             $this->insertResources($pdo, $table, db_data_read_table($table, $data), $date);
         }
         demo_registrar_origens_semente($pdo, array_intersect_key($metadata['tables'], array_fill_keys($tables, true)));
+        \DemoPacote::registrarSemente($pdo);
         $this->provisionAdmin($pdo, $language, $date);
         $pdo->commit();
         $pdo->exec('VACUUM INTO ' . $pdo->quote($output));

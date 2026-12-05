@@ -288,7 +288,9 @@ function demo_toolbar(): void
         .(demo_wasm_ativo() ? 'data-storage="wasm" ' : '')
         .'data-saved="'.$text('saved').'" data-saving="'.$text('saving').'" data-error="'.$text('error').'" '
         .'data-confirm="'.$text('confirm').'"></iframe>';
-    $_GESTOR['pagina'] = preg_replace_callback('/<body\b[^>]*>/i', static fn(array $match): string => $match[0].$iframe,
+    require_once __DIR__ . '/demo-pacote.php';
+    $dialogo = demo_pacote_dialogo('export', '');
+    $_GESTOR['pagina'] = preg_replace_callback('/<body\b[^>]*>/i', static fn(array $match): string => $match[0].$iframe.$dialogo,
         $_GESTOR['pagina'], 1);
     gestor_pagina_javascript_incluir(['tipo' => 'toolbar', 'modulo_id' => 'dashboard', 'asset_version' => $version]);
 }

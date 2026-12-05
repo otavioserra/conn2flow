@@ -141,6 +141,13 @@ function demo_migrar_snapshot(string $candidate, string $seedPath, string $root)
 
     $seed = demo_sqlite_abrir($seedPath);
     $seed->exec('PRAGMA query_only=ON');
+    $target->exec('ATTACH DATABASE ' . $target->quote($seedPath) . ' AS base_demo');
+    if ($seed->query("SELECT 1 FROM sqlite_master WHERE name='_c2f_demo_seed_hashes'")->fetchColumn()) {
+        $target->exec('CREATE TABLE IF NOT EXISTS _c2f_demo_seed_hashes (tabela TEXT NOT NULL, registro TEXT NOT NULL,
+            sha256 TEXT NOT NULL, PRIMARY KEY (tabela, registro))');
+        $target->exec('INSERT OR REPLACE INTO _c2f_demo_seed_hashes SELECT * FROM base_demo._c2f_demo_seed_hashes');
+    }
+    $target->exec('DETACH DATABASE base_demo');
     if (demo_schema($target) !== demo_schema($seed)) throw new UnexpectedValueException('DEMO_SNAPSHOT_SCHEMA');
 
     $target->beginTransaction();
@@ -210,7 +217,8 @@ function demo_api(array $route): never
     $operation = $route[2] ?? '';
     $install = demo_wasm_ativo() && $operation === 'install-module' && count($route) === 4
         && preg_match('/\A[a-z0-9-]+\z/D', $route[3]);
-    if (!$install && (count($route) !== 3 || !in_array($operation, ['export-snapshot', 'restore-snapshot', 'reset'], true))) {
+    $pacote = in_array($operation, ['package-preview', 'package-export'], true);
+    if (!$install && (count($route) !== 3 || !in_array($operation, ['export-snapshot', 'restore-snapshot', 'reset', 'package-preview', 'package-export'], true))) {
         demo_responder(404);
     }
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
@@ -223,6 +231,10 @@ function demo_api(array $route): never
     if ($install) {
         header('X-C2F-Demo-Install: ' . $route[3]);
         demo_responder(204);
+    }
+    if ($pacote) {
+        require_once __DIR__ . '/demo-pacote.php';
+        demo_pacote_exportacao_http($operation);
     }
 
     $base = $_GESTOR['demo-base'];

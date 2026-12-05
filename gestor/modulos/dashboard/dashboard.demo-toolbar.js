@@ -160,20 +160,6 @@
                 window.location.reload();
             });
         });
-        doc.querySelector('[data-demo-export]').addEventListener('click', function () {
-            run(async function () {
-                if (!initialized) return;
-                const backup = await save();
-                const data = new Blob(['C2F-DEMO-SNAPSHOT/1\n' + backup.signature + '\n', backup.bytes],
-                    { type: 'application/octet-stream' });
-                const url = URL.createObjectURL(data);
-                const link = document.createElement('a');
-                link.href = url;
-                link.download = 'conn2flow.c2fdemo';
-                link.click();
-                window.setTimeout(() => URL.revokeObjectURL(url), 60000);
-            });
-        });
         run(initialize);
     }
 

@@ -1013,8 +1013,9 @@ $(document).ready(function () {
             // de uma só vez. Sem isto, o iframe da barra podia ser envolvido/salvo e o embed "vazava"
             // para dentro da Editbar.
             if (element.id === 'c2f-site-toolbar' || element.id === 'c2f-demo-toolbar' || element.id === 'c2f-device-preview' ||
-                element.id === 'c2f-save-loader') return true;
+                element.id === 'c2f-save-loader' || element.id === 'c2f-demo-package') return true;
             if (typeof element.closest === 'function') {
+                if (element.closest('#c2f-demo-package')) return true;
                 if (element.closest('#c2f-device-preview')) return true;
                 if (element.closest('#html-editor-floating-toolbar')) return true;
                 if (element.closest('#html-editor-selection-breadcrumb')) return true;
@@ -5675,7 +5676,7 @@ $(document).ready(function () {
                 '#c2f-code-panel,' +
                 // req-097 Fix 1: elementos de sistema do Live Editor NUNCA são persistidos — o iframe da
                 // barra dentro do HTML salvo era o que fazia o embed "vazar" para dentro da Editbar.
-                '#c2f-site-toolbar,#c2f-demo-toolbar,#c2f-device-preview,#c2f-save-loader')
+                '#c2f-site-toolbar,#c2f-demo-toolbar,#c2f-demo-package,#c2f-device-preview,#c2f-save-loader')
                 .forEach((el) => el.remove());
 
             // req-096: os invólucros de embed são UI de runtime — SEMPRE removidos (save E snapshots do
