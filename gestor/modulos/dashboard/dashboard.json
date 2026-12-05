@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.33",
+    "versao": "1.0.34",
     "core_modules": [
         "admin-arquivos",
         "admin-atualizacoes",
@@ -2762,5 +2762,5 @@
             ]
         }
     },
-    "asset_version": "bc0fe630c40c6a86"
+    "asset_version": "29a97b18b9afba5d"
 }

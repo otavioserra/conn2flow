@@ -58,23 +58,27 @@ function demo_assinar_snapshot(string $bytes): string
 /** Merge official resource records from the newly compiled seed on their canonical keys. */
 function demo_sincronizar_recursos(PDO $target, PDO $seed, array $tables): void
 {
+    demo_mesclar_recursos($target, $tables, static fn(string $table): iterable =>
+        $seed->query('SELECT * FROM ' . demo_sql_identificador($table), PDO::FETCH_ASSOC));
+}
+
+function demo_mesclar_recursos(PDO $target, array $tables, callable $records): void
+{
     $target->exec(str_replace('CREATE TABLE ', 'CREATE TABLE IF NOT EXISTS ', DEMO_RESOURCE_ORIGINS_SCHEMA));
     $checkOrigin = $target->prepare('SELECT 1 FROM demo_resource_origins WHERE table_name=? AND record_id=?');
     $registerOrigin = $target->prepare('INSERT INTO demo_resource_origins (table_name, record_id) VALUES (?, ?)');
     foreach ($tables as $table => $metadata) {
         $quoted = demo_sql_identificador($table);
         $pk = demo_sql_identificador($metadata['id_numerico']);
-        $columns = array_column($seed->query("PRAGMA table_info($quoted)")->fetchAll(PDO::FETCH_ASSOC), 'name');
+        $columns = array_column($target->query("PRAGMA table_info($quoted)")->fetchAll(PDO::FETCH_ASSOC), 'name');
         $natural = array_values(array_intersect($metadata['natural_key_columns'] ?: [$metadata['id']], $columns));
         if (!$natural) throw new UnexpectedValueException('DEMO_RESOURCE_KEY_INVALID');
         $match = implode(' AND ', array_map(
             static fn(string $column): string => demo_sql_identificador($column) . ' IS ?',
             $natural
         ));
-        $rows = $seed->query("SELECT * FROM $quoted");
-        $rows->setFetchMode(PDO::FETCH_ASSOC);
         $find = $target->prepare("SELECT * FROM $quoted WHERE $match");
-        foreach ($rows as $row) {
+        foreach ($records($table) as $row) {
             $keys = array_map(static fn(string $column) => $row[$column], $natural);
             $find->execute($keys);
             $current = $find->fetch(PDO::FETCH_ASSOC);
@@ -203,8 +207,12 @@ function demo_substituir_snapshot(string $candidate, string $active): void
 function demo_api(array $route): never
 {
     global $_GESTOR;
-    if (count($route) !== 3 || !in_array($route[2], ['export-snapshot', 'restore-snapshot', 'reset'], true)) demo_responder(404);
-    $operation = $route[2];
+    $operation = $route[2] ?? '';
+    $install = demo_wasm_ativo() && $operation === 'install-module' && count($route) === 4
+        && preg_match('/\A[a-z0-9-]+\z/D', $route[3]);
+    if (!$install && (count($route) !== 3 || !in_array($operation, ['export-snapshot', 'restore-snapshot', 'reset'], true))) {
+        demo_responder(404);
+    }
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
         header('Allow: POST');
         demo_responder(405);
@@ -212,6 +220,10 @@ function demo_api(array $route): never
     if (!gestor_permissao_token() || (int)($_GESTOR['usuario-id'] ?? 0) !== 1) demo_responder(403);
     if (!gestor_csrf_validar(seguranca_csrf_token_requisicao())) gestor_csrf_resposta_invalida();
     if (!hash_equals($_GESTOR['demo-geracao'], (string)($_SERVER['HTTP_X_DEMO_GENERATION'] ?? ''))) demo_responder(409);
+    if ($install) {
+        header('X-C2F-Demo-Install: ' . $route[3]);
+        demo_responder(204);
+    }
 
     $base = $_GESTOR['demo-base'];
     if ($operation === 'restore-snapshot' && is_file($base . '.ready')) demo_responder(409);

@@ -42,6 +42,7 @@
     }
 
     const settings = frame.dataset;
+    const wasm = settings.storage === 'wasm';
     const databaseName = 'conn2flow-demo:' + settings.api;
     const storeName = 'snapshots';
     let database;
@@ -93,7 +94,7 @@
         const response = await api('export-snapshot');
         const backup = { signature: response.headers.get('X-Demo-Signature'), bytes: await response.blob() };
         if (!/^[a-f0-9]{64}$/.test(backup.signature) || backup.bytes.size === 0) throw new Error('demo-snapshot-invalid');
-        await snapshot('put', backup);
+        if (!wasm) await snapshot('put', backup);
         status('saved');
         return backup;
     }
@@ -105,6 +106,11 @@
     }
 
     async function initialize() {
+        if (wasm) {
+            initialized = true;
+            status('saved');
+            return;
+        }
         status('saving');
         database = await openDatabase();
         if (settings.fresh === '1') {
@@ -121,6 +127,7 @@
 
     schedule = function (immediately) {
         if (!initialized) return;
+        if (wasm) return status('saved');
         window.clearTimeout(timer);
         timer = window.setTimeout(() => run(save), immediately === true ? 0 : 450);
     };

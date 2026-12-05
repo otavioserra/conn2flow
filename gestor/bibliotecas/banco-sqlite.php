@@ -12,7 +12,7 @@ function banco_sqlite_conectar(string $arquivo): PDO
     $pdo = class_exists(Pdo\Sqlite::class) ? new Pdo\Sqlite($dsn, null, null, $options) : new PDO($dsn, null, null, $options);
     $pdo->exec('PRAGMA busy_timeout = 5000');
     $pdo->exec('PRAGMA foreign_keys = OFF');
-    if ($arquivo !== ':memory:') {
+    if ($arquivo !== ':memory:' && !(defined('C2F_DEMO_WASM') && C2F_DEMO_WASM === true)) {
         $pdo->exec('PRAGMA journal_mode = WAL');
     }
     banco_sqlite_registrar_funcoes($pdo);

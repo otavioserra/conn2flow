@@ -245,9 +245,9 @@
         "minificado": 2020
     },
     "gestor/modulos/dashboard/dashboard.demo-toolbar.js": {
-        "sha1": "380aaaaf1646419859fde0d9ff0cd5b39bb4ca70",
-        "origem": 7083,
-        "minificado": 3741
+        "sha1": "d095b3c40b73ab9c5268d1a5eca7d5ba65ec6b92",
+        "origem": 7293,
+        "minificado": 3823
     },
     "gestor/modulos/dashboard/dashboard.iframe-toolbar.js": {
         "sha1": "f91cf229b1089dbb2a82c0f65a417fa0f2054674",

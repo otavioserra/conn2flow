@@ -888,7 +888,7 @@ function dashboard_cards(){
 	
 	if($modulos)
 	foreach($modulos as $modulo){
-		if(($_ENV['DEMO_MODE'] ?? '') === 'ephemeral' && !demo_modulo_permitido($modulo['id'], $modulo['plugin'] ?? null)) continue;
+		if((function_exists('demo_ativo') && demo_ativo()) && !demo_modulo_permitido($modulo['id'], $modulo['plugin'] ?? null)) continue;
 		$modulo_perfil = false;
 		
 		if($usuarios_perfis_modulos)
@@ -1168,7 +1168,7 @@ function dashboard_3d(){
 	
 	if($modulos){
 		foreach($modulos as $modulo){
-			if(($_ENV['DEMO_MODE'] ?? '') === 'ephemeral' && !demo_modulo_permitido($modulo['id'], $modulo['plugin'] ?? null)) continue;
+			if((function_exists('demo_ativo') && demo_ativo()) && !demo_modulo_permitido($modulo['id'], $modulo['plugin'] ?? null)) continue;
 			// Verificar permissão
 			$modulo_perfil = false;
 			if($usuarios_perfis_modulos){
@@ -1495,7 +1495,7 @@ function dashboard_menu(){
         
 		if($modulos)
 		foreach($modulos as $modulo){
-			if(($_ENV['DEMO_MODE'] ?? '') === 'ephemeral' && !demo_modulo_permitido($modulo['id'], $modulo['plugin'] ?? null)) continue;
+			if((function_exists('demo_ativo') && demo_ativo()) && !demo_modulo_permitido($modulo['id'], $modulo['plugin'] ?? null)) continue;
 			if($mg['id'] == $modulo['modulo_grupo_id']){
 				$modulo_perfil = false;
 				

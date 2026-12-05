@@ -1,0 +1,17 @@
+/manifest.json
+  Cache-Control: public, max-age=60
+  Access-Control-Allow-Origin: *
+/*.pack
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
+  Content-Type: application/octet-stream
+/*.wasm
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
+  Content-Type: application/wasm
+/demo-service-worker.js
+  Cache-Control: no-cache
+/demo-boot.js
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache

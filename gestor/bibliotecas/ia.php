@@ -264,7 +264,7 @@ function ia_renderizar_prompt($params = false){
  * @param string $params['prompt'] Prompt a ser enviado.
  */
 function ia_enviar_prompt($params = false){
-	if(($_ENV['DEMO_MODE'] ?? '') === 'ephemeral') return false;
+	if((($_ENV['DEMO_MODE'] ?? '') === 'ephemeral' || (defined('C2F_DEMO_WASM') && C2F_DEMO_WASM === true))) return false;
 	global $_GESTOR;
 
 	if($params)foreach($params as $var => $val)$$var = $val;

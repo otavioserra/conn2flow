@@ -6,9 +6,14 @@ const DEMO_SNAPSHOT_MAX_BYTES = 64 * 1024 * 1024;
 const DEMO_SNAPSHOT_MAX_GZIP = 16 * 1024 * 1024;
 const DEMO_OUTBOX_SCHEMA = 'CREATE TABLE demo_outbox (id INTEGER PRIMARY KEY, payload TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)';
 
-function demo_efemero_ativo(): bool
+function demo_wasm_ativo(): bool
 {
-    return ($_ENV['DEMO_MODE'] ?? '') === 'ephemeral';
+    return defined('C2F_DEMO_WASM') && C2F_DEMO_WASM === true && ($_ENV['DEMO_MODE'] ?? '') === 'wasm';
+}
+
+function demo_ativo(): bool
+{
+    return ($_ENV['DEMO_MODE'] ?? '') === 'ephemeral' || demo_wasm_ativo();
 }
 
 function demo_responder(int $status): never
@@ -120,6 +125,11 @@ function demo_upload_permitido(mixed $name): bool
 
 function demo_modulo_permitido(string $module, mixed $plugin): bool
 {
+    if (demo_wasm_ativo()) {
+        return empty($plugin) && ($module === '' || $module === 'global'
+            || (preg_match('/\A[a-z0-9-]+\z/D', $module)
+                && is_file(__DIR__ . '/../modulos/' . $module . '/' . $module . '.json')));
+    }
     return empty($plugin) && in_array($module, [
         '', 'global', 'dashboard', 'dashboard-pages', 'admin-paginas', 'admin-layouts', 'admin-componentes',
         'admin-arquivos', 'admin-environment', 'admin-categorias', 'variables', 'menus', 'pages-index',
@@ -144,6 +154,17 @@ function demo_preparar_requisicao(bool $static): void
         foreach ($_FILES as $file) {
             if (!demo_upload_permitido($file['name'] ?? null)) demo_responder(403);
         }
+    }
+
+    if (demo_wasm_ativo()) {
+        $base = '/demo/visitor';
+        $_GESTOR['demo-base'] = $base;
+        $_GESTOR['demo-seed'] = $config['seed'];
+        $_GESTOR['demo-geracao'] = hash('sha256', 'conn2flow-wasm');
+        $_GESTOR['contents-path'] = demo_diretorio($base . '.uploads') . '/';
+        $_GESTOR['logs-path'] = '/tmp/';
+        $_BANCO = ['tipo' => 'sqlite', 'nome' => $base . '.sqlite', 'arquivo' => $base . '.sqlite'];
+        return;
     }
 
     // In a static request without a session, serve immutable Core assets only.
@@ -214,7 +235,12 @@ function demo_autenticar(): void
     }
     gestor_incluir_biblioteca('demo-sqlite');
     if (!demo_sqlite_login()) demo_responder(503);
-    header('Location: ' . $_GESTOR['url-raiz'] . 'dashboard/', true, 303);
+    $destination = demo_wasm_ativo() ? ($_SERVER['REQUEST_URI'] ?? '') : '';
+    if (!str_starts_with($destination, '/') || str_starts_with($destination, '//')
+        || preg_match('/[\x00-\x20\\\\]/', $destination) || $destination === '/') {
+        $destination = $_GESTOR['url-raiz'] . 'dashboard/';
+    }
+    header('Location: ' . $destination, true, 303);
     exit;
 }
 
@@ -258,7 +284,8 @@ function demo_toolbar(): void
         .'sandbox="allow-same-origin allow-top-navigation-by-user-activation" '
         .'style="position:fixed;top:0;left:0;width:100%;height:44px;border:0;z-index:2147483001;" '
         .'data-api="'.$escape($_GESTOR['url-raiz-sem-lang'].'_api/demo/').'" data-token="'.$escape(gestor_csrf_token()).'" '
-        .'data-generation="'.$escape($_GESTOR['demo-geracao']).'" data-fresh="'.(is_file($_GESTOR['demo-base'].'.ready') ? '0' : '1').'" '
+        .'data-generation="'.$escape($_GESTOR['demo-geracao']).'" data-fresh="'.(demo_wasm_ativo() || is_file($_GESTOR['demo-base'].'.ready') ? '0' : '1').'" '
+        .(demo_wasm_ativo() ? 'data-storage="wasm" ' : '')
         .'data-saved="'.$text('saved').'" data-saving="'.$text('saving').'" data-error="'.$text('error').'" '
         .'data-confirm="'.$text('confirm').'"></iframe>';
     $_GESTOR['pagina'] = preg_replace_callback('/<body\b[^>]*>/i', static fn(array $match): string => $match[0].$iframe,

@@ -290,7 +290,7 @@ function comunicacao_resultado_normalizar($resultado){
  */
 function comunicacao_enviar($canal, $payload, $opcoes = Array()){
 	$canal = strtolower((string)$canal);
-	if(($_ENV['DEMO_MODE'] ?? '') === 'ephemeral'){
+	if((($_ENV['DEMO_MODE'] ?? '') === 'ephemeral' || (defined('C2F_DEMO_WASM') && C2F_DEMO_WASM === true))){
 		require_once __DIR__.'/demo.php';
 		$aceito = $canal === 'email' && demo_registrar_email((array)$payload);
 		return ['aceito' => $aceito, 'status' => $aceito ? 'enviado' : 'falhou',

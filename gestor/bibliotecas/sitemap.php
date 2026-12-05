@@ -581,7 +581,7 @@ function sitemap_gerar_completo(){
  * @return bool
  */
 function sitemap_sincronizar_pagina($pagina, $remover = false, $caminhoAntigo = null){
-	if(($_ENV['DEMO_MODE'] ?? '') === 'ephemeral') return false;
+	if((($_ENV['DEMO_MODE'] ?? '') === 'ephemeral' || (defined('C2F_DEMO_WASM') && C2F_DEMO_WASM === true))) return false;
 	$arquivo = sitemap_caminho_arquivo();
 
 	// Arquivo ausente ou corrompido: gera tudo. Também cobre a primeira execução no projeto.

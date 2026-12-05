@@ -455,7 +455,7 @@ function comunicacao_email_servidor($id_hosts = null, $hostPersonalizacao = fals
  *              está desativado ou o envio falhou de forma definitiva.
  */
 function comunicacao_email($params = false){
-	if(($_ENV['DEMO_MODE'] ?? '') === 'ephemeral'){
+	if((($_ENV['DEMO_MODE'] ?? '') === 'ephemeral' || (defined('C2F_DEMO_WASM') && C2F_DEMO_WASM === true))){
 		require_once __DIR__.'/demo.php';
 		return demo_registrar_email(is_array($params) ? $params : []);
 	}
@@ -763,7 +763,7 @@ function comunicacao_email_montar_envio($dados){
  * @return array{ok:bool,erro:string,destinatario:string,destinatario_original:?string}
  */
 function comunicacao_email_transmitir($payload, $server){
-	if(($_ENV['DEMO_MODE'] ?? '') === 'ephemeral'){
+	if((($_ENV['DEMO_MODE'] ?? '') === 'ephemeral' || (defined('C2F_DEMO_WASM') && C2F_DEMO_WASM === true))){
 		require_once __DIR__.'/demo.php';
 		return ['ok' => demo_registrar_email((array)$payload), 'erro' => '',
 			'destinatario' => '', 'destinatario_original' => null];
