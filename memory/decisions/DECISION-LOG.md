@@ -306,6 +306,28 @@ Pontos que a REQ-297 deixou em aberto, decididos pelo Executor e sujeitos à hom
 - Só membros ativos ocupam assento. Plano menor não desativa ninguém: apenas recusa novos cadastros e ativações.
 - Cota e cadastro correm sob `GET_LOCK` por titular, para dois pedidos simultâneos não ocuparem o mesmo assento.
 
+## DEC-138 - 2026-12-03 - accepted
+
+**Arquitetura Dual do Modo Demonstrativo no Core ("Playground / Instant Demo"): Driver SQLite, Modo Efêmero + Sync IndexedDB, Motor PHP-WASM no Navegador e Exportação/Importação Portável `.c2fdemo` (REQ-330 a REQ-333 / BL-053 e BL-054).**
+
+Decisão arquitetural aprovada em 2026-12-03 para permitir execução demonstrativa imediata do Conn2Flow no navegador ("1 clique, zero instalação, auto-login em ambiente isolado"):
+
+1. **Coexistência Oficial dos Dois Modos sobre a mesma Base SQLite (`REQ-330`)**:
+   - O Core (`gestor/bibliotecas/banco.php` e `gestor/config.php`) passa a suportar oficialmente `$_BANCO['tipo'] === 'sqlite'` via `PDO('sqlite:...')` reutilizando o contrato de cursor emulado (`BancoResultadoRemoto`) e registrando polyfills SQL (`NOW()`, `CURDATE()`, `JSON_MERGE_PATCH()`, `JSON_VALID()`, etc.) via `PDO::sqliteCreateFunction()`, sem reescrever os módulos existentes.
+   - **Modo 1 — Efêmero no Servidor + Persistência no Navegador (`DEMO_MODE=ephemeral`, `REQ-331`)**: o PHP roda no servidor clonando `seed.sqlite` em milissegundos por sessão (RAM/tmpfs) com auto-login imediato no Dashboard, enquanto o arquivo `.sqlite` compactado é sincronizado/persistido no `IndexedDB` do navegador do visitante (restaurável mesmo após expiração da sessão temporária).
+   - **Modo 2 — Client-Side no Navegador (`DEMO_MODE=wasm`, `REQ-332`)**: PHP compilado para WebAssembly (`PHP-WASM`) + Service Worker + SQLite persistido em OPFS/`IndexedDB` rodando 100% na aba do navegador do visitante, eliminando carga de CPU/banco no servidor. Ambos os modos são mantidos e suportados no Core.
+2. **Isolamento de Empacotamento no Modo PHP-WASM e Ponte para Módulos Remotos (`REQ-332`)**:
+   - O empacotador `c2f demo:build-wasm` opera por allowlist estrita e inclui exclusivamente o Core público (`conn2flow`) e módulos `distributed-module` explicitamente autorizados; arquivos `.env`, credenciais e módulos de escopo `central-module` nunca entram no bundle WASM.
+   - Módulos de escopo `central-module` que precisem ser exibidos a partir de uma sessão WASM operam exclusivamente via ponte remota assinada (`modulo-distribuido.php` / Moldura Universal `REQ-315`), recebendo apenas a saída renderizada (HTML/JSON).
+3. **Barra Superior do Modo Demo (`#c2f-demo-toolbar`, `REQ-331`)**:
+   - Reaproveita a mecânica homologada da Editbar (`dashboard.toolbar.js` / `dashboard.iframe-toolbar.js` / `REQ-302` — isolamento em iframe, medição dinâmica com `ResizeObserver` e deslocamento `--c2f-toolbar-offset` para elementos `fixed`/`sticky`), exibindo a logomarca do Conn2Flow, status de salvamento local no navegador, reset, exportação `.c2fdemo` e pontos de extensão (hooks/URL configurável) para ações de projeto.
+4. **Exportação e Importação Portável `.c2fdemo` Aberta e Seletiva (`REQ-333`)**:
+   - Qualquer visitante no Modo Demo pode exportar gratuitamente o pacote `.c2fdemo` com tudo o que construiu no navegador e importá-lo em qualquer instalação Conn2Flow (local ou remota), sem exigir conta prévia.
+   - No ato da importação, o operador escolhe entre dois modos claros com prévia dos registros: **(a)** importar tudo (dados de exemplo da semente demo + criações/edições do usuário) ou **(b)** importar apenas os registros criados ou editados pelo usuário.
+   - O Core expõe hooks genéricos de exportação/importação para que projetos específicos possam acoplar fluxos próprios de publicação ou provisionamento fora do núcleo open-source.
+5. **Backlogs Técnicos do Core (`BL-053` e `BL-054`)**:
+   - Templates de seeds via Sistema de Recursos/`admin-templates` com widget seletor na Dashboard (`BL-053`) e Caixa de Saída Simulada interativa para e-mails/webhooks na `#c2f-demo-toolbar` (`BL-054`).
+
 [Archived history](<archive/compacted/DECISION-LOG-1aee91bdfe67.md>)
 
 [Archived history](<archive/compacted/DECISION-LOG-ddf6e879c579.md>)
