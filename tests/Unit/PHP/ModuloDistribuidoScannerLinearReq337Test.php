@@ -16,10 +16,22 @@ require_once CONN2FLOW_GESTOR_ROOT . DIRECTORY_SEPARATOR . 'bibliotecas' . DIREC
 final class ModuloDistribuidoScannerLinearReq337Test extends TestCase
 {
     private ?string $raiz = null;
+    private mixed $origemAntes;
+
+    protected function setUp(): void
+    {
+        global $_CONFIG;
+        $this->origemAntes = $_CONFIG['modulo-distribuido']['confirmacao-origem'] ?? null;
+        // O transporte desta fixture verifica o HMAC do corpo. O handshake tem sua própria suíte.
+        $_CONFIG['modulo-distribuido']['confirmacao-origem'] = false;
+    }
 
     protected function tearDown(): void
     {
+        global $_CONFIG;
         banco_distribuido_finalizar();
+        if ($this->origemAntes === null) unset($_CONFIG['modulo-distribuido']['confirmacao-origem']);
+        else $_CONFIG['modulo-distribuido']['confirmacao-origem'] = $this->origemAntes;
         if ($this->raiz !== null && is_dir($this->raiz)) {
             foreach (glob($this->raiz . '/*') ?: [] as $arquivo) unlink($arquivo);
             rmdir($this->raiz);
