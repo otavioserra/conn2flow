@@ -1,14 +1,14 @@
 {
     "version": 1,
-    "system": "25fccda847cd1fca",
+    "system": "a6aeb16bad7e36eb",
     "owners": {
         "configuracao": "f77e33f9ab493c29",
         "dashboard": "53cb122b5ed32235",
         "datatables": "1f891b34018f0e5a",
         "favicon": "8587a3f200e38cbe",
-        "global": "f6cb275a6c90c3a2",
+        "global": "e647884056333dcf",
         "images": "24911cddaa3f5975",
-        "interface": "39e8b8aef4510415",
+        "interface": "793d7e1ced7018d0",
         "interface-v2": "a9a73a48a7084cab",
         "jQuery-File-Upload-10.32.0": "b4d1102d60e5702c",
         "jQuery-Mask-Plugin-v1.14.16": "7c1dba1bc4269bbe",
