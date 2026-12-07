@@ -235,6 +235,8 @@
     // REQ-338: while a modal dialog is open inside the iframe, the rest of this page is darkened and
     // inert. The shade leaves a hole over the iframe, which is darkened by the dialog's own backdrop.
     var shade = null;
+    var panelBackdrop = null;
+    var active;
     function placeShade() {
         if (!shade) return;
         var r = panel.getBoundingClientRect();
@@ -244,8 +246,8 @@
         shade.style.clipPath = 'polygon(evenodd, ' + [p(0, 0), p(w, 0), p(w, h), p(0, h), p(0, 0),
             p(r.left, r.top), p(r.left, r.bottom), p(r.right, r.bottom), p(r.right, r.top), p(r.left, r.top)].join(', ') + ')';
     }
-    function backdrop(active, color) {
-        if (!active) {
+    function syncShade() {
+        if (active || panelBackdrop === null) {
             if (!shade) return;
             shade.remove();
             shade = null;
@@ -263,21 +265,22 @@
             window.addEventListener('resize', placeShade);
             window.addEventListener('scroll', placeShade, true);
         }
-        shade.style.background = cssColor(color) || defaultShade;
+        shade.style.background = panelBackdrop;
         placeShade();
     }
     // A new document in the iframe never keeps the shade of the previous one.
     panel.addEventListener('load', function () {
-        backdrop(false);
+        panelBackdrop = null;
+        syncShade();
         announce();
     });
 
-    var active;
     function finish(type, data) {
         var picker = active;
         active = null;
         picker.dialog.close();
         picker.dialog.remove();
+        syncShade();
         panel.focus();
         panel.contentWindow.postMessage({ type: type, id: picker.id, data: data }, central.origin);
     }
@@ -315,6 +318,7 @@
         dialog.append(heading, cancel, frame);
         document.body.appendChild(dialog);
         active = { id: message.id, dialog: dialog, frame: frame, multiple: url.searchParams.has('multiplo'), files: [] };
+        syncShade();
         dialog.showModal();
     }
 
@@ -323,7 +327,10 @@
             var message = ev.data;
             if (!message) return;
             if (message.type === readyType) announce();
-            else if (message.type === backdropType && typeof message.active === 'boolean') backdrop(message.active, message.color);
+            else if (message.type === backdropType && typeof message.active === 'boolean') {
+                panelBackdrop = message.active ? (cssColor(message.color) || defaultShade) : null;
+                syncShade();
+            }
             else if (localPicker && message.type === openType && Number.isSafeInteger(message.id)
                 && typeof message.title === 'string' && typeof message.cancel === 'string' && typeof message.urlQuery === 'string') open(message);
             return;

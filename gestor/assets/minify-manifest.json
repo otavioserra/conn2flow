@@ -50,9 +50,9 @@
         "minificado": 1782
     },
     "gestor/assets/global/distributed-frame.js": {
-        "sha1": "8bbcf3db84298304024b2c271223d0e6dd0dbe88",
-        "origem": 17535,
-        "minificado": 8282
+        "sha1": "cbbe661142fe8895acf9bfa6179d0c43434a100d",
+        "origem": 17731,
+        "minificado": 8318
     },
     "gestor/assets/global/distributed-popup.js": {
         "sha1": "0ad9353190f0bd38c8191bc8bfcb7eb7db0a26de",
