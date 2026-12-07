@@ -315,7 +315,25 @@ function modulo_distribuido_enviar(array $payload, array $config) {
 	}
 
 	$corpo = json_encode($payload, JSON_UNESCAPED_UNICODE);
+	if (!is_string($corpo)) {
+		return ['status' => 'error', 'message' => 'Payload distribuído inválido (JSON).'];
+	}
+	if (strlen($corpo) > MODULO_DISTRIBUIDO_ENVELOPE_MAX_BYTES) {
+		error_log('MODULO-DISTRIBUIDO: envelope not sent, ' . strlen($corpo) . ' bytes above ' . MODULO_DISTRIBUIDO_ENVELOPE_MAX_BYTES);
+		return ['status' => 'error', 'message' => 'distributed-payload-too-large'];
+	}
 	$url = $endpoint . '/modulo-distribuido/' . rawurlencode($slug) . '/' . rawurlencode($acao);
+	// REQ-337: the HMAC covers the JSON; only the bytes on the wire go gzip, and only above the former
+	// 2 MB envelope, which an installation without gzip support refused anyway.
+	$corpoEnvio = $corpo;
+	$gzip = false;
+	if (strlen($corpo) > MODULO_DISTRIBUIDO_GZIP_MIN_BYTES && function_exists('gzencode')) {
+		$comprimido = gzencode($corpo, 6);
+		if (is_string($comprimido)) {
+			$corpoEnvio = $comprimido;
+			$gzip = true;
+		}
+	}
 
 	for ($tentativa = 0; ; $tentativa++) {
 		$headers = [
@@ -329,14 +347,17 @@ function modulo_distribuido_enviar(array $payload, array $config) {
 		if (!empty($config['token'])) {
 			$headers[] = 'Authorization: Bearer ' . $config['token'];
 		}
+		if ($gzip) {
+			$headers[] = 'Content-Encoding: gzip';
+		}
 
 		// Transporte injetável para testes (evita rede real).
 		$GLOBALS['_MODULO_DISTRIBUIDO_HTTP_STATUS'] = 0;
 		try {
 		if (isset($config['transporte']) && is_callable($config['transporte'])) {
-			$bruto = call_user_func($config['transporte'], $url, $corpo, $headers);
+			$bruto = call_user_func($config['transporte'], $url, $corpoEnvio, $headers);
 		} else {
-			$bruto = modulo_distribuido_http_post($url, $corpo, $headers, $config['timeout'] ?? 15);
+			$bruto = modulo_distribuido_http_post($url, $corpoEnvio, $headers, $config['timeout'] ?? 15);
 		}
 		} catch (\Throwable $e) {
 			error_log('MODULO-DISTRIBUIDO: transport failure');
@@ -393,6 +414,8 @@ function modulo_distribuido_http_post($url, $corpo, array $headers, $timeout = 1
 	curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
 	curl_setopt($ch, CURLOPT_TIMEOUT, max(1, min(30, (int)$timeout)));
 	curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, max(1, min(5, (int)$timeout)));
+	// REQ-337: a large SELECT comes back gzip/deflate (HTML and CSS shrink 80% to 90%).
+	curl_setopt($ch, CURLOPT_ENCODING, '');
 	$resposta = curl_exec($ch);
 	$status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
 	// req-217: quem chamou distingue a recusa da sessão (401) de uma falha qualquer.
@@ -523,7 +546,12 @@ function modulo_distribuido_executar_local(array $payload, PDO $pdo) {
 function modulo_distribuido_sql_segura($sql) {
 	if (strpos((string)$sql, "\0") !== false) return false;
 	$sql = trim((string)$sql);
-	if ($sql === '' || strlen($sql) > 1048576 || strpos($sql, "\0") !== false) return false;
+	if ($sql === '' || strpos($sql, "\0") !== false) return false;
+	// REQ-337: 4 MB per statement; larger content belongs to file storage, not to a SQL column.
+	if (strlen($sql) > MODULO_DISTRIBUIDO_SQL_MAX_BYTES) {
+		error_log('MODULO-DISTRIBUIDO: SQL rejected, ' . strlen($sql) . ' bytes above ' . MODULO_DISTRIBUIDO_SQL_MAX_BYTES);
+		return false;
+	}
 	$normalizado = '';
 	$tamanho = strlen($sql);
 	for ($i = 0; $i < $tamanho; $i++) {
@@ -531,9 +559,12 @@ function modulo_distribuido_sql_segura($sql) {
 		if ($c === "'" || $c === '"' || $c === '`') {
 			$aspas = $c;
 			$fechado = false;
+			// REQ-337: jumps straight to the next quote or backslash; a large literal stays linear and fast.
+			$parada = $aspas === '`' ? '`' : $aspas . '\\';
 			for ($i++; $i < $tamanho; $i++) {
-				if ($sql[$i] === '\\' && $aspas !== '`') { $i++; continue; }
-				if ($sql[$i] !== $aspas) continue;
+				$i += strcspn($sql, $parada, $i);
+				if ($i >= $tamanho) break;
+				if ($sql[$i] === '\\') { $i++; continue; }
 				if (($sql[$i + 1] ?? '') === $aspas) { $i++; continue; }
 				$fechado = true;
 				break;

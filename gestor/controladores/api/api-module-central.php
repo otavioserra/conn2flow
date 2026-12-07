@@ -35,7 +35,11 @@ function api_module_central_handle(array $rota) {
 	$acao = $rota['acao'] ?? '';
 
 	// Corpo cru para validação de assinatura do canal.
-	$corpo_cru = file_get_contents('php://input');
+	// REQ-337: corpo gzip é descompactado com teto de 8 MB antes da assinatura (HMAC sobre o JSON).
+	$corpo_cru = modulo_distribuido_corpo_entrada(file_get_contents('php://input'));
+	if ($corpo_cru === false) {
+		api_response_error('distributed-payload-invalid', 400);
+	}
 	$assinatura = $_SERVER['HTTP_X_C2F_SIGNATURE'] ?? '';
 	$payload = json_decode((string)$corpo_cru, true);
 	$instalacao = is_array($payload) ? modulo_distribuido_instalacao($payload['app_id'] ?? '', $slug) : false;

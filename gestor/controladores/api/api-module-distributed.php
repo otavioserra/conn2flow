@@ -56,7 +56,12 @@ function api_module_distributed_handle(array $rota) {
 	$acao = $rota['acao'] ?? 'db';
 
 	// Corpo cru para validação de assinatura (não usar php://input duas vezes).
-	$corpo_cru = file_get_contents('php://input');
+	// REQ-337: corpo gzip (INSERT/UPDATE grande) é descompactado com teto de 8 MB contra zip-bomb;
+	// a assinatura HMAC é conferida sobre o JSON descompactado.
+	$corpo_cru = modulo_distribuido_corpo_entrada(file_get_contents('php://input'));
+	if ($corpo_cru === false) {
+		api_response_error('distributed-payload-invalid', 400);
+	}
 
 	// Verificação de assinatura HMAC do canal.
 	$assinatura = $_SERVER['HTTP_X_C2F_SIGNATURE'] ?? '';
@@ -157,7 +162,20 @@ function api_module_distributed_db($slug, $corpo_cru) {
 	while (ob_get_level() > 0) { ob_end_clean(); }
 	http_response_code($resultado['status'] === 'ok' ? 200 : 400);
 	header('Content-Type: application/json; charset=UTF-8');
-	echo json_encode($resultado, JSON_UNESCAPED_UNICODE);
+	$json = (string)json_encode($resultado, JSON_UNESCAPED_UNICODE);
+	// REQ-337: SELECT grande volta gzip quando o Central pede (CURLOPT_ENCODING); o servidor web não
+	// recomprime corpo que já declara Content-Encoding.
+	$aceita = strtolower((string)($_SERVER['HTTP_ACCEPT_ENCODING'] ?? ''));
+	if (strlen($json) > 8192 && strpos($aceita, 'gzip') !== false && function_exists('gzencode')
+		&& !filter_var(ini_get('zlib.output_compression'), FILTER_VALIDATE_BOOLEAN)) {
+		$comprimido = gzencode($json, 6);
+		if (is_string($comprimido)) {
+			header('Content-Encoding: gzip');
+			header('Vary: Accept-Encoding');
+			$json = $comprimido;
+		}
+	}
+	echo $json;
 	exit;
 }
 

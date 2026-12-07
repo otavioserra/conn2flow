@@ -176,9 +176,23 @@ function banco_query($query){
     if ($remotas || $protegidas) {
         $tabelasQuery = modulo_distribuido_sql_tabelas($query);
         $tabelasProtegidas = array_unique(array_merge($remotas, $protegidas));
-        if ($tabelasQuery === false) {
+        if ($tabelasQuery === false || !$tabelasQuery) {
+            // REQ-337 fail-closed: an unparsed statement never reaches the Central's own database when it
+            // writes or names a protected table. Only the reason is logged, never the SQL (customer data).
+            // Anything that is not plainly a read (INSERT, UPDATE, DELETE, REPLACE, a leading comment...) is a write here.
+            $escrita = preg_match('/^[\s(]*(SELECT|SHOW)\b/i', (string)$query) !== 1;
+            $mencionaProtegida = false;
             foreach ($tabelasProtegidas as $tabela) {
-                if (preg_match('/\b' . preg_quote($tabela, '/') . '\b/i', $query)) return false;
+                if (stripos((string)$query, (string)$tabela) !== false
+                    && preg_match('/(?<![A-Za-z0-9_$])' . preg_quote((string)$tabela, '/') . '(?![A-Za-z0-9_$])/i', (string)$query)) {
+                    $mencionaProtegida = true;
+                    break;
+                }
+            }
+            if ($escrita || $mencionaProtegida) {
+                error_log('MODULO-DISTRIBUIDO: query blocked by fail-closed guard ('
+                    . ($escrita ? 'write' : 'protected table') . ', ' . strlen((string)$query) . ' bytes)');
+                return false;
             }
         } elseif (array_intersect(array_map('strtolower', $tabelasQuery), $tabelasProtegidas)
             && !modulo_distribuido_sql_autorizada($query, $remotas)) {

@@ -63,9 +63,38 @@ function modulo_distribuido_registro_consumir($codigo, $tipo, $secret, $pdo = nu
     return is_array($dados) ? $dados : false;
 }
 
+/** REQ-337: one SQL statement of the channel (HTML + compiled CSS of a plan or page fits). */
+const MODULO_DISTRIBUIDO_SQL_MAX_BYTES = 4194304;
+/** REQ-337: signed JSON envelope, after decompression; also the zip-bomb ceiling of a gzip body. */
+const MODULO_DISTRIBUIDO_ENVELOPE_MAX_BYTES = 8388608;
+/** REQ-337: bodies above the former 2 MB envelope go gzip; older installations rejected them anyway. */
+const MODULO_DISTRIBUIDO_GZIP_MIN_BYTES = 2097152;
+
+/**
+ * REQ-337: incoming body of the channel. A `Content-Encoding: gzip` body is inflated with a hard
+ * ceiling before anything else; the HMAC covers the JSON, so it is checked on the inflated text.
+ * Returns false for a broken or oversized body.
+ */
+function modulo_distribuido_corpo_entrada($bruto, $codificacao = null) {
+    if (!is_string($bruto)) return false;
+    $codificacao = strtolower(trim((string)($codificacao ?? ($_SERVER['HTTP_CONTENT_ENCODING'] ?? ''))));
+    if ($codificacao === '' || $codificacao === 'identity') return $bruto;
+    if ($codificacao !== 'gzip' || strlen($bruto) > MODULO_DISTRIBUIDO_ENVELOPE_MAX_BYTES) return false;
+    $corpo = @gzdecode($bruto, MODULO_DISTRIBUIDO_ENVELOPE_MAX_BYTES + 1);
+    if (!is_string($corpo) || strlen($corpo) > MODULO_DISTRIBUIDO_ENVELOPE_MAX_BYTES) {
+        error_log('MODULO-DISTRIBUIDO: gzip body rejected (invalid or above ' . MODULO_DISTRIBUIDO_ENVELOPE_MAX_BYTES . ' bytes)');
+        return false;
+    }
+    return $corpo;
+}
+
 /** HMAC is checked before the nonce is consumed; duplicates fail atomically. */
 function modulo_distribuido_validar_envelope($corpo, $assinatura, $secret, $slug, $pdo = null) {
-    if (!is_string($corpo) || strlen($corpo) > 2097152) return false;
+    if (!is_string($corpo)) return false;
+    if (strlen($corpo) > MODULO_DISTRIBUIDO_ENVELOPE_MAX_BYTES) {
+        error_log('MODULO-DISTRIBUIDO: envelope rejected, ' . strlen($corpo) . ' bytes above ' . MODULO_DISTRIBUIDO_ENVELOPE_MAX_BYTES);
+        return false;
+    }
     if (!modulo_distribuido_verificar_assinatura($corpo, $assinatura, $secret)) return false;
     $dados = json_decode((string)$corpo, true);
     if (!is_array($dados) || !is_int($dados['timestamp'] ?? null)
@@ -1051,11 +1080,48 @@ function modulo_distribuido_indisponivel($delegado = false) {
     exit;
 }
 
+/**
+ * REQ-337: replaces every quoted value with '' in one linear pass, without PCRE. The former regex hit
+ * the PCRE2 JIT stack limit from ~10 KB of literal (PHP 8.5) and the parser saw no table at all.
+ * Backslash escapes and doubled quotes stay inside the literal; backtick identifiers are kept as
+ * written. An unclosed quote or identifier returns false.
+ */
+function modulo_distribuido_sql_mascarar_literais($sql) {
+    if (!is_string($sql)) return false;
+    $tamanho = strlen($sql);
+    $saida = '';
+    $inicio = 0;
+    $i = 0;
+    while ($i < $tamanho) {
+        $i += strcspn($sql, "'\"`", $i);
+        if ($i >= $tamanho) break;
+        $aspas = $sql[$i];
+        $abertura = $i;
+        $fechado = false;
+        $parada = $aspas === '`' ? '`' : $aspas . '\\';
+        for ($i++; $i < $tamanho; ) {
+            $i += strcspn($sql, $parada, $i);
+            if ($i >= $tamanho) break;
+            if ($sql[$i] === '\\') { $i += 2; continue; }
+            if (($sql[$i + 1] ?? '') === $aspas) { $i += 2; continue; }
+            $fechado = true;
+            break;
+        }
+        if (!$fechado) return false;
+        $saida .= substr($sql, $inicio, $abertura - $inicio) . ($aspas === '`' ? substr($sql, $abertura, $i - $abertura + 1) : "''");
+        $i++;
+        $inicio = $i;
+    }
+    return $saida . substr($sql, $inicio);
+}
+
 /** Extract every CRUD table after masking values; schema-qualified names fail closed. */
 function modulo_distribuido_sql_tabelas($sql) {
     if (!modulo_distribuido_sql_segura($sql)) return false;
-    $mascara = preg_replace('/\'(?:\\\\.|\'\'|[^\'\\\\])*\'|"(?:\\\\.|""|[^"\\\\])*"/s', "''", (string)$sql);
-    preg_match_all('/`[^`]*`|\'\'|[A-Za-z_@$][A-Za-z0-9_$]*|\d+(?:\.\d+)?|\S/', $mascara, $m);
+    // REQ-337: no table found is a parse failure, never an empty list that reads as "no protected table".
+    $mascara = modulo_distribuido_sql_mascarar_literais((string)$sql);
+    if ($mascara === false) return false;
+    if (preg_match_all('/`[^`]*`|\'\'|[A-Za-z_@$][A-Za-z0-9_$]*|\d+(?:\.\d+)?|\S/', $mascara, $m) === false) return false;
     $tokens = $m[0];
     $tabelas = [];
     // req-211: every table reference must be a plain name or a derived SELECT. Anything else after a
@@ -1099,7 +1165,7 @@ function modulo_distribuido_sql_tabelas($sql) {
         if ($abreLista) $lista[$profundidade] = true;
         $i++;
     }
-    if ($profundidade !== 0) return false;
+    if ($profundidade !== 0 || !$tabelas) return false;
     return array_values(array_unique($tabelas));
 }
 
