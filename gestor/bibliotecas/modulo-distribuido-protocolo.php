@@ -944,8 +944,10 @@ function modulo_distribuido_pagina_moldura() {
 function modulo_distribuido_moldura_atributos($slug) {
     global $_GESTOR;
     $h = static function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
-    return 'defer data-distributed-picker="' . $h(($_GESTOR['url-full'] ?? '/') . 'admin-arquivos/') . '"'
-        . ' data-distributed-shell="' . $h(($_GESTOR['url-raiz'] ?? '/') . 'distribuido/') . '"'
+    // Resolve the picker against the actual origin of the enclosing page, including domain aliases.
+    $raiz = $_GESTOR['url-raiz'] ?? '/';
+    return 'defer data-distributed-picker="' . $h($raiz . 'admin-arquivos/') . '"'
+        . ' data-distributed-shell="' . $h($raiz . 'distribuido/') . '"'
         . ' data-distributed-slug="' . $h($slug) . '"';
 }
 

@@ -187,7 +187,7 @@ function shellPage() {
   const [panel, other] = win.document.querySelectorAll('iframe');
   const post = vi.spyOn(panel.contentWindow, 'postMessage').mockImplementation(() => {});
   load(win, {
-    distributedPicker: `${client}/en/admin-arquivos/`, distributedShell: '/en/distribuido/', distributedSlug: 'products'
+    distributedPicker: '/en/admin-arquivos/', distributedShell: '/en/distribuido/', distributedSlug: 'products'
   });
   return { win, doc: win.document, panel, other, post };
 }
@@ -241,4 +241,33 @@ it('o iframe da moldura e o do seletor usam aria-label, sem title', () => {
   const picker = win.document.querySelector('dialog iframe');
   expect(picker.getAttribute('aria-label')).toBe('Arquivos');
   expect(picker.hasAttribute('title')).toBe(false);
+});
+
+it('suspende o backdrop do painel durante o seletor e restaura o modal ainda aberto ao cancelar', () => {
+  const { win, doc, panel, post } = shellPage();
+  const shade = () => doc.querySelector('.c2f-distributed-backdrop');
+  const notify = (data) => message(win, central, panel.contentWindow, data);
+  const color = 'rgba(15, 23, 42, 0.6)';
+  notify({ type: 'c2f:distributed:backdrop', active: true, color });
+  expect(shade()).not.toBeNull();
+  notify({ type: 'c2f:distributed-file-picker-open', id: 1, title: 'Arquivos', cancel: 'Cancelar', urlQuery: '?multiplo=sim' });
+  const picker = doc.querySelector('.c2f-distributed-picker');
+  expect(picker.querySelector('iframe').src).toBe(`${client}/en/admin-arquivos/?paginaIframe=sim&multiplo=sim`);
+  expect(shade()).toBeNull();
+  notify({ type: 'c2f:distributed:backdrop', active: true, color });
+  expect(shade()).toBeNull();
+  picker.querySelector('button').click();
+  expect(shade().style.background).toBe(color);
+  expect(post).toHaveBeenLastCalledWith({ type: 'c2f:distributed-file-picker-closed', id: 1, data: undefined }, central);
+});
+
+it.each(['modal fecha', 'painel navega'])('descarta o backdrop pendente enquanto o seletor está aberto quando %s', (evento) => {
+  const { win, doc, panel } = shellPage();
+  const notify = (data) => message(win, central, panel.contentWindow, data);
+  notify({ type: 'c2f:distributed-file-picker-open', id: 1, title: 'Arquivos', cancel: 'Cancelar', urlQuery: '' });
+  notify({ type: 'c2f:distributed:backdrop', active: true });
+  if (evento === 'modal fecha') notify({ type: 'c2f:distributed:backdrop', active: false });
+  else panel.dispatchEvent(new win.Event('load'));
+  doc.querySelector('.c2f-distributed-picker button').click();
+  expect(doc.querySelector('.c2f-distributed-backdrop')).toBeNull();
 });

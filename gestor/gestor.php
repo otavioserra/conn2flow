@@ -3638,7 +3638,7 @@ function gestor_roteador(){
 
 			// ===== Inclusão de variáveis de linguagem para o widget e detecção automática
 
-			$widgetActive = (isset($_CONFIG['language']['widget-active']) && $_CONFIG['language']['widget-active'] ? true : false);
+			$widgetActive = !empty($_CONFIG['language']['widget-active']) && !modulo_distribuido_layout_minimo();
 			$autoDetect = (isset($_CONFIG['language']['auto-detect']) && $_CONFIG['language']['auto-detect'] ? true : false);
 
 			if($widgetActive || $autoDetect){

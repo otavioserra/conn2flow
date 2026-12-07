@@ -77,10 +77,10 @@ final class ModuloDistribuidoNavegacaoReq338Test extends TestCase
     public function testFrameScriptAnnouncesTheShellBaseInTheCurrentLanguage(): void
     {
         global $_GESTOR;
-        self::assertSame('defer data-distributed-picker="//cliente.example/en/admin-arquivos/" data-distributed-shell="/en/distribuido/"'
+        self::assertSame('defer data-distributed-picker="/en/admin-arquivos/" data-distributed-shell="/en/distribuido/"'
             . ' data-distributed-slug="subscriptions-plans"', modulo_distribuido_moldura_atributos('subscriptions-plans'));
         $_GESTOR['url-raiz'] = '/';
-        self::assertStringContainsString('data-distributed-shell="/distribuido/" data-distributed-slug="a&quot;b"',
+        self::assertSame('defer data-distributed-picker="/admin-arquivos/" data-distributed-shell="/distribuido/" data-distributed-slug="a&quot;b"',
             modulo_distribuido_moldura_atributos('a"b'));
     }
 
