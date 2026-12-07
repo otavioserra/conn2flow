@@ -271,3 +271,23 @@ it.each(['modal fecha', 'painel navega'])('descarta o backdrop pendente enquanto
   doc.querySelector('.c2f-distributed-picker button').click();
   expect(doc.querySelector('.c2f-distributed-backdrop')).toBeNull();
 });
+
+it('fecha com Escape dentro do iframe do seletor e dá prioridade aos modais internos', () => {
+  const { win, doc, panel, post } = shellPage();
+  message(win, central, panel.contentWindow, {
+    type: 'c2f:distributed-file-picker-open', id: 1, title: 'Arquivos', cancel: 'Cancelar', urlQuery: ''
+  });
+  const picker = doc.querySelector('.c2f-distributed-picker');
+  const frame = picker.querySelector('iframe');
+  const inner = doc.implementation.createHTMLDocument('Arquivos');
+  Object.defineProperty(frame, 'contentDocument', { value: inner });
+  frame.dispatchEvent(new win.Event('load'));
+  const press = () => inner.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+  inner.body.innerHTML = '<div class="c2fc-overlay" role="dialog" aria-modal="true"></div>';
+  press();
+  expect(picker.open).toBe(true);
+  inner.querySelector('.c2fc-overlay').classList.add('c2fc-oculto');
+  press();
+  expect(doc.querySelector('.c2f-distributed-picker')).toBeNull();
+  expect(post).toHaveBeenLastCalledWith({ type: 'c2f:distributed-file-picker-closed', id: 1, data: undefined }, central);
+});

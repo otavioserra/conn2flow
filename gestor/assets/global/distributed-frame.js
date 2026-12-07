@@ -301,6 +301,17 @@
         var frame = document.createElement('iframe');
         // REQ-338: `title` would float over the whole frame as the browser's tooltip.
         frame.setAttribute('aria-label', message.title);
+        // Escape in the same-origin file browser is delivered to its own document.
+        frame.addEventListener('load', function () {
+            var pickerDocument = frame.contentDocument;
+            if (!pickerDocument) return;
+            pickerDocument.addEventListener('keydown', function (ev) {
+                if (ev.key !== 'Escape' || ev.defaultPrevented || !active || active.frame !== frame) return;
+                if (pickerDocument.querySelector('dialog:modal, .c2fc-overlay:not(.c2fc-oculto):not([hidden], [hidden] *)')) return;
+                ev.preventDefault();
+                finish(closedType);
+            });
+        });
         frame.src = url.href;
         var cancel = document.createElement('button');
         cancel.type = 'button';
