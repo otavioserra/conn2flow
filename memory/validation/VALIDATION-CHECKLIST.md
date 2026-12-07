@@ -1,5 +1,16 @@
 # Validation Checklist
 
+## BATCH-347 — REQ-338
+
+- [x] CA-1. Hover em `Adicionar`/`Editar` mostra `https://distribuido-conn2flow.local/distribuido/products/...`. Clique esquerdo navega só o iframe. Ctrl+Click e botão do meio abrem a sub-rota com HTTP 200 e o iframe na tela certa (zero 401). Links `opcao=status` + `_csrf_token` ficam com a URL do Central.
+- [x] CA-2. O "Excluir" real (`.c2fc-overlay`) escurece sidebar e topbar com a mesma cor do overlay interno. Escape e recarga do iframe removem o overlay. Nada foi excluído.
+- [x] CA-3. O `<iframe>` tem `aria-label` e nenhum `title`. O menu não tinha `title`.
+- [x] CA-4. Vitest 10 novos (787/787 no total), PHPUnit 3 novos e `ModuloDistribuido*` 150/150, `DemoWasmBundle` 9/9. A suíte completa no Windows tem apenas falhas pré-existentes ou de OpenSSL; a suíte LF no lab não foi rodada.
+- [x] CA-5. Publicado no Lab, Central e cliente distribuído. Produção, beta e Dev não foram tocados. Recibo em BATCH-347 e CURRENT atualizado.
+- [ ] Revisão do Arquiteto Master e homologação humana.
+
+[Relatório](../implementation/BATCH-347.md) · [Chromium](req338-lab.json)
+
 ## BATCH-346 — REQ-337
 
 - [x] CA-1. Scanner O(n) sem PCRE; 20 KB, 100 KB e 1,5 MB extraem `['subscriptions_plans']`. A regex antiga dava `JIT stack limit exhausted` a partir de 10 KB no PHP 8.5.8.

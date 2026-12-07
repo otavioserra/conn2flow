@@ -1,0 +1,83 @@
+{
+  "request": "REQ-338",
+  "batch": "BATCH-347",
+  "date": "2026-12-07T20:11:47.244Z",
+  "target": "conn2flow-site-distribuido-lab",
+  "modulo": "products",
+  "checks": {
+    "ca3": {
+      "ariaLabel": "Produtos",
+      "title": null
+    },
+    "ca1Links": {
+      "rewritten": [
+        {
+          "text": "Adicionar",
+          "href": "https://distribuido-conn2flow.local/distribuido/products/add/",
+          "iframe": "https://conn2flow.local/_distributed/run/56813058f41af1afe8e9f144fdd7d79d0d29a9b588c6a6310f152f7084cb3aa6/products/add/"
+        },
+        {
+          "text": "",
+          "href": "https://distribuido-conn2flow.local/distribuido/products/edit/?id=req335-picker-1796414317612",
+          "iframe": "https://conn2flow.local/_distributed/run/56813058f41af1afe8e9f144fdd7d79d0d29a9b588c6a6310f152f7084cb3aa6/products/edit/?id=req335-picker-1796414317612"
+        },
+        {
+          "text": "",
+          "href": "https://distribuido-conn2flow.local/distribuido/products/edit/?id=teste",
+          "iframe": "https://conn2flow.local/_distributed/run/56813058f41af1afe8e9f144fdd7d79d0d29a9b588c6a6310f152f7084cb3aa6/products/edit/?id=teste"
+        }
+      ],
+      "actionLinksKept": [
+        {
+          "text": "",
+          "href": "https://conn2flow.local/_distributed/run/56813058f41af1afe8e9f144fdd7d79d0d29a9b588c6a6310f152f7084cb3aa6/products/?id=req335-picker-1796414317612&opcao=status&status=I&_csrf_token=1ffa34466e5e1bbc3746a20a7996e49ae94adb75d00a8eb662348b2bd940296e",
+          "iframe": null
+        },
+        {
+          "text": "",
+          "href": "https://conn2flow.local/_distributed/run/56813058f41af1afe8e9f144fdd7d79d0d29a9b588c6a6310f152f7084cb3aa6/products/?id=teste&opcao=status&status=I&_csrf_token=1ffa34466e5e1bbc3746a20a7996e49ae94adb75d00a8eb662348b2bd940296e",
+          "iframe": null
+        }
+      ],
+      "total": 5
+    },
+    "ca1Target": {
+      "text": "",
+      "href": "https://distribuido-conn2flow.local/distribuido/products/edit/?id=req335-picker-1796414317612",
+      "iframe": "https://conn2flow.local/_distributed/run/56813058f41af1afe8e9f144fdd7d79d0d29a9b588c6a6310f152f7084cb3aa6/products/edit/?id=req335-picker-1796414317612"
+    },
+    "ca1Hover": "https://distribuido-conn2flow.local/distribuido/products/edit/?id=req335-picker-1796414317612",
+    "ca1NewTab_ctrl": {
+      "url": "https://distribuido-conn2flow.local/distribuido/products/edit/?id=req335-picker-1796414317612",
+      "status": 200,
+      "iframe": "https://conn2flow.local/_distributed/run/<ctx>/products/edit/?id=req335-picker-1796414317612&_gestor_md_app=distribuido-lab&_gestor_md_modulo=products"
+    },
+    "ca1NewTab_middle": {
+      "url": "https://distribuido-conn2flow.local/distribuido/products/edit/?id=req335-picker-1796414317612",
+      "status": 200,
+      "iframe": "https://conn2flow.local/_distributed/run/<ctx>/products/edit/?id=req335-picker-1796414317612&_gestor_md_app=distribuido-lab&_gestor_md_modulo=products"
+    },
+    "ca1LeftClick": {
+      "parentUrl": "https://distribuido-conn2flow.local/products/",
+      "parentKept": true,
+      "iframe": "https://conn2flow.local/_distributed/run/<ctx>/products/edit/?id=req335-picker-1796414317612"
+    },
+    "ca2": {
+      "dialog": "excluir",
+      "shade": {
+        "background": "rgba(15, 23, 42, 0.6)",
+        "clip": "polygon(evenodd, 0px 0px, 1366px 0px, 1366px 900px, 0px 900p",
+        "z": "2147483000"
+      },
+      "innerBackdrop": "rgba(15, 23, 42, 0.6)",
+      "sidebarBlocked": true,
+      "iframeReachable": true,
+      "closedRemoves": true,
+      "rowsAfterCancel": 2,
+      "reloadRemoves": true
+    }
+  },
+  "http401": [],
+  "pageErrors": [],
+  "ok": true
+}

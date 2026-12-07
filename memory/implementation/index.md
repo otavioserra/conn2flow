@@ -70,6 +70,7 @@
 | BATCH-344 | Seletor de arquivos no iframe distribuído | Delega o seletor de arquivos ao cliente e audita resíduos de módulos migrados no SnapPhoton. | [source](<BATCH-344.md>) | implemented-pending-review |
 | BATCH-345 | Conexão distribuída persistente por instalação | O login do Central nos módulos distribuídos passa a pertencer à instalação e sobrevive ao logout local. | [source](<BATCH-345.md>) | implemented-pending-review |
 | BATCH-346 | Scanner linear, banco_query fail-closed e payloads grandes nos módulos distribuídos | Fim do estouro do PCRE a partir de 10 KB que fazia escritas do painel distribuído caírem no banco do Central. | [source](<BATCH-346.md>) | implemented-pending-review |
+| BATCH-347 | Links do iframe distribuído no domínio do pai, backdrop coordenado e iframe sem title | Nova aba e botão do meio abrem a tela certa no domínio do cliente, sem 401; modais do iframe escurecem a tela inteira. | [source](<BATCH-347.md>) | implemented-pending-review |
 | RELATORIO-REQ-297 | REQ-297: relatório ao Arquiteto-Chefe | A REQ-297 cresceu para módulo Equipe, perfis por conta, dados por organização e autoria clínica no Photon. | [source](<RELATORIO-REQ-297-ARQUITETO.md>) | ready-for-review |
 
 ## Directories

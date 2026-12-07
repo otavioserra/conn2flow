@@ -248,3 +248,12 @@ BATCH-249 a BATCH-266 (2026-10-05 a 2026-10-07: harmonização e auditoria human
 - **Suíte confiável = clone LF no `ssh lab`** (`git clone --no-checkout` do repositório principal, não da worktree, e `checkout` com `core.autocrlf=false`; copiar `vendor/`). Os testes do Site esperam o Core irmão em `../conn2flow`: `ln -s` para o clone do Core.
 - **`project:update-all` a partir de worktree Windows deixa derivados com hash de CRLF** (`asset-versions.json`, `*Data.json`, `precompiled.css`): não commitar; restaurar antes de trocar de branch.
 - **`gh release view --json isLatest` não existe**: usar `gh api repos/<o>/<r>/releases/latest -q .tag_name`.
+
+### REQ-338 / BATCH-347 — links do iframe no domínio do pai, backdrop e aria-label (2026-12-07)
+
+- **Modal dos controles UI 3.0 não é `<dialog>`**: `confirmar/alerta/perguntar` criam `div.c2fc-overlay[data-c2fc-dialogo] > [role=dialog][aria-modal=true]` (removido ao fechar); a ponte de modais alterna `.c2fc-oculto`. Detector de modal precisa cobrir os dois além de `dialog:modal`.
+- **happy-dom não implementa `:modal`** (`matches` devolve `false`, sem lançar): emular no teste marcando `showModal()`.
+- **`resources:sync` já incrementa a versão do componente** ao ver checksum novo: bump manual 1.13→1.14 virou 1.15. Não somar à mão em componente compilado.
+- **Mudou asset/biblioteca do Core ➔ `DemoWasmBundleTest`** falha com `DEMO_WASM_UNAPPROVED_CONTENT`; renovar `cli/demo-wasm.allowlist` com o SHA-256 dos bytes **LF** (`tr -d '\r' < f | sha256sum`), linha a linha até passar.
+- **`manager:update-all --target=<lab>` no checkout CRLF** reescreve ~40 derivados (carimbos, hashes, EOL) e `asset-versions.json`: conferir e `git checkout --` antes do commit; o `ERROR DocumentRoot não informado` da etapa 2 é o `dist/` local e é benigno.
+- **Clique esquerdo com href reescrito**: devolver o `href` interno na captura do `click` e repor em `setTimeout(0)`; não observar `href` no MutationObserver (o microtask reescreveria antes da ação padrão).
