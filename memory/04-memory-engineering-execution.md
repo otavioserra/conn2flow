@@ -257,3 +257,10 @@ BATCH-249 a BATCH-266 (2026-10-05 a 2026-10-07: harmonização e auditoria human
 - **Mudou asset/biblioteca do Core ➔ `DemoWasmBundleTest`** falha com `DEMO_WASM_UNAPPROVED_CONTENT`; renovar `cli/demo-wasm.allowlist` com o SHA-256 dos bytes **LF** (`tr -d '\r' < f | sha256sum`), linha a linha até passar.
 - **`manager:update-all --target=<lab>` no checkout CRLF** reescreve ~40 derivados (carimbos, hashes, EOL) e `asset-versions.json`: conferir e `git checkout --` antes do commit; o `ERROR DocumentRoot não informado` da etapa 2 é o `dist/` local e é benigno.
 - **Clique esquerdo com href reescrito**: devolver o `href` interno na captura do `click` e repor em `setTimeout(0)`; não observar `href` no MutationObserver (o microtask reescreveria antes da ação padrão).
+
+### REQ-340 / BATCH-349 — Preapproval do Mercado Pago (2026-12-07)
+
+- A Preapproval só aceita `frequency_type` `days`/`months` (anual = 12 meses), e `back_url` precisa ser HTTPS mesmo com `card_token_id`. Sem token, nasce `pending` e devolve `init_point`.
+- O webhook de pagamento autorizado só traz o id: a prova de posse busca `/authorized_payments/{id}` e depois a Preapproval para obter a referência.
+- `demo-wasm.allowlist` guarda o SHA-256 do conteúdo LF: recalcular após qualquer mudança nas bibliotecas listadas.
+- Worktree aberta enquanto a REQ-339 usa a árvore original e os três alvos do Lab: publicar só depois da integração dela e do rebase.

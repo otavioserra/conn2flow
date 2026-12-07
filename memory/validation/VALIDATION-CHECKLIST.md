@@ -1,5 +1,14 @@
 # Validation Checklist
 
+## BATCH-349 — REQ-340
+
+- [x] CA-1 `mercadopago_criar_assinatura()` com token e com `init_point`, consulta, cancelamento, pausa, reativação e alteração de valor (PHPUnit).
+- [x] CA-2 `supports_recurring` desligável e webhooks `subscription_preapproval` e `subscription_authorized_payment` com prova de posse; avulso intacto (PHPUnit).
+- [x] CA-3 Suíte no lab: 2.316 testes, só a falha pré-existente do `DemoWasmBundleTest`, igual à da base.
+- [ ] CA-4 Publicação por `manager:update-all --transport=ssh`, que aguarda a REQ-339 liberar os três alvos e o rebase sobre a `main`.
+
+[Relatório](../implementation/BATCH-349.md)
+
 ## BATCH-348 — REQ-339
 
 - [x] CA-1. Seleção de imagem real no Catálogo 3D a partir de `/3d-catalog/`. `admin-arquivos` do cliente lista os itens, a seleção preenche o campo e Cancelar e Escape fecham o diálogo. Um backdrop enquanto aberto e nenhum ao concluir.
