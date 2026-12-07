@@ -83,7 +83,7 @@ final class PagamentosGatewaysInterfaceTest extends TestCase
             ];');
 
         self::assertSame(['mp-1'], $r['saida']['parcela']);
-        self::assertSame(['stripe-1', 'paypal-1'], $r['saida']['recorrente']);
+        self::assertSame(['stripe-1', 'mp-1', 'paypal-1'], $r['saida']['recorrente'], 'REQ-340: Mercado Pago recorrente por padrão');
         self::assertSame(['mp-1'], $r['saida']['pix']);
         self::assertSame(['paypal-1'], $r['saida']['tipo']);
         self::assertSame([], $r['saida']['usd']);
@@ -113,7 +113,7 @@ final class PagamentosGatewaysInterfaceTest extends TestCase
         self::assertSame(12, $s['mp']['max_installments']);
         self::assertSame('buyer', $s['mp']['interest_payer']);
         self::assertTrue($s['mp']['supports_pix']);
-        self::assertFalse($s['mp']['supports_recurring']);
+        self::assertTrue($s['mp']['supports_recurring'], 'REQ-340: Preapproval API ativa por padrão');
         self::assertSame(5, $s['mp']['priority']);
         self::assertSame(12, $s['mpLimite']['max_installments'], 'Teto de 12 parcelas');
         self::assertSame('buyer', $s['mpLimite']['interest_payer'], 'Pagador de juros inválido volta ao padrão');
