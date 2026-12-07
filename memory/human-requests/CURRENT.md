@@ -1,6 +1,7 @@
 # Current Human Request
 
 - **Intakes Ativos / Planejados**:
+  - [req-340.md](req-340.md) (BATCH-349 `implemented-pending-deploy`, 2026-12-07, Core — Dupla / Autônomo Monitorado, coordenada com Site REQ-189): Preapproval do Mercado Pago (criar, consultar, cancelar, pausar, reativar, reprecificar) e webhooks recorrentes com prova de posse. Branch `feat/req-340-mercadopago-recorrencia-preapproval` na worktree `conn2flow-wt-req-340`; publicação depois da REQ-339. [Evidências](../implementation/BATCH-349.md)
   - [req-336.md](req-336.md) (BATCH-345 `implemented-pending-review`, 2026-12-04, Core + Painel Premium do Site, Dupla / Autônomo Monitorado): conexão distribuída da instalação cifrada no banco, imune a logout e troca de usuário local. [Evidências](../implementation/BATCH-345.md)
   - [req-335.md](req-335.md) (BATCH-344 `implemented-pending-review`, 2026-12-04, Core + overlay do Site, Dupla / Autônomo Monitorado): seletor de arquivos local no iframe distribuído, produtos salvos com imagem nos dois clientes e retirada de 14 diretórios residuais do SnapPhoton. [Evidências](../implementation/BATCH-344.md)
   - [req-334.md](req-334.md) (BATCH-343 `homologated` em 2026-12-04, integrada na `main` com a REQ-184 do Site, Core + Site, Dupla / Autônomo Monitorado): paridade do iframe, redirecionamento por perfil, pausa global, plano no Painel Premium e UI 3.0 de Arquivos. Publicação nos dois Labs e validação em Chromium e Firefox. [Evidências](../implementation/BATCH-343.md)

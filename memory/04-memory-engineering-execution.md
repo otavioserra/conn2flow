@@ -239,3 +239,10 @@ BATCH-249 a BATCH-266 (2026-10-05 a 2026-10-07: harmonização e auditoria human
 - **Suíte confiável = clone LF no `ssh lab`** (`git clone --no-checkout` do repositório principal, não da worktree, e `checkout` com `core.autocrlf=false`; copiar `vendor/`). Os testes do Site esperam o Core irmão em `../conn2flow`: `ln -s` para o clone do Core.
 - **`project:update-all` a partir de worktree Windows deixa derivados com hash de CRLF** (`asset-versions.json`, `*Data.json`, `precompiled.css`): não commitar; restaurar antes de trocar de branch.
 - **`gh release view --json isLatest` não existe**: usar `gh api repos/<o>/<r>/releases/latest -q .tag_name`.
+
+### REQ-340 / BATCH-349 — Preapproval do Mercado Pago (2026-12-07)
+
+- A Preapproval só aceita `frequency_type` `days`/`months` (anual = 12 meses), e `back_url` precisa ser HTTPS mesmo com `card_token_id`. Sem token, nasce `pending` e devolve `init_point`.
+- O webhook de pagamento autorizado só traz o id: a prova de posse busca `/authorized_payments/{id}` e depois a Preapproval para obter a referência.
+- `demo-wasm.allowlist` guarda o SHA-256 do conteúdo LF: recalcular após qualquer mudança nas bibliotecas listadas.
+- Worktree aberta enquanto a REQ-339 usa a árvore original e os três alvos do Lab: publicar só depois da integração dela e do rebase.
