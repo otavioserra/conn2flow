@@ -1,5 +1,17 @@
 # Validation Checklist
 
+## BATCH-346 — REQ-337
+
+- [x] CA-1. Scanner O(n) sem PCRE; 20 KB, 100 KB e 1,5 MB extraem `['subscriptions_plans']`. A regex antiga dava `JIT stack limit exhausted` a partir de 10 KB no PHP 8.5.8.
+- [x] CA-2. Fail-closed provado em processo isolado (SQLite local com 0 linhas) e em 3.1.2+patch (`mysqli` sem conexão).
+- [x] CA-3. 4 MB/8 MB, gzip acima de 2 MB com HMAC do JSON, `CURLOPT_ENCODING`, resposta gzip e anti-zip-bomb (9 MB de zeros recusados).
+- [ ] ⚠️ CA-4. Os 9 testes novos passam e Vitest 777/777. O PHPUnit completo no lab tem as mesmas 29 falhas da base (diff vazio), então não está 100% verde.
+- [x] CA-5. Beta e Dev atualizados pelo atualizador com backup; produção intocada; PKs 14/15 removidas no beta; PK 19 restaurada no Dev; E2E no iframe sem nenhuma linha nova no `conn2flow_beta`.
+- [x] CA-6. Recibo em BATCH-346 e CURRENT atualizado.
+- [ ] Revisão do Arquiteto Master e homologação humana.
+
+[Relatório](../implementation/BATCH-346.md) · [Script E2E](req337-e2e-subscriptions-plans.mjs)
+
 ## BATCH-345 — REQ-336
 
 - [x] CA-1 admin ➔ logout ➔ operador ➔ logout ➔ admin sem login do Central (Distribuído e SnapPhoton, Chromium).

@@ -16,6 +16,15 @@
 
 ## Tarefas recentes
 
+### REQ-337 / BATCH-346 — scanner linear e fail-closed no distribuído (2026-12-07)
+
+- **Regex com alternância dentro de `*` estoura o JIT do PCRE2 (PHP 8.5) a partir de ~10 KB** e `preg_replace` devolve `null` em silêncio. Em SQL com HTML/CSS, use varredura com `strcspn`. Parser que falha devolve `false`, nunca `[]`.
+- **Hotfix de Core em staging remoto sem release**: baixe o `gestor.zip` da tag, troque só as entradas do patch (aplicado sobre a árvore da tag com `GIT_INDEX_FILE` temporário) e rode `atualizacoes-sistema.php --local-artifact --only-files --backup` como o dono da conta. O zip fica em `<site>/conn2flow-github/`. Depois compare disco × zip: as diferenças devem ser só do projeto.
+- **`cli/demo-wasm.allowlist` fixa o SHA-256 de bibliotecas do Core em LF.** Mudar `banco.php` ou `modulo-distribuido*.php` exige recalcular sem CRLF, senão o `DemoWasmBundleTest` falha.
+- **`subscriptions-plans` recompila `css_compiled` a partir do HTML no servidor.** Para testar payload grande pela tela, use HTML e CSS autoral pelos CodeMirror (`cm.getTextArea().name`). O salvar regrava as linhas de pagamento, então a PK muda e o conteúdo fica.
+- **O alerta da Interface V2 deixa o modelo "Erro na Requisição" oculto no DOM.** Confira a mensagem visível no screenshot.
+- Os planos SnapPhoton entraram no `snapphoton_dev` depois do backup das 15:29 de 07/12. Linha perdida: origem por SELECT em `snapphoton_site` (somente leitura).
+
 ### Site REQ-184 / BATCH-177 — iframe distribuído em Tailwind e tela de envio (2026-12-04)
 
 - **Layout sem `framework_css` vira `fomantic-ui` no compilador**, e o resolver injeta o Fomantic em página Tailwind (modo `hibrido`). Todo layout Tailwind declara `"framework_css": "tailwindcss"` no `layouts.json`. Guarda: `DistributedEmbedTailwindReq184Test`.

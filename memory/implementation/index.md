@@ -68,7 +68,8 @@
 | BATCH-342 | Exportação e importação seletiva de pacotes .c2fdemo | Pacote portável e gratuito do Demo com dois escopos, importação sanitizada e hooks. | [source](<BATCH-342.md>) | implemented-pending-review |
 | BATCH-343 | Paridade do iframe, Painel Premium e UI 3.0 em Arquivos | Refina o iframe e Arquivos, corrige permissões e desconexão e mostra o plano no Painel Premium. | [source](<BATCH-343.md>) | homologated |
 | BATCH-344 | Seletor de arquivos no iframe distribuído | Delega o seletor de arquivos ao cliente e audita resíduos de módulos migrados no SnapPhoton. | [source](<BATCH-344.md>) | implemented-pending-review |
-| BATCH-345 | Conexão distribuída persistente por instalação | Bundle cifrado no banco, imune a logout e troca de usuário local. | [source](<BATCH-345.md>) | implemented-pending-review |
+| BATCH-345 | Conexão distribuída persistente por instalação | O login do Central nos módulos distribuídos passa a pertencer à instalação e sobrevive ao logout local. | [source](<BATCH-345.md>) | implemented-pending-review |
+| BATCH-346 | Scanner linear, banco_query fail-closed e payloads grandes nos módulos distribuídos | Fim do estouro do PCRE a partir de 10 KB que fazia escritas do painel distribuído caírem no banco do Central. | [source](<BATCH-346.md>) | implemented-pending-review |
 | RELATORIO-REQ-297 | REQ-297: relatório ao Arquiteto-Chefe | A REQ-297 cresceu para módulo Equipe, perfis por conta, dados por organização e autoria clínica no Photon. | [source](<RELATORIO-REQ-297-ARQUITETO.md>) | ready-for-review |
 
 ## Directories

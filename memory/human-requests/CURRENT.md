@@ -1,6 +1,7 @@
 # Current Human Request
 
 - **Intakes Ativos / Planejados**:
+  - [req-337.md](req-337.md) (BATCH-346 `implemented-pending-review`, **P0 Segurança & Integridade**, 2026-12-07, Core — Dupla / Autônomo Monitorado): scanner linear $O(n)$ em `modulo_distribuido_sql_tabelas()` (fim do `JIT stack limit exhausted` a partir de ~10 KB), trava *fail-closed* em `banco_query()`, tetos 4 MB/8 MB + compressão `gzip`, publicação em `beta.conn2flow.com`/`dev.snapphoton.com` e saneamento dos registros vazados. [Evidências](../implementation/BATCH-346.md)
   - [req-336.md](req-336.md) (BATCH-345 `implemented-pending-review`, 2026-12-04, Core + Painel Premium do Site, Dupla / Autônomo Monitorado): conexão distribuída da instalação cifrada no banco, imune a logout e troca de usuário local. [Evidências](../implementation/BATCH-345.md)
   - [req-335.md](req-335.md) (BATCH-344 `implemented-pending-review`, 2026-12-04, Core + overlay do Site, Dupla / Autônomo Monitorado): seletor de arquivos local no iframe distribuído, produtos salvos com imagem nos dois clientes e retirada de 14 diretórios residuais do SnapPhoton. [Evidências](../implementation/BATCH-344.md)
   - [req-334.md](req-334.md) (BATCH-343 `homologated` em 2026-12-04, integrada na `main` com a REQ-184 do Site, Core + Site, Dupla / Autônomo Monitorado): paridade do iframe, redirecionamento por perfil, pausa global, plano no Painel Premium e UI 3.0 de Arquivos. Publicação nos dois Labs e validação em Chromium e Firefox. [Evidências](../implementation/BATCH-343.md)
