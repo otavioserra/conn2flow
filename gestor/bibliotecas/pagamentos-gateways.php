@@ -810,8 +810,9 @@ function pagamentos_gateways_mercadopago_testar($linha){
 }
 
 function pagamentos_gateways_mercadopago_capacidades($linha, $cfg){
+    // REQ-340: Preapproval API — recorrência ativa por padrão; `configuracoes.mercadopago.recurring = false` desliga.
     return array_replace(pagamentos_gateways_capacidades_parcelamento($cfg, true), Array(
-        'supports_recurring' => false,
+        'supports_recurring' => pagamentos_gateways_bool($cfg['recurring'] ?? null, true),
         'supports_pix' => pagamentos_gateways_bool($cfg['pix'] ?? null, true),
     ));
 }
@@ -956,6 +957,17 @@ function pagamentos_gateways_mercadopago_ambiente_evento($evento){
     return pagamentos_gateways_bool($evento['live_mode'], false) ? 'P' : 'S';
 }
 
+/**
+ * Tópico de recorrência do Mercado Pago → `subscription` (Preapproval) | `subscription_payment`
+ * (cobrança autorizada) | null. Aceita os nomes dos Webhooks e os do IPN antigo.
+ */
+function pagamentos_gateways_mercadopago_tipo_assinatura($tipo){
+    $tipo = strtolower((string)$tipo);
+    if(in_array($tipo, Array('subscription_preapproval', 'preapproval'), true)) return 'subscription';
+    if(in_array($tipo, Array('subscription_authorized_payment', 'authorized_payment'), true)) return 'subscription_payment';
+    return null;
+}
+
 function pagamentos_gateways_mercadopago_normalizar_webhook($evento, $query){
     $tipoEvento = mercadopago_webhook_tipo($evento, $query);
     $acao = (string)($evento['action'] ?? '');
@@ -984,11 +996,43 @@ function pagamentos_gateways_mercadopago_normalizar_webhook($evento, $query){
         $campos['gateway_payment_id'] = $idOrdem;
         $campos['gateway_order_id'] = $idOrdem;
         $campos['resource'] = Array();
-    } elseif($tipoEvento === 'subscription_preapproval'){
+    } elseif(pagamentos_gateways_mercadopago_tipo_assinatura($tipoEvento) === 'subscription'){
+        // REQ-340: o estado só vem do recurso autenticado (`_resource` = GET /preapproval/{id},
+        // anexado por `resolver_webhook`). Sem ele, o envelope não promete nada (`other`).
+        $campos['kind'] = 'subscription';
         $campos['gateway_subscription_id'] = $dataId;
-        $cancelada = in_array((string)($recurso['status'] ?? ''), Array('cancelled'), true);
-        $campos['canonical_event'] = $cancelada ? 'subscription.cancelled' : 'subscription.updated';
-        $campos['reference'] = $recurso['external_reference'] ?? null;
+        if($recurso){
+            $a = mercadopago_assinatura_normalizar($recurso);
+            $campos['gateway_subscription_id'] = $a['id'] !== '' ? $a['id'] : $dataId;
+            $campos['status'] = $a['canonical_status'];
+            $campos['canonical_event'] = $a['canonical_status'] === 'cancelled' ? 'subscription.cancelled' : 'subscription.updated';
+            $campos['reference'] = $a['external_reference'];
+            $campos['amount'] = $a['amount'];
+            $campos['currency'] = $a['currency'];
+            $campos['next_payment_date'] = $a['next_payment_date'];
+            if($campos['event_id'] === null) $campos['event_id'] = 'preapproval:' . $campos['gateway_subscription_id'] . ':' . $a['status'];
+        }
+    } elseif(pagamentos_gateways_mercadopago_tipo_assinatura($tipoEvento) === 'subscription_payment'){
+        // REQ-340: cobrança recorrente. `_resource` = GET /authorized_payments/{id} com a
+        // assinatura dona em `_preapproval` (GET /preapproval/{id}).
+        $campos['kind'] = 'subscription_payment';
+        $campos['gateway_payment_id'] = $dataId;
+        if($recurso){
+            $status = mercadopago_status_canonico_pagamento_autorizado($recurso);
+            $pre = is_array($recurso['_preapproval'] ?? null) ? mercadopago_assinatura_normalizar($recurso['_preapproval']) : null;
+            $refPagamento = $recurso['external_reference'] ?? null;
+            $campos['gateway_payment_id'] = isset($recurso['id']) ? (string)$recurso['id'] : $dataId;
+            $campos['gateway_subscription_id'] = isset($recurso['preapproval_id']) ? (string)$recurso['preapproval_id'] : null;
+            $campos['status'] = $status;
+            $campos['canonical_event'] = $status === 'paid' ? 'subscription.payment_succeeded' : ($status === 'payment_failed' ? 'subscription.payment_failed' : 'other');
+            $campos['reference'] = $pre ? $pre['external_reference'] : (is_string($refPagamento) && $refPagamento !== '' ? mercadopago_referencia_decodificar($refPagamento) : null);
+            $campos['amount'] = round((float)($recurso['transaction_amount'] ?? 0), 2);
+            $campos['currency'] = strtoupper((string)($recurso['currency_id'] ?? ''));
+            $campos['next_payment_date'] = $pre ? $pre['next_payment_date'] : null;
+            $campos['transaction_id'] = isset($recurso['payment']['id']) ? (string)$recurso['payment']['id'] : null;
+            if($campos['event_id'] === null) $campos['event_id'] = 'authorized_payment:' . $campos['gateway_payment_id'] . ':' . $status;
+            unset($campos['resource']['_preapproval']);
+        }
     } elseif($tipoEvento === 'merchant_order' || $tipoEvento === 'topic_merchant_order_wh'){
         $campos['gateway_order_id'] = $dataId;
     }
@@ -1004,6 +1048,37 @@ function pagamentos_gateways_mercadopago_normalizar_webhook($evento, $query){
 function pagamentos_gateways_mercadopago_resolver_webhook($linha, $envelope){
     $tipo = mercadopago_webhook_tipo($envelope['event_data']);
     $id = $envelope['gateway_payment_id'];
+
+    // REQ-340: assinaturas recorrentes — prova de posse por GET autenticado, como nas Orders.
+    $tipoAssinatura = pagamentos_gateways_mercadopago_tipo_assinatura($tipo);
+    if($tipoAssinatura !== null){
+        $falha = function($erro) use ($envelope){
+            return array_replace($envelope, Array('valid' => false, 'resource' => Array(), 'reference' => null, 'canonical_event' => 'other', 'error' => $erro));
+        };
+        $evento = $envelope['event_data'];
+        if($tipoAssinatura === 'subscription'){
+            $subId = (string)($envelope['gateway_subscription_id'] ?? '');
+            if(!mercadopago_id_assinatura($subId)) return $falha('invalid-resource-id');
+            $assinatura = mercadopago_obter_assinatura($subId);
+            if(!$assinatura || strcasecmp($assinatura['id'], $subId) !== 0) return $falha('subscription-unavailable');
+            $evento['_resource'] = $assinatura['raw'];
+        } else {
+            if(!mercadopago_id_pagamento_autorizado((string)$id)) return $falha('invalid-resource-id');
+            $cobranca = mercadopago_obter_pagamento_autorizado((string)$id);
+            if(!$cobranca || $cobranca['id'] !== (string)$id) return $falha('authorized-payment-unavailable');
+            $recurso = $cobranca['raw'];
+            if(!empty($cobranca['preapproval_id'])){
+                $assinatura = mercadopago_obter_assinatura($cobranca['preapproval_id']);
+                if(!$assinatura || strcasecmp($assinatura['id'], $cobranca['preapproval_id']) !== 0) return $falha('subscription-unavailable');
+                $recurso['_preapproval'] = $assinatura['raw'];
+            }
+            $evento['_resource'] = $recurso;
+        }
+        $novo = pagamentos_gateway_normalizar_evento('mercadopago', $evento, Array(), $envelope['valid'], $envelope['gateway_id']);
+        unset($novo['event_data']['_resource']);
+        return $novo;
+    }
+
     if($tipo === 'order' || ($tipo === 'payment' && mercadopago_id_ordem((string)$id))){
         if(!mercadopago_id_ordem((string)$id)){
             return array_replace($envelope, Array('valid' => false, 'error' => 'invalid-resource-id'));
