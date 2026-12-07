@@ -927,13 +927,26 @@ function modulo_distribuido_pagina_moldura() {
     $_GESTOR['opcao'] = '';
     $_GESTOR['distributed-menu-ativo'] = $item['id'];
     gestor_pagina_javascript_incluir(recursos_tag_js('global/distributed-frame.js', gestor_asset_version('global'),
-        'defer data-distributed-picker="' . htmlspecialchars($_GESTOR['url-full'] . 'admin-arquivos/', ENT_QUOTES, 'UTF-8') . '"'));
+        modulo_distribuido_moldura_atributos($moldura['slug'])));
     return [['id' => 'modulo-distribuido-moldura', 'id_paginas' => 0, 'caminho' => null, 'layout_id' => 'layout-administrativo-tailwind',
         'layouts_users_profiles' => '', 'html' => modulo_distribuido_render_componente($componente['html'] ?? '', 'iframe',
             htmlspecialchars($moldura['src'], ENT_QUOTES, 'UTF-8'), $textos),
         'html_extra_head' => '', 'css' => $componente['css'] ?? '', 'css_precompiled' => '', 'css_compiled' => '', 'modulo' => '', 'plugin' => '',
         'opcao' => '', 'sem_permissao' => null, 'nome' => $item['nome'], 'framework_css' => 'tailwindcss', 'imagem_destaque' => '',
         'og_titulo' => '', 'og_descricao' => '', 'meta_descricao' => '', 'meta_keywords' => '']];
+}
+
+/**
+ * REQ-338: attributes of the frame's script at this site. `distributed-shell` is the address, in the
+ * current language, under which every distributed panel answers (`[lang/]distribuido/<slug>/<route>`):
+ * the iframe shows its links there, so a new tab opens the same screen inside this site's layout.
+ */
+function modulo_distribuido_moldura_atributos($slug) {
+    global $_GESTOR;
+    $h = static function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
+    return 'defer data-distributed-picker="' . $h(($_GESTOR['url-full'] ?? '/') . 'admin-arquivos/') . '"'
+        . ' data-distributed-shell="' . $h(($_GESTOR['url-raiz'] ?? '/') . 'distribuido/') . '"'
+        . ' data-distributed-slug="' . $h($slug) . '"';
 }
 
 /** How a distributed module is shown at this site, from the optional `menu` of the catalog. */
