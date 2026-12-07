@@ -171,8 +171,7 @@ final class ModuloDistribuidoScannerLinearReq337Test extends TestCase
     }
 
     /**
-     * Prova fail-closed num processo isolado: banco local SQLite do "Central" com as mesmas tabelas.
-     * Nada que o parser não entende e que escreve ou cita tabela protegida chega a ele.
+     * Prova fail-closed num processo isolado, inclusive na trilha que só oferece MySQLi.
      */
     public function testBancoQueryEhFailClosedENaoExecutaNoBancoLocal(): void
     {
@@ -181,15 +180,22 @@ final class ModuloDistribuidoScannerLinearReq337Test extends TestCase
         $script = $this->raiz . DIRECTORY_SEPARATOR . 'failclosed.php';
         file_put_contents($script, <<<'PHP'
         <?php
-        require $argv[1] . '/bibliotecas/banco-sqlite.php';
+        $driver = $argv[1] . '/bibliotecas/banco-sqlite.php';
+        if (is_file($driver)) require $driver;
         require $argv[1] . '/bibliotecas/banco.php';
         require $argv[1] . '/bibliotecas/modulo-distribuido.php';
-        $local = new PDO('sqlite::memory:');
-        $local->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        $local->exec('CREATE TABLE subscriptions_plans (id TEXT, css_compiled TEXT)');
-        $local->exec('CREATE TABLE subscriptions_plans_payments (plan_id TEXT)');
-        $local->exec('CREATE TABLE local_log (x TEXT)');
-        $_BANCO = ['tipo' => 'sqlite', 'conexao' => $local];
+        $local = null;
+        if (is_file($driver)) {
+            $local = new PDO('sqlite::memory:');
+            $local->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            $local->exec('CREATE TABLE subscriptions_plans (id TEXT, css_compiled TEXT)');
+            $local->exec('CREATE TABLE subscriptions_plans_payments (plan_id TEXT)');
+            $local->exec('CREATE TABLE local_log (x TEXT)');
+            $_BANCO = ['tipo' => 'sqlite', 'conexao' => $local];
+        } else {
+            // Uma consulta que escapar da trava tentará usar uma conexão não aberta e lançará Error.
+            $_BANCO = ['tipo' => 'mysqli', 'conexao' => mysqli_init()];
+        }
         $remotas = 0;
         banco_distribuido_iniciar(['endpoint' => 'https://cliente.test/_api', 'slug' => 'subscriptions-plans', 'secret' => 's',
             'transporte' => function () use (&$remotas) { $remotas++; return json_encode(['status' => 'ok', 'tipo' => 'write', 'affected_rows' => 1]); },
@@ -204,10 +210,21 @@ final class ModuloDistribuidoScannerLinearReq337Test extends TestCase
             'escrita-local-nao-lida' => banco_query("INSERT INTO local_log (x) VALUES ('y') # fim"),
             'aspas-abertas-protegida' => banco_query("SELECT * FROM subscriptions_plans_payments WHERE plan_id='aberto"),
             'remota-75kb' => banco_query("UPDATE subscriptions_plans SET css_compiled='" . str_repeat('b', 75 * 1024) . "' WHERE id='snapphoton-academico'"),
-            'local-legitima' => banco_query("INSERT INTO local_log (x) VALUES ('ok')"),
+            'remotas' => $remotas,
         ];
-        $r['remotas'] = $remotas;
-        foreach (['subscriptions_plans', 'subscriptions_plans_payments', 'local_log'] as $t) $r['linhas-' . $t] = (int)$local->query("SELECT COUNT(*) FROM $t")->fetchColumn();
+        if ($local !== null) {
+            $r['local-legitima'] = banco_query("INSERT INTO local_log (x) VALUES ('ok')");
+            foreach (['subscriptions_plans', 'subscriptions_plans_payments', 'local_log'] as $t) {
+                $r['linhas-' . $t] = (int)$local->query("SELECT COUNT(*) FROM $t")->fetchColumn();
+            }
+        } else {
+            try {
+                banco_query("INSERT INTO local_log (x) VALUES ('ok')");
+                $r['local-alcancou-mysqli'] = false;
+            } catch (Error $e) {
+                $r['local-alcancou-mysqli'] = str_contains($e->getMessage(), 'mysqli');
+            }
+        }
         echo json_encode($r);
         PHP);
         $log = $this->raiz . DIRECTORY_SEPARATOR . 'error.log';
@@ -215,19 +232,22 @@ final class ModuloDistribuidoScannerLinearReq337Test extends TestCase
             . escapeshellarg(CONN2FLOW_GESTOR_ROOT) . ' ' . escapeshellarg($log) . ' 2>&1');
         $r = json_decode((string)$saida, true);
         self::assertIsArray($r, (string)$saida);
-        self::assertSame([
+        $esperado = [
             'acima-4mb' => false,
             'comentario-protegida' => false,
             'replace' => false,
             'escrita-local-nao-lida' => false,
             'aspas-abertas-protegida' => false,
             'remota-75kb' => true,
-            'local-legitima' => true,
             'remotas' => 1,
-            'linhas-subscriptions_plans' => 0,
-            'linhas-subscriptions_plans_payments' => 0,
-            'linhas-local_log' => 1,
-        ], $r);
+        ];
+        if (is_file(CONN2FLOW_GESTOR_ROOT . '/bibliotecas/banco-sqlite.php')) {
+            $esperado += ['local-legitima' => true, 'linhas-subscriptions_plans' => 0,
+                'linhas-subscriptions_plans_payments' => 0, 'linhas-local_log' => 1];
+        } else {
+            $esperado['local-alcancou-mysqli'] = true;
+        }
+        self::assertSame($esperado, $r);
         $registro = (string)file_get_contents($log);
         self::assertStringContainsString('query blocked by fail-closed guard', $registro);
         self::assertStringContainsString('SQL rejected', $registro);
