@@ -57,6 +57,22 @@ define('MERCADOPAGO_STATUS_CANONICOS', Array(
     'partially_refunded' => 'partially_refunded',
 ));
 
+/**
+ * Estados de uma assinatura (Preapproval API) → estado canônico de assinatura do Conn2Flow
+ * (`active|pending|paused|cancelled`). Desconhecido nunca vira `active`: cai em `pending` (REQ-340).
+ */
+define('MERCADOPAGO_ASSINATURA_STATUS', Array(
+    'authorized' => 'active',
+    'pending' => 'pending',
+    'paused' => 'paused',
+    'cancelled' => 'cancelled',
+    'canceled' => 'cancelled',
+    'finished' => 'cancelled',
+));
+
+/** Frequências aceitas pela Preapproval API. */
+define('MERCADOPAGO_ASSINATURA_FREQUENCIAS', Array('days', 'months'));
+
 /** Métodos sem cartão → `payment_method.type` da Orders API. Os demais ids são de cartão. */
 define('MERCADOPAGO_TIPOS_METODO', Array(
     'pix' => 'bank_transfer',
@@ -725,6 +741,264 @@ function mercadopago_reembolso_resumo($resposta){
         'amount' => isset($resposta['amount']) ? (float)$resposta['amount'] : null,
         'status' => $resposta['status'] ?? null,
     );
+}
+
+// ============================================================================
+// ASSINATURAS RECORRENTES (Preapproval API) — REQ-340 / BATCH-349
+// ============================================================================
+
+/** Id de assinatura (preapproval) aceito nas rotas: alfanumérico, sem barra nem ponto. */
+function mercadopago_id_assinatura($id){
+    return is_string($id) && preg_match('/^[A-Za-z0-9_-]{6,64}$/', $id) === 1;
+}
+
+/** Id de pagamento autorizado (`authorized_payments`): numérico na API. */
+function mercadopago_id_pagamento_autorizado($id){
+    return (is_string($id) || is_int($id)) && preg_match('/^[0-9]{1,20}$/', (string)$id) === 1;
+}
+
+/** Estado canônico de assinatura (`active|pending|paused|cancelled`) a partir do status do Mercado Pago. */
+function mercadopago_status_canonico_assinatura($status){
+    $status = strtolower(trim((string)$status));
+    return MERCADOPAGO_ASSINATURA_STATUS[$status] ?? 'pending';
+}
+
+/**
+ * Estado canônico de uma cobrança recorrente (`GET /authorized_payments/{id}`):
+ * `paid | pending | payment_failed | cancelled`.
+ *
+ * O pagamento real (`payment.status`) manda quando existe: approved/accredited → paid;
+ * rejected/cancelled → payment_failed. Sem ele, o status da cobrança: processed/accredited → paid;
+ * recycling/recycled/rejected → payment_failed (o Mercado Pago vai tentar de novo); cancelled →
+ * cancelled; scheduled/pending/in_process → pending. Desconhecido nunca vira `paid`.
+ */
+function mercadopago_status_canonico_pagamento_autorizado($pagamentoAutorizado){
+    if(!is_array($pagamentoAutorizado)) return 'pending';
+    $status = strtolower(trim((string)($pagamentoAutorizado['status'] ?? '')));
+    $pagamento = is_array($pagamentoAutorizado['payment'] ?? null) ? $pagamentoAutorizado['payment'] : Array();
+    $statusPagamento = strtolower(trim((string)($pagamento['status'] ?? '')));
+
+    if(in_array($statusPagamento, Array('approved', 'accredited'), true)) return 'paid';
+    if(in_array($statusPagamento, Array('rejected', 'cancelled', 'canceled', 'charged_back', 'refunded'), true)) return 'payment_failed';
+    if(in_array($status, Array('recycling', 'recycled', 'rejected', 'failed'), true)) return 'payment_failed';
+    if($status === 'cancelled' || $status === 'canceled') return 'cancelled';
+    if(in_array($status, Array('processed', 'accredited', 'approved'), true) && $statusPagamento === '') return 'paid';
+    return 'pending';
+}
+
+/**
+ * Corpo de `POST /preapproval` (assinatura sem plano associado).
+ *
+ * @param array $params
+ *   'payer_email' (obrig), 'reason' (obrig), 'external_reference' (ou 'referencia'),
+ *   'frequency' (int >= 1, padrão 1), 'frequency_type' ('months'|'days', padrão 'months'),
+ *   'transaction_amount' (ou 'valor', > 0), 'currency_id' (padrão: moeda do gateway),
+ *   'start_date'/'end_date' (opc, ISO 8601), 'free_trial' (opc, ['frequency','frequency_type']),
+ *   'card_token_id' (Card Payment Brick → nasce `authorized`) ou 'back_url' (sem token → nasce
+ *   `pending` e devolve `init_point` para o comprador autorizar no Mercado Pago).
+ * @return array|false Corpo ou false quando faltam campos obrigatórios.
+ */
+function mercadopago_assinatura_payload($params = Array()){
+    global $_CONFIG;
+    $params = is_array($params) ? $params : Array();
+    $email = trim((string)($params['payer_email'] ?? ''));
+    $motivo = trim((string)($params['reason'] ?? ''));
+    $valor = round((float)($params['transaction_amount'] ?? ($params['valor'] ?? 0)), 2);
+    $frequencia = (int)($params['frequency'] ?? 1);
+    $tipoFrequencia = strtolower(trim((string)($params['frequency_type'] ?? 'months')));
+    $token = trim((string)($params['card_token_id'] ?? ''));
+    $backUrl = trim((string)($params['back_url'] ?? ''));
+
+    if($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) return false;
+    if($motivo === '' || $valor <= 0 || $frequencia < 1) return false;
+    if(!in_array($tipoFrequencia, MERCADOPAGO_ASSINATURA_FREQUENCIAS, true)) return false;
+    if($token === '' && $backUrl === '') return false;
+    if($backUrl !== '' && !preg_match('#^https://#i', $backUrl)) return false;
+
+    $moeda = strtoupper(trim((string)($params['currency_id'] ?? ($_CONFIG['mercadopago']['currency'] ?? 'BRL'))));
+    $recorrencia = Array(
+        'frequency' => $frequencia,
+        'frequency_type' => $tipoFrequencia,
+        'transaction_amount' => $valor,
+        'currency_id' => $moeda !== '' ? $moeda : 'BRL',
+    );
+    foreach(Array('start_date', 'end_date') as $campo){
+        if(!empty($params[$campo])) $recorrencia[$campo] = (string)$params[$campo];
+    }
+    $teste = $params['free_trial'] ?? null;
+    if(is_array($teste) && (int)($teste['frequency'] ?? 0) > 0){
+        $tipoTeste = strtolower((string)($teste['frequency_type'] ?? 'days'));
+        if(in_array($tipoTeste, MERCADOPAGO_ASSINATURA_FREQUENCIAS, true)){
+            $recorrencia['free_trial'] = Array('frequency' => (int)$teste['frequency'], 'frequency_type' => $tipoTeste);
+        }
+    }
+
+    $dados = Array(
+        'reason' => mb_substr($motivo, 0, 255),
+        'payer_email' => $email,
+        'auto_recurring' => $recorrencia,
+        'status' => $token !== '' ? 'authorized' : 'pending',
+    );
+    if($token !== '') $dados['card_token_id'] = $token;
+    if($backUrl !== '') $dados['back_url'] = $backUrl;
+
+    $referencia = $params['external_reference'] ?? ($params['referencia'] ?? null);
+    if($referencia !== null && (string)$referencia !== ''){
+        // Mesma codificação reversível das Orders: a prova de posse compara a referência decodificada.
+        $codificada = mercadopago_referencia_codificar($referencia);
+        if($codificada === false){
+            mercadopago_log_registro(Array('tipo' => 'mercadopago-reference-too-long', 'mensagem' => 'external_reference da assinatura excede 64 caracteres', 'detalhes' => Array('tamanho' => strlen((string)$referencia))));
+            return false;
+        }
+        $dados['external_reference'] = $codificada;
+    }
+
+    return $dados;
+}
+
+/**
+ * Contrato normalizado de uma assinatura (Preapproval), sem rede.
+ *
+ * @return array ['id','status','canonical_status','init_point','next_payment_date','external_reference',
+ *                'payer_email','amount','currency','frequency','frequency_type','raw']
+ */
+function mercadopago_assinatura_normalizar($preapproval){
+    $p = is_array($preapproval) ? $preapproval : Array();
+    $rec = is_array($p['auto_recurring'] ?? null) ? $p['auto_recurring'] : Array();
+    $referencia = $p['external_reference'] ?? null;
+    return Array(
+        'id' => (string)($p['id'] ?? ''),
+        'status' => (string)($p['status'] ?? ''),
+        'canonical_status' => mercadopago_status_canonico_assinatura($p['status'] ?? ''),
+        'init_point' => isset($p['init_point']) ? (string)$p['init_point'] : (isset($p['sandbox_init_point']) ? (string)$p['sandbox_init_point'] : null),
+        'next_payment_date' => isset($p['next_payment_date']) ? (string)$p['next_payment_date'] : null,
+        'external_reference' => is_string($referencia) && $referencia !== '' ? mercadopago_referencia_decodificar($referencia) : null,
+        'payer_email' => isset($p['payer_email']) ? (string)$p['payer_email'] : null,
+        'amount' => round((float)($rec['transaction_amount'] ?? 0), 2),
+        'currency' => strtoupper((string)($rec['currency_id'] ?? '')),
+        'frequency' => (int)($rec['frequency'] ?? 0),
+        'frequency_type' => (string)($rec['frequency_type'] ?? ''),
+        'raw' => $p,
+    );
+}
+
+/**
+ * Cria uma assinatura recorrente (`POST /preapproval`).
+ *
+ * Com `card_token_id` (Card Payment Brick) a assinatura nasce `authorized` e o primeiro débito é
+ * agendado pelo Mercado Pago; sem token, nasce `pending` e o `init_point` leva o comprador a
+ * autorizar no Mercado Pago (fallback `back_url`). Um cartão recusado volta com HTTP 4xx: `false`
+ * com o motivo em `mercadopago_ultimo_erro()`.
+ *
+ * @param array $params Ver `mercadopago_assinatura_payload` + 'idempotency_key' opc.
+ * @return array|false Contrato de `mercadopago_assinatura_normalizar`, ou false.
+ */
+function mercadopago_criar_assinatura($params = Array()){
+    $dados = mercadopago_assinatura_payload($params);
+    if($dados === false) return false;
+
+    $resp = mercadopago_requisicao(Array(
+        'endpoint' => '/preapproval',
+        'method' => 'POST',
+        'data' => $dados,
+        'idempotency_key' => $params['idempotency_key'] ?? '',
+    ));
+    if(!mercadopago_resposta_ok($resp) || empty($resp['data']['id'])) return false;
+    return mercadopago_assinatura_normalizar($resp['data']);
+}
+
+/** Consulta uma assinatura (`GET /preapproval/{id}`). @return array|false Contrato normalizado. */
+function mercadopago_obter_assinatura($preapprovalId){
+    $id = (string)$preapprovalId;
+    if(!mercadopago_id_assinatura($id)) return false;
+    $resp = mercadopago_requisicao(Array('endpoint' => '/preapproval/' . rawurlencode($id)));
+    if(!mercadopago_resposta_ok($resp) || empty($resp['data']['id'])) return false;
+    return mercadopago_assinatura_normalizar($resp['data']);
+}
+
+/**
+ * Consulta uma cobrança recorrente (`GET /authorized_payments/{id}`).
+ *
+ * @return array|false ['id','preapproval_id','status','payment_id','payment_status','canonical_status',
+ *                      'amount','currency','external_reference','debit_date','retry_attempt','raw']
+ */
+function mercadopago_obter_pagamento_autorizado($authorizedPaymentId){
+    if(!mercadopago_id_pagamento_autorizado($authorizedPaymentId)) return false;
+    $resp = mercadopago_requisicao(Array('endpoint' => '/authorized_payments/' . rawurlencode((string)$authorizedPaymentId)));
+    if(!mercadopago_resposta_ok($resp) || !isset($resp['data']['id'])) return false;
+
+    $a = $resp['data'];
+    $pagamento = is_array($a['payment'] ?? null) ? $a['payment'] : Array();
+    $referencia = $a['external_reference'] ?? null;
+    return Array(
+        'id' => (string)$a['id'],
+        'preapproval_id' => isset($a['preapproval_id']) ? (string)$a['preapproval_id'] : null,
+        'status' => (string)($a['status'] ?? ''),
+        'payment_id' => isset($pagamento['id']) ? (string)$pagamento['id'] : null,
+        'payment_status' => isset($pagamento['status']) ? (string)$pagamento['status'] : null,
+        'canonical_status' => mercadopago_status_canonico_pagamento_autorizado($a),
+        'amount' => round((float)($a['transaction_amount'] ?? 0), 2),
+        'currency' => strtoupper((string)($a['currency_id'] ?? '')),
+        'external_reference' => is_string($referencia) && $referencia !== '' ? mercadopago_referencia_decodificar($referencia) : null,
+        'debit_date' => isset($a['debit_date']) ? (string)$a['debit_date'] : null,
+        'retry_attempt' => (int)($a['retry_attempt'] ?? 0),
+        'raw' => $a,
+    );
+}
+
+/** `PUT /preapproval/{id}` com novo status. @return array|false Contrato normalizado. */
+function mercadopago_assinatura_alterar_status($preapprovalId, $status){
+    $id = (string)$preapprovalId;
+    if(!mercadopago_id_assinatura($id) || !in_array($status, Array('cancelled', 'paused', 'authorized'), true)) return false;
+    $resp = mercadopago_requisicao(Array(
+        'endpoint' => '/preapproval/' . rawurlencode($id),
+        'method' => 'PUT',
+        'data' => Array('status' => $status),
+    ));
+    if(!mercadopago_resposta_ok($resp)) return false;
+    // Algumas respostas de PUT vêm sem corpo completo: o id pedido garante o contrato.
+    $dados = is_array($resp['data']) ? $resp['data'] : Array();
+    if(empty($dados['id'])) $dados['id'] = $id;
+    if(empty($dados['status'])) $dados['status'] = $status;
+    return mercadopago_assinatura_normalizar($dados);
+}
+
+/**
+ * Altera o valor das próximas cobranças (`PUT /preapproval/{id}` com `auto_recurring.transaction_amount`).
+ * Usado, por exemplo, quando acabam os ciclos com desconto de um cupom.
+ *
+ * @return array|false Contrato normalizado.
+ */
+function mercadopago_alterar_valor_assinatura($preapprovalId, $valor, $moeda = null){
+    $id = (string)$preapprovalId;
+    $valor = round((float)$valor, 2);
+    if(!mercadopago_id_assinatura($id) || $valor <= 0) return false;
+    $recorrencia = Array('transaction_amount' => $valor);
+    if($moeda !== null && trim((string)$moeda) !== '') $recorrencia['currency_id'] = strtoupper(trim((string)$moeda));
+    $resp = mercadopago_requisicao(Array(
+        'endpoint' => '/preapproval/' . rawurlencode($id),
+        'method' => 'PUT',
+        'data' => Array('auto_recurring' => $recorrencia),
+    ));
+    if(!mercadopago_resposta_ok($resp)) return false;
+    $dados = is_array($resp['data']) ? $resp['data'] : Array();
+    if(empty($dados['id'])) $dados['id'] = $id;
+    return mercadopago_assinatura_normalizar($dados);
+}
+
+/** Cancela a assinatura (definitivo no Mercado Pago). */
+function mercadopago_cancelar_assinatura($preapprovalId){
+    return mercadopago_assinatura_alterar_status($preapprovalId, 'cancelled');
+}
+
+/** Pausa a cobrança recorrente (reversível com `mercadopago_reativar_assinatura`). */
+function mercadopago_pausar_assinatura($preapprovalId){
+    return mercadopago_assinatura_alterar_status($preapprovalId, 'paused');
+}
+
+/** Reativa uma assinatura pausada. */
+function mercadopago_reativar_assinatura($preapprovalId){
+    return mercadopago_assinatura_alterar_status($preapprovalId, 'authorized');
 }
 
 // ============================================================================
