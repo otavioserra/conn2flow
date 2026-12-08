@@ -103,9 +103,6 @@ jobs:
       - name: Install PHP test dependencies (root)
         run: composer install --no-interaction --prefer-dist
 
-      - name: Install gestor runtime dependencies
-        run: composer install --working-dir=gestor --no-dev --no-interaction --prefer-dist --optimize-autoloader
-
       - name: Prepare test environment
         run: |
           mkdir -p gestor/autenticacoes/localhost
@@ -143,6 +140,12 @@ jobs:
 
       - name: Run Playwright (E2E Tests)
         run: npm run test:e2e
+
+      # The tests run on the committed gestor/vendor (the same bytes the Demo WASM allowlist approves).
+      # Composer rewrites vendor/composer/installed.php with the checkout's version and commit, so the
+      # optimized install runs only after the tests, for the release package.
+      - name: Install gestor runtime dependencies
+        run: composer install --working-dir=gestor --no-dev --no-interaction --prefer-dist --optimize-autoloader
 
       # ===== BUILD & RELEASE STAGE (Executado imediatamente no mesmo runner após os testes) =====
 
