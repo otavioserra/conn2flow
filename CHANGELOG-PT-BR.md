@@ -5,6 +5,23 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado]
 
+## [3.1.4] - 2026-12-08
+
+### Added
+- Assinaturas recorrentes do Mercado Pago pela Preapproval API: criar (com token do cartão ou `init_point` hospedado), consultar, cancelar, pausar, reativar e alterar o valor. O gateway declara `supports_recurring`, que `recurring=false` desliga (`REQ-340`).
+- Os webhooks `subscription_preapproval` e `subscription_authorized_payment` viram eventos canônicos de assinatura. Cada um é confirmado buscando o recurso com as credenciais do próprio gateway antes de ser aceito. O pagamento avulso não mudou (`REQ-340`).
+
+## [3.1.3] - 2026-12-08
+
+### Changed
+- Os links do painel distribuído usam o domínio do cliente, inclusive com o botão do meio e em novas abas. O fundo dos modais cobre o painel ao redor, e o iframe usa `aria-label` (`REQ-338`).
+
+### Fixed
+- O seletor distribuído carrega os arquivos do cliente e usa um único fundo modal. O painel incorporado não renderiza o iframe do widget de idioma, que o navegador bloqueava com `X-Frame-Options` (`REQ-339`).
+
+### Security
+- O SQL distribuído usa um scanner linear de tabelas sem PCRE. As consultas são bloqueadas quando o roteamento distribuído não pode ser verificado, e o canal assinado aceita até 4 MB de SQL e envelopes de 8 MB com gzip (`REQ-337`).
+
 ## [3.1.2] - 2026-12-04
 
 ### Added
