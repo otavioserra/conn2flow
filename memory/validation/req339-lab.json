@@ -308,5 +308,52 @@
     },
     "selected": true,
     "ok": true
+  },
+  "additionalChecks": {
+    "products": {
+      "ok": true,
+      "viewport": {
+        "width": 1366,
+        "height": 900
+      },
+      "hardReload": true,
+      "newTabs": true,
+      "deleteBackdrop": {
+        "sidebar": true,
+        "panel": true
+      },
+      "backdrop": {
+        "native": "rgba(15, 23, 42, 0.65)",
+        "parent": 0,
+        "hit": true
+      },
+      "selected": true,
+      "closedBy": [
+        "button",
+        "escape"
+      ],
+      "http401": [],
+      "errors": []
+    },
+    "mobile": {
+      "ok": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "hardReload": true,
+      "backdrop": {
+        "native": "rgba(15, 23, 42, 0.65)",
+        "parent": 0,
+        "hit": true
+      },
+      "selected": true,
+      "closedBy": [
+        "button",
+        "escape"
+      ],
+      "http401": [],
+      "errors": []
+    }
   }
 }
