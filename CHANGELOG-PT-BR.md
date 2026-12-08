@@ -5,6 +5,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado]
 
+## [3.1.4] - 2026-12-08
+
+### Added
+- Assinaturas recorrentes do Mercado Pago pela Preapproval API: criar (com token do cartão ou `init_point` hospedado), consultar, cancelar, pausar, reativar e alterar o valor. O gateway declara `supports_recurring`, que `recurring=false` desliga (`REQ-340`).
+- Os webhooks `subscription_preapproval` e `subscription_authorized_payment` viram eventos canônicos de assinatura. Cada um é confirmado buscando o recurso com as credenciais do próprio gateway antes de ser aceito. O pagamento avulso não mudou (`REQ-340`).
+
 ## [3.1.3] - 2026-12-08
 
 ### Changed

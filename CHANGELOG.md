@@ -5,6 +5,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.1.4] - 2026-12-08
+
+### Added
+- Mercado Pago recurring subscriptions through the Preapproval API: create (with a card token or a hosted `init_point`), read, cancel, pause, resume and reprice. The gateway declares `supports_recurring`, which `recurring=false` turns off (`REQ-340`).
+- The `subscription_preapproval` and `subscription_authorized_payment` webhooks become canonical subscription events. Each is confirmed by fetching the resource with the gateway's own credentials before it is accepted. One-off payments are unchanged (`REQ-340`).
+
 ## [3.1.3] - 2026-12-08
 
 ### Changed
