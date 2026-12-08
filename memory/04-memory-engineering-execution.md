@@ -264,3 +264,11 @@ BATCH-249 a BATCH-266 (2026-10-05 a 2026-10-07: harmonização e auditoria human
 - O webhook de pagamento autorizado só traz o id: a prova de posse busca `/authorized_payments/{id}` e depois a Preapproval para obter a referência.
 - `demo-wasm.allowlist` guarda o SHA-256 do conteúdo LF: recalcular após qualquer mudança nas bibliotecas listadas.
 - Worktree aberta enquanto a REQ-339 usa a árvore original e os três alvos do Lab: publicar só depois da integração dela e do rebase.
+
+### Release 3.1.4 e staging da REQ-340 (2026-12-08)
+
+- Release na `3.1` por `cherry-pick -x` sem o `demo-wasm.allowlist` (exclusivo do Demo); commit de release e tag nascem na `3.1`, como na 3.1.3.
+- No beta, `update:core` pela API dá HTTP 500 "proc_open indisponível": usar `atualizacoes-sistema.php --domain=<host> --tag=<tag> --backup` como o usuário da conta. Os hooks ainda caem por `wait_timeout` de 10 s; refazer com `atualizacoes_hooks_sincronizar()` depois de `SET SESSION wait_timeout`.
+- O Host Manager do beta não aplica overlay (chaves do Hestia esvaziadas por isolamento). Caminho: `host_manager_overlay_package` no Central, runner `aplicar` como o usuário do cliente e, no cliente com projeto próprio, `project:deploy` do projeto logo depois para restaurar `config-project.php`.
+- Refresh token expirado (HTTP 401): emitir par novo com `oauth2_gerar_token_client_credentials` no próprio destino (o `iss` é o host) e gravar no `environment.json` sem imprimir.
+- `c2f` no PowerShell pode cair no bash do WSL; rodar pelo Git Bash. PHP do Windows precisa de `-d curl.cainfo=<ca-bundle do mingw64>` para a API.

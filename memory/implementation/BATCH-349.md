@@ -1,12 +1,12 @@
 ---
 id: "BATCH-349"
 title: "Assinaturas recorrentes do Mercado Pago (Preapproval)"
-status: "implemented-pending-deploy"
+status: "published-staging"
 date: "2026-12-07"
 author: "executor"
 target_repo: "conn2flow"
 summary_short: "Biblioteca Preapproval, gateway recorrente e webhooks de assinatura com prova de posse; avulso intacto."
-summary_medium: "mercadopago.php cria, consulta, cancela, pausa, reativa e reprecifica assinaturas; pagamentos-gateways.php declara supports_recurring e normaliza os dois webhooks.\nPHPUnit no lab sem regressão (2.316 testes). Publicação no Lab aguarda a REQ-339 liberar os alvos."
+summary_medium: "mercadopago.php cria, consulta, cancela, pausa, reativa e reprecifica assinaturas; pagamentos-gateways.php declara supports_recurring e normaliza os dois webhooks.\nRelease gestor-v3.1.4 (CI verde, SHA conferido). Publicado no Lab, em beta.conn2flow.com e em dev.snapphoton.com; produção intocada."
 ---
 
 # BATCH-349 — REQ-340
@@ -53,14 +53,42 @@ Worktree justificada por concorrência comprovada: a REQ-339 (BATCH-348) ocupa a
 | Suíte completa no lab (Linux, clone LF), base `063d17b8` × branch | 2.307 → 2.316 testes. A única falha (`DemoWasmBundleTest::testCliBuildPublishesOnlyApprovedBytesAndGeneratedPublicResources`) é a mesma na base; o diff de falhas está vazio |
 | Suíte no Windows | 32 falhas de ambiente (CRLF no `TailwindRecursosTest`, `openssl.cnf` no `DemoSqliteSeedTest`), iguais às da base |
 
-Commits: `79f51409` (feat) e `a94be671` (test).
+Commits originais: `79f51409` (feat) e `a94be671` (test). Depois do rebase sobre a `main`: `da38faaa`, `608509ad` e `cb7d3719` (docs).
 
-## Publicação — pendente
+## Rodada 2 — integração, release 3.1.4 e publicação (2026-12-08)
 
-`./c2f manager:update-all --transport=ssh` **não foi executado**. Os três alvos do Lab estão com o Core da REQ-339, em validação para a release `gestor-v3.1.3`. A branch desta REQ parte de `063d17b8`, anterior às REQs 337, 338 e 339, e publicá-la agora regrediria o Lab. Próximo passo, depois da integração da REQ-339 na `main`:
+### Integração e release
 
-1. Rebasear esta branch sobre a `main`, recalcular os hashes do `demo-wasm.allowlist` se as bibliotecas tiverem mudado e repetir a suíte no lab.
-2. Publicar com `manager:update-all --transport=ssh` e conferir no Chromium o plano mensal com Stripe e Mercado Pago (CA-2 da REQ-189).
+- Rebase sobre a `main` (`ed6a727c`, que já tinha a REQ-339). Conflitos apenas na memória (`04-memory`, `CURRENT.md`, `implementation/index.md`, `VALIDATION-CHECKLIST.md`), resolvidos mantendo os dois lados. A `main` avançou por fast-forward até `cb7d3719` e foi enviada (`ed6a727c..cb7d3719`).
+- Trilha `3.1`: `cherry-pick -x` do código e dos testes (`f0fc53ed`, `f9623006`), sem `cli/demo-wasm.allowlist`, que é exclusivo do Modo Demo. O commit de release `c992032c` (`release(core): prepara gestor-v3.1.4`) altera `gestor/config.php` (3.1.4), os CHANGELOGs EN e PT-BR (`[3.1.4] - 2026-12-08`, duas entradas REQ-340 em Added) e os READMEs EN e PT-BR (selo e versão atual). O workflow não precisou mudar, porque já confere os dois changelogs. Push `26f9268b..c992032c` e tag anotada `gestor-v3.1.4`.
+- Segue o precedente do BATCH-348: a release e a tag nascem na `3.1`. O `config.php` da `main` continua em 3.1.2.
+
+| Verificação | Resultado |
+| --- | --- |
+| Vitest (Windows) | 791/791 |
+| PHPUnit completo no `ssh lab` (export LF da `3.1`) | 2.282 testes, 0 falhas, incluindo `TailwindRecursosTest`. No Windows, 1 falha de ambiente (`mysqli_init` indisponível) |
+| CI "Release Gestor", run `48053663904` | success em todos os passos: docs, PHPUnit, Vitest, Playwright, zip e Create Release |
+| Release | Latest = `gestor-v3.1.4`. `gestor.zip` com 19.328.930 bytes e 2.191 entradas; o SHA-256 `9febe57ab35e408de2baca0b038476703c82375b2b75aa67a07347d127ace0a6` confere com o `.sha256`. O `config.php` do zip diz 3.1.4 e não há arquivos do Modo Demo |
+| Worktree `conn2flow-wt-req-340` | Junctions desfeitas, `git worktree remove` e `git worktree prune` executados |
+
+### Lab
+
+`./c2f manager:update-all --transport=ssh --skip-css` (Categoria A) em `conn2flow-site-local`, `conn2flow-site-distribuido-lab` e `snapphoton-local`: todos OK. O `ERROR DocumentRoot` do log é benigno. CA-2 da REQ-189 conferido no Central do Lab: no plano mensal Cloud Starter, a etapa de pagamento mostra o Stripe (Payment Element) e "Mercado Pago (cartão e Pix)", sem erro de console. Detalhes no lote do Site.
+
+### Staging (`ssh prod`)
+
+| Alvo | Resultado |
+| --- | --- |
+| `beta.conn2flow.com` | `update:core` pela API recusado com HTTP 500 "proc_open indisponível no PHP do servidor". Foi usado o atualizador CLI como `conn2flow`: `atualizacoes-sistema.php --domain=beta.conn2flow.com --tag=gestor-v3.1.4 --backup` terminou com exit 0, `copied=14` e backup `backups/atualizacoes/full/20261208-091957/`. A sincronização de hooks caiu por `MySQL server has gone away` (o `wait_timeout` de 10 s) e foi refeita à parte, chamando `atualizacoes_hooks_sincronizar()` com `SET SESSION wait_timeout`: 131 hooks, 0 erros. O `config.php` instalado diz 3.1.4 |
+| `dev.snapphoton.com` | Atualizador CLI como `snapphoton`: exit 0, `copied=14`, backup `20261208-092555`. Hooks refeitos à parte: 37, 0 erros. Versão 3.1.4 servida no painel |
+
+Log em `/root/req340-beta/core-3.1.4.log` e `/root/req340-dev/core-3.1.4.log`. `conn2flow.com`, `snapphoton.com` e `transformamp.com` não foram tocados.
+
+### Achados
+
+1. **Atualizador CLI ainda perde os hooks por `wait_timeout`.** É o achado 1 do BATCH-174, que continua aberto. Na 3.1.4, o `SET SESSION` da linha 1365 de `atualizacoes-sistema.php` não chega à conexão usada pelo `hookAfterAll`. Correção sugerida: chamar `banco_query('SET SESSION wait_timeout = …')` dentro de `atualizacoes_hooks_sincronizar()`, ou reconectar antes dela.
+2. **`update:core` pela API depende de `proc_open`**, que o PHP do beta não oferece. O dump de banco do snapshot do `project:deploy` falha pelo mesmo motivo (`banco_dump.ok=false`); o deploy segue, mas sem cópia do banco.
+3. **Não há comando para renovar o token OAuth** de um projeto cujo refresh token expirou. Neste lote, um par novo foi emitido com `oauth2_gerar_token_client_credentials` no próprio destino, por SSH, e gravado no `environment.json` sem ser impresso.
 
 ## Pendências humanas
 

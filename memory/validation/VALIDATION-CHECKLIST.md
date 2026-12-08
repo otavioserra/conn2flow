@@ -5,7 +5,8 @@
 - [x] CA-1 `mercadopago_criar_assinatura()` com token e com `init_point`, consulta, cancelamento, pausa, reativação e alteração de valor (PHPUnit).
 - [x] CA-2 `supports_recurring` desligável e webhooks `subscription_preapproval` e `subscription_authorized_payment` com prova de posse; avulso intacto (PHPUnit).
 - [x] CA-3 Suíte no lab: 2.316 testes, só a falha pré-existente do `DemoWasmBundleTest`, igual à da base.
-- [ ] CA-4 Publicação por `manager:update-all --transport=ssh`, que aguarda a REQ-339 liberar os três alvos e o rebase sobre a `main`.
+- [x] CA-4 Publicado na rodada 2 (2026-12-08): release `gestor-v3.1.4` com CI verde (run `48053663904`) e SHA-256 conferido; PHPUnit 2.282/0 falhas no lab, Vitest 791/791. Core no Lab por `manager:update-all --transport=ssh --skip-css` nos três alvos. No beta.conn2flow.com e no dev.snapphoton.com, pelo atualizador CLI, com exit 0; os hooks foram sincronizados à parte (131 e 37). CA-2 da REQ-189 conferido no Chromium do Central do Lab: Stripe e Mercado Pago no plano mensal.
+- [ ] CA-5 Teste ponta a ponta com cartão de teste do Mercado Pago: aguarda credenciais de sandbox com assinaturas e o cadastro dos webhooks (pendência humana).
 
 [Relatório](../implementation/BATCH-349.md)
 
