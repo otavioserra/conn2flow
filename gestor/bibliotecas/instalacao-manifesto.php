@@ -125,11 +125,15 @@ function instalacao_manifestos(string $base): array {
     return $out;
 }
 
-function instalacao_manifesto_gravar(string $base, string $camada, array $arquivos, string $versao): bool {
+function instalacao_manifesto_gravar(string $base, string $camada, array $arquivos, string $versao, ?array $recursosProprios = null): bool {
     $f = instalacao_manifesto_arquivo($base, $camada);
     if (!is_dir(dirname($f)) && !@mkdir(dirname($f), 0775, true) && !is_dir(dirname($f))) return false;
     ksort($arquivos);
     $dados = ['camada' => $camada, 'versao' => $versao, 'gerado_em' => date('c'), 'arquivos' => $arquivos];
+    if ($camada === 'projeto') {
+        $recursosProprios ??= instalacao_manifesto_ler($base, $camada)['recursos_proprios'] ?? [];
+        $dados['recursos_proprios'] = $recursosProprios;
+    }
     $tmp = $f . '.tmp-' . bin2hex(random_bytes(3));
     if (@file_put_contents($tmp, json_encode($dados, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)) === false) return false;
     return @rename($tmp, $f);
@@ -359,11 +363,13 @@ function instalacao_planejar(string $base, string $camada, array $pacote, bool $
     $projeto = $manifestos['projeto']['arquivos'] ?? [];
     if ($camada === 'overlay') {
         // Configuração do cliente e caminhos já entregues pelo projeto ficam sob sua autoridade.
-        $excluir = $projeto + ['config-project.php' => true, 'db/.c2f-migrations-projeto.json' => true];
+        $excluir = $projeto + ($manifestos['projeto']['recursos_proprios'] ?? [])
+            + ['config-project.php' => true, 'db/.c2f-migrations-projeto.json' => true];
         $pacote = array_diff_key($pacote, $excluir);
         if ($listaCompleta !== null) $listaCompleta = array_diff_key($listaCompleta, $excluir);
     }
     $anterior = $manifestos[$camada]['arquivos'] ?? null;
+    if ($camada === 'overlay' && $anterior !== null) $anterior = array_diff_key($anterior, $excluir);
     $nivel = instalacao_nivel($camada);
     $superiores = []; $inferiores = []; $todos = [];
     foreach ($manifestos as $c => $m) {
@@ -443,7 +449,6 @@ function instalacao_planejar(string $base, string $camada, array $pacote, bool $
     if (($completo || $listaCompleta !== null) && $anterior !== null) {
         foreach ($anterior as $rel => $hAnterior) {
             if (isset($entrega[$rel]) || instalacao_fora($rel)) continue;
-            if ($camada === 'overlay' && ($rel === 'config-project.php' || isset($projeto[$rel]))) continue;
             if ($camada === 'projeto' && isset($manifestos['overlay']['arquivos'][$rel])
                 && !is_file(instalacao_caminho_base($base).'installation/originals/'.$rel)) continue;
             if ($dono($superiores, $rel) !== null) continue; // a camada de cima é a dona agora
@@ -539,7 +544,7 @@ function instalacao_aplicar(string $base, string $pacoteRaiz, string $camada, ar
         instalacao_regras_gravar($base, $regras);
     }
     $projetoMigrado = $plano['projeto_migrado'] ?? null;
-    $rel['manifesto_gravado'] = instalacao_manifesto_gravar($base, $camada, $plano['manifesto'], $versao)
+    $rel['manifesto_gravado'] = instalacao_manifesto_gravar($base, $camada, $plano['manifesto'], $versao, $plano['recursos_proprios'] ?? null)
         && ($projetoMigrado === null || instalacao_manifesto_gravar(
             $base, 'projeto', $projetoMigrado['arquivos'], (string)($projetoMigrado['versao'] ?? '')
         ));
@@ -639,6 +644,7 @@ function instalacao_dist_ressincronizar(string $gestorRaiz, string $distPath): a
 function instalacao_choque_superado(string $base, array $choque, array $manifestos): bool {
     $rel = (string)($choque['caminho'] ?? '');
     if ($rel === '' || strpos($rel, 'db:') === 0 || strpos($rel, '..') !== false) return false;
+    if (($choque['camada'] ?? '') === 'overlay' && isset($manifestos['projeto']['recursos_proprios'][$rel])) return true;
     // REQ-286 r3: caminho que deixou de fazer parte de qualquer entrega não tem o que decidir.
     if (preg_match('#^db/\.c2f-migrations-[^/]*\.json$#', $rel)) return true;
     $tipo = (string)($choque['tipo'] ?? 'arquivo');

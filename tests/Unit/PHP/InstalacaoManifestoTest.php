@@ -89,6 +89,25 @@ final class InstalacaoManifestoTest extends TestCase
         self::assertArrayNotHasKey('config-project.php', instalacao_manifesto_ler($this->base, 'overlay')['arquivos']);
     }
 
+    public function testOverlayRespeitaAutoriaDoProjetoOmitidaDoZip(): void
+    {
+        $recurso = 'resources/es/layouts.json';
+        $this->entregar('overlay', [$recurso => 'overlay antigo'], 'o1');
+        file_put_contents($this->base . $recurso, 'layout do projeto');
+
+        $pacote = $this->pacote('sem-arquivos-de-autoria', ['config-project.php' => 'config cliente']);
+        $plano = instalacao_planejar($this->base, 'projeto', instalacao_mapa($pacote), true);
+        $plano['recursos_proprios'] = [$recurso => hash('sha256', 'layout do projeto')];
+        self::assertTrue(instalacao_aplicar($this->base, $pacote, 'projeto', $plano, 'p1')['manifesto_gravado']);
+
+        [, $resultado] = $this->entregar('overlay', [$recurso => 'overlay novo'], 'o2', false);
+        self::assertSame([], $resultado['choques']);
+        self::assertSame('layout do projeto', $this->ler($recurso));
+        $manifestos = instalacao_manifestos($this->base);
+        self::assertArrayNotHasKey($recurso, $manifestos['overlay']['arquivos']);
+        self::assertTrue(instalacao_choque_superado($this->base, ['camada' => 'overlay', 'caminho' => $recurso, 'tipo' => 'arquivo'], $manifestos));
+    }
+
     public function testPrimeiraEntregaEscreveTudoEGravaLinhaDeBase(): void
     {
         [$plano, $r] = $this->entregar('core', ['index.php' => 'core-1', 'bibliotecas/a.php' => 'a1', 'logs/x.log' => 'fora'], 'v1');

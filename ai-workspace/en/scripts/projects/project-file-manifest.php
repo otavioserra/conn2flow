@@ -24,17 +24,27 @@ $versao = $argv[2] ?? date('Ymd-His');
 $foraTopo = ['temp', 'logs', 'resources', 'contents', 'backups', 'autenticacoes', 'installation'];
 
 $arquivos = [];
+$recursosProprios = [];
 $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($raiz, FilesystemIterator::SKIP_DOTS));
 foreach ($it as $item) {
     if (!$item->isFile()) continue;
     $rel = str_replace('\\', '/', ltrim(substr($item->getPathname(), strlen($raiz)), '/\\'));
     $partes = explode('/', $rel);
-    if (in_array($partes[0], $foraTopo, true)) continue;
+    $recurso = $partes[0] === 'resources';
+    if (!$recurso && in_array($partes[0], $foraTopo, true)) continue;
     $nome = end($partes);
     $git = false;
     foreach ($partes as $p) if (strpos($p, '.git') === 0) $git = true;
     if ($git || preg_match('/\.(tmp|log)$/i', $nome)) continue;
-    $arquivos[$rel] = hash_file('sha256', $item->getPathname());
+    if ($recurso) {
+        // A autoria de recursos permanece no projeto mesmo quando o ZIP só envia as sementes.
+        $recursosProprios[$rel] = hash_file('sha256', $item->getPathname());
+    } else {
+        $arquivos[$rel] = hash_file('sha256', $item->getPathname());
+    }
 }
 ksort($arquivos);
-echo json_encode(['camada' => 'projeto', 'versao' => $versao, 'arquivos' => $arquivos], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), "\n";
+ksort($recursosProprios);
+echo json_encode([
+    'camada' => 'projeto', 'versao' => $versao, 'arquivos' => $arquivos, 'recursos_proprios' => $recursosProprios,
+], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), "\n";
