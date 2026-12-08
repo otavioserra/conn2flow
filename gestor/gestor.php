@@ -2998,13 +2998,15 @@ function gestor_roteador_layout_publico_projeto(array $pagina): string {
 	$modulo = (string)($pagina['modulo'] ?? '');
 	if(!is_string($layout) || trim($layout) === ''
 		|| !in_array($pagina['layout_id'] ?? '', ['layout-pagina-simples', 'layout-pagina-sem-permissao'], true)
-		|| !gestor_pagina_sem_permissao($pagina['sem_permissao'] ?? null)
 		|| !empty($pagina['user_modified']) || !empty($pagina['plugin'])
 		|| !preg_match('/^[a-z0-9][a-z0-9_-]*$/iD', $modulo)){
 		return '';
 	}
 	$manifesto = modulo_distribuido_resolver_manifesto($_GESTOR['modulos-path'].$modulo.'/'.$modulo.'.json');
-	return in_array($manifesto['scope'] ?? '', MODULO_DISTRIBUIDO_ESCOPOS_COPIA, true) ? trim($layout) : '';
+	// Módulos sem painel também servem páginas para visitantes autenticados, como a área do afiliado.
+	return in_array($manifesto['scope'] ?? '', MODULO_DISTRIBUIDO_ESCOPOS_COPIA, true)
+		&& (gestor_pagina_sem_permissao($pagina['sem_permissao'] ?? null) || ($manifesto['panel'] ?? true) === false)
+		? trim($layout) : '';
 }
 
 /** Apply the Central boundary before page hooks, module dispatch and public/AJAX exceptions. */

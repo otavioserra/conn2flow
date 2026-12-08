@@ -1045,7 +1045,10 @@ function api_project_aplicar_arquivos(string $pacote, string $raiz, string $proj
     $versao = (string)($lista['versao'] ?? '');
     if ($versao === '') $versao = date('Ymd-His');
 
-    $plano = instalacao_planejar($raiz, $camada, instalacao_mapa($pacote), false, null, $lista['arquivos'] ?? null);
+    // O deploy direto do overlay usa o mesmo contrato do Host Manager. O ZIP de deploy
+    // omite recursos de autoria que o ZIP do Host Manager entrega.
+    $listaCompleta = $camada === 'projeto' ? ($lista['arquivos'] ?? null) : null;
+    $plano = instalacao_planejar($raiz, $camada, instalacao_mapa($pacote), false, null, $listaCompleta);
 
     // req-198 / BATCH-204: snapshot seletivo antes de aplicar (o que vai ser sobrescrito ou removido,
     // a lista dos novos e os manifestos), como na atualização do sistema. Ficam os 5 mais recentes.
@@ -1069,7 +1072,7 @@ function api_project_aplicar_arquivos(string $pacote, string $raiz, string $proj
         'snapshot_itens' => $snap,
         'versao' => $versao,
         'primeira' => $plano['primeira'],
-        'lista_completa' => $lista !== null,
+        'lista_completa' => $listaCompleta !== null,
         'escritos' => $r['escritos'],
         'preservados' => $r['preservados'],
         'retirados' => $r['retirados'],
