@@ -5,6 +5,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.1.3] - 2026-12-08
+
+### Changed
+- Distributed panel links use the client site's domain, including middle-click and new tabs. Modal backdrops extend across the surrounding panel, and iframe labels use `aria-label` (`REQ-338`).
+
+### Fixed
+- The distributed picker loads the client's file library and uses one backdrop. Embedded panels skip the language widget iframe that the browser blocked with `X-Frame-Options` (`REQ-339`).
+
+### Security
+- Distributed SQL uses a linear table scanner without PCRE. Queries fail closed if distributed routing cannot be verified, and the signed channel supports 4 MB of SQL and 8 MB envelopes with gzip (`REQ-337`).
+
 ## [3.1.2] - 2026-12-04
 
 ### Added

@@ -3,7 +3,7 @@
 **Plataforma PHP open source para construir e operar produtos digitais com IA — e um Agent Management System (AMS) para os agentes que ajudam nesse trabalho.**
 
 [![Licença: MIT](https://img.shields.io/badge/Licen%C3%A7a-MIT-blue.svg)](LICENSE)
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-v3.1.2-1daac6.svg)](CHANGELOG-PT-BR.md)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-v3.1.3-1daac6.svg)](CHANGELOG-PT-BR.md)
 [![PHP](https://img.shields.io/badge/PHP-8.1%2B-777bb4.svg)](ai-workspace/pt-br/docs/guides/installation.md)
 
 [🇺🇸 English](README.md) · 🇧🇷 Português · [Site](https://conn2flow.com/) · [Plataforma](https://conn2flow.com/plataforma/) · [Conn2Flow Pro](https://conn2flow.com/pro/)
@@ -122,7 +122,7 @@ A documentação é Markdown, versionada com o código, conferida contra ele e g
 
 ## Situação
 
-Versão atual: **v3.1.2**. Trabalho recente, na ordem em que chegou:
+Versão atual: **v3.1.3**. Trabalho recente, na ordem em que chegou:
 
 - Painel administrativo refeito em Tailwind CSS v4, módulo a módulo
 - Área de widgets do Dashboard e a lousa livre, com páginas de lousa e modelos prontos
@@ -141,6 +141,9 @@ Versão atual: **v3.1.2**. Trabalho recente, na ordem em que chegou:
 - Módulos distribuídos: a moldura segue o layout Tailwind do cliente, as permissões por perfil redirecionam sem erro e o Painel Premium mostra o plano assinado e desconecta todos os painéis da instalação
 - O seletor de arquivos e imagens dentro de um módulo distribuído abre os arquivos do próprio cliente
 - A conexão distribuída pertence à instalação: fica cifrada no banco do cliente e sobrevive ao logout e à troca de usuário local
+- O SQL distribuído usa um scanner linear de tabelas sem PCRE. As consultas são bloqueadas quando o roteamento distribuído não pode ser verificado, e o canal assinado aceita até 4 MB de SQL e envelopes de 8 MB com gzip (`REQ-337`).
+- Os links do painel distribuído usam o domínio do cliente, inclusive com o botão do meio e em novas abas. O fundo dos modais cobre o painel ao redor, e o iframe usa `aria-label` (`REQ-338`).
+- O seletor distribuído carrega os arquivos do cliente e usa um único fundo modal. O painel incorporado não renderiza o iframe do widget de idioma, que o navegador bloqueava com `X-Frame-Options` (`REQ-339`).
 
 Detalhes por versão em [Novidades](ai-workspace/pt-br/docs/whats-new/index.md).
 

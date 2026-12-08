@@ -3,7 +3,7 @@
 **An open-source PHP platform for building and operating digital products with AI — and an Agent Management System (AMS) for the agents that help you do it.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v3.1.2-1daac6.svg)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-v3.1.3-1daac6.svg)](CHANGELOG.md)
 [![PHP](https://img.shields.io/badge/PHP-8.1%2B-777bb4.svg)](ai-workspace/en/docs/guides/installation.md)
 
 🇺🇸 English · [🇧🇷 Português](README-PT-BR.md) · [Website](https://conn2flow.com/) · [Platform](https://conn2flow.com/plataforma/) · [Conn2Flow Pro](https://conn2flow.com/pro/)
@@ -122,7 +122,7 @@ Full index: [ai-workspace/en/docs/](ai-workspace/en/docs/index.md).
 
 ## Status
 
-Current release: **v3.1.2**. Recent work, in the order it landed:
+Current release: **v3.1.3**. Recent work, in the order it landed:
 
 - Admin panel rebuilt in Tailwind CSS v4, module by module
 - Dashboard widget area and the free board, with board pages and ready-made templates
@@ -141,6 +141,9 @@ Current release: **v3.1.2**. Recent work, in the order it landed:
 - Distributed modules: the frame follows the client's Tailwind layout, profile permissions redirect cleanly, the Premium panel shows the signed plan and can disconnect every panel of the installation
 - The file and image picker inside a distributed module opens the client's own files
 - The distributed connection belongs to the installation: it is stored encrypted in the client database and survives local logout and user switches
+- Distributed SQL uses a linear table scanner without PCRE. Queries fail closed if distributed routing cannot be verified, and the signed channel supports 4 MB of SQL and 8 MB envelopes with gzip (`REQ-337`).
+- Distributed panel links use the client site's domain, including middle-click and new tabs. Modal backdrops extend across the surrounding panel, and iframe labels use `aria-label` (`REQ-338`).
+- The distributed picker loads the client's file library and uses one backdrop. Embedded panels skip the language widget iframe that the browser blocked with `X-Frame-Options` (`REQ-339`).
 
 Details per version in [What's new](ai-workspace/en/docs/whats-new/index.md).
 
