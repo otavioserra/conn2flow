@@ -87,6 +87,8 @@ final class DemoPacoteTest extends TestCase
     {
         if (getenv('CONN2FLOW_RUN_DB_TESTS') !== '1') self::markTestSkipped('Requires the disposable MariaDB test service.');
         $database = (string)getenv('CONN2FLOW_DB_DATABASE');
+        // Without CONN2FLOW_DB_* the bootstrap falls back to SQLite ':memory:': no MariaDB service to use.
+        if ($database === '' || $database === ':memory:') self::markTestSkipped('Requires CONN2FLOW_DB_* pointing to the disposable MariaDB test service.');
         self::assertStringEndsWith('_test', $database);
         $cli = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(CONN2FLOW_GESTOR_ROOT . '/vendor/bin/phinx');
         exec($cli . ' migrate -c ' . escapeshellarg(CONN2FLOW_GESTOR_ROOT . '/phinx.php') . ' -e gestor 2>&1', $log, $code);
