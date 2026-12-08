@@ -476,9 +476,20 @@ $_GESTOR['url-full-http'] = $origem . $_GESTOR['url-raiz'];
 // O roteador acrescenta o idioma à base acima. O sitemap escolhe o idioma de cada página.
 $_GESTOR['url-full-http-sem-lang'] = $origem . $_GESTOR['url-raiz-sem-lang'];
 
-// Adicionar o config do projeto caso exista, para adcionar configurações específicas do projeto.
-if(isset($_GESTOR['ROOT_PATH']) && file_exists($_GESTOR['ROOT_PATH'].'config-project.php')){
-	require_once($_GESTOR['ROOT_PATH'].'config-project.php');
+// REQ-342: o projeto pode complementar a configuração do overlay distribuído.
+if(isset($_GESTOR['ROOT_PATH'])){
+	$configDistribuido = $_GESTOR['ROOT_PATH'].'config-project-distributed.php';
+	$configProjeto = $_GESTOR['ROOT_PATH'].'config-project.php';
+	$temConfigDistribuido = is_file($configDistribuido);
+	if($temConfigDistribuido) require_once($configDistribuido);
+	// Instalações antigas conservam o arquivo gerado, por política de preservação.
+	if(is_file($configProjeto) && (!$temConfigDistribuido || !str_contains(
+		(string)file_get_contents($configProjeto, false, null, 0, 1024),
+		'ARQUIVO GERADO por `devops/distributed/build.py` a partir de `devops/distributed/config-project.base.php`'
+	))){
+		require_once($configProjeto);
+	}
+	unset($configDistribuido, $configProjeto, $temConfigDistribuido);
 }
 
 // req-113: tokens de cache derivados do conteúdo. Ausência/JSON inválido mantém

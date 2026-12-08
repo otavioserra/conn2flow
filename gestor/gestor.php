@@ -2991,6 +2991,22 @@ function gestor_roteador_layout_perfil($layoutPadrao, $mapeamento, $perfil){
 	return $mapa[(string)$perfil] ?? $layoutPadrao;
 }
 
+/** REQ-342: o layout público do projeto substitui o fallback das páginas de execução distribuída. */
+function gestor_roteador_layout_publico_projeto(array $pagina): string {
+	global $_GESTOR;
+	$layout = $_GESTOR['project-public-layout'] ?? '';
+	$modulo = (string)($pagina['modulo'] ?? '');
+	if(!is_string($layout) || trim($layout) === ''
+		|| !in_array($pagina['layout_id'] ?? '', ['layout-pagina-simples', 'layout-pagina-sem-permissao'], true)
+		|| !gestor_pagina_sem_permissao($pagina['sem_permissao'] ?? null)
+		|| !empty($pagina['user_modified']) || !empty($pagina['plugin'])
+		|| !preg_match('/^[a-z0-9][a-z0-9_-]*$/iD', $modulo)){
+		return '';
+	}
+	$manifesto = modulo_distribuido_resolver_manifesto($_GESTOR['modulos-path'].$modulo.'/'.$modulo.'.json');
+	return in_array($manifesto['scope'] ?? '', MODULO_DISTRIBUIDO_ESCOPOS_COPIA, true) ? trim($layout) : '';
+}
+
 /** Apply the Central boundary before page hooks, module dispatch and public/AJAX exceptions. */
 function gestor_roteador_central_autorizar($modulo){
 	if(!modulo_distribuido_exige_contexto_central($modulo) || modulo_distribuido_contexto_ativo($modulo)) return;
@@ -3113,6 +3129,7 @@ function gestor_roteador(){
 			'plugin',
 			'opcao',
 			'sem_permissao',
+			'user_modified',
 			'nome',
 			'framework_css',
 			// req-110: metadados de compartilhamento social gravados por página.
@@ -3601,10 +3618,14 @@ function gestor_roteador(){
 						));
 					}
 				} else {
-					$layouts = gestor_layout(Array(
-						'id' => $paginas[0]['layout_id'],
-						'return_css' => true,
-					));
+					$layoutPublico = gestor_roteador_layout_publico_projeto($paginas[0]);
+					$layouts = $layoutPublico !== '' ? gestor_layout(['id' => $layoutPublico, 'return_css' => true]) : [];
+					if(array_key_exists('framework_css', $layouts) && !empty($layouts['html'])){
+						$paginas[0]['layout_id'] = $layoutPublico;
+						$_GESTOR['tailwind-page-bundle'] = in_array($layoutPublico, gestor_css_layouts_cobertos((string)$css_precompiled), true);
+					} else {
+						$layouts = gestor_layout(['id' => $paginas[0]['layout_id'], 'return_css' => true]);
+					}
 				}
 				
 				$layout = $layouts['html'];

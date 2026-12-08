@@ -400,11 +400,15 @@ function api_project_update() {
 
         // req-194: migrações obsoletas do projeto saem antes da cópia (a cópia só sobrescreve e uma
         // migração renomeada deixava a antiga, travando o Phinx em todos os deploys seguintes).
-        $migracoes = api_project_migracoes_limpar($project_content_dir, $project_path);
+        $camada = is_file($project_content_dir . '/project/distributed-execution.json')
+            && is_file($project_content_dir . '/config-project-distributed.php') ? 'overlay' : 'projeto';
+        $migracoes = $camada === 'overlay'
+            ? ['removidos' => [], 'choques' => [], 'log' => []]
+            : api_project_migracoes_limpar($project_content_dir, $project_path);
 
         // req-198: arquivos pela camada `projeto` do manifesto (precedência sobre o core, originais do core
         // guardadas, o que o projeto deixou de entregar sai ou devolve a original do core).
-        $instalacao = api_project_aplicar_arquivos($project_content_dir, $project_path, (string)$project_id);
+        $instalacao = api_project_aplicar_arquivos($project_content_dir, $project_path, (string)$project_id, $camada);
         $snapshot_dir = instalacao_snapshot_dir($project_path, $instalacao['snapshot']);
 
         // req-198 / BATCH-204: dump do banco no snapshot, antes da etapa de banco.
@@ -415,7 +419,8 @@ function api_project_update() {
         $full_log = isset($_POST['full_log']) && filter_var($_POST['full_log'], FILTER_VALIDATE_BOOLEAN);
 
         // Executar atualização de banco de dados do projeto (inline, sem shell_exec)
-        $db_logs = api_executar_atualizacao_banco($project_path, $project_id, $full_log);
+        $dadosOverlay = $camada === 'overlay' ? $project_content_dir . '/db/data' : null;
+        $db_logs = api_executar_atualizacao_banco($project_path, $project_id, $full_log, $dadosOverlay);
 
         // req-198: choques pendentes vão para a tabela depois do banco (a migração pode ter acabado de criá-la).
         $instalacao['choques_gravados'] = api_project_choques_gravar($project_path);
@@ -938,7 +943,7 @@ function api_memoria_minima($minimo) {
     return (string)ini_get('memory_limit');
 }
 
-function api_executar_atualizacao_banco($project_path, $project_id = null, $full_log = false) {
+function api_executar_atualizacao_banco($project_path, $project_id = null, $full_log = false, ?string $dadosOverlay = null) {
     global $_GESTOR, $_BANCO;
 
     // Caminho para o script de atualização de banco
@@ -969,6 +974,7 @@ function api_executar_atualizacao_banco($project_path, $project_id = null, $full
         'dry-run' => false,
         'project' => $project_id ?? null,
     ];
+    if ($dadosOverlay !== null && is_dir($dadosOverlay)) $cli['data-dir'] = $dadosOverlay;
 
     // Definir opções globais para o script
     $GLOBALS['CLI_OPTS'] = $cli;
@@ -1025,7 +1031,7 @@ function api_filtrar_db_logs(array $dbLogs, bool $full_log): array {
  * @return array Resumo para a resposta: versao, primeira, escritos, preservados, retirados,
  *               restaurados, choques (sem o diff), lista_completa.
  */
-function api_project_aplicar_arquivos(string $pacote, string $raiz, string $projectId): array {
+function api_project_aplicar_arquivos(string $pacote, string $raiz, string $projectId, string $camada = 'projeto'): array {
     global $_GESTOR;
     require_once $_GESTOR['bibliotecas-path'] . 'instalacao-manifesto.php';
     $pacote = rtrim($pacote, '/\\') . DIRECTORY_SEPARATOR;
@@ -1039,7 +1045,7 @@ function api_project_aplicar_arquivos(string $pacote, string $raiz, string $proj
     $versao = (string)($lista['versao'] ?? '');
     if ($versao === '') $versao = date('Ymd-His');
 
-    $plano = instalacao_planejar($raiz, 'projeto', instalacao_mapa($pacote), false, null, $lista['arquivos'] ?? null);
+    $plano = instalacao_planejar($raiz, $camada, instalacao_mapa($pacote), false, null, $lista['arquivos'] ?? null);
 
     // req-198 / BATCH-204: snapshot seletivo antes de aplicar (o que vai ser sobrescrito ou removido,
     // a lista dos novos e os manifestos), como na atualização do sistema. Ficam os 5 mais recentes.
@@ -1049,7 +1055,7 @@ function api_project_aplicar_arquivos(string $pacote, string $raiz, string $proj
     $snap = instalacao_snapshot_criar($raiz, $plano, $snapDir, ['versao' => $versao, 'origem' => 'api-project-update', 'projeto' => $projectId]);
 
     // REQ-285: choques registrados antes do manifesto (dentro de `instalacao_aplicar`).
-    $r = instalacao_aplicar($raiz, $pacote, 'projeto', $plano, $versao, 'copiar',
+    $r = instalacao_aplicar($raiz, $pacote, $camada, $plano, $versao, 'copiar',
         ['origem' => 'api-project-update', 'execucao' => $projectId !== '' ? $projectId . '@' . date('c') : null]);
 
     // Pastas que o manifesto não cobre seguem a cópia de sempre (menos `installation/`, que é do servidor).

@@ -52,6 +52,43 @@ final class InstalacaoManifestoTest extends TestCase
         return is_file($f) ? file_get_contents($f) : null;
     }
 
+    public function testOverlayEProjetoCoexistemAposUmaEntregaLegada(): void
+    {
+        $arquivoOverlay = 'modulos/subscriptions/subscriptions.php';
+        $arquivoProjeto = 'assets/photon/menu.js';
+        $proveniencia = 'project/distributed-execution.json';
+        $legado = json_encode(['files' => [
+            'config-project.php' => hash('sha256', 'config legado'),
+            $arquivoOverlay => hash('sha256', 'overlay antigo'),
+        ]], JSON_THROW_ON_ERROR);
+        $this->entregar('projeto', [
+            'config-project.php' => 'config legado',
+            $arquivoOverlay => 'overlay antigo',
+            $arquivoProjeto => 'menu antigo',
+            $proveniencia => $legado,
+        ], 'legado');
+        $projeto = ['config-project.php' => 'config photon', $arquivoProjeto => 'menu photon'];
+        [, $primeiro] = $this->entregar('projeto', $projeto, 'p1');
+        self::assertSame([], $primeiro['choques']);
+        $hashConfig = instalacao_hash_disco($this->base, 'config-project.php');
+
+        [, $overlay] = $this->entregar('overlay', [
+            'config-project.php' => 'config proibido',
+            'config-project-distributed.php' => 'bibliotecas',
+            $arquivoOverlay => 'overlay novo',
+            $arquivoProjeto => 'arquivo de outra camada',
+            $proveniencia => '{}',
+        ], 'o1', false);
+        self::assertSame([], $overlay['choques']);
+        self::assertSame($hashConfig, instalacao_hash_disco($this->base, 'config-project.php'));
+        self::assertSame('menu photon', $this->ler($arquivoProjeto));
+        self::assertSame('overlay novo', $this->ler($arquivoOverlay));
+        [, $segundo] = $this->entregar('projeto', $projeto, 'p2');
+        self::assertSame([], $segundo['choques']);
+        self::assertSame([$arquivoProjeto, 'config-project.php'], array_keys(instalacao_manifesto_ler($this->base, 'projeto')['arquivos']));
+        self::assertArrayNotHasKey('config-project.php', instalacao_manifesto_ler($this->base, 'overlay')['arquivos']);
+    }
+
     public function testPrimeiraEntregaEscreveTudoEGravaLinhaDeBase(): void
     {
         [$plano, $r] = $this->entregar('core', ['index.php' => 'core-1', 'bibliotecas/a.php' => 'a1', 'logs/x.log' => 'fora'], 'v1');

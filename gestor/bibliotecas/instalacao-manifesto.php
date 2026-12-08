@@ -16,7 +16,7 @@
  *   essa versão é guardada em `installation/originals/<caminho>` para voltar ao ar se o projeto deixar
  *   de sobrepor (`restaurar`).
  *
- * Precedência: `projeto` > `plugin:<id>` > `core`. Primeira entrega de uma camada (sem manifesto):
+ * Precedência: `projeto` > `plugin:<id>` > `overlay` > `core`. Primeira entrega de uma camada (sem manifesto):
  * comportamento antigo — escreve tudo — e grava a linha de base.
  *
  * Biblioteca PURA (sem Gestor): roda no atualizador independente (inclusive a partir do staging) e na
@@ -100,8 +100,9 @@ function instalacao_manifesto_arquivo(string $base, string $camada): string {
 
 /** Nível de precedência de uma camada (maior vence). */
 function instalacao_nivel(string $camada): int {
-    if ($camada === 'projeto') return 2;
-    if (strpos($camada, 'plugin:') === 0) return 1;
+    if ($camada === 'projeto') return 3;
+    if (strpos($camada, 'plugin:') === 0) return 2;
+    if ($camada === 'overlay') return 1;
     return 0;
 }
 
@@ -297,10 +298,36 @@ function instalacao_hash_disco(string $base, string $rel): ?string {
 }
 
 /**
+ * Proveniência dos overlays antigos, que compartilhavam o manifesto do projeto.
+ * Os hashes do build podem ser semânticos ou derivados do arquivo-fonte; nesses casos
+ * a entrega anterior no manifesto compartilhado conserva o hash do arquivo distribuído.
+ */
+function instalacao_overlay_legado(string $base, array $projeto): array {
+    $caminho = 'project/distributed-execution.json';
+    $arquivo = instalacao_caminho_base($base) . $caminho;
+    if (!is_file($arquivo)) return [];
+    $origem = json_decode((string)@file_get_contents($arquivo), true);
+    if (!is_array($origem['files'] ?? null) || !isset($origem['files']['config-project.php'])) return [];
+    $marcas = $origem['files'] + (array)($origem['authored'] ?? []) + (array)($origem['minified'] ?? []);
+    $marcas += [$caminho => 'pipeline'];
+    unset($marcas['config-project.php']);
+    $overlay = [];
+    foreach ($marcas as $rel => $hash) {
+        if (!is_string($rel) || !instalacao_recuperacao_caminho_valido($rel)) continue;
+        $hashEntrega = $projeto[$rel] ?? null;
+        $derivado = $hash === 'pipeline' || isset($origem['minified'][$rel]) || substr($rel, -5) === '.json';
+        if ($hashEntrega !== null && ($derivado || $hashEntrega === $hash)) $overlay[$rel] = $hashEntrega;
+        elseif (!$derivado && is_string($hash)) $overlay[$rel] = $hash;
+        elseif (($hashDisco = instalacao_hash_disco($base, $rel)) !== null) $overlay[$rel] = $hashDisco;
+    }
+    return $overlay;
+}
+
+/**
  * Plano de uma entrega.
  *
  * @param string $base     Raiz da instalação.
- * @param string $camada   'core' | 'plugin:<id>' | 'projeto'.
+ * @param string $camada   'core' | 'plugin:<id>' | 'overlay' | 'projeto'.
  * @param array  $pacote   Mapa `rel → sha256` do que chega.
  * @param bool   $completo O pacote traz TUDO que a camada entrega (senão não há retirada).
  * @param array|null $manifestos Manifestos atuais (null = lê do disco).
@@ -315,6 +342,27 @@ function instalacao_hash_disco(string $base, string $rel): ?string {
  */
 function instalacao_planejar(string $base, string $camada, array $pacote, bool $completo, ?array $manifestos = null, ?array $listaCompleta = null, bool $retirarConfirmado = false): array {
     $manifestos = $manifestos ?? instalacao_manifestos($base);
+    $projetoMigrado = null;
+    if (($camada === 'overlay' || $camada === 'projeto') && !isset($manifestos['overlay'])) {
+        $projeto = $manifestos['projeto']['arquivos'] ?? [];
+        $legado = instalacao_overlay_legado($base, $projeto);
+        if ($legado) {
+            $manifestos['overlay']['arquivos'] = $legado;
+            if (isset($manifestos['projeto'])) {
+                $manifestos['projeto']['arquivos'] = array_diff_assoc($projeto, $legado);
+                if ($camada === 'overlay' && $manifestos['projeto']['arquivos'] !== $projeto) {
+                    $projetoMigrado = $manifestos['projeto'];
+                }
+            }
+        }
+    }
+    $projeto = $manifestos['projeto']['arquivos'] ?? [];
+    if ($camada === 'overlay') {
+        // Configuração do cliente e caminhos já entregues pelo projeto ficam sob sua autoridade.
+        $excluir = $projeto + ['config-project.php' => true, 'db/.c2f-migrations-projeto.json' => true];
+        $pacote = array_diff_key($pacote, $excluir);
+        if ($listaCompleta !== null) $listaCompleta = array_diff_key($listaCompleta, $excluir);
+    }
     $anterior = $manifestos[$camada]['arquivos'] ?? null;
     $nivel = instalacao_nivel($camada);
     $superiores = []; $inferiores = []; $todos = [];
@@ -335,6 +383,7 @@ function instalacao_planejar(string $base, string $camada, array $pacote, bool $
 
     $plano = ['primeira' => $anterior === null, 'escrever' => [], 'preservar' => [], 'retirar' => [], 'restaurar' => [],
         'originais' => [], 'retirar_choque' => [], 'manifesto' => [], 'forcados' => []];
+    if ($projetoMigrado !== null) $plano['projeto_migrado'] = $projetoMigrado;
 
     foreach ($pacote as $rel => $hNovo) {
         if (instalacao_fora($rel)) continue;
@@ -394,6 +443,9 @@ function instalacao_planejar(string $base, string $camada, array $pacote, bool $
     if (($completo || $listaCompleta !== null) && $anterior !== null) {
         foreach ($anterior as $rel => $hAnterior) {
             if (isset($entrega[$rel]) || instalacao_fora($rel)) continue;
+            if ($camada === 'overlay' && ($rel === 'config-project.php' || isset($projeto[$rel]))) continue;
+            if ($camada === 'projeto' && isset($manifestos['overlay']['arquivos'][$rel])
+                && !is_file(instalacao_caminho_base($base).'installation/originals/'.$rel)) continue;
             if ($dono($superiores, $rel) !== null) continue; // a camada de cima é a dona agora
             $hDisco = instalacao_hash_disco($base, $rel);
             if ($hDisco === null) continue;
@@ -486,7 +538,11 @@ function instalacao_aplicar(string $base, string $pacoteRaiz, string $camada, ar
         }
         instalacao_regras_gravar($base, $regras);
     }
-    $rel['manifesto_gravado'] = instalacao_manifesto_gravar($base, $camada, $plano['manifesto'], $versao);
+    $projetoMigrado = $plano['projeto_migrado'] ?? null;
+    $rel['manifesto_gravado'] = instalacao_manifesto_gravar($base, $camada, $plano['manifesto'], $versao)
+        && ($projetoMigrado === null || instalacao_manifesto_gravar(
+            $base, 'projeto', $projetoMigrado['arquivos'], (string)($projetoMigrado['versao'] ?? '')
+        ));
     return $rel;
 }
 
@@ -587,7 +643,11 @@ function instalacao_choque_superado(string $base, array $choque, array $manifest
     if (preg_match('#^db/\.c2f-migrations-[^/]*\.json$#', $rel)) return true;
     $tipo = (string)($choque['tipo'] ?? 'arquivo');
     $disco = instalacao_hash_disco($base, $rel);
-    if ($tipo === 'retirada') return $disco === null;
+    if ($tipo === 'retirada') return $disco === null || (
+        ($choque['camada'] ?? '') === 'projeto'
+        && isset($manifestos['overlay']['arquivos'][$rel])
+        && !isset($manifestos['projeto']['arquivos'][$rel])
+    );
     if ($tipo !== 'arquivo' || $disco === null) return false;
     if (!empty($choque['hash_novo']) && $disco === $choque['hash_novo']) return true;
     $camada = (string)($choque['camada'] ?? '');
