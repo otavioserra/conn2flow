@@ -5,6 +5,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.1.5] - 2026-12-08
+
+### Added
+- Demo mode: a disposable SQLite database per visitor with IndexedDB recovery and a Demo bar, the Gestor running in the browser with PHP-WASM and a signed bridge for `central-module` modules, and selective `.c2fdemo` export and import packages (`REQ-332`).
+
+### Changed
+- The distributed overlay and the project now keep separate authorship layers. The overlay no longer overwrites the project's `config-project.php` or its own resources, and distributed public routes use the project's public layout (`REQ-342`).
+
+### Fixed
+- A partial overlay is preserved, and the site layouts with sign-in keep working after the overlay is applied (`REQ-342`).
+
 ## [3.1.4] - 2026-12-08
 
 ### Added

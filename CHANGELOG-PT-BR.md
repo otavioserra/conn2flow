@@ -5,6 +5,17 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado]
 
+## [3.1.5] - 2026-12-08
+
+### Added
+- Modo Demo: banco SQLite descartável por visitante com recuperação pelo IndexedDB e barra Demo, o Gestor rodando no navegador com PHP-WASM e ponte assinada para módulos `central-module`, e exportação e importação seletivas de pacotes `.c2fdemo` (`REQ-332`).
+
+### Changed
+- O overlay distribuído e o projeto passam a ter camadas de autoria separadas. O overlay não sobrescreve mais o `config-project.php` nem os recursos do projeto, e as rotas públicas distribuídas usam o layout público do projeto (`REQ-342`).
+
+### Fixed
+- O overlay parcial é preservado, e os layouts do site com login continuam funcionando depois do overlay (`REQ-342`).
+
 ## [3.1.4] - 2026-12-08
 
 ### Added
