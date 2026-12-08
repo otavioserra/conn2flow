@@ -1,0 +1,312 @@
+{
+  "languageWidget": {
+    "enabledDuringRun": true,
+    "before": false,
+    "restored": true
+  },
+  "conn2flow-site-distribuido-lab": {
+    "viewport": {
+      "width": 1366,
+      "height": 900
+    },
+    "errors": [],
+    "http401": [],
+    "pickerRequests": [
+      {
+        "status": 200,
+        "url": "https://distribuido-conn2flow.local/admin-arquivos/"
+      },
+      {
+        "status": 200,
+        "url": "https://distribuido-conn2flow.local/admin-arquivos/"
+      }
+    ],
+    "frameFailures": [],
+    "frameNavigations": [
+      {
+        "url": "https://distribuido-conn2flow.local/3d-catalog/",
+        "status": 200,
+        "xfo": "SAMEORIGIN"
+      },
+      {
+        "url": "https://distribuido-conn2flow.local/_distributed/frame/3d-catalog/?_gestor_md=1",
+        "status": 302,
+        "csp": "frame-ancestors 'self'"
+      },
+      {
+        "url": "https://conn2flow.local/_distributed/embed/?ticket=[omitido]&app_id=distribuido-lab&modulo=3d-catalog",
+        "status": 302,
+        "csp": "frame-ancestors 'self' https://distribuido-conn2flow.local"
+      },
+      {
+        "url": "https://conn2flow.local/_distributed/run/[contexto]/3d-catalog/?_gestor_md_app=distribuido-lab&_gestor_md_modulo=3d-catalog",
+        "status": 200,
+        "csp": "frame-ancestors 'self' https://distribuido-conn2flow.local"
+      },
+      {
+        "url": "https://distribuido-conn2flow.local/3d-catalog/",
+        "status": 200,
+        "xfo": "SAMEORIGIN"
+      },
+      {
+        "url": "https://distribuido-conn2flow.local/_distributed/frame/3d-catalog/?_gestor_md=1",
+        "status": 302,
+        "csp": "frame-ancestors 'self'"
+      },
+      {
+        "url": "https://conn2flow.local/_distributed/embed/?ticket=[omitido]&app_id=distribuido-lab&modulo=3d-catalog",
+        "status": 302,
+        "csp": "frame-ancestors 'self' https://distribuido-conn2flow.local"
+      },
+      {
+        "url": "https://conn2flow.local/_distributed/run/[contexto]/3d-catalog/?_gestor_md_app=distribuido-lab&_gestor_md_modulo=3d-catalog",
+        "status": 200,
+        "csp": "frame-ancestors 'self' https://distribuido-conn2flow.local"
+      },
+      {
+        "url": "https://conn2flow.local/_distributed/run/[contexto]/3d-catalog/adicionar/",
+        "status": 200,
+        "csp": "frame-ancestors 'self' https://distribuido-conn2flow.local"
+      },
+      {
+        "url": "https://distribuido-conn2flow.local/admin-arquivos/?paginaIframe=sim",
+        "status": 200,
+        "xfo": "SAMEORIGIN"
+      },
+      {
+        "url": "https://distribuido-conn2flow.local/admin-arquivos/?paginaIframe=sim",
+        "status": 200,
+        "xfo": "SAMEORIGIN"
+      },
+      {
+        "url": "https://distribuido-conn2flow.local/admin-arquivos/?paginaIframe=sim",
+        "status": 200,
+        "xfo": "SAMEORIGIN"
+      }
+    ],
+    "hardReload": true,
+    "panel": {
+      "title": null,
+      "label": "Catalogo 3D"
+    },
+    "newTabs": true,
+    "pickerConfig": "/admin-arquivos/",
+    "iframe": {
+      "src": "https://distribuido-conn2flow.local/admin-arquivos/?paginaIframe=sim",
+      "box": {
+        "x": 59,
+        "y": 106,
+        "width": 1248,
+        "height": 742
+      }
+    },
+    "pickerContents": {
+      "path": "/admin-arquivos/",
+      "title": "Admin Arquivos",
+      "items": 5
+    },
+    "backdrop": {
+      "native": "rgba(15, 23, 42, 0.65)",
+      "parent": 0,
+      "hit": true
+    },
+    "selected": true,
+    "closedBy": [
+      "button",
+      "escape"
+    ],
+    "ok": true
+  },
+  "snapphoton-local": {
+    "viewport": {
+      "width": 1366,
+      "height": 900
+    },
+    "errors": [],
+    "http401": [],
+    "pickerRequests": [
+      {
+        "status": 200,
+        "url": "https://snapphoton.local/admin-arquivos/"
+      },
+      {
+        "status": 200,
+        "url": "https://snapphoton.local/admin-arquivos/"
+      },
+      {
+        "status": 200,
+        "url": "https://snapphoton.local/admin-arquivos/"
+      }
+    ],
+    "frameFailures": [],
+    "frameNavigations": [
+      {
+        "url": "https://snapphoton.local/products/",
+        "status": 200,
+        "xfo": "SAMEORIGIN"
+      },
+      {
+        "url": "https://snapphoton.local/_distributed/frame/products/?_gestor_md=1",
+        "status": 302,
+        "csp": "frame-ancestors 'self'"
+      },
+      {
+        "url": "https://conn2flow.local/_distributed/embed/?ticket=[omitido]&app_id=snapphoton-lab&modulo=products",
+        "status": 302,
+        "csp": "frame-ancestors 'self' https://snapphoton.local"
+      },
+      {
+        "url": "https://conn2flow.local/_distributed/run/[contexto]/products/?_gestor_md_app=snapphoton-lab&_gestor_md_modulo=products",
+        "status": 200,
+        "csp": "frame-ancestors 'self' https://snapphoton.local"
+      },
+      {
+        "url": "https://snapphoton.local/products/",
+        "status": 200,
+        "xfo": "SAMEORIGIN"
+      },
+      {
+        "url": "https://snapphoton.local/_distributed/frame/products/?_gestor_md=1",
+        "status": 302,
+        "csp": "frame-ancestors 'self'"
+      },
+      {
+        "url": "https://conn2flow.local/_distributed/embed/?ticket=[omitido]&app_id=snapphoton-lab&modulo=products",
+        "status": 302,
+        "csp": "frame-ancestors 'self' https://snapphoton.local"
+      },
+      {
+        "url": "https://conn2flow.local/_distributed/run/[contexto]/products/?_gestor_md_app=snapphoton-lab&_gestor_md_modulo=products",
+        "status": 200,
+        "csp": "frame-ancestors 'self' https://snapphoton.local"
+      },
+      {
+        "url": "https://conn2flow.local/_distributed/run/[contexto]/products/add/",
+        "status": 200,
+        "csp": "frame-ancestors 'self' https://snapphoton.local"
+      },
+      {
+        "url": "https://snapphoton.local/admin-arquivos/?paginaIframe=sim",
+        "status": 200,
+        "xfo": "SAMEORIGIN"
+      },
+      {
+        "url": "https://snapphoton.local/admin-arquivos/?paginaIframe=sim",
+        "status": 200,
+        "xfo": "SAMEORIGIN"
+      },
+      {
+        "url": "https://snapphoton.local/admin-arquivos/?paginaIframe=sim",
+        "status": 200,
+        "xfo": "SAMEORIGIN"
+      }
+    ],
+    "hardReload": true,
+    "panel": {
+      "title": null,
+      "label": "Produtos"
+    },
+    "newTabs": true,
+    "deleteBackdrop": {
+      "sidebar": true,
+      "panel": true
+    },
+    "pickerConfig": "/admin-arquivos/",
+    "iframe": {
+      "src": "https://snapphoton.local/admin-arquivos/?paginaIframe=sim",
+      "box": {
+        "x": 59,
+        "y": 106,
+        "width": 1248,
+        "height": 742
+      }
+    },
+    "pickerContents": {
+      "path": "/admin-arquivos/",
+      "title": "Admin Arquivos",
+      "items": 8
+    },
+    "backdrop": {
+      "native": "rgba(15, 23, 42, 0.65)",
+      "parent": 0,
+      "hit": true
+    },
+    "selected": true,
+    "closedBy": [
+      "button",
+      "escape"
+    ],
+    "ok": true
+  },
+  "conn2flow-site-local": {
+    "viewport": {
+      "width": 1366,
+      "height": 900
+    },
+    "errors": [],
+    "http401": [],
+    "pickerRequests": [
+      {
+        "status": 200,
+        "url": "https://conn2flow.local/admin-arquivos/"
+      }
+    ],
+    "frameFailures": [
+      {
+        "url": "https://conn2flow.local/admin-arquivos/?paginaIframe=sim",
+        "error": "net::ERR_ABORTED"
+      }
+    ],
+    "frameNavigations": [
+      {
+        "url": "https://conn2flow.local/products/add/",
+        "status": 200,
+        "xfo": "SAMEORIGIN"
+      },
+      {
+        "url": "https://conn2flow.local/global/language-widget.html",
+        "status": 200,
+        "xfo": "SAMEORIGIN"
+      },
+      {
+        "url": "https://conn2flow.local/products/add/",
+        "status": 200,
+        "xfo": "SAMEORIGIN"
+      },
+      {
+        "url": "https://conn2flow.local/global/language-widget.html",
+        "status": 200,
+        "xfo": "SAMEORIGIN"
+      },
+      {
+        "url": "https://conn2flow.local/admin-arquivos/?paginaIframe=sim",
+        "status": 200,
+        "xfo": "SAMEORIGIN"
+      },
+      {
+        "url": "https://conn2flow.local/global/language-widget.html",
+        "status": 200,
+        "xfo": "SAMEORIGIN"
+      }
+    ],
+    "hardReload": true,
+    "directLanguageWidget": true,
+    "pickerConfig": null,
+    "iframe": {
+      "src": "//conn2flow.local/admin-arquivos/?paginaIframe=sim",
+      "box": {
+        "x": 36,
+        "y": 81,
+        "width": 1294,
+        "height": 720
+      }
+    },
+    "pickerContents": {
+      "path": "/admin-arquivos/",
+      "title": "Admin Arquivos",
+      "items": 20
+    },
+    "selected": true,
+    "ok": true
+  }
+}

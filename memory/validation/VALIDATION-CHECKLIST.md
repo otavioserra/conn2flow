@@ -1,5 +1,15 @@
 # Validation Checklist
 
+## BATCH-348 — REQ-339
+
+- [x] CA-1. Seleção de imagem real no Catálogo 3D a partir de `/3d-catalog/`. `admin-arquivos` do cliente lista os itens, a seleção preenche o campo e Cancelar e Escape fecham o diálogo. Um backdrop enquanto aberto e nenhum ao concluir.
+- [x] CA-2. Recarregamento sem cache no Chromium com o widget ativo no Central. Widget presente na página direta e ausente no painel distribuído, sem recusas `X-Frame-Options`. A configuração foi restaurada.
+- [x] CA-3. Chromium nos três alvos do Lab, pilares da REQ-338, Vitest completo 791/791 e PHPUnit focado e de integração no Linux. Scanner, fail-closed e tetos com gzip cobertos na suíte distribuída.
+- [ ] CA-4. `main`, `3.1` e a tag anotada `gestor-v3.1.3` atualizadas em `origin`, sem Modo Demo na tag. Documentação sincronizada e Release Gestor verde com ZIP e SHA-256 válidos e Latest confirmada.
+- [ ] CA-5. Produção, beta e Dev preservados. Recibo e `CURRENT.md` atualizados.
+
+[Relatório](../implementation/BATCH-348.md) · [Roteiro Chromium](req339-lab.cjs) · [Resultado](req339-lab.json)
+
 ## BATCH-347 — REQ-338
 
 - [x] CA-1. Hover em `Adicionar`/`Editar` mostra `https://distribuido-conn2flow.local/distribuido/products/...`. Clique esquerdo navega só o iframe. Ctrl+Click e botão do meio abrem a sub-rota com HTTP 200 e o iframe na tela certa (zero 401). Links `opcao=status` + `_csrf_token` ficam com a URL do Central.
