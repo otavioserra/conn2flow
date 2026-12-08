@@ -1,7 +1,7 @@
 ---
 id: "BATCH-350"
 title: "Camadas do overlay e layout público do projeto"
-status: "implemented-pending-homologation"
+status: "homologated"
 date: "2026-12-08"
 author: "executor"
 target_repo: "conn2flow"
@@ -33,4 +33,4 @@ summary_medium: "Lab com três alvos atualizados, ciclo SnapPhoton sem choques e
 
 O artefato do navegador intercepta requisições externas. A sondagem anterior registrou HTTP 403 do VisitorAPI e tentativas de telemetria para fora do Lab. O carregamento dos serviços externos ficou fora do aceite visual. As validações e publicações do aplicativo ficaram restritas aos três domínios `.local`.
 
-Commits de código `90324bcd`, `8a784998`, `2cf03411` e `d668a755`. Homologação humana pendente.
+Commits de código `90324bcd`, `8a784998`, `2cf03411` e `d668a755`. Homologada pelo Arquiteto e pelo operador humano em 2026-12-08 e integrada na `main`.
