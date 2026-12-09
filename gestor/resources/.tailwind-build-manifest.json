@@ -4,7 +4,7 @@
     "central_input": "assets/tailwindcss/system-input.css",
     "central_hash": "202dc6dd4560e9357d9be46cdf4c167c5fbe9421cab6f464fc8e56ac83923ad7",
     "browser_contract": "assets/tailwindcss/browser-contract.css",
-    "browser_contract_hash": "7be7fb4ce5c75955db48785c54b760ce8e801e5094c0686f370f689dc79794dc",
+    "browser_contract_hash": "7f85fb357b871cbfba8a383f19928966f629ca72d49b3a5bc46e7f03721b4d4c",
     "resources": {
         "global||en|components|admin-topbar-tailwind": {
             "fingerprint": "94a65513bb06ee7c60f0ef087decaf7678c52f200820a3c7860f8aaa0e4d4d4a",
@@ -3115,7 +3115,7 @@
             "built_at": "2026-12-01T15:19:28+00:00"
         },
         "module|admin-plugins|en|pages|admin-plugins-teste": {
-            "fingerprint": "b1edb64f48ba6c6888a258652c0b73819a69d467306e808e453740a7e66eaf43",
+            "fingerprint": "0c431a9c7bffe5c76c6b9a832617a2efa97a7d155afa818379014b64f500d9aa",
             "output_hash": "76a59976bfd8f7545567a6417de6174f925ac4c311049792a8a4e98f5f35e732",
             "output": "modulos/admin-plugins/resources/en/pages/admin-plugins-teste/admin-plugins-teste.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -3133,7 +3133,7 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-04T14:57:11+00:00"
+            "built_at": "2026-12-09T19:49:35+00:00"
         },
         "module|admin-plugins|pt-br|pages|admin-plugins": {
             "fingerprint": "80ff803424baa6a8f39bc5cb2e38b82a130502f3c7d6cbb19bbd0c750d941a8c",
@@ -3220,7 +3220,7 @@
             "built_at": "2026-12-01T15:19:29+00:00"
         },
         "module|admin-plugins|pt-br|pages|admin-plugins-teste": {
-            "fingerprint": "7cf1ef919e4f6d831e2adcd33b410a8df451a9ec2df9b5c82b0a5a514bd9bfad",
+            "fingerprint": "7c110d6a6c8c04b88d6c9408dd22d87cf50b667a33cb66b8fa4352968f300908",
             "output_hash": "7e595c225eacaaa2430819aa565781c4ba1334968cf61f4fcb931e169fd2714b",
             "output": "modulos/admin-plugins/resources/pt-br/pages/admin-plugins-teste/admin-plugins-teste.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -3238,7 +3238,7 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-04T14:57:11+00:00"
+            "built_at": "2026-12-09T19:49:35+00:00"
         },
         "module|admin-prompts-ia|en|pages|admin-prompts-ia-adicionar": {
             "fingerprint": "c809522746ff6b6a616366f3dc38ffcaced9221aec631e0e6becf87221c926a3",
@@ -9325,7 +9325,7 @@
             "built_at": "2026-12-01T15:20:42+00:00"
         },
         "module|variables|en|pages|variables": {
-            "fingerprint": "74baff9f453464106d51d94841b9b386bc6e3d255e87e073cb0f161e36fcec56",
+            "fingerprint": "d4c8b17fdba2a23106675120dd93d8904661cadc803d68320d835acbb050166e",
             "output_hash": "61510281bda343af10a26592bf6f4f5a612d2996d95004fd8e7ab35cdb47af28",
             "output": "modulos/variables/resources/en/pages/variables/variables.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -9346,10 +9346,10 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-04T14:57:23+00:00"
+            "built_at": "2026-12-09T19:49:35+00:00"
         },
         "module|variables|pt-br|pages|variables": {
-            "fingerprint": "3a08895839436c4889e05c634a99cef4c87dbd3113b318d16dcc07c63390447d",
+            "fingerprint": "ad86c5bb22a3a8ba453e914e6b121c4148ed1acb3d3c6d05b4d0daac39b54ac5",
             "output_hash": "89ed13021d4408fe76d8f895ec18e5232f3d0aba2ba03c7ceed11227df098232",
             "output": "modulos/variables/resources/pt-br/pages/variables/variables.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -9370,7 +9370,7 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-04T14:57:24+00:00"
+            "built_at": "2026-12-09T19:49:35+00:00"
         }
     }
 }
