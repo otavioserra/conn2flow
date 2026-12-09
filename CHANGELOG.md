@@ -5,6 +5,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.1.6] - 2026-12-09
+
+### Added
+- Mercado Pago: change the card of a subscription (`mercadopago_assinatura_trocar_cartao()`, sends only the one-time card token) and read the current card (`mercadopago_assinatura_cartao()`: brand from the subscription; last four digits, expiry and holder only when the last payment used that same card) (`REQ-343`).
+
+### Fixed
+- Database updates over SSH no longer load the `.env` of a test folder: the remote runner exports `SERVER_NAME` from the project `url`, and the `.env` fallback skips `*.invalid` folders and prefers one that declares `DB_DATABASE` (`REQ-344`).
+- The distributed module iframe no longer loses its context after the session lifetime while in use: the channel session cookie now slides with activity, and the CSRF refresh route answers a JSON `401` (`DISTRIBUTED_CONTEXT_EXPIRED`, with the client re-entry address when known) instead of an empty `401` or a cross-origin redirect (`REQ-344`).
+
 ## [3.1.5] - 2026-12-08
 
 ### Added

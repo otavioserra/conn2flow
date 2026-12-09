@@ -3,7 +3,7 @@
 **An open-source PHP platform for building and operating digital products with AI — and an Agent Management System (AMS) for the agents that help you do it.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v3.1.5-1daac6.svg)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-v3.1.6-1daac6.svg)](CHANGELOG.md)
 [![PHP](https://img.shields.io/badge/PHP-8.1%2B-777bb4.svg)](ai-workspace/en/docs/guides/installation.md)
 
 🇺🇸 English · [🇧🇷 Português](README-PT-BR.md) · [Website](https://conn2flow.com/) · [Platform](https://conn2flow.com/plataforma/) · [Conn2Flow Pro](https://conn2flow.com/pro/)
@@ -122,7 +122,7 @@ Full index: [ai-workspace/en/docs/](ai-workspace/en/docs/index.md).
 
 ## Status
 
-Current release: **v3.1.5**. Recent work, in the order it landed:
+Current release: **v3.1.6**. Recent work, in the order it landed:
 
 - Admin panel rebuilt in Tailwind CSS v4, module by module
 - Dashboard widget area and the free board, with board pages and ready-made templates
@@ -146,6 +146,7 @@ Current release: **v3.1.5**. Recent work, in the order it landed:
 - The distributed picker loads the client's file library and uses one backdrop. Embedded panels skip the language widget iframe that the browser blocked with `X-Frame-Options` (`REQ-339`).
 - Mercado Pago recurring subscriptions through the Preapproval API, with canonical subscription webhooks confirmed against the gateway (`REQ-340`).
 - Distributed overlay and project kept in separate authorship layers: the overlay preserves the project's `config-project.php` and resources, and distributed public routes use the project's public layout (`REQ-342`). Demo mode in the browser with PHP-WASM and `.c2fdemo` packages (`REQ-332`).
+- Mercado Pago subscription card change and current-card reading (`REQ-343`); SSH database updates pinned to the project domain and a distributed iframe that keeps its context while in use (`REQ-344`).
 
 Details per version in [What's new](ai-workspace/en/docs/whats-new/index.md).
 

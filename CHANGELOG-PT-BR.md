@@ -5,6 +5,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado]
 
+## [3.1.6] - 2026-12-09
+
+### Added
+- Mercado Pago: troca do cartão de uma assinatura (`mercadopago_assinatura_trocar_cartao()`, envia só o token de uso único) e leitura do cartão vigente (`mercadopago_assinatura_cartao()`: bandeira pela assinatura; últimos 4 dígitos, validade e titular só quando o último pagamento usou o mesmo cartão) (`REQ-343`).
+
+### Fixed
+- A atualização de banco por SSH não carrega mais o `.env` de uma pasta de teste: o runner remoto exporta `SERVER_NAME` a partir da `url` do projeto, e o fallback do `.env` ignora pastas `*.invalid` e prefere a que declara `DB_DATABASE` (`REQ-344`).
+- O iframe do módulo distribuído não perde mais o contexto ao fim do tempo de sessão enquanto está em uso: o cookie de sessão do canal acompanha a atividade, e a rota de renovação do CSRF responde `401` em JSON (`DISTRIBUTED_CONTEXT_EXPIRED`, com o endereço de reentrada do cliente quando conhecido) em vez de `401` vazio ou redirecionamento para outra origem (`REQ-344`).
+
 ## [3.1.5] - 2026-12-08
 
 ### Added
