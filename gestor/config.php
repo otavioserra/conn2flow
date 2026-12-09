@@ -82,14 +82,13 @@ if ($demoWasm) {
         $authBase   = $_GESTOR['AUTH_PATH'];
         $serverName = $_SERVER['SERVER_NAME'] ?? 'localhost';
 
-        // permitir fallback para domínios adicionais. Adicionar a primeira pasta disponível em autenticacoes/ (sem duplicatas)
+        // Fallback para as demais pastas de autenticacoes/. BL-063 (REQ-344): pastas `*.invalid`
+        // de testes ficam de fora e as que têm `DB_DATABASE` no `.env` vêm primeiro; antes, a
+        // primeira em ordem alfabética vencia e o CLI por SSH subia com `$_BANCO` vazio.
+        require_once __DIR__ . '/bibliotecas/config-env.php';
         $dirs = glob($authBase . '*', GLOB_ONLYDIR);
         if ($dirs) {
-            // preservar a ordem retornada pelo glob (primeira pasta como fallback)
-            foreach ($dirs as $d) {
-                $d = rtrim($d, '/') . '/';
-                if (!in_array($d, $candidates, true)) $candidates[] = $d;
-            }
+            $candidates = gestor_config_env_candidatos($dirs);
         }
 
         // tentar carregar o .env de cada pasta candidata até encontrar um válido para o domínio atual

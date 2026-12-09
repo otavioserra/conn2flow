@@ -34,6 +34,8 @@
 #   PT_DEST              destino pronto para rsync ("usuario@host:/caminho")
 #   PT_SSH_RUN_AS        usuário para `sudo -u` na execução remota (opcional)
 #   PT_SSH_CHOWN         "dono:grupo" aplicado após o rsync (opcional)
+#   PT_SERVER_NAME       host da `url` do projeto, exportado como SERVER_NAME na
+#                        execução remota (BL-063 / REQ-344); vazio sem `url`
 #   PT_SSH_BIN           cliente SSH compatível com o runtime do rsync
 #   PT_RSYNC_SSH_BIN     mesmo cliente no namespace aceito pelo rsync
 #   PT_SSH_OPTS[]        opções do binário ssh
@@ -55,6 +57,7 @@ PT_DEST=""
 PT_SSH_RUN_AS=""
 PT_SSH_CHOWN=""
 PT_SSH_SUDO="false"
+PT_SERVER_NAME=""
 PT_SSH_BIN="ssh"
 PT_RSYNC_SSH_BIN="ssh"
 PT_SSH_KNOWN_HOSTS=""
@@ -163,6 +166,22 @@ _pt_read_key() {
   printf '%s' "$value"
 }
 
+# Host de uma URL (`https://exemplo.local:8443/x` -> `exemplo.local`), em
+# minúsculas. Vazio quando o resultado não é um nome de host simples: o valor
+# entra na linha de comando remota e no caminho de `autenticacoes/`.
+_pt_host_from_url() {
+  local host="$1"
+  host="${host#*://}"
+  host="${host%%/*}"
+  host="${host%%\?*}"
+  host="${host##*@}"
+  host="${host%%:*}"
+  host=$(printf '%s' "$host" | tr '[:upper:]' '[:lower:]' | tr -d '\r')
+  if [[ "$host" =~ ^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$ ]]; then
+    printf '%s' "$host"
+  fi
+}
+
 project_transport_is_ssh() {
   [ "$PT_MODE" = "ssh" ]
 }
@@ -182,6 +201,7 @@ project_transport_resolve() {
   PT_SSH_RUN_AS=""
   PT_SSH_CHOWN=""
   PT_SSH_SUDO="false"
+  PT_SERVER_NAME=""
   PT_SSH_BIN="ssh"
   PT_RSYNC_SSH_BIN="ssh"
   PT_SSH_KNOWN_HOSTS=""
@@ -248,6 +268,10 @@ project_transport_resolve() {
     pt_error "ssh_port must be numeric (got '$PT_SSH_PORT')"
     return 1
   fi
+
+  # BL-063 (REQ-344): sem SERVER_NAME o config.php remoto cai no fallback de
+  # autenticacoes/ e podia carregar o `.env` de uma pasta de teste `*.invalid`.
+  PT_SERVER_NAME=$(_pt_host_from_url "$(_pt_read_key "$env_file" "$project_id" "url")")
 
   PT_MODE="ssh"
   PT_SSH_TARGET="${PT_SSH_USER}@${PT_SSH_HOST}"
@@ -431,6 +455,11 @@ project_transport_remote_exec() {
 
   local remote_cmd command_in_workdir
   remote_cmd=$(printf '%q ' "$@")
+  # BL-063 (REQ-344): o PHP CLI lê SERVER_NAME do ambiente e escolhe por ele a
+  # pasta de autenticacoes/. Fica dentro do `sh -c` para sobreviver ao `sudo -u`.
+  if [ -n "$PT_SERVER_NAME" ]; then
+    remote_cmd="SERVER_NAME=$(printf '%q' "$PT_SERVER_NAME") $remote_cmd"
+  fi
   command_in_workdir="cd $(printf '%q' "$PT_REMOTE_PATH") && $remote_cmd"
 
   if [ -n "$PT_SSH_RUN_AS" ]; then
