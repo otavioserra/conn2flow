@@ -272,3 +272,15 @@ BATCH-249 a BATCH-266 (2026-10-05 a 2026-10-07: harmonização e auditoria human
 - O Host Manager do beta não aplica overlay (chaves do Hestia esvaziadas por isolamento). Caminho: `host_manager_overlay_package` no Central, runner `aplicar` como o usuário do cliente e, no cliente com projeto próprio, `project:deploy` do projeto logo depois para restaurar `config-project.php`.
 - Refresh token expirado (HTTP 401): emitir par novo com `oauth2_gerar_token_client_credentials` no próprio destino (o `iss` é o host) e gravar no `environment.json` sem imprimir.
 - `c2f` no PowerShell pode cair no bash do WSL; rodar pelo Git Bash. PHP do Windows precisa de `-d curl.cainfo=<ca-bundle do mingw64>` para a API.
+
+### REQ-343 / BATCH-352 — troca de cartão do Mercado Pago (2026-12-09)
+
+- A Preapproval não traz os últimos 4 dígitos. Eles vêm do `GET /v1/payments/{id}` do último pagamento, e só se `card.id` for o mesmo `card_id` da assinatura. O token do Brick nunca entra no log (`mercadopago_requisicao` não registra o corpo).
+- O CLI por SSH sem `SERVER_NAME` carrega o `.env` da primeira pasta de `autenticacoes/`. As pastas de teste `*.invalid` das REQs 330–333 quebram o banco do `snapphoton.local` (BL-063). Contorno: `SERVER_NAME=<domínio>` antes do PHP.
+
+### REQ-344 / BATCH-353 — BL-063, BL-072 e consolidação da REQ-343 (2026-12-09)
+
+- **Confira a tag antes de aceitar o número da release** (`git ls-remote --tags origin`): a REQ pedia `gestor-v3.1.5`, publicada na véspera por outra REQ.
+- **`ff-only` com derivados sujos do Lab**: salvar `git diff` no scratchpad, restaurar à `HEAD` só os carimbos (`asset_version`, `generated_at`, manifest) e então avançar. O laço do `demo-wasm.allowlist` deve rodar com os derivados já restaurados, senão aprova hash de build CRLF.
+- **401 de 0 bytes no iframe distribuído** = `modulo_distribuido_sem_contexto()` sem `_gestor_md_app`: o `distributed-context-<id>` saiu da sessão. O access log do nginx (código + bytes) separa isso de `AUTH_EXPIRED` (JSON) sem tocar no banco. O cookie de sessão do canal agora desliza.
+- **`project_transport_remote_exec` exporta `SERVER_NAME`** (host da `url`) dentro do `sh -c`; em asserção sobre a linha remota, lembrar que `printf %q` escapa o espaço como `\ `.

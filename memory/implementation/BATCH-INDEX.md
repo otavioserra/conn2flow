@@ -13,6 +13,8 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 
 | Batch | Status | Escopo | Alvo de validação | Observações |
 | --- | --- | --- | --- | --- |
+| BATCH-353 | implemented-pending-release | REQ-344 · consolidação REQ-343, BL-063 (SERVER_NAME no runner SSH) e BL-072 (contexto do iframe distribuído) | [BATCH-353.md](BATCH-353.md) | 4 commits locais; PHPUnit 2372/2372 no Lab; CA-2 ok no snapphoton.local. `gestor-v3.1.5` já existe: versão, push e beta/dev no gate humano. |
+| BATCH-352 | implemented-pending-review | REQ-343 · troca do cartão de assinatura do Mercado Pago e leitura do cartão vigente | [BATCH-352.md](BATCH-352.md) | PHPUnit 14/14 (REQ-343 + REQ-340). Consumidor: BATCH-185 do Site. Commit `0c420035`; release consolidada no BATCH-353. |
 | BATCH-348 | released | REQ-339 · seletor UI 3.0, backdrop e widget de idioma no iframe distribuído | [BATCH-348.md](BATCH-348.md) | Chromium nos três Labs e [`gestor-v3.1.3`](https://github.com/otavioserra/conn2flow/releases/tag/gestor-v3.1.3) publicada como Latest com as REQs 337–339. |
 | BATCH-347 | implemented-pending-review | REQ-338 · links do iframe distribuído no domínio do pai, backdrop coordenado e iframe sem `title` | [BATCH-347.md](BATCH-347.md) | Vitest 787/787, PHPUnit `ModuloDistribuido*` 150/150; Lab (Central + Distribuído) no Chromium: nova aba sem 401, overlay do Excluir real. Depende da REQ-337. |
 | BATCH-346 | implemented-pending-review | REQ-337 · scanner linear, `banco_query` fail-closed e payloads 4 MB/8 MB + gzip | [BATCH-346.md](BATCH-346.md) | Lab com as mesmas 29 falhas da base (+9 testes); beta e Dev em 3.1.2 + patch; saneamento e E2E sem vazamento no `conn2flow_beta`. |
