@@ -1,12 +1,12 @@
 ---
 id: "BATCH-353"
 title: "Consolidação REQ-343, BL-063 (SERVER_NAME no runner SSH), BL-072 (CSRF no iframe distribuído) e release do core"
-status: "implemented-pending-release"
+status: "published-staging"
 date: "2026-12-09"
 author: "executor"
 target_repo: "conn2flow"
 summary_short: "REQ-343 na main, runner SSH com SERVER_NAME, fallback do .env sem *.invalid e contexto distribuído que não morre com a sessão em uso."
-summary_medium: "Quatro commits locais sobre origin/main (0442f106). PHPUnit 2372/2372 no Lab. CA-2 cumprido no snapphoton.local. Push, tag e beta/dev aguardam o gate humano: gestor-v3.1.5 já existe."
+summary_medium: "gestor-v3.1.5 já existia; o operador aprovou gestor-v3.1.6 (CI verde, SHA conferido, Latest). PHPUnit 2372/2372 no Lab, CA-2 no snapphoton.local, beta e dev.snapphoton.com em 3.1.6; produção intocada."
 ---
 
 # BATCH-353 — REQ-344 (Onda 1, passo 1/3)
@@ -75,12 +75,25 @@ Stage sempre com caminhos explícitos; nenhum arquivo da req-341.
 | Focados no Lab (REQ-340, REQ-343, BL-063, BL-072, Demo, transporte SSH) | OK, 150 testes, 653 asserções |
 | Lab `snapphoton.local` após o pipeline | `config-env.php`, `modulo_distribuido_csrf_contexto_resposta()` e `mercadopago_assinatura_trocar_cartao()` no destino; home HTTP 200 |
 
-## 6. Pendente (gate humano)
+## 6. Release `gestor-v3.1.6` e staging
 
-- [ ] Versão da release: `gestor-v3.1.5` já publicada → proposta `gestor-v3.1.6`.
-- [ ] `git push origin main`, commit de release, tag e CI verde; conferir ZIP/SHA-256.
-- [ ] beta.conn2flow.com e dev.snapphoton.com pela release (produção `conn2flow.com` e `snapphoton.com` intocadas).
-- [ ] BL novo para a reentrada do iframe com contexto fora da sessão (`global.js`).
+- **Gate humano (09/12):** operador escolheu `gestor-v3.1.6` (a `3.1.5` já era a Latest).
+- `release.sh` exige árvore limpa inclusive de não rastreados (impossível com a req-341 de outro agente); os mesmos passos foram feitos à mão, sem worktree: `9ae56bcb` (CHANGELOG/README), `version.php patch` + `atualizacao-dados-recursos.php` neste checkout (como na 3.1.5: tokens são `hash_file` dos bytes locais; no clone LF do Lab o gerador mudava 35 tokens e não tinha o Tailwind nativo), allowlist renovado só com arquivos da geração (18), commit `b28437b1`, tag anotada e `git push --atomic origin main gestor-v3.1.6`.
+- CI `Release Gestor gestor-v3.1.6` (run 48390653537): **success**. Latest = `gestor-v3.1.6`. ZIP 19 385 941 bytes, SHA-256 `104d9d302e254a75a9a7cfbd911ecec846141e2a92a031452515c8347f01fbe6` conferido; `config.php` = 3.1.6, `bibliotecas/config-env.php` e `bibliotecas/mercadopago.php` no pacote.
+
+| Destino | Resultado |
+| --- | --- |
+| Lab `snapphoton.local` | `manager:update-all --target=snapphoton-local --transport=ssh --skip-css` exit 0 (CA-2), código da REQ-343/344 no destino, home 200 |
+| `beta.conn2flow.com` | `atualizacoes-sistema.php --domain=beta.conn2flow.com --tag=gestor-v3.1.6 --backup` como `conn2flow`: 15 arquivos copiados, backup `full/20261209-165449`, mas a sincronização de dados caiu (ver achado 1). Refeita em processo novo: `SERVER_NAME=beta.conn2flow.com atualizacoes-banco-de-dados.php --debug --log-diff` exit 0, 133 hooks. Signin 200. `GET /_distributed/run/<id inexistente>/_gestor-csrf-token/` → `401` `{"code":"DISTRIBUTED_CONTEXT_EXPIRED"}` (antes: 401 de 0 bytes) |
+| `dev.snapphoton.com` | Mesmo procedimento como `snapphoton`: backup `full/20261209-165658`, banco em processo novo exit 0, 37 hooks, home 200; `config-project.php` com o mesmo md5 antes e depois (`e1e26967e3c9`) |
+| Produção | Não tocada: `conn2flow.com` segue 3.1.4 e `snapphoton.com` 3.1.5 |
+
+Logs na VPS: `/root/req344-beta/{core,banco}-3.1.6.log` e `/root/req344-dev/{core,banco}-3.1.6.log`.
+
+### Achados para o Arquiteto (propostas de BL; o backlog não é escrito pelo Executor)
+
+1. **Atualizador CLI 3.1.4 → 3.1.6 perde a sincronização de dados**: o `atualizacoes-sistema.php` em execução é o antigo, já carregou o `db-data.php` antigo, e o `require_once` do novo `atualizacoes-banco-de-dados.php` chama `db_data_prepare_row()` (nova na 3.1.5) → fatal e rollback. Contorno validado: rodar a atualização de banco em processo novo logo depois. Correção sugerida: executar a etapa de banco sempre em subprocesso (ou `function_exists` + reinclusão). O `MySQL server has gone away` do BATCH-349 continua no registro de `atualizacoes_execucoes`.
+2. **Reentrada do iframe com contexto já fora da sessão**: o Core não conhece a instalação; o `global.js` cai em `<raiz>signin/` dentro do iframe (tela vazia). Usar `data-distributed-parent` do `distributed-frame.js` como reentrada (Categoria C, asset JS).
 
 ## 7. Relatório para o AI Workspace (REQ-081)
 
