@@ -1,7 +1,7 @@
 ---
 id: "BATCH-353"
 title: "Consolidação REQ-343, BL-063 (SERVER_NAME no runner SSH), BL-072 (CSRF no iframe distribuído) e release do core"
-status: "published-staging"
+status: "homologated"
 date: "2026-12-09"
 author: "executor"
 target_repo: "conn2flow"
