@@ -3885,7 +3885,28 @@ function gestor_sessao_iniciar(){
 		$_GESTOR['session-id'] = $sessionId;
 	} else {
 		$_GESTOR['session-id'] = $_COOKIE[$_CONFIG['session-authname']];
+
+		// BL-072 (REQ-344): no iframe distribuído o contexto (`distributed-context-<id>`) vive nesta
+		// sessão. O cookie nascia com validade fixa de `session-lifetime` e o iframe em uso perdia o
+		// contexto na marca das 3 h (401 em `_gestor-csrf-token`), embora o banco já deslize o `acesso`.
+		// Renovar a validade acompanha a janela de inatividade; fora do canal nada muda.
+		if(gestor_sessao_cookie_deslizante()){
+			gestor_cookie_emitir($_CONFIG['session-authname'], (string)$_GESTOR['session-id'], [
+				'expires' => time() + $_CONFIG['session-lifetime'],
+				'path' => '/',
+				'domain' => $_SERVER['SERVER_NAME'],
+				'secure' => gestor_cookie_is_secure(),
+				'httponly' => true,
+				'samesite' => 'Lax',
+			]);
+		}
 	}
+}
+
+/** O cookie de sessão desliza só no canal distribuído (cookie particionado do iframe). */
+function gestor_sessao_cookie_deslizante(): bool {
+	global $_GESTOR;
+	return !empty($_GESTOR['distributed-cookie']);
 }
 
 /**

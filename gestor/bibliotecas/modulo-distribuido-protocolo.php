@@ -1368,12 +1368,24 @@ function modulo_distribuido_central_rota() {
         modulo_distribuido_portal($dados, $instalacao);
     }
     if (empty($_GESTOR['distributed-context-id'])) return;
+    $rotaCsrf = modulo_distribuido_rota_csrf($caminho, $_SERVER['REQUEST_METHOD'] ?? 'GET');
     $dados = gestor_sessao_variavel('distributed-context-' . $_GESTOR['distributed-context-id']);
-    if (!is_array($dados)) modulo_distribuido_sem_contexto();
+    // BL-072 (REQ-344): a renovação silenciosa do `global.js` recebia 401 vazio (contexto fora da
+    // sessão) ou um 302 para outra origem que o `fetch` não segue. Agora recebe o motivo em JSON.
+    if (!is_array($dados)) {
+        if ($rotaCsrf) modulo_distribuido_csrf_contexto_emitir(modulo_distribuido_csrf_contexto_resposta());
+        modulo_distribuido_sem_contexto();
+    }
     $instalacao = modulo_distribuido_instalacao($dados['app_id'] ?? '', $dados['modulo'] ?? '');
     if (!$instalacao) { http_response_code(403); exit; }
     modulo_distribuido_cabecalhos_frame("'self' " . $instalacao['url']);
     if (($dados['expires_at'] ?? 0) < time()) {
+        if ($rotaCsrf) {
+            $retorno = seguranca_csrf_retorno_normalizar($_GET['retorno'] ?? '');
+            $rota = $retorno === '' ? [] : explode('/', trim($retorno, '/'));
+            modulo_distribuido_csrf_contexto_emitir(modulo_distribuido_csrf_contexto_resposta(
+                modulo_distribuido_contexto_reentrada_url($dados, $instalacao, $rota, [])));
+        }
         modulo_distribuido_contexto_renovar($dados, $instalacao, $caminho);
     }
     $_GESTOR['distributed-parent-url'] = $instalacao['url'];
@@ -1388,8 +1400,7 @@ function modulo_distribuido_central_rota() {
         $_GESTOR['distributed-frame'] = $dados;
         return;
     }
-    $rotaCsrf = $caminho === [SEGURANCA_CSRF_ROTA_TOKEN] && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET';
-    if ((!$rotaCsrf && ($caminho[0] ?? '') !== $dados['modulo']) || isset($_REQUEST['hotfix'])) { http_response_code(403); exit; }
+    if ((!$rotaCsrf &&($caminho[0] ?? '') !== $dados['modulo']) || isset($_REQUEST['hotfix'])) { http_response_code(403); exit; }
     if (!modulo_distribuido_painel_remoto_ativo($instalacao, $dados['app_id'])) modulo_distribuido_indisponivel(true);
     if (($dados['delegado'] ?? false) === true) {
         if (!modulo_distribuido_escopo_delegado($dados)) { http_response_code(403); exit; }
@@ -1482,6 +1493,42 @@ function modulo_distribuido_contexto_abrir($tipo, array $dados, $rota) {
 }
 
 /** REQ-315: the context did not come back: the browser blocked the cookie of the iframe. */
+/** GET da rota `_gestor-csrf-token` dentro do prefixo `/_distributed/run/<id>/`. */
+function modulo_distribuido_rota_csrf(array $caminho, $metodo): bool {
+    return $caminho === [SEGURANCA_CSRF_ROTA_TOKEN] && $metodo === 'GET';
+}
+
+/**
+ * BL-072 (REQ-344): resposta da rota `_gestor-csrf-token` quando o contexto do iframe acabou. Função PURA.
+ *
+ * Não há token a devolver: sem contexto não há conta autorizada, e emitir um token aqui só
+ * adiaria a falha. O 401 segue o contrato do `global.js` (`authenticated: false` e, quando a
+ * reentrada é conhecida, `X-Gestor-Auth-Redirect` para o cliente reabrir o iframe).
+ */
+function modulo_distribuido_csrf_contexto_resposta(string $reentrada = ''): array {
+    $headers = [
+        'Content-Type' => 'application/json; charset=UTF-8',
+        'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+        'Pragma' => 'no-cache',
+    ];
+    $reentrada = str_replace(["\r", "\n"], '', $reentrada);
+    if ($reentrada !== '' && preg_match('#^https://[^/\s]+/_distributed/frame/#', $reentrada)) {
+        $headers['X-Gestor-Auth-Redirect'] = $reentrada;
+    }
+    return [
+        'http' => 401,
+        'headers' => $headers,
+        'corpo' => ['status' => 'error', 'code' => 'DISTRIBUTED_CONTEXT_EXPIRED', 'authenticated' => false],
+    ];
+}
+
+function modulo_distribuido_csrf_contexto_emitir(array $resposta): void {
+    http_response_code($resposta['http']);
+    foreach ($resposta['headers'] as $nome => $valor) header($nome . ': ' . $valor);
+    echo json_encode($resposta['corpo'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 function modulo_distribuido_sem_contexto() {
     $modulo = (string)($_GET['_gestor_md_modulo'] ?? '');
     $instalacao = modulo_distribuido_instalacao($_GET['_gestor_md_app'] ?? '', $modulo);
