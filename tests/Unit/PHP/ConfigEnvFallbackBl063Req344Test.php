@@ -186,7 +186,28 @@ final class ConfigEnvFallbackBl063Req344Test extends TestCase
     {
         $cmd = $this->comandoRemoto(['url' => 'https://beta.conn2flow.com/', 'ssh_run_as' => 'beta']);
 
-        self::assertMatchesRegularExpression('/^sudo -u beta sh -c .*SERVER_NAME=beta\.conn2flow\.com php /m', $cmd);
+        // Dentro do `sh -c` o comando vai escapado por `printf %q` (espaço vira `\ `).
+        self::assertMatchesRegularExpression('/^sudo -u beta sh -c .*SERVER_NAME=beta\.conn2flow\.com\\\\ php\\\\ /m', $cmd);
+    }
+
+    public function testComandoRemotoEntregaOServerNameAoProcesso(): void
+    {
+        // Executa localmente a linha que o ssh receberia, trocando o PHP por `printenv`.
+        $env = $this->dir . '/environment.json';
+        $raiz = $this->dir . '/gestor';
+        mkdir($raiz);
+        $this->comandoRemoto(['url' => 'https://snapphoton.local/']); // valida bash/jq ou pula
+        file_put_contents($env, json_encode(['devProjects' => ['p' => [
+            'deploy_mode' => 'ssh', 'ssh_host' => 'servidor', 'ssh_user' => 'deploy',
+            'ssh_target_path' => $raiz, 'url' => 'https://snapphoton.local/',
+        ]]]));
+        $lib = CONN2FLOW_ROOT . '/ai-workspace/en/scripts/lib/project-transport.sh';
+        $script = 'pt_error(){ echo "ERRO $*"; }; source ' . escapeshellarg($lib)
+            . ' && project_transport_resolve ' . escapeshellarg($env) . ' p'
+            . ' && PT_SSH_BIN=pt_fake_ssh && pt_fake_ssh(){ env -u SERVER_NAME sh -c "${@: -1}"; }'
+            . ' && project_transport_remote_exec printenv SERVER_NAME';
+
+        self::assertSame('snapphoton.local', trim((string)shell_exec('bash -c ' . escapeshellarg($script) . ' 2>&1')));
     }
 
     public function testSemUrlOuUrlSuspeitaNaoExporta(): void
