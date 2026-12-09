@@ -986,6 +986,86 @@ function mercadopago_alterar_valor_assinatura($preapprovalId, $valor, $moeda = n
     return mercadopago_assinatura_normalizar($dados);
 }
 
+/** Token de cartão de uso único do Card Payment Brick / Card Form (formato, sem rede). */
+function mercadopago_card_token_valido($token){
+    return is_string($token) && preg_match('/^[A-Za-z0-9_-]{8,128}$/', $token) === 1;
+}
+
+/**
+ * Troca o cartão de uma assinatura (`PUT /preapproval/{id}` com `card_token_id`). REQ-343.
+ *
+ * O token vem do Card Payment Brick no navegador do assinante e vale uma vez; o número do cartão
+ * nunca passa pelo servidor. As próximas cobranças usam o cartão novo; o valor, a frequência e a
+ * data da próxima cobrança não mudam. Cartão recusado volta com HTTP 4xx: `false` com o motivo em
+ * `mercadopago_ultimo_erro()`.
+ *
+ * @return array|false Contrato de `mercadopago_assinatura_normalizar` (o `raw` traz `card_id` e
+ *                     `payment_method_id` quando a API devolve o corpo completo), ou false.
+ */
+function mercadopago_assinatura_trocar_cartao($preapprovalId, $cardTokenId){
+    $id = (string)$preapprovalId;
+    if(!mercadopago_id_assinatura($id) || !mercadopago_card_token_valido($cardTokenId)) return false;
+    $resp = mercadopago_requisicao(Array(
+        'endpoint' => '/preapproval/' . rawurlencode($id),
+        'method' => 'PUT',
+        'data' => Array('card_token_id' => $cardTokenId),
+    ));
+    if(!mercadopago_resposta_ok($resp)) return false;
+    $dados = is_array($resp['data']) ? $resp['data'] : Array();
+    if(empty($dados['id'])) $dados['id'] = $id;
+    return mercadopago_assinatura_normalizar($dados);
+}
+
+/**
+ * Cartão vigente de uma assinatura, sem dado sensível. REQ-343.
+ *
+ * `GET /preapproval/{id}` dá `card_id` e `payment_method_id` (bandeira). Os últimos 4 dígitos e a
+ * validade não vêm na Preapproval: com `$paymentId` (último pagamento da assinatura, guardado
+ * pelo site no webhook), `GET /v1/payments/{id}` completa esses campos, desde que o cartão do
+ * pagamento seja o mesmo da assinatura. Depois de uma troca, o pagamento antigo não empresta os
+ * dígitos do cartão anterior: os campos ficam null até a próxima cobrança.
+ *
+ * @return array|false ['card_id','payment_method_id','last_four_digits','expiration_month',
+ *                      'expiration_year','cardholder_name','payment_id'] ou false (assinatura não lida).
+ */
+function mercadopago_assinatura_cartao($preapprovalId, $paymentId = null){
+    $id = (string)$preapprovalId;
+    if(!mercadopago_id_assinatura($id)) return false;
+    $resp = mercadopago_requisicao(Array('endpoint' => '/preapproval/' . rawurlencode($id)));
+    if(!mercadopago_resposta_ok($resp) || empty($resp['data']['id'])) return false;
+
+    $p = $resp['data'];
+    $cartao = Array(
+        'card_id' => isset($p['card_id']) && $p['card_id'] !== '' ? (string)$p['card_id'] : null,
+        'payment_method_id' => isset($p['payment_method_id']) && $p['payment_method_id'] !== '' ? (string)$p['payment_method_id'] : null,
+        'last_four_digits' => null,
+        'expiration_month' => null,
+        'expiration_year' => null,
+        'cardholder_name' => null,
+        'payment_id' => null,
+    );
+
+    $pagamento = is_scalar($paymentId) ? (string)$paymentId : '';
+    if($pagamento === '' || !preg_match('/^\d{1,20}$/', $pagamento)) return $cartao;
+
+    $rp = mercadopago_requisicao(Array('endpoint' => '/v1/payments/' . rawurlencode($pagamento)));
+    if(!mercadopago_resposta_ok($rp) || !is_array($rp['data']['card'] ?? null)) return $cartao;
+
+    $c = $rp['data']['card'];
+    $cardIdPagamento = isset($c['id']) && $c['id'] !== '' ? (string)$c['id'] : null;
+    if($cartao['card_id'] !== null && $cardIdPagamento !== null && $cardIdPagamento !== $cartao['card_id']) return $cartao;
+
+    $digitos = isset($c['last_four_digits']) ? (string)$c['last_four_digits'] : '';
+    $cartao['last_four_digits'] = preg_match('/^\d{4}$/', $digitos) ? $digitos : null;
+    $cartao['expiration_month'] = isset($c['expiration_month']) ? (int)$c['expiration_month'] : null;
+    $cartao['expiration_year'] = isset($c['expiration_year']) ? (int)$c['expiration_year'] : null;
+    $cartao['cardholder_name'] = isset($c['cardholder']['name']) ? (string)$c['cardholder']['name'] : null;
+    if($cartao['card_id'] === null) $cartao['card_id'] = $cardIdPagamento;
+    if($cartao['payment_method_id'] === null && !empty($rp['data']['payment_method_id'])) $cartao['payment_method_id'] = (string)$rp['data']['payment_method_id'];
+    $cartao['payment_id'] = $pagamento;
+    return $cartao;
+}
+
 /** Cancela a assinatura (definitivo no Mercado Pago). */
 function mercadopago_cancelar_assinatura($preapprovalId){
     return mercadopago_assinatura_alterar_status($preapprovalId, 'cancelled');
