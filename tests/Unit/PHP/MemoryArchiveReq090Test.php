@@ -96,10 +96,10 @@ final class MemoryArchiveReq090Test extends TestCase
         self::assertSame(0, $this->archive(['--keep=1']));
 
         self::assertFileExists($this->root . '/memory/reports/REP-002-new.md');
-        self::assertFileExists($this->root . '/memory/reports/archive/REP-001-old.md');
-        self::assertFileExists($this->root . '/memory/reports/archive/BL-028-old.md');
+        self::assertFileExists($this->root . '/memory/reports/archive/original/REP-001-old.md');
+        self::assertFileExists($this->root . '/memory/reports/archive/original/BL-028-old.md');
         self::assertFileExists($this->root . '/memory/reports/README.md');
-        self::assertSame("[a](archive/REP-001-old.md) [b](REP-002-new.md) [c](archive/BL-028-old.md)\n",
+        self::assertSame("[a](archive/original/REP-001-old.md) [b](REP-002-new.md) [c](archive/original/BL-028-old.md)\n",
             $this->read('memory/reports/index.md'));
     }
 
@@ -111,7 +111,7 @@ final class MemoryArchiveReq090Test extends TestCase
         $this->write('memory/implementation/batch-002.md', "# New\n");
 
         self::assertSame(0, $this->archive(['--keep=1', '--folders=implementation']));
-        self::assertFileExists($this->root . '/memory/implementation/archive/batch-001.md');
+        self::assertFileExists($this->root . '/memory/implementation/archive/original/batch-001.md');
         self::assertFileExists($this->root . '/memory/reports/REP-001-old.md');
 
         $output = $this->createMock(OutputInterface::class);
@@ -136,7 +136,7 @@ final class MemoryArchiveReq090Test extends TestCase
             self::assertFileExists($this->root . "/memory/implementation/batch-{$kept}.md");
         }
         foreach (['002', '003'] as $moved) {
-            self::assertFileExists($this->root . "/memory/implementation/archive/batch-{$moved}.md");
+            self::assertFileExists($this->root . "/memory/implementation/archive/original/batch-{$moved}.md");
         }
     }
 
@@ -155,7 +155,7 @@ final class MemoryArchiveReq090Test extends TestCase
         });
 
         self::assertSame(0, $this->archive(['--keep=1', '--status=HOMOLOGATED', '--folders=implementation'], $output));
-        self::assertFileExists($this->root . '/memory/implementation/archive/batch-003.md');
+        self::assertFileExists($this->root . '/memory/implementation/archive/original/batch-003.md');
         self::assertFileExists($this->root . '/memory/implementation/batch-001.md');
         self::assertFileExists($this->root . '/memory/implementation/batch-002.md');
         self::assertSame(['memory/implementation', '3', '2', '1', 'over the limit'], $rows[0]);
@@ -186,11 +186,11 @@ final class MemoryArchiveReq090Test extends TestCase
         self::assertSame(0, $this->archive(['--keep=1', '--folders=implementation']));
 
         // The document that stayed in place changes only the link to the moved file.
-        self::assertSame(str_replace('](implementation/batch-001.md)' . "\n" . '[dot]', '](implementation/archive/batch-001.md)' . "\n" . '[dot]', $unrelated),
+        self::assertSame(str_replace('](implementation/batch-001.md)' . "\n" . '[dot]', '](implementation/archive/original/batch-001.md)' . "\n" . '[dot]', $unrelated),
             $this->read('memory/README.md'));
         // The moved document re-anchors every relative link, folders included (trailing slash kept).
-        self::assertSame("# Old\n[up](../../00-baseline.md) [scripts](../../../scripts/) [tool](../../../scripts/tool.cjs) [index](../BATCH-INDEX.md#top)\n",
-            $this->read('memory/implementation/archive/batch-001.md'));
+        self::assertSame("# Old\n[up](../../../00-baseline.md) [scripts](../../../../scripts/) [tool](../../../../scripts/tool.cjs) [index](../../BATCH-INDEX.md#top)\n",
+            $this->read('memory/implementation/archive/original/batch-001.md'));
     }
 
     public function testAngleBracketDestinationsOfGeneratedIndexesAreRewritten(): void
@@ -210,7 +210,7 @@ final class MemoryArchiveReq090Test extends TestCase
 
         // The integrity gate now sees the broken `<missing.md>` and fails.
         self::assertSame(1, $this->archive(['--keep=1', '--folders=implementation'], $output));
-        self::assertSame("| BATCH-001 | [source](<archive/batch-001.md>) |\n| BATCH-002 | [source](<batch-002.md>) |\n[broken](<missing.md>)\n",
+        self::assertSame("| BATCH-001 | [source](<archive/original/batch-001.md>) |\n| BATCH-002 | [source](<batch-002.md>) |\n[broken](<missing.md>)\n",
             $this->read('memory/implementation/index.md'));
         self::assertSame(['missing.md'], $orphans);
     }
@@ -224,10 +224,13 @@ final class MemoryArchiveReq090Test extends TestCase
         try {
             $command = new AiArchiveMemoryCommand($legacy);
             self::assertSame(0, $command->execute(new Input(['c2f', 'ai:archive-sdd', '--keep=1']), $this->quietOutput()));
-            self::assertFileExists($legacy . '/sdd/human-requests/archive/req-001.md');
+            self::assertFileExists($legacy . '/sdd/human-requests/archive/original/req-001.md');
         } finally {
-            unlink($legacy . '/sdd/human-requests/archive/req-001.md');
+            unlink($legacy . '/sdd/human-requests/archive/original/req-001.md');
             unlink($legacy . '/sdd/human-requests/req-002.md');
+            unlink($legacy . '/sdd/human-requests/archive/compacted/index.md');
+            rmdir($legacy . '/sdd/human-requests/archive/compacted');
+            rmdir($legacy . '/sdd/human-requests/archive/original');
             rmdir($legacy . '/sdd/human-requests/archive');
             rmdir($legacy . '/sdd/human-requests');
             rmdir($legacy . '/sdd');

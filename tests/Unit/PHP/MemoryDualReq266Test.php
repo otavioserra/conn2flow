@@ -70,10 +70,10 @@ final class MemoryDualReq266Test extends TestCase
         foreach (['human-requests/req', 'implementation/BATCH'] as $prefix) {
             [$folder, $name] = explode('/', $prefix);
             self::assertFileDoesNotExist($this->root . '/' . $tree . '/' . $prefix . '-001.md');
-            self::assertFileExists($this->root . '/' . $tree . '/' . $folder . '/archive/' . $name . '-001.md');
+            self::assertFileExists($this->root . '/' . $tree . '/' . $folder . '/archive/original/' . $name . '-001.md');
             self::assertFileExists($this->root . '/' . $tree . '/' . $prefix . '-002.md');
         }
-        self::assertSame("[Request](human-requests/archive/req-001.md)\n[Batch](implementation/archive/BATCH-001.md)\n",
+        self::assertSame("[Request](human-requests/archive/original/req-001.md)\n[Batch](implementation/archive/original/BATCH-001.md)\n",
             file_get_contents($this->root . '/' . $tree . '/README.md'));
         if ($both) {
             self::assertFileExists($this->root . '/sdd/human-requests/req-001.md');
