@@ -1,7 +1,7 @@
 ---
 id: "BATCH-356"
 title: "Páginas públicas no Central e release gestor-v3.1.7"
-status: "released-pending-review"
+status: "homologated"
 date: "2026-12-10"
 author: "executor"
 target_repo: "conn2flow"
