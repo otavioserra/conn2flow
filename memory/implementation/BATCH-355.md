@@ -1,7 +1,7 @@
 ---
 id: "BATCH-355"
 title: "REQ-341 â€” ai:archive-memory v2 (recursivo, layout dual, catÃ¡logo temÃ¡tico, higiene de raw/)"
-status: "ready-for-review"
+status: "HOMOLOGATED"
 date: "2026-12-10"
 author: "executor"
 target_repo: "conn2flow"
@@ -47,8 +47,8 @@ summary_medium: "Frentes 1â€“5 da REQ-341 implementadas em f9da7d51. Neste fecha
 2. `MemoryDualReq266Test` lÃª `.gemini/skills/` real; num checkout limpo sÃ³ passa com a skill versionada (item 1).
 3. Sem push, deploy ou release. HomologaÃ§Ã£o Ã© do humano.
 
-## Suíte completa
+## Suï¿½te completa
 
-- Windows/PHP 8.5.8: 2390 testes, 1 erro e 24 falhas, nenhuma em Memory*/AiSync/ArchiveMemory. Erro: `CoreHelpersTest::testCriptografiaBasicaComChavesRsa` (`openssl_pkey_get_details`, também derruba `DemoSqliteSeedTest`). Falhas: Dashboard (Lousa/Widgets, REQ-247/251/258), `TailwindRecursosTest`, `CssRegeneracaoTest`, `ManutencaoReq210Test`.
-- Não rodei baseline sem as minhas alterações; a atribuição ao ambiente Windows/OpenSSL é inferência pela área, não prova. A BATCH-354 reporta suíte verde no Linux LF. Revisor: confirmar no Linux/Lab.
-- Escopo da REQ (focada + regressão CLI de memória): 28/28 (21 do trio acima + demais testes `Memory*`) verdes.
+- Windows/PHP 8.5.8: 2390 testes, 1 erro e 24 falhas, nenhuma em Memory*/AiSync/ArchiveMemory. Erro: `CoreHelpersTest::testCriptografiaBasicaComChavesRsa` (`openssl_pkey_get_details`, tambï¿½m derruba `DemoSqliteSeedTest`). Falhas: Dashboard (Lousa/Widgets, REQ-247/251/258), `TailwindRecursosTest`, `CssRegeneracaoTest`, `ManutencaoReq210Test`.
+- Nï¿½o rodei baseline sem as minhas alteraï¿½ï¿½es; a atribuiï¿½ï¿½o ao ambiente Windows/OpenSSL ï¿½ inferï¿½ncia pela ï¿½rea, nï¿½o prova. A BATCH-354 reporta suï¿½te verde no Linux LF. Revisor: confirmar no Linux/Lab.
+- Escopo da REQ (focada + regressï¿½o CLI de memï¿½ria): 28/28 (21 do trio acima + demais testes `Memory*`) verdes.

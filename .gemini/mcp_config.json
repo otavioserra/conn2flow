@@ -9,6 +9,12 @@
         "--watchConfig",
         "--filesystemRoot=C:\\Users\\otavi\\OneDrive\\Documentos\\GIT\\conn2flow"
       ]
+    },
+    "conn2flow-hub": {
+      "command": "C:\\Program Files\\nodejs\\node.EXE",
+      "args": [
+        "C:\\Users\\otavi\\OneDrive\\Documentos\\GIT\\conn2flow-ai-workspace\\mcp-hub\\dist\\index.js"
+      ]
     }
   }
 }

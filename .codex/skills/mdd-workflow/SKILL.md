@@ -89,26 +89,7 @@ Se a tarefa apontar para `memory/human-requests/*.md` ou para a pasta `memory/hu
    - Ativado quando a requisição contiver `modo: autonomo_headless`.
    - O agente executa a esteira via MCP Hub, emitindo notificação e relatório consolidado ao término; worktree somente sob concorrência comprovada e com expurgo seguro ao fechar o lote.
 
-## 🔒 Regras Mandatórias de Concorrência & Reserva Atômica de Requisições (`req-XXX.md`)
-
-1. **Proibição Absoluta de `git add -A` e `git commit -a`**:
-   - O agente DEVE executar `git add <caminho-1> <caminho-2>` listando estritamente os arquivos tocados no seu lote aprovado, prevenindo que commits arrastem código concorrente ou arquivos de outros agentes.
-2. **Protocolo de Reserva Atômica para Criação de `req-XXX.md`**:
-   - Qualquer agente (Arquiteto ou Executor) está autorizado a criar novos arquivos `req-XXX.md` quando instruído pelo usuário no chat ou ao levantar uma demanda técnica essencial, seguindo estritamente:
-     1. Executar `git pull origin <branch>` para obter o estado mais recente.
-     2. Reler atomicamente o diretório `memory/human-requests/` para identificar o próximo número sequencial vago.
-     3. Criar o arquivo `req-XXX.md`, atualizar `memory/human-requests/CURRENT.md` e commitar/pushar imediatamente:
-        ```bash
-        git add memory/human-requests/req-XXX.md memory/human-requests/CURRENT.md
-        git commit -m "docs(mdd): reserve REQ-XXX for <titulo>"
-        git push origin <branch>
-        ```
-3. **Identificação Obrigatória de Repositório nos Handoffs**:
-   - Todo handoff humano-agente ou inter-agentes deve explicitar no topo da mensagem o identificador e o caminho absoluto da raiz do repositório alvo:
-     * **Projeto**: `<nome-do-projeto>`
-     * **Caminho Raiz**: `<caminho-absoluto-da-raiz>`
-     * **Requisição**: `REQ-XXX` | **Batch**: `BATCH-YYY`
-   - Previne que agentes executores ou revisores operem no repositório incorreto em ambientes com múltiplos workspaces abertos.
+Use caminhos Git explícitos. Reserva de nova requisição exige refs remotas verificadas e autorização de publicação; supervisionado nunca permite commit/push automático. Antes de reservar ID, leia: [subskills/request-reservation.md](subskills/request-reservation.md).
 
 ## 🧠 Camadas Canônicas de Memória
 
@@ -124,43 +105,7 @@ Se a tarefa apontar para `memory/human-requests/*.md` ou para a pasta `memory/hu
 
 ---
 
-## 🧯 Árvore compartilhada: o que conferir antes de cada commit
-
-Outro agente pode trocar a branch da árvore e deixar arquivos em stage sem aviso. Antes de **todo** commit numa árvore que não é só sua:
-
-```bash
-git branch --show-current          # é a branch em que você pretende commitar?
-git diff --cached --name-only      # há stage que não é seu?
-```
-
-Se a branch não for a esperada, ou houver stage alheio, **não commite na árvore**. Monte o commit por índice separado, sem tocar nos arquivos nem na branch:
-
-```bash
-export GIT_INDEX_FILE="$TEMP/idx-meu-lote"
-git read-tree origin/main
-git add -- <caminho-1> <caminho-2>
-commit=$(git commit-tree "$(git write-tree)" -p origin/main -F mensagem.txt)
-unset GIT_INDEX_FILE
-git push origin "$commit:refs/heads/main"
-```
-
-Arquivo compartilhado (`pages.json`, índices do MDD) entra nesse commit como "versão da `main` mais as minhas entradas", nunca como a cópia da árvore, que carrega o trabalho do outro.
-
-### Proibido em árvore compartilhada
-
-- `git checkout -- <arquivo>` e `git restore <arquivo>`: apagam alteração sem commit de qualquer lote, não só a sua edição. Para desfazer a própria mudança, faça a edição inversa.
-- `git reset` que mova a branch, `git stash` e `git clean`.
-- `git add -N` e qualquer `git add` sem lista de caminhos.
-
-### Dois agentes no mesmo arquivo-fonte
-
-Quando dois lotes precisam escrever no mesmo arquivo de conteúdo, separe por arquivo (um canal, uma pasta) e deixe o gerador juntar. Quando não der, a ferramenta de edição relê o arquivo no instante de gravar e troca só os blocos que são seus.
-
-### Deixe um aviso onde o outro vai ler
-
-Coordenação entre agentes é escrita na requisição do outro lote (um bloco "Coordenação", com data e autor), não só dita no chat.
-
----
+Antes de cada commit em árvore compartilhada confira branch e stage alheio; preserve trabalho alheio, sem restore/reset/stash/clean. Leia o procedimento de coordenação: [subskills/shared-tree.md](subskills/shared-tree.md).
 
 ## 🧾 Antes de afirmar que algo é pré-existente
 
@@ -180,3 +125,10 @@ Antes de reservar número novo, consulte refs com git ls-remote --heads origin p
 - Antes de deploy, confira `git branch --show-current` e `git status --short` na origem; não publique trabalho alheio/inacabado. Confira o destino e sua autorização. Categoria B (skills/documentação/testes/memória): somente checks locais, sem deploy. Execução sequencial, foreground, logs e locks continuam obrigatórios.
 - Worktrees por conveniência são proibidas. Só criar com concorrência multi-agente comprovada no mesmo repositório; em dúvida, consultar o humano antes. Registre raiz original, caminho temporário e concorrência na requisição e lote. Ao concluir/homologar, audite trabalho único, integração na main e junctions, então `git worktree remove <caminho>` e `git worktree prune`. Nunca use força para destruir trabalho não integrado; preserve e reporte impedimentos.
 - DEC-136: manter por padrão; nada é removido (arquivo, `status='D'`, `DELETE`) sem confirmação explícita do operador humano. Retirada vira choque pendente; `--confirmar-retirada` só quando pedido pelo operador. Fonte incompleta não autoriza retirada.
+
+## REQ-103 — Pastas temáticas e evidências
+
+É permitido criar livremente pastas temáticas sob `memory/` e subpastas de domínio. Cada pasta criada tem `index.md` ou `README.md` com finalidade e entrada no Catálogo de Pastas Temáticas em `memory/index.md`; regenere com `mdd index`.
+A Regra dos 10 Ativos vale recursivamente para todas as pastas canônicas e temáticas. Arquive somente excedentes homologados/elegíveis, sem esconder pendências: `archive/original/` preserva o original e `archive/compacted/` a síntese, com reparo determinístico de links. Use `ai:archive-memory` v2 (Core REQ-341); confirme suporte no `--help`. Core anterior não comprova retenção recursiva dual.
+`memory/raw/active/` recebe scratchpads, logs, dumps e evidências pesadas; registre apenas observações e sínteses compartilháveis de decisões, nunca raciocínio privado ou segredos. No fechamento/homologação, preserve rastro de conclusões em `memory/raw/archive/compacted/` e original recuperável em `memory/raw/archive/original/` antes de limpar binários/temporários autorizados (DEC-136). Sem autorização de retirada, preserve e reporte.
+`memory/validation/` contém exclusivamente checklists, resultados objetivos e pareceres leves Markdown, janela de dez lotes. Screenshots e dumps pertencem a `raw/active/`. Isto não autoriza podar a memória de execução saudável.

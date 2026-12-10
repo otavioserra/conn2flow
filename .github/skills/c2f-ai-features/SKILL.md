@@ -26,3 +26,8 @@ Origem: BL-028, REQ-067 / BATCH-069 (2026-10-09). Antes de implementar, confira 
 ## Validação antes da entrega
 
 Siga `project-validation`: inspecione pedido mascarado e resposta real, com critérios sustentados pela fonte; use tela com menu, usuário com nome em formato de e-mail e componente criado depois do hook. Verifique permissões, conteúdo hostil, créditos e ausência de texto bruto na telemetria. Fixtures são removidas no `finally`, com confirmação da limpeza. Sem provedor acessível, registre testes com dublê e o caminho real não exercitado, sem atribuir homologação real.
+
+## Modos em módulos e empacotamento
+
+Declare `resources.<idioma>.ai_modes` no `<modulo>.json`, com `id`, `name`, `target` do módulo e `default` quando aplicável; o conteúdo editável vive em `resources/<idioma>/ai_modes/<id>/<id>.md`. Confira o esquema real do módulo e compile pelo Sistema de Recursos (não faça INSERT isolado).
+Quando houver empacotador distribuído, inclua os IDs em `distributed.execution.ai_modes` e valide em cada idioma os metadados e arquivos `.md` na cópia de execução e no recurso compilado. O modo precisa existir no destino que executa a chamada; presença apenas no painel Central não prova propagação. As permissões e a segurança fixa dos oito pilares continuam no código. A receita específica do overlay pertence à skill privada do projeto.
