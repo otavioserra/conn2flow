@@ -3,7 +3,7 @@
 **Plataforma PHP open source para construir e operar produtos digitais com IA — e um Agent Management System (AMS) para os agentes que ajudam nesse trabalho.**
 
 [![Licença: MIT](https://img.shields.io/badge/Licen%C3%A7a-MIT-blue.svg)](LICENSE)
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-v3.1.6-1daac6.svg)](CHANGELOG-PT-BR.md)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-v3.1.7-1daac6.svg)](CHANGELOG-PT-BR.md)
 [![PHP](https://img.shields.io/badge/PHP-8.1%2B-777bb4.svg)](ai-workspace/pt-br/docs/guides/installation.md)
 
 [🇺🇸 English](README.md) · 🇧🇷 Português · [Site](https://conn2flow.com/) · [Plataforma](https://conn2flow.com/plataforma/) · [Conn2Flow Pro](https://conn2flow.com/pro/)
@@ -33,7 +33,7 @@ Três coisas o separam de um CMS com um plugin de IA:
 | **Entrega** | Pipeline de projeto, trava de deploy, manifesto por camada, snapshot, verificação de saúde e rollback automático, resolução de choques de arquivo no painel, na API e no CLI |
 | **Front-end** | Tailwind CSS v4 compilado por recurso, ao lado do Fomantic UI; assets de terceiros servidos do disco, com minificação no build |
 | **Segurança** | Proteção CSRF com renovação silenciosa do token, 2FA, gestão de sessões, bloqueio de acesso com prazo informado, reCAPTCHA e Turnstile, modo de acesso restrito |
-| **Pagamentos** | Bibliotecas de Stripe (Payment Element, assinaturas, webhooks) e PayPal |
+| **Pagamentos** | Gateways plugáveis sob um único contrato — Mercado Pago (parcelamento, Pix, assinaturas recorrentes), PayPal e Stripe (Payment Element, assinaturas, webhooks) |
 | **Extensão** | Mais de 30 módulos e 40 bibliotecas no núcleo, hooks, widgets, plugins, multilíngue, projetos que sobrepõem o núcleo sem fazer fork |
 
 ## Como pessoas e agentes trabalham nele
@@ -122,7 +122,7 @@ A documentação é Markdown, versionada com o código, conferida contra ele e g
 
 ## Situação
 
-Versão atual: **v3.1.6**. Trabalho recente, na ordem em que chegou:
+Versão atual: **v3.1.7**. Trabalho recente, na ordem em que chegou:
 
 - Painel administrativo refeito em Tailwind CSS v4, módulo a módulo
 - Área de widgets do Dashboard e a lousa livre, com páginas de lousa e modelos prontos
@@ -147,6 +147,9 @@ Versão atual: **v3.1.6**. Trabalho recente, na ordem em que chegou:
 - Assinaturas recorrentes do Mercado Pago pela Preapproval API, com webhooks canônicos de assinatura confirmados junto ao gateway (`REQ-340`).
 - Overlay distribuído e projeto em camadas de autoria separadas: o overlay preserva o `config-project.php` e os recursos do projeto, e as rotas públicas distribuídas usam o layout público do projeto (`REQ-342`). Modo Demo no navegador com PHP-WASM e pacotes `.c2fdemo` (`REQ-332`).
 - Troca e leitura do cartão das assinaturas do Mercado Pago (`REQ-343`); atualização de banco por SSH presa ao domínio do projeto e iframe distribuído que mantém o contexto enquanto está em uso (`REQ-344`).
+- Gateways de pagamento plugáveis: Mercado Pago, PayPal e Stripe atrás de um único contrato, com prioridade, capacidades de parcelamento e reembolso (`REQ-301`)
+- Controles da UI 3.0: calendário acessível com destaque das datas disponíveis e select AJAX híbrido para listas grandes (`REQ-300`)
+- Modo de acesso restrito com navegador confiável: o administrador autoriza o navegador atual a navegar no site público enquanto o acesso segue fechado aos demais (`REQ-274`)
 
 Detalhes por versão em [Novidades](ai-workspace/pt-br/docs/whats-new/index.md).
 

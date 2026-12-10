@@ -3,7 +3,7 @@
 **An open-source PHP platform for building and operating digital products with AI — and an Agent Management System (AMS) for the agents that help you do it.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/release-v3.1.6-1daac6.svg)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-v3.1.7-1daac6.svg)](CHANGELOG.md)
 [![PHP](https://img.shields.io/badge/PHP-8.1%2B-777bb4.svg)](ai-workspace/en/docs/guides/installation.md)
 
 🇺🇸 English · [🇧🇷 Português](README-PT-BR.md) · [Website](https://conn2flow.com/) · [Platform](https://conn2flow.com/plataforma/) · [Conn2Flow Pro](https://conn2flow.com/pro/)
@@ -33,7 +33,7 @@ That last point is what we call an **Agent Management System**: not a place to r
 | **Delivery** | Project pipeline, deploy lock, per-layer manifest, snapshot, health check and automatic rollback, file-conflict resolution in the panel, the API and the CLI |
 | **Front end** | Tailwind CSS v4 compiled per resource, alongside Fomantic UI; third-party assets served from disk, with build-time minification |
 | **Security** | CSRF protection with silent token renewal, 2FA, session management, access lockout with a stated deadline, reCAPTCHA and Turnstile, restricted-access mode |
-| **Payments** | Stripe (Payment Element, subscriptions, webhooks) and PayPal libraries |
+| **Payments** | Pluggable gateways behind one contract — Mercado Pago (installments, Pix, recurring subscriptions), PayPal and Stripe (Payment Element, subscriptions, webhooks) |
 | **Extensibility** | 30+ core modules, 40+ libraries, hooks, widgets, plugins, multi-language, projects that override the core without forking it |
 
 ## How people and agents work on it
@@ -122,7 +122,7 @@ Full index: [ai-workspace/en/docs/](ai-workspace/en/docs/index.md).
 
 ## Status
 
-Current release: **v3.1.6**. Recent work, in the order it landed:
+Current release: **v3.1.7**. Recent work, in the order it landed:
 
 - Admin panel rebuilt in Tailwind CSS v4, module by module
 - Dashboard widget area and the free board, with board pages and ready-made templates
@@ -147,6 +147,9 @@ Current release: **v3.1.6**. Recent work, in the order it landed:
 - Mercado Pago recurring subscriptions through the Preapproval API, with canonical subscription webhooks confirmed against the gateway (`REQ-340`).
 - Distributed overlay and project kept in separate authorship layers: the overlay preserves the project's `config-project.php` and resources, and distributed public routes use the project's public layout (`REQ-342`). Demo mode in the browser with PHP-WASM and `.c2fdemo` packages (`REQ-332`).
 - Mercado Pago subscription card change and current-card reading (`REQ-343`); SSH database updates pinned to the project domain and a distributed iframe that keeps its context while in use (`REQ-344`).
+- Pluggable payment gateways: Mercado Pago, PayPal and Stripe sit behind one contract with priority, installment capabilities and refunds (`REQ-301`)
+- UI 3.0 controls: an accessible calendar with available-date highlights and a hybrid AJAX select for large lists (`REQ-300`)
+- Restricted-access mode with a trusted browser: administrators authorize the current browser to browse the public site while access stays closed to everyone else (`REQ-274`)
 
 Details per version in [What's new](ai-workspace/en/docs/whats-new/index.md).
 

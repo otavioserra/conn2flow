@@ -12,6 +12,7 @@ verified_at: bd8a609e
 
 These pages summarize recent releases from the root `CHANGELOG.md`. For the full list of fixes and batch numbers, read that file in the repository.
 
+- [3.1 series](3.1.md): distributed modules, social sign-in, pluggable payment gateways, UI 3.0 controls, and team management.
 - [3.0 series](3.0.md): Tailwind panel, Dashboard with widgets and boards, safe and reversible updates, API CRUD, and conflict management.
 - [2.10 series](2.10.md): Tailwind, resource updates, security, and project transport.
 - [2.9 series](2.9.md): live editing, galleries, and work on published pages.

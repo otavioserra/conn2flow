@@ -12,6 +12,7 @@ verified_at: bd8a609e
 
 As páginas desta seção resumem versões recentes a partir do `CHANGELOG.md` da raiz. Para a lista completa de correções e números de lote, consulte esse arquivo no repositório.
 
+- [Linha 3.1](3.1.md): módulos distribuídos, login social, gateways de pagamento plugáveis, controles da UI 3.0 e gestão de equipe.
 - [Linha 3.0](3.0.md): painel em Tailwind, Dashboard com widgets e lousa, atualização segura e reversível, CRUD pela API e gestão de choques.
 - [Linha 2.10](2.10.md): Tailwind, atualização de recursos, segurança e transporte de projetos.
 - [Linha 2.9](2.9.md): editor ao vivo, galerias e trabalho em páginas publicadas.
