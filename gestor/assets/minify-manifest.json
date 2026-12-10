@@ -120,9 +120,9 @@
         "minificado": 8496
     },
     "gestor/assets/interface/interface-listar-tailwind.js": {
-        "sha1": "03778f585dc07d19560239c6e79e8629e8c2a439",
-        "origem": 18241,
-        "minificado": 8368
+        "sha1": "b4d27b5cef8dbe5a5c053362c696b8da540694e7",
+        "origem": 17961,
+        "minificado": 8379
     },
     "gestor/assets/interface/interface-tailwind.js": {
         "sha1": "57ff75266e8a921fa17204ac909d2d1dd9dc835b",

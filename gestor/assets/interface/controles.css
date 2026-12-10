@@ -465,6 +465,8 @@ svg.icon.outline, svg.lucide.outline, i.icon.outline { outline: 0 !important; }
 .c2fc-alerta:not(:has(> .content)) { display: block; }
 .c2fc-alerta:not(:has(> .content)) > svg { display: inline-block; vertical-align: -3px; margin-right: 6px; }
 .c2fc-alerta.hidden { display: none; }
+/* REQ-348: aviso do idioma do registro no topo de editar/clonar, afastado do primeiro campo. */
+.c2fc-alerta[data-record-lang] { margin-bottom: 16px; }
 /* REQ-242: rótulo de checkbox e rádio é clicável, então mostra o cursor de clique (rótulo que envolve o
    campo, rótulo logo depois dele e a marcação `.checkbox` que os módulos migrados mantêm). */
 label:has(input[type="checkbox"]:not(:disabled)), label:has(input[type="radio"]:not(:disabled)),

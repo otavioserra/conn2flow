@@ -6,7 +6,7 @@ date: "2026-12-10"
 author: "executor"
 target_repo: "conn2flow"
 summary_short: "record_lang com allowlist; Editar/Clonar sem prefixo /<lang>/; badge UI 3.0; 21 módulos; PHPUnit LF 2398 e Vitest 795 sem falhas; Lab Chromium 4/4."
-summary_medium: "gestor_idioma_registro() e gestor_idioma_registro_url() no gestor.php; interface.php carrega, valida, grava e redireciona no idioma do registro; listagem leva record_lang em Editar/Clonar; prefilter AJAX; asset interface 1.1.9. Lab conn2flow.local validado em admin-paginas e publisher-pages a 1280/390 px. Sem push, release ou produção."
+summary_medium: "gestor_idioma_registro() e gestor_idioma_registro_url() no gestor.php; interface.php carrega, valida, grava e redireciona no idioma do registro; listagem leva record_lang em Editar/Clonar; prefilter AJAX; asset interface 1.1.10. Lab conn2flow.local validado em admin-paginas e publisher-pages a 1280/390 px. Sem push, release ou produção."
 ---
 
 # BATCH-358 — REQ-348
@@ -53,6 +53,15 @@ Projeto `conn2flow`, raiz `C:\Users\otavi\OneDrive\Documentos\GIT\conn2flow`; to
 | `/publisher-pages/` 1280 e 390 | `/publisher-pages/editar/?id=docs-whats-new-2.10&record_lang=en` | `pt-br` | idem | POST `/publisher-pages/editar/?record_lang=en` → 302 | 0 / 0 |
 
 - Formulário carrega o registro `en` ("2.10 series"); `action` com `record_lang=en`; Clonar só aberto (sem gravar); rolagem horizontal 0. Prints `*-editar-1280.png`, `*-editar-390.png`, `*-clonar-1280.png`, `*-clonar-390.png`.
+
+## Rodada 4 — rota `edit/` e margem do aviso
+
+- **Achado ao auditar o Site (REQ-205)**: `products` e `product-types` usam a rota `edit/` (opção `editar`); o regex da listagem só aceitava `editar/`/`clonar/` → passa a aceitar `edit/` e `clone/` (Vitest cobre).
+- **Retorno do operador no Lab**: o aviso ficava encostado no elemento seguinte (URL da página em admin-paginas, rótulo Nome em layouts/componentes). Regra geral em `controles.css`: `.c2fc-alerta[data-record-lang] { margin-bottom: 16px; }`. Asset `interface` 1.1.9 → **1.1.10**.
+- Derivados: `assets:minify` (1 gerado), `resources:sync` (0 problemas, 0 Tailwind recompilado); allowlist Demo WASM: 7 entradas ([script](../raw/active/req348r4-allowlist.py)).
+- **PHPUnit Linux LF 2.398 testes, 31.955 asserções, 0 falhas; Vitest 795/795.** [Log](../raw/active/req348r4-tests-lf-final.log) · [patch](../raw/active/req348r4-validation.patch).
+- `manager:update-all --target=conn2flow-site-local --transport=ssh` **EXIT 0** ([log](../raw/active/req348r4-manager-lab.log)); `generated_at` restaurado; árvore igual ao patch testado.
+- Chromium 1280/390 em `/admin-paginas/`, `/admin-layouts/` e `/admin-componentes/`: **6/6 verdes**, espaço medido entre o aviso e o elemento seguinte = **16 px** (editar e clonar), painel pt-br, salvar 302 com `record_lang=en`, 0 erros. Resultados `admin-layouts-results.json`, `admin-componentes-results.json`.
 
 ## Observações para o revisor
 

@@ -86,7 +86,10 @@ final class IdiomaRegistroReq348Test extends TestCase
         $interface = (string)file_get_contents(CONN2FLOW_GESTOR_ROOT.'/bibliotecas/interface.php');
         self::assertStringNotContainsString("\"#form-action#\",\$_GESTOR['url-raiz']", $interface);
         self::assertSame(3, substr_count($interface, 'interface_idioma_registro_aviso().$_GESTOR[\'pagina\']'));
-        self::assertStringContainsString("gestor_asset_version('interface', '1.1.9')", $interface);
+        self::assertStringContainsString("gestor_asset_version('interface', '1.1.10')", $interface);
+        // Rodada 4: o aviso não encosta no primeiro campo do formulário.
+        self::assertMatchesRegularExpression('/\.c2fc-alerta\[data-record-lang\]\s*\{[^}]*margin-bottom:\s*16px/',
+            (string)file_get_contents(CONN2FLOW_GESTOR_ROOT.'/assets/interface/controles.css'));
         foreach (['interface.js', 'interface-tailwind.js'] as $js) {
             self::assertStringContainsString('ajaxPrefilter', (string)file_get_contents(CONN2FLOW_GESTOR_ROOT.'/assets/interface/'.$js), $js);
         }

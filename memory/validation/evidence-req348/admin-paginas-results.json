@@ -1,5 +1,5 @@
 {
-  "data": "2026-12-10T19:05:24.440Z",
+  "data": "2026-12-10T19:15:40.299Z",
   "rota": "/admin-paginas/",
   "casos": [
     {
@@ -25,7 +25,8 @@
         "botaoSalvar": "Enviar",
         "action": "https://conn2flow.local/admin-paginas/editar/?record_lang=en",
         "nome": "2.10 series",
-        "rolagemHorizontal": 0
+        "rolagemHorizontal": 0,
+        "avisoEspaco": 16
       },
       "salvarPost": {
         "url": "/admin-paginas/editar/?record_lang=en",
@@ -42,7 +43,8 @@
         "botaoSalvar": "Enviar",
         "action": "https://conn2flow.local/admin-paginas/editar/?record_lang=en",
         "nome": "2.10 series",
-        "rolagemHorizontal": 0
+        "rolagemHorizontal": 0,
+        "avisoEspaco": 16
       },
       "clonar": {
         "gestorLanguage": "pt-br",
@@ -54,7 +56,8 @@
         "botaoSalvar": "Enviar",
         "action": "https://conn2flow.local/admin-paginas/clonar/?record_lang=en",
         "nome": "",
-        "rolagemHorizontal": 0
+        "rolagemHorizontal": 0,
+        "avisoEspaco": 16
       },
       "erros": [],
       "http4xx5xx": [],
@@ -83,7 +86,8 @@
         "botaoSalvar": "Enviar",
         "action": "https://conn2flow.local/admin-paginas/editar/?record_lang=en",
         "nome": "2.10 series",
-        "rolagemHorizontal": 0
+        "rolagemHorizontal": 0,
+        "avisoEspaco": 16
       },
       "clonar": {
         "gestorLanguage": "pt-br",
@@ -95,7 +99,8 @@
         "botaoSalvar": "Enviar",
         "action": "https://conn2flow.local/admin-paginas/clonar/?record_lang=en",
         "nome": "",
-        "rolagemHorizontal": 0
+        "rolagemHorizontal": 0,
+        "avisoEspaco": 16
       },
       "erros": [],
       "http4xx5xx": [],

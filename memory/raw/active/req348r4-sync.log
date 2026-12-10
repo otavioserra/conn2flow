@@ -1,0 +1,54 @@
+
+╔══════════════════════════════════════════════════════╗
+║  Conn2Flow — Resource Compilation & Synchronization  ║
+╚══════════════════════════════════════════════════════╝
+
+ ℹ INFO  Scanning resources and compiling Data.json...
+[1/8] Carregando o mapa de recursos...
+[1/8] Mapa de recursos carregado (0,00s)
+[2/8] Atualizando metadados de origem...
+Assets: 37 modulos verificados; 0 tokens de modulo alterados; sistema=38fdfe5d707c2a24; projeto=4f53cda18c2baa0c
+[2/8] Metadados de origem processados (0,20s)
+[3/8] Compilando Tailwind por recurso...
+       [aviso] components/html-editor-publisher-simulation (pt-br): o HTML usa utilities Tailwind mas o recurso não declara framework_css=tailwindcss — ele não será compilado.
+       [aviso] templates/sessao-com-2-colunas-fomantic-ui (pt-br): o HTML usa utilities Tailwind mas o recurso não declara framework_css=tailwindcss — ele não será compilado.
+       [aviso] components/html-editor-publisher-simulation (en): o HTML usa utilities Tailwind mas o recurso não declara framework_css=tailwindcss — ele não será compilado.
+       [aviso] templates/sessao-com-2-colunas-fomantic-ui (en): o HTML usa utilities Tailwind mas o recurso não declara framework_css=tailwindcss — ele não será compilado.
+       [aviso] admin-plugins/components/plugins-exec-tailwind (pt-br): o HTML usa utilities Tailwind mas o recurso não declara framework_css=tailwindcss — ele não será compilado.
+       [aviso] admin-plugins/components/plugins-exec-tailwind (en): o HTML usa utilities Tailwind mas o recurso não declara framework_css=tailwindcss — ele não será compilado.
+       Tailwind: 533 recursos, 0 para compilar, 533 em cache; 262 recursos usam 3503 fontes adicionais.
+       Tailwind concluído: 0 compilados, 533 em cache, 0 removidos, 6 aviso(s).
+[3/8] Tailwind por recurso processado (1,08s)
+[4/8] Carregando dados existentes...
+[4/8] Dados existentes carregados (0,05s)
+[5/8] Coletando e validando recursos...
+[5/8] Recursos coletados e validados (0,28s)
+[6/8] Persistindo arquivos Data.json...
+[6/8] Arquivos Data.json persistidos (0,03s)
+[7/8] Atualizando contratos e hooks de dados...
+[7/8] Contratos e hooks processados (0,02s)
+[8/8] Gerando o relatório final...
+♻️  Relatório Final:
+➡️  Layouts: 28
+➡️  Páginas: 280
+➡️  Componentes: 252
+➡️  Templates: 244
+➡️  Variáveis: 4286
+➡️  Modos IA: 30
+➡️  Prompts IA: 32
+➡️  Alvos IA: 28
+➡️  Formulários: 2
+➡️  Widgets: 18
+➡️  Tarefas de Cron: 2
+Σ TOTAL: 5202
+Tailwind por recurso: 533 encontrados; 0 compilados; 533 em cache; 0 removidos; 262 recursos com 3503 fontes adicionais.
+✅ Nenhum problema detectado.
+[8/8] Relatório final gerado (0,00s)
+ ✔ SUCCESS  All native resources successfully synchronized into Data.json!
+
+╔══════════════════════════════════════════════════════╗
+║  Conn2Flow — Publicação de assets estáticos (dist/)  ║
+╚══════════════════════════════════════════════════════╝
+
+ ✖ ERROR  DocumentRoot não informado. Use --public=/caminho/public_html ou declare PUBLIC_PATH no gestor/.env.
+ ⚠ WARNING  A publicação em dist/ não completou. Os recursos foram sincronizados e as URLs continuam resolvendo pelo controlador arquivo-estatico.

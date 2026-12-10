@@ -67,7 +67,7 @@
         // REQ-348: Editar e Clonar abrem o registro de outro idioma com `record_lang`, sem trocar o
         // prefixo da rota — o painel continua no idioma do operador.
         function registroOutroIdioma(opcao, linha) {
-            return idiomas.length && !opcao.opcao && /^(editar|clonar)\/?$/.test(opcao.url || '')
+            return idiomas.length && !opcao.opcao && /^(editar|clonar|edit|clone)\/?$/.test(opcao.url || '')
                 && linha.language !== global.gestor.language && idiomas.includes(linha.language);
         }
 

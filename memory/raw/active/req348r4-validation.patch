@@ -1,0 +1,193 @@
+diff --git a/cli/demo-wasm.allowlist b/cli/demo-wasm.allowlist
+index 651c9799..bbfccc78 100644
+--- a/cli/demo-wasm.allowlist
++++ b/cli/demo-wasm.allowlist
+@@ -1,4 +1,4 @@
+-87b078adb4f91713987451cbba6de529f93576a74b6fe4d9e6ba4a52fa172b21  assets/asset-versions.json
++745ce871ad06f7e659df1d4176ee975f41270974357cc6a312b1eb3ced233416  assets/asset-versions.json
+ dde17f21630538b9a21513ba6cff5e63f07ba6ab3faae133b5a835c9952a6fe9  assets/configuracao/configuracao.js
+ a67289aab6a10b4743b9b8f0ae775c5cd84fafa14c3ad8b3b87ed9dc974e1568  assets/configuracao/configuracao.min.js
+ dbb170c31d7f09960d2faca245932f9a4c36ba8baa587924d8490a6a37e34bb0  assets/dashboard/dashboard-3d-camera.js
+@@ -48,7 +48,7 @@ f0551d7d427da4a4b702b5ae41ecf3ab84fbe170e3e0389792779021fd8e951a  assets/interfa
+ 7ac59b4e78bc441bc00c8bcf6dc10e97a47cc7c91f536add65f0ddcde2127172  assets/interface-v2/interface-v2.min.js
+ 93634334089d0ebf68975515646909e4867954d4cb516ad829d39a4b9a058c6e  assets/interface/campo-moeda.js
+ ac40c2743c9a2e8451a9ec28ac3fb73d3d8682642feb85f6ea79df0754c76ed2  assets/interface/campo-moeda.min.js
+-4510bcf8944a2eb49c4ab0032d354a87e3a37b0f7033fa1c4269832973c7aceb  assets/interface/controles.css
++a7eb03eda7abc5783f2ed7be03e2f5e9b187918cfc05f582d3fb3dc748b2eb5d  assets/interface/controles.css
+ 8782f415b2eac2ce3433c1d799ba4800ca07fb49804a167b1ebc279c1ff72780  assets/interface/controles.js
+ e144f3ab2d7b8a786ce0bade6ee70b0e687471549a82e07eb562b540439386f5  assets/interface/controles.min.js
+ 38ffca27934f34b2467eec6cde06cbbdaa248c19c1eb9a39d3dbd81e22b2e18d  assets/interface/editor-texto.js
+@@ -67,8 +67,8 @@ df15ec59978d89812585cb6ad072cdcfc8fa17a8b8bd1762b5a1a22f79b5772b  assets/interfa
+ bf51e64275c82a143bee14dc0de580381c94935199def1b4d05e94f46e445f11  assets/interface/html-editor.min.js
+ 260f9efbad305b823e44f00f17d38f078ffff0d806e193a3457448f5ffd5711d  assets/interface/ia.js
+ 32260e54192121a6b9e89df42e5d1dac27b42b0fc4801b7d6a2ab1cef81503ce  assets/interface/ia.min.js
+-e8cc39eb7641569919c33d5ba614a83131e1a18a09a2394259acb4035376033c  assets/interface/interface-listar-tailwind.js
+-aa343e169bfb40d54043afde6baae8b640414faaef81e1cb245657dcd4cbd4d8  assets/interface/interface-listar-tailwind.min.js
++893b067d734382f5954e7dc7c789f69bbddded9ce2930cb985ee6be92db2fae5  assets/interface/interface-listar-tailwind.js
++4f146120369cf46d2f96f7af4e14ba4c0c2cd1e848349ef8a55681d4533bfe1f  assets/interface/interface-listar-tailwind.min.js
+ 180d395fb8ffb0775d59d8e2e1119d20b52f6b292a6dd1e8083576b2b89ddffb  assets/interface/interface-tailwind.js
+ 5a59f1658f70b224e80e5e964fbc5d378254b91d26a1fb5d2d556aee2d5c28ca  assets/interface/interface-tailwind.min.js
+ 08bc8426995aee8f7dd9a0778501c4f2e0cc8dac863d0ad9ba7cdb55940aef11  assets/interface/interface.css
+@@ -96,7 +96,7 @@ f233076c34329027babb3bc5c68d9635e31c99369f8fb6ea4dea68f0fb6b65d2  assets/jQuery-
+ a2b1f8b26a7047785ad53090273f91c2684abd0d694224941262517e7da2536e  assets/jQuery-File-Upload-10.32.0/js/jquery.iframe-transport.js
+ f156d0052313c4d44053b35493b41f803bcd3271b6662fe0c1e430f9d3ae68b9  assets/jQuery-File-Upload-10.32.0/js/jquery.ui.widget.js
+ 2a0db34dc14ef4b5ce73b230701c7561e5012667a4c9cb274ecab646e1474995  assets/jQuery-Mask-Plugin-v1.14.16/jquery.mask.min.js
+-42e08af9b1b06385bb02f69f43cc54d761b25f6d7ee725f213aff30443771f88  assets/minify-manifest.json
++4c6995ea94e47df55515b9c5782ae7d23c0c2986582914ed67969daf08f49140  assets/minify-manifest.json
+ 781d01c4a28f09570fa97d3e42ccf24395556d8515faffa2da7fbb24e7b43ba5  assets/modulos/covers/admin-arquivos.webp
+ 44da98b1fd2150e12fb36c596fc56ba2b4a470f85e92b661e6a9731e38d83f3e  assets/modulos/covers/admin-atualizacoes.webp
+ f3f5989a3d5304cedf5c9872a329f454289f3cbf01f90014ef6192f09a4187c4  assets/modulos/covers/admin-categorias.webp
+@@ -521,7 +521,7 @@ d7a1b049b6f3d5a0b60904c8b9ec481cd7ea00d1074b9dd80b83c7acdee2c949  bibliotecas/ia
+ eee1b88f3473310a6305f0285697d1fc0f0f505eb911809c6fd8095f70f5dc94  bibliotecas/idiomas.php
+ 12eb7a0ab4958374edf5d6aea50f3a9c0795e2a287fe1ede0c97ea216af167b9  bibliotecas/instalacao-manifesto.php
+ 95f771337c8447d3a89cd82d8afa804cb40ad8e933f23dca4c038416a4d66aed  bibliotecas/interface-listar-tailwind.php
+-53e7e1052dc31a67830a7a77cb7c7a558b9b78869a90a536d10b426a48d3222f  bibliotecas/interface.php
++67aa3ed9bee5d3e5c4db4b3a3adf5be96a5a1e92633e10377570281f9de943a7  bibliotecas/interface.php
+ 2b210975693dd19e2ef4274f6574a01684b7be918b8ba77f574db241d5337f4c  bibliotecas/ip.php
+ 3aef1d8b4c60dd9c43faa7546075c5d8f9208b4dfe6a6926c3a8450dabafef82  bibliotecas/jwt.php
+ 5806433cab932c731f5b80448d2ede7b5612cdfa45b5d3561ce168d5cb1100e1  bibliotecas/lang.php
+@@ -571,7 +571,7 @@ b26ac9ddb6401758c39f10a3b405f8ba98746c16d1361a9762765986dbdfc2c6  db/data/Usuari
+ 952234b4e76c405692aef9752a63c047d60913c3d3152f3cee045248ce509fc6  db/data/UsuariosPerfisModulosOperacoesData.json
+ f08ad574cc6ca15f280001b6ba1f5a56e4e7c8ba34b93f11faa2e0205ea3756b  db/data/VariaveisData.json
+ d92e8e3134b64a852025a5243797015028e69fbf52bda46a34ab3657292c9d24  db/data/WidgetsData.json
+-2355f11998efb08abc25df8543fb366e0cdfe679a5b331a2ef90a1d66e0d0bd9  db/data/schema-metadata.json
++9f85a5e70fe092c46e7b1851b8b6d447838ec77d342328a379dded5488412f53  db/data/schema-metadata.json
+ 1fd492341b8a4b8db7135437d94ee62330142f333ff0f275f7ab821cad147757  db/migrations/20250723165435_create_acessos_table.php
+ bca1ace414710e05d4be57408a5c19f49b94e3b67fb16f5b087bfbf02d78538f  db/migrations/20250723165436_create_arquivos_table.php
+ d3664d390dd0691706c889ceb203a5b3a4982c0e38e9daa9a1e396d0a0d35797  db/migrations/20250723165437_create_arquivos_categorias_table.php
+diff --git a/gestor/assets/asset-versions.json b/gestor/assets/asset-versions.json
+index d636d860..a4a4566e 100644
+--- a/gestor/assets/asset-versions.json
++++ b/gestor/assets/asset-versions.json
+@@ -1,6 +1,6 @@
+ {
+     "version": 1,
+-    "system": "c9836a19de2bc2b1",
++    "system": "38fdfe5d707c2a24",
+     "owners": {
+         "configuracao": "f77e33f9ab493c29",
+         "dashboard": "53cb122b5ed32235",
+@@ -8,7 +8,7 @@
+         "favicon": "8587a3f200e38cbe",
+         "global": "439fde2c6479cda7",
+         "images": "24911cddaa3f5975",
+-        "interface": "dfca62dae220b665",
++        "interface": "63adbd05b90eab6e",
+         "interface-v2": "a9a73a48a7084cab",
+         "jQuery-File-Upload-10.32.0": "b4d1102d60e5702c",
+         "jQuery-Mask-Plugin-v1.14.16": "7c1dba1bc4269bbe",
+diff --git a/gestor/assets/interface/controles.css b/gestor/assets/interface/controles.css
+index 44a3121d..46169a54 100644
+--- a/gestor/assets/interface/controles.css
++++ b/gestor/assets/interface/controles.css
+@@ -465,6 +465,8 @@ svg.icon.outline, svg.lucide.outline, i.icon.outline { outline: 0 !important; }
+ .c2fc-alerta:not(:has(> .content)) { display: block; }
+ .c2fc-alerta:not(:has(> .content)) > svg { display: inline-block; vertical-align: -3px; margin-right: 6px; }
+ .c2fc-alerta.hidden { display: none; }
++/* REQ-348: aviso do idioma do registro no topo de editar/clonar, afastado do primeiro campo. */
++.c2fc-alerta[data-record-lang] { margin-bottom: 16px; }
+ /* REQ-242: rótulo de checkbox e rádio é clicável, então mostra o cursor de clique (rótulo que envolve o
+    campo, rótulo logo depois dele e a marcação `.checkbox` que os módulos migrados mantêm). */
+ label:has(input[type="checkbox"]:not(:disabled)), label:has(input[type="radio"]:not(:disabled)),
+diff --git a/gestor/assets/interface/interface-listar-tailwind.js b/gestor/assets/interface/interface-listar-tailwind.js
+index 370764d0..7d8223d0 100644
+--- a/gestor/assets/interface/interface-listar-tailwind.js
++++ b/gestor/assets/interface/interface-listar-tailwind.js
+@@ -67,7 +67,7 @@
+         // REQ-348: Editar e Clonar abrem o registro de outro idioma com `record_lang`, sem trocar o
+         // prefixo da rota — o painel continua no idioma do operador.
+         function registroOutroIdioma(opcao, linha) {
+-            return idiomas.length && !opcao.opcao && /^(editar|clonar)\/?$/.test(opcao.url || '')
++            return idiomas.length && !opcao.opcao && /^(editar|clonar|edit|clone)\/?$/.test(opcao.url || '')
+                 && linha.language !== global.gestor.language && idiomas.includes(linha.language);
+         }
+ 
+diff --git a/gestor/assets/interface/interface-listar-tailwind.min.js b/gestor/assets/interface/interface-listar-tailwind.min.js
+index 33c9afc7..2ee83e8d 100644
+--- a/gestor/assets/interface/interface-listar-tailwind.min.js
++++ b/gestor/assets/interface/interface-listar-tailwind.min.js
+@@ -1 +1 @@
+-!function(e){"use strict";var t="c2f-interface-list-language";function a(e,t,a){var n=e.find(function(e){return Number(e[0])===t});if(!a)return[[t,n&&"asc"===n[1]?"desc":"asc"]];if(!n)return e.concat([[t,"asc"]]);if("asc"===n[1])return e.map(function(e){return Number(e[0])===t?[t,"desc"]:e});var r=e.filter(function(e){return Number(e[0])!==t});return r.length?r:[[t,"asc"]]}function n(n,r){if(!n||n.c2fLista)return n&&n.c2fLista;var i,o,c={inicio:Number(r.displayStart)||0,quantidade:Number(r.pageLength)||25,ordem:r.order||[],busca:"",total:0,sequencia:0,carregando:!1},l=n.dataset;function s(e){return n.querySelector(e)}function u(e){var t=s("template[data-lista-"+e+"]").content;return(t.querySelector("th, td")||t.firstElementChild).cloneNode(!0)}var d,f=s("[data-lista-anterior]"),m=s("[data-lista-proxima]"),g=s("[data-lista-linhas]"),h=s("[data-lista-colunas]"),p=r.idiomas||[];if(p.length>1){var v=s("template[data-lista-filtro-idioma]");v.before(v.content.cloneNode(!0)),d=s("[data-lista-idioma]"),p.forEach(function(e){var t=document.createElement("option");t.value=t.textContent=e,d.appendChild(t)});try{var b=e.localStorage.getItem(t);p.includes(b)&&(d.value=b)}catch(e){}d.addEventListener("change",function(){try{e.localStorage.setItem(t,d.value)}catch(e){}c.inicio=0,S()})}var y=r.columns.map(function(e,t){return{coluna:e,indice:t}}).filter(function(e){return!1!==e.coluna.visible&&(0!==e.indice||Object.keys(r.opcoes||{}).length)});function w(t,a){var n=new URL(e.gestor.raiz,e.location.href);if(p.length&&a.language!==e.gestor.language){if(!p.includes(a.language)||!t.pathname.startsWith(n.pathname))return null;var r=new URL(e.gestor.raizSemLang,e.location.href),i=new URL(encodeURIComponent(a.language)+"/",r).pathname;t.pathname=i+t.pathname.slice(n.pathname.length)}return t}function L(t,a){var n=new URL(r.url,new URL(e.gestor.raiz,e.location.href)),i=new URL(t.url||"",n),o=function(t,a){return p.length&&!t.opcao&&/^(editar|clonar)\/?$/.test(t.url||"")&&a.language!==e.gestor.language&&p.includes(a.language)}(t,a);if(i.origin!==e.location.origin||!/^https?:$/.test(i.protocol)||!o&&!w(i,a))return null;if(i.searchParams.set("id",a[r.acoesId]),o&&i.searchParams.set("record_lang",a.language),t.url||i.searchParams.set("opcao",t.opcao),"status"===t.opcao&&i.searchParams.set("status",t.status_mudar),"excluir"===t.opcao||"status"===t.opcao){var c=(document.querySelector('meta[name="csrf-token"]')||{}).content||e.gestor.csrfToken;if(!c)return null;i.searchParams.set("_csrf_token",c),p.length&&i.searchParams.set("listLanguage",a.language)}return i.href}var C=["blue","teal","green","olive","yellow","orange","brown","red","pink","violet","purple","grey","black"];function E(t){var a=u("acoes");return Object.keys(r.opcoes||{}).forEach(function(n){var i=r.opcoes[n];if("status"!==i.opcao||i.status_atual===t[r.status]){var o="excluir"===i.opcao,c=u(o?"excluir":"acao"),s=L(i,t);if(s){c.className="c2fc-acao c2fc-cor-"+function(e,t){var a=String(e.cor||"").toLowerCase().split(/\s+/);return C.filter(function(e){return-1!==a.indexOf(e)})[0]||(t?"red":"blue")}(i,o),i.tooltip&&(c.setAttribute("data-tooltip",i.tooltip),c.setAttribute("data-position","top left")),c.setAttribute("aria-label",i.tooltip||""),c.dataset.listaAcao=n;var d=document.createElement("i");d.setAttribute("data-lucide",i.lucide||"circle"),d.setAttribute("aria-hidden","true"),c.appendChild(d),o?c.addEventListener("click",async function(){if(!c.disabled){c.disabled=!0;try{if(await e.c2fControles.dialogo.confirmar(l.mensagemExcluir,{perigo:!0,titulo:l.tituloExcluir,ok:l.confirmar,cancelar:l.cancelar})){var a=L(i,t);a&&e.location.assign(a)}}finally{c.disabled=!1}}}):c.href=s,a.appendChild(c)}}}),a}function x(){f.disabled=c.carregando||0===c.inicio,m.disabled=c.carregando||c.inicio+c.quantidade>=c.total}function q(t){c.total=Number(t.recordsFiltered)||0,g.replaceChildren(),(t.data||[]).forEach(function(t){var a=document.createElement("tr");y.forEach(function(n){var r,i,o,c,l=u("td");if(0===n.indice)l.appendChild(E(t));else{var s=t[n.coluna.data];n.coluna.html?(r=l,i=s,o=n.coluna.htmlIdioma?t:null,(c=document.createElement("template")).innerHTML=String(null==i?"":i),function t(a,n){Array.prototype.forEach.call(a.childNodes,function(a){if(3!==a.nodeType){if(1===a.nodeType){var r=a.tagName.toLowerCase(),i=" "+(a.getAttribute("class")||"")+" ",c=null;if("a"===r)try{var l=new URL(a.getAttribute("href")||"",e.location.href);l.origin!==e.location.origin||!/^https?:$/.test(l.protocol)||o&&!w(l,o)||((c=document.createElement("a")).href=l.href,c.className="c2fc-rotulo")}catch(e){c=null}else if(/ (label|c2fc-rotulo) /.test(i)){var s=(i.match(/ (?:c2fc-cor-)?(red|orange|yellow|olive|green|teal|blue|violet|purple|pink|brown|grey|black) /)||[])[1];(c=document.createElement("span")).className="c2fc-rotulo"+(s?" c2fc-cor-"+s:"")}else/ text /.test(i)&&((c=document.createElement("span")).className="c2fc-texto-suave");c?(c.textContent=a.textContent,n.appendChild(c)):t(a,n)}}else n.appendChild(document.createTextNode(a.nodeValue))})}(c.content,r)):l.textContent=null==s?"":String(s)}a.appendChild(l)}),g.appendChild(a)}),s("[data-lista-mensagem]").textContent=t.data.length?"":l.vazia,s("[data-lista-resumo]").textContent=l.resumo.replace("{inicio}",c.total?c.inicio+1:0).replace("{fim}",Math.min(c.inicio+t.data.length,c.total)).replace("{total}",c.total),N(),e.lucide&&e.lucide.createIcons({root:n})}function N(){y.forEach(function(e,t){var a=c.ordem.findIndex(function(t){return Number(t[0])===e.indice}),n=a>=0?c.ordem[a]:null;h.children[t].setAttribute("aria-sort",n?"asc"===n[1]?"ascending":"descending":"none"),h.children[t].querySelector("[data-lista-direcao]").textContent=n?("asc"===n[1]?"↑":"↓")+(c.ordem.length>1?String(a+1):""):""})}async function S(){var t=++c.sequencia;o&&o.abort(),o=new AbortController,c.carregando=!0,n.setAttribute("aria-busy","true"),x(),s("[data-lista-mensagem]").textContent=l.carregando;var a=new URLSearchParams({ajax:"sim",opcao:"listar",ajaxOpcao:"listar",draw:t,start:c.inicio,length:c.quantidade,"search[value]":c.busca});d&&a.set("listLanguage",d.value),c.ordem.forEach(function(e,t){a.set("order["+t+"][column]",e[0]),a.set("order["+t+"][dir]",e[1])});try{var i=await e.fetch(new URL(r.url,new URL(e.gestor.raiz,e.location.href)).href,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:a,signal:o.signal});if(t!==c.sequencia)return;if(401===i.status)return void e.location.assign(new URL("signin/",new URL(e.gestor.raiz,e.location.href)).href);if(!i.ok)throw new Error("http");var u=await i.json();if(t!==c.sequencia)return;if(!u||!Array.isArray(u.data)||!Number.isFinite(Number(u.recordsFiltered)))throw new Error("response");if(c.inicio>0&&c.inicio>=Number(u.recordsFiltered))return c.inicio=0,S();q(u)}catch(e){t===c.sequencia&&"AbortError"!==e.name&&(s("[data-lista-mensagem]").textContent=l.erro)}finally{t===c.sequencia&&(c.carregando=!1,n.setAttribute("aria-busy","false"),x())}}function k(){clearTimeout(i),c.busca=s("[data-lista-busca]").value,c.inicio=0,S()}y.forEach(function(e){var t=u("th"),n=t.querySelector("button");n.querySelector("span").textContent=0===e.indice?l.opcoes:e.coluna.name,n.disabled=!1===e.coluna.orderable,n.addEventListener("click",function(t){c.ordem=a(c.ordem,e.indice,t.ctrlKey||t.metaKey||t.shiftKey),c.inicio=0,N(),S()}),h.appendChild(t)}),s("[data-lista-busca]").addEventListener("input",function(){clearTimeout(i),i=setTimeout(k,300)}),s("[data-lista-busca]").addEventListener("keydown",function(e){"Enter"===e.key&&(e.preventDefault(),k())}),s("[data-lista-quantidade]").value=String(c.quantidade);var A=e.c2fControles&&"function"==typeof e.c2fControles.de&&e.c2fControles.de(s("[data-lista-quantidade]"));return A&&A.atualizar(),s("[data-lista-quantidade]").addEventListener("change",function(){c.quantidade=Number(this.value),c.inicio=0,S()}),f.addEventListener("click",function(){c.inicio=Math.max(0,c.inicio-c.quantidade),S()}),m.addEventListener("click",function(){c.inicio+=c.quantidade,S()}),n.c2fLista={carregar:S,estado:c},S(),n.c2fLista}function r(){var t=e.gestor&&e.gestor.interface&&e.gestor.interface.lista;t&&n(document.querySelector("[data-c2f-listar]"),t)}e.c2fListaTailwind={iniciar:n,proximaOrdem:a},"loading"===document.readyState?document.addEventListener("DOMContentLoaded",r):r()}(window);
+\ No newline at end of file
++!function(e){"use strict";var t="c2f-interface-list-language";function a(e,t,a){var n=e.find(function(e){return Number(e[0])===t});if(!a)return[[t,n&&"asc"===n[1]?"desc":"asc"]];if(!n)return e.concat([[t,"asc"]]);if("asc"===n[1])return e.map(function(e){return Number(e[0])===t?[t,"desc"]:e});var r=e.filter(function(e){return Number(e[0])!==t});return r.length?r:[[t,"asc"]]}function n(n,r){if(!n||n.c2fLista)return n&&n.c2fLista;var i,o,c={inicio:Number(r.displayStart)||0,quantidade:Number(r.pageLength)||25,ordem:r.order||[],busca:"",total:0,sequencia:0,carregando:!1},l=n.dataset;function s(e){return n.querySelector(e)}function u(e){var t=s("template[data-lista-"+e+"]").content;return(t.querySelector("th, td")||t.firstElementChild).cloneNode(!0)}var d,f=s("[data-lista-anterior]"),m=s("[data-lista-proxima]"),g=s("[data-lista-linhas]"),h=s("[data-lista-colunas]"),p=r.idiomas||[];if(p.length>1){var v=s("template[data-lista-filtro-idioma]");v.before(v.content.cloneNode(!0)),d=s("[data-lista-idioma]"),p.forEach(function(e){var t=document.createElement("option");t.value=t.textContent=e,d.appendChild(t)});try{var b=e.localStorage.getItem(t);p.includes(b)&&(d.value=b)}catch(e){}d.addEventListener("change",function(){try{e.localStorage.setItem(t,d.value)}catch(e){}c.inicio=0,S()})}var y=r.columns.map(function(e,t){return{coluna:e,indice:t}}).filter(function(e){return!1!==e.coluna.visible&&(0!==e.indice||Object.keys(r.opcoes||{}).length)});function w(t,a){var n=new URL(e.gestor.raiz,e.location.href);if(p.length&&a.language!==e.gestor.language){if(!p.includes(a.language)||!t.pathname.startsWith(n.pathname))return null;var r=new URL(e.gestor.raizSemLang,e.location.href),i=new URL(encodeURIComponent(a.language)+"/",r).pathname;t.pathname=i+t.pathname.slice(n.pathname.length)}return t}function L(t,a){var n=new URL(r.url,new URL(e.gestor.raiz,e.location.href)),i=new URL(t.url||"",n),o=function(t,a){return p.length&&!t.opcao&&/^(editar|clonar|edit|clone)\/?$/.test(t.url||"")&&a.language!==e.gestor.language&&p.includes(a.language)}(t,a);if(i.origin!==e.location.origin||!/^https?:$/.test(i.protocol)||!o&&!w(i,a))return null;if(i.searchParams.set("id",a[r.acoesId]),o&&i.searchParams.set("record_lang",a.language),t.url||i.searchParams.set("opcao",t.opcao),"status"===t.opcao&&i.searchParams.set("status",t.status_mudar),"excluir"===t.opcao||"status"===t.opcao){var c=(document.querySelector('meta[name="csrf-token"]')||{}).content||e.gestor.csrfToken;if(!c)return null;i.searchParams.set("_csrf_token",c),p.length&&i.searchParams.set("listLanguage",a.language)}return i.href}var C=["blue","teal","green","olive","yellow","orange","brown","red","pink","violet","purple","grey","black"];function E(t){var a=u("acoes");return Object.keys(r.opcoes||{}).forEach(function(n){var i=r.opcoes[n];if("status"!==i.opcao||i.status_atual===t[r.status]){var o="excluir"===i.opcao,c=u(o?"excluir":"acao"),s=L(i,t);if(s){c.className="c2fc-acao c2fc-cor-"+function(e,t){var a=String(e.cor||"").toLowerCase().split(/\s+/);return C.filter(function(e){return-1!==a.indexOf(e)})[0]||(t?"red":"blue")}(i,o),i.tooltip&&(c.setAttribute("data-tooltip",i.tooltip),c.setAttribute("data-position","top left")),c.setAttribute("aria-label",i.tooltip||""),c.dataset.listaAcao=n;var d=document.createElement("i");d.setAttribute("data-lucide",i.lucide||"circle"),d.setAttribute("aria-hidden","true"),c.appendChild(d),o?c.addEventListener("click",async function(){if(!c.disabled){c.disabled=!0;try{if(await e.c2fControles.dialogo.confirmar(l.mensagemExcluir,{perigo:!0,titulo:l.tituloExcluir,ok:l.confirmar,cancelar:l.cancelar})){var a=L(i,t);a&&e.location.assign(a)}}finally{c.disabled=!1}}}):c.href=s,a.appendChild(c)}}}),a}function x(){f.disabled=c.carregando||0===c.inicio,m.disabled=c.carregando||c.inicio+c.quantidade>=c.total}function q(t){c.total=Number(t.recordsFiltered)||0,g.replaceChildren(),(t.data||[]).forEach(function(t){var a=document.createElement("tr");y.forEach(function(n){var r,i,o,c,l=u("td");if(0===n.indice)l.appendChild(E(t));else{var s=t[n.coluna.data];n.coluna.html?(r=l,i=s,o=n.coluna.htmlIdioma?t:null,(c=document.createElement("template")).innerHTML=String(null==i?"":i),function t(a,n){Array.prototype.forEach.call(a.childNodes,function(a){if(3!==a.nodeType){if(1===a.nodeType){var r=a.tagName.toLowerCase(),i=" "+(a.getAttribute("class")||"")+" ",c=null;if("a"===r)try{var l=new URL(a.getAttribute("href")||"",e.location.href);l.origin!==e.location.origin||!/^https?:$/.test(l.protocol)||o&&!w(l,o)||((c=document.createElement("a")).href=l.href,c.className="c2fc-rotulo")}catch(e){c=null}else if(/ (label|c2fc-rotulo) /.test(i)){var s=(i.match(/ (?:c2fc-cor-)?(red|orange|yellow|olive|green|teal|blue|violet|purple|pink|brown|grey|black) /)||[])[1];(c=document.createElement("span")).className="c2fc-rotulo"+(s?" c2fc-cor-"+s:"")}else/ text /.test(i)&&((c=document.createElement("span")).className="c2fc-texto-suave");c?(c.textContent=a.textContent,n.appendChild(c)):t(a,n)}}else n.appendChild(document.createTextNode(a.nodeValue))})}(c.content,r)):l.textContent=null==s?"":String(s)}a.appendChild(l)}),g.appendChild(a)}),s("[data-lista-mensagem]").textContent=t.data.length?"":l.vazia,s("[data-lista-resumo]").textContent=l.resumo.replace("{inicio}",c.total?c.inicio+1:0).replace("{fim}",Math.min(c.inicio+t.data.length,c.total)).replace("{total}",c.total),N(),e.lucide&&e.lucide.createIcons({root:n})}function N(){y.forEach(function(e,t){var a=c.ordem.findIndex(function(t){return Number(t[0])===e.indice}),n=a>=0?c.ordem[a]:null;h.children[t].setAttribute("aria-sort",n?"asc"===n[1]?"ascending":"descending":"none"),h.children[t].querySelector("[data-lista-direcao]").textContent=n?("asc"===n[1]?"↑":"↓")+(c.ordem.length>1?String(a+1):""):""})}async function S(){var t=++c.sequencia;o&&o.abort(),o=new AbortController,c.carregando=!0,n.setAttribute("aria-busy","true"),x(),s("[data-lista-mensagem]").textContent=l.carregando;var a=new URLSearchParams({ajax:"sim",opcao:"listar",ajaxOpcao:"listar",draw:t,start:c.inicio,length:c.quantidade,"search[value]":c.busca});d&&a.set("listLanguage",d.value),c.ordem.forEach(function(e,t){a.set("order["+t+"][column]",e[0]),a.set("order["+t+"][dir]",e[1])});try{var i=await e.fetch(new URL(r.url,new URL(e.gestor.raiz,e.location.href)).href,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:a,signal:o.signal});if(t!==c.sequencia)return;if(401===i.status)return void e.location.assign(new URL("signin/",new URL(e.gestor.raiz,e.location.href)).href);if(!i.ok)throw new Error("http");var u=await i.json();if(t!==c.sequencia)return;if(!u||!Array.isArray(u.data)||!Number.isFinite(Number(u.recordsFiltered)))throw new Error("response");if(c.inicio>0&&c.inicio>=Number(u.recordsFiltered))return c.inicio=0,S();q(u)}catch(e){t===c.sequencia&&"AbortError"!==e.name&&(s("[data-lista-mensagem]").textContent=l.erro)}finally{t===c.sequencia&&(c.carregando=!1,n.setAttribute("aria-busy","false"),x())}}function k(){clearTimeout(i),c.busca=s("[data-lista-busca]").value,c.inicio=0,S()}y.forEach(function(e){var t=u("th"),n=t.querySelector("button");n.querySelector("span").textContent=0===e.indice?l.opcoes:e.coluna.name,n.disabled=!1===e.coluna.orderable,n.addEventListener("click",function(t){c.ordem=a(c.ordem,e.indice,t.ctrlKey||t.metaKey||t.shiftKey),c.inicio=0,N(),S()}),h.appendChild(t)}),s("[data-lista-busca]").addEventListener("input",function(){clearTimeout(i),i=setTimeout(k,300)}),s("[data-lista-busca]").addEventListener("keydown",function(e){"Enter"===e.key&&(e.preventDefault(),k())}),s("[data-lista-quantidade]").value=String(c.quantidade);var A=e.c2fControles&&"function"==typeof e.c2fControles.de&&e.c2fControles.de(s("[data-lista-quantidade]"));return A&&A.atualizar(),s("[data-lista-quantidade]").addEventListener("change",function(){c.quantidade=Number(this.value),c.inicio=0,S()}),f.addEventListener("click",function(){c.inicio=Math.max(0,c.inicio-c.quantidade),S()}),m.addEventListener("click",function(){c.inicio+=c.quantidade,S()}),n.c2fLista={carregar:S,estado:c},S(),n.c2fLista}function r(){var t=e.gestor&&e.gestor.interface&&e.gestor.interface.lista;t&&n(document.querySelector("[data-c2f-listar]"),t)}e.c2fListaTailwind={iniciar:n,proximaOrdem:a},"loading"===document.readyState?document.addEventListener("DOMContentLoaded",r):r()}(window);
+\ No newline at end of file
+diff --git a/gestor/assets/minify-manifest.json b/gestor/assets/minify-manifest.json
+index 2f366597..2ba9254a 100644
+--- a/gestor/assets/minify-manifest.json
++++ b/gestor/assets/minify-manifest.json
+@@ -120,9 +120,9 @@
+         "minificado": 8496
+     },
+     "gestor/assets/interface/interface-listar-tailwind.js": {
+-        "sha1": "03778f585dc07d19560239c6e79e8629e8c2a439",
+-        "origem": 18241,
+-        "minificado": 8368
++        "sha1": "b4d27b5cef8dbe5a5c053362c696b8da540694e7",
++        "origem": 17961,
++        "minificado": 8379
+     },
+     "gestor/assets/interface/interface-tailwind.js": {
+         "sha1": "57ff75266e8a921fa17204ac909d2d1dd9dc835b",
+diff --git a/gestor/bibliotecas/interface.php b/gestor/bibliotecas/interface.php
+index 0fdb12fa..7616c5d1 100644
+--- a/gestor/bibliotecas/interface.php
++++ b/gestor/bibliotecas/interface.php
+@@ -20,7 +20,7 @@ if(!defined('INTERFACE_COLUNA_ACOES')) define('INTERFACE_COLUNA_ACOES', '_gestor
+ global $_GESTOR;
+ 
+ $_GESTOR['biblioteca-interface']							=	Array(
+-	'versao' => gestor_asset_version('interface', '1.1.9'),
++	'versao' => gestor_asset_version('interface', '1.1.10'),
+ );
+ 
+ // ===== Funções formatação
+diff --git a/gestor/db/data/schema-metadata.json b/gestor/db/data/schema-metadata.json
+index 2b8fa515..79a20346 100644
+--- a/gestor/db/data/schema-metadata.json
++++ b/gestor/db/data/schema-metadata.json
+@@ -1,5 +1,5 @@
+ {
+-    "generated_at": "2026-12-10T15:56:47-03:00",
++    "generated_at": "2026-12-10T16:11:33-03:00",
+     "tables": {
+         "alvos_ia": {
+             "nome": "alvos_ia",
+diff --git a/tests/Unit/JS/interface-listar-tailwind.test.js b/tests/Unit/JS/interface-listar-tailwind.test.js
+index 97152b97..71d74519 100644
+--- a/tests/Unit/JS/interface-listar-tailwind.test.js
++++ b/tests/Unit/JS/interface-listar-tailwind.test.js
+@@ -87,7 +87,7 @@ describe('Listagem Tailwind (req-220)', () => {
+ 
+   it('REQ-348: Editar/Clonar de outro idioma usam record_lang; mesmo idioma e outras ações não', async () => {
+     const cfg = { ...config(), idiomas: ['pt-br', 'en'] };
+-    cfg.opcoes = { ...cfg.opcoes, clonar: { url: 'clonar/', tooltip: 'Clonar' }, ver: { url: 'view/', tooltip: 'Ver' } };
++    cfg.opcoes = { ...cfg.opcoes, clonar: { url: 'clonar/', tooltip: 'Clonar' }, ver: { url: 'view/', tooltip: 'Ver' }, curto: { url: 'edit/', tooltip: 'Edit' } };
+     window.gestor = { ...window.gestor, raiz: '/painel/pt-br/', raizSemLang: '/painel/', language: 'pt-br' };
+     window.fetch.mockResolvedValue(response([
+       { ...rows[0], _gestor_acoes_id: 'ingles', language: 'en' },
+@@ -102,6 +102,9 @@ describe('Listagem Tailwind (req-220)', () => {
+     expect(clonar.pathname).toBe('/painel/pt-br/piloto/clonar/');
+     expect(clonar.searchParams.get('id')).toBe('ingles');
+     expect(clonar.searchParams.get('record_lang')).toBe('en');
++    // Rota curta `edit/` (módulos products/product-types do Site) segue a mesma regra.
++    expect(href(0, 'curto').pathname).toBe('/painel/pt-br/piloto/edit/');
++    expect(href(0, 'curto').searchParams.get('record_lang')).toBe('en');
+     expect(href(0, 'ver').pathname).toBe('/painel/en/piloto/view/');
+     expect(href(0, 'ver').searchParams.has('record_lang')).toBe(false);
+     expect(href(1, 'editar').pathname).toBe('/painel/pt-br/piloto/editar/');
+diff --git a/tests/Unit/PHP/IdiomaRegistroReq348Test.php b/tests/Unit/PHP/IdiomaRegistroReq348Test.php
+index a35d6053..60a570d3 100644
+--- a/tests/Unit/PHP/IdiomaRegistroReq348Test.php
++++ b/tests/Unit/PHP/IdiomaRegistroReq348Test.php
+@@ -86,7 +86,10 @@ final class IdiomaRegistroReq348Test extends TestCase
+         $interface = (string)file_get_contents(CONN2FLOW_GESTOR_ROOT.'/bibliotecas/interface.php');
+         self::assertStringNotContainsString("\"#form-action#\",\$_GESTOR['url-raiz']", $interface);
+         self::assertSame(3, substr_count($interface, 'interface_idioma_registro_aviso().$_GESTOR[\'pagina\']'));
+-        self::assertStringContainsString("gestor_asset_version('interface', '1.1.9')", $interface);
++        self::assertStringContainsString("gestor_asset_version('interface', '1.1.10')", $interface);
++        // Rodada 4: o aviso não encosta no primeiro campo do formulário.
++        self::assertMatchesRegularExpression('/\.c2fc-alerta\[data-record-lang\]\s*\{[^}]*margin-bottom:\s*16px/',
++            (string)file_get_contents(CONN2FLOW_GESTOR_ROOT.'/assets/interface/controles.css'));
+         foreach (['interface.js', 'interface-tailwind.js'] as $js) {
+             self::assertStringContainsString('ajaxPrefilter', (string)file_get_contents(CONN2FLOW_GESTOR_ROOT.'/assets/interface/'.$js), $js);
+         }

@@ -1,0 +1,191 @@
+
+╔════════════════════════════════════════════╗
+║  Conn2Flow — Full Manager Update Pipeline  ║
+╚════════════════════════════════════════════╝
+
+ ℹ INFO  Transporte do Core: ssh | alvo: conn2flow-site-local | https://conn2flow.local/
+
+▶ 1/6 Minificando JavaScript de autoria
+────────────────────────────────────────
+
+╔═════════════════════════════════════════════════╗
+║  Conn2Flow — Minificação de JavaScript (build)  ║
+╚═════════════════════════════════════════════════╝
+
+  arquivos de autoria: 79gerados: 0 | ja coerentes: 79 | falhas: 0 | 2127.1 KB -> 998.9 KB (-53%)
+▶ 2/6 Sincronizando Recursos (Data.json)
+─────────────────────────────────────────
+
+╔══════════════════════════════════════════════════════╗
+║  Conn2Flow — Resource Compilation & Synchronization  ║
+╚══════════════════════════════════════════════════════╝
+
+ ℹ INFO  Scanning resources and compiling Data.json...
+[1/8] Carregando o mapa de recursos...
+[1/8] Mapa de recursos carregado (0,00s)
+[2/8] Atualizando metadados de origem...
+Assets: 37 modulos verificados; 0 tokens de modulo alterados; sistema=38fdfe5d707c2a24; projeto=4f53cda18c2baa0c
+[2/8] Metadados de origem processados (0,20s)
+[3/8] Compilando Tailwind por recurso...
+       [aviso] components/html-editor-publisher-simulation (pt-br): o HTML usa utilities Tailwind mas o recurso não declara framework_css=tailwindcss — ele não será compilado.
+       [aviso] templates/sessao-com-2-colunas-fomantic-ui (pt-br): o HTML usa utilities Tailwind mas o recurso não declara framework_css=tailwindcss — ele não será compilado.
+       [aviso] components/html-editor-publisher-simulation (en): o HTML usa utilities Tailwind mas o recurso não declara framework_css=tailwindcss — ele não será compilado.
+       [aviso] templates/sessao-com-2-colunas-fomantic-ui (en): o HTML usa utilities Tailwind mas o recurso não declara framework_css=tailwindcss — ele não será compilado.
+       [aviso] admin-plugins/components/plugins-exec-tailwind (pt-br): o HTML usa utilities Tailwind mas o recurso não declara framework_css=tailwindcss — ele não será compilado.
+       [aviso] admin-plugins/components/plugins-exec-tailwind (en): o HTML usa utilities Tailwind mas o recurso não declara framework_css=tailwindcss — ele não será compilado.
+       Tailwind: 533 recursos, 0 para compilar, 533 em cache; 262 recursos usam 3503 fontes adicionais.
+       Tailwind concluído: 0 compilados, 533 em cache, 0 removidos, 6 aviso(s).
+[3/8] Tailwind por recurso processado (1,08s)
+[4/8] Carregando dados existentes...
+[4/8] Dados existentes carregados (0,05s)
+[5/8] Coletando e validando recursos...
+[5/8] Recursos coletados e validados (0,25s)
+[6/8] Persistindo arquivos Data.json...
+[6/8] Arquivos Data.json persistidos (0,03s)
+[7/8] Atualizando contratos e hooks de dados...
+[7/8] Contratos e hooks processados (0,02s)
+[8/8] Gerando o relatório final...
+♻️  Relatório Final:
+➡️  Layouts: 28
+➡️  Páginas: 280
+➡️  Componentes: 252
+➡️  Templates: 244
+➡️  Variáveis: 4286
+➡️  Modos IA: 30
+➡️  Prompts IA: 32
+➡️  Alvos IA: 28
+➡️  Formulários: 2
+➡️  Widgets: 18
+➡️  Tarefas de Cron: 2
+Σ TOTAL: 5202
+Tailwind por recurso: 533 encontrados; 0 compilados; 533 em cache; 0 removidos; 262 recursos com 3503 fontes adicionais.
+✅ Nenhum problema detectado.
+[8/8] Relatório final gerado (0,00s)
+ ✔ SUCCESS  All native resources successfully synchronized into Data.json!
+
+╔══════════════════════════════════════════════════════╗
+║  Conn2Flow — Publicação de assets estáticos (dist/)  ║
+╚══════════════════════════════════════════════════════╝
+
+ ✖ ERROR  DocumentRoot não informado. Use --public=/caminho/public_html ou declare PUBLIC_PATH no gestor/.env.
+ ⚠ WARNING  A publicação em dist/ não completou. Os recursos foram sincronizados e as URLs continuam resolvendo pelo controlador arquivo-estatico.
+ ✔ SUCCESS  Migrações OK: 226 arquivo(s), sem versão ou classe duplicada (core, projeto).
+ ℹ INFO  Manutenção ligada no destino: o site mostra a tela de atualização até o fim do pipeline.
+
+▶ 3/6 Sincronizando Arquivos com Ambiente de Testes
+────────────────────────────────────────────────────
+
+╔═════════════════════════════════════════════════════╗
+║  Conn2Flow — Synchronize Files to Test Environment  ║
+╚═════════════════════════════════════════════════════╝
+
+ ℹ INFO  Transporte do Core: ssh | alvo: conn2flow-site-local | https://conn2flow.local/
+[0;34m[2026-12-10 16:15:12][0m Project specified via argument: conn2flow-site-local
+[0;34m[transport][0m Checking SSH transport to otavio@lab.conn2flow.local:22
+[0;34m[2026-12-10 16:15:14][0m Core resources already compiled by the caller (--skip-resources)
+[0;34m[2026-12-10 16:15:14][0m Core-only: files overridden by the project are preserved (/c/Users/otavi/OneDrive/Documentos/GIT/conn2flow-site/gestor)
+[0;34m[2026-12-10 16:15:14][0m Core source: /c/Users/otavi/OneDrive/Documentos/GIT/conn2flow/gestor
+[0;34m[2026-12-10 16:15:14][0m Project test destination: otavio@lab.conn2flow.local:/home/admin/web/conn2flow.local/conn2flow-gestor
+[0;34m[2026-12-10 16:15:14][0m Running: rsync -avc -e C:/ProgramData/chocolatey/lib/rsync/tools/bin/ssh.exe -T -o BatchMode=yes -o ConnectTimeout=15 -p 22 -o UserKnownHostsFile=C:/Users/otavi/.ssh/known_hosts --rsync-path sudo rsync --chown=admin:admin --exclude .git/ --exclude /logs/ --exclude /temp/ --exclude resources.map.php /c/Users/otavi/OneDrive/Documentos/GIT/conn2flow/gestor/ otavio@lab.conn2flow.local:/home/admin/web/conn2flow.local/conn2flow-gestor/
+sending incremental file list
+assets/
+assets/minify-manifest.json
+assets/interface/
+assets/interface/controles.css
+assets/interface/interface-listar-tailwind.js
+assets/interface/interface-listar-tailwind.min.js
+bibliotecas/
+bibliotecas/interface.php
+db/data/
+db/data/schema-metadata.json
+resources/
+
+sent 536,157 bytes  received 4,810 bytes  216,386.80 bytes/sec
+total size is 68,064,216  speedup is 125.82
+[0;34m[2026-12-10 16:15:16][0m Synchronizing atomic runtime contract: gestor.php + bibliotecas/gestor.php
+sending incremental file list
+
+sent 192 bytes  received 13 bytes  410.00 bytes/sec
+total size is 324,642  speedup is 1,583.62
+[0;34m[2026-12-10 16:15:16][0m Synchronizing core db/data by content
+sending incremental file list
+
+sent 1,179 bytes  received 18 bytes  798.00 bytes/sec
+total size is 13,677,790  speedup is 11,426.73
+[0;34m[2026-12-10 16:15:17][0m Synchronizing Core CLI launcher and cli/ directory
+sending incremental file list
+cli/demo-wasm.allowlist
+
+sent 11,440 bytes  received 1,528 bytes  25,936.00 bytes/sec
+total size is 830,914  speedup is 64.07
+[0;34m[transport][0m Restoring ownership to admin:admin on /home/admin/web/conn2flow.local/conn2flow-gestor
+[0;32m[SUCCESS][0m Conn2Flow core synchronized to project test folder: otavio@lab.conn2flow.local:/home/admin/web/conn2flow.local/conn2flow-gestor
+
+▶ 4/6 Sincronizando Banco de Dados
+───────────────────────────────────
+
+╔═════════════════════════════════════════════════╗
+║  Conn2Flow — Database Update & Synchronization  ║
+╚═════════════════════════════════════════════════╝
+
+ ℹ INFO  Transporte do Core: ssh | alvo: conn2flow-site-local | https://conn2flow.local/
+[0;34m[2026-12-10 16:15:19][0m Project specified via argument: conn2flow-site-local
+[0;34m[transport][0m Checking SSH transport to otavio@lab.conn2flow.local:22
+[0;34m[2026-12-10 16:15:20][0m SSH execution selected from deploy_mode (target: otavio@lab.conn2flow.local)
+[0;34m[2026-12-10 16:15:20][0m Remote Path: otavio@lab.conn2flow.local:/home/admin/web/conn2flow.local/conn2flow-gestor
+[0;34m[2026-12-10 16:15:20][0m Execution Mode: ssh
+[0;34m[2026-12-10 16:15:20][0m PHP Script: controladores/atualizacoes/atualizacoes-banco-de-dados.php
+[0;34m[2026-12-10 16:15:20][0m Running database updates...
+[0;34m[2026-12-10 16:15:20][0m Core seeds: target resolved via project; resource ownership remains core
+Iniciando rotina de atualização de banco de dados...
+Executando migrações...
+[DEBUG] MIGRATING ENV=gestor
+Migrações concluídas.
+[OK] Migrações concluídas via API interna!
+CHECKSUM_NENHUMA_TABELA_MUDOU
+SEM_MUDANCAS_DADOS -> pulando sincronizacao
+MANAGER_UPDATES_REGISTRADO id=1049
+Sincronização de hooks concluída: 133 processados.
+📝 Relatório Final Atualização BD
+══════════════════════════════════════════════════
+Hooks => total=133 (módulos=57, plugins=0, projeto=76)
+Σ TOTAL => +0 ~0 =0 | Órfãos Totais: 0
+
+📝 Relatório Final Atualização BD
+══════════════════════════════════════════════════
+Hooks => total=133 (módulos=57, plugins=0, projeto=76)
+Σ TOTAL => +0 ~0 =0 | Órfãos Totais: 0
+Rotina concluída com sucesso.
+[0;32m[SUCCESS][0m Database updates completed successfully!
+
+▶ 5/6 Regenerando CSS derivado
+───────────────────────────────
+  projeto: conn2flow-site-local | local: true | url: https://conn2flow.local/
+  transporte: ssh otavio@lab.conn2flow.local:22/home/admin/web/conn2flow.local/conn2flow-gestor
+  comando remoto: ssh -o BatchMode=yes -o ConnectTimeout=15 -p 22 "otavio@lab.conn2flow.local" "sudo -u 'admin' sh -c 'cd '\''/home/admin/web/conn2flow.local/conn2flow-gestor'\'' && '\''sh'\'' '\''-c'\'' '\''if [ -x ./c2f ]; then '\''\'\'''\''./c2f'\''\'\'''\'' '\''\'\'''\''css:rebuild'\''\'\'''\''; elif command -v c2f >/dev/null 2>&1; then '\''\'\'''\''c2f'\''\'\'''\'' '\''\'\'''\''css:rebuild'\''\'\'''\''; else '\''\'\'''\''php'\''\'\'''\'' '\''\'\'''\''controladores/agents/arquitetura/css-regenerar.php'\''\'\'''\'' '\''\'\'''\''--gestor=.'\''\'\'''\''; fi'\'''"
+
+  alvo da gravação:  base 'admin_conn2flow' em 'localhost'
+  .env em uso:       /home/admin/web/conn2flow.local/conn2flow-gestor/autenticacoes/conn2flow.local/.env
+
+=== Regeneração de CSS a partir do banco ===
+Base: admin_conn2flow
+
+  OK     paginas      docs-whats-new-2.10                       11744 B  sem CSS: 4 -> 4
+  OK     paginas      e2e-req-219                                  83 B  sem CSS: 1 -> 1
+
+analisados: 10 | regenerados: 2 | já coerentes: 8 | fora do Tailwind: 1 | erros: 0
+
+ ✔ SUCCESS  CSS derivado regenerado dentro da VM para o projeto 'conn2flow-site-local'.
+
+▶ 6/6 Publicando assets estáticos em dist/
+───────────────────────────────────────────
+
+╔══════════════════════════════════════════════════════╗
+║  Conn2Flow — Publicação de assets estáticos (dist/)  ║
+╚══════════════════════════════════════════════════════╝
+
+  destino remoto: otavio@lab.conn2flow.local:/home/admin/web/conn2flow.local/public_html/dist (árvore instalada)
+{"criado":false,"verificados":630,"publicados":0,"atualizados":2,"inalterados":628,"falhas":0,"removidos":0,"sem_fonte":0,"bytes":18589275}
+ ✔ SUCCESS  Assets publicados em otavio@lab.conn2flow.local:/home/admin/web/conn2flow.local/public_html/dist
+ ✔ SUCCESS  Full manager update pipeline completed successfully!
+ ℹ INFO  Manutenção desligada no destino.

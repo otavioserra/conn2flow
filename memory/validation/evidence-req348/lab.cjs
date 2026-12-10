@@ -36,6 +36,12 @@ async function painel(pagina) {
         action: (document.querySelector('form.interfaceFormPadrao') || {}).action || '',
         nome: (document.querySelector('form.interfaceFormPadrao [name="pagina-nome"], form.interfaceFormPadrao [name="nome"], form.interfaceFormPadrao [name="name"]') || {}).value || '',
         rolagemHorizontal: document.documentElement.scrollWidth - window.innerWidth,
+        // Rodada 4: espaço entre o aviso e o elemento seguinte (o operador viu o aviso encostado).
+        avisoEspaco: (() => {
+            const aviso = document.querySelector('[data-record-lang]');
+            const proximo = aviso && aviso.nextElementSibling;
+            return proximo ? Math.round(proximo.getBoundingClientRect().top - aviso.getBoundingClientRect().bottom) : null;
+        })(),
     }));
 }
 
@@ -97,6 +103,7 @@ async function painel(pagina) {
             assert.equal(caso.editar.avisoIdioma, 'en', 'badge en');
             assert.match(caso.editar.aviso, /Editando registro em: English \(en\)/);
             assert.match(caso.editar.action, /record_lang=en/, 'action mantém record_lang');
+            assert(caso.editar.avisoEspaco === null || caso.editar.avisoEspaco >= 12, 'aviso afastado do elemento seguinte: ' + caso.editar.avisoEspaco);
             if (caso.registro.nomeListagem && caso.editar.nome) assert.equal(caso.editar.nome, caso.registro.nomeListagem, 'registro en carregado');
             assert(caso.editar.rolagemHorizontal <= 0, 'sem rolagem horizontal (editar)');
             await pagina.screenshot({ path: path.join(saida, `${prefixo}-editar-${largura}.png`) });

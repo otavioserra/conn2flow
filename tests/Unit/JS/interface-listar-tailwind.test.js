@@ -87,7 +87,7 @@ describe('Listagem Tailwind (req-220)', () => {
 
   it('REQ-348: Editar/Clonar de outro idioma usam record_lang; mesmo idioma e outras ações não', async () => {
     const cfg = { ...config(), idiomas: ['pt-br', 'en'] };
-    cfg.opcoes = { ...cfg.opcoes, clonar: { url: 'clonar/', tooltip: 'Clonar' }, ver: { url: 'view/', tooltip: 'Ver' } };
+    cfg.opcoes = { ...cfg.opcoes, clonar: { url: 'clonar/', tooltip: 'Clonar' }, ver: { url: 'view/', tooltip: 'Ver' }, curto: { url: 'edit/', tooltip: 'Edit' } };
     window.gestor = { ...window.gestor, raiz: '/painel/pt-br/', raizSemLang: '/painel/', language: 'pt-br' };
     window.fetch.mockResolvedValue(response([
       { ...rows[0], _gestor_acoes_id: 'ingles', language: 'en' },
@@ -102,6 +102,9 @@ describe('Listagem Tailwind (req-220)', () => {
     expect(clonar.pathname).toBe('/painel/pt-br/piloto/clonar/');
     expect(clonar.searchParams.get('id')).toBe('ingles');
     expect(clonar.searchParams.get('record_lang')).toBe('en');
+    // Rota curta `edit/` (módulos products/product-types do Site) segue a mesma regra.
+    expect(href(0, 'curto').pathname).toBe('/painel/pt-br/piloto/edit/');
+    expect(href(0, 'curto').searchParams.get('record_lang')).toBe('en');
     expect(href(0, 'ver').pathname).toBe('/painel/en/piloto/view/');
     expect(href(0, 'ver').searchParams.has('record_lang')).toBe(false);
     expect(href(1, 'editar').pathname).toBe('/painel/pt-br/piloto/editar/');
