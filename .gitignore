@@ -64,3 +64,6 @@ Thumbs.db
 
 # Backups locais
 backups/
+
+# Local AI infra health-check state (REQ-103)
+.gemini/c2f-infra-state.json
