@@ -285,7 +285,7 @@ function menus_editar(){
 			$modulo['tabela']['nome'],
 			"WHERE ".$modulo['tabela']['id']."='".$id."'"
 			." AND ".$modulo['tabela']['status']."!='D'"
-			." AND language='".$_GESTOR['linguagem-codigo']."'"
+			." AND language='".gestor_idioma_registro()."'"
 		)){
 			interface_alerta(Array(
 				'redirect' => true,
@@ -307,7 +307,7 @@ function menus_editar(){
 
 		$editar = Array(
 			'tabela' => $modulo['tabela']['nome'],
-			'extra' => "WHERE ".$modulo['tabela']['id']."='".$id."' AND ".$modulo['tabela']['status']."!='D' AND language='".$_GESTOR['linguagem-codigo']."'",
+			'extra' => "WHERE ".$modulo['tabela']['id']."='".$id."' AND ".$modulo['tabela']['status']."!='D' AND language='".gestor_idioma_registro()."'",
 		);
 
 		$alteracoes = [];
@@ -341,7 +341,7 @@ function menus_editar(){
 						'campo' => $modulo['tabela']['id'],
 						'id_nome' => $modulo['tabela']['id_numerico'],
 						'id_valor' => $layouts[0][$modulo['tabela']['id_numerico']],
-						'where' => "language='".$_GESTOR['linguagem-codigo']."'",
+						'where' => "language='".gestor_idioma_registro()."'",
 					),
 				));
 
@@ -437,7 +437,7 @@ function menus_editar(){
 			));
 		}
 
-		gestor_redirecionar($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.(isset($id_novo) ? $id_novo : $id));
+		gestor_redirecionar(gestor_idioma_registro_url($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.(isset($id_novo) ? $id_novo : $id)));
 	}
 
 	// ===== Selecionar dados do banco
@@ -449,7 +449,7 @@ function menus_editar(){
 		$modulo['tabela']['nome'],
 		"WHERE ".$modulo['tabela']['id']."='".$id."'"
 		." AND ".$modulo['tabela']['status']."!='D'"
-		." AND language='".$_GESTOR['linguagem-codigo']."'"
+		." AND language='".gestor_idioma_registro()."'"
 	);
 
 	if($_GESTOR['banco-resultado']){
@@ -627,7 +627,7 @@ function menus_clonar(){
 				'nome' => $modulo['tabela']['nome'],
 				'campo' => $modulo['tabela']['id'],
 				'id_nome' => $modulo['tabela']['id_numerico'],
-				'where' => "language='".$_GESTOR['linguagem-codigo']."'",
+				'where' => "language='".gestor_idioma_registro()."'",
 			),
 		));
 
@@ -660,7 +660,7 @@ function menus_clonar(){
 			}
 		}
 
-		$campo_nome = 'language '; $campo_valor = $_GESTOR['linguagem-codigo']; 			$campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
+		$campo_nome = 'language '; $campo_valor = gestor_idioma_registro(); 			$campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
 		$campo_nome = $modulo['tabela']['status']; $campo_valor = 'A'; 					$campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
 		$campo_nome = $modulo['tabela']['versao']; $campo_valor = '1'; 					$campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
 		$campo_nome = $modulo['tabela']['data_criacao']; $campo_valor = 'NOW()'; 		$campos[] = Array($campo_nome,$campo_valor,true);
@@ -672,7 +672,7 @@ function menus_clonar(){
 			$modulo['tabela']['nome']
 		);
 
-		gestor_redirecionar($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.$id_novo);
+		gestor_redirecionar(gestor_idioma_registro_url($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.$id_novo));
 	}
 
 	$retorno_bd = banco_select_editar
@@ -682,7 +682,7 @@ function menus_clonar(){
 		$modulo['tabela']['nome'],
 		"WHERE ".$modulo['tabela']['id']."='".$id."'"
 		." AND ".$modulo['tabela']['status']."!='D'"
-		." AND language='".$_GESTOR['linguagem-codigo']."'"
+		." AND language='".gestor_idioma_registro()."'"
 	);
 
 	if($_GESTOR['banco-resultado']){
@@ -856,7 +856,7 @@ function menus_template_options($selected_id = null, $has_custom_code = false){
 		,
 		'templates',
 		"WHERE status='A'"
-		.' AND language="'.$_GESTOR['linguagem-codigo'].'"'
+		.' AND language="'.gestor_idioma_registro().'"'
 		.' AND target="menus"'
 		." ORDER BY nome ASC"
 	);
@@ -902,7 +902,7 @@ function menus_publisher_options($selected_id = null){
 		,
 		'publisher',
 		"WHERE status='A'"
-		.' AND language="'.$_GESTOR['linguagem-codigo'].'"'
+		.' AND language="'.gestor_idioma_registro().'"'
 		." ORDER BY name ASC"
 	);
 
@@ -932,7 +932,7 @@ function menus_ajax_template_load(){
 		'unico' => true,
 		'tabela' => 'templates',
 		'campos' => Array('nome', 'html', 'css', 'framework_css'),
-		'extra' => "WHERE id='".banco_escape_field($template_id)."' AND target='menus' AND language='".$_GESTOR['linguagem-codigo']."' AND status='A'"
+		'extra' => "WHERE id='".banco_escape_field($template_id)."' AND target='menus' AND language='".gestor_idioma_registro()."' AND status='A'"
 	));
 
 	if(!$template){
@@ -997,7 +997,7 @@ function menus_ajax_pages_search(){
 	$tipo = trim((string)($_REQUEST['params']['tipo'] ?? ($_REQUEST['tipo'] ?? 'pagina')));
 
 	$where = "WHERE p.status='A'"
-		." AND p.language='".$_GESTOR['linguagem-codigo']."'";
+		." AND p.language='".gestor_idioma_registro()."'";
 
 	if($tipo === 'pagina' || $tipo === 'sistema'){
 		$where .= " AND p.tipo='".banco_escape_field($tipo)."'";
@@ -1065,7 +1065,7 @@ function menus_ajax_pages_fetch(){
 		'campos' => Array('p.id', 'p.nome', 'p.caminho'),
 		'extra' =>
 			"WHERE p.status='A'"
-			." AND p.language='".$_GESTOR['linguagem-codigo']."'"
+			." AND p.language='".gestor_idioma_registro()."'"
 			." AND p.id IN (".$ids_in.")",
 	));
 
@@ -1095,8 +1095,8 @@ function menus_ajax_profiles_search(){
 	$q = trim((string)($_REQUEST['params']['q'] ?? ($_REQUEST['q'] ?? '')));
 
 	$where = "WHERE status='A'";
-	if(isset($_GESTOR['linguagem-codigo']) && $_GESTOR['linguagem-codigo']){
-		$where .= " AND language='".banco_escape_field($_GESTOR['linguagem-codigo'])."'";
+	if(gestor_idioma_registro() !== ''){
+		$where .= " AND language='".banco_escape_field(gestor_idioma_registro())."'";
 	}
 
 	if($q !== ''){

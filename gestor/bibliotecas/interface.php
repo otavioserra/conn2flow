@@ -20,7 +20,7 @@ if(!defined('INTERFACE_COLUNA_ACOES')) define('INTERFACE_COLUNA_ACOES', '_gestor
 global $_GESTOR;
 
 $_GESTOR['biblioteca-interface']							=	Array(
-	'versao' => gestor_asset_version('interface', '1.1.8'),
+	'versao' => gestor_asset_version('interface', '1.1.9'),
 );
 
 // ===== Funções formatação
@@ -2912,7 +2912,7 @@ function interface_modulo_variavel_valor($params = false){
 	// Verifica se o campo `language` existe na tabela alvo
 	if(banco_campo_existe('language', $modulo['tabela']['nome'])){
 		// Define filtro de idioma se o campo existir
-		$filtro_idioma = " AND language='".$_GESTOR['linguagem-codigo']."'";
+		$filtro_idioma = " AND language='".banco_escape_field(gestor_idioma_registro())."'";
 	} else {
 		$filtro_idioma = "";
 	}
@@ -3218,7 +3218,7 @@ function interface_verificar_campos($params = false){
 			$tabela['nome'],
 			"WHERE ".$campo."='".banco_escape_field($valor)."'"
 			.(isset($tabela['where']) ? " AND ".$tabela['where'] : "" )
-			.(isset($language) ? " AND language='".$_GESTOR['linguagem-codigo']."'" : "" )
+			.(isset($language) ? " AND language='".banco_escape_field(gestor_idioma_registro())."'" : "" )
 			." AND ".$tabela['status']."!='D'"
 			.($_GESTOR['opcao'] == 'editar' ? ' AND '.$tabela['id']."!='".$_GESTOR['modulo-registro-id']."'" : '')
 		);
@@ -3515,7 +3515,7 @@ function interface_ajax_backup_campo($params = false){
 				// Verifica se o campo `language` existe na tabela alvo
 				if(banco_campo_existe('language', $modulo['tabela']['nome'])){
 					// Define filtro de idioma se o campo existir
-					$filtro_idioma = " AND language='".$_GESTOR['linguagem-codigo']."'";
+					$filtro_idioma = " AND language='".banco_escape_field(gestor_idioma_registro())."'";
 				} else {
 					$filtro_idioma = "";
 				}
@@ -3997,6 +3997,41 @@ function interface_adicionar_iniciar($params = false){
 	}
 }
 
+/**
+ * Aviso UI 3.0 do idioma do registro em editar/clonar (REQ-348).
+ *
+ * Só aparece quando `record_lang` aponta para um idioma diferente do painel, para o operador saber
+ * em que idioma o registro será salvo. Textos em `variables.json` (módulo `interface`).
+ *
+ * @return string HTML do aviso ou string vazia.
+ */
+function interface_idioma_registro_aviso(){
+	global $_GESTOR;
+
+	$opcao = $_GESTOR['opcao'] ?? '';
+	if($opcao !== 'editar' && $opcao !== 'clonar') return '';
+
+	$idioma = gestor_idioma_registro();
+	if($idioma === (string)($_GESTOR['linguagem-codigo'] ?? '')) return '';
+
+	$nome = gestor_variaveis(Array('modulo' => 'interface', 'id' => 'record-language-name-'.$idioma));
+	$rotulo = (is_string($nome) && $nome !== '' ? $nome.' ('.$idioma.')' : $idioma);
+	$titulo = gestor_variaveis(Array('modulo' => 'interface', 'id' => ($opcao === 'clonar' ? 'record-language-cloning' : 'record-language-editing')));
+	$titulo = modelo_var_troca_tudo((string)$titulo, '#idioma#', $rotulo);
+	$dica = (string)gestor_variaveis(Array('modulo' => 'interface', 'id' => 'record-language-hint'));
+
+	$titulo = htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8');
+	$dica = htmlspecialchars($dica, ENT_QUOTES, 'UTF-8');
+	$codigo = htmlspecialchars($idioma, ENT_QUOTES, 'UTF-8');
+
+	if(interface_componente_variante('x') === 'x'){
+		return '<div class="ui info message" data-record-lang="'.$codigo.'"><div class="header">'.$titulo.'</div><p>'.$dica.'</p></div>';
+	}
+
+	return '<div class="c2fc-alerta c2fc-alerta-info" role="status" data-record-lang="'.$codigo.'">'
+		.'<div class="content"><p class="header">'.$titulo.'</p><p>'.$dica.'</p></div></div>';
+}
+
 function interface_clonar_iniciar($params = false){
 	global $_GESTOR;
 	
@@ -4055,7 +4090,7 @@ function interface_adicionar_finalizar($params = false){
 	
 	$pagina = modelo_var_troca($pagina,"#form-id#",$_GESTOR['modulo']);
 	$pagina = modelo_var_troca($pagina,"#form-name#",$_GESTOR['modulo']);
-	$pagina = modelo_var_troca($pagina,"#form-action#",$_GESTOR['url-raiz'].$_GESTOR['caminho-total']);
+	$pagina = modelo_var_troca($pagina,"#form-action#",gestor_idioma_registro_url($_GESTOR['url-raiz'].$_GESTOR['caminho-total']));
 	$pagina = modelo_var_troca($pagina,"#form-button-title#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-button-title')));
 
 	$form_opcao = 'adicionar';
@@ -4089,7 +4124,7 @@ function interface_adicionar_finalizar($params = false){
 		$cel_nome = 'botoes-rodape'; $pagina = modelo_tag_del($pagina,'<!-- '.$cel_nome.' < -->','<!-- '.$cel_nome.' > -->','');
 	}
 	
-	$pagina = modelo_var_troca($pagina,"#form-page#",$_GESTOR['pagina']);
+	$pagina = modelo_var_troca($pagina,"#form-page#",interface_idioma_registro_aviso().$_GESTOR['pagina']);
 	
 	// ===== Alterar linguagem das variáveis dos formulários
 	
@@ -4184,7 +4219,7 @@ function interface_adicionar_incomum_finalizar($params = false){
 	
 	$pagina = modelo_var_troca($pagina,"#form-id#",$_GESTOR['modulo']);
 	$pagina = modelo_var_troca($pagina,"#form-name#",$_GESTOR['modulo']);
-	$pagina = modelo_var_troca($pagina,"#form-action#",$_GESTOR['url-raiz'].$_GESTOR['caminho-total']);
+	$pagina = modelo_var_troca($pagina,"#form-action#",gestor_idioma_registro_url($_GESTOR['url-raiz'].$_GESTOR['caminho-total']));
 	$pagina = modelo_var_troca($pagina,"#form-opcao#",$_GESTOR['opcao']);
 	$pagina = modelo_var_troca($pagina,"#form-button-title#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-button-title')));
 	$pagina = modelo_var_troca($pagina,"#form-button-value#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-button-value')));
@@ -4338,7 +4373,7 @@ function interface_editar_incomum_finalizar($params = false){
 	
 	$pagina = modelo_var_troca($pagina,"#form-id#",$_GESTOR['modulo']);
 	$pagina = modelo_var_troca($pagina,"#form-name#",$_GESTOR['modulo']);
-	$pagina = modelo_var_troca($pagina,"#form-action#",$_GESTOR['url-raiz'].$_GESTOR['caminho-total']);
+	$pagina = modelo_var_troca($pagina,"#form-action#",gestor_idioma_registro_url($_GESTOR['url-raiz'].$_GESTOR['caminho-total']));
 	$pagina = modelo_var_troca($pagina,"#form-registro-id#",$_GESTOR['modulo-registro-id']);
 	$pagina = modelo_var_troca($pagina,"#form-button-title#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-button-title')));
 	$pagina = modelo_var_troca($pagina,"#form-button-value#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-button-value')));
@@ -4359,7 +4394,7 @@ function interface_editar_incomum_finalizar($params = false){
 		$cel_nome = 'botoes'; $pagina = modelo_tag_in($pagina,'<!-- '.$cel_nome.' < -->','<!-- '.$cel_nome.' > -->','');
 	}
 	
-	$pagina = modelo_var_troca($pagina,"#form-page#",$_GESTOR['pagina']);
+	$pagina = modelo_var_troca($pagina,"#form-page#",interface_idioma_registro_aviso().$_GESTOR['pagina']);
 	
 	// ===== Alterar meta dados caso houver
 	
@@ -4545,7 +4580,7 @@ function interface_editar_finalizar($params = false){
 	
 	$pagina = modelo_var_troca($pagina,"#form-id#",$_GESTOR['modulo']);
 	$pagina = modelo_var_troca($pagina,"#form-name#",$_GESTOR['modulo']);
-	$pagina = modelo_var_troca($pagina,"#form-action#",$_GESTOR['url-raiz'].$_GESTOR['caminho-total']);
+	$pagina = modelo_var_troca($pagina,"#form-action#",gestor_idioma_registro_url($_GESTOR['url-raiz'].$_GESTOR['caminho-total']));
 	$pagina = modelo_var_troca($pagina,"#form-registro-id#",$_GESTOR['modulo-registro-id']);
 	$pagina = modelo_var_troca($pagina,"#form-button-title#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-button-title')));
 	$pagina = modelo_var_troca($pagina,"#form-button-value#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-button-value')));
@@ -4577,7 +4612,7 @@ function interface_editar_finalizar($params = false){
 		$cel_nome = 'botoes-rodape'; $pagina = modelo_tag_del($pagina,'<!-- '.$cel_nome.' < -->','<!-- '.$cel_nome.' > -->','');
 	}
 	
-	$pagina = modelo_var_troca($pagina,"#form-page#",$_GESTOR['pagina']);
+	$pagina = modelo_var_troca($pagina,"#form-page#",interface_idioma_registro_aviso().$_GESTOR['pagina']);
 	
 	// ===== Alterar meta dados caso houver
 	
@@ -4873,7 +4908,7 @@ function interface_config_finalizar($params = false){
 	
 	$pagina = modelo_var_troca($pagina,"#form-id#",$_GESTOR['modulo']);
 	$pagina = modelo_var_troca($pagina,"#form-name#",$_GESTOR['modulo']);
-	$pagina = modelo_var_troca($pagina,"#form-action#",$_GESTOR['url-raiz'].$_GESTOR['caminho-total']);
+	$pagina = modelo_var_troca($pagina,"#form-action#",gestor_idioma_registro_url($_GESTOR['url-raiz'].$_GESTOR['caminho-total']));
 	$pagina = modelo_var_troca($pagina,"#form-button-title#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-button-title')));
 	$pagina = modelo_var_troca($pagina,"#form-button-value#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-button-value')));
 	
@@ -5018,7 +5053,7 @@ function interface_alteracoes_finalizar($params = false){
 	
 	$pagina = modelo_var_troca($pagina,"#form-id#",$_GESTOR['modulo']);
 	$pagina = modelo_var_troca($pagina,"#form-name#",$_GESTOR['modulo']);
-	$pagina = modelo_var_troca($pagina,"#form-action#",$_GESTOR['url-raiz'].$_GESTOR['caminho-total']);
+	$pagina = modelo_var_troca($pagina,"#form-action#",gestor_idioma_registro_url($_GESTOR['url-raiz'].$_GESTOR['caminho-total']));
 	$pagina = modelo_var_troca($pagina,"#form-registro-id#",$_GESTOR['modulo-registro-id']);
 	$pagina = modelo_var_troca($pagina,"#form-button-title#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-button-title')));
 	$pagina = modelo_var_troca($pagina,"#form-button-value#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-button-value')));

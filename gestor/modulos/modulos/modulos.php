@@ -644,7 +644,7 @@ function modulos_editar(){
 					'campo' => $modulo['tabela']['id'],
 					'id_nome' => $modulo['tabela']['id_numerico'],
 					'id_valor' => interface_modulo_variavel_valor(Array('variavel' => $modulo['tabela']['id_numerico'])),
-					'where' => "language='".$_GESTOR['linguagem-codigo']."'",
+					'where' => "language='".gestor_idioma_registro()."'",
 				),
 			));
 			
@@ -716,7 +716,7 @@ function modulos_editar(){
 		
 		// ===== Reler URL.
 		
-		gestor_redirecionar($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.(isset($id_novo) ? $id_novo : $id));
+		gestor_redirecionar(gestor_idioma_registro_url($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.(isset($id_novo) ? $id_novo : $id)));
 	}
 	
 	// ===== Inclusão Módulo JS
@@ -832,7 +832,7 @@ function modulos_editar(){
 						'campo' => 'nome',
 						'id_numerico' => 'id',
 						'id_selecionado' => $modulo_grupo_id,
-						'where' => 'language="'.$_GESTOR['linguagem-codigo'].'"',
+						'where' => 'language="'.gestor_idioma_registro().'"',
 					),
 				),
 				Array(

@@ -1,5 +1,18 @@
 # Validation Checklist
 
+## BATCH-358 — REQ-348
+
+- [x] `gestor_idioma_registro()` só aceita idioma de `$_GESTOR['languages']`; `$_GESTOR['linguagem-codigo']` preservado no idioma do painel.
+- [x] Listagem: Editar/Clonar de outro idioma em `?id=…&record_lang=<lang>`, sem prefixo `/<lang>/`; asset `interface` 1.1.9.
+- [x] `interface.php` e 21 módulos carregam, validam, gravam e redirecionam no idioma do registro; aviso UI 3.0 via `variables.json`.
+- [x] PHPUnit Linux LF: 2.398 testes, 31.944 asserções, zero falhas (7 pulados). Vitest 795/795.
+- [x] `manager:update-all --target=conn2flow-site-local --transport=ssh` EXIT 0 (Categoria C, com CSS).
+- [x] Chromium 1280/390 px: `/admin-paginas/` e `/publisher-pages/` — painel pt-br, aviso `en`, salvar volta com `record_lang=en`, 0 erros de console, 0 HTTP ≥ 400, 0 rolagem horizontal.
+- [x] Nenhuma conexão com produção, push ou release.
+- [ ] Revisão do Macro-Arquiteto e homologação humana.
+
+[Relatório](../implementation/BATCH-358.md) · [Chromium](evidence-req348/admin-paginas-results.json)
+
 ## BATCH-357 — REQ-347
 
 - [x] Fontes do `4075ffcd` na main; conflito só de versão (`interface` 1.1.8); derivados regenerados pelo pipeline.

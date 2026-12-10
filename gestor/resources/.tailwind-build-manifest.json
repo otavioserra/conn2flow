@@ -2753,7 +2753,7 @@
             "built_at": "2026-12-10T17:59:39+00:00"
         },
         "module|admin-paginas|en|pages|admin-paginas-adicionar": {
-            "fingerprint": "b63ef9826ce20f551c64552e3b98e2c7c212018b79f71e747c733c3b5c635733",
+            "fingerprint": "c2737d5dd2e35c66de425620994e0f50bbb626395a70fd394d967665acb59f74",
             "output_hash": "d6e3d339d0813342ee6094161e72defd78e0d95cba3c010cc494546e49c7db58",
             "output": "modulos/admin-paginas/resources/en/pages/admin-paginas-adicionar/admin-paginas-adicionar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -2786,10 +2786,10 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:39+00:00"
+            "built_at": "2026-12-10T18:56:36+00:00"
         },
         "module|admin-paginas|en|pages|admin-paginas-clonar": {
-            "fingerprint": "96eb1008f8f128a4897cf0a72009b694f855de173f30b688cc296103df0b7856",
+            "fingerprint": "8794b3baf0f6c26ad13874063b1887a0ae05d48a624e6613549aa95b83f8a11d",
             "output_hash": "d6e3d339d0813342ee6094161e72defd78e0d95cba3c010cc494546e49c7db58",
             "output": "modulos/admin-paginas/resources/en/pages/admin-paginas-clonar/admin-paginas-clonar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -2821,10 +2821,10 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:39+00:00"
+            "built_at": "2026-12-10T18:56:37+00:00"
         },
         "module|admin-paginas|en|pages|admin-paginas-editar": {
-            "fingerprint": "61b17af5a0f67d2c40e5c03444e1ea21deeece5003295f72ba6879cf825e835b",
+            "fingerprint": "96a6dc6817d80ccd0e6c60d3f02313f8fb06363b8c979673084a4a81eac89ff8",
             "output_hash": "bcb96b189b8eb86bcefb69a46e9049a3e5ab1fb5fdda67c8e1286fff3043636b",
             "output": "modulos/admin-paginas/resources/en/pages/admin-paginas-editar/admin-paginas-editar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -2856,7 +2856,7 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:40+00:00"
+            "built_at": "2026-12-10T18:56:37+00:00"
         },
         "module|admin-paginas|pt-br|components|layout-profile-mapping-tailwind": {
             "fingerprint": "9d58b1e569d8ffa6e63e5d425621eb412423b4f3c75606d4ee4cf6a44b6ddf65",
@@ -2925,7 +2925,7 @@
             "built_at": "2026-12-10T17:59:40+00:00"
         },
         "module|admin-paginas|pt-br|pages|admin-paginas-adicionar": {
-            "fingerprint": "6bd5827cab838a77fb1e488a8dcf357a092740e65ab0070a0f1a5fd9ad8d468f",
+            "fingerprint": "17ef954adcfb186c4c97f3de59122ecd8ef56943b4fb24fe8d6aebf3654ffdd5",
             "output_hash": "973e9c9214175a244670f4ff5ae135e5ed67385e4e7cf18a04a5eae69213db1a",
             "output": "modulos/admin-paginas/resources/pt-br/pages/admin-paginas-adicionar/admin-paginas-adicionar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -2958,10 +2958,10 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:40+00:00"
+            "built_at": "2026-12-10T18:56:37+00:00"
         },
         "module|admin-paginas|pt-br|pages|admin-paginas-clonar": {
-            "fingerprint": "6f47295e20501d7c2cf9203f7372b782b1e95c7ce9be87a58814c32dd6b42f1c",
+            "fingerprint": "70d27e14c13a03846cadff3427f13afc5ba7996b66b7954f23761bde8a7106e1",
             "output_hash": "973e9c9214175a244670f4ff5ae135e5ed67385e4e7cf18a04a5eae69213db1a",
             "output": "modulos/admin-paginas/resources/pt-br/pages/admin-paginas-clonar/admin-paginas-clonar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -2993,10 +2993,10 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:40+00:00"
+            "built_at": "2026-12-10T18:56:37+00:00"
         },
         "module|admin-paginas|pt-br|pages|admin-paginas-editar": {
-            "fingerprint": "155fa072c1d70e67e53ad6eac4249ac55c83fa2bcfe36f5869bfecb3ea679fb3",
+            "fingerprint": "b0e34ee0feac100100addbdf9b3e3289d54396e3a63e3d15f4c27aa173b3afba",
             "output_hash": "70ca8fe50b9b200b4e9345cca6eff4cb8a71ea630a89b9dabce5371b52ca9447",
             "output": "modulos/admin-paginas/resources/pt-br/pages/admin-paginas-editar/admin-paginas-editar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -3028,7 +3028,7 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:41+00:00"
+            "built_at": "2026-12-10T18:56:38+00:00"
         },
         "module|admin-plugins|en|pages|admin-plugins": {
             "fingerprint": "3198ae00229a8380e18fc949f52df854ec2822138ee4e38d14ae5f3830ac8ded",
@@ -6407,7 +6407,7 @@
             "built_at": "2026-12-01T15:20:05+00:00"
         },
         "module|modulos|en|pages|modulos-variaveis": {
-            "fingerprint": "98438d7d6825a60b8ef9030d08275b8a5f8984a71162b58c083888db2d3fc0c0",
+            "fingerprint": "7cb59c08f218f922c31ee0ec41bb6814438c867df7953b2508c236d48f44b522",
             "output_hash": "66d36edbcd676d4b09a6d5d9188777a0f03ccd2b48bce33e54a8659c1c756897",
             "output": "modulos/modulos/resources/en/pages/modulos-variaveis/modulos-variaveis.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -6428,7 +6428,7 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:47+00:00"
+            "built_at": "2026-12-10T18:56:38+00:00"
         },
         "module|modulos|pt-br|pages|modulos": {
             "fingerprint": "6f92056570786dc6f9cc7f45a792c0e8da47bd4e7ddc1fee95d28fda73433af3",
@@ -6493,7 +6493,7 @@
             "built_at": "2026-12-01T15:20:07+00:00"
         },
         "module|modulos|pt-br|pages|modulos-variaveis": {
-            "fingerprint": "565ba3e032e0da6eb36631f10b8b3c2c64c8eb5778f03343e9fc4ee4995f2598",
+            "fingerprint": "e17704e052656b1bb899104dd573a07e253323743bfad1db6ecc7d53917b694b",
             "output_hash": "a2e6383d8af0dff2be081bf817dc75cf39e238af4fa961dac0d5618cb670a16d",
             "output": "modulos/modulos/resources/pt-br/pages/modulos-variaveis/modulos-variaveis.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -6514,7 +6514,7 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:47+00:00"
+            "built_at": "2026-12-10T18:56:38+00:00"
         },
         "module|pages-index|en|pages|pages-index": {
             "fingerprint": "2315419415ca578e6c0c23a4ab69515194d1045a53209b1b7784f153911bd88f",
@@ -6538,7 +6538,7 @@
             "built_at": "2026-12-10T17:59:47+00:00"
         },
         "module|pages-index|en|pages|pages-index-adicionar": {
-            "fingerprint": "4c1b0599ab5dbe8fe3e0d2065a6aea44508690afaa6c35d53d6e88f477893c01",
+            "fingerprint": "b3c56e0566cfd90721f4be9d388f9cf293ff761d3932d1287559aed98fe2bdbc",
             "output_hash": "b678c392687e86f4eedea03ea34ee438a296641174b46f9f811973e55e110f7d",
             "output": "modulos/pages-index/resources/en/pages/pages-index-adicionar/pages-index-adicionar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -6569,10 +6569,10 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:47+00:00"
+            "built_at": "2026-12-10T18:56:38+00:00"
         },
         "module|pages-index|en|pages|pages-index-clonar": {
-            "fingerprint": "1780c19c0525262d01ff473c97f298662e8d75e41e884f36fa041e287578c907",
+            "fingerprint": "007f6a85e6c4b2063fff68d6eff1e4ecfd9b2cde94afb11aa62a27e98360775f",
             "output_hash": "b678c392687e86f4eedea03ea34ee438a296641174b46f9f811973e55e110f7d",
             "output": "modulos/pages-index/resources/en/pages/pages-index-clonar/pages-index-clonar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -6602,10 +6602,10 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:48+00:00"
+            "built_at": "2026-12-10T18:56:39+00:00"
         },
         "module|pages-index|en|pages|pages-index-editar": {
-            "fingerprint": "6093743c746da8035497ae2c9499c4eeefd5a1ad7827462b61e05a7c86734a03",
+            "fingerprint": "653851f93d1200f63e77681a90f67a7a4555cb112ba335e2a09375d81b2a8488",
             "output_hash": "b678c392687e86f4eedea03ea34ee438a296641174b46f9f811973e55e110f7d",
             "output": "modulos/pages-index/resources/en/pages/pages-index-editar/pages-index-editar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -6635,7 +6635,7 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:48+00:00"
+            "built_at": "2026-12-10T18:56:39+00:00"
         },
         "module|pages-index|en|pages|pages-index-search": {
             "fingerprint": "6072ae576578bf16ec6846c06a1f328090bb942c7524ebb05fc3172b49574530",
@@ -6739,7 +6739,7 @@
             "built_at": "2026-12-10T17:59:48+00:00"
         },
         "module|pages-index|pt-br|pages|pages-index-adicionar": {
-            "fingerprint": "5475c35914e2175c44f14940d605d1c8f931c01755bed4466ee67ac872fa789d",
+            "fingerprint": "13cb92f1b81c43878c130681780d8395cd28183728a94f925511c924ac97ee31",
             "output_hash": "be9235402786b220ee47f67eb386a443dbc661a23bb0e0e8be4fdac9effcc900",
             "output": "modulos/pages-index/resources/pt-br/pages/pages-index-adicionar/pages-index-adicionar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -6770,10 +6770,10 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:48+00:00"
+            "built_at": "2026-12-10T18:56:39+00:00"
         },
         "module|pages-index|pt-br|pages|pages-index-clonar": {
-            "fingerprint": "657fb3878c8a922a6a6f1023a1289858c308fafd115eba26205f696902082a7c",
+            "fingerprint": "fc593dfb9e7dff632e667bb219a3b19084588d4a86e4cd59d5518980aac9b56c",
             "output_hash": "be9235402786b220ee47f67eb386a443dbc661a23bb0e0e8be4fdac9effcc900",
             "output": "modulos/pages-index/resources/pt-br/pages/pages-index-clonar/pages-index-clonar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -6803,10 +6803,10 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:49+00:00"
+            "built_at": "2026-12-10T18:56:39+00:00"
         },
         "module|pages-index|pt-br|pages|pages-index-editar": {
-            "fingerprint": "cf15f3d03008af3f13c6a459ddfa3773077c72be6b01abea16d1b88d0e97a4e4",
+            "fingerprint": "290c4151ac3be085e5c564f95ae2a3725d48f962793feb73696faec42c5aab8e",
             "output_hash": "be9235402786b220ee47f67eb386a443dbc661a23bb0e0e8be4fdac9effcc900",
             "output": "modulos/pages-index/resources/pt-br/pages/pages-index-editar/pages-index-editar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -6836,7 +6836,7 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:49+00:00"
+            "built_at": "2026-12-10T18:56:40+00:00"
         },
         "module|pages-index|pt-br|pages|pages-index-search": {
             "fingerprint": "f177a32beeccd41e1674495754ef65a71a65b623a41979eeb62d436f65ce2709",
@@ -7691,7 +7691,7 @@
             "built_at": "2026-12-04T14:57:23+00:00"
         },
         "module|publisher-highlights|en|pages|publisher-highlights": {
-            "fingerprint": "2c40959de8b322c01e32ee821d5aa0cdde21c25ddd756ac45f2048ff30eee24a",
+            "fingerprint": "1a680dc11058ea627b863337fd95d337cf3e4ea67b5027593010f911b6b5268c",
             "output_hash": "2bb8b2fdd30c1de2a2cb547da2d53e671c278516a1c11206f6dd0e2cdf7bc145",
             "output": "modulos/publisher-highlights/resources/en/pages/publisher-highlights/publisher-highlights.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -7710,10 +7710,10 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:49+00:00"
+            "built_at": "2026-12-10T18:56:40+00:00"
         },
         "module|publisher-highlights|en|pages|publisher-highlights-adicionar": {
-            "fingerprint": "0c753717abeb8ce50aae58208d40a510a96c610c0fb766f9d9fbe10101a99ac9",
+            "fingerprint": "cb6d7607983c9c90a8a5500d163c2b32aa42a0dd69d7e2e73ed909ad1ab59929",
             "output_hash": "3bcd73b02f1a585f9213e1568e3d51759e9f0caa3bd3777b63be2b19d7167cf2",
             "output": "modulos/publisher-highlights/resources/en/pages/publisher-highlights-adicionar/publisher-highlights-adicionar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -7745,10 +7745,10 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:50+00:00"
+            "built_at": "2026-12-10T18:56:40+00:00"
         },
         "module|publisher-highlights|en|pages|publisher-highlights-clonar": {
-            "fingerprint": "212bf0d0e2ebcc5294bcc68a26e97b1cdd2b6b0fa86824a0e0131c0da1c240f7",
+            "fingerprint": "6ac494f4cd8e49ae7200c150a994241245a7c5378668cd6054eb16aeac08f553",
             "output_hash": "9d113a525ca467bfd2940f52826007172e8ba3326a47bff0ad892a5302fbe778",
             "output": "modulos/publisher-highlights/resources/en/pages/publisher-highlights-clonar/publisher-highlights-clonar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -7780,10 +7780,10 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:50+00:00"
+            "built_at": "2026-12-10T18:56:40+00:00"
         },
         "module|publisher-highlights|en|pages|publisher-highlights-editar": {
-            "fingerprint": "e283fcf978b4f172487b1df6803c16f8d0696afcc266ccd8cdf482cf61c72f7b",
+            "fingerprint": "d1f2af1e9de689a8ca2577b58cc5ac2827fa1cc562820e7a18058d777a9feee3",
             "output_hash": "1cc806ee634f0c3596fe4d10e58e4254a751a1b7504157196f24fc9c50a2c8e2",
             "output": "modulos/publisher-highlights/resources/en/pages/publisher-highlights-editar/publisher-highlights-editar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -7814,7 +7814,7 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:50+00:00"
+            "built_at": "2026-12-10T18:56:41+00:00"
         },
         "module|publisher-highlights|en|templates|publisher-highlights-artigos-editorial": {
             "fingerprint": "dd2c46d6d0054365ec5a9e16ca9bd586b45daf1b2ba2334425940ab5901fd448",
@@ -7883,7 +7883,7 @@
             "built_at": "2026-10-20T15:11:35+00:00"
         },
         "module|publisher-highlights|pt-br|pages|publisher-highlights": {
-            "fingerprint": "349a8ef602241ba396ddf7f03c312a660090b67584270880467acdad0eda5a82",
+            "fingerprint": "1fd9407910142055bbd43a65703a74fdb8bc24334d614e63f6317cef4596f6c6",
             "output_hash": "05a7eeda7dbd68922bd560d30a5d8a121a43cf7005e6b3a74d86bc50204c812b",
             "output": "modulos/publisher-highlights/resources/pt-br/pages/publisher-highlights/publisher-highlights.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -7902,10 +7902,10 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:50+00:00"
+            "built_at": "2026-12-10T18:56:41+00:00"
         },
         "module|publisher-highlights|pt-br|pages|publisher-highlights-adicionar": {
-            "fingerprint": "9a9dcb28f63c6ad72b975f89fefa15359fae7932559d1c8696efa0441e6c0af1",
+            "fingerprint": "d60407e948665c34d5b86969bb5690181002be25e2bc800c30036ec1c366034a",
             "output_hash": "1100efed913037ec5a1d5f4bf2a4ea1b500eba3344243cc28516bb4bb160b666",
             "output": "modulos/publisher-highlights/resources/pt-br/pages/publisher-highlights-adicionar/publisher-highlights-adicionar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -7937,10 +7937,10 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:51+00:00"
+            "built_at": "2026-12-10T18:56:41+00:00"
         },
         "module|publisher-highlights|pt-br|pages|publisher-highlights-clonar": {
-            "fingerprint": "dc6350224fa843743a76885f04a625aa70d5279965679cd4d0f1dbdff854150d",
+            "fingerprint": "4f8deb7b9b79c677df006e2038e348886dc92e05dbc438a99a528e677edad493",
             "output_hash": "5d5c8dcfc3ff98dbdf6c17a0908cc849ee9408575963cc28a6084689aa43948c",
             "output": "modulos/publisher-highlights/resources/pt-br/pages/publisher-highlights-clonar/publisher-highlights-clonar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -7972,10 +7972,10 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:51+00:00"
+            "built_at": "2026-12-10T18:56:41+00:00"
         },
         "module|publisher-highlights|pt-br|pages|publisher-highlights-editar": {
-            "fingerprint": "2fe48e2429aaed9bdb30fcfc2ab6a20e55c3d59e92bc094ab5102b047799f48e",
+            "fingerprint": "7880864a40c00a08b0d36ea0a091d9a320b67a4f37ddd8741e2df40f98634211",
             "output_hash": "17754856b0f367da7ec7569f46dffeb94a51b11287d3469f83a0a2706953de4b",
             "output": "modulos/publisher-highlights/resources/pt-br/pages/publisher-highlights-editar/publisher-highlights-editar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -8006,7 +8006,7 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:51+00:00"
+            "built_at": "2026-12-10T18:56:42+00:00"
         },
         "module|publisher-highlights|pt-br|templates|publisher-highlights-artigos-editorial": {
             "fingerprint": "362cdecfcdafe82d8373dc770d7f6b1a9ac42eb92e66ca57b907b51a0c8082d7",
@@ -8096,7 +8096,7 @@
             "built_at": "2026-12-10T17:59:51+00:00"
         },
         "module|publisher-index|en|pages|publisher-index-adicionar": {
-            "fingerprint": "8333db967a66899c5e764cd650cd059ddd293c5d918eff9c52ad89402e6ec655",
+            "fingerprint": "2e54ac6ce7cf7be73d3e988c8fab4bb84ab707754b1b08cb39c43feff459f6cd",
             "output_hash": "6f8a719592ed0019210473e6ac4bb69cfb2d2a055aa9e64b66ded7547097dd1c",
             "output": "modulos/publisher-index/resources/en/pages/publisher-index-adicionar/publisher-index-adicionar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -8127,10 +8127,10 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:52+00:00"
+            "built_at": "2026-12-10T18:56:42+00:00"
         },
         "module|publisher-index|en|pages|publisher-index-clonar": {
-            "fingerprint": "7f870b9f9c78f146f461d8fa8e968b7dedf09033b452272eb61e4f18ee10fd13",
+            "fingerprint": "13d46f88ba1b18cfc36f299626639fb4e1be0e4b7a8ba9117d850b39646ace57",
             "output_hash": "6f8a719592ed0019210473e6ac4bb69cfb2d2a055aa9e64b66ded7547097dd1c",
             "output": "modulos/publisher-index/resources/en/pages/publisher-index-clonar/publisher-index-clonar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -8160,10 +8160,10 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:52+00:00"
+            "built_at": "2026-12-10T18:56:42+00:00"
         },
         "module|publisher-index|en|pages|publisher-index-editar": {
-            "fingerprint": "b10680645ce3753108507df62dbce3c1e9939884104ee74e79c9150d2ae10719",
+            "fingerprint": "6db7c0e3a3e28d57429ac3623c7a6bf660ee86adc22ed64091a6a71c047fb4d3",
             "output_hash": "6f8a719592ed0019210473e6ac4bb69cfb2d2a055aa9e64b66ded7547097dd1c",
             "output": "modulos/publisher-index/resources/en/pages/publisher-index-editar/publisher-index-editar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -8193,7 +8193,7 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:52+00:00"
+            "built_at": "2026-12-10T18:56:42+00:00"
         },
         "module|publisher-index|en|templates|publisher-index-agenda": {
             "fingerprint": "065aee4b65a8d58e3aecb501440f659d6581feaf30b4ae5423f5dd3255f0f25c",
@@ -8283,7 +8283,7 @@
             "built_at": "2026-12-10T17:59:52+00:00"
         },
         "module|publisher-index|pt-br|pages|publisher-index-adicionar": {
-            "fingerprint": "cbeb3ce5b127d51a9c25feeac136bd099ab4a7ba27fbf378e1bf8158320d1c72",
+            "fingerprint": "5dd2fe7e03f5e88b0b30df648d0980a191db92a022e204916f279b5d65a5be07",
             "output_hash": "8a46bf9ccf40b27aebd3ca329d655db280f34123d94346d664a016cad4255123",
             "output": "modulos/publisher-index/resources/pt-br/pages/publisher-index-adicionar/publisher-index-adicionar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -8314,10 +8314,10 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:53+00:00"
+            "built_at": "2026-12-10T18:56:43+00:00"
         },
         "module|publisher-index|pt-br|pages|publisher-index-clonar": {
-            "fingerprint": "3d928847d3c33627ff6599dfe8ffe91e970c0b862a5a43257745b7bba293d42e",
+            "fingerprint": "5ff011f978f3977abc7bb1a487d8b1f0ab6b7af42155e4054aff336efcf48078",
             "output_hash": "8a46bf9ccf40b27aebd3ca329d655db280f34123d94346d664a016cad4255123",
             "output": "modulos/publisher-index/resources/pt-br/pages/publisher-index-clonar/publisher-index-clonar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -8347,10 +8347,10 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:53+00:00"
+            "built_at": "2026-12-10T18:56:43+00:00"
         },
         "module|publisher-index|pt-br|pages|publisher-index-editar": {
-            "fingerprint": "93f0e53e058ae977d9e112522dd6c20c2dd565247e231d3b0dd27e4b9055231b",
+            "fingerprint": "c8e57b9ac88dceb56d2800b5da8f1d558981fe7dc3cd2528083521e00cad419c",
             "output_hash": "8a46bf9ccf40b27aebd3ca329d655db280f34123d94346d664a016cad4255123",
             "output": "modulos/publisher-index/resources/pt-br/pages/publisher-index-editar/publisher-index-editar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -8380,7 +8380,7 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:53+00:00"
+            "built_at": "2026-12-10T18:56:43+00:00"
         },
         "module|publisher-index|pt-br|templates|publisher-index-agenda": {
             "fingerprint": "87ecdca7585c220bb81aedcc358ea1a1b7ddcdabc71af61600a96a3567cfe3f3",
@@ -8529,7 +8529,7 @@
             "built_at": "2026-12-10T17:59:53+00:00"
         },
         "module|publisher-pages|en|pages|publisher-pages-adicionar": {
-            "fingerprint": "13af316e1749b679cd04d440019d9a93c9cf87f3b778e62587e65f3708815f41",
+            "fingerprint": "456042ac77ea9b4db1959b913b68e219b60fbc1057bc0fc2ca2a234bc781dbea",
             "output_hash": "5f118bb434d73aa5dc7a7bf3f9c83722cbf884913ffa69cd54b192bd8f6e44ac",
             "output": "modulos/publisher-pages/resources/en/pages/publisher-pages-adicionar/publisher-pages-adicionar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -8564,10 +8564,10 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:54+00:00"
+            "built_at": "2026-12-10T18:56:43+00:00"
         },
         "module|publisher-pages|en|pages|publisher-pages-clonar": {
-            "fingerprint": "7bf4b0de1d1a27f1ad3d1df1d830c11548b21411ac2771b437ed631c38a67e5a",
+            "fingerprint": "1bde3e9d7f1e7ee7851132b64623868a83d2f8066951dc54593662f82de9a6af",
             "output_hash": "5f118bb434d73aa5dc7a7bf3f9c83722cbf884913ffa69cd54b192bd8f6e44ac",
             "output": "modulos/publisher-pages/resources/en/pages/publisher-pages-clonar/publisher-pages-clonar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -8601,10 +8601,10 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:54+00:00"
+            "built_at": "2026-12-10T18:56:44+00:00"
         },
         "module|publisher-pages|en|pages|publisher-pages-editar": {
-            "fingerprint": "4d22cde95316f2854ea968b81d1861098996414847f8a00aaa05ce237f83d47d",
+            "fingerprint": "363a2389e5a6a76ac61102dd367facbb786a6a9df9d003ce59b0b96e416a70dd",
             "output_hash": "3823c6891de4f82e2e1c8d8897e08573003b7974aa239e4071efcd74ff9e15ad",
             "output": "modulos/publisher-pages/resources/en/pages/publisher-pages-editar/publisher-pages-editar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -8638,7 +8638,7 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:54+00:00"
+            "built_at": "2026-12-10T18:56:44+00:00"
         },
         "module|publisher-pages|pt-br|components|layout-profile-mapping-tailwind": {
             "fingerprint": "a768bc8034dc220da0f0c99271985821468b8816c293b32da46109ac2b129d6e",
@@ -8721,7 +8721,7 @@
             "built_at": "2026-12-10T17:59:54+00:00"
         },
         "module|publisher-pages|pt-br|pages|publisher-pages-adicionar": {
-            "fingerprint": "3c8067f90848b809a19f7e0d5a51bed01ac83a21581d147b4297970ba659326c",
+            "fingerprint": "73d56ce02432794a1c92df9444f0eed2809442c5acb180acea7976d51508115e",
             "output_hash": "0ef99ba1669c678906200aca7a1ea4002fbaa929e0045bfc9627db29ff7b1fbb",
             "output": "modulos/publisher-pages/resources/pt-br/pages/publisher-pages-adicionar/publisher-pages-adicionar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -8756,10 +8756,10 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:55+00:00"
+            "built_at": "2026-12-10T18:56:44+00:00"
         },
         "module|publisher-pages|pt-br|pages|publisher-pages-clonar": {
-            "fingerprint": "f6519faace31dee1247de6dc2944c27de0b6270a01bc262004e0a5f43a0b2943",
+            "fingerprint": "863d87346a2455d92648e921c25fb40891cb642c70affd667b66f1956f2b8565",
             "output_hash": "0ef99ba1669c678906200aca7a1ea4002fbaa929e0045bfc9627db29ff7b1fbb",
             "output": "modulos/publisher-pages/resources/pt-br/pages/publisher-pages-clonar/publisher-pages-clonar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -8793,10 +8793,10 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:55+00:00"
+            "built_at": "2026-12-10T18:56:44+00:00"
         },
         "module|publisher-pages|pt-br|pages|publisher-pages-editar": {
-            "fingerprint": "a2f3e4973e5142056f539cf289f1c39d6da33790e2de6c204972963ebcc738bd",
+            "fingerprint": "1407100229e9e2104b446837c8f68bdaab3572d4d94b33b869fdd4229cfa8fd1",
             "output_hash": "be6ca72ee09c6c8c79662f854e1d3080cd999c8e4fa1b49f19a5ae6e74febdfc",
             "output": "modulos/publisher-pages/resources/pt-br/pages/publisher-pages-editar/publisher-pages-editar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -8830,10 +8830,10 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:55+00:00"
+            "built_at": "2026-12-10T18:56:45+00:00"
         },
         "module|publisher|en|pages|publisher": {
-            "fingerprint": "234678d1737777194e5f44e981dd18c81b7e5c677b8e2f9a8a6d0a5f5f36a507",
+            "fingerprint": "6c1ba4fc3141892aa9f15ea6b3688ca8f971b4636af275d3f47372241ade7ffb",
             "output_hash": "2bb8b2fdd30c1de2a2cb547da2d53e671c278516a1c11206f6dd0e2cdf7bc145",
             "output": "modulos/publisher/resources/en/pages/publisher/publisher.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -8852,10 +8852,10 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:55+00:00"
+            "built_at": "2026-12-10T18:56:45+00:00"
         },
         "module|publisher|en|pages|publisher-adicionar": {
-            "fingerprint": "4aff0aef07a588d1e7d52693a8a6952b7d4fe17636d0ef2d1b537c029f965018",
+            "fingerprint": "73e37e5c14d0904c9239e6ce9ec1033c9964dd4425033049fddd43f7c9092c3a",
             "output_hash": "8530eaad57798a0928418e427732be96eb4baee9d64fcb328a5f4beab5a87c00",
             "output": "modulos/publisher/resources/en/pages/publisher-adicionar/publisher-adicionar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -8874,10 +8874,10 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:56+00:00"
+            "built_at": "2026-12-10T18:56:45+00:00"
         },
         "module|publisher|en|pages|publisher-clonar": {
-            "fingerprint": "b2b457b103a97d307a9a8da8ef7eb2f11735b1ba79d20a2deebef0bff078755b",
+            "fingerprint": "9601fb0e75b8e0342de97d0192bf659ee6005f6068d8e0030021b661e7eb6422",
             "output_hash": "8530eaad57798a0928418e427732be96eb4baee9d64fcb328a5f4beab5a87c00",
             "output": "modulos/publisher/resources/en/pages/publisher-clonar/publisher-clonar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -8896,10 +8896,10 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:56+00:00"
+            "built_at": "2026-12-10T18:56:45+00:00"
         },
         "module|publisher|en|pages|publisher-editar": {
-            "fingerprint": "2bdf4902a01fadf3018db1781450c14288a379820f3dfc03b35f70d246ad4ccf",
+            "fingerprint": "761e4b78394c2b3d492fef8d82a37c622fec244d13c62aebaf087de8daf991d5",
             "output_hash": "8530eaad57798a0928418e427732be96eb4baee9d64fcb328a5f4beab5a87c00",
             "output": "modulos/publisher/resources/en/pages/publisher-editar/publisher-editar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -8917,7 +8917,7 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:56+00:00"
+            "built_at": "2026-12-10T18:56:46+00:00"
         },
         "module|publisher|en|templates|noticias-imagem-destaque": {
             "fingerprint": "7495a33526c977bbb1b6c4f6014a21c5d268b0453795737a0ab9f015ec3f4033",
@@ -8942,7 +8942,7 @@
             "built_at": "2026-10-20T15:11:45+00:00"
         },
         "module|publisher|pt-br|pages|publisher": {
-            "fingerprint": "6f38ba001dc5e13800f913aeec8e11a031c85de3a73a2125c7b0b41435acce69",
+            "fingerprint": "444c8fef72c1808906a8da4b4c7ec54c2d71a378518ca2498ff3ee3acadc587c",
             "output_hash": "05a7eeda7dbd68922bd560d30a5d8a121a43cf7005e6b3a74d86bc50204c812b",
             "output": "modulos/publisher/resources/pt-br/pages/publisher/publisher.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -8961,10 +8961,10 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:56+00:00"
+            "built_at": "2026-12-10T18:56:46+00:00"
         },
         "module|publisher|pt-br|pages|publisher-adicionar": {
-            "fingerprint": "1e9122d5ba5d18ef02b3bbf16da5d5cf45416c04191a241747580798feca8662",
+            "fingerprint": "166a8f7ec88b28d8505d39a7f1c90991f122bdd431a822bdd3ba8572b1d30b52",
             "output_hash": "d8d159aa7e04e20e66f09f339c126f25fb438fba710035aa3a8c6d455d68e5e9",
             "output": "modulos/publisher/resources/pt-br/pages/publisher-adicionar/publisher-adicionar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -8983,10 +8983,10 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:57+00:00"
+            "built_at": "2026-12-10T18:56:46+00:00"
         },
         "module|publisher|pt-br|pages|publisher-clonar": {
-            "fingerprint": "18677cabf2b121953a332354166026269851fe0b0e788a7554f0336a4b9fc21f",
+            "fingerprint": "537d1855f6cb1c997eb129fa04ee55b2293764e9637f6f5fa5d65ea43ba21b1b",
             "output_hash": "d8d159aa7e04e20e66f09f339c126f25fb438fba710035aa3a8c6d455d68e5e9",
             "output": "modulos/publisher/resources/pt-br/pages/publisher-clonar/publisher-clonar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -9005,10 +9005,10 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:57+00:00"
+            "built_at": "2026-12-10T18:56:46+00:00"
         },
         "module|publisher|pt-br|pages|publisher-editar": {
-            "fingerprint": "5051bdb615b5d9b896bc00545a3795ce95196457659e0b52fcdbca60cc77d7af",
+            "fingerprint": "fb9f102d178ab73ef62a0a24b832e88166d66277c5713d991c6dff868fb8bb69",
             "output_hash": "d8d159aa7e04e20e66f09f339c126f25fb438fba710035aa3a8c6d455d68e5e9",
             "output": "modulos/publisher/resources/pt-br/pages/publisher-editar/publisher-editar.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -9026,7 +9026,7 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-10T17:59:57+00:00"
+            "built_at": "2026-12-10T18:56:46+00:00"
         },
         "module|publisher|pt-br|templates|noticias-imagem-destaque": {
             "fingerprint": "6b6272544a4dca20e21faf9518fb1de76419d6db3ddc81e3ded2f96c5160f4b3",

@@ -236,7 +236,7 @@ function admin_prompts_ia_editar(){
                     'campo' => $modulo['tabela']['id'],
                     'id_nome' => $modulo['tabela']['id_numerico'],
                     'id_valor' => $id,
-					'where' => "language='".$_GESTOR['linguagem-codigo']."'",
+					'where' => "language='".gestor_idioma_registro()."'",
                 ),
             ));
             
@@ -300,7 +300,7 @@ function admin_prompts_ia_editar(){
 		
 		// ===== Reler URL com os dados atualizados.
 		
-		gestor_redirecionar($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.(isset($id_novo) ? $id_novo : $id));
+		gestor_redirecionar(gestor_idioma_registro_url($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.(isset($id_novo) ? $id_novo : $id)));
 	}
 
 	// ===== Inclusão do CodeMirror
@@ -323,7 +323,7 @@ function admin_prompts_ia_editar(){
 		$modulo['tabela']['nome'],
 		"WHERE ".$modulo['tabela']['id']."='".$id."'"
 		." AND ".$modulo['tabela']['status']."!='D'"
-		." AND language='".$_GESTOR['linguagem-codigo']."'"
+		." AND language='".gestor_idioma_registro()."'"
 	);
 	
 	if($_GESTOR['banco-resultado']){
@@ -361,7 +361,7 @@ function admin_prompts_ia_editar(){
 			'nome' => $modulo['tabela']['nome'],
 			'id' => $modulo['tabela']['id'],
 			'status' => $modulo['tabela']['status'],
-			'where' => "language='".$_GESTOR['linguagem-codigo']."'",
+			'where' => "language='".gestor_idioma_registro()."'",
 		),
 		'botoes' => Array(
 			'adicionar' => Array(
@@ -414,7 +414,7 @@ function admin_prompts_ia_editar(){
 						'campo' => 'nome',
 						'id_numerico' => 'id',
 						'id_selecionado' => $alvo,
-						'where' => "language='".$_GESTOR['linguagem-codigo']."'",
+						'where' => "language='".gestor_idioma_registro()."'",
 					),
 				),
 			)

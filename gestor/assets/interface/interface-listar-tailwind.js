@@ -64,12 +64,22 @@
             return url;
         }
 
+        // REQ-348: Editar e Clonar abrem o registro de outro idioma com `record_lang`, sem trocar o
+        // prefixo da rota — o painel continua no idioma do operador.
+        function registroOutroIdioma(opcao, linha) {
+            return idiomas.length && !opcao.opcao && /^(editar|clonar)\/?$/.test(opcao.url || '')
+                && linha.language !== global.gestor.language && idiomas.includes(linha.language);
+        }
+
         function urlAcao(opcao, linha) {
             var base = new URL(config.url, new URL(global.gestor.raiz, global.location.href));
             var url = new URL(opcao.url || '', base);
-            if (url.origin !== global.location.origin || !/^https?:$/.test(url.protocol) || !urlIdiomaLinha(url, linha)) return null;
+            var recordLang = registroOutroIdioma(opcao, linha);
+            if (url.origin !== global.location.origin || !/^https?:$/.test(url.protocol)
+                || (!recordLang && !urlIdiomaLinha(url, linha))) return null;
             // The interface routes receive `id`, even when the SQL primary key has another name.
             url.searchParams.set('id', linha[config.acoesId]);
+            if (recordLang) url.searchParams.set('record_lang', linha.language);
             if (!opcao.url) url.searchParams.set('opcao', opcao.opcao);
             if (opcao.opcao === 'status') url.searchParams.set('status', opcao.status_mudar);
             if (opcao.opcao === 'excluir' || opcao.opcao === 'status') {

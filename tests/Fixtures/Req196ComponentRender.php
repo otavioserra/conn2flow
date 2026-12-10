@@ -7,6 +7,8 @@ $root = dirname(__DIR__, 2);
 function modelo_var_troca($texto, $marcador, $valor) { return str_replace($marcador, $valor, $texto); }
 function modelo_var_troca_tudo($texto, $marcador, $valor) { return str_replace($marcador, $valor, $texto); }
 function banco_escape_field($valor) { return addslashes((string)$valor); }
+// REQ-348: sem record_lang o idioma do registro é o do painel.
+function gestor_idioma_registro() { return $GLOBALS['_GESTOR']['linguagem-codigo']; }
 function banco_campos_virgulas($campos) { return implode(',', $campos); }
 function banco_select_name($campos, $tabela, $extra) {
     if ($tabela === 'layouts') return [['id' => 'portal', 'nome' => 'Portal'], ['id' => 'admin', 'nome' => 'Admin']];

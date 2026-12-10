@@ -10,6 +10,20 @@ window.interfaceUrlCsrf = function (url) {
     return url + (url.indexOf('?') === -1 ? '?' : '&') + '_csrf_token=' + encodeURIComponent(token);
 };
 
+/**
+ * REQ-348: registro aberto em outro idioma (`?record_lang=`) mantém esse idioma nas chamadas AJAX
+ * (validação de unicidade, backup, templates e buscas dos módulos), sem trocar o idioma do painel.
+ */
+if (window.jQuery && window.jQuery.ajaxPrefilter && !window.jQuery.__c2fRecordLang) {
+    window.jQuery.__c2fRecordLang = true;
+    window.jQuery.ajaxPrefilter(function (opcoes) {
+        var idioma = new URLSearchParams(window.location.search).get('record_lang');
+        if (!idioma || opcoes.crossDomain || (opcoes.data != null && typeof opcoes.data !== 'string')) return;
+        if (/(^|&)record_lang=/.test(opcoes.data || '')) return;
+        opcoes.data = (opcoes.data ? opcoes.data + '&' : '') + 'record_lang=' + encodeURIComponent(idioma);
+    });
+}
+
 $(document).ready(function () {
 	// ===== iFrame Comunication
 

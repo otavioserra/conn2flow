@@ -120,19 +120,19 @@
         "minificado": 8496
     },
     "gestor/assets/interface/interface-listar-tailwind.js": {
-        "sha1": "bc0825441051f36adbdee16d36c131bf65076715",
-        "origem": 17620,
-        "minificado": 8172
+        "sha1": "03778f585dc07d19560239c6e79e8629e8c2a439",
+        "origem": 18241,
+        "minificado": 8368
     },
     "gestor/assets/interface/interface-tailwind.js": {
-        "sha1": "9d1f1744802a87e4d83ba330cb6e3b354f95fcfb",
-        "origem": 16668,
-        "minificado": 6382
+        "sha1": "57ff75266e8a921fa17204ac909d2d1dd9dc835b",
+        "origem": 17728,
+        "minificado": 6888
     },
     "gestor/assets/interface/interface.js": {
-        "sha1": "298d07c58dc76623ee44c44e8a8d11c4f666c9cd",
-        "origem": 35777,
-        "minificado": 17954
+        "sha1": "7795ebba1af0f9a5a55d42e53f9c40e52aaf438c",
+        "origem": 36562,
+        "minificado": 18341
     },
     "gestor/assets/interface/pdf-viewer.js": {
         "sha1": "6aa8f3569e666c772d4248233d566aa7a02bf394",

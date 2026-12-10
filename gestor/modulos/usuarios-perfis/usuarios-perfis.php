@@ -42,7 +42,7 @@ function usuarios_perfis_pagina_inicial($caminho){
 		'unico' => true,
 		'tabela' => 'paginas',
 		'campos' => Array('caminho'),
-		'extra' => "WHERE caminho='".banco_escape_field($caminho)."' AND status='A' AND language='".banco_escape_field($_GESTOR['linguagem-codigo'])."'"
+		'extra' => "WHERE caminho='".banco_escape_field($caminho)."' AND status='A' AND language='".banco_escape_field(gestor_idioma_registro())."'"
 	));
 	return $pagina ? $pagina['caminho'] : null;
 }
@@ -85,7 +85,7 @@ function usuarios_perfis_componente_pagina_inicial($selecionado = ''){
     $rotulo = $selecionado;
     if($selecionado !== ''){
         $paginas = banco_select_name(banco_campos_virgulas(Array('id', 'nome', 'caminho')), 'paginas',
-            "WHERE caminho='".banco_escape_field($selecionado)."' AND status='A' AND language='".banco_escape_field($_GESTOR['linguagem-codigo'])."' LIMIT 1");
+            "WHERE caminho='".banco_escape_field($selecionado)."' AND status='A' AND language='".banco_escape_field(gestor_idioma_registro())."' LIMIT 1");
         if($paginas) $rotulo = usuarios_perfis_rotulo_pagina($paginas[0]);
     }
     $componente = gestor_componente(Array('id' => (function_exists('interface_componente_variante') ? interface_componente_variante('home-page-autocomplete') : 'home-page-autocomplete'), 'modulo' => $_GESTOR['modulo-id']));
@@ -112,7 +112,7 @@ function usuarios_perfis_ajax_buscar_pagina_inicial(){
     $resultados = Array();
     if(mb_strlen($busca, 'UTF-8') >= 2){
         $busca = banco_escape_field(mb_substr($busca, 0, 100, 'UTF-8'));
-        $idioma = banco_escape_field($_GESTOR['linguagem-codigo']);
+        $idioma = banco_escape_field(gestor_idioma_registro());
         $paginas = banco_select_name(banco_campos_virgulas(Array('id', 'nome', 'caminho')), 'paginas',
             "WHERE status='A' AND language='".$idioma."' AND (nome LIKE '%".$busca."%' OR id LIKE '%".$busca."%' OR caminho LIKE '%".$busca."%') ORDER BY nome ASC LIMIT 20");
         foreach(($paginas ?: Array()) as $pagina){
@@ -565,7 +565,7 @@ function usuarios_perfis_editar(){
 					'campo' => $modulo['tabela']['id'],
 					'id_nome' => $modulo['tabela']['id_numerico'],
 					'id_valor' => interface_modulo_variavel_valor(Array('variavel' => $modulo['tabela']['id_numerico'])),
-					'where' => "language='".$_GESTOR['linguagem-codigo']."'",
+					'where' => "language='".gestor_idioma_registro()."'",
 				),
 			));
 			
@@ -649,7 +649,7 @@ function usuarios_perfis_editar(){
 			"WHERE status='A'"
 			." AND modulo_grupo_id!='bibliotecas'"
 			." AND host IS NULL"
-			." AND language='".$_GESTOR['linguagem-codigo']."'"
+			." AND language='".gestor_idioma_registro()."'"
 		);
 		
 		$modulos_operacoes = banco_select_name
@@ -662,7 +662,7 @@ function usuarios_perfis_editar(){
 			,
 			"modulos_operacoes",
 			"WHERE status='A'"
-			." AND language='".$_GESTOR['linguagem-codigo']."'"
+			." AND language='".gestor_idioma_registro()."'"
 		);
 		
 		$modulos = usuarios_perfis_filtrar_catalogo('modulos.validar-gravacao', $modulos, 'editar', $id);
@@ -1121,7 +1121,7 @@ function usuarios_perfis_editar(){
 		// ===== Reler URL.
 		
 		usuarios_perfis_opcoes_extra_salvar($id_novo ?? $id, $modulos, $_POST);
-		gestor_redirecionar($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.(isset($id_novo) ? $id_novo : $id));
+		gestor_redirecionar(gestor_idioma_registro_url($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.(isset($id_novo) ? $id_novo : $id)));
 	}
 	
 	// ===== Inclusão Módulo JS
@@ -1186,7 +1186,7 @@ function usuarios_perfis_editar(){
 					"modulos_grupos",
 					"WHERE status='A'"
 					." AND id!='bibliotecas'"
-					." AND language='".$_GESTOR['linguagem-codigo']."'"
+					." AND language='".gestor_idioma_registro()."'"
 					." ORDER BY CASE WHEN ordemMenu IS NULL THEN 1 ELSE 0 END, ordemMenu ASC, nome ASC"
 				);
         
@@ -1202,7 +1202,7 @@ function usuarios_perfis_editar(){
 					"WHERE status='A'"
 					." AND modulo_grupo_id!='bibliotecas'"
 					." AND host IS NULL"
-					." AND language='".$_GESTOR['linguagem-codigo']."'"
+					." AND language='".gestor_idioma_registro()."'"
 					." ORDER BY nome ASC"
 				);
 		
@@ -1216,7 +1216,7 @@ function usuarios_perfis_editar(){
 			,
 			"modulos_operacoes",
 			"WHERE status='A'"
-			." AND language='".$_GESTOR['linguagem-codigo']."'"
+			." AND language='".gestor_idioma_registro()."'"
 			." ORDER BY nome ASC"
 		);
 		

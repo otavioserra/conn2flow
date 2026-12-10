@@ -19,7 +19,7 @@ function admin_templates_alvo_ia($template_id = null){
 			,
 			'templates',
 			"WHERE id='".$template_id."'"
-			." AND language='".$_GESTOR['linguagem-codigo']."'"
+			." AND language='".gestor_idioma_registro()."'"
 		);
 
 		if($alvo_item){
@@ -34,7 +34,7 @@ function admin_templates_alvo_ia($template_id = null){
 			))
 			,
 			'alvos_ia',
-			"WHERE language='".$_GESTOR['linguagem-codigo']."'"
+			"WHERE language='".gestor_idioma_registro()."'"
 		);
 
 		if($alvos_ia){
@@ -264,7 +264,7 @@ function admin_templates_editar(){
 			$modulo['tabela']['nome'],
 			"WHERE ".$modulo['tabela']['id']."='".$id."'"
 			." AND ".$modulo['tabela']['status']."!='D'"
-			." AND language='".$_GESTOR['linguagem-codigo']."'"
+			." AND language='".gestor_idioma_registro()."'"
 		)){
 			interface_alerta(Array(
 				'redirect' => true,
@@ -290,7 +290,7 @@ function admin_templates_editar(){
 		
 		$editar = Array(
 			'tabela' => $modulo['tabela']['nome'],
-			'extra' => "WHERE ".$modulo['tabela']['id']."='".$id."' AND ".$modulo['tabela']['status']."!='D' AND language='".$_GESTOR['linguagem-codigo']."'",
+			'extra' => "WHERE ".$modulo['tabela']['id']."='".$id."' AND ".$modulo['tabela']['status']."!='D' AND language='".gestor_idioma_registro()."'",
 		);
 		
 		$campo_nome = "nome"; $request_name = 'template-nome'; $alteracoes_name = 'name'; if(banco_select_campos_antes($campo_nome) != (isset($_REQUEST[$request_name]) ? $_REQUEST[$request_name] : NULL)){$editar['dados'][] = $campo_nome."='" . banco_escape_field($_REQUEST[$request_name]) . "'"; if(!isset($_REQUEST['_gestor-nao-alterar-id'])){$alterar_id = true;} $alteracoes[] = Array('campo' => 'form-'.$alteracoes_name.'-label', 'valor_antes' => banco_select_campos_antes($campo_nome),'valor_depois' => banco_escape_field($_REQUEST[$request_name]));}
@@ -316,7 +316,7 @@ function admin_templates_editar(){
 						'campo' => $modulo['tabela']['id'],
 						'id_nome' => $modulo['tabela']['id_numerico'],
 						'id_valor' => $layouts[0][$modulo['tabela']['id_numerico']],
-						'where' => "language='".$_GESTOR['linguagem-codigo']."'",
+						'where' => "language='".gestor_idioma_registro()."'",
 					),
 				));
 				
@@ -408,7 +408,7 @@ function admin_templates_editar(){
 		
 		// ===== Reler URL.
 		
-		gestor_redirecionar($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.(isset($id_novo) ? $id_novo : $id));
+		gestor_redirecionar(gestor_idioma_registro_url($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.(isset($id_novo) ? $id_novo : $id)));
 	}
 	
 	// ===== Selecionar dados do banco de dados
@@ -420,7 +420,7 @@ function admin_templates_editar(){
 		$modulo['tabela']['nome'],
 		"WHERE ".$modulo['tabela']['id']."='".$id."'"
 		." AND ".$modulo['tabela']['status']."!='D'"
-		." AND language='".$_GESTOR['linguagem-codigo']."'"
+		." AND language='".gestor_idioma_registro()."'"
 	);
 	
 	if($_GESTOR['banco-resultado']){
@@ -467,7 +467,7 @@ function admin_templates_editar(){
 			))
 			,
 			'publisher',
-			"WHERE template_id='".$id."' AND language='".$_GESTOR['linguagem-codigo']."' AND status!='D'"
+			"WHERE template_id='".$id."' AND language='".gestor_idioma_registro()."' AND status!='D'"
 		);
 
 		// Preencher dados do publisher
@@ -579,7 +579,7 @@ function admin_templates_editar(){
 						'campo' => 'nome',
 						'id_numerico' => 'id',
 						'id_selecionado' => $target,
-						'where' => 'language="'.$_GESTOR['linguagem-codigo'].'"',
+						'where' => 'language="'.gestor_idioma_registro().'"',
 					),
 				),
 				Array(
@@ -661,7 +661,7 @@ function admin_templates_clonar(){
 				'nome' => $modulo['tabela']['nome'],
 				'campo' => $modulo['tabela']['id'],
 				'id_nome' => $modulo['tabela']['id_numerico'],
-				'where' => "language='".$_GESTOR['linguagem-codigo']."'",
+				'where' => "language='".gestor_idioma_registro()."'",
 			),
 		));
 		
@@ -705,7 +705,7 @@ function admin_templates_clonar(){
 		
 		// ===== Campos comuns
 		
-		$campo_nome = 'language '; $campo_valor = $_GESTOR['linguagem-codigo']; 		$campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
+		$campo_nome = 'language '; $campo_valor = gestor_idioma_registro(); 		$campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
 		$campo_nome = $modulo['tabela']['status']; $campo_valor = 'A'; 					$campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
 		$campo_nome = $modulo['tabela']['versao']; $campo_valor = '1'; 					$campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
 		$campo_nome = $modulo['tabela']['data_criacao']; $campo_valor = 'NOW()'; 		$campos[] = Array($campo_nome,$campo_valor,true);
@@ -717,7 +717,7 @@ function admin_templates_clonar(){
 			$modulo['tabela']['nome']
 		);
 		
-		gestor_redirecionar($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.$id);
+		gestor_redirecionar(gestor_idioma_registro_url($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.$id));
 	}
 	
 	// ===== Selecionar dados do banco de dados
@@ -729,7 +729,7 @@ function admin_templates_clonar(){
 		$modulo['tabela']['nome'],
 		"WHERE ".$modulo['tabela']['id']."='".$id."'"
 		." AND ".$modulo['tabela']['status']."!='D'"
-		." AND language='".$_GESTOR['linguagem-codigo']."'"
+		." AND language='".gestor_idioma_registro()."'"
 	);
 
 	if($_GESTOR['banco-resultado']){
@@ -809,7 +809,7 @@ function admin_templates_clonar(){
 						'campo' => 'nome',
 						'id_numerico' => 'id',
 						'id_selecionado' => $target,
-						'where' => 'language="'.$_GESTOR['linguagem-codigo'].'"',
+						'where' => 'language="'.gestor_idioma_registro().'"',
 					),
 				),
 				Array(

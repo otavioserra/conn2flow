@@ -1,0 +1,106 @@
+{
+  "data": "2026-12-10T19:05:37.074Z",
+  "rota": "/publisher-pages/",
+  "casos": [
+    {
+      "largura": 1280,
+      "listagem": {
+        "total": 985,
+        "filtrados": 985
+      },
+      "painelListagem": "pt-br",
+      "registro": {
+        "id": "docs-whats-new-2.10",
+        "nomeListagem": "2.10 series"
+      },
+      "linkEditar": "/publisher-pages/editar/?id=docs-whats-new-2.10&record_lang=en",
+      "linkClonar": "/publisher-pages/clonar/?id=docs-whats-new-2.10&record_lang=en",
+      "editar": {
+        "gestorLanguage": "pt-br",
+        "htmlLang": "pt-br",
+        "caminho": "/publisher-pages/editar/",
+        "recordLang": "en",
+        "aviso": "Editando registro em: English (en)O painel continua no seu idioma; o registro será salvo neste idioma.",
+        "avisoIdioma": "en",
+        "botaoSalvar": "Enviar",
+        "action": "https://conn2flow.local/publisher-pages/editar/?record_lang=en",
+        "nome": "2.10 series",
+        "rolagemHorizontal": 0
+      },
+      "salvarPost": {
+        "url": "/publisher-pages/editar/?record_lang=en",
+        "atualizar": true,
+        "status": 302
+      },
+      "salvar": {
+        "gestorLanguage": "pt-br",
+        "htmlLang": "pt-br",
+        "caminho": "/publisher-pages/editar/",
+        "recordLang": "en",
+        "aviso": "Editando registro em: English (en)O painel continua no seu idioma; o registro será salvo neste idioma.",
+        "avisoIdioma": "en",
+        "botaoSalvar": "Enviar",
+        "action": "https://conn2flow.local/publisher-pages/editar/?record_lang=en",
+        "nome": "2.10 series",
+        "rolagemHorizontal": 0
+      },
+      "clonar": {
+        "gestorLanguage": "pt-br",
+        "htmlLang": "pt-br",
+        "caminho": "/publisher-pages/clonar/",
+        "recordLang": "en",
+        "aviso": "Clonando registro em: English (en)O painel continua no seu idioma; o registro será salvo neste idioma.",
+        "avisoIdioma": "en",
+        "botaoSalvar": "Enviar",
+        "action": "https://conn2flow.local/publisher-pages/clonar/?record_lang=en",
+        "nome": "",
+        "rolagemHorizontal": 0
+      },
+      "erros": [],
+      "http4xx5xx": [],
+      "ok": true
+    },
+    {
+      "largura": 390,
+      "listagem": {
+        "total": 985,
+        "filtrados": 985
+      },
+      "painelListagem": "pt-br",
+      "registro": {
+        "id": "docs-whats-new-2.10",
+        "nomeListagem": "2.10 series"
+      },
+      "linkEditar": "/publisher-pages/editar/?id=docs-whats-new-2.10&record_lang=en",
+      "linkClonar": "/publisher-pages/clonar/?id=docs-whats-new-2.10&record_lang=en",
+      "editar": {
+        "gestorLanguage": "pt-br",
+        "htmlLang": "pt-br",
+        "caminho": "/publisher-pages/editar/",
+        "recordLang": "en",
+        "aviso": "Editando registro em: English (en)O painel continua no seu idioma; o registro será salvo neste idioma.",
+        "avisoIdioma": "en",
+        "botaoSalvar": "Enviar",
+        "action": "https://conn2flow.local/publisher-pages/editar/?record_lang=en",
+        "nome": "2.10 series",
+        "rolagemHorizontal": 0
+      },
+      "clonar": {
+        "gestorLanguage": "pt-br",
+        "htmlLang": "pt-br",
+        "caminho": "/publisher-pages/clonar/",
+        "recordLang": "en",
+        "aviso": "Clonando registro em: English (en)O painel continua no seu idioma; o registro será salvo neste idioma.",
+        "avisoIdioma": "en",
+        "botaoSalvar": "Enviar",
+        "action": "https://conn2flow.local/publisher-pages/clonar/?record_lang=en",
+        "nome": "",
+        "rolagemHorizontal": 0
+      },
+      "erros": [],
+      "http4xx5xx": [],
+      "ok": true
+    }
+  ],
+  "falhas": 0
+}

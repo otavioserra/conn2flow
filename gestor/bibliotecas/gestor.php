@@ -3526,6 +3526,55 @@ function gestor_querystring($removerVariavel = ''){
 }
 
 /**
+ * Idioma do registro em edição/clonagem (REQ-348).
+ *
+ * `record_lang` (GET ou POST) permite abrir um registro de outro idioma sem trocar o idioma do
+ * painel: `$_GESTOR['linguagem-codigo']` continua sendo o idioma da interface (menus, rótulos,
+ * mensagens). O valor só é aceito se estiver em `$_GESTOR['languages']`; qualquer outra coisa
+ * cai no idioma do painel.
+ *
+ * @return string Código do idioma do registro.
+ */
+function gestor_idioma_registro(){
+	global $_GESTOR;
+
+	$painel = (string)($_GESTOR['linguagem-codigo'] ?? '');
+	$pedido = $_REQUEST['record_lang'] ?? null;
+
+	if(is_string($pedido) && $pedido !== '' && in_array($pedido, $_GESTOR['languages'] ?? Array(), true)){
+		return $pedido;
+	}
+
+	return $painel;
+}
+
+/**
+ * Acrescenta `record_lang` a uma URL interna quando o registro é de outro idioma (REQ-348).
+ *
+ * Usado no `action` dos formulários de editar/clonar e nos redirecionamentos pós-salvar, para que
+ * o registro continue no idioma dele sem trocar o idioma do painel.
+ *
+ * @param string $url URL ou caminho interno.
+ * @return string URL inalterada quando o registro é do idioma do painel.
+ */
+function gestor_idioma_registro_url($url){
+	global $_GESTOR;
+
+	$url = (string)$url;
+	$idioma = gestor_idioma_registro();
+
+	if($idioma === (string)($_GESTOR['linguagem-codigo'] ?? '') || preg_match('/[?&]record_lang=/', $url)) return $url;
+
+	$fragmento = '';
+	if(($pos = strpos($url, '#')) !== false){
+		$fragmento = substr($url, $pos);
+		$url = substr($url, 0, $pos);
+	}
+
+	return $url.(strpos($url, '?') === false ? '?' : '&').'record_lang='.rawurlencode($idioma).$fragmento;
+}
+
+/**
  * Redireciona para um local específico.
  *
  * Realiza redirecionamento HTTP com suporte a:

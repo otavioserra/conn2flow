@@ -73,12 +73,41 @@ describe('Listagem Tailwind (req-220)', () => {
     await pronto();
     const editar = new URL(raiz.querySelector('[data-lista-acao="editar"]').href);
     const status = new URL(raiz.querySelector('[data-lista-acao="desativar"]').href);
-    expect(editar.pathname).toBe('/painel/en/piloto/editar/');
+    // REQ-348: Editar fica no idioma do painel e leva o idioma do registro em record_lang.
+    expect(editar.pathname).toBe('/painel/pt-br/piloto/editar/');
     expect(editar.searchParams.get('id')).toBe('a&?b');
+    expect(editar.searchParams.get('record_lang')).toBe('en');
+    expect(editar.search.indexOf('id=')).toBeLessThan(editar.search.indexOf('record_lang='));
     expect(status.pathname).toBe('/painel/en/piloto/');
     expect(status.searchParams.get('_csrf_token')).toBe('teste');
     expect(status.searchParams.get('listLanguage')).toBe('en');
+    expect(status.searchParams.has('record_lang')).toBe(false);
     expect(new URL(raiz.querySelector('tbody a.c2fc-rotulo').href).pathname).toBe('/painel/en/teste/');
+  });
+
+  it('REQ-348: Editar/Clonar de outro idioma usam record_lang; mesmo idioma e outras ações não', async () => {
+    const cfg = { ...config(), idiomas: ['pt-br', 'en'] };
+    cfg.opcoes = { ...cfg.opcoes, clonar: { url: 'clonar/', tooltip: 'Clonar' }, ver: { url: 'view/', tooltip: 'Ver' } };
+    window.gestor = { ...window.gestor, raiz: '/painel/pt-br/', raizSemLang: '/painel/', language: 'pt-br' };
+    window.fetch.mockResolvedValue(response([
+      { ...rows[0], _gestor_acoes_id: 'ingles', language: 'en' },
+      { ...rows[0], _gestor_acoes_id: 'portugues', language: 'pt-br' },
+      { ...rows[0], _gestor_acoes_id: 'alemao', language: 'de' },
+    ]));
+    window.c2fListaTailwind.iniciar(raiz, cfg);
+    await pronto();
+    const linhas = raiz.querySelectorAll('tbody tr');
+    const href = (linha, acao) => { const a = linhas[linha].querySelector('[data-lista-acao="' + acao + '"]'); return a ? new URL(a.href) : null; };
+    const clonar = href(0, 'clonar');
+    expect(clonar.pathname).toBe('/painel/pt-br/piloto/clonar/');
+    expect(clonar.searchParams.get('id')).toBe('ingles');
+    expect(clonar.searchParams.get('record_lang')).toBe('en');
+    expect(href(0, 'ver').pathname).toBe('/painel/en/piloto/view/');
+    expect(href(0, 'ver').searchParams.has('record_lang')).toBe(false);
+    expect(href(1, 'editar').pathname).toBe('/painel/pt-br/piloto/editar/');
+    expect(href(1, 'editar').searchParams.has('record_lang')).toBe(false);
+    // Idioma fora da allowlist: sem link (nem prefixo nem record_lang).
+    expect(href(2, 'editar')).toBeNull();
   });
 
   it('usa o parâmetro de rota id quando a chave SQL tem nome próprio (req-237)', async () => {

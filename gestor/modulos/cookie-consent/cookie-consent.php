@@ -50,7 +50,7 @@ function cookie_consent_template_options($selected_id = null, $has_custom_code =
 		banco_campos_virgulas(['nome', 'id', 'framework_css']),
 		'templates',
 		"WHERE status='A'"
-		.' AND language="'.$_GESTOR['linguagem-codigo'].'"'
+		.' AND language="'.gestor_idioma_registro().'"'
 		.' AND target="cookie-consent"'
 		.' ORDER BY nome ASC'
 	);
@@ -134,7 +134,7 @@ function cookie_consent_insert_common_fields(&$campos, $id, $usuario) {
 		}
 	}
 
-	$campos[] = ['language ', $_GESTOR['linguagem-codigo'], $campo_sem_aspas_simples];
+	$campos[] = ['language ', gestor_idioma_registro(), $campo_sem_aspas_simples];
 }
 
 function cookie_consent_meta_dados($retorno_bd, $modulo) {
@@ -223,7 +223,7 @@ function cookie_consent_novo_identificador($modulo, $id_valor = null) {
 		'nome' => $modulo['tabela']['nome'],
 		'campo' => $modulo['tabela']['id'],
 		'id_nome' => $modulo['tabela']['id_numerico'],
-		'where' => "language='".$_GESTOR['linguagem-codigo']."'",
+		'where' => "language='".gestor_idioma_registro()."'",
 	];
 	if ($id_valor !== null) $tabela['id_valor'] = $id_valor;
 
@@ -264,7 +264,7 @@ function cookie_consent_editar() {
 
 	$camposBanco = ['id', 'id_cookie_consent', 'name', 'fields_schema', 'html', 'css', 'css_compiled', 'html_extra_head'];
 	$camposBancoEditar = array_merge($camposBanco, [$modulo['tabela']['status'], $modulo['tabela']['versao'], $modulo['tabela']['data_criacao'], $modulo['tabela']['data_modificacao']]);
-	$where = "WHERE ".$modulo['tabela']['id']."='".$id."' AND ".$modulo['tabela']['status']."!='D' AND language='".$_GESTOR['linguagem-codigo']."'";
+	$where = "WHERE ".$modulo['tabela']['id']."='".$id."' AND ".$modulo['tabela']['status']."!='D' AND language='".gestor_idioma_registro()."'";
 
 	if (isset($_GESTOR['atualizar-banco'])) {
 		if (!banco_select_campos_antes_iniciar(banco_campos_virgulas($camposBanco), $modulo['tabela']['nome'], $where)) {
@@ -285,7 +285,7 @@ function cookie_consent_editar() {
 		}
 
 		if (isset($alterar_id)) {
-			$rows = banco_select_name(banco_campos_virgulas([$modulo['tabela']['id_numerico']]), $modulo['tabela']['nome'], "WHERE ".$modulo['tabela']['id']."='".$id."' AND language='".$_GESTOR['linguagem-codigo']."'");
+			$rows = banco_select_name(banco_campos_virgulas([$modulo['tabela']['id_numerico']]), $modulo['tabela']['nome'], "WHERE ".$modulo['tabela']['id']."='".$id."' AND language='".gestor_idioma_registro()."'");
 			if ($rows) {
 				$id_novo = cookie_consent_novo_identificador($modulo, $rows[0][$modulo['tabela']['id_numerico']]);
 				$editar['dados'][] = $modulo['tabela']['id']."='".$id_novo."'";
@@ -341,7 +341,7 @@ function cookie_consent_editar() {
 			]);
 		}
 
-		gestor_redirecionar($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.(isset($id_novo) ? $id_novo : $id));
+		gestor_redirecionar(gestor_idioma_registro_url($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.(isset($id_novo) ? $id_novo : $id)));
 	}
 
 	$retorno_bd = banco_select_editar(banco_campos_virgulas($camposBancoEditar), $modulo['tabela']['nome'], $where);
@@ -380,13 +380,13 @@ function cookie_consent_clonar() {
 		$campos = [];
 		cookie_consent_insert_common_fields($campos, $new_id, $usuario);
 		banco_insert_name($campos, $modulo['tabela']['nome']);
-		gestor_redirecionar($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.$new_id);
+		gestor_redirecionar(gestor_idioma_registro_url($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.$new_id));
 	}
 
 	$retorno_bd = banco_select_editar(
 		banco_campos_virgulas($camposBancoClonar),
 		$modulo['tabela']['nome'],
-		"WHERE ".$modulo['tabela']['id']."='".$id."' AND ".$modulo['tabela']['status']."!='D' AND language='".$_GESTOR['linguagem-codigo']."'"
+		"WHERE ".$modulo['tabela']['id']."='".$id."' AND ".$modulo['tabela']['status']."!='D' AND language='".gestor_idioma_registro()."'"
 	);
 
 	if (!$_GESTOR['banco-resultado']) gestor_redirecionar_raiz();
@@ -451,7 +451,7 @@ function cookie_consent_ajax_template_load() {
 		'unico' => true,
 		'tabela' => 'templates',
 		'campos' => ['nome', 'html', 'css', 'framework_css'],
-		'extra' => "WHERE id='".banco_escape_field($template_id)."' AND target='cookie-consent' AND language='".$_GESTOR['linguagem-codigo']."' AND status='A'",
+		'extra' => "WHERE id='".banco_escape_field($template_id)."' AND target='cookie-consent' AND language='".gestor_idioma_registro()."' AND status='A'",
 	]);
 
 	if (!$template) {

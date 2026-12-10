@@ -890,6 +890,36 @@
         "modulo": "interface"
     },
     {
+        "id": "record-language-editing",
+        "value": "Editando registro em: #idioma#",
+        "type": "string",
+        "modulo": "interface"
+    },
+    {
+        "id": "record-language-cloning",
+        "value": "Clonando registro em: #idioma#",
+        "type": "string",
+        "modulo": "interface"
+    },
+    {
+        "id": "record-language-hint",
+        "value": "O painel continua no seu idioma; o registro será salvo neste idioma.",
+        "type": "string",
+        "modulo": "interface"
+    },
+    {
+        "id": "record-language-name-pt-br",
+        "value": "Português",
+        "type": "string",
+        "modulo": "interface"
+    },
+    {
+        "id": "record-language-name-en",
+        "value": "English",
+        "type": "string",
+        "modulo": "interface"
+    },
+    {
         "id": "list-tailwind-previous",
         "value": "Anterior",
         "type": "string",

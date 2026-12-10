@@ -13,6 +13,7 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 
 | Batch | Status | Escopo | Alvo de validação | Observações |
 | --- | --- | --- | --- | --- |
+| BATCH-358 | implemented-pending-review | REQ-348 · Editar/Clonar de outro idioma via `record_lang` sem trocar o idioma do painel | [BATCH-358.md](BATCH-358.md) | PHPUnit LF 2.398 e Vitest 795 sem falhas; Lab Chromium 4/4 (admin-paginas, publisher-pages; 1280/390). Sem push/release/produção. |
 | BATCH-357 | implemented-pending-review | REQ-347 · filtro global de idiomas nas listagens (porte do `4075ffcd`) | [BATCH-357.md](BATCH-357.md) | PHPUnit LF 2.392 e Vitest 793 sem falhas; Lab Chromium 4/4 (admin-paginas, publisher-pages; 1280/390). Sem push/release/produção. |
 | BATCH-356 | released-pending-review | REQ-346 · páginas públicas no Central e release gestor-v3.1.7 | [BATCH-356.md](BATCH-356.md) | PHPUnit LF 2.391 sem falhas; Lab anônimo 200/200/403, AJAX público 200; Latest, CI 48601704413 verde, ZIP/SHA conferidos. Produção intocada. |
 | BATCH-355 | homologated | REQ-341 · `ai:archive-memory` v2 (recursivo, layout dual, catálogo temático, higiene de raw/) | [BATCH-355.md](BATCH-355.md) | Homologado em 2026-12-10. `MemoryDualReq266Test` em 49 skills, `ai:sync` 49/49 Complete, `--help` expõe v2 e `mdd doctor` `archive_memory_v2: true`. |

@@ -96,6 +96,23 @@
         });
     }
 
+    // REQ-348: registro aberto em outro idioma (`?record_lang=`) mantém esse idioma nas chamadas AJAX.
+    function idiomaRegistro(corpo) {
+        var idioma = new URLSearchParams(window.location.search).get('record_lang');
+        if (idioma) corpo.set('record_lang', idioma);
+    }
+
+    // REQ-348: o mesmo vale para as chamadas jQuery dos módulos (templates, páginas, publicadores…).
+    if (window.jQuery && window.jQuery.ajaxPrefilter && !window.jQuery.__c2fRecordLang) {
+        window.jQuery.__c2fRecordLang = true;
+        window.jQuery.ajaxPrefilter(function (opcoes) {
+            var idioma = new URLSearchParams(window.location.search).get('record_lang');
+            if (!idioma || opcoes.crossDomain || (opcoes.data != null && typeof opcoes.data !== 'string')) return;
+            if (/(^|&)record_lang=/.test(opcoes.data || '')) return;
+            opcoes.data = (opcoes.data ? opcoes.data + '&' : '') + 'record_lang=' + encodeURIComponent(idioma);
+        });
+    }
+
     // req-219: troca de versão pelo select de backup (`interface-backup-dropdown-tailwind`). Mesmo contrato
     // do legado: POST `backup-campos-mudou` e o valor volta pelo evento `callback` no `#gestor-listener`,
     // que o editor HTML escuta por jQuery.
@@ -107,6 +124,7 @@
             corpo.set('opcao', 'editar');
             corpo.set('ajax', 'sim');
             corpo.set('ajaxOpcao', 'backup-campos-mudou');
+            idiomaRegistro(corpo);
             corpo.set('ajaxRegistroId', (window.gestor && gestor.moduloRegistroId) || '');
             corpo.set('campo', select.getAttribute('data-campo') || '');
             corpo.set('id_numerico', select.getAttribute('data-id') || '');
@@ -141,6 +159,7 @@
             corpo.set('opcao', (window.gestor && gestor.moduloOpcao) || '');
             corpo.set('ajax', 'sim');
             corpo.set('ajaxOpcao', 'historico-mais-resultados');
+            idiomaRegistro(corpo);
             corpo.set('ajaxRegistroId', (window.gestor && gestor.moduloRegistroId) || '');
             corpo.set('pagina', String(paginaAtual));
             corpo.set('id', (window.gestor && gestor.interface && gestor.interface.id) || '');

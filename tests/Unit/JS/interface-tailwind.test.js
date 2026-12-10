@@ -432,3 +432,38 @@ describe('Interface administrativa Tailwind (req-118)', () => {
     expect(() => T.iniciar()).not.toThrow();
   });
 });
+
+describe('REQ-348: record_lang nas chamadas AJAX', () => {
+  it('acrescenta record_lang às chamadas jQuery da mesma origem só quando a página o traz', () => {
+    let prefilter = null;
+    const encadeado = new Proxy(function () {}, { get: () => () => encadeado });
+    window.jQuery = Object.assign(vi.fn(() => encadeado), { ajaxPrefilter: vi.fn((fn) => { prefilter = fn; }) });
+    window.history.replaceState(null, '', '/admin-paginas/editar/?id=home&record_lang=en');
+    carregarRuntime();
+    expect(window.jQuery.ajaxPrefilter).toHaveBeenCalledTimes(1);
+    carregarRuntime();
+    expect(window.jQuery.ajaxPrefilter).toHaveBeenCalledTimes(1);
+
+    const string = { data: 'ajax=sim&ajaxOpcao=template-load' };
+    prefilter(string);
+    expect(string.data).toBe('ajax=sim&ajaxOpcao=template-load&record_lang=en');
+    const vazio = { data: undefined };
+    prefilter(vazio);
+    expect(vazio.data).toBe('record_lang=en');
+    const jaTem = { data: 'record_lang=pt-br' };
+    prefilter(jaTem);
+    expect(jaTem.data).toBe('record_lang=pt-br');
+    const externo = { data: 'a=1', crossDomain: true };
+    prefilter(externo);
+    expect(externo.data).toBe('a=1');
+    const arquivo = { data: new FormData() };
+    prefilter(arquivo);
+    expect(arquivo.data).toBeInstanceOf(FormData);
+
+    window.history.replaceState(null, '', '/admin-paginas/editar/?id=home');
+    const semIdioma = { data: 'a=1' };
+    prefilter(semIdioma);
+    expect(semIdioma.data).toBe('a=1');
+    delete window.jQuery;
+  });
+});

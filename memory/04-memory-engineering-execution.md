@@ -285,6 +285,13 @@ BATCH-249 a BATCH-266 (2026-10-05 a 2026-10-07: harmonização e auditoria human
 - **401 de 0 bytes no iframe distribuído** = `modulo_distribuido_sem_contexto()` sem `_gestor_md_app`: o `distributed-context-<id>` saiu da sessão. O access log do nginx (código + bytes) separa isso de `AUTH_EXPIRED` (JSON) sem tocar no banco. O cookie de sessão do canal agora desliza.
 - **`project_transport_remote_exec` exporta `SERVER_NAME`** (host da `url`) dentro do `sh -c`; em asserção sobre a linha remota, lembrar que `printf %q` escapa o espaço como `\ `.
 
+### REQ-348 / BATCH-358 — record_lang (2026-12-10)
+
+- **Idioma do painel × idioma do registro**: UI (`resources[...]`, rótulos, menus) continua em `$_GESTOR['linguagem-codigo']`; dado do registro em editar/clonar usa `gestor_idioma_registro()`. Redirect pós-salvar precisa de `gestor_idioma_registro_url()`, senão volta ao registro do idioma do painel.
+- **Fixtures que avaliam módulos com stubs** (`Req196ComponentRender.php`, `UsuariosPerfisHooksReq316Test.php`) quebram quando o módulo passa a chamar helper novo do Core: acrescentar o stub.
+- **Git Bash converte `/rota/` em caminho Windows** ao passar argumento para `node`: usar `MSYS_NO_PATHCONV=1`.
+- `git add -N` nos testes novos para entrarem no `git diff HEAD` do patch de validação LF.
+
 ### REQ-347 / BATCH-357 — porte do filtro de idiomas (2026-12-10)
 
 - **Porte de commit antigo**: `git diff --binary <base> <commit> -- <fontes>` + `git apply -3`, deixando de fora derivados (`*.min.js`, `*.precompiled.css`, `db/data/`, manifests) e regenerando com `assets:minify` + `resources:sync`. Conflito típico é só a versão do asset.

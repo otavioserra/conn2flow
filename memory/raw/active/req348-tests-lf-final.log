@@ -1,0 +1,393 @@
+Cloning into '/tmp/c2f-req348-lf-DpQ65F'...
+done.
+Your branch is up to date with 'origin/main'.
+Already on 'main'
+=== PHPUnit focado ===
+PHPUnit 11.5.55 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.5.12
+Configuration: /tmp/c2f-req348-lf-DpQ65F/phpunit.xml
+
+.........                                                           9 / 9 (100%)
+
+Time: 00:00.560, Memory: 42.00 MB
+
+OK, but there were issues!
+Tests: 9, Assertions: 252, PHPUnit Deprecations: 4.
+=== PHPUnit completo ===
+PHPUnit 11.5.55 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.5.12
+Configuration: /tmp/c2f-req348-lf-DpQ65F/phpunit.xml
+
+.............................................................   61 / 2398 (  2%)
+.............................................................  122 / 2398 (  5%)
+.............................................................  183 / 2398 (  7%)
+........................S....................................  244 / 2398 ( 10%)
+.............................................................  305 / 2398 ( 12%)
+...................
+╔══════════════════════════════════╗
+║  Conn2Flow — Environment Status  ║
+╚══════════════════════════════════╝
+
+
+▶ Environment Mode
+───────────────────
+ ⚠ WARNING  Mode: DEVELOPMENT (DEVELOPMENT_ENV=true)
+  Resources are read from disk (resources/ files).
+  Cookies may be emitted without Secure flag on HTTP.
+
+▶ Active Flags
+───────────────
+┌──────────────────┬───────────────────────────────────────────┐
+│ Flag             │ Value                                     │
+├──────────────────┼───────────────────────────────────────────┤
+│ HTML_SANITIZE    │ auto                                      │
+│ HTML_SANITIZE_JS │ auto                                      │
+│ COOKIE_SECURE    │ (not set, uses gestor_cookie_is_secure()) │
+└──────────────────┴───────────────────────────────────────────┘
+
+
+ ℹ INFO  .env path: /tmp/c2f_env_test_485705/.env
+.
+╔════════════════════════════════════╗
+║  Conn2Flow — Set Environment Mode  ║
+╚════════════════════════════════════╝
+
+ ✔ SUCCESS  Environment mode set to: DEVELOPMENT (DEVELOPMENT_ENV=true)
+ ⚠ WARNING  Development mode active: resources read from disk, cookies may lack Secure flag on HTTP.
+.
+╔════════════════════════════════════╗
+║  Conn2Flow — Set Environment Mode  ║
+╚════════════════════════════════════╝
+
+ ✔ SUCCESS  Environment mode set to: PRODUCTION (DEVELOPMENT_ENV=false)
+ ℹ INFO  Production mode active: resources read from database, cookies always Secure.
+.
+╔════════════════════════════════════╗
+║  Conn2Flow — Set Environment Mode  ║
+╚════════════════════════════════════╝
+
+ ✖ ERROR  .env file not found at: /tmp/c2f_env_test_485705/.env
+Create it from .env.example or run the installer first.
+.
+╔════════════════════════════════════╗
+║  Conn2Flow — Set Environment Mode  ║
+╚════════════════════════════════════╝
+
+ ✖ ERROR  Missing argument. Usage: c2f env:set [development|production]
+..
+╔════════════════════════════════════╗
+║  Conn2Flow — Set Environment Mode  ║
+╚════════════════════════════════════╝
+
+ ✔ SUCCESS  Environment mode set to: DEVELOPMENT (DEVELOPMENT_ENV=true)
+ ⚠ WARNING  Development mode active: resources read from disk, cookies may lack Secure flag on HTTP.
+................
+╔═══════════════════════════════════════════════╗
+║  Conn2Flow — Generate Authentication Cookies  ║
+╚═══════════════════════════════════════════════╝
+
+ ℹ INFO  Using Gestor path: /tmp/c2f_project_env_0440690708ca/dev-environment/data/sites/localhost/photon
+ ℹ INFO  Generating token inside Docker container conn2flow-app...
+ ✔ SUCCESS  User found: admin (ID: 1)
+
+▶ Cookie Jar
+─────────────
+ ✔ SUCCESS  Written to: /tmp/c2f_project_env_0440690708ca/temp/agent-cookies.txt
+
+▶ HTTP Header
+──────────────
+Cookie: _C2FCID=test-jwt; _C2FSID=test-session
+
+▶ Usage Examples
+─────────────────
+  curl -b /tmp/c2f_project_env_0440690708ca/temp/agent-cookies.txt http://localhost/photon/
+  curl -H "Cookie: _C2FCID=test-jwt; _C2FSID=test-session" http://localhost/photon/
+
+ ℹ INFO  Token expires: 2026-12-10 20:01:36
+.
+╔═══════════════════════════════════════════════╗
+║  Conn2Flow — Generate Authentication Cookies  ║
+╚═══════════════════════════════════════════════╝
+
+ ℹ INFO  Using Gestor path: /tmp/c2f_project_env_fa822f8c0cd2/dev-environment/data/sites/localhost/photon
+ ℹ INFO  Generating token with the local PHP runtime...
+ ✔ SUCCESS  User found: admin (ID: 1)
+
+▶ Cookie Jar
+─────────────
+ ✔ SUCCESS  Written to: /tmp/c2f_project_env_fa822f8c0cd2/temp/local-agent-cookies.txt
+
+▶ HTTP Header
+──────────────
+Cookie: _C2FCID=test-jwt; _C2FSID=test-session
+
+▶ Usage Examples
+─────────────────
+  curl -b /tmp/c2f_project_env_fa822f8c0cd2/temp/local-agent-cookies.txt http://localhost/photon/
+  curl -H "Cookie: _C2FCID=test-jwt; _C2FSID=test-session" http://localhost/photon/
+
+ ℹ INFO  Token expires: 2026-12-10 20:01:36
+.
+╔═══════════════════════════════════════════════╗
+║  Conn2Flow — Generate Authentication Cookies  ║
+╚═══════════════════════════════════════════════╝
+
+ ℹ INFO  Using Gestor path: /tmp/c2f_project_env_23464726e3b3/source/gestor
+ ℹ INFO  Generating token over SSH on deploy@192.0.2.10:/home/tenant/web/exemplo.local/conn2flow-gestor...
+ ✔ SUCCESS  User found: admin (ID: 1)
+
+▶ Cookie Jar
+─────────────
+ ✔ SUCCESS  Written to: /tmp/c2f_project_env_23464726e3b3/temp/ssh-agent-cookies.txt
+
+▶ HTTP Header
+──────────────
+Cookie: _C2FCID=test-jwt; _C2FSID=test-session
+
+▶ Usage Examples
+─────────────────
+  curl -b /tmp/c2f_project_env_23464726e3b3/temp/ssh-agent-cookies.txt https://exemplo.local/
+  curl -H "Cookie: _C2FCID=test-jwt; _C2FSID=test-session" https://exemplo.local/
+
+ ℹ INFO  Token expires: 2026-12-10 20:01:36
+..................  366 / 2398 ( 15%)
+......................................................SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+..SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+....SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: hooks
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: hooks
+.  427 / 2398 ( 17%)
+.........OpenSSL: Chave gerada com sucesso usando configuração 1
+....................................................  488 / 2398 ( 20%)
+.............................................................  549 / 2398 ( 22%)
+.............................................................  610 / 2398 ( 25%)
+.............................................................  671 / 2398 ( 27%)
+..............Iniciando exportação reversa (DB -> Data.json)...
+widgets_demo exportada (6 registros)
+Exportação reversa concluída.
+...............................................  732 / 2398 ( 30%)
+...........................................................SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+..  793 / 2398 ( 33%)
+.............................................................  854 / 2398 ( 35%)
+.............................................................  915 / 2398 ( 38%)
+.............................................................  976 / 2398 ( 40%)
+............................................................. 1037 / 2398 ( 43%)
+............................................................. 1098 / 2398 ( 45%)
+..........DDDDDDDDD....DDDDDD................................ 1159 / 2398 ( 48%)
+............................................................. 1220 / 2398 ( 50%)
+............................................................. 1281 / 2398 ( 53%)
+..................MODULO-DISTRIBUIDO: account provider failed
+........MODULO-DISTRIBUIDO: write refused, read-only panel
+MODULO-DISTRIBUIDO: write refused, read-only panel
+MODULO-DISTRIBUIDO: write refused, read-only panel
+..............................SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+.SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+.... 1342 / 2398 ( 55%)
+..............MODULO-DISTRIBUIDO: origin not confirmed for central
+MODULO-DISTRIBUIDO: origin not confirmed for req217-app
+...........MODULO-DISTRIBUIDO: installations provider failed
+.........MODULO-DISTRIBUIDO: transport failure
+.MODULO-DISTRIBUIDO: local database execution failed
+.....MODULO-DISTRIBUIDO: routine orders/falha failed: RuntimeException at orders.rotinas.php:5
+...MODULO-DISTRIBUIDO: routine orders/falha failed: RuntimeException at orders.rotinas.php:5
+............MODULO-DISTRIBUIDO: SQL rejected, 4194339 bytes above 4194304
+MODULO-DISTRIBUIDO: SQL rejected, 4194339 bytes above 4194304
+MODULO-DISTRIBUIDO: envelope rejected, 8388609 bytes above 8388608
+.MODULO-DISTRIBUIDO: gzip body rejected (invalid or above 8388608 bytes)
+MODULO-DISTRIBUIDO: gzip body rejected (invalid or above 8388608 bytes)
+..... 1403 / 2398 ( 58%)
+...........MODULO-DISTRIBUIDO: local database execution failed
+..MODULO-DISTRIBUIDO: erro remoto: x
+...MODULO-DISTRIBUIDO: erro remoto: Assinatura inválida
+............................................. 1464 / 2398 ( 61%)
+.........................................S................... 1525 / 2398 ( 63%)
+............................................................. 1586 / 2398 ( 66%)
+............................................................. 1647 / 2398 ( 68%)
+............................................................. 1708 / 2398 ( 71%)
+............................................................. 1769 / 2398 ( 73%)
+............................................................. 1830 / 2398 ( 76%)
+............................................................. 1891 / 2398 ( 78%)
+...............................................SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+.SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+.SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+..SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+.......... 1952 / 2398 ( 81%)
+............................................................. 2013 / 2398 ( 83%)
+............................................................. 2074 / 2398 ( 86%)
+............................................................. 2135 / 2398 ( 89%)
+............................................................. 2196 / 2398 ( 91%)
+............................................................. 2257 / 2398 ( 94%)
+............................................................. 2318 / 2398 ( 96%)
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+SQLITE_QUERY_FAILED: SQLSTATE[HY000]: General error: 1 no such table: variaveis
+.............................................S............... 2379 / 2398 ( 99%)
+.......S........SSS                                           2398 / 2398 (100%)
+
+Time: 01:31.148, Memory: 76.50 MB
+
+OK, but there were issues!
+Tests: 2398, Assertions: 31944, Deprecations: 4, PHPUnit Deprecations: 4, Skipped: 7.
+=== Vitest ===
+[90m    at processTicksAndRejections (node:internal/process/task_queues:90:21)[39m
+DOMException [NetworkError]: Failed to execute "fetch()" on "Window" with URL "http://localhost:3000/pagina-interna/": The operation was aborted.
+    at Fetch.onError (file:///tmp/c2f-req345-lf-Q3GEGg/node_modules/[4mhappy-dom[24m/src/fetch/Fetch.ts:671:4)
+[90m    at ClientRequest.emit (node:events:519:28)[39m
+[90m    at emitErrorEvent (node:_http_client:108:11)[39m
+[90m    at _destroy (node:_http_client:967:9)[39m
+[90m    at onSocketNT (node:_http_client:987:5)[39m
+[90m    at processTicksAndRejections (node:internal/process/task_queues:90:21)[39m
+DOMException [NetworkError]: Failed to execute "fetch()" on "Window" with URL "https://site.test/admin-arquivos/?paginaIframe=sim": The operation was aborted.
+    at Fetch.onError (file:///tmp/c2f-req345-lf-Q3GEGg/node_modules/[4mhappy-dom[24m/src/fetch/Fetch.ts:671:4)
+[90m    at ClientRequest.emit (node:events:519:28)[39m
+[90m    at emitErrorEvent (node:_http_client:108:11)[39m
+[90m    at _destroy (node:_http_client:967:9)[39m
+[90m    at onSocketNT (node:_http_client:987:5)[39m
+[90m    at processTicksAndRejections (node:internal/process/task_queues:90:21)[39m
+
+ ✓ tests/Unit/JS/html-editor-embed.test.js (32 tests) 2638ms
+ ✓ tests/Unit/JS/html-editor-view-options.test.js (39 tests) 3294ms
+   ✓ html-editor.js — opções de exibição (req-106) > liga a Sidebar de CSS movendo o MESMO styler para dentro dela (e devolve ao desligar)  328ms
+
+ Test Files  74 passed (74)
+      Tests  795 passed (795)
+   Start at  16:03:06
+   Duration  3.97s (transform 1.27s, setup 788ms, collect 3.71s, tests 21.59s, environment 18.76s, prepare 7.68s)
+
+EXIT focado=0 phpunit=0 vitest=0

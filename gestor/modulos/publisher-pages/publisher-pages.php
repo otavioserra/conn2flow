@@ -24,7 +24,7 @@ function publisher_pages_publisher($publisher_id = null){
 			,
 			'publisher',
 			"WHERE id='".$publisher_id."'"
-			." AND language='".$_GESTOR['linguagem-codigo']."' AND status!='D'"
+			." AND language='".gestor_idioma_registro()."' AND status!='D'"
 		);
 
 		if($publisher_item){
@@ -39,7 +39,7 @@ function publisher_pages_publisher($publisher_id = null){
 			))
 			,
 			'publisher',
-			"WHERE language='".$_GESTOR['linguagem-codigo']."' AND status!='D'"
+			"WHERE language='".gestor_idioma_registro()."' AND status!='D'"
 		);
 
 		if($publisher){
@@ -81,7 +81,7 @@ function publisher_pages_template_html_padrao($publisher_id){
 		'tabela' => 'publisher',
 		'campos' => Array('template_id'),
 		'extra' => "WHERE status='A' AND id='".banco_escape_field((string)$publisher_id)."'"
-			.' AND language="'.$_GESTOR['linguagem-codigo'].'"',
+			.' AND language="'.gestor_idioma_registro().'"',
 	));
 
 	if(!$publisher || !is_array($publisher) || empty($publisher['template_id'])){
@@ -93,7 +93,7 @@ function publisher_pages_template_html_padrao($publisher_id){
 		'tabela' => 'templates',
 		'campos' => Array('html'),
 		'extra' => "WHERE status='A' AND id='".banco_escape_field((string)$publisher['template_id'])."'"
-			.' AND language="'.$_GESTOR['linguagem-codigo'].'" AND target="publisher"',
+			.' AND language="'.gestor_idioma_registro().'" AND target="publisher"',
 	));
 
 	return ($template && is_array($template) && isset($template['html']) && is_string($template['html']))
@@ -135,7 +135,7 @@ function publisher_pages_css_derivado($publisher_id, $layout_id, $html, $css){
 		'tabela' => 'publisher',
 		'campos' => Array('template_id'),
 		'extra' => "WHERE status='A' AND id='".banco_escape_field((string)$publisher_id)."'"
-			.' AND language="'.$_GESTOR['linguagem-codigo'].'"',
+			.' AND language="'.gestor_idioma_registro().'"',
 	));
 
 	if(!$publisher || !is_array($publisher) || empty($publisher['template_id'])) return $vazio;
@@ -145,7 +145,7 @@ function publisher_pages_css_derivado($publisher_id, $layout_id, $html, $css){
 		'tabela' => 'templates',
 		'campos' => Array('css_precompiled'),
 		'extra' => "WHERE status='A' AND id='".banco_escape_field((string)$publisher['template_id'])."'"
-			.' AND language="'.$_GESTOR['linguagem-codigo'].'" AND target="publisher"',
+			.' AND language="'.gestor_idioma_registro().'" AND target="publisher"',
 	));
 
 	$css_precompiled = ($template && is_array($template) && isset($template['css_precompiled']))
@@ -169,7 +169,7 @@ function publisher_pages_css_derivado($publisher_id, $layout_id, $html, $css){
 			'tabela' => 'layouts',
 			'campos' => Array('css_precompiled'),
 			'extra' => "WHERE id='".banco_escape_field((string)$layout_id)."'"
-				.' AND language="'.$_GESTOR['linguagem-codigo'].'" AND status!="D"',
+				.' AND language="'.gestor_idioma_registro().'" AND status!="D"',
 		));
 
 		if($layout && is_array($layout) && isset($layout['css_precompiled'])){
@@ -837,7 +837,7 @@ function publisher_pages_editar(){
 			$modulo['tabela']['nome'],
 			"WHERE ".$modulo['tabela']['id']."='".$id."'"
 			." AND ".$modulo['tabela']['status']."!='D'"
-			." AND language='".$_GESTOR['linguagem-codigo']."'"
+			." AND language='".gestor_idioma_registro()."'"
 		)){
 			interface_alerta(Array(
 				'redirect' => true,
@@ -888,14 +888,14 @@ function publisher_pages_editar(){
 				'msg' => $alerta
 			));
 			
-			gestor_redirecionar($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.$id);
+			gestor_redirecionar(gestor_idioma_registro_url($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.$id));
 		}
 		
 		// ===== Valores padrões da tabela e regras para o campo nome
 		
 		$editar = Array(
 			'tabela' => $modulo['tabela']['nome'],
-			'extra' => "WHERE ".$modulo['tabela']['id']."='".$id."' AND ".$modulo['tabela']['status']."!='D' AND language='".$_GESTOR['linguagem-codigo']."'",
+			'extra' => "WHERE ".$modulo['tabela']['id']."='".$id."' AND ".$modulo['tabela']['status']."!='D' AND language='".gestor_idioma_registro()."'",
 		);
 		
 		$campo_nome = "nome"; $request_name = 'pagina-nome'; $alteracoes_name = 'name'; if(banco_select_campos_antes($campo_nome) != (isset($_REQUEST[$request_name]) ? $_REQUEST[$request_name] : NULL)){$editar['dados'][] = $campo_nome."='" . banco_escape_field($_REQUEST[$request_name]) . "'"; if(!isset($_REQUEST['_gestor-nao-alterar-id'])){$alterar_id = true;} $alteracoes[] = Array('campo' => 'form-'.$alteracoes_name.'-label', 'valor_antes' => banco_select_campos_antes($campo_nome),'valor_depois' => banco_escape_field($_REQUEST[$request_name]));}
@@ -921,7 +921,7 @@ function publisher_pages_editar(){
 						'campo' => $modulo['tabela']['id'],
 						'id_nome' => $modulo['tabela']['id_numerico'],
 						'id_valor' => $layouts[0][$modulo['tabela']['id_numerico']],
-						'where' => "language='".$_GESTOR['linguagem-codigo']."'",
+						'where' => "language='".gestor_idioma_registro()."'",
 					),
 				));
 				
@@ -1036,7 +1036,7 @@ function publisher_pages_editar(){
 					banco_campos_virgulas(Array($modulo['tabela']['id_numerico'])),
 					$modulo['tabela']['nome'],
 					"WHERE ".$modulo['tabela']['id']."='".banco_escape_field($id_atual)."'"
-					." AND language='".$_GESTOR['linguagem-codigo']."'"
+					." AND language='".gestor_idioma_registro()."'"
 					." AND ".$modulo['tabela']['status']."!='D'"
 				);
 
@@ -1069,7 +1069,7 @@ function publisher_pages_editar(){
 
 				$editar_publisher_pages = Array(
 					'tabela' => 'publisher_pages',
-					'extra' => "WHERE page_id='".$page_id."' AND publisher_id='".$publisher_id."' AND language='".$_GESTOR['linguagem-codigo']."'",
+					'extra' => "WHERE page_id='".$page_id."' AND publisher_id='".$publisher_id."' AND language='".gestor_idioma_registro()."'",
 				);
 
 				// ===== Recuperar o estado dos dados do banco de dados antes de editar.
@@ -1080,7 +1080,7 @@ function publisher_pages_editar(){
 					'publisher_pages',
 					"WHERE page_id='".$page_id."'"
 					." AND publisher_id='".$publisher_id."'"
-					." AND language='".$_GESTOR['linguagem-codigo']."'"
+					." AND language='".gestor_idioma_registro()."'"
 				)){
 					interface_alerta(Array(
 						'redirect' => true,
@@ -1196,7 +1196,7 @@ function publisher_pages_editar(){
 		
 		// ===== Reler URL.
 		
-		gestor_redirecionar($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.(isset($page_id_novo) ? $page_id_novo : $page_id));
+		gestor_redirecionar(gestor_idioma_registro_url($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.(isset($page_id_novo) ? $page_id_novo : $page_id)));
 	}
 	
 	// ===== Permissão de páginas
@@ -1214,7 +1214,7 @@ function publisher_pages_editar(){
 		$modulo['tabela']['nome'],
 		"WHERE ".$modulo['tabela']['id']."='".$id."'"
 		." AND ".$modulo['tabela']['status']."!='D'"
-		." AND language='".$_GESTOR['linguagem-codigo']."'"
+		." AND language='".gestor_idioma_registro()."'"
 	);
 	
 	if($_GESTOR['banco-resultado']){
@@ -1262,7 +1262,7 @@ function publisher_pages_editar(){
 				),
 				'extra' => 
 					"WHERE status='A' AND id='".$publisher_id."'"
-					.' AND language="'.$_GESTOR['linguagem-codigo'].'"'
+					.' AND language="'.gestor_idioma_registro().'"'
 			));
 
 			if($publisher){
@@ -1277,7 +1277,7 @@ function publisher_pages_editar(){
 				$publishers_disponiveis = banco_select(Array(
 					'tabela' => 'publisher',
 					'campos' => Array('id', 'name'),
-					'extra' => "WHERE status!='D' AND language='".$_GESTOR['linguagem-codigo']."' ORDER BY name ASC"
+					'extra' => "WHERE status!='D' AND language='".gestor_idioma_registro()."' ORDER BY name ASC"
 				));
 
 				$mover_options_html = '';
@@ -1321,7 +1321,7 @@ function publisher_pages_editar(){
 							'extra' => 
 								"WHERE page_id='".$page_id."'"
 								." AND publisher_id='".$publisher_id."'"
-								." AND language='".$_GESTOR['linguagem-codigo']."'"
+								." AND language='".gestor_idioma_registro()."'"
 						));
 
 						if($publisher_pages && $publisher_pages['fields_values']){
@@ -1522,7 +1522,7 @@ function publisher_pages_editar(){
 				'campo' => 'nome',
 				'id_numerico' => 'id',
 				'id_selecionado' => $layout_id,
-				'where' => 'language="'.$_GESTOR['linguagem-codigo'].'"',
+				'where' => 'language="'.gestor_idioma_registro().'"',
 			),
 		),
 		Array(
@@ -1538,7 +1538,7 @@ function publisher_pages_editar(){
 				'campo' => 'nome',
 				'id_numerico' => 'id',
 				'id_selecionado' => $bd_modulo,
-				'where' => "modulo_grupo_id!='bibliotecas' AND language='".$_GESTOR['linguagem-codigo']."'",
+				'where' => "modulo_grupo_id!='bibliotecas' AND language='".gestor_idioma_registro()."'",
 			),
 		),
 		Array(
@@ -1579,7 +1579,7 @@ function publisher_pages_editar(){
 				'campo' => 'name',
 				'id_numerico' => 'id',
 				'id_selecionado' => isset($publisher_id)? $publisher_id : null,
-				'where' => 'language="'.$_GESTOR['linguagem-codigo'].'"',
+				'where' => 'language="'.gestor_idioma_registro().'"',
 			),
 		),
 	);
@@ -1770,7 +1770,7 @@ function publisher_pages_clonar(){
 				'nome' => $modulo['tabela']['nome'],
 				'campo' => $modulo['tabela']['id'],
 				'id_nome' => $modulo['tabela']['id_numerico'],
-				'where' => "language='".$_GESTOR['linguagem-codigo']."'",
+				'where' => "language='".gestor_idioma_registro()."'",
 			),
 		));
 
@@ -1871,7 +1871,7 @@ function publisher_pages_clonar(){
 		
 		// ===== Campos comuns
 		
-		$campo_nome = 'language '; $campo_valor = $_GESTOR['linguagem-codigo']; 		$campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
+		$campo_nome = 'language '; $campo_valor = gestor_idioma_registro(); 		$campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
 		$campo_nome = $modulo['tabela']['status']; $campo_valor = 'A'; 					$campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
 		$campo_nome = $modulo['tabela']['versao']; $campo_valor = '1'; 					$campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
 		$__dpi = formato_data_hora_br_para_datetime(isset($_REQUEST['data_publicacao_inicio']) ? $_REQUEST['data_publicacao_inicio'] : ''); if($__dpi !== null){ $campos[] = Array('data_publicacao_inicio', $__dpi); }
@@ -1932,7 +1932,7 @@ function publisher_pages_clonar(){
 		
 		// ===== Campos comuns
 		
-		$campo_nome = 'language '; $campo_valor = $_GESTOR['linguagem-codigo']; 		$campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
+		$campo_nome = 'language '; $campo_valor = gestor_idioma_registro(); 		$campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
 		
 		banco_insert_name
 		(
@@ -1944,7 +1944,7 @@ function publisher_pages_clonar(){
 		$_GESTOR['modulo-registro-id'] = $page_id;
 		publisher_pages_sitemap_sincronizar();
 
-		gestor_redirecionar($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.$page_id);
+		gestor_redirecionar(gestor_idioma_registro_url($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.$page_id));
 	}
 
 	// ===== Permissão de páginas
@@ -1962,7 +1962,7 @@ function publisher_pages_clonar(){
 		$modulo['tabela']['nome'],
 		"WHERE ".$modulo['tabela']['id']."='".$id."'"
 		." AND ".$modulo['tabela']['status']."!='D'"
-		." AND language='".$_GESTOR['linguagem-codigo']."'"
+		." AND language='".gestor_idioma_registro()."'"
 	);
 	
 	if($_GESTOR['banco-resultado']){
@@ -2010,7 +2010,7 @@ function publisher_pages_clonar(){
 				),
 				'extra' => 
 					"WHERE status='A' AND id='".$publisher_id."'"
-					.' AND language="'.$_GESTOR['linguagem-codigo'].'"'
+					.' AND language="'.gestor_idioma_registro().'"'
 			));
 
 			if($publisher){
@@ -2046,7 +2046,7 @@ function publisher_pages_clonar(){
 							'extra' => 
 								"WHERE page_id='".$page_id."'"
 								." AND publisher_id='".$publisher_id."'"
-								." AND language='".$_GESTOR['linguagem-codigo']."'"
+								." AND language='".gestor_idioma_registro()."'"
 						));
 
 						if($publisher_pages && $publisher_pages['fields_values']){
@@ -2246,7 +2246,7 @@ function publisher_pages_clonar(){
 				'campo' => 'nome',
 				'id_numerico' => 'id',
 				'id_selecionado' => $layout_id,
-				'where' => 'language="'.$_GESTOR['linguagem-codigo'].'"',
+				'where' => 'language="'.gestor_idioma_registro().'"',
 			),
 		),
 		Array(
@@ -2262,7 +2262,7 @@ function publisher_pages_clonar(){
 				'campo' => 'nome',
 				'id_numerico' => 'id',
 				'id_selecionado' => $bd_modulo,
-				'where' => "modulo_grupo_id!='bibliotecas' AND language='".$_GESTOR['linguagem-codigo']."'",
+				'where' => "modulo_grupo_id!='bibliotecas' AND language='".gestor_idioma_registro()."'",
 			),
 		),
 		Array(
@@ -2303,7 +2303,7 @@ function publisher_pages_clonar(){
 				'campo' => 'name',
 				'id_numerico' => 'id',
 				'id_selecionado' => isset($publisher_id)? $publisher_id : null,
-				'where' => 'language="'.$_GESTOR['linguagem-codigo'].'"',
+				'where' => 'language="'.gestor_idioma_registro().'"',
 			),
 		),
 	);
@@ -2664,7 +2664,7 @@ function publisher_pages_ajax_mover_publicador(){
 			'publisher_id',
 		),
 		'extra' => "WHERE id='".banco_escape_field($page_id)."'"
-			." AND language='".$_GESTOR['linguagem-codigo']."'"
+			." AND language='".gestor_idioma_registro()."'"
 			." AND status!='D'"
 	));
 	
@@ -2694,7 +2694,7 @@ function publisher_pages_ajax_mover_publicador(){
 		'tabela' => 'publisher',
 		'campos' => Array('id', 'name', 'path_prefix'),
 		'extra' => "WHERE id='".banco_escape_field($new_publisher_id)."'"
-			." AND language='".$_GESTOR['linguagem-codigo']."'"
+			." AND language='".gestor_idioma_registro()."'"
 			." AND status!='D'"
 	));
 	
@@ -2712,7 +2712,7 @@ function publisher_pages_ajax_mover_publicador(){
 		'tabela' => 'publisher',
 		'campos' => Array('id', 'name', 'path_prefix'),
 		'extra' => "WHERE id='".banco_escape_field($old_publisher_id)."'"
-			." AND language='".$_GESTOR['linguagem-codigo']."'"
+			." AND language='".gestor_idioma_registro()."'"
 			." AND status!='D'"
 	));
 	
@@ -2750,7 +2750,7 @@ function publisher_pages_ajax_mover_publicador(){
 			'campos' => Array('id_paginas'),
 			'extra' => "WHERE caminho='".banco_escape_field($novo_caminho)."'"
 				." AND id_paginas!='".$id_paginas."'"
-				." AND language='".$_GESTOR['linguagem-codigo']."'"
+				." AND language='".gestor_idioma_registro()."'"
 				." AND status!='D'"
 		));
 		
@@ -2801,7 +2801,7 @@ function publisher_pages_ajax_mover_publicador(){
 		'publisher_pages',
 		"WHERE page_id='" . banco_escape_field($page_id) . "'"
 		." AND publisher_id='" . banco_escape_field($old_publisher_id) . "'"
-		." AND language='" . $_GESTOR['linguagem-codigo'] . "'"
+		." AND language='" . gestor_idioma_registro() . "'"
 	);
 	
 	// ===== Redirecionamento 301 e Sitemap

@@ -1532,6 +1532,51 @@
     {
         "language": "pt-br",
         "modulo": "interface",
+        "id": "record-language-editing",
+        "valor": "Editando registro em: #idioma#",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "interface",
+        "id": "record-language-cloning",
+        "valor": "Clonando registro em: #idioma#",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "interface",
+        "id": "record-language-hint",
+        "valor": "O painel continua no seu idioma; o registro será salvo neste idioma.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "interface",
+        "id": "record-language-name-pt-br",
+        "valor": "Português",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "interface",
+        "id": "record-language-name-en",
+        "valor": "English",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "interface",
         "id": "list-tailwind-previous",
         "valor": "Anterior",
         "tipo": "string",
@@ -3685,6 +3730,51 @@
         "modulo": "interface",
         "id": "list-tailwind-all-languages",
         "valor": "All languages",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "interface",
+        "id": "record-language-editing",
+        "valor": "Editing record in: #idioma#",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "interface",
+        "id": "record-language-cloning",
+        "valor": "Cloning record in: #idioma#",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "interface",
+        "id": "record-language-hint",
+        "valor": "The panel keeps your language; the record will be saved in this language.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "interface",
+        "id": "record-language-name-pt-br",
+        "valor": "Português",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "interface",
+        "id": "record-language-name-en",
+        "valor": "English",
         "tipo": "string",
         "grupo": null,
         "descricao": null

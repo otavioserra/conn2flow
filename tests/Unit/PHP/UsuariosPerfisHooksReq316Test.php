@@ -33,6 +33,9 @@ function gestor_usuario() { return []; }
 function gestor_variaveis($opcoes) { return ''; }
 function interface_validacao_campos_obrigatorios($opcoes) {}
 function banco_escape_field($valor) { return $valor; }
+// REQ-348: sem record_lang o idioma do registro é o do painel e a URL não muda.
+function gestor_idioma_registro() { return $GLOBALS['_GESTOR']['linguagem-codigo'] ?? 'pt-br'; }
+function gestor_idioma_registro_url($url) { return $url; }
 function banco_identificador($opcoes) { return $opcoes['id']; }
 function banco_update_campo(...$args) {}
 function banco_update_executar(...$args) {}
