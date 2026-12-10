@@ -878,6 +878,18 @@
         "modulo": "interface"
     },
     {
+        "id": "list-tailwind-language",
+        "value": "Idioma",
+        "type": "string",
+        "modulo": "interface"
+    },
+    {
+        "id": "list-tailwind-all-languages",
+        "value": "Todas as línguas",
+        "type": "string",
+        "modulo": "interface"
+    },
+    {
         "id": "list-tailwind-previous",
         "value": "Anterior",
         "type": "string",

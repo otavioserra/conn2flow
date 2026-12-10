@@ -925,7 +925,7 @@ function publisher_interfaces_padroes(){
 					),
 					'id' => $modulo['tabela']['id'],
 					'status' => $modulo['tabela']['status'],
-					'where' => "language='".$_GESTOR['linguagem-codigo']."'",
+					'listar_idiomas' => true,
 				),
 				'tabela' => Array(
 					'colunas' => Array(

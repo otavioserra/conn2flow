@@ -1,0 +1,288 @@
+{
+  "data": "2026-12-10T18:06:13.650Z",
+  "casos": [
+    {
+      "rota": "/admin-paginas/",
+      "largura": 1280,
+      "inicial": {
+        "total": 1055,
+        "filtrados": 1055,
+        "linhas": 25,
+        "idiomas": [
+          "en",
+          "pt-br"
+        ]
+      },
+      "opcoes": [
+        [
+          "",
+          "Todas as línguas"
+        ],
+        [
+          "pt-br",
+          "pt-br"
+        ],
+        [
+          "en",
+          "en"
+        ],
+        [
+          "es",
+          "es"
+        ]
+      ],
+      "cabecalhos": [
+        "Opções",
+        "Nome↑1",
+        "Módulo",
+        "Caminho↑2",
+        "Data Modificação",
+        "Idioma"
+      ],
+      "filtro_pt-br": {
+        "total": 1055,
+        "filtrados": 800,
+        "linhas": 25,
+        "idiomas": [
+          "pt-br"
+        ]
+      },
+      "filtro_en": {
+        "total": 1055,
+        "filtrados": 255,
+        "linhas": 25,
+        "idiomas": [
+          "en"
+        ]
+      },
+      "filtro_todos": {
+        "total": 1055,
+        "filtrados": 1055,
+        "linhas": 25,
+        "idiomas": [
+          "en",
+          "pt-br"
+        ]
+      },
+      "persistido": "en",
+      "rolagemHorizontal": 0,
+      "screenshot": "admin-paginas-1280.png",
+      "erros": [],
+      "http4xx5xx": [],
+      "ok": true
+    },
+    {
+      "rota": "/publisher-pages/",
+      "largura": 1280,
+      "inicial": {
+        "total": 985,
+        "filtrados": 985,
+        "linhas": 25,
+        "idiomas": [
+          "en",
+          "pt-br"
+        ]
+      },
+      "opcoes": [
+        [
+          "",
+          "Todas as línguas"
+        ],
+        [
+          "pt-br",
+          "pt-br"
+        ],
+        [
+          "en",
+          "en"
+        ],
+        [
+          "es",
+          "es"
+        ]
+      ],
+      "cabecalhos": [
+        "Opções",
+        "Nome",
+        "Publicador",
+        "Módulo",
+        "Caminho",
+        "Data Modificação↓",
+        "Idioma"
+      ],
+      "filtro_pt-br": {
+        "total": 985,
+        "filtrados": 761,
+        "linhas": 25,
+        "idiomas": [
+          "pt-br"
+        ]
+      },
+      "filtro_en": {
+        "total": 985,
+        "filtrados": 224,
+        "linhas": 25,
+        "idiomas": [
+          "en"
+        ]
+      },
+      "filtro_todos": {
+        "total": 985,
+        "filtrados": 985,
+        "linhas": 25,
+        "idiomas": [
+          "en",
+          "pt-br"
+        ]
+      },
+      "persistido": "en",
+      "rolagemHorizontal": 0,
+      "screenshot": "publisher-pages-1280.png",
+      "erros": [],
+      "http4xx5xx": [],
+      "ok": true
+    },
+    {
+      "rota": "/admin-paginas/",
+      "largura": 390,
+      "inicial": {
+        "total": 1055,
+        "filtrados": 1055,
+        "linhas": 25,
+        "idiomas": [
+          "en",
+          "pt-br"
+        ]
+      },
+      "opcoes": [
+        [
+          "",
+          "Todas as línguas"
+        ],
+        [
+          "pt-br",
+          "pt-br"
+        ],
+        [
+          "en",
+          "en"
+        ],
+        [
+          "es",
+          "es"
+        ]
+      ],
+      "cabecalhos": [
+        "Opções",
+        "Nome↑1",
+        "Módulo",
+        "Caminho↑2",
+        "Data Modificação",
+        "Idioma"
+      ],
+      "filtro_pt-br": {
+        "total": 1055,
+        "filtrados": 800,
+        "linhas": 25,
+        "idiomas": [
+          "pt-br"
+        ]
+      },
+      "filtro_en": {
+        "total": 1055,
+        "filtrados": 255,
+        "linhas": 25,
+        "idiomas": [
+          "en"
+        ]
+      },
+      "filtro_todos": {
+        "total": 1055,
+        "filtrados": 1055,
+        "linhas": 25,
+        "idiomas": [
+          "en",
+          "pt-br"
+        ]
+      },
+      "persistido": "en",
+      "rolagemHorizontal": 0,
+      "screenshot": "admin-paginas-390.png",
+      "erros": [],
+      "http4xx5xx": [],
+      "ok": true
+    },
+    {
+      "rota": "/publisher-pages/",
+      "largura": 390,
+      "inicial": {
+        "total": 985,
+        "filtrados": 985,
+        "linhas": 25,
+        "idiomas": [
+          "en",
+          "pt-br"
+        ]
+      },
+      "opcoes": [
+        [
+          "",
+          "Todas as línguas"
+        ],
+        [
+          "pt-br",
+          "pt-br"
+        ],
+        [
+          "en",
+          "en"
+        ],
+        [
+          "es",
+          "es"
+        ]
+      ],
+      "cabecalhos": [
+        "Opções",
+        "Nome",
+        "Publicador",
+        "Módulo",
+        "Caminho",
+        "Data Modificação↓",
+        "Idioma"
+      ],
+      "filtro_pt-br": {
+        "total": 985,
+        "filtrados": 761,
+        "linhas": 25,
+        "idiomas": [
+          "pt-br"
+        ]
+      },
+      "filtro_en": {
+        "total": 985,
+        "filtrados": 224,
+        "linhas": 25,
+        "idiomas": [
+          "en"
+        ]
+      },
+      "filtro_todos": {
+        "total": 985,
+        "filtrados": 985,
+        "linhas": 25,
+        "idiomas": [
+          "en",
+          "pt-br"
+        ]
+      },
+      "persistido": "en",
+      "rolagemHorizontal": 0,
+      "screenshot": "publisher-pages-390.png",
+      "erros": [],
+      "http4xx5xx": [],
+      "ok": true
+    }
+  ],
+  "falhas": 0
+}

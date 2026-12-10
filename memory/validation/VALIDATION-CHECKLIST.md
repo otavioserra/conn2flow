@@ -1,5 +1,16 @@
 # Validation Checklist
 
+## BATCH-357 — REQ-347
+
+- [x] Fontes do `4075ffcd` na main; conflito só de versão (`interface` 1.1.8); derivados regenerados pelo pipeline.
+- [x] PHPUnit Linux LF: 2.392 testes, 31.822 asserções, zero falhas (7 pulados). Vitest 793/793.
+- [x] `manager:update-all --target=conn2flow-site-local --transport=ssh` EXIT 0 (Categoria C, com CSS).
+- [x] Chromium 1280/390 px: `/admin-paginas/` e `/publisher-pages/` — Todos = pt-br + en, filtros só com o idioma escolhido, persistência, 0 erros de console, 0 HTTP ≥ 400, 0 rolagem horizontal.
+- [x] Nenhuma conexão com produção, push ou release.
+- [ ] Revisão do Macro-Arquiteto e homologação humana.
+
+[Relatório](../implementation/BATCH-357.md) · [Chromium](evidence-req347/lab-results.json)
+
 ## BATCH-356 — REQ-346
 
 - [x] Página pública armazenada libera page/AJAX no Central para anônimo e usuário comum; parâmetros da requisição não concedem acesso.

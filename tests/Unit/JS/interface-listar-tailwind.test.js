@@ -20,6 +20,7 @@ function montar() { return window.c2fListaTailwind.iniciar(raiz, config()); }
 async function pronto() { await vi.waitFor(() => expect(raiz.getAttribute('aria-busy')).toBe('false')); }
 
 beforeEach(() => {
+  window.localStorage.clear();
   document.body.innerHTML = html;
   raiz = document.querySelector('[data-c2f-listar]');
   window.gestor = { raiz: '/', csrfToken: 'teste' };
@@ -29,6 +30,57 @@ beforeEach(() => {
 });
 
 describe('Listagem Tailwind (req-220)', () => {
+  it('restaura o idioma entre módulos, reinicia a página e ignora preferência desativada', async () => {
+    const cfg = { ...config(), idiomas: ['pt-br', 'en', 'es'] };
+    const seletor = () => raiz.querySelector('[data-lista-idioma]');
+    const filtro = () => window.fetch.mock.lastCall[1].body;
+    const iniciar = (configuracao) => {
+      document.body.innerHTML = html;
+      raiz = document.querySelector('[data-c2f-listar]');
+      window.c2fListaTailwind.iniciar(raiz, configuracao);
+    };
+    await prontoDepois(cfg);
+    expect(filtro().get('listLanguage')).toBe('');
+    expect(Array.from(seletor().options, o => o.value)).toEqual(['', 'pt-br', 'en', 'es']);
+    raiz.querySelector('[data-lista-proxima]').click();
+    await pronto();
+    seletor().value = 'en';
+    seletor().dispatchEvent(new Event('change'));
+    await pronto();
+    expect(filtro().get('start')).toBe('0');
+    expect(filtro().get('listLanguage')).toBe('en');
+    await prontoDepois({ ...cfg, url: 'outro/' });
+    expect(seletor().value).toBe('en');
+    expect(filtro().get('listLanguage')).toBe('en');
+    await prontoDepois({ ...cfg, idiomas: ['pt-br', 'es'] });
+    expect(filtro().get('listLanguage')).toBe('');
+    await prontoDepois(config());
+    expect(seletor()).toBeNull();
+    expect(filtro().has('listLanguage')).toBe(false);
+
+    async function prontoDepois(configuracao) {
+      iniciar(configuracao);
+      await pronto();
+    }
+  });
+
+  it('direciona as ações para o idioma da linha com o id e o CSRF originais', async () => {
+    const cfg = { ...config(), idiomas: ['pt-br', 'en'] };
+    cfg.columns[2].htmlIdioma = true;
+    window.gestor = { ...window.gestor, raiz: '/painel/pt-br/', raizSemLang: '/painel/', language: 'pt-br' };
+    window.fetch.mockResolvedValue(response([{ ...rows[0], language: 'en', formatado: '<a href="/painel/pt-br/teste/">Ver</a>' }]));
+    window.c2fListaTailwind.iniciar(raiz, cfg);
+    await pronto();
+    const editar = new URL(raiz.querySelector('[data-lista-acao="editar"]').href);
+    const status = new URL(raiz.querySelector('[data-lista-acao="desativar"]').href);
+    expect(editar.pathname).toBe('/painel/en/piloto/editar/');
+    expect(editar.searchParams.get('id')).toBe('a&?b');
+    expect(status.pathname).toBe('/painel/en/piloto/');
+    expect(status.searchParams.get('_csrf_token')).toBe('teste');
+    expect(status.searchParams.get('listLanguage')).toBe('en');
+    expect(new URL(raiz.querySelector('tbody a.c2fc-rotulo').href).pathname).toBe('/painel/en/teste/');
+  });
+
   it('usa o parâmetro de rota id quando a chave SQL tem nome próprio (req-237)', async () => {
     const cfg = config(); cfg.id = 'id_subscriptions_service_stages';
     window.c2fListaTailwind.iniciar(raiz, cfg); await pronto();

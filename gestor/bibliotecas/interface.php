@@ -14,13 +14,13 @@ if(!defined('INTERFACE_COLUNA_ACOES')) define('INTERFACE_COLUNA_ACOES', '_gestor
  * 
  * @package Conn2Flow
  * @subpackage Bibliotecas
- * @version 1.1.5
+ * @version 1.1.6
  */
 
 global $_GESTOR;
 
 $_GESTOR['biblioteca-interface']							=	Array(
-	'versao' => gestor_asset_version('interface', '1.1.7'),
+	'versao' => gestor_asset_version('interface', '1.1.8'),
 );
 
 // ===== Funções formatação
@@ -3703,6 +3703,19 @@ function interface_excluir_iniciar($params = false){
 	}
 }
 
+/** Restringe uma ação da listagem ao idioma da rota antes de executar qualquer alteração. */
+function interface_acao_where_idioma($banco, $idioma){
+	global $_GESTOR;
+	if($idioma === null) return $banco;
+	if(!is_string($idioma) || $idioma === '' || $idioma !== ($_GESTOR['linguagem-codigo'] ?? '')
+		|| !in_array($idioma, $_GESTOR['languages'] ?? Array(), true)
+		|| !banco_campo_existe('language', $banco['nome'])) return false;
+
+	$where = $banco['where'] ?? '';
+	$banco['where'] = "language='".banco_escape_field($idioma)."'".($where !== '' ? ' AND ('.$where.')' : '');
+	return $banco;
+}
+
 /**
  * Finaliza a interface de exclusão de registro (exclusão lógica).
  * 
@@ -3745,6 +3758,11 @@ function interface_excluir_finalizar($params = false){
 		$modulo = $_GESTOR['modulo#'.$_GESTOR['modulo-id']];
 		
 		$banco = $modulo['tabela'];
+	}
+	$banco = interface_acao_where_idioma($banco, $_GET['listLanguage'] ?? null);
+	if($banco === false){
+		http_response_code(400);
+		return;
 	}
 	
 	// ===== Guardar o identificador númerico do dado antes da deleção para posterior uso no 'callbackFunction' como referência única do registro.
@@ -3896,6 +3914,11 @@ function interface_status_finalizar($params = false){
 		$modulo = $_GESTOR['modulo#'.$_GESTOR['modulo-id']];
 		
 		$banco = $modulo['tabela'];
+	}
+	$banco = interface_acao_where_idioma($banco, $_GET['listLanguage'] ?? null);
+	if($banco === false){
+		http_response_code(400);
+		return;
 	}
 	
 	// ===== Alterar o status do registro conforme o 'mudar_status'.
@@ -5231,6 +5254,16 @@ function interface_listar_coluna_segura($coluna){
 	return $coluna !== '' && $coluna !== INTERFACE_COLUNA_ACOES && preg_match('/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?$/', $coluna) === 1;
 }
 
+function interface_listar_where($banco){
+	$where = trim((string)($banco['where'] ?? ''));
+	return "WHERE ".$banco['status']."!='D'".($where !== '' ? ' AND ('.$where.')' : '');
+}
+
+function interface_listar_contar($banco, $where){
+	$contagem = banco_select_name('COUNT(*)', $banco['nome'], $where);
+	return (int)($contagem[0]['COUNT(*)'] ?? 0);
+}
+
 function interface_listar_ajax($params = false){
 	global $_GESTOR;
 	
@@ -5323,49 +5356,28 @@ function interface_listar_ajax($params = false){
 		$campos = array_merge($banco['campos'],Array($banco['id']));
 	}
 	
-	if(strlen($procurar) > 0){
-		$pre_tabela_bd = banco_select_name
-		(
-			$banco['id'],
-			$banco['nome'],
-			"WHERE ".$banco['status']."!='D'".(isset($banco['where']) ? " AND ".$banco['where'] : "").
-			" AND (".$procurar.")"
-		);
-		
-		$tabela_bd = banco_select_name
-		(
-			banco_campos_virgulas($campos)
-			,
-			$banco['nome'],
-			"WHERE ".$banco['status']."!='D'".(isset($banco['where']) ? " AND ".$banco['where'] : "").
-			" AND (".$procurar.")".
-			$banco['order'].
-			" LIMIT ".$interface['registroInicial'].','.$interface['registrosPorPagina']
-		);
-	} else {
-		$tabela_bd = banco_select_name
-		(
-			banco_campos_virgulas($campos)
-			,
-			$banco['nome'],
-			"WHERE ".$banco['status']."!='D'".(isset($banco['where']) ? " AND ".$banco['where'] : "").
-			$banco['order'].
-			" LIMIT ".$interface['registroInicial'].','.$interface['registrosPorPagina']
-		);
+	$where = interface_listar_where($banco);
+	$whereFiltrado = $where;
+	if(!empty($interface['filtrarIdioma'])){
+		$idioma = $_POST['listLanguage'] ?? '';
+		if(is_string($idioma) && in_array($idioma, $_GESTOR['languages'] ?? Array(), true) && $idioma !== ''){
+			$whereFiltrado .= " AND language='".banco_escape_field($idioma)."'";
+		}
 	}
-	
-	// ===== Popular registros no JSON
-	$jsonObj['recordsFiltered'] = strlen($procurar) > 0 ? count($pre_tabela_bd ?: Array()) : (int)$interface['totalRegistros'];
+	if($procurar !== '') $whereFiltrado .= ' AND ('.$procurar.')';
+
+	if(!empty($interface['tailwind'])) $jsonObj['recordsTotal'] = interface_listar_contar($banco, $where);
+	$jsonObj['recordsFiltered'] = $whereFiltrado === $where
+		? $jsonObj['recordsTotal'] : interface_listar_contar($banco, $whereFiltrado);
+
+	$tabela_bd = banco_select_name(
+		banco_campos_virgulas($campos),
+		$banco['nome'],
+		$whereFiltrado.$banco['order']." LIMIT ".$interface['registroInicial'].','.$interface['registrosPorPagina']
+	);
 	
 	if($tabela_bd){
-		if(strlen($procurar) > 0){
-			$jsonObj['recordsTotal'] = $interface['totalRegistros'];
-			$jsonObj['recordsFiltered'] = count($pre_tabela_bd);
-		} else {
-			$jsonObj['recordsTotal'] = $interface['totalRegistros'];
-			$jsonObj['recordsFiltered'] = $interface['totalRegistros'];
-		}
-		
+		$data = Array();
 		foreach($tabela_bd as $dado){
 			if($tabela){
 				$row = Array();
@@ -5720,10 +5732,17 @@ function interface_listar_iniciar($params = false){
 function interface_listar_finalizar($params = false){
 	global $_GESTOR;
 
+	// banco.listar_idiomas habilita o seletor Tailwind para tabelas com a coluna language.
 	if(interface_componente_variante('interface-listar') === 'interface-listar-tailwind'){
 		require_once __DIR__.'/interface-listar-tailwind.php';
 		interface_listar_tailwind_finalizar($params);
 		return;
+	}
+
+	if(!empty($params['banco']['listar_idiomas'])){
+		$where = $params['banco']['where'] ?? '';
+		$params['banco']['where'] = "language='".banco_escape_field($_GESTOR['linguagem-codigo'])."'"
+			.($where !== '' ? ' AND ('.$where.')' : '');
 	}
 	
 	if($params)foreach($params as $var => $val)$$var = $val;

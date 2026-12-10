@@ -418,7 +418,7 @@ function cookie_consent_interfaces_padroes() {
 					'campos' => ['name', $modulo['tabela']['data_modificacao']],
 					'id' => $modulo['tabela']['id'],
 					'status' => $modulo['tabela']['status'],
-					'where' => "language='".$_GESTOR['linguagem-codigo']."'",
+					'listar_idiomas' => true,
 				],
 				'tabela' => [
 					'colunas' => [

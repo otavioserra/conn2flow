@@ -2,6 +2,8 @@
 (function (global) {
     'use strict';
 
+    var CHAVE_IDIOMA = 'c2f-interface-list-language';
+
     // Clique simples: só esta coluna (asc, depois desc). Com Ctrl/⌘/Shift: soma a coluna às outras;
     // na que já está na lista, asc → desc → sai.
     function proximaOrdem(ordem, indice, somar) {
@@ -26,21 +28,55 @@
         }
         var anterior = q('[data-lista-anterior]'), proxima = q('[data-lista-proxima]');
         var corpo = q('[data-lista-linhas]'), cabecalho = q('[data-lista-colunas]');
+        var idiomas = config.idiomas || [];
+        var seletorIdioma;
+        if (idiomas.length > 1) {
+            var modeloIdioma = q('template[data-lista-filtro-idioma]');
+            modeloIdioma.before(modeloIdioma.content.cloneNode(true));
+            seletorIdioma = q('[data-lista-idioma]');
+            idiomas.forEach(function (idioma) {
+                var opcao = document.createElement('option');
+                opcao.value = opcao.textContent = idioma;
+                seletorIdioma.appendChild(opcao);
+            });
+            try {
+                var salvo = global.localStorage.getItem(CHAVE_IDIOMA);
+                if (idiomas.includes(salvo)) seletorIdioma.value = salvo;
+            } catch (e) { /* A listagem também funciona sem acesso ao armazenamento. */ }
+
+            seletorIdioma.addEventListener('change', function () {
+                try { global.localStorage.setItem(CHAVE_IDIOMA, seletorIdioma.value); } catch (e) { /* opcional */ }
+                estado.inicio = 0;
+                carregar();
+            });
+        }
         var colunas = config.columns.map(function (coluna, i) { return { coluna: coluna, indice: i }; })
             .filter(function (item) { return item.coluna.visible !== false && (item.indice !== 0 || Object.keys(config.opcoes || {}).length); });
 
-        function urlAcao(opcao, id) {
+        function urlIdiomaLinha(url, linha) {
+            var raizPainel = new URL(global.gestor.raiz, global.location.href);
+            if (idiomas.length && linha.language !== global.gestor.language) {
+                if (!idiomas.includes(linha.language) || !url.pathname.startsWith(raizPainel.pathname)) return null;
+                var raizSemIdioma = new URL(global.gestor.raizSemLang, global.location.href);
+                var prefixo = new URL(encodeURIComponent(linha.language) + '/', raizSemIdioma).pathname;
+                url.pathname = prefixo + url.pathname.slice(raizPainel.pathname.length);
+            }
+            return url;
+        }
+
+        function urlAcao(opcao, linha) {
             var base = new URL(config.url, new URL(global.gestor.raiz, global.location.href));
             var url = new URL(opcao.url || '', base);
-            if (url.origin !== global.location.origin || !/^https?:$/.test(url.protocol)) return null;
+            if (url.origin !== global.location.origin || !/^https?:$/.test(url.protocol) || !urlIdiomaLinha(url, linha)) return null;
             // The interface routes receive `id`, even when the SQL primary key has another name.
-            url.searchParams.set('id', id);
+            url.searchParams.set('id', linha[config.acoesId]);
             if (!opcao.url) url.searchParams.set('opcao', opcao.opcao);
             if (opcao.opcao === 'status') url.searchParams.set('status', opcao.status_mudar);
             if (opcao.opcao === 'excluir' || opcao.opcao === 'status') {
                 var token = (document.querySelector('meta[name="csrf-token"]') || {}).content || global.gestor.csrfToken;
                 if (!token) return null;
                 url.searchParams.set('_csrf_token', token);
+                if (idiomas.length) url.searchParams.set('listLanguage', linha.language);
             }
             return url.href;
         }
@@ -57,7 +93,7 @@
         // req-219: HTML de formatador declarado no servidor (ex.: `encapsular` do caminho no admin-paginas).
         // Nada de atributos ou eventos do HTML recebido: só o texto, links para o mesmo site (rótulo-link) e
         // rótulos/textos do Fomantic (`ui label`, `ui … text`) traduzidos para classes da biblioteca.
-        function celulaSegura(destino, html) {
+        function celulaSegura(destino, html, linhaIdioma) {
             var modelo = document.createElement('template');
             modelo.innerHTML = String(html == null ? '' : html);
             (function copiar(origem, alvo) {
@@ -70,7 +106,8 @@
                     if (tag === 'a') {
                         try {
                             var url = new URL(no.getAttribute('href') || '', global.location.href);
-                            if (url.origin === global.location.origin && /^https?:$/.test(url.protocol)) {
+                            if (url.origin === global.location.origin && /^https?:$/.test(url.protocol)
+                                && (!linhaIdioma || urlIdiomaLinha(url, linhaIdioma))) {
                                 novo = document.createElement('a');
                                 novo.href = url.href;
                                 novo.className = 'c2fc-rotulo';
@@ -97,7 +134,7 @@
                 var opcao = config.opcoes[chave];
                 if (opcao.opcao === 'status' && opcao.status_atual !== linha[config.status]) return;
                 var excluir = opcao.opcao === 'excluir', botao = clonar(excluir ? 'excluir' : 'acao');
-                var url = urlAcao(opcao, linha[config.acoesId]);
+                var url = urlAcao(opcao, linha);
                 if (!url) return;
                 botao.className = 'c2fc-acao c2fc-cor-' + corDe(opcao, excluir);
                 // dica da biblioteca (data-tooltip + posição, como no Fomantic), não o title nativo
@@ -117,7 +154,7 @@
                             { perigo: true, titulo: mensagens.tituloExcluir, ok: mensagens.confirmar, cancelar: mensagens.cancelar });
                         if (sim) {
                             // Token lido novamente depois do diálogo (pode ter sido renovado).
-                            var destino = urlAcao(opcao, linha[config.acoesId]);
+                            var destino = urlAcao(opcao, linha);
                             if (destino) global.location.assign(destino);
                         }
                     } finally { botao.disabled = false; }
@@ -144,7 +181,7 @@
                         var valor = linha[item.coluna.data];
                         // Formatadores legados podem envolver rótulos em HTML. A listagem nova exibe
                         // seu texto, sem interpretar atributos/eventos ou HTML de dados do usuário.
-                        if (item.coluna.html) celulaSegura(td, valor);
+                        if (item.coluna.html) celulaSegura(td, valor, item.coluna.htmlIdioma ? linha : null);
                         else td.textContent = valor == null ? '' : String(valor);
                     }
                     tr.appendChild(td);
@@ -181,6 +218,7 @@
             q('[data-lista-mensagem]').textContent = mensagens.carregando;
             var params = new URLSearchParams({ ajax: 'sim', opcao: 'listar', ajaxOpcao: 'listar', draw: sequencia,
                 start: estado.inicio, length: estado.quantidade, 'search[value]': estado.busca });
+            if (seletorIdioma) params.set('listLanguage', seletorIdioma.value);
             estado.ordem.forEach(function (ordem, i) {
                 params.set('order[' + i + '][column]', ordem[0]);
                 params.set('order[' + i + '][dir]', ordem[1]);

@@ -2485,7 +2485,8 @@ function publisher_pages_interfaces_padroes(){
 					),
 					'id' => $modulo['tabela']['id'],
 					'status' => $modulo['tabela']['status'],
-					'where' => "language='".$_GESTOR['linguagem-codigo']."' AND publisher_id IS NOT NULL" . ($dados['tipo'] != 'ambos' && $dados['tipo'] != '' ? " AND tipo='{$dados['tipo']}'" : '') . ($dados['module_id'] != '' ? " AND modulo='{$dados['module_id']}'" : '') . ($dados['publisher_id'] != '' ? " AND publisher_id='{$dados['publisher_id']}'" : ''),
+					'listar_idiomas' => true,
+					'where' => implode(' AND ', array_filter(["publisher_id IS NOT NULL", ($dados['tipo'] != 'ambos' && $dados['tipo'] != '' ? "tipo='{$dados['tipo']}'" : ''), ($dados['module_id'] != '' ? "modulo='{$dados['module_id']}'" : ''), ($dados['publisher_id'] != '' ? "publisher_id='{$dados['publisher_id']}'" : '')])),
 				),
 				'tabela' => Array(
 					'cabecalho' => $dados['cabecalho'],
@@ -2544,6 +2545,7 @@ function publisher_pages_interfaces_padroes(){
 						Array(
 							'id' => 'caminho',
 							'nome' => gestor_variaveis(Array('modulo' => 'interface','id' => 'field-url-path')),
+							'link_idioma_registro' => true,
 							'formatar' => Array(
 								'id' => 'encapsular',
 								'capsula' => '<a href="'.$_GESTOR['url-raiz'].'#caminho#" class="c2fc-selo">#caminho#</a>',

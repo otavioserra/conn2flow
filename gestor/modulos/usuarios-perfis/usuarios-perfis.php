@@ -1420,7 +1420,8 @@ function usuarios_perfis_interfaces_padroes(){
 					),
 					'id' => $modulo['tabela']['id'],
 					'status' => $modulo['tabela']['status'],
-					'where' => "language='".$_GESTOR['linguagem-codigo']."' AND id_usuarios_dono IS NULL",
+					'listar_idiomas' => true,
+					'where' => "id_usuarios_dono IS NULL",
 				),
 				'tabela' => Array(
 					'rodape' => true,

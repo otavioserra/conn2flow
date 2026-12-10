@@ -28,6 +28,42 @@ final class InterfaceListarTailwindTest extends TestCase
         self::assertStringNotContainsString('interface/interface.js', json_encode($dados['gestor']));
     }
 
+    public function testIdiomaComBuscaPaginaAllowlistEEscopoDoModulo(): void
+    {
+        $script = CONN2FLOW_ROOT.'/tests/Fixtures/interface-listar-tailwind.php';
+        $saida = shell_exec(escapeshellarg(PHP_BINARY).' '.escapeshellarg($script).' 2>&1');
+        $dados = json_decode((string)$saida, true);
+        self::assertIsArray($dados, (string)$saida);
+        self::assertSame(['pt-br', 'en', 'es'], $dados['multilingue']['idiomas']);
+        self::assertContains('language', $dados['multilingue']['banco']['campos']);
+        foreach (['todas' => 2, 'ingles' => 1, 'buscaVazia' => 0, 'invalido' => 2, 'array' => 2] as $caso => $total) {
+            $resultado = $dados['casos'][$caso]['result'];
+            $sql = $dados['casos'][$caso]['sql'];
+            self::assertSame(2, $resultado['recordsTotal'], $caso);
+            self::assertSame($total, $resultado['recordsFiltered'], $caso);
+            foreach ($sql as $consulta) self::assertStringContainsString('id_usuarios_dono IS NULL', $consulta);
+            self::assertStringContainsString('LIMIT 0,10', end($sql));
+            self::assertSame($caso === 'ingles' || $caso === 'buscaVazia', str_contains(end($sql), "language='en'"));
+            self::assertStringNotContainsString('inesperado', end($sql));
+        }
+        self::assertSame('en', $dados['casos']['ingles']['result']['data'][0]['language']);
+        self::assertSame('comum', $dados['casos']['ingles']['result']['data'][0]['_gestor_acoes_id']);
+        self::assertSame([], $dados['casos']['buscaVazia']['result']['data']);
+        self::assertSame([], $dados['unico']['idiomas']);
+        self::assertStringContainsString("language='pt-br'", $dados['unico']['banco']['where']);
+        self::assertSame([], $dados['semIdioma']['idiomas']);
+        self::assertStringNotContainsString('language', implode(' ', $dados['semIdiomaSql']));
+        self::assertSame("WHERE status!='D' AND (0)", $dados['whereFechado']);
+        self::assertSame("language='pt-br' AND (id_usuarios_dono IS NULL)", $dados['acoes']['certa']);
+        foreach (['outroIdioma', 'array', 'tabelaSemIdioma'] as $acao) self::assertFalse($dados['acoes'][$acao]);
+        self::assertCount(2, $dados['updates']);
+        self::assertStringContainsString("status='I'", $dados['updates'][0][0]);
+        self::assertStringContainsString("status='D'", $dados['updates'][1][0]);
+        foreach ($dados['updates'] as [, $where]) {
+            self::assertStringContainsString("slug='comum' AND language='pt-br' AND (id_usuarios_dono IS NULL)", $where);
+        }
+    }
+
     public function testPilotoDeclaraDependenciasExistentesNosDoisIdiomas(): void
     {
         $modulo = json_decode(file_get_contents(CONN2FLOW_GESTOR_ROOT.'/modulos/modulos-grupos/modulos-grupos.json'), true);

@@ -1352,7 +1352,8 @@ function admin_paginas_interfaces_padroes(){
 					),
 					'id' => $modulo['tabela']['id'],
 					'status' => $modulo['tabela']['status'],
-					'where' => "language='".$_GESTOR['linguagem-codigo']."'" . ($dados['tipo'] != 'ambos' && $dados['tipo'] != '' ? " AND tipo='{$dados['tipo']}'" : '') . ($dados['module_id'] != '' ? " AND modulo='{$dados['module_id']}'" : ''),
+					'listar_idiomas' => true,
+					'where' => implode(' AND ', array_filter([($dados['tipo'] != 'ambos' && $dados['tipo'] != '' ? "tipo='{$dados['tipo']}'" : ''), ($dados['module_id'] != '' ? "modulo='{$dados['module_id']}'" : '')])),
 				),
 				'tabela' => Array(
 					'cabecalho' => $dados['cabecalho'],
@@ -1398,6 +1399,7 @@ function admin_paginas_interfaces_padroes(){
 						Array(
 							'id' => 'caminho',
 							'nome' => gestor_variaveis(Array('modulo' => 'interface','id' => 'field-url-path')),
+							'link_idioma_registro' => true,
 							'ordenar' => 'asc',
 							'formatar' => Array(
 								'id' => 'encapsular',

@@ -1,0 +1,619 @@
+
+╔════════════════════════════════════════════╗
+║  Conn2Flow — Full Manager Update Pipeline  ║
+╚════════════════════════════════════════════╝
+
+ ℹ INFO  Transporte do Core: ssh | alvo: conn2flow-site-local | https://conn2flow.local/
+
+▶ 1/6 Minificando JavaScript de autoria
+────────────────────────────────────────
+
+╔═════════════════════════════════════════════════╗
+║  Conn2Flow — Minificação de JavaScript (build)  ║
+╚═════════════════════════════════════════════════╝
+
+  arquivos de autoria: 79gerados: 0 | ja coerentes: 79 | falhas: 0 | 2125.0 KB -> 997.8 KB (-53%)
+▶ 2/6 Sincronizando Recursos (Data.json)
+─────────────────────────────────────────
+
+╔══════════════════════════════════════════════════════╗
+║  Conn2Flow — Resource Compilation & Synchronization  ║
+╚══════════════════════════════════════════════════════╝
+
+ ℹ INFO  Scanning resources and compiling Data.json...
+[1/8] Carregando o mapa de recursos...
+[1/8] Mapa de recursos carregado (0,00s)
+[2/8] Atualizando metadados de origem...
+Assets: 37 modulos verificados; 0 tokens de modulo alterados; sistema=4986577ac630c773; projeto=4f53cda18c2baa0c
+[2/8] Metadados de origem processados (0,21s)
+[3/8] Compilando Tailwind por recurso...
+       [aviso] components/html-editor-publisher-simulation (pt-br): o HTML usa utilities Tailwind mas o recurso não declara framework_css=tailwindcss — ele não será compilado.
+       [aviso] templates/sessao-com-2-colunas-fomantic-ui (pt-br): o HTML usa utilities Tailwind mas o recurso não declara framework_css=tailwindcss — ele não será compilado.
+       [aviso] components/html-editor-publisher-simulation (en): o HTML usa utilities Tailwind mas o recurso não declara framework_css=tailwindcss — ele não será compilado.
+       [aviso] templates/sessao-com-2-colunas-fomantic-ui (en): o HTML usa utilities Tailwind mas o recurso não declara framework_css=tailwindcss — ele não será compilado.
+       [aviso] admin-plugins/components/plugins-exec-tailwind (pt-br): o HTML usa utilities Tailwind mas o recurso não declara framework_css=tailwindcss — ele não será compilado.
+       [aviso] admin-plugins/components/plugins-exec-tailwind (en): o HTML usa utilities Tailwind mas o recurso não declara framework_css=tailwindcss — ele não será compilado.
+       Tailwind: 533 recursos, 0 para compilar, 533 em cache; 262 recursos usam 3503 fontes adicionais.
+       Tailwind concluído: 0 compilados, 533 em cache, 0 removidos, 6 aviso(s).
+[3/8] Tailwind por recurso processado (1,14s)
+[4/8] Carregando dados existentes...
+[4/8] Dados existentes carregados (0,05s)
+[5/8] Coletando e validando recursos...
+[5/8] Recursos coletados e validados (0,26s)
+[6/8] Persistindo arquivos Data.json...
+[6/8] Arquivos Data.json persistidos (0,03s)
+[7/8] Atualizando contratos e hooks de dados...
+[7/8] Contratos e hooks processados (0,02s)
+[8/8] Gerando o relatório final...
+♻️  Relatório Final:
+➡️  Layouts: 28
+➡️  Páginas: 280
+➡️  Componentes: 252
+➡️  Templates: 244
+➡️  Variáveis: 4276
+➡️  Modos IA: 30
+➡️  Prompts IA: 32
+➡️  Alvos IA: 28
+➡️  Formulários: 2
+➡️  Widgets: 18
+➡️  Tarefas de Cron: 2
+Σ TOTAL: 5192
+Tailwind por recurso: 533 encontrados; 0 compilados; 533 em cache; 0 removidos; 262 recursos com 3503 fontes adicionais.
+✅ Nenhum problema detectado.
+[8/8] Relatório final gerado (0,00s)
+ ✔ SUCCESS  All native resources successfully synchronized into Data.json!
+
+╔══════════════════════════════════════════════════════╗
+║  Conn2Flow — Publicação de assets estáticos (dist/)  ║
+╚══════════════════════════════════════════════════════╝
+
+ ✖ ERROR  DocumentRoot não informado. Use --public=/caminho/public_html ou declare PUBLIC_PATH no gestor/.env.
+ ⚠ WARNING  A publicação em dist/ não completou. Os recursos foram sincronizados e as URLs continuam resolvendo pelo controlador arquivo-estatico.
+ ✔ SUCCESS  Migrações OK: 226 arquivo(s), sem versão ou classe duplicada (core, projeto).
+ ℹ INFO  Manutenção ligada no destino: o site mostra a tela de atualização até o fim do pipeline.
+
+▶ 3/6 Sincronizando Arquivos com Ambiente de Testes
+────────────────────────────────────────────────────
+
+╔═════════════════════════════════════════════════════╗
+║  Conn2Flow — Synchronize Files to Test Environment  ║
+╚═════════════════════════════════════════════════════╝
+
+ ℹ INFO  Transporte do Core: ssh | alvo: conn2flow-site-local | https://conn2flow.local/
+[0;34m[2026-12-10 15:04:44][0m Project specified via argument: conn2flow-site-local
+[0;34m[transport][0m Checking SSH transport to otavio@lab.conn2flow.local:22
+[0;34m[2026-12-10 15:04:46][0m Core resources already compiled by the caller (--skip-resources)
+[0;34m[2026-12-10 15:04:46][0m Core-only: files overridden by the project are preserved (/c/Users/otavi/OneDrive/Documentos/GIT/conn2flow-site/gestor)
+[0;34m[2026-12-10 15:04:46][0m Core source: /c/Users/otavi/OneDrive/Documentos/GIT/conn2flow/gestor
+[0;34m[2026-12-10 15:04:46][0m Project test destination: otavio@lab.conn2flow.local:/home/admin/web/conn2flow.local/conn2flow-gestor
+[0;34m[2026-12-10 15:04:46][0m Running: rsync -avc -e C:/ProgramData/chocolatey/lib/rsync/tools/bin/ssh.exe -T -o BatchMode=yes -o ConnectTimeout=15 -p 22 -o UserKnownHostsFile=C:/Users/otavi/.ssh/known_hosts --rsync-path sudo rsync --chown=admin:admin --exclude .git/ --exclude /logs/ --exclude /temp/ --exclude resources.map.php /c/Users/otavi/OneDrive/Documentos/GIT/conn2flow/gestor/ otavio@lab.conn2flow.local:/home/admin/web/conn2flow.local/conn2flow-gestor/
+sending incremental file list
+assets/
+assets/minify-manifest.json
+assets/interface/
+assets/interface/interface-listar-tailwind.js
+assets/interface/interface-listar-tailwind.min.js
+bibliotecas/
+bibliotecas/interface-listar-tailwind.php
+bibliotecas/interface.php
+db/data/
+db/data/AlvosIaData.json
+db/data/ComponentesData.json
+db/data/CronTarefasData.json
+db/data/FormsData.json
+db/data/LayoutsData.json
+db/data/ModosIaData.json
+db/data/ModulosData.json
+db/data/ModulosGruposData.json
+db/data/ModulosOperacoesData.json
+db/data/PagesIndexData.json
+db/data/PaginasData.json
+db/data/PromptsIaData.json
+db/data/TemplatesData.json
+db/data/UsuariosPerfisData.json
+db/data/UsuariosPerfisModulosData.json
+db/data/UsuariosPerfisModulosOperacoesData.json
+db/data/VariaveisData.json
+db/data/WidgetsData.json
+db/data/schema-metadata.json
+modulos/admin-arquivos/resources/en/pages/admin-arquivos/
+modulos/admin-arquivos/resources/en/pages/admin-arquivos/admin-arquivos.precompiled.css
+modulos/admin-arquivos/resources/pt-br/pages/admin-arquivos/
+modulos/admin-arquivos/resources/pt-br/pages/admin-arquivos/admin-arquivos.precompiled.css
+modulos/admin-categorias/resources/en/pages/admin-categorias/
+modulos/admin-categorias/resources/en/pages/admin-categorias/admin-categorias.precompiled.css
+modulos/admin-categorias/resources/pt-br/pages/admin-categorias/
+modulos/admin-categorias/resources/pt-br/pages/admin-categorias/admin-categorias.precompiled.css
+modulos/admin-componentes/
+modulos/admin-componentes/admin-componentes.php
+modulos/admin-componentes/resources/en/pages/admin-componentes/
+modulos/admin-componentes/resources/en/pages/admin-componentes/admin-componentes.precompiled.css
+modulos/admin-componentes/resources/pt-br/pages/admin-componentes/
+modulos/admin-componentes/resources/pt-br/pages/admin-componentes/admin-componentes.precompiled.css
+modulos/admin-cron/resources/en/pages/admin-cron/
+modulos/admin-cron/resources/en/pages/admin-cron/admin-cron.precompiled.css
+modulos/admin-cron/resources/pt-br/pages/admin-cron/
+modulos/admin-cron/resources/pt-br/pages/admin-cron/admin-cron.precompiled.css
+modulos/admin-ia/resources/en/pages/admin-ia-listar/
+modulos/admin-ia/resources/en/pages/admin-ia-listar/admin-ia-listar.precompiled.css
+modulos/admin-ia/resources/pt-br/pages/admin-ia-listar/
+modulos/admin-ia/resources/pt-br/pages/admin-ia-listar/admin-ia-listar.precompiled.css
+modulos/admin-layouts/
+modulos/admin-layouts/admin-layouts.php
+modulos/admin-layouts/resources/en/pages/admin-layouts/
+modulos/admin-layouts/resources/en/pages/admin-layouts/admin-layouts.precompiled.css
+modulos/admin-layouts/resources/pt-br/pages/admin-layouts/
+modulos/admin-layouts/resources/pt-br/pages/admin-layouts/admin-layouts.precompiled.css
+modulos/admin-modos-ia/
+modulos/admin-modos-ia/admin-modos-ia.php
+modulos/admin-paginas/
+modulos/admin-paginas/admin-paginas.php
+modulos/admin-paginas/resources/en/pages/admin-paginas-adicionar/
+modulos/admin-paginas/resources/en/pages/admin-paginas-adicionar/admin-paginas-adicionar.precompiled.css
+modulos/admin-paginas/resources/en/pages/admin-paginas-clonar/
+modulos/admin-paginas/resources/en/pages/admin-paginas-clonar/admin-paginas-clonar.precompiled.css
+modulos/admin-paginas/resources/en/pages/admin-paginas-editar/
+modulos/admin-paginas/resources/en/pages/admin-paginas-editar/admin-paginas-editar.precompiled.css
+modulos/admin-paginas/resources/en/pages/admin-paginas/
+modulos/admin-paginas/resources/en/pages/admin-paginas/admin-paginas.precompiled.css
+modulos/admin-paginas/resources/pt-br/pages/admin-paginas-adicionar/
+modulos/admin-paginas/resources/pt-br/pages/admin-paginas-adicionar/admin-paginas-adicionar.precompiled.css
+modulos/admin-paginas/resources/pt-br/pages/admin-paginas-clonar/
+modulos/admin-paginas/resources/pt-br/pages/admin-paginas-clonar/admin-paginas-clonar.precompiled.css
+modulos/admin-paginas/resources/pt-br/pages/admin-paginas-editar/
+modulos/admin-paginas/resources/pt-br/pages/admin-paginas-editar/admin-paginas-editar.precompiled.css
+modulos/admin-paginas/resources/pt-br/pages/admin-paginas/
+modulos/admin-paginas/resources/pt-br/pages/admin-paginas/admin-paginas.precompiled.css
+modulos/admin-plugins/resources/en/pages/admin-plugins/
+modulos/admin-plugins/resources/en/pages/admin-plugins/admin-plugins.precompiled.css
+modulos/admin-plugins/resources/pt-br/pages/admin-plugins/
+modulos/admin-plugins/resources/pt-br/pages/admin-plugins/admin-plugins.precompiled.css
+modulos/admin-prompts-ia/
+modulos/admin-prompts-ia/admin-prompts-ia.php
+modulos/admin-templates/
+modulos/admin-templates/admin-templates.php
+modulos/admin-templates/resources/en/pages/admin-templates/
+modulos/admin-templates/resources/en/pages/admin-templates/admin-templates.precompiled.css
+modulos/admin-templates/resources/pt-br/pages/admin-templates/
+modulos/admin-templates/resources/pt-br/pages/admin-templates/admin-templates.precompiled.css
+modulos/cookie-consent/
+modulos/cookie-consent/cookie-consent.php
+modulos/cookie-consent/resources/en/pages/cookie-consent/
+modulos/cookie-consent/resources/en/pages/cookie-consent/cookie-consent.precompiled.css
+modulos/cookie-consent/resources/pt-br/pages/cookie-consent/
+modulos/cookie-consent/resources/pt-br/pages/cookie-consent/cookie-consent.precompiled.css
+modulos/dashboard-pages/resources/en/pages/dashboard-pages/
+modulos/dashboard-pages/resources/en/pages/dashboard-pages/dashboard-pages.precompiled.css
+modulos/dashboard-pages/resources/pt-br/pages/dashboard-pages/
+modulos/dashboard-pages/resources/pt-br/pages/dashboard-pages/dashboard-pages.precompiled.css
+modulos/forms-search/
+modulos/forms-search/forms-search.php
+modulos/forms-search/resources/en/pages/forms-search-list/
+modulos/forms-search/resources/en/pages/forms-search-list/forms-search-list.precompiled.css
+modulos/forms-search/resources/pt-br/pages/forms-search-list/
+modulos/forms-search/resources/pt-br/pages/forms-search-list/forms-search-list.precompiled.css
+modulos/forms-submissions/
+modulos/forms-submissions/forms-submissions.php
+modulos/forms-submissions/resources/en/pages/forms-submissions-list/
+modulos/forms-submissions/resources/en/pages/forms-submissions-list/forms-submissions-list.precompiled.css
+modulos/forms-submissions/resources/pt-br/pages/forms-submissions-list/
+modulos/forms-submissions/resources/pt-br/pages/forms-submissions-list/forms-submissions-list.precompiled.css
+modulos/forms/
+modulos/forms/forms.php
+modulos/forms/resources/en/pages/forms-list/
+modulos/forms/resources/en/pages/forms-list/forms-list.precompiled.css
+modulos/forms/resources/pt-br/pages/forms-list/
+modulos/forms/resources/pt-br/pages/forms-list/forms-list.precompiled.css
+modulos/galleries/
+modulos/galleries/galleries.php
+modulos/galleries/resources/en/pages/galleries/
+modulos/galleries/resources/en/pages/galleries/galleries.precompiled.css
+modulos/galleries/resources/pt-br/pages/galleries/
+modulos/galleries/resources/pt-br/pages/galleries/galleries.precompiled.css
+modulos/menus/
+modulos/menus/menus.php
+modulos/menus/resources/en/pages/menus/
+modulos/menus/resources/en/pages/menus/menus.precompiled.css
+modulos/menus/resources/pt-br/pages/menus/
+modulos/menus/resources/pt-br/pages/menus/menus.precompiled.css
+modulos/modulos-grupos/
+modulos/modulos-grupos/modulos-grupos.php
+modulos/modulos-grupos/resources/en/pages/modulos-grupos/
+modulos/modulos-grupos/resources/en/pages/modulos-grupos/modulos-grupos.precompiled.css
+modulos/modulos-grupos/resources/pt-br/pages/modulos-grupos/
+modulos/modulos-grupos/resources/pt-br/pages/modulos-grupos/modulos-grupos.precompiled.css
+modulos/modulos-operacoes/
+modulos/modulos-operacoes/modulos-operacoes.php
+modulos/modulos-operacoes/resources/en/pages/modulos-operacoes/
+modulos/modulos-operacoes/resources/en/pages/modulos-operacoes/modulos-operacoes.precompiled.css
+modulos/modulos-operacoes/resources/pt-br/pages/modulos-operacoes/
+modulos/modulos-operacoes/resources/pt-br/pages/modulos-operacoes/modulos-operacoes.precompiled.css
+modulos/modulos/
+modulos/modulos/modulos.php
+modulos/modulos/resources/en/pages/modulos-variaveis/
+modulos/modulos/resources/en/pages/modulos-variaveis/modulos-variaveis.precompiled.css
+modulos/modulos/resources/en/pages/modulos/
+modulos/modulos/resources/en/pages/modulos/modulos.precompiled.css
+modulos/modulos/resources/pt-br/pages/modulos-variaveis/
+modulos/modulos/resources/pt-br/pages/modulos-variaveis/modulos-variaveis.precompiled.css
+modulos/modulos/resources/pt-br/pages/modulos/
+modulos/modulos/resources/pt-br/pages/modulos/modulos.precompiled.css
+modulos/pages-index/
+modulos/pages-index/pages-index.php
+modulos/pages-index/resources/en/pages/pages-index-adicionar/
+modulos/pages-index/resources/en/pages/pages-index-adicionar/pages-index-adicionar.precompiled.css
+modulos/pages-index/resources/en/pages/pages-index-clonar/
+modulos/pages-index/resources/en/pages/pages-index-clonar/pages-index-clonar.precompiled.css
+modulos/pages-index/resources/en/pages/pages-index-editar/
+modulos/pages-index/resources/en/pages/pages-index-editar/pages-index-editar.precompiled.css
+modulos/pages-index/resources/en/pages/pages-index/
+modulos/pages-index/resources/en/pages/pages-index/pages-index.precompiled.css
+modulos/pages-index/resources/pt-br/pages/pages-index-adicionar/
+modulos/pages-index/resources/pt-br/pages/pages-index-adicionar/pages-index-adicionar.precompiled.css
+modulos/pages-index/resources/pt-br/pages/pages-index-clonar/
+modulos/pages-index/resources/pt-br/pages/pages-index-clonar/pages-index-clonar.precompiled.css
+modulos/pages-index/resources/pt-br/pages/pages-index-editar/
+modulos/pages-index/resources/pt-br/pages/pages-index-editar/pages-index-editar.precompiled.css
+modulos/pages-index/resources/pt-br/pages/pages-index/
+modulos/pages-index/resources/pt-br/pages/pages-index/pages-index.precompiled.css
+modulos/publisher-highlights/
+modulos/publisher-highlights/publisher-highlights.php
+modulos/publisher-highlights/resources/en/pages/publisher-highlights-adicionar/
+modulos/publisher-highlights/resources/en/pages/publisher-highlights-adicionar/publisher-highlights-adicionar.precompiled.css
+modulos/publisher-highlights/resources/en/pages/publisher-highlights-clonar/
+modulos/publisher-highlights/resources/en/pages/publisher-highlights-clonar/publisher-highlights-clonar.precompiled.css
+modulos/publisher-highlights/resources/en/pages/publisher-highlights-editar/
+modulos/publisher-highlights/resources/en/pages/publisher-highlights-editar/publisher-highlights-editar.precompiled.css
+modulos/publisher-highlights/resources/en/pages/publisher-highlights/
+modulos/publisher-highlights/resources/en/pages/publisher-highlights/publisher-highlights.precompiled.css
+modulos/publisher-highlights/resources/pt-br/pages/publisher-highlights-adicionar/
+modulos/publisher-highlights/resources/pt-br/pages/publisher-highlights-adicionar/publisher-highlights-adicionar.precompiled.css
+modulos/publisher-highlights/resources/pt-br/pages/publisher-highlights-clonar/
+modulos/publisher-highlights/resources/pt-br/pages/publisher-highlights-clonar/publisher-highlights-clonar.precompiled.css
+modulos/publisher-highlights/resources/pt-br/pages/publisher-highlights-editar/
+modulos/publisher-highlights/resources/pt-br/pages/publisher-highlights-editar/publisher-highlights-editar.precompiled.css
+modulos/publisher-highlights/resources/pt-br/pages/publisher-highlights/
+modulos/publisher-highlights/resources/pt-br/pages/publisher-highlights/publisher-highlights.precompiled.css
+modulos/publisher-index/
+modulos/publisher-index/publisher-index.php
+modulos/publisher-index/resources/en/pages/publisher-index-adicionar/
+modulos/publisher-index/resources/en/pages/publisher-index-adicionar/publisher-index-adicionar.precompiled.css
+modulos/publisher-index/resources/en/pages/publisher-index-clonar/
+modulos/publisher-index/resources/en/pages/publisher-index-clonar/publisher-index-clonar.precompiled.css
+modulos/publisher-index/resources/en/pages/publisher-index-editar/
+modulos/publisher-index/resources/en/pages/publisher-index-editar/publisher-index-editar.precompiled.css
+modulos/publisher-index/resources/en/pages/publisher-index/
+modulos/publisher-index/resources/en/pages/publisher-index/publisher-index.precompiled.css
+modulos/publisher-index/resources/pt-br/pages/publisher-index-adicionar/
+modulos/publisher-index/resources/pt-br/pages/publisher-index-adicionar/publisher-index-adicionar.precompiled.css
+modulos/publisher-index/resources/pt-br/pages/publisher-index-clonar/
+modulos/publisher-index/resources/pt-br/pages/publisher-index-clonar/publisher-index-clonar.precompiled.css
+modulos/publisher-index/resources/pt-br/pages/publisher-index-editar/
+modulos/publisher-index/resources/pt-br/pages/publisher-index-editar/publisher-index-editar.precompiled.css
+modulos/publisher-index/resources/pt-br/pages/publisher-index/
+modulos/publisher-index/resources/pt-br/pages/publisher-index/publisher-index.precompiled.css
+modulos/publisher-pages/
+modulos/publisher-pages/publisher-pages.php
+modulos/publisher-pages/resources/en/pages/publisher-pages-adicionar/
+modulos/publisher-pages/resources/en/pages/publisher-pages-adicionar/publisher-pages-adicionar.precompiled.css
+modulos/publisher-pages/resources/en/pages/publisher-pages-clonar/
+modulos/publisher-pages/resources/en/pages/publisher-pages-clonar/publisher-pages-clonar.precompiled.css
+modulos/publisher-pages/resources/en/pages/publisher-pages-editar/
+modulos/publisher-pages/resources/en/pages/publisher-pages-editar/publisher-pages-editar.precompiled.css
+modulos/publisher-pages/resources/en/pages/publisher-pages/
+modulos/publisher-pages/resources/en/pages/publisher-pages/publisher-pages.precompiled.css
+modulos/publisher-pages/resources/pt-br/pages/publisher-pages-adicionar/
+modulos/publisher-pages/resources/pt-br/pages/publisher-pages-adicionar/publisher-pages-adicionar.precompiled.css
+modulos/publisher-pages/resources/pt-br/pages/publisher-pages-clonar/
+modulos/publisher-pages/resources/pt-br/pages/publisher-pages-clonar/publisher-pages-clonar.precompiled.css
+modulos/publisher-pages/resources/pt-br/pages/publisher-pages-editar/
+modulos/publisher-pages/resources/pt-br/pages/publisher-pages-editar/publisher-pages-editar.precompiled.css
+modulos/publisher-pages/resources/pt-br/pages/publisher-pages/
+modulos/publisher-pages/resources/pt-br/pages/publisher-pages/publisher-pages.precompiled.css
+modulos/publisher/
+modulos/publisher/publisher.php
+modulos/publisher/resources/en/pages/publisher-adicionar/
+modulos/publisher/resources/en/pages/publisher-adicionar/publisher-adicionar.precompiled.css
+modulos/publisher/resources/en/pages/publisher-clonar/
+modulos/publisher/resources/en/pages/publisher-clonar/publisher-clonar.precompiled.css
+modulos/publisher/resources/en/pages/publisher-editar/
+modulos/publisher/resources/en/pages/publisher-editar/publisher-editar.precompiled.css
+modulos/publisher/resources/en/pages/publisher/
+modulos/publisher/resources/en/pages/publisher/publisher.precompiled.css
+modulos/publisher/resources/pt-br/pages/publisher-adicionar/
+modulos/publisher/resources/pt-br/pages/publisher-adicionar/publisher-adicionar.precompiled.css
+modulos/publisher/resources/pt-br/pages/publisher-clonar/
+modulos/publisher/resources/pt-br/pages/publisher-clonar/publisher-clonar.precompiled.css
+modulos/publisher/resources/pt-br/pages/publisher-editar/
+modulos/publisher/resources/pt-br/pages/publisher-editar/publisher-editar.precompiled.css
+modulos/publisher/resources/pt-br/pages/publisher/
+modulos/publisher/resources/pt-br/pages/publisher/publisher.precompiled.css
+modulos/usuarios-perfis/
+modulos/usuarios-perfis/usuarios-perfis.php
+modulos/usuarios-perfis/resources/en/pages/usuarios-perfis/
+modulos/usuarios-perfis/resources/en/pages/usuarios-perfis/usuarios-perfis.precompiled.css
+modulos/usuarios-perfis/resources/pt-br/pages/usuarios-perfis/
+modulos/usuarios-perfis/resources/pt-br/pages/usuarios-perfis/usuarios-perfis.precompiled.css
+modulos/usuarios/resources/en/pages/usuarios/
+modulos/usuarios/resources/en/pages/usuarios/usuarios.precompiled.css
+modulos/usuarios/resources/pt-br/pages/usuarios/
+modulos/usuarios/resources/pt-br/pages/usuarios/usuarios.precompiled.css
+resources/
+resources/en/
+resources/en/components/interface-listar-tailwind/
+resources/en/components/interface-listar-tailwind/interface-listar-tailwind.html
+resources/en/components/interface-listar-tailwind/interface-listar-tailwind.precompiled.css
+resources/pt-br/
+resources/pt-br/components/interface-listar-tailwind/
+resources/pt-br/components/interface-listar-tailwind/interface-listar-tailwind.html
+resources/pt-br/components/interface-listar-tailwind/interface-listar-tailwind.precompiled.css
+
+sent 6,158,093 bytes  received 81,856 bytes  277,331.07 bytes/sec
+total size is 68,061,882  speedup is 10.91
+[0;34m[2026-12-10 15:05:08][0m Synchronizing atomic runtime contract: gestor.php + bibliotecas/gestor.php
+sending incremental file list
+
+sent 192 bytes  received 13 bytes  410.00 bytes/sec
+total size is 322,977  speedup is 1,575.50
+[0;34m[2026-12-10 15:05:08][0m Synchronizing core db/data by content
+sending incremental file list
+deleting db/data/PublisherPagesData.json
+deleting db/data/PublisherIndexData.json
+deleting db/data/PublisherData.json
+deleting db/data/PresentationsData.json
+deleting db/data/PaginasData.part-002.json
+deleting db/data/PaginasData.part-001.json
+deleting db/data/PaginasData.manifest.json
+deleting db/data/MenusData.json
+deleting db/data/HostPlansData.json
+deleting db/data/CookieConsentData.json
+
+sent 1,179 bytes  received 353 bytes  1,021.33 bytes/sec
+total size is 13,675,415  speedup is 8,926.51
+[0;34m[2026-12-10 15:05:09][0m Synchronizing Core CLI launcher and cli/ directory
+sending incremental file list
+cli/demo-wasm.allowlist
+
+sent 22,584 bytes  received 1,528 bytes  48,224.00 bytes/sec
+total size is 830,914  speedup is 34.46
+[0;34m[transport][0m Restoring ownership to admin:admin on /home/admin/web/conn2flow.local/conn2flow-gestor
+[0;32m[SUCCESS][0m Conn2Flow core synchronized to project test folder: otavio@lab.conn2flow.local:/home/admin/web/conn2flow.local/conn2flow-gestor
+
+▶ 4/6 Sincronizando Banco de Dados
+───────────────────────────────────
+
+╔═════════════════════════════════════════════════╗
+║  Conn2Flow — Database Update & Synchronization  ║
+╚═════════════════════════════════════════════════╝
+
+ ℹ INFO  Transporte do Core: ssh | alvo: conn2flow-site-local | https://conn2flow.local/
+[0;34m[2026-12-10 15:05:11][0m Project specified via argument: conn2flow-site-local
+[0;34m[transport][0m Checking SSH transport to otavio@lab.conn2flow.local:22
+[0;34m[2026-12-10 15:05:12][0m SSH execution selected from deploy_mode (target: otavio@lab.conn2flow.local)
+[0;34m[2026-12-10 15:05:12][0m Remote Path: otavio@lab.conn2flow.local:/home/admin/web/conn2flow.local/conn2flow-gestor
+[0;34m[2026-12-10 15:05:12][0m Execution Mode: ssh
+[0;34m[2026-12-10 15:05:12][0m PHP Script: controladores/atualizacoes/atualizacoes-banco-de-dados.php
+[0;34m[2026-12-10 15:05:12][0m Running database updates...
+[0;34m[2026-12-10 15:05:12][0m Core seeds: target resolved via project; resource ownership remains core
+Iniciando rotina de atualização de banco de dados...
+Executando migrações...
+[DEBUG] MIGRATING ENV=gestor
+Migrações concluídas.
+[OK] Migrações concluídas via API interna!
+CHECKSUM_CHANGED_TABLES=alvos_ia,componentes,cron_tarefas,forms,layouts,modos_ia,modulos,modulos_grupos,modulos_operacoes,pages_index,paginas,prompts_ia,templates,usuarios_perfis,usuarios_perfis_modulos,usuarios_perfis_modulos_operacoes,variaveis,widgets
+Comparando dados do banco com arquivos Data.json...
+Sincronizando tabela alvos_ia ...
+SYNC_INI tabela=alvos_ia modo=natural qtdJson=28 forcar=0
+SYNC_FIM tabela=alvos_ia +0 ~0 =28 orphans=0 modo=natural
+Resumo comparação - alvos_ia => inserções=0, atualizações=0, sem_alteracao=28
+SKIP_NO_CHECKSUM_CHANGE tabela=categorias
+Sincronizando tabela componentes ...
+SYNC_INI tabela=componentes modo=natural qtdJson=252 forcar=0
+Atualização componentes PK=pt-br||interface-listar-tailwind Campos: html [<section id="_gestor-interface-listar" data-id="1" data-t... => <section id="_gestor-interface-listar" data-id="1" data-t...], css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], file_version [1.11 => 1.14], checksum [{"html":"9e885c7ca7d172982d2e6faeec876999","css":"","css_... => {"html":"a88a5070b6d2d5b295894d814671ea8d","css":"","css_...], data_modificacao [2026-12-01 13:57:47 => 2026-12-01 13:57:47]
+Atualização componentes PK=en||interface-listar-tailwind Campos: html [<section id="_gestor-interface-listar" data-id="1" data-t... => <section id="_gestor-interface-listar" data-id="1" data-t...], css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], file_version [1.11 => 1.14], checksum [{"html":"9e885c7ca7d172982d2e6faeec876999","css":"","css_... => {"html":"a88a5070b6d2d5b295894d814671ea8d","css":"","css_...], data_modificacao [2026-12-01 13:57:47 => 2026-12-01 13:57:47]
+USER_MODIFIED_PRESERVADO_NAT tabela=componentes chave=pt-br|admin-arquivos|arquivos-lista
+Atualização componentes PK=pt-br|admin-arquivos|arquivos-lista Campos: system_updated [1 => 1], html_updated [<div class="ui medium header">#categoria#</div>\n<div cla... => <div class="ui medium header">#categoria#</div>\n<div cla...], data_modificacao [2026-10-20 13:05:52 => 2026-10-20 13:05:52]
+SYNC_FIM tabela=componentes +0 ~3 =249 orphans=0 modo=natural
+Resumo comparação - componentes => inserções=0, atualizações=3, sem_alteracao=249
+Sincronizando tabela cron_tarefas ...
+SYNC_INI tabela=cron_tarefas modo=natural qtdJson=2 forcar=0
+SYNC_FIM tabela=cron_tarefas +0 ~0 =2 orphans=0 modo=natural
+Resumo comparação - cron_tarefas => inserções=0, atualizações=0, sem_alteracao=2
+Sincronizando tabela forms ...
+SYNC_INI tabela=forms modo=natural qtdJson=2 forcar=0
+SYNC_FIM tabela=forms +0 ~0 =2 orphans=0 modo=natural
+Resumo comparação - forms => inserções=0, atualizações=0, sem_alteracao=2
+Sincronizando tabela layouts ...
+SYNC_INI tabela=layouts modo=natural qtdJson=28 forcar=0
+SYNC_FIM tabela=layouts +0 ~0 =28 orphans=0 modo=natural
+Resumo comparação - layouts => inserções=0, atualizações=0, sem_alteracao=28
+Sincronizando tabela modos_ia ...
+SYNC_INI tabela=modos_ia modo=natural qtdJson=30 forcar=0
+SYNC_FIM tabela=modos_ia +0 ~0 =30 orphans=0 modo=natural
+Resumo comparação - modos_ia => inserções=0, atualizações=0, sem_alteracao=30
+Sincronizando tabela modulos ...
+SYNC_INI tabela=modulos modo=natural qtdJson=76 forcar=0
+SYNC_FIM tabela=modulos +0 ~0 =76 orphans=0 modo=natural
+Resumo comparação - modulos => inserções=0, atualizações=0, sem_alteracao=76
+Sincronizando tabela modulos_grupos ...
+SYNC_INI tabela=modulos_grupos modo=natural qtdJson=16 forcar=0
+SYNC_FIM tabela=modulos_grupos +0 ~0 =16 orphans=0 modo=natural
+Resumo comparação - modulos_grupos => inserções=0, atualizações=0, sem_alteracao=16
+Sincronizando tabela modulos_operacoes ...
+SYNC_INI tabela=modulos_operacoes modo=natural qtdJson=12 forcar=0
+SYNC_FIM tabela=modulos_operacoes +0 ~0 =12 orphans=0 modo=natural
+Resumo comparação - modulos_operacoes => inserções=0, atualizações=0, sem_alteracao=12
+Sincronizando tabela pages_index ...
+SYNC_INI tabela=pages_index modo=natural qtdJson=2 forcar=0
+USER_MODIFIED_PRESERVADO_NAT tabela=pages_index chave=pt-br|padrao
+Atualização pages_index PK=pt-br|padrao Campos: versao [6 => 2], system_updated [NULL => 1], data_modificacao [2026-12-10 09:53:42 => 2026-12-10 09:53:42]
+SYNC_FIM tabela=pages_index +0 ~1 =1 orphans=0 modo=natural
+Resumo comparação - pages_index => inserções=0, atualizações=1, sem_alteracao=1
+Sincronizando tabela paginas ...
+SYNC_INI tabela=paginas modo=natural qtdJson=280 forcar=0
+Atualização paginas PK=pt-br|admin-arquivos|admin-arquivos Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [24 => 25], checksum [{"html":"c00697c07d647e0809158f7b7e3a4f2d","css":"f475562... => {"html":"c00697c07d647e0809158f7b7e3a4f2d","css":"f475562...], data_modificacao [2026-12-03 17:05:02 => 2026-12-03 17:05:02]
+Atualização paginas PK=en|admin-arquivos|admin-arquivos Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [24 => 25], checksum [{"html":"c00697c07d647e0809158f7b7e3a4f2d","css":"f475562... => {"html":"c00697c07d647e0809158f7b7e3a4f2d","css":"f475562...], data_modificacao [2026-12-03 17:05:02 => 2026-12-03 17:05:02]
+Atualização paginas PK=pt-br|admin-categorias|admin-categorias Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [6 => 7], checksum [{"html":"","css":"","css_precompiled":"8c6a4dfceccb35afaf... => {"html":"","css":"","css_precompiled":"8309febb07345d04e8...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|admin-categorias|admin-categorias Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [6 => 7], checksum [{"html":"","css":"","css_precompiled":"8eff98c868a236327f... => {"html":"","css":"","css_precompiled":"91007482f3367663b2...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=pt-br|admin-componentes|admin-componentes Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [11 => 12], checksum [{"html":"","css":"","css_precompiled":"8c6a4dfceccb35afaf... => {"html":"","css":"","css_precompiled":"8309febb07345d04e8...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|admin-componentes|admin-componentes Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [11 => 12], checksum [{"html":"","css":"","css_precompiled":"8eff98c868a236327f... => {"html":"","css":"","css_precompiled":"91007482f3367663b2...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=pt-br|admin-cron|admin-cron Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [12 => 13], checksum [{"html":"15b9fcfc0b15becb4e768cf8abe609cb","css":"","css_... => {"html":"15b9fcfc0b15becb4e768cf8abe609cb","css":"","css_...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|admin-cron|admin-cron Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [12 => 13], checksum [{"html":"15b9fcfc0b15becb4e768cf8abe609cb","css":"","css_... => {"html":"15b9fcfc0b15becb4e768cf8abe609cb","css":"","css_...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=pt-br|admin-ia|admin-ia-listar Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [19 => 20], checksum [{"html":"1afa7ff56be1bc253e0e0af9f7fed251","css":"","css_... => {"html":"1afa7ff56be1bc253e0e0af9f7fed251","css":"","css_...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|admin-ia|admin-ia-listar Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [9 => 10], checksum [{"html":"1afa7ff56be1bc253e0e0af9f7fed251","css":"","css_... => {"html":"1afa7ff56be1bc253e0e0af9f7fed251","css":"","css_...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=pt-br|admin-layouts|admin-layouts Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [11 => 12], checksum [{"html":"","css":"","css_precompiled":"8c6a4dfceccb35afaf... => {"html":"","css":"","css_precompiled":"8309febb07345d04e8...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|admin-layouts|admin-layouts Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [11 => 12], checksum [{"html":"","css":"","css_precompiled":"8eff98c868a236327f... => {"html":"","css":"","css_precompiled":"91007482f3367663b2...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=pt-br|admin-paginas|admin-paginas Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [13 => 14], checksum [{"html":"68b329da9893e34099c7d8ad5cb9c940","css":"","css_... => {"html":"68b329da9893e34099c7d8ad5cb9c940","css":"","css_...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|admin-paginas|admin-paginas Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [13 => 14], checksum [{"html":"68b329da9893e34099c7d8ad5cb9c940","css":"","css_... => {"html":"68b329da9893e34099c7d8ad5cb9c940","css":"","css_...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=pt-br|admin-plugins|admin-plugins Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [6 => 7], checksum [{"html":"","css":"","css_precompiled":"8c6a4dfceccb35afaf... => {"html":"","css":"","css_precompiled":"8309febb07345d04e8...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|admin-plugins|admin-plugins Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [6 => 7], checksum [{"html":"","css":"","css_precompiled":"8eff98c868a236327f... => {"html":"","css":"","css_precompiled":"91007482f3367663b2...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=pt-br|admin-templates|admin-templates Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [9 => 10], checksum [{"html":"","css":"","css_precompiled":"8c6a4dfceccb35afaf... => {"html":"","css":"","css_precompiled":"8309febb07345d04e8...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|admin-templates|admin-templates Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [9 => 10], checksum [{"html":"","css":"","css_precompiled":"8eff98c868a236327f... => {"html":"","css":"","css_precompiled":"91007482f3367663b2...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=pt-br|cookie-consent|cookie-consent Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [9 => 10], checksum [{"html":"28dd33f59eb19b25d754db7f18888c2d","css":"e6c2586... => {"html":"28dd33f59eb19b25d754db7f18888c2d","css":"e6c2586...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|cookie-consent|cookie-consent Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [9 => 10], checksum [{"html":"0f53e19cf16eb3824104238dd102f43c","css":"e6c2586... => {"html":"0f53e19cf16eb3824104238dd102f43c","css":"e6c2586...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=pt-br|dashboard-pages|dashboard-pages Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [2 => 3], checksum [{"html":"","css":"","css_precompiled":"8c6a4dfceccb35afaf... => {"html":"","css":"","css_precompiled":"8309febb07345d04e8...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|dashboard-pages|dashboard-pages Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [2 => 3], checksum [{"html":"","css":"","css_precompiled":"8eff98c868a236327f... => {"html":"","css":"","css_precompiled":"91007482f3367663b2...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=pt-br|forms|forms-list Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [8 => 9], checksum [{"html":"","css":"","css_precompiled":"8c6a4dfceccb35afaf... => {"html":"","css":"","css_precompiled":"8309febb07345d04e8...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|forms|forms-list Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [8 => 9], checksum [{"html":"","css":"","css_precompiled":"8eff98c868a236327f... => {"html":"","css":"","css_precompiled":"91007482f3367663b2...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=pt-br|forms-search|forms-search-list Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [8 => 9], checksum [{"html":"","css":"","css_precompiled":"8c6a4dfceccb35afaf... => {"html":"","css":"","css_precompiled":"8309febb07345d04e8...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|forms-search|forms-search-list Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [8 => 9], checksum [{"html":"","css":"","css_precompiled":"8eff98c868a236327f... => {"html":"","css":"","css_precompiled":"91007482f3367663b2...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=pt-br|forms-submissions|forms-submissions-list Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [8 => 9], checksum [{"html":"","css":"","css_precompiled":"8c6a4dfceccb35afaf... => {"html":"","css":"","css_precompiled":"8309febb07345d04e8...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|forms-submissions|forms-submissions-list Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [8 => 9], checksum [{"html":"","css":"","css_precompiled":"8eff98c868a236327f... => {"html":"","css":"","css_precompiled":"91007482f3367663b2...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=pt-br|galleries|galleries Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [9 => 10], checksum [{"html":"a55c2a82119f42bba2971e227d280046","css":"e6c2586... => {"html":"a55c2a82119f42bba2971e227d280046","css":"e6c2586...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|galleries|galleries Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [9 => 10], checksum [{"html":"38450f05da429ddf3599db0845d74c36","css":"e6c2586... => {"html":"38450f05da429ddf3599db0845d74c36","css":"e6c2586...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=pt-br|menus|menus Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [9 => 10], checksum [{"html":"","css":"1ec9f9e109d17f728b9b163fddba1912","css_... => {"html":"","css":"1ec9f9e109d17f728b9b163fddba1912","css_...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|menus|menus Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [9 => 10], checksum [{"html":"","css":"1ec9f9e109d17f728b9b163fddba1912","css_... => {"html":"","css":"1ec9f9e109d17f728b9b163fddba1912","css_...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=pt-br|modulos|modulos Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [10 => 11], checksum [{"html":"","css":"","css_precompiled":"8c6a4dfceccb35afaf... => {"html":"","css":"","css_precompiled":"8309febb07345d04e8...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|modulos|modulos Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [10 => 11], checksum [{"html":"","css":"","css_precompiled":"8eff98c868a236327f... => {"html":"","css":"","css_precompiled":"91007482f3367663b2...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=pt-br|modulos-grupos|modulos-grupos Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [11 => 12], checksum [{"html":"","css":"","css_precompiled":"8c6a4dfceccb35afaf... => {"html":"","css":"","css_precompiled":"8309febb07345d04e8...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|modulos-grupos|modulos-grupos Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [12 => 13], checksum [{"html":"","css":"","css_precompiled":"8eff98c868a236327f... => {"html":"","css":"","css_precompiled":"91007482f3367663b2...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=pt-br|modulos-operacoes|modulos-operacoes Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [10 => 11], checksum [{"html":"","css":"","css_precompiled":"8c6a4dfceccb35afaf... => {"html":"","css":"","css_precompiled":"8309febb07345d04e8...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|modulos-operacoes|modulos-operacoes Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [10 => 11], checksum [{"html":"","css":"","css_precompiled":"8eff98c868a236327f... => {"html":"","css":"","css_precompiled":"91007482f3367663b2...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=pt-br|pages-index|pages-index Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [11 => 12], checksum [{"html":"","css":"","css_precompiled":"8c6a4dfceccb35afaf... => {"html":"","css":"","css_precompiled":"8309febb07345d04e8...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|pages-index|pages-index Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [11 => 12], checksum [{"html":"","css":"","css_precompiled":"8eff98c868a236327f... => {"html":"","css":"","css_precompiled":"91007482f3367663b2...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=pt-br|publisher|publisher Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [10 => 11], checksum [{"html":"","css":"","css_precompiled":"8c6a4dfceccb35afaf... => {"html":"","css":"","css_precompiled":"8309febb07345d04e8...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|publisher|publisher Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [10 => 11], checksum [{"html":"","css":"","css_precompiled":"8eff98c868a236327f... => {"html":"","css":"","css_precompiled":"91007482f3367663b2...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=pt-br|publisher-highlights|publisher-highlights Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [10 => 11], checksum [{"html":"","css":"","css_precompiled":"8c6a4dfceccb35afaf... => {"html":"","css":"","css_precompiled":"8309febb07345d04e8...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|publisher-highlights|publisher-highlights Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [10 => 11], checksum [{"html":"","css":"","css_precompiled":"8eff98c868a236327f... => {"html":"","css":"","css_precompiled":"91007482f3367663b2...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=pt-br|publisher-index|publisher-index Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [11 => 12], checksum [{"html":"","css":"","css_precompiled":"8c6a4dfceccb35afaf... => {"html":"","css":"","css_precompiled":"8309febb07345d04e8...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|publisher-index|publisher-index Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [11 => 12], checksum [{"html":"","css":"","css_precompiled":"8eff98c868a236327f... => {"html":"","css":"","css_precompiled":"91007482f3367663b2...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=pt-br|publisher-pages|publisher-pages Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [14 => 15], checksum [{"html":"68b329da9893e34099c7d8ad5cb9c940","css":"","css_... => {"html":"68b329da9893e34099c7d8ad5cb9c940","css":"","css_...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|publisher-pages|publisher-pages Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [14 => 15], checksum [{"html":"68b329da9893e34099c7d8ad5cb9c940","css":"","css_... => {"html":"68b329da9893e34099c7d8ad5cb9c940","css":"","css_...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=pt-br|usuarios|usuarios Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [10 => 11], checksum [{"html":"","css":"","css_precompiled":"8c6a4dfceccb35afaf... => {"html":"","css":"","css_precompiled":"8309febb07345d04e8...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|usuarios|usuarios Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [10 => 11], checksum [{"html":"","css":"","css_precompiled":"8eff98c868a236327f... => {"html":"","css":"","css_precompiled":"91007482f3367663b2...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=pt-br|usuarios-perfis|usuarios-perfis Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [10 => 11], checksum [{"html":"","css":"","css_precompiled":"8c6a4dfceccb35afaf... => {"html":"","css":"","css_precompiled":"8309febb07345d04e8...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+Atualização paginas PK=en|usuarios-perfis|usuarios-perfis Campos: css_precompiled [/*! tailwindcss v4.3.3 | MIT License | https://tailwindcs... => /*! tailwindcss v4.3.3 | MIT License | https://tailwindcs...], versao [10 => 11], checksum [{"html":"","css":"","css_precompiled":"8eff98c868a236327f... => {"html":"","css":"","css_precompiled":"91007482f3367663b2...], data_modificacao [2026-12-01 13:57:48 => 2026-12-01 13:57:48]
+SYNC_FIM tabela=paginas +2 ~52 =226 orphans=0 modo=natural
+Resumo comparação - paginas => inserções=2, atualizações=52, sem_alteracao=226
+Sincronizando tabela prompts_ia ...
+SYNC_INI tabela=prompts_ia modo=natural qtdJson=32 forcar=0
+SYNC_FIM tabela=prompts_ia +0 ~0 =32 orphans=0 modo=natural
+Resumo comparação - prompts_ia => inserções=0, atualizações=0, sem_alteracao=32
+Sincronizando tabela templates ...
+SYNC_INI tabela=templates modo=natural qtdJson=244 forcar=0
+SYNC_FIM tabela=templates +0 ~0 =244 orphans=0 modo=natural
+Resumo comparação - templates => inserções=0, atualizações=0, sem_alteracao=244
+SKIP_NO_CHECKSUM_CHANGE tabela=usuarios
+Sincronizando tabela usuarios_perfis ...
+SYNC_INI tabela=usuarios_perfis modo=natural qtdJson=4 forcar=0
+SYNC_FIM tabela=usuarios_perfis +0 ~0 =4 orphans=0 modo=natural
+Resumo comparação - usuarios_perfis => inserções=0, atualizações=0, sem_alteracao=4
+Sincronizando tabela usuarios_perfis_modulos ...
+SYNC_INI tabela=usuarios_perfis_modulos modo=natural qtdJson=40 forcar=0
+SYNC_FIM tabela=usuarios_perfis_modulos +0 ~0 =40 orphans=0 modo=natural
+Resumo comparação - usuarios_perfis_modulos => inserções=0, atualizações=0, sem_alteracao=40
+Sincronizando tabela usuarios_perfis_modulos_operacoes ...
+SYNC_INI tabela=usuarios_perfis_modulos_operacoes modo=natural qtdJson=5 forcar=0
+SYNC_FIM tabela=usuarios_perfis_modulos_operacoes +0 ~0 =5 orphans=0 modo=natural
+Resumo comparação - usuarios_perfis_modulos_operacoes => inserções=0, atualizações=0, sem_alteracao=5
+Sincronizando tabela variaveis ...
+SYNC_INI tabela=variaveis modo=natural qtdJson=4276 forcar=0
+SYNC_FIM tabela=variaveis +0 ~0 =4276 orphans=0 modo=natural
+Resumo comparação - variaveis => inserções=0, atualizações=0, sem_alteracao=4276
+Sincronizando tabela widgets ...
+SYNC_INI tabela=widgets modo=natural qtdJson=18 forcar=0
+SYNC_FIM tabela=widgets +0 ~0 =18 orphans=0 modo=natural
+Resumo comparação - widgets => inserções=0, atualizações=0, sem_alteracao=18
+TRANSACAO_COMMIT
+MANAGER_UPDATES_REGISTRADO id=1046
+Sincronização de hooks concluída: 133 processados.
+📝 Relatório Final Atualização BD
+══════════════════════════════════════════════════
+📦 alvos_ia => +0 ~0 =28 (órfãos: 0)
+📦 componentes => +0 ~3 =249 (órfãos: 0)
+📦 cron_tarefas => +0 ~0 =2 (órfãos: 0)
+📦 forms => +0 ~0 =2 (órfãos: 0)
+📦 layouts => +0 ~0 =28 (órfãos: 0)
+📦 modos_ia => +0 ~0 =30 (órfãos: 0)
+📦 modulos => +0 ~0 =76 (órfãos: 0)
+📦 modulos_grupos => +0 ~0 =16 (órfãos: 0)
+📦 modulos_operacoes => +0 ~0 =12 (órfãos: 0)
+📦 pages_index => +0 ~1 =1 (órfãos: 0)
+📦 paginas => +2 ~52 =226 (órfãos: 0)
+📦 prompts_ia => +0 ~0 =32 (órfãos: 0)
+📦 templates => +0 ~0 =244 (órfãos: 0)
+📦 usuarios_perfis => +0 ~0 =4 (órfãos: 0)
+📦 usuarios_perfis_modulos => +0 ~0 =40 (órfãos: 0)
+📦 usuarios_perfis_modulos_operacoes => +0 ~0 =5 (órfãos: 0)
+📦 variaveis => +0 ~0 =4276 (órfãos: 0)
+📦 widgets => +0 ~0 =18 (órfãos: 0)
+Hooks => total=133 (módulos=57, plugins=0, projeto=76)
+Σ TOTAL => +2 ~56 =5289 | Órfãos Totais: 0
+
+📝 Relatório Final Atualização BD
+══════════════════════════════════════════════════
+📦 alvos_ia => +0 ~0 =28 (órfãos: 0)
+📦 componentes => +0 ~3 =249 (órfãos: 0)
+📦 cron_tarefas => +0 ~0 =2 (órfãos: 0)
+📦 forms => +0 ~0 =2 (órfãos: 0)
+📦 layouts => +0 ~0 =28 (órfãos: 0)
+📦 modos_ia => +0 ~0 =30 (órfãos: 0)
+📦 modulos => +0 ~0 =76 (órfãos: 0)
+📦 modulos_grupos => +0 ~0 =16 (órfãos: 0)
+📦 modulos_operacoes => +0 ~0 =12 (órfãos: 0)
+📦 pages_index => +0 ~1 =1 (órfãos: 0)
+📦 paginas => +2 ~52 =226 (órfãos: 0)
+📦 prompts_ia => +0 ~0 =32 (órfãos: 0)
+📦 templates => +0 ~0 =244 (órfãos: 0)
+📦 usuarios_perfis => +0 ~0 =4 (órfãos: 0)
+📦 usuarios_perfis_modulos => +0 ~0 =40 (órfãos: 0)
+📦 usuarios_perfis_modulos_operacoes => +0 ~0 =5 (órfãos: 0)
+📦 variaveis => +0 ~0 =4276 (órfãos: 0)
+📦 widgets => +0 ~0 =18 (órfãos: 0)
+Hooks => total=133 (módulos=57, plugins=0, projeto=76)
+Σ TOTAL => +2 ~56 =5289 | Órfãos Totais: 0
+Rotina concluída com sucesso.
+[0;32m[SUCCESS][0m Database updates completed successfully!
+
+▶ 5/6 Regenerando CSS derivado
+───────────────────────────────
+  projeto: conn2flow-site-local | local: true | url: https://conn2flow.local/
+  transporte: ssh otavio@lab.conn2flow.local:22/home/admin/web/conn2flow.local/conn2flow-gestor
+  comando remoto: ssh -o BatchMode=yes -o ConnectTimeout=15 -p 22 "otavio@lab.conn2flow.local" "sudo -u 'admin' sh -c 'cd '\''/home/admin/web/conn2flow.local/conn2flow-gestor'\'' && '\''sh'\'' '\''-c'\'' '\''if [ -x ./c2f ]; then '\''\'\'''\''./c2f'\''\'\'''\'' '\''\'\'''\''css:rebuild'\''\'\'''\''; elif command -v c2f >/dev/null 2>&1; then '\''\'\'''\''c2f'\''\'\'''\'' '\''\'\'''\''css:rebuild'\''\'\'''\''; else '\''\'\'''\''php'\''\'\'''\'' '\''\'\'''\''controladores/agents/arquitetura/css-regenerar.php'\''\'\'''\'' '\''\'\'''\''--gestor=.'\''\'\'''\''; fi'\'''"
+
+  alvo da gravação:  base 'admin_conn2flow' em 'localhost'
+  .env em uso:       /home/admin/web/conn2flow.local/conn2flow-gestor/autenticacoes/conn2flow.local/.env
+
+=== Regeneração de CSS a partir do banco ===
+Base: admin_conn2flow
+
+  OK     layouts      presentation-widget                      289165 B  sem CSS: 0 -> 0
+  OK     paginas      comece-a-construir                        13761 B  sem CSS: 0 -> 0
+  OK     paginas      docs-reference-api                        14186 B  sem CSS: 0 -> 0
+
+analisados: 9 | regenerados: 3 | já coerentes: 6 | fora do Tailwind: 1 | erros: 0
+
+ ✔ SUCCESS  CSS derivado regenerado dentro da VM para o projeto 'conn2flow-site-local'.
+
+▶ 6/6 Publicando assets estáticos em dist/
+───────────────────────────────────────────
+
+╔══════════════════════════════════════════════════════╗
+║  Conn2Flow — Publicação de assets estáticos (dist/)  ║
+╚══════════════════════════════════════════════════════╝
+
+  destino remoto: otavio@lab.conn2flow.local:/home/admin/web/conn2flow.local/public_html/dist (árvore instalada)
+{"criado":false,"verificados":630,"publicados":0,"atualizados":1,"inalterados":629,"falhas":0,"removidos":0,"sem_fonte":0,"bytes":18588020}
+ ✔ SUCCESS  Assets publicados em otavio@lab.conn2flow.local:/home/admin/web/conn2flow.local/public_html/dist
+ ✔ SUCCESS  Full manager update pipeline completed successfully!
+ ℹ INFO  Manutenção desligada no destino.

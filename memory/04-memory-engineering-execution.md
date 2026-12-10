@@ -284,3 +284,8 @@ BATCH-249 a BATCH-266 (2026-10-05 a 2026-10-07: harmonização e auditoria human
 - **`ff-only` com derivados sujos do Lab**: salvar `git diff` no scratchpad, restaurar à `HEAD` só os carimbos (`asset_version`, `generated_at`, manifest) e então avançar. O laço do `demo-wasm.allowlist` deve rodar com os derivados já restaurados, senão aprova hash de build CRLF.
 - **401 de 0 bytes no iframe distribuído** = `modulo_distribuido_sem_contexto()` sem `_gestor_md_app`: o `distributed-context-<id>` saiu da sessão. O access log do nginx (código + bytes) separa isso de `AUTH_EXPIRED` (JSON) sem tocar no banco. O cookie de sessão do canal agora desliza.
 - **`project_transport_remote_exec` exporta `SERVER_NAME`** (host da `url`) dentro do `sh -c`; em asserção sobre a linha remota, lembrar que `printf %q` escapa o espaço como `\ `.
+
+### REQ-347 / BATCH-357 — porte do filtro de idiomas (2026-12-10)
+
+- **Porte de commit antigo**: `git diff --binary <base> <commit> -- <fontes>` + `git apply -3`, deixando de fora derivados (`*.min.js`, `*.precompiled.css`, `db/data/`, manifests) e regenerando com `assets:minify` + `resources:sync`. Conflito típico é só a versão do asset.
+- **`schema-metadata.json` está na allowlist do Demo** e o `manager:update-all` regrava seu `generated_at`: antes do commit, comparar `git diff --binary HEAD` com o patch testado e restaurar o carimbo.
