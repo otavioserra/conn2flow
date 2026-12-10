@@ -1,7 +1,7 @@
 ---
 id: "BATCH-358"
 title: "Editar/Clonar registro de outro idioma via record_lang sem trocar o idioma do painel"
-status: "implemented-pending-review"
+status: "homologated"
 date: "2026-12-10"
 author: "executor"
 target_repo: "conn2flow"

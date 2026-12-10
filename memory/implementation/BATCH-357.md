@@ -1,7 +1,7 @@
 ---
 id: "BATCH-357"
 title: "Filtro global de idiomas nas listagens (REQ-306 / 4075ffcd) integrado na main e validado no Lab"
-status: "implemented-pending-review"
+status: "homologated"
 date: "2026-12-10"
 author: "executor"
 target_repo: "conn2flow"

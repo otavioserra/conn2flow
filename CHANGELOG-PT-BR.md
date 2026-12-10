@@ -5,6 +5,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado]
 
+## [3.1.8] - 2026-12-10
+
+### Added
+- Filtro global de idiomas ("Todas as línguas" / idiomas ativos) e coluna Idioma nas listagens administrativas dos módulos multilíngues, com persistência da preferência (REQ-347).
+- Editar e clonar registros de outro idioma via parâmetro explícito `?record_lang=<lang>` (validado pela allowlist de idiomas ativos) sem trocar o idioma do painel administrativo, com aviso UI 3.0 no topo do formulário, propagação via prefilter AJAX e suporte às rotas `edit/` e `clone/` nos módulos do Core (REQ-348).
+
 ## [3.1.7] - 2026-12-10
 
 ### Fixed

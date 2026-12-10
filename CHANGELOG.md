@@ -5,6 +5,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.1.8] - 2026-12-10
+
+### Added
+- Global language filter ("All languages" / active languages) and Language column across administrative listings of multilingual modules, preserving user preference (REQ-347).
+- Edit and clone records from another language via explicit `?record_lang=<lang>` parameter (validated against active languages) without switching the admin panel language, with a UI 3.0 record-language banner, AJAX prefilter propagation, and support for `edit/` and `clone/` routes across Core modules (REQ-348).
+
 ## [3.1.7] - 2026-12-10
 
 ### Fixed
