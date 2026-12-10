@@ -96,3 +96,10 @@ Todo prompt contém: projeto, raiz absoluta, REQ, BATCH, topologia, autonomia, e
 memory/human-reviews/ mantém até dez rev-XXX.md ativos, além de README/index. O Revisor emite resumo executivo, auditoria de segurança/variáveis/regressão, evidências/testes, parecer RECOMMEND-APPROVAL ou RECOMMEND-REVISION e `[ ] Homologado por: _____`. Somente humano identificado assina homologação. Arquive fichas homologadas antigas com original íntegro em archive/original/ e síntese rastreável em archive/compacted/; atualize índices e repare links. Não arquive pendências para cumprir artificialmente o teto.
 
 Stage/commits listam caminhos específicos. Skills são propagadas exclusivamente por scripts/skills/sync-skills.cjs; não sobrescreva skills locais ou traduções declaradas. Não pode memória saudável para encerrar lote.
+
+## REQ-103 — Pastas temáticas e evidências
+
+É permitido criar livremente pastas temáticas sob `memory/` e subpastas de domínio. Cada pasta criada tem `index.md` ou `README.md` com finalidade e entrada no Catálogo de Pastas Temáticas em `memory/index.md`; regenere com `mdd index`.
+A Regra dos 10 Ativos vale recursivamente para todas as pastas canônicas e temáticas. Arquive somente excedentes homologados/elegíveis, sem esconder pendências: `archive/original/` preserva o original e `archive/compacted/` a síntese, com reparo determinístico de links. Use `ai:archive-memory` v2 (Core REQ-341); confirme suporte no `--help`. Core anterior não comprova retenção recursiva dual.
+`memory/raw/active/` recebe scratchpads, logs, dumps e evidências pesadas; registre apenas observações e sínteses compartilháveis de decisões, nunca raciocínio privado ou segredos. No fechamento/homologação, preserve rastro de conclusões em `memory/raw/archive/compacted/` e original recuperável em `memory/raw/archive/original/` antes de limpar binários/temporários autorizados (DEC-136). Sem autorização de retirada, preserve e reporte.
+`memory/validation/` contém exclusivamente checklists, resultados objetivos e pareceres leves Markdown, janela de dez lotes. Screenshots e dumps pertencem a `raw/active/`. Isto não autoriza podar a memória de execução saudável.

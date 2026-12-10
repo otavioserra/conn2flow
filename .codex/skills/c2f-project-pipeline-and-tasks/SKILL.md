@@ -16,7 +16,7 @@ user-invocable: false
 
 ### Regra de Proporcionalidade de Build — REQ-075 / Core REQ-269
 
-- **Categoria A — backend sem HTML/classes/CSS/fontes de compilação alterados:** use `./c2f project:deploy <id>` ou `./c2f manager:update-all --skip-css` quando houver sincronização local necessária. Para Core isolado, use o pipeline do sistema. Build completo de Tailwind é proibido nesta categoria.
+- **Categoria A — backend sem HTML/classes/CSS/fontes de compilação alterados:** use `./c2f project:deploy <id>` ou `./c2f manager:update-all --target=<projectID> --skip-css` quando houver sincronização local necessária. Para Core isolado, use o pipeline do sistema. Build completo de Tailwind é proibido nesta categoria.
 - **Categoria B — documentação, skills, testes unitários e memória MDD:** apenas checks/testes locais; proibido executar pipeline de deploy no Lab.
 - **Categoria C — telas, templates HTML, componentes, classes Tailwind, CSS ou configuração/fontes de compilação:** pipeline completo sem `--skip-css`; CSS derivado precisa corresponder ao HTML publicado. Mudanças mistas com impacto de CSS pertencem a C.
 
@@ -32,8 +32,10 @@ user-invocable: false
 
 ### Pipeline Completo para o Sistema (Categoria C / 6 etapas):
 ```bash
-./c2f manager:update-all
+./c2f manager:update-all --target=<projectID> --transport=auto
 ```
+Na versão do Core com a REQ-314, confira `--help`. Use `--target=<projectID>` para selecionar um destino de `environment.json` e `--transport=auto|ssh|docker|api` para escolher o canal. Ordem em `auto`: SSH configurado (HestiaCP / VM / WSL) → Docker legado/opcional (configurado e com `conn2flow-app` ativo) → API remota com URL e token (`/_api/system/update`) → build local (também disponível com `--build-only`). Sem alvo ou transporte explícito, a falta de canal encerra após o build local. Use `--build-only` para compilar assets, recursos e Tailwind sem resolver um alvo nem sincronizar o runtime. Um alvo ou transporte explícito indisponível retorna erro. Alvo remoto exige autorização e `--confirmar-remoto`. A API instala uma release (a mais recente ou `--tag`) ou um pacote já presente no servidor (`--local-artifact`). Use SSH para sincronizar a árvore de trabalho com o runtime de testes.
+
 **Sequência conferida em ManagerUpdateAllCommand.php**:
 1. Minificação de JavaScript de autoria.
 2. Resources: compilação de recursos e metadados (`c2f resources:sync`).
@@ -103,34 +105,16 @@ O runtime do Conn2Flow serve HTML e CSS exclusivamente do **BANCO DE DADOS** (`g
 
 ---
 
-## 🔄 Regra #4: Tabela de Equivalência VS Code Tasks ↔ CLI `c2f`
-
-As tarefas definidas em `.vscode/tasks.json` são atalhos visuais para os comandos nativos do Core CLI:
-
-| VS Code Task | Comando CLI Equivalente | Descrição |
-|---|---|---|
-| 🗃️ Projects - Sync Core → ID | `c2f project:sync-core <id>` | Sincroniza o Core para o espelho do projeto |
-| 🗃️ Projects - Update All → ID (alterações do Core no Lab de projeto) | `c2f project:update-all <id>` | 8 etapas: JS → Core → DB → Resources → Files → DB → CSS Rebuild → dist. Na Categoria A, use `--skip-css`. |
-| 🚀 Projects - Deploy Project → ID | `c2f project:deploy <id>` | Deploy do projeto para o servidor de destino |
-| 📦 Manager - Update All | `c2f manager:update-all` | 6 etapas: JS → Resources → Files → DB → CSS Rebuild → dist; Categoria A usa --skip-css |
-| 🎨 Tailwind - Sync Resources | `c2f resources:sync` | Compila recursos e gera `*Data.json` |
-| 🧪 Manager - Run Tests | `c2f test:run` | Executa suite de testes automatizados |
-| 🗄️ DB - Run Migrations | `c2f db:migrate` | Aplica migrações Phinx pendentes |
-| 🗄️ DB - Create Migration | `c2f db:create-migration <name>` | Cria nova migração Phinx |
-
-> [!TIP]
-> Ao documentar procedimentos ou instruções para agentes, sempre referencie o **comando CLI** (`c2f ...`) em vez do nome da task do VS Code. O CLI é universal e funciona em qualquer terminal, IDE ou pipeline CI/CD.
-
----
+Ao mapear tasks VS Code para CLI ou documentar comandos, leia: [subskills/tasks-cli.md](subskills/tasks-cli.md).
 
 ## ⚡ Regra #5: Execução Sequencial Exclusiva & Proibição de Paralelismo em Lote
 
 > [!CAUTION]
 > **Proibição Estrita de Comandos de Compilação em Paralelo**:
-> Comandos pesados de compilação, banco de dados ou sincronização em lote (`css:rebuild`, `resources:sync`, `project:update-all`, `manager:update-all`, `db:migrate`) DEVEM ser executados **estritamente de forma sequencial (um por vez)** no mesmo ambiente/container.
+> Comandos pesados de compilação, banco de dados ou sincronização em lote (`css:rebuild`, `resources:sync`, `project:update-all`, `manager:update-all`, `db:migrate`) DEVEM ser executados **estritamente de forma sequencial (um por vez)** no mesmo ambiente.
 
 **Por que o paralelismo é destrutivo:**
-1. **Travamento de Processos PHP**: Múltiplos processos simultâneos disputando banco e I/O travam o container Docker ou deixam conexões pendentes.
+1. **Travamento de Processos PHP**: Múltiplos processos simultâneos disputando banco e I/O esgotam os workers do runtime ou deixam conexões pendentes.
 2. **Supressão Silenciosa de Warnings/Notices**: Rodar comandos pesados em background ou com redirecionamentos que suprimam `stderr` oculta erros de runtime vitais.
    - *Caso Real Documentado*: O erro `$fontesExtras` sem parâmetro na assinatura do método permaneceu invisível por horas no Core porque o comando rodava em background com buffer suprimido — as `tailwind_sources` nunca eram aplicadas e nada no terminal acusava o warning.
 
@@ -185,27 +169,7 @@ Para páginas de template que geram instâncias filhas dinâmicas (ex: semente d
 
 ---
 
-## 🧠 Regra #7: Diagnóstico de Estouro de Memória no Deploy via API
-
-O endpoint `/_api/project/update` executa a sincronização de banco com `SELECT *` e `fetchAll`. Em projetos com centenas de páginas, pode ocorrer estouro do `memory_limit` padrão de 128 MB, gerando HTTP 500 sem corpo descritivo.
-
-### Diagnóstico Obrigatório
-
-Diante de HTTP 500 no deploy via API:
-
-1. Inspecionar log da sessão e depois access log do Nginx (código HTTP, bytes e horário).
-2. Correlacionar `conn2flow-gestor/logs/php-error.log` no mesmo horário; buscar `Allowed memory size of ... bytes exhausted` somente como hipótese a confirmar.
-3. Conferir banco SQL após os logs. O endpoint do Core foi ajustado para invocar `api_memoria_minima('1024M')`; não concluir falta de memória só pelo HTTP 500.
-
-```bash
-# Via SSH — verificar últimas linhas do log de erro
-ssh usuario@host "tail -50 /path/to/conn2flow-gestor/logs/php-error.log"
-```
-
-> [!TIP]
-> Se o estouro persistir, considere aumentar o `memory_limit` no `.htaccess` ou `php.ini` do servidor, ou otimizar as queries de sincronização para usar cursores em vez de `fetchAll`.
-
----
+No HTTP 500 do deploy API, correlacione sessão, Nginx e PHP antes de concluir estouro de memória; depois confira SQL. Receita diagnóstica: [subskills/api-memory-diagnosis.md](subskills/api-memory-diagnosis.md).
 
 ## 🧭 Regra #8: Alterações do Core no Lab de um projeto — `project:update-all <id>` (8 etapas)
 
@@ -226,39 +190,7 @@ Para rodar só a compilação do projeto: `c2f project:sync-resources <id>`.
 
 ---
 
-## 🔎 Regra #9: Saída 0 não prova que o conteúdo chegou
-
-Caso real (2026-10-01): pipeline com saída 0, `publisher_pages` com 76 atualizações e `paginas` com zero. A gravação do `PaginasData.json` tinha falhado em silêncio (arquivo bloqueado numa pasta sincronizada). O core passou a interromper a compilação nesse caso, mas a conferência continua obrigatória.
-
-Depois de publicar uma mudança de conteúdo, confira **três pontos**, nesta ordem:
-
-1. **O dado compilado**: `grep` do texto novo em `gestor/db/data/PaginasData.json` do projeto. O arquivo de recurso (`resources/.../pagina.html`) estar certo não basta.
-2. **O log do banco**: a linha `SYNC_FIM tabela=<tabela> +i ~u =s` da etapa 5. `~0` numa tabela que você alterou é sinal de problema.
-3. **A página no ar**: o texto novo na resposta HTTP. Teste que compara só o título não percebe um corpo antigo.
-
-`SKIP_NO_CHECKSUM_CHANGE tabela=<t>` significa que a tabela nem foi comparada. Para exercitar uma regra de sincronização que mudou:
-
-```bash
-bash ai-workspace/en/scripts/dev-environment/updates-manager-database.sh --project <id> --tables <tabela> --force-all
-```
-
----
-
-## 🚦 Regra #10: Um deploy por vez no mesmo ambiente
-
-O pipeline por SSH não tem trava. Dois agentes publicando no mesmo ambiente geram respostas 500/503 passageiras e validações falsas.
-
-- Antes de publicar e antes de validar, confira se o ambiente está ocioso: data de modificação do log `logs/atualizacoes-bd-<data>.log` e da pasta `resources/` no destino. Menos de dois minutos: espere.
-- Falha 500/503 intermitente numa rota que respondia 200 é, antes de tudo, sinal de deploy concorrente. Repita com o ambiente ocioso antes de investigar o código.
-- Árvore compartilhada com lote de outro agente em andamento não é origem de pipeline: o trabalho inacabado dele vai junto. Preserve a origem e coordene os agentes; uma worktree só é admitida com concorrência comprovada, registro e consulta humana em caso de dúvida.
-
----
-
-### Branch local de integração com conferência de hash
-
-1. Para consolidar ou validar entregas sem misturar alterações da árvore de trabalho, crie ou atualize uma branch local de integração a partir da base remota verificada (`git fetch origin`).
-2. Registre e confira os hashes (`git rev-parse HEAD`, `git rev-parse origin/main` e o hash do commit aprovado) antes e depois da integração.
-3. Só avance para `git push` ou deploy depois de confirmar que o `HEAD` da integração é exatamente o hash esperado, sem commits estranhos nem alterações sujas fora do escopo.
+Após conteúdo alterado confira dado compilado, log de sync e corpo HTTP; saída zero não basta. Serialize deploys, confira ambiente ocioso e hashes da integração. Receita obrigatória de verificação: [subskills/deployment-verification.md](subskills/deployment-verification.md).
 
 ## 🧱 Regra #11: Regras de dados do sincronizador
 
@@ -271,7 +203,7 @@ Nota de autoria: na via cirúrgica Core/banco, --core-resources preserva o dono 
 
 ## REQ-077 — Pipeline, worktrees e preservação (DEC-136)
 
-- Na rotina de alterações exclusivamente de projeto, use `./c2f project:deploy <id>`. Nessa rotina, `project:update-all` é proibido. Para sincronizar e validar alterações do Core no Lab de um projeto (`local: true`), use `./c2f project:update-all <id>` tanto em lote misto quanto em lote só de Core. Para atualizar o sistema/manager isolado, use `./c2f manager:update-all`. Na Categoria A, acrescente `--skip-css` aos comandos update-all.
+- Na rotina de alterações exclusivamente de projeto, use `./c2f project:deploy <id>`. Nessa rotina, `project:update-all` é proibido. Para sincronizar e validar alterações do Core no Lab de um projeto (`local: true`), use `./c2f project:update-all <id>` tanto em lote misto quanto em lote só de Core. Para atualizar o sistema/manager isolado, use `./c2f manager:update-all`. Na Categoria A, acrescente `--skip-css` aos comandos update-all. Para alvos da REQ-314, siga a seleção de transporte descrita acima.
 - Antes de deploy, confira `git branch --show-current` e `git status --short` na origem; não publique trabalho alheio/inacabado. Confira o destino e sua autorização. Categoria B (skills/documentação/testes/memória): somente checks locais, sem deploy. Execução sequencial, foreground, logs e locks continuam obrigatórios.
 - Worktrees por conveniência são proibidas. Só criar com concorrência multi-agente comprovada no mesmo repositório; em dúvida, consultar o humano antes. Registre raiz original, caminho temporário e concorrência na requisição e lote. Ao concluir/homologar, audite trabalho único, integração na main e junctions, então `git worktree remove <caminho>` e `git worktree prune`. Nunca use força para destruir trabalho não integrado; preserve e reporte impedimentos.
 - DEC-136: manter por padrão; nada é removido (arquivo, `status='D'`, `DELETE`) sem confirmação explícita do operador humano. Retirada vira choque pendente; `--confirmar-retirada` só quando pedido pelo operador. Fonte incompleta não autoriza retirada.

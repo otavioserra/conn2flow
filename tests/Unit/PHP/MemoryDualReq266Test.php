@@ -70,10 +70,10 @@ final class MemoryDualReq266Test extends TestCase
         foreach (['human-requests/req', 'implementation/BATCH'] as $prefix) {
             [$folder, $name] = explode('/', $prefix);
             self::assertFileDoesNotExist($this->root . '/' . $tree . '/' . $prefix . '-001.md');
-            self::assertFileExists($this->root . '/' . $tree . '/' . $folder . '/archive/' . $name . '-001.md');
+            self::assertFileExists($this->root . '/' . $tree . '/' . $folder . '/archive/original/' . $name . '-001.md');
             self::assertFileExists($this->root . '/' . $tree . '/' . $prefix . '-002.md');
         }
-        self::assertSame("[Request](human-requests/archive/req-001.md)\n[Batch](implementation/archive/BATCH-001.md)\n",
+        self::assertSame("[Request](human-requests/archive/original/req-001.md)\n[Batch](implementation/archive/original/BATCH-001.md)\n",
             file_get_contents($this->root . '/' . $tree . '/README.md'));
         if ($both) {
             self::assertFileExists($this->root . '/sdd/human-requests/req-001.md');
@@ -103,10 +103,10 @@ final class MemoryDualReq266Test extends TestCase
         self::assertSame(str_repeat("old\n", 300), file_get_contents($legacy));
     }
 
-    public function testSyncRequiresAll48SkillsAcrossTheFiveKits(): void
+    public function testSyncRequiresAll49SkillsAcrossTheFiveKits(): void
     {
         $names = array_map('basename', glob(CONN2FLOW_ROOT . '/.gemini/skills/*', GLOB_ONLYDIR) ?: []);
-        self::assertCount(48, $names);
+        self::assertCount(49, $names);
         foreach (['.claude', '.cursor', '.gemini', '.github', '.codex'] as $kit) {
             foreach ($names as $name) {
                 $folder = $this->root . '/' . $kit . '/skills/' . $name;
@@ -119,7 +119,7 @@ final class MemoryDualReq266Test extends TestCase
         $output->expects(self::once())->method('table')->willReturnCallback(static function (array $headers, array $rows): void {
             self::assertCount(5, $rows);
             foreach ($rows as $row) {
-                self::assertSame(['48', '48/48', '48', '✔ Complete'], array_slice($row, 1));
+                self::assertSame(['49', '49/49', '49', '✔ Complete'], array_slice($row, 1));
             }
         });
         $command = new AiSyncCommand($this->root);

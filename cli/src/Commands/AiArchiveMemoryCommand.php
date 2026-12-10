@@ -24,6 +24,28 @@ final class AiArchiveMemoryCommand implements CommandInterface
 {
     private const DEFAULT_KEEP = 10;
 
+    private const DEFAULT_RAW_DAYS = 14;
+
+    /** REQ-341: infrastructure folders that never follow the Rule of 10 (raw/ has its own hygiene). */
+    private const EXCLUDED_DIRS = ['archive', 'compacted', 'original', 'scripts', 'process', 'inbox', 'learnings', 'proxies', 'handoffs', 'sessions', 'raw'];
+
+    /** Structural files (lower-case) that are never archived and never counted as active documents. */
+    private const INFRA_FILES = ['index.md', 'readme.md', 'current.md', 'batch-index.md', 'decision-log.md', 'backlog-index.md', 'validation-checklist.md'];
+
+    private const HEAVY_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'html', 'htm', 'log', 'zip', 'mp4', 'webm', 'har', 'pdf'];
+
+    private const HEAVY_JSON_BYTES = 51200;
+
+    private const HEAVY_ANY_BYTES = 1048576;
+
+    private const CATALOG_BEGIN = '<!-- BEGIN:THEMATIC-FOLDERS -->';
+
+    private const CATALOG_END = '<!-- END:THEMATIC-FOLDERS -->';
+
+    private const PURPOSE_PLACEHOLDER = '[descrever finalidade]';
+
+    private const CATALOG_HIDDEN_DIRS = ['archive', 'compacted', 'original'];
+
     /**
      * Matches a fenced block or an inline code span BEFORE a markdown link, so
      * documentation examples such as `[file.md](archive/file.md)` are never
@@ -96,7 +118,7 @@ final class AiArchiveMemoryCommand implements CommandInterface
 
     public function getDescription(): string
     {
-        return 'Apply the Rule of 10 to MDD memory folders, archiving old requests/batches/reports and rewriting affected markdown links.';
+        return 'Apply the Rule of 10 recursively to every canonical and thematic MDD memory folder (archive/original + archive/compacted), keep the thematic folder catalog in memory/index.md and alert on heavy evidence.';
     }
 
     public function getAliases(): array
@@ -108,15 +130,27 @@ final class AiArchiveMemoryCommand implements CommandInterface
     public function getHelp(): string
     {
         return "Usage: c2f ai:archive-memory [options]   (alias: ai:archive-sdd)\n\n" .
-               "Keeps only the most recent sequenced files in memory/human-requests/, memory/implementation/\n" .
-               "and memory/reports/ (legacy fallback: sdd/). Older files are moved to the matching archive/\n" .
-               "subfolder. Only the markdown links affected by the moves are rewritten (links that point to a\n" .
+               "REQ-341 (v2): keeps only the most recent sequenced files in EVERY canonical and thematic folder of\n" .
+               "memory/ (recursive; legacy fallback: sdd/): human-requests, implementation, reports, validation, backlog,\n" .
+               "decisions and thematic subfolders such as human-requests/3d-catalog/.\n" .
+               "Older files move to <folder>/archive/original/ and <folder>/archive/compacted/index.md holds a\n" .
+               "deterministic summary (no LLM). Infrastructure folders (archive, scripts, process, inbox, learnings,\n" .
+               "proxies, handoffs, sessions, raw) are never governed. A block delimited by THEMATIC-FOLDERS markers in\n" .
+               "memory/index.md catalogs the folders (manual content outside the block is preserved). Heavy evidence\n" .
+               "in validation/ is reported, never moved or deleted (DEC-136).\n" .
+               "Only the markdown links affected by the moves are rewritten (links that point to a\n" .
                "moved file, and the relative links inside each moved file); every other link keeps its exact text.\n\n" .
                "Options:\n" .
                "  --repo=PATH       Repository root to process (default: the current Core repository).\n" .
                "  --keep=N          How many sequenced files stay in each folder root (default: 10).\n" .
                "  --protect=A,B     Extra file names that must never be archived.\n" .
-               "  --folders=A,B     Governed folders to process (default: " . implode(',', self::folderNames()) . ").\n" .
+               "  --folders=A,B     Top-level memory folders to process (default: all canonical and thematic folders).\n" .
+               "  --no-recursive    Do not descend into thematic subfolders (default is recursive).\n" .
+               "  --by-date         Also govern dated documents without a sequence number, ordered by frontmatter date.\n" .
+               "  --no-root-index   Do not update the THEMATIC-FOLDERS catalog block in memory/index.md.\n" .
+               "  --prune-raw       Plan hygiene of memory/raw/active entries older than --raw-days=N (default 14).\n" .
+               "                    With --apply (and without --dry-run) writes the compacted trace in raw/archive/compacted/\n" .
+               "                    and MOVES the entries to raw/archive/original/. Nothing is ever deleted (DEC-136).\n" .
                "  --status=A,B      Only files whose status (frontmatter `status:` or a `**Status**:` line) is in the\n" .
                "                    list may be archived, e.g. --status=HOMOLOGATED,REVIEWED. Other files are held in\n" .
                "                    the root and occupy the active window, so pending reviews are never selected by\n" .
@@ -165,9 +199,9 @@ final class AiArchiveMemoryCommand implements CommandInterface
 
         $extraProtected = $this->resolveExtraProtected($input);
 
-        $folders = $this->resolveFolders($input);
-        if ($folders === null) {
-            $output->error('Unknown --folders value. Allowed: ' . implode(', ', self::folderNames()) . '.');
+        $folders = $this->resolveFolders($input, $memoryPath);
+        if ($folders === false) {
+            $output->error('Unknown --folders value. Allowed: ' . implode(', ', $this->topLevelFolderNames($memoryPath)) . '.');
             return 1;
         }
 
@@ -176,30 +210,39 @@ final class AiArchiveMemoryCommand implements CommandInterface
             $output->info('Archivable statuses: ' . implode(', ', $statuses));
         }
 
-        // 1. Build the move plan for every governed folder.
+        $recursive = !$input->hasOption('no-recursive');
+        $byDate = $input->hasOption('by-date');
+        $pruneRaw = $input->hasOption('prune-raw');
+        $apply = $input->hasOption('apply');
+        $updateIndex = !$input->hasOption('no-root-index');
+        $rawDays = $this->resolveRawDays($input);
+
+        $output->info('Discovery: ' . ($recursive ? 'recursive (canonical and thematic folders)' : 'top-level folders only (--no-recursive)'));
+
+        // 1. Build the move plan for every governed node (folder or thematic subfolder).
         $moves = [];
         $planRows = [];
 
-        foreach (self::TARGET_FOLDERS as $target) {
-            if (!in_array($target['dir'], $folders, true)) {
-                continue;
-            }
-
-            $target['dir'] = $memoryDir . '/' . $target['dir'];
-            $folder = $repoPath . '/' . $target['dir'];
+        foreach ($this->discoverNodes($memoryPath, $memoryDir, $folders, $recursive) as $node) {
+            $folder = $repoPath . '/' . $node['dir'];
             if (!is_dir($folder)) {
-                $planRows[] = [$target['dir'], '-', '-', '-', 'not present'];
+                $planRows[] = [$node['dir'], '-', '-', '-', 'not present'];
                 continue;
             }
 
-            $protected = $this->collectProtectedNames($folder, $target['protected'], $extraProtected);
-            $candidates = $this->collectSequencedFiles($folder, $protected, (bool) ($target['by_date'] ?? false));
+            $protected = $this->collectProtectedNames($folder, $node['protected'], $extraProtected, $memoryPath);
+            $nodeByDate = $node['by_date'] || $byDate;
+            $candidates = $this->collectSequencedFiles($folder, $protected, $nodeByDate, $byDate);
 
             // Pinned requests/batches occupy slots of the active window, so the
             // folder root never exceeds --keep sequenced files in total.
             $pinned = $this->countPinnedSequencedFiles($folder, $protected);
             $budget = max(0, $keep - $pinned);
             $total = count($candidates) + $pinned;
+
+            if (!$node['canonical'] && $total === 0) {
+                continue;
+            }
 
             // --status: files outside the archivable statuses are held in the root
             // and consume the window first; only the oldest eligible files move.
@@ -222,17 +265,18 @@ final class AiArchiveMemoryCommand implements CommandInterface
 
             foreach ($toArchive as $candidate) {
                 $moves[] = [
-                    'folder' => $target['dir'],
+                    'folder' => $node['dir'],
+                    'abs_folder' => $this->normalizePath($folder),
                     'name' => $candidate['name'],
                     'status' => $candidate['status'] ?? $this->readStatus($folder . '/' . $candidate['name']),
                     'old' => $this->normalizePath($folder . '/' . $candidate['name']),
-                    'new' => $this->normalizePath($folder . '/archive/' . $candidate['name']),
+                    'new' => $this->normalizePath($folder . '/archive/original/' . $candidate['name']),
                 ];
             }
 
             $keptInRoot = $total - count($toArchive);
             $planRows[] = [
-                $target['dir'],
+                $node['dir'],
                 (string) $total,
                 (string) $keptInRoot,
                 (string) count($toArchive),
@@ -248,12 +292,45 @@ final class AiArchiveMemoryCommand implements CommandInterface
             $planRows
         );
 
+        // Front 4: heavy evidence in validation/ is only reported (DEC-136).
+        $this->reportHeavyEvidence($memoryPath, $memoryDir, $output);
+
+        $rawPlan = [];
+        if ($pruneRaw) {
+            $rawPlan = $this->planRawPrune($memoryPath, $rawDays);
+            $this->reportRawPlan($output, $memoryDir, $rawPlan, $rawDays, $apply && !$dryRun);
+        }
+        $rawMoves = ($pruneRaw && $apply && !$dryRun) ? $rawPlan : [];
+
         $repairLinks = $input->hasOption('repair-links');
 
-        if (empty($moves)) {
+        if ($verbose || $dryRun) {
+            if ($moves !== []) {
+                $output->section('Files selected for archiving');
+                $moveRows = [];
+                foreach ($moves as $move) {
+                    $moveRows[] = [$move['folder'], $move['name'], $move['status'] ?: '-', $move['folder'] . '/archive/original/' . $move['name']];
+                }
+                $output->table(['Folder', 'File', 'Status', 'Destination'], $moveRows);
+            }
+        }
+
+        if ($dryRun) {
+            $output->info(sprintf('Dry run: %d file(s) would be archived and their links rewritten.', count($moves)));
+            if ($updateIndex) {
+                $this->syncThematicCatalog($memoryPath, $memoryDir, $output, true);
+            }
+            return 0;
+        }
+
+        if (empty($moves) && empty($rawMoves)) {
             $output->success('Every governed folder already respects the active window. Nothing to archive.');
 
-            if ($repairLinks && !$dryRun) {
+            if ($updateIndex) {
+                $this->syncThematicCatalog($memoryPath, $memoryDir, $output, false);
+            }
+
+            if ($repairLinks) {
                 $this->runRepairPass($memoryPath, $output, $verbose);
             }
 
@@ -262,26 +339,13 @@ final class AiArchiveMemoryCommand implements CommandInterface
             return empty($orphans) ? 0 : 1;
         }
 
-        if ($verbose || $dryRun) {
-            $output->section('Files selected for archiving');
-            $moveRows = [];
-            foreach ($moves as $move) {
-                $moveRows[] = [$move['folder'], $move['name'], $move['status'] ?: '-', $move['folder'] . '/archive/' . $move['name']];
-            }
-            $output->table(['Folder', 'File', 'Status', 'Destination'], $moveRows);
-        }
-
-        if ($dryRun) {
-            $output->info(sprintf('Dry run: %d file(s) would be archived and their links rewritten.', count($moves)));
-            return 0;
-        }
-
         // 2. Snapshot every markdown file under memory/ (or sdd/) before moving anything.
         $markdownFiles = $this->collectMarkdownFiles($memoryPath);
 
-        // 3. Physically move the files.
+        // 3. Physically move the files into archive/original/.
         $moveMap = [];
         $archived = 0;
+        $touched = [];
 
         foreach ($moves as $move) {
             $archiveDir = dirname($move['new']);
@@ -291,7 +355,7 @@ final class AiArchiveMemoryCommand implements CommandInterface
             }
 
             if (file_exists($move['new'])) {
-                $output->warning("Skipped (already archived): {$move['folder']}/archive/{$move['name']}");
+                $output->warning("Skipped (already archived): {$move['folder']}/archive/original/{$move['name']}");
                 continue;
             }
 
@@ -301,7 +365,17 @@ final class AiArchiveMemoryCommand implements CommandInterface
             }
 
             $moveMap[$this->mapKey($move['old'])] = $move['new'];
+            $touched[$move['abs_folder']] = true;
             $archived++;
+        }
+
+        // 3b. Opt-in raw hygiene: trace first, then move (never delete â€” DEC-136).
+        $rawMoved = 0;
+        if ($rawMoves !== []) {
+            $rawMoved = $this->applyRawPrune($memoryPath, $rawMoves, $moveMap, $output);
+            if ($rawMoved < 0) {
+                return 1;
+            }
         }
 
         // 4. Rewrite every markdown link that referenced a moved file, and
@@ -331,27 +405,42 @@ final class AiArchiveMemoryCommand implements CommandInterface
             }
         }
 
+        // 5. Deterministic compacted layer for every folder that received files.
+        $compactedFiles = 0;
+        foreach (array_keys($touched) as $absFolder) {
+            if ($this->writeCompactedIndex($absFolder)) {
+                $compactedFiles++;
+            }
+        }
+
+        // 6. Thematic folder catalog in memory/index.md.
+        if ($updateIndex) {
+            $this->syncThematicCatalog($memoryPath, $memoryDir, $output, false);
+        }
+
         $output->section('Execution Summary');
-        $output->table(
-            ['Metric', 'Value'],
-            [
-                ['Files archived', (string) $archived],
-                ['Markdown files rewritten', (string) $rewrittenFiles],
-                ['Links rewritten', (string) $rewrittenLinks],
-            ]
-        );
+        $summary = [
+            ['Files archived', (string) $archived],
+            ['Compacted indexes written', (string) $compactedFiles],
+            ['Markdown files rewritten', (string) $rewrittenFiles],
+            ['Links rewritten', (string) $rewrittenLinks],
+        ];
+        if ($pruneRaw) {
+            $summary[] = ['raw/active entries moved to raw/archive/original', (string) $rawMoved];
+        }
+        $output->table(['Metric', 'Value'], $summary);
 
         if ($verbose && !empty($rewriteRows)) {
             $output->section('Rewritten links');
             $output->table(['Markdown file', 'Old target', 'New target'], $rewriteRows);
         }
 
-        // 5. Optional repair of links already broken by earlier manual archiving.
+        // 7. Optional repair of links already broken by earlier manual archiving.
         if ($repairLinks) {
             $this->runRepairPass($memoryPath, $output, $verbose);
         }
 
-        // 6. Final integrity gate: no relative markdown link may stay orphaned.
+        // 8. Final integrity gate: no relative markdown link may stay orphaned.
         $orphans = $this->findBrokenLinks($memoryPath);
         $this->reportBrokenLinks($output, $orphans);
 
@@ -417,19 +506,21 @@ final class AiArchiveMemoryCommand implements CommandInterface
     }
 
     /**
-     * @return array<int, string>|null Null when an unknown folder is requested.
+     * @return array<int, string>|false|null Null means every folder; false when an unknown folder is requested.
      */
-    private function resolveFolders(InputInterface $input): ?array
+    private function resolveFolders(InputInterface $input, string $memoryPath): array|false|null
     {
         $raw = $input->getOption('folders');
         if (!is_string($raw) || trim($raw) === '') {
-            return self::folderNames();
+            return null;
         }
+
+        $known = array_merge($this->topLevelFolderNames($memoryPath), self::folderNames());
 
         $requested = array_values(array_filter(array_map('trim', explode(',', $raw)), static fn (string $name): bool => $name !== ''));
         foreach ($requested as $name) {
-            if (!in_array($name, self::folderNames(), true)) {
-                return null;
+            if (!in_array($name, $known, true)) {
+                return false;
             }
         }
 
@@ -481,7 +572,7 @@ final class AiArchiveMemoryCommand implements CommandInterface
      * @param array<int, string> $extraProtected
      * @return array<string, true>
      */
-    private function collectProtectedNames(string $folder, array $baseProtected, array $extraProtected): array
+    private function collectProtectedNames(string $folder, array $baseProtected, array $extraProtected, string $memoryPath): array
     {
         $protected = [];
 
@@ -491,7 +582,7 @@ final class AiArchiveMemoryCommand implements CommandInterface
 
         $currentFile = $folder . '/CURRENT.md';
         if (!is_file($currentFile)) {
-            $currentFile = dirname($folder) . '/human-requests/CURRENT.md';
+            $currentFile = $memoryPath . '/human-requests/CURRENT.md';
         }
 
         if (is_file($currentFile)) {
@@ -535,7 +626,7 @@ final class AiArchiveMemoryCommand implements CommandInterface
      * @param array<string, true> $protected
      * @return array<int, array{name: string, seq: int, date: string}>
      */
-    private function collectSequencedFiles(string $folder, array $protected, bool $byDate = false): array
+    private function collectSequencedFiles(string $folder, array $protected, bool $byDate = false, bool $includeDated = false): array
     {
         $entries = scandir($folder);
         if ($entries === false) {
@@ -557,13 +648,15 @@ final class AiArchiveMemoryCommand implements CommandInterface
                 continue;
             }
 
-            if (!preg_match(self::SEQUENCED_FILE_PATTERN, $entry, $matches)) {
+            $isSequenced = preg_match(self::SEQUENCED_FILE_PATTERN, $entry, $matches) === 1;
+            // --by-date also governs dated documents without a sequence number.
+            if (!$isSequenced && !($includeDated && str_ends_with(strtolower($entry), '.md') && $this->readFrontmatterField($folder . '/' . $entry, 'date') !== '')) {
                 continue;
             }
 
             $files[] = [
                 'name' => $entry,
-                'seq' => (int) $matches['seq'],
+                'seq' => $isSequenced ? (int) $matches['seq'] : 0,
                 'date' => $byDate ? $this->readFrontmatterField($folder . '/' . $entry, 'date') : '',
             ];
         }
@@ -1127,5 +1220,667 @@ final class AiArchiveMemoryCommand implements CommandInterface
     private function displayPath(string $path): string
     {
         return str_replace('\\', '/', $path);
+    }
+
+    // ------------------------------------------------------------------
+    // REQ-341: discovery of canonical and thematic folders
+    // ------------------------------------------------------------------
+
+    /**
+     * Governed nodes: every canonical and thematic folder under memory/, each one
+     * with its own active window. Infrastructure folders are never governed.
+     *
+     * @param array<int, string>|null $folders Top-level filter; null means all.
+     * @return array<int, array{dir: string, protected: array<int, string>, by_date: bool, canonical: bool}>
+     */
+    private function discoverNodes(string $memoryPath, string $memoryDir, ?array $folders, bool $recursive): array
+    {
+        $nodes = [];
+        $seen = [];
+
+        $canonical = [];
+        foreach (self::TARGET_FOLDERS as $target) {
+            $canonical[$target['dir']] = $target;
+        }
+
+        foreach ($this->topLevelFolderNames($memoryPath) as $name) {
+            if ($folders !== null && !in_array($name, $folders, true)) {
+                continue;
+            }
+            $seen[$name] = true;
+            $this->collectNodes($memoryPath, $memoryDir, $name, $canonical[$name] ?? null, isset($canonical[$name]), $recursive, $nodes);
+        }
+
+        // Canonical folders that do not exist are still reported as "not present".
+        foreach ($canonical as $name => $target) {
+            if (isset($seen[$name]) || ($folders !== null && !in_array($name, $folders, true))) {
+                continue;
+            }
+            $nodes[] = [
+                'dir' => $memoryDir . '/' . $name,
+                'protected' => array_merge($target['protected'], self::INFRA_FILES),
+                'by_date' => (bool) ($target['by_date'] ?? false),
+                'canonical' => true,
+            ];
+        }
+
+        return $nodes;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function topLevelFolderNames(string $memoryPath): array
+    {
+        $names = [];
+        foreach ((array) scandir($memoryPath) as $entry) {
+            if ($entry === '.' || $entry === '..' || $entry[0] === '.') {
+                continue;
+            }
+            if (is_dir($memoryPath . '/' . $entry) && !in_array(strtolower($entry), self::EXCLUDED_DIRS, true)) {
+                $names[] = $entry;
+            }
+        }
+        sort($names, SORT_NATURAL | SORT_FLAG_CASE);
+
+        return $names;
+    }
+
+    /**
+     * @param array<string, mixed>|null $target
+     * @param array<int, array<string, mixed>> $nodes
+     */
+    private function collectNodes(string $memoryPath, string $memoryDir, string $relative, ?array $target, bool $canonical, bool $recursive, array &$nodes): void
+    {
+        $nodes[] = [
+            'dir' => $memoryDir . '/' . $relative,
+            'protected' => array_merge($target['protected'] ?? [], self::INFRA_FILES),
+            'by_date' => (bool) ($target['by_date'] ?? false),
+            'canonical' => $canonical,
+        ];
+
+        if (!$recursive) {
+            return;
+        }
+
+        $subs = [];
+        foreach ((array) scandir($memoryPath . '/' . $relative) as $entry) {
+            if ($entry === '.' || $entry === '..' || $entry[0] === '.') {
+                continue;
+            }
+            if (is_dir($memoryPath . '/' . $relative . '/' . $entry) && !in_array(strtolower($entry), self::EXCLUDED_DIRS, true)) {
+                $subs[] = $entry;
+            }
+        }
+        sort($subs, SORT_NATURAL | SORT_FLAG_CASE);
+
+        foreach ($subs as $sub) {
+            // Thematic subfolders inherit the by_date rule of their canonical parent.
+            $this->collectNodes($memoryPath, $memoryDir, $relative . '/' . $sub, $target, false, true, $nodes);
+        }
+    }
+
+    private function resolveRawDays(InputInterface $input): int
+    {
+        $days = $input->getOption('raw-days', self::DEFAULT_RAW_DAYS);
+        if (is_string($days) && ctype_digit($days)) {
+            return (int) $days;
+        }
+
+        return is_int($days) ? $days : self::DEFAULT_RAW_DAYS;
+    }
+
+    // ------------------------------------------------------------------
+    // REQ-341: compacted layer (archive/compacted/index.md)
+    // ------------------------------------------------------------------
+
+    /**
+     * Rebuilds <folder>/archive/compacted/index.md from archive/original/ (and
+     * legacy flat archive/ files) without any LLM: frontmatter first, H1 fallback.
+     */
+    private function writeCompactedIndex(string $folder): bool
+    {
+        $archive = $folder . '/archive';
+        $sources = [];
+
+        foreach ([['original', $archive . '/original'], ['flat', $archive]] as [$kind, $dir]) {
+            if (!is_dir($dir)) {
+                continue;
+            }
+            foreach ((array) scandir($dir) as $entry) {
+                if (!is_file($dir . '/' . $entry) || !str_ends_with(strtolower($entry), '.md')) {
+                    continue;
+                }
+                if (in_array(strtolower($entry), self::INFRA_FILES, true)) {
+                    continue;
+                }
+                $sources[] = ['path' => $dir . '/' . $entry, 'name' => $entry, 'link' => $kind === 'original' ? '../original/' : '../'];
+            }
+        }
+
+        usort($sources, static fn (array $a, array $b): int => strnatcasecmp($a['name'], $b['name']));
+
+        $rows = [];
+        foreach ($sources as $source) {
+            $stem = (string) preg_replace('/\.md$/i', '', $source['name']);
+            $id = $this->readFrontmatterField($source['path'], 'id');
+            $title = $this->readFrontmatterField($source['path'], 'title');
+            $date = $this->readFrontmatterField($source['path'], 'date');
+            $status = $this->readStatus($source['path']);
+            $summary = $this->readFrontmatterField($source['path'], 'summary_short');
+            if ($summary === '') {
+                $summary = $this->readFrontmatterField($source['path'], 'summary_medium');
+            }
+            $head = $this->readHeadFallback($source['path']);
+            if ($title === '') {
+                $title = $head['title'];
+            }
+            if ($summary === '') {
+                $summary = $head['summary'];
+            }
+
+            $rows[] = sprintf(
+                '| %s | %s | %s | %s | %s | [%s](%s%s) |',
+                $this->cell($id !== '' ? $id : $stem),
+                $this->cell($title !== '' ? $title : $stem),
+                $this->cell($date !== '' ? $date : '-'),
+                $this->cell($status !== '' ? $status : '-'),
+                $this->cell($this->truncate($summary !== '' ? $summary : '-', 220)),
+                $this->cell($source['name']),
+                $source['link'],
+                str_replace('%2F', '/', rawurlencode($source['name']))
+            );
+        }
+
+        $label = basename($folder);
+        $content = "---\n"
+            . "id: \"COMPACTED-" . strtoupper($label) . "\"\n"
+            . "title: \"SÃ­ntese compactada de {$label}/archive/original/\"\n"
+            . "status: \"generated\"\n"
+            . "generated_by: \"c2f ai:archive-memory v2 (REQ-341)\"\n"
+            . "---\n\n"
+            . "# SÃ­ntese compactada â€” {$label}\n\n"
+            . "Gerado deterministicamente por `c2f ai:archive-memory` (sem LLM) a partir do frontmatter e do cabeÃ§alho de cada original. NÃ£o edite Ã  mÃ£o: a prÃ³xima execuÃ§Ã£o regenera este arquivo.\n\n"
+            . "| ID | TÃ­tulo | Data | Status | Resumo Executivo | Original |\n"
+            . "| --- | --- | --- | --- | --- | --- |\n"
+            . ($rows === [] ? '' : implode("\n", $rows) . "\n");
+
+        $target = $archive . '/compacted/index.md';
+        if (is_file($target) && file_get_contents($target) === $content) {
+            return false;
+        }
+        if (!is_dir(dirname($target)) && !mkdir(dirname($target), 0775, true) && !is_dir(dirname($target))) {
+            return false;
+        }
+        file_put_contents($target, $content);
+
+        return true;
+    }
+
+    /**
+     * @return array{title: string, summary: string}
+     */
+    private function readHeadFallback(string $file): array
+    {
+        $content = @file_get_contents($file, false, null, 0, 8192);
+        $result = ['title' => '', 'summary' => ''];
+        if ($content === false) {
+            return $result;
+        }
+
+        $content = preg_replace('/^\xEF\xBB\xBF/', '', $content) ?? $content;
+        $content = preg_replace('/\A---\r?\n.*?\r?\n---\r?\n/s', '', $content) ?? $content;
+
+        foreach (preg_split('/\r?\n/', $content) ?: [] as $line) {
+            $line = trim($line);
+            if ($line === '') {
+                continue;
+            }
+            if ($result['title'] === '' && preg_match('/^#\s+(.+)$/', $line, $match) === 1) {
+                $result['title'] = trim($match[1]);
+                continue;
+            }
+            if ($result['title'] !== '' && $result['summary'] === '' && preg_match('/^[#|<>`-]/', $line) !== 1) {
+                $result['summary'] = $line;
+                break;
+            }
+        }
+
+        return $result;
+    }
+
+    /** Escapes a table cell: strips markdown links (no orphan risk) and pipes/newlines. */
+    private function cell(string $text): string
+    {
+        $text = (string) preg_replace('/\[([^\]]*)\]\([^)]*\)/', '$1', $text);
+        $text = str_replace(["\r", "\n", '|'], [' ', ' ', '\\|'], $text);
+
+        return trim($text);
+    }
+
+    private function truncate(string $text, int $max): string
+    {
+        return mb_strlen($text) > $max ? rtrim(mb_substr($text, 0, $max - 1)) . 'â€¦' : $text;
+    }
+
+    // ------------------------------------------------------------------
+    // REQ-341: thematic folder catalog in memory/index.md
+    // ------------------------------------------------------------------
+
+    private function syncThematicCatalog(string $memoryPath, string $memoryDir, OutputInterface $output, bool $dryRun): void
+    {
+        $indexFile = $memoryPath . '/index.md';
+        if (!is_file($indexFile)) {
+            $output->info("{$memoryDir}/index.md not found: thematic folder catalog skipped.");
+            return;
+        }
+
+        $content = (string) file_get_contents($indexFile);
+        $eol = str_contains($content, "\r\n") ? "\r\n" : "\n";
+        $block = str_replace("\n", $eol, $this->buildCatalogBlock($memoryPath));
+
+        $pattern = '/' . preg_quote(self::CATALOG_BEGIN, '/') . '.*?' . preg_quote(self::CATALOG_END, '/') . '/s';
+        if (preg_match($pattern, $content) === 1) {
+            $updated = (string) preg_replace_callback($pattern, static fn (): string => $block, $content, 1);
+        } else {
+            $updated = rtrim($content, "\r\n") . $eol . $eol . '## Pastas TemÃ¡ticas (gerado por ai:archive-memory)' . $eol . $eol . $block . $eol;
+        }
+
+        if ($updated === $content) {
+            $output->info("Thematic folder catalog in {$memoryDir}/index.md is up to date.");
+            return;
+        }
+
+        if ($dryRun) {
+            $output->info("Dry run: thematic folder catalog in {$memoryDir}/index.md would be updated.");
+            return;
+        }
+
+        file_put_contents($indexFile, $updated);
+        $output->success("Thematic folder catalog updated in {$memoryDir}/index.md (content outside the block preserved).");
+    }
+
+    private function buildCatalogBlock(string $memoryPath): string
+    {
+        $rows = [];
+        $this->collectCatalogRows($memoryPath, '', 1, $rows);
+
+        return self::CATALOG_BEGIN . "\n"
+            . "<!-- Gerado por `c2f ai:archive-memory` (REQ-341). Edite fora deste bloco; a finalidade vem do index.md/README.md de cada pasta. -->\n\n"
+            . "| Pasta | Finalidade | Ativos | Arquivados |\n"
+            . "| --- | --- | ---: | ---: |\n"
+            . implode("\n", $rows) . ($rows === [] ? '' : "\n")
+            . self::CATALOG_END;
+    }
+
+    /**
+     * @param array<int, string> $rows
+     */
+    private function collectCatalogRows(string $memoryPath, string $relative, int $depth, array &$rows): void
+    {
+        $dir = $memoryPath . ($relative === '' ? '' : '/' . $relative);
+        $names = [];
+        foreach ((array) scandir($dir) as $entry) {
+            if ($entry === '.' || $entry === '..' || $entry[0] === '.') {
+                continue;
+            }
+            if (is_dir($dir . '/' . $entry) && !in_array(strtolower($entry), self::CATALOG_HIDDEN_DIRS, true)) {
+                $names[] = $entry;
+            }
+        }
+        sort($names, SORT_NATURAL | SORT_FLAG_CASE);
+
+        foreach ($names as $name) {
+            $path = ($relative === '' ? '' : $relative . '/') . $name;
+            $abs = $memoryPath . '/' . $path;
+            $active = $this->countActiveMarkdown($abs);
+
+            // Depth 2 only lists thematic subfolders that hold their own documents.
+            if ($depth > 1 && $active === 0 && $this->findPurposeFile($abs) === null) {
+                continue;
+            }
+
+            $link = str_replace('%2F', '/', rawurlencode($path)) . '/';
+            $rows[] = sprintf(
+                '| [%s/](%s) | %s | %d | %d |',
+                $this->cell($path),
+                $link,
+                $this->cell($this->extractPurpose($abs)),
+                $active,
+                $this->countArchivedMarkdown($abs)
+            );
+
+            if ($depth < 2) {
+                $this->collectCatalogRows($memoryPath, $path, $depth + 1, $rows);
+            }
+        }
+    }
+
+    private function countActiveMarkdown(string $dir): int
+    {
+        $count = 0;
+        foreach ((array) scandir($dir) as $entry) {
+            if (is_file($dir . '/' . $entry) && str_ends_with(strtolower($entry), '.md') && !in_array(strtolower($entry), self::INFRA_FILES, true)) {
+                $count++;
+            }
+        }
+
+        return $count;
+    }
+
+    private function countArchivedMarkdown(string $dir): int
+    {
+        $count = 0;
+        foreach (['/archive/original', '/archive'] as $suffix) {
+            if (!is_dir($dir . $suffix)) {
+                continue;
+            }
+            foreach ((array) scandir($dir . $suffix) as $entry) {
+                if (is_file($dir . $suffix . '/' . $entry) && str_ends_with(strtolower($entry), '.md') && !in_array(strtolower($entry), self::INFRA_FILES, true)) {
+                    $count++;
+                }
+            }
+        }
+
+        return $count;
+    }
+
+    private function findPurposeFile(string $dir): ?string
+    {
+        foreach (['README.md', 'index.md', 'INDEX.md'] as $name) {
+            if (is_file($dir . '/' . $name)) {
+                return $dir . '/' . $name;
+            }
+        }
+
+        return null;
+    }
+
+    private function extractPurpose(string $dir): string
+    {
+        $file = $this->findPurposeFile($dir);
+        if ($file === null) {
+            return self::PURPOSE_PLACEHOLDER;
+        }
+
+        foreach (['summary_short', 'description', 'purpose'] as $field) {
+            $value = $this->readFrontmatterField($file, $field);
+            if ($value !== '') {
+                return $this->truncate($value, 140);
+            }
+        }
+
+        $head = $this->readHeadFallback($file);
+        $text = $head['summary'] !== '' ? $head['summary'] : '';
+        if ($text === '') {
+            return self::PURPOSE_PLACEHOLDER;
+        }
+
+        return $this->truncate((string) preg_replace('/[*_]{1,2}/', '', $text), 140);
+    }
+
+    // ------------------------------------------------------------------
+    // REQ-341: evidence hygiene (validation/ alert, raw/active prune)
+    // ------------------------------------------------------------------
+
+    /**
+     * Reports heavy evidence (screenshots, logs, HTML, big JSON dumps) sitting in
+     * memory/validation/. Report only: nothing is moved or deleted (DEC-136).
+     */
+    private function reportHeavyEvidence(string $memoryPath, string $memoryDir, OutputInterface $output): int
+    {
+        $validation = $memoryPath . '/validation';
+        if (!is_dir($validation)) {
+            return 0;
+        }
+
+        $groups = [];
+        $total = 0;
+        $bytes = 0;
+        $stack = [$validation];
+
+        while ($stack !== []) {
+            $dir = array_pop($stack);
+            foreach ((array) scandir($dir) as $entry) {
+                if ($entry === '.' || $entry === '..') {
+                    continue;
+                }
+                $path = $dir . '/' . $entry;
+                if (is_dir($path)) {
+                    $stack[] = $path;
+                    continue;
+                }
+
+                $extension = strtolower(pathinfo($entry, PATHINFO_EXTENSION));
+                $size = (int) @filesize($path);
+                $heavy = in_array($extension, self::HEAVY_EXTENSIONS, true)
+                    || ($extension === 'json' && $size > self::HEAVY_JSON_BYTES)
+                    || ($extension !== 'md' && $size > self::HEAVY_ANY_BYTES);
+                if (!$heavy) {
+                    continue;
+                }
+
+                $relative = ltrim(substr($this->normalizePath($dir), strlen($this->normalizePath($validation))), '/');
+                $key = $relative === '' ? '.' : explode('/', $relative)[0];
+                $groups[$key] ??= ['files' => 0, 'bytes' => 0, 'types' => []];
+                $groups[$key]['files']++;
+                $groups[$key]['bytes'] += $size;
+                $groups[$key]['types'][$extension] = true;
+                $total++;
+                $bytes += $size;
+            }
+        }
+
+        if ($total === 0) {
+            return 0;
+        }
+
+        ksort($groups, SORT_NATURAL | SORT_FLAG_CASE);
+        $rows = [];
+        foreach (array_slice($groups, 0, 25, true) as $key => $group) {
+            $types = array_keys($group['types']);
+            sort($types);
+            $rows[] = [$memoryDir . '/validation/' . ($key === '.' ? '' : $key . '/'), (string) $group['files'], $this->formatBytes($group['bytes']), implode(',', $types)];
+        }
+
+        $output->section('Heavy evidence in validation/ (alert)');
+        $output->table(['Location', 'Heavy files', 'Size', 'Types'], $rows);
+        $output->warning(sprintf(
+            '%d heavy evidence file(s) (%s) in %s/validation/. Relocate screenshots, logs, HTML and dumps to %s/raw/active/ (validation/ keeps only checklists and light Markdown reports). Nothing was moved or deleted (DEC-136); use --prune-raw --apply only for raw/active.',
+            $total,
+            $this->formatBytes($bytes),
+            $memoryDir,
+            $memoryDir
+        ));
+
+        return $total;
+    }
+
+    private function formatBytes(int $bytes): string
+    {
+        if ($bytes >= 1048576) {
+            return number_format($bytes / 1048576, 1) . ' MB';
+        }
+
+        return number_format($bytes / 1024, 1) . ' KB';
+    }
+
+    /**
+     * Top-level entries of raw/active/ whose newest file is older than $days.
+     *
+     * @return array<int, array{name: string, path: string, is_dir: bool, files: int, bytes: int, mtime: int}>
+     */
+    private function planRawPrune(string $memoryPath, int $days): array
+    {
+        $active = $memoryPath . '/raw/active';
+        if (!is_dir($active)) {
+            return [];
+        }
+
+        $limit = time() - ($days * 86400);
+        $plan = [];
+
+        foreach ((array) scandir($active) as $entry) {
+            if ($entry === '.' || $entry === '..' || in_array(strtolower($entry), ['.gitkeep', 'readme.md', 'index.md'], true)) {
+                continue;
+            }
+            $path = $active . '/' . $entry;
+            $info = $this->inventory($path);
+            if ($info['files'] === 0 && !is_dir($path)) {
+                continue;
+            }
+            if ($info['mtime'] > $limit) {
+                continue;
+            }
+            $plan[] = ['name' => $entry, 'path' => $this->normalizePath($path), 'is_dir' => is_dir($path)] + $info;
+        }
+
+        usort($plan, static fn (array $a, array $b): int => strnatcasecmp($a['name'], $b['name']));
+
+        return $plan;
+    }
+
+    /**
+     * @return array{files: int, bytes: int, mtime: int, sha256: string}
+     */
+    private function inventory(string $path): array
+    {
+        if (is_file($path)) {
+            return ['files' => 1, 'bytes' => (int) filesize($path), 'mtime' => (int) filemtime($path), 'sha256' => (string) hash_file('sha256', $path)];
+        }
+
+        $files = [];
+        $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS));
+        foreach ($iterator as $file) {
+            if ($file->isFile()) {
+                $files[$this->normalizePath($file->getPathname())] = $file;
+            }
+        }
+        ksort($files);
+
+        $base = $this->normalizePath($path);
+        $hash = hash_init('sha256');
+        $bytes = 0;
+        $mtime = (int) @filemtime($path);
+        $newest = 0;
+        foreach ($files as $name => $file) {
+            hash_update($hash, substr($name, strlen($base)) . ':' . hash_file('sha256', $file->getPathname()) . "\n");
+            $bytes += (int) $file->getSize();
+            $newest = max($newest, (int) $file->getMTime());
+        }
+
+        return ['files' => count($files), 'bytes' => $bytes, 'mtime' => $newest > 0 ? $newest : $mtime, 'sha256' => hash_final($hash)];
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $plan
+     */
+    private function reportRawPlan(OutputInterface $output, string $memoryDir, array $plan, int $days, bool $applying): void
+    {
+        $output->section('raw/active hygiene (--prune-raw)');
+        if ($plan === []) {
+            $output->info("No {$memoryDir}/raw/active entry is older than {$days} day(s).");
+            return;
+        }
+
+        $rows = [];
+        foreach ($plan as $item) {
+            $rows[] = [$item['name'] . ($item['is_dir'] ? '/' : ''), (string) $item['files'], $this->formatBytes((int) $item['bytes']), date('Y-m-d', (int) $item['mtime'])];
+        }
+        $output->table(['Entry', 'Files', 'Size', 'Last modified'], $rows);
+
+        if ($applying) {
+            $output->info("Compacted trace goes to {$memoryDir}/raw/archive/compacted/ first; originals are moved (never deleted) to {$memoryDir}/raw/archive/original/.");
+        } else {
+            $output->info('Plan only. Re-run with --prune-raw --apply (without --dry-run) to write the compacted trace and move the entries. Nothing is ever deleted (DEC-136).');
+        }
+    }
+
+    /**
+     * Writes the compacted trace, then moves entries into raw/archive/original/.
+     *
+     * @param array<int, array<string, mixed>> $plan
+     * @param array<string, string> $moveMap
+     * @return int Entries moved, or -1 on failure.
+     */
+    private function applyRawPrune(string $memoryPath, array $plan, array &$moveMap, OutputInterface $output): int
+    {
+        $archive = $memoryPath . '/raw/archive';
+        $original = $archive . '/original';
+        $compacted = $archive . '/compacted';
+
+        foreach ([$original, $compacted] as $dir) {
+            if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
+                $output->error("Could not create folder: {$dir}");
+                return -1;
+            }
+        }
+
+        // 1. Trace first: existing originals plus the planned entries.
+        $entries = [];
+        foreach ((array) scandir($original) as $entry) {
+            if ($entry === '.' || $entry === '..') {
+                continue;
+            }
+            $entries[$entry] = $this->inventory($original . '/' . $entry) + ['is_dir' => is_dir($original . '/' . $entry)];
+        }
+        foreach ($plan as $item) {
+            if (!isset($entries[$item['name']])) {
+                $entries[$item['name']] = ['files' => $item['files'], 'bytes' => $item['bytes'], 'mtime' => $item['mtime'], 'sha256' => $this->inventory($item['path'])['sha256'], 'is_dir' => $item['is_dir']];
+            }
+        }
+        ksort($entries, SORT_NATURAL | SORT_FLAG_CASE);
+
+        $rows = [];
+        foreach ($entries as $name => $info) {
+            $rows[] = sprintf(
+                '| %s | %d | %s | %s | `%s` | [%s](../original/%s) |',
+                $this->cell($name . ($info['is_dir'] ? '/' : '')),
+                $info['files'],
+                $this->formatBytes((int) $info['bytes']),
+                date('Y-m-d', (int) $info['mtime']),
+                substr((string) $info['sha256'], 0, 16),
+                $this->cell($name),
+                str_replace('%2F', '/', rawurlencode($name)) . ($info['is_dir'] ? '/' : '')
+            );
+        }
+
+        $trace = "---\nid: \"COMPACTED-RAW\"\ntitle: \"Rastro compactado de raw/archive/original/\"\nstatus: \"generated\"\ngenerated_by: \"c2f ai:archive-memory v2 (REQ-341)\"\n---\n\n"
+            . "# Rastro compactado â€” raw/archive\n\n"
+            . "InventÃ¡rio determinÃ­stico (arquivos, tamanho, Ãºltima modificaÃ§Ã£o e SHA-256 truncado) das evidÃªncias brutas preservadas em `../original/`. Nada Ã© apagado (DEC-136).\n\n"
+            . "| Entrada | Arquivos | Tamanho | Modificado | SHA-256 | Original |\n| --- | ---: | ---: | --- | --- | --- |\n"
+            . implode("\n", $rows) . "\n";
+        file_put_contents($compacted . '/index.md', $trace);
+
+        // 2. Move (never delete), mapping every markdown file for link rewriting.
+        $moved = 0;
+        foreach ($plan as $item) {
+            $destination = $original . '/' . $item['name'];
+            if (file_exists($destination)) {
+                $output->warning("Skipped (already in raw/archive/original): {$item['name']}");
+                continue;
+            }
+
+            $markdown = [];
+            if ($item['is_dir']) {
+                $markdown = $this->collectMarkdownFiles($item['path']);
+            } elseif (str_ends_with(strtolower($item['name']), '.md')) {
+                $markdown = [$item['path']];
+            }
+
+            if (!@rename($item['path'], $destination)) {
+                $output->error("Could not move: {$item['path']}");
+                return -1;
+            }
+
+            $base = $this->normalizePath($destination);
+            foreach ($markdown as $file) {
+                $suffix = $item['is_dir'] ? substr($file, strlen($item['path'])) : '';
+                $moveMap[$this->mapKey($file)] = $base . $suffix;
+            }
+            $moved++;
+        }
+
+        return $moved;
     }
 }
