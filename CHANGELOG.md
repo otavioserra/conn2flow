@@ -5,6 +5,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.1.7] - 2026-12-10
+
+### Fixed
+- Public pages of distributed modules on the Central, such as contact and subscription pages, are accessible to visitors again, including their public AJAX handlers. Administrative routes keep their 403 boundary outside an authorized profile or validated distributed context (REQ-346).
+- Resource updates preserve creation and modification dates when the source omits them; redeploying unchanged content no longer changes its publication chronology (REQ-345 / BL-052).
+
+### Changed
+- Memory archiving supports recursive folders, separate preserved originals and compacted summaries, and a thematic folder catalog (REQ-341).
+
 ## [3.1.6] - 2026-12-09
 
 ### Added

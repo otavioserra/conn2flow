@@ -5,6 +5,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado]
 
+## [3.1.7] - 2026-12-10
+
+### Fixed
+- Páginas públicas de módulos distribuídos no Central, como contato e assinatura, voltam a abrir para visitantes, inclusive seus handlers AJAX públicos. Rotas administrativas mantêm o bloqueio 403 fora de perfil autorizado ou contexto distribuído validado (REQ-346).
+- Atualizações de recursos preservam as datas de criação e modificação quando a fonte as omite; republicar conteúdo inalterado não muda mais a cronologia de publicação (REQ-345 / BL-052).
+
+### Changed
+- O arquivamento de memória suporta pastas recursivas, originais preservados separados de sínteses compactadas e catálogo de pastas temáticas (REQ-341).
+
 ## [3.1.6] - 2026-12-09
 
 ### Added

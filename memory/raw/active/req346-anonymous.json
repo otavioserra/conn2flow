@@ -1,0 +1,100 @@
+{
+  "anonymousContext": true,
+  "authenticatedCookiesInjected": 0,
+  "cookieNames": [
+    "_C2FSID_05B11065",
+    "_C2FCVID_05B11065"
+  ],
+  "results": [
+    {
+      "route": "/contacts/",
+      "expected": 200,
+      "status": 200,
+      "url": "https://conn2flow.local/contacts/",
+      "bodyLength": 1237,
+      "excerpt": "Plataforma\nProdutos\nDocumentação\nNovidades\nContato\nDemonstração\nPT\n|\nEN\nConheça o Conn2Flow Pro\nFormulário de Contato\n\nEntre em contato conosco — respondo em até 24 horas úteis.\n\nNome\n0 / 254\nE-mail\n0 / 254\nMensagem\n0 / 10000\nEnviar\nO Futuro é Híbrido: Humano + IA.\n\nO Conn2Flow é a ferramenta. Se você precisa do Arquiteto para desenhar a estratégia",
+      "errors": [],
+      "formCount": 1,
+      "desktopOverflow": 0,
+      "mobileOverflow": 0
+    },
+    {
+      "route": "/subscription/",
+      "expected": 200,
+      "status": 200,
+      "url": "https://conn2flow.local/subscription/",
+      "bodyLength": 3221,
+      "excerpt": "Plataforma\nProdutos\nDocumentação\nNovidades\nContato\nDemonstração\nPT\n|\nEN\nConheça o Conn2Flow Pro\nPLANOS\nEscolha o plano ideal para você\n\nPlanos flexíveis para começar pequeno e escalar quando precisar.\n\nCloud Starter\n\nPara Criadores e Desenvolvedores\n\nIdeal para quem quer construir (Devs) ou começar barato.\n\nR$ 199,00\nOferta de Lançamento\nR$ 99\n,00\n",
+      "errors": [],
+      "formCount": 0,
+      "desktopOverflow": 0,
+      "mobileOverflow": 0
+    },
+    {
+      "route": "/subscriptions/",
+      "expected": 403,
+      "status": 403,
+      "url": "https://conn2flow.local/subscriptions/",
+      "bodyLength": 0,
+      "excerpt": "",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 ()"
+      ]
+    },
+    {
+      "route": "/orders/",
+      "expected": 403,
+      "status": 403,
+      "url": "https://conn2flow.local/orders/",
+      "bodyLength": 0,
+      "excerpt": "",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 ()"
+      ]
+    },
+    {
+      "route": "/products/",
+      "expected": 403,
+      "status": 403,
+      "url": "https://conn2flow.local/products/",
+      "bodyLength": 0,
+      "excerpt": "",
+      "errors": [
+        "Failed to load resource: the server responded with a status of 403 ()"
+      ]
+    },
+    {
+      "route": "/store/",
+      "expected": 200,
+      "status": 200,
+      "url": "https://conn2flow.local/store/",
+      "bodyLength": 2225,
+      "excerpt": "Plataforma\nProdutos\nDocumentação\nNovidades\nContato\nDemonstração\nPT\n|\nEN\nConheça o Conn2Flow Pro\nLOJA\nProdutos, serviços e assinaturas\n\nCompre uma vez ou assine: tudo passa pelo mesmo carrinho.\n\nVer carrinho\nProdutos e serviços\nAssinaturas\nCOMPRA ÚNICA\nProdutos e serviços\n\nCompra única: você paga uma vez e recebe o produto ou o serviço.\n\nDestaques d",
+      "errors": []
+    },
+    {
+      "route": "/cart/",
+      "expected": 200,
+      "status": 200,
+      "url": "https://conn2flow.local/cart/",
+      "bodyLength": 1156,
+      "excerpt": "Plataforma\nProdutos\nDocumentação\nNovidades\nContato\nDemonstração\nPT\n|\nEN\nConheça o Conn2Flow Pro\nCarrinho\n\nSeu carrinho está vazio.\n\nContinuar comprando\nO Futuro é Híbrido: Humano + IA.\n\nO Conn2Flow é a ferramenta. Se você precisa do Arquiteto para desenhar a estratégia da sua empresa usando essa tecnologia...\n\nContrate Consultoria Especializada\nPLA",
+      "errors": []
+    }
+  ],
+  "ajax": {
+    "publicStatus": 200,
+    "publicBody": {
+      "status": "Ok",
+      "data": {
+        "available": false,
+        "reason": "too-short"
+      }
+    },
+    "administrativeStatus": 403,
+    "administrativeBody": {
+      "status": "error",
+      "message": "sem-permissao"
+    }
+  }
+}

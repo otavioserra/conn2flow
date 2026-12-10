@@ -72,9 +72,14 @@
 | BATCH-346 | Scanner linear, banco_query fail-closed e payloads grandes nos módulos distribuídos | Fim do estouro do PCRE a partir de 10 KB que fazia escritas do painel distribuído caírem no banco do Central. | [source](<BATCH-346.md>) | implemented-pending-review |
 | BATCH-347 | Links do iframe distribuído no domínio do pai, backdrop coordenado e iframe sem title | Nova aba e botão do meio abrem a tela certa no domínio do cliente, sem 401; modais do iframe escurecem a tela inteira. | [source](<BATCH-347.md>) | implemented-pending-review |
 | BATCH-348 | Seletor de imagens no iframe distribuído e release 3.1.3 | Corrige o seletor distribuído, coordena o backdrop e suprime o widget de idioma dentro da moldura. | [source](<BATCH-348.md>) | released |
-| BATCH-349 | Assinaturas recorrentes do Mercado Pago (Preapproval) | Biblioteca Preapproval, gateway recorrente e webhooks de assinatura com prova de posse; avulso intacto. | [source](<BATCH-349.md>) | implemented-pending-deploy |
-| RELATORIO-REQ-297 | REQ-297: relatório ao Arquiteto-Chefe | A REQ-297 cresceu para módulo Equipe, perfis por conta, dados por organização e autoria clínica no Photon. | [source](<RELATORIO-REQ-297-ARQUITETO.md>) | ready-for-review |
+| BATCH-349 | Assinaturas recorrentes do Mercado Pago (Preapproval) | Biblioteca Preapproval, gateway recorrente e webhooks de assinatura com prova de posse; avulso intacto. | [source](<BATCH-349.md>) | published-staging |
+| BATCH-350 | Camadas do overlay e layout público do projeto | Core separa a autoria do overlay e do projeto e aplica o layout público nas rotas distribuídas. | [source](<BATCH-350.md>) | homologated |
+| BATCH-352 | Troca do cartão de assinatura do Mercado Pago | mercadopago.php troca o cartão de uma Preapproval e lê o cartão vigente sem dado sensível. | [source](<BATCH-352.md>) | implemented-pending-review |
+| BATCH-353 | Consolidação REQ-343, BL-063 (SERVER_NAME no runner SSH), BL-072 (CSRF no iframe distribuído) e release do core | REQ-343 na main, runner SSH com SERVER_NAME, fallback do .env sem *.invalid e contexto distribuído que não morre com a sessão em uso. | [source](<BATCH-353.md>) | homologated |
 | BATCH-354 | REQ-345 — Recuperação de datas do Transformamp e preservação no sincronizador | Recuperação cirúrgica das datas editoriais e proteção contra ON UPDATE nos três caminhos de sincronização. | [source](<BATCH-354.md>) | implemented-pending-review |
+| BATCH-355 | REQ-341 — ai:archive-memory v2 (recursivo, layout dual, catálogo temático, higiene de raw/) | ai:archive-memory v2 entregue no commit f9da7d51; fechamento do lote com MemoryDualReq266Test em 49 skills e ai:sync exigindo c2f-infra-health-check. | [source](<BATCH-355.md>) | HOMOLOGATED |
+| BATCH-356 | Páginas públicas no Central e release gestor-v3.1.7 | REQ-346: liberar páginas públicas mantendo a fronteira administrativa e publicar gestor-v3.1.7. | [source](<BATCH-356.md>) | in-progress |
+| RELATORIO-REQ-297 | REQ-297: relatório ao Arquiteto-Chefe | A REQ-297 cresceu para módulo Equipe, perfis por conta, dados por organização e autoria clínica no Photon. | [source](<RELATORIO-REQ-297-ARQUITETO.md>) | ready-for-review |
 
 ## Directories
 

@@ -128,18 +128,21 @@ final class ModuloDistribuidoCentralReq317Test extends TestCase
         $fonte = file_get_contents(CONN2FLOW_GESTOR_ROOT . '/gestor.php');
         $inicio = strpos($fonte, 'function gestor_roteador_central_autorizar(');
         $fim = strpos($fonte, 'function gestor_roteador(){', $inicio);
+        $biblioteca = file_get_contents(CONN2FLOW_GESTOR_ROOT . '/bibliotecas/gestor.php');
+        preg_match('/function gestor_pagina_sem_permissao\(\$valor\)\{.*?\n\}/s', $biblioteca, $helper);
         $script = $this->raiz . '/router.php';
-        file_put_contents($script, '<?php require $argv[1];' . substr($fonte, $inicio, $fim - $inicio) . <<<'PHP'
+        file_put_contents($script, '<?php require $argv[1];' . $helper[0] . substr($fonte, $inicio, $fim - $inicio) . <<<'PHP'
 
         $_GESTOR = ['ROOT_PATH' => $argv[2] . '/', 'ajax' => $argv[3] === 'ajax'];
         $_CONFIG['modulo-distribuido'] = ['role' => 'central'];
         function gestor_usuario() { return ['perfil_slug' => $GLOBALS['argv'][4]]; }
-        function gestor_permissao_token() { return true; }
+        function gestor_permissao_token() { return $GLOBALS['argv'][4] !== 'anonymous'; }
         function banco_escape_field($valor) { return $valor; }
         function banco_select_name($campos, $tabela, $extra) { return []; }
         if ($argv[5] === 'iframe') $_GESTOR['distributed-context'] = ['app_id' => 'cliente', 'modulo' => 'orders', 'expires_at' => time() + 60];
+        if ($argv[5] === 'expired') $_GESTOR['distributed-context'] = ['app_id' => 'cliente', 'modulo' => 'orders', 'expires_at' => time() - 60];
         register_shutdown_function(static function () { echo ' CODE=' . (http_response_code() ?: 200); });
-        gestor_roteador_central_autorizar($argv[6]);
+        gestor_roteador_central_autorizar($argv[6], isset($argv[7]) ? json_decode(base64_decode($argv[7]), true) : null);
         echo 'DISPATCH';
         PHP);
         $comando = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($script) . ' '
@@ -150,6 +153,71 @@ final class ModuloDistribuidoCentralReq317Test extends TestCase
             self::assertSame('DISPATCH CODE=200', shell_exec($comando . ' ajax cloud-pro iframe orders'));
             self::assertSame(' CODE=403', shell_exec($comando . ' page cloud-pro iframe products'));
             self::assertSame('DISPATCH CODE=200', shell_exec($comando . ' page administradores direct orders'));
+            // REQ-346: stored public pages, including public AJAX, bypass only the Central boundary.
+            foreach (['anonymous', 'cloud-pro'] as $perfil) {
+                foreach (['page', 'ajax'] as $canal) {
+                    foreach (['contacts/', 'subscription/'] as $rota) {
+                        $pagina = escapeshellarg(base64_encode(json_encode(['caminho' => $rota, 'sem_permissao' => '1'])));
+                        self::assertSame('DISPATCH CODE=200', shell_exec($comando . " $canal $perfil direct subscriptions " . $pagina));
+                    }
+                    foreach (['orders', 'products', 'subscriptions'] as $modulo) {
+                        foreach ([[], ['sem_permissao' => null], ['sem_permissao' => false], ['sem_permissao' => '0']] as $pagina) {
+                            $esperado = $canal === 'ajax' ? '{"status":"error","message":"sem-permissao"} CODE=403' : ' CODE=403';
+                            self::assertSame($esperado, shell_exec($comando . " $canal $perfil direct $modulo " . escapeshellarg(base64_encode(json_encode($pagina)))));
+                        }
+                    }
+                }
+            }
+            self::assertSame(' CODE=403', shell_exec($comando . ' page cloud-pro expired orders'));
+        } finally {
+            unlink($script);
+        }
+    }
+
+    public function testReq346RouterResolvesPublicPagesBeforeThePrefixGuardAndRechecksHooks(): void
+    {
+        $fonte = file_get_contents(CONN2FLOW_GESTOR_ROOT . '/gestor.php');
+        $inicio = strpos($fonte, 'function gestor_roteador_central_autorizar(');
+        $fim = strpos($fonte, 'function gestor_caminho_publico_valido(', $inicio);
+        $biblioteca = file_get_contents(CONN2FLOW_GESTOR_ROOT . '/bibliotecas/gestor.php');
+        preg_match('/function gestor_pagina_sem_permissao\(\$valor\)\{.*?\n\}/s', $biblioteca, $helper);
+        $script = $this->raiz . '/public-router.php';
+        file_put_contents($script, '<?php require $argv[1];' . $helper[0] . substr($fonte, $inicio, $fim - $inicio) . <<<'PHP'
+
+        define('SEGURANCA_CSRF_ROTA_TOKEN', '_gestor-csrf-token');
+        $_GESTOR = ['ROOT_PATH' => $argv[2] . '/', 'caminho-total' => $argv[3],
+            'caminho' => [explode('/', $argv[3])[0]], 'linguagem-codigo' => 'pt-br'];
+        $_CONFIG['modulo-distribuido'] = ['role' => 'central'];
+        $_REQUEST = $argv[4] === 'ajax' ? ['ajax' => 'sim', 'sem_permissao' => 1] : ['sem_permissao' => 1];
+        function banco_escape_field($valor) { return $valor; }
+        function banco_campos_virgulas($campos) { return implode(',', $campos); }
+        function banco_select_name($campos, $tabela, $extra) {
+            return $GLOBALS['argv'][5] === 'missing' ? null : [['modulo' => 'subscriptions',
+                'sem_permissao' => $GLOBALS['argv'][5] === 'admin' ? null : '1']];
+        }
+        function gestor_roteador_acesso_restrito() {}
+        function gestor_incluir_biblioteca($nome) {}
+        function gestor_permissao_token() { return false; }
+        function hook_apply_filters($modulo, $evento, $paginas) {
+            if ($GLOBALS['argv'][5] === 'hook-admin') $paginas[0]['sem_permissao'] = null;
+            return $paginas;
+        }
+        function gestor_site_toolbar_backup_aplicar(&$paginas) { echo 'DISPATCH'; exit; }
+        register_shutdown_function(static function () { echo ' CODE=' . (http_response_code() ?: 200); });
+        gestor_roteador();
+        PHP);
+        $comando = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($script) . ' '
+            . escapeshellarg(CONN2FLOW_GESTOR_ROOT . '/bibliotecas/modulo-distribuido.php') . ' ' . escapeshellarg($this->raiz);
+        try {
+            foreach (['page', 'ajax'] as $canal) {
+                foreach (['contacts/', 'subscription/', 'subscriptions/public/'] as $rota) {
+                    self::assertSame('DISPATCH CODE=200', shell_exec($comando . " $rota $canal public"));
+                    $negado = $canal === 'ajax' ? '{"status":"error","message":"sem-permissao"} CODE=403' : ' CODE=403';
+                    self::assertSame($negado, shell_exec($comando . " $rota $canal hook-admin"));
+                    self::assertSame($negado, shell_exec($comando . " $rota $canal admin"));
+                }
+            }
+            self::assertSame(' CODE=403', shell_exec($comando . ' subscriptions/ page missing'));
         } finally {
             unlink($script);
         }

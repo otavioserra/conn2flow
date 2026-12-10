@@ -1,5 +1,17 @@
 # Validation Checklist
 
+## BATCH-356 — REQ-346
+
+- [x] Página pública armazenada libera page/AJAX no Central para anônimo e usuário comum; parâmetros da requisição não concedem acesso.
+- [x] Administração retorna 403, incluindo após alteração por hook; admin e iframe ativo mantêm acesso; iframe incorreto/expirado não concede acesso.
+- [x] PHPUnit Linux LF: 2.391 testes, 31.755 asserções, zero falhas; 7 pulados e avisos de depreciação. Novos casos falham no roteador anterior.
+- [x] Pipeline Core SSH no Lab exit 0. Chromium em contexto anônimo: contacts/subscription/store/cart 200, subscriptions/orders/products 403 com corpo vazio; páginas públicas sem erros JS.
+- [ ] Release gestor-v3.1.7 Latest, workflow verde, ZIP e SHA-256 verificados.
+- [x] Nenhuma conexão SSH ou escrita em produção nesta requisição.
+- [ ] Revisão do Macro-Arquiteto e homologação humana.
+
+[Relatório](../implementation/BATCH-356.md) · [Chromium](../raw/active/req346-anonymous.json)
+
 ## BATCH-354 — REQ-345
 
 - [x] CA-1. Backup prévio das duas tabelas em `/root/req-345-transformamp-datas/pre-20261210T124917.sql`, arquivo `0600`, pasta `0700`.

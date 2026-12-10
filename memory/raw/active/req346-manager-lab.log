@@ -1,0 +1,310 @@
+
+╔════════════════════════════════════════════╗
+║  Conn2Flow — Full Manager Update Pipeline  ║
+╚════════════════════════════════════════════╝
+
+ ℹ INFO  Transporte do Core: ssh | alvo: conn2flow-site-local | https://conn2flow.local/
+
+▶ 1/6 Minificando JavaScript de autoria
+────────────────────────────────────────
+
+╔═════════════════════════════════════════════════╗
+║  Conn2Flow — Minificação de JavaScript (build)  ║
+╚═════════════════════════════════════════════════╝
+
+  arquivos de autoria: 79gerados: 0 | ja coerentes: 79 | falhas: 0 | 2122.9 KB -> 996.9 KB (-53%)
+▶ 2/6 Sincronizando Recursos (Data.json)
+─────────────────────────────────────────
+
+╔══════════════════════════════════════════════════════╗
+║  Conn2Flow — Resource Compilation & Synchronization  ║
+╚══════════════════════════════════════════════════════╝
+
+ ℹ INFO  Scanning resources and compiling Data.json...
+[1/8] Carregando o mapa de recursos...
+[1/8] Mapa de recursos carregado (0,00s)
+[2/8] Atualizando metadados de origem...
+Assets: 37 modulos verificados; 0 tokens de modulo alterados; sistema=14593a332ecafcaa; projeto=4f53cda18c2baa0c
+[2/8] Metadados de origem processados (0,47s)
+[3/8] Compilando Tailwind por recurso...
+       Etapa ignorada por --skip-css.
+[3/8] Tailwind por recurso processado (0,00s)
+[4/8] Carregando dados existentes...
+[4/8] Dados existentes carregados (0,07s)
+[5/8] Coletando e validando recursos...
+[5/8] Recursos coletados e validados (0,45s)
+[6/8] Persistindo arquivos Data.json...
+[6/8] Arquivos Data.json persistidos (0,07s)
+[7/8] Atualizando contratos e hooks de dados...
+[7/8] Contratos e hooks processados (0,03s)
+[8/8] Gerando o relatório final...
+♻️  Relatório Final:
+➡️  Layouts: 28
+➡️  Páginas: 280
+➡️  Componentes: 252
+➡️  Templates: 244
+➡️  Variáveis: 4272
+➡️  Modos IA: 30
+➡️  Prompts IA: 32
+➡️  Alvos IA: 28
+➡️  Formulários: 2
+➡️  Widgets: 18
+➡️  Tarefas de Cron: 2
+Σ TOTAL: 5188
+✅ Nenhum problema detectado.
+[8/8] Relatório final gerado (0,00s)
+ ✔ SUCCESS  All native resources successfully synchronized into Data.json!
+
+╔══════════════════════════════════════════════════════╗
+║  Conn2Flow — Publicação de assets estáticos (dist/)  ║
+╚══════════════════════════════════════════════════════╝
+
+ ✖ ERROR  DocumentRoot não informado. Use --public=/caminho/public_html ou declare PUBLIC_PATH no gestor/.env.
+ ⚠ WARNING  A publicação em dist/ não completou. Os recursos foram sincronizados e as URLs continuam resolvendo pelo controlador arquivo-estatico.
+ ✔ SUCCESS  Migrações OK: 226 arquivo(s), sem versão ou classe duplicada (core, projeto).
+ ℹ INFO  Manutenção ligada no destino: o site mostra a tela de atualização até o fim do pipeline.
+
+▶ 3/6 Sincronizando Arquivos com Ambiente de Testes
+────────────────────────────────────────────────────
+
+╔═════════════════════════════════════════════════════╗
+║  Conn2Flow — Synchronize Files to Test Environment  ║
+╚═════════════════════════════════════════════════════╝
+
+ ℹ INFO  Transporte do Core: ssh | alvo: conn2flow-site-local | https://conn2flow.local/
+[0;34m[2026-12-10 14:09:53][0m Project specified via argument: conn2flow-site-local
+[0;34m[transport][0m Checking SSH transport to otavio@lab.conn2flow.local:22
+[0;34m[2026-12-10 14:09:55][0m Core resources already compiled by the caller (--skip-resources)
+[0;34m[2026-12-10 14:09:56][0m Core-only: files overridden by the project are preserved (/c/Users/otavi/OneDrive/Documentos/GIT/conn2flow-site/gestor)
+[0;34m[2026-12-10 14:09:56][0m Core source: /c/Users/otavi/OneDrive/Documentos/GIT/conn2flow/gestor
+[0;34m[2026-12-10 14:09:56][0m Project test destination: otavio@lab.conn2flow.local:/home/admin/web/conn2flow.local/conn2flow-gestor
+[0;34m[2026-12-10 14:09:56][0m Running: rsync -avc -e C:/ProgramData/chocolatey/lib/rsync/tools/bin/ssh.exe -T -o BatchMode=yes -o ConnectTimeout=15 -p 22 -o UserKnownHostsFile=C:/Users/otavi/.ssh/known_hosts --rsync-path sudo rsync --chown=admin:admin --exclude .git/ --exclude /logs/ --exclude /temp/ --exclude resources.map.php /c/Users/otavi/OneDrive/Documentos/GIT/conn2flow/gestor/ otavio@lab.conn2flow.local:/home/admin/web/conn2flow.local/conn2flow-gestor/
+sending incremental file list
+config.php
+gestor.php
+assets/
+controladores/atualizacoes/
+controladores/atualizacoes/atualizacoes-banco-de-dados.php
+db/data/
+db/data/AlvosIaData.json
+db/data/ComponentesData.json
+db/data/CronTarefasData.json
+db/data/FormsData.json
+db/data/LayoutsData.json
+db/data/ModosIaData.json
+db/data/ModulosData.json
+db/data/ModulosGruposData.json
+db/data/ModulosOperacoesData.json
+db/data/PagesIndexData.json
+db/data/PromptsIaData.json
+db/data/TemplatesData.json
+db/data/UsuariosPerfisData.json
+db/data/UsuariosPerfisModulosData.json
+db/data/UsuariosPerfisModulosOperacoesData.json
+db/data/VariaveisData.json
+db/data/WidgetsData.json
+db/data/schema-metadata.json
+db/migrations/
+
+sent 5,790,232 bytes  received 35,361 bytes  332,891.03 bytes/sec
+total size is 68,050,056  speedup is 11.68
+[0;34m[2026-12-10 14:10:14][0m Synchronizing atomic runtime contract: gestor.php + bibliotecas/gestor.php
+sending incremental file list
+
+sent 189 bytes  received 13 bytes  404.00 bytes/sec
+total size is 322,977  speedup is 1,598.90
+[0;34m[2026-12-10 14:10:14][0m Synchronizing core db/data by content
+sending incremental file list
+deleting db/data/PublisherPagesData.json
+deleting db/data/PublisherIndexData.json
+deleting db/data/PublisherData.json
+deleting db/data/PresentationsData.json
+deleting db/data/PaginasData.part-002.json
+deleting db/data/PaginasData.part-001.json
+deleting db/data/PaginasData.manifest.json
+deleting db/data/MenusData.json
+deleting db/data/HostPlansData.json
+deleting db/data/CookieConsentData.json
+
+sent 1,175 bytes  received 353 bytes  1,018.67 bytes/sec
+total size is 13,671,226  speedup is 8,947.14
+[0;34m[2026-12-10 14:10:15][0m Synchronizing Core CLI launcher and cli/ directory
+sending incremental file list
+cli/demo-wasm.allowlist
+cli/src/Commands/
+cli/src/Commands/AiArchiveMemoryCommand.php
+cli/src/Commands/AiSyncCommand.php
+
+sent 56,335 bytes  received 1,975 bytes  116,620.00 bytes/sec
+total size is 830,914  speedup is 14.25
+[0;34m[transport][0m Restoring ownership to admin:admin on /home/admin/web/conn2flow.local/conn2flow-gestor
+[0;32m[SUCCESS][0m Conn2Flow core synchronized to project test folder: otavio@lab.conn2flow.local:/home/admin/web/conn2flow.local/conn2flow-gestor
+
+▶ 4/6 Sincronizando Banco de Dados
+───────────────────────────────────
+
+╔═════════════════════════════════════════════════╗
+║  Conn2Flow — Database Update & Synchronization  ║
+╚═════════════════════════════════════════════════╝
+
+ ℹ INFO  Transporte do Core: ssh | alvo: conn2flow-site-local | https://conn2flow.local/
+[0;34m[2026-12-10 14:10:17][0m Project specified via argument: conn2flow-site-local
+[0;34m[transport][0m Checking SSH transport to otavio@lab.conn2flow.local:22
+[0;34m[2026-12-10 14:10:19][0m SSH execution selected from deploy_mode (target: otavio@lab.conn2flow.local)
+[0;34m[2026-12-10 14:10:19][0m Remote Path: otavio@lab.conn2flow.local:/home/admin/web/conn2flow.local/conn2flow-gestor
+[0;34m[2026-12-10 14:10:19][0m Execution Mode: ssh
+[0;34m[2026-12-10 14:10:19][0m PHP Script: controladores/atualizacoes/atualizacoes-banco-de-dados.php
+[0;34m[2026-12-10 14:10:19][0m Running database updates...
+[0;34m[2026-12-10 14:10:19][0m Core seeds: target resolved via project; resource ownership remains core
+Iniciando rotina de atualização de banco de dados...
+Executando migrações...
+[DEBUG] MIGRATING ENV=gestor
+Migrações concluídas.
+[OK] Migrações concluídas via API interna!
+CHECKSUM_CHANGED_TABLES=alvos_ia,componentes,cron_tarefas,forms,layouts,modos_ia,modulos,modulos_grupos,modulos_operacoes,pages_index,paginas,prompts_ia,templates,usuarios_perfis,usuarios_perfis_modulos,usuarios_perfis_modulos_operacoes,variaveis,widgets
+Comparando dados do banco com arquivos Data.json...
+Sincronizando tabela alvos_ia ...
+SYNC_INI tabela=alvos_ia modo=natural qtdJson=28 forcar=0
+SYNC_FIM tabela=alvos_ia +0 ~0 =28 orphans=0 modo=natural
+Resumo comparação - alvos_ia => inserções=0, atualizações=0, sem_alteracao=28
+SKIP_NO_CHECKSUM_CHANGE tabela=categorias
+Sincronizando tabela componentes ...
+SYNC_INI tabela=componentes modo=natural qtdJson=252 forcar=0
+USER_MODIFIED_PRESERVADO_NAT tabela=componentes chave=pt-br|admin-arquivos|arquivos-lista
+Atualização componentes PK=pt-br|admin-arquivos|arquivos-lista Campos: system_updated [1 => 1], html_updated [<div class="ui medium header">#categoria#</div>\n<div cla... => <div class="ui medium header">#categoria#</div>\n<div cla...], data_modificacao [2026-10-20 13:05:52 => 2026-10-20 13:05:52]
+SYNC_FIM tabela=componentes +0 ~1 =251 orphans=0 modo=natural
+Resumo comparação - componentes => inserções=0, atualizações=1, sem_alteracao=251
+Sincronizando tabela cron_tarefas ...
+SYNC_INI tabela=cron_tarefas modo=natural qtdJson=2 forcar=0
+SYNC_FIM tabela=cron_tarefas +0 ~0 =2 orphans=0 modo=natural
+Resumo comparação - cron_tarefas => inserções=0, atualizações=0, sem_alteracao=2
+Sincronizando tabela forms ...
+SYNC_INI tabela=forms modo=natural qtdJson=2 forcar=0
+SYNC_FIM tabela=forms +0 ~0 =2 orphans=0 modo=natural
+Resumo comparação - forms => inserções=0, atualizações=0, sem_alteracao=2
+Sincronizando tabela layouts ...
+SYNC_INI tabela=layouts modo=natural qtdJson=28 forcar=0
+SYNC_FIM tabela=layouts +0 ~0 =28 orphans=0 modo=natural
+Resumo comparação - layouts => inserções=0, atualizações=0, sem_alteracao=28
+Sincronizando tabela modos_ia ...
+SYNC_INI tabela=modos_ia modo=natural qtdJson=30 forcar=0
+SYNC_FIM tabela=modos_ia +0 ~0 =30 orphans=0 modo=natural
+Resumo comparação - modos_ia => inserções=0, atualizações=0, sem_alteracao=30
+Sincronizando tabela modulos ...
+SYNC_INI tabela=modulos modo=natural qtdJson=76 forcar=0
+SYNC_FIM tabela=modulos +0 ~0 =76 orphans=0 modo=natural
+Resumo comparação - modulos => inserções=0, atualizações=0, sem_alteracao=76
+Sincronizando tabela modulos_grupos ...
+SYNC_INI tabela=modulos_grupos modo=natural qtdJson=16 forcar=0
+SYNC_FIM tabela=modulos_grupos +0 ~0 =16 orphans=0 modo=natural
+Resumo comparação - modulos_grupos => inserções=0, atualizações=0, sem_alteracao=16
+Sincronizando tabela modulos_operacoes ...
+SYNC_INI tabela=modulos_operacoes modo=natural qtdJson=12 forcar=0
+SYNC_FIM tabela=modulos_operacoes +0 ~0 =12 orphans=0 modo=natural
+Resumo comparação - modulos_operacoes => inserções=0, atualizações=0, sem_alteracao=12
+Sincronizando tabela pages_index ...
+SYNC_INI tabela=pages_index modo=natural qtdJson=2 forcar=0
+USER_MODIFIED_PRESERVADO_NAT tabela=pages_index chave=pt-br|padrao
+Atualização pages_index PK=pt-br|padrao Campos: versao [6 => 2], system_updated [NULL => 1], data_modificacao [2026-12-10 09:53:42 => 2026-12-10 09:53:42]
+SYNC_FIM tabela=pages_index +0 ~1 =1 orphans=0 modo=natural
+Resumo comparação - pages_index => inserções=0, atualizações=1, sem_alteracao=1
+Sincronizando tabela paginas ...
+SYNC_INI tabela=paginas modo=natural qtdJson=280 forcar=0
+SYNC_FIM tabela=paginas +2 ~0 =278 orphans=0 modo=natural
+Resumo comparação - paginas => inserções=2, atualizações=0, sem_alteracao=278
+Sincronizando tabela prompts_ia ...
+SYNC_INI tabela=prompts_ia modo=natural qtdJson=32 forcar=0
+SYNC_FIM tabela=prompts_ia +0 ~0 =32 orphans=0 modo=natural
+Resumo comparação - prompts_ia => inserções=0, atualizações=0, sem_alteracao=32
+Sincronizando tabela templates ...
+SYNC_INI tabela=templates modo=natural qtdJson=244 forcar=0
+SYNC_FIM tabela=templates +0 ~0 =244 orphans=0 modo=natural
+Resumo comparação - templates => inserções=0, atualizações=0, sem_alteracao=244
+SKIP_NO_CHECKSUM_CHANGE tabela=usuarios
+Sincronizando tabela usuarios_perfis ...
+SYNC_INI tabela=usuarios_perfis modo=natural qtdJson=4 forcar=0
+SYNC_FIM tabela=usuarios_perfis +0 ~0 =4 orphans=0 modo=natural
+Resumo comparação - usuarios_perfis => inserções=0, atualizações=0, sem_alteracao=4
+Sincronizando tabela usuarios_perfis_modulos ...
+SYNC_INI tabela=usuarios_perfis_modulos modo=natural qtdJson=40 forcar=0
+SYNC_FIM tabela=usuarios_perfis_modulos +0 ~0 =40 orphans=0 modo=natural
+Resumo comparação - usuarios_perfis_modulos => inserções=0, atualizações=0, sem_alteracao=40
+Sincronizando tabela usuarios_perfis_modulos_operacoes ...
+SYNC_INI tabela=usuarios_perfis_modulos_operacoes modo=natural qtdJson=5 forcar=0
+SYNC_FIM tabela=usuarios_perfis_modulos_operacoes +0 ~0 =5 orphans=0 modo=natural
+Resumo comparação - usuarios_perfis_modulos_operacoes => inserções=0, atualizações=0, sem_alteracao=5
+Sincronizando tabela variaveis ...
+SYNC_INI tabela=variaveis modo=natural qtdJson=4272 forcar=0
+SYNC_FIM tabela=variaveis +0 ~0 =4272 orphans=0 modo=natural
+Resumo comparação - variaveis => inserções=0, atualizações=0, sem_alteracao=4272
+Sincronizando tabela widgets ...
+SYNC_INI tabela=widgets modo=natural qtdJson=18 forcar=0
+SYNC_FIM tabela=widgets +0 ~0 =18 orphans=0 modo=natural
+Resumo comparação - widgets => inserções=0, atualizações=0, sem_alteracao=18
+TRANSACAO_COMMIT
+MANAGER_UPDATES_REGISTRADO id=1043
+Sincronização de hooks concluída: 133 processados.
+📝 Relatório Final Atualização BD
+══════════════════════════════════════════════════
+📦 alvos_ia => +0 ~0 =28 (órfãos: 0)
+📦 componentes => +0 ~1 =251 (órfãos: 0)
+📦 cron_tarefas => +0 ~0 =2 (órfãos: 0)
+📦 forms => +0 ~0 =2 (órfãos: 0)
+📦 layouts => +0 ~0 =28 (órfãos: 0)
+📦 modos_ia => +0 ~0 =30 (órfãos: 0)
+📦 modulos => +0 ~0 =76 (órfãos: 0)
+📦 modulos_grupos => +0 ~0 =16 (órfãos: 0)
+📦 modulos_operacoes => +0 ~0 =12 (órfãos: 0)
+📦 pages_index => +0 ~1 =1 (órfãos: 0)
+📦 paginas => +2 ~0 =278 (órfãos: 0)
+📦 prompts_ia => +0 ~0 =32 (órfãos: 0)
+📦 templates => +0 ~0 =244 (órfãos: 0)
+📦 usuarios_perfis => +0 ~0 =4 (órfãos: 0)
+📦 usuarios_perfis_modulos => +0 ~0 =40 (órfãos: 0)
+📦 usuarios_perfis_modulos_operacoes => +0 ~0 =5 (órfãos: 0)
+📦 variaveis => +0 ~0 =4272 (órfãos: 0)
+📦 widgets => +0 ~0 =18 (órfãos: 0)
+Hooks => total=133 (módulos=57, plugins=0, projeto=76)
+Σ TOTAL => +2 ~2 =5339 | Órfãos Totais: 0
+
+📝 Relatório Final Atualização BD
+══════════════════════════════════════════════════
+📦 alvos_ia => +0 ~0 =28 (órfãos: 0)
+📦 componentes => +0 ~1 =251 (órfãos: 0)
+📦 cron_tarefas => +0 ~0 =2 (órfãos: 0)
+📦 forms => +0 ~0 =2 (órfãos: 0)
+📦 layouts => +0 ~0 =28 (órfãos: 0)
+📦 modos_ia => +0 ~0 =30 (órfãos: 0)
+📦 modulos => +0 ~0 =76 (órfãos: 0)
+📦 modulos_grupos => +0 ~0 =16 (órfãos: 0)
+📦 modulos_operacoes => +0 ~0 =12 (órfãos: 0)
+📦 pages_index => +0 ~1 =1 (órfãos: 0)
+📦 paginas => +2 ~0 =278 (órfãos: 0)
+📦 prompts_ia => +0 ~0 =32 (órfãos: 0)
+📦 templates => +0 ~0 =244 (órfãos: 0)
+📦 usuarios_perfis => +0 ~0 =4 (órfãos: 0)
+📦 usuarios_perfis_modulos => +0 ~0 =40 (órfãos: 0)
+📦 usuarios_perfis_modulos_operacoes => +0 ~0 =5 (órfãos: 0)
+📦 variaveis => +0 ~0 =4272 (órfãos: 0)
+📦 widgets => +0 ~0 =18 (órfãos: 0)
+Hooks => total=133 (módulos=57, plugins=0, projeto=76)
+Σ TOTAL => +2 ~2 =5339 | Órfãos Totais: 0
+Rotina concluída com sucesso.
+[0;32m[SUCCESS][0m Database updates completed successfully!
+
+▶ 5/6 Regenerando CSS derivado
+───────────────────────────────
+ ℹ INFO  Etapa 5/6 ignorada por --skip-css.
+
+▶ 6/6 Publicando assets estáticos em dist/
+───────────────────────────────────────────
+
+╔══════════════════════════════════════════════════════╗
+║  Conn2Flow — Publicação de assets estáticos (dist/)  ║
+╚══════════════════════════════════════════════════════╝
+
+  destino remoto: otavio@lab.conn2flow.local:/home/admin/web/conn2flow.local/public_html/dist (árvore instalada)
+{"criado":false,"verificados":630,"publicados":0,"atualizados":0,"inalterados":630,"falhas":0,"removidos":0,"sem_fonte":0,"bytes":18587080}
+ ✔ SUCCESS  Assets publicados em otavio@lab.conn2flow.local:/home/admin/web/conn2flow.local/public_html/dist
+ ✔ SUCCESS  Full manager update pipeline completed successfully!
+ ℹ INFO  Manutenção desligada no destino.

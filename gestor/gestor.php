@@ -3009,8 +3009,9 @@ function gestor_roteador_layout_publico_projeto(array $pagina): string {
 		? trim($layout) : '';
 }
 
-/** Apply the Central boundary before page hooks, module dispatch and public/AJAX exceptions. */
-function gestor_roteador_central_autorizar($modulo){
+/** Apply the Central boundary to administrative pages before hooks and module dispatch. */
+function gestor_roteador_central_autorizar($modulo, ?array $pagina = null){
+	if(gestor_pagina_sem_permissao($pagina['sem_permissao'] ?? null)) return;
 	if(!modulo_distribuido_exige_contexto_central($modulo) || modulo_distribuido_contexto_ativo($modulo)) return;
 	$perfil = gestor_permissao_token() ? (gestor_usuario()['perfil_slug'] ?? null) : null;
 	if(modulo_distribuido_permitido_acesso_direto_central($modulo, $perfil)) return;
@@ -3045,13 +3046,13 @@ function gestor_roteador(){
 
 	$_GESTOR['page-languages'] = [$_GESTOR['linguagem-codigo']];
 	$_GESTOR['page-language-urls'] = Array();
-	gestor_roteador_central_autorizar($_GESTOR['caminho'][0] ?? '');
 
 	$lang = $_GESTOR['linguagem-codigo'];
 	
 	// ===== Implementação de um hotfix.
 	
 	if($_GESTOR['hotfix']){
+		gestor_roteador_central_autorizar($_GESTOR['caminho'][0] ?? '');
 		gestor_hotfix();
 	}
 	
@@ -3211,16 +3212,19 @@ function gestor_roteador(){
 		}
 	}
 
+	// Resolve public access from the stored page, never from request parameters or its URL prefix.
+	if(!isset($paginas)) gestor_roteador_central_autorizar($_GESTOR['caminho'][0] ?? '');
+
 	// ===== Hook: roteador.paginas
 	if (isset($paginas)) {
 		if(modulo_distribuido_contexto() && !modulo_distribuido_contexto_ativo($paginas[0]['modulo'] ?? '')){
 			http_response_code(403);
 			exit;
 		}
-		gestor_roteador_central_autorizar($paginas[0]['modulo'] ?? '');
+		gestor_roteador_central_autorizar($paginas[0]['modulo'] ?? '', $paginas[0]);
 		gestor_incluir_biblioteca('hooks');
 		$paginas = hook_apply_filters('gestor', 'roteador.paginas', $paginas);
-		gestor_roteador_central_autorizar($paginas[0]['modulo'] ?? '');
+		gestor_roteador_central_autorizar($paginas[0]['modulo'] ?? '', $paginas[0]);
 	}
 
 	// ===== Live Editor: aplicar restauração de backup sinalizada por sessão (BATCH-085).

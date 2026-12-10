@@ -1,0 +1,33 @@
+PHPUnit 11.5.55 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.5.12
+Configuration: /tmp/c2f-req346-lf-5ZcLjb/phpunit.xml
+
+.....FF                                                             7 / 7 (100%)
+
+Time: 00:00.519, Memory: 44.00 MB
+
+There were 2 failures:
+
+1) ModuloDistribuidoCentralReq317Test::testReq346RouterResolvesPublicPagesBeforeThePrefixGuardAndRechecksHooks
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'DISPATCH CODE=200'
++' CODE=403'
+
+/tmp/c2f-req346-lf-5ZcLjb/tests/Unit/PHP/ModuloDistribuidoCentralReq317Test.php:214
+
+2) ModuloDistribuidoCentralReq317Test::testPageAndAjaxGuardStopsDispatchOutsideTheValidatedContext
+Failed asserting that two strings are identical.
+--- Expected
++++ Actual
+@@ @@
+-'DISPATCH CODE=200'
++' CODE=403'
+
+/tmp/c2f-req346-lf-5ZcLjb/tests/Unit/PHP/ModuloDistribuidoCentralReq317Test.php:161
+
+FAILURES!
+Tests: 7, Assertions: 45, Failures: 2, PHPUnit Deprecations: 4.
