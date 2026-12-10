@@ -78,7 +78,7 @@
 | BATCH-353 | Consolidação REQ-343, BL-063 (SERVER_NAME no runner SSH), BL-072 (CSRF no iframe distribuído) e release do core | REQ-343 na main, runner SSH com SERVER_NAME, fallback do .env sem *.invalid e contexto distribuído que não morre com a sessão em uso. | [source](<BATCH-353.md>) | homologated |
 | BATCH-354 | REQ-345 — Recuperação de datas do Transformamp e preservação no sincronizador | Recuperação cirúrgica das datas editoriais e proteção contra ON UPDATE nos três caminhos de sincronização. | [source](<BATCH-354.md>) | implemented-pending-review |
 | BATCH-355 | REQ-341 — ai:archive-memory v2 (recursivo, layout dual, catálogo temático, higiene de raw/) | ai:archive-memory v2 entregue no commit f9da7d51; fechamento do lote com MemoryDualReq266Test em 49 skills e ai:sync exigindo c2f-infra-health-check. | [source](<BATCH-355.md>) | HOMOLOGATED |
-| BATCH-356 | Páginas públicas no Central e release gestor-v3.1.7 | REQ-346: liberar páginas públicas mantendo a fronteira administrativa e publicar gestor-v3.1.7. | [source](<BATCH-356.md>) | in-progress |
+| BATCH-356 | Páginas públicas no Central e release gestor-v3.1.7 | REQ-346 corrigida; PHPUnit LF 2391 sem falhas; Lab anonimo validado; gestor-v3.1.7 Latest com CI verde. | [source](<BATCH-356.md>) | released-pending-review |
 | RELATORIO-REQ-297 | REQ-297: relatório ao Arquiteto-Chefe | A REQ-297 cresceu para módulo Equipe, perfis por conta, dados por organização e autoria clínica no Photon. | [source](<RELATORIO-REQ-297-ARQUITETO.md>) | ready-for-review |
 
 ## Directories

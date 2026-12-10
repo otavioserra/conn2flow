@@ -6,7 +6,7 @@
 - [x] Administração retorna 403, incluindo após alteração por hook; admin e iframe ativo mantêm acesso; iframe incorreto/expirado não concede acesso.
 - [x] PHPUnit Linux LF: 2.391 testes, 31.755 asserções, zero falhas; 7 pulados e avisos de depreciação. Novos casos falham no roteador anterior.
 - [x] Pipeline Core SSH no Lab exit 0. Chromium em contexto anônimo: contacts/subscription/store/cart 200, subscriptions/orders/products 403 com corpo vazio; páginas públicas sem erros JS.
-- [ ] Release gestor-v3.1.7 Latest, workflow verde, ZIP e SHA-256 verificados.
+- [x] Release gestor-v3.1.7 Latest, workflow 48601704413 verde, ZIP e SHA-256 verificados; fontes do roteador e da REQ-345 idênticas à tag.
 - [x] Nenhuma conexão SSH ou escrita em produção nesta requisição.
 - [ ] Revisão do Macro-Arquiteto e homologação humana.
 

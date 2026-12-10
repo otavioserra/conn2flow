@@ -1,0 +1,28 @@
+{
+  "tag": "gestor-v3.1.7",
+  "latest": true,
+  "releaseUrl": "https://github.com/otavioserra/conn2flow/releases/tag/gestor-v3.1.7",
+  "tagCommit": "036a21b6c6141c1cefb3070e5d5b0cc97608cea2",
+  "workflowUrl": "https://github.com/otavioserra/conn2flow/actions/runs/48601704413",
+  "workflowConclusion": "success",
+  "assets": [
+    {
+      "name": "gestor.zip",
+      "size": 19386093,
+      "url": "https://github.com/otavioserra/conn2flow/releases/download/gestor-v3.1.7/gestor.zip"
+    },
+    {
+      "name": "gestor.zip.sha256",
+      "size": 65,
+      "url": "https://github.com/otavioserra/conn2flow/releases/download/gestor-v3.1.7/gestor.zip.sha256"
+    }
+  ],
+  "sha256": "e2e728e35b43e5104d761e7885bd8c3d00d6f14d9b588e49cc094cc62fcfcc61",
+  "checksumMatches": true,
+  "packagedVersion": "3.1.7",
+  "sourcesMatchTag": [
+    "gestor.php",
+    "controladores/atualizacoes/atualizacoes-banco-de-dados.php"
+  ],
+  "localArtifactDirectory": "C:\\Users\\otavi\\AppData\\Local\\Temp\\c2f-req346-release-j6wjrpy9"
+}

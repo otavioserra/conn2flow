@@ -81,7 +81,7 @@
 | REQ-343 | Troca do cartão de uma assinatura do Mercado Pago e leitura do cartão vigente |  | [source](<req-343.md>) | homologated |
 | REQ-344 | Core — Consolidação REQ-343 (cartão Mercado Pago), correção BL-063 (SERVER_NAME no runner SSH), suporte CSRF distribuído (BL-072 se Core) e Release Oficial gestor-v3.1.5 |  | [source](<req-344.md>) | homologated |
 | REQ-345 | Restauração Cirúrgica de Datas das Publicações do transformamp.com + Fix Definitivo BL-052 no Core (Preservação de data_modificacao em Deploys) | Em 2026-12-10 às `08:34`, ao executar `./c2f project:deploy transformamp` após atualização para o Core `3.1.6`, o mot... | [source](<req-345.md>) | IMPLEMENTED |
-| REQ-346 | Hotfix P0 no Roteador Central (HTTP 403 em Páginas Públicas de Módulos Distribuídos como /contacts/ e /subscription/) + Release Oficial gestor-v3.1.7 | Em `https://conn2flow.com/` e `https://conn2flow.local/`, visitantes anônimos (sem login admin) estão recebendo **HTT... | [source](<req-346.md>) | ready-for-intake |
+| REQ-346 | Hotfix P0 no Roteador Central (HTTP 403 em Páginas Públicas de Módulos Distribuídos como /contacts/ e /subscription/) + Release Oficial gestor-v3.1.7 | Em `https://conn2flow.com/` e `https://conn2flow.local/`, visitantes anônimos (sem login admin) estão recebendo **HTT... | [source](<req-346.md>) | released-pending-review |
 
 ## Directories
 

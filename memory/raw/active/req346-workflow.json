@@ -1,0 +1,252 @@
+{
+  "conclusion": "success",
+  "databaseId": 48601704413,
+  "headSha": "036a21b6c6141c1cefb3070e5d5b0cc97608cea2",
+  "jobs": [
+    {
+      "completedAt": "0001-01-01T00:00:00Z",
+      "conclusion": "",
+      "databaseId": 149349840078,
+      "name": "release",
+      "startedAt": "2026-12-10T17:15:11Z",
+      "status": "in_progress",
+      "steps": [
+        {
+          "completedAt": "2026-12-10T17:15:13Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-10T17:15:12Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:15:34Z",
+          "conclusion": "success",
+          "name": "Initialize containers",
+          "number": 2,
+          "startedAt": "2026-12-10T17:15:13Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:15:41Z",
+          "conclusion": "success",
+          "name": "Checkout code",
+          "number": 3,
+          "startedAt": "2026-12-10T17:15:34Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:15:41Z",
+          "conclusion": "success",
+          "name": "Verify synchronized release documentation",
+          "number": 4,
+          "startedAt": "2026-12-10T17:15:41Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:15:44Z",
+          "conclusion": "success",
+          "name": "Setup PHP",
+          "number": 5,
+          "startedAt": "2026-12-10T17:15:41Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:15:44Z",
+          "conclusion": "success",
+          "name": "Setup Node",
+          "number": 6,
+          "startedAt": "2026-12-10T17:15:44Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:15:45Z",
+          "conclusion": "success",
+          "name": "Get Composer Cache Directory",
+          "number": 7,
+          "startedAt": "2026-12-10T17:15:44Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:15:45Z",
+          "conclusion": "success",
+          "name": "Cache Composer dependencies",
+          "number": 8,
+          "startedAt": "2026-12-10T17:15:45Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:15:46Z",
+          "conclusion": "success",
+          "name": "Cache Playwright browser binaries",
+          "number": 9,
+          "startedAt": "2026-12-10T17:15:45Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:15:50Z",
+          "conclusion": "success",
+          "name": "Install Node dependencies",
+          "number": 10,
+          "startedAt": "2026-12-10T17:15:46Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:15:52Z",
+          "conclusion": "success",
+          "name": "Install PHP test dependencies (root)",
+          "number": 11,
+          "startedAt": "2026-12-10T17:15:50Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:15:52Z",
+          "conclusion": "success",
+          "name": "Prepare test environment",
+          "number": 12,
+          "startedAt": "2026-12-10T17:15:52Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:15:53Z",
+          "conclusion": "success",
+          "name": "Run Phinx migrations",
+          "number": 13,
+          "startedAt": "2026-12-10T17:15:52Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:16:36Z",
+          "conclusion": "success",
+          "name": "Run PHPUnit (Backend Tests)",
+          "number": 14,
+          "startedAt": "2026-12-10T17:15:53Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:16:53Z",
+          "conclusion": "success",
+          "name": "Run Vitest (Frontend Tests)",
+          "number": 15,
+          "startedAt": "2026-12-10T17:16:36Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:17:03Z",
+          "conclusion": "success",
+          "name": "Install Playwright browser",
+          "number": 16,
+          "startedAt": "2026-12-10T17:16:53Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:17:45Z",
+          "conclusion": "success",
+          "name": "Run Playwright (E2E Tests)",
+          "number": 17,
+          "startedAt": "2026-12-10T17:17:03Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:17:45Z",
+          "conclusion": "success",
+          "name": "Install gestor runtime dependencies",
+          "number": 18,
+          "startedAt": "2026-12-10T17:17:45Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:17:46Z",
+          "conclusion": "success",
+          "name": "Remove resource files",
+          "number": 19,
+          "startedAt": "2026-12-10T17:17:45Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:17:48Z",
+          "conclusion": "success",
+          "name": "Create gestor.zip + checksum",
+          "number": 20,
+          "startedAt": "2026-12-10T17:17:46Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:17:48Z",
+          "conclusion": "success",
+          "name": "Get tag name",
+          "number": 21,
+          "startedAt": "2026-12-10T17:17:48Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:17:55Z",
+          "conclusion": "success",
+          "name": "Create Release",
+          "number": 22,
+          "startedAt": "2026-12-10T17:17:48Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:17:55Z",
+          "conclusion": "skipped",
+          "name": "Clean up older tags and releases in the same series",
+          "number": 23,
+          "startedAt": "2026-12-10T17:17:55Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:18:02Z",
+          "conclusion": "success",
+          "name": "Post Cache Playwright browser binaries",
+          "number": 42,
+          "startedAt": "2026-12-10T17:17:55Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:18:03Z",
+          "conclusion": "success",
+          "name": "Post Cache Composer dependencies",
+          "number": 43,
+          "startedAt": "2026-12-10T17:18:02Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:18:04Z",
+          "conclusion": "success",
+          "name": "Post Setup Node",
+          "number": 44,
+          "startedAt": "2026-12-10T17:18:03Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:18:05Z",
+          "conclusion": "success",
+          "name": "Post Checkout code",
+          "number": 45,
+          "startedAt": "2026-12-10T17:18:04Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:18:05Z",
+          "conclusion": "success",
+          "name": "Stop containers",
+          "number": 46,
+          "startedAt": "2026-12-10T17:18:05Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-10T17:18:05Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 47,
+          "startedAt": "2026-12-10T17:18:05Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/otavioserra/conn2flow/actions/runs/48601704413/job/149349840078"
+    }
+  ],
+  "status": "completed",
+  "url": "https://github.com/otavioserra/conn2flow/actions/runs/48601704413"
+}

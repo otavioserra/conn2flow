@@ -1,12 +1,12 @@
 ---
 id: "BATCH-356"
 title: "Páginas públicas no Central e release gestor-v3.1.7"
-status: "in-progress"
+status: "released-pending-review"
 date: "2026-12-10"
 author: "executor"
 target_repo: "conn2flow"
-summary_short: "REQ-346: liberar páginas públicas mantendo a fronteira administrativa e publicar gestor-v3.1.7."
-summary_medium: "Correção cirúrgica do roteador, PHPUnit Linux LF, validação anônima no Lab e release oficial. Produção proibida."
+summary_short: "REQ-346 corrigida; PHPUnit LF 2391 sem falhas; Lab anonimo validado; gestor-v3.1.7 Latest com CI verde."
+summary_medium: "Paginas publicas e AJAX liberados; administracao continua 403. Release publicada e ZIP/SHA conferidos. Producao intocada; revisao e homologacao humana pendentes."
 ---
 
 # BATCH-356 — REQ-346
@@ -18,8 +18,8 @@ Projeto `conn2flow`, raiz `C:\Users\otavi\OneDrive\Documentos\GIT\conn2flow`; to
 - [x] Corrigir guarda Central e auditar AJAX público.
 - [x] PHPUnit focado e suíte completa Linux LF sem falhas.
 - [x] Pipeline oficial no Lab e Chromium anônimo.
-- [ ] Sincronizar versão/documentação e publicar release gestor-v3.1.7.
-- [ ] Conferir workflow/artefatos, registrar evidências e handoff.
+- [x] Sincronizar versão/documentação e publicar release gestor-v3.1.7.
+- [x] Conferir workflow/artefatos, registrar evidências e handoff.
 
 ## Rodada 1 — diagnóstico e implementação
 
@@ -43,9 +43,13 @@ Projeto `conn2flow`, raiz `C:\Users\otavi\OneDrive\Documentos\GIT\conn2flow`; to
 
 ## Release
 
-Em preparação. Segue o padrão da 3.1.6: tag anotada na main; branch histórica 3.1 ainda aponta à release 3.1.4, portanto não recebe merge divergente nem cherry-picks fora do padrão vigente. Produção intocada.
+Publicada. Segue o padrão da 3.1.6: tag anotada na main; branch histórica 3.1 ainda aponta à release 3.1.4, portanto não recebe merge divergente nem cherry-picks fora do padrão vigente. Produção intocada.
 
 - **Suíte final sobre a main atual `19f67651` + snapshot exato do código/versão/hash da release: exit 0, 2.391 testes, 31.755 asserções, zero erros/falhas**, 7 pulados, 4 depreciações + 4 do runner; 1m57,846s. [Log final](../raw/active/req346-phpunit-final-lf.log). Demo allowlist renovado somente para gestor.php e config.php com SHA-256 LF.
+- Commit seletivo **`036a21b6c6141c1cefb3070e5d5b0cc97608cea2`**, tag anotada `gestor-v3.1.7` (objeto tag `2460b0bfedb2dc30a42290a49367c9bc12dcc0e3`), push atômico de main + tag concluído. A main incorpora REQ-345/BL-052. Nenhum force push, stage alheio ou `git add -A`/`git add .`.
+- Workflow [Release Gestor 48601704413](https://github.com/otavioserra/conn2flow/actions/runs/48601704413), criado em 10/12/2026 às 14:15:08 BRT: **completed / success**. Gate `Verify synchronized release documentation`, PHPUnit, Vitest, Playwright, migrations, geração ZIP e publicação: todos verdes. Limpeza de tags/releases antigas: **skipped**, preservadas.
+- Release [gestor-v3.1.7](https://github.com/otavioserra/conn2flow/releases/tag/gestor-v3.1.7) confirmada pela API `/releases/latest`: **Latest**, sem draft/prerelease. Assets: **gestor.zip, 19.386.093 bytes**, e **gestor.zip.sha256, 65 bytes**. Download real e SHA-256 conferido: **`e2e728e35b43e5104d761e7885bd8c3d00d6f14d9b588e49cc094cc62fcfcc61`**.
+- Dentro do ZIP: config.php = **3.1.7**; `gestor.php` e `controladores/atualizacoes/atualizacoes-banco-de-dados.php` são byte a byte iguais aos blobs da tag (REQ-346 e REQ-345/BL-052). [Verificação reproduzível](../raw/active/req346-release-verify.py), [resultado](../raw/active/req346-release-verified.json), [workflow e etapas](../raw/active/req346-workflow.json). Artefatos baixados preservados em diretório temporário identificado no JSON; nenhum pacote instalado em produção.
 
 ## Auto-revisão e limites
 
