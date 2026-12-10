@@ -13,6 +13,7 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 
 | Batch | Status | Escopo | Alvo de validação | Observações |
 | --- | --- | --- | --- | --- |
+| BATCH-354 | implemented-pending-review | REQ-345 · recuperação cirúrgica de 107 datas do Transformamp e preservação de data_modificacao no Core | [BATCH-354.md](BATCH-354.md) | Backup protegido; overlay e 110 outras tabelas idênticos; três rotas HTTP 200 sem erros e ordenadas; PHPUnit Linux LF 2.382 testes, zero falhas. Sem push ou deploy do Core em produção. |
 | BATCH-353 | homologated | REQ-344 · consolidação REQ-343, BL-063 (SERVER_NAME no runner SSH) e BL-072 (contexto do iframe distribuído) | [BATCH-353.md](BATCH-353.md) | Homologado em 2026-12-09. [`gestor-v3.1.6`](https://github.com/otavioserra/conn2flow/releases/tag/gestor-v3.1.6) Latest, CI verde; PHPUnit 2372/2372 no Lab; Lab, beta e dev em 3.1.6; produção intocada; achados em BL-066 e BL-067. |
 | BATCH-352 | homologated | REQ-343 · troca do cartão de assinatura do Mercado Pago e leitura do cartão vigente | [BATCH-352.md](BATCH-352.md) | Homologado em 2026-12-09 via BATCH-353 (`gestor-v3.1.6`). PHPUnit 14/14 (REQ-343 + REQ-340). Consumidor: BATCH-185 do Site. Commit `0c420035`. |
 | BATCH-348 | released | REQ-339 · seletor UI 3.0, backdrop e widget de idioma no iframe distribuído | [BATCH-348.md](BATCH-348.md) | Chromium nos três Labs e [`gestor-v3.1.3`](https://github.com/otavioserra/conn2flow/releases/tag/gestor-v3.1.3) publicada como Latest com as REQs 337–339. |

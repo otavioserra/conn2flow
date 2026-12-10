@@ -1,0 +1,28 @@
+PHPUnit 11.5.55 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.5.12
+Configuration: /mnt/c/Users/otavi/OneDrive/Documentos/GIT/conn2flow/phpunit.xml
+
+.F..F.F...                                                        10 / 10 (100%)
+
+Time: 00:14.707, Memory: 44.00 MB
+
+There were 3 failures:
+
+1) PreservacaoDatasReq345Test::testDeployPreservesOrAppliesDeclaredDate with data set "fallback omitted" ('fallback', null)
+Failed asserting that 'UPDATE `paginas` SET `language`=:language,`css_precompiled`=:css_precompiled,`versao`=:versao,`checksum`=:checksum WHERE `id_paginas`=:__pk' [ASCII](length: 139) contains "`data_modificacao`=:data_modificacao" [ASCII](length: 36).
+
+/mnt/c/Users/otavi/OneDrive/Documentos/GIT/conn2flow/tests/Unit/PHP/PreservacaoDatasReq345Test.php:63
+
+2) PreservacaoDatasReq345Test::testDeployPreservesOrAppliesDeclaredDate with data set "pk omitted" ('pk', null)
+Failed asserting that 'UPDATE `req345_dates` SET `css_precompiled`=:css_precompiled,`versao`=:versao,`checksum`=:checksum WHERE `id_req345_dates`=:pk' [ASCII](length: 126) contains "`data_modificacao`=:data_modificacao" [ASCII](length: 36).
+
+/mnt/c/Users/otavi/OneDrive/Documentos/GIT/conn2flow/tests/Unit/PHP/PreservacaoDatasReq345Test.php:63
+
+3) PreservacaoDatasReq345Test::testDeployPreservesOrAppliesDeclaredDate with data set "natural_key omitted" ('natural_key', null)
+Failed asserting that 'UPDATE `req345_dates` SET `css_precompiled`=:css_precompiled,`versao`=:versao,`checksum`=:checksum WHERE `id_req345_dates` = :__pk' [ASCII](length: 130) contains "`data_modificacao`=:data_modificacao" [ASCII](length: 36).
+
+/mnt/c/Users/otavi/OneDrive/Documentos/GIT/conn2flow/tests/Unit/PHP/PreservacaoDatasReq345Test.php:63
+
+FAILURES!
+Tests: 10, Assertions: 89, Failures: 3, PHPUnit Deprecations: 4.

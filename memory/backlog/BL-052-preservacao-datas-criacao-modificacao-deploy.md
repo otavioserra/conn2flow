@@ -1,7 +1,8 @@
 ---
 id: "BL-052"
 title: "BL-052 — Sincronização de Banco (`atualizacoes-banco-de-dados.php`): preservação de `data_criacao` e `data_modificacao` em deploys de recursos e publicações"
-status: "IN-DISCUSSION"
+status: "IMPLEMENTED"
+promoted_to: "REQ-345 (BATCH-354)"
 date: "2026-11-19"
 author: "architect"
 target_repo: "conn2flow"
@@ -12,7 +13,7 @@ summary_medium: "Quando publicações vêm via `pages.json` / `sync_resources` s
 # BL-052 — Sincronização de Banco: preservação de `data_criacao` e `data_modificacao` em deploys de recursos e publicações
 
 - **Tipo:** Bug / Architecture / Core (`atualizacoes-banco-de-dados.php` + `atualizacao-dados-recursos.php`)
-- **Status:** `IN-DISCUSSION`
+- **Status:** `IMPLEMENTED` — REQ-345 / [BATCH-354](../implementation/BATCH-354.md), 2026-12-10. Três caminhos de UPDATE preservam a data existente quando omitida no JSON; PHPUnit completo sem falhas. Revisão e homologação pendentes.
 - **Criado em:** 2026-11-19
 - **Origem:** Engenheiro Chefe Humano (observado durante o `BATCH-003` do projeto `website-conn2flow` / `ia-parceria`, ao migrar episódios e materiais do publicador para `pages.json` + `sync_resources`).
 

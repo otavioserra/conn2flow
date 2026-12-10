@@ -1,0 +1,47 @@
+[
+  {
+    "route": "noticias",
+    "http": 200,
+    "dateOccurrences": 40,
+    "firstDates": [
+      "2026-11-12 15:56",
+      "2026-10-16 16:28",
+      "2026-10-14 16:17",
+      "2026-10-14 13:48",
+      "2026-09-17 16:25"
+    ],
+    "descending": true,
+    "incidentDate": false,
+    "errors": []
+  },
+  {
+    "route": "artigos",
+    "http": 200,
+    "dateOccurrences": 40,
+    "firstDates": [
+      "2026-12-08 16:20",
+      "2026-12-03 09:08",
+      "2026-11-27 12:45",
+      "2026-11-19 11:38",
+      "2026-11-13 12:37"
+    ],
+    "descending": true,
+    "incidentDate": false,
+    "errors": []
+  },
+  {
+    "route": "notas",
+    "http": 200,
+    "dateOccurrences": 20,
+    "firstDates": [
+      "2026-11-12 10:27",
+      "2026-11-12 10:26",
+      "2026-10-13 13:23",
+      "2026-09-24 14:14",
+      "2026-09-17 16:29"
+    ],
+    "descending": true,
+    "incidentDate": false,
+    "errors": []
+  }
+]

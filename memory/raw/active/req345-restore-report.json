@@ -1,0 +1,20 @@
+{
+    "apply": true,
+    "source": "Hestia 2026-12-10 05:14:27",
+    "planned": 107,
+    "by_publisher": {
+        "notas": 20,
+        "noticias": 29,
+        "artigos": 58
+    },
+    "cross_check": {
+        "fields_date_present": 12,
+        "fields_date_matches_creation_day": 5,
+        "creation_different_from_backup": 0
+    },
+    "all_page_columns_verified": true,
+    "publisher_pages_identical": true,
+    "other_tables": 110,
+    "other_tables_checksum_changes": [],
+    "remaining_incident_dates": 0
+}

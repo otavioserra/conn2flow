@@ -74,6 +74,7 @@
 | BATCH-348 | Seletor de imagens no iframe distribuído e release 3.1.3 | Corrige o seletor distribuído, coordena o backdrop e suprime o widget de idioma dentro da moldura. | [source](<BATCH-348.md>) | released |
 | BATCH-349 | Assinaturas recorrentes do Mercado Pago (Preapproval) | Biblioteca Preapproval, gateway recorrente e webhooks de assinatura com prova de posse; avulso intacto. | [source](<BATCH-349.md>) | implemented-pending-deploy |
 | RELATORIO-REQ-297 | REQ-297: relatório ao Arquiteto-Chefe | A REQ-297 cresceu para módulo Equipe, perfis por conta, dados por organização e autoria clínica no Photon. | [source](<RELATORIO-REQ-297-ARQUITETO.md>) | ready-for-review |
+| BATCH-354 | REQ-345 — Recuperação de datas do Transformamp e preservação no sincronizador | Recuperação cirúrgica das datas editoriais e proteção contra ON UPDATE nos três caminhos de sincronização. | [source](<BATCH-354.md>) | implemented-pending-review |
 
 ## Directories
 

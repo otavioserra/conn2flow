@@ -1,5 +1,17 @@
 # Validation Checklist
 
+## BATCH-354 — REQ-345
+
+- [x] CA-1. Backup prévio das duas tabelas em `/root/req-345-transformamp-datas/pre-20261210T124917.sql`, arquivo `0600`, pasta `0700`.
+- [x] CA-2. Fonte Hestia das 05:14:27; 107 datas restauradas por UPDATE transacional; zero ocorrências do minuto do incidente nos três publishers. `data_criacao` preservada; `publisher_pages` e 110 outras tabelas com checksums idênticos.
+- [x] CA-3. Chromium em `/noticias/`, `/artigos/`, `/notas/`: HTTP 200, datas decrescentes e zero erros de console/pageerror. [Resultado](../raw/active/req345-public-result.json).
+- [x] CA-4. Três blocos do sincronizador corrigidos; 10 testes novos/119 asserções; três falhas esperadas contra HEAD. Suíte completa no clone Linux LF da base exata da main + REQ-345: **2.382 testes, 31.575 asserções, zero falhas**, 7 pulados, 4 depreciações e 4 depreciações do runner. [Log final](../raw/active/req345-phpunit-main-lf.log).
+- [x] CA-5. Evidências em [BATCH-354](../implementation/BATCH-354.md); CURRENT e BL-052 IMPLEMENTED; seleção do commit restrita à REQ-345, sem push ou deploy do Core em produção.
+- [ ] Revisão do Macro-Arquiteto e homologação humana.
+
+Rodada inicial no checkout Windows: 25 falhas (CRLF, skills pré-existentes e binário esbuild Windows), preservadas no lote. Clone Linux LF de HEAD + patch validou integralmente a mudança sem alterar arquivos alheios.
+
+
 ## BATCH-349 — REQ-340
 
 - [x] CA-1 `mercadopago_criar_assinatura()` com token e com `init_point`, consulta, cancelamento, pausa, reativação e alteração de valor (PHPUnit).

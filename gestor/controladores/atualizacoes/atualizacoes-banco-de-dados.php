@@ -807,11 +807,15 @@ function sincronizarTabela(PDO $pdo, string $tabela, array $registros, bool $log
             }
             aplicarPoliticaProcedenciaCss($diff, $exist, $allowedCols);
             // req-086: Forçar inclusão de data_modificacao no diff para evitar que o trigger
-            // ON UPDATE CURRENT_TIMESTAMP do MySQL sobrescreva a data customizada do JSON.
+            // req-345: preservar também a data do banco quando o JSON omitir o campo.
             if ($diff) {
-                if (isset($row['data_modificacao']) && is_array($allowedCols) && isset($allowedCols['data_modificacao']) && !isset($diff['data_modificacao'])) {
-                    $diff['data_modificacao'] = $row['data_modificacao'];
-                    $oldVals['data_modificacao'] = $exist['data_modificacao'] ?? null;
+                if (is_array($allowedCols) && isset($allowedCols['data_modificacao']) && !isset($diff['data_modificacao'])) {
+                    if (isset($row['data_modificacao'])) {
+                        $diff['data_modificacao'] = $row['data_modificacao'];
+                    } elseif (!empty($exist['data_modificacao'])) {
+                        $diff['data_modificacao'] = $exist['data_modificacao'];
+                    }
+                    if (isset($diff['data_modificacao'])) $oldVals['data_modificacao'] = $exist['data_modificacao'] ?? null;
                 }
             }
             if ($diff) {
@@ -955,11 +959,15 @@ function sincronizarTabela(PDO $pdo, string $tabela, array $registros, bool $log
             }
             aplicarPoliticaProcedenciaCss($diff, $exist, $allowedCols);
             // req-086: Forçar inclusão de data_modificacao no diff para evitar que o trigger
-            // ON UPDATE CURRENT_TIMESTAMP do MySQL sobrescreva a data customizada do JSON.
+            // req-345: preservar também a data do banco quando o JSON omitir o campo.
             if ($diff) {
-                if (isset($row['data_modificacao']) && is_array($allowedCols) && isset($allowedCols['data_modificacao']) && !isset($diff['data_modificacao'])) {
-                    $diff['data_modificacao'] = $row['data_modificacao'];
-                    $oldVals['data_modificacao'] = $exist['data_modificacao'] ?? null;
+                if (is_array($allowedCols) && isset($allowedCols['data_modificacao']) && !isset($diff['data_modificacao'])) {
+                    if (isset($row['data_modificacao'])) {
+                        $diff['data_modificacao'] = $row['data_modificacao'];
+                    } elseif (!empty($exist['data_modificacao'])) {
+                        $diff['data_modificacao'] = $exist['data_modificacao'];
+                    }
+                    if (isset($diff['data_modificacao'])) $oldVals['data_modificacao'] = $exist['data_modificacao'] ?? null;
                 }
             }
             if ($diff) {
@@ -1059,12 +1067,15 @@ function sincronizarTabela(PDO $pdo, string $tabela, array $registros, bool $log
                     $diff['user_modified'] = 0; $oldVals['user_modified'] = $exist['user_modified'];
                 }
                 aplicarPoliticaProcedenciaCss($diff, $exist, $allowedCols);
-            // req-086: Forçar inclusão de data_modificacao no diff para evitar que o trigger
-                // ON UPDATE CURRENT_TIMESTAMP do MySQL sobrescreva a data customizada do JSON.
+                // req-086/req-345: neutralizar ON UPDATE com a data do JSON ou do banco.
                 if ($diff) {
-                    if (isset($row['data_modificacao']) && is_array($allowedCols) && isset($allowedCols['data_modificacao']) && !isset($diff['data_modificacao'])) {
-                        $diff['data_modificacao'] = $row['data_modificacao'];
-                        $oldVals['data_modificacao'] = $exist['data_modificacao'] ?? null;
+                    if (is_array($allowedCols) && isset($allowedCols['data_modificacao']) && !isset($diff['data_modificacao'])) {
+                        if (isset($row['data_modificacao'])) {
+                            $diff['data_modificacao'] = $row['data_modificacao'];
+                        } elseif (!empty($exist['data_modificacao'])) {
+                            $diff['data_modificacao'] = $exist['data_modificacao'];
+                        }
+                        if (isset($diff['data_modificacao'])) $oldVals['data_modificacao'] = $exist['data_modificacao'] ?? null;
                     }
                 }
                 if ($diff) {
