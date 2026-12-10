@@ -13,6 +13,7 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 
 | Batch | Status | Escopo | Alvo de validação | Observações |
 | --- | --- | --- | --- | --- |
+| BATCH-355 | ready-for-review | REQ-341 · `ai:archive-memory` v2 (recursivo, layout dual, catálogo temático, higiene de raw/) | [BATCH-355.md](BATCH-355.md) | Commit `f9da7d51` + fechamento; `MemoryDualReq266Test` em 49 skills; `--help` expõe v2. Pendência: skill `c2f-infra-health-check` sem bloco Gatilho Obrigatório. |
 | BATCH-353 | homologated | REQ-344 · consolidação REQ-343, BL-063 (SERVER_NAME no runner SSH) e BL-072 (contexto do iframe distribuído) | [BATCH-353.md](BATCH-353.md) | Homologado em 2026-12-09. [`gestor-v3.1.6`](https://github.com/otavioserra/conn2flow/releases/tag/gestor-v3.1.6) Latest, CI verde; PHPUnit 2372/2372 no Lab; Lab, beta e dev em 3.1.6; produção intocada; achados em BL-066 e BL-067. |
 | BATCH-352 | homologated | REQ-343 · troca do cartão de assinatura do Mercado Pago e leitura do cartão vigente | [BATCH-352.md](BATCH-352.md) | Homologado em 2026-12-09 via BATCH-353 (`gestor-v3.1.6`). PHPUnit 14/14 (REQ-343 + REQ-340). Consumidor: BATCH-185 do Site. Commit `0c420035`. |
 | BATCH-348 | released | REQ-339 · seletor UI 3.0, backdrop e widget de idioma no iframe distribuído | [BATCH-348.md](BATCH-348.md) | Chromium nos três Labs e [`gestor-v3.1.3`](https://github.com/otavioserra/conn2flow/releases/tag/gestor-v3.1.3) publicada como Latest com as REQs 337–339. |

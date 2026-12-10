@@ -24,6 +24,7 @@ final class AiSyncCommand implements CommandInterface
         'c2f-gestor-functions',
         'c2f-global-variables',
         'c2f-hooks-system',
+        'c2f-infra-health-check',
         'c2f-html-css-pages-and-components',
         'c2f-interface-v2-architecture',
         'c2f-javascript-ajax',
