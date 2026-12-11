@@ -2851,6 +2851,32 @@ function perfil_usuario_oauth_callback(){
 		}
 	}
 
+	// REQ-349: sem conta para este e-mail, quem iniciou o fluxo pode criá-la (ex.: funil de
+	// contratação). O núcleo não cria usuário sozinho: o filtro devolve o id_usuarios criado ou 0.
+	// Só e-mail verificado pelo provedor e sem cadastro algum (nem inativo) chega ao filtro.
+	if(!$id_usuarios && $email !== '' && !empty($perfil['email_verified']) && empty($usuarios)){
+		gestor_incluir_biblioteca('hooks');
+		$novo = (int)hook_apply_filters('perfil-usuario', 'oauth.usuario-novo', 0, $perfil);
+
+		if($novo > 0){
+			$criado = banco_select(Array(
+				'unico' => true,
+				'tabela' => 'usuarios',
+				'campos' => Array('id_usuarios', 'status', 'email'),
+				'extra' => "WHERE id_usuarios='".$novo."'",
+			));
+
+			if($criado && ($criado['status'] ?? '') === 'A' && strcasecmp((string)$criado['email'], $email) === 0){
+				$id_usuarios = $novo;
+				banco_insert_name_campo('usuario_id', $id_usuarios);
+				banco_insert_name_campo('provider_name', $provider);
+				banco_insert_name_campo('provider_uid', $uid);
+				banco_insert_name_campo('created_at', date('Y-m-d H:i:s'));
+				banco_insert_name(banco_insert_name_campos(), 'usuarios_provedores');
+			}
+		}
+	}
+
 	if(!$id_usuarios){
 		interface_alerta(Array('redirect' => true, 'msg' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'alert-user-or-password-invalid'))));
 		gestor_redirecionar('signin/');

@@ -1,5 +1,14 @@
 # Validation Checklist
 
+## BATCH-359 — REQ-349
+
+- [x] Sequência na mesma página: 3 widgets, só a 1ª etapa visível, sem IDs duplicados, token único propagado, última etapa segue o redirect do formulário (Chromium 1280/390 no Lab).
+- [x] Páginas encadeadas: A redireciona a B com `c2f_seq` igual ao token da sessão; token forjado é ignorado (PHPUnit `Req349FormsSequenciaTest`).
+- [x] `omit_fields`/`submit_label` por instância; sem parâmetros o widget não muda.
+- [x] `oauth.usuario-novo` só vincula conta ativa com o mesmo e-mail verificado.
+- [x] PHPUnit focado 59/59; suíte completa sem falhas novas frente à `main`; Vitest 798/798; `assets:minify` e `cli/demo-wasm.allowlist` atualizados.
+- [ ] Consentimento real Google/Meta (roteiro humano), revisão do Macro-Arquiteto e homologação humana.
+
 ## BATCH-358 — REQ-348
 
 - [x] `gestor_idioma_registro()` só aceita idioma de `$_GESTOR['languages']`; `$_GESTOR['linguagem-codigo']` preservado no idioma do painel.

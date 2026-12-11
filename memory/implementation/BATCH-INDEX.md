@@ -13,6 +13,7 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 
 | Batch | Status | Escopo | Alvo de validação | Observações |
 | --- | --- | --- | --- | --- |
+| BATCH-359 | implemented-pending-review | REQ-349 · widget `forms` sequenciado (mesma página e páginas encadeadas), `omit_fields`/`submit_label` e filtro `perfil-usuario/oauth.usuario-novo` — par da Site REQ-209 | [BATCH-359.md](BATCH-359.md) | PHPUnit focado 59/59, completo sem falhas novas frente à `main`; Vitest 798/798; Lab Chromium aprovado no roteiro da Site REQ-209 (94/94). Sem release/produção. |
 | BATCH-358 | implemented-pending-review | REQ-348 · Editar/Clonar de outro idioma via `record_lang` sem trocar o idioma do painel | [BATCH-358.md](BATCH-358.md) | PHPUnit LF 2.398 e Vitest 795 sem falhas; Lab Chromium 4/4 (admin-paginas, publisher-pages; 1280/390). Sem push/release/produção. |
 | BATCH-357 | implemented-pending-review | REQ-347 · filtro global de idiomas nas listagens (porte do `4075ffcd`) | [BATCH-357.md](BATCH-357.md) | PHPUnit LF 2.392 e Vitest 793 sem falhas; Lab Chromium 4/4 (admin-paginas, publisher-pages; 1280/390). Sem push/release/produção. |
 | BATCH-356 | released-pending-review | REQ-346 · páginas públicas no Central e release gestor-v3.1.7 | [BATCH-356.md](BATCH-356.md) | PHPUnit LF 2.391 sem falhas; Lab anônimo 200/200/403, AJAX público 200; Latest, CI 48601704413 verde, ZIP/SHA conferidos. Produção intocada. |

@@ -1,5 +1,5 @@
 {
-    "versao": "1.1.5",
+    "versao": "1.1.6",
     "bibliotecas": [
         "interface",
         "html",
@@ -709,6 +709,11 @@
                 {
                     "id": "form-name-label",
                     "value": "Nome",
+                    "type": "string"
+                },
+                {
+                    "id": "sequence-progress",
+                    "value": "Etapa #step# de #total#",
                     "type": "string"
                 },
                 {
@@ -1490,6 +1495,11 @@
                 {
                     "id": "form-name-label",
                     "value": "Name",
+                    "type": "string"
+                },
+                {
+                    "id": "sequence-progress",
+                    "value": "Step #step# of #total#",
                     "type": "string"
                 },
                 {

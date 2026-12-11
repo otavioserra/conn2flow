@@ -16,6 +16,12 @@
 
 ## Tarefas recentes
 
+### REQ-349 / BATCH-359 — forms sequenciado e cadastro OAuth (2026-12-11)
+
+- Alterar `formulario.js`, `formulario.php`, `oauth.php`, `forms.json` ou `forms.widget.php` exige `./c2f assets:minify` (quando JS) e novo SHA-256 (CRLF→LF) em `cli/demo-wasm.allowlist`; senão `MinifyDerivadosReq286` e `DemoWasmBundleTest` falham. Cada bump de versão do JSON muda o hash de novo.
+- Fixture PHP isolada do widget `forms` precisa de dublê de `gestor_asset_version()`.
+- Suíte completa no Windows tem 25 falhas pré-existentes na `main`; comparar listas com a `main` antes de atribuir falha ao lote.
+
 ### REQ-337 / BATCH-346 — scanner linear e fail-closed no distribuído (2026-12-07)
 
 - **Regex com alternância dentro de `*` estoura o JIT do PCRE2 (PHP 8.5) a partir de ~10 KB** e `preg_replace` devolve `null` em silêncio. Em SQL com HTML/CSS, use varredura com `strcspn`. Parser que falha devolve `false`, nunca `[]`.

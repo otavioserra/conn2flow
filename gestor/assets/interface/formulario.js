@@ -614,6 +614,7 @@ $(document).ready(function () {
 					timeout: 15000,
 					success: function (response) {
 						if (response.status === 'success') {
+							if (advanceSequence(form, data, response)) return;
 							window.location.href = gestor.raiz + response.redirect;
 						} else if (response.status === 'require_v2' && 'googleRecaptchaV2Active' in data && data.googleRecaptchaV2Active) {
 							removeDimmer(form, data);
@@ -634,6 +635,58 @@ $(document).ready(function () {
 						}
 					}
 				});
+			}
+
+			// REQ-349: etapa de sequência (widget forms com `sequence_group`). Mesma página: revela a
+			// próxima etapa do grupo sem recarregar. Páginas encadeadas: segue para `next_url` levando o
+			// token de continuidade (`c2f_seq`), que só vale na sessão deste visitante.
+			// Retorna true quando assumiu a navegação (o redirect padrão não deve ocorrer).
+			function advanceSequence(form, data, response) {
+				var step = form.closest('.c2f-forms-step[data-c2f-sequence]');
+				if (!step.length) return false;
+
+				var group = String(step.attr('data-c2f-sequence') || '');
+				var token = (response && typeof response.sequence_token === 'string') ? response.sequence_token : '';
+				var nextStep = String(step.attr('data-c2f-next-step') || '');
+				var nextUrl = String(step.attr('data-c2f-next-url') || '');
+
+				$('.c2f-forms-step').filter(function () {
+					return $(this).attr('data-c2f-sequence') === group;
+				}).find('input[name="_c2f_sequence_token"]').val(token);
+
+				if (nextStep !== '') {
+					var next = $('.c2f-forms-step').filter(function () {
+						return $(this).attr('data-c2f-sequence') === group && String($(this).attr('data-c2f-step')) === nextStep;
+					}).first();
+					if (next.length) {
+						removeDimmer(form, data);
+						step.attr('hidden', 'hidden').removeClass('c2f-forms-step-active');
+						next.removeAttr('hidden').addClass('c2f-forms-step-active');
+						var el = next.get(0);
+						if (el && typeof el.scrollIntoView === 'function') {
+							try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_e) { el.scrollIntoView(); }
+						}
+						next.find('input:not([type="hidden"]), select, textarea').first().trigger('focus');
+						$(document).trigger('c2f:forms-sequence-step', [{ group: group, step: nextStep, token: token }]);
+						return true;
+					}
+				}
+
+				if (nextUrl !== '') {
+					var sep = nextUrl.indexOf('?') === -1 ? '?' : '&';
+					var dest = nextUrl + (token ? sep + 'c2f_seq=' + encodeURIComponent(token) : '');
+					// Caminho relativo à raiz do site (o widget só aceita caminhos internos).
+					if (dest.charAt(0) === '/') {
+						var root = String(gestor.raiz || '/');
+						dest = root.replace(/\/+$/, '') + dest;
+					} else {
+						dest = String(gestor.raiz || '/') + dest;
+					}
+					window.location.href = dest;
+					return true;
+				}
+
+				return false;
 			}
 
 			function injectRecaptchaV2(form, data, clickedButton = null) {

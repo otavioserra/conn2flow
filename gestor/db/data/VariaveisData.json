@@ -26201,6 +26201,15 @@
     {
         "language": "pt-br",
         "modulo": "forms",
+        "id": "sequence-progress",
+        "valor": "Etapa #step# de #total#",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
         "id": "form-module-placeholder",
         "valor": "Selecione opcionalmente um módulo",
         "tipo": "string",
@@ -26383,6 +26392,15 @@
         "modulo": "forms",
         "id": "form-name-label",
         "valor": "Name",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms",
+        "id": "sequence-progress",
+        "valor": "Step #step# of #total#",
         "tipo": "string",
         "grupo": null,
         "descricao": null

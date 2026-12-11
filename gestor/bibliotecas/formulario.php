@@ -1034,7 +1034,10 @@ function formulario_processador($params = false){
     ], 'forms_submissions');
 
 	$form_last_id = banco_last_id();
-	
+
+	// ===== REQ-349: submissão que é etapa de uma sequência de formulários.
+	$sequencia = formulario_sequencia_registrar($form_last_id, $_POST);
+
 	// ===== Cadastrar o acesso para controle de bloqueios e rate limiting
 	formulario_acesso_cadastrar(['tipo' => $formId, 'antispam' => ($acesso['status'] == 'antispam'), 'maximoCadastros' => $maxCadastros, 'maximoCadastrosSimples' => $maxCadastrosSimples]);
 
@@ -1042,6 +1045,7 @@ function formulario_processador($params = false){
 	// registrada para auditoria, mas o e-mail genérico não sai.
 	if(!formulario_email_habilitado($enviarEmail ?? null, $emailData)){
 		$fieldsValuesFinal = Array('fields' => $fieldsValues ?? Array(), 'email_status' => 'email-disabled');
+		if($sequencia) $fieldsValuesFinal['sequence'] = $sequencia;
 		banco_update_campo('fields_values', json_encode($fieldsValuesFinal, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
 		banco_update_executar('forms_submissions', "WHERE id_forms_submissions='" . $form_last_id . "'");
 
@@ -1050,6 +1054,7 @@ function formulario_processador($params = false){
 			'form_last_id' => $form_last_id,
 			'redirect' => $redirectSuccess
 		);
+		if($sequencia) $_GESTOR['ajax-json']['sequence_token'] = $sequencia['token'];
 		return true;
 	}
 
@@ -1160,18 +1165,64 @@ function formulario_processador($params = false){
 	$fieldsValuesFinal = [];
 	$fieldsValuesFinal['fields'] = $fieldsValues;
 	$fieldsValuesFinal['email_status'] = $statusEmail;
-	
+	if($sequencia) $fieldsValuesFinal['sequence'] = $sequencia;
+
 	// Atualizar o registro na tabela forms_submissions
 	banco_update_campo('fields_values', json_encode($fieldsValuesFinal, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
 	banco_update_executar('forms_submissions', "WHERE id_forms_submissions='" . $form_last_id . "'");
-	
+
 	// ===== Retornar sucesso
 	$_GESTOR['ajax-json'] = Array(
 		'status' => 'success',
 		'form_last_id' => $form_last_id,
 		'redirect' => $redirectSuccess
 	);
+	if($sequencia) $_GESTOR['ajax-json']['sequence_token'] = $sequencia['token'];
 	return true;
+}
+
+/**
+ * REQ-349: liga a submissão ao grupo de uma sequência de formulários (wizard ou páginas encadeadas).
+ *
+ * O vínculo mora na sessão do visitante: `forms-sequence#<grupo>` = {token, steps: {etapa: id}}. O
+ * token só continua uma sequência quando confere com o da própria sessão; qualquer outro valor (ou a
+ * etapa 1 sem token) abre uma sequência nova. Assim um token copiado de outra pessoa não junta
+ * submissões alheias.
+ *
+ * @param int|string $idSubmissao id_forms_submissions recém-criado.
+ * @param array $post Dados enviados (`_c2f_sequence`, `_c2f_step`, `_c2f_sequence_token`).
+ * @return array|null ['group','step','token','previous'] ou null quando não é etapa de sequência.
+ */
+function formulario_sequencia_registrar($idSubmissao, $post){
+	$grupo = is_scalar($post['_c2f_sequence'] ?? null)
+		? substr(preg_replace('/[^a-z0-9_-]/', '', strtolower(trim((string)$post['_c2f_sequence']))), 0, 64)
+		: '';
+	if($grupo === '' || !function_exists('gestor_sessao_variavel')) return null;
+
+	$etapa = max(1, (int)($post['_c2f_step'] ?? 1));
+	$tokenEnviado = is_string($post['_c2f_sequence_token'] ?? null) ? $post['_c2f_sequence_token'] : '';
+
+	$sessao = gestor_sessao_variavel('forms-sequence#'.$grupo);
+	if(is_object($sessao)) $sessao = json_decode(json_encode($sessao), true);
+
+	$continua = is_array($sessao) && !empty($sessao['token']) && is_string($sessao['token'])
+		&& ($tokenEnviado !== '' && hash_equals($sessao['token'], $tokenEnviado));
+
+	if(!$continua){
+		$sessao = Array('token' => bin2hex(random_bytes(16)), 'steps' => Array());
+	}
+	if(!isset($sessao['steps']) || !is_array($sessao['steps'])) $sessao['steps'] = Array();
+
+	$anteriores = $sessao['steps'];
+	$sessao['steps'][(string)$etapa] = (int)$idSubmissao;
+	gestor_sessao_variavel('forms-sequence#'.$grupo, $sessao);
+
+	return Array(
+		'group' => $grupo,
+		'step' => $etapa,
+		'token' => $sessao['token'],
+		'previous' => $anteriores,
+	);
 }
 
 /**

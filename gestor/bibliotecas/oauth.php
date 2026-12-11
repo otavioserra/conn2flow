@@ -256,11 +256,20 @@ function oauth_authenticate_code($provider, $code, $redirectUri = null){
 
     if(!$perfil || !$uid) return false;
 
+    // REQ-349: o Google informa se o e-mail foi verificado; a Graph API da Meta só devolve `email`
+    // quando ele está confirmado na conta. Quem cria conta a partir do login social exige `true`.
+    if($provider === 'google'){
+        $verificado = (($perfil['email_verified'] ?? false) === true || ($perfil['email_verified'] ?? '') === 'true');
+    } else {
+        $verificado = !empty($perfil['email']);
+    }
+
     return Array(
         'provider' => $provider,
         'uid' => (string)$uid,
         'email' => $perfil['email'] ?? null,
         'nome' => $perfil['name'] ?? '',
+        'email_verified' => $verificado,
     );
 }
 

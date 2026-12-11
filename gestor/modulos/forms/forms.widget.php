@@ -411,11 +411,156 @@ function forms_render($params) {
 		'versao' => forms_get_version(),
 	));
 
-	return forms_widget_render_inline([
+	$html = forms_widget_render_inline([
 		'form_id' => $registro['id'],
 		'html' => $html,
 		'fields_schema' => $registro['fields_schema'] ?? '{}',
+		'omit_fields' => $params['omit_fields'] ?? null,
+		'submit_label' => $params['submit_label'] ?? null,
 	]);
+
+	// REQ-349: etapa de uma sequência de formulários (wizard na mesma página ou páginas encadeadas).
+	$sequencia = forms_widget_sequencia($params);
+	if($sequencia !== null) $html = forms_widget_sequencia_envolver($html, $sequencia);
+
+	return $html;
+}
+
+/**
+ * Normaliza um identificador vindo dos parâmetros do widget (slug seguro para atributo e sessão).
+ */
+function forms_widget_slug($valor) {
+	if (!is_scalar($valor)) return '';
+	return substr(preg_replace('/[^a-z0-9_-]/', '', strtolower(trim((string)$valor))), 0, 64);
+}
+
+/**
+ * REQ-349: `next_url` só aceita caminho do próprio site. URL absoluta, `//host` ou esquema
+ * (`javascript:`) abririam redirecionamento para fora a partir de um parâmetro de página.
+ */
+function forms_widget_next_url($url) {
+	if (!is_scalar($url)) return '';
+	$url = trim((string)$url);
+	if ($url === '' || strpos($url, '//') === 0 || preg_match('/^[a-z][a-z0-9+.-]*:/i', $url) || preg_match('/[\s<>"\\\\]/', $url)) return '';
+	return $url;
+}
+
+/**
+ * Lê o vínculo de sequência gravado na sessão: ['token' => string, 'steps' => [step => id]].
+ */
+function forms_widget_sequencia_sessao($grupo) {
+	if ($grupo === '' || !function_exists('gestor_sessao_variavel')) return null;
+	$valor = gestor_sessao_variavel('forms-sequence#' . $grupo);
+	if (is_object($valor)) $valor = json_decode(json_encode($valor), true);
+	if (!is_array($valor) || empty($valor['token']) || !is_string($valor['token'])) return null;
+	if (!isset($valor['steps']) || !is_array($valor['steps'])) $valor['steps'] = Array();
+	return $valor;
+}
+
+/**
+ * REQ-349: parâmetros de sequência do widget.
+ *
+ * `{"form_id":"etapa-2","sequence_group":"onboarding","step":2,"total_steps":3,"next_step":3}` ou
+ * `"next_url":"/proxima-pagina/"`. Sem `sequence_group` o widget se comporta como sempre.
+ *
+ * @return array|null
+ */
+function forms_widget_sequencia($params) {
+	if (!is_array($params)) return null;
+	$grupo = forms_widget_slug($params['sequence_group'] ?? '');
+	if ($grupo === '') return null;
+
+	$step = max(1, (int)($params['step'] ?? 1));
+	$total = max($step, (int)($params['total_steps'] ?? 0));
+	$proxima = max(0, (int)($params['next_step'] ?? 0));
+	if ($proxima !== 0 && $proxima <= $step) $proxima = 0;
+
+	// Continuidade: a etapa 1 sem `c2f_seq` abre uma sequência nova; as demais (ou a 1 retomada pelo
+	// link encadeado) herdam o token da sessão. O token sozinho não vale nada fora desta sessão.
+	$token = '';
+	$sessao = forms_widget_sequencia_sessao($grupo);
+	if ($sessao) {
+		$daUrl = is_string($_GET['c2f_seq'] ?? null) ? $_GET['c2f_seq'] : '';
+		if ($step > 1 || ($daUrl !== '' && hash_equals($sessao['token'], $daUrl))) $token = $sessao['token'];
+	}
+
+	return Array(
+		'group' => $grupo,
+		'step' => $step,
+		'total' => $total,
+		'next_step' => $proxima,
+		'next_url' => forms_widget_next_url($params['next_url'] ?? ''),
+		'token' => $token,
+	);
+}
+
+/**
+ * REQ-349: envolve o formulário renderizado no contêiner da etapa e injeta os campos ocultos que
+ * ligam a submissão ao grupo. A primeira etapa de um grupo na página fica visível; as seguintes
+ * nascem ocultas e o `formulario.js` as revela ao concluir a anterior (sem recarregar).
+ */
+function forms_widget_sequencia_envolver($html, $seq) {
+	static $gruposNaPagina = Array();
+
+	$ocultar = isset($gruposNaPagina[$seq['group']]);
+	$gruposNaPagina[$seq['group']] = true;
+
+	$e = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
+
+	$ocultos = '<input type="hidden" name="_c2f_sequence" value="' . $e($seq['group']) . '">'
+		. '<input type="hidden" name="_c2f_step" value="' . $e($seq['step']) . '">'
+		. '<input type="hidden" name="_c2f_sequence_token" value="' . $e($seq['token']) . '">';
+	$html = preg_replace_callback('/<form\b[^>]*>/i', function ($m) use ($ocultos) { return $m[0] . $ocultos; }, $html, 1);
+
+	$progresso = '';
+	if ($seq['total'] > 1) {
+		$texto = function_exists('gestor_variaveis')
+			? (string)gestor_variaveis(Array('modulo' => 'forms', 'id' => 'sequence-progress'))
+			: '';
+		if ($texto === '') $texto = '#step# / #total#';
+		$texto = str_replace(Array('#step#', '#total#'), Array((string)$seq['step'], (string)$seq['total']), $texto);
+		// Classe é gancho de estilo/JS (não utility Tailwind): o visual mínimo vai inline para não
+		// depender do compilador enxergar este PHP.
+		$progresso = '<p class="c2f-forms-step-progress" style="margin:0 0 .75rem;font-size:.8125rem;font-weight:600;opacity:.75;">'
+			. $e($texto) . '</p>';
+	}
+
+	return '<div class="c2f-forms-step" data-c2f-sequence="' . $e($seq['group']) . '"'
+		. ' data-c2f-step="' . $e($seq['step']) . '"'
+		. ' data-c2f-total-steps="' . $e($seq['total']) . '"'
+		. ' data-c2f-next-step="' . $e($seq['next_step'] ?: '') . '"'
+		. ' data-c2f-next-url="' . $e($seq['next_url']) . '"'
+		. ($ocultar ? ' hidden' : '') . '>'
+		. $progresso . $html . '</div>';
+}
+
+/**
+ * REQ-349: troca o rótulo do botão de envio (ex.: "Continuar para pagamento →") sem duplicar o
+ * template do formulário. Prefere `type="submit"`; sem ele, o primeiro `<button>` do formulário.
+ */
+function forms_widget_submit_label($html, $label) {
+	if (!is_scalar($label) || trim((string)$label) === '') return $html;
+	$texto = htmlspecialchars(trim((string)$label), ENT_QUOTES, 'UTF-8');
+	$trocar = function ($m) use ($texto) { return $m[1] . $texto . $m[2]; };
+
+	$novo = preg_replace_callback('/(<button\b[^>]*\btype\s*=\s*["\']submit["\'][^>]*>)[\s\S]*?(<\/button>)/i', $trocar, $html, 1, $trocas);
+	if ($trocas > 0) return $novo;
+
+	return preg_replace_callback('/(<button\b[^>]*>)[\s\S]*?(<\/button>)/i', $trocar, $html, 1);
+}
+
+/**
+ * REQ-349: nomes de campos a não desenhar. O consumidor que omite um campo obrigatório responde por
+ * preenchê-lo no servidor antes do processamento (ex.: dados da conta já autenticada).
+ */
+function forms_widget_omit_lista($omit) {
+	if (is_string($omit)) $omit = explode(',', $omit);
+	if (!is_array($omit)) return Array();
+	$lista = Array();
+	foreach ($omit as $nome) {
+		if (is_scalar($nome) && trim((string)$nome) !== '') $lista[trim((string)$nome)] = true;
+	}
+	return $lista;
 }
 
 /**
@@ -450,6 +595,14 @@ function forms_widget_render_inline($params) {
 	$schema = forms_widget_schema($params['fields_schema'] ?? '{}');
 	$fields = $schema['fields'];
 
+	// REQ-349: campos que o consumidor resolve no servidor não são desenhados.
+	$omitir = forms_widget_omit_lista($params['omit_fields'] ?? null);
+	if ($omitir) {
+		$fields = array_values(array_filter($fields, function ($f) use ($omitir) {
+			return !(is_array($f) && isset($omitir[(string)($f['name'] ?? '')]));
+		}));
+	}
+
 	$itemRegex = '/<!--\s*item\s*<\s*-->([\s\S]*?)<!--\s*item\s*>\s*-->/i';
 	if (preg_match($itemRegex, $html, $match)) {
 		$itemTemplate = $match[1];
@@ -464,6 +617,7 @@ function forms_widget_render_inline($params) {
 	$form_action = forms_widget_form_action($schema['form_action'] ?? '', $_GESTOR['url-raiz'] ?? '/');
 	$html = forms_widget_replace_var($html, 'form_action', htmlspecialchars($form_action, ENT_QUOTES, 'UTF-8'));
 	$html = forms_widget_replace_var($html, 'force_recaptcha', !empty($schema['force_recaptcha']) ? 'true' : 'false');
+	$html = forms_widget_submit_label($html, $params['submit_label'] ?? null);
 
 	// req-173: o template guarda no fim os blocos-modelo que este widget consome pela STRING
 	// (`option-choice`, `option-select`, `password-toggle`). O que está entre os marcadores é markup
