@@ -59,14 +59,24 @@ $ok = comunicacao_email([
 
 ### The layout
 
-Without `htmlCompleto`, the body goes into the **`layout-emails` layout**: its CSS goes into a `<style>`, and the `<!-- mail#titulo -->`, `<!-- mail#css -->` and `<!-- mail#corpo -->` markers are replaced. Then come the `htmlVariaveis` and the [global variables](gestor.md) (`@[[…]]@`). To change the look of every e-mail of the site, edit that layout. The alternative text (no HTML) is hard-coded in Portuguese.
+Without `htmlCompleto`, the body goes into the **`layout-emails` layout**: its CSS goes into a `<style>`, and the `<!-- mail#titulo -->`, `<!-- mail#css -->` and `<!-- mail#corpo -->` markers are replaced. Then come the `htmlVariaveis` and the [global variables](gestor.md) (`@[[…]]@`). To change the look of every e-mail of the site, edit that layout. The alternative text (no HTML) is generated from the final HTML; see *Queue and test redirect*.
 
 ## Return value and errors
 
-It returns `true` if the server accepted the message and `false` in any other case: e-mail off, connection error, invalid recipient. The reason goes to `gestor/logs/email-<date>.log` (or, with `debug`, to the `historico` table).
+It returns `true` when the message was sent or accepted into the queue for a retry, and `false` when e-mail is off or sending failed for good. The reason for a failure goes to `gestor/logs/email-<date>.log` (or, with `debug`, to the `historico` table).
 
-> [!CAUTION]
-> That log records the server configuration **including the SMTP password** (req-181, item A9). On failure, temporary attachments are not deleted.
+> [!NOTE]
+> The SMTP password does not appear in the log: `comunicacao_texto_sem_segredo()` replaces the password with `***` in the error message, and the server configuration is written with secrets masked. `comunicacao_email_transmitir()` does not delete temporary attachments; the dispatcher decides, because a failure may go back to the queue and need them for the next attempt.
+
+## Queue and test redirect
+
+`comunicacao_email()` does not talk to SMTP directly: `comunicacao_email_preparar()` builds the final e-mail (layout, signature, variables, images) and `comunicacao_email_montar_envio()` separates what can be stored (the content, without credentials) from what only matters at send time. The result goes to `comunicacao_enviar('email', …)`, from the queue in `comunicacao-fila.php`. In the default mode (`COMUNICACAO_MODO=hibrido`), the message goes out right away while the per-minute limit (`COMUNICACAO_RATE_LIMIT`, default 30) is not reached; if SMTP fails, it stays in the queue with retries (`COMUNICACAO_MAX_TENTATIVAS`, default 4). Sends with credentials passed at call time (`EMAIL_TESTS`, `servidor`) are always immediate and never retried, because the password is not stored. The queue is processed by the `comunicacao-fila-processar` routine of the `admin-comunicacao` module.
+
+The actual sending is `comunicacao_email_transmitir()`, which uses `comunicacao_email_servidor()` to get the SMTP server and sender (from `.env` or the host customization) and `comunicacao_email_mailer()` to create the PHPMailer (tests swap that factory). The connection timeout comes from `EMAIL_TIMEOUT` (default 15 seconds). The alternative text is generated from the final HTML by `comunicacao_html_para_texto()`, which keeps link addresses; the generic sentence only shows up if the HTML is empty. `comunicacao_email_marca()` fills `#brand_name#`, `#brand_logo#` and `#logo_url#` with the site name and the default logo when the template did not customize them.
+
+To test without bothering anyone, set `MAIL_REDIRECT_TO` in `.env` to a test mailbox. `comunicacao_redirecionamento_destino()` returns that address when the redirect applies, and `comunicacao_redirecionar()` replaces every recipient (copies included) with it, prefixes the subject with `[TESTE → <original recipients>]` and records the originals in the `X-Original-To` header. In production (`APP_ENV=production`, or no `APP_ENV` and no development mode), the redirect is locked unless `MAIL_REDIRECT_ALLOW_PRODUCTION=true`; in that case `comunicacao_redirecionamento_avisar_producao()` logs once per request that the value was ignored. `comunicacao_redirecionamento_status()` returns that full state for the admin panel.
+
+`comunicacao_email_preview_html()` prepares the HTML for the admin panel preview: it swaps each known `cid:` image for a `data:` URI (PNG, JPEG, GIF and WebP up to 2 MB only). The e-mail that is sent does not change.
 
 ## Printing
 

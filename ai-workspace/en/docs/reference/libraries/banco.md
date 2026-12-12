@@ -16,7 +16,7 @@ verified_at: ea442bea
 `banco.php` is the data access layer of the whole Gestor. It is always loaded (`$_GESTOR['bibliotecas']`) and talks to **MySQL/MariaDB through MySQLi**, building SQL by string concatenation. There are no prepared statements: safety depends on escaping every value with `banco_escape_field()`.
 
 > [!NOTE]
-> The file header and a few messages say it is *deprecated* in favor of `banco-v2.php`. That is **leftover**. `banco-v2` (prepared statements, PHP 8.5 syntax) was an experiment of the 3.0.x line and was **removed from the 2.x line** in req-108 (commit `2c9f7a358`). In the current version, `banco.php` is the official and only database layer.
+> The file header and a few messages say it is *deprecated* in favor of `banco-v2.php`. That is **leftover**. `banco-v2` (prepared statements, PHP 8.5 syntax) was an experiment of the 3.0.x line and was **removed from the 2.x line** (commit `2c9f7a358`). In the current version, `banco.php` is the official and only database layer.
 
 ## Configuration and connection
 
@@ -24,11 +24,12 @@ The connection uses `$_BANCO`, filled in `gestor/config.php` from `.env`:
 
 | Key | `.env` variable | Default |
 |---|---|---|
-| `tipo` | `DB_CONNECTION` | `mysqli` (the only implemented type) |
+| `tipo` | `DB_CONNECTION` | `mysqli`; `sqlite` is also accepted |
 | `host` | `DB_HOST` | `localhost` |
 | `nome` | `DB_DATABASE` | — |
 | `usuario` / `senha` | `DB_USERNAME` / `DB_PASSWORD` | — |
 
+- With `DB_CONNECTION=sqlite`, `DB_DATABASE` is the path to the database file. The connection becomes a SQLite PDO (`banco-sqlite.php`), the read, write, escape and last-id functions keep the same contract and SQL goes through a dialect translation before running. This is the mode used by the Conn2Flow demo; normal operation is still MySQL/MariaDB.
 - The connection is **lazy**. `banco_query()` and `banco_escape_field()` call `banco_conectar()` the first time; there is no need to connect by hand.
 - `banco_conectar()` enables `MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT`, opens the connection and sets the `utf8` charset. If the connection fails, it **ends the request with `die()`**, printing the error and the stack built by `banco_erro_debug()` (HTML with `file:line => function` for each frame).
 - `banco_fechar_conexao()` closes and removes `$_BANCO['conexao']`.
@@ -39,11 +40,11 @@ The connection uses `$_BANCO`, filled in `gestor/config.php` from `.env`:
 
 ## Running SQL
 
-- `banco_query($query)` runs any SQL. With `$_BANCO['distribuido']` enabled, it **does not use the local database**: it forwards the statement to `banco_distribuido_query()` (distributed modules, req-005), which returns a `BancoResultadoRemoto` for SELECT or `true`/`false` for writes. Locally, a `mysqli_sql_exception` is caught, logged with `error_log()` (including the SQL) and becomes `false`. No error reaches the screen.
+- `banco_query($query)` runs any SQL. With `$_BANCO['distribuido']` enabled, it **does not use the local database**: it forwards the statement to `banco_distribuido_query()` (distributed modules), which returns a `BancoResultadoRemoto` for SELECT or `true`/`false` for writes. Locally, a `mysqli_sql_exception` is caught, logged with `error_log()` (including the SQL) and becomes `false`. No error reaches the screen.
 - `banco_sql($sql)` runs and returns every row with **numeric and named indexes** (`mysqli_fetch_array`), or `null` without results.
 - `banco_sql_names($sql, $campos)` runs and returns associative rows using the names in `$campos` (comma-separated list, or `*`).
 - `banco_linhas_afetadas()` returns how many rows the last write changed (or `null` in distributed mode). It supports "only the first request claims the action": `UPDATE … WHERE <not done yet>` affects 1 row for whoever arrives first and 0 for the others.
-- `banco_last_id()` returns the `AUTO_INCREMENT` of the last INSERT (in distributed mode, the id reported by the remote installation).
+- `banco_last_id()` returns the `AUTO_INCREMENT` of the last INSERT (in distributed mode, the id reported by the remote installation). `banco_ultimo_id()` is just a Portuguese alias for it.
 
 ### Reading a raw result
 

@@ -8,7 +8,7 @@ sources:
   - gestor/bibliotecas/variaveis.php
   - gestor/config.php
   - gestor/gestor.php
-verified_at: ad58064f
+verified_at: 7dce22e9
 ---
 
 # Biblioteca `variaveis.php`

@@ -6,7 +6,7 @@ section: reference
 order: 30
 sources:
   - gestor/bibliotecas/hooks.php
-verified_at: f2653c2b
+verified_at: 7dce22e9
 ---
 
 # Biblioteca `hooks.php`
@@ -21,7 +21,7 @@ Carregada sempre pelo `config.php`. O funcionamento (declaração em JSON, tabel
 | `hook_apply_filters($namespace, $evento, $valor, ...$args)` | Passa `$valor` por cada filter e devolve o resultado |
 | `hook_has_actions($namespace, $evento)` / `hook_has_filters(…)` | `true` se há algo registrado (inclusive no namespace `*`) |
 
-Todas delegam ao `HookManager` (singleton), que carrega do banco na primeira consulta de cada `namespace.evento` e memoriza por requisição.
+Todas delegam ao `HookManager` (singleton), que carrega do banco na primeira consulta de cada `namespace.evento` e memoriza por requisição. Só entram registros ativos (`status='A'` e `habilitado=1`), na ordem de `prioridade` e depois de `id_hooks`. Hooks de módulo distribuído cuja cópia de execução esta instalação não contratou são ignorados em silêncio; hooks do projeto (`projeto=1`) sempre entram.
 
 ## Registrar (uso do pipeline)
 

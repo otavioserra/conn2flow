@@ -16,7 +16,7 @@ verified_at: ea442bea
 `banco.php` é a camada de acesso a dados de todo o Gestor. Ela sempre vem carregada (`$_GESTOR['bibliotecas']`) e fala com **MySQL/MariaDB por MySQLi**, montando SQL por concatenação de strings. Não há *prepared statements*: a segurança depende de você escapar cada valor com `banco_escape_field()`.
 
 > [!NOTE]
-> O cabeçalho do arquivo e algumas mensagens dizem que ela está *deprecated* em favor de `banco-v2.php`. Isso é **resíduo**. A `banco-v2` (*prepared statements*, sintaxe do PHP 8.5) foi um experimento da linha 3.0.x e foi **removida da linha 2.x** no req-108 (commit `2c9f7a358`). Na versão atual, `banco.php` é a camada oficial e a única disponível.
+> O cabeçalho do arquivo e algumas mensagens dizem que ela está *deprecated* em favor de `banco-v2.php`. Isso é **resíduo**. A `banco-v2` (*prepared statements*, sintaxe do PHP 8.5) foi um experimento da linha 3.0.x e foi **removida da linha 2.x** (commit `2c9f7a358`). Na versão atual, `banco.php` é a camada oficial e a única disponível.
 
 ## Configuração e conexão
 
@@ -24,11 +24,12 @@ A conexão usa `$_BANCO`, preenchido em `gestor/config.php` a partir do `.env`:
 
 | Chave | Variável do `.env` | Padrão |
 |---|---|---|
-| `tipo` | `DB_CONNECTION` | `mysqli` (o único tipo implementado) |
+| `tipo` | `DB_CONNECTION` | `mysqli`; também aceita `sqlite` |
 | `host` | `DB_HOST` | `localhost` |
 | `nome` | `DB_DATABASE` | — |
 | `usuario` / `senha` | `DB_USERNAME` / `DB_PASSWORD` | — |
 
+- Com `DB_CONNECTION=sqlite`, `DB_DATABASE` é o caminho do arquivo do banco. A conexão vira um PDO SQLite (`banco-sqlite.php`), as funções de leitura, escrita, escape e último id seguem o mesmo contrato e o SQL passa por uma tradução de dialeto antes de executar. É o modo usado pela demonstração do Conn2Flow; a operação normal continua sendo MySQL/MariaDB.
 - A conexão é **preguiçosa**. `banco_query()` e `banco_escape_field()` chamam `banco_conectar()` na primeira vez; não é preciso conectar à mão.
 - `banco_conectar()` liga `MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT`, abre a conexão e define o charset `utf8`. Se a conexão falhar, **encerra a requisição com `die()`**, imprimindo o erro e a pilha gerada por `banco_erro_debug()` (HTML com `arquivo:linha => função` de cada quadro).
 - `banco_fechar_conexao()` fecha e remove `$_BANCO['conexao']`.
@@ -39,11 +40,11 @@ A conexão usa `$_BANCO`, preenchido em `gestor/config.php` a partir do `.env`:
 
 ## Executar SQL
 
-- `banco_query($query)` executa qualquer SQL. Com `$_BANCO['distribuido']` ativo, **não usa o banco local**: repassa a instrução a `banco_distribuido_query()` (módulos distribuídos, req-005), que devolve um `BancoResultadoRemoto` para SELECT ou `true`/`false` para escrita. Localmente, uma `mysqli_sql_exception` é capturada, registrada com `error_log()` (junto com o SQL) e vira `false`. Nenhum erro chega à tela.
+- `banco_query($query)` executa qualquer SQL. Com `$_BANCO['distribuido']` ativo, **não usa o banco local**: repassa a instrução a `banco_distribuido_query()` (módulos distribuídos), que devolve um `BancoResultadoRemoto` para SELECT ou `true`/`false` para escrita. Localmente, uma `mysqli_sql_exception` é capturada, registrada com `error_log()` (junto com o SQL) e vira `false`. Nenhum erro chega à tela.
 - `banco_sql($sql)` executa e devolve todas as linhas com **índices numéricos e nomes** (`mysqli_fetch_array`), ou `null` sem resultados.
 - `banco_sql_names($sql, $campos)` executa e devolve linhas associativas usando os nomes de `$campos` (lista separada por vírgulas, ou `*`).
 - `banco_linhas_afetadas()` devolve quantas linhas a última escrita alterou (ou `null` no modo distribuído). Serve para "só a primeira requisição reivindica a ação": `UPDATE … WHERE <ainda não feito>` afeta 1 linha para quem chegou primeiro e 0 para as outras.
-- `banco_last_id()` devolve o `AUTO_INCREMENT` do último INSERT (no modo distribuído, o id informado pela instalação remota).
+- `banco_last_id()` devolve o `AUTO_INCREMENT` do último INSERT (no modo distribuído, o id informado pela instalação remota). `banco_ultimo_id()` é só um apelido em português para ela.
 
 ### Lendo um resultado cru
 

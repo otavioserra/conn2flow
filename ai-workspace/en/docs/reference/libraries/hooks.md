@@ -6,7 +6,7 @@ section: reference
 order: 30
 sources:
   - gestor/bibliotecas/hooks.php
-verified_at: f2653c2b
+verified_at: 7dce22e9
 ---
 
 # `hooks.php` library
@@ -21,7 +21,7 @@ Always loaded by `config.php`. How it works (JSON declaration, the `hooks` table
 | `hook_apply_filters($namespace, $event, $value, ...$args)` | Passes `$value` through each filter and returns the result |
 | `hook_has_actions($namespace, $event)` / `hook_has_filters(…)` | `true` if something is registered (including in the `*` namespace) |
 
-They all delegate to the `HookManager` (singleton), which loads from the database on the first lookup of each `namespace.event` and memoizes per request.
+They all delegate to the `HookManager` (singleton), which loads from the database on the first lookup of each `namespace.event` and memoizes per request. Only active records are loaded (`status='A'` and `habilitado=1`), ordered by `prioridade` and then `id_hooks`. Hooks of a distributed module whose execution copy this installation did not contract are silently skipped; project hooks (`projeto=1`) always run.
 
 ## Registering (pipeline use)
 
