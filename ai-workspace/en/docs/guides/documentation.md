@@ -1,6 +1,6 @@
 ---
 title: "How to write and publish documentation"
-description: "The Conn2Flow docs contract: where docs live, the required frontmatter, the audit routine against the code and publishing to the website."
+description: "The structure of Conn2Flow's bilingual documentation, the required frontmatter, auditing against the code and the publishing process on the site."
 section: guides
 order: 90
 sources:
@@ -8,19 +8,23 @@ sources:
   - cli/src/Commands/DocsAuditCommand.php
   - cli/src/Commands/DocsExtractCommand.php
   - cli/src/Commands/DocsBuildCommand.php
-verified_at: ad58064f
+verified_at: 8a228ba4
 ---
 
 # How to write and publish documentation
 
-Conn2Flow documentation has **a single source**: the Markdown files in `ai-workspace/<lang>/docs/` in the Core repository. The public website (`/docs/`) is generated from them; nothing is written directly in the admin panel.
+In this guide you will learn how the official Conn2Flow documentation is organized, written, audited against the source code and published on the public site (`/docs/`).
 
-The golden rule is that **the code is the authority**. A doc only counts once it has been checked against the code, and the commit of that check is recorded in it.
+The documentation has **a single source of truth**: the Markdown files in `ai-workspace/<language>/docs/`, in the Core repository. The public site is generated automatically from them; nothing is written or maintained directly in the admin panel.
 
-## Where each doc lives
+The fundamental rule is simple: **the code is the authority**. A page is only considered valid once it has been checked against the real source code, and the commit of that check is recorded in the file's own header.
+
+## Where each document lives
+
+All documentation follows the same directory tree for `pt-br` and `en`:
 
 ```
-ai-workspace/<lang>/docs/
+ai-workspace/<language>/docs/
 ├── index.md          docs home page
 ├── guides/           task-oriented walkthroughs
 ├── concepts/         how the system works and why
@@ -28,50 +32,71 @@ ai-workspace/<lang>/docs/
 │   ├── libraries/    one doc per gestor/bibliotecas/<name>.php
 │   ├── modules/      one doc per gestor/modulos/<id>/
 │   ├── api/  cli/  hooks/
-└── whats-new/        release highlights
+└── whats-new/        what changed in each version
 ```
 
-- **Folders and file names are identical in both languages.** `pt-br/docs/guides/x.md` pairs with `en/docs/guides/x.md`. That is what links translations and defines the URL (`/docs/guides/x/`).
-- Write both versions **in the same pass**, with the same context in mind. There is no "translate later".
-- The UPPERCASE files at the root of `docs/` are **legacy**. When a subject is migrated, the new doc is born in the tree above and the matching legacy file is removed.
+A few organization rules keep the build and multilingual navigation working smoothly:
 
-## Frontmatter
+- **Identical paths in both languages:** `pt-br/docs/guides/x.md` must have the exact pair `en/docs/guides/x.md`. That mirroring is what ties translations together and sets the public URL (`/docs/guides/x/`).
+- **Write both at once:** draft the two versions in the same pass, while the technical context is fresh; do not leave it to "translate later".
+- **Legacy files:** files with UPPERCASE names at the root of `docs/` are the legacy collection. When you migrate a subject to the tree above, remove the matching legacy file.
+
+## Required frontmatter
+
+Every Markdown file opens with a YAML block between `---`. The example below shows every supported field and what each one does:
 
 ```yaml
 ---
 title: "modelo.php library"
-description: "One sentence: shown in indexes, social sharing and llms.txt."
+description: "One sentence: it shows up in indexes, in sharing and in llms.txt."
 section: reference          # guides | concepts | reference | whats-new (same as the folder)
 order: 20                   # position in the menu (default 100)
 visibility: public          # public (default) | restricted (reserved)
 label: "HTML templates"     # optional: short menu label (libraries)
 module: menus               # optional: id of the documented module
-sources:                    # required in reference/: the code this doc describes
+sources:                    # required in reference/: the code the doc describes
   - gestor/bibliotecas/modelo.php
 verified_at: 86350986
 ---
 ```
 
-`sources` and `verified_at` are what make drift measurable: if any source changes after `verified_at`, the doc climbs the `docs:audit` ranking.
+The `sources` and `verified_at` fields make staleness measurable: whenever a file listed in `sources` changes after the `verified_at` commit, the page automatically climbs the `docs:audit` priority ranking.
 
-In the menu, a module doc shows the **module name** from the `modulos` table (the `nome` in `gestor/db/data/ModulosData.json`, in the doc language); the others use `label`, or `title` when there is no `label`. Library and module pages show at the top the code path from the Gestor root (`bibliotecas/<lib>.php`, `modulos/<id>/`), built by `docs:build`.
+In the side menu generated by `docs:build`:
+- Module docs use the **module name** registered in the `modulos` table (`nome` in `gestor/db/data/ModulosData.json`, in the doc's language).
+- Other pages use `label` or, without it, `title`.
+- Library and module pages show at the top the code path from the Gestor root (`bibliotecas/<lib>.php`, `modulos/<id>/`).
 
-## How to write a doc
+### Reader profile selector (`index.md`)
 
-1. **Read the code before the old text.** For a library, read the whole file, its callers (`grep -rn "function_name(" gestor`) and its tests. For a module, read `<id>.php`, `<id>.json`, the JS, the widget (`<id>.widget.php`), the `resources/` (pages, templates, `ai_modes`), the table migrations and the hooks.
-2. **Describe the actual behavior**, including the surprising parts: case sensitivity, first occurrence only, defaults, what happens when something is missing. When the code contradicts its own docblock, the doc follows the code and points out the mismatch.
-3. **Flag legacy.** Functions without callers, functions that call something that does not exist and dead options are useful information, not embarrassment.
-4. **Show an example** taken from a real use in the core, whenever one exists.
-5. Fill in `sources` and `verified_at` with the current commit (`git rev-parse --short HEAD`).
+The docs home page can offer a profile selector: the reader picks a track and the page shows it first, highlighted. To turn the selector on, the root `index.md` ties each profile to a `###` heading of the page itself:
 
-Available callouts (rendered as colored boxes on the website):
+```yaml
+profile_business: business-and-operations
+profile_agencies: agencies-and-creators
+profile_developers: developers-and-architects
+```
+
+The value is the heading's anchor (the text in lowercase, without accents, with hyphens). The button label is the heading text, and the track's first links (up to five) become the recommended shortcuts shown on the other pages. With fewer than two valid profiles, the selector does not appear; an anchor that does not exist produces a build warning.
+
+On the published page, the choice is kept in the browser's `localStorage`. No page is hidden: without JavaScript, the home page shows exactly as the Markdown wrote it, and every page stays reachable by its direct URL.
+
+## Recommended flow for writing a page
+
+1. **Read the code before any old text.** For libraries, read the whole file, look for callers (`grep -rn "function_name(" gestor`) and review the tests. For modules, read `<id>.php`, `<id>.json`, the JS, the widget (`<id>.widget.php`), the `resources/` (pages, templates and `ai_modes`), the migrations and the hooks.
+2. **Describe the real behavior**, including unexpected details: case sensitivity, replacement of the first occurrence only, default values and what happens when a parameter is missing. If the code contradicts its own docblock, document the code's behavior and point out the mismatch.
+3. **Record what is legacy.** Functions without callers, calls to resources that do not exist and inactive options are valuable information for whoever maintains the system.
+4. **Include real examples** taken from the Core itself whenever they exist.
+5. **Update the audit trail:** fill in `sources` and record the current commit in `verified_at` (from `git rev-parse --short HEAD`).
+
+To catch the reader's attention on the site, use the standard Markdown alert blocks (turned into colored boxes by the build):
 
 ```markdown
 > [!NOTE]
-> Additional information.
+> Extra information.
 
 > [!TIP]
-> Shortcut or good practice.
+> A shortcut or good practice.
 
 > [!IMPORTANT]
 > Something that changes the outcome.
@@ -80,14 +105,14 @@ Available callouts (rendered as colored boxes on the website):
 > Risk of error.
 
 > [!CAUTION]
-> Security or data-loss risk.
+> Risk to security or of data loss.
 ```
 
-Links between docs are relative and point to the `.md` file (`../modules/menus.md`). The build turns them into website URLs and **fails** when the target does not exist.
+Internal links between pages must always be **relative to the `.md` file** (for example, `../modules/menus.md`). `docs:build` turns those paths into the site's final URLs and **stops the build with an error** if the target file does not exist.
 
-## Reference generated from the code
+## Reference blocks extracted from the code
 
-Docs in `reference/libraries/` end with a generated block:
+Pages in `reference/libraries/` end with a block generated automatically from the PHP signatures:
 
 ```markdown
 <!-- c2f:extract:start -->
@@ -95,61 +120,69 @@ Docs in `reference/libraries/` end with a generated block:
 <!-- c2f:extract:end -->
 ```
 
-- `php cli/c2f.php docs:extract modelo` regenerates the `modelo.php` block in both languages.
-- `php cli/c2f.php docs:extract --all --check` fails when any block is stale.
-- `php cli/c2f.php docs:extract 2fa --create` scaffolds the doc for a library that is not documented yet.
+Use the CLI to keep those blocks in sync:
 
-Do not edit inside the block. The text outside it is yours, and the audit warns you when a function in the code is not mentioned in the text.
+- `php cli/c2f.php docs:extract modelo`: regenerates the block of the `modelo.php` library in both languages.
+- `php cli/c2f.php docs:extract --all --check`: checks every file and fails if any block is out of date.
+- `php cli/c2f.php docs:extract 2fa --create`: creates the initial doc skeleton for a library that has no documentation yet.
 
-## The routine: `docs:audit`
+Never edit the content between the `c2f:extract` markers by hand. Everything outside the block is authored text, and the audit warns when a function present in the code is not explained in the text.
+
+## Continuous auditing: `docs:audit`
+
+To find out which pages are out of date, have broken links or lack a language pair, run the audit command as needed:
 
 ```bash
 php cli/c2f.php docs:audit            # ranking (top 30)
-php cli/c2f.php docs:audit --limit=0  # everything
-php cli/c2f.php docs:audit --json     # for tooling
-php cli/c2f.php docs:audit --strict   # exit 1 on errors (CI)
+php cli/c2f.php docs:audit --limit=0  # full list
+php cli/c2f.php docs:audit --json     # structured output for tools
+php cli/c2f.php docs:audit --strict   # exits 1 if there is an error (good for CI)
 ```
 
-The ranking adds 10 points per error and 3 per warning. The command checks:
-- frontmatter;
-- language pairs;
-- missing sources;
+The ranking scores **10 points per error** and **3 points per warning**, and checks automatically:
+- frontmatter validity;
+- whether the language pair exists;
+- `sources` paths that do not exist;
 - sources changed after `verified_at`;
-- broken links;
-- stale extracted blocks;
-- unexplained functions;
-- libraries and modules without docs.
+- broken relative links;
+- out-of-date extracted blocks;
+- functions not explained in the text;
+- libraries and modules still without documentation.
 
-On every agent pass over the documentation:
+In the documentation maintenance routine:
 
-1. Run `docs:audit` and take the top items.
-2. For each item, read the code in depth and rewrite both languages.
+1. Run `docs:audit` and pick the items at the top of the ranking.
+2. Read the source code of each item and update both languages.
 3. Run `docs:extract --all` and `docs:audit` again until the item leaves the ranking.
-4. Publish locally with `docs:build` (below) and check it in the browser.
+4. Build the site locally with `docs:build` and check the visual result in the browser.
 
-## Publishing to the website: `docs:build`
+## Publishing on the site: `docs:build`
+
+To turn the Markdown into project resources and preview the result without writing anything too early, run it first with `--dry-run` and then run the real build:
 
 ```bash
 php cli/c2f.php docs:build --project=conn2flow-site-local --dry-run
 php cli/c2f.php docs:build --project=conn2flow-site-local
 ```
 
-- **Configuration:** the command reads the `docs` key of the project's `documentation` module manifest (`gestor/modulos/documentation/documentation.json`) or, without it, `docs.config.json` in the `gestor/` folder. It sets the languages, base path, layout, which publisher receives each section and the sidebar menu id. With the module, generated pages belong to it, the `docs-article` and `docs-sidebar` templates are looked up first in the module resources and each build writes `documentation.status.json` in the module folder, shown by the module screen in the panel. Regeneration always happens through the CLI, in the development environment.
-- **What gets generated:** the Markdown becomes HTML with Tailwind classes and is written as the project's **system resources**:
-  - publications (`publisher_pages`);
-  - pages with a `publisher_id`;
-  - the sidebar menu;
-  - `llms.txt`.
-- **Publishing:** from there the path is the same as any resource. Run `project:update-all` to sync and rebuild the CSS in the **local** environment. The production deploy is done by the operator.
+How `docs:build` works behind the scenes:
 
-### Core SDD source
+- **Configuration:** it reads the `docs` key of the manifest of the project's `documentation` module (`gestor/modulos/documentation/documentation.json`) or, if it does not exist, falls back to `gestor/docs.config.json`. That configuration sets the languages, base path, layout, which publisher receives each section and the side menu ID. When the module exists, the generated pages belong to it, the `docs-article` and `docs-sidebar` templates are looked up first in the module's resources, and each run writes `documentation.status.json` in the module folder (shown in the panel). Regeneration always happens from the CLI, in a development environment.
+- **Generated output:** the Markdown becomes HTML with Tailwind classes and is written as the project's **system resources**: publications (`publisher_pages`), pages with `publisher_id`, the side menu and the `llms.txt` file.
+- **Local synchronization and production:** after generating the resources, run `project:update-all` to synchronize the database and rebuild the CSS in the **local** environment. Deployment to production is always triggered by the operator.
 
-When the configuration sets `"sdd": {"enabled": true}`, the same build includes public documents from `conn2flow/sdd/` at `/docs/sdd/` under the `docs-sdd` publisher. This source is available in Portuguese only and derives titles, descriptions (as plain text, without Markdown markup), and order from Markdown without frontmatter. Each folder's `archive/` is published as an "Archive" subgroup at the end of the folder in the menu; the build skips `backlog/`, memory files, and SDD from projects. Before producing pages and `llms.txt`, it replaces paths, IP addresses, emails, hosts, and private project names; files containing credentials or private keys are excluded with a build warning. Review the `--dry-run` warnings before publishing.
+### Publishing the Core's engineering memory (`sdd` section)
+
+This section is optional and off by default. When the configuration sets `"sdd": {"enabled": true}`, the same build includes the public documents of the Core's engineering memory (`memory/`, or `sdd/` in older repositories) under `/docs/mdd/` (the segment changes with `sdd.slug`), under the publisher configured for the `sdd` section. Page ids stay `docs-sdd-*`. This source is published in `pt-br` only and derives its title, description (plain text, without Markdown markup) and order straight from the content, without frontmatter.
+
+Each folder's `archive/` subdirectory shows up as an "Archive" subgroup at the end of the folder's menu; `backlog/`, the engineering memories and the derived indexes are ignored. Before writing pages and `llms.txt`, the build sanitizes local paths, IPs, emails, hosts and private names, and files containing credentials or keys are excluded automatically with a warning in the report. Always review the `--dry-run` warnings before publishing.
+
+Turning the section off (`"enabled": false`, or removing the key) makes the build stop generating and updating the `docs-sdd*` pages, but it **does not remove them**: the folders, the entries in `pages.json` and `publisher-pages.json` and the section's group in the side menu stay as they are. Removing those pages is a separate decision, made by the operator.
 
 > [!IMPORTANT]
-> The build overwrites the documentation pages on every run. Fixes made in the admin panel are lost; always fix the Markdown.
+> `docs:build` overwrites every documentation page on each run and removes the `docs*` pages whose Markdown no longer exists (except those of a disabled `sdd` section). Any edit made directly in the admin panel will be lost: always fix things in the Markdown files and check the `--dry-run` list before writing.
 
 ## See also
 
-- [modelo.php library](../reference/libraries/modelo.md): an example of a library reference doc.
-- [Menus module](../reference/modules/menus.md): an example of a module doc.
+- [modelo.php library](../reference/libraries/modelo.md): a complete example of library reference.
+- [Menus module](../reference/modules/menus.md): a complete example of module documentation.

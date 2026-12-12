@@ -1,6 +1,6 @@
 ---
 title: "Update and deploy a project"
-description: "Local pipeline, deployment modes, cron and sitemap."
+description: "The local pipeline, deployment through the API, how to confirm the content went live and the essential post-deployment checklist."
 section: guides
 sources:
   - cli/src/Commands/ProjectUpdateAllCommand.php
@@ -10,33 +10,66 @@ sources:
   - gestor/bibliotecas/cron.php
   - gestor/bibliotecas/sitemap.php
   - gestor/bibliotecas/comunicacao.php
-verified_at: 554efe72
+verified_at: 7237e464
 ---
 
 # Update and deploy a project
 
-A project uses an `<id>` in development configuration. Check whether its destination is local or remote before running commands. At the Core root, `php cli/c2f.php project:update-all <id>` runs eight sequential stages: Core, database, resources, files, database again, `css:rebuild`, JS minification and asset publication. `--contents=Não` omits the contents folder during sync. For an SSH project marked `local=true`, the pipeline authorizes local VM remote stages; other remote destinations require `--confirmar-remoto`.
+In this guide you will follow the full flow to update a project in the local environment, publish changes through the official API, confirm that the content really reached the database and review the essential post-deployment settings.
 
-The CSS stage can fail with a warning without aborting the pipeline's final return; inspect `php cli/c2f.php css:audit --project=<id>` and logs. Asset publication can also warn and continue with PHP controller delivery. The final success message alone does not validate CSS and assets.
+## Before you start
 
-`php cli/c2f.php project:deploy <id>` invokes `deploy-project-v2.sh`, which packages and uploads through the [project API](../reference/api/project.md). `project:recover` pulls data back into the local environment. Per stage commands are in the [project CLI](../reference/cli/project.md).
+Each project is identified by an `<id>` in the development settings. Before running any command, **check whether that `<id>` points to a local or a remote target**, so you do not publish to the wrong environment.
 
-## Check that the content arrived
+## Step 1: Update the project in the local environment
 
-The final success message says the stages finished, not that the page changed. After publishing a content change, check three things:
+From the Core root, the `project:update-all` command runs eight sequential stages: JavaScript minification, Core sync, database (with the core resources), project resources, files, a final database pass, `css:rebuild` and asset publishing. At the end it runs a check that lists target files that differ from the source.
 
-1. **The compiled data.** The new text appears in the project's `gestor/db/data/PaginasData.json`. The resource file being right is not enough.
-2. **The database log.** In the final validation stage, the line `SYNC_FIM tabela=<table> +i ~u =s` shows inserts, updates and unchanged records. `~0` on a table you changed needs investigating. `SKIP_NO_CHECKSUM_CHANGE` means the table was not even compared; `--tables=<table> --force-all` on the updater forces the comparison.
-3. **The live page.** The new text in the HTTP response.
+```sh
+php cli/c2f.php project:update-all <id>
+```
+
+You can adjust its behavior in two specific cases:
+- Pass `--contents=Não` to skip the content folder during synchronization.
+- For SSH projects marked `local=true`, the pipeline automatically authorizes the local remote stages; for any other remote target, `--confirmar-remoto` is mandatory.
+
+> [!NOTE]
+> The CSS stage can fail and print a warning without changing the pipeline's final result, and the same goes for asset publishing, which can fall back to delivery through the PHP controller. Do not rely on the final message alone: always check the logs and run the CSS audit below.
+
+To check the project's CSS after the update:
+
+```sh
+php cli/c2f.php css:audit --project=<id>
+```
+
+## Step 2: Publish the project (deploy)
+
+To package the project and send it through the [project API](../reference/api/project.md), run the deploy command (which internally calls the `deploy-project-v2.sh` script):
+
+```sh
+php cli/c2f.php project:deploy <id>
+```
+
+If you need to go the other way and bring data from the target back to the local environment, use `project:recover`. All the per-stage synchronization commands are detailed in the [projects CLI](../reference/cli/project.md).
+
+## Step 3: Confirm that the content really arrived
+
+A success message in the terminal only means the stages finished; on its own it does not guarantee the published page changed. After publishing a content change, always check three things:
+
+1. **The compiled data:** check that the new text shows up in the project's `gestor/db/data/PaginasData.json`. Having edited the resource file is not enough.
+2. **The database log:** in the final validation stage, look for the line `SYNC_FIM tabela=<table> +i ~u =s`, which shows inserts (`+i`), updates (`~u`) and unchanged records (`=s`). Seeing `~0` on a table you changed is a reason to investigate. If `SKIP_NO_CHECKSUM_CHANGE` shows up, the table was not even compared; in that case, use `--tables=<table> --force-all` in the updater to force the comparison.
+3. **The live page:** open the URL or inspect the HTTP response and confirm the new content is being delivered.
 
 > [!WARNING]
-> The SSH pipeline has no lock: two deploys at once on the same environment produce passing 500 and 503 responses and false validations. Publish and validate with the environment idle.
+> `project:update-all` runs under a deploy lock per target: a second pipeline for the same target waits for the lock (30 minutes by default, adjustable with `--lock-wait=<minutes>`) or fails at once with `--no-wait`. Even so, validate with the environment idle: checks taken while another deployment is running can give misleading results.
 
 > [!CAUTION]
-> Publishing from an incomplete source really disables records: what the owner stops delivering gets `status='D'`. See [system updates](../concepts/system-updates.md).
+> Publishing from an incomplete source does not remove anything by itself: whatever the owner stops delivering becomes a pending removal conflict, and leaves the database only after an explicit decision (or with `--confirmar-retirada`). Even so, review those conflicts before accepting them. Learn how this works in [system updates](../concepts/system-updates.md).
 
-## After deploy
+## Step 4: Post-deployment checklist
 
-The pipeline does not create server scheduling for `gestor/cron.php`: configure ticks using the [cron reference](../reference/libraries/cron.md). Deploying through the API regenerates the whole `sitemap.xml` after the database; SSH synchronization does not. Details in the [sitemap library](../reference/libraries/sitemap.md). Production pages are served from the database, as [resources](../concepts/resources.md) explains.
+Once the project is live, review three operational points that fall outside the deployment's automatic scope:
 
-If the project sends email, configure SMTPS with implicit TLS on port 465. The [communication library](../reference/libraries/comunicacao.md) enables encryption even when `EMAIL_SECURE=false`; STARTTLS on port 587 does not work in this flow.
+- **Scheduled routines (cron):** the pipeline does not create schedules for `gestor/cron.php` on the server. Configure the ticks in the scheduler as described in the [cron reference](../reference/libraries/cron.md).
+- **Sitemap:** deployment through the API regenerates the whole `sitemap.xml` right after updating the database; synchronization over SSH does **not** regenerate the sitemap automatically. See the details in the [sitemap](../reference/libraries/sitemap.md) library. Also remember that pages served in production always come from the database, as explained in [resources](../concepts/resources.md).
+- **Sending email (SMTPS):** if the project sends email, configure SMTPS with **implicit TLS on port 465**. The [communication library](../reference/libraries/comunicacao.md) turns encryption on even when `EMAIL_SECURE=false`; settings with STARTTLS on port 587 do not work in this flow.

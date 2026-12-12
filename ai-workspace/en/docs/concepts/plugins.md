@@ -1,6 +1,6 @@
 ---
 title: "Plugins"
-description: "Installable packages, module resources, and installer validation."
+description: "Add modules, resources and migrations to Conn2Flow without changing the core: the manifest format, the installer's validation and the isolation caveats."
 section: concepts
 order: 70
 sources:
@@ -11,11 +11,31 @@ verified_at: 3b099ff0
 
 # Plugins
 
-Plugins add modules and resources without editing the core. The installer accepts an uploaded ZIP, a public or private GitHub repository, or a local path. It extracts into `gestor/temp/plugins/<slug>/`, locates `manifest.json`, and installs into `gestor/plugins/<slug>/`. The manifest requires `id`, `name`, and `version` in `x.y.z` form. Invalid metadata stops installation.
+When you need to reuse a set of modules, resources and tables across several Conn2Flow installations, without editing the system core, the right way to package that delivery is as a **plugin**.
 
-When a `.sha256` file is available for the ZIP, `plugin_process()` checks its SHA-256 before extraction. Without that file, the computed checksum detects an unchanged package and skips reprocessing; it does not authenticate the source. Installation may run package migrations and synchronize declared module resources. The `admin-plugins` panel handles installation and updates.
+The `admin-plugins` admin module handles installing and updating these packages, and accepts three different sources:
 
-A plugin module uses `modules/<id>/` or `modulos/<id>/`, with its JSON and `resources/<language>/`. IDs must be unique: [hook](hooks.md) synchronization deletes records by module ID without distinguishing a plugin from the core. Also, the current [widget](widgets.md) renderer only searches `gestor/modulos/`; a widget found only under `plugins/` is not resolved by that path.
+- a `.zip` file uploaded directly;
+- a GitHub repository (public or private);
+- a local path on the server.
+
+## How the installer processes a package
+
+When it receives a plugin, the installer runs a validation flow before putting it to work:
+
+1. **Integrity check (when available):** if a `.sha256` file comes with the `.zip`, the `plugin_process()` function validates the hash before extracting anything. Without that file, the system still computes the checksum to detect whether the package changed and to skip needless reprocessing, but that is only an optimization: it does not authenticate where the file came from.
+2. **Extraction to a temporary area:** the package is extracted to `gestor/temp/plugins/<slug>/`.
+3. **Manifest validation:** the installer looks for `manifest.json` and requires the `id`, `name` and `version` fields, the last one in semantic `x.y.z` format. If the manifest is missing or the version is invalid, the installation stops.
+4. **Installation and synchronization:** once the package is validated, its files go to `gestor/plugins/<slug>/`. The installation can run the package's database migrations and synchronize the modules and resources it declares.
 
 > [!WARNING]
-> Installing a package executes plugin PHP, including migrations. Review its source and manifest first.
+> Installing a plugin runs PHP code shipped in the package, including database migrations. Always confirm where the package comes from and review its `manifest.json` before installing.
+
+## Module structure and important caveats
+
+Inside a plugin, modules live in `modules/<id>/` or `modulos/<id>/`, following the same pattern as the core: a JSON definition file and a `resources/<language>/` folder for pages, components and variables.
+
+When you create or install plugins, keep two details of the current architecture in mind:
+
+- **Module IDs must be unique across the whole installation:** [hooks](hooks.md) synchronization deletes old records using only the module ID, without telling apart whether it belongs to the core or to a plugin. Two modules with the same ID overwrite each other's hooks.
+- **Widgets in plugins:** the current [widgets](widgets.md) renderer only looks inside `gestor/modulos/`. A widget that exists only under `plugins/` is not found through that path.

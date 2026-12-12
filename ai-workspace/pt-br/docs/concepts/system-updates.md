@@ -1,6 +1,6 @@
 ---
 title: "Atualizações do sistema"
-description: "Bootstrap, integridade do pacote, aplicação e etapas web."
+description: "Como o Conn2Flow se atualiza com segurança: bootstrap, trava de deploy, camadas e choques de entrega, retirada controlada de recursos, snapshots e rollback."
 section: concepts
 order: 110
 sources:
@@ -10,49 +10,119 @@ sources:
   - gestor/controladores/atualizacoes/atualizacoes-migracoes.php
   - gestor/controladores/atualizacoes/atualizacoes-sistema.php
   - gestor/controladores/atualizacoes/atualizacoes-banco-de-dados.php
-verified_at: 554efe72
+verified_at: 7237e464
 ---
 
 # Atualizações do sistema
 
-`atualizacoes-sistema.php` aceita execução CLI e fluxo web. O modo completo baixa ou usa um artefato local, confere SHA-256 quando há arquivo de checksum, extrai para staging e valida arquivos críticos. Primeiro substitui o próprio script de atualização e o executa novamente na versão nova; depois aplica arquivos e atualiza o banco. No fluxo web, as etapas são `start`, `deploy`, `db` e `finalize`, vinculadas por um identificador de sessão.
+Atualizar uma aplicação em produção sem sobrescrever arquivos do cliente, sem apagar dados editados no painel e com um plano B caso algo dê errado exige mais do que extrair um arquivo ZIP por cima da pasta atual.
 
-As pastas `contents/`, `logs/`, `backups/`, `temp/` e `autenticacoes/` são protegidas da sobreposição de arquivos. `--dry-run` simula, `--backup` cria backup antes da alteração, `--only-files` e `--only-db` executam partes específicas; essas duas últimas são mutuamente exclusivas. O atualizador de banco aplica as regras declaradas em `schema-metadata.json`, incluindo preservação de campos alterados pelo usuário. Veja [recursos](resources.md).
+No Conn2Flow, o processo de atualização (`atualizacoes-sistema.php`) foi projetado para rodar tanto via **CLI** quanto pelo **fluxo web**, combinando verificação de integridade, trava de concorrência, controle por camadas, snapshots automáticos e verificação de saúde pós-deploy.
 
-Antes de mover o staging, as migrações do core que o artefato não traz mais saem de `db/migrations` (req-194, `atualizacoes-migracoes.php`). A pasta tem dois donos — core e projeto —, cada um com seu manifesto (`db/.c2f-migrations-core.json`, `db/.c2f-migrations-projeto.json`); a atualização do core nunca apaga migração do projeto e registra no log os choques de versão ou classe.
+## Como o fluxo de atualização funciona
 
-Depois do banco, `db/` fica no lugar, no CLI e no web (req-197): a pasta tem as migrações dos dois donos e os manifestos acima.
+No modo completo, o atualizador executa as etapas nesta ordem:
 
-**Trava de deploy (req-197).** Toda atualização, menos `--dry-run`, roda com a trava do ambiente em `temp/deploy.lock`, a mesma do deploy de projeto por API. Com outro deploy em execução, o CLI recusa com código de saída 8 e o web recusa o `start` com `locked`; a mensagem diz quem está com a trava. Trava vencida (processo que morreu) é assumida com aviso no log. No CLI, o processo do bootstrap pega a trava e passa o token ao filho (`--lock-token`), que a adota. No web, `start` pega e `finalize`/`cancel` liberam. `--backup` copia a instalação inteira para `backups/atualizacoes/full/<data>/`, sem as pastas protegidas, antes de mexer em qualquer arquivo.
+1. **Obtenção e validação:** baixa o pacote de release ou usa um artefato local, verifica o checksum SHA-256 (quando há arquivo de checksum), extrai para uma área de *staging* e valida a presença de arquivos críticos.
+2. **Bootstrap (auto-atualização):** substitui primeiro o próprio script de atualização e o reexecuta já na versão nova, garantindo que o restante do processo use a lógica mais recente.
+3. **Aplicação:** aplica os arquivos respeitando camadas e pastas protegidas e, em seguida, executa a atualização do banco de dados.
 
-**Camadas e choques (req-198).** Cada entrega grava o que entregou em `installation/manifests/<camada>.json` (caminho e sha256), e a precedência é `projeto` > `plugin:<id>` > `core`. Antes de mover o staging, a atualização do core:
+No **fluxo web**, esse mesmo ciclo é dividido em quatro etapas vinculadas por um identificador de sessão: `start`, `deploy`, `db` e `finalize`.
 
-- **não sobrescreve** um arquivo que o projeto ou um plugin sobrepõe: a versão nova vai para `backups/overrides/<versão>/` e vira choque `sobreposto`;
-- **preserva** um arquivo mudado no servidor sem que nenhuma camada tenha entregue aquele conteúdo (choque `editado`);
-- **retira** o que o core deixou de entregar, se estiver intacto; editado, vira choque `retirado-editado`.
+### Pastas protegidas e opções de CLI
 
-A primeira entrega, sem manifesto, se comporta como antes e grava a linha de base. Os choques ficam em `installation/choques/` e, depois da etapa de banco, na tabela `atualizacoes_choques` (o mesmo choque ainda pendente não vira outra linha a cada atualização); a aba "Choques das entregas" do `admin-atualizacoes` mostra a lista e o diff, e no detalhe fica a decisão por arquivo: sobrescrever, manter ou mesclar (req-199; também pela API e por `c2f update:conflicts` / `update:resolve`). "Manter" vira regra para as próximas entregas do mesmo arquivo, e a camada que entrega o mesmo conteúdo de antes não gera choque. `installation/` é pasta protegida.
+Durante a cópia de arquivos, o atualizador **nunca sobrescreve** as pastas de dados e estado local: `contents/`, `logs/`, `backups/`, `temp/`, `autenticacoes/` e `installation/`.
 
-**Dados que saem (req-199 / BATCH-207).** A sincronização do banco também retira o que o dono deixou de entregar:
-- cada entrega grava, por dono (`core` ou o id do projeto), a chave natural de cada registro entregue, em `installation/manifests/recursos-<dono>.json`;
-- na entrega seguinte, o que saiu da lista do mesmo dono sai do banco: `status='D'` quando a tabela tem status, senão o registro é apagado;
-- registro editado online (`user_modified=1`) não sai: vira choque de registro (`db:<tabela>?<chave>`), e "sobrescrever" aceita a retirada;
-- valem só as tabelas de chave natural (páginas, layouts, componentes, variáveis, templates…). O core só retira registros sem `project`, e o projeto só os dele. O que foi criado no painel nunca entrou numa lista, então nunca sai;
-- o que a retirada marcou volta sozinho: o manifesto guarda, em `retirados`, cada chave marcada e o `status` que o registro tinha. Quando o mesmo dono volta a entregar a chave, o registro retorna a esse `status`. Só volta o que a própria rotina retirou; registro desativado por outra via nunca entra na lista;
-- a primeira entrega de um dono numa tabela só grava a lista. `--dry-run` só simula; `--no-resource-removal` (no `atualizacoes-banco-de-dados.php`) desliga. A lista imperativa `deletar` do `schema-metadata.json` continua para casos pontuais.
+Na linha de comando, você pode controlar o comportamento da atualização com as seguintes flags:
 
-**Descida de arquivos (req-200).** `/_api/project/files` compara disco e manifestos e permite baixar divergências. `c2f project:recover-files` usa o mesmo motor de três decisões quando o arquivo do projeto também mudou no repositório local; uma cópia baixada serve como versão nova e as decisões são registradas em `temp/recover-files/.../relatorio.json`. Arquivos do core e plugins ficam disponíveis para análise, sem serem aplicados ao projeto local.
+- `--dry-run`: simula todo o processo sem alterar arquivos nem banco.
+- `--backup`: copia a instalação inteira para `backups/atualizacoes/full/<data>/` (exceto as pastas protegidas) antes de mexer em qualquer arquivo.
+- `--only-files` e `--only-db`: executam apenas uma das partes (são mutuamente exclusivas).
+- `--confirmar-retirada`: remove, sem pedir decisão, o que o core deixou de entregar (arquivos e registros). Sem ela, tudo fica e vira choque pendente (veja abaixo).
 
-**Snapshot, verificação e rollback (req-198).** Antes de aplicar, a atualização guarda em `backups/atualizacoes/snapshots/exec-<id>/`:
-- só os arquivos que vão ser sobrescritos ou removidos, a lista dos novos e os manifestos;
-- o dump do banco (`banco.sql.gz`, pelo `mysqldump`), antes da etapa de banco.
-
-Depois, verifica se há erro fatal novo no `logs/php-error.log` e se a raiz do site responde abaixo de 500:
-- a requisição vai para `https://<domínio>/`, pelo DNS normal e, se não conectar, por `127.0.0.1`;
-- `--health-url=<url>` e `--health-ip=<ip>` (ou `ATUALIZACOES_SAUDE_URL` e `ATUALIZACOES_SAUDE_IP` no `.env`) apontam outro endereço, por exemplo um nginx numa porta interna;
-- sem conexão em nenhuma tentativa, o HTTP fica como aviso e não reprova (o servidor pode escutar só no IP público);
-- espera 3 s antes da requisição, porque o OPcache do PHP-FPM ainda serve o código antigo por alguns segundos.
- Se a verificação falhar, os arquivos voltam sozinhos (código de saída 6). O banco só volta com decisão do operador: `--rollback=exec-<id> --com-banco`. `--rollback=exec-<id>` sozinho volta só os arquivos; `--no-health` e `--no-rollback` desligam a verificação ou a volta automática. Ficam os 5 snapshots mais recentes. O deploy de projeto por API faz o mesmo (snapshots `api-…`), e o rollback também pode ser disparado da máquina de desenvolvimento com [`c2f update:rollback`](../reference/cli/update.md) ou por `POST /_api/project/rollback` (BATCH-204). A atualização completa também pode ser disparada pela API, em segundo plano, com as mesmas opções e acompanhamento por `run-status` ([API do sistema](../reference/api/system.md), req-201).
+Na etapa de banco, o atualizador segue as regras de `schema-metadata.json`, incluindo a preservação de campos editados no painel. Veja mais em [recursos](resources.md).
 
 > [!WARNING]
-> Executar só a etapa de arquivos pode deixar recursos SQL na versão antiga. Para mudanças de páginas ou layouts, conclua também atualização de banco e reconstrução do CSS derivado.
+> Executar apenas a etapa de arquivos (`--only-files`) pode deixar recursos SQL na versão antiga. Sempre que a atualização alterar páginas, layouts ou componentes, conclua também a atualização do banco e a reconstrução do CSS derivado.
+
+## Trava de deploy
+
+Para impedir que duas atualizações rodem ao mesmo tempo e corrompam a instalação, toda atualização — exceto `--dry-run` — adquire uma trava compartilhada em `temp/deploy.lock` (a mesma usada no deploy de projeto por API).
+
+- Se já houver outro deploy em andamento, o CLI recusa a execução com **código de saída 8**, e o fluxo web recusa o `start` com status `locked`, informando quem detém a trava.
+- Se a trava estiver vencida (por exemplo, um processo anterior que morreu inesperadamente), a nova execução assume a trava e registra um aviso no log.
+- No CLI, o processo de bootstrap adquire a trava e passa o token ao processo filho via `--lock-token`. No web, `start` adquire a trava e `finalize` ou `cancel` a liberam.
+
+## Migrações com dois donos
+
+A pasta `db/migrations` convive com dois donos independentes — **core** e **projeto** —, cada um rastreado pelo seu próprio manifesto (`db/.c2f-migrations-core.json` e `db/.c2f-migrations-projeto.json`).
+
+Antes de mover o *staging*, o `atualizacoes-migracoes.php` remove de `db/migrations` apenas as migrações do core que o novo artefato deixou de entregar. A atualização do core nunca apaga migrações do projeto e registra no log eventuais choques de versão ou nome de classe. Ao terminar a etapa de banco, tanto no CLI quanto no web, a pasta `db/` permanece preservada no lugar com as migrações dos dois donos e seus manifestos.
+
+## Camadas e choques de arquivos
+
+Para saber o que pode ser atualizado com segurança e o que foi personalizado, cada entrega registra caminho e SHA-256 dos arquivos entregues em `installation/manifests/<camada>.json`. A precedência entre camadas é sempre:
+
+`projeto` > `plugin:<id>` > `core`
+
+Antes de aplicar os arquivos do *staging*, a atualização do core toma três cuidados:
+
+- **Arquivo sobreposto por projeto ou plugin:** não sobrescreve. A versão nova do core vai para `backups/overrides/<versão>/` e gera um choque do tipo `sobreposto`.
+- **Arquivo editado direto no servidor:** se o conteúdo no disco não bate com o que nenhuma camada entregou, ele é preservado e vira um choque `editado`.
+- **Arquivo que o core deixou de entregar:** por padrão, nada sai sozinho. O arquivo intacto fica no disco e vira um choque `retirado`; o editado localmente fica e vira um choque `retirado-editado`. Só `--confirmar-retirada`, pedido explícito do operador, remove direto os arquivos intactos.
+
+Na primeira entrega (quando ainda não existe manifesto), o sistema se comporta como no fluxo tradicional e grava a linha de base.
+
+Os choques são gravados em `installation/choques/` e, após a etapa de banco, refletidos na tabela `atualizacoes_choques` (um choque ainda pendente não é duplicado nas atualizações seguintes). Você pode inspecionar a lista, ver o diff e decidir por arquivo — **sobrescrever**, **manter** ou **mesclar** — pela aba **"Choques das entregas"** em `admin-atualizacoes`, pela API ou pela CLI (`c2f update:conflicts` e `c2f update:resolve`). Num choque de retirada, **sobrescrever** aceita a retirada e **manter** deixa o arquivo. Escolher **manter** vira regra para as entregas futuras daquele arquivo, e uma camada que entrega exatamente o mesmo conteúdo anterior não gera novo choque.
+
+## Retirada controlada de dados no banco
+
+Assim como acontece com arquivos, a sincronização do banco sabe identificar quando um recurso deixou de ser entregue pelo seu dono:
+
+- Cada entrega grava, por dono (`core` ou ID do projeto), as chaves naturais entregues em `installation/manifests/recursos-<dono>.json`.
+- **Manter por padrão:** na entrega seguinte, registros que saíram da lista do mesmo dono **não são retirados automaticamente**. Cada um vira um choque de registro `retirado` (`db:<tabela>?<chave>`), pendente até o operador decidir: **sobrescrever** aceita a retirada e **manter** deixa o registro.
+- **Proteção a edições online:** um registro com `user_modified=1` sempre vira um choque `retirado-editado`, mesmo com a retirada confirmada.
+- **Confirmação explícita:** com `--confirmar-retirada`, os registros não editados saem direto: recebem `status='D'` em tabelas com coluna de status, ou são apagados quando não há status.
+- **Escopo estrito:** a regra vale apenas para tabelas de chave natural (páginas, layouts, componentes, variáveis, templates…). O core só trata registros sem `project`, e o projeto só trata os seus. Registros criados manualmente no painel nunca entraram em um manifesto e, portanto, nunca são tocados por essa rotina.
+- **Restauração automática:** o manifesto guarda em `retirados` cada chave marcada e o `status` anterior. Se o mesmo dono voltar a entregar aquela chave no futuro, o registro volta ao `status` original. Apenas itens retirados pela própria rotina entram nessa lista — registros desativados manualmente não são reativados.
+- **Controles:** a primeira entrega de um dono em uma tabela apenas grava a linha de base. `--dry-run` simula sem alterar o banco; `--no-resource-removal` (em `atualizacoes-banco-de-dados.php`) desliga a rotina. A lista imperativa `deletar` do `schema-metadata.json` continua disponível para remoções pontuais.
+
+## Descida de arquivos do servidor
+
+Quando arquivos mudaram no servidor e você precisa trazê-los de volta para o repositório local, o endpoint `/_api/project/files` compara o disco com os manifestos e permite baixar divergências.
+
+O comando `c2f project:recover-files` usa o mesmo motor de três decisões quando o arquivo do projeto também foi alterado localmente: a cópia baixada entra como versão nova e as decisões ficam registradas em `temp/recover-files/.../relatorio.json`. Arquivos pertencentes ao core e a plugins ficam disponíveis apenas para análise, sem serem aplicados automaticamente ao projeto local.
+
+## Snapshot, verificação de saúde e rollback
+
+Antes de modificar o ambiente, o atualizador cria um snapshot incremental em `backups/atualizacoes/snapshots/exec-<id>/` contendo:
+
+- apenas os arquivos que serão sobrescritos ou removidos, a lista dos arquivos novos e os manifestos;
+- um dump completo do banco (`banco.sql.gz`, gerado via `mysqldump`) feito antes da etapa de banco.
+
+### Verificação automática pós-atualização
+
+Ao concluir a aplicação, o sistema verifica se surgiu algum erro fatal novo em `logs/php-error.log` e testa se a raiz do site responde com código HTTP abaixo de `500`:
+
+- Aguarda **3 segundos** antes de testar, dando tempo para o OPcache do PHP-FPM renovar o código em memória.
+- Faz a requisição para `https://<domínio>/` usando o DNS normal e, se não conseguir conectar, tenta novamente via `127.0.0.1`.
+- Você pode apontar outro endereço de verificação com `--health-url=<url>` e `--health-ip=<ip>` (ou pelas variáveis `ATUALIZACOES_SAUDE_URL` e `ATUALIZACOES_SAUDE_IP` no `.env`), útil quando há um Nginx em porta interna.
+- Se nenhuma tentativa conseguir estabelecer conexão, o teste HTTP gera apenas um aviso e não reprova a atualização (já que o servidor pode escutar somente no IP público).
+
+### Volta automática e rollback manual
+
+Se a verificação detectar falha, **os arquivos são restaurados automaticamente** e o processo encerra com **código de saída 6**. O banco de dados nunca volta sozinho — restaurar o banco exige decisão explícita do operador.
+
+Os dois comandos abaixo restauram um snapshot específico. Use o primeiro quando só os arquivos precisam voltar; use o segundo apenas quando você decidiu também devolver o banco ao dump feito antes da atualização:
+
+```bash
+# Restaura apenas os arquivos do snapshot informado
+php gestor/controladores/atualizacoes/atualizacoes-sistema.php --rollback=exec-<id>
+
+# Restaura arquivos e também o dump do banco (decisão explícita do operador)
+php gestor/controladores/atualizacoes/atualizacoes-sistema.php --rollback=exec-<id> --com-banco
+```
+
+Você também pode usar `--no-health` para pular a verificação ou `--no-rollback` para desativar a volta automática de arquivos. O sistema mantém os **5 snapshots mais recentes**.
+
+O deploy de projeto via API segue o mesmo mecanismo de snapshot (com prefixo `api-…`). Além da execução local no servidor, o rollback pode ser disparado da máquina de desenvolvimento com [`c2f update:rollback`](../reference/cli/update.md) ou via `POST /_api/project/rollback`. A atualização completa também pode ser iniciada em segundo plano pela API com as mesmas opções e acompanhada via `run-status` — consulte a [API do sistema](../reference/api/system.md).

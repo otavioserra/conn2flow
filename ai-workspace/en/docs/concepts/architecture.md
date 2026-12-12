@@ -1,6 +1,6 @@
 ---
 title: "Conn2Flow architecture"
-description: "How the router, modules, resources, and database assemble a page."
+description: "How the router, modules, resources and database connect to build every page."
 section: concepts
 order: 10
 sources:
@@ -12,21 +12,52 @@ verified_at: ad58064f
 
 # Conn2Flow architecture
 
-The Gestor is the PHP entry point. `config.php` prepares paths, languages, and configuration; `gestor.php` interprets the route, checks access, retrieves the page, and assembles the response. The [request lifecycle](request-lifecycle.md) explains the order and the branches for the API and static files.
+When someone opens a URL on a Conn2Flow site, the server does not look for a loose `.html` file on disk. Instead, a central PHP application, called the **Gestor**, receives the request, works out which page matches that address in the active language, checks whether the visitor may see it, runs the logic of the associated module and builds the final HTML from the database.
 
-## Modules and resources
+This architecture draws a clear line between **where you author** (versioned files in the repository) and **where the site serves from** (records in the SQL database). The result is a predictable flow for both public pages and admin screens.
 
-Each module lives in `gestor/modulos/<id>/` and may contain a PHP controller, JSON metadata, JavaScript, widgets, and `resources/<language>/`. Global resources live in `gestor/resources/<language>/`. The compiler turns authored files into `*Data.json`; the updater writes records to SQL. During normal execution, pages, layouts, components, and variables are read from the database. See [resources](resources.md) and [hooks](hooks.md).
+## The entry point
 
-Administrative modules commonly use `interface_iniciar()` and `interface_finalizar()` for CRUD, permissions, and screen assembly. Other modules can use their own controllers and routes. Pages are selected by the active language and matching path.
+The Gestor splits its work into two moments as soon as a request arrives:
 
-## Responsibilities
+- **`gestor/config.php`** sets the stage: it loads settings, system paths and language definitions.
+- **`gestor/gestor.php`** takes over: it interprets the route, checks permissions, looks the page up in the database and builds the response.
 
-- `gestor/gestor.php`: routing and response assembly;
-- `gestor/bibliotecas/`: shared functions such as `gestor.php`, `interface.php`, `banco.php`, and `widgets.php`;
-- `gestor/modulos/`: module behavior and resources;
-- `gestor/controladores/`: API, static files, and updates;
-- `cli/`: authoring, compilation, and deployment commands.
+To follow that order step by step, including the detours for API routes and static files, see the [request lifecycle](request-lifecycle.md).
+
+## Modules and resources: from authoring to the database
+
+In Conn2Flow, each feature lives in a **module** inside `gestor/modulos/<id>/`. A module can bring together:
+
+- a PHP controller (the feature's logic);
+- a JSON metadata file;
+- JavaScript files;
+- widgets;
+- its own resources under `resources/<language>/`.
+
+Resources that apply to the whole system, such as shared layouts and global pages, live in `gestor/resources/<language>/`.
+
+Going from editing a file to seeing it live takes two steps:
+1. The **compiler** reads the authoring files and generates the `*Data.json` files.
+2. The **updater** writes those records into the SQL database.
+
+At normal runtime, pages, layouts, components and variables are read straight from the database. Keep in mind that a page is only found if it exists in the **active language** and with the **matching path**. To go deeper into this flow and how to extend it, see [resources](resources.md) and [hooks](hooks.md).
 
 > [!IMPORTANT]
-> Editing an HTML file under `resources/` alone does not change the published page: the pipeline must update database records and rebuild derived CSS.
+> Editing only an HTML file under `resources/` does not change the published page: the pipeline has to update the database records and rebuild the derived CSS.
+
+### Admin screens and free-form routes
+
+Admin modules usually rely on the `interface_iniciar()` and `interface_finalizar()` functions, which take care of CRUD, permission checks and the standard screen layout. That pattern is not mandatory, though: custom controllers and routes remain fully possible when a feature needs its own behavior.
+
+## Where each part lives
+
+To find your way around the repository quickly, each directory has a well-defined responsibility:
+
+| Directory / File | Role in the architecture |
+| --- | --- |
+| `gestor/gestor.php` | Request routing and final assembly of the response. |
+| `gestor/bibliotecas/` | Functions shared across the system, such as `gestor.php`, `interface.php`, `banco.php` and `widgets.php`. |
+| `gestor/modulos/` | Behavior, logic and resources specific to each module. |
+| `gestor/controladores/` | Dedicated flows for the API, static file delivery and update routines. |
+| `cli/` | Authoring, compilation and deployment commands run from the terminal. |
