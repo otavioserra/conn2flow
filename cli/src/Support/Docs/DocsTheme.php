@@ -58,4 +58,121 @@ final class DocsTheme
     public const CODE_PATH = 'not-prose mb-6 flex flex-wrap items-center gap-2 text-sm';
     public const CODE_PATH_LABEL = 'text-xs uppercase tracking-wider text-gray-500';
     public const SOURCE_LINK = 'break-all font-mono text-xs text-gray-400 hover:text-[rgb(29,170,198)] transition-colors';
+
+    // ===================================================================== seletor de perfil do leitor
+
+    /**
+     * Perfis do leitor, na ordem do seletor. O `index.md` de cada idioma liga cada perfil a um título
+     * `###` da página pelo frontmatter (`profile_business: <âncora>` etc.).
+     */
+    public const PROFILE_KEYS = ['business', 'agencies', 'developers'];
+
+    /** Chave do `localStorage` com o perfil escolhido. */
+    public const PROFILE_STORAGE_KEY = 'c2f-docs-profile';
+
+    public const PROFILE_BOX = 'not-prose my-8 rounded-2xl border border-[rgb(29,170,198)]/30 bg-[rgb(29,170,198)]/5 p-5';
+    public const PROFILE_BAR = 'not-prose mb-8 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm';
+    public const PROFILE_TITLE = 'text-base font-bold text-white';
+    public const PROFILE_HINT = 'mt-1 mb-4 text-sm text-gray-400';
+    public const PROFILE_LABEL = 'text-xs font-bold uppercase tracking-wider text-gray-500';
+    public const PROFILE_BUTTON = 'rounded-full border border-white/15 bg-white/5 px-3 py-1 text-sm text-gray-300 hover:border-[rgb(29,170,198)]/60 hover:text-white transition aria-pressed:border-[rgb(29,170,198)] aria-pressed:bg-[rgb(29,170,198)]/20 aria-pressed:text-white';
+    public const PROFILE_BUTTON_SMALL = 'rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-xs text-gray-300 hover:border-[rgb(29,170,198)]/60 hover:text-white transition aria-pressed:border-[rgb(29,170,198)] aria-pressed:bg-[rgb(29,170,198)]/20 aria-pressed:text-white';
+    public const PROFILE_PANEL = 'mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1';
+    public const PROFILE_LINK = 'text-[rgb(29,170,198)] underline decoration-[rgb(29,170,198)]/40 underline-offset-4 hover:decoration-[rgb(29,170,198)]';
+    /** Moldura que o script põe em volta de cada trilha da página inicial; a escolhida ganha destaque. */
+    public const PROFILE_GROUP = 'my-2 -mx-4 rounded-xl border border-transparent px-4 py-1 transition-colors data-[active=true]:border-[rgb(29,170,198)]/40 data-[active=true]:bg-[rgb(29,170,198)]/5';
+
+    /** Textos padrão do seletor; `labels.<idioma>.profiles` na configuração das docs sobrepõe. */
+    public const PROFILE_TEXTS = [
+        'pt-br' => [
+            'title' => 'Qual é o seu perfil?',
+            'hint' => 'Escolha uma trilha e esta página passa a mostrá-la primeiro, em destaque. Nenhuma página fica escondida: todas continuam abertas para qualquer perfil.',
+            'bar' => 'Seu perfil',
+            'recommended' => 'Recomendado para você',
+            'empty' => 'Escolha um perfil para ver atalhos recomendados.',
+        ],
+        'en' => [
+            'title' => 'What is your profile?',
+            'hint' => 'Pick a track and this page shows it first, highlighted. Nothing is hidden: every page stays open to every profile.',
+            'bar' => 'Your profile',
+            'recommended' => 'Recommended for you',
+            'empty' => 'Pick a profile to see recommended shortcuts.',
+        ],
+    ];
+
+    /**
+     * Seletor de perfil do leitor (HTML + script). Sai com `hidden`: sem JavaScript a página fica como
+     * o Markdown a escreveu, completa e legível. Com JavaScript o script mostra o seletor, lembra a
+     * escolha no `localStorage` e:
+     *   - na página inicial (`$home`), põe a trilha escolhida primeiro e a destaca;
+     *   - nas demais páginas, mostra os atalhos recomendados do perfil escolhido.
+     *
+     * @param list<array{key: string, label: string, anchor: string, links: list<array{href: string, text: string}>}> $profiles
+     *        `label` em texto puro; `href` e `text` dos atalhos já em HTML (vêm do Markdown renderizado).
+     * @param array<string, string> $texts
+     */
+    public static function profileSelector(array $profiles, array $texts, bool $home): string
+    {
+        if (count($profiles) < 2) {
+            return '';
+        }
+        $e = static fn (string $s): string => str_replace(['@[[', ']]@'], ['&#64;[[', ']]&#64;'], htmlspecialchars($s, ENT_QUOTES, 'UTF-8'));
+        $buttons = '';
+        foreach ($profiles as $p) {
+            $buttons .= '<button type="button" class="' . ($home ? self::PROFILE_BUTTON : self::PROFILE_BUTTON_SMALL) . '" data-docs-profile="' . $e($p['key']) . '"'
+                . ($home ? ' data-docs-profile-anchor="' . $e($p['anchor']) . '"' : '') . ' aria-pressed="false">' . $e($p['label']) . '</button>';
+        }
+
+        if ($home) {
+            $html = '<section class="' . self::PROFILE_BOX . '" data-docs-profiles hidden>'
+                . '<p class="' . self::PROFILE_TITLE . '">' . $e($texts['title'] ?? '') . '</p>'
+                . '<p class="' . self::PROFILE_HINT . '">' . $e($texts['hint'] ?? '') . '</p>'
+                . '<div class="flex flex-wrap gap-2" role="group" aria-label="' . $e($texts['title'] ?? '') . '">' . $buttons . '</div>'
+                . '</section>';
+        } else {
+            $panels = '';
+            foreach ($profiles as $p) {
+                if ($p['links'] === []) {
+                    continue;
+                }
+                $items = '';
+                foreach ($p['links'] as $l) {
+                    $items .= '<a href="' . $l['href'] . '" class="' . self::PROFILE_LINK . '">' . $l['text'] . '</a>';
+                }
+                $panels .= '<div class="' . self::PROFILE_PANEL . '" data-docs-profile-panel="' . $e($p['key']) . '" hidden>'
+                    . '<span class="' . self::PROFILE_LABEL . '">' . $e($texts['recommended'] ?? '') . '</span>' . $items . '</div>';
+            }
+            $html = '<section class="' . self::PROFILE_BAR . '" data-docs-profiles hidden>'
+                . '<div class="flex flex-wrap items-center gap-2" role="group" aria-label="' . $e($texts['bar'] ?? '') . '">'
+                . '<span class="' . self::PROFILE_LABEL . '">' . $e($texts['bar'] ?? '') . '</span>' . $buttons . '</div>'
+                . '<p class="mt-2 text-xs text-gray-500" data-docs-profile-empty>' . $e($texts['empty'] ?? '') . '</p>'
+                . $panels . '</section>';
+        }
+
+        return $html . self::profileScript();
+    }
+
+    /** Comportamento do seletor. Idempotente: com dois seletores na página, roda uma vez só. */
+    public static function profileScript(): string
+    {
+        return '<script>(function(){if(window.c2fDocsProfiles)return;window.c2fDocsProfiles=1;'
+            // Barras sem escape: o compilador de CSS precisa ler as classes da moldura como estão.
+            . 'var K=' . json_encode(self::PROFILE_STORAGE_KEY) . ',G=' . json_encode(self::PROFILE_GROUP, JSON_UNESCAPED_SLASHES) . ';'
+            . 'function go(){var roots=document.querySelectorAll("[data-docs-profiles]");if(!roots.length)return;'
+            . 'var saved=null;try{saved=localStorage.getItem(K);}catch(e){}'
+            . 'var groups={},order=[],end=null;'
+            . 'document.querySelectorAll("[data-docs-profile-anchor]").forEach(function(b){var k=b.getAttribute("data-docs-profile"),h=document.getElementById(b.getAttribute("data-docs-profile-anchor"));'
+            . 'if(!h||groups[k]||!h.parentNode)return;var w=document.createElement("div");w.className=G;h.parentNode.insertBefore(w,h);var n=h;'
+            . 'do{var nx=n.nextSibling;w.appendChild(n);n=nx;}while(n&&!(n.nodeType===1&&/^H[1-3]$/.test(n.tagName)));groups[k]=w;order.push(k);});'
+            . 'if(order.length){var last=groups[order[order.length-1]];end=document.createComment("docs-profiles");last.parentNode.insertBefore(end,last.nextSibling);}'
+            . 'function apply(k){document.querySelectorAll("[data-docs-profile]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-docs-profile")===k?"true":"false");});'
+            . 'document.querySelectorAll("[data-docs-profile-panel]").forEach(function(p){p.hidden=p.getAttribute("data-docs-profile-panel")!==k;});'
+            . 'document.querySelectorAll("[data-docs-profile-empty]").forEach(function(p){p.hidden=!!k;});'
+            . 'if(end){var seq=order.slice();if(k&&groups[k]){seq.splice(seq.indexOf(k),1);seq.unshift(k);}'
+            . 'seq.forEach(function(x){groups[x].setAttribute("data-active",x===k?"true":"false");end.parentNode.insertBefore(groups[x],end);});}}'
+            . 'document.querySelectorAll("[data-docs-profile]").forEach(function(b){b.addEventListener("click",function(){var k=b.getAttribute("data-docs-profile");try{localStorage.setItem(K,k);}catch(e){}apply(k);});});'
+            . 'roots.forEach(function(r){r.hidden=false;});'
+            . 'apply(saved&&document.querySelector("[data-docs-profile=\""+saved.replace(/[^a-z-]/g,"")+"\"]")?saved:null);}'
+            . 'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go,{once:true});else go();})();</script>';
+    }
 }

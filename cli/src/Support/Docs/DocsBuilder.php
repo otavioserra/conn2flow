@@ -39,6 +39,13 @@ final class DocsBuilder
     private array $warnings = [];
 
     /**
+     * Perfis do leitor do idioma em construção (seletor de perfil, DocsTheme::profileSelector()).
+     *
+     * @var list<array{key: string, label: string, anchor: string, links: list<array{href: string, text: string}>}>
+     */
+    private array $profiles = [];
+
+    /**
      * @param array<string, mixed> $config configuração das docs (chave `docs` do módulo `documentation` ou `docs.config.json`)
      */
     /**
@@ -166,6 +173,7 @@ final class DocsBuilder
             $docs = $this->collect($lang);
             $nav = $this->navigation($docs, $lang);
             $resDir = $this->gestorPath . '/resources/' . $lang;
+            $this->profiles = $this->profilesFor($lang, $docs);
 
             $articleTpl = $this->readTemplate($lang, (string)$this->config['article_template']);
             $menuTpl = $this->readTemplate($lang, (string)($this->config['menu']['template'] ?? ''));
@@ -283,6 +291,8 @@ final class DocsBuilder
             // ===== menus.json + menus/<menu>/<menu>.html
             $menuId = (string)$this->config['menu']['id'];
             $tree = $this->menuTree($lang, $docs, $pages);
+            // Seção da memória MDD desligada: o grupo dela no menu atual fica onde está (DEC-136).
+            $tree = array_merge($tree, $this->preservedSddMenuItems($resDir . '/menus.json', $menuId));
             [$json] = $this->merge($resDir . '/menus.json', 'id', [[
                 'id_usuarios' => 1,
                 'name' => (string)($this->labels($lang)['menu_name'] ?? $menuId),
@@ -341,7 +351,7 @@ final class DocsBuilder
             $docs[$rel] = ['meta' => $fm['meta'], 'body' => $fm['body']];
         }
 
-        if ($lang === 'pt-br' && ($this->config['sdd']['enabled'] ?? false) === true) {
+        if ($lang === 'pt-br' && $this->sddEnabled()) {
             $source = (new SddSource())->collect($this->tree->rootPath());
             $docs += $source['docs'];
             array_push($this->warnings, ...$source['warnings']);
@@ -442,16 +452,150 @@ final class DocsBuilder
             $sectionLabel .= ' / ' . $labels['subsections'][$parts[1]];
         }
 
+        // Seletor de perfil do leitor: na página inicial reordena as trilhas; nas demais, atalhos.
+        // A memória MDD fica de fora: é material de engenharia, não trilha de leitura.
+        $perfil = str_starts_with($rel, 'sdd/') ? '' : DocsTheme::profileSelector(
+            $this->profiles,
+            ((array)($labels['profiles'] ?? [])) + (DocsTheme::PROFILE_TEXTS[$lang] ?? DocsTheme::PROFILE_TEXTS['en']),
+            $rel === 'index.md'
+        );
+
         return [
             'titulo' => self::text((string)$doc['meta']['title']),
             'descricao' => self::text((string)($doc['meta']['description'] ?? '')),
             'secao' => self::text($sectionLabel),
-            'conteudo' => $this->codePathHtml($rel, $doc['meta'], $labels) . $rendered['html'],
+            'conteudo' => ($rel === 'index.md' ? '' : $perfil) . $this->codePathHtml($rel, $doc['meta'], $labels)
+                . ($rel === 'index.md' ? $this->withHomeSelector($rendered['html'], $perfil) : $rendered['html']),
             'sumario' => $this->tocHtml($rendered['toc'], $labels),
             'navegacao' => $this->navHtml($lang, $prev, $next, $docs, $labels),
             'verificacao' => $this->verificationHtml($lang, $rel, $doc['meta'], $labels),
             'markdown' => MarkdownRenderer::protectGestorMarkers(htmlspecialchars('# ' . $doc['meta']['title'] . "\n" . $body, ENT_QUOTES, 'UTF-8')),
         ];
+    }
+
+    // ========================================================================= perfil do leitor
+
+    /**
+     * Perfis do leitor de um idioma, lidos do `index.md`: o frontmatter liga cada perfil a um título
+     * `###` (`profile_business: negocios-e-operacao`); o rótulo é o texto desse título e os atalhos
+     * recomendados são os links da trilha (até 5). Menos de dois perfis válidos desliga o seletor.
+     *
+     * @param array<string, array{meta: array<string, mixed>, body: string}> $docs
+     * @return list<array{key: string, label: string, anchor: string, links: list<array{href: string, text: string}>}>
+     */
+    private function profilesFor(string $lang, array $docs): array
+    {
+        if (!isset($docs['index.md'])) {
+            return [];
+        }
+        $meta = $docs['index.md']['meta'];
+        $wanted = [];
+        foreach (DocsTheme::PROFILE_KEYS as $key) {
+            $anchor = trim((string)($meta['profile_' . $key] ?? ''));
+            if ($anchor !== '') {
+                $wanted[$key] = $anchor;
+            }
+        }
+        if ($wanted === []) {
+            return [];
+        }
+
+        // Renderização só para ler títulos e links; os links quebrados já são apontados pela página inicial.
+        $errors = $this->errors;
+        $body = preg_replace('/\A\s*#\s+[^\n]*\n/', '', $docs['index.md']['body'], 1) ?? $docs['index.md']['body'];
+        $renderer = new MarkdownRenderer([], function (string $href) use ($lang, $docs): ?string {
+            return $this->resolveLink($lang, 'index.md', $href, $docs);
+        });
+        $rendered = $renderer->render($body);
+        $this->errors = $errors;
+
+        $titles = [];
+        foreach ($rendered['toc'] as $item) {
+            if ($item['level'] === 3) {
+                $titles[$item['id']] = $item['text'];
+            }
+        }
+        $profiles = [];
+        foreach ($wanted as $key => $anchor) {
+            if (!isset($titles[$anchor])) {
+                $this->warnings[] = "{$lang}:index.md: profile_{$key} aponta para '#{$anchor}', que não é um título ### da página.";
+                continue;
+            }
+            $links = [];
+            if (preg_match('~<h3[^>]*\bid="' . preg_quote($anchor, '~') . '"[^>]*>.*?</h3>(.*?)(?=<h[1-3][\s>]|\z)~s', $rendered['html'], $m)
+                && preg_match_all('~<a\s[^>]*href="([^"]*)"[^>]*>(.*?)</a>~s', $m[1], $found, PREG_SET_ORDER)) {
+                foreach (array_slice($found, 0, 5) as $a) {
+                    $links[] = ['href' => $a[1], 'text' => trim(strip_tags($a[2]))];
+                }
+            }
+            $profiles[] = ['key' => $key, 'label' => $titles[$anchor], 'anchor' => $anchor, 'links' => $links];
+        }
+        if (count($profiles) < 2) {
+            return [];
+        }
+
+        return $profiles;
+    }
+
+    /** Seletor da página inicial logo antes da primeira trilha (ou no topo, se ela não for achada). */
+    private function withHomeSelector(string $html, string $selector): string
+    {
+        if ($selector === '' || $this->profiles === []) {
+            return $html;
+        }
+        $first = strpos($html, 'id="' . $this->profiles[0]['anchor'] . '"');
+        $start = $first === false ? false : strrpos(substr($html, 0, $first), '<h3');
+        if ($start === false) {
+            return $selector . $html;
+        }
+
+        return substr($html, 0, $start) . $selector . substr($html, $start);
+    }
+
+    // ========================================================================= seção sdd (memória MDD)
+
+    /** A seção da memória MDD é publicada só com `sdd.enabled: true` na configuração das docs. */
+    private function sddEnabled(): bool
+    {
+        return ($this->config['sdd']['enabled'] ?? false) === true;
+    }
+
+    /** Ids gerados pela seção da memória MDD (`docs-sdd` e `docs-sdd-*`). */
+    private static function isSddId(string $id): bool
+    {
+        return $id === 'docs-sdd' || str_starts_with($id, 'docs-sdd-');
+    }
+
+    /**
+     * Com a seção desligada, o build deixa de gerar e de atualizar as páginas da memória MDD, mas não as
+     * retira (DEC-136: nada sai sem confirmação do operador). Os itens de topo do menu atual que
+     * pertencem à seção (o cabeçalho ou a página de entrada dela) seguem no fim da árvore, como antes.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function preservedSddMenuItems(string $menusJson, string $menuId): array
+    {
+        if ($this->sddEnabled() || !is_file($menusJson)) {
+            return [];
+        }
+        $dados = json_decode((string)file_get_contents($menusJson), true);
+        $headerId = 'item_' . substr(md5('h|sdd'), 0, 12);
+        foreach (is_array($dados) ? $dados : [] as $menu) {
+            if (!is_array($menu) || (string)($menu['id'] ?? '') !== $menuId) {
+                continue;
+            }
+            $itens = $menu['fields_schema']['menus']['visible_to_all'] ?? [];
+            $out = [];
+            foreach (is_array($itens) ? $itens : [] as $item) {
+                if (is_array($item) && (($item['id'] ?? '') === $headerId || self::isSddId((string)($item['page_id'] ?? '')))) {
+                    $out[] = $item;
+                }
+            }
+
+            return $out;
+        }
+
+        return [];
     }
 
     /**
@@ -916,7 +1060,11 @@ final class DocsBuilder
         foreach ($generated as $g) {
             $byId[(string)$g[$key]] = $g;
         }
-        $isManaged = static fn (string $id): bool => $managed !== null ? in_array($id, $managed, true) : ($id === 'docs' || str_starts_with($id, 'docs-'));
+        // Seção sdd desligada: as entradas `docs-sdd*` deixam de ser gerenciadas e ficam como estão (DEC-136).
+        $keepSdd = !$this->sddEnabled();
+        $isManaged = static fn (string $id): bool => $managed !== null
+            ? in_array($id, $managed, true)
+            : (($id === 'docs' || str_starts_with($id, 'docs-')) && !($keepSdd && self::isSddId($id)));
 
         $out = [];
         $removed = [];
