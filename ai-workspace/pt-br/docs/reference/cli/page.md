@@ -5,16 +5,16 @@ section: reference
 sources:
   - cli/src/Console/Application.php
   - cli/src/Commands/PageInspectCommand.php
-verified_at: b1a69317
+verified_at: 7dce22e9
 ---
 
 # CLI: Comandos page
 
-Sintaxe declarada na ajuda executável; confira o código antes de executar ações com efeitos externos.
+O comando `page:inspect` abre uma página num navegador sem interface (Playwright) e devolve o que aconteceu nela: status, erros de console, estilos calculados e, se pedido, uma captura de tela. Cada bloco abaixo reproduz a ajuda do próprio comando (`php cli/c2f.php <comando> --help`); o texto em volta explica quando usar e o que esperar.
 
 ## `page:inspect`
 
-Código: `cli/src/Commands/PageInspectCommand.php`.
+Use para conferir uma página depois de uma mudança sem abrir o navegador, ou para investigar um elemento que aparece com o estilo errado. Código: `cli/src/Commands/PageInspectCommand.php`.
 
 ```text
 Usage: c2f page:inspect <url_or_route> [options]
@@ -28,3 +28,5 @@ Options:
 
 Output: JSON with status, url, consoleErrors, elements, screenshotPath
 ```
+
+O comando precisa do Node.js e do Playwright instalados; sem o Node, termina com erro. Com `--project`, a rota é resolvida pela URL do projeto no `environment.json`. Para rotas que exigem login, gere antes os cookies com o [`auth:cookie`](auth.md): o arquivo padrão `temp/agent-cookies.txt` é usado automaticamente quando existe. A saída é um JSON; confira `consoleErrors` para ver erros de JavaScript.

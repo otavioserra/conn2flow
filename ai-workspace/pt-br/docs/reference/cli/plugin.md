@@ -9,16 +9,16 @@ sources:
   - cli/src/Commands/PluginReleaseCommand.php
   - cli/src/Commands/PluginResourcesCommand.php
   - cli/src/Commands/PluginSyncCommand.php
-verified_at: b1a69317
+verified_at: 7dce22e9
 ---
 
 # CLI: Comandos plugin
 
-Sintaxe declarada na ajuda executável; confira o código antes de executar ações com efeitos externos.
+Os comandos `plugin:*` trabalham sobre o plugin em desenvolvimento na pasta `dev-plugins/plugins/<private|public>/`: empacotam, compilam recursos, sincronizam com o ambiente de testes e registram commits e releases. O tipo (`private` ou `public`) escolhe qual dos dois plugins; o padrão é `private`. Cada bloco abaixo reproduz a ajuda do próprio comando (`php cli/c2f.php <comando> --help`); o texto em volta explica quando usar e o que esperar.
 
 ## `plugin:build`
 
-Código: `cli/src/Commands/PluginBuildCommand.php`.
+Gera o ZIP do plugin. Use antes de instalar o plugin num gestor de teste. Código: `cli/src/Commands/PluginBuildCommand.php`.
 
 ```text
 Usage: c2f plugin:build [private|public]
@@ -28,7 +28,7 @@ Defaults to 'private'.
 
 ## `plugin:commit`
 
-Código: `cli/src/Commands/PluginCommitCommand.php`.
+Roda o script de commit do próprio plugin. Use para registrar uma alteração no repositório do plugin. Código: `cli/src/Commands/PluginCommitCommand.php`.
 
 ```text
 Usage: c2f plugin:commit <message> [private|public]
@@ -36,9 +36,12 @@ Usage: c2f plugin:commit <message> [private|public]
 Defaults to 'private'.
 ```
 
+> [!WARNING]
+> No modelo distribuído em `dev-plugins/templates/environment/scripts/`, os scripts de commit e de release do plugin adicionam **todas** as alterações (`git add .`) e fazem `git push`. Confira `git status` no repositório do plugin antes.
+
 ## `plugin:release`
 
-Código: `cli/src/Commands/PluginReleaseCommand.php`.
+Roda o script de release do próprio plugin (versão, commit, tag e envio). Use no fechamento de uma versão do plugin. Código: `cli/src/Commands/PluginReleaseCommand.php`.
 
 ```text
 Usage: c2f plugin:release <type> <tagMsg> <commitMsg> [private|public]
@@ -52,7 +55,7 @@ Arguments:
 
 ## `plugin:resources`
 
-Código: `cli/src/Commands/PluginResourcesCommand.php`.
+Compila os recursos do plugin (os `*Data.json`). Use depois de editar layouts, páginas, componentes ou variáveis do plugin. Código: `cli/src/Commands/PluginResourcesCommand.php`.
 
 ```text
 Usage: c2f plugin:resources [private|public]
@@ -62,7 +65,7 @@ Defaults to 'private'.
 
 ## `plugin:sync`
 
-Código: `cli/src/Commands/PluginSyncCommand.php`.
+Sincroniza os arquivos do plugin com o ambiente de testes por checksum. Use para ver a alteração funcionando. Código: `cli/src/Commands/PluginSyncCommand.php`.
 
 ```text
 Usage: c2f plugin:sync [private|public]

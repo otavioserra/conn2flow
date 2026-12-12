@@ -5,16 +5,16 @@ section: reference
 sources:
   - cli/src/Console/Application.php
   - cli/src/Commands/ModuleCreateCommand.php
-verified_at: b1a69317
+verified_at: 7dce22e9
 ---
 
 # CLI: Comandos module
 
-Sintaxe declarada na ajuda executável; confira o código antes de executar ações com efeitos externos.
+O comando `module:create` cria o esqueleto de um módulo administrativo (CRUD) no padrão do Core, pronto para ser ajustado. Cada bloco abaixo reproduz a ajuda do próprio comando (`php cli/c2f.php <comando> --help`); o texto em volta explica quando usar e o que esperar.
 
 ## `module:create`
 
-Código: `cli/src/Commands/ModuleCreateCommand.php`.
+Use ao começar um módulo novo do painel, em vez de copiar outro módulo à mão. Código: `cli/src/Commands/ModuleCreateCommand.php`.
 
 ```text
 Usage: c2f module:create <module-id> [options]

@@ -6,16 +6,16 @@ sources:
   - cli/src/Console/Application.php
   - cli/src/Commands/EnvSetCommand.php
   - cli/src/Commands/EnvStatusCommand.php
-verified_at: b1a69317
+verified_at: 7dce22e9
 ---
 
 # CLI: Commands env
 
-Syntax from executable help; check the source before running commands with external effects.
+The `env:*` commands read and change the environment mode, stored in the `DEVELOPMENT_ENV` variable of `.env`. Without `--project`, they act on the `.env` at the Core root; with `--project=<id>`, on the `.env` of the project listed in `environment.json`. Each block below reproduces the command's own help.
 
 ## `env:set`
 
-Source: `cli/src/Commands/EnvSetCommand.php`.
+Writes `DEVELOPMENT_ENV=true` (development) or `false` (production) to `.env`. Use it to switch the mode of a local environment. Source: `cli/src/Commands/EnvSetCommand.php`.
 
 ```text
 Usage:
@@ -26,12 +26,16 @@ Usage:
   c2f env:toggle             Toggle current value
 ```
 
+Besides `development` and `production`, the argument accepts `dev`, `true`, `1` and `on` or `prod`, `false`, `0` and `off`. If the variable is not in the file, it is appended at the end. Without `.env`, the command fails. In development mode, cookies may be sent without the `Secure` flag over HTTP; never leave a public server in that mode.
+
 ## `env:status`
 
-Source: `cli/src/Commands/EnvStatusCommand.php`.
+Shows the current mode and the settings that most change system behavior. Use it to check an environment's state before testing. Source: `cli/src/Commands/EnvStatusCommand.php`.
 
 ```text
 Usage: c2f env:status [--project=ID]
 
 Shows the current DEVELOPMENT_ENV flag, project target, and related configuration.
 ```
+
+The output shows the mode (`DEVELOPMENT_ENV`), a table with `HTML_SANITIZE`, `HTML_SANITIZE_JS` and `COOKIE_SECURE`, the target project and access URL when there is an `environment.json`, and the paths of the `.env` and `environment.json` that were read. It changes nothing.

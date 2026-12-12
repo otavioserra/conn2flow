@@ -9,16 +9,16 @@ sources:
   - cli/src/Commands/PluginReleaseCommand.php
   - cli/src/Commands/PluginResourcesCommand.php
   - cli/src/Commands/PluginSyncCommand.php
-verified_at: b1a69317
+verified_at: 7dce22e9
 ---
 
 # CLI: Commands plugin
 
-Syntax from executable help; check the source before running commands with external effects.
+The `plugin:*` commands work on the plugin under development in `dev-plugins/plugins/<private|public>/`: they package it, compile resources, sync it with the test environment and record commits and releases. The type (`private` or `public`) picks which of the two plugins; the default is `private`. Each block below reproduces the command's own help (`php cli/c2f.php <command> --help`); the text around it explains when to use it and what to expect.
 
 ## `plugin:build`
 
-Source: `cli/src/Commands/PluginBuildCommand.php`.
+Builds the plugin ZIP. Use it before installing the plugin in a test gestor. Source: `cli/src/Commands/PluginBuildCommand.php`.
 
 ```text
 Usage: c2f plugin:build [private|public]
@@ -28,7 +28,7 @@ Defaults to 'private'.
 
 ## `plugin:commit`
 
-Source: `cli/src/Commands/PluginCommitCommand.php`.
+Runs the plugin's own commit script. Use it to record a change in the plugin repository. Source: `cli/src/Commands/PluginCommitCommand.php`.
 
 ```text
 Usage: c2f plugin:commit <message> [private|public]
@@ -36,9 +36,12 @@ Usage: c2f plugin:commit <message> [private|public]
 Defaults to 'private'.
 ```
 
+> [!WARNING]
+> In the template shipped in `dev-plugins/templates/environment/scripts/`, the plugin commit and release scripts stage **every** change (`git add .`) and run `git push`. Check `git status` in the plugin repository first.
+
 ## `plugin:release`
 
-Source: `cli/src/Commands/PluginReleaseCommand.php`.
+Runs the plugin's own release script (version, commit, tag and push). Use it to close a plugin version. Source: `cli/src/Commands/PluginReleaseCommand.php`.
 
 ```text
 Usage: c2f plugin:release <type> <tagMsg> <commitMsg> [private|public]
@@ -52,7 +55,7 @@ Arguments:
 
 ## `plugin:resources`
 
-Source: `cli/src/Commands/PluginResourcesCommand.php`.
+Compiles the plugin resources (the `*Data.json` files). Use it after editing the plugin's layouts, pages, components or variables. Source: `cli/src/Commands/PluginResourcesCommand.php`.
 
 ```text
 Usage: c2f plugin:resources [private|public]
@@ -62,7 +65,7 @@ Defaults to 'private'.
 
 ## `plugin:sync`
 
-Source: `cli/src/Commands/PluginSyncCommand.php`.
+Syncs the plugin files with the test environment by checksum. Use it to see the change working. Source: `cli/src/Commands/PluginSyncCommand.php`.
 
 ```text
 Usage: c2f plugin:sync [private|public]

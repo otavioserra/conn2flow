@@ -9,16 +9,16 @@ sources:
   - cli/src/Commands/ManagerReleaseCommand.php
   - cli/src/Commands/ManagerSyncFilesCommand.php
   - cli/src/Commands/ManagerUpdateAllCommand.php
-verified_at: b1a69317
+verified_at: 7dce22e9
 ---
 
 # CLI: Comandos manager
 
-Sintaxe declarada na ajuda executável; confira o código antes de executar ações com efeitos externos.
+Os comandos `manager:*` cuidam do próprio Core: empacotam o gestor, levam a árvore do repositório para um ambiente de testes e registram commits e releases. Cada bloco abaixo reproduz a ajuda do próprio comando (`php cli/c2f.php <comando> --help`); o texto em volta explica quando usar e o que esperar. Para levar um projeto (e não o Core) a um ambiente, use os [comandos project](project.md).
 
 ## `manager:build`
 
-Código: `cli/src/Commands/ManagerBuildCommand.php`.
+Gera o pacote do gestor (`gestor.zip` e `gestor.zip.sha256`) a partir da árvore local, no mesmo formato de uma release. Use quando precisa testar uma instalação com o código que ainda não foi publicado. Código: `cli/src/Commands/ManagerBuildCommand.php`.
 
 ```text
 Usage: c2f manager:build
@@ -26,9 +26,11 @@ Usage: c2f manager:build
 Runs ai-workspace/en/scripts/updates/build-local-manager.sh
 ```
 
+O script copia o `gestor/` para uma pasta temporária, gera os recursos, retira as pastas `resources/` e os arquivos de desenvolvimento (testes, `phpunit.xml`, logs) e grava o ZIP com o hash em `dev-environment/data/sites/localhost/conn2flow-github/`. A última etapa ajusta o dono dos arquivos dentro do contêiner `conn2flow-app`, por isso o script espera o ambiente Docker de desenvolvimento.
+
 ## `manager:commit`
 
-Código: `cli/src/Commands/ManagerCommitCommand.php`.
+Incrementa a versão *patch* do gestor e cria um commit com a mensagem informada. Código: `cli/src/Commands/ManagerCommitCommand.php`.
 
 ```text
 Usage: c2f manager:commit <commit-message>
@@ -36,9 +38,12 @@ Usage: c2f manager:commit <commit-message>
 Executes commit.sh with standard message conventions.
 ```
 
+> [!WARNING]
+> O `commit.sh` adiciona **todas** as alterações da árvore (`git add .`) e faz `git push` logo depois do commit. Confira `git status` antes: o que estiver modificado vai junto. Para commits seletivos, use o Git diretamente.
+
 ## `manager:release`
 
-Código: `cli/src/Commands/ManagerReleaseCommand.php`.
+Publica uma versão do gestor: incrementa a versão, gera os recursos, cria o commit e a tag `gestor-v<versão>` e envia os dois ao repositório remoto. Use no fechamento de uma versão, com a árvore limpa. Código: `cli/src/Commands/ManagerReleaseCommand.php`.
 
 ```text
 Usage: c2f manager:release <type> <tagMsg> <commitMsg> [mode]
@@ -50,9 +55,11 @@ Arguments:
   mode       automatic (default) or manual
 ```
 
+Antes de mexer em qualquer coisa, o `release.sh` recusa a execução se a árvore tiver alterações, se o `README.md`, o `README-PT-BR.md` e o `CHANGELOG.md` não citarem a próxima versão ou se a tag já existir. No modo `automatic`, o envio da tag dispara o workflow de release do GitHub, que monta o pacote. No modo `manual`, o próprio script monta o ZIP e cria a release com a GitHub CLI (`gh`), que precisa estar autenticada.
+
 ## `manager:sync-files`
 
-Código: `cli/src/Commands/ManagerSyncFilesCommand.php`.
+Copia os arquivos do Core para o ambiente de testes, comparando por checksum. É a etapa 3 do `manager:update-all`; rode sozinho só quando sabe que a mudança é apenas de arquivos. Código: `cli/src/Commands/ManagerSyncFilesCommand.php`.
 
 ```text
 Usage: c2f manager:sync-files [--target=ID] [--transport=auto|ssh|docker|api] [--skip-resources]
@@ -73,9 +80,11 @@ Runs ai-workspace/en/scripts/dev-environment/synchronize-manager.sh checksum
   --confirmar-remoto   Required for a target that is not local=true in environment.json.
 ```
 
+Sem transporte disponível o comando termina com erro e explica o que configurar. Pelo transporte `api`, o servidor instala uma release com `--only-files`: os arquivos da sua árvore local não são enviados.
+
 ## `manager:update-all`
 
-Código: `cli/src/Commands/ManagerUpdateAllCommand.php`.
+O pipeline completo do Core em um ambiente de desenvolvimento ou de testes. Use depois de alterar o Core, para ver a mudança funcionando no ambiente. Código: `cli/src/Commands/ManagerUpdateAllCommand.php`.
 
 ```text
 Usage: c2f manager:update-all [--target=ID] [--transport=auto|ssh|docker|api] [--build-only] [--skip-css]
@@ -100,6 +109,8 @@ explains what to configure; an explicit --target or --transport that cannot be u
 Files the target project overrides are preserved; the project itself is not published (project:deploy).
 req-269: --skip-css skips the Tailwind compilation (stage 2) and the derived CSS rebuild (stage 5). For backend, database or test changes only: a change to HTML or CSS needs the full pipeline.
 ```
+
+As etapas rodam nesta ordem: 1) minificação do JavaScript de autoria; 2) compilação dos recursos (`resources:sync`); 3) arquivos (`manager:sync-files`); 4) banco (`db:update`); 5) reconstrução do CSS derivado (`css:rebuild`); 6) publicação dos assets em `dist/` (`assets:publish`). Uma falha nas etapas 2, 3 ou 4 interrompe o pipeline; nas etapas 1, 5 e 6 o comando apenas avisa e segue, porque o site continua funcionando sem elas. Com `--build-only`, ou sem transporte configurado, o comando para depois da etapa 2. No transporte SSH, o pipeline confere as migrações (`db:check-migrations`), pega a trava de deploy do destino e liga o modo de manutenção durante as etapas, a menos que você passe `--no-maintenance`.
 
 ## Atualização local
 

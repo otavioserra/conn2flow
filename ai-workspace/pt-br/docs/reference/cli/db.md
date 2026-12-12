@@ -8,18 +8,18 @@ sources:
   - cli/src/Commands/DbCheckMigrationsCommand.php
   - cli/src/Commands/DbTestCommand.php
   - cli/src/Commands/DbUpdateCommand.php
-verified_at: b1a69317
+verified_at: 7dce22e9
 ---
 
 # CLI: Banco de dados
 
-A família `db:*` tem 3 comando(s) registrado(s) em Application.php.
+A família `db:*` tem 3 comandos registrados em Application.php: um confere as migrações antes de um deploy, outro roda a suíte de testes e o terceiro leva os esquemas e dados iniciais do Core ao banco de um ambiente.
 
 Execute php cli/c2f.php <comando> --help na raiz do Core para conferir a ajuda da versão instalada. O console usa contratos próprios; --help é interceptado antes de execute(). A sintaxe abaixo vem de cada comando.
 
 ## `db:check-migrations`
 
-Código: `cli/src/Commands/DbCheckMigrationsCommand.php`.
+Use antes de um deploy ou de um commit que acrescenta migração. Código: `cli/src/Commands/DbCheckMigrationsCommand.php`.
 
 ```text
 Usage: c2f db:check-migrations [projectID] [--dir=<migrations folder>]
@@ -27,11 +27,11 @@ Usage: c2f db:check-migrations [projectID] [--dir=<migrations folder>]
 Without a project, checks the core (and its plugins). With a project from environment.json, also checks its migrations and plugins. --dir adds another folder. Exit code 1 when a duplicate is found.
 ```
 
-Acusa versão ou classe de migração duplicada entre o core, os plugins e o projeto (req-197). No servidor todas vão para a mesma `db/migrations`, e o Phinx recusa todas as execuções quando duas colidem. Mesmo arquivo em duas origens (a cópia do core no espelho do projeto) não é choque. Roda sozinho como primeira verificação do `project:update-all` e serve para pre-commit.
+Acusa versão ou classe de migração duplicada entre o core, os plugins e o projeto. No servidor todas vão para a mesma `db/migrations`, e o Phinx recusa todas as execuções quando duas colidem. Mesmo arquivo em duas origens (a cópia do core no espelho do projeto) não é choque. Roda sozinho como primeira verificação do `project:update-all` e serve para pre-commit. Sai com código 0 quando não há duplicata e 1 quando encontra, listando as colisões.
 
 ## `db:test`
 
-Código: `cli/src/Commands/DbTestCommand.php`.
+Roda a suíte PHPUnit do Core. Use depois de alterar código PHP, antes do commit. Código: `cli/src/Commands/DbTestCommand.php`.
 
 ```text
 Usage: c2f db:test [--filter=TestName]
@@ -39,9 +39,11 @@ Usage: c2f db:test [--filter=TestName]
 Runs PHPUnit tests configured in phpunit.xml.
 ```
 
+O comando usa o `vendor/bin/phpunit` do repositório (ou o `phpunit` global, com um aviso, se o local não existir) com o `phpunit.xml` da raiz. `--filter` repassa o filtro ao PHPUnit para rodar só os testes cujo nome corresponde. A saída é a do próprio PHPUnit.
+
 ## `db:update`
 
-Código: `cli/src/Commands/DbUpdateCommand.php`.
+Atualiza o banco de um ambiente com os esquemas e dados iniciais do Core. É a etapa 4 do `manager:update-all`; rode sozinho quando só o banco mudou (uma migração nova, por exemplo). Código: `cli/src/Commands/DbUpdateCommand.php`.
 
 ```text
 Usage: c2f db:update [--target=ID] [--transport=auto|ssh|docker|api] [--confirmar-remoto]
