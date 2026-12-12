@@ -14,4 +14,46 @@ verified_at: b1a69317
 
 `logout` exige POST e bearer token. Revoga o access token atual e aceita `refresh_token` opcional no corpo. `me` (normalmente GET; o handler aceita outros métodos) devolve o usuário e perfil do token. `modules` (normalmente GET; o handler aceita outros métodos) monta grupos e módulos segundo as permissões do perfil, no idioma resolvido pelo handler.
 
-Envie `Authorization: Bearer <token>` nas rotas autenticadas. Tokens inválidos ou usuários inativos retornam 401. A resposta segue o [envelope da API](index.md). O `scope` armazenado no token não é aplicado como autorização por rota; veja a [biblioteca OAuth2](../libraries/oauth2.md). Questões de segurança em acompanhamento: req-181.
+Envie `Authorization: Bearer <token>` nas rotas autenticadas. Tokens inválidos ou usuários inativos retornam 401. A resposta segue o [envelope da API](index.md). O `scope` armazenado no token não é aplicado como autorização por rota; veja a [biblioteca OAuth2](../libraries/oauth2.md). Há questões de segurança desta área em acompanhamento.
+
+## Exemplo: entrar e usar o token
+
+Este é o fluxo de um aplicativo que fala com o painel: primeiro troca login e senha por um token, depois usa o token nas chamadas seguintes. O campo `usuario` aceita o nome de usuário ou o e-mail:
+
+```bash
+curl -s -X POST https://seu-dominio/_api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"usuario": "admin@seu-dominio", "senha": "sua-senha"}'
+```
+
+No sucesso, a resposta traz o token de acesso, o token de renovação e os dados do usuário com o perfil resolvido. `token_type` é sempre `Bearer`; `expires_in` vem da configuração do OAuth2:
+
+```json
+{
+    "status": "success",
+    "message": "Login realizado com sucesso",
+    "timestamp": "2026-12-12T10:00:00-03:00",
+    "data": {
+        "token": "<access token>",
+        "refresh_token": "<refresh token>",
+        "expires_in": "<validade>",
+        "token_type": "Bearer",
+        "user": {
+            "id": 1,
+            "usuario": "admin",
+            "nome": "Administrador",
+            "email": "admin@seu-dominio",
+            "perfil_id": "<id do perfil>",
+            "perfil_nome": "<nome do perfil>"
+        }
+    }
+}
+```
+
+Guarde o `token` e envie-o no cabeçalho das próximas chamadas, como nesta consulta ao usuário atual:
+
+```bash
+curl -s https://seu-dominio/_api/auth/me -H "Authorization: Bearer <access token>"
+```
+
+Os erros seguem o envelope de erro: login sem `usuario` ou `senha` responde 400 (`Usuário e senha são obrigatórios.`), credenciais erradas ou conta inativa respondem 401 com a mesma mensagem (`Usuário ou senha inválidos.`, para não revelar se a conta existe) e tentativas demais respondem 429. Um método diferente de POST no `login` responde 405.
