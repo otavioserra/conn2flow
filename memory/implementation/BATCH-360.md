@@ -1,7 +1,7 @@
 ---
 id: "BATCH-360"
 title: "Release gestor-v3.1.9 com a REQ-349"
-status: "in-progress"
+status: "released-pending-review"
 date: "2026-12-12"
 author: "executor"
 target_repo: "conn2flow"
@@ -18,7 +18,7 @@ Projeto `conn2flow`, raiz `C:\Users\otavi\OneDrive\Documentos\GIT\conn2flow`, br
 - [x] Preparar versão 3.1.9 (`config.php`, CHANGELOGs, READMEs, `demo-wasm.allowlist`).
 - [x] Suíte completa (PHPUnit + Vitest) no clone Linux LF antes da tag.
 - [x] Commit seletivo, push da `main` e tag `gestor-v3.1.9`.
-- [ ] CI verde e release Latest com `gestor.zip` e checksum conferidos.
+- [x] CI verde e release Latest com `gestor.zip` e checksum conferidos.
 
 ## Rodada 1 — preparação
 
@@ -34,6 +34,17 @@ Projeto `conn2flow`, raiz `C:\Users\otavi\OneDrive\Documentos\GIT\conn2flow`, br
 - **Final: PHPUnit 2.406 testes, 31.990 asserções, 0 falhas/erros** (7 pulados, 4 depreciações + 4 do runner), 1m44s. **Vitest 75 arquivos, 798 testes, 0 falhas.** [Log](../raw/active/req350-tests-lf.log). Linhas `SQLITE_QUERY_FAILED` no log são saída de testes do Demo, sem falha.
 - Limite: a suíte do Lab roda sem `CONN2FLOW_RUN_DB_TESTS`/MySQL; os testes de banco e o Playwright ficam com a CI da tag.
 
-## Release
+- Os logs `req350-tests-lf*.log` caem no `.gitignore` e ficam só na cópia local; o clone do teste está em `req350-linux-path.txt`.
 
-Pendente da CI (preenchido na rodada seguinte).
+## Rodada 3 — release
+
+- Commit seletivo **`70ef736ed01c39b2a89714acb9b4abc0a5be185d`** (14 arquivos: os seis da release, os quatro de memória pedidos e os scripts/patch de evidência). O diff do commit nos seis arquivos da release é byte a byte igual ao patch testado (`diff -q` sem diferença). Tag anotada `gestor-v3.1.9` no mesmo commit; `git push --atomic origin main gestor-v3.1.9`. Sem `git add -A`/`.`, sem force push.
+- Workflow [Release Gestor 48986827010](https://github.com/otavioserra/conn2flow/actions/runs/48986827010): **completed / success na 1ª tentativa**, 14:40:57 → 14:43:41 UTC (2m41s do job). Etapas não verdes: só a limpeza de tags/releases antigas, **skipped** (preservadas).
+- Release [gestor-v3.1.9](https://github.com/otavioserra/conn2flow/releases/tag/gestor-v3.1.9) confirmada por `/releases/latest`: **Latest**, sem draft/prerelease. Assets: **gestor.zip 19.397.340 bytes** e **gestor.zip.sha256 65 bytes**. Download real, SHA-256 **`a5f60e280f40f75a98071a9c130588ec86046dd52f107c370514c41b4cfb0507`** igual ao `.sha256`.
+- Dentro do ZIP: `config.php` = 3.1.9; `forms.widget.php`, `formulario.php`, `oauth.php`, `perfil-usuario.php` e `formulario.min.js` byte a byte iguais aos blobs da tag (REQ-349). [Verificação](../raw/active/req350-release-verify.py) · [resultado](../raw/active/req350-release-verified.json) · [workflow](../raw/active/req350-workflow.json).
+
+## Limites e pendências
+
+- Nenhum ambiente atualizado: Lab, beta.conn2flow.com, dev.snapphoton.com e produção intocados; nenhum `manager:update-all`, `project:deploy` ou `ssh prod`.
+- Sem retirada de tag/release; sem worktree; pendentes alheios da árvore intactos.
+- Revisão do Macro-Arquiteto e homologação humana pendentes. Atualização de beta/dev com a 3.1.9 fica com a Site `REQ-223` e o operador.

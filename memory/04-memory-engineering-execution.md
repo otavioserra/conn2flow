@@ -302,3 +302,8 @@ BATCH-249 a BATCH-266 (2026-10-05 a 2026-10-07: harmonização e auditoria human
 
 - **Porte de commit antigo**: `git diff --binary <base> <commit> -- <fontes>` + `git apply -3`, deixando de fora derivados (`*.min.js`, `*.precompiled.css`, `db/data/`, manifests) e regenerando com `assets:minify` + `resources:sync`. Conflito típico é só a versão do asset.
 - **`schema-metadata.json` está na allowlist do Demo** e o `manager:update-all` regrava seu `generated_at`: antes do commit, comparar `git diff --binary HEAD` com o patch testado e restaurar o carimbo.
+
+### REQ-350 / BATCH-360 — release 3.1.9 (2026-12-12)
+
+- **Allowlist do Demo pode chegar quebrado na `main`**: a REQ-349 mudou `asset-versions.json` e `VariaveisData.json` sem renovar o hash, e o `DemoWasmBundleTest` só acusa o primeiro. Antes da tag, conferir todas as entradas contra `git show HEAD:gestor/<p> | sha256sum` (exceto `config.php`, que muda na release).
+- Logs `*.log` em `memory/raw/active/` são ignorados pelo `.gitignore`; `git add` os pula com aviso e código de erro (os demais entram); confira o `--cached --stat`.

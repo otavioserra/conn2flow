@@ -1,0 +1,254 @@
+{
+  "conclusion": "success",
+  "createdAt": "2026-12-12T14:40:57Z",
+  "databaseId": 48986827010,
+  "headSha": "70ef736ed01c39b2a89714acb9b4abc0a5be185d",
+  "jobs": [
+    {
+      "completedAt": "2026-12-12T14:43:40Z",
+      "conclusion": "success",
+      "databaseId": 150672120679,
+      "name": "release",
+      "startedAt": "2026-12-12T14:40:59Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-12T14:41:01Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-12T14:41:00Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:41:27Z",
+          "conclusion": "success",
+          "name": "Initialize containers",
+          "number": 2,
+          "startedAt": "2026-12-12T14:41:01Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:41:33Z",
+          "conclusion": "success",
+          "name": "Checkout code",
+          "number": 3,
+          "startedAt": "2026-12-12T14:41:27Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:41:33Z",
+          "conclusion": "success",
+          "name": "Verify synchronized release documentation",
+          "number": 4,
+          "startedAt": "2026-12-12T14:41:33Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:41:35Z",
+          "conclusion": "success",
+          "name": "Setup PHP",
+          "number": 5,
+          "startedAt": "2026-12-12T14:41:33Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:41:36Z",
+          "conclusion": "success",
+          "name": "Setup Node",
+          "number": 6,
+          "startedAt": "2026-12-12T14:41:35Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:41:36Z",
+          "conclusion": "success",
+          "name": "Get Composer Cache Directory",
+          "number": 7,
+          "startedAt": "2026-12-12T14:41:36Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:41:36Z",
+          "conclusion": "success",
+          "name": "Cache Composer dependencies",
+          "number": 8,
+          "startedAt": "2026-12-12T14:41:36Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:41:37Z",
+          "conclusion": "success",
+          "name": "Cache Playwright browser binaries",
+          "number": 9,
+          "startedAt": "2026-12-12T14:41:36Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:41:40Z",
+          "conclusion": "success",
+          "name": "Install Node dependencies",
+          "number": 10,
+          "startedAt": "2026-12-12T14:41:37Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:41:42Z",
+          "conclusion": "success",
+          "name": "Install PHP test dependencies (root)",
+          "number": 11,
+          "startedAt": "2026-12-12T14:41:40Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:41:42Z",
+          "conclusion": "success",
+          "name": "Prepare test environment",
+          "number": 12,
+          "startedAt": "2026-12-12T14:41:42Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:41:43Z",
+          "conclusion": "success",
+          "name": "Run Phinx migrations",
+          "number": 13,
+          "startedAt": "2026-12-12T14:41:42Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:42:27Z",
+          "conclusion": "success",
+          "name": "Run PHPUnit (Backend Tests)",
+          "number": 14,
+          "startedAt": "2026-12-12T14:41:43Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:42:44Z",
+          "conclusion": "success",
+          "name": "Run Vitest (Frontend Tests)",
+          "number": 15,
+          "startedAt": "2026-12-12T14:42:27Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:42:51Z",
+          "conclusion": "success",
+          "name": "Install Playwright browser",
+          "number": 16,
+          "startedAt": "2026-12-12T14:42:44Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:43:25Z",
+          "conclusion": "success",
+          "name": "Run Playwright (E2E Tests)",
+          "number": 17,
+          "startedAt": "2026-12-12T14:42:51Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:43:25Z",
+          "conclusion": "success",
+          "name": "Install gestor runtime dependencies",
+          "number": 18,
+          "startedAt": "2026-12-12T14:43:25Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:43:27Z",
+          "conclusion": "success",
+          "name": "Remove resource files",
+          "number": 19,
+          "startedAt": "2026-12-12T14:43:25Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:43:28Z",
+          "conclusion": "success",
+          "name": "Create gestor.zip + checksum",
+          "number": 20,
+          "startedAt": "2026-12-12T14:43:27Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:43:28Z",
+          "conclusion": "success",
+          "name": "Get tag name",
+          "number": 21,
+          "startedAt": "2026-12-12T14:43:28Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:43:34Z",
+          "conclusion": "success",
+          "name": "Create Release",
+          "number": 22,
+          "startedAt": "2026-12-12T14:43:28Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:43:34Z",
+          "conclusion": "skipped",
+          "name": "Clean up older tags and releases in the same series",
+          "number": 23,
+          "startedAt": "2026-12-12T14:43:34Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:43:36Z",
+          "conclusion": "success",
+          "name": "Post Cache Playwright browser binaries",
+          "number": 42,
+          "startedAt": "2026-12-12T14:43:34Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:43:37Z",
+          "conclusion": "success",
+          "name": "Post Cache Composer dependencies",
+          "number": 43,
+          "startedAt": "2026-12-12T14:43:36Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:43:38Z",
+          "conclusion": "success",
+          "name": "Post Setup Node",
+          "number": 44,
+          "startedAt": "2026-12-12T14:43:37Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:43:39Z",
+          "conclusion": "success",
+          "name": "Post Checkout code",
+          "number": 45,
+          "startedAt": "2026-12-12T14:43:38Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:43:39Z",
+          "conclusion": "success",
+          "name": "Stop containers",
+          "number": 46,
+          "startedAt": "2026-12-12T14:43:39Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-12T14:43:39Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 47,
+          "startedAt": "2026-12-12T14:43:39Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/otavioserra/conn2flow/actions/runs/48986827010/job/150672120679"
+    }
+  ],
+  "status": "completed",
+  "updatedAt": "2026-12-12T14:43:41Z",
+  "url": "https://github.com/otavioserra/conn2flow/actions/runs/48986827010"
+}

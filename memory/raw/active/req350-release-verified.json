@@ -1,0 +1,33 @@
+{
+  "tag": "gestor-v3.1.9",
+  "latest": true,
+  "releaseUrl": "https://github.com/otavioserra/conn2flow/releases/tag/gestor-v3.1.9",
+  "tagCommit": "70ef736ed01c39b2a89714acb9b4abc0a5be185d",
+  "workflowUrl": "https://github.com/otavioserra/conn2flow/actions/runs/48986827010",
+  "workflowConclusion": "success",
+  "workflowCreatedAt": "2026-12-12T14:40:57Z",
+  "workflowUpdatedAt": "2026-12-12T14:43:41Z",
+  "assets": [
+    {
+      "name": "gestor.zip",
+      "size": 19397340,
+      "url": "https://github.com/otavioserra/conn2flow/releases/download/gestor-v3.1.9/gestor.zip"
+    },
+    {
+      "name": "gestor.zip.sha256",
+      "size": 65,
+      "url": "https://github.com/otavioserra/conn2flow/releases/download/gestor-v3.1.9/gestor.zip.sha256"
+    }
+  ],
+  "sha256": "a5f60e280f40f75a98071a9c130588ec86046dd52f107c370514c41b4cfb0507",
+  "checksumMatches": true,
+  "packagedVersion": "3.1.9",
+  "sourcesMatchTag": [
+    "modulos/forms/forms.widget.php",
+    "bibliotecas/formulario.php",
+    "bibliotecas/oauth.php",
+    "modulos/perfil-usuario/perfil-usuario.php",
+    "assets/interface/formulario.min.js"
+  ],
+  "localArtifactDirectory": "C:\\Users\\otavi\\AppData\\Local\\Temp\\c2f-req350-release-ci440dfh"
+}
