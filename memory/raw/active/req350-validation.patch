@@ -1,0 +1,119 @@
+diff --git a/CHANGELOG-PT-BR.md b/CHANGELOG-PT-BR.md
+index a34ea8ce..bee75c6c 100644
+--- a/CHANGELOG-PT-BR.md
++++ b/CHANGELOG-PT-BR.md
+@@ -5,6 +5,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
+ 
+ ## [Não Lançado]
+ 
++## [3.1.9] - 2026-12-12
++
++### Added
++- Widgets `forms` em sequência: várias instâncias formam um fluxo na mesma página ou em páginas encadeadas (`sequence_group`, `step`, `total_steps`, `next_step`, `next_url`), com o token da sequência guardado na sessão; `omit_fields` e `submit_label` por instância (REQ-349).
++- Gancho de cadastro OAuth: `oauth_authenticate_code` devolve `email_verified` e o callback aplica o filtro `perfil-usuario/oauth.usuario-novo`, vinculando só a uma conta ativa com o mesmo e-mail (REQ-349).
++
+ ## [3.1.8] - 2026-12-10
+ 
+ ### Added
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 8a56cfe3..d80e7a8e 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -5,6 +5,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
+ 
+ ## [Unreleased]
+ 
++## [3.1.9] - 2026-12-12
++
++### Added
++- Sequenced `forms` widgets: several instances can form one flow on the same page or across chained pages (`sequence_group`, `step`, `total_steps`, `next_step`, `next_url`), with the sequence token kept in the session; per-instance `omit_fields` and `submit_label` (REQ-349).
++- OAuth sign-up hook: `oauth_authenticate_code` returns `email_verified`, and the callback applies the `perfil-usuario/oauth.usuario-novo` filter, linking only to an active account with the same e-mail (REQ-349).
++
+ ## [3.1.8] - 2026-12-10
+ 
+ ### Added
+diff --git a/README-PT-BR.md b/README-PT-BR.md
+index 7b311f52..19151210 100644
+--- a/README-PT-BR.md
++++ b/README-PT-BR.md
+@@ -3,7 +3,7 @@
+ **Plataforma PHP open source para construir e operar produtos digitais com IA — e um Agent Management System (AMS) para os agentes que ajudam nesse trabalho.**
+ 
+ [![Licença: MIT](https://img.shields.io/badge/Licen%C3%A7a-MIT-blue.svg)](LICENSE)
+-[![Versão](https://img.shields.io/badge/vers%C3%A3o-v3.1.8-1daac6.svg)](CHANGELOG-PT-BR.md)
++[![Versão](https://img.shields.io/badge/vers%C3%A3o-v3.1.9-1daac6.svg)](CHANGELOG-PT-BR.md)
+ [![PHP](https://img.shields.io/badge/PHP-8.1%2B-777bb4.svg)](ai-workspace/pt-br/docs/guides/installation.md)
+ 
+ [🇺🇸 English](README.md) · 🇧🇷 Português · [Site](https://conn2flow.com/) · [Plataforma](https://conn2flow.com/plataforma/) · [Conn2Flow Pro](https://conn2flow.com/pro/)
+@@ -122,7 +122,7 @@ A documentação é Markdown, versionada com o código, conferida contra ele e g
+ 
+ ## Situação
+ 
+-Versão atual: **v3.1.8**. Trabalho recente, na ordem em que chegou:
++Versão atual: **v3.1.9**. Trabalho recente, na ordem em que chegou:
+ 
+ - Painel administrativo refeito em Tailwind CSS v4, módulo a módulo
+ - Área de widgets do Dashboard e a lousa livre, com páginas de lousa e modelos prontos
+diff --git a/README.md b/README.md
+index 1f195db9..a963d8d5 100644
+--- a/README.md
++++ b/README.md
+@@ -3,7 +3,7 @@
+ **An open-source PHP platform for building and operating digital products with AI — and an Agent Management System (AMS) for the agents that help you do it.**
+ 
+ [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+-[![Release](https://img.shields.io/badge/release-v3.1.8-1daac6.svg)](CHANGELOG.md)
++[![Release](https://img.shields.io/badge/release-v3.1.9-1daac6.svg)](CHANGELOG.md)
+ [![PHP](https://img.shields.io/badge/PHP-8.1%2B-777bb4.svg)](ai-workspace/en/docs/guides/installation.md)
+ 
+ 🇺🇸 English · [🇧🇷 Português](README-PT-BR.md) · [Website](https://conn2flow.com/) · [Platform](https://conn2flow.com/plataforma/) · [Conn2Flow Pro](https://conn2flow.com/pro/)
+@@ -122,7 +122,7 @@ Full index: [ai-workspace/en/docs/](ai-workspace/en/docs/index.md).
+ 
+ ## Status
+ 
+-Current release: **v3.1.8**. Recent work, in the order it landed:
++Current release: **v3.1.9**. Recent work, in the order it landed:
+ 
+ - Admin panel rebuilt in Tailwind CSS v4, module by module
+ - Dashboard widget area and the free board, with board pages and ready-made templates
+diff --git a/cli/demo-wasm.allowlist b/cli/demo-wasm.allowlist
+index 4834dfe4..e6dfb5e9 100644
+--- a/cli/demo-wasm.allowlist
++++ b/cli/demo-wasm.allowlist
+@@ -1,4 +1,4 @@
+-745ce871ad06f7e659df1d4176ee975f41270974357cc6a312b1eb3ced233416  assets/asset-versions.json
++c7681297e424d1f14e2a81f685d8657ed4a0957defe6afcbd84a38cc1af1f509  assets/asset-versions.json
+ dde17f21630538b9a21513ba6cff5e63f07ba6ab3faae133b5a835c9952a6fe9  assets/configuracao/configuracao.js
+ a67289aab6a10b4743b9b8f0ae775c5cd84fafa14c3ad8b3b87ed9dc974e1568  assets/configuracao/configuracao.min.js
+ dbb170c31d7f09960d2faca245932f9a4c36ba8baa587924d8490a6a37e34bb0  assets/dashboard/dashboard-3d-camera.js
+@@ -550,7 +550,7 @@ bf9d9dd981f05eb1241a82226fc9e86509300eb2351edda84a4e958486be4f95  bibliotecas/si
+ fb5bdab574199bd3870e738690d3e252f95b1f6ee620fcb1d05ed639b40e7a9b  bibliotecas/usuario.php
+ 023d9abcbf7954ca77cb07d6046574a902a3a9911a6c6b2fd717dcde8c30a920  bibliotecas/variaveis.php
+ c4479d945408b3c66c6411407abee66a7ba0ea83111d8ed41a9183c84c961001  bibliotecas/widgets.php
+-c4300c4e75ee1d194b3d06d616f695814b9a98c747034bc1069b2cdfb1636b85  config.php
++2474ca41f7f6869ae63d4bbf65d8e67ff2549235af65aad1d4d5029b69cfff4c  config.php
+ c59929e6305fa0a9f50f933972cacc2a9baa4b3f2421290c5c6db70834b5e3d1  controladores/arquivo-estatico/arquivo-estatico.php
+ 2396f2c81c53d2d142fbbdbe7c19f95f7bdcef48381ca328d2757c69214e8d55  db/data/AlvosIaData.json
+ 1865ec8138d501ec4b3d4d220ad1099d26cc816b6aac3eaf5eb2b929e237c1c1  db/data/CategoriasData.json
+@@ -569,7 +569,7 @@ e5b81e4ddb39fa4a8803d26dda8b70dc9e8b0ebd103334e4fc46d26cc8a74a1b  db/data/Prompt
+ 0f49ef525141bf37c7595cbbf4f3498bafcd61084040e91086c00ffc80be59c9  db/data/UsuariosPerfisData.json
+ b26ac9ddb6401758c39f10a3b405f8ba98746c16d1361a9762765986dbdfc2c6  db/data/UsuariosPerfisModulosData.json
+ 952234b4e76c405692aef9752a63c047d60913c3d3152f3cee045248ce509fc6  db/data/UsuariosPerfisModulosOperacoesData.json
+-f08ad574cc6ca15f280001b6ba1f5a56e4e7c8ba34b93f11faa2e0205ea3756b  db/data/VariaveisData.json
++bfdb31f024628cc7b5b242c1732027e7fed77f23e9b5e9f47e4e63c278311041  db/data/VariaveisData.json
+ d92e8e3134b64a852025a5243797015028e69fbf52bda46a34ab3657292c9d24  db/data/WidgetsData.json
+ 9f85a5e70fe092c46e7b1851b8b6d447838ec77d342328a379dded5488412f53  db/data/schema-metadata.json
+ 1fd492341b8a4b8db7135437d94ee62330142f333ff0f275f7ab821cad147757  db/migrations/20250723165435_create_acessos_table.php
+diff --git a/gestor/config.php b/gestor/config.php
+index 4f5d9a5b..58ff2ef2 100644
+--- a/gestor/config.php
++++ b/gestor/config.php
+@@ -7,7 +7,7 @@
+ 
+ $_GESTOR										=	Array();
+ 
+-$_GESTOR['versao']						        = 	'3.1.8'; // Versão do gestor como um todo.
++$_GESTOR['versao']						        = 	'3.1.9'; // Versão do gestor como um todo.
+ $_GESTOR['id']									=	'conn2flow-'; // Identificador básico do gestor
+ 
+ // ===== Definição dos marcadores de abertura e fechamento de varíaveis globais.

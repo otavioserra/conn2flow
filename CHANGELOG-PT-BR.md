@@ -5,6 +5,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado]
 
+## [3.1.9] - 2026-12-12
+
+### Added
+- Widgets `forms` em sequência: várias instâncias formam um fluxo na mesma página ou em páginas encadeadas (`sequence_group`, `step`, `total_steps`, `next_step`, `next_url`), com o token da sequência guardado na sessão; `omit_fields` e `submit_label` por instância (REQ-349).
+- Gancho de cadastro OAuth: `oauth_authenticate_code` devolve `email_verified` e o callback aplica o filtro `perfil-usuario/oauth.usuario-novo`, vinculando só a uma conta ativa com o mesmo e-mail (REQ-349).
+
 ## [3.1.8] - 2026-12-10
 
 ### Added

@@ -5,6 +5,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.1.9] - 2026-12-12
+
+### Added
+- Sequenced `forms` widgets: several instances can form one flow on the same page or across chained pages (`sequence_group`, `step`, `total_steps`, `next_step`, `next_url`), with the sequence token kept in the session; per-instance `omit_fields` and `submit_label` (REQ-349).
+- OAuth sign-up hook: `oauth_authenticate_code` returns `email_verified`, and the callback applies the `perfil-usuario/oauth.usuario-novo` filter, linking only to an active account with the same e-mail (REQ-349).
+
 ## [3.1.8] - 2026-12-10
 
 ### Added
