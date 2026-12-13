@@ -866,6 +866,106 @@
         "type": "string"
     },
     {
+        "id": "controles-subnav",
+        "value": "Module sections",
+        "type": "string"
+    },
+    {
+        "id": "controles-filtros",
+        "value": "Filters",
+        "type": "string"
+    },
+    {
+        "id": "controles-trilha",
+        "value": "Breadcrumb",
+        "type": "string"
+    },
+    {
+        "id": "controles-passos",
+        "value": "Steps",
+        "type": "string"
+    },
+    {
+        "id": "topbar-paleta-abrir",
+        "value": "Search screens and actions (Ctrl+K)",
+        "type": "string"
+    },
+    {
+        "id": "topbar-paleta-atalho",
+        "value": "Ctrl K",
+        "type": "string"
+    },
+    {
+        "id": "topbar-paleta-atalho-mac",
+        "value": "⌘K",
+        "type": "string"
+    },
+    {
+        "id": "topbar-paleta-titulo",
+        "value": "Quick search",
+        "type": "string"
+    },
+    {
+        "id": "topbar-paleta-placeholder",
+        "value": "Search screens, actions and modules…",
+        "type": "string"
+    },
+    {
+        "id": "topbar-paleta-vazio",
+        "value": "Nothing found.",
+        "type": "string"
+    },
+    {
+        "id": "topbar-paleta-favoritos",
+        "value": "Favorites",
+        "type": "string"
+    },
+    {
+        "id": "topbar-paleta-acoes",
+        "value": "Quick actions",
+        "type": "string"
+    },
+    {
+        "id": "topbar-paleta-modulos",
+        "value": "Screens",
+        "type": "string"
+    },
+    {
+        "id": "topbar-paleta-distribuidos",
+        "value": "Distributed modules",
+        "type": "string"
+    },
+    {
+        "id": "topbar-paleta-conta",
+        "value": "Account",
+        "type": "string"
+    },
+    {
+        "id": "topbar-paleta-navegar",
+        "value": "navigate",
+        "type": "string"
+    },
+    {
+        "id": "topbar-paleta-ir",
+        "value": "open",
+        "type": "string"
+    },
+    {
+        "id": "topbar-paleta-fechar",
+        "value": "close",
+        "type": "string"
+    },
+    {
+        "id": "topbar-paleta-tecla-enter",
+        "value": "Enter",
+        "type": "string"
+    },
+    {
+        "id": "topbar-paleta-tecla-esc",
+        "value": "Esc",
+        "type": "string"
+    },
+    {
         "id": "list-tailwind-search",
         "value": "Search",
         "type": "string",

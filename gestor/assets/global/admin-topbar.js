@@ -286,9 +286,10 @@
         });
         var search = dialog.querySelector('#topbar-search');
         function filter() {
-            var query = search.value.toLocaleLowerCase(); var count = 0;
+            // REQ-352: busca sem acento ("config" acha "Configurações").
+            var query = normalize(search.value); var count = 0;
             choices.querySelectorAll('label').forEach(function (label) {
-                label.hidden = label.textContent.toLocaleLowerCase().indexOf(query) === -1;
+                label.hidden = normalize(label.textContent).indexOf(query) === -1;
                 if (!label.hidden) count++;
             });
             dialog.querySelector('[data-topbar-no-results]').hidden = count !== 0;
@@ -371,6 +372,151 @@
             window.location.assign(url.href);
         });
         render();
+        iniciarPaleta(bar, state);
     }
+
+    function normalize(text) {
+        if (window.c2fControles && typeof window.c2fControles.semAcento === 'function') return window.c2fControles.semAcento(text).trim();
+        text = String(text || '').toLowerCase();
+        return (text.normalize ? text.normalize('NFD').replace(/[̀-ͯ]/g, '') : text).trim();
+    }
+
+    /**
+     * REQ-352: paleta de comandos (Ctrl+K / ⌘K e o botão de busca da topbar). Os itens vêm SÓ de
+     * `state.paleta`, montado e filtrado pelo RBAC no servidor (admin_topbar_paleta): o cliente nunca cria
+     * item, só filtra e navega. Todo texto entra por `textContent`; URL de outra origem é ignorada.
+     */
+    function iniciarPaleta(bar, state) {
+        var palette = document.getElementById('topbar-paleta');
+        var opener = bar.querySelector('[data-topbar-paleta-abrir]');
+        if (!palette || !opener || palette.dataset.paletaPronta) return;
+        palette.dataset.paletaPronta = '1';
+        var input = palette.querySelector('[data-topbar-paleta-busca]');
+        var list = palette.querySelector('[data-topbar-paleta-lista]');
+        var empty = palette.querySelector('[data-topbar-paleta-vazio]');
+        var hint = bar.querySelector('[data-topbar-paleta-atalho]');
+        if (hint && hint.dataset.atalhoMac && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '')) hint.textContent = hint.dataset.atalhoMac;
+        var lastFocus = null;
+        var active = -1;
+        var rows = [];
+        var groups = [];
+        var favoriteIds = {};
+        (Array.isArray(state.favoritos) ? state.favoritos : []).forEach(function (item) { if (item && item.id !== undefined) favoriteIds['p:' + item.id] = true; });
+
+        function safeUrl(url) {
+            try {
+                var parsed = new URL(String(url || ''), window.location.href);
+                return parsed.origin === window.location.origin && /^https?:$/.test(parsed.protocol) ? parsed.href : null;
+            } catch (error) { return null; }
+        }
+        function build() {
+            list.replaceChildren();
+            rows = []; groups = [];
+            var items = Array.isArray(state.paleta) ? state.paleta : [];
+            var order = ['favoritos', 'acao', 'modulo', 'distribuido', 'conta'];
+            order.forEach(function (key) {
+                var members = items.filter(function (item) {
+                    if (!item || typeof item.nome !== 'string' || !safeUrl(item.url)) return false;
+                    if (key === 'favoritos') return !!favoriteIds[item.id];
+                    return item.tipo === key && !favoriteIds[item.id];
+                });
+                if (!members.length) return;
+                var header = document.createElement('li');
+                header.className = 'c2fc-paleta-grupo';
+                header.setAttribute('role', 'presentation');
+                header.textContent = palette.getAttribute('data-grupo-' + key) || '';
+                list.appendChild(header);
+                var group = { header: header, rows: [] };
+                members.forEach(function (item) {
+                    var row = document.createElement('li');
+                    row.className = 'c2fc-paleta-item';
+                    row.id = 'topbar-paleta-o-' + rows.length;
+                    row.setAttribute('role', 'option');
+                    row.setAttribute('aria-selected', 'false');
+                    var icon = document.createElement('i');
+                    icon.setAttribute('data-lucide', /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(item.icone || '')) ? item.icone : 'circle');
+                    icon.setAttribute('aria-hidden', 'true');
+                    var name = document.createElement('span');
+                    name.className = 'c2fc-paleta-item-texto';
+                    name.textContent = item.nome;
+                    row.append(icon, name);
+                    if (item.grupo) {
+                        var kind = document.createElement('span');
+                        kind.className = 'c2fc-paleta-item-tipo';
+                        kind.textContent = String(item.grupo);
+                        row.appendChild(kind);
+                    }
+                    var entry = { item: item, row: row, key: normalize(item.nome + ' ' + (item.grupo || '')), group: group };
+                    row.addEventListener('mousemove', function () { select(visible().indexOf(entry)); });
+                    row.addEventListener('mousedown', function (event) { event.preventDefault(); });
+                    row.addEventListener('click', function () { go(entry); });
+                    list.appendChild(row);
+                    rows.push(entry);
+                    group.rows.push(entry);
+                });
+                groups.push(group);
+            });
+            if (window.lucide) window.lucide.createIcons();
+        }
+        function visible() { return rows.filter(function (entry) { return !entry.row.hidden; }); }
+        function select(index) {
+            var shown = visible();
+            if (!shown.length) { active = -1; input.removeAttribute('aria-activedescendant'); return; }
+            active = (index + shown.length) % shown.length;
+            rows.forEach(function (entry) { entry.row.setAttribute('aria-selected', 'false'); });
+            var current = shown[active];
+            current.row.setAttribute('aria-selected', 'true');
+            input.setAttribute('aria-activedescendant', current.row.id);
+            if (current.row.scrollIntoView) current.row.scrollIntoView({ block: 'nearest' });
+        }
+        function filterPalette() {
+            var terms = normalize(input.value).split(/\s+/).filter(Boolean);
+            rows.forEach(function (entry) {
+                entry.row.hidden = !terms.every(function (term) { return entry.key.indexOf(term) !== -1; });
+            });
+            groups.forEach(function (group) { group.header.hidden = group.rows.every(function (entry) { return entry.row.hidden; }); });
+            empty.hidden = visible().length !== 0;
+            select(0);
+        }
+        function go(entry) {
+            var url = entry && safeUrl(entry.item.url);
+            if (!url) return;
+            palette.close();
+            window.location.assign(url);
+        }
+        function open() {
+            if (palette.open) return;
+            lastFocus = document.activeElement;
+            if (!rows.length) build();
+            input.value = '';
+            filterPalette();
+            if (typeof palette.showModal === 'function') palette.showModal(); else palette.setAttribute('open', '');
+            input.focus();
+        }
+        input.addEventListener('input', filterPalette);
+        input.addEventListener('keydown', function (event) {
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                select(active + (event.key === 'ArrowDown' ? 1 : -1));
+            } else if (event.key === 'Enter') {
+                event.preventDefault();
+                go(visible()[active]);
+            }
+        });
+        palette.addEventListener('close', function () {
+            if (lastFocus && lastFocus.focus && lastFocus.isConnected) lastFocus.focus();
+            lastFocus = null;
+        });
+        opener.addEventListener('click', open);
+        document.addEventListener('keydown', function (event) {
+            if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || String(event.key).toLowerCase() !== 'k') return;
+            var target = event.target;
+            // Editores de texto rico usam Ctrl+K para link: lá o atalho é deles.
+            if (target && target.closest && (target.isContentEditable || target.closest('.CodeMirror, .ql-editor, [data-c2f-sem-paleta]'))) return;
+            event.preventDefault();
+            if (palette.open) palette.close(); else open();
+        });
+    }
+
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();

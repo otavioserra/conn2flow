@@ -15,6 +15,13 @@
     </div>
     <nav aria-label="@[[topbar-favorites]]@"
         class="flex min-w-0 flex-1 items-center justify-end gap-1">
+        <button type="button" data-topbar-paleta-abrir aria-haspopup="dialog" aria-controls="topbar-paleta"
+            aria-keyshortcuts="Control+K Meta+K" aria-label="@[[topbar-paleta-abrir]]@"
+            data-c2f-dica="@[[topbar-paleta-abrir]]@" data-c2f-dica-pos="bottom"
+            class="inline-flex shrink-0 items-center gap-1 rounded-lg p-2 text-slate-600 transition-colors hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-sky-600">
+            <i data-lucide="search" class="size-4" aria-hidden="true"></i><kbd class="c2fc-paleta-gatilho-atalho"
+                data-topbar-paleta-atalho data-atalho-mac="@[[topbar-paleta-atalho-mac]]@">@[[topbar-paleta-atalho]]@</kbd>
+        </button>
         <div data-topbar-shortcuts class="flex min-w-0 items-center gap-1"></div>
         <div class="relative" data-topbar-disclosure>
             <button type="button" data-topbar-toggle="topbar-more" aria-controls="topbar-more" aria-expanded="false"
@@ -127,4 +134,19 @@
         <div data-topbar-choices class="max-h-[50vh] space-y-2 overflow-y-auto"></div>
         <p data-topbar-no-results hidden class="py-3 text-sm text-slate-500">@[[topbar-no-results]]@</p>
     </div>
+</dialog>
+<dialog id="topbar-paleta" class="c2fc-paleta" aria-labelledby="topbar-paleta-titulo" data-topbar-paleta
+    data-grupo-favoritos="@[[topbar-paleta-favoritos]]@" data-grupo-acao="@[[topbar-paleta-acoes]]@"
+    data-grupo-modulo="@[[topbar-paleta-modulos]]@" data-grupo-distribuido="@[[topbar-paleta-distribuidos]]@"
+    data-grupo-conta="@[[topbar-paleta-conta]]@">
+    <h2 id="topbar-paleta-titulo" class="sr-only">@[[topbar-paleta-titulo]]@</h2>
+    <input type="text" class="c2fc-paleta-busca" data-topbar-paleta-busca role="combobox" aria-expanded="true"
+        aria-controls="topbar-paleta-lista" aria-autocomplete="list" autocomplete="off" spellcheck="false"
+        placeholder="@[[topbar-paleta-placeholder]]@" aria-label="@[[topbar-paleta-placeholder]]@">
+    <ul id="topbar-paleta-lista" class="c2fc-paleta-lista" role="listbox" aria-label="@[[topbar-paleta-titulo]]@"
+        data-topbar-paleta-lista></ul>
+    <p class="c2fc-paleta-vazio" data-topbar-paleta-vazio role="status" hidden>@[[topbar-paleta-vazio]]@</p>
+    <p class="c2fc-paleta-rodape" aria-hidden="true"><span><kbd>&uarr;</kbd> <kbd>&darr;</kbd>
+            @[[topbar-paleta-navegar]]@</span><span><kbd>@[[topbar-paleta-tecla-enter]]@</kbd>
+            @[[topbar-paleta-ir]]@</span><span><kbd>@[[topbar-paleta-tecla-esc]]@</kbd> @[[topbar-paleta-fechar]]@</span></p>
 </dialog>

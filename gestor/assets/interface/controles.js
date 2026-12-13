@@ -37,7 +37,7 @@
     var PADRAO = { ok: 'OK', cancelar: 'Cancel', buscar: 'Search…', semResultado: 'No results', carregando: 'Loading…',
         fechar: 'Close', selecione: 'Select…', confirmar: 'Confirm', remover: 'Remove', atencao: 'Attention',
         mesAnterior: 'Previous month', proximoMes: 'Next month', disponivel: 'Available', indisponivel: 'Unavailable',
-        secaoAtual: 'Current section' };
+        secaoAtual: 'Current section', subnav: 'Module sections', filtros: 'Filters' };
 
     function texto(chave) {
         var t = (global.gestor && global.gestor.controlesTextos) || {};
@@ -189,6 +189,9 @@
             caixa.appendChild(acoes);
             var fundo = el('div', { 'class': 'c2fc-overlay', 'data-c2fc-dialogo': tipo }, [caixa]);
             focoAnterior.push(document.activeElement);
+            // REQ-352: dentro de um <dialog> modal o fundo dele já escurece a página: o do diálogo fica leve.
+            var hospedeiro = modalAberto();
+            if (hospedeiro) fundo.classList.add('c2fc-overlay-aninhado');
 
             function fechar(resultado) {
                 document.removeEventListener('keydown', teclas, true);
@@ -216,7 +219,7 @@
             if (cancelar) cancelar.addEventListener('click', negar);
             fundo.addEventListener('mousedown', function (ev) { if (ev.target === fundo && tipo !== 'alerta') negar(); });
             document.addEventListener('keydown', teclas, true);
-            (modalAberto() || document.body).appendChild(fundo);
+            (hospedeiro || document.body).appendChild(fundo);
             (entrada || ok).focus();
             if (entrada) entrada.select();
         });
@@ -413,11 +416,48 @@
                     set: function (v) { original.set.call(this, v); self._desenharGatilho(); }
                 });
             });
+            // REQ-352: opções trocadas por script redesenham o gatilho e, com o painel aberto, a lista; atributos
+            // de estado (`disabled`, `required`, `aria-invalid`, `aria-readonly`) trocados por fora acompanham.
             if (global.MutationObserver) {
-                this._observador = new global.MutationObserver(function () { self._desenharGatilho(); });
-                this._observador.observe(nativo, { childList: true, subtree: true });
+                this._observador = new global.MutationObserver(function (registros) {
+                    var estado = false, opcoes = false;
+                    registros.forEach(function (r) { if (r.type === 'attributes') estado = true; else opcoes = true; });
+                    if (estado) self._sincronizarEstado();
+                    if (opcoes) self._opcoesMudaram();
+                });
+                this._observador.observe(nativo, { childList: true, subtree: true, characterData: true, attributes: true,
+                    attributeFilter: ['disabled', 'required', 'aria-invalid', 'aria-readonly', 'label'] });
             }
+            // Validação nativa: o `required` continua no <select> (sr-only, focável por script). Quando o envio é
+            // barrado, o gatilho mostra o erro; ao escolher um valor válido, o erro sai.
+            nativo.addEventListener('invalid', function () { self._invalidoNativo = true; self._sincronizarEstado(); });
+            nativo.addEventListener('change', function () {
+                if (self._invalidoNativo && (!nativo.checkValidity || nativo.checkValidity())) { self._invalidoNativo = false; self._sincronizarEstado(); }
+            });
+            this._sincronizarEstado();
             this._desenharGatilho();
+        },
+
+        _sincronizarEstado: function () {
+            var n = this.nativo, g = this.gatilho;
+            var desabilitado = !!n.disabled;
+            this.raiz.classList.toggle('c2fc-select-desabilitado', desabilitado);
+            g.setAttribute('tabindex', desabilitado ? '-1' : '0');
+            if (desabilitado) g.setAttribute('aria-disabled', 'true'); else g.removeAttribute('aria-disabled');
+            if (n.required) g.setAttribute('aria-required', 'true'); else g.removeAttribute('aria-required');
+            if (n.getAttribute('aria-readonly') === 'true') g.setAttribute('aria-readonly', 'true'); else g.removeAttribute('aria-readonly');
+            var invalido = n.getAttribute('aria-invalid') === 'true' || !!this._invalidoNativo;
+            if (invalido) g.setAttribute('aria-invalid', 'true'); else g.removeAttribute('aria-invalid');
+            var descrito = n.getAttribute('aria-describedby');
+            if (descrito) g.setAttribute('aria-describedby', descrito);
+            if (desabilitado) this.fechar(false);
+        },
+
+        _opcoesMudaram: function () {
+            this._desenharGatilho();
+            if (this.painel.classList.contains('c2fc-oculto')) return;
+            // Com busca remota a lista é o resultado do servidor: não filtra de novo pelo termo digitado.
+            this._desenharLista(this.busca && !this.ajax ? this.busca.value : '');
         },
 
         _selecionados: function () { return Array.prototype.filter.call(this.nativo.options, function (o) { return o.selected && o.value !== ''; }); },
@@ -490,11 +530,41 @@
 
         _teclado: function (ev) {
             var aberto = !this.painel.classList.contains('c2fc-oculto');
-            if (ev.key === 'ArrowDown') { ev.preventDefault(); if (!aberto) this.abrir(); else { this.ativa = Math.min(this.visiveis.length - 1, this.ativa + 1); this._marcarAtiva(); } }
-            else if (ev.key === 'ArrowUp') { ev.preventDefault(); this.ativa = Math.max(0, this.ativa - 1); this._marcarAtiva(); }
+            var ultimo = this.visiveis.length - 1;
+            var passos = { ArrowDown: 1, ArrowUp: -1, PageDown: 8, PageUp: -8 };
+            if (passos[ev.key] !== undefined) {
+                ev.preventDefault();
+                if (!aberto) { if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') this.abrir(); return; }
+                this.ativa = Math.max(0, Math.min(ultimo, this.ativa + passos[ev.key]));
+                this._marcarAtiva();
+            }
+            // REQ-352: Home/End só movem na lista quando o foco não está num campo de texto (a busca usa o cursor).
+            else if ((ev.key === 'Home' || ev.key === 'End') && aberto && ev.target !== this.busca) { ev.preventDefault(); this.ativa = ev.key === 'Home' ? 0 : Math.max(0, ultimo); this._marcarAtiva(); }
             else if (ev.key === 'Enter' || (ev.key === ' ' && ev.target === this.gatilho)) { ev.preventDefault(); if (!aberto) this.abrir(); else if (this.visiveis[this.ativa]) this._escolher(this.visiveis[this.ativa].opcao); }
             else if (ev.key === 'Escape' && aberto) { ev.preventDefault(); ev.stopPropagation(); this.fechar(true); }
             else if (ev.key === 'Tab' && aberto) this.fechar(false);
+            // Sem campo de busca: digitar letras leva à primeira opção que começa com o que foi digitado (sem acento).
+            else if (ev.target === this.gatilho && ev.key && ev.key.length === 1 && ev.key !== ' ' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) this._digitar(ev.key);
+        },
+
+        _digitar: function (tecla) {
+            var self = this;
+            clearTimeout(this._digitado);
+            this._prefixo = (this._prefixo || '') + semAcento(tecla);
+            this._digitado = setTimeout(function () { self._prefixo = ''; }, 700);
+            var aberto = !this.painel.classList.contains('c2fc-oculto');
+            var opcoes = aberto ? this.visiveis.map(function (v) { return v.opcao; })
+                : Array.prototype.filter.call(this.nativo.options, function (o) { return o.value !== ''; });
+            var prefixo = this._prefixo;
+            var achada = opcoes.filter(function (o) { return !o.disabled && semAcento(o.textContent).trim().indexOf(prefixo) === 0; })[0];
+            if (!achada) return;
+            if (aberto) {
+                this.visiveis.forEach(function (v, i) { if (v.opcao === achada) self.ativa = i; });
+                this._marcarAtiva();
+            } else if (!this.multiplo && !achada.selected) {
+                Array.prototype.forEach.call(this.nativo.options, function (x) { x.selected = x === achada; });
+                this._mudou();
+            }
         },
 
         // Segura o restante do gesto do mouse (pointerup, mouseup e click) na fase de captura, até o botão ser
@@ -619,16 +689,28 @@
 
         // Abre para cima quando falta espaço embaixo. Dentro de ancestral que recorta, o painel passa a
         // `position: fixed` na medida do gatilho e acompanha a rolagem enquanto estiver aberto.
+        // REQ-352: o painel flutuante (top layer) nunca passa da borda da janela — e, no iframe do módulo
+        // distribuído, a janela é o próprio iframe: largura limitada a ela, deslocado para dentro e, sem espaço
+        // de 300 px em nenhum dos lados, abre no lado maior com a lista encurtada.
         _posicionar: function () {
             var caixa = this.gatilho.getBoundingClientRect();
-            var acima = caixa.bottom + 300 > global.innerHeight && caixa.top > 300;
+            var raizDoc = document.documentElement;
+            var largura = (raizDoc && raizDoc.clientWidth) || global.innerWidth;
+            var altura = global.innerHeight || (raizDoc && raizDoc.clientHeight) || 0;
+            var abaixo = altura - caixa.bottom, emCima = caixa.top;
+            var acima = abaixo < 300 && emCima > abaixo;
             var estilo = this.painel.style;
             this.painel.classList.toggle('c2fc-acima', acima);
             if (!this.painel.classList.contains('c2fc-flutuante')) return;
-            estilo.left = Math.round(caixa.left) + 'px';
-            estilo.width = Math.round(caixa.width) + 'px';
+            var margem = 8;
+            var w = Math.min(Math.round(caixa.width), Math.max(0, largura - margem * 2));
+            var esquerda = Math.min(Math.max(Math.round(caixa.left), margem), Math.max(margem, largura - margem - w));
+            estilo.left = esquerda + 'px';
+            estilo.width = w + 'px';
             estilo.top = acima ? 'auto' : Math.round(caixa.bottom + 4) + 'px';
-            estilo.bottom = acima ? Math.round(global.innerHeight - caixa.top + 4) + 'px' : 'auto';
+            estilo.bottom = acima ? Math.round(altura - caixa.top + 4) + 'px' : 'auto';
+            var espaco = Math.round((acima ? emCima : abaixo) - margem - 4 - (this.busca ? 40 : 0));
+            this.lista.style.maxHeight = espaco > 0 && espaco < 260 ? Math.max(120, espaco) + 'px' : '';
         },
 
         fechar: function (focar) {
@@ -639,6 +721,7 @@
             }
             this.painel.classList.remove('c2fc-flutuante', 'c2fc-acima');
             this.painel.style.left = this.painel.style.top = this.painel.style.bottom = this.painel.style.width = '';
+            this.lista.style.maxHeight = '';
             this.painel.classList.add('c2fc-oculto');
             this.raiz.classList.remove('c2fc-select-aberto');
             this.gatilho.setAttribute('aria-expanded', 'false');
@@ -763,6 +846,11 @@
             }
             this.botoes = Array.prototype.filter.call(this.elemento.querySelectorAll('[data-c2f-aba]'), pertenceAoGrupo);
             this.paineis = Array.prototype.filter.call(this.elemento.querySelectorAll('[data-c2f-painel]'), pertenceAoGrupo);
+            // REQ-352: sem `[data-c2f-aba]`, uma barra cujas abas usam `data-tab` (marcação da ponte Fomantic,
+            // ligada por `.tab()` ou pelo JS do módulo) entra no modo ponte: ganha o seletor compacto, teclado e
+            // `aria-selected`, mas a troca de aba continua sendo do módulo.
+            if (!this.botoes.length && this._montarModoTab()) return;
+            this.attr = 'data-c2f-aba';
             this.botoes.forEach(function (b, i) {
                 b.setAttribute('role', 'tab');
                 b.classList.add('c2fc-aba');
@@ -797,11 +885,89 @@
                 if (inicial) this.definir(inicial.getAttribute('data-c2f-aba'), true);
             }
         },
-        encontrar: function (nome) {
-            return this.botoes.find(function (b) { return b.getAttribute('data-c2f-aba') === nome; });
+        /**
+         * REQ-352 — modo ponte (`data-tab`). Contrato: `data-c2f-abas` na própria barra (ou num invólucro que
+         * contenha UMA barra `.c2fc-abas-lista`); as abas são os filhos diretos da barra com `data-tab`; os
+         * painéis (`.tab[data-tab]`) ficam onde estão e quem os mostra é o módulo (`.tab()` da ponte ou JS
+         * próprio). O controle não troca aba sozinho nem grava memória (a persistência é a do módulo): ele
+         * acompanha a aba ativa (`.active` ou `aria-selected`), espelha `aria-selected`/`tabindex`, emite
+         * `mudou`, liga setas/Enter e monta o seletor compacto <640 px, cuja escolha CLICA na aba original.
+         */
+        _montarModoTab: function () {
+            var self = this;
+            var temTab = function (no) { return Array.prototype.some.call(no.children, function (c) { return c.hasAttribute('data-tab') && !c.classList.contains('tab'); }); };
+            var barra = temTab(this.elemento) ? this.elemento : Array.prototype.filter.call(this.elemento.querySelectorAll('.c2fc-abas-lista, .tabular.menu'), temTab)[0];
+            if (!barra) return false;
+            this.modoTab = true;
+            this.attr = 'data-tab';
+            this.botoes = Array.prototype.filter.call(barra.children, function (c) { return c.hasAttribute('data-tab') && !c.classList.contains('tab') && c.getAttribute('role') !== 'tabpanel'; });
+            this.paineis = [];
+            this.lista = barra;
+            barra.setAttribute('role', 'tablist');
+            barra.classList.add('c2fc-abas-lista');
+            this.botoes.forEach(function (b, i) {
+                b.setAttribute('role', 'tab');
+                b.classList.add('c2fc-aba');
+                b.addEventListener('keydown', function (ev) {
+                    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); b.click(); return; }
+                    if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft' && ev.key !== 'Home' && ev.key !== 'End') return;
+                    ev.preventDefault();
+                    var ativos = self.botoes.filter(function (x) { return !x.hidden && !x.disabled; });
+                    var j = ativos.indexOf(b);
+                    var alvo = ev.key === 'Home' ? ativos[0] : (ev.key === 'End' ? ativos[ativos.length - 1]
+                        : ativos[(j + (ev.key === 'ArrowRight' ? 1 : -1) + ativos.length) % ativos.length]);
+                    if (!alvo) return;
+                    alvo.click();
+                    alvo.focus();
+                });
+            });
+            if (this.opcoes.aoMudar) this.on('mudou', this.opcoes.aoMudar);
+            if (this.botoes.length >= 3 && !this.elemento.hasAttribute('data-c2f-abas-sem-seletor-mobile')) this._montarSeletor();
+            this._ultimoTab = this.valor();
+            this._sincronizarTab(true);
+            if (typeof global.MutationObserver === 'function') {
+                var agendado = false;
+                this.observadorTab = new global.MutationObserver(function () {
+                    if (agendado) return;
+                    agendado = true;
+                    Promise.resolve().then(function () { agendado = false; self._sincronizarTab(); });
+                });
+                this.botoes.forEach(function (b) { self.observadorTab.observe(b, { attributes: true, attributeFilter: ['class', 'aria-selected'] }); });
+            }
+            return true;
         },
-        valor: function () { var a = this.botoes.filter(function (b) { return b.getAttribute('aria-selected') === 'true'; })[0]; return a ? a.getAttribute('data-c2f-aba') : null; },
+        _ativaTab: function () {
+            return this.botoes.filter(function (b) { return b.classList.contains('active'); })[0]
+                || this.botoes.filter(function (b) { return b.getAttribute('aria-selected') === 'true'; })[0] || null;
+        },
+        _sincronizarTab: function (silencioso) {
+            var ativa = this._ativaTab();
+            var algumaAtiva = !!ativa;
+            this.botoes.forEach(function (b) {
+                var sim = b === ativa;
+                // Sem nenhuma aba marcada não inventa estado: só ajusta o foco de teclado da primeira.
+                if (algumaAtiva && b.getAttribute('aria-selected') !== (sim ? 'true' : 'false')) b.setAttribute('aria-selected', sim ? 'true' : 'false');
+                var tab = sim || (!algumaAtiva && b === this.botoes[0]) ? '0' : '-1';
+                if (b.getAttribute('tabindex') !== tab) b.setAttribute('tabindex', tab);
+            }, this);
+            this._sincronizarSeletor();
+            var nome = ativa ? ativa.getAttribute('data-tab') : null;
+            if (nome !== this._ultimoTab) {
+                this._ultimoTab = nome;
+                if (!silencioso && nome) this.emitir('mudou', nome);
+            }
+        },
+        encontrar: function (nome) {
+            var attr = this.attr || 'data-c2f-aba';
+            return this.botoes.find(function (b) { return b.getAttribute(attr) === nome; });
+        },
+        valor: function () {
+            if (this.modoTab) { var t = this._ativaTab(); return t ? t.getAttribute('data-tab') : null; }
+            var a = this.botoes.filter(function (b) { return b.getAttribute('aria-selected') === 'true'; })[0]; return a ? a.getAttribute('data-c2f-aba') : null;
+        },
         definir: function (nome, silencioso) {
+            // Modo ponte: a troca é do módulo; o controle só clica na aba pedida.
+            if (this.modoTab) { var item = this.encontrar(nome); if (item && !item.classList.contains('active')) item.click(); return this; }
             var antes = this.valor();
             this.botoes.forEach(function (b) {
                 var sim = b.getAttribute('data-c2f-aba') === nome;
@@ -839,7 +1005,7 @@
             ]);
             var painel = this.painelSeletor = el('div', { 'class': 'c2fc-abas-painel', id: idPainel, role: 'group', 'aria-label': this.lista.getAttribute('aria-label') || rotulo, hidden: true });
             this.opcoesSeletor = this.botoes.map(function (b) {
-                var o = el('button', { type: 'button', 'class': 'c2fc-abas-opcao', 'data-c2f-abas-opcao': b.getAttribute('data-c2f-aba') });
+                var o = el('button', { type: 'button', 'class': 'c2fc-abas-opcao', 'data-c2f-abas-opcao': b.getAttribute(self.attr || 'data-c2f-aba') });
                 o.addEventListener('click', function () {
                     self._abrirSeletor(false);
                     if (!b.disabled) b.click();
@@ -897,8 +1063,8 @@
         _sincronizarSeletor: function () {
             if (!this.seletor) return;
             var self = this;
-            var ativa = this.botoes.filter(function (b) { return b.getAttribute('aria-selected') === 'true'; })[0]
-                || this.botoes.filter(function (b) { return b.classList.contains('active'); })[0];
+            var ativa = this.modoTab ? this._ativaTab() : (this.botoes.filter(function (b) { return b.getAttribute('aria-selected') === 'true'; })[0]
+                || this.botoes.filter(function (b) { return b.classList.contains('active'); })[0]);
             var visiveis = 0;
             this.botoes.forEach(function (b, i) {
                 var o = self.opcoesSeletor[i];
@@ -919,6 +1085,7 @@
         },
         destruir: function () {
             if (this.observador) this.observador.disconnect();
+            if (this.observadorTab) this.observadorTab.disconnect();
             if (this.foraSeletor) document.removeEventListener('click', this.foraSeletor);
             if (this.seletor && this.seletor.parentNode) this.seletor.parentNode.removeChild(this.seletor);
             if (this.lista) this.lista.classList.remove('c2fc-abas-com-seletor');
@@ -1154,23 +1321,304 @@
         habilitar: function (sim) { this.input.disabled = !sim; this.raiz.classList.toggle('c2fc-calendario-desabilitado', !sim); return this; }
     });
 
+    // =========================================================================== sub-navegação (REQ-352)
+
+    /**
+     * Barra de seções de um módulo: `<nav data-c2f-subnav aria-label="…">` com links `.c2fc-subnav-item` (ou
+     * `<a>` filhos diretos). O item atual tem `aria-current="page"` (vindo do servidor); sem ele, o controle
+     * marca o link cujo caminho é o prefixo mais longo da URL atual. Ícone opcional: `<svg>` ou
+     * `[data-c2f-subnav-icone]` dentro do link. Abaixo de 640 px, com 3+ itens, vira o mesmo seletor compacto
+     * das abas (REQ-308), com links. Opt-out: `data-c2f-subnav-sem-seletor-mobile`.
+     */
+    var SubNav = estender(Controle, {
+        montar: function () {
+            var self = this;
+            var nav = this.elemento;
+            nav.classList.add('c2fc-subnav');
+            if (!nav.getAttribute('aria-label') && !nav.getAttribute('aria-labelledby')) nav.setAttribute('aria-label', texto('subnav'));
+            this.itens = Array.prototype.filter.call(nav.querySelectorAll('a[href], [data-c2f-subnav-item]'), function (a) {
+                return a.closest('[data-c2f-subnav]') === nav;
+            });
+            this.itens.forEach(function (a) { a.classList.add('c2fc-subnav-item'); });
+            if (!this.itens.some(function (a) { return a.hasAttribute('aria-current'); })) this._marcarAtual();
+            if (this.itens.length >= 3 && !nav.hasAttribute('data-c2f-subnav-sem-seletor-mobile')) this._montarSeletor();
+        },
+        _marcarAtual: function () {
+            var caminho = global.location.pathname;
+            var melhor = null, tamanho = -1;
+            this.itens.forEach(function (a) {
+                var alvo;
+                try { alvo = new URL(a.getAttribute('href') || '', global.location.href); } catch (e) { return; }
+                if (alvo.origin !== global.location.origin) return;
+                var p = alvo.pathname.replace(/\/?$/, '/');
+                if ((caminho.replace(/\/?$/, '/')).indexOf(p) === 0 && p.length > tamanho) { melhor = a; tamanho = p.length; }
+            });
+            if (melhor) melhor.setAttribute('aria-current', 'page');
+        },
+        atual: function () { return this.itens.filter(function (a) { return a.hasAttribute('aria-current') && a.getAttribute('aria-current') !== 'false'; })[0] || null; },
+        valor: function () { var a = this.atual(); return a ? (a.getAttribute('href') || '') : null; },
+        _montarSeletor: function () {
+            var self = this;
+            var idPainel = idNovo('c2fc-subnav-p-');
+            var atual = this.atual();
+            var gatilhoIcone = el('span', { 'class': 'c2fc-abas-gatilho-icone', 'aria-hidden': 'true' });
+            var icone = atual ? abaIcone(atual) : null;
+            if (icone) gatilhoIcone.appendChild(icone);
+            var rotulo = this.elemento.getAttribute('data-c2f-subnav-rotulo-mobile') || this.elemento.getAttribute('aria-label') || texto('secaoAtual');
+            var gatilho = this.gatilho = el('button', { type: 'button', 'class': 'c2fc-abas-gatilho', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-controls': idPainel }, [
+                gatilhoIcone,
+                el('span', { 'class': 'c2fc-abas-gatilho-texto' }, [el('small', { text: rotulo }), el('strong', { 'class': 'c2fc-abas-gatilho-atual', text: atual ? abaRotulo(atual) : '' })]),
+                iconeSvg(['m6 9 6 6 6-6'], 'c2fc-abas-chevron')
+            ]);
+            var painel = this.painel = el('div', { 'class': 'c2fc-abas-painel' + (this.itens.length >= 4 ? ' c2fc-abas-painel-grade' : ''), id: idPainel, hidden: true });
+            this.opcoesSeletor = this.itens.map(function (a) {
+                var o = el('a', { 'class': 'c2fc-abas-opcao', href: a.getAttribute('href') || '#', 'aria-current': a === atual ? 'page' : null });
+                var ic = abaIcone(a);
+                if (ic) o.appendChild(ic);
+                o.appendChild(el('span', { text: abaRotulo(a) }));
+                // Item sem href (ação de JS): a escolha clica no original.
+                if (!a.getAttribute('href')) o.addEventListener('click', function (ev) { ev.preventDefault(); self._abrir(false); a.click(); });
+                painel.appendChild(o);
+                return o;
+            });
+            this.seletor = el('div', { 'class': 'c2fc-abas-seletor c2fc-subnav-seletor' }, [gatilho, painel]);
+            if (!this.elemento.parentNode) { this.seletor = null; return; }
+            this.elemento.parentNode.insertBefore(this.seletor, this.elemento);
+            this.elemento.classList.add('c2fc-subnav-com-seletor');
+            gatilho.addEventListener('click', function () { self._abrir(gatilho.getAttribute('aria-expanded') !== 'true'); });
+            this.seletor.addEventListener('keydown', function (ev) {
+                if (gatilho.getAttribute('aria-expanded') !== 'true') return;
+                if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); self._abrir(false); gatilho.focus(); return; }
+                var passo = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[ev.key];
+                if (!passo) return;
+                ev.preventDefault();
+                var i = self.opcoesSeletor.indexOf(document.activeElement);
+                self.opcoesSeletor[(i + passo + self.opcoesSeletor.length) % self.opcoesSeletor.length].focus();
+            });
+            this.fora = function (ev) { if (self.seletor && !self.seletor.contains(ev.target)) self._abrir(false); };
+            document.addEventListener('click', this.fora);
+        },
+        _abrir: function (sim) {
+            if (!this.seletor) return;
+            this.painel.hidden = !sim;
+            this.gatilho.setAttribute('aria-expanded', sim ? 'true' : 'false');
+            if (!sim) return;
+            var atual = this.opcoesSeletor.filter(function (o) { return o.getAttribute('aria-current') === 'page'; })[0] || this.opcoesSeletor[0];
+            if (atual) atual.focus();
+        },
+        destruir: function () {
+            if (this.fora) document.removeEventListener('click', this.fora);
+            if (this.seletor && this.seletor.parentNode) this.seletor.parentNode.removeChild(this.seletor);
+            this.elemento.classList.remove('c2fc-subnav-com-seletor');
+            Controle.prototype.destruir.call(this);
+        }
+    });
+
+    // =========================================================================== pills de filtro (REQ-352)
+
+    /**
+     * `<div class="c2fc-filtros" data-c2f-filtros[="multiplo"] aria-label="…">` com `<button class="c2fc-filtro"
+     * data-c2f-filtro="valor" aria-pressed="true|false">`. Único (padrão): um ativo por vez; `multiplo`: liga e
+     * desliga cada um. Emite `mudou` (e `c2f:mudou` no grupo) com o valor (ou lista). Filtro de servidor usa
+     * links `<a class="c2fc-filtro" aria-current="page">` e dispensa o atributo.
+     */
+    var Filtros = estender(Controle, {
+        montar: function () {
+            var self = this;
+            var grupo = this.elemento;
+            this.multiplo = grupo.getAttribute('data-c2f-filtros') === 'multiplo' || !!this.opcoes.multiplo;
+            grupo.classList.add('c2fc-filtros');
+            if (!grupo.getAttribute('role')) grupo.setAttribute('role', 'group');
+            if (!grupo.getAttribute('aria-label') && !grupo.getAttribute('aria-labelledby')) grupo.setAttribute('aria-label', texto('filtros'));
+            this.botoes = Array.prototype.slice.call(grupo.querySelectorAll('button[data-c2f-filtro], [role="button"][data-c2f-filtro]'));
+            this.botoes.forEach(function (b) {
+                b.classList.add('c2fc-filtro');
+                if (!b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', 'false');
+                b.addEventListener('click', function (ev) { ev.preventDefault(); if (!b.disabled && b.getAttribute('aria-disabled') !== 'true') self.alternar(b.getAttribute('data-c2f-filtro')); });
+            });
+            if (this.opcoes.aoMudar) this.on('mudou', this.opcoes.aoMudar);
+        },
+        valor: function () {
+            var v = this.botoes.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; }).map(function (b) { return b.getAttribute('data-c2f-filtro'); });
+            return this.multiplo ? v : (v[0] === undefined ? null : v[0]);
+        },
+        definir: function (valor, silencioso) {
+            var lista = Array.isArray(valor) ? valor.map(String) : (valor === null || valor === undefined ? [] : [String(valor)]);
+            var antes = JSON.stringify(this.valor());
+            var multiplo = this.multiplo;
+            var primeiro = true;
+            this.botoes.forEach(function (b) {
+                var sim = lista.indexOf(b.getAttribute('data-c2f-filtro')) >= 0 && (multiplo || primeiro);
+                if (sim) primeiro = false;
+                b.setAttribute('aria-pressed', sim ? 'true' : 'false');
+            });
+            if (!silencioso && antes !== JSON.stringify(this.valor())) this.emitir('mudou', this.valor());
+            return this;
+        },
+        alternar: function (valor) {
+            valor = String(valor);
+            if (!this.multiplo) return this.definir(valor);
+            var atual = this.valor();
+            var i = atual.indexOf(valor);
+            if (i >= 0) atual.splice(i, 1); else atual.push(valor);
+            return this.definir(atual);
+        }
+    });
+
+    // =========================================================================== drawer (REQ-352)
+
+    /**
+     * `<dialog data-c2f-drawer="right|left" aria-labelledby="…">` com `.c2fc-drawer-cabecalho`,
+     * `.c2fc-drawer-corpo` e `.c2fc-drawer-rodape`. Abre com `c2fControles.drawer.abrir(id|elemento)` ou um
+     * botão `[data-c2f-drawer-abrir="id"]`; fecha no `[data-c2f-drawer-fechar]`, no Esc (nativo do <dialog>) e
+     * no clique no fundo (regra de todo <dialog>, REQ-308). Largura no desktop por `data-c2f-drawer-largura`
+     * (`32rem`, `480px`, `40vw`) ou pelo token `--c2fc-drawer-largura`; no celular, 100%. O foco volta ao
+     * elemento que abriu.
+     */
+    var LARGURA_DRAWER = /^\d{1,4}(\.\d{1,2})?(rem|px|vw|%)$/;
+    function drawerDe(alvo) {
+        var d = typeof alvo === 'string' ? document.getElementById(alvo) : alvo;
+        return d && d.tagName === 'DIALOG' && d.hasAttribute('data-c2f-drawer') ? d : null;
+    }
+    function drawerPreparar(d) {
+        if (d.c2fcDrawer) return d;
+        d.c2fcDrawer = true;
+        var lado = d.getAttribute('data-c2f-drawer');
+        if (lado !== 'left' && lado !== 'right') d.setAttribute('data-c2f-drawer', 'right');
+        var largura = d.getAttribute('data-c2f-drawer-largura');
+        if (largura && LARGURA_DRAWER.test(largura)) d.style.setProperty('--c2fc-drawer-largura', largura);
+        d.addEventListener('close', function () {
+            var volta = d.c2fcDrawerOrigem;
+            d.c2fcDrawerOrigem = null;
+            if (volta && volta.isConnected && volta.focus) { try { volta.focus(); } catch (e) { /* elemento saiu da página */ } }
+        });
+        return d;
+    }
+    var drawer = {
+        abrir: function (alvo, origem) {
+            var d = drawerDe(alvo);
+            if (!d) return null;
+            drawerPreparar(d);
+            if (d.open) return d;
+            d.c2fcDrawerOrigem = origem || document.activeElement;
+            if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+            var foco = d.querySelector('[autofocus]') || d.querySelector('.c2fc-drawer-corpo input, .c2fc-drawer-corpo select, .c2fc-drawer-corpo textarea, .c2fc-drawer-corpo button, .c2fc-drawer-corpo a[href]') || d.querySelector('[data-c2f-drawer-fechar]');
+            if (foco && foco.focus) foco.focus();
+            return d;
+        },
+        fechar: function (alvo) {
+            var d = drawerDe(alvo);
+            if (d && d.open) { if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
+            return d;
+        }
+    };
+    document.addEventListener('click', function (ev) {
+        var abrir = ev.target && ev.target.closest && ev.target.closest('[data-c2f-drawer-abrir]');
+        if (abrir) { ev.preventDefault(); drawer.abrir(abrir.getAttribute('data-c2f-drawer-abrir'), abrir); return; }
+        var fechar = ev.target && ev.target.closest && ev.target.closest('[data-c2f-drawer-fechar]');
+        if (fechar) { ev.preventDefault(); drawer.fechar(fechar.closest('dialog[data-c2f-drawer]')); }
+    });
+
+    // =========================================================================== alerta dispensável (REQ-352)
+
+    // `.c2fc-alerta` com um botão `[data-c2f-alerta-fechar]`: o clique esconde o alerta (`hidden`, nada é
+    // removido) e dispara `c2f:alerta-fechado` nele; `preventDefault()` no evento mantém o alerta aberto.
+    document.addEventListener('click', function (ev) {
+        var botao = ev.target && ev.target.closest && ev.target.closest('[data-c2f-alerta-fechar]');
+        var alerta = botao && botao.closest('.c2fc-alerta');
+        if (!alerta) return;
+        ev.preventDefault();
+        var evento;
+        try { evento = new CustomEvent('c2f:alerta-fechado', { bubbles: true, cancelable: true }); } catch (e) { evento = document.createEvent('CustomEvent'); evento.initCustomEvent('c2f:alerta-fechado', true, true, null); }
+        if (!alerta.dispatchEvent(evento)) return;
+        alerta.hidden = true;
+        var proximo = alerta.nextElementSibling && alerta.nextElementSibling.querySelector && alerta.nextElementSibling.querySelector('a[href], button, input, select, textarea, [tabindex]');
+        if (proximo && proximo.focus) { try { proximo.focus(); } catch (e2) { /* sem foco */ } }
+    });
+    function prepararAlertas(raiz) {
+        Array.prototype.forEach.call((raiz || document).querySelectorAll('.c2fc-alerta [data-c2f-alerta-fechar]'), function (b) {
+            if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', texto('fechar'));
+            if (b.tagName === 'BUTTON' && !b.getAttribute('type')) b.setAttribute('type', 'button');
+            b.classList.add('c2fc-alerta-fechar');
+        });
+    }
+
+    // =========================================================================== dica dentro da tela (REQ-352)
+
+    // A dica é CSS (`::after`); aqui só se mede o elemento quando o mouse ou o foco chegam e se marca
+    // `data-c2f-dica-ajuste` se o balão (até 260 px) passaria da borda da janela — no iframe distribuído, do
+    // iframe. Sem ajuste necessário, o atributo sai e vale a posição pedida (`data-c2f-dica-pos`).
+    var DICA_LARGURA = 260, DICA_MARGEM = 8, DICA_ALTURA = 40;
+    function dicaTexto(no) { return no.getAttribute('data-c2f-dica') || (document.documentElement.classList.contains('c2fc-sem-fomantic') ? no.getAttribute('data-tooltip') : '') || ''; }
+    function ajustarDica(no) {
+        var conteudo = dicaTexto(no);
+        if (!conteudo) return;
+        var r = no.getBoundingClientRect();
+        var raizDoc = document.documentElement;
+        var largura = (raizDoc && raizDoc.clientWidth) || global.innerWidth;
+        var altura = global.innerHeight || (raizDoc && raizDoc.clientHeight) || 0;
+        if (!largura || (!r.width && !r.height)) { no.removeAttribute('data-c2f-dica-ajuste'); return; }
+        var w = Math.min(DICA_LARGURA, Math.max(40, conteudo.length * 6.5 + 16), largura - DICA_MARGEM * 2);
+        var pos = no.getAttribute('data-c2f-dica-pos') || no.getAttribute('data-position') || 'top';
+        var lateral = /^(left|right)/.test(pos);
+        var embaixo = /^bottom/.test(pos);
+        var ajustes = [];
+        if (lateral) {
+            var cabe = /^left/.test(pos) ? r.left - 6 - w >= DICA_MARGEM : r.right + 6 + w <= largura - DICA_MARGEM;
+            if (cabe) { no.removeAttribute('data-c2f-dica-ajuste'); return; }
+            embaixo = r.top < DICA_ALTURA + DICA_MARGEM;
+            ajustes.push(embaixo ? 'baixo' : 'cima');
+        } else if (!embaixo && r.top < DICA_ALTURA + DICA_MARGEM) ajustes.push('baixo');
+        else if (embaixo && r.bottom + DICA_ALTURA + DICA_MARGEM > altura && r.top >= DICA_ALTURA + DICA_MARGEM) ajustes.push('cima');
+        // Horizontal: a posição pedida (centro, `left` ou `right` do Fomantic) ou a que cabe.
+        var centro = r.left + r.width / 2;
+        var inicioPedido = /(^|\s)left$/.test(pos) && !lateral, fimPedido = /(^|\s)right$/.test(pos) && !lateral;
+        var cabeCentro = centro - w / 2 >= DICA_MARGEM && centro + w / 2 <= largura - DICA_MARGEM;
+        var cabeInicio = r.left + w <= largura - DICA_MARGEM && r.left >= 0;
+        var cabeFim = r.right - w >= DICA_MARGEM;
+        var horizontal = inicioPedido ? (cabeInicio ? null : (cabeFim ? 'fim' : 'centro'))
+            : fimPedido ? (cabeFim ? null : (cabeInicio ? 'inicio' : 'centro'))
+            : (cabeCentro ? (lateral ? 'centro' : null) : (cabeInicio ? 'inicio' : (cabeFim ? 'fim' : 'centro')));
+        if (horizontal) ajustes.push(horizontal);
+        if (ajustes.length) no.setAttribute('data-c2f-dica-ajuste', ajustes.join(' ')); else no.removeAttribute('data-c2f-dica-ajuste');
+    }
+    function aoApontarDica(ev) {
+        var no = ev.target && ev.target.closest && ev.target.closest('[data-c2f-dica], [data-tooltip]');
+        if (no) ajustarDica(no);
+    }
+    document.addEventListener('mouseover', aoApontarDica, true);
+    document.addEventListener('focusin', aoApontarDica, true);
+
     registrar('select', Select);
     registrar('chave', Chave);
     registrar('abas', Abas);
     registrar('calendario', Calendario);
+    registrar('subnav', SubNav);
+    registrar('filtros', Filtros);
 
+    // REQ-352: idempotente — `criar` devolve a instância que já existe, então chamar de novo (por exemplo depois
+    // de trocar um trecho da página por AJAX) só monta o que ainda não foi montado.
     function iniciar(raiz) {
         raiz = raiz || document;
         Array.prototype.forEach.call(raiz.querySelectorAll('[data-c2f-controle]'), function (no) { criar(no.getAttribute('data-c2f-controle'), no); });
         // Atalhos antigos desta mesma fatia.
-        Array.prototype.forEach.call(raiz.querySelectorAll('select[data-c2f-select]'), function (no) { criar('select', no); });
+        // Select que já está dentro de uma casca viva (montado por outro caminho) não ganha uma segunda.
+        Array.prototype.forEach.call(raiz.querySelectorAll('select[data-c2f-select]'), function (no) {
+            if (!no.closest('template') && !(no.parentElement && no.parentElement.c2fcViva)) criar('select', no);
+        });
         Array.prototype.forEach.call(raiz.querySelectorAll('[data-c2f-abas]'), function (no) { criar('abas', no); });
         Array.prototype.forEach.call(raiz.querySelectorAll('input[type="date"][data-c2f-calendario]'), function (no) { criar('calendario', no); });
+        Array.prototype.forEach.call(raiz.querySelectorAll('[data-c2f-subnav]'), function (no) { criar('subnav', no); });
+        Array.prototype.forEach.call(raiz.querySelectorAll('[data-c2f-filtros]'), function (no) { criar('filtros', no); });
+        Array.prototype.forEach.call(raiz.querySelectorAll('dialog[data-c2f-drawer]'), drawerPreparar);
+        prepararAlertas(raiz);
     }
 
     global.c2fControles = {
         Controle: Controle, estender: estender, registrar: registrar, criar: criar, de: de, iniciar: iniciar,
         tipos: tipos, dialogo: dialogos, aviso: aviso, carregando: carregando, texto: texto, formatado: formatado,
+        // REQ-352: busca sem acento igual à do select (paleta da topbar, filtros de módulo).
+        semAcento: semAcento, drawer: drawer, ajustarDica: ajustarDica,
         // Atalhos.
         select: function (nativo, opcoes) { return nativo && nativo.tagName === 'SELECT' ? criar('select', nativo, opcoes) : null; },
         calendario: function (input, opcoes) { return input && input.tagName === 'INPUT' ? criar('calendario', input, opcoes) : null; },
@@ -1607,17 +2055,36 @@
             }
             criar('select', no);
         };
+        // REQ-352: controles novos que chegam depois da carga (subnav, filtros, drawer, alerta dispensável).
+        var outros = function (no) {
+            // Nó que entrou e já saiu antes do observador rodar (troca rápida de conteúdo) fica de fora.
+            if (!no.isConnected || no.closest('template')) return;
+            [['[data-c2f-subnav]', 'subnav'], ['[data-c2f-filtros]', 'filtros']].forEach(function (par) {
+                if (no.matches(par[0])) criar(par[1], no);
+                Array.prototype.forEach.call(no.querySelectorAll(par[0]), function (n) { criar(par[1], n); });
+            });
+            if (no.matches('dialog[data-c2f-drawer]')) drawerPreparar(no);
+            Array.prototype.forEach.call(no.querySelectorAll('dialog[data-c2f-drawer]'), drawerPreparar);
+            if (no.matches('.c2fc-alerta') || no.querySelector('[data-c2f-alerta-fechar]')) prepararAlertas(no.matches('.c2fc-alerta') ? no.parentNode || no : no);
+        };
         new global.MutationObserver(function (registros) {
             registros.forEach(function (registro) {
+                // REQ-352: atributo posto depois num select que já estava na página.
+                if (registro.type === 'attributes') {
+                    var alvo = registro.target;
+                    if (alvo.tagName === 'SELECT' && alvo.hasAttribute('data-c2f-select') && !de(alvo) && !alvo.closest('template')) montar(alvo);
+                    return;
+                }
                 Array.prototype.forEach.call(registro.addedNodes, function (no) {
                     if (no.nodeType !== 1) return;
                     // Com o atributo, ou já dentro de uma casca de controle (cópia de controle montado por código).
                     var serve = function (s) { return s.hasAttribute('data-c2f-select') || (s.parentElement && s.parentElement.classList.contains('c2fc-select')); };
                     if (no.tagName === 'SELECT' && serve(no)) montar(no);
                     Array.prototype.filter.call(no.querySelectorAll('select'), serve).forEach(montar);
+                    outros(no);
                 });
             });
-        }).observe(document.body, { childList: true, subtree: true });
+        }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-c2f-select'] });
     }
 
     function preparar() { ponte(global.jQuery); marcarDataChecked(document); iniciar(document); imagemSeletor(); observarSelects(); }

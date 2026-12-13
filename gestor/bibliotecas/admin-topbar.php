@@ -30,9 +30,75 @@ function admin_topbar_catalogo(){
             'url' => $_GESTOR['url-raiz'].ltrim($pagina['caminho'], '/'),
             'caminho' => $pagina['caminho'],
             'icone' => preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $icone) ? $icone : 'star',
+            // REQ-352: a paleta Ctrl+K separa "ações" (páginas de adicionar) das telas.
+            'tipo' => $pagina['opcao'] === 'adicionar' ? 'acao' : 'modulo',
         ];
     }
     return $catalogo;
+}
+
+/**
+ * REQ-352: módulos distribuídos (REQ-315) que o usuário atual pode abrir — a MESMA lista que o menu lateral
+ * recebe (`modulo_distribuido_modulos_menu()`: plano do Central ∩ módulos locais, perfil e filtros). Sem a
+ * biblioteca ou sem o site ligado a um Central, lista vazia.
+ */
+function admin_topbar_paleta_distribuidos(){
+    try {
+        if(!function_exists('modulo_distribuido_modulos_menu') && function_exists('gestor_incluir_biblioteca')) gestor_incluir_biblioteca('modulo-distribuido');
+        if(!function_exists('modulo_distribuido_modulos_menu')) return [];
+        $itens = modulo_distribuido_modulos_menu();
+        return is_array($itens) ? $itens : [];
+    } catch(\Throwable $e){
+        return [];
+    }
+}
+
+/**
+ * REQ-352: itens da paleta de comandos (Ctrl+K / ⌘K). Tudo sai daqui, já autorizado: o catálogo da topbar (RBAC
+ * por `gestor_permissao_modulo` e `gestor_acesso('adicionar')`), os distribuídos do menu lateral e as ações da
+ * conta. O cliente só filtra o que recebeu; nunca monta item próprio. Caminho inseguro ou nome vazio fica de fora.
+ *
+ * @return array [['id','nome','url','icone','tipo' => modulo|acao|distribuido|conta, 'grupo'], ...]
+ */
+function admin_topbar_paleta_montar(array $catalogo, array $distribuidos, array $acoes, $urlRaiz){
+    $itens = [];
+    $urls = [];
+    $icone = function($nome, $padrao){
+        $nome = (string)$nome;
+        return preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $nome) ? $nome : $padrao;
+    };
+    $somar = function($id, $nome, $caminho, $iconeNome, $tipo, $grupo = '') use (&$itens, &$urls, $urlRaiz){
+        $nome = trim((string)$nome);
+        if($nome === '' || !admin_topbar_caminho_seguro($caminho)) return;
+        $url = (string)$urlRaiz . ltrim((string)$caminho, '/');
+        if(isset($urls[$url])) return;
+        $urls[$url] = true;
+        $itens[] = ['id' => (string)$id, 'nome' => mb_substr($nome, 0, 120), 'url' => $url, 'icone' => $iconeNome, 'tipo' => $tipo,
+            'grupo' => mb_substr(trim((string)$grupo), 0, 64)];
+    };
+    foreach($catalogo as $item){
+        if(!is_array($item)) continue;
+        $somar('p:' . ($item['id'] ?? ''), $item['nome'] ?? '', $item['caminho'] ?? '', $icone($item['icone'] ?? '', 'star'),
+            ($item['tipo'] ?? 'modulo') === 'acao' ? 'acao' : 'modulo');
+    }
+    foreach($distribuidos as $item){
+        if(!is_array($item) || ($item['origin'] ?? null) !== 'distributed') continue;
+        $somar('d:' . ($item['id'] ?? ''), $item['nome'] ?? '', $item['caminho'] ?? '', $icone($item['icone'] ?? '', 'package'), 'distribuido', $item['grupo'] ?? '');
+    }
+    foreach($acoes as $item){
+        if(!is_array($item)) continue;
+        $somar('c:' . ($item['id'] ?? ''), $item['nome'] ?? '', $item['caminho'] ?? '', $icone($item['icone'] ?? '', 'circle'), 'conta');
+    }
+    return $itens;
+}
+
+function admin_topbar_paleta($catalogo){
+    global $_GESTOR;
+    $acoes = [
+        ['id' => 'perfil', 'nome' => gestor_variaveis(['id' => 'topbar-my-profile']), 'caminho' => 'perfil-usuario/', 'icone' => 'user-round'],
+        ['id' => 'sair', 'nome' => gestor_variaveis(['id' => 'topbar-signout']), 'caminho' => 'signout/', 'icone' => 'log-out'],
+    ];
+    return admin_topbar_paleta_montar($catalogo, admin_topbar_paleta_distribuidos(), $acoes, $_GESTOR['url-raiz'] ?? '/');
 }
 
 function admin_topbar_caminho_seguro($caminho){
@@ -83,6 +149,8 @@ function admin_topbar_renderizar(){
         'catalogo' => array_values($catalogo), 'favoritos' => $favoritos,
         'atual' => $atual, 'disponivel' => $disponivel,
         'larguraConteudo' => admin_topbar_largura_conteudo((int)$usuario['id_usuarios']),
+        // REQ-352: paleta Ctrl+K, já filtrada pelo RBAC do usuário (ver admin_topbar_paleta_montar).
+        'paleta' => admin_topbar_paleta($catalogo),
     ];
     $html = str_replace('#topbar-state#', admin_topbar_escape(json_encode($estado)), $html);
     gestor_pagina_javascript_incluir(recursos_tag_js('global/admin-topbar.js', gestor_asset_version()));
