@@ -335,6 +335,10 @@ function ia_provedor_http($pedido, $tempo = 120){
 	curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
 	curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
 	curl_setopt($ch, CURLOPT_TIMEOUT, (int)$tempo);
+	// REQ-353 C-SSRF-002 (parte verde): só http/https e conexão com prazo próprio.
+	curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
+	if(defined('CURLOPT_PROTOCOLS_STR')) curl_setopt($ch, CURLOPT_PROTOCOLS_STR, 'http,https');
+	else curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
 	$resposta = curl_exec($ch);
 	$http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
 	$falha = curl_error($ch);

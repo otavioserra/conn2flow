@@ -507,6 +507,9 @@ function paypal_requisicao($params = false){
     curl_setopt($ch, CURLOPT_URL, $url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_CUSTOMREQUEST, $method);
+    // REQ-353 C-SSRF-003: API fora do ar não pode prender o worker PHP-FPM indefinidamente.
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 30);
     
     // Headers padrão
     $default_headers = Array(

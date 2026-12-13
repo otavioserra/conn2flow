@@ -1470,6 +1470,19 @@ function gestor_dashboard_toolbar($params = false){
 
 // =========================== Funções de Autenticação de Usuário
 
+/**
+ * REQ-353 C-SQL-001: formato aceito para o `sub` (pubID) do JWT web. Função PURA.
+ *
+ * Os emissores usam `seguranca_token_aleatorio()` (hex de 32+ bytes); ferramentas legadas usaram
+ * md5 (32 hex). A faixa 16..128 de `[A-Za-z0-9_-]` cobre todos e exclui qualquer caractere de SQL.
+ *
+ * @param mixed $sub Valor do payload.
+ * @return bool
+ */
+function gestor_jwt_sub_valido($sub){
+	return is_string($sub) && preg_match('/^[A-Za-z0-9_-]{16,128}$/D', $sub) === 1;
+}
+
 function gestor_permissao_validar_jwt($params = false){
 	
 	if($params)foreach($params as $var => $val)$$var = $val;
@@ -1548,8 +1561,9 @@ function gestor_permissao_validar_jwt($params = false){
 			
 			if($expiracao_ok){
 				// Se tudo estiver válido, retorna o pubID do token.
-				
-				return $payload['sub'];
+				// REQ-353 C-SQL-001: só aceita `sub` no formato de identificador (hex/base64url), nunca SQL.
+
+				return gestor_jwt_sub_valido($payload['sub']) ? $payload['sub'] : false;
 			} else {
 				return false;
 			}
@@ -1724,9 +1738,9 @@ function gestor_permissao_token_processar(){
 			))
 			,
 			"usuarios_tokens",
-			"WHERE pubID='".$tokenPubId."'"
+			"WHERE pubID='".banco_escape_field($tokenPubId)."'"
 		);
-		
+
 		if($usuarios_tokens){
 			// ===== Limpeza dos tokens mais antigos no banco de dados.
 			
@@ -1766,7 +1780,7 @@ function gestor_permissao_token_processar(){
 					))
 					,
 					"usuarios_tokens",
-					"WHERE pubID='".$tokenPubId."'"
+					"WHERE pubID='".banco_escape_field($tokenPubId)."'"
 				);
 				
 				if(!$usuarios_tokens_verificar){
@@ -1834,11 +1848,13 @@ function gestor_permissao_token_processar(){
 
 					$hierarquia_bloqueada = function_exists('usuario_hierarquia_bloqueado')
 						&& usuario_hierarquia_bloqueado((int)$usuarios_tokens[0]['id_usuarios']);
-					if($bd_hash === $token_hash && !empty($_GESTOR['usuario-assinatura-bloqueada'][(int)$usuarios_tokens[0]['id_usuarios']])){
+					// REQ-353 C-AUTH-012: comparação em tempo constante.
+					$hash_confere = hash_equals((string)$bd_hash, (string)$token_hash);
+					if($hash_confere && !empty($_GESTOR['usuario-assinatura-bloqueada'][(int)$usuarios_tokens[0]['id_usuarios']])){
 						gestor_sessao_variavel('alerta', Array('msg' => gestor_variaveis(Array('modulo' => 'equipe', 'id' => 'team-subscription-blocked'))));
 					}
 
-					if($bd_hash === $token_hash && !$hierarquia_bloqueada){
+					if($hash_confere && !$hierarquia_bloqueada){
 						$data_criacao = $usuarios_tokens[0]['data_criacao'];
 						$id_usuarios = $usuarios_tokens[0]['id_usuarios'];
 						
@@ -3075,7 +3091,7 @@ function gestor_roteador(){
 				$url = !empty($_REQUEST['url']) ? urldecode(banco_escape_field($_REQUEST['url'])) : '';
 				$queryString = !empty($_REQUEST['queryString']) ? urldecode(banco_escape_field($_REQUEST['queryString'])) : '';
 
-				header("Location: " . $_GESTOR['url-raiz'] . $url .(existe($queryString) ? '?'.$queryString : '')); exit;
+				header("Location: " . $_GESTOR['url-raiz'] . gestor_redirecionar_caminho_local($url) .(existe($queryString) ? '?'.$queryString : '')); exit; // REQ-353 C-AUTH-007
 			}
 
 			if(!isset($_COOKIE[$_CONFIG['cookie-verify']])){
@@ -3084,7 +3100,7 @@ function gestor_roteador(){
 				$url = !empty($_REQUEST['url']) ? urldecode(banco_escape_field($_REQUEST['url'])) : '';
 				$queryString = !empty($_REQUEST['queryString']) ? urldecode(banco_escape_field($_REQUEST['queryString'])) : '';
 				
-				header("Location: " . $_GESTOR['url-raiz'] . $url .(existe($queryString) ? '?'.$queryString : '')); exit;
+				header("Location: " . $_GESTOR['url-raiz'] . gestor_redirecionar_caminho_local($url) .(existe($queryString) ? '?'.$queryString : '')); exit; // REQ-353 C-AUTH-007
 			}
 		break;
 		case SEGURANCA_CSRF_ROTA_TOKEN:

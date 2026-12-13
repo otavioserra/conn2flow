@@ -94,6 +94,24 @@ function arquivo_estatico_content_type($ext, $file = ''){
 }
 
 /**
+ * REQ-353 C-UPL-001: cabeçalhos extras por tipo de arquivo. Função PURA.
+ *
+ * SVG aberto diretamente na origem do painel é documento ativo; a CSP com `sandbox` impede script
+ * mesmo que o sanitizador deixe passar algum vetor. Usado em `<img>`/CSS o SVG não executa script,
+ * então a imagem continua idêntica.
+ *
+ * @param string $ext Extensão requisitada.
+ * @return array Linhas de cabeçalho.
+ */
+function arquivo_estatico_cabecalhos_seguranca($ext){
+	$ext = strtolower((string)$ext);
+	if($ext === 'svg' || $ext === 'svgz'){
+		return Array("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox");
+	}
+	return Array();
+}
+
+/**
  * Indica se a URL carrega um identificador de versao apto a invalidar o cache.
  *
  * O gestor publica CSS/JS/assets proprios com `?v=<versao>`. Quando o conteudo muda, a URL muda
@@ -228,6 +246,7 @@ function arquivo_estatico_enviar($file, $ext, $privado = false){
 	header('ETag: '.$etag);
 	header('Cache-Control: '.($privado ? 'private, no-store' : arquivo_estatico_cache_control(isset($_GET) ? $_GET : Array())));
 	header('Content-Type: '.arquivo_estatico_content_type($ext, $file));
+	foreach(arquivo_estatico_cabecalhos_seguranca($ext) as $cabecalho) header($cabecalho);
 	header('Accept-Ranges: bytes');
 
 	if(!$privado && ($metodo === 'GET' || $metodo === 'HEAD') && arquivo_estatico_nao_modificado(

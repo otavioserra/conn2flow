@@ -394,19 +394,46 @@ if (!function_exists('arquivo_svg_sanitizar')) {
 	function arquivo_svg_sanitizar($conteudo) {
 		$conteudo = (string)$conteudo;
 
-		$conteudo = preg_replace('/<script\b[^>]*>.*?<\/script\s*>/is', '', $conteudo);
-		$conteudo = preg_replace('/<script\b[^>]*\/?>/is', '', $conteudo);
-		$conteudo = preg_replace('/<foreignObject\b[^>]*>.*?<\/foreignObject\s*>/is', '', $conteudo);
-		$conteudo = preg_replace('/<(embed|object|iframe)\b[^>]*>.*?<\/\1\s*>/is', '', $conteudo);
-		$conteudo = preg_replace('/<(embed|object|iframe)\b[^>]*\/?>/is', '', $conteudo);
+		// REQ-353 C-UPL-001: repete até estabilizar (marcação aninhada como `<scr<script>ipt>`).
+		for ($rodada = 0; $rodada < 5; $rodada++) {
+			$antes = $conteudo;
 
-		// Manipuladores de evento, com e sem aspas.
-		$conteudo = preg_replace('/\s+on[a-z]+\s*=\s*"[^"]*"/i', '', $conteudo);
-		$conteudo = preg_replace("/\s+on[a-z]+\s*=\s*'[^']*'/i", '', $conteudo);
-		$conteudo = preg_replace('/\s+on[a-z]+\s*=\s*[^\s>]+/i', '', $conteudo);
+			$conteudo = preg_replace('/<script\b[^>]*>.*?<\/script\s*>/is', '', $conteudo);
+			$conteudo = preg_replace('/<script\b[^>]*\/?>/is', '', $conteudo);
+			$conteudo = preg_replace('/<foreignObject\b[^>]*>.*?<\/foreignObject\s*>/is', '', $conteudo);
+			$conteudo = preg_replace('/<(embed|object|iframe)\b[^>]*>.*?<\/\1\s*>/is', '', $conteudo);
+			$conteudo = preg_replace('/<(embed|object|iframe)\b[^>]*\/?>/is', '', $conteudo);
 
-		// Endereços que executam script e referências externas em href/xlink:href.
-		$conteudo = preg_replace('/((?:xlink:)?href)\s*=\s*(["\'])\s*(?:javascript|data|vbscript):[^"\']*\2/i', '$1="#"', $conteudo);
+			// REQ-353 C-UPL-001: animações SMIL e elementos de evento podem reescrever `href` para
+			// `javascript:` depois do carregamento (`<animate attributeName="href" values="javascript:…">`).
+			$conteudo = preg_replace('/<(animate|animateTransform|animateMotion|animateColor|set|handler|listener|discard)\b[^>]*>.*?<\/\1\s*>/is', '', $conteudo);
+			$conteudo = preg_replace('/<\/?(animate|animateTransform|animateMotion|animateColor|set|handler|listener|discard)\b[^>]*>/is', '', $conteudo);
+
+			// Manipuladores de evento, com e sem aspas. REQ-353: o separador também pode ser `/`
+			// (`<svg/onload=…>`), que os navegadores aceitam como espaço entre atributos.
+			$conteudo = preg_replace('/[\s\/]+on[a-z]+\s*=\s*"[^"]*"/i', ' ', $conteudo);
+			$conteudo = preg_replace("/[\s\/]+on[a-z]+\s*=\s*'[^']*'/i", ' ', $conteudo);
+			$conteudo = preg_replace('/[\s\/]+on[a-z]+\s*=\s*[^\s>]+/i', ' ', $conteudo);
+
+			if ($conteudo === $antes) break;
+		}
+
+		// Endereços que executam script em href/xlink:href (e atributos de valor de animação).
+		// REQ-353: o esquema é conferido depois de decodificar entidades e remover espaços/controles,
+		// para cobrir `javascript&#58;`, `java\tscript:` e valores sem aspas.
+		$conteudo = preg_replace_callback(
+			'/((?:xlink:)?href|values|to|from|by)(\s*=\s*)("[^"]*"|\'[^\']*\'|[^\s>]+)/i',
+			function ($m) {
+				$valor = $m[3];
+				$aspas = ($valor !== '' && ($valor[0] === '"' || $valor[0] === "'")) ? $valor[0] : '';
+				$interno = $aspas !== '' ? substr($valor, 1, -1) : $valor;
+				$normalizado = html_entity_decode($interno, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+				$normalizado = strtolower(preg_replace('/[\x00-\x20\x7F]+/', '', $normalizado));
+				if (preg_match('/(?:^|;)\s*(?:javascript|data|vbscript):/', $normalizado)) return $m[1] . '="#"';
+				return $m[0];
+			},
+			$conteudo
+		);
 		$conteudo = preg_replace('/(xlink:href)\s*=\s*(["\'])(?!#)[^"\']*\2/i', '$1="#"', $conteudo);
 
 		return (string)$conteudo;

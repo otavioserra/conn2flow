@@ -225,6 +225,23 @@ function comunicacao_texto_sem_segredo($texto, $server){
 	return $texto;
 }
 
+/**
+ * REQ-353 C-LOG-001: mascara uma linha do debug SMTP antes de gravá-la. Função PURA.
+ *
+ * Remove a senha do servidor e qualquer argumento de autenticação enviado pelo cliente
+ * (`AUTH PLAIN <b64>`, e as linhas base64 que seguem `AUTH LOGIN`).
+ *
+ * @param mixed $linha Linha emitida pelo PHPMailer.
+ * @param array $server Configuração do servidor (para a senha).
+ * @return string
+ */
+function comunicacao_smtp_debug_mascarar($linha, $server = Array()){
+	$linha = comunicacao_texto_sem_segredo((string)$linha, is_array($server) ? $server : Array());
+	$linha = preg_replace('/(AUTH\s+(?:PLAIN|LOGIN|XOAUTH2|CRAM-MD5)\s+)\S+/i', '$1***', $linha);
+
+	return preg_replace('/(CLIENT -> SERVER:\s*)(?!AUTH\b|EHLO\b|HELO\b|MAIL\b|RCPT\b|DATA\b|QUIT\b|STARTTLS\b|RSET\b|NOOP\b)[A-Za-z0-9+\/]{4,}={0,2}\s*$/', '$1***', $linha);
+}
+
 /** Instância do PHPMailer. Os testes injetam uma fábrica em `$_GESTOR['comunicacao-mailer-factory']`. */
 function comunicacao_email_mailer(){
 	global $_GESTOR;
@@ -793,7 +810,13 @@ function comunicacao_email_transmitir($payload, $server){
 	try {
 		//Server settings
 
-		if(!empty($server['debug'])) $mail->SMTPDebug = SMTP::DEBUG_SERVER;                        //Enable verbose debug output
+		if(!empty($server['debug'])){
+			$mail->SMTPDebug = SMTP::DEBUG_SERVER;                        //Enable verbose debug output
+			// REQ-353 C-LOG-001: o diálogo SMTP vai para o log em disco, mascarado, e nunca para a resposta HTTP.
+			$mail->Debugoutput = function($linha, $nivel = 0) use ($server){
+				if(function_exists('log_disco')) log_disco('SMTP debug: '.comunicacao_smtp_debug_mascarar($linha, $server), 'email');
+			};
+		}
 
 		$mail->isSMTP();                                           	  //Send using SMTP
 		$mail->Host       	= $server['host'];                   	  //Set the SMTP server to send through
@@ -888,7 +911,7 @@ function comunicacao_email_transmitir($payload, $server){
 				'alteracoes' => Array(
 					Array(
 						'alteracao' => 'email-error',
-						'alteracao_txt' => $erro,
+						'alteracao_txt' => htmlspecialchars((string)$erro, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), // REQ-353 C-XSS-003
 					)
 				),
 			));

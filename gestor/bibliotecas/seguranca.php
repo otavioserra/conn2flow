@@ -422,6 +422,45 @@ function seguranca_csrf_atualizador_sessao_legada_isento($caminho, $requisicao, 
 }
 
 /**
+ * REQ-353 (C-CSRF-001 / C-AUTH-010): sinalizadores de formulário que disparam gravação ou
+ * autenticação. Todos os formulários que os enviam são `method="post"`; em GET eles só chegam
+ * por link forjado (o cookie `SameSite=Lax` acompanha a navegação top-level entre sites).
+ */
+const SEGURANCA_CSRF_SINALIZADORES_SO_POST = Array(
+    '_gestor-adicionar',
+    '_gestor-atualizar',
+    '_gestor-logar',
+    '_gestor-signup',
+    '_gestor-2fa',
+    '_gestor-oauth-2fa',
+    '_gestor-forgot-password',
+    '_gestor-autenticate',
+    '_gestor-redefine-password',
+    '_gestor-restrict-area-atualizar',
+    '_gestor-validar-usuario',
+);
+
+/**
+ * Decide se a requisição traz, em método não mutável, um sinalizador que só vale em POST.
+ * Função PURA (REQ-353 C-CSRF-001).
+ *
+ * @param string $metodo Método HTTP.
+ * @param array $requisicao Parâmetros recebidos ($_GET/$_REQUEST).
+ * @return bool true quando a requisição deve ser recusada.
+ */
+function seguranca_csrf_sinalizador_get_recusar($metodo, $requisicao){
+    $metodo = strtoupper((string)$metodo);
+    if(in_array($metodo, Array('POST', 'PUT', 'PATCH', 'DELETE'), true)) return false;
+    if(!is_array($requisicao)) return false;
+
+    foreach(SEGURANCA_CSRF_SINALIZADORES_SO_POST as $sinalizador){
+        if(array_key_exists($sinalizador, $requisicao)) return true;
+    }
+
+    return false;
+}
+
+/**
  * Exige CSRF em métodos mutáveis autenticados pelo cookie do painel.
  *
  * @return bool true quando a requisição pode continuar.
@@ -431,6 +470,9 @@ function seguranca_csrf_requisicao_validar(){
     global $_CONFIG;
 
     $metodo = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+    // REQ-353 C-CSRF-001: gravação/autenticação por sinalizador nunca é aceita em GET/HEAD,
+    // com ou sem cookie de autenticação (cobre também o login CSRF de C-AUTH-010).
+    if(seguranca_csrf_sinalizador_get_recusar($metodo, array_merge((array)$_GET, (array)$_REQUEST))) return false;
     if(!in_array($metodo, Array('POST', 'PUT', 'PATCH', 'DELETE'), true)) return true;
     if(($_GESTOR['distributed-context']['delegado'] ?? false) === true){
         return gestor_csrf_validar(seguranca_csrf_token_requisicao());

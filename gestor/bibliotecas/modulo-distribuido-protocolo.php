@@ -1659,6 +1659,8 @@ function modulo_distribuido_modulo_iniciar($slug) {
 function modulo_distribuido_pedido_de_escrita() {
     global $_GESTOR;
     if (in_array((string)($_GESTOR['opcao'] ?? ''), ['excluir', 'status', 'clonar'], true)) return true;
+    // REQ-353 C-DIST-001: sinalizador de gravação conta como escrita em qualquer método.
+    if (array_key_exists('_gestor-adicionar', $_REQUEST) || array_key_exists('_gestor-atualizar', $_REQUEST)) return true;
     return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && empty($_GESTOR['ajax']);
 }
 

@@ -380,9 +380,12 @@ function perfil_usuario_editar(){
 	
 	$modulo = $_GESTOR['modulo#'.$_GESTOR['modulo-id']];
 	
-	// ===== Identificador do 
-	
-	$id = $_GESTOR['modulo-registro-id'];
+	// ===== Identificador do
+
+	// REQ-353 C-AUTH-002 (defesa em profundidade): "Meu perfil" só edita o próprio usuário logado,
+	// nunca um id vindo da requisição.
+	$usuarioLogado = gestor_usuario();
+	$id = isset($usuarioLogado['id']) && $usuarioLogado['id'] !== '' ? banco_escape_field((string)$usuarioLogado['id']) : $_GESTOR['modulo-registro-id'];
 	
 	// ===== Definição dos campos do banco de dados para editar.
 	
@@ -1734,6 +1737,57 @@ function perfil_usuario_api_perfis_permitidos(){
 function perfil_usuario_api_perfil_permitido($id_usuarios_perfis){
 	$perfis = perfil_usuario_api_perfis_permitidos();
 	return in_array((string)$id_usuarios_perfis, $perfis, true);
+}
+
+/**
+ * REQ-353 C-AUTH-001: planos (ids textuais de `usuarios_perfis`) que o cadastro público pode atribuir.
+ *
+ * Fontes, somadas: `.env` `SIGNUP_PLANOS_PERMITIDOS` (lista separada por vírgula), `$_CONFIG['signup-planos-permitidos']`
+ * e o filtro `perfil-usuario` / `signup.planos-permitidos` (módulos como o host-manager declaram os seus).
+ * Sem nenhuma declaração a lista é vazia e o cadastro usa somente o perfil padrão.
+ *
+ * @return array Lista de ids textuais.
+ */
+function perfil_usuario_signup_planos_permitidos(){
+	global $_CONFIG;
+
+	$fontes = Array(
+		$_ENV['SIGNUP_PLANOS_PERMITIDOS'] ?? '',
+		$_CONFIG['signup-planos-permitidos'] ?? '',
+	);
+
+	$planos = Array();
+	foreach($fontes as $fonte){
+		$itens = is_array($fonte) ? $fonte : explode(',', (string)$fonte);
+		foreach($itens as $item){
+			$item = trim((string)$item);
+			if($item !== '') $planos[] = $item;
+		}
+	}
+
+	if(!function_exists('hook_apply_filters') && function_exists('gestor_incluir_biblioteca')) gestor_incluir_biblioteca('hooks');
+	if(function_exists('hook_apply_filters')){
+		$filtrado = hook_apply_filters('perfil-usuario', 'signup.planos-permitidos', $planos);
+		if(is_array($filtrado)) $planos = $filtrado;
+	}
+
+	return array_values(array_unique(array_map('strval', $planos)));
+}
+
+/**
+ * REQ-353 C-AUTH-001: decide se o `plano` recebido do cadastro público pode escolher o perfil.
+ * Função PURA. O perfil `administradores` nunca é aceito, mesmo se listado por engano.
+ *
+ * @param mixed $plano Valor bruto do request.
+ * @param array $permitidos Lista de `perfil_usuario_signup_planos_permitidos()`.
+ * @return bool
+ */
+function perfil_usuario_signup_plano_aceito($plano, $permitidos){
+	if(!is_string($plano) || !is_array($permitidos)) return false;
+	if(!preg_match('/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/D', $plano)) return false;
+	if(strtolower($plano) === 'administradores') return false;
+
+	return in_array($plano, array_map('strval', $permitidos), true);
 }
 
 function perfil_usuario_oauth_entregar_tokens($tokens, $url_redirect = ''){
@@ -3138,18 +3192,21 @@ function perfil_usuario_signup(){
 			
 			// ===== Se o plano foi informado, buscar o perfil de usuário correspondente ao plano.
 			
-			if(!empty($_REQUEST['plano'])){
+			// REQ-353 C-AUTH-001: o `plano` só escolhe perfil que o operador declarou na lista permitida
+			// (`SIGNUP_PLANOS_PERMITIDOS` ou filtro `signup.planos-permitidos`). Sem lista, vale só o padrão.
+
+			if(!empty($_REQUEST['plano']) && perfil_usuario_signup_plano_aceito($_REQUEST['plano'], perfil_usuario_signup_planos_permitidos())){
 				$perfil_plano = banco_select(Array(
 					'unico' => true,
 					'tabela' => 'usuarios_perfis',
 					'campos' => Array(
 						'id_usuarios_perfis',
 					),
-					'extra' => 
-						"WHERE id='".banco_escape_field($_REQUEST['plano'])."' AND language='".$_GESTOR['linguagem-codigo']."'"
+					'extra' =>
+						"WHERE id='".banco_escape_field($_REQUEST['plano'])."' AND status='A' AND language='".$_GESTOR['linguagem-codigo']."'"
 				));
-				
-				if($perfil_plano && $perfil_plano['id_usuarios_perfis']){
+
+				if($perfil_plano && $perfil_plano['id_usuarios_perfis'] && !perfil_usuario_api_perfil_permitido($perfil_plano['id_usuarios_perfis'])){
 					$id_usuarios_perfis = $perfil_plano['id_usuarios_perfis'];
 				}
 			}
@@ -3825,8 +3882,9 @@ function perfil_usuario_redefine_password(){
 			
 			$resetPasswordTXT = gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'reset-password'));
 			
-			$resetPasswordTXT = modelo_var_troca($resetPasswordTXT,"#ip#",$ip);
-			$resetPasswordTXT = modelo_var_troca($resetPasswordTXT,"#user-agent#",$_SERVER['HTTP_USER_AGENT']);
+			// REQ-353 C-XSS-003: IP e User-Agent são dados do requisitante; o `<b>` do template continua.
+			$resetPasswordTXT = modelo_var_troca($resetPasswordTXT,"#ip#",htmlspecialchars((string)$ip, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+			$resetPasswordTXT = modelo_var_troca($resetPasswordTXT,"#user-agent#",htmlspecialchars((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
 			
 			$alteracoes[] = Array('alteracao' => 'reset-password','alteracao_txt' => $resetPasswordTXT);
 			

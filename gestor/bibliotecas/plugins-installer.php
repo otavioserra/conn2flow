@@ -406,6 +406,23 @@ function plugin_copy_local_path(string $sourcePath, string $destZip, array &$log
 }
 
 /**
+ * REQ-353 C-UPL-003: diz se o nome de uma entrada de ZIP fica dentro do destino depois de normalizar
+ * `\` para `/`. Função PURA. Recusa caminho absoluto, letra de unidade, byte nulo e segmento `..`.
+ *
+ * @param string $entrada Nome da entrada no ZIP.
+ * @return bool
+ */
+function plugin_zip_entrada_segura(string $entrada): bool {
+    if($entrada === '' || strpos($entrada, "\0") !== false) return false;
+    $normalizada = str_replace('\\', '/', $entrada);
+    if($normalizada[0] === '/' || preg_match('/^[A-Za-z]:/', $normalizada)) return false;
+    foreach(explode('/', $normalizada) as $segmento){
+        if($segmento === '..') return false;
+    }
+    return true;
+}
+
+/**
  * Extrai arquivo ZIP para diretório de destino.
  *
  * Realiza extração completa e normaliza caminhos criados em Windows
@@ -421,6 +438,16 @@ function plugin_extract_zip(string $zipFile, string $destDir, array &$log): bool
     plugin_safe_mkdir($destDir);
     $zip = new ZipArchive();
     if($zip->open($zipFile)!==true){ $log[] = "[erro] abrir zip"; return false; }
+    // REQ-353 C-UPL-003: a normalização de `\` abaixo transformaria `a\..\..\x.php` em traversal real.
+    // Recusa o pacote inteiro antes de extrair qualquer entrada.
+    for($i = 0; $i < $zip->numFiles; $i++){
+        $entrada = (string)$zip->getNameIndex($i);
+        if(!plugin_zip_entrada_segura($entrada)){
+            $zip->close();
+            $log[] = "[erro] entrada de zip recusada (caminho inseguro): ".preg_replace('/[\x00-\x1F\x7F]/','?',$entrada);
+            return false;
+        }
+    }
     $zip->extractTo($destDir);
     $zip->close();
     

@@ -167,6 +167,24 @@ function banco_fechar_conexao(){
 }
 
 /**
+ * REQ-353 (2.7): versão de uma consulta (ou mensagem de erro) segura para o `error_log`.
+ * Função PURA. Literais entre aspas simples/duplas viram `'?'` (com o tamanho original) e o texto é
+ * truncado em 2000 caracteres; tabelas, colunas e operadores continuam visíveis para diagnóstico.
+ *
+ * @param mixed $texto Consulta SQL ou mensagem do driver.
+ * @return string
+ */
+function banco_query_para_log($texto){
+	$texto = (string)$texto;
+	// Literal sem fechamento no fim (mensagem "near '...") também é mascarado.
+	$texto = (string)preg_replace_callback('/\'(?:[^\'\\\\]|\\\\.|\'\')*(?:\'|$)|"(?:[^"\\\\]|\\\\.)*(?:"|$)/s', function($m){
+		return "'?(".max(0, strlen($m[0]) - 2).")'";
+	}, $texto);
+
+	return strlen($texto) > 2000 ? substr($texto, 0, 2000).'…' : $texto;
+}
+
+/**
  * Executa uma query SQL no banco de dados.
  *
  * Executa uma query SQL usando MySQLi. Conecta automaticamente ao
@@ -251,7 +269,9 @@ function banco_query($query){
             return $result;
         } catch (mysqli_sql_exception $e) {
             // Registra o erro no log
-            error_log("ERRO BANCO: Consulta Inválida!\nConsulta: $query\nErro Mysql: " . $e->getMessage());
+            // REQ-353 (2.7): a consulta pode carregar hashes, tokens, códigos 2FA e dados pessoais.
+            // O log guarda a ESTRUTURA (tabelas, colunas, operadores) com os literais mascarados.
+            error_log("ERRO BANCO: Consulta Inválida!\nConsulta: " . banco_query_para_log($query) . "\nErro Mysql (" . $e->getCode() . "): " . banco_query_para_log($e->getMessage()));
             return false;
         }
     }

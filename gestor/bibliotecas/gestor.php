@@ -3596,11 +3596,11 @@ function gestor_redirecionar($local = false,$queryString = '',$externo = false){
 	
 	if(!$externo){
 		if($local){
-			$local = $_GESTOR['url-raiz'] . ($local == '/' ?'':$local);
+			$local = $_GESTOR['url-raiz'] . gestor_redirecionar_caminho_local($local);
 		} else {
 			if(existe(gestor_sessao_variavel("redirecionar-local"))){
 				$local = gestor_sessao_variavel("redirecionar-local");
-				$local = $_GESTOR['url-raiz'] . ($local == '/' ?'':$local);
+				$local = $_GESTOR['url-raiz'] . gestor_redirecionar_caminho_local($local);
 				gestor_sessao_variavel_del("redirecionar-local");
 			} else {
 				$local = $_GESTOR['url-raiz'];
@@ -3616,7 +3616,21 @@ function gestor_redirecionar($local = false,$queryString = '',$externo = false){
 	
 	header("Location: ".gestor_redirecionar_montar_url($local,$queryString));
 	exit;
-	
+
+}
+
+/**
+ * REQ-353 C-AUTH-007: reduz um destino interno a caminho RELATIVO à `url-raiz`.
+ *
+ * Remove barras e contrabarras iniciais (que, somadas a `url-raiz` = `/`, virariam `//host`
+ * protocol-relative) e caracteres de controle. Função PURA; `'/'` continua significando a raiz.
+ *
+ * @param mixed $local Destino recebido.
+ * @return string Caminho sem barra inicial ('' = raiz).
+ */
+function gestor_redirecionar_caminho_local($local){
+	$local = preg_replace('/[\x00-\x1F\x7F]/', '', (string)$local);
+	return ltrim($local, "/\\ \t");
 }
 
 /**

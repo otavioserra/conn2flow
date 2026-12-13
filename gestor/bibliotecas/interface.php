@@ -745,6 +745,17 @@ function interface_historico_incluir($params = false){
 }
 
 /**
+ * REQ-353 C-XSS-003: escapa um dado de usuário exibido no histórico (nome do autor, valor antes/depois).
+ * Função PURA.
+ *
+ * @param mixed $valor
+ * @return string
+ */
+function interface_historico_escapar($valor){
+	return htmlspecialchars((string)$valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+/**
  * Exibe o histórico de alterações de um registro do sistema.
  *
  * Renderiza uma lista paginada com todas as alterações registradas em um determinado
@@ -902,7 +913,7 @@ function interface_historico($params = false){
 				}
 				// ===== Informar o autor do registro do histórico.
 				
-				$autor = '<a>' . $autorName . '</a>';
+				$autor = '<a>' . interface_historico_escapar($autorName) . '</a>'; // REQ-353 C-XSS-003
 			} else if(existe($item['id_hosts_usuarios'])){
 				// ===== Buscar a referência do usuário do host que incluiu o registro.
 				
@@ -926,7 +937,7 @@ function interface_historico($params = false){
 				
 				// ===== Informar o autor do registro do histórico.
 				
-				$autor = '<a href="'.$_GESTOR['url-raiz'].'usuarios-hospedeiro/editar/?id='.$user_id.'">' . $user_primeiro_nome . '</a>';
+				$autor = '<a href="'.$_GESTOR['url-raiz'].'usuarios-hospedeiro/editar/?id='.rawurlencode((string)$user_id).'">' . interface_historico_escapar($user_primeiro_nome) . '</a>'; // REQ-353 C-XSS-003
 			} else {
 				// ===== Buscar a referência do usuário do sistema que incluiu o registro.
 				
@@ -955,7 +966,7 @@ function interface_historico($params = false){
 				
 				// ===== Informar o autor do registro do histórico.
 				
-				$autor = '<a href="'.$_GESTOR['url-raiz'].'usuarios/editar/?id='.$user_id.'">' . $user_primeiro_nome . '</a>';
+				$autor = '<a href="'.$_GESTOR['url-raiz'].'usuarios/editar/?id='.rawurlencode((string)$user_id).'">' . interface_historico_escapar($user_primeiro_nome) . '</a>'; // REQ-353 C-XSS-003
 			}
 			
 			// Caso modifique a versão criar nova linha de registro.
@@ -1042,8 +1053,8 @@ function interface_historico($params = false){
 								))
 								,
 								$tabela['nome'],
-								"WHERE ".$tabela['id']."='".$valor_antes."'"
-								." OR ".$tabela['id']."='".$valor_depois."'"
+								"WHERE ".$tabela['id']."='".banco_escape_field((string)$valor_antes)."'"
+								." OR ".$tabela['id']."='".banco_escape_field((string)$valor_depois)."'"
 							);
 							
 							if($resultado)
@@ -1066,8 +1077,8 @@ function interface_historico($params = false){
 								))
 								,
 								$tabela['nome'],
-								"WHERE ".$tabela['id_numerico']."='".$valor_antes."'"
-								." OR ".$tabela['id_numerico']."='".$valor_depois."'"
+								"WHERE ".$tabela['id_numerico']."='".banco_escape_field((string)$valor_antes)."'"
+								." OR ".$tabela['id_numerico']."='".banco_escape_field((string)$valor_depois)."'"
 							);
 							
 							if($resultado)
@@ -1111,6 +1122,11 @@ function interface_historico($params = false){
 				
 				// ===== Histórico ocorrência
 				
+				// REQ-353 C-XSS-003: valor vindo de dado editado por usuário é escapado; texto de
+				// `gestor_variaveis` (rótulo do sistema) segue como está.
+				if(!existe($valor_antes_variavel)) $valor_antes = interface_historico_escapar($valor_antes);
+				if(!existe($valor_depois_variavel)) $valor_depois = interface_historico_escapar($valor_depois);
+
 				$historico_ocorrencia = modelo_var_troca($historico_ocorrencia,"#campo#",$campo_texto);
 				$historico_ocorrencia = modelo_var_troca($historico_ocorrencia,"#valor_antes#",(existe($valor_antes) ? $valor_antes : gestor_variaveis(Array('modulo' => 'interface','id' => 'historic-empty-value'))));
 				$historico_ocorrencia = modelo_var_troca($historico_ocorrencia,"#valor_depois#",(existe($valor_depois) ? $valor_depois : gestor_variaveis(Array('modulo' => 'interface','id' => 'historic-empty-value'))));
@@ -4050,7 +4066,7 @@ function interface_clonar_iniciar($params = false){
 			$_GESTOR['modulo-registro-id'] = banco_escape_field($_REQUEST['id']);
 		}
 		
-		if(isset($forcarId) && $_SERVER['REQUEST_METHOD'] === 'GET'){
+		if(isset($forcarId)){ // REQ-353 C-AUTH-002: vale em QUALQUER método; `_gestor-registro-id` do cliente nunca vence o id forçado.
 			$_GESTOR['modulo-registro-id'] = $forcarId;
 		}
 		
@@ -4304,7 +4320,7 @@ function interface_editar_incomum_iniciar($params = false){
 		$_GESTOR['modulo-registro-id'] = banco_escape_field($_REQUEST['id']);
 	}
 	
-	if(isset($forcarId) && $_SERVER['REQUEST_METHOD'] === 'GET'){
+	if(isset($forcarId)){ // REQ-353 C-AUTH-002: vale em QUALQUER método; `_gestor-registro-id` do cliente nunca vence o id forçado.
 		$_GESTOR['modulo-registro-id'] = $forcarId;
 	}
 	
@@ -4503,7 +4519,7 @@ function interface_editar_iniciar($params = false){
 		$_GESTOR['modulo-registro-id'] = banco_escape_field($_REQUEST['id']);
 	}
 	
-	if(isset($forcarId) && $_SERVER['REQUEST_METHOD'] === 'GET'){
+	if(isset($forcarId)){ // REQ-353 C-AUTH-002: vale em QUALQUER método; `_gestor-registro-id` do cliente nunca vence o id forçado.
 		$_GESTOR['modulo-registro-id'] = $forcarId;
 	}
 	
@@ -4721,7 +4737,7 @@ function interface_visualizar_iniciar($params = false){
 		$_GESTOR['modulo-registro-id'] = banco_escape_field($_REQUEST['id']);
 	}
 	
-	if(isset($forcarId) && $_SERVER['REQUEST_METHOD'] === 'GET'){
+	if(isset($forcarId)){ // REQ-353 C-AUTH-002: vale em QUALQUER método; `_gestor-registro-id` do cliente nunca vence o id forçado.
 		$_GESTOR['modulo-registro-id'] = $forcarId;
 	}
 	
@@ -5330,7 +5346,8 @@ function interface_listar_ajax($params = false){
 			$start = '0';
 		}
 		
-		$interface['registroInicial'] = !empty($interface['tailwind']) ? max(0, (int)$start) : ($start != '0' ? ltrim($start, "0") : $start);
+		// REQ-353 C-SQL-002: inteiro também no ramo legado (`is_numeric` aceitava `1e3`, `-1`, `1.5`).
+		$interface['registroInicial'] = max(0, (int)$start);
 	}
 	
 	if(isset($_REQUEST['length'])){
@@ -5339,7 +5356,7 @@ function interface_listar_ajax($params = false){
 			$length = '25';
 		}
 		
-		$interface['registrosPorPagina'] = !empty($interface['tailwind']) ? max(1, min(100, (int)$length)) : $length;
+		$interface['registrosPorPagina'] = !empty($interface['tailwind']) ? max(1, min(100, (int)$length)) : max(1, min(1000, (int)$length));
 	}
 	
 	// req-189 (A1): colunas, ordenação e busca vêm SÓ da configuração da listagem guardada na sessão

@@ -93,7 +93,8 @@ try {
         c2f_auth_cookie_fail("Public key not found at: {$keyPublicPath}");
     }
 
-    $tokenPubId = md5(uniqid((string)rand(), true));
+    // REQ-353 C-CRY-001: identificador de sessão real, com a mesma entropia do núcleo (seguranca_token_aleatorio(32)).
+    $tokenPubId = bin2hex(random_bytes(32));
     $hashAlgo = $_CONFIG['usuario-hash-algo'] ?? 'sha256';
     $hashPassword = $_CONFIG['usuario-hash-password'] ?? '';
     $pubIDValidation = hash_hmac($hashAlgo, $tokenPubId, $hashPassword);

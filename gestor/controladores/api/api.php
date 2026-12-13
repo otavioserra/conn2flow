@@ -190,6 +190,26 @@ function api_authenticate($require_auth = false) {
     return $token_validacao;
 }
 
+/**
+ * REQ-353 C-AUTH-003: autenticação das rotas que aplicam código ou atualizam o sistema
+ * (`/_api/project/*`, `/_api/system/*`). Além de um Bearer válido, exige perfil em
+ * `AUTH_API_ALLOWED_PROFILES` (a mesma política que emite o token de deploy) e recusa
+ * tokens do canal distribuído. Responde 403 sem revelar o motivo exato.
+ *
+ * @return array Identidade autenticada.
+ */
+function api_authenticate_privilegiado() {
+    $auth = api_authenticate(true);
+
+    gestor_incluir_biblioteca('usuario');
+
+    if (!usuario_api_rota_privilegiada_autorizada($auth, usuario_api_perfis_privilegiados())) {
+        api_response_error('Acesso negado: esta rota exige um token de administrador da instalação.', 403);
+    }
+
+    return $auth;
+}
+
 // =========================== Funções de Resposta
 
 function api_response_success($data = null, $message = 'OK', $code = 200) {
@@ -284,7 +304,7 @@ function api_project_update() {
     global $_GESTOR;
 
     // Requer autenticação
-    api_authenticate(true);
+    api_authenticate_privilegiado();
 
     // Obter project ID do header
     $project_id = $_SERVER['HTTP_X_PROJECT_ID'] ?? null;
@@ -546,7 +566,7 @@ function api_project_sitemap_regenerar(): string {
  * (controladores/agents/arquitetura/recuperacao-dados-recursos.php) reconstrói os arquivos
  * físicos (HTML/CSS/MD) e metadados do repositório.
  *
- * Requisitos: POST autenticado por OAuth (api_authenticate(true)). O corpo pode informar as
+ * Requisitos: POST autenticado por token de administrador (api_authenticate_privilegiado(), REQ-353). O corpo pode informar as
  * tabelas via JSON {"tables":[...]} ou POST `tables` (lista separada por vírgulas); quando
  * omitido, exporta todas as tabelas registradas em db/data/schema-metadata.json.
  */
@@ -554,7 +574,7 @@ function api_project_recover() {
     global $_GESTOR;
 
     // Requer autenticação OAuth válida.
-    api_authenticate(true);
+    api_authenticate_privilegiado();
 
     // ID do projeto (contexto futuro) via header X-Project-ID.
     $project_id = $_SERVER['HTTP_X_PROJECT_ID'] ?? null;
@@ -731,7 +751,7 @@ function api_handle_system() {
  */
 function api_system_run(array $corpo) {
     global $_GESTOR;
-    $auth = api_authenticate(true);
+    $auth = api_authenticate_privilegiado();
     require_once $_GESTOR['bibliotecas-path'] . 'atualizacoes-execucao.php';
     require_once $_GESTOR['bibliotecas-path'] . 'deploy-lock.php';
     $base = $_GESTOR['ROOT_PATH'];
@@ -756,7 +776,7 @@ function api_system_run(array $corpo) {
 /** `action=run-status` (req-201): estado de uma execução disparada por `run`. */
 function api_system_run_status(string $id) {
     global $_GESTOR;
-    api_authenticate(true);
+    api_authenticate_privilegiado();
     require_once $_GESTOR['bibliotecas-path'] . 'atualizacoes-execucao.php';
     if (!atualizacoes_execucao_id_valido($id)) api_response_error('Parâmetro "run" inválido.', 400);
     $pasta = atualizacoes_execucao_pasta($_GESTOR['ROOT_PATH']);
@@ -771,7 +791,7 @@ function api_system_run_status(string $id) {
 /** `action=runs` (req-201): últimas execuções disparadas pela API, com o estado. */
 function api_system_runs() {
     global $_GESTOR;
-    api_authenticate(true);
+    api_authenticate_privilegiado();
     require_once $_GESTOR['bibliotecas-path'] . 'atualizacoes-execucao.php';
     $pasta = atualizacoes_execucao_pasta($_GESTOR['ROOT_PATH']);
     $lista = [];
@@ -791,7 +811,7 @@ function api_system_update() {
     global $_GESTOR;
 
     // Requer autenticação
-    api_authenticate(true);
+    api_authenticate_privilegiado();
 
     $method = $_SERVER['REQUEST_METHOD'];
     if ($method !== 'POST') {
@@ -1113,7 +1133,7 @@ function api_project_saude_opcoes(): array {
  */
 function api_project_rollback() {
     global $_GESTOR;
-    api_authenticate(true);
+    api_authenticate_privilegiado();
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') api_response_error('Método não permitido. Use POST.', 405);
     $body = json_decode((string)file_get_contents('php://input'), true);
     $body = is_array($body) ? $body : $_POST;
@@ -1156,7 +1176,7 @@ function api_corpo_requisicao(): array {
 /** POST /_api/project/files: divergências por manifesto ou ZIP de caminhos explícitos. */
 function api_project_files() {
     global $_GESTOR;
-    api_authenticate(true);
+    api_authenticate_privilegiado();
     if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') api_response_error('Método não permitido. Use POST.', 405);
     require_once $_GESTOR['bibliotecas-path'] . 'instalacao-manifesto.php';
     $body = api_corpo_requisicao();
@@ -1214,7 +1234,7 @@ function api_project_files() {
  */
 function api_project_conflicts() {
     global $_GESTOR;
-    api_authenticate(true);
+    api_authenticate_privilegiado();
     $corpo = api_corpo_requisicao();
     require_once $_GESTOR['bibliotecas-path'] . 'atualizacoes-choques.php';
     if (!atualizacoes_choques_disponivel()) api_response_error('Registro de choques indisponível (migração da req-198 não aplicada).', 409);
@@ -1235,7 +1255,7 @@ function api_project_conflicts() {
  */
 function api_project_resolve() {
     global $_GESTOR;
-    $auth = api_authenticate(true);
+    $auth = api_authenticate_privilegiado();
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') api_response_error('Método não permitido. Use POST.', 405);
     $corpo = api_corpo_requisicao();
     $id = (int)($corpo['id'] ?? 0);

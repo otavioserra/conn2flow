@@ -831,6 +831,49 @@ function usuario_recovery_codes_disponivel(){
 }
 
 /**
+ * REQ-353 C-AUTH-003: perfis (ids numéricos de `usuarios_perfis`) que podem usar a API privilegiada.
+ *
+ * É a MESMA política que já restringe a emissão de tokens (`AUTH_API_ALLOWED_PROFILES`, padrão `1`
+ * = administradores): um token de deploy só nasce para esses perfis, então exigir o perfil na rota
+ * não muda quem já podia fazer deploy, só fecha a porta para tokens de outras contas.
+ *
+ * @param mixed $lista Valor bruto (padrão: `$_ENV['AUTH_API_ALLOWED_PROFILES']` ou `'1'`).
+ * @return array Lista de ids como string.
+ */
+function usuario_api_perfis_privilegiados($lista = null){
+	if($lista === null) $lista = $_ENV['AUTH_API_ALLOWED_PROFILES'] ?? '1';
+
+	$perfis = Array();
+	foreach(explode(',', (string)$lista) as $perfil){
+		$perfil = trim($perfil);
+		if($perfil !== '') $perfis[] = $perfil;
+	}
+
+	return $perfis;
+}
+
+/**
+ * REQ-353 C-AUTH-003: decide se a identidade autenticada na API pode usar rotas que aplicam código ou
+ * atualizam o sistema (`/_api/project/*`, `/_api/system/*`). Função PURA.
+ *
+ * Exige perfil em `AUTH_API_ALLOWED_PROFILES` e recusa tokens do canal distribuído (`scope=distributed`),
+ * emitidos para operar módulos, não para publicar código.
+ *
+ * @param mixed $auth Retorno de `oauth2_validar_token()` / `usuario_api_token_validar()`.
+ * @param array $perfisPermitidos Lista de `usuario_api_perfis_privilegiados()`.
+ * @return bool
+ */
+function usuario_api_rota_privilegiada_autorizada($auth, $perfisPermitidos){
+	if(!is_array($auth) || !is_array($perfisPermitidos)) return false;
+	if(empty($auth['id_usuarios']) || !isset($auth['id_usuarios_perfis'])) return false;
+
+	$escopos = preg_split('/[\s,]+/', strtolower(trim((string)($auth['scope'] ?? ''))), -1, PREG_SPLIT_NO_EMPTY);
+	if(in_array('distributed', $escopos, true)) return false;
+
+	return in_array((string)$auth['id_usuarios_perfis'], array_map('strval', $perfisPermitidos), true);
+}
+
+/**
  * Diz se uma string TEM O FORMATO de um Personal Access Token.
  *
  * Função PURA. É o desempate entre PAT e token OAuth 2.0 no mesmo cabeçalho `Authorization: Bearer`:
