@@ -75,30 +75,41 @@ Tempo total (manager:update-all): 1 min 03 s
 
 Limite: `project:deploy` mostra só o tempo total do `deploy-project-v2.sh`; as etapas internas (zip, upload, processamento no servidor) pedem instrumentação no próprio script, que está fora desta partição.
 
-## 5. Medições de pipeline — a preencher pelo orquestrador
+## 5. Medições de pipeline (14/12/2026, Lab)
 
-Rodar no Lab, um comando por vez, em primeiro plano. "Frio" = primeira execução após mudança em `resources/` (ou após reiniciar o WSL); "quente" = repetição imediata sem mudança. Copiar as linhas `[etapa …]` e `Tempo total` da saída.
+Medido pelo orquestrador via Git Bash no Windows, comandos sequenciais em primeiro plano, logs em `temp/b5/*.log`. Alvo local: `conn2flow-site-local`; alvo distribuído: `conn2flow-site-distribuido-lab`; projeto do deploy: `conn2flow-site-req242-lab`.
 
 | Comando | Execução | Frio/quente | Tempo total | Etapa mais lenta (nome e tempo) | Observação |
 |---|---|---|---|---|---|
-| `manager:update-all` | 1 | frio | | | |
-| `manager:update-all` | 2 | quente | | | |
-| `manager:update-all` | 3 | quente | | | |
-| `project:deploy <id>` | 1 | frio | | | |
-| `project:deploy <id>` | 2 | quente | | | |
-| `project:deploy <id>` | 3 | quente | | | |
-| `css:rebuild` | 1 | frio | | | |
-| `css:rebuild` | 2 | quente | | | |
-| `css:rebuild` | 3 | quente | | | |
-| `resources:sync` | 1 | frio | | | |
-| `resources:sync` | 2 | quente | | | |
-| `resources:sync` | 3 | quente | | | |
+| `manager:update-all --target=conn2flow-site-local` | 1 | frio | **1 min 47 s** | Sincronizando Recursos (Data.json): 1 min 26 s | arquivos 9,4 s; banco 4,7 s; css 5,0 s; minify 0,2 s; assets 0,9 s |
+| `manager:update-all --target=conn2flow-site-local` | 2 | quente | 14,7 s | arquivos 7,3 s | resources:sync 3,1 s; banco 2,5 s; css 0,4 s |
+| `manager:update-all --target=conn2flow-site-local` | 3 | quente | 9,5 s | arquivos 4,7 s | resources:sync 1,7 s; banco 1,7 s; css 0,4 s |
+| `manager:update-all --target=conn2flow-site-distribuido-lab` | 1 | quente | 14,9 s | n/d | uma única rodada |
+| `project:deploy conn2flow-site-req242-lab` | 1 | frio | **6 min 58 s** | `deploy-project-v2.sh` (etapa única): 6 min 58 s | caixa-preta: zip, upload e aplicação no servidor dentro do script |
+| `project:deploy conn2flow-site-req242-lab` | 2 | quente | 31,9 s | `deploy-project-v2.sh` | idem |
+| `project:deploy conn2flow-site-req242-lab` | 3 | quente | 31,7 s | `deploy-project-v2.sh` | idem |
+| `css:rebuild --project=conn2flow-site-req242-lab` | 1 | frio | 6,3 s | n/d | |
+| `css:rebuild --project=conn2flow-site-req242-lab` | 2 | quente | 1,7 s | n/d | |
+| `css:rebuild --project=conn2flow-site-req242-lab` | 3 | quente | 1,6 s | n/d | |
+| `resources:sync` (Core) | 1 | frio | 1,7 s | n/d | Core pequeno (14 MB de `db/data`) |
+| `resources:sync` (Core) | 2 | quente | 1,6 s | n/d | |
+| `resources:sync` (Core) | 3 | quente | 1,6 s | n/d | |
+
+Suítes (clone LF no Lab): PHPUnit completo em **1 min 43 s** de parede (18 s user, 11 s sys), 2668 testes, 0 falhas; Vitest 961 testes em 6,7 s.
+
+**Conclusão direta:** a demora está em (1) a primeira compilação de recursos a frio (`Data.json` do Site, 1 min 26 s contra 1,7 s a quente) e (2) o `project:deploy` a frio, cujo script é uma etapa opaca de 7 min (quente cai para ~32 s). Próximo passo: instrumentar as subetapas do `deploy-project-v2.sh` (zip, upload, aplicação no servidor).
+
+**Defeitos cosméticos do cronômetro (registrados, não corrigidos):**
+- Falta quebra de linha após a saída do `assets:minify`: a linha sai como `... (-54%)[etapa 1/6] Minificando JavaScript ...`.
+- As linhas do `css:rebuild` aninhado aparecem duplicadas (uma recuada e uma não recuada, p.ex. `[etapa 1/2] Resolvendo alvo` e `Tempo total (css:rebuild)`).
 
 ## 6. Correções propostas (ordenadas por ganho/risco)
 
 | Ordem | Correção | Ganho estimado | Risco | Encaminhamento |
 |---|---|---|---|---|
 | 1 | Ler stdout e stderr dos subprocessos sem bloqueio (laço com `stream_set_blocking(false)` + leitura alternada, que funciona no Windows onde `stream_select` em pipes falha), num helper único usado por `runShell`, `ResourcesSyncCommand`, `CssRebuildCommand`, `DbTestCommand` | Elimina travamento permanente com muito warning e mostra warnings na hora | Baixo-médio (muda a ordem em que stderr aparece) | Pequeno; pode entrar num lote próprio do CLI com teste de 200 KB em stderr |
+| 0 | Instrumentar as subetapas do `deploy-project-v2.sh` (zip, upload, aplicação no servidor) — o deploy a frio gasta 6 min 58 s numa etapa opaca; cache/compilação incremental de `Data.json` a frio no Site (1 min 26 s) | Maior ganho medido (~7 min e ~1,5 min a frio) | Baixo (instrumentação) a médio (cache) | Próximo lote; primeiro instrumentar para decidir |
+| 1b | Cosmético do cronômetro: quebra de linha após `assets:minify` e deduplicar linhas do `css:rebuild` aninhado | Legibilidade | Baixo | Pequeno ajuste em `StageTimer`/comandos |
 | 2 | `curl --max-time` (ex.: 1.800 s) + `--progress-bar`/mensagem "aguardando o servidor processar" no `deploy-project-v2.sh` | Fim da espera muda e sem limite | Baixo | Dono do script (fora desta partição) |
 | 3 | `SET SESSION wait_timeout` em `main_update_executar()` quando `PHP_SAPI === 'cli'` (ou no início de `atualizacoes_hooks_sincronizar()`) | Fim da ressincronização manual de hooks em produção | Baixo | Partição BL-066 |
 | 4 | Rodar git só pelo Windows, ou configurar `core.autocrlf=true` no git do WSL (`git config --global` no Lab) e desligar fsmonitor lá | `git status` de 53 s → < 1 s pelo `ssh lab`; some a árvore suja falsa | Baixo, mas é configuração de máquina | Recomendação ao humano |
