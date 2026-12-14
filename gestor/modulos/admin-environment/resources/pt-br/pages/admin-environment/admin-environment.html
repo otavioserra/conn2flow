@@ -65,6 +65,33 @@
                             class="c2fc-campo-entrada">
                     </div>
 
+                    <!-- ===== Ambiente da instalação (REQ-355 / BL-060) ===== -->
+                    <section id="app-env" class="space-y-3" aria-labelledby="app-env-title"
+                        data-current="#app-env-current#"
+                        data-confirm-to-production="@[[app-env-confirm-to-production]]@"
+                        data-confirm-leave-production="@[[app-env-confirm-leave-production]]@">
+                        <h4 id="app-env-title" class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">
+                            <i data-lucide="server" class="size-4 shrink-0"></i> @[[app-env-title]]@</h4>
+                        <p class="text-sm text-slate-600">@[[app-env-help]]@</p>
+                        <div class="c2fc-campo">
+                            <label for="app_env" class="c2fc-campo-rotulo">@[[app-env-label]]@</label>
+                            <select data-c2f-select="1" id="app_env" name="app_env" class="c2fc-campo-selecao">#app-env-options#</select>
+                            <p class="c2fc-campo-ajuda">@[[app-env-declared-label]]@ <code>#app-env-declared#</code></p>
+                        </div>
+                    </section>
+
+                    <!-- ===== Logo do painel (REQ-355 / BL-046) ===== -->
+                    <section id="site-logo-section" class="space-y-3" aria-labelledby="site-logo-title">
+                        <h4 id="site-logo-title" class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">
+                            <i data-lucide="image" class="size-4 shrink-0"></i> @[[site-logo-title]]@</h4>
+                        <p class="text-sm text-slate-600">@[[site-logo-help]]@</p>
+                        <span>#imagepick-site-logo#</span>
+                        <div class="flex flex-wrap items-center gap-3 rounded border border-slate-200 bg-slate-50 p-3">
+                            <span class="text-xs text-slate-600">@[[site-logo-effective-label]]@</span>
+                            <img src="#site-logo-effective#" alt="" class="h-11 w-auto max-w-[190px] object-contain">
+                        </div>
+                    </section>
+
                     <!-- ===== Acesso Restrito ao Site (req-163) ===== -->
                     <h4
                         class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">
@@ -178,6 +205,34 @@
                             </div>
                             <p id="site-domain-message" role="status" class="c2fc-campo-erro"></p>
                         </div>
+                    </section>
+
+                    <!-- ===== Indexação por buscadores (REQ-355 / BL-068) ===== -->
+                    <section id="site-noindex" class="space-y-3" aria-labelledby="site-noindex-title">
+                        <h4 id="site-noindex-title" class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">
+                            <i data-lucide="eye-off" class="size-4 shrink-0"></i> @[[site-noindex-title]]@</h4>
+                        <p class="text-sm text-slate-600">@[[site-noindex-help]]@</p>
+                        <p class="c2fc-nota #site-noindex-state-class#" id="site-noindex-state" role="status">#site-noindex-state#</p>
+                        <div class="space-y-1.5">
+                            <label class="c2fc-chave">
+                                <input type="checkbox" id="site_noindex" name="site_noindex" #site-noindex-checked#>
+                                <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                                <span class="c2fc-chave-rotulo">@[[site-noindex-global-label]]@</span>
+                            </label>
+                        </div>
+                        <fieldset class="space-y-2">
+                            <legend class="c2fc-campo-rotulo">@[[site-noindex-domains-label]]@</legend>
+                            <div class="flex flex-col gap-2" id="site-noindex-domains-list">#site-noindex-domains-list#</div>
+                        </fieldset>
+                        <div class="c2fc-campo">
+                            <label for="site_noindex_domains_extra" class="c2fc-campo-rotulo">@[[site-noindex-extra-label]]@</label>
+                            <textarea id="site_noindex_domains_extra" rows="3" spellcheck="false"
+                                placeholder="@[[site-noindex-extra-placeholder]]@"
+                                class="c2fc-campo-entrada resize-y">#site-noindex-domains-extra#</textarea>
+                            <p class="c2fc-campo-ajuda">@[[site-noindex-extra-help]]@</p>
+                        </div>
+                        <!-- Paleta do scanner do Tailwind: `hidden` vem do marcador #mail-redirect-shortcut-class#, montado no PHP. -->
+                        <template data-tailwind-palette><span class="hidden"></span></template>
                     </section>
 
                     <!-- ===== Limpeza do HTML (req-132) ===== -->
@@ -657,12 +712,11 @@
                     </div>
 
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                        <div class="space-y-1.5">
-                            <label class="c2fc-chave">
-                                <input type="checkbox" id="email_secure" name="email_secure" #email-secure-checked#>
-                                <span class="c2fc-chave-trilho" aria-hidden="true"></span>
-                                <span class="c2fc-chave-rotulo">Conexão Segura (SSL/TLS)</span>
-                            </label>
+                        <!-- REQ-355 (BL-020): modo de segurança SMTP (ssl / tls / none); outro valor aparece como "mantido". -->
+                        <div class="c2fc-campo">
+                            <label for="email_secure" class="c2fc-campo-rotulo">@[[email-secure-label]]@</label>
+                            <select data-c2f-select="1" id="email_secure" name="email_secure" class="c2fc-campo-selecao">#email-secure-options#</select>
+                            <p class="c2fc-campo-ajuda">@[[email-secure-help]]@</p>
                         </div>
 
                         <div class="c2fc-campo">
@@ -705,13 +759,25 @@
                         </div>
                     </div>
 
-                    <div class="space-y-1.5 rounded border p-3 #mail-redirect-state-class#" id="mail-redirect-box">
+                    <div class="space-y-1.5 rounded border p-3 #mail-redirect-state-class#" id="mail-redirect-box"
+                        data-blocked="#mail-redirect-blocked#" data-shortcut-done="@[[email-redirect-staging-done]]@">
+                        <label class="c2fc-chave">
+                            <input type="checkbox" id="mail_redirect_active" #mail-redirect-active-checked#>
+                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                            <span class="c2fc-chave-rotulo">@[[email-redirect-toggle]]@</span>
+                        </label>
                         <label for="mail_redirect_to" class="text-sm font-medium">@[[email-redirect-label]]@</label>
                         <input type="email" id="mail_redirect_to" name="mail_redirect_to" value="#mail-redirect-to#"
                             placeholder="@[[email-redirect-placeholder]]@" autocomplete="off"
                             class="c2fc-campo-entrada">
                         <p class="text-xs">@[[email-redirect-help]]@</p>
                         <p class="text-xs font-semibold"><span>#mail-redirect-state#</span> <span class="font-normal">(APP_ENV: #mail-redirect-env#)</span></p>
+                        <div class="#mail-redirect-shortcut-class# flex flex-wrap items-center gap-2" id="mail-redirect-shortcut">
+                            <p class="text-xs">@[[email-redirect-production-warning]]@</p>
+                            <button type="button" class="c2fc-botao c2fc-botao-pequeno" id="btn-app-env-staging"
+                                data-c2f-dica="@[[tip-app-env-staging]]@" data-c2f-dica-pos="top left">
+                                <i data-lucide="flask-conical" class="size-4 shrink-0"></i> @[[email-redirect-staging-shortcut]]@</button>
+                        </div>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-3">

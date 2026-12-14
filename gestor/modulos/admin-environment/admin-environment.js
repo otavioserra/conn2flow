@@ -442,7 +442,7 @@ $(document).ready(function () {
             email_host: $('#email_host').val(),
             email_user: $('#email_user').val(),
             email_pass: $('#email_pass').val(),
-            email_secure: $('#email_secure').is(':checked') ? 'true' : 'false',
+            email_secure: $('#email_secure').val(),
             email_port: $('#email_port').val(),
             email_from: $('#email_from').val(),
             email_from_name: $('#email_from_name').val(),
@@ -484,7 +484,56 @@ $(document).ready(function () {
             data.site_primary_domain = domains.querySelector('input[name="site_primary_domain"]:checked').value;
             data.site_parked_domains = Array.from(parkedDomains).join(',');
         }
+        // REQ-355 (BL-068/BL-046/BL-060): só envia o que a tela tem, para não gravar vazio por engano.
+        Object.assign(data, extrasSalvar());
 
+        var envAtual = $('#app-env').attr('data-current');
+        if (data.app_env !== undefined && envAtual !== undefined && ehProducao(data.app_env) !== ehProducao(envAtual)) {
+            var pergunta = $('#app-env').attr(ehProducao(data.app_env) ? 'data-confirm-to-production' : 'data-confirm-leave-production');
+            confirmarAcao(pergunta, { perigo: true }).then(function (confirmado) {
+                if (!confirmado) return;
+                data.app_env_confirmado = 'true';
+                enviarSalvar(data);
+            });
+            return;
+        }
+        enviarSalvar(data);
+    });
+
+    // REQ-355: produção pela mesma regra do servidor (comunicacao_redirecionamento_status, REQ-304).
+    function ehProducao(ambiente) {
+        return ['production', 'prod', 'producao'].indexOf(String(ambiente || '').toLowerCase()) !== -1;
+    }
+
+    // REQ-355: campos novos da aba Site e do card de redirecionamento.
+    function extrasSalvar() {
+        var extras = {};
+        if ($('#site_noindex').length) {
+            extras.site_noindex = $('#site_noindex').is(':checked') ? 'true' : 'false';
+            var bloqueados = $('.site-noindex-domain:checked').map(function () { return $(this).attr('data-domain'); }).get();
+            String($('#site_noindex_domains_extra').val() || '').split(/[\s,;]+/).forEach(function (host) {
+                if (host) bloqueados.push(host);
+            });
+            extras.site_noindex_domains = bloqueados.join(',');
+        }
+        var logo = $('#site-logo ._gestor-widgetImage-file-caminho');
+        if (logo.length) extras.site_logo = $.trim(logo.val() || '');
+        if ($('#app_env').length) extras.app_env = $('#app_env').val();
+        if ($('#mail_redirect_active').length) extras.mail_redirect_active = $('#mail_redirect_active').is(':checked') ? 'true' : 'false';
+        return extras;
+    }
+
+    // REQ-355 (BL-060): atalho seguro do card de redirecionamento. Só marca a escolha; quem grava é o
+    // Salvar, que pede a confirmação de saída de produção.
+    $('#btn-app-env-staging').on('click', function () {
+        var select = document.getElementById('app_env');
+        if (!select) return;
+        select.value = 'staging';
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        showMessage('success', $('#mail-redirect-box').attr('data-shortcut-done'));
+    });
+
+    function enviarSalvar(data) {
         $.ajax({
             type: 'POST',
             url: window.location.href,
@@ -526,7 +575,7 @@ $(document).ready(function () {
                 }
             }
         });
-    });
+    }
 
     // Botão Testar reCAPTCHA
     $('#btn-testar-recaptcha').click(function () {
@@ -783,7 +832,7 @@ $(document).ready(function () {
             email_host: $('#email_host').val(),
             email_user: $('#email_user').val(),
             email_pass: $('#email_pass').val(),
-            email_secure: $('#email_secure').is(':checked') ? 'true' : 'false',
+            email_secure: $('#email_secure').val(),
             email_port: $('#email_port').val(),
             email_from: $('#email_from').val(),
             email_from_name: $('#email_from_name').val(),
@@ -1005,14 +1054,18 @@ $(document).ready(function () {
         navegadorPasse('navegador-revogar', $(this));
     });
 
+    // REQ-300 (BL-049): diálogo da UI 3.0; `confirm()` nativo só se os controles faltarem.
+    // REQ-355: função única, usada também pela troca de APP_ENV.
+    function confirmarAcao(pergunta, opcoes) {
+        return window.c2fControles && window.c2fControles.dialogo
+            ? window.c2fControles.dialogo.confirmar(pergunta, opcoes || {})
+            : Promise.resolve(window.confirm(pergunta));
+    }
+
     $('#btn-navegador-revogar-todos').click(function () {
-        // REQ-300 (BL-049): diálogo da UI 3.0; `confirm()` nativo só se os controles faltarem.
         var $botao = $(this);
         var pergunta = $('#site-restricted-bypass').attr('data-confirm-revoke-all');
-        (window.c2fControles && window.c2fControles.dialogo
-            ? window.c2fControles.dialogo.confirmar(pergunta, { perigo: true })
-            : Promise.resolve(window.confirm(pergunta))
-        ).then(function (confirmado) {
+        confirmarAcao(pergunta, { perigo: true }).then(function (confirmado) {
             if (confirmado) navegadorPasse('navegador-revogar-todos', $botao);
         });
     });

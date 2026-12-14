@@ -801,7 +801,7 @@
         "name": "Topbar administrativa Tailwind",
         "id": "admin-topbar-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.7",
+        "version": "1.8",
         "checksum": {
             "html": "fc9ae0492aae405b4bab60459a1cbf5f",
             "css": "",

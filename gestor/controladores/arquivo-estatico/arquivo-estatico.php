@@ -491,6 +491,36 @@ function arquivo_estatico_sem_prefixo_dist($caminhoTotal){
 	return ($restante === '' || $restante === false) ? $caminhoTotal : $restante;
 }
 
+/**
+ * REQ-355 (BL-068): bloqueio de indexação por domínio/ambiente. Com o bloqueio ativo, o `robots.txt`
+ * é gerado em memória (`Disallow: /`), o `sitemap.xml` some (404) e todo estático leva
+ * `X-Robots-Tag`. Desligado, nada muda e os arquivos de `assets/` seguem com ETag/304.
+ */
+function arquivo_estatico_noindex($caminhoTotal){
+	if(!function_exists('gestor_site_noindex_acao_estatico')) require_once __DIR__.'/../../bibliotecas/site-noindex.php';
+
+	$acao = gestor_site_noindex_acao_estatico($caminhoTotal, gestor_site_noindex_ativo());
+	if($acao === '') return;
+
+	if(!headers_sent()) header('X-Robots-Tag: noindex, nofollow');
+
+	if($acao === 'robots'){
+		while(ob_get_level() > 0){ ob_end_clean(); }
+		$conteudo = gestor_site_noindex_robots_txt();
+		http_response_code(200);
+		header('Content-Type: text/plain; charset=UTF-8');
+		header('Cache-Control: no-store');
+		header('Content-Length: '.strlen($conteudo));
+		if(strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'HEAD') echo $conteudo;
+		exit;
+	}
+
+	if($acao === '404'){
+		header('Cache-Control: no-store');
+		arquivo_estatico_404();
+	}
+}
+
 function arquivo_estatico_start(){
 	global $_GESTOR;
 	global $_INDEX;
@@ -510,6 +540,8 @@ function arquivo_estatico_start(){
 			$_GESTOR['arquivo-estatico']['alvo'] = $_GESTOR['caminho'][0] ?? null;
 			$_GESTOR['arquivo-estatico']['alvo2'] = $_GESTOR['caminho'][1] ?? null;
 		}
+
+		arquivo_estatico_noindex($caminhoTotal);
 
 		$basesAutorizadas = Array(
 			$_GESTOR['assets-path'],

@@ -888,6 +888,8 @@ function gestor_pagina_variaveis(){
 	});
 
 	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'pagina#url-raiz'.$close,$_GESTOR['url-raiz']);
+	// REQ-355 (BL-046): logo do painel configurável (SITE_LOGO), com o padrão como reserva.
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'pagina#logo-url'.$close,htmlspecialchars(gestor_site_logo_url(null,$_GESTOR['url-raiz']),ENT_QUOTES,'UTF-8'));
 	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'pagina#url-full-http'.$close,$_GESTOR['url-full-http']);
 	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'pagina#url-caminho'.$close,$caminho);
 	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'pagina#titulo'.$close,$_GESTOR['pagina#titulo']);
@@ -1151,6 +1153,7 @@ function gestor_pagina_extra_head_e_javascript(){
 		empty($_GESTOR['paginaIframe'])
 		&& ($codigoHttp === 0 || $codigoHttp < 400)
 		&& !gestor_site_acesso_restrito_ativo()
+		&& !gestor_site_noindex_ativo() // REQ-355 (BL-068)
 		&& !gestor_pagina_rota_sistema((string)($_GESTOR['caminho-total'] ?? ''))
 		&& !gestor_canonical_existe($_GESTOR['html-extra-head'])
 		&& !gestor_canonical_existe((string)($_GESTOR['pagina'] ?? ''))
@@ -1169,7 +1172,8 @@ function gestor_pagina_extra_head_e_javascript(){
 	// `signin/`, que é a única página que um robô consegue ver. Uma tag só, mesmo quando a rota também
 	// é de sistema.
 
-	if(gestor_site_acesso_restrito_ativo() || gestor_pagina_rota_sistema((string)($_GESTOR['caminho-total'] ?? ''))){
+	// REQ-355 (BL-068): o bloqueio de indexação (global ou por domínio) tira o site do índice sem exigir login.
+	if(gestor_site_acesso_restrito_ativo() || gestor_site_noindex_ativo() || gestor_pagina_rota_sistema((string)($_GESTOR['caminho-total'] ?? ''))){
 		$_GESTOR['html-extra-head'][] = '<meta name="robots" content="noindex, nofollow">'."\n";
 		if(!headers_sent()) header('X-Robots-Tag: noindex, nofollow');
 	}
@@ -3901,6 +3905,9 @@ function gestor_config(){
 			demo_responder(503);
 		}
 	}
+
+	// REQ-355 (BL-068): com o bloqueio de indexação ativo, toda resposta (estático, controlador ou página) sai do índice.
+	if(gestor_site_noindex_ativo() && !headers_sent()) header('X-Robots-Tag: noindex, nofollow');
 
 	if($_GESTOR['arquivo-estatico']){
 		require_once($_GESTOR['controladores-path'].'arquivo-estatico/arquivo-estatico.php');

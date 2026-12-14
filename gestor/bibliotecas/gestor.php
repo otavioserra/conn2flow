@@ -25,6 +25,10 @@ if(!function_exists('recursos_url')){
 	require_once(__DIR__ . DIRECTORY_SEPARATOR . 'recursos.php');
 }
 
+// REQ-355 (BL-068/BL-046): bloqueio de indexação e logo do painel, usados pelo roteador e pelos estáticos.
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'site-noindex.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'site-logo.php';
+
 $_GESTOR['biblioteca-gestor']							=	Array(
 	'versao' => '1.0.0',
 );

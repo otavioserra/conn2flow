@@ -172,6 +172,25 @@ function sitemap_caminho_nao_indexavel($caminho){
 	return false;
 }
 
+// ===== REQ-355 (BL-068): domínio bloqueado não grava sitemap/robots
+
+/**
+ * A requisição veio de um host da lista `SITE_NOINDEX_DOMAINS` (ex.: túnel de testes)?
+ *
+ * As URLs do sitemap e do `robots.txt` saem de `url-full-http`, que é o host da requisição. Salvar uma
+ * página pelo domínio de teste gravaria esse domínio nos arquivos físicos servidos à produção. Nesse
+ * caso nada é gravado: a próxima geração por um domínio liberado (ou pelo CLI) refaz os dois.
+ * O interruptor global `SITE_NOINDEX` não entra aqui: os arquivos continuam corretos para o domínio.
+ *
+ * @return bool
+ */
+function sitemap_host_bloqueado_para_gravar(){
+	if(!function_exists('gestor_site_noindex_host_bloqueado')) require_once __DIR__.'/site-noindex.php';
+	if(!gestor_site_noindex_host_bloqueado()) return false;
+	if(function_exists('log_disco')) log_disco('Sitemap/robots nao gravados: requisicao por dominio com indexacao bloqueada.', 'sitemap');
+	return true;
+}
+
 // ===== robots.txt (F9 do review de 2026-08-15)
 
 /**
@@ -250,6 +269,8 @@ function sitemap_robots_caminho_arquivo(){
  */
 function sitemap_robots_gravar(){
 	global $_GESTOR;
+
+	if(sitemap_host_bloqueado_para_gravar()) return false;
 
 	$base = (string)($_GESTOR['url-full-http-sem-lang'] ?? $_GESTOR['url-full-http'] ?? '');
 	$base = ($base === '') ? '' : rtrim($base, '/').'/';
@@ -444,6 +465,8 @@ function sitemap_url_da_pagina($pagina){
  * @return bool
  */
 function sitemap_gravar($xml){
+	if(sitemap_host_bloqueado_para_gravar()) return false;
+
 	$arquivo = sitemap_caminho_arquivo();
 
 	if(@file_put_contents($arquivo, $xml) === false){

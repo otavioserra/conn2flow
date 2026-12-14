@@ -26,6 +26,13 @@ function admin_environment_env_read(){
         // req-163: Acesso Restrito ao Site.
         'SITE_RESTRICTED_ACCESS' => $_ENV['SITE_RESTRICTED_ACCESS'] ?? 'false',
         'SITE_RESTRICTED_PROFILES' => $_ENV['SITE_RESTRICTED_PROFILES'] ?? '',
+        // REQ-355 (BL-068): bloqueio de indexação global e por domínio.
+        'SITE_NOINDEX' => $_ENV['SITE_NOINDEX'] ?? 'false',
+        'SITE_NOINDEX_DOMAINS' => $_ENV['SITE_NOINDEX_DOMAINS'] ?? '',
+        // REQ-355 (BL-046): logo do painel (vazio = padrão).
+        'SITE_LOGO' => $_ENV['SITE_LOGO'] ?? '',
+        // REQ-355 (BL-060): ambiente declarado (vazio = regra do config.php) e caixa de teste em pausa.
+        'APP_ENV' => $_ENV['APP_ENV'] ?? '',
         'USUARIO_RECAPTCHA_ACTIVE' => $_ENV['USUARIO_RECAPTCHA_ACTIVE'] ?? 'false',
         'CAPTCHA_PROVIDER' => !empty($_ENV['CAPTCHA_PROVIDER']) ? $_ENV['CAPTCHA_PROVIDER'] : (filter_var($_ENV['USUARIO_RECAPTCHA_ACTIVE'] ?? false, FILTER_VALIDATE_BOOLEAN) ? 'google-recaptcha' : 'none'),
         'TURNSTILE_SITE_KEY' => $_ENV['TURNSTILE_SITE_KEY'] ?? '',
@@ -48,6 +55,7 @@ function admin_environment_env_read(){
         'EMAIL_REPLY_TO_NAME' => $_ENV['EMAIL_REPLY_TO_NAME'] ?? '',
         // req-304: caixa de teste (mesma fonte do admin-comunicacao); ignorada em produção.
         'MAIL_REDIRECT_TO' => $_ENV['MAIL_REDIRECT_TO'] ?? '',
+        'MAIL_REDIRECT_TO_PAUSED' => $_ENV['MAIL_REDIRECT_TO_PAUSED'] ?? '',
         'LANGUAGES' => $_ENV['LANGUAGES'] ?? '',
         'LANGUAGE_DEFAULT' => $_ENV['LANGUAGE_DEFAULT'] ?? '',
         'LANGUAGE_WIDGET_ACTIVE' => $_ENV['LANGUAGE_WIDGET_ACTIVE'] ?? 'false',
@@ -370,6 +378,194 @@ function admin_environment_domain_settings(array $input, array $installation): a
     return ['SITE_PRIMARY_DOMAIN' => $primary, 'SITE_PARKED_DOMAINS' => implode(',', $domains)];
 }
 
+/**
+ * REQ-355 (BL-068): interruptor global e lista de domínios sem indexação. Função PURA.
+ *
+ * @param array $input `site_noindex` ('true'|'false') e `site_noindex_domains` (lista separada por vírgula/linha).
+ * @return array Chaves a gravar, `[]` quando nada veio, ou `['error' => id]`.
+ */
+function admin_environment_noindex_settings(array $input, array $atual = []): array
+{
+    // Só grava o que muda em relação ao efetivo: salvar outra aba não acrescenta chaves vazias ao .env.
+    $data = [];
+    if (array_key_exists('site_noindex', $input)) {
+        if (!in_array($input['site_noindex'], ['true', 'false'], true)) return ['error' => 'site-noindex-invalid'];
+        if (($input['site_noindex'] === 'true') !== gestor_site_noindex_global($atual['SITE_NOINDEX'] ?? 'false')) {
+            $data['SITE_NOINDEX'] = $input['site_noindex'];
+        }
+    }
+    if (array_key_exists('site_noindex_domains', $input)) {
+        if (!is_string($input['site_noindex_domains'])) return ['error' => 'site-noindex-domains-invalid'];
+        $invalidos = [];
+        $dominios = gestor_site_noindex_dominios($input['site_noindex_domains'], $invalidos);
+        if ($invalidos) return ['error' => 'site-noindex-domains-invalid'];
+        if ($dominios !== gestor_site_noindex_dominios((string)($atual['SITE_NOINDEX_DOMAINS'] ?? ''))) {
+            $data['SITE_NOINDEX_DOMAINS'] = implode(',', $dominios);
+        }
+    }
+    return $data;
+}
+
+/**
+ * REQ-355 (BL-046): logo do painel vindo do seletor de arquivos. Função PURA.
+ *
+ * @return array `['SITE_LOGO' => valor]`, `[]` quando nada veio, ou `['error' => id]`.
+ */
+function admin_environment_logo_settings(array $input, string $atual = ''): array
+{
+    if (!array_key_exists('site_logo', $input)) return [];
+    if (!is_string($input['site_logo'])) return ['error' => 'site-logo-invalid'];
+    $logo = gestor_site_logo_normalizar($input['site_logo']);
+    if ($logo === null) return ['error' => 'site-logo-invalid'];
+    // Sem mudança (inclusive chave ausente e campo vazio), nada a gravar.
+    return $logo === (gestor_site_logo_normalizar($atual) ?? trim($atual)) ? [] : ['SITE_LOGO' => $logo];
+}
+
+/** REQ-355 (BL-060): valores de APP_ENV oferecidos no painel. */
+function admin_environment_app_env_opcoes(): array
+{
+    return ['production', 'staging', 'development'];
+}
+
+/** Mesma regra de produção de `comunicacao_redirecionamento_status()` (REQ-304). */
+function admin_environment_app_env_producao(string $ambiente): bool
+{
+    return in_array(strtolower(trim($ambiente)), ['production', 'prod', 'producao'], true);
+}
+
+/**
+ * REQ-355 (BL-060): troca de APP_ENV. Função PURA.
+ *
+ * Só grava quando o valor muda em relação ao ambiente efetivo (sem APP_ENV no `.env`, o efetivo é
+ * `production`, salvo DEVELOPMENT_ENV). Entrar ou sair de produção exige `app_env_confirmado=true`,
+ * que a tela só envia depois do diálogo de confirmação.
+ *
+ * @param array $input `app_env` e `app_env_confirmado`.
+ * @param string $efetivo Ambiente em vigor (`$_CONFIG['email']['ambiente']`).
+ * @return array `[]` (nada a gravar), `['APP_ENV' => valor]` ou `['error' => id]`.
+ */
+function admin_environment_app_env_settings(array $input, string $efetivo): array
+{
+    if (!array_key_exists('app_env', $input)) return [];
+    $novo = $input['app_env'];
+    if (!is_string($novo)) return ['error' => 'app-env-invalid'];
+    $novo = strtolower(trim($novo));
+    $efetivo = strtolower(trim($efetivo));
+    if ($novo === $efetivo) return [];
+    // `prod`/`producao` em vigor e `production` escolhido: mesmo ambiente, nada a regravar.
+    if (admin_environment_app_env_producao($novo) && admin_environment_app_env_producao($efetivo)) return [];
+    if (!in_array($novo, admin_environment_app_env_opcoes(), true)) return ['error' => 'app-env-invalid'];
+    $cruzaProducao = admin_environment_app_env_producao($novo) !== admin_environment_app_env_producao($efetivo);
+    if ($cruzaProducao && ($input['app_env_confirmado'] ?? '') !== 'true') return ['error' => 'app-env-confirm-required'];
+    return ['APP_ENV' => $novo];
+}
+
+/**
+ * REQ-355 (BL-060): interruptor do redirecionamento de teste (MAIL_REDIRECT_TO). Função PURA.
+ *
+ * Desligar guarda o endereço em `MAIL_REDIRECT_TO_PAUSED` (o envio só lê `MAIL_REDIRECT_TO`), para
+ * religar sem redigitar. Sem `mail_redirect_active` (cliente antigo), vale a regra da REQ-304: vazio
+ * desliga. A trava de produção continua em `comunicacao_redirecionamento_status()`.
+ *
+ * @param array $input `mail_redirect_to` e, opcional, `mail_redirect_active`.
+ * @param string $pausado Valor atual de `MAIL_REDIRECT_TO_PAUSED`.
+ * @return array Chaves a gravar, `[]` ou `['error' => id]`.
+ */
+function admin_environment_mail_redirect_settings(array $input, string $pausado = '', ?string $atual = null): array
+{
+    if (!array_key_exists('mail_redirect_to', $input)) return [];
+    $endereco = trim((string)$input['mail_redirect_to']);
+    if ($endereco !== '' && filter_var($endereco, FILTER_VALIDATE_EMAIL) === false) return ['error' => 'email-redirect-invalid'];
+
+    $ativo = $input['mail_redirect_active'] ?? null;
+    if ($ativo === null) return ['MAIL_REDIRECT_TO' => $endereco];
+    if (!in_array($ativo, ['true', 'false'], true)) return ['error' => 'email-redirect-invalid'];
+    if ($ativo === 'true' && $endereco === '') return ['error' => 'email-redirect-required'];
+
+    $data = [];
+    $novo = $ativo === 'true' ? $endereco : '';
+    // `$atual` null = desconhecido (grava sempre); senão só grava quando muda.
+    if ($atual === null || $novo !== trim($atual)) $data['MAIL_REDIRECT_TO'] = $novo;
+    $novoPausado = $ativo === 'true' ? '' : $endereco;
+    if ($novoPausado !== $pausado) $data['MAIL_REDIRECT_TO_PAUSED'] = $novoPausado;
+    return $data;
+}
+
+/**
+ * REQ-355 (BL-020): modo do seletor EMAIL_SECURE para um valor bruto do `.env`. Função PURA.
+ *
+ * `true`/`1`/`yes`/`on`/`smtps` = `ssl` e `starttls` = `tls` (mesmo efeito em comunicacao.php). `false`,
+ * vazio e outros legados não têm equivalente exato: voltam em `legado` para aparecer como estão.
+ *
+ * @return array{modo:string,legado:?string}
+ */
+function admin_environment_email_secure_modo(string $bruto): array
+{
+    // Só ssl/tls/none são modos do seletor. Qualquer outro valor (true, 1, yes, on, smtps, starttls,
+    // false, vazio/ausente...) aparece como "valor atual mantido" e não é regravado num Salvar comum.
+    $valor = trim($bruto);
+    if (in_array($valor, ['ssl', 'tls', 'none'], true)) return ['modo' => $valor, 'legado' => null];
+    return ['modo' => '', 'legado' => $valor];
+}
+
+/** EMAIL_SECURE em vigor, cru: a MESMA fonte para a tela e para a validação do Salvar. */
+function admin_environment_email_secure_atual(): string
+{
+    return trim((string)($_ENV['EMAIL_SECURE'] ?? ''));
+}
+
+/** Opções do seletor EMAIL_SECURE; o legado entra como opção própria, selecionada. */
+function admin_environment_email_secure_opcoes_html(string $bruto, ?array $rotulos = null): string
+{
+    $rotulo = static function ($id) use ($rotulos) {
+        if ($rotulos !== null) return (string)($rotulos[$id] ?? $id);
+        global $_GESTOR;
+        return (string)gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => $id]);
+    };
+    $html = static fn($valor) => htmlspecialchars((string)$valor, ENT_QUOTES, 'UTF-8');
+    $atual = admin_environment_email_secure_modo($bruto);
+    $saida = '';
+    if ($atual['legado'] !== null) {
+        $texto = str_replace('#valor#', $atual['legado'] === '' ? '—' : $atual['legado'], $rotulo('email-secure-option-legacy'));
+        $saida .= '<option value="' . $html($atual['legado']) . '" selected>' . $html($texto) . '</option>';
+    }
+    foreach (['ssl', 'tls', 'none'] as $modo) {
+        $saida .= '<option value="' . $modo . '"' . ($atual['modo'] === $modo ? ' selected' : '') . '>'
+            . $html($rotulo('email-secure-option-' . $modo)) . '</option>';
+    }
+    return $saida;
+}
+
+/**
+ * REQ-355 (BL-020): gravação de EMAIL_SECURE. Função PURA.
+ *
+ * @return array `[]` (nada veio ou legado mantido), `['EMAIL_SECURE' => modo]` ou `['error' => id]`.
+ */
+function admin_environment_email_secure_settings(array $input, string $atual): array
+{
+    if (!array_key_exists('email_secure', $input)) return [];
+    $valor = $input['email_secure'];
+    if (!is_string($valor)) return ['error' => 'email-secure-invalid'];
+    if (in_array($valor, ['ssl', 'tls', 'none'], true)) return ['EMAIL_SECURE' => $valor];
+    // Legado exibido como está: só passa quando é exatamente o valor em vigor (nada a gravar).
+    if (trim($valor) === trim($atual) && admin_environment_email_secure_modo($atual)['legado'] !== null) return [];
+    return ['error' => 'email-secure-invalid'];
+}
+
+/**
+ * REQ-355 (BL-068): domínios do parque (marcados ou não) e o que sobra para o campo livre. Função PURA.
+ *
+ * @return array{parque:array<string,bool>,extra:array}
+ */
+function admin_environment_noindex_lista(array $bloqueados, array $parque): array
+{
+    $marcados = [];
+    foreach ($parque as $dominio) {
+        $marcados[$dominio] = in_array($dominio, $bloqueados, true);
+    }
+    return ['parque' => $marcados, 'extra' => array_values(array_diff($bloqueados, $parque))];
+}
+
 function admin_environment_test_recaptcha($token, $serverKey){
     global $_GESTOR;
     gestor_incluir_biblioteca('seguranca');
@@ -505,6 +701,69 @@ function admin_environment_perfil_badge($perfilId, $perfilNome, $remover){
         . $rotulo.'<span>#'.$perfilId.'</span>'
         . '<a href="#" class="site-restricted-profile-remove c2fc-botao c2fc-botao-perigo-suave c2fc-botao-pequeno c2fc-botao-icone" aria-label="'.$acao.' '.$rotulo.'#'.$perfilId.'"><span aria-hidden="true">&times;</span></a>'
         . '</span>';
+}
+
+/**
+ * REQ-355: marcadores da aba Site para indexação (BL-068), logo (BL-046) e APP_ENV (BL-060).
+ *
+ * @param array $envData Saída de admin_environment_env_read().
+ * @param array|null $ctx Testes: `parque`, `hosts`, `ambiente`, `urlRaiz`, `conteudos`, `rotulos` (id => texto).
+ */
+function admin_environment_site_extras_marcadores(array $envData, ?array $ctx = null): array
+{
+    global $_GESTOR, $_CONFIG;
+
+    $html = static fn($valor) => htmlspecialchars((string)$valor, ENT_QUOTES, 'UTF-8');
+    $rotulo = static function ($id) use ($ctx) {
+        if (isset($ctx['rotulos'])) return (string)($ctx['rotulos'][$id] ?? $id);
+        global $_GESTOR;
+        return (string)gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => $id]);
+    };
+    $parque = $ctx['parque'] ?? gestor_dominios_parque();
+    $hosts = $ctx['hosts'] ?? gestor_site_noindex_hosts_requisicao();
+    $ambiente = (string)($ctx['ambiente'] ?? ($_CONFIG['email']['ambiente'] ?? 'production'));
+    $urlRaiz = (string)($ctx['urlRaiz'] ?? ($_GESTOR['url-raiz'] ?? '/'));
+
+    // ===== Indexação
+    $global = gestor_site_noindex_global($envData['SITE_NOINDEX'] ?? 'false');
+    $bloqueados = gestor_site_noindex_dominios((string)($envData['SITE_NOINDEX_DOMAINS'] ?? ''));
+    $lista = admin_environment_noindex_lista($bloqueados, $parque);
+    $itens = '';
+    foreach ($lista['parque'] as $dominio => $marcado) {
+        $itens .= '<label class="c2fc-chave">'
+            . '<input type="checkbox" class="site-noindex-domain" data-domain="' . $html($dominio) . '"' . ($marcado ? ' checked' : '') . '>'
+            . '<span class="c2fc-chave-trilho" aria-hidden="true"></span>'
+            . '<span class="c2fc-chave-rotulo break-all">' . $html($dominio) . '</span></label>';
+    }
+    if ($itens === '') {
+        $itens = '<p class="text-xs text-slate-600">' . $html($rotulo('site-noindex-park-empty')) . '</p>';
+    }
+    $ativoAqui = gestor_site_noindex_ativo($hosts, $global, $bloqueados);
+    $hostAtual = $hosts[0] ?? '';
+
+    // ===== Ambiente (APP_ENV)
+    $opcoes = admin_environment_app_env_opcoes();
+    $efetivo = strtolower(trim($ambiente));
+    $selecionado = admin_environment_app_env_producao($efetivo) ? 'production' : $efetivo;
+    if (!in_array($selecionado, $opcoes, true)) $opcoes[] = $selecionado;
+    $opcoesHtml = '';
+    foreach ($opcoes as $opcao) {
+        $id = 'app-env-option-' . $opcao;
+        $texto = in_array($opcao, admin_environment_app_env_opcoes(), true) ? $rotulo($id) : $opcao;
+        $opcoesHtml .= '<option value="' . $html($opcao) . '"' . ($opcao === $selecionado ? ' selected' : '') . '>' . $html($texto) . '</option>';
+    }
+
+    return [
+        '#site-noindex-checked#' => $global ? 'checked' : '',
+        '#site-noindex-domains-list#' => $itens,
+        '#site-noindex-domains-extra#' => $html(implode("\n", $lista['extra'])),
+        '#site-noindex-state#' => $html(str_replace('#host#', $hostAtual, $rotulo($ativoAqui ? 'site-noindex-state-on' : 'site-noindex-state-off'))),
+        '#site-noindex-state-class#' => $ativoAqui ? 'c2fc-nota-alerta' : '',
+        '#site-logo-effective#' => $html(gestor_site_logo_url($envData['SITE_LOGO'] ?? '', $urlRaiz, $ctx['conteudos'] ?? null)),
+        '#app-env-options#' => $opcoesHtml,
+        '#app-env-current#' => $html($selecionado),
+        '#app-env-declared#' => $html(trim((string)($envData['APP_ENV'] ?? '')) !== '' ? (string)$envData['APP_ENV'] : $rotulo('app-env-undeclared')),
+    ];
 }
 
 // ===== Interfaces Principais
@@ -686,6 +945,17 @@ function admin_environment_raiz(){
     }
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#site-domains-detected#', admin_environment_dominio_detectado_html($dados['site_primary_domain_detectado']));
 
+    // REQ-355 (BL-068/BL-046/BL-060): indexação, logo e ambiente.
+    $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], admin_environment_site_extras_marcadores($envData));
+    interface_formulario_campos([
+        'campos' => [[
+            'tipo' => 'imagepick',
+            'id' => 'site-logo',
+            'nome' => 'site_logo',
+            'caminho' => (string)(gestor_site_logo_normalizar($envData['SITE_LOGO'] ?? '') ?? ''),
+        ]],
+    ]);
+
     // req-132: o `selected` de cada opcao vem pronto do controlador. Montar isso no HTML exigiria
     // logica no recurso, que nao e o lugar dela.
     // O JavaScript tem chave propria: mexer nele e outra ordem de risco que remover comentario de
@@ -742,8 +1012,8 @@ function admin_environment_raiz(){
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-host#', $dados['email_host']);
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-user#', $dados['email_user']);
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-pass#', $dados['email_pass']);
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-secure#', $dados['email_secure']);
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-secure-checked#', $dados['email_secure'] === 'true' ? 'checked' : '');
+    // REQ-355: EMAIL_SECURE em seletor (ssl/tls/none); valor legado aparece como está, sem regravar.
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-secure-options#', admin_environment_email_secure_opcoes_html(admin_environment_email_secure_atual()));
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-port#', $dados['email_port']);
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-from#', $dados['email_from']);
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-from-name#', $dados['email_from_name']);
@@ -757,7 +1027,13 @@ function admin_environment_raiz(){
     $redirectClasse = $redirect['ativo']
         ? 'c2fc-nota-alerta'
         : ($redirect['bloqueado'] ? 'c2fc-nota-erro' : '');
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#mail-redirect-to#', htmlspecialchars((string)$dados['mail_redirect_to'], ENT_QUOTES, 'UTF-8'));
+    // REQ-355 (BL-060): desligado mostra o endereço guardado, para religar sem redigitar.
+    $redirectEndereco = (string)$dados['mail_redirect_to'] !== '' ? (string)$dados['mail_redirect_to'] : (string)($envData['MAIL_REDIRECT_TO_PAUSED'] ?? '');
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#mail-redirect-to#', htmlspecialchars($redirectEndereco, ENT_QUOTES, 'UTF-8'));
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#mail-redirect-active-checked#', trim((string)$dados['mail_redirect_to']) !== '' ? 'checked' : '');
+    $redirectProducao = $redirect['bloqueado'] || admin_environment_app_env_producao($redirect['ambiente']);
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#mail-redirect-blocked#', $redirectProducao ? 'true' : 'false');
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#mail-redirect-shortcut-class#', $redirectProducao ? '' : 'hidden');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#mail-redirect-state#', htmlspecialchars(gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => $redirectEstado)), ENT_QUOTES, 'UTF-8'));
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#mail-redirect-state-class#', $redirectClasse);
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#mail-redirect-env#', htmlspecialchars($redirect['ambiente'], ENT_QUOTES, 'UTF-8'));
@@ -850,7 +1126,42 @@ function admin_environment_ajax_salvar(){
         return;
     }
     
+    // REQ-355: o .env controla o ambiente inteiro; a mutação confere o acesso ao módulo de novo.
+    // (`gestor_acesso` vive no roteador gestor/gestor.php; só falta em testes que chamam a função direto.)
+    if(function_exists('gestor_acesso') && !gestor_acesso('salvar')){
+        http_response_code(403);
+        $_GESTOR['ajax-json'] = [
+            'status' => 'error',
+            'message' => gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => 'msg-access-denied']),
+        ];
+        return;
+    }
+
     $data = [];
+
+    // REQ-355 (BL-068/BL-046/BL-060): indexação, logo e ambiente. Tudo validado antes de gravar.
+    $ambienteAtual = 'production';
+    if (array_key_exists('app_env', $_POST)) {
+        gestor_incluir_biblioteca('comunicacao');
+        $ambienteAtual = (string)(comunicacao_redirecionamento_status()['ambiente'] ?? 'production');
+    }
+    $extras = [
+        admin_environment_noindex_settings($_POST, $_ENV),
+        admin_environment_logo_settings($_POST, (string)($_ENV['SITE_LOGO'] ?? '')),
+        admin_environment_app_env_settings($_POST, $ambienteAtual),
+        admin_environment_mail_redirect_settings($_POST, (string)($_ENV['MAIL_REDIRECT_TO_PAUSED'] ?? ''), (string)($_ENV['MAIL_REDIRECT_TO'] ?? '')),
+    ];
+    foreach ($extras as $settings) {
+        if (isset($settings['error'])) {
+            $_GESTOR['ajax-json'] = [
+                'status' => 'error',
+                'code' => $settings['error'],
+                'message' => gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => $settings['error']]),
+            ];
+            return;
+        }
+        $data += $settings;
+    }
 
     if (array_key_exists('site_primary_domain', $_POST) || array_key_exists('site_parked_domains', $_POST)) {
         $settings = admin_environment_domain_settings($_POST, gestor_dominios_instalacao());
@@ -915,24 +1226,24 @@ function admin_environment_ajax_salvar(){
     if(isset($_REQUEST['email_host'])) $data['EMAIL_HOST'] = $_REQUEST['email_host'];
     if(isset($_REQUEST['email_user'])) $data['EMAIL_USER'] = $_REQUEST['email_user'];
     if(isset($_REQUEST['email_pass'])) $data['EMAIL_PASS'] = $_REQUEST['email_pass'];
-    if(isset($_REQUEST['email_secure'])) $data['EMAIL_SECURE'] = $_REQUEST['email_secure'];
+    // REQ-355 (BL-020): só ssl/tls/none, ou o valor legado atual sem mudança (não é regravado).
+    $emailSecure = admin_environment_email_secure_settings($_POST, admin_environment_email_secure_atual());
+    if (isset($emailSecure['error'])) {
+        $_GESTOR['ajax-json'] = [
+            'status' => 'error',
+            'code' => $emailSecure['error'],
+            'message' => gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => $emailSecure['error']]),
+        ];
+        return;
+    }
+    $data += $emailSecure;
     if(isset($_REQUEST['email_port'])) $data['EMAIL_PORT'] = $_REQUEST['email_port'];
     if(isset($_REQUEST['email_from'])) $data['EMAIL_FROM'] = $_REQUEST['email_from'];
     if(isset($_REQUEST['email_from_name'])) $data['EMAIL_FROM_NAME'] = $_REQUEST['email_from_name'];
     if(isset($_REQUEST['email_reply_to'])) $data['EMAIL_REPLY_TO'] = $_REQUEST['email_reply_to'];
     if(isset($_REQUEST['email_reply_to_name'])) $data['EMAIL_REPLY_TO_NAME'] = $_REQUEST['email_reply_to_name'];
-    // req-304: vazio desliga; qualquer outro valor precisa ser um e-mail válido.
-    if(isset($_POST['mail_redirect_to'])){
-        $redirectTo = trim((string)$_POST['mail_redirect_to']);
-        if($redirectTo !== '' && filter_var($redirectTo, FILTER_VALIDATE_EMAIL) === false){
-            $_GESTOR['ajax-json'] = [
-                'status' => 'error',
-                'message' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'email-redirect-invalid')),
-            ];
-            return;
-        }
-        $data['MAIL_REDIRECT_TO'] = $redirectTo;
-    }
+    // req-304: vazio desliga; qualquer outro valor precisa ser um e-mail válido. Desde a REQ-355
+    // (BL-060) a regra vive em admin_environment_mail_redirect_settings(), aplicada acima.
 
     // Coletar dados do formulário — Linguagem
     if (array_key_exists('languages', $_POST) || array_key_exists('language_default', $_POST)) {
@@ -1171,7 +1482,8 @@ function admin_environment_ajax_testar_email(){
         'EMAIL_HOST' => $_REQUEST['email_host'] ?? '',
         'EMAIL_USER' => $_REQUEST['email_user'] ?? '',
         'EMAIL_PASS' => $_REQUEST['email_pass'] ?? '',
-        'EMAIL_SECURE' => $_REQUEST['email_secure'] ? ($_REQUEST['email_secure'] === 'true'? true : false) : false,
+        // REQ-355 (BL-020): o modo vai como texto (ssl/tls/none ou legado); comunicacao.php resolve.
+        'EMAIL_SECURE' => is_string($_POST['email_secure'] ?? null) ? trim($_POST['email_secure']) : '',
         'EMAIL_PORT' => $_REQUEST['email_port'] ?? '587',
         'EMAIL_FROM' => $_REQUEST['email_from'] ?? '',
         'EMAIL_FROM_NAME' => $_REQUEST['email_from_name'] ?? '',

@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.12",
+    "versao": "1.0.13",
     "bibliotecas": [
         "interface",
         "html"
@@ -17,7 +17,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.57",
+                    "version": "1.58",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -700,7 +700,7 @@
                 },
                 {
                     "id": "email-redirect-placeholder",
-                    "value": "E.g. qa@yourdomain.com (empty turns it off)",
+                    "value": "E.g. qa@yourdomain.com",
                     "type": "string"
                 },
                 {
@@ -732,6 +732,216 @@
                     "id": "email-redirect-invalid",
                     "value": "The test redirect address is not a valid e-mail.",
                     "type": "string"
+                },
+                {
+                    "id": "site-noindex-title",
+                    "value": "Search engine indexing",
+                    "type": "string"
+                },
+                {
+                    "id": "site-noindex-help",
+                    "value": "Block indexing on test, staging or tunnel environments without requiring sign in. While blocked, /robots.txt answers \"Disallow: /\", /sitemap.xml is no longer served and every response carries the X-Robots-Tag: noindex, nofollow header. When off, nothing changes.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-noindex-global-label",
+                    "value": "Block indexing on every domain of this installation",
+                    "type": "string"
+                },
+                {
+                    "id": "site-noindex-domains-label",
+                    "value": "Block only on these park domains",
+                    "type": "string"
+                },
+                {
+                    "id": "site-noindex-park-empty",
+                    "value": "No domains in the park. Use the field below to enter hosts.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-noindex-extra-label",
+                    "value": "Other blocked hosts",
+                    "type": "string"
+                },
+                {
+                    "id": "site-noindex-extra-placeholder",
+                    "value": "One per line. E.g. dev.mysite.com, *.trycloudflare.com",
+                    "type": "string"
+                },
+                {
+                    "id": "site-noindex-extra-help",
+                    "value": "Subdomain wildcards are accepted (*.domain.com). Domains just added to the park show up in the list above after saving and reloading the page.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-noindex-state-on",
+                    "value": "Indexing BLOCKED for the current access (#host#).",
+                    "type": "string"
+                },
+                {
+                    "id": "site-noindex-state-off",
+                    "value": "Indexing allowed for the current access (#host#).",
+                    "type": "string"
+                },
+                {
+                    "id": "site-noindex-invalid",
+                    "value": "Invalid value for the indexing block.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-noindex-domains-invalid",
+                    "value": "There is an invalid host in the indexing block list.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-logo-title",
+                    "value": "Panel logo",
+                    "type": "string"
+                },
+                {
+                    "id": "site-logo-help",
+                    "value": "Pick an image from the Files module (or enter an https:// URL) for the panel top bar and the no-permission screen. Uploaded files live outside the core and survive updates. With nothing picked, or if the file is gone, the default logo is used.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-logo-effective-label",
+                    "value": "Logo in use:",
+                    "type": "string"
+                },
+                {
+                    "id": "site-logo-invalid",
+                    "value": "The logo must be an image (png, jpg, gif, webp, svg or avif) from the Files module or an https:// URL.",
+                    "type": "string"
+                },
+                {
+                    "id": "app-env-title",
+                    "value": "Installation environment (APP_ENV)",
+                    "type": "string"
+                },
+                {
+                    "id": "app-env-help",
+                    "value": "Tells whether this installation is production, staging or development. In production the test e-mail redirect is locked. Without APP_ENV in .env, the installation is treated as production.",
+                    "type": "string"
+                },
+                {
+                    "id": "app-env-label",
+                    "value": "Environment",
+                    "type": "string"
+                },
+                {
+                    "id": "app-env-declared-label",
+                    "value": "Value in .env:",
+                    "type": "string"
+                },
+                {
+                    "id": "app-env-undeclared",
+                    "value": "(not set — production)",
+                    "type": "string"
+                },
+                {
+                    "id": "app-env-option-production",
+                    "value": "Production",
+                    "type": "string"
+                },
+                {
+                    "id": "app-env-option-staging",
+                    "value": "Staging",
+                    "type": "string"
+                },
+                {
+                    "id": "app-env-option-development",
+                    "value": "Development",
+                    "type": "string"
+                },
+                {
+                    "id": "app-env-confirm-to-production",
+                    "value": "Mark this installation as PRODUCTION? The test e-mail redirect stops working and e-mails go to the real recipients again.",
+                    "type": "string"
+                },
+                {
+                    "id": "app-env-confirm-leave-production",
+                    "value": "Take this installation OUT of PRODUCTION? Do it only on test or staging environments: with the redirect on, no e-mail reaches the real recipients.",
+                    "type": "string"
+                },
+                {
+                    "id": "app-env-invalid",
+                    "value": "Invalid environment. Use production, staging or development.",
+                    "type": "string"
+                },
+                {
+                    "id": "app-env-confirm-required",
+                    "value": "Switching to or from production must be confirmed.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-toggle",
+                    "value": "Turn on the test e-mail redirect",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-required",
+                    "value": "Enter the e-mail that receives the tests to turn the redirect on.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-production-warning",
+                    "value": "This installation is in production: the redirect is locked. If this is a test environment, mark it as staging.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-staging-shortcut",
+                    "value": "Mark as staging",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-staging-done",
+                    "value": "Environment set to staging. Click Save to confirm.",
+                    "type": "string"
+                },
+                {
+                    "id": "tip-app-env-staging",
+                    "value": "Selects staging on the Site tab; nothing is saved until Save",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-access-denied",
+                    "value": "You are not allowed to change the environment.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-secure-label",
+                    "value": "SMTP connection security (EMAIL_SECURE)",
+                    "type": "string"
+                },
+                {
+                    "id": "email-secure-help",
+                    "value": "SSL uses SMTPS (implicit TLS, port 465). TLS uses STARTTLS (port 587). None turns encryption off: use it only in development. Match the port to the chosen mode.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-secure-option-ssl",
+                    "value": "SSL — SMTPS (port 465)",
+                    "type": "string"
+                },
+                {
+                    "id": "email-secure-option-tls",
+                    "value": "TLS — STARTTLS (port 587)",
+                    "type": "string"
+                },
+                {
+                    "id": "email-secure-option-none",
+                    "value": "None (no encryption)",
+                    "type": "string"
+                },
+                {
+                    "id": "email-secure-option-legacy",
+                    "value": "Current value kept: #valor#",
+                    "type": "string"
+                },
+                {
+                    "id": "email-secure-invalid",
+                    "value": "Invalid SMTP security mode. Use ssl, tls or none.",
+                    "type": "string"
                 }
             ]
         },
@@ -746,7 +956,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.59",
+                    "version": "1.60",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -1429,7 +1639,7 @@
                 },
                 {
                     "id": "email-redirect-placeholder",
-                    "value": "Ex: qa@seudominio.com (vazio desliga)",
+                    "value": "Ex: qa@seudominio.com",
                     "type": "string"
                 },
                 {
@@ -1460,6 +1670,216 @@
                 {
                     "id": "email-redirect-invalid",
                     "value": "O endereço de redirecionamento de teste não é um e-mail válido.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-noindex-title",
+                    "value": "Indexação por buscadores",
+                    "type": "string"
+                },
+                {
+                    "id": "site-noindex-help",
+                    "value": "Bloqueie a indexação em ambientes de teste, homologação ou túneis, sem exigir login. Com o bloqueio ativo, o /robots.txt passa a responder \"Disallow: /\", o /sitemap.xml deixa de ser entregue e todas as respostas levam o cabeçalho X-Robots-Tag: noindex, nofollow. Desligado, nada muda.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-noindex-global-label",
+                    "value": "Bloquear a indexação em todos os domínios desta instalação",
+                    "type": "string"
+                },
+                {
+                    "id": "site-noindex-domains-label",
+                    "value": "Bloquear só nestes domínios do parque",
+                    "type": "string"
+                },
+                {
+                    "id": "site-noindex-park-empty",
+                    "value": "Nenhum domínio no parque. Use o campo abaixo para informar hosts.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-noindex-extra-label",
+                    "value": "Outros hosts bloqueados",
+                    "type": "string"
+                },
+                {
+                    "id": "site-noindex-extra-placeholder",
+                    "value": "Um por linha. Ex.: dev.meusite.com, *.trycloudflare.com",
+                    "type": "string"
+                },
+                {
+                    "id": "site-noindex-extra-help",
+                    "value": "Aceita curinga de subdomínio (*.dominio.com). Domínios adicionados ao parque agora aparecem na lista acima depois de salvar e recarregar a página.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-noindex-state-on",
+                    "value": "Indexação BLOQUEADA para o acesso atual (#host#).",
+                    "type": "string"
+                },
+                {
+                    "id": "site-noindex-state-off",
+                    "value": "Indexação liberada para o acesso atual (#host#).",
+                    "type": "string"
+                },
+                {
+                    "id": "site-noindex-invalid",
+                    "value": "Valor inválido para o bloqueio de indexação.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-noindex-domains-invalid",
+                    "value": "Há um host inválido na lista de bloqueio de indexação.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-logo-title",
+                    "value": "Logo do painel",
+                    "type": "string"
+                },
+                {
+                    "id": "site-logo-help",
+                    "value": "Escolha uma imagem do módulo Arquivos (ou informe uma URL https://) para o topo do painel e para a tela sem permissão. Os arquivos enviados ficam fora do core e sobrevivem às atualizações. Sem escolha, ou se o arquivo deixar de existir, vale o logo padrão.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-logo-effective-label",
+                    "value": "Logo em uso:",
+                    "type": "string"
+                },
+                {
+                    "id": "site-logo-invalid",
+                    "value": "O logo precisa ser uma imagem (png, jpg, gif, webp, svg ou avif) do módulo Arquivos ou uma URL https://.",
+                    "type": "string"
+                },
+                {
+                    "id": "app-env-title",
+                    "value": "Ambiente da instalação (APP_ENV)",
+                    "type": "string"
+                },
+                {
+                    "id": "app-env-help",
+                    "value": "Indica se esta instalação é produção, homologação ou desenvolvimento. Em produção o redirecionamento de e-mails de teste fica travado. Sem APP_ENV no .env, a instalação é tratada como produção.",
+                    "type": "string"
+                },
+                {
+                    "id": "app-env-label",
+                    "value": "Ambiente",
+                    "type": "string"
+                },
+                {
+                    "id": "app-env-declared-label",
+                    "value": "Valor no .env:",
+                    "type": "string"
+                },
+                {
+                    "id": "app-env-undeclared",
+                    "value": "(não definido — produção)",
+                    "type": "string"
+                },
+                {
+                    "id": "app-env-option-production",
+                    "value": "Produção (production)",
+                    "type": "string"
+                },
+                {
+                    "id": "app-env-option-staging",
+                    "value": "Homologação (staging)",
+                    "type": "string"
+                },
+                {
+                    "id": "app-env-option-development",
+                    "value": "Desenvolvimento (development)",
+                    "type": "string"
+                },
+                {
+                    "id": "app-env-confirm-to-production",
+                    "value": "Marcar esta instalação como PRODUÇÃO? O redirecionamento de e-mails de teste deixa de valer e os e-mails voltam a ir para os destinatários reais.",
+                    "type": "string"
+                },
+                {
+                    "id": "app-env-confirm-leave-production",
+                    "value": "Tirar esta instalação de PRODUÇÃO? Faça isso apenas em ambiente de testes ou homologação: com o redirecionamento ligado, nenhum e-mail chega aos destinatários reais.",
+                    "type": "string"
+                },
+                {
+                    "id": "app-env-invalid",
+                    "value": "Ambiente inválido. Use production, staging ou development.",
+                    "type": "string"
+                },
+                {
+                    "id": "app-env-confirm-required",
+                    "value": "A troca de ou para produção precisa ser confirmada.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-toggle",
+                    "value": "Ativar o redirecionamento de e-mails de teste",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-required",
+                    "value": "Informe o e-mail que recebe os testes para ativar o redirecionamento.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-production-warning",
+                    "value": "Esta instalação está em produção: o redirecionamento fica travado. Se este for um ambiente de testes, marque-o como homologação.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-staging-shortcut",
+                    "value": "Marcar como homologação (staging)",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-staging-done",
+                    "value": "Ambiente marcado como homologação. Clique em Salvar para confirmar.",
+                    "type": "string"
+                },
+                {
+                    "id": "tip-app-env-staging",
+                    "value": "Seleciona staging na aba Site; nada é gravado até Salvar",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-access-denied",
+                    "value": "Você não tem permissão para alterar o ambiente.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-secure-label",
+                    "value": "Segurança da conexão SMTP (EMAIL_SECURE)",
+                    "type": "string"
+                },
+                {
+                    "id": "email-secure-help",
+                    "value": "SSL usa SMTPS (TLS implícito, porta 465). TLS usa STARTTLS (porta 587). Nenhuma desliga a criptografia: use só em desenvolvimento. Ajuste a porta ao modo escolhido.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-secure-option-ssl",
+                    "value": "SSL — SMTPS (porta 465)",
+                    "type": "string"
+                },
+                {
+                    "id": "email-secure-option-tls",
+                    "value": "TLS — STARTTLS (porta 587)",
+                    "type": "string"
+                },
+                {
+                    "id": "email-secure-option-none",
+                    "value": "Nenhuma (sem criptografia)",
+                    "type": "string"
+                },
+                {
+                    "id": "email-secure-option-legacy",
+                    "value": "Valor atual mantido: #valor#",
+                    "type": "string"
+                },
+                {
+                    "id": "email-secure-invalid",
+                    "value": "Modo de segurança SMTP inválido. Use ssl, tls ou none.",
                     "type": "string"
                 }
             ]
