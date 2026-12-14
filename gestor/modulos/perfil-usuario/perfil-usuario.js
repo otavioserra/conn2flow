@@ -721,6 +721,46 @@ $(document).ready(function(){
 			if (formulario) formulario.classList.add('hidden');
 		});
 
+		// REQ-356: escopos granulares. Marcar um escopo marca os que ele implica (`data-implica`);
+		// desmarcar um escopo desmarca os que dependem dele. O servidor normaliza de novo.
+		var camposEscopo = Array.prototype.slice.call(raiz.querySelectorAll('.api-token-escopo'));
+
+		function campoDoEscopo(valor) {
+			return camposEscopo.filter(function (campo) { return campo.value === valor; })[0] || null;
+		}
+
+		function implicados(campo) {
+			return String(campo.getAttribute('data-implica') || '').split(/\s+/).filter(Boolean);
+		}
+
+		function marcarEscopo(campo, marcado) {
+			if (!campo || campo.checked === marcado) return;
+			campo.checked = marcado;
+			if (marcado) {
+				implicados(campo).forEach(function (valor) { marcarEscopo(campoDoEscopo(valor), true); });
+			} else {
+				camposEscopo.forEach(function (outro) {
+					if (implicados(outro).indexOf(campo.value) !== -1) marcarEscopo(outro, false);
+				});
+			}
+		}
+
+		camposEscopo.forEach(function (campo) {
+			campo.addEventListener('change', function () {
+				var marcado = campo.checked;
+				campo.checked = !marcado;
+				marcarEscopo(campo, marcado);
+			});
+		});
+
+		Array.prototype.forEach.call(raiz.querySelectorAll('[data-api-token-preset]'), function (botao) {
+			botao.addEventListener('click', function () {
+				var escolhidos = String(botao.getAttribute('data-api-token-preset') || '').split(/\s+/).filter(Boolean);
+				camposEscopo.forEach(function (campo) { campo.checked = false; });
+				escolhidos.forEach(function (valor) { marcarEscopo(campoDoEscopo(valor), true); });
+			});
+		});
+
 		aoClicar('btn-api-token-criar', function () {
 			var nome = valorDe('api-token-nome').trim();
 
@@ -732,6 +772,11 @@ $(document).ready(function(){
 			var escopos = Array.prototype.slice
 				.call(raiz.querySelectorAll('.api-token-escopo:checked'))
 				.map(function (campo) { return campo.value; });
+
+			if (!escopos.length) {
+				mensagem(alvo, 'erro', texto('api-tokens-scopes-required', 'Selecione ao menos um escopo.'));
+				return;
+			}
 
 			var dados = {
 				ajaxOpcao: 'api-token-gerar',
@@ -808,7 +853,7 @@ $(document).ready(function(){
 					var linha = raiz.querySelector('[data-token-id="' + id + '"]');
 
 					if (linha) {
-						var etiqueta = linha.querySelector('span');
+						var etiqueta = linha.querySelector('[data-token-situacao]') || linha.querySelector('span');
 						if (etiqueta) {
 							etiqueta.className = etiqueta.className
 								.replace('bg-emerald-50', 'bg-slate-100')

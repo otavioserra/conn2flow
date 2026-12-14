@@ -263,6 +263,10 @@ $_CONFIG = [
         'cors-origins'        => array_values(array_filter(array_map('trim', explode(',', (string)($_ENV['API_CORS_ORIGINS'] ?? ''))))),
         'rate-limit-max'      => max(1, (int)($_ENV['API_RATE_LIMIT_MAX'] ?? 100)),
         'rate-limit-window'   => max(60, (int)($_ENV['API_RATE_LIMIT_WINDOW'] ?? 3600)),
+        // REQ-356 / BL-073: o servidor MCP (/_api/mcp/) tem janela própria, mais folgada (um assistente
+        // de IA faz dezenas de chamadas por conversa): 600 requisições a cada 600 s por usuário.
+        'mcp-rate-limit-max'    => max(1, (int)($_ENV['API_MCP_RATE_LIMIT_MAX'] ?? 600)),
+        'mcp-rate-limit-window' => max(60, (int)($_ENV['API_MCP_RATE_LIMIT_WINDOW'] ?? 600)),
     ],
 
     // Arquitetura de Módulos Distribuídos (req-005)

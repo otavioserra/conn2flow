@@ -873,6 +873,232 @@ function usuario_api_rota_privilegiada_autorizada($auth, $perfisPermitidos){
 	return in_array((string)$auth['id_usuarios_perfis'], array_map('strval', $perfisPermitidos), true);
 }
 
+// ===== Escopos granulares de token (REQ-356 / BL-074 fatia 1)
+
+/**
+ * Versão do modelo de escopos gravada em `usuarios_api_tokens.escopos_versao`.
+ *
+ * `NULL` (linhas anteriores à REQ-356) = PAT legado: os escopos gravados naquela época eram só
+ * decorativos fora do motor `api-crud`, então o token continua valendo o que valia (ver
+ * `usuario_api_escopos_legado()`). `2` = escopos granulares checados em toda rota `/_api/*`.
+ */
+define('USUARIO_API_ESCOPOS_VERSAO', 2);
+
+/**
+ * Catálogo canônico de escopos, na ordem de exibição.
+ *
+ * - `read`       REST: leitura (`GET`) em `/_api/{modulo}/` (motor api-crud e hooks de módulo).
+ * - `write`      REST: criação, edição, status, clonagem e exclusão lógica. Implica `read`.
+ * - `mcp:read`   Servidor MCP (`/_api/mcp/`): ferramentas de leitura.
+ * - `mcp:write`  Servidor MCP: ferramentas que gravam. Implica `mcp:read`.
+ * - `mcp:delete` Servidor MCP: exclusão (sempre lógica, DEC-136). Implica `mcp:write`.
+ * - `deploy`     `/_api/project/*` e `/_api/system/*` (C-AUTH-003: exige também perfil administrador).
+ *
+ * Função PURA.
+ *
+ * @return array
+ */
+function usuario_api_escopos_catalogo(){
+	return Array('read','write','mcp:read','mcp:write','mcp:delete','deploy');
+}
+
+/**
+ * Escopos que cada escopo traz consigo. Função PURA.
+ *
+ * @return array Mapa escopo => lista de escopos implicados (diretos).
+ */
+function usuario_api_escopos_implicacoes(){
+	return Array(
+		'write' => Array('read'),
+		'mcp:write' => Array('mcp:read'),
+		'mcp:delete' => Array('mcp:write'),
+	);
+}
+
+/**
+ * Conjunto efetivo de um PAT legado (sem `escopos_versao`) e de tokens OAuth 2.0 de terceiros.
+ *
+ * Menor privilégio COMPATÍVEL: antes da REQ-356 esses tokens passavam por `/_api/project/*`,
+ * `/_api/system/*` e pelos hooks de módulo sem checagem de escopo, então precisam de `read`, `write`
+ * e `deploy` para nada quebrar. MCP é capacidade nova: nenhum token legado a recebe — para usar o
+ * servidor MCP é preciso emitir um PAT novo com `mcp:*`. O motor `api-crud` continua aplicando, por
+ * cima disto, os escopos gravados no token legado (comportamento anterior preservado).
+ *
+ * Função PURA.
+ *
+ * @return array
+ */
+function usuario_api_escopos_legado(){
+	return Array('read','write','deploy');
+}
+
+/**
+ * Normaliza uma lista de escopos: minúsculas, só os do catálogo, sem duplicatas, com as implicações
+ * aplicadas (`write` traz `read`; `mcp:delete` traz `mcp:write` e `mcp:read`) e na ordem do catálogo.
+ *
+ * Função PURA.
+ *
+ * @param mixed $escopos Array ou string separada por espaço/vírgula.
+ * @return array
+ */
+function usuario_api_escopos_normalizar($escopos){
+	if(is_string($escopos)){
+		$escopos = preg_split('/[\s,]+/', $escopos, -1, PREG_SPLIT_NO_EMPTY);
+	}
+	if(!is_array($escopos)) return Array();
+
+	$catalogo = usuario_api_escopos_catalogo();
+	$implicacoes = usuario_api_escopos_implicacoes();
+	$conjunto = Array();
+
+	foreach($escopos as $escopo){
+		if(!is_string($escopo)) continue;
+		$escopo = strtolower(trim($escopo));
+		if(in_array($escopo, $catalogo, true)) $conjunto[$escopo] = true;
+	}
+
+	// Fecho transitivo das implicações (no máximo dois níveis hoje; o laço não depende disso).
+	do {
+		$antes = count($conjunto);
+		foreach(array_keys($conjunto) as $escopo){
+			foreach(($implicacoes[$escopo] ?? Array()) as $implicado) $conjunto[$implicado] = true;
+		}
+	} while(count($conjunto) !== $antes);
+
+	return array_values(array_filter($catalogo, function($escopo) use ($conjunto){ return isset($conjunto[$escopo]); }));
+}
+
+/**
+ * Escopos EFETIVOS de uma identidade autenticada na API.
+ *
+ * Calculado sempre a partir dos campos do validador (`api_token`, `escopos_versao`, `scope`), nunca de
+ * uma lista pronta vinda de fora. Função PURA.
+ *
+ * - PAT granular (`escopos_versao` >= 2): exatamente os escopos gravados (normalizados).
+ * - PAT legado: `usuario_api_escopos_legado()`.
+ * - OAuth 2.0 `mobile` (sessão do app) ou `distributed` (canal distribuído): `read` + `write`, sem
+ *   `deploy` nem MCP.
+ * - Demais tokens OAuth 2.0 (`oauth-authenticate`, Fase 2 ainda não existe): conjunto legado.
+ *
+ * @param mixed $auth Retorno de `usuario_api_token_validar()` / `oauth2_validar_token()`.
+ * @return array
+ */
+function usuario_api_escopos_efetivos($auth){
+	if(!is_array($auth) || empty($auth['id_usuarios'])) return Array();
+
+	$bruto = preg_split('/[\s,]+/', strtolower(trim((string)($auth['scope'] ?? ''))), -1, PREG_SPLIT_NO_EMPTY);
+
+	if(!empty($auth['api_token'])){
+		if((int)($auth['escopos_versao'] ?? 0) >= USUARIO_API_ESCOPOS_VERSAO) return usuario_api_escopos_normalizar($bruto);
+		return usuario_api_escopos_legado();
+	}
+
+	if(in_array('mobile', $bruto, true) || in_array('distributed', $bruto, true)) return Array('read','write');
+
+	return usuario_api_escopos_legado();
+}
+
+/**
+ * Diz se a identidade autenticada tem o escopo pedido. Ponto único de decisão de escopo da API
+ * (REST, rotas privilegiadas e servidor MCP). Função PURA.
+ *
+ * @param mixed $auth Identidade autenticada.
+ * @param string $escopo Escopo do catálogo.
+ * @return bool
+ */
+function usuario_api_escopo_permite($auth, $escopo){
+	$escopo = strtolower(trim((string)$escopo));
+	if(!in_array($escopo, usuario_api_escopos_catalogo(), true)) return false;
+
+	return in_array($escopo, usuario_api_escopos_efetivos($auth), true);
+}
+
+/**
+ * Diz se o token é um PAT de escopo granular (emitido depois da REQ-356). Função PURA.
+ *
+ * Para esses tokens a API também exige o vínculo do perfil ao módulo nas rotas atendidas por hook,
+ * que antes não checavam RBAC (os legados mantêm o comportamento anterior, DEC-136).
+ *
+ * @param mixed $auth
+ * @return bool
+ */
+function usuario_api_token_granular($auth){
+	return is_array($auth) && !empty($auth['api_token']) && (int)($auth['escopos_versao'] ?? 0) >= USUARIO_API_ESCOPOS_VERSAO;
+}
+
+/**
+ * Escopo exigido por uma rota `/_api/{endpoint}`. Função PURA — é a tabela única de rotas.
+ *
+ * @param string $endpoint Primeiro segmento depois de `_api/`.
+ * @param string $metodo Método HTTP.
+ * @return string|null Escopo exigido, ou null para rotas públicas ou com autenticação própria
+ *                     (`auth`, `oauth`, `status`, `health` e o canal distribuído, que usa HMAC).
+ */
+function usuario_api_rota_escopo_exigido($endpoint, $metodo){
+	$endpoint = strtolower(trim((string)$endpoint));
+	$metodo = strtoupper(trim((string)$metodo));
+
+	switch($endpoint){
+		case 'auth':
+		case 'oauth':
+		case 'status':
+		case 'health':
+		case 'v1':
+		case 'modulo-distribuido':
+			return null;
+		case 'project':
+		case 'system':
+			return 'deploy';
+		case 'mcp':
+			// Escopo de ENTRADA do servidor MCP; cada ferramenta que grava exige `mcp:write` à parte.
+			return 'mcp:read';
+	}
+
+	return in_array($metodo, Array('GET','HEAD'), true) ? 'read' : 'write';
+}
+
+/**
+ * Diz se a query string carrega um token (REQ-356: token nunca é aceito na URL — ela vai para logs de
+ * acesso, histórico e cabeçalho Referer). Função PURA.
+ *
+ * Recusa nomes de parâmetro de credencial e QUALQUER valor com o prefixo de PAT ou `Bearer `.
+ *
+ * @param mixed $query Normalmente `$_GET`.
+ * @return bool
+ */
+function usuario_api_query_contem_token($query){
+	if(!is_array($query)) return false;
+
+	$nomes = Array('access_token','token','api_token','api_key','apikey','bearer','pat','authorization','refresh_token');
+
+	foreach($query as $chave => $valor){
+		if(in_array(strtolower((string)$chave), $nomes, true)) return true;
+		if(is_array($valor)){
+			if(usuario_api_query_contem_token($valor)) return true;
+			continue;
+		}
+		$valor = trim((string)$valor);
+		if(stripos($valor, USUARIO_API_TOKEN_PREFIXO) !== false) return true;
+		if(preg_match('/^bearer\s+/i', $valor)) return true;
+	}
+
+	return false;
+}
+
+/**
+ * Diz se o schema já tem a coluna `escopos_versao` (migração da REQ-356).
+ *
+ * Sem ela não há como marcar um token como granular, então a emissão é recusada (falha fechada:
+ * um token pedido só com `mcp:read` não pode nascer legado, com `write` e `deploy`).
+ *
+ * @return bool
+ */
+function usuario_api_escopos_versionados_disponivel(){
+	if(!function_exists('gestor_schema_campo_existe')) return false;
+
+	return gestor_schema_campo_existe('escopos_versao','usuarios_api_tokens');
+}
+
 /**
  * Diz se uma string TEM O FORMATO de um Personal Access Token.
  *
@@ -979,7 +1205,13 @@ function usuario_api_token_gerar($id_usuario,$nome,$escopos = Array(),$dias_expi
 	$nome = trim((string)$nome);
 
 	if($id_usuario <= 0 || $nome === '') return false;
+
+	// REQ-356: só escopos do catálogo, com as implicações; sem nenhum, o token não teria uso.
+	$escopos = usuario_api_escopos_normalizar((array)$escopos);
+	if(!$escopos) return false;
+
 	if(!usuario_api_tokens_disponivel()) return false;
+	if(!usuario_api_escopos_versionados_disponivel()) return false;
 
 	gestor_incluir_biblioteca('seguranca');
 
@@ -992,8 +1224,6 @@ function usuario_api_token_gerar($id_usuario,$nome,$escopos = Array(),$dias_expi
 		$expiracao = date('Y-m-d H:i:s',time() + ((int)$dias_expiracao * 86400));
 	}
 
-	$escopos = array_values(array_filter((array)$escopos,function($e){ return is_string($e) && trim($e) !== ''; }));
-
 	$campos = null; $campo_sem_aspas_simples = null;
 
 	$campo_nome = "id_usuarios"; $campo_valor = $id_usuario; $campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
@@ -1002,6 +1232,7 @@ function usuario_api_token_gerar($id_usuario,$nome,$escopos = Array(),$dias_expi
 	$campo_nome = "token_hash"; $campo_valor = usuario_api_token_hash($token); $campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
 	// JSON ASCII-safe: a conexão do gestor é `utf8` de 3 bytes e um escopo com emoji truncaria a linha.
 	$campo_nome = "escopos"; $campo_valor = banco_escape_field(json_encode($escopos)); $campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
+	$campo_nome = "escopos_versao"; $campo_valor = (int)USUARIO_API_ESCOPOS_VERSAO; $campos[] = Array($campo_nome,$campo_valor,true);
 	$campo_nome = "status"; $campo_valor = 'A'; $campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
 	$campo_nome = "data_criacao"; $campo_valor = 'NOW()'; $campos[] = Array($campo_nome,$campo_valor,true);
 
@@ -1015,6 +1246,7 @@ function usuario_api_token_gerar($id_usuario,$nome,$escopos = Array(),$dias_expi
 		'token' => $token,
 		'prefixo' => usuario_api_token_prefixo($token),
 		'expiracao' => $expiracao,
+		'escopos' => $escopos,
 	);
 }
 
@@ -1032,15 +1264,20 @@ function usuario_api_token_validar($token_puro){
 	if(!usuario_api_token_formato($token_puro)) return false;
 	if(!usuario_api_tokens_disponivel()) return false;
 
+	$campos = Array(
+		'id_usuarios_api_tokens',
+		'id_usuarios',
+		'escopos',
+		'expiracao',
+		'status',
+	);
+
+	// Sem a coluna (migração da REQ-356 ainda não aplicada) todo token é legado.
+	if(usuario_api_escopos_versionados_disponivel()) $campos[] = 'escopos_versao';
+
 	$registros = banco_select(Array(
 		'tabela' => 'usuarios_api_tokens',
-		'campos' => Array(
-			'id_usuarios_api_tokens',
-			'id_usuarios',
-			'escopos',
-			'expiracao',
-			'status',
-		),
+		'campos' => $campos,
 		'extra' => "WHERE token_hash='".banco_escape_field(usuario_api_token_hash($token_puro))."'",
 	));
 
@@ -1070,16 +1307,27 @@ function usuario_api_token_validar($token_puro){
 	banco_update_executar('usuarios_api_tokens',"WHERE id_usuarios_api_tokens='".(int)$registro['id_usuarios_api_tokens']."'");
 
 	$escopos = json_decode((string)($registro['escopos'] ?? '[]'),true);
+	$versao = (isset($registro['escopos_versao']) && $registro['escopos_versao'] !== '' && $registro['escopos_versao'] !== null)
+		? (int)$registro['escopos_versao'] : null;
 
-	return Array(
+	$auth = Array(
 		'id_usuarios' => $usuarios[0]['id_usuarios'],
 		'nome' => $usuarios[0]['nome'],
 		'email' => $usuarios[0]['email'],
 		'usuario' => $usuarios[0]['usuario'],
 		'id_usuarios_perfis' => $usuarios[0]['id_usuarios_perfis'],
-		'scope' => is_array($escopos) ? implode(' ',$escopos) : '',
+		// Escopos GRAVADOS: o motor api-crud ainda os lê daqui (comportamento anterior dos legados).
+		'scope' => is_array($escopos) ? implode(' ',array_filter($escopos,'is_string')) : '',
 		'api_token' => true,
+		// REQ-356: id da linha (não é segredo) para auditoria, e o modelo de escopos do token.
+		'api_token_id' => (int)$registro['id_usuarios_api_tokens'],
+		'escopos_versao' => $versao,
 	);
+
+	$auth['escopos_legado'] = !usuario_api_token_granular($auth);
+	$auth['escopos'] = usuario_api_escopos_efetivos($auth);
+
+	return $auth;
 }
 
 /**
@@ -1125,18 +1373,23 @@ function usuario_api_tokens_listar($id_usuario){
 	if($id_usuario <= 0) return Array();
 	if(!usuario_api_tokens_disponivel()) return Array();
 
+	$campos = Array(
+		'id_usuarios_api_tokens',
+		'nome',
+		'token_prefix',
+		'escopos',
+		'expiracao',
+		'ultimo_uso',
+		'status',
+		'data_criacao',
+	);
+
+	$versionado = usuario_api_escopos_versionados_disponivel();
+	if($versionado) $campos[] = 'escopos_versao';
+
 	$registros = banco_select(Array(
 		'tabela' => 'usuarios_api_tokens',
-		'campos' => Array(
-			'id_usuarios_api_tokens',
-			'nome',
-			'token_prefix',
-			'escopos',
-			'expiracao',
-			'ultimo_uso',
-			'status',
-			'data_criacao',
-		),
+		'campos' => $campos,
 		'extra' => "WHERE id_usuarios='".$id_usuario."' ORDER BY data_criacao DESC",
 	));
 
@@ -1151,6 +1404,9 @@ function usuario_api_tokens_listar($id_usuario){
 
 		$registro['escopos'] = is_array($escopos) ? $escopos : Array();
 		$registro['situacao'] = usuario_api_token_situacao($registro);
+		// REQ-356: legado = emitido antes dos escopos granulares; a tela o marca como "sem restrição".
+		$registro['legado'] = !($versionado && (int)($registro['escopos_versao'] ?? 0) >= USUARIO_API_ESCOPOS_VERSAO);
+		if(!$registro['legado']) $registro['escopos'] = usuario_api_escopos_normalizar($registro['escopos']);
 
 		$tokens[] = $registro;
 	}

@@ -52,9 +52,10 @@ final class DemoSqliteSeedTest extends TestCase
             $db = null;
 
             $previous = $workspace . '/second/seed.sqlite';
+            // Snapshot antigo: desfaz as N migrações MAIS RECENTES (fim da lista), qualquer que seja a
+            // próxima a entrar — o phinxlog continua um prefixo da lista, como numa instalação real.
+            $this->desfazerUltimasMigracoes($previous, $migrations, $workspace);
             $db = demo_sqlite_abrir($previous);
-            $db->exec('ALTER TABLE usuarios_tokens DROP COLUMN metodo_login');
-            $db->exec('DELETE FROM phinxlog WHERE version = 20261203140000');
             $db->exec("UPDATE paginas SET html='Demo edited', user_modified=1 WHERE id='pagina-raiz-do-sistema' AND language='pt-br'");
             $db->exec("UPDATE paginas SET html='Older resource' WHERE id='dashboard' AND language='pt-br'");
             $db->exec("DELETE FROM demo_resource_origins WHERE table_name='paginas' AND record_id IN
@@ -86,6 +87,81 @@ final class DemoSqliteSeedTest extends TestCase
             $this->removeFixture($auth);
             $this->removeFixture($workspace);
         }
+    }
+
+    /** Quantas migrações do fim da lista o snapshot "antigo" deixa de ter. */
+    private const MIGRACOES_DESFEITAS = 3;
+
+    /**
+     * Faz o snapshot voltar ao estado anterior às últimas N migrações, de forma durável: o esquema de
+     * antes e o de depois vêm de dois bancos vazios migrados pelo próprio Phinx (até a versão-alvo e até
+     * o fim), e o snapshot perde exatamente o que as N migrações acrescentaram (tabelas, colunas e
+     * índices), sem depender de nomes. Os `down()` não servem: por DEC-136 eles não removem schema.
+     *
+     * @param list<int> $migrations Versões em ordem.
+     */
+    private function desfazerUltimasMigracoes(string $snapshot, array $migrations, string $workspace): void
+    {
+        require_once CONN2FLOW_GESTOR_ROOT . '/vendor/autoload.php';
+        require_once CONN2FLOW_GESTOR_ROOT . '/bibliotecas/banco-sqlite.php';
+        require_once CONN2FLOW_GESTOR_ROOT . '/bibliotecas/demo-sqlite-migrations.php';
+
+        self::assertGreaterThan(self::MIGRACOES_DESFEITAS, count($migrations));
+        $alvo = $migrations[count($migrations) - self::MIGRACOES_DESFEITAS - 1];
+        $antes = $this->esquemaMigrado($workspace . '/schema-antes.sqlite', $alvo);
+        $depois = $this->esquemaMigrado($workspace . '/schema-depois.sqlite', null);
+        $q = static fn(string $nome): string => '"' . str_replace('"', '""', $nome) . '"';
+
+        $db = demo_sqlite_abrir($snapshot);
+        foreach (array_diff_key($depois['indices'], $antes['indices']) as $indice => $_) {
+            $db->exec('DROP INDEX IF EXISTS ' . $q($indice));
+        }
+        foreach ($depois['colunas'] as $tabela => $colunas) {
+            if (!isset($antes['colunas'][$tabela])) {
+                $db->exec('DROP TABLE IF EXISTS ' . $q($tabela));
+                continue;
+            }
+            foreach (array_diff($colunas, $antes['colunas'][$tabela]) as $coluna) {
+                $db->exec('ALTER TABLE ' . $q($tabela) . ' DROP COLUMN ' . $q($coluna));
+            }
+        }
+        $db->exec('DELETE FROM phinxlog WHERE version > ' . (int)$alvo);
+        self::assertSame(
+            array_slice($migrations, 0, count($migrations) - self::MIGRACOES_DESFEITAS),
+            array_map('intval', $db->query('SELECT version FROM phinxlog ORDER BY version')->fetchAll(PDO::FETCH_COLUMN))
+        );
+        $db = null;
+    }
+
+    /**
+     * Migra um SQLite vazio até `$alvo` (null = todas) e devolve tabelas => colunas e índices => tabela.
+     *
+     * @return array{colunas: array<string, list<string>>, indices: array<string, string>}
+     */
+    private function esquemaMigrado(string $caminho, ?int $alvo): array
+    {
+        $pdo = demo_sqlite_abrir($caminho);
+        banco_sqlite_registrar_funcoes($pdo);
+        $options = ['adapter' => 'sqlite', 'connection' => $pdo, 'version_order' => 'creation'];
+        $config = new \Phinx\Config\Config([
+            'paths' => ['migrations' => CONN2FLOW_GESTOR_ROOT . '/db/migrations'],
+            'environments' => ['default_environment' => 'demo', 'demo' => $options],
+        ]);
+        $manager = new \Phinx\Migration\Manager($config, new \Symfony\Component\Console\Input\ArrayInput([]), new \Symfony\Component\Console\Output\NullOutput());
+        $manager->getEnvironment('demo')->setAdapter(new \Conn2Flow\Cli\Support\DemoSqlitePhinxAdapter($options));
+        $manager->migrate('demo', $alvo);
+
+        $esquema = ['colunas' => [], 'indices' => []];
+        $tabelas = $pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name != 'phinxlog'")->fetchAll(PDO::FETCH_COLUMN);
+        foreach ($tabelas as $tabela) {
+            $esquema['colunas'][$tabela] = array_column($pdo->query('PRAGMA table_info("' . str_replace('"', '""', $tabela) . '")')->fetchAll(PDO::FETCH_ASSOC), 'name');
+        }
+        foreach ($pdo->query("SELECT name, tbl_name FROM sqlite_master WHERE type='index' AND sql IS NOT NULL")->fetchAll(PDO::FETCH_ASSOC) as $indice) {
+            $esquema['indices'][$indice['name']] = $indice['tbl_name'];
+        }
+        $pdo = null;
+
+        return $esquema;
     }
 
     private function runPhp(string ...$arguments): string

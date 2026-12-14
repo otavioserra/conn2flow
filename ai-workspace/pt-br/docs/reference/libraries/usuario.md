@@ -53,8 +53,26 @@ Tokens `c2f_pat_<64 hex>` (constante `USUARIO_API_TOKEN_PREFIXO`), aceitos no me
 - `usuario_api_token_revogar($id_token, $id_usuario)`, `usuario_api_tokens_listar($id_usuario)`;
 - `usuario_api_tokens_disponivel()`: a tabela existe (instalação migrada).
 
-> [!NOTE]
-> Os `escopos` são gravados, mas, como no OAuth2, nenhum endpoint os confere.
+### Escopos (REQ-356)
+
+Desde a REQ-356 o escopo vale em toda rota `/_api/*`. A permissão efetiva é a interseção entre o escopo do token e o RBAC do perfil do dono: a chave nunca pode mais do que o usuário.
+
+| Escopo | Libera | Implica |
+|---|---|---|
+| `read` | `GET`/`HEAD` em `/_api/{modulo}/` | — |
+| `write` | demais métodos em `/_api/{modulo}/` | `read` |
+| `mcp:read` | ferramentas de leitura do servidor MCP (`/_api/mcp/`) | — |
+| `mcp:write` | ferramentas do MCP que gravam | `mcp:read` |
+| `mcp:delete` | exclusão pelo MCP (sempre lógica, DEC-136) | `mcp:write` |
+| `deploy` | `/_api/project/*` e `/_api/system/*`, que exigem também perfil em `AUTH_API_ALLOWED_PROFILES` (C-AUTH-003) | — |
+
+- `usuario_api_escopos_catalogo()`, `usuario_api_escopos_normalizar()` (aplica as implicações) e `usuario_api_rota_escopo_exigido($endpoint, $metodo)` (tabela única de rotas; `auth`, `oauth`, `status`, `health` e o canal distribuído não exigem escopo);
+- `usuario_api_escopos_efetivos($auth)` e `usuario_api_escopo_permite($auth, $escopo)`: a decisão, sempre calculada dos campos do validador (`api_token`, `escopos_versao`, `scope`);
+- `usuario_api_query_contem_token($_GET)`: o roteador da API recusa com 400 qualquer credencial na URL.
+
+Mapeamento de compatibilidade (DEC-136): PAT emitido antes da REQ-356 (`usuarios_api_tokens.escopos_versao` NULL) vale `read`, `write` e `deploy`, como antes, e nunca `mcp:*`; o motor `api-crud` continua aplicando por cima os escopos gravados nele. Tokens OAuth2 do app (`mobile`) e do canal distribuído valem `read` e `write`; os demais tokens OAuth2, o conjunto legado. A tela de perfil marca o PAT legado como "sem restrição".
+
+No controlador, `api_token_tem_escopo($auth, $escopo)`, `api_exigir_escopo($auth, $escopo)` (403 com `details.necessario`) e `api_autorizar($escopo, $modulo = null, $operacao = false)` (autenticação, escopo e `gestor_acesso` numa chamada) servem a controladores novos, como o servidor MCP. No motor `api-crud`, `$usuario['canal'] = 'mcp'` troca `read`/`write` por `mcp:read`/`mcp:write`, e a exclusão passa a exigir `mcp:delete`.
 
 ## Códigos de recuperação do 2FA
 

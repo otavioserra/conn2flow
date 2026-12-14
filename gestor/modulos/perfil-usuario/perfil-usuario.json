@@ -1,5 +1,5 @@
 {
-    "versao": "1.7.6",
+    "versao": "1.7.7",
     "bibliotecas": [
         "interface",
         "html",
@@ -1715,6 +1715,91 @@
                     "type": "string"
                 },
                 {
+                    "id": "api-tokens-scope-mcp-read",
+                    "value": "Assistente de IA: leitura",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scope-mcp-write",
+                    "value": "Assistente de IA: escrita",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scope-mcp-delete",
+                    "value": "Assistente de IA: exclusão",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scope-read-help",
+                    "value": "Consultar registros pela API REST (GET em /_api/<módulo>/).",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scope-write-help",
+                    "value": "Criar, editar, mudar status e clonar pela API REST. Inclui leitura.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scope-mcp-read-help",
+                    "value": "Conectores de IA (servidor MCP) podem consultar módulos e registros do seu perfil.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scope-mcp-write-help",
+                    "value": "Conectores de IA podem criar e editar registros. Inclui a leitura por IA.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scope-mcp-delete-help",
+                    "value": "Conectores de IA podem excluir registros (sempre exclusão lógica). Inclui a escrita por IA.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scope-deploy-help",
+                    "value": "Publicar projetos e atualizar o sistema (/_api/project e /_api/system). Exige perfil de administrador.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scopes-help",
+                    "value": "A chave nunca pode mais do que o seu perfil: a permissão efetiva é a interseção entre os escopos escolhidos e as permissões do seu perfil.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scopes-required",
+                    "value": "Selecione ao menos um escopo para a chave.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-preset-ai",
+                    "value": "Token para assistente de IA",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-preset-readonly",
+                    "value": "Somente leitura",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-preset-help",
+                    "value": "Atalhos: marcam um conjunto recomendado de escopos.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-col-scopes",
+                    "value": "Escopos",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-legacy",
+                    "value": "Sem restrição (legado)",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-legacy-help",
+                    "value": "Chave criada antes dos escopos granulares: vale leitura, escrita e publicação, mas não o assistente de IA. Recomendamos gerar uma nova chave com escopos e revogar esta.",
+                    "type": "string"
+                },
+                {
                     "id": "recovery-codes-title",
                     "value": "Códigos de recuperação",
                     "type": "string"
@@ -1969,7 +2054,7 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.6",
+                    "version": "1.7",
                     "checksum": {
                         "html": "f37ecac2a56ce6c9ab343e266e43c59e",
                         "css": "",
@@ -2573,7 +2658,7 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.6",
+                    "version": "1.7",
                     "checksum": {
                         "html": "f37ecac2a56ce6c9ab343e266e43c59e",
                         "css": "",
@@ -3816,6 +3901,91 @@
                 {
                     "id": "api-tokens-not-allowed",
                     "value": "Your profile is not allowed to issue API keys.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scope-mcp-read",
+                    "value": "AI assistant: read",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scope-mcp-write",
+                    "value": "AI assistant: write",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scope-mcp-delete",
+                    "value": "AI assistant: delete",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scope-read-help",
+                    "value": "Read records through the REST API (GET on /_api/<module>/).",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scope-write-help",
+                    "value": "Create, edit, change status and clone through the REST API. Includes read.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scope-mcp-read-help",
+                    "value": "AI connectors (MCP server) can read the modules and records your profile can access.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scope-mcp-write-help",
+                    "value": "AI connectors can create and edit records. Includes AI read.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scope-mcp-delete-help",
+                    "value": "AI connectors can delete records (always a soft delete). Includes AI write.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scope-deploy-help",
+                    "value": "Deploy projects and update the system (/_api/project and /_api/system). Requires an administrator profile.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scopes-help",
+                    "value": "A key can never do more than your profile: the effective permission is the intersection of the chosen scopes and your profile permissions.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scopes-required",
+                    "value": "Select at least one scope for the key.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-preset-ai",
+                    "value": "Token for AI assistant",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-preset-readonly",
+                    "value": "Read only",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-preset-help",
+                    "value": "Shortcuts: they select a recommended set of scopes.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-col-scopes",
+                    "value": "Scopes",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-legacy",
+                    "value": "Unrestricted (legacy)",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-legacy-help",
+                    "value": "Key created before granular scopes: it grants read, write and deploy, but not the AI assistant. We recommend creating a new key with scopes and revoking this one.",
                     "type": "string"
                 },
                 {

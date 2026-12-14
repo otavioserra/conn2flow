@@ -185,6 +185,12 @@ function api_crud_modulo(string $modulo_id): ?array {
  * O token `mobile` representa a sessão interativa do app, equivalente à do painel.
  */
 function api_crud_escopo_permite(array $usuario, bool $escrita): bool {
+    // REQ-356: chamada vinda do servidor MCP (`$usuario['canal'] = 'mcp'`) usa os escopos MCP do
+    // catálogo central, nunca os REST. Sem a biblioteca de escopos carregada, nega.
+    if (($usuario['canal'] ?? '') === 'mcp') {
+        return function_exists('usuario_api_escopo_permite')
+            && usuario_api_escopo_permite($usuario, $escrita ? 'mcp:write' : 'mcp:read');
+    }
     $escopos = preg_split('/[\s,]+/', strtolower(trim((string)($usuario['scope'] ?? ''))), -1, PREG_SPLIT_NO_EMPTY);
     $aceitos = $escrita ? ['write', 'mobile'] : ['read', 'write', 'mobile'];
     return (bool)array_intersect($escopos, $aceitos);
@@ -650,7 +656,13 @@ function api_crud_despachar(string $modulo_id, string $acao, string $metodo, arr
     $operacao = $operacoes[$metodo];
 
     if (!api_crud_escopo_permite($usuario, $metodo !== 'GET')) {
-        return api_crud_erro(403, api_crud_msg('api-crud-escopo-insuficiente'), ['necessario' => $metodo === 'GET' ? 'read' : 'write']);
+        $mcp = ($usuario['canal'] ?? '') === 'mcp';
+        return api_crud_erro(403, api_crud_msg('api-crud-escopo-insuficiente'), ['necessario' => $metodo === 'GET' ? ($mcp ? 'mcp:read' : 'read') : ($mcp ? 'mcp:write' : 'write')]);
+    }
+    // REQ-356: pelo MCP, exclusão (sempre lógica, DEC-136) exige o escopo próprio `mcp:delete`.
+    if ($operacao === 'excluir' && ($usuario['canal'] ?? '') === 'mcp'
+        && !(function_exists('usuario_api_escopo_permite') && usuario_api_escopo_permite($usuario, 'mcp:delete'))) {
+        return api_crud_erro(403, api_crud_msg('api-crud-escopo-insuficiente'), ['necessario' => 'mcp:delete']);
     }
     // O acesso base ao módulo (usuarios_perfis_modulos) é exigido à parte: gestor_acesso() com
     // operação cadastrada aceita a permissão da operação mesmo sem o vínculo do perfil ao módulo,
@@ -660,6 +672,11 @@ function api_crud_despachar(string $modulo_id, string $acao, string $metodo, arr
     }
     if (!gestor_acesso($operacao, $modulo_id, $usuario)) {
         return api_crud_erro(403, api_crud_msg('api-crud-perfil-sem-permissao', ['operacao' => $operacao, 'modulo' => $modulo_id]));
+    }
+    // REQ-356 (DEC-136, segunda linha): pelo MCP a exclusão é sempre lógica. Módulo com exclusão
+    // definitiva no manifesto é recusado — só depois do RBAC, para não revelar a configuração.
+    if ($operacao === 'excluir' && ($usuario['canal'] ?? '') === 'mcp' && $cfg['exclusao'] !== 'logica') {
+        return api_crud_erro(403, api_crud_msg('api-mcp-exclusao-definitiva-bloqueada'));
     }
 
     $idioma = api_crud_idioma($parametros + $corpo);

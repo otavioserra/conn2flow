@@ -53,8 +53,26 @@ Before sensitive actions (changing e-mail, password, 2FA), `perfil-usuario` asks
 - `usuario_api_token_revogar($id_token, $id_usuario)`, `usuario_api_tokens_listar($id_usuario)`;
 - `usuario_api_tokens_disponivel()`: the table exists (migrated installation).
 
-> [!NOTE]
-> The `scopes` are stored but, as with OAuth2, no endpoint checks them.
+### Scopes (REQ-356)
+
+Since REQ-356 the scope is enforced on every `/_api/*` route. The effective permission is the intersection of the token scope and the owner's profile RBAC: a key can never do more than its user.
+
+| Scope | Grants | Implies |
+|---|---|---|
+| `read` | `GET`/`HEAD` on `/_api/{module}/` | — |
+| `write` | other methods on `/_api/{module}/` | `read` |
+| `mcp:read` | read tools of the MCP server (`/_api/mcp/`) | — |
+| `mcp:write` | MCP tools that write | `mcp:read` |
+| `mcp:delete` | deletion through MCP (always soft, DEC-136) | `mcp:write` |
+| `deploy` | `/_api/project/*` and `/_api/system/*`, which also require a profile in `AUTH_API_ALLOWED_PROFILES` (C-AUTH-003) | — |
+
+- `usuario_api_escopos_catalogo()`, `usuario_api_escopos_normalizar()` (applies the implications) and `usuario_api_rota_escopo_exigido($endpoint, $method)` (single route table; `auth`, `oauth`, `status`, `health` and the distributed channel require no scope);
+- `usuario_api_escopos_efetivos($auth)` and `usuario_api_escopo_permite($auth, $scope)`: the decision, always computed from the validator fields (`api_token`, `escopos_versao`, `scope`);
+- `usuario_api_query_contem_token($_GET)`: the API router rejects any credential in the URL with 400.
+
+Compatibility mapping (DEC-136): a PAT issued before REQ-356 (`usuarios_api_tokens.escopos_versao` NULL) grants `read`, `write` and `deploy`, as before, and never `mcp:*`; the `api-crud` engine still applies the scopes stored in it on top. OAuth2 tokens of the app (`mobile`) and of the distributed channel grant `read` and `write`; other OAuth2 tokens, the legacy set. The profile screen flags the legacy PAT as "unrestricted".
+
+In the controller, `api_token_tem_escopo($auth, $scope)`, `api_exigir_escopo($auth, $scope)` (403 with `details.necessario`) and `api_autorizar($scope, $module = null, $operation = false)` (authentication, scope and `gestor_acesso` in one call) serve new controllers such as the MCP server. In the `api-crud` engine, `$usuario['canal'] = 'mcp'` swaps `read`/`write` for `mcp:read`/`mcp:write`, and deletion requires `mcp:delete`.
 
 ## 2FA recovery codes
 

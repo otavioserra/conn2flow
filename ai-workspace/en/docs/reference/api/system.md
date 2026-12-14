@@ -54,4 +54,4 @@ The expected answer is HTTP 200 with the success [envelope](index.md); `versao` 
 }
 ```
 
-Without the `Authorization` header the answer is HTTP 401; with a method other than POST, HTTP 405.
+Without the `Authorization` header the answer is HTTP 401; with a method other than POST, HTTP 405. The token must belong to an installation administrator and carry the `deploy` scope (C-AUTH-003): without it, 403 with `api-crud-escopo-insuficiente` and `details.necessario: "deploy"`. A token in the URL is rejected with 400.

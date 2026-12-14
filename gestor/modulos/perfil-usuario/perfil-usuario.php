@@ -827,6 +827,7 @@ function perfil_usuario_editar(){
 			'sessions-revoke-others-confirm' => perfil_usuario_seguranca_var('sessions-revoke-others-confirm'),
 			'sessions-revoke-error' => perfil_usuario_seguranca_var('sessions-revoke-error'),
 			'api-tokens-name-required' => perfil_usuario_seguranca_var('api-tokens-name-required'),
+			'api-tokens-scopes-required' => perfil_usuario_seguranca_var('api-tokens-scopes-required'),
 			'api-tokens-create-error' => perfil_usuario_seguranca_var('api-tokens-create-error'),
 			'api-tokens-revoke-confirm' => perfil_usuario_seguranca_var('api-tokens-revoke-confirm'),
 			'api-tokens-revoke-error' => perfil_usuario_seguranca_var('api-tokens-revoke-error'),
@@ -1524,7 +1525,9 @@ function perfil_usuario_editar_api_tokens(){
 
 	// O gate de schema entra junto do de permissão: enquanto a migração não tiver rodado nesta
 	// instalação, a aba inteira não existe — em vez de erro na primeira consulta (BATCH-122).
-	if(!$id_usuarios || !perfil_usuario_api_tokens_habilitado($usuario) || !usuario_api_tokens_disponivel()){
+	// REQ-356: inclui a coluna `escopos_versao`; sem ela a emissão granular seria recusada (falha
+	// fechada em usuario_api_token_gerar) e a tela ofereceria escopos que não podem ser gravados.
+	if(!$id_usuarios || !perfil_usuario_api_tokens_habilitado($usuario) || !usuario_api_tokens_disponivel() || !usuario_api_escopos_versionados_disponivel()){
 		$_GESTOR['pagina'] = modelo_tag_in($_GESTOR['pagina'], '<!-- '.$bloco.' < -->', '<!-- '.$bloco.' > -->', '');
 		$_GESTOR['perfil-api-tokens-visivel'] = false;
 		return;
@@ -1540,17 +1543,26 @@ function perfil_usuario_editar_api_tokens(){
 
 	// ===== Escopos oferecidos na criação
 
+	// REQ-356: catálogo granular. `deploy` só aparece para perfil que pode usar as rotas privilegiadas
+	// (C-AUTH-003); oferecer o escopo a quem não pode usá-lo seria uma promessa falsa.
 	$modeloEscopo = perfil_usuario_bloco($componente,'escopo');
+	$implicacoes = usuario_api_escopos_implicacoes();
 
-	foreach(Array('read','write','deploy') as $escopo){
-		$item = modelo_var_troca($modeloEscopo,'#valor#',$escopo);
-		$item = modelo_var_troca($item,'#rotulo#',perfil_usuario_seguranca_var('api-tokens-scope-'.$escopo));
+	foreach(perfil_usuario_api_escopos_oferecidos($usuario) as $escopo){
+		$slug = perfil_usuario_api_escopo_slug($escopo);
+		$item = modelo_var_troca_tudo($modeloEscopo,'#valor#',htmlspecialchars($escopo, ENT_QUOTES));
+		$item = modelo_var_troca($item,'#rotulo#',perfil_usuario_seguranca_var('api-tokens-scope-'.$slug));
+		$item = modelo_var_troca($item,'#descricao#',perfil_usuario_seguranca_var('api-tokens-scope-'.$slug.'-help'));
+		$item = modelo_var_troca($item,'#implica#',htmlspecialchars(implode(' ',$implicacoes[$escopo] ?? Array()), ENT_QUOTES));
 		$item = modelo_var_troca($item,'#checked#',($escopo === 'read' ? 'checked' : ''));
 
 		$html = modelo_var_in($html,'<!-- escopo -->',$item);
 	}
 
 	$html = modelo_var_troca($html,'<!-- escopo -->','');
+
+	$modeloChip = perfil_usuario_bloco($componente,'escopo-chip');
+	$modeloLegado = perfil_usuario_bloco($componente,'escopo-legado');
 
 	// ===== Listagem
 
@@ -1582,6 +1594,7 @@ function perfil_usuario_editar_api_tokens(){
 			$linha = modelo_var_troca($linha,'#ultimo-uso#',htmlspecialchars(!empty($token['ultimo_uso']) ? interface_formatar_dado(Array('dado' => $token['ultimo_uso'],'formato' => 'dataHora')) : $nunca));
 			$linha = modelo_var_troca($linha,'#cor-situacao#',$cor);
 			$linha = modelo_var_troca($linha,'#situacao#',perfil_usuario_seguranca_var('api-tokens-status-'.$token['situacao']));
+			$linha = modelo_var_troca($linha,'#escopos#',perfil_usuario_api_escopos_chips($token,$modeloChip,$modeloLegado));
 			$linha = modelo_var_troca_tudo($linha,'#id#',(string)(int)$token['id_usuarios_api_tokens']);
 
 			$html = modelo_var_in($html,'<!-- linha -->',$linha);
@@ -4707,6 +4720,51 @@ function perfil_usuario_api_tokens_habilitado($usuario){
 	return ($perfil !== null) && perfil_usuario_api_perfil_permitido($perfil);
 }
 
+/**
+ * REQ-356: escopos que a tela oferece ao usuário (catálogo central, sem `deploy` para perfil fora de
+ * `usuario_api_perfis_privilegiados()`, C-AUTH-003). Função PURA quanto ao banco.
+ *
+ * @param array $usuario Linha do usuário logado (`id_usuarios_perfis`).
+ * @return array
+ */
+function perfil_usuario_api_escopos_oferecidos($usuario){
+	$perfil = is_array($usuario) && isset($usuario['id_usuarios_perfis']) ? (string)$usuario['id_usuarios_perfis'] : '';
+	$privilegiado = $perfil !== '' && in_array($perfil, array_map('strval', usuario_api_perfis_privilegiados()), true);
+
+	return array_values(array_filter(usuario_api_escopos_catalogo(), function($escopo) use ($privilegiado){
+		return $escopo !== 'deploy' || $privilegiado;
+	}));
+}
+
+/**
+ * Id de variável de um escopo (`mcp:read` → `mcp-read`). Função PURA.
+ */
+function perfil_usuario_api_escopo_slug($escopo){
+	return preg_replace('/[^a-z0-9]+/', '-', strtolower((string)$escopo));
+}
+
+/**
+ * Etiquetas de escopo da linha de um token. Legado vira uma etiqueta única "sem restrição" com o
+ * convite para trocar por um token com escopos (BL-074 fatia 1, item 4).
+ *
+ * @param array  $token        Item de `usuario_api_tokens_listar()`.
+ * @param string $modeloChip   Bloco `escopo-chip` (`#rotulo#`, `#valor#`).
+ * @param string $modeloLegado Bloco `escopo-legado`.
+ * @return string HTML.
+ */
+function perfil_usuario_api_escopos_chips($token,$modeloChip,$modeloLegado){
+	if(!empty($token['legado'])) return $modeloLegado;
+
+	$html = '';
+	foreach(usuario_api_escopos_normalizar($token['escopos'] ?? Array()) as $escopo){
+		$chip = modelo_var_troca($modeloChip,'#rotulo#',htmlspecialchars((string)perfil_usuario_seguranca_var('api-tokens-scope-'.perfil_usuario_api_escopo_slug($escopo))));
+		$chip = modelo_var_troca($chip,'#valor#',htmlspecialchars($escopo, ENT_QUOTES));
+		$html .= $chip;
+	}
+
+	return $html;
+}
+
 function perfil_usuario_ajax_api_token_gerar(){
 	global $_GESTOR;
 
@@ -4730,6 +4788,15 @@ function perfil_usuario_ajax_api_token_gerar(){
 	$dias = isset($_REQUEST['expiracao']) ? (int)$_REQUEST['expiracao'] : 0;
 	$escopos = isset($_REQUEST['escopos']) ? (array)$_REQUEST['escopos'] : Array();
 
+	// REQ-356: só o que a tela oferece a este perfil (sem `deploy` fora de C-AUTH-003), já com as
+	// implicações. Nenhum escopo válido = pedido recusado, nunca um token "vazio".
+	$escopos = array_values(array_intersect(usuario_api_escopos_normalizar($escopos), perfil_usuario_api_escopos_oferecidos($usuario)));
+
+	if(!$escopos){
+		$_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => perfil_usuario_seguranca_var('api-tokens-scopes-required'));
+		return;
+	}
+
 	$resultado = usuario_api_token_gerar($id_usuarios,$nome,$escopos,($dias > 0 ? $dias : null));
 
 	if(!$resultado){
@@ -4743,6 +4810,7 @@ function perfil_usuario_ajax_api_token_gerar(){
 		'message' => perfil_usuario_seguranca_var('api-tokens-created-ok'),
 		'token' => $resultado['token'],
 		'prefixo' => $resultado['prefixo'],
+		'escopos' => $resultado['escopos'] ?? $escopos,
 	);
 }
 

@@ -346,10 +346,94 @@ final class SecurityStaticGuardTest extends TestCase
             'api_authenticate(true)',
             '/\bapi_authenticate\(\s*true\s*\)/',
             [
-                // 1 dentro de api_authenticate_privilegiado() e 1 em api_handle_modulo() (RBAC do hook do módulo).
-                'gestor/controladores/api/api.php' => 2,
+                // 1 dentro de api_authenticate_privilegiado(), 1 em api_handle_modulo() (RBAC do hook do módulo),
+                // 1 em api_autorizar() (REQ-356: autenticação + escopo + RBAC) e 1 em api_rota_cobrar_escopo()
+                // (REQ-356, revisão BL-073 M1: o roteador cobra o escopo de project/system antes do handler,
+                // que mantém o api_authenticate_privilegiado()).
+                'gestor/controladores/api/api.php' => 4,
             ]
         );
+    }
+
+    /** Corpo de uma função (do `function nome(` até o primeiro `}` na coluna 0). */
+    private static function corpoFuncao(string $codigo, string $nome): string
+    {
+        $codigo = str_replace("\r\n", "\n", $codigo);
+        $inicio = strpos($codigo, 'function ' . $nome . '(');
+        self::assertNotFalse($inicio, $nome . ' não encontrada');
+        $fim = strpos($codigo, "\n}\n", (int)$inicio);
+        self::assertNotFalse($fim);
+
+        return substr($codigo, (int)$inicio, (int)$fim - (int)$inicio);
+    }
+
+    /**
+     * REQ-356 (revisão BL-074, MÉDIO 3) — negação por padrão: toda rota de topo do roteador da API tem
+     * escopo declarado na tabela `usuario_api_rota_escopo_exigido()`. Rota que a tabela declara sem
+     * escopo (null) só é aceita se estiver em `api_rotas_sem_escopo()`. Falha ao acrescentar um `case`
+     * novo ao switch sem declará-lo.
+     */
+    public function testTodaRotaDeTopoDaApiTemEscopoDeclarado(): void
+    {
+        require_once CONN2FLOW_GESTOR_ROOT . '/bibliotecas/usuario.php';
+
+        $api = self::fontes()['gestor/controladores/api/api.php'];
+        $roteador = self::corpoFuncao($api, 'api_route_request');
+        $tabela = self::corpoFuncao(self::fontes()['gestor/bibliotecas/usuario.php'], 'usuario_api_rota_escopo_exigido');
+
+        // Só os `case` do switch principal (8 espaços); os do sub-switch de `oauth` ficam mais fundos.
+        preg_match_all("/^ {8}case '([a-z0-9_-]+)':/m", $roteador, $m);
+        $rotas = $m[1];
+        self::assertContains('mcp', $rotas);
+        self::assertGreaterThanOrEqual(9, count($rotas));
+
+        preg_match_all("/case\s+'([a-z0-9_-]+)':/", $tabela, $m);
+        $declaradas = $m[1];
+
+        $lista = function (string $funcao) use ($api): array {
+            preg_match("/function {$funcao}\(\): array \{\s*return \[([^\]]*)\];/", $api, $m);
+            self::assertNotEmpty($m, "$funcao() não encontrada");
+            preg_match_all("/'([a-z0-9_-]+)'/", $m[1], $itens);
+            return $itens[1];
+        };
+        $semEscopo = $lista('api_rotas_sem_escopo');
+        $comEscopo = $lista('api_rotas_com_escopo');
+
+        // Toda rota de topo explícita está declarada na tabela e cai em EXATAMENTE uma das listas:
+        // sem escopo (tabela devolve null) ou com escopo COBRADO pelo roteador (tabela devolve escopo).
+        foreach ($rotas as $rota) {
+            self::assertContains($rota, $declaradas, "rota de topo '$rota' sem escopo declarado em usuario_api_rota_escopo_exigido()");
+            foreach (['GET', 'POST'] as $metodo) {
+                if (usuario_api_rota_escopo_exigido($rota, $metodo) === null) {
+                    self::assertContains($rota, $semEscopo, "rota '$rota' sem escopo e fora de api_rotas_sem_escopo()");
+                    self::assertNotContains($rota, $comEscopo, $rota);
+                } else {
+                    self::assertContains($rota, $comEscopo, "rota '$rota' tem escopo declarado mas o roteador não o cobra (api_rotas_com_escopo())");
+                    self::assertNotContains($rota, $semEscopo, $rota);
+                }
+            }
+        }
+        self::assertSame([], array_diff($semEscopo, $rotas), 'api_rotas_sem_escopo() com rota que não existe no switch');
+        self::assertSame([], array_diff($comEscopo, $rotas), 'api_rotas_com_escopo() com rota que não existe no switch');
+
+        // O escopo é COBRADO antes do switch, não só declarado.
+        $tabelaPos = strpos($roteador, '$escopo_rota = usuario_api_rota_escopo_exigido($endpoint');
+        $cobranca = strpos($roteador, 'api_rota_cobrar_escopo($endpoint, $escopo_rota);');
+        $switch = strpos($roteador, 'switch ($endpoint)');
+        self::assertNotFalse($tabelaPos);
+        self::assertNotFalse($cobranca, 'o roteador não chama api_rota_cobrar_escopo()');
+        self::assertLessThan($cobranca, $tabelaPos);
+        self::assertLessThan($switch, $cobranca);
+        self::assertStringContainsString('in_array($endpoint, api_rotas_com_escopo(), true)', $roteador);
+        self::assertStringContainsString('!in_array($endpoint, api_rotas_sem_escopo(), true)', $roteador);
+
+        // E a cobrança passa pelo guarda único de escopo, nos dois caminhos (MCP e envelope da API).
+        $cobrar = self::corpoFuncao($api, 'api_rota_cobrar_escopo');
+        self::assertSame(2, substr_count($cobrar, 'api_exigir_escopo('));
+        self::assertStringContainsString("api_exigir_escopo(api_mcp_autenticar(), \$escopo, 'api_mcp_recusar_escopo')", $cobrar);
+        self::assertStringContainsString('api_exigir_escopo(api_authenticate(true), $escopo)', $cobrar);
+        self::assertSame('mcp:read', usuario_api_rota_escopo_exigido('mcp', 'POST'));
+        self::assertSame('deploy', usuario_api_rota_escopo_exigido('project', 'POST'));
     }
 
     /** C-CSRF-001 — sinalizadores de gravação não são tratados como GET legítimo. */

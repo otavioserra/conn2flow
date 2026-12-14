@@ -54,4 +54,4 @@ A resposta esperada é HTTP 200 com o [envelope](index.md) de sucesso; `versao` 
 }
 ```
 
-Sem o cabeçalho `Authorization`, a resposta é HTTP 401; com outro método que não POST, HTTP 405.
+Sem o cabeçalho `Authorization`, a resposta é HTTP 401; com outro método que não POST, HTTP 405. O token precisa ser de administrador da instalação e ter o escopo `deploy` (C-AUTH-003): sem ele, 403 com `api-crud-escopo-insuficiente` e `details.necessario: "deploy"`. Token na URL é recusado com 400.

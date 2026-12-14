@@ -20,6 +20,7 @@ The front controller sends `/_api/...` to `api_route_request()`. Public `status`
 | Projects | [project](project.md) | Upload and recovery |
 | System | [system](system.md) | Session based update |
 | Modules | [modules](modules.md) | Module hooks |
+| MCP server | [mcp](mcp.md) | Tools for AI assistants (JSON-RPC) |
 | Distributed channel | [distributed](distributed.md) | Actions between installations |
 | Gateways | [gateways](gateways.md) | Separate `/_gateways/` controller |
 

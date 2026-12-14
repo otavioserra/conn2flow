@@ -20,6 +20,7 @@ O front controller encaminha `/_api/...` a `api_route_request()`. As rotas públ
 | Projetos | [project](project.md) | Upload e recuperação |
 | Sistema | [system](system.md) | Atualização por sessão |
 | Módulos | [modules](modules.md) | Hooks de módulos |
+| Servidor MCP | [mcp](mcp.md) | Ferramentas para assistentes de IA (JSON-RPC) |
 | Canal distribuído | [distributed](distributed.md) | Ações entre instalações |
 | Gateways | [gateways](gateways.md) | Controlador separado `/_gateways/` |
 

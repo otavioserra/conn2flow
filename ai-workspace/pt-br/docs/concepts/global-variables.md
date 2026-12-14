@@ -93,6 +93,7 @@ O `config.php` lê as chaves do `.env`, aplica valores padrão quando necessári
 | `site-restricted-access` / `site-restricted-profiles` | `SITE_RESTRICTED_ACCESS` / `SITE_RESTRICTED_PROFILES` | `false` / vazio |
 | `security.csp`, `security.csp-report-only`, `security.x-frame-options` | `SECURITY_CSP`, `SECURITY_CSP_REPORT_ONLY`, `SECURITY_X_FRAME_OPTIONS` | vazio, `false`, `SAMEORIGIN` |
 | `api.cors-origins`, `api.rate-limit-max`, `api.rate-limit-window` | `API_CORS_ORIGINS`, `API_RATE_LIMIT_MAX`, `API_RATE_LIMIT_WINDOW` | vazio, 100, 3600 s |
+| `api.mcp-rate-limit-max`, `api.mcp-rate-limit-window` | `API_MCP_RATE_LIMIT_MAX`, `API_MCP_RATE_LIMIT_WINDOW` | 600, 600 s (só `/_api/mcp/`) |
 | `acessos-*` | `ACESSOS_*` | limites de login e cadastro por IP |
 | `formularios-*` | `FORMULARIOS_*` | limites e limpeza de formulários |
 | `email.ativo`, `email.server.*`, `email.sender.*` | `EMAIL_ACTIVE`, `EMAIL_HOST`, `EMAIL_USER`, `EMAIL_PASS`, `EMAIL_SECURE`, `EMAIL_PORT`, `EMAIL_FROM(_NAME)`, `EMAIL_REPLY_TO(_NAME)` | desligado, porta 587 |

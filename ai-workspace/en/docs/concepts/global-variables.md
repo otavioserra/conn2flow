@@ -93,6 +93,7 @@ The connection itself (`$_BANCO['conexao']`) is not opened at boot: [banco.php](
 | `site-restricted-access` / `site-restricted-profiles` | `SITE_RESTRICTED_ACCESS` / `SITE_RESTRICTED_PROFILES` | `false` / empty |
 | `security.csp`, `security.csp-report-only`, `security.x-frame-options` | `SECURITY_CSP`, `SECURITY_CSP_REPORT_ONLY`, `SECURITY_X_FRAME_OPTIONS` | empty, `false`, `SAMEORIGIN` |
 | `api.cors-origins`, `api.rate-limit-max`, `api.rate-limit-window` | `API_CORS_ORIGINS`, `API_RATE_LIMIT_MAX`, `API_RATE_LIMIT_WINDOW` | empty, 100, 3600 s |
+| `api.mcp-rate-limit-max`, `api.mcp-rate-limit-window` | `API_MCP_RATE_LIMIT_MAX`, `API_MCP_RATE_LIMIT_WINDOW` | 600, 600 s (`/_api/mcp/` only) |
 | `acessos-*` | `ACESSOS_*` | login and sign-up limits per IP |
 | `formularios-*` | `FORMULARIOS_*` | form limits and cleanup |
 | `email.ativo`, `email.server.*`, `email.sender.*` | `EMAIL_ACTIVE`, `EMAIL_HOST`, `EMAIL_USER`, `EMAIL_PASS`, `EMAIL_SECURE`, `EMAIL_PORT`, `EMAIL_FROM(_NAME)`, `EMAIL_REPLY_TO(_NAME)` | off, port 587 |

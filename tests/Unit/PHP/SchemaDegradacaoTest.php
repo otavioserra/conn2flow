@@ -116,7 +116,8 @@ final class SchemaDegradacaoTest extends TestCase
         // Sem o gate, esta chamada faria um INSERT numa tabela inexistente.
         self::semSchema();
 
-        self::assertFalse(usuario_api_token_gerar(10, 'CLI Local'));
+        // Com escopo válido, para o teste exercitar o gate de schema e não a recusa por escopo vazio.
+        self::assertFalse(usuario_api_token_gerar(10, 'CLI Local', ['read']));
     }
 
     public function testListarTokensDevolveVazioSemOSchema(): void

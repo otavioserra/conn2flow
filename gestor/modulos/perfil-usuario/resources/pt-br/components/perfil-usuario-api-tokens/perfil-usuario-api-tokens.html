@@ -30,9 +30,15 @@
         </div>
         <fieldset class="mt-4">
             <legend class="@[[classe-rotulo]]@">@[[api-tokens-scopes-label]]@</legend>
-            <div class="flex flex-wrap gap-4">
+            <div class="mb-3 flex flex-wrap items-center gap-2">
+                <button type="button" class="@[[classe-botao-mini]]@" data-api-token-preset="mcp:read mcp:write">@[[api-tokens-preset-ai]]@</button>
+                <button type="button" class="@[[classe-botao-mini]]@" data-api-token-preset="read">@[[api-tokens-preset-readonly]]@</button>
+                <span class="text-xs text-slate-500">@[[api-tokens-preset-help]]@</span>
+            </div>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <!-- escopo -->
             </div>
+            <p class="mt-2 text-xs text-slate-500">@[[api-tokens-scopes-help]]@</p>
         </fieldset>
         <div class="mt-4 flex flex-wrap gap-2">
             <button type="button" class="@[[classe-botao-ok]]@" id="btn-api-token-criar">@[[api-tokens-confirm]]@</button>
@@ -56,6 +62,7 @@
                 <tr>
                     <th class="border-b border-slate-200 px-4 py-2">@[[api-tokens-col-name]]@</th>
                     <th class="border-b border-slate-200 px-4 py-2">@[[api-tokens-col-prefix]]@</th>
+                    <th class="border-b border-slate-200 px-4 py-2">@[[api-tokens-col-scopes]]@</th>
                     <th class="border-b border-slate-200 px-4 py-2">@[[api-tokens-col-created]]@</th>
                     <th class="border-b border-slate-200 px-4 py-2">@[[api-tokens-col-last-use]]@</th>
                     <th class="border-b border-slate-200 px-4 py-2">@[[api-tokens-col-status]]@</th>
@@ -69,19 +76,31 @@
     </div><!-- tabela > -->
 </div><!-- conteiner > -->
 <!-- escopo < -->
-<label class="flex items-center gap-2 text-sm text-slate-700">
-    <input type="checkbox" class="api-token-escopo size-4! rounded! border! border-slate-300!" value="#valor#"
-        #checked#>
-    <span>#rotulo#</span>
+<label class="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-700 hover:border-sky-300">
+    <input type="checkbox" class="api-token-escopo mt-0.5 size-4! shrink-0 rounded! border! border-slate-300!" value="#valor#"
+        data-implica="#implica#" #checked#>
+    <span class="min-w-0">
+        <span class="flex flex-wrap items-center gap-2"><span class="font-medium text-slate-800">#rotulo#</span><code
+                class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-600">#valor#</code></span>
+        <span class="mt-1 block text-xs text-slate-500">#descricao#</span>
+    </span>
 </label><!-- escopo > -->
+<!-- escopo-chip < -->
+<span class="inline-flex items-center rounded-full bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-700" title="#valor#">#rotulo#</span><!-- escopo-chip > -->
+<!-- escopo-legado < -->
+<span class="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800"
+    title="@[[api-tokens-legacy-help]]@">@[[api-tokens-legacy]]@</span><!-- escopo-legado > -->
 <!-- linha < -->
 <tr data-token-id="#id#">
     <td class="px-4 py-2 font-medium text-slate-800">#nome#</td>
     <td class="px-4 py-2"><code class="rounded bg-slate-100 px-2 py-1 font-mono text-xs text-slate-700">#prefixo#…</code>
     </td>
+    <td class="px-4 py-2">
+        <div class="flex max-w-xs flex-wrap gap-1">#escopos#</div>
+    </td>
     <td class="px-4 py-2 text-slate-600">#criacao#</td>
     <td class="px-4 py-2 text-slate-600">#ultimo-uso#</td>
-    <td class="px-4 py-2"><span class="@[[classe-etiqueta]]@ #cor-situacao#">#situacao#</span></td>
+    <td class="px-4 py-2"><span class="@[[classe-etiqueta]]@ #cor-situacao#" data-token-situacao>#situacao#</span></td>
     <td class="px-4 py-2">
         <!-- revogar < -->
         <button type="button" class="@[[classe-botao-mini]]@ btn-api-token-revogar"

@@ -35,7 +35,7 @@ Emite e valida os tokens com que sistemas externos chamam a API do Gestor (`_api
 - `oauth2_renovar_token(['refresh_token' => …])` valida o refresh token, **apaga-o** (uso único) e emite um par novo. O access token anterior continua válido até vencer.
 
 > [!WARNING]
-> O `scope` é gravado no token e devolvido, mas **nenhum endpoint o confere**: um token dá acesso a tudo que o usuário pode fazer. O `iss` vem do cabeçalho `Host` da requisição e também não é validado.
+> Desde a REQ-356 a API confere o escopo em toda rota `/_api/*` (`usuario_api_escopos_efetivos()`). O `scope` de um token OAuth 2.0 é **mapeado**, não confiado: sessão do app (`mobile`) e canal distribuído valem `read` + `write`; os demais tokens OAuth valem o conjunto legado (`read`, `write`, `deploy`), e nenhum token OAuth recebe `mcp:*`, mesmo pedindo. O `iss` vem do cabeçalho `Host` da requisição e não é validado.
 
 ## Funções
 

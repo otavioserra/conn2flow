@@ -14,7 +14,7 @@ verified_at: b1a69317
 
 `logout` exige POST e bearer token. Revoga o access token atual e aceita `refresh_token` opcional no corpo. `me` (normalmente GET; o handler aceita outros métodos) devolve o usuário e perfil do token. `modules` (normalmente GET; o handler aceita outros métodos) monta grupos e módulos segundo as permissões do perfil, no idioma resolvido pelo handler.
 
-Envie `Authorization: Bearer <token>` nas rotas autenticadas. Tokens inválidos ou usuários inativos retornam 401. A resposta segue o [envelope da API](index.md). O `scope` armazenado no token não é aplicado como autorização por rota; veja a [biblioteca OAuth2](../libraries/oauth2.md). Há questões de segurança desta área em acompanhamento.
+Envie `Authorization: Bearer <token>` nas rotas autenticadas. Tokens inválidos ou usuários inativos retornam 401. A resposta segue o [envelope da API](index.md). O escopo do token é conferido em toda rota (REQ-356): faltando, a resposta é 403 com a mensagem `api-crud-escopo-insuficiente` e o escopo exigido em `details.necessario`. Token enviado na URL (`?access_token=`, `?token=`, valor `c2f_pat_…`) é recusado com 400, sem validação nem registro do valor. Veja a [biblioteca OAuth2](../libraries/oauth2.md).
 
 ## Exemplo: entrar e usar o token
 

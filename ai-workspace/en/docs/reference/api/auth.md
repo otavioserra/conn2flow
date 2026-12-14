@@ -14,7 +14,7 @@ verified_at: b1a69317
 
 `logout` requires POST and a bearer token. It revokes the current access token and accepts an optional `refresh_token` in the body. `me` (normally GET; the handler does not enforce the method) returns the current token's user and profile. `modules` (normally GET; the handler does not enforce the method) builds groups and modules allowed for that profile, using the handler's resolved language.
 
-Send `Authorization: Bearer <token>` to authenticated routes. Invalid tokens or inactive users return 401. Responses use the [API envelope](index.md). A stored token `scope` is not enforced per route; see the [OAuth2 library](../libraries/oauth2.md). Security issues in this area are being followed up.
+Send `Authorization: Bearer <token>` to authenticated routes. Invalid tokens or inactive users return 401. Responses use the [API envelope](index.md). The token scope is checked on every route (REQ-356): when it is missing, the answer is 403 with the `api-crud-escopo-insuficiente` message and the required scope in `details.necessario`. A token sent in the URL (`?access_token=`, `?token=`, a `c2f_pat_…` value) is rejected with 400, without validating or logging the value. See the [OAuth2 library](../libraries/oauth2.md).
 
 ## Example: sign in and use the token
 

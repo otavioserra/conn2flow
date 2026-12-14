@@ -26,7 +26,7 @@ function api_cors_configurar() {
 
 $corsPermitido = api_cors_configurar();
 header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization, If-Match');
+header('Access-Control-Allow-Headers: Content-Type, Authorization, If-Match, MCP-Protocol-Version');
 header('Content-Type: application/json; charset=UTF-8');
 
 // ===== Resposta para preflight OPTIONS
@@ -145,6 +145,11 @@ function api_rate_limit_check($endpoint = 'default') {
         $maxRequests = max(1, (int)($_CONFIG['modulo-distribuido']['rate-limit-max'] ?? 1000));
         $window = max(60, (int)($_CONFIG['modulo-distribuido']['rate-limit-window'] ?? 60));
     }
+    // REQ-356 / BL-073: o servidor MCP tem janela própria e mais folgada (API_MCP_RATE_LIMIT_*).
+    if ($endpoint === 'mcp') {
+        $maxRequests = max(1, (int)($_CONFIG['api']['mcp-rate-limit-max'] ?? 600));
+        $window = max(60, (int)($_CONFIG['api']['mcp-rate-limit-window'] ?? 600));
+    }
     $windowStart = intdiv(time(), $window) * $window;
     $route = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) . ':' . (string)$endpoint;
     $subject = api_rate_limit_subject();
@@ -196,6 +201,9 @@ function api_authenticate($require_auth = false) {
  * `AUTH_API_ALLOWED_PROFILES` (a mesma política que emite o token de deploy) e recusa
  * tokens do canal distribuído. Responde 403 sem revelar o motivo exato.
  *
+ * REQ-356: exige também o escopo `deploy` (PAT legado e OAuth de terceiros o têm pelo mapeamento
+ * de compatibilidade; sessão do app `mobile` e PAT granular sem `deploy` não).
+ *
  * @return array Identidade autenticada.
  */
 function api_authenticate_privilegiado() {
@@ -207,7 +215,161 @@ function api_authenticate_privilegiado() {
         api_response_error('Acesso negado: esta rota exige um token de administrador da instalação.', 403);
     }
 
+    api_exigir_escopo($auth, 'deploy');
+
     return $auth;
+}
+
+// =========================== Escopos do token (REQ-356 / BL-074) — API pública reutilizável
+
+/**
+ * Diz se a identidade autenticada tem o escopo pedido (sem responder nada).
+ *
+ * Reutilizável pelo servidor MCP (`/_api/mcp/`) e por hooks de módulo. A decisão mora em
+ * `usuario_api_escopo_permite()` (pura, testável); esta função só garante a biblioteca carregada.
+ *
+ * @param array|false $auth   Retorno de `api_authenticate(true)`.
+ * @param string      $escopo Escopo do catálogo (`read`, `write`, `mcp:read`, `mcp:write`, `mcp:delete`, `deploy`).
+ * @return bool
+ */
+function api_token_tem_escopo($auth, string $escopo): bool {
+    gestor_incluir_biblioteca('usuario');
+    return usuario_api_escopo_permite($auth, $escopo);
+}
+
+/**
+ * Exige um escopo da identidade autenticada; sem ele responde 403 (`api-crud-escopo-insuficiente`,
+ * `details.necessario`) e encerra. Escopo `null` = rota sem exigência (pública ou com autenticação
+ * própria).
+ *
+ * @param array|false   $auth    Retorno de `api_authenticate(true)`.
+ * @param string|null   $escopo  Escopo exigido.
+ * @param callable|null $recusar Resposta própria da recusa (recebe o escopo e encerra). O servidor MCP
+ *                               a usa para responder em JSON-RPC com `WWW-Authenticate`; a decisão
+ *                               continua sendo esta função.
+ * @return array|false A própria identidade, para encadear.
+ */
+function api_exigir_escopo($auth, ?string $escopo, ?callable $recusar = null) {
+    if ($escopo === null) return $auth;
+
+    if (!api_token_tem_escopo($auth, $escopo)) {
+        if ($recusar !== null) $recusar($escopo);
+        api_response_error(api_mensagem('api-crud-escopo-insuficiente'), 403, ['necessario' => $escopo]);
+    }
+
+    return $auth;
+}
+
+/**
+ * Autenticação + escopo + RBAC numa chamada só, para controladores novos (servidor MCP).
+ *
+ * 1. Bearer válido em cabeçalho (`api_authenticate(true)`; token na URL já foi recusado no roteador).
+ * 2. Escopo exigido (`api_exigir_escopo`).
+ * 3. Quando `$modulo` é informado: vínculo do perfil ao módulo e, com `$operacao`, a permissão da
+ *    operação (`gestor_acesso`), como no motor api-crud. A permissão efetiva é RBAC ∩ escopo.
+ *
+ * @param string      $escopo   Escopo exigido.
+ * @param string|null $modulo   Id do módulo (opcional).
+ * @param string|false $operacao Operação do módulo (opcional).
+ * @return array Identidade autenticada.
+ */
+function api_autorizar(string $escopo, ?string $modulo = null, $operacao = false): array {
+    // Revisão BL-074 (MÉDIO 1): `gestor_acesso()` interpola módulo e operação no SQL. Os dois passam
+    // pela mesma normalização de `api_handle_modulo()`; valor que muda ou fica vazio é recusado (400)
+    // antes de autenticar, sem ecoar o valor recebido.
+    if ($modulo !== null && api_identificador_rota($modulo) === null) {
+        api_response_error(api_mensagem('api-identificador-invalido'), 400);
+    }
+    if ($operacao !== false && api_identificador_rota($operacao) === null) {
+        api_response_error(api_mensagem('api-identificador-invalido'), 400);
+    }
+
+    $auth = api_authenticate(true);
+    api_exigir_escopo($auth, $escopo);
+
+    if ($modulo !== null) {
+        if (!gestor_acesso(false, $modulo, $auth)) {
+            api_response_error(api_mensagem('api-crud-perfil-sem-modulo', ['modulo' => $modulo]), 403);
+        }
+        if ($operacao && !gestor_acesso($operacao, $modulo, $auth)) {
+            api_response_error(api_mensagem('api-crud-perfil-sem-permissao', ['operacao' => (string)$operacao, 'modulo' => $modulo]), 403);
+        }
+    }
+
+    return $auth;
+}
+
+/**
+ * Normalização de identificador vindo da rota ou de um cliente (módulo, operação): a mesma de
+ * `api_handle_modulo()` — `strtolower` e só `[a-z0-9-_]`. Função PURA.
+ *
+ * @param mixed $valor
+ * @return string|null O valor, se já estava normalizado e não vazio; null caso contrário (recusar).
+ */
+function api_identificador_rota($valor): ?string {
+    if (!is_string($valor)) return null;
+    $normalizado = preg_replace('/[^a-z0-9\-_]/', '', strtolower($valor));
+    return ($normalizado !== '' && $normalizado === $valor) ? $normalizado : null;
+}
+
+/**
+ * Rotas de topo SEM escopo de token: públicas (`status`, `health`) ou com autenticação própria
+ * (`auth`, `oauth`, canal distribuído por HMAC). Precisa bater com os `null` de
+ * `usuario_api_rota_escopo_exigido()` (o SecurityStaticGuard confere).
+ *
+ * @return array
+ */
+function api_rotas_sem_escopo(): array {
+    return ['auth', 'oauth', 'status', 'health', 'v1', 'modulo-distribuido'];
+}
+
+/**
+ * Rotas de topo explícitas COM escopo: o roteador o cobra antes do handler (REQ-356, revisão BL-073 M1),
+ * como segunda linha — o handler mantém a própria checagem (`api_authenticate_privilegiado()`,
+ * `api_mcp_handle()`). Rotas de módulo (`default` do switch) são cobradas em `api_handle_modulo()`.
+ *
+ * @return array
+ */
+function api_rotas_com_escopo(): array {
+    return ['project', 'system', 'mcp'];
+}
+
+/**
+ * Cobra o escopo de uma rota de topo explícita antes do handler (REQ-356, revisão BL-073 M1).
+ *
+ * O MCP autentica e recusa no formato do próprio protocolo (Origin e método antes, 401/403 em JSON-RPC
+ * com `WWW-Authenticate`); as demais rotas usam o envelope da API.
+ *
+ * @param string $endpoint Rota de topo.
+ * @param string $escopo   Escopo declarado em `usuario_api_rota_escopo_exigido()`.
+ * @return void
+ */
+function api_rota_cobrar_escopo(string $endpoint, string $escopo): void {
+    global $_GESTOR;
+
+    if ($endpoint === 'mcp') {
+        require_once $_GESTOR['ROOT_PATH'] . 'controladores/api/api-mcp.php';
+        api_mcp_preliminares();
+        api_exigir_escopo(api_mcp_autenticar(), $escopo, 'api_mcp_recusar_escopo');
+        return;
+    }
+
+    api_exigir_escopo(api_authenticate(true), $escopo);
+}
+
+/**
+ * Texto público da API (variáveis globais `api-crud-*`), com marcadores `#nome#` trocados. Variável
+ * ausente devolve o próprio id, nunca texto fixo.
+ *
+ * @param string $id
+ * @param array  $troca
+ * @return string
+ */
+function api_mensagem(string $id, array $troca = []): string {
+    $texto = function_exists('gestor_variaveis') ? (string)gestor_variaveis(['id' => $id]) : '';
+    if ($texto === '') $texto = $id;
+    foreach ($troca as $chave => $valor) $texto = str_replace('#' . $chave . '#', (string)$valor, $texto);
+    return $texto;
 }
 
 // =========================== Funções de Resposta
@@ -1562,6 +1724,21 @@ function api_handle_modulo($modulo_id, $action) {
         if (!modulo_distribuido_permitido_acesso_direto_central($modulo_id, $perfil['id'] ?? null)) api_response_error('sem-permissao', 403);
     }
 
+    // REQ-356: escopo da rota (GET/HEAD = read; demais = write). O motor api-crud ainda aplica, por
+    // cima, os escopos gravados nos PATs legados (comportamento anterior preservado).
+    // Negação por padrão (MÉDIO 3): se a tabela não declarar escopo para o id, vale read/write pelo método.
+    gestor_incluir_biblioteca('usuario');
+    $metodo_modulo = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+    $escopo_modulo = usuario_api_rota_escopo_exigido($modulo_id, $metodo_modulo)
+        ?? (in_array($metodo_modulo, ['GET', 'HEAD'], true) ? 'read' : 'write');
+    api_exigir_escopo($usuario, $escopo_modulo);
+
+    // REQ-356: PAT granular só alcança módulo ao qual o perfil do dono tem acesso, também nas rotas
+    // atendidas por hook (que não checavam RBAC). Tokens legados mantêm o comportamento anterior.
+    if (usuario_api_token_granular($usuario) && !gestor_acesso(false, $modulo_id, $usuario)) {
+        api_response_error(api_mensagem('api-crud-perfil-sem-modulo', ['modulo' => $modulo_id]), 403);
+    }
+
     $corpo = api_get_request_body();
     if (!is_array($corpo)) {
         api_response_error(gestor_variaveis(['id' => 'api-crud-corpo-invalido']) ?: 'api-crud-corpo-invalido', 400);
@@ -1659,6 +1836,13 @@ function api_route_request() {
     $endpoint = $_GESTOR['caminho'][1];
     $method = $_SERVER['REQUEST_METHOD'];
 
+    // REQ-356: token nunca na URL (vai para log de acesso, histórico e Referer). A requisição é
+    // recusada antes de qualquer validação, e o valor nunca é ecoado nem registrado.
+    gestor_incluir_biblioteca('usuario');
+    if (usuario_api_query_contem_token($_GET ?? [])) {
+        api_response_error(api_mensagem('api-crud-token-em-query'), 400);
+    }
+
     // Rate limiting (req-108: falha de infraestrutura não pode se disfarçar de limite excedido)
     $limite = api_rate_limit_check($endpoint);
     if ($limite === false) {
@@ -1666,6 +1850,20 @@ function api_route_request() {
     }
     if ($limite === null) {
         api_response_error('Não foi possível avaliar o limite de requisições. Consulte o log do servidor.', 503);
+    }
+
+    // REQ-356: escopo da rota num ponto só, antes de qualquer handler.
+    // 1. Defesa contra regressão da tabela: se `usuario_api_rota_escopo_exigido()` passar a devolver
+    //    null para uma rota fora de `api_rotas_sem_escopo()`, ela é negada em vez de ficar aberta.
+    // 2. Rotas de topo explícitas com escopo (`project`, `system`, `mcp`): o escopo é COBRADO aqui
+    //    (revisão BL-073 M1), e o handler cobra de novo. O SecurityStaticGuard confere que todo `case`
+    //    deste switch está numa das duas listas.
+    $escopo_rota = usuario_api_rota_escopo_exigido($endpoint, (string)$method);
+    if ($escopo_rota === null && !in_array($endpoint, api_rotas_sem_escopo(), true)) {
+        api_response_error(api_mensagem('api-crud-escopo-insuficiente'), 403);
+    }
+    if ($escopo_rota !== null && in_array($endpoint, api_rotas_com_escopo(), true)) {
+        api_rota_cobrar_escopo($endpoint, $escopo_rota);
     }
 
     // Roteamento baseado no endpoint
@@ -1705,6 +1903,12 @@ function api_route_request() {
 
         case 'system':
             api_handle_system();
+            break;
+
+        case 'mcp':
+            // REQ-356 / BL-073: servidor MCP remoto (Streamable HTTP, JSON-RPC 2.0, PAT com mcp:*).
+            require_once $_GESTOR['ROOT_PATH'] . 'controladores/api/api-mcp.php';
+            api_mcp_handle(null, $escopo_rota);
             break;
 
         case 'v1':

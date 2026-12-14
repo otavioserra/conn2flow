@@ -35,7 +35,7 @@ Issues and validates the tokens external systems use to call the Gestor API (`_a
 - `oauth2_renovar_token(['refresh_token' => …])` validates the refresh token, **deletes it** (single use) and issues a new pair. The previous access token stays valid until it expires.
 
 > [!WARNING]
-> The `scope` is stored in the token and returned, but **no endpoint checks it**: a token grants access to everything the user can do. The `iss` comes from the request's `Host` header and is not validated either.
+> Since REQ-356 the API checks the scope on every `/_api/*` route (`usuario_api_escopos_efetivos()`). The `scope` of an OAuth 2.0 token is **mapped**, not trusted: the app session (`mobile`) and the distributed channel get `read` + `write`; other OAuth tokens get the legacy set (`read`, `write`, `deploy`), and no OAuth token gets `mcp:*`, even if it asks for it. The `iss` comes from the request's `Host` header and is not validated.
 
 ## Functions
 

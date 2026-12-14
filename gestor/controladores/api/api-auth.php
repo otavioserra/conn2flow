@@ -34,6 +34,9 @@ function api_auth_usuario() {
         api_response_error('Token de autenticação inválido ou expirado', 401);
     }
 
+    // REQ-356: me/modules/logout leem a identidade; exigem `read` (sessão `mobile` e OAuth o têm).
+    api_exigir_escopo($token_usuario, 'read');
+
     $usuarios = banco_select(Array(
         'unico' => true,
         'tabela' => 'usuarios',
