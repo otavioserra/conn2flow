@@ -315,8 +315,10 @@ $_CONFIG = [
             'host' => $_ENV['EMAIL_HOST'] ?? '',
             'user' => $_ENV['EMAIL_USER'] ?? '',
             'pass' => $_ENV['EMAIL_PASS'] ?? '',
-            'secure' => filter_var($_ENV['EMAIL_SECURE'] ?? false, FILTER_VALIDATE_BOOLEAN),
-            'port' => (int)($_ENV['EMAIL_PORT'] ?? 587),
+            // BL-020: valor bruto ('ssl', 'tls', 'none', 'true', 'false'); ausente = null (comportamento anterior).
+            // comunicacao_email_seguranca_resolver() traduz em SMTPS/STARTTLS/sem criptografia e porta padrão.
+            'secure' => (isset($_ENV['EMAIL_SECURE']) && trim((string)$_ENV['EMAIL_SECURE']) !== '') ? trim((string)$_ENV['EMAIL_SECURE']) : null,
+            'port' => (isset($_ENV['EMAIL_PORT']) && trim((string)$_ENV['EMAIL_PORT']) !== '') ? (int)$_ENV['EMAIL_PORT'] : null,
         ],
         'sender' => [
             'from' => $_ENV['EMAIL_FROM'] ?? '',

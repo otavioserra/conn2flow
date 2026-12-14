@@ -460,3 +460,23 @@ function admin_cron_exec_sincrono($linha){
 
 	return Array('codigo' => (int)proc_close($processo), 'saida' => trim($saida));
 }
+
+/**
+ * Execução síncrona do "Disparar agora" (sem CLI ao alcance) sob a trava da BL-021.
+ *
+ * Usa o mesmo cron_tarefa_executar_com_trava() da engine: se outra execução da tarefa estiver em
+ * curso, não roda nem grava nada (gravar sobrescreveria o status que aquela execução vai registrar).
+ *
+ * @param array $tarefa Linha de cron_tarefas.
+ * @param array $opcoes driver/diretorio da trava (testes).
+ * @return array{ok:bool,ocupada:bool,resultado:?array}
+ */
+function admin_cron_executar_sincrono($tarefa, $opcoes = Array()){
+	// N1: grava ainda sob a trava, para a reconferência de um tick concorrente enxergar o disparo.
+	$resultado = cron_tarefa_executar_com_trava($tarefa, array_merge($opcoes, Array('registrar' => true)));
+	if($resultado === null || $resultado === false){
+		return Array('ok' => false, 'ocupada' => true, 'resultado' => null);
+	}
+
+	return Array('ok' => true, 'ocupada' => false, 'resultado' => $resultado);
+}

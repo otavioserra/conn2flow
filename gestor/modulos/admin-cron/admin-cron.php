@@ -420,8 +420,14 @@ function admin_cron_ajax_disparar(){
 		cron_log_admin_fallback($tarefa['id'], $disparo['erro']);
 	}
 
-	$resultado = cron_tarefa_executar($tarefa);
-	cron_tarefa_registrar($tarefa['id'], $resultado['status'], $resultado['duracao'], $resultado['log']);
+	// BL-021: mesma trava da engine agendada. Ocupada = outra execução em curso; nada é gravado,
+	// para não sobrescrever o status que aquela execução vai registrar.
+	$execucao = admin_cron_executar_sincrono($tarefa);
+	if($execucao['ocupada']){
+		$_GESTOR['ajax-json'] = Array('status' => 'Erro', 'message' => admin_cron_var('msg-run-busy'));
+		return;
+	}
+	$resultado = $execucao['resultado'];
 
 	$tarefas = admin_cron_tarefas();
 

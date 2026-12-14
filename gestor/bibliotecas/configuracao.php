@@ -7,13 +7,13 @@
  *
  * @package Conn2Flow
  * @subpackage Bibliotecas
- * @version 1.2.0
+ * @version 1.3.0
  */
 
 global $_GESTOR;
 
 $_GESTOR['biblioteca-configuracao']							=	Array(
-	'versao' => gestor_asset_version('configuracao', '1.2.0'),
+	'versao' => gestor_asset_version('configuracao', '1.3.0'),
 	'camposTipos' => Array(
 		Array(	'texto' => gestor_variaveis(Array('modulo' => 'configuracao','id' => 'variable-type-string-label')),				'valor' => 'string',			),
 		Array(	'texto' => gestor_variaveis(Array('modulo' => 'configuracao','id' => 'variable-type-text-label')),					'valor' => 'text',				),
@@ -54,6 +54,79 @@ if(!function_exists('configuracao_campo_tipo')){
 	}
 }
 
+if(!function_exists('configuracao_post_integro')){
+	/**
+	 * BL-022: o POST do widget de variáveis chegou inteiro?
+	 *
+	 * O salvar trata "variável que não veio" como exclusão. Se o PHP cortar o POST
+	 * (`max_input_vars`, `post_max_size`), as variáveis do fim do formulário — e o próprio
+	 * `variaveis-total`, que fica depois delas — somem, e a gravação apagaria configuração em
+	 * silêncio. O widget termina com o campo sentinela `variaveis-sentinela`: sem ele, ou sem um
+	 * `variaveis-total` numérico, a gravação é recusada inteira (DEC-136: nada é removido por falta
+	 * de dado).
+	 *
+	 * @param array $requisicao Normalmente $_POST/$_REQUEST.
+	 * @return array{ok:bool,motivo:string}
+	 */
+	function configuracao_post_integro($requisicao){
+		$requisicao = is_array($requisicao) ? $requisicao : Array();
+
+		if(!isset($requisicao['variaveis-sentinela']) || (string)$requisicao['variaveis-sentinela'] !== '1'){
+			return Array('ok' => false, 'motivo' => 'sentinela-ausente');
+		}
+
+		if(!isset($requisicao['variaveis-total']) || !ctype_digit((string)$requisicao['variaveis-total'])){
+			return Array('ok' => false, 'motivo' => 'total-ausente');
+		}
+
+		$total = (int)$requisicao['variaveis-total'];
+		foreach($requisicao as $chave => $valor){
+			// Uma linha com índice além do total declarado indica formulário montado errado.
+			if(preg_match('/^ref-(\d+)$/', (string)$chave, $m) && (int)$m[1] >= $total){
+				return Array('ok' => false, 'motivo' => 'contagem-divergente');
+			}
+		}
+
+		return Array('ok' => true, 'motivo' => '');
+	}
+}
+
+if(!function_exists('configuracao_variaveis_removidas')){
+	/**
+	 * BL-022: quais variáveis existentes o usuário excluiu no widget (botão de excluir remove a
+	 * linha, então a exclusão chega como ausência do `ref-N`). Só vale com POST íntegro
+	 * (configuracao_post_integro); a função não decide isso.
+	 *
+	 * @param array $idsAntes Valores de id_variaveis existentes no banco.
+	 * @param array $requisicao POST.
+	 * @return array Ids (int) a excluir.
+	 */
+	function configuracao_variaveis_removidas($idsAntes, $requisicao){
+		$total = isset($requisicao['variaveis-total']) ? (int)$requisicao['variaveis-total'] : 0;
+		$presentes = Array();
+		for($i = 0; $i < $total; $i++){
+			if(isset($requisicao['ref-'.$i]) && (string)$requisicao['ref-'.$i] !== '') $presentes[(int)$requisicao['ref-'.$i]] = true;
+		}
+		$removidas = Array();
+		foreach($idsAntes as $id){
+			if(!isset($presentes[(int)$id])) $removidas[] = (int)$id;
+		}
+		return $removidas;
+	}
+}
+
+if(!function_exists('configuracao_identificador_valido')){
+	/**
+	 * BL-022: `modulo` e `linguagemCodigo` entram no SQL; só aceita identificadores simples.
+	 *
+	 * @param mixed $valor
+	 * @return bool
+	 */
+	function configuracao_identificador_valido($valor){
+		return is_string($valor) && preg_match('/^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/', $valor) === 1;
+	}
+}
+
 // ===== Funções principais
 
 /**
@@ -69,8 +142,10 @@ if(!function_exists('configuracao_campo_tipo')){
  * @param string $params['modulo'] Módulo alvo para filtrar as variáveis (obrigatório).
  * @param string $params['linguagemCodigo'] Linguagem das variáveis (obrigatório).
  * @param array $params['tabela'] Definições da tabela onde será atualizado o histórico (obrigatório).
+ * @param array $params['requisicao'] Dados do POST (opcional; padrão $_REQUEST).
+ * @param bool $params['alertar'] Mostrar o alerta de recusa na próxima tela (opcional; padrão true).
  * 
- * @return void
+ * @return array{ok:bool,motivo:string} BL-022: ok=false quando a gravação foi recusada sem alterar nada.
  */
 function configuracao_administracao_salvar($params = false){
 	global $_GESTOR;
@@ -81,6 +156,33 @@ function configuracao_administracao_salvar($params = false){
 	// ===== Validar parâmetros obrigatórios
 	
 	if(isset($modulo) && isset($linguagemCodigo) && isset($tabela)){
+		$_REQUISICAO = (isset($requisicao) && is_array($requisicao)) ? $requisicao : $_REQUEST;
+		
+		// ===== BL-022: recusar POST truncado antes de qualquer escrita.
+		
+		$integridade = configuracao_post_integro($_REQUISICAO);
+		if(!configuracao_identificador_valido($modulo) || !configuracao_identificador_valido($linguagemCodigo)){
+			$integridade = Array('ok' => false, 'motivo' => 'identificador-invalido');
+		}
+		
+		if(!$integridade['ok']){
+			$mensagem = gestor_variaveis(Array('modulo' => 'configuracao','id' => 'save-refused-incomplete-post'));
+			
+			if(function_exists('log_disco')) log_disco('configuracao: gravacao recusada ('.$integridade['motivo'].') modulo='.$modulo, 'configuracao');
+			
+			if((!isset($alertar) || $alertar) && function_exists('interface_alerta')){
+				interface_alerta(Array(
+					'redirect' => true,
+					'msg' => $mensagem,
+				));
+			}
+			
+			return Array('ok' => false, 'motivo' => $integridade['motivo']);
+		}
+		
+		$modulo = banco_escape_field($modulo);
+		$linguagemCodigo = banco_escape_field($linguagemCodigo);
+		
 		// ===== Buscar estado anterior do banco de dados
 		// Armazena snapshot das variáveis existentes para detectar mudanças
 		
@@ -120,16 +222,16 @@ function configuracao_administracao_salvar($params = false){
 		// ===== Processar todas as variáveis enviadas via formulário
 		// Itera sobre os inputs do usuário para atualizar ou inserir variáveis
 		
-		$variaveisTotal = (int)banco_escape_field($_REQUEST['variaveis-total']);
+		$variaveisTotal = (int)$_REQUISICAO['variaveis-total'];
 		
 		for($i=0;$i<$variaveisTotal;$i++){
 			// Coletar dados do formulário para esta variável
-			$id = (isset($_REQUEST['id-'.$i]) ? $_REQUEST['id-'.$i] : '');
-			$grupo = (isset($_REQUEST['grupo-'.$i]) ? $_REQUEST['grupo-'.$i] : '');
-			$descricao = (isset($_REQUEST['descricao-'.$i]) ? $_REQUEST['descricao-'.$i] : '');
-			$tipo = (isset($_REQUEST['tipo-'.$i]) ? $_REQUEST['tipo-'.$i] : '');
-			$valor = $_REQUEST['valor-'.$i];
-			$ref = $_REQUEST['ref-'.$i];
+			$id = (isset($_REQUISICAO['id-'.$i]) ? $_REQUISICAO['id-'.$i] : '');
+			$grupo = (isset($_REQUISICAO['grupo-'.$i]) ? $_REQUISICAO['grupo-'.$i] : '');
+			$descricao = (isset($_REQUISICAO['descricao-'.$i]) ? $_REQUISICAO['descricao-'.$i] : '');
+			$tipo = (isset($_REQUISICAO['tipo-'.$i]) ? $_REQUISICAO['tipo-'.$i] : '');
+			$valor = (isset($_REQUISICAO['valor-'.$i]) ? $_REQUISICAO['valor-'.$i] : '');
+			$ref = (isset($_REQUISICAO['ref-'.$i]) ? (string)$_REQUISICAO['ref-'.$i] : '');
 			
 			// Verificar se a variável já existe no banco
 			if(isset($banco_antes[$ref])){
@@ -151,7 +253,7 @@ function configuracao_administracao_salvar($params = false){
 						banco_update_campo('valor',$valor);
 						banco_update_campo('user_modified','1',true);
 						
-						banco_update_executar('variaveis',"WHERE id_variaveis='".$ref."'");
+						banco_update_executar('variaveis',"WHERE id_variaveis='".(int)$ref."'");
 						
 						$alterouVariavel = true;
 					}
@@ -163,7 +265,7 @@ function configuracao_administracao_salvar($params = false){
 						banco_update_campo('valor',$valor);
 						banco_update_campo('user_modified','1',true);
 						
-						banco_update_executar('variaveis',"WHERE id_variaveis='".$ref."'");
+						banco_update_executar('variaveis',"WHERE id_variaveis='".(int)$ref."'");
 						
 						$alterouVariavel = true;
 					}
@@ -191,13 +293,13 @@ function configuracao_administracao_salvar($params = false){
 		}
 		
 		// ===== Deletar variáveis que não foram verificadas
-		// Se uma variável existia no banco mas não veio no formulário, ela foi removida
-		foreach($banco_antes as $ref => $campo){
-			if(!isset($campo['verificado'])){
+		// Se uma variável existia no banco mas não veio no formulário (POST íntegro), ela foi removida
+		foreach(configuracao_variaveis_removidas(array_keys($banco_antes), $_REQUISICAO) as $ref){
+			if(!isset($banco_antes[$ref]['verificado'])){
 				banco_delete
 				(
 					"variaveis",
-					"WHERE id_variaveis='".$ref."'"
+					"WHERE id_variaveis='".(int)$ref."'"
 				);
 				
 				$alterouVariavel = true;
@@ -240,7 +342,11 @@ function configuracao_administracao_salvar($params = false){
 				'modulo_id' => $modulo,
 			));
 		}
+		
+		return Array('ok' => true, 'motivo' => '');
 	}
+	
+	return Array('ok' => false, 'motivo' => 'parametros');
 }
 
 /**
@@ -445,6 +551,11 @@ function configuracao_administracao($params = false){
 		
 		$widget = modelo_var_troca($widget,"#campos-modelos#",$campos);
 		
+		// ===== BL-022: sentinela no FIM do widget. Se o PHP cortar o POST (max_input_vars), ele é
+		// o primeiro a sumir e configuracao_administracao_salvar() recusa a gravação inteira.
+		
+		$widget .= '<input type="hidden" name="variaveis-sentinela" value="1" />';
+		
 		// ===== Inserir widget renderizado na página
 		
 		$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'],$marcador,$widget);
@@ -557,6 +668,30 @@ function configuracao_hosts_salvar($params = false){
 	$retorno = Array();
 	
 	if(isset($modulo) && isset($linguagemCodigo) && isset($tabela)){
+		// ===== BL-022: recusar POST truncado e identificadores fora do padrão antes de qualquer SQL.
+		
+		$integridade = configuracao_post_integro($_REQUEST);
+		if(!configuracao_identificador_valido($modulo) || !configuracao_identificador_valido($linguagemCodigo)){
+			$integridade = Array('ok' => false, 'motivo' => 'identificador-invalido');
+		}
+		
+		if(!$integridade['ok']){
+			if(function_exists('log_disco')) log_disco('configuracao: gravacao de host recusada ('.$integridade['motivo'].') modulo='.$modulo, 'configuracao');
+			
+			if((!isset($alertar) || $alertar) && function_exists('interface_alerta')){
+				interface_alerta(Array(
+					'redirect' => true,
+					'msg' => gestor_variaveis(Array('modulo' => 'configuracao','id' => 'save-refused-incomplete-post')),
+				));
+			}
+			
+			$retorno['recusado'] = $integridade['motivo'];
+			return $retorno;
+		}
+		
+		$modulo = banco_escape_field($modulo);
+		$linguagemCodigo = banco_escape_field($linguagemCodigo);
+		
 		// ===== Montar SQL de filtragem por grupos (se fornecido)
 		
 		$gruposSQL = '';
@@ -565,7 +700,7 @@ function configuracao_hosts_salvar($params = false){
 			$gruposSQL = ' AND (';
 			
 			foreach($grupos as $grupo){
-				$gruposSQL .= (!isset($primeiro) ? '':' OR ') . "grupo='".$grupo."'";
+				$gruposSQL .= (!isset($primeiro) ? '':' OR ') . "grupo='".banco_escape_field((string)$grupo)."'";
 				$primeiro = true;
 			}
 			
@@ -638,9 +773,11 @@ function configuracao_hosts_salvar($params = false){
 		$variaveisTotal = (int)banco_escape_field($_REQUEST['variaveis-total']);
 		
 		for($i=0;$i<$variaveisTotal;$i++){
+			// BL-022: linha que não chegou inteira (POST truncado) é ignorada, nunca gravada vazia.
+			if(!isset($_REQUEST['valor-'.$i]) || !isset($_REQUEST['ref-'.$i])) continue;
 			$valor = $_REQUEST['valor-'.$i];
 			$ref = $_REQUEST['ref-'.$i];
-			$refHost = $_REQUEST['ref-host-'.$i];
+			$refHost = (isset($_REQUEST['ref-host-'.$i]) ? $_REQUEST['ref-host-'.$i] : '');
 			
 			if(isset($banco_antes[$ref])){
 				// ===== Pegar referência da variável padrão.
@@ -855,7 +992,7 @@ function configuracao_hosts_variaveis($params = false){
 			$gruposSQL = ' AND (';
 			
 			foreach($grupos as $grupo){
-				$gruposSQL .= (!isset($primeiro) ? '':' OR ') . "grupo='".$grupo."'";
+				$gruposSQL .= (!isset($primeiro) ? '':' OR ') . "grupo='".banco_escape_field((string)$grupo)."'";
 				$primeiro = true;
 			}
 			

@@ -230,15 +230,46 @@ function cron_pipeline(){
 		return;
 	}
 
-	$tarefas = cron_tarefas_carregar($frequencia, $tarefaUnica);
+	// BL-021: o tick minutário também avalia as tarefas de agenda própria das outras frequências.
+	if($tarefaUnica === null && $frequencia === 'minutario'){
+		$tarefas = cron_tarefas_do_tick($frequencia, cron_tarefas_carregar(null, null));
+	} else {
+		$tarefas = cron_tarefas_carregar($frequencia, $tarefaUnica);
+	}
 
 	$alvo = ($tarefaUnica !== null) ? ('tarefa '.$tarefaUnica) : ('frequencia '.$frequencia);
 	cron_log('Iniciando '.$alvo.' em '.$_CRON['SERVER_NAME'].': '.count($tarefas).' tarefa(s).');
 
-	foreach($tarefas as $tarefa){
-		$resultado = cron_tarefa_executar($tarefa);
+	// BL-021: no tick, a agenda decide (semântica de recuperação, ver cron_tarefa_devida()); o
+	// disparo avulso (tarefa=<id>) ignora a agenda, mas não a trava. Relógio único: o do PHP.
+	$agora = time();
+	$foraDaAgenda = Array();
 
-		cron_tarefa_registrar($tarefa['id'], $resultado['status'], $resultado['duracao'], $resultado['log']);
+	foreach($tarefas as $tarefa){
+		// N1: o resultado é gravado ainda sob a trava (ver cron_tarefa_executar_com_trava).
+		$opcoes = Array('registrar' => true);
+		if($tarefaUnica === null){
+			$agenda = cron_tarefa_devida($tarefa, $agora, cron_ultimo_disparo_timestamp($tarefa['ultimo_disparo'] ?? null), $frequencia);
+			if(!$agenda['devida']){
+				$foraDaAgenda[] = $tarefa['id'].'('.$agenda['motivo'].')';
+				continue;
+			}
+			// Sob a trava, reconfere com o ultimo_disparo relido: outro tick pode ter acabado de rodá-la.
+			$opcoes['verificar'] = function($t) use ($agora, $frequencia){
+				return cron_tarefa_devida($t, $agora, cron_tarefa_ultimo_disparo($t['id']), $frequencia)['devida'];
+			};
+		}
+
+		// BL-021: trava por tarefa; uma execução anterior ainda em curso não é sobreposta.
+		$resultado = cron_tarefa_executar_com_trava($tarefa, $opcoes);
+		if($resultado === null){
+			cron_log('  '.$tarefa['id'].' [ignorada] execucao anterior ainda em curso (trava ativa).');
+			continue;
+		}
+		if($resultado === false){
+			$foraDaAgenda[] = $tarefa['id'].'(ja-executada)';
+			continue;
+		}
 
 		cron_log(sprintf(
 			'  %s [%s] %dms%s',
@@ -247,6 +278,10 @@ function cron_pipeline(){
 			$resultado['duracao'],
 			($resultado['log'] !== '' ? ' :: '.str_replace("\n", ' ', $resultado['log']) : '')
 		));
+	}
+
+	if($foraDaAgenda){
+		cron_log('  Fora da agenda neste tick: '.implode(', ', $foraDaAgenda).'.');
 	}
 
 	// Retrocompatibilidade: módulos que ainda reagem ao hook de cron continuam sendo

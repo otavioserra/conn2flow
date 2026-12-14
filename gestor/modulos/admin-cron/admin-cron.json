@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.0",
+    "versao": "1.0.1",
     "bibliotecas": [
         "interface",
         "html",
@@ -437,6 +437,11 @@
                 {
                     "id": "msg-run-detached-no-isolation",
                     "value": "Tarefa iniciada em segundo plano, mas sem isolamento de cgroup neste servidor: um reinício de serviço pode interrompê-la. O agendamento automático retoma a execução.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-run-busy",
+                    "value": "Esta tarefa já está em execução em outro processo. Nada foi disparado; aguarde terminar e confira o resultado na listagem.",
                     "type": "string"
                 },
                 {
@@ -938,6 +943,11 @@
                 {
                     "id": "msg-run-detached-no-isolation",
                     "value": "Task started in the background, but without cgroup isolation on this server: a service restart may interrupt it. The scheduled run will resume it.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-run-busy",
+                    "value": "This task is already running in another process. Nothing was started; wait for it to finish and check the result in the list.",
                     "type": "string"
                 },
                 {

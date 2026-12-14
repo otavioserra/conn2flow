@@ -203,7 +203,8 @@ final class AdminCronReq039Test extends TestCase
         // A recusa nunca pode ser o resultado final: o comportamento anterior continua valendo.
         self::assertStringContainsString('cron_log_admin_fallback($tarefa[\'id\'], $disparo[\'erro\']);', $fonte);
         self::assertMatchesRegularExpression(
-            '/cron_log_admin_fallback\(.*\);\s*\}\s*\$resultado = cron_tarefa_executar\(\$tarefa\);/s',
+            // BL-021 (REQ-355): o síncrono segue, agora sob a trava da engine (admin_cron_executar_sincrono).
+            '/cron_log_admin_fallback\(.*\);\s*\}\s*(?:\/\/[^\n]*\n\s*)*\$execucao = admin_cron_executar_sincrono\(\$tarefa\);/s',
             $fonte,
             'Depois do fallback, o disparo síncrono precisa continuar.'
         );

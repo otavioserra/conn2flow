@@ -12,7 +12,7 @@
  *
  * @package Conn2Flow
  * @subpackage Cron
- * @version 1.0.0
+ * @version 1.1.0
  */
 
 /**
@@ -227,15 +227,20 @@ function cron_tarefa_executar($tarefa){
  * @param string $status
  * @param int $duracaoMs
  * @param string $log
+ * @param int|null $disparo Timestamp (relógio do PHP) do início da execução; null = agora.
  * @return void
  */
-function cron_tarefa_registrar($id, $status, $duracaoMs, $log){
+function cron_tarefa_registrar($id, $status, $duracaoMs, $log, $disparo = null){
 	$log = (string)$log;
 	if(strlen($log) > 4000) $log = substr($log, 0, 4000).' [...]';
 
+	// BL-021 (M3): `ultimo_disparo` é gravado pelo relógio do PHP — o mesmo que decide a agenda —
+	// com o INÍCIO da execução. Gravar NOW() do banco fazia um banco atrasado repetir a tarefa.
+	$disparo = ($disparo === null) ? time() : (int)$disparo;
+
 	// banco_update_campo() já escapa por padrão; escapar antes geraria escape duplo. Os campos
 	// com $sem_aspas_simples=true recebem $escape_field=false por serem função SQL ou inteiro.
-	banco_update_campo('ultimo_disparo', 'NOW()', true, false);
+	banco_update_campo('ultimo_disparo', date('Y-m-d H:i:s', $disparo));
 	banco_update_campo('ultima_duracao_ms', (int)$duracaoMs, true, false);
 	banco_update_campo('ultimo_status', $status);
 	banco_update_campo('ultimo_log', $log);
@@ -254,7 +259,7 @@ function cron_tarefa_registrar($id, $status, $duracaoMs, $log){
  */
 function cron_tarefas_carregar($frequencia = null, $tarefaId = null, $todas = false, $campos = null){
 	if(!is_array($campos) || !$campos){
-		$campos = Array('id','nome','modulo','frequencia','expressao_cron','funcao_callback','parametros','ativo','origem');
+		$campos = Array('id','nome','modulo','frequencia','expressao_cron','funcao_callback','parametros','ativo','origem','ultimo_disparo');
 	}
 
 	$condicoes = Array("status!='D'");
@@ -274,6 +279,462 @@ function cron_tarefas_carregar($frequencia = null, $tarefaId = null, $todas = fa
 	);
 
 	return is_array($registros) ? $registros : Array();
+}
+
+// ============================================================================
+// BL-021: AGENDA (expressao_cron / hora) E TRAVA ANTI-SOBREPOSIÇÃO
+// ============================================================================
+
+/**
+ * Testa um campo de expressão cron contra um valor.
+ *
+ * Aceita `*`, `*\/n`, `a`, `a-b`, `a-b/n`, `a/n` e listas separadas por vírgula.
+ *
+ * @param string $campo
+ * @param int $valor
+ * @param int $minimo
+ * @param int $maximo
+ * @param bool $diaSemana Trata 7 como domingo (0).
+ * @return bool|null null quando o campo é inválido.
+ */
+function cron_campo_corresponde($campo, $valor, $minimo, $maximo, $diaSemana = false){
+	foreach(explode(',', (string)$campo) as $parte){
+		if($parte === '') return null;
+		$passo = 1;
+		if(strpos($parte, '/') !== false){
+			list($parte, $passoTxt) = explode('/', $parte, 2);
+			if(!ctype_digit($passoTxt) || (int)$passoTxt < 1) return null;
+			$passo = (int)$passoTxt;
+		}
+
+		if($parte === '*'){
+			$inicio = $minimo; $fim = $maximo;
+		} else if(preg_match('/^(\d+)-(\d+)$/', $parte, $m)){
+			$inicio = (int)$m[1]; $fim = (int)$m[2];
+		} else if(ctype_digit($parte)){
+			$inicio = (int)$parte;
+			// "a/n" = de a até o máximo, de n em n.
+			$fim = ($passo > 1) ? $maximo : $inicio;
+		} else {
+			return null;
+		}
+
+		if($inicio < $minimo || $fim > $maximo || $inicio > $fim) return null;
+
+		for($v = $inicio; $v <= $fim; $v += $passo){
+			$comparado = ($diaSemana && $v === 7) ? 0 : $v;
+			if($comparado === $valor) return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * A expressão cron de 5 campos casa com o minuto do timestamp (hora local do PHP)?
+ *
+ * Semântica do cron clássico: quando dia-do-mês E dia-da-semana são restritos, basta um deles.
+ *
+ * @param string $expressao
+ * @param int $timestamp
+ * @return bool|null null para expressão inválida.
+ */
+function cron_expressao_corresponde($expressao, $timestamp){
+	if(!cron_expressao_valida($expressao)) return null;
+	$c = preg_split('#\s+#', trim((string)$expressao));
+
+	$minuto = cron_campo_corresponde($c[0], (int)date('i', $timestamp), 0, 59);
+	$hora   = cron_campo_corresponde($c[1], (int)date('G', $timestamp), 0, 23);
+	$dia    = cron_campo_corresponde($c[2], (int)date('j', $timestamp), 1, 31);
+	$mes    = cron_campo_corresponde($c[3], (int)date('n', $timestamp), 1, 12);
+	$semana = cron_campo_corresponde($c[4], (int)date('w', $timestamp), 0, 7, true);
+
+	if($minuto === null || $hora === null || $dia === null || $mes === null || $semana === null) return null;
+	if(!$minuto || !$hora || !$mes) return false;
+
+	$diaRestrito = ($c[2] !== '*');
+	$semanaRestrita = ($c[4] !== '*');
+	if($diaRestrito && $semanaRestrita) return ($dia || $semana);
+	return ($dia && $semana);
+}
+
+/**
+ * Período de cada frequência, em segundos: limite do retroativo da agenda e, nas tarefas sem
+ * agenda própria, base da proteção contra disparo duplo no mesmo período.
+ *
+ * @param string $frequencia
+ * @return int
+ */
+function cron_frequencia_periodo($frequencia){
+	switch((string)$frequencia){
+		case 'minutario': return 600;
+		case 'horario': return 3600;
+		case 'diario': return 86400;
+		case 'mensal': return 31 * 86400;
+	}
+	return 86400;
+}
+
+/**
+ * Expressão efetiva de uma linha de cron_tarefas: `expressao_cron` gravada, senão a padrão da
+ * frequência (o compilador já converte `hora`/`dia` do manifesto em `expressao_cron`).
+ *
+ * @param array $tarefa
+ * @return string|null
+ */
+function cron_tarefa_expressao_efetiva($tarefa){
+	$expressao = isset($tarefa['expressao_cron']) ? trim((string)$tarefa['expressao_cron']) : '';
+	if($expressao !== '') return cron_expressao_valida($expressao) ? $expressao : null;
+	return cron_expressao_padrao(isset($tarefa['frequencia']) ? (string)$tarefa['frequencia'] : '');
+}
+
+/**
+ * A tarefa tem agenda própria (expressão diferente da padrão da frequência, ou 'customizado')?
+ *
+ * Sem agenda própria, o tick da frequência É a agenda — o operador escolhe o horário no crontab,
+ * como antes. Com agenda própria, a expressão decide.
+ *
+ * @param array $tarefa
+ * @return bool
+ */
+function cron_tarefa_agenda_propria($tarefa){
+	$frequencia = isset($tarefa['frequencia']) ? (string)$tarefa['frequencia'] : '';
+	$expressao = isset($tarefa['expressao_cron']) ? preg_replace('#\s+#', ' ', trim((string)$tarefa['expressao_cron'])) : '';
+	if($frequencia === 'customizado') return true;
+	if($expressao === '') return false;
+	return $expressao !== cron_expressao_padrao($frequencia);
+}
+
+/**
+ * Conjunto de valores aceitos por um campo de expressão cron.
+ *
+ * @return array<int,bool>|null
+ */
+function cron_campo_valores($campo, $minimo, $maximo, $diaSemana = false){
+	$valores = Array();
+	for($v = $minimo; $v <= $maximo; $v++){
+		$r = cron_campo_corresponde($campo, $v, $minimo, $maximo, $diaSemana);
+		if($r === null) return null;
+		if($r) $valores[($diaSemana && $v === 7) ? 0 : $v] = true;
+	}
+	return $valores;
+}
+
+/**
+ * Última ocorrência da expressão no intervalo (inicio, fim], em hora local do PHP.
+ *
+ * Percorre dia a dia, do fim para o início, testando só as horas e minutos aceitos — barato
+ * mesmo no retroativo mensal.
+ *
+ * @param string $expressao
+ * @param int $inicioExclusivo
+ * @param int $fim
+ * @return int|null
+ */
+function cron_expressao_ocorrencia_entre($expressao, $inicioExclusivo, $fim){
+	if(!cron_expressao_valida($expressao) || $fim <= $inicioExclusivo) return null;
+	$c = preg_split('#\s+#', trim((string)$expressao));
+
+	$minutos = cron_campo_valores($c[0], 0, 59);
+	$horas = cron_campo_valores($c[1], 0, 23);
+	$dias = cron_campo_valores($c[2], 1, 31);
+	$meses = cron_campo_valores($c[3], 1, 12);
+	$semana = cron_campo_valores($c[4], 0, 7, true);
+	if($minutos === null || $horas === null || $dias === null || $meses === null || $semana === null) return null;
+
+	$diaRestrito = ($c[2] !== '*');
+	$semanaRestrita = ($c[4] !== '*');
+	krsort($horas);
+	krsort($minutos);
+
+	$dia = mktime(0, 0, 0, (int)date('n', $fim), (int)date('j', $fim), (int)date('Y', $fim));
+	while($dia + 86399 > $inicioExclusivo){
+		$d = (int)date('j', $dia);
+		$m = (int)date('n', $dia);
+		$w = (int)date('w', $dia);
+		$y = (int)date('Y', $dia);
+
+		$okDia = isset($dias[$d]);
+		$okSemana = isset($semana[$w]);
+		$casaDia = ($diaRestrito && $semanaRestrita) ? ($okDia || $okSemana) : ($okDia && $okSemana);
+
+		if(isset($meses[$m]) && $casaDia){
+			foreach($horas as $h => $_){
+				foreach($minutos as $mi => $_2){
+					$ts = mktime($h, $mi, 0, $m, $d, $y);
+					if($ts > $fim) continue;
+					if($ts <= $inicioExclusivo) return null;
+					return $ts;
+				}
+			}
+		}
+
+		$dia = mktime(0, 0, 0, $m, $d - 1, $y);
+	}
+
+	return null;
+}
+
+/**
+ * Decide se a tarefa está devida neste tick (semântica de recuperação).
+ *
+ * - Agenda própria: devida se existe ocorrência da expressão em (ultimo_disparo, agora], com o
+ *   retroativo limitado a um período da frequência (nunca executada: só a janela de um período,
+ *   sem rodar fora do horário). Assim um tick diário
+ *   às 03:00 roda no dia seguinte a tarefa de 03:30, e o tick minutário a roda às 03:30.
+ * - Sem agenda própria: o tick da frequência é a agenda. Minutário roda a cada tick; as demais
+ *   rodam uma vez por período (não repetem se já rodaram há menos de meio período). Ticks de outra
+ *   frequência não as executam.
+ *
+ * @param array $tarefa Linha de cron_tarefas (frequencia, expressao_cron).
+ * @param int $agora Timestamp do tick.
+ * @param int|null $ultimoDisparo Timestamp do último disparo (null = nunca).
+ * @param string|null $tick Frequência do tick em curso (null = a da própria tarefa).
+ * @return array{devida:bool,motivo:string,ocorrencia:?int}
+ */
+function cron_tarefa_devida($tarefa, $agora, $ultimoDisparo = null, $tick = null){
+	$frequencia = isset($tarefa['frequencia']) ? (string)$tarefa['frequencia'] : '';
+	$tick = ($tick === null || $tick === '') ? $frequencia : (string)$tick;
+	$expressao = cron_tarefa_expressao_efetiva($tarefa);
+	if($expressao === null){
+		return Array('devida' => false, 'motivo' => 'expressao-invalida', 'ocorrencia' => null);
+	}
+
+	$periodo = cron_frequencia_periodo($frequencia);
+
+	// B3: `ultimo_disparo` no futuro (legado gravado pelo NOW() de um banco em outro fuso) é
+	// tratado como ausente — senão a tarefa ficaria parada até o relógio alcançá-lo.
+	if($ultimoDisparo !== null && (int)$ultimoDisparo > $agora) $ultimoDisparo = null;
+
+	if(!cron_tarefa_agenda_propria($tarefa)){
+		if($tick !== $frequencia){
+			return Array('devida' => false, 'motivo' => 'outra-frequencia', 'ocorrencia' => null);
+		}
+		if($frequencia === 'minutario' || $ultimoDisparo === null){
+			return Array('devida' => true, 'motivo' => 'tick-da-frequencia', 'ocorrencia' => $agora);
+		}
+		if(($agora - $ultimoDisparo) < intdiv($periodo, 2)){
+			return Array('devida' => false, 'motivo' => 'ja-executada', 'ocorrencia' => null);
+		}
+		return Array('devida' => true, 'motivo' => 'tick-da-frequencia', 'ocorrencia' => $agora);
+	}
+
+	// N2: sem disparo anterior não há o que recuperar: conta só a janela do tick em curso (o período
+	// dele, limitado ao da tarefa). Uma mensal "dia 5, 04:00" ativada no dia 20 às 14:07 (tick
+	// minutário, janela de 10 min) espera o próximo dia 5, em vez de rodar fora do horário.
+	$inicio = ($ultimoDisparo === null)
+		? ($agora - min($periodo, cron_frequencia_periodo($tick)))
+		: max((int)$ultimoDisparo, $agora - $periodo);
+	$ocorrencia = cron_expressao_ocorrencia_entre($expressao, $inicio, $agora);
+	if($ocorrencia === null){
+		return Array('devida' => false, 'motivo' => 'fora-da-agenda', 'ocorrencia' => null);
+	}
+	return Array('devida' => true, 'motivo' => 'agendada', 'ocorrencia' => $ocorrencia);
+}
+
+/**
+ * Tarefas que o tick de uma frequência avalia.
+ *
+ * O tick minutário também avalia as tarefas de agenda própria das outras frequências, para que a
+ * `hora` declarada seja respeitada com precisão de minutos; o tick da própria frequência continua
+ * avaliando-as como recuperação. Não há disparo duplo: `ultimo_disparo` (relido sob a trava)
+ * mostra que a ocorrência já foi atendida.
+ *
+ * @param string $tick
+ * @param array $tarefas Linhas ativas (todas, ou só as da frequência).
+ * @return array
+ */
+function cron_tarefas_do_tick($tick, $tarefas){
+	$selecionadas = Array();
+	foreach($tarefas as $t){
+		$frequencia = isset($t['frequencia']) ? (string)$t['frequencia'] : '';
+		if($frequencia === $tick || ($tick === 'minutario' && cron_tarefa_agenda_propria($t))){
+			$selecionadas[] = $t;
+		}
+	}
+	return $selecionadas;
+}
+
+/**
+ * Converte `ultimo_disparo` (DATETIME gravado pelo relógio do PHP) em timestamp.
+ *
+ * @param string|null $ultimoDisparo
+ * @return int|null
+ */
+function cron_ultimo_disparo_timestamp($ultimoDisparo){
+	$ultimoDisparo = trim((string)$ultimoDisparo);
+	if($ultimoDisparo === '' || strpos($ultimoDisparo, '0000-00-00') === 0) return null;
+	$ts = strtotime($ultimoDisparo);
+	return ($ts === false) ? null : $ts;
+}
+
+/**
+ * Relê `ultimo_disparo` da tarefa (usado sob a trava, para não repetir o que outro tick acabou
+ * de executar).
+ *
+ * @param string $tarefaId
+ * @return int|null
+ */
+function cron_tarefa_ultimo_disparo($tarefaId){
+	$linhas = banco_select_name(
+		banco_campos_virgulas(Array('ultimo_disparo')),
+		'cron_tarefas',
+		"WHERE id='".banco_escape_field((string)$tarefaId)."'"
+	);
+	return (is_array($linhas) && isset($linhas[0])) ? cron_ultimo_disparo_timestamp($linhas[0]['ultimo_disparo'] ?? null) : null;
+}
+
+/**
+ * Nome da trava MySQL: `c2f.cron.` + 40 hex de SHA-256(banco|id) = 49 caracteres (limite 64).
+ * O banco no nome separa instalações que dividem o mesmo servidor MySQL.
+ *
+ * @param string $banco Nome do banco (DATABASE()).
+ * @param string $tarefaId
+ * @return string
+ */
+function cron_trava_nome($banco, $tarefaId){
+	return 'c2f.cron.'.substr(hash('sha256', (string)$banco.'|'.(string)$tarefaId), 0, 40);
+}
+
+/**
+ * Pasta dos arquivos de trava: `temp/cron-travas/` do gestor (fora do Git); cai para `logs/` e,
+ * em último caso, para o temp do sistema.
+ *
+ * @return string
+ */
+function cron_trava_diretorio(){
+	global $_GESTOR;
+	$candidatos = Array();
+	if(!empty($_GESTOR['ROOT_PATH'])) $candidatos[] = rtrim((string)$_GESTOR['ROOT_PATH'], '/\\').DIRECTORY_SEPARATOR.'temp'.DIRECTORY_SEPARATOR.'cron-travas';
+	if(!empty($_GESTOR['logs-path'])) $candidatos[] = rtrim((string)$_GESTOR['logs-path'], '/\\');
+	foreach($candidatos as $dir){
+		if(!is_dir($dir)) @mkdir($dir, 0775, true);
+		if(is_dir($dir) && is_writable($dir)) return $dir;
+	}
+	return sys_get_temp_dir();
+}
+
+/**
+ * Tenta adquirir a trava exclusiva da tarefa, sem esperar.
+ *
+ * MySQL/MariaDB: GET_LOCK(nome, 0); só '1' é trava adquirida — 0, NULL ou erro pulam a tarefa
+ * (o servidor libera a trava sozinho se o processo morrer). SQLite/demo/distribuído: arquivo com
+ * flock(LOCK_EX|LOCK_NB), liberado pelo sistema operacional quando o processo termina.
+ *
+ * @param string $tarefaId
+ * @param string|null $driver 'mysql', 'arquivo' ou null (detecta).
+ * @param string|null $diretorio Pasta do arquivo de trava; padrão cron_trava_diretorio().
+ * @return array|null Trava adquirida, ou null quando não foi possível (outra execução em curso).
+ */
+function cron_trava_adquirir($tarefaId, $driver = null, $diretorio = null){
+	global $_BANCO;
+
+	if($driver === null){
+		$driver = (isset($_BANCO['tipo']) && $_BANCO['tipo'] === 'mysqli' && empty($_BANCO['distribuido'])) ? 'mysql' : 'arquivo';
+	}
+
+	if($driver === 'mysql'){
+		$banco = @banco_sql("SELECT DATABASE() AS banco");
+		$banco = (is_array($banco) && isset($banco[0])) ? (string)reset($banco[0]) : '';
+		if($banco === '') return null;
+
+		$nome = cron_trava_nome($banco, $tarefaId);
+		$linhas = @banco_sql("SELECT GET_LOCK('".banco_escape_field($nome)."', 0) AS adquirida");
+		$valor = (is_array($linhas) && isset($linhas[0])) ? reset($linhas[0]) : null;
+		if((string)$valor !== '1') return null;
+
+		$trava = Array('driver' => 'mysql', 'id' => (string)$tarefaId, 'nome' => $nome, 'liberada' => false);
+		cron_trava_registrar_liberacao($trava);
+		return $trava;
+	}
+
+	$diretorio = ($diretorio === null || $diretorio === '') ? cron_trava_diretorio() : rtrim((string)$diretorio, '/\\');
+	$caminho = $diretorio.DIRECTORY_SEPARATOR.'c2f-cron-'.cron_trava_nome(isset($GLOBALS['_GESTOR']['ROOT_PATH']) ? $GLOBALS['_GESTOR']['ROOT_PATH'] : __DIR__, $tarefaId).'.lock';
+	$recurso = @fopen($caminho, 'c');
+	if(!$recurso) return null;
+	if(!flock($recurso, LOCK_EX | LOCK_NB)){
+		fclose($recurso);
+		return null;
+	}
+	@ftruncate($recurso, 0);
+	@fwrite($recurso, (string)getmypid().' '.date('c'));
+	$trava = Array('driver' => 'arquivo', 'id' => (string)$tarefaId, 'recurso' => $recurso, 'caminho' => $caminho, 'liberada' => false);
+	cron_trava_registrar_liberacao($trava);
+	return $trava;
+}
+
+/**
+ * Libera a trava. Idempotente: pode ser chamada no finally e de novo no shutdown.
+ *
+ * O arquivo de trava NÃO é apagado (DEC-136 e corrida entre unlink e flock): só destravado.
+ *
+ * @param array|null $trava
+ * @return void
+ */
+function cron_trava_liberar(&$trava){
+	if(!is_array($trava) || !empty($trava['liberada'])) return;
+	$trava['liberada'] = true;
+	$GLOBALS['_CRON_TRAVAS_ATIVAS'][$trava['driver'].':'.$trava['id']] = null;
+
+	if($trava['driver'] === 'mysql'){
+		@banco_sql("SELECT RELEASE_LOCK('".banco_escape_field((string)$trava['nome'])."') AS liberada");
+		return;
+	}
+
+	if(isset($trava['recurso']) && is_resource($trava['recurso'])){
+		@flock($trava['recurso'], LOCK_UN);
+		@fclose($trava['recurso']);
+	}
+}
+
+/**
+ * Garante a liberação mesmo em erro fatal (o finally não roda após um fatal).
+ *
+ * @param array $trava
+ * @return void
+ */
+function cron_trava_registrar_liberacao($trava){
+	if(!isset($GLOBALS['_CRON_TRAVAS_ATIVAS']) || !is_array($GLOBALS['_CRON_TRAVAS_ATIVAS'])){
+		$GLOBALS['_CRON_TRAVAS_ATIVAS'] = Array();
+		register_shutdown_function(function(){
+			foreach((array)($GLOBALS['_CRON_TRAVAS_ATIVAS'] ?? Array()) as $chave => $ativa){
+				if(is_array($ativa)) cron_trava_liberar($ativa);
+			}
+		});
+	}
+	$GLOBALS['_CRON_TRAVAS_ATIVAS'][$trava['driver'].':'.$trava['id']] = $trava;
+}
+
+/**
+ * Executa a tarefa sob a trava anti-sobreposição.
+ *
+ * `$opcoes['verificar']` (callable($tarefa): bool) roda JÁ com a trava: o tick reconfere a agenda
+ * com o `ultimo_disparo` relido, para não repetir o que outro tick acabou de executar.
+ * `$opcoes['registrar']` (bool): grava o resultado (cron_tarefa_registrar) AINDA sob a trava, para
+ * que a reconferência de um processo seguinte já enxergue o novo `ultimo_disparo`.
+ *
+ * @param array $tarefa
+ * @param array $opcoes driver/diretorio da trava (testes) e verificar.
+ * @return array|null|false Resultado (com 'inicio'), null se a trava está ocupada, false se a
+ *                          verificação sob a trava dispensou a execução.
+ */
+function cron_tarefa_executar_com_trava($tarefa, $opcoes = Array()){
+	$trava = cron_trava_adquirir($tarefa['id'], $opcoes['driver'] ?? null, $opcoes['diretorio'] ?? null);
+	if($trava === null) return null;
+
+	try {
+		if(isset($opcoes['verificar']) && is_callable($opcoes['verificar']) && !call_user_func($opcoes['verificar'], $tarefa)){
+			return false;
+		}
+		$inicio = time();
+		$resultado = cron_tarefa_executar($tarefa);
+		$resultado['inicio'] = $inicio;
+		if(!empty($opcoes['registrar'])){
+			cron_tarefa_registrar($tarefa['id'], $resultado['status'], $resultado['duracao'], $resultado['log'], $inicio);
+		}
+		return $resultado;
+	} finally {
+		cron_trava_liberar($trava);
+	}
 }
 
 ?>

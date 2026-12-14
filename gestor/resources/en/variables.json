@@ -206,6 +206,13 @@
         "modulo": "configuracao"
     },
     {
+        "id": "save-refused-incomplete-post",
+        "value": "Nothing was saved: the form reached the server incomplete (PHP field limit, max_input_vars). No variable was changed or deleted. Ask the server administrator to raise max_input_vars and try again.",
+        "type": "string",
+        "description": "BL-022: gravação recusada por POST truncado (max_input_vars)",
+        "modulo": "configuracao"
+    },
+    {
         "id": "ia-component-title",
         "value": "AI Prompt",
         "type": "string"

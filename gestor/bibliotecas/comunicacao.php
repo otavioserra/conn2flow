@@ -13,7 +13,7 @@
  *
  * @package Conn2Flow
  * @subpackage Bibliotecas
- * @version 1.2.0
+ * @version 1.3.0
  */
 
 global $_GESTOR;
@@ -341,9 +341,10 @@ function comunicacao_email_servidor($id_hosts = null, $hostPersonalizacao = fals
 			if(isset($_CONFIG['email']['server']['host'])){ $server['host'] = $_CONFIG['email']['server']['host']; }
 			if(isset($_CONFIG['email']['server']['user'])){ $server['user'] = $_CONFIG['email']['server']['user']; }
 			if(isset($_CONFIG['email']['server']['pass'])){ $server['pass'] = $_CONFIG['email']['server']['pass']; }
-			if(isset($_CONFIG['email']['server']['port'])){ $server['port'] = $_CONFIG['email']['server']['port']; }
+			if(isset($_CONFIG['email']['server']['port']) && $_CONFIG['email']['server']['port'] !== ''){ $server['port_explicita'] = (int)$_CONFIG['email']['server']['port']; }
 
-			if(isset($_CONFIG['email']['server']['secure'])){ $server['secure'] = PHPMailer::ENCRYPTION_SMTPS; }
+			// BL-020: o VALOR de EMAIL_SECURE decide o modo (antes bastava a chave existir para forçar SMTPS).
+			if(array_key_exists('secure', $_CONFIG['email']['server'])){ $server['secure_modo'] = $_CONFIG['email']['server']['secure']; }
 		}
 
 		if(isset($_CONFIG['email']['sender'])){
@@ -384,8 +385,8 @@ function comunicacao_email_servidor($id_hosts = null, $hostPersonalizacao = fals
 						case 'servidor-host': $server['host'] = $config; break;
 						case 'servidor-usuario': $server['user'] = $config; break;
 						case 'servidor-senha': $server['pass'] = $config; break;
-						case 'servidor-porta': $server['port'] = $config; break;
-						case 'servidor-certificado-seguranca': $server['secure'] = PHPMailer::ENCRYPTION_SMTPS; break;
+						case 'servidor-porta': $server['port_explicita'] = (int)$config; break;
+						case 'servidor-certificado-seguranca': $server['secure_modo'] = $config; break;
 						case 'remetente-de': $sender['from'] = $config; break;
 						case 'remetente-de-nome': $sender['fromName'] = $config; break;
 						case 'remetente-responder-para': $sender['replyTo'] = $config; break;
@@ -396,7 +397,114 @@ function comunicacao_email_servidor($id_hosts = null, $hostPersonalizacao = fals
 		}
 	}
 
+	$server = comunicacao_email_seguranca_aplicar($server);
+
 	return Array('server' => $server, 'sender' => $sender, 'htmlAssinatura' => $htmlAssinatura);
+}
+
+/**
+ * BL-020: traduz EMAIL_SECURE (e a porta, quando informada) em modo de transporte do PHPMailer.
+ *
+ * - `ssl`/`smtps`/`true`/`1`/`yes`/`on`  → SMTPS (TLS implícito), porta padrão 465.
+ * - `tls`/`starttls`                     → STARTTLS, porta padrão 587.
+ * - `none`                               → sem criptografia e sem STARTTLS oportunista, porta padrão 25 (só desenvolvimento).
+ * - `false`/`0`/`no`/`off` (legado do admin-environment) → não força: porta 465 usa SMTPS; nas demais o
+ *   PHPMailer faz STARTTLS oportunista quando o servidor anuncia. Porta padrão 587.
+ * - ausente/vazio (`null`/'')            → comportamento anterior preservado: SMTPS, porta padrão 587.
+ * - qualquer outro valor não vazio       → SMTPS (compatibilidade com o antigo "chave existe = SMTPS").
+ * - `tls` ou `none` com a porta 465 explícita → promovido a SMTPS (465 é TLS implícito; STARTTLS ou
+ *   texto aberto nela nunca conectam), com `aviso` para o log.
+ *
+ * A verificação de certificado nunca é desligada aqui.
+ *
+ * @param mixed $valor Valor bruto de EMAIL_SECURE (string, bool ou null).
+ * @param int|string|null $porta Porta explícita; null/'' usa a padrão do modo.
+ * @return array{modo:string,secure:string,autoTLS:bool,port:int,aviso:string}
+ */
+function comunicacao_email_seguranca_resolver($valor, $porta = null){
+	$porta = ($porta === null || $porta === '' || (int)$porta <= 0) ? null : (int)$porta;
+
+	if($valor === null){
+		$normalizado = '';
+	} else if(is_bool($valor)){
+		$normalizado = $valor ? 'true' : 'false';
+	} else {
+		$normalizado = strtolower(trim((string)$valor));
+	}
+
+	if($normalizado === ''){
+		$modo = 'legado';
+	} else if(in_array($normalizado, Array('tls', 'starttls'), true)){
+		$modo = 'tls';
+	} else if($normalizado === 'none'){
+		$modo = 'none';
+	} else if(in_array($normalizado, Array('false', '0', 'no', 'off', 'nao', 'não'), true)){
+		$modo = 'auto';
+	} else {
+		$modo = 'ssl';
+	}
+
+	if(($modo === 'tls' || $modo === 'none') && $porta === 465){
+		return Array('modo' => 'ssl', 'secure' => PHPMailer::ENCRYPTION_SMTPS, 'autoTLS' => true, 'port' => 465,
+			'aviso' => 'EMAIL_SECURE='.$normalizado.' com EMAIL_PORT=465: promovido a SMTPS (a porta 465 exige TLS implicito).');
+	}
+
+	switch($modo){
+		case 'tls':
+			return Array('modo' => 'tls', 'secure' => PHPMailer::ENCRYPTION_STARTTLS, 'autoTLS' => true, 'port' => $porta ?? 587, 'aviso' => '');
+		case 'none':
+			return Array('modo' => 'none', 'secure' => '', 'autoTLS' => false, 'port' => $porta ?? 25, 'aviso' => '');
+		case 'auto':
+			$p = $porta ?? 587;
+			if($p === 465) return Array('modo' => 'auto', 'secure' => PHPMailer::ENCRYPTION_SMTPS, 'autoTLS' => true, 'port' => 465, 'aviso' => '');
+			return Array('modo' => 'auto', 'secure' => '', 'autoTLS' => true, 'port' => $p, 'aviso' => '');
+		case 'legado':
+			return Array('modo' => 'legado', 'secure' => PHPMailer::ENCRYPTION_SMTPS, 'autoTLS' => true, 'port' => $porta ?? 587, 'aviso' => '');
+		default:
+			return Array('modo' => 'ssl', 'secure' => PHPMailer::ENCRYPTION_SMTPS, 'autoTLS' => true, 'port' => $porta ?? 465, 'aviso' => '');
+	}
+}
+
+/**
+ * BL-020: recalcula secure/autoTLS/port a partir de `secure_modo` e `port_explicita` do servidor.
+ * Sem `secure_modo`, mantém o comportamento anterior (SMTPS).
+ *
+ * @param array $server
+ * @return array
+ */
+function comunicacao_email_seguranca_aplicar($server){
+	$resolvido = comunicacao_email_seguranca_resolver(
+		array_key_exists('secure_modo', $server) ? $server['secure_modo'] : null,
+		$server['port_explicita'] ?? null
+	);
+	$server['secure'] = $resolvido['secure'];
+	$server['autoTLS'] = $resolvido['autoTLS'];
+	$server['port'] = $resolvido['port'];
+	$server['secure_efetivo'] = $resolvido['modo'];
+
+	if($resolvido['aviso'] !== '') comunicacao_email_seguranca_log($resolvido['aviso']);
+
+	// M2: em produção, `none` mandaria usuário e senha SMTP em texto aberto. O envio é recusado
+	// (comunicacao_email_transmitir) com erro claro no log, em vez de expor a credencial.
+	$server['recusar_envio'] = ($resolvido['modo'] === 'none' && comunicacao_email_ambiente_producao())
+		? 'EMAIL_SECURE=none recusado em producao (APP_ENV=production): a senha SMTP iria sem criptografia. Use EMAIL_SECURE=tls (587) ou ssl (465).'
+		: '';
+	return $server;
+}
+
+/** A instalação está em produção (mesma regra do redirecionamento de teste, REQ-304)? */
+function comunicacao_email_ambiente_producao(){
+	$config = comunicacao_config();
+	return in_array((string)($config['ambiente'] ?? ''), Array('production', 'prod', 'producao'), true);
+}
+
+/** Aviso de transporte SMTP no log de e-mail, uma vez por mensagem distinta na requisição. */
+function comunicacao_email_seguranca_log($mensagem){
+	global $_GESTOR;
+	if(!empty($_GESTOR['comunicacao-seguranca-avisos'][$mensagem])) return;
+	$_GESTOR['comunicacao-seguranca-avisos'][$mensagem] = true;
+	if(!function_exists('log_disco') && is_file(__DIR__.'/log.php')) require_once __DIR__.'/log.php';
+	if(function_exists('log_disco')) log_disco($mensagem, 'email');
 }
 
 /**
@@ -461,7 +569,7 @@ function comunicacao_email_servidor($id_hosts = null, $hostPersonalizacao = fals
  * @param string $params['EMAIL_HOST'] Host SMTP em modo teste (opcional).
  * @param string $params['EMAIL_USER'] Usuário SMTP em modo teste (opcional).
  * @param string $params['EMAIL_PASS'] Senha SMTP em modo teste (opcional).
- * @param bool $params['EMAIL_SECURE'] SSL em modo teste (opcional).
+ * @param string|bool $params['EMAIL_SECURE'] Modo em teste: 'ssl', 'tls', 'none' ou booleano (opcional; BL-020).
  * @param int $params['EMAIL_PORT'] Porta em modo teste (opcional).
  * @param string $params['EMAIL_FROM'] Email origem em modo teste (opcional).
  * @param string $params['EMAIL_FROM_NAME'] Nome origem em modo teste (opcional).
@@ -536,9 +644,11 @@ function comunicacao_email_preparar($params = false){
 		if(isset($servidor['hospedeiro'])){ $server['host'] = $servidor['hospedeiro']; }
 		if(isset($servidor['usuario'])){ $server['user'] = $servidor['usuario']; }
 		if(isset($servidor['senha'])){ $server['pass'] = $servidor['senha']; }
-		if(isset($servidor['porta'])){ $server['port'] = $servidor['porta']; }
+		if(isset($servidor['porta'])){ $server['port_explicita'] = $servidor['porta']; }
 
-		if(isset($servidor['seguro'])){ if($servidor['seguro']){$server['secure'] = PHPMailer::ENCRYPTION_SMTPS; }}
+		// BL-020: `seguro` aceita true/'ssl'/'tls'/'none'; falso mantém o modo configurado.
+		if(isset($servidor['seguro'])){ if($servidor['seguro']){$server['secure_modo'] = $servidor['seguro']; }}
+		$server = comunicacao_email_seguranca_aplicar($server);
 	}
 
 	if(isset($remetente)){
@@ -571,12 +681,13 @@ function comunicacao_email_preparar($params = false){
 		if(isset($EMAIL_HOST)){$server['host'] = $EMAIL_HOST;}
 		if(isset($EMAIL_USER)){$server['user'] = $EMAIL_USER;}
 		if(isset($EMAIL_PASS)){$server['pass'] = $EMAIL_PASS;}
-		if(isset($EMAIL_SECURE)){if($EMAIL_SECURE){$server['secure'] = PHPMailer::ENCRYPTION_SMTPS;}}
-		if(isset($EMAIL_PORT)){$server['port'] = $EMAIL_PORT;}
+		if(isset($EMAIL_SECURE)){$server['secure_modo'] = $EMAIL_SECURE;}
+		if(isset($EMAIL_PORT)){$server['port_explicita'] = $EMAIL_PORT;}
 		if(isset($EMAIL_FROM)){$sender['from'] = $EMAIL_FROM;}
 		if(isset($EMAIL_FROM_NAME)){$sender['fromName'] = $EMAIL_FROM_NAME;}
 		if(isset($EMAIL_REPLY_TO)){$sender['replyTo'] = $EMAIL_REPLY_TO;}
 		if(isset($EMAIL_REPLY_TO_NAME)){$sender['replyToName'] = $EMAIL_REPLY_TO_NAME;}
+		$server = comunicacao_email_seguranca_aplicar($server);
 	}
 
 	// ===== Inserir o layout HTML caso exista.
@@ -788,6 +899,14 @@ function comunicacao_email_transmitir($payload, $server){
 	$sender = (array)($payload['sender'] ?? Array());
 	$recipients = (array)($payload['recipients'] ?? Array());
 	$message = (array)($payload['message'] ?? Array());
+
+	// M2 (BL-020): transporte sem criptografia em produção nunca chega a abrir a conexão SMTP.
+	if(!empty($server['recusar_envio'])){
+		comunicacao_email_seguranca_log((string)$server['recusar_envio']);
+		return Array('ok' => false, 'erro' => (string)$server['recusar_envio'],
+			'destinatario' => comunicacao_driver_email_destinatario(Array('recipients' => $recipients)), 'destinatario_original' => null);
+	}
+
 	$subject = (string)($message['subject'] ?? '');
 	$body = (string)($message['body'] ?? '');
 
@@ -823,7 +942,8 @@ function comunicacao_email_transmitir($payload, $server){
 		$mail->SMTPAuth   	= true;                                   //Enable SMTP authentication
 		$mail->Username   	= $server['user'];                 		  //SMTP username
 		$mail->Password   	= $server['pass'];                        //SMTP password
-		$mail->SMTPSecure 	= $server['secure'];   				      //Enable TLS encryption; `PHPMailer::ENCRYPTION_SMTPS` encouraged
+		$mail->SMTPSecure 	= $server['secure'];   				      //BL-020: 'ssl' (SMTPS), 'tls' (STARTTLS) ou '' (none/auto)
+		$mail->SMTPAutoTLS	= isset($server['autoTLS']) ? (bool)$server['autoTLS'] : true; //BL-020: 'none' desliga o STARTTLS oportunista
 		$mail->Port       	= $server['port'];                     	  //TCP port to connect to, use 465 for `PHPMailer::ENCRYPTION_SMTPS` above
 		$mail->CharSet 		= PHPMailer::CHARSET_UTF8;         		  //Charset default UTF-8
 		// REQ-304: sem teto, um relay lento trava o worker ou a requisição HTTP.
