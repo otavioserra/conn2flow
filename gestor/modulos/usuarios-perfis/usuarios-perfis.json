@@ -85,12 +85,12 @@
                 {
                     "name": "Usuários Perfis - Adicionar",
                     "id": "usuarios-perfis-adicionar",
-                    "version": "1.18",
+                    "version": "1.19",
                     "checksum": {
-                        "html": "8c5f1f38dc19c03be1d95c96013f39ee",
+                        "html": "69f4b19d85a5e453db84c1e570a06424",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "8c5f1f38dc19c03be1d95c96013f39ee"
+                        "combined": "69f4b19d85a5e453db84c1e570a06424"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "usuarios-perfis/adicionar/",
@@ -139,12 +139,12 @@
                 {
                     "name": "Usuários Perfis - Editar",
                     "id": "usuarios-perfis-editar",
-                    "version": "1.18",
+                    "version": "1.19",
                     "checksum": {
-                        "html": "b6a17f292d7a829115cc26d459bd5e4f",
+                        "html": "b7f0ce18defab24235eae2bfc4e7f989",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "b6a17f292d7a829115cc26d459bd5e4f"
+                        "combined": "b7f0ce18defab24235eae2bfc4e7f989"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "usuarios-perfis/editar/",
@@ -385,12 +385,12 @@
                 {
                     "name": "User Profiles - Add",
                     "id": "usuarios-perfis-adicionar",
-                    "version": "1.18",
+                    "version": "1.19",
                     "checksum": {
-                        "html": "8c5f1f38dc19c03be1d95c96013f39ee",
+                        "html": "69f4b19d85a5e453db84c1e570a06424",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "8c5f1f38dc19c03be1d95c96013f39ee"
+                        "combined": "69f4b19d85a5e453db84c1e570a06424"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "usuarios-perfis/adicionar/",
@@ -439,12 +439,12 @@
                 {
                     "name": "User Profiles - Edit",
                     "id": "usuarios-perfis-editar",
-                    "version": "1.18",
+                    "version": "1.19",
                     "checksum": {
-                        "html": "b6a17f292d7a829115cc26d459bd5e4f",
+                        "html": "b7f0ce18defab24235eae2bfc4e7f989",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "b6a17f292d7a829115cc26d459bd5e4f"
+                        "combined": "b7f0ce18defab24235eae2bfc4e7f989"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "usuarios-perfis/editar/",

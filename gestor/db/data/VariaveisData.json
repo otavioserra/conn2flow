@@ -1495,6 +1495,186 @@
     },
     {
         "language": "pt-br",
+        "modulo": null,
+        "id": "controles-subnav",
+        "valor": "Seções do módulo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "controles-filtros",
+        "valor": "Filtros",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "controles-trilha",
+        "valor": "Trilha de navegação",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "controles-passos",
+        "valor": "Etapas",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "topbar-paleta-abrir",
+        "valor": "Buscar telas e ações (Ctrl+K)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "topbar-paleta-atalho",
+        "valor": "Ctrl K",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "topbar-paleta-atalho-mac",
+        "valor": "⌘K",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "topbar-paleta-titulo",
+        "valor": "Busca rápida",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "topbar-paleta-placeholder",
+        "valor": "Buscar telas, ações e módulos…",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "topbar-paleta-vazio",
+        "valor": "Nada encontrado.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "topbar-paleta-favoritos",
+        "valor": "Favoritos",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "topbar-paleta-acoes",
+        "valor": "Ações rápidas",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "topbar-paleta-modulos",
+        "valor": "Telas",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "topbar-paleta-distribuidos",
+        "valor": "Módulos distribuídos",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "topbar-paleta-conta",
+        "valor": "Conta",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "topbar-paleta-navegar",
+        "valor": "navegar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "topbar-paleta-ir",
+        "valor": "abrir",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "topbar-paleta-fechar",
+        "valor": "fechar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "topbar-paleta-tecla-enter",
+        "valor": "Enter",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "topbar-paleta-tecla-esc",
+        "valor": "Esc",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
         "modulo": "interface",
         "id": "list-tailwind-search",
         "valor": "Buscar",
@@ -3694,6 +3874,186 @@
         "modulo": null,
         "id": "controles-secao-atual",
         "valor": "Current section",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "controles-subnav",
+        "valor": "Module sections",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "controles-filtros",
+        "valor": "Filters",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "controles-trilha",
+        "valor": "Breadcrumb",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "controles-passos",
+        "valor": "Steps",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "topbar-paleta-abrir",
+        "valor": "Search screens and actions (Ctrl+K)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "topbar-paleta-atalho",
+        "valor": "Ctrl K",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "topbar-paleta-atalho-mac",
+        "valor": "⌘K",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "topbar-paleta-titulo",
+        "valor": "Quick search",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "topbar-paleta-placeholder",
+        "valor": "Search screens, actions and modules…",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "topbar-paleta-vazio",
+        "valor": "Nothing found.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "topbar-paleta-favoritos",
+        "valor": "Favorites",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "topbar-paleta-acoes",
+        "valor": "Quick actions",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "topbar-paleta-modulos",
+        "valor": "Screens",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "topbar-paleta-distribuidos",
+        "valor": "Distributed modules",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "topbar-paleta-conta",
+        "valor": "Account",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "topbar-paleta-navegar",
+        "valor": "navigate",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "topbar-paleta-ir",
+        "valor": "open",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "topbar-paleta-fechar",
+        "valor": "close",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "topbar-paleta-tecla-enter",
+        "valor": "Enter",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "topbar-paleta-tecla-esc",
+        "valor": "Esc",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -24959,6 +25319,15 @@
     {
         "language": "pt-br",
         "modulo": "equipe",
+        "id": "team-tabs-label",
+        "valor": "Seções da equipe",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "equipe",
         "id": "team-tab-profiles",
         "valor": "Perfis",
         "tipo": "string",
@@ -25582,6 +25951,15 @@
         "modulo": "equipe",
         "id": "team-tab-members",
         "valor": "Members",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "equipe",
+        "id": "team-tabs-label",
+        "valor": "Team sections",
         "tipo": "string",
         "grupo": null,
         "descricao": null

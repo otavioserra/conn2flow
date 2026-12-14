@@ -371,12 +371,12 @@
                     "name": "Cards do Painel Tailwind",
                     "id": "dashboard-cards-tailwind",
                     "framework_css": "tailwindcss",
-                    "version": "1.34",
+                    "version": "1.35",
                     "checksum": {
-                        "html": "0dead04c92cc633c77eef5d73e3e384f",
+                        "html": "9be4a6e495d197f11f4fc9d5cf482a1c",
                         "css": "bd7d8db6f1aab7d8f216ce78b0049733",
                         "css_precompiled": "",
-                        "combined": "1ba3c52adb7d2d6bac9253ce5d5a45aa"
+                        "combined": "2900e0b6cca256847f6a50cca521dc74"
                     }
                 }
             ],
@@ -1823,12 +1823,12 @@
                     "name": "Dashboard Cards Tailwind",
                     "id": "dashboard-cards-tailwind",
                     "framework_css": "tailwindcss",
-                    "version": "1.34",
+                    "version": "1.35",
                     "checksum": {
-                        "html": "0dead04c92cc633c77eef5d73e3e384f",
+                        "html": "9be4a6e495d197f11f4fc9d5cf482a1c",
                         "css": "bd7d8db6f1aab7d8f216ce78b0049733",
                         "css_precompiled": "",
-                        "combined": "1ba3c52adb7d2d6bac9253ce5d5a45aa"
+                        "combined": "2900e0b6cca256847f6a50cca521dc74"
                     }
                 }
             ],
@@ -2956,5 +2956,5 @@
             ]
         }
     },
-    "asset_version": "a912a1fa8bfeceed"
+    "asset_version": "b8f85af9d4eb1820"
 }

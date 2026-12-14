@@ -74,7 +74,7 @@
                     "path": "admin-plugins/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.10",
+                    "version": "1.11",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -100,10 +100,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "a6e797b377a916d1c6f86de10bcba8bf",
+                        "html": "67fd92613a1541dd02aae95a7513f6a4",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "a6e797b377a916d1c6f86de10bcba8bf"
+                        "combined": "67fd92613a1541dd02aae95a7513f6a4"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 },
@@ -114,7 +114,7 @@
                     "path": "admin-plugins/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.10",
+                    "version": "1.11",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -140,10 +140,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "fdaee4eeddd1fada1b2d30e9847cf40a",
+                        "html": "8a8d41c4bf2349fe032b443a3b7f083d",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "fdaee4eeddd1fada1b2d30e9847cf40a"
+                        "combined": "8a8d41c4bf2349fe032b443a3b7f083d"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 },
@@ -189,7 +189,7 @@
                     "path": "admin-plugins/teste/",
                     "type": "system",
                     "option": "teste",
-                    "version": "1.9",
+                    "version": "1.10",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -204,10 +204,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "abee43f6e0f12f6168e4ae83e62e2f15",
+                        "html": "94afc53af8d21a48d66584434a68429f",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "abee43f6e0f12f6168e4ae83e62e2f15"
+                        "combined": "94afc53af8d21a48d66584434a68429f"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -519,7 +519,7 @@
                     "path": "admin-plugins/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.11",
+                    "version": "1.12",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -545,10 +545,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "a6e797b377a916d1c6f86de10bcba8bf",
+                        "html": "67fd92613a1541dd02aae95a7513f6a4",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "a6e797b377a916d1c6f86de10bcba8bf"
+                        "combined": "67fd92613a1541dd02aae95a7513f6a4"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 },
@@ -559,7 +559,7 @@
                     "path": "admin-plugins/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.11",
+                    "version": "1.12",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -585,10 +585,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "fdaee4eeddd1fada1b2d30e9847cf40a",
+                        "html": "8a8d41c4bf2349fe032b443a3b7f083d",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "fdaee4eeddd1fada1b2d30e9847cf40a"
+                        "combined": "8a8d41c4bf2349fe032b443a3b7f083d"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 },
@@ -634,7 +634,7 @@
                     "path": "admin-plugins/teste/",
                     "type": "system",
                     "option": "teste",
-                    "version": "1.9",
+                    "version": "1.10",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -649,10 +649,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "a2056dd17c733155a5c6151c810b54e9",
+                        "html": "7f9bd109d8d3e6d4ef06e04d82e65f7c",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "a2056dd17c733155a5c6151c810b54e9"
+                        "combined": "7f9bd109d8d3e6d4ef06e04d82e65f7c"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -905,5 +905,5 @@
             ]
         }
     },
-    "asset_version": "dd62b873b995272f"
+    "asset_version": "0291107cb88f7869"
 }

@@ -46,14 +46,14 @@
         "id": "cookie-consent",
         "language": "pt-br",
         "status": "A",
-        "versao": 14
+        "versao": 15
     },
     {
         "nome": "Cookie Consent",
         "id": "cookie-consent",
         "language": "en",
         "status": "A",
-        "versao": 14
+        "versao": 15
     },
     {
         "nome": "Lousas do Dashboard",
@@ -102,42 +102,42 @@
         "id": "forms-search",
         "language": "pt-br",
         "status": "A",
-        "versao": 16
+        "versao": 17
     },
     {
         "nome": "Search Form",
         "id": "forms-search",
         "language": "en",
         "status": "A",
-        "versao": 16
+        "versao": 17
     },
     {
         "nome": "Galerias",
         "id": "galleries",
         "language": "pt-br",
         "status": "A",
-        "versao": 20
+        "versao": 21
     },
     {
         "nome": "Galleries",
         "id": "galleries",
         "language": "en",
         "status": "A",
-        "versao": 20
+        "versao": 21
     },
     {
         "nome": "Menus",
         "id": "menus",
         "language": "pt-br",
         "status": "A",
-        "versao": 20
+        "versao": 21
     },
     {
         "nome": "Menus",
         "id": "menus",
         "language": "en",
         "status": "A",
-        "versao": 20
+        "versao": 21
     },
     {
         "nome": "Páginas Índice",
@@ -172,27 +172,27 @@
         "id": "publisher-highlights",
         "language": "pt-br",
         "status": "A",
-        "versao": 23
+        "versao": 24
     },
     {
         "nome": "Publisher Highlights",
         "id": "publisher-highlights",
         "language": "en",
         "status": "A",
-        "versao": 23
+        "versao": 24
     },
     {
         "nome": "Publicador Índice",
         "id": "publisher-index",
         "language": "pt-br",
         "status": "A",
-        "versao": 19
+        "versao": 20
     },
     {
         "nome": "Publisher Index",
         "id": "publisher-index",
         "language": "en",
         "status": "A",
-        "versao": 20
+        "versao": 21
     }
 ]

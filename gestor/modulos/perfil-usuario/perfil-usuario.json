@@ -245,12 +245,12 @@
                 {
                     "name": "Perfil Usuário",
                     "id": "perfil-usuario",
-                    "version": "1.16",
+                    "version": "1.17",
                     "checksum": {
-                        "html": "d5bbd6ceceec123a26c8816c3143fa73",
+                        "html": "d5f370a09286210fccd1f2d2142b8e62",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "d5bbd6ceceec123a26c8816c3143fa73"
+                        "combined": "d5f370a09286210fccd1f2d2142b8e62"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "perfil-usuario/",
@@ -314,12 +314,12 @@
                 {
                     "name": "Área Restrita",
                     "id": "Area-restrita",
-                    "version": "1.10",
+                    "version": "1.11",
                     "checksum": {
-                        "html": "9a6d9cb3647df030992fc5e4dc5239a4",
+                        "html": "03ef5fe6bc0b62536cc4997ad3b67230",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "9a6d9cb3647df030992fc5e4dc5239a4"
+                        "combined": "03ef5fe6bc0b62536cc4997ad3b67230"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "restrict-area/",
@@ -1935,12 +1935,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.5",
+                    "version": "1.6",
                     "checksum": {
-                        "html": "9936df9c4332b9c857b4f9e9a269fb93",
+                        "html": "5b80b47d23c92cc0212c26aff0a36150",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "9936df9c4332b9c857b4f9e9a269fb93"
+                        "combined": "5b80b47d23c92cc0212c26aff0a36150"
                     }
                 },
                 {
@@ -1969,12 +1969,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.5",
+                    "version": "1.6",
                     "checksum": {
-                        "html": "1664f8902a6f5ce7f3e4211d337155f0",
+                        "html": "f37ecac2a56ce6c9ab343e266e43c59e",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "1664f8902a6f5ce7f3e4211d337155f0"
+                        "combined": "f37ecac2a56ce6c9ab343e266e43c59e"
                     }
                 },
                 {
@@ -2251,12 +2251,12 @@
                 {
                     "name": "User Profile",
                     "id": "perfil-usuario",
-                    "version": "1.16",
+                    "version": "1.17",
                     "checksum": {
-                        "html": "d5bbd6ceceec123a26c8816c3143fa73",
+                        "html": "d5f370a09286210fccd1f2d2142b8e62",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "d5bbd6ceceec123a26c8816c3143fa73"
+                        "combined": "d5f370a09286210fccd1f2d2142b8e62"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "perfil-usuario/",
@@ -2320,12 +2320,12 @@
                 {
                     "name": "Restricted Area",
                     "id": "Area-restrita",
-                    "version": "1.10",
+                    "version": "1.11",
                     "checksum": {
-                        "html": "9a6d9cb3647df030992fc5e4dc5239a4",
+                        "html": "03ef5fe6bc0b62536cc4997ad3b67230",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "9a6d9cb3647df030992fc5e4dc5239a4"
+                        "combined": "03ef5fe6bc0b62536cc4997ad3b67230"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "restrict-area/",
@@ -2539,12 +2539,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.5",
+                    "version": "1.6",
                     "checksum": {
-                        "html": "9936df9c4332b9c857b4f9e9a269fb93",
+                        "html": "5b80b47d23c92cc0212c26aff0a36150",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "9936df9c4332b9c857b4f9e9a269fb93"
+                        "combined": "5b80b47d23c92cc0212c26aff0a36150"
                     }
                 },
                 {
@@ -2573,12 +2573,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.5",
+                    "version": "1.6",
                     "checksum": {
-                        "html": "1664f8902a6f5ce7f3e4211d337155f0",
+                        "html": "f37ecac2a56ce6c9ab343e266e43c59e",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "1664f8902a6f5ce7f3e4211d337155f0"
+                        "combined": "f37ecac2a56ce6c9ab343e266e43c59e"
                     }
                 },
                 {

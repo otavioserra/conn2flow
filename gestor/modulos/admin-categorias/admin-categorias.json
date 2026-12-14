@@ -147,7 +147,7 @@
                     "path": "admin-categorias/adicionar-filho/",
                     "type": "system",
                     "option": "adicionar-filho",
-                    "version": "1.6",
+                    "version": "1.7",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -163,10 +163,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "b1d1ad869a918285db59e00e479ce24a",
+                        "html": "4dee3ed03328c516b84b32f27a261992",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "b1d1ad869a918285db59e00e479ce24a"
+                        "combined": "4dee3ed03328c516b84b32f27a261992"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -366,7 +366,7 @@
                     "path": "admin-categorias/adicionar-filho/",
                     "type": "system",
                     "option": "adicionar-filho",
-                    "version": "1.6",
+                    "version": "1.7",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -382,10 +382,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "b1d1ad869a918285db59e00e479ce24a",
+                        "html": "4dee3ed03328c516b84b32f27a261992",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "b1d1ad869a918285db59e00e479ce24a"
+                        "combined": "4dee3ed03328c516b84b32f27a261992"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }

@@ -288,12 +288,12 @@
                 {
                     "name": "Admin Páginas - Editar",
                     "id": "admin-paginas-editar",
-                    "version": "1.37",
+                    "version": "1.38",
                     "checksum": {
-                        "html": "87a3a4c05dd4ab1bb2cfc13c7ea43f51",
+                        "html": "3fdf1b491141d386e04a0ecd4e20f702",
                         "css": "229da3850028443c57c26cc9638f4fb9",
                         "css_precompiled": "",
-                        "combined": "87651962107785b22d57428ab2cd53cd"
+                        "combined": "c4dafbb133ea6338acefa9a20c693f92"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "admin-paginas/editar/",
@@ -1030,12 +1030,12 @@
                 {
                     "name": "Admin Pages - Edit",
                     "id": "admin-paginas-editar",
-                    "version": "1.32",
+                    "version": "1.33",
                     "checksum": {
-                        "html": "bec13cb5f539d2c35b64ae5d8e52e52b",
+                        "html": "106c38458f5f66a97a259946f3217fc6",
                         "css": "229da3850028443c57c26cc9638f4fb9",
                         "css_precompiled": "",
-                        "combined": "8bfc6e4e8079e1e4e7489732c01c8a2b"
+                        "combined": "92668ea38d2e0aafd3bdb5c978a3ddef"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "admin-paginas/editar/",
