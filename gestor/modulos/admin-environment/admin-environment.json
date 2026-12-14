@@ -17,7 +17,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.58",
+                    "version": "1.59",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -43,10 +43,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "f7a8213d8b8290a3a270c9a933c11120",
+                        "html": "6070c1b3c94ba41071198052217c6936",
                         "css": "6854c853aa50f939254168ff2df5bf2a",
                         "css_precompiled": "",
-                        "combined": "f3f899ab76dee27aac8a8896e7297c00"
+                        "combined": "e051b029be2e6ed5fc132734a29bc630"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -956,7 +956,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.60",
+                    "version": "1.61",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -982,10 +982,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "88f3fa7aa2df3f9ee9d33ac455e68b3f",
+                        "html": "72f5b52e59ba3390b114c523d856a8e9",
                         "css": "6854c853aa50f939254168ff2df5bf2a",
                         "css_precompiled": "",
-                        "combined": "18aca45b0923ee5d684ee38be2ed2275"
+                        "combined": "aa5b2d7d4e8d15c8326bebec5e901040"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -1885,5 +1885,5 @@
             ]
         }
     },
-    "asset_version": "49d557d6c9098ba1"
+    "asset_version": "ce731506349f4643"
 }

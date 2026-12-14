@@ -307,6 +307,15 @@
     },
     {
         "language": "pt-br",
+        "modulo": "configuracao",
+        "id": "save-refused-incomplete-post",
+        "valor": "Nada foi salvo: o formulário chegou incompleto ao servidor (limite de campos do PHP, max_input_vars). Nenhuma variável foi alterada ou excluída. Peça ao administrador do servidor para aumentar max_input_vars e tente novamente.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": "BL-022: gravação recusada por POST truncado (max_input_vars)"
+    },
+    {
+        "language": "pt-br",
         "modulo": null,
         "id": "ia-component-title",
         "valor": "Prompt IA",
@@ -2689,6 +2698,15 @@
         "tipo": "string",
         "grupo": null,
         "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "configuracao",
+        "id": "save-refused-incomplete-post",
+        "valor": "Nothing was saved: the form reached the server incomplete (PHP field limit, max_input_vars). No variable was changed or deleted. Ask the server administrator to raise max_input_vars and try again.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": "BL-022: gravação recusada por POST truncado (max_input_vars)"
     },
     {
         "language": "en",
@@ -13502,6 +13520,15 @@
     {
         "language": "pt-br",
         "modulo": "admin-cron",
+        "id": "msg-run-busy",
+        "valor": "Esta tarefa já está em execução em outro processo. Nada foi disparado; aguarde terminar e confira o resultado na listagem.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-cron",
         "id": "msg-toggle-success",
         "valor": "Estado da tarefa atualizado.",
         "tipo": "string",
@@ -14278,6 +14305,15 @@
         "modulo": "admin-cron",
         "id": "msg-run-detached-no-isolation",
         "valor": "Task started in the background, but without cgroup isolation on this server: a service restart may interrupt it. The scheduled run will resume it.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-cron",
+        "id": "msg-run-busy",
+        "valor": "This task is already running in another process. Nothing was started; wait for it to finish and check the result in the list.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -15582,7 +15618,7 @@
         "language": "pt-br",
         "modulo": "admin-environment",
         "id": "email-redirect-placeholder",
-        "valor": "Ex: qa@seudominio.com (vazio desliga)",
+        "valor": "Ex: qa@seudominio.com",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -15637,6 +15673,384 @@
         "modulo": "admin-environment",
         "id": "email-redirect-invalid",
         "valor": "O endereço de redirecionamento de teste não é um e-mail válido.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-noindex-title",
+        "valor": "Indexação por buscadores",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-noindex-help",
+        "valor": "Bloqueie a indexação em ambientes de teste, homologação ou túneis, sem exigir login. Com o bloqueio ativo, o \/robots.txt passa a responder \"Disallow: \/\", o \/sitemap.xml deixa de ser entregue e todas as respostas levam o cabeçalho X-Robots-Tag: noindex, nofollow. Desligado, nada muda.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-noindex-global-label",
+        "valor": "Bloquear a indexação em todos os domínios desta instalação",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-noindex-domains-label",
+        "valor": "Bloquear só nestes domínios do parque",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-noindex-park-empty",
+        "valor": "Nenhum domínio no parque. Use o campo abaixo para informar hosts.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-noindex-extra-label",
+        "valor": "Outros hosts bloqueados",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-noindex-extra-placeholder",
+        "valor": "Um por linha. Ex.: dev.meusite.com, *.trycloudflare.com",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-noindex-extra-help",
+        "valor": "Aceita curinga de subdomínio (*.dominio.com). Domínios adicionados ao parque agora aparecem na lista acima depois de salvar e recarregar a página.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-noindex-state-on",
+        "valor": "Indexação BLOQUEADA para o acesso atual (#host#).",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-noindex-state-off",
+        "valor": "Indexação liberada para o acesso atual (#host#).",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-noindex-invalid",
+        "valor": "Valor inválido para o bloqueio de indexação.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-noindex-domains-invalid",
+        "valor": "Há um host inválido na lista de bloqueio de indexação.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-logo-title",
+        "valor": "Logo do painel",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-logo-help",
+        "valor": "Escolha uma imagem do módulo Arquivos (ou informe uma URL https:\/\/) para o topo do painel e para a tela sem permissão. Os arquivos enviados ficam fora do core e sobrevivem às atualizações. Sem escolha, ou se o arquivo deixar de existir, vale o logo padrão.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-logo-effective-label",
+        "valor": "Logo em uso:",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-logo-invalid",
+        "valor": "O logo precisa ser uma imagem (png, jpg, gif, webp, svg ou avif) do módulo Arquivos ou uma URL https:\/\/.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "app-env-title",
+        "valor": "Ambiente da instalação (APP_ENV)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "app-env-help",
+        "valor": "Indica se esta instalação é produção, homologação ou desenvolvimento. Em produção o redirecionamento de e-mails de teste fica travado. Sem APP_ENV no .env, a instalação é tratada como produção.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "app-env-label",
+        "valor": "Ambiente",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "app-env-declared-label",
+        "valor": "Valor no .env:",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "app-env-undeclared",
+        "valor": "(não definido — produção)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "app-env-option-production",
+        "valor": "Produção (production)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "app-env-option-staging",
+        "valor": "Homologação (staging)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "app-env-option-development",
+        "valor": "Desenvolvimento (development)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "app-env-confirm-to-production",
+        "valor": "Marcar esta instalação como PRODUÇÃO? O redirecionamento de e-mails de teste deixa de valer e os e-mails voltam a ir para os destinatários reais.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "app-env-confirm-leave-production",
+        "valor": "Tirar esta instalação de PRODUÇÃO? Faça isso apenas em ambiente de testes ou homologação: com o redirecionamento ligado, nenhum e-mail chega aos destinatários reais.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "app-env-invalid",
+        "valor": "Ambiente inválido. Use production, staging ou development.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "app-env-confirm-required",
+        "valor": "A troca de ou para produção precisa ser confirmada.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "email-redirect-toggle",
+        "valor": "Ativar o redirecionamento de e-mails de teste",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "email-redirect-required",
+        "valor": "Informe o e-mail que recebe os testes para ativar o redirecionamento.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "email-redirect-production-warning",
+        "valor": "Esta instalação está em produção: o redirecionamento fica travado. Se este for um ambiente de testes, marque-o como homologação.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "email-redirect-staging-shortcut",
+        "valor": "Marcar como homologação (staging)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "email-redirect-staging-done",
+        "valor": "Ambiente marcado como homologação. Clique em Salvar para confirmar.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "tip-app-env-staging",
+        "valor": "Seleciona staging na aba Site; nada é gravado até Salvar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "msg-access-denied",
+        "valor": "Você não tem permissão para alterar o ambiente.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "email-secure-label",
+        "valor": "Segurança da conexão SMTP (EMAIL_SECURE)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "email-secure-help",
+        "valor": "SSL usa SMTPS (TLS implícito, porta 465). TLS usa STARTTLS (porta 587). Nenhuma desliga a criptografia: use só em desenvolvimento. Ajuste a porta ao modo escolhido.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "email-secure-option-ssl",
+        "valor": "SSL — SMTPS (porta 465)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "email-secure-option-tls",
+        "valor": "TLS — STARTTLS (porta 587)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "email-secure-option-none",
+        "valor": "Nenhuma (sem criptografia)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "email-secure-option-legacy",
+        "valor": "Valor atual mantido: #valor#",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "email-secure-invalid",
+        "valor": "Modo de segurança SMTP inválido. Use ssl, tls ou none.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -16806,7 +17220,7 @@
         "language": "en",
         "modulo": "admin-environment",
         "id": "email-redirect-placeholder",
-        "valor": "E.g. qa@yourdomain.com (empty turns it off)",
+        "valor": "E.g. qa@yourdomain.com",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -16861,6 +17275,384 @@
         "modulo": "admin-environment",
         "id": "email-redirect-invalid",
         "valor": "The test redirect address is not a valid e-mail.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-noindex-title",
+        "valor": "Search engine indexing",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-noindex-help",
+        "valor": "Block indexing on test, staging or tunnel environments without requiring sign in. While blocked, \/robots.txt answers \"Disallow: \/\", \/sitemap.xml is no longer served and every response carries the X-Robots-Tag: noindex, nofollow header. When off, nothing changes.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-noindex-global-label",
+        "valor": "Block indexing on every domain of this installation",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-noindex-domains-label",
+        "valor": "Block only on these park domains",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-noindex-park-empty",
+        "valor": "No domains in the park. Use the field below to enter hosts.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-noindex-extra-label",
+        "valor": "Other blocked hosts",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-noindex-extra-placeholder",
+        "valor": "One per line. E.g. dev.mysite.com, *.trycloudflare.com",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-noindex-extra-help",
+        "valor": "Subdomain wildcards are accepted (*.domain.com). Domains just added to the park show up in the list above after saving and reloading the page.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-noindex-state-on",
+        "valor": "Indexing BLOCKED for the current access (#host#).",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-noindex-state-off",
+        "valor": "Indexing allowed for the current access (#host#).",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-noindex-invalid",
+        "valor": "Invalid value for the indexing block.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-noindex-domains-invalid",
+        "valor": "There is an invalid host in the indexing block list.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-logo-title",
+        "valor": "Panel logo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-logo-help",
+        "valor": "Pick an image from the Files module (or enter an https:\/\/ URL) for the panel top bar and the no-permission screen. Uploaded files live outside the core and survive updates. With nothing picked, or if the file is gone, the default logo is used.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-logo-effective-label",
+        "valor": "Logo in use:",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-logo-invalid",
+        "valor": "The logo must be an image (png, jpg, gif, webp, svg or avif) from the Files module or an https:\/\/ URL.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "app-env-title",
+        "valor": "Installation environment (APP_ENV)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "app-env-help",
+        "valor": "Tells whether this installation is production, staging or development. In production the test e-mail redirect is locked. Without APP_ENV in .env, the installation is treated as production.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "app-env-label",
+        "valor": "Environment",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "app-env-declared-label",
+        "valor": "Value in .env:",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "app-env-undeclared",
+        "valor": "(not set — production)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "app-env-option-production",
+        "valor": "Production",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "app-env-option-staging",
+        "valor": "Staging",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "app-env-option-development",
+        "valor": "Development",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "app-env-confirm-to-production",
+        "valor": "Mark this installation as PRODUCTION? The test e-mail redirect stops working and e-mails go to the real recipients again.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "app-env-confirm-leave-production",
+        "valor": "Take this installation OUT of PRODUCTION? Do it only on test or staging environments: with the redirect on, no e-mail reaches the real recipients.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "app-env-invalid",
+        "valor": "Invalid environment. Use production, staging or development.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "app-env-confirm-required",
+        "valor": "Switching to or from production must be confirmed.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "email-redirect-toggle",
+        "valor": "Turn on the test e-mail redirect",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "email-redirect-required",
+        "valor": "Enter the e-mail that receives the tests to turn the redirect on.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "email-redirect-production-warning",
+        "valor": "This installation is in production: the redirect is locked. If this is a test environment, mark it as staging.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "email-redirect-staging-shortcut",
+        "valor": "Mark as staging",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "email-redirect-staging-done",
+        "valor": "Environment set to staging. Click Save to confirm.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "tip-app-env-staging",
+        "valor": "Selects staging on the Site tab; nothing is saved until Save",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "msg-access-denied",
+        "valor": "You are not allowed to change the environment.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "email-secure-label",
+        "valor": "SMTP connection security (EMAIL_SECURE)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "email-secure-help",
+        "valor": "SSL uses SMTPS (implicit TLS, port 465). TLS uses STARTTLS (port 587). None turns encryption off: use it only in development. Match the port to the chosen mode.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "email-secure-option-ssl",
+        "valor": "SSL — SMTPS (port 465)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "email-secure-option-tls",
+        "valor": "TLS — STARTTLS (port 587)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "email-secure-option-none",
+        "valor": "None (no encryption)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "email-secure-option-legacy",
+        "valor": "Current value kept: #valor#",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "email-secure-invalid",
+        "valor": "Invalid SMTP security mode. Use ssl, tls or none.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
