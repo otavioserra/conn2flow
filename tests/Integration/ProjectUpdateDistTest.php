@@ -45,7 +45,14 @@ final class ProjectUpdateDistTest extends TestCase
             self::assertDirectoryDoesNotExist($dist);
             $url = 'http://' . $endereco . '/_api/project/update';
             $zip = $raiz . '/projeto.zip';
-            $primeira = $this->enviarProjeto($url, $zip, ['assets/projeto.js' => 'primeira']);
+            // REQ-353 C-AUTH-003: token válido sem perfil privilegiado, ou do canal distribuído, não publica código.
+            foreach (['fixture-comum', 'fixture-distribuido'] as $token) {
+                [$codigo, $corpo] = $this->postarProjeto($url, $zip, ['assets/projeto.js' => 'intruso'], $token);
+                self::assertSame(403, $codigo, $token . ': ' . $corpo);
+                self::assertSame('error', json_decode($corpo, true, 512, JSON_THROW_ON_ERROR)['status']);
+                self::assertDirectoryDoesNotExist($dist);
+            }
+            $primeira =$this->enviarProjeto($url, $zip, ['assets/projeto.js' => 'primeira']);
             self::assertTrue($primeira['criado']);
             self::assertSame(2, $primeira['publicados']);
             self::assertSame(0, $primeira['falhas']);
@@ -90,7 +97,8 @@ final class ProjectUpdateDistTest extends TestCase
         }
     }
 
-    private function enviarProjeto(string $url, string $caminho, array $arquivos): array
+    /** @return array{0: int, 1: string} código HTTP e corpo */
+    private function postarProjeto(string $url, string $caminho, array $arquivos, string $token): array
     {
         $zip = new ZipArchive();
         self::assertTrue($zip->open($caminho, ZipArchive::CREATE | ZipArchive::OVERWRITE));
@@ -99,14 +107,20 @@ final class ProjectUpdateDistTest extends TestCase
 
         $http = curl_init($url);
         curl_setopt_array($http, [
-            CURLOPT_HTTPHEADER => ['Authorization: Bearer fixture-deploy', 'X-Project-ID: fixture'],
+            CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $token, 'X-Project-ID: fixture'],
             CURLOPT_POSTFIELDS => ['project_zip' => new CURLFile($caminho), 'no_health' => '1'],
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT => 10,
             CURLOPT_PROXY => '',
         ]);
         $corpo = curl_exec($http);
-        self::assertSame(200, curl_getinfo($http, CURLINFO_RESPONSE_CODE), (string)$corpo . curl_error($http));
+        return [curl_getinfo($http, CURLINFO_RESPONSE_CODE), (string)$corpo . curl_error($http)];
+    }
+
+    private function enviarProjeto(string $url, string $caminho, array $arquivos): array
+    {
+        [$codigo, $corpo] = $this->postarProjeto($url, $caminho, $arquivos, 'fixture-deploy');
+        self::assertSame(200, $codigo, $corpo);
         $resposta = json_decode($corpo, true, 512, JSON_THROW_ON_ERROR);
         self::assertSame('success', $resposta['status']);
         return $resposta['data']['installation']['dist'];

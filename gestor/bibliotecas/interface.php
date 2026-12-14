@@ -3455,6 +3455,10 @@ function interface_botao_tailwind_icone($icone){
 		'wallet' => 'wallet',
 		'credit card' => 'credit-card',
 		'money bill alternate' => 'banknote',
+		// UI 3.0: nomes Lucide declarados diretamente por controles.php e admin-topbar.php.
+		'bot' => 'bot',
+		'log-out' => 'log-out',
+		'user-round' => 'user-round',
 	);
 
 	$icone = strtolower(trim((string)$icone));
