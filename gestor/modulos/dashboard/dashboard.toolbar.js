@@ -1616,11 +1616,18 @@
 	// modo de edição (flag `gestor.siteToolbarBackupRestaurado`). Ao salvar, já é o valor do backup.
 	function restoreBackup(id, type) {
 		if (!id) { return; }
-		var url = dashboardAjaxUrl() + '?ajax=1&ajaxOpcao=site-toolbar-backup-restore' +
-			'&id=' + encodeURIComponent(id) +
+		// REQ-353 (C-CSRF-002): a restauração grava estado na sessão, então vai por POST; o token
+		// CSRF é anexado pelo interceptor de `fetch` do `global.js`, como no salvamento.
+		var url = dashboardAjaxUrl() + '?ajax=1&ajaxOpcao=site-toolbar-backup-restore';
+		var corpo = 'id=' + encodeURIComponent(id) +
 			'&type=' + encodeURIComponent(type || 'page') +
 			'&page_id=' + encodeURIComponent(backupPageId || '');
-		ajaxJson(url, function (json) {
+		fetch(url, {
+			method: 'POST',
+			credentials: 'same-origin',
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+			body: corpo
+		}).then(function (r) { return r.json(); }).catch(function () { return null; }).then(function (json) {
 			if (!json || json.status !== 'Ok') {
 				window.alert((json && json.message) ? json.message : t('Falha ao restaurar o backup.', 'Failed to restore the backup.'));
 				return;

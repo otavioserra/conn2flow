@@ -24,6 +24,32 @@ function forms_submissions_get_status_label($statusId){
 	return ucfirst($statusId);
 }
 
+/**
+ * REQ-353 (C-XSS-001): escapa para HTML (texto e atributo) um valor gravado por visitante anônimo
+ * e desarma o marcador de variável `@[[`, que o pipeline de página ainda resolveria depois.
+ *
+ * @param mixed $valor Valor bruto do banco.
+ * @return string Valor seguro para texto ou atributo entre aspas.
+ */
+function forms_submissions_html($valor){
+	return str_replace('@[[', '&#64;[[', htmlspecialchars((string)$valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+}
+
+/**
+ * REQ-353 (C-CSRF-002): as ações AJAX deste módulo gravam (status e resposta por e-mail) e só
+ * valem em POST, que é o método usado pelo `forms-submissions.js` (com o token via `global.js`).
+ * Função PURA.
+ *
+ * @param string $opcao Valor de `ajax-opcao`.
+ * @param string $metodo Método HTTP.
+ * @return bool true quando a requisição deve ser recusada.
+ */
+function forms_submissions_ajax_metodo_recusar($opcao, $metodo){
+	if(!in_array((string)$opcao, Array('update-status', 'reply'), true)) return false;
+
+	return strtoupper((string)$metodo) !== 'POST';
+}
+
 // ===== Funções Principais
 
 function forms_submissions_visualizar(){
@@ -127,10 +153,11 @@ function forms_submissions_visualizar(){
 		
 		// ===== Substituir variáveis básicas no template
 		
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#name#',$name);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#id#',$id);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#form_id#',$form_id);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#id_numerico#',$id_numerico);
+		// REQ-353 C-XSS-001: nome, e-mail e identificadores vêm do envio do visitante ou da URL.
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#name#',forms_submissions_html($name));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#id#',forms_submissions_html($id));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#form_id#',forms_submissions_html($form_id));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#id_numerico#',forms_submissions_html($id_numerico));
 		// Apresentar fields_values de forma indentada (pretty-print JSON quando possível)
 		$fields_values_pretty = $fields_values_raw;
 		if(!empty($fields_values_raw)){
@@ -147,7 +174,7 @@ function forms_submissions_visualizar(){
 		// O JSON vem do visitante e vai para dentro de um <textarea>: escapa o HTML e desarma marcador de variável.
 		$fields_values_pretty = str_replace('@[[', '&#64;[[', htmlspecialchars((string)$fields_values_pretty, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
 		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#fields_values#',$fields_values_pretty);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#reply_email#',$replyEmail);
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#reply_email#',forms_submissions_html($replyEmail));
 		
 		// ===== Gerar badge de email status
 		
@@ -209,12 +236,13 @@ function forms_submissions_visualizar(){
 			}
 			
 			// Formatar valor por tipo
+			// REQ-353: o escape também desarma `@[[`, para o visitante não injetar variável do sistema.
 			if($fieldType === 'textarea'){
-				$fieldValue = nl2br(htmlspecialchars($fieldValue, ENT_COMPAT, 'UTF-8'));
+				$fieldValue = nl2br(forms_submissions_html($fieldValue));
 			} elseif($fieldType === 'email' && filter_var($fieldValue, FILTER_VALIDATE_EMAIL)){
-				$fieldValue = '<a href="mailto:' . htmlspecialchars($fieldValue, ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($fieldValue, ENT_QUOTES, 'UTF-8') . '</a>';
+				$fieldValue = '<a href="mailto:' . forms_submissions_html($fieldValue) . '">' . forms_submissions_html($fieldValue) . '</a>';
 			} else {
-				$fieldValue = htmlspecialchars($fieldValue, ENT_COMPAT, 'UTF-8');
+				$fieldValue = forms_submissions_html($fieldValue);
 			}
 			
 			$cel_aux = modelo_var_troca($cel_aux, Array(
@@ -234,7 +262,7 @@ function forms_submissions_visualizar(){
 			
 			foreach($responses as $resp){
 				$cel_aux = $cel[$cel_nome];
-				$respMessage = nl2br(htmlspecialchars($resp['message'] ?? '', ENT_COMPAT, 'UTF-8'));
+				$respMessage = nl2br(forms_submissions_html($resp['message'] ?? ''));
 				$respDate = isset($resp['date']) ? interface_formatar_dado(Array('dado' => $resp['date'], 'formato' => 'dataHora')) : '';
 				$respStatusLabel = '';
 				if(isset($resp['status'])){
@@ -602,7 +630,19 @@ function forms_submissions_start(){
 	
 	if($_GESTOR['ajax']){
 		interface_ajax_iniciar();
-		
+
+		// REQ-353 C-CSRF-002: ponto único de checagem de método das ações que gravam.
+		if(forms_submissions_ajax_metodo_recusar($_GESTOR['ajax-opcao'] ?? '', $_SERVER['REQUEST_METHOD'] ?? 'GET')){
+			http_response_code(405);
+			header('Allow: POST');
+			$_GESTOR['ajax-json'] = Array(
+				'status' => 'error',
+				'message' => str_replace('#metodos#', 'POST', (string)gestor_variaveis(Array('id' => 'api-crud-metodo-nao-permitido'))),
+			);
+			interface_ajax_finalizar();
+			return;
+		}
+
 		switch($_GESTOR['ajax-opcao']){
 			case 'update-status': forms_submissions_ajax_update_status(); break;
 			case 'reply': forms_submissions_ajax_reply(); break;

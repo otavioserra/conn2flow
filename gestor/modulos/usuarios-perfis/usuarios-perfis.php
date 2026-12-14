@@ -1144,7 +1144,9 @@ function usuarios_perfis_editar(){
 		$id_numerico = (isset($retorno_bd[$modulo['tabela']['id_numerico']]) ? $retorno_bd[$modulo['tabela']['id_numerico']] : '');
 		$padrao = (isset($retorno_bd['padrao']) ? true : false);
 		
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',$nome);
+		// REQ-353 C-MODBC-001: perfis de equipe (REQ-298) têm o nome escolhido pelo titular da conta,
+		// não pelo administrador; o valor entra em `value="…"`.
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',str_replace('@[[', '&#64;[[', htmlspecialchars((string)$nome, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')));
 		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#padrao-checked#',($padrao ? 'checked' : ''));
 		
 		// ===== Popular os metaDados

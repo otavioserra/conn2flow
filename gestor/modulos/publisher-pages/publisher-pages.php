@@ -2871,14 +2871,41 @@ function publisher_pages_sitemap_atualizar(){
 	publisher_pages_sitemap_sincronizar(false);
 }
 
+/**
+ * REQ-353 (C-CSRF-002): as duas ações AJAX gravam (preferência do editor e troca de publicador com
+ * redirecionamento 301). `mover-publicador` é enviada por POST pelo `publisher-pages.js`;
+ * `editor-html-switch` não tem chamador no front atual. Função PURA.
+ *
+ * @param string $opcao Valor de `ajax-opcao`.
+ * @param string $metodo Método HTTP.
+ * @return bool true quando a requisição deve ser recusada.
+ */
+function publisher_pages_ajax_metodo_recusar($opcao, $metodo){
+	if(!in_array((string)$opcao, Array('editor-html-switch', 'mover-publicador'), true)) return false;
+
+	return strtoupper((string)$metodo) !== 'POST';
+}
+
 function publisher_pages_start(){
 	global $_GESTOR;
-	
+
 	gestor_incluir_bibliotecas();
-	
+
 	if($_GESTOR['ajax']){
 		interface_ajax_iniciar();
-		
+
+		// REQ-353 C-CSRF-002: ponto único de checagem de método das ações que gravam.
+		if(publisher_pages_ajax_metodo_recusar($_GESTOR['ajax-opcao'] ?? '', $_SERVER['REQUEST_METHOD'] ?? 'GET')){
+			http_response_code(405);
+			header('Allow: POST');
+			$_GESTOR['ajax-json'] = Array(
+				'status' => 'error',
+				'message' => str_replace('#metodos#', 'POST', (string)gestor_variaveis(Array('id' => 'api-crud-metodo-nao-permitido'))),
+			);
+			interface_ajax_finalizar();
+			return;
+		}
+
 		switch($_GESTOR['ajax-opcao']){
 			case 'editor-html-switch': publisher_pages_ajax_editor_html_switch(); break;
 			case 'mover-publicador': publisher_pages_ajax_mover_publicador(); break;

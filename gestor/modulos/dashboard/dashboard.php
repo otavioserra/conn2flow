@@ -3779,13 +3779,65 @@ function dashboard_ajax_widget_render(){
 	);
 }
 
+/**
+ * REQ-353 (C-CSRF-002): ações AJAX do dashboard que gravam estado (preferências, lousas, layouts por
+ * perfil, salvamento/restauração do Live Editor, prompts e geração por IA, metadados da página,
+ * importação de pacote demo). Todas são enviadas por POST pelo `dashboard.js`,
+ * `dashboard.toolbar.js`, `dashboard.demo-package.js` e `html-editor.js`; o token CSRF vai pelo
+ * interceptor do `global.js`. As de leitura continuam aceitando GET.
+ */
+const DASHBOARD_AJAX_OPCOES_SO_POST = Array(
+	'demo-package-preview',
+	'demo-package-import',
+	'salvar-preferencias',
+	'widgets-layout-publicar',
+	'widgets-layout-remover',
+	'lousa-salvar',
+	'lousa-duplicar',
+	'lousa-excluir',
+	'lousa-restaurar',
+	'lousa-de-modelo',
+	'site-toolbar-backup-restore',
+	'site-toolbar-save',
+	'site-toolbar-ia-request',
+	'site-toolbar-ia-prompt-new',
+	'site-toolbar-ia-prompt-edit',
+	'site-toolbar-ia-prompt-del',
+	'site-toolbar-page-config-save',
+);
+
+/**
+ * REQ-353 (C-CSRF-002): decide se a ação AJAX deve ser recusada pelo método. Função PURA.
+ *
+ * @param string $opcao Valor de `ajax-opcao`.
+ * @param string $metodo Método HTTP.
+ * @return bool true quando a requisição deve ser recusada.
+ */
+function dashboard_ajax_metodo_recusar($opcao, $metodo){
+	if(!in_array((string)$opcao, DASHBOARD_AJAX_OPCOES_SO_POST, true)) return false;
+
+	return strtoupper((string)$metodo) !== 'POST';
+}
+
 function dashboard_start(){
 	global $_GESTOR;
-	
+
 	gestor_incluir_bibliotecas();
-	
+
 	if($_GESTOR['ajax']){
 		interface_ajax_iniciar();
+
+		// REQ-353 C-CSRF-002: ponto único de checagem de método das ações que gravam.
+		if(dashboard_ajax_metodo_recusar($_GESTOR['ajax-opcao'] ?? '', $_SERVER['REQUEST_METHOD'] ?? 'GET')){
+			http_response_code(405);
+			header('Allow: POST');
+			$_GESTOR['ajax-json'] = Array(
+				'status' => 'error',
+				'message' => str_replace('#metodos#', 'POST', (string)gestor_variaveis(Array('id' => 'api-crud-metodo-nao-permitido'))),
+			);
+			interface_ajax_finalizar();
+			return;
+		}
 
 		// Defensivo: garante que o corpo do POST esteja em `$_REQUEST`
 		if(!empty($_POST)){

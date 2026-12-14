@@ -80,9 +80,10 @@ $(document).ready(function(){
 				firstName = names[0];
 			}
 			
-			$('.first-name').html(firstName);
-			$('.middle-name').html(middleName);
-			$('.last-name').html(lastName);
+			// REQ-353: o nome digitado é texto, nunca marcação.
+			$('.first-name').text(firstName);
+			$('.middle-name').text(middleName);
+			$('.last-name').text(lastName);
 		});
 		
 	}

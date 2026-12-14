@@ -5,6 +5,17 @@ global $_GESTOR;
 $_GESTOR['modulo-id']							=	'usuarios';
 $_GESTOR['modulo#'.$_GESTOR['modulo-id']] = json_decode(file_get_contents(__DIR__ . '/usuarios.json'), true);
 
+/**
+ * REQ-353 (C-XSS-002): escapa para HTML (texto e atributo `value="…"`) um dado de usuário que o
+ * próprio usuário, ou o cadastro público, grava; desarma também o marcador de variável `@[[`.
+ *
+ * @param mixed $valor Valor bruto.
+ * @return string
+ */
+function usuarios_html($valor){
+	return str_replace('@[[', '&#64;[[', htmlspecialchars((string)$valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+}
+
 function usuarios_adicionar(){
 	global $_GESTOR;
 	// req-224: página Tailwind com bundle; sem o flag, os sidecars invertem as responsivas.
@@ -72,7 +83,7 @@ function usuarios_adicionar(){
 		if($exiteUsuario){
 			$alerta = gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'alert-there-is-a-field'));
 			$alerta = modelo_var_troca_tudo($alerta,"#label#",gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'form-user-label')));
-			$alerta = modelo_var_troca($alerta,"#value#",banco_escape_field($_REQUEST['usuario']));
+			$alerta = modelo_var_troca($alerta,"#value#",usuarios_html($_REQUEST['usuario'] ?? ''));
 			
 			interface_alerta(Array(
 				'redirect' => true,
@@ -90,7 +101,7 @@ function usuarios_adicionar(){
 		if($exiteEmail){
 			$alerta = gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'alert-there-is-a-field'));
 			$alerta = modelo_var_troca_tudo($alerta,"#label#",gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'form-email-label')));
-			$alerta = modelo_var_troca($alerta,"#value#",banco_escape_field($_REQUEST['email']));
+			$alerta = modelo_var_troca($alerta,"#value#",usuarios_html($_REQUEST['email'] ?? ''));
 			
 			interface_alerta(Array(
 				'redirect' => true,
@@ -364,7 +375,7 @@ function usuarios_editar(){
 		if($exiteUsuario){
 			$alerta = gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'alert-there-is-a-field'));
 			$alerta = modelo_var_troca_tudo($alerta,"#label#",gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'form-user-label')));
-			$alerta = modelo_var_troca($alerta,"#value#",banco_escape_field($_REQUEST['usuario']));
+			$alerta = modelo_var_troca($alerta,"#value#",usuarios_html($_REQUEST['usuario'] ?? ''));
 			
 			interface_alerta(Array(
 				'redirect' => true,
@@ -382,7 +393,7 @@ function usuarios_editar(){
 		if($exiteEmail){
 			$alerta = gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'alert-there-is-a-field'));
 			$alerta = modelo_var_troca_tudo($alerta,"#label#",gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'form-email-label')));
-			$alerta = modelo_var_troca($alerta,"#value#",banco_escape_field($_REQUEST['email']));
+			$alerta = modelo_var_troca($alerta,"#value#",usuarios_html($_REQUEST['email'] ?? ''));
 			
 			interface_alerta(Array(
 				'redirect' => true,
@@ -680,13 +691,14 @@ function usuarios_editar(){
 		$ultimo_nome = (isset($retorno_bd['ultimo_nome']) ? $retorno_bd['ultimo_nome'] : '');
 		$nome_do_meio = (isset($retorno_bd['nome_do_meio']) ? $retorno_bd['nome_do_meio'] : '');
 		
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',$nome);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome_conta#',$nome_conta);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#email#',$email);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#usuario#',$usuario);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#primeiro_nome#',$primeiro_nome);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#ultimo_nome#',$ultimo_nome);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome_do_meio#',$nome_do_meio);
+		// REQ-353 C-XSS-002: valores gravados pelo próprio usuário entram em `value="…"`.
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',usuarios_html($nome));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome_conta#',usuarios_html($nome_conta));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#email#',usuarios_html($email));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#usuario#',usuarios_html($usuario));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#primeiro_nome#',usuarios_html($primeiro_nome));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#ultimo_nome#',usuarios_html($ultimo_nome));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome_do_meio#',usuarios_html($nome_do_meio));
 		
 		// ===== Mudar ou não a senha
 		
@@ -721,8 +733,8 @@ function usuarios_editar(){
 						"WHERE id_usuarios='".$hosts['id_usuarios']."'"
 				));
 				
-				$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#idPai#',$usuarios['id']);
-				$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nomePai#',$usuarios['nome']);
+				$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#idPai#',usuarios_html($usuarios['id']));
+				$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nomePai#',usuarios_html($usuarios['nome']));
 				
 				$hostsFound = true;
 			}

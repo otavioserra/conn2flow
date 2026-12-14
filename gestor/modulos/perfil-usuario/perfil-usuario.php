@@ -6,6 +6,30 @@ $_GESTOR['modulo-id']							=	'perfil-usuario';
 $_GESTOR['modulo#'.$_GESTOR['modulo-id']] = json_decode(file_get_contents(__DIR__ . '/perfil-usuario.json'), true);
 
 /**
+ * REQ-353 (C-MODBC-002): escapa para HTML um valor digitado pelo visitante ou gravado pelo usuário
+ * antes de entrar em alerta (renderizado com `innerHTML`), texto ou atributo `value="…"`. Desarma
+ * também o marcador de variável `@[[`, que o pipeline de página ainda resolveria.
+ *
+ * @param mixed $valor Valor bruto.
+ * @return string
+ */
+function perfil_usuario_html($valor){
+	return str_replace('@[[', '&#64;[[', htmlspecialchars(is_scalar($valor) ? (string)$valor : '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+}
+
+/**
+ * REQ-353 (C-CSRF-002): todas as ações AJAX do perfil gravam (2FA, login social, sessões, tokens de
+ * API, exclusão de conta) e o `perfil-usuario.js` as envia só por POST, com o token via `global.js`.
+ * Função PURA: qualquer `ajax-opcao` em método diferente de POST é recusada.
+ *
+ * @param string $metodo Método HTTP.
+ * @return bool true quando a requisição deve ser recusada.
+ */
+function perfil_usuario_ajax_metodo_recusar($metodo){
+	return strtoupper((string)$metodo) !== 'POST';
+}
+
+/**
  * Avalia o CAPTCHA das telas de autenticação e informa quando o Google v2 deve assumir o fluxo.
  * O callable existe para que os testes cubram a máquina de estados sem acessar serviços externos.
  */
@@ -509,7 +533,7 @@ function perfil_usuario_editar(){
 				if($exiteUsuario){
 					$alerta = gestor_variaveis(Array('modulo' => 'usuarios','id' => 'alert-there-is-a-field'));
 					$alerta = modelo_var_troca_tudo($alerta,"#label#",gestor_variaveis(Array('modulo' => 'usuarios','id' => 'form-user-label')));
-					$alerta = modelo_var_troca($alerta,"#value#",banco_escape_field($_REQUEST['usuario']));
+					$alerta = modelo_var_troca($alerta,"#value#",perfil_usuario_html($_REQUEST['usuario'] ?? ''));
 					
 					interface_alerta(Array(
 						'redirect' => true,
@@ -528,7 +552,7 @@ function perfil_usuario_editar(){
 				if($exiteEmail){
 					$alerta = gestor_variaveis(Array('modulo' => 'usuarios','id' => 'alert-there-is-a-field'));
 					$alerta = modelo_var_troca_tudo($alerta,"#label#",gestor_variaveis(Array('modulo' => 'usuarios','id' => 'form-email-label')));
-					$alerta = modelo_var_troca($alerta,"#value#",banco_escape_field($_REQUEST['email']));
+					$alerta = modelo_var_troca($alerta,"#value#",perfil_usuario_html($_REQUEST['email'] ?? ''));
 					
 					interface_alerta(Array(
 						'redirect' => true,
@@ -744,13 +768,14 @@ function perfil_usuario_editar(){
 			),
 		)));
 		
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome_conta#',$nome_conta);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',$nome);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#email#',$email);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#usuario#',$usuario);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#primeiro_nome#',$primeiro_nome);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#ultimo_nome#',$ultimo_nome);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome_do_meio#',$nome_do_meio);
+		// REQ-353 C-MODBC-002: dados gravados pelo próprio usuário entram em `value="…"`.
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome_conta#',perfil_usuario_html($nome_conta));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',perfil_usuario_html($nome));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#email#',perfil_usuario_html($email));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#usuario#',perfil_usuario_html($usuario));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#primeiro_nome#',perfil_usuario_html($primeiro_nome));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#ultimo_nome#',perfil_usuario_html($ultimo_nome));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome_do_meio#',perfil_usuario_html($nome_do_meio));
 		
 		// ===== Mudar ou não a senha
 		
@@ -1811,6 +1836,7 @@ function perfil_usuario_oauth_limpar_sessao(){
 	gestor_sessao_variavel_del('pending_oauth_url_redirect');
 	gestor_sessao_variavel_del('pending_oauth_grant_type');
 	gestor_sessao_variavel_del('pending_oauth_scope');
+	gestor_sessao_variavel_del('pending_oauth_tentativas');
 }
 
 function perfil_usuario_oauth_gerar_tokens($id_usuarios, $grant_type, $scope, $url_redirect){
@@ -2267,6 +2293,14 @@ function perfil_usuario_oauth_authenticate_2fa(){
 		}
 
 		interface_alerta(Array('redirect' => true, 'msg' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'security-2fa-code-invalid'))));
+
+		// REQ-353 C-AUTH-005: esgotadas as tentativas, o desafio termina e a autenticação recomeça.
+		if(perfil_usuario_2fa_falha_registrar('pending_oauth_tentativas', $id_usuarios)){
+			perfil_usuario_oauth_limpar_sessao();
+			gestor_redirecionar('oauth-authenticate/');
+			return;
+		}
+
 		gestor_redirecionar('oauth-authenticate-2fa/');
 		return;
 	}
@@ -2663,6 +2697,59 @@ function perfil_usuario_2fa_limpar_sessao(){
 	gestor_sessao_variavel_del('pending_2fa_mode');
 	gestor_sessao_variavel_del('pending_2fa_type');
 	gestor_sessao_variavel_del('pending_2fa_origin');
+	gestor_sessao_variavel_del('pending_2fa_tentativas');
+}
+
+/**
+ * REQ-353 (C-AUTH-005, zona AMARELA): máximo de códigos errados por desafio de segundo fator.
+ *
+ * Lido de `.env` `AUTH_2FA_MAX_ATTEMPTS` (padrão 5). Valor `0` desliga o limite e devolve o
+ * comportamento anterior.
+ *
+ * @return int
+ */
+function perfil_usuario_2fa_tentativas_max(){
+	$valor = $_ENV['AUTH_2FA_MAX_ATTEMPTS'] ?? '5';
+
+	return is_numeric($valor) ? max(0, (int)$valor) : 5;
+}
+
+/**
+ * REQ-353 (C-AUTH-005): conta uma tentativa errada. Função PURA.
+ *
+ * @param mixed $tentativas Tentativas erradas já registradas no desafio (sessão).
+ * @param int $max Limite; 0 desliga.
+ * @return array ['tentativas' => int, 'esgotado' => bool]
+ */
+function perfil_usuario_2fa_tentativa_registrar($tentativas, $max){
+	$total = max(0, (int)$tentativas) + 1;
+
+	return Array('tentativas' => $total, 'esgotado' => ((int)$max > 0 && $total >= (int)$max));
+}
+
+/**
+ * REQ-353 (C-AUTH-005): registra um código errado no desafio pendente. No limite, descarta o código
+ * por e-mail ainda válido e devolve true: o chamador encerra o desafio e manda refazer o login.
+ * O contador fica na sessão do servidor (só zera ao concluir ou ao encerrar o desafio), então
+ * reiniciar exige repetir o primeiro fator; o usuário legítimo nunca fica bloqueado: só refaz o login.
+ *
+ * @param string $chaveSessao Variável de sessão do contador.
+ * @param int $id_usuarios Usuário do desafio.
+ * @return bool true quando as tentativas se esgotaram.
+ */
+function perfil_usuario_2fa_falha_registrar($chaveSessao, $id_usuarios){
+	$registro = perfil_usuario_2fa_tentativa_registrar(gestor_sessao_variavel($chaveSessao), perfil_usuario_2fa_tentativas_max());
+
+	if(!$registro['esgotado']){
+		gestor_sessao_variavel($chaveSessao, $registro['tentativas']);
+		return false;
+	}
+
+	gestor_sessao_variavel_del($chaveSessao);
+	banco_update_campo('two_factor_email_code', '');
+	banco_update_executar('usuarios', "WHERE id_usuarios='".(int)$id_usuarios."'");
+
+	return true;
 }
 
 /**
@@ -3018,6 +3105,14 @@ function perfil_usuario_signin_2fa(){
 		}
 
 		interface_alerta(Array('redirect' => true, 'msg' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'security-2fa-code-invalid'))));
+
+		// REQ-353 C-AUTH-005: esgotadas as tentativas, o desafio termina e o login recomeça.
+		if(perfil_usuario_2fa_falha_registrar('pending_2fa_tentativas', $id_usuarios)){
+			perfil_usuario_2fa_limpar_sessao();
+			gestor_redirecionar('signin/');
+			return;
+		}
+
 		gestor_redirecionar('signin-2fa/');
 		return;
 	}
@@ -3162,7 +3257,7 @@ function perfil_usuario_signup(){
 			if($exiteEmail){
 				$alerta = gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'alert-there-is-a-field'));
 				$alerta = modelo_var_troca_tudo($alerta,"#label#",gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'form-email-label')));
-				$alerta = modelo_var_troca($alerta,"#value#",banco_escape_field($_REQUEST['email']));
+				$alerta = modelo_var_troca($alerta,"#value#",perfil_usuario_html($_REQUEST['email'] ?? ''));
 				
 				interface_alerta(Array(
 					'redirect' => true,
@@ -3683,7 +3778,7 @@ function perfil_usuario_forgot_password(){
 					'msg' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'alert-email-not-sent'))
 				));
 			} else {
-				$msg = modelo_var_troca(gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'alert-user-email-invalid')),"#email#",$email);
+				$msg = modelo_var_troca(gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'alert-user-email-invalid')),"#email#",perfil_usuario_html(stripslashes((string)$email)));
 				
 				interface_alerta(Array(
 					'redirect' => true,
@@ -3775,7 +3870,7 @@ function perfil_usuario_forgot_password_confirmation(){
 		
 		$message = gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'forgot-password-confirmation-message-content'));
 		
-		$message = modelo_var_troca_tudo($message,"#email#",$email);
+		$message = modelo_var_troca_tudo($message,"#email#",perfil_usuario_html($email));
 		
 		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],"#message#",$message);
 	} else {
@@ -4653,7 +4748,19 @@ function perfil_usuario_start(){
 	
 	if($_GESTOR['ajax']){
 		interface_ajax_iniciar();
-		
+
+		// REQ-353 C-CSRF-002: ponto único de checagem de método.
+		if(perfil_usuario_ajax_metodo_recusar($_SERVER['REQUEST_METHOD'] ?? 'GET')){
+			http_response_code(405);
+			header('Allow: POST');
+			$_GESTOR['ajax-json'] = Array(
+				'status' => 'error',
+				'message' => str_replace('#metodos#', 'POST', (string)gestor_variaveis(Array('id' => 'api-crud-metodo-nao-permitido'))),
+			);
+			interface_ajax_finalizar();
+			return;
+		}
+
 		switch($_GESTOR['ajax-opcao']){
 			//case 'opcao': perfil_usuario_ajax_opcao(); break;
 			case 'seguranca-2fa-email-enviar': perfil_usuario_ajax_seguranca_2fa_email_enviar(); break;
