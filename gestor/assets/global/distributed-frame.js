@@ -30,6 +30,15 @@
         document.addEventListener('pointerdown', function () {
             window.parent.postMessage({ type: 'c2f:distributed:pointerdown' }, parentUrl.origin);
         }, { capture: true, passive: true });
+        // REQ-352: Ctrl+K / Cmd+K with the focus in the frame opens the command palette of the parent's top
+        // bar (admin-topbar.js). Only the type goes out; rich-text editors keep their own Ctrl+K.
+        document.addEventListener('keydown', function (ev) {
+            if (ev.defaultPrevented || !(ev.ctrlKey || ev.metaKey) || ev.altKey || ev.shiftKey || String(ev.key).toLowerCase() !== 'k') return;
+            var target = ev.target;
+            if (target && target.closest && (target.isContentEditable || target.closest('.CodeMirror, .ql-editor, [data-c2f-sem-paleta]'))) return;
+            ev.preventDefault();
+            window.parent.postMessage({ type: 'c2f:distributed:palette' }, parentUrl.origin);
+        });
 
         var pending;
         var nextRequest = 0;

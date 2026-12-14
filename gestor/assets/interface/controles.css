@@ -63,6 +63,9 @@
 
 /* REQ-352: tipografia semântica do painel. Classes de opt-in (o módulo as escolhe), fora de camada. */
 .c2fc-titulo-pagina { margin: 0; font-family: var(--c2fc-fonte-sans); font-size: var(--c2fc-titulo-pagina-tamanho, var(--c2fc-texto-xl)); line-height: var(--c2fc-linha-xl); font-weight: 700; color: #0f172a; }
+/* O layout administrativo estiliza `[data-admin-main] h1` (0,1,1: 24px/32px), que venceria a classe (0,1,0).
+   Aqui a classe vale dentro do painel (0,2,0); o h1 sem a classe continua com o tamanho do layout. */
+[data-admin-main] .c2fc-titulo-pagina { font-size: var(--c2fc-titulo-pagina-tamanho, var(--c2fc-texto-xl)); line-height: var(--c2fc-linha-xl); }
 .c2fc-titulo-secao { margin: 0; font-family: var(--c2fc-fonte-sans); font-size: var(--c2fc-texto-lg); line-height: var(--c2fc-linha-lg); font-weight: 600; color: #0f172a; }
 .c2fc-subtitulo { margin: 0; font-family: var(--c2fc-fonte-sans); font-size: var(--c2fc-texto-md); line-height: var(--c2fc-linha-md); font-weight: 400; color: #475569; }
 .c2fc-rotulo-campo { display: block; font-family: var(--c2fc-fonte-sans); font-size: var(--c2fc-texto-base); line-height: var(--c2fc-linha-base); font-weight: 500; color: #334155; }

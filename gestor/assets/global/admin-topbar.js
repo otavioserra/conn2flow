@@ -516,6 +516,20 @@
             event.preventDefault();
             if (palette.open) palette.close(); else open();
         });
+        // Ctrl+K com o foco no iframe distribuído (distributed-frame.js manda só o tipo). Mesma validação do
+        // sinal `c2f:distributed:pointerdown`: remetente = janela de um iframe distribuído desta página, na
+        // origem do Central configurada nele. A mensagem só abre a paleta; nada mais é aceito por ela.
+        window.addEventListener('message', function (event) {
+            if (!event.data || event.data.type !== 'c2f:distributed:palette') return;
+            var frames = document.querySelectorAll('iframe[data-c2f-md-central]');
+            for (var i = 0; i < frames.length; i++) {
+                if (!frames[i].contentWindow || event.source !== frames[i].contentWindow) continue;
+                var centralUrl = frames[i].dataset.c2fMdCentral;
+                var centralOrigin = URL.canParse(centralUrl) ? new URL(centralUrl).origin : 'null';
+                if (centralOrigin !== 'null' && event.origin === centralOrigin) open();
+                return;
+            }
+        });
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();

@@ -51,3 +51,53 @@ describe('REQ-352: tipografia dos controles', () => {
     expect(semComentarios).toContain('.c2fc-mono { font-family: var(--c2fc-fonte-mono); }');
   });
 });
+
+describe('REQ-352: .c2fc-titulo-pagina vence `[data-admin-main] h1` do layout administrativo', () => {
+  // Especificidade simplificada (ids, classes/atributos, tipos) — basta para seletores simples como estes.
+  const especificidade = (sel) => [
+    (sel.match(/#[\w-]+/g) || []).length,
+    (sel.match(/\.[\w-]+|\[[^\]]+\]|:(?!:)[\w-]+/g) || []).length,
+    (sel.replace(/\[[^\]]+\]|\.[\w-]+|#[\w-]+/g, ' ').match(/(^|[\s>+~])[a-z][\w-]*/gi) || []).length,
+  ];
+  const maior = (a, b) => (a[0] - b[0] || a[1] - b[1] || a[2] - b[2]) > 0;
+  // Regra fora de qualquer `@layer` (camada perde para CSS sem camada, independentemente da especificidade).
+  const foraDeCamada = (fonte, trecho) => {
+    const i = fonte.indexOf(trecho);
+    let nivel = 0;
+    for (let j = 0; j < i; j++) { if (fonte[j] === '{') nivel++; else if (fonte[j] === '}') nivel--; }
+    return i > -1 && nivel === 0;
+  };
+  const LANGS = ['pt-br', 'en'];
+  const layout = (lang) => readFileSync(resolve(process.cwd(), `gestor/resources/${lang}/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.css`), 'utf8')
+    .replace(/\r\n/g, '\n').replace(/\/\*[\s\S]*?\*\//g, '');
+
+  it('o motor tem a regra escopada, fora de camada, com especificidade maior que a do layout', () => {
+    const regra = '[data-admin-main] .c2fc-titulo-pagina { font-size: var(--c2fc-titulo-pagina-tamanho, var(--c2fc-texto-xl)); line-height: var(--c2fc-linha-xl); }';
+    expect(semComentarios).toContain(regra);
+    expect(foraDeCamada(semComentarios, regra)).toBe(true);
+    for (const lang of LANGS) {
+      const l = layout(lang);
+      expect(l, lang).toContain('[data-admin-main] h1 { display: flex; align-items: center; gap: .5rem; font-size: 1.5rem; line-height: 2rem;');
+      expect(foraDeCamada(l, '[data-admin-main] h1 {'), lang).toBe(true);
+    }
+    expect(especificidade('[data-admin-main] h1')).toEqual([0, 1, 1]);
+    expect(especificidade('.c2fc-titulo-pagina')).toEqual([0, 1, 0]);
+    expect(especificidade('[data-admin-main] .c2fc-titulo-pagina')).toEqual([0, 2, 0]);
+    // Contraprova: só a classe perdia.
+    expect(maior(especificidade('.c2fc-titulo-pagina'), especificidade('[data-admin-main] h1'))).toBe(false);
+    expect(maior(especificidade('[data-admin-main] .c2fc-titulo-pagina'), especificidade('[data-admin-main] h1'))).toBe(true);
+  });
+
+  it('no DOM: h1 com a classe fica em 22px; h1 sem a classe continua em 24px (1.5rem)', () => {
+    const estilo = (texto) => { const s = document.createElement('style'); s.textContent = texto; document.head.appendChild(s); return s; };
+    // Ordem real de carga não importa aqui: o layout vem depois, como pior caso.
+    const s1 = estilo(css);
+    const s2 = estilo(layout('pt-br'));
+    document.body.innerHTML = '<main data-admin-main><h1 id="com" class="c2fc-titulo-pagina">A</h1><h1 id="sem">B</h1></main>';
+    const com = getComputedStyle(document.getElementById('com'));
+    const sem = getComputedStyle(document.getElementById('sem'));
+    expect(com.fontSize).toBe('22px');
+    expect(['24px', '1.5rem']).toContain(sem.fontSize);
+    s1.remove(); s2.remove(); document.body.innerHTML = '';
+  });
+});
