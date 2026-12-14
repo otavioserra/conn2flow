@@ -206,3 +206,13 @@ BATCH-249 a BATCH-266 (2026-10-05 a 2026-10-07: harmonização e auditoria human
 
 - **Allowlist do Demo pode chegar quebrado na `main`**: a REQ-349 mudou `asset-versions.json` e `VariaveisData.json` sem renovar o hash, e o `DemoWasmBundleTest` só acusa o primeiro. Antes da tag, conferir todas as entradas contra `git show HEAD:gestor/<p> | sha256sum` (exceto `config.php`, que muda na release).
 - Logs `*.log` em `memory/raw/active/` são ignorados pelo `.gitignore`; `git add` os pula com aviso e código de erro (os demais entram); confira o `--cached --stat`.
+
+### REQ-355 / BATCH-365 partição 4A — BL-066, BL-081 e leitura sem bloqueio (2026-12-14)
+
+- **Etapa de banco no CLI**: `executarAtualizacaoBanco()` chama `atualizacoes_banco_subprocesso()` (proc_open com ARRAY, sem shell; senha fora da linha; filho carrega `config.php` por `--env-dir` + `SERVER_NAME`). O painel (FPM) segue inline. Standalone do script de banco agora aplica `--data-dir` depois do `parseArgs`.
+- **`proc_get_status` consome o `exitcode`**: depois dele `proc_close` devolve -1; guardar o código da primeira leitura sem execução (`ProcessStreams::run` / `atualizacoes_subprocesso_executar`, caminho Linux).
+- **TLS do Lab**: `--cacert ~/.conn2flow-lab-ca.crt --ssl-no-revoke` (Schannel) valida `conn2flow.local` e `distribuido-conn2flow.local`; o `-k` era desnecessário. O Linux do Lab já confia na raiz (curl/PHP do WSL dão 200 sem CA extra).
+- **Pipes do `proc_open` no Windows não aceitam modo não bloqueante** e `stream_select` devolve tudo pronto: alternar leituras trava (revisão da 4A). No Windows: stderr em arquivo temporário (`2 => ['file', $tmp, 'w']`) e stdout bloqueante com `fgets`; no Linux, pipes não bloqueantes alternados. Testar sempre também com o PHP do Windows (o do `./c2f`).
+- **`config.php` sem `.env` imprime o 503 e sai com código 0**: subprocesso que o carrega precisa de sentinela em `register_shutdown_function` (`exit` dentro dela define o código).
+- **`--dry-run` do script de banco NÃO é seco**: roda migrações (sem `--skip-migrate`), grava `manager_updates` e limpa sessões (sem `--defer-session-reset`).
+- **`curl_close()` é deprecated no PHP 8.5** (sem efeito desde 8.0): não usar em código novo.
