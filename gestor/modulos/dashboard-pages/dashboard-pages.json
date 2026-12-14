@@ -1,5 +1,5 @@
 {
-    "versao": "1.2.0",
+    "versao": "1.2.1",
     "bibliotecas": [
         "interface",
         "html",
@@ -254,7 +254,7 @@
                     "path": "dashboard-pages/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.4",
+                    "version": "1.5",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -774,7 +774,7 @@
                     "path": "dashboard-pages/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.4",
+                    "version": "1.5",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [

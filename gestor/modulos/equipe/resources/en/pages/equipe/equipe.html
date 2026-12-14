@@ -4,22 +4,22 @@
      operações dentro do cartão) e selects da biblioteca de controles (`data-c2f-select`). -->
 <div id="equipe-painel" class="c2f-painel-pagina space-y-5" data-confirmar-desativar="@[[team-deactivate-confirm]]@" data-confirmar-excluir="@[[team-profile-delete-confirm]]@" data-erro="@[[team-save-error]]@" data-confirmar-excluir-membro="@[[team-member-delete-confirm]]@" data-editar="@[[team-member-edit]]@" data-senha="@[[team-member-password]]@" data-adicionar="@[[team-add]]@" data-confirmar="@[[team-confirm]]@" data-salvar="@[[team-member-save]]@" data-nova-senha="@[[team-member-new-password]]@" data-senha-inicial="@[[team-password-label]]@">
     <div>
-        <h1 class="flex items-center gap-2 text-xl font-semibold text-slate-900 sm:text-2xl"><i data-lucide="users-round" class="size-6 shrink-0"></i> @[[team-title]]@</h1>
+        <h1 class="c2fc-titulo-pagina flex items-center gap-2"><i data-lucide="users-round" class="size-6 shrink-0"></i> @[[team-title]]@</h1>
         <p class="mt-1 text-sm text-slate-500">@[[team-help]]@</p>
         <p id="equipe-assentos" class="mt-3 inline-flex items-center gap-2 rounded-full bg-(--c2fc-acao-claro) px-3 py-1 text-sm font-semibold text-(--c2fc-acao-texto)"><i data-lucide="armchair" class="size-4"></i> #assentos#</p>
     </div>
     <div id="equipe-msg" class="hidden rounded-lg border px-4 py-3 text-sm"></div>
     <div>
-        <div class="flex h-auto gap-2 overflow-x-auto overflow-y-hidden border-b border-slate-200" role="tablist">
-            <button type="button" class="inline-flex shrink-0 items-center gap-2 border-b-2 border-transparent px-4 py-3 text-sm font-medium text-slate-500 transition-colors hover:border-emerald-300 hover:text-emerald-700 aria-selected:border-emerald-600 aria-selected:text-emerald-700 active" role="tab" aria-selected="true" data-equipe-aba="membros"><i data-lucide="users" class="size-4"></i> @[[team-tab-members]]@</button>
-            <button type="button" class="inline-flex shrink-0 items-center gap-2 border-b-2 border-transparent px-4 py-3 text-sm font-medium text-slate-500 transition-colors hover:border-emerald-300 hover:text-emerald-700 aria-selected:border-emerald-600 aria-selected:text-emerald-700" role="tab" aria-selected="false" data-equipe-aba="perfis"><i data-lucide="shield-check" class="size-4"></i> @[[team-tab-profiles]]@</button>
+        <div class="c2fc-abas-lista" role="tablist" aria-label="@[[team-tabs-label]]@" data-c2f-abas>
+            <button type="button" class="c2fc-aba active" role="tab" aria-selected="true" data-tab="membros" data-equipe-aba="membros"><i data-lucide="users" class="size-4"></i> @[[team-tab-members]]@</button>
+            <button type="button" class="c2fc-aba" role="tab" aria-selected="false" data-tab="perfis" data-equipe-aba="perfis"><i data-lucide="shield-check" class="size-4"></i> @[[team-tab-profiles]]@</button>
         </div>
 
         <section class="c2fc-painel-aba min-w-0 space-y-5" role="tabpanel" data-equipe-painel="membros">
             <!-- sem-assento < -->
-            <div class="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"><i data-lucide="triangle-alert" class="mt-0.5 size-4 shrink-0"></i><span>@[[team-quota-full]]@</span></div><!-- sem-assento > -->
+            <div class="c2fc-alerta c2fc-alerta-aviso" role="status"><i data-lucide="triangle-alert" class="c2fc-alerta-icone"></i><div class="c2fc-alerta-conteudo"><p class="c2fc-alerta-corpo">@[[team-quota-full]]@</p></div></div><!-- sem-assento > -->
             <!-- sem-perfil < -->
-            <div class="flex items-start gap-3 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800"><i data-lucide="info" class="mt-0.5 size-4 shrink-0"></i><span>@[[team-profile-first]]@</span></div><!-- sem-perfil > -->
+            <div class="c2fc-alerta c2fc-alerta-info" role="status"><i data-lucide="info" class="c2fc-alerta-icone"></i><div class="c2fc-alerta-conteudo"><p class="c2fc-alerta-corpo">@[[team-profile-first]]@</p></div></div><!-- sem-perfil > -->
             <!-- novo-membro < -->
             <div class="flex flex-wrap items-center justify-end gap-2">
                 <button type="button" class="c2fc-botao c2fc-botao-primario w-full justify-center sm:w-auto" id="btn-equipe-novo"><i data-lucide="user-plus" class="size-4"></i> @[[team-add]]@</button>

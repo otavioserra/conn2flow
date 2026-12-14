@@ -1,5 +1,5 @@
 {
-    "versao": "1.7.5",
+    "versao": "1.7.6",
     "bibliotecas": [
         "interface",
         "html",
@@ -245,7 +245,7 @@
                 {
                     "name": "Perfil Usuário",
                     "id": "perfil-usuario",
-                    "version": "1.15",
+                    "version": "1.16",
                     "checksum": {
                         "html": "d5bbd6ceceec123a26c8816c3143fa73",
                         "css": "",
@@ -314,7 +314,7 @@
                 {
                     "name": "Área Restrita",
                     "id": "Area-restrita",
-                    "version": "1.9",
+                    "version": "1.10",
                     "checksum": {
                         "html": "9a6d9cb3647df030992fc5e4dc5239a4",
                         "css": "",
@@ -1935,7 +1935,7 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.4",
+                    "version": "1.5",
                     "checksum": {
                         "html": "9936df9c4332b9c857b4f9e9a269fb93",
                         "css": "",
@@ -1969,7 +1969,7 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.4",
+                    "version": "1.5",
                     "checksum": {
                         "html": "1664f8902a6f5ce7f3e4211d337155f0",
                         "css": "",
@@ -2251,7 +2251,7 @@
                 {
                     "name": "User Profile",
                     "id": "perfil-usuario",
-                    "version": "1.15",
+                    "version": "1.16",
                     "checksum": {
                         "html": "d5bbd6ceceec123a26c8816c3143fa73",
                         "css": "",
@@ -2320,7 +2320,7 @@
                 {
                     "name": "Restricted Area",
                     "id": "Area-restrita",
-                    "version": "1.9",
+                    "version": "1.10",
                     "checksum": {
                         "html": "9a6d9cb3647df030992fc5e4dc5239a4",
                         "css": "",
@@ -2539,7 +2539,7 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.4",
+                    "version": "1.5",
                     "checksum": {
                         "html": "9936df9c4332b9c857b4f9e9a269fb93",
                         "css": "",
@@ -2573,7 +2573,7 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.4",
+                    "version": "1.5",
                     "checksum": {
                         "html": "1664f8902a6f5ce7f3e4211d337155f0",
                         "css": "",

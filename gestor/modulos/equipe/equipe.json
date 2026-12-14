@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.2",
+    "versao": "1.0.3",
     "bibliotecas": [
         "interface",
         "html",
@@ -18,7 +18,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.7",
+                    "version": "1.8",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -67,6 +67,11 @@
                 {
                     "id": "team-tab-members",
                     "value": "Membros",
+                    "type": "string"
+                },
+                {
+                    "id": "team-tabs-label",
+                    "value": "Seções da equipe",
                     "type": "string"
                 },
                 {
@@ -417,7 +422,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.7",
+                    "version": "1.8",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -466,6 +471,11 @@
                 {
                     "id": "team-tab-members",
                     "value": "Members",
+                    "type": "string"
+                },
+                {
+                    "id": "team-tabs-label",
+                    "value": "Team sections",
                     "type": "string"
                 },
                 {

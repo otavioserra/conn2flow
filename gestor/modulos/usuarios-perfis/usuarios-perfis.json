@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.6",
+    "versao": "1.0.7",
     "bibliotecas": [
         "interface",
         "html",
@@ -85,7 +85,7 @@
                 {
                     "name": "Usuários Perfis - Adicionar",
                     "id": "usuarios-perfis-adicionar",
-                    "version": "1.17",
+                    "version": "1.18",
                     "checksum": {
                         "html": "8c5f1f38dc19c03be1d95c96013f39ee",
                         "css": "",
@@ -139,7 +139,7 @@
                 {
                     "name": "Usuários Perfis - Editar",
                     "id": "usuarios-perfis-editar",
-                    "version": "1.17",
+                    "version": "1.18",
                     "checksum": {
                         "html": "b6a17f292d7a829115cc26d459bd5e4f",
                         "css": "",
@@ -385,7 +385,7 @@
                 {
                     "name": "User Profiles - Add",
                     "id": "usuarios-perfis-adicionar",
-                    "version": "1.17",
+                    "version": "1.18",
                     "checksum": {
                         "html": "8c5f1f38dc19c03be1d95c96013f39ee",
                         "css": "",
@@ -439,7 +439,7 @@
                 {
                     "name": "User Profiles - Edit",
                     "id": "usuarios-perfis-editar",
-                    "version": "1.17",
+                    "version": "1.18",
                     "checksum": {
                         "html": "b6a17f292d7a829115cc26d459bd5e4f",
                         "css": "",

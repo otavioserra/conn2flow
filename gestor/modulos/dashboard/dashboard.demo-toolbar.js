@@ -138,6 +138,16 @@
         if (document.visibilityState === 'hidden') schedule(true);
     });
 
+    // REQ-352: panel dialog (`c2fControles.dialogo.confirmar`) when the page has it; the public demo page
+    // usually does not load it, so the native confirm stays as the fallback.
+    function confirmReset(message) {
+        const controls = window.c2fControles;
+        if (controls && controls.dialogo && typeof controls.dialogo.confirmar === 'function') {
+            return controls.dialogo.confirmar(message, { perigo: true });
+        }
+        return Promise.resolve(window.confirm(message));
+    }
+
     function setup() {
         const doc = frame.contentDocument;
         if (!doc?.querySelector('[data-demo-status]') || doc.documentElement.dataset.demoInitialized) return;
@@ -151,13 +161,15 @@
         if (window.ResizeObserver) new window.ResizeObserver(resize).observe(bar);
         window.addEventListener('resize', resize);
         doc.querySelector('[data-demo-reset]').addEventListener('click', function () {
-            if (!window.confirm(settings.confirm)) return;
-            window.clearTimeout(timer);
-            run(async function () {
-                initialized = false;
-                await api('reset');
-                if (database) await snapshot('delete');
-                window.location.reload();
+            confirmReset(settings.confirm).then(function (accepted) {
+                if (!accepted) return;
+                window.clearTimeout(timer);
+                run(async function () {
+                    initialized = false;
+                    await api('reset');
+                    if (database) await snapshot('delete');
+                    window.location.reload();
+                });
             });
         });
         run(initialize);

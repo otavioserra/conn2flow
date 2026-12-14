@@ -50,6 +50,21 @@
 		return languageCode().indexOf('en') === 0 ? english : portuguese;
 	}
 
+	// REQ-352: aviso bloqueante no diálogo do painel (`c2fControles.dialogo.alerta`) quando a página tem a
+	// biblioteca. Na página pública do site ela não é carregada: aí fica o nativo, como reserva. Os painéis
+	// do editor ficam em z-index até 2147483647; o fundo do diálogo sobe para não nascer por trás deles.
+	function avisar(mensagem) {
+		var controles = window.c2fControles;
+		if (controles && controles.dialogo && typeof controles.dialogo.alerta === 'function') {
+			var promessa = controles.dialogo.alerta(mensagem);
+			var abertos = document.querySelectorAll('.c2fc-overlay[data-c2fc-dialogo]');
+			if (abertos.length) abertos[abertos.length - 1].style.zIndex = '2147483647';
+			return promessa;
+		}
+		window.alert(mensagem);
+		return Promise.resolve();
+	}
+
 	// ===== Offset / redimensionamento
 
 	var pageOffset;
@@ -700,7 +715,7 @@
 			.then(function (r) { return r.json(); })
 			.then(function (json) {
 				if (!json || json.status !== 'Ok' || !json.data) {
-					window.alert((json && json.message) ? json.message : t('Falha ao carregar o editor da página.', 'Failed to load the page editor.'));
+					avisar((json && json.message) ? json.message : t('Falha ao carregar o editor da página.', 'Failed to load the page editor.'));
 					return;
 				}
 				editLayoutId = json.data.layout_id || '';
@@ -744,7 +759,7 @@
 
 				activateEditor(root);
 			})
-			.catch(function () { window.alert(t('Erro ao carregar o editor da página.', 'Error loading the page editor.')); });
+			.catch(function () { avisar(t('Erro ao carregar o editor da página.', 'Error loading the page editor.')); });
 	}
 
 	function decodeMarker(b64) {
@@ -894,7 +909,7 @@
 		// mapeamento + carga do html-editor.js). Se o usuário clica "Salvar" antes de o editor
 		// instanciar, salvaríamos o DOM cru sem anotações (perde variáveis/widgets). Aborta com aviso.
 		if (!c2fEditor || typeof c2fEditor.getCleanHtml !== 'function') {
-			window.alert(t('O editor ainda está carregando. Aguarde um instante e tente salvar novamente.', 'The editor is still loading. Wait a moment and try saving again.'));
+			avisar(t('O editor ainda está carregando. Aguarde um instante e tente salvar novamente.', 'The editor is still loading. Wait a moment and try saving again.'));
 			return;
 		}
 
@@ -959,7 +974,7 @@
 		} catch (e) {
 			hideSaveLoader();
 			if (c2fEditor && typeof c2fEditor.enable === 'function') { c2fEditor.enable(); }
-			window.alert(t('Erro ao preparar o salvamento da página.', 'Error preparing the page save.'));
+			avisar(t('Erro ao preparar o salvamento da página.', 'Error preparing the page save.'));
 			return;
 		}
 
@@ -986,7 +1001,7 @@
 		function saveFalhou(msg) {
 			hideSaveLoader();
 			if (c2fEditor && typeof c2fEditor.enable === 'function') { c2fEditor.enable(); }
-			window.alert(msg);
+			avisar(msg);
 		}
 
 		function enviar(cssCompiled) {
@@ -1629,7 +1644,7 @@
 			body: corpo
 		}).then(function (r) { return r.json(); }).catch(function () { return null; }).then(function (json) {
 			if (!json || json.status !== 'Ok') {
-				window.alert((json && json.message) ? json.message : t('Falha ao restaurar o backup.', 'Failed to restore the backup.'));
+				avisar((json && json.message) ? json.message : t('Falha ao restaurar o backup.', 'Failed to restore the backup.'));
 				return;
 			}
 			window.location.reload();
@@ -1942,7 +1957,7 @@
 				var editor = codeEditors.html;
 				var valor = editor ? (editor.getDoc ? editor.getDoc().getValue() : editor.value) : '';
 				if (!codeAplicarHtml(valor)) {
-					window.alert(t('Não foi possível aplicar: o conteúdo da página não foi encontrado.',
+					avisar(t('Não foi possível aplicar: o conteúdo da página não foi encontrado.',
 						'Could not apply: the page content was not found.'));
 				}
 			}
@@ -1970,7 +1985,7 @@
 	// fazem os demais painéis.
 	function openCodePanel(x, y) {
 		if (!c2fEditor) {
-			window.alert(t('Entre no modo de edição para abrir o código da página.',
+			avisar(t('Entre no modo de edição para abrir o código da página.',
 				'Enter edit mode to open the page code.'));
 			return;
 		}

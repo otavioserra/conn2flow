@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.3",
+    "versao": "1.0.4",
     "bibliotecas": [
         "interface",
         "html",
@@ -134,7 +134,7 @@
                     "path": "cookie-consent/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.11",
+                    "version": "1.12",
                     "checksum": {
                         "html": "507c7532b7e068fa33666ec1f23a564e",
                         "css": "7eefce9e5b22045afcf0043357b11f42",
@@ -244,7 +244,7 @@
                     "path": "cookie-consent/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.11",
+                    "version": "1.12",
                     "checksum": {
                         "html": "957d42addf90f986bf225db583fd5260",
                         "css": "7eefce9e5b22045afcf0043357b11f42",
@@ -354,7 +354,7 @@
                     "path": "cookie-consent/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.11",
+                    "version": "1.12",
                     "checksum": {
                         "html": "44b94b1e9ed4e97ddd3987caec2ea931",
                         "css": "7eefce9e5b22045afcf0043357b11f42",
@@ -747,7 +747,7 @@
                     "path": "cookie-consent/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.11",
+                    "version": "1.12",
                     "checksum": {
                         "html": "1f3a40f585f4f1a98cef3e5362835b96",
                         "css": "7eefce9e5b22045afcf0043357b11f42",
@@ -857,7 +857,7 @@
                     "path": "cookie-consent/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.11",
+                    "version": "1.12",
                     "checksum": {
                         "html": "ad544d223815ca04aee685cdf5d77504",
                         "css": "7eefce9e5b22045afcf0043357b11f42",
@@ -967,7 +967,7 @@
                     "path": "cookie-consent/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.11",
+                    "version": "1.12",
                     "checksum": {
                         "html": "4a03b96b90e6cb2096a657fda0255a5f",
                         "css": "7eefce9e5b22045afcf0043357b11f42",

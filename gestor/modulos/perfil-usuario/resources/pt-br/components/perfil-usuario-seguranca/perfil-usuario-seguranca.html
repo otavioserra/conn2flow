@@ -26,7 +26,7 @@
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 9.9-1" /></svg> @[[security-2fa-disable]]@
 </button><!-- 2fa-ativo > -->
 <!-- 2fa-sem-metodo < -->
-<p class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+<p class="c2fc-nota c2fc-nota-alerta">
     @[[security-2fa-none-method]]@</p><!-- 2fa-sem-metodo > -->
 <!-- 2fa-inativo < -->
 <p class="@[[classe-etiqueta]]@ bg-slate-100 text-slate-600">@[[security-2fa-inactive]]@</p>
@@ -38,7 +38,7 @@
 <p class="@[[classe-ajuda]]@">@[[security-2fa-inactive-help]]@</p>
 <div class="mt-4">
     <label class="@[[classe-rotulo]]@" for="seg-2fa-metodo">@[[security-2fa-method-label]]@</label>
-    <select id="seg-2fa-metodo" class="@[[classe-campo]]@">#opcoes#</select>
+    <select id="seg-2fa-metodo" class="c2fc-campo-selecao" data-c2f-select>#opcoes#</select>
 </div>
 <!-- app < -->
 <div id="seg-2fa-app-bloco" class="mt-4">

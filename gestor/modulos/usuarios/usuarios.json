@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.3",
+    "versao": "1.0.4",
     "bibliotecas": [
         "interface",
         "html",
@@ -148,7 +148,7 @@
                     "path": "usuarios/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.5",
+                    "version": "1.6",
                     "checksum": {
                         "html": "230b7c8f9079f1a042011793d2807383",
                         "css": "",
@@ -541,7 +541,7 @@
                     "path": "usuarios/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.6",
+                    "version": "1.7",
                     "checksum": {
                         "html": "40f735ea3cc37eafd282c82ccc7671c2",
                         "css": "",
