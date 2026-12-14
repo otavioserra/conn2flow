@@ -216,3 +216,12 @@ BATCH-249 a BATCH-266 (2026-10-05 a 2026-10-07: harmonização e auditoria human
 - **`config.php` sem `.env` imprime o 503 e sai com código 0**: subprocesso que o carrega precisa de sentinela em `register_shutdown_function` (`exit` dentro dela define o código).
 - **`--dry-run` do script de banco NÃO é seco**: roda migrações (sem `--skip-migrate`), grava `manager_updates` e limpa sessões (sem `--defer-session-reset`).
 - **`curl_close()` é deprecated no PHP 8.5** (sem efeito desde 8.0): não usar em código novo.
+
+### REQ-356 / BATCH-366 — escopos de PAT, catálogo de modelos e MCP (2026-12-14)
+
+- **Refresh token por rotação entre entradas de worktree**: entradas do `environment.json` que compartilham o mesmo refresh token disputam a rotação; quem renova primeiro invalida a outra (401). Emitir par próprio por entrada.
+- **PHP troca o status para 401 ao receber `WWW-Authenticate`**: `header('WWW-Authenticate: ...')` sobrescreve o código; chamar `http_response_code(<código>)` depois (vale para 403/405 com o mesmo cabeçalho).
+- **`DemoSqliteSeedTest` desfaz o fim da lista de migrations**: migration nova no fim da lista exige ajustar o teste/seed do demo (ele reverte as últimas); conferir após criar migration e renovar a allowlist `demo-wasm`.
+- **Clipboard API bloqueada em iframe** (sem `clipboard-write`): copiar com fallback `document.execCommand('copy')` a partir de `textarea` temporário.
+- **Escopo de PAT**: guarda central no roteador (`api_rota_cobrar_escopo`); token legado sem `escopos_versao` vale `read+write+deploy`; token na URL responde 400. MCP: `Origin` estranho 403, corpo > 1 MB 413, auditoria `mcp-audit` sem argumentos nem token.
+- **SSRF no `openai-compativel`**: resolver o host e fixar o IP na conexão; bloquear loopback, link-local, metadados e NAT64; sem proxy.
