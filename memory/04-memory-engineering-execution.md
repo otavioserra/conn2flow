@@ -16,6 +16,14 @@
 
 ## Tarefas recentes
 
+### REQ-354 / BATCH-364 — fechamento do Bloco 1 Core (2026-12-14)
+
+- **Incluir `atualizacoes-sistema.php` fixa `$BASE_PATH` global** (`require_once`): testes que o incluem devem usar `RunTestsInSeparateProcesses`, ou reatribuir o global.
+- `admin-comunicacao` aceita `CONN2FLOW_DISABLE_MODULE_START` para ser incluído em teste sem disparar o `*_start()`.
+- **Suíte LF de referência** em `~/c2f-lf-baseline/conn2flow` no ssh lab: `git fetch` do repositório principal e checkout do commit a medir (base `342f9a70` = 2507/0; `907d1951` = 2547, 0 falhas, 6 skipped); conferir que `gestor/` não ganhou resíduo.
+- **Iframe distribuído no Chromium**: Playwright headless + `./c2f auth:cookie`; o chrome-devtools MCP não injeta o cookie HttpOnly particionado. O BL-067 só falhou (tela em branco) no navegador, não nos testes unitários: reentrada exige marcador de expiração + ack do pai.
+- `manager:update-all` imprime `ERROR DocumentRoot não informado` numa etapa intermediária e mesmo assim conclui com saída 0; olhe o código de saída e o resumo final.
+
 ### REQ-354 / BATCH-364 P5 — vazamento da suíte e poda (2026-12-14)
 
 - **Vazamento em `gestor/`**: `AtualizacoesManifestoIntegracaoTest::testAtualizacaoDoCorePreservaASobreposicaoDoProjeto` usava `global $BASE_PATH` como destino; como `atualizacoes-sistema.php` é `require_once` e fixa `$BASE_PATH` na primeira inclusão (outro teste pode ter incluído antes com `gestor/`), `controladores/x.php`, `bibliotecas/y.php` e `installation/` caíam no `gestor/` real. Correção: o teste atribui `$BASE_PATH = self::$base` (tmp com teardown). Regra: teste que usa global fixado por `require_once` deve reatribuí-lo.

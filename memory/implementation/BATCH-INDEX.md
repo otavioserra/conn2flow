@@ -13,6 +13,7 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 
 | Batch | Status | Escopo | Alvo de validação | Observações |
 | --- | --- | --- | --- | --- |
+| BATCH-364 | pronto-para-homologacao-humana | REQ-354 · Bloco 1 Core: C-AUTH-004, C-TLS-001, RBAC `admin-comunicacao`, BL-059, iframe distribuído (BL-071 URL no pai, BL-067 reentrada, BL-058/062/063/069), par da Site `REQ-244` | [BATCH-364.md](BATCH-364.md) | Revisão Opus aprovou com ajustes (2 altos corrigidos). Vitest 949/949; PHPUnit LF 2547 testes, 0 falhas; pipeline nos dois Labs com saída 0; Chromium 1280/390 (BL-067 corrigido após falha). 5 decisões humanas pendentes. Mesma worktree/branch, sem push/release/produção. |
 | BATCH-363 | implemented-pending-review | REQ-353 · auditoria de segurança (37 achados) e hardening do Core, par da Site `REQ-243` | [BATCH-363.md](BATCH-363.md) | 4 críticos e os altos de XSS/CSRF corrigidos; 3 mudanças amarelas com interruptor no `.env`; zona vermelha pendente. Vitest 926/926; PHPUnit 29 falhas conhecidas + 2 novas corrigidas (suíte completa não repetida). Worktree `conn2flow-req352`, sem push/release/produção. [Relatório](../reports/SECURITY-AUDIT-CORE-REQ353.md). |
 | BATCH-362 | implemented-pending-review | REQ-352 · conformidade UI 3.0, escala tipográfica e nova navegação no Core, par da Site `REQ-242` | [BATCH-362.md](BATCH-362.md) | Motor UI 3.0, 37 módulos conformados, guarda permanente; Chromium 1280/390 com 48 medições sem erro nos dois Labs. Mesma worktree e branch do BATCH-363, sem push/release/produção. [Relatório](../reports/UI3-AUDIT-CORE-REQ352.md). |
 | BATCH-360 | released-pending-review | REQ-350 · release `gestor-v3.1.9` a partir da `main` com a REQ-349 | [BATCH-360.md](BATCH-360.md) | PHPUnit LF 2.406 e Vitest 798 sem falhas antes da tag; allowlist do Demo corrigido (2 hashes da REQ-349). [`gestor-v3.1.9`](https://github.com/otavioserra/conn2flow/releases/tag/gestor-v3.1.9) Latest, CI 48986827010 verde, ZIP/SHA conferidos. Nenhum ambiente atualizado. |
@@ -22,14 +23,14 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 | BATCH-356 | released-pending-review | REQ-346 · páginas públicas no Central e release gestor-v3.1.7 | [BATCH-356.md](BATCH-356.md) | PHPUnit LF 2.391 sem falhas; Lab anônimo 200/200/403, AJAX público 200; Latest, CI 48601704413 verde, ZIP/SHA conferidos. Produção intocada. |
 | BATCH-355 | homologated | REQ-341 · `ai:archive-memory` v2 (recursivo, layout dual, catálogo temático, higiene de raw/) | [BATCH-355.md](BATCH-355.md) | Homologado em 2026-12-10. `MemoryDualReq266Test` em 49 skills, `ai:sync` 49/49 Complete, `--help` expõe v2 e `mdd doctor` `archive_memory_v2: true`. |
 | BATCH-354 | implemented-pending-review | REQ-345 · recuperação cirúrgica de 107 datas do Transformamp e preservação de data_modificacao no Core | [BATCH-354.md](BATCH-354.md) | Backup protegido; overlay e 110 outras tabelas idênticos; três rotas HTTP 200 sem erros e ordenadas; PHPUnit Linux LF 2.382 testes, zero falhas. Sem push ou deploy do Core em produção. |
-| BATCH-353 | homologated | REQ-344 · consolidação REQ-343, BL-063 (SERVER_NAME no runner SSH) e BL-072 (contexto do iframe distribuído) | [BATCH-353.md](BATCH-353.md) | Homologado em 2026-12-09. [`gestor-v3.1.6`](https://github.com/otavioserra/conn2flow/releases/tag/gestor-v3.1.6) Latest, CI verde; PHPUnit 2372/2372 no Lab; Lab, beta e dev em 3.1.6; produção intocada; achados em BL-066 e BL-067. |
 
-### Histórico arquivado (BATCH-352 e anteriores)
+### Histórico arquivado (BATCH-353 e anteriores)
 
-Resumo de 1 linha por batch; linhas completas em [archive/BATCH-INDEX-historico-ate-BATCH-352.md](archive/BATCH-INDEX-historico-ate-BATCH-352.md).
+Resumo de 1 linha por batch; linhas completas em [archive/BATCH-INDEX-historico-ate-BATCH-352.md](archive/BATCH-INDEX-historico-ate-BATCH-352.md) (BATCH-353: homologado em 2026-12-09, release `gestor-v3.1.6`, em [BATCH-353.md](BATCH-353.md)).
 
 | Batch | Status | Escopo | Relatório |
 | --- | --- | --- | --- |
+| BATCH-353 | homologated | REQ-344 · consolidação REQ-343, BL-063 (SERVER_NAME no runner SSH) e BL-072 (contexto do iframe distribuído); release `gestor-v3.1.6` | [BATCH-353.md](BATCH-353.md) |
 | BATCH-352 | homologated | REQ-343 · troca do cartão de assinatura do Mercado Pago e leitura do cartão vigente | [BATCH-352.md](BATCH-352.md) |
 | BATCH-348 | released | REQ-339 · seletor UI 3.0, backdrop e widget de idioma no iframe distribuído | [BATCH-348.md](BATCH-348.md) |
 | BATCH-347 | implemented-pending-review | REQ-338 · links do iframe distribuído no domínio do pai, backdrop coordenado e iframe s... | [BATCH-347.md](BATCH-347.md) |
