@@ -65,7 +65,7 @@
                     "thumbnail": "templates/images/pt-br/galleries-carousel.webp",
                     "target": "galleries",
                     "framework_css": "tailwindcss",
-                    "version": "1.11",
+                    "version": "1.12",
                     "checksum": {
                         "html": "e935f21723ee889774a4b50537f9f0ed",
                         "css": "faef67b78cd3cea1d57078ac0ccfb0f8",
@@ -669,7 +669,7 @@
                     "thumbnail": "templates/images/en/galleries-carousel.webp",
                     "target": "galleries",
                     "framework_css": "tailwindcss",
-                    "version": "1.11",
+                    "version": "1.12",
                     "checksum": {
                         "html": "ebb0c1b46510f1616c4cbc781ed8a137",
                         "css": "faef67b78cd3cea1d57078ac0ccfb0f8",

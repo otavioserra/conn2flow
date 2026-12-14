@@ -43,6 +43,8 @@ final class AtualizacoesManifestoIntegracaoTest extends TestCase
     public function testAtualizacaoDoCorePreservaASobreposicaoDoProjeto(): void
     {
         global $CONTEXT, $BASE_PATH;
+        // Isolamento: com o arquivo já incluído por outro teste, $BASE_PATH aponta para gestor/ real.
+        $BASE_PATH = self::$base;
         $inst = $BASE_PATH;
         // Entrega 1 do core (linha de base) e sobreposição do projeto.
         $CONTEXT['release_tag'] = 'v1';
