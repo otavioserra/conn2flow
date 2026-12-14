@@ -1,5 +1,5 @@
 {
-    "versao": "1.2.9",
+    "versao": "1.2.10",
     "bibliotecas": [
         "interface",
         "html",
@@ -193,7 +193,7 @@
                     "path": "publisher-index/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.16",
+                    "version": "1.17",
                     "checksum": {
                         "html": "3a68815fadde721090f5e50183cd595b",
                         "css": "f1663baa90072c47d7aa1b3575528e3f",
@@ -307,7 +307,7 @@
                     "path": "publisher-index/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.16",
+                    "version": "1.17",
                     "checksum": {
                         "html": "a0e198dac8144eb4f2990b058b282180",
                         "css": "f1663baa90072c47d7aa1b3575528e3f",
@@ -421,7 +421,7 @@
                     "path": "publisher-index/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.16",
+                    "version": "1.17",
                     "checksum": {
                         "html": "de31ac488f8f653bc6a77dc554992899",
                         "css": "f1663baa90072c47d7aa1b3575528e3f",
@@ -758,7 +758,7 @@
                     "path": "publisher-index/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.17",
+                    "version": "1.18",
                     "checksum": {
                         "html": "507f9bef66bce29db96e2bf60103733e",
                         "css": "f1663baa90072c47d7aa1b3575528e3f",
@@ -872,7 +872,7 @@
                     "path": "publisher-index/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.17",
+                    "version": "1.18",
                     "checksum": {
                         "html": "d00fe0e9858db1e6476051edb9804111",
                         "css": "f1663baa90072c47d7aa1b3575528e3f",
@@ -986,7 +986,7 @@
                     "path": "publisher-index/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.17",
+                    "version": "1.18",
                     "checksum": {
                         "html": "a342a7c91ba64222be71a0b3ebeccd22",
                         "css": "f1663baa90072c47d7aa1b3575528e3f",

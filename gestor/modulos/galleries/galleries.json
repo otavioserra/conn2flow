@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.9",
+    "versao": "1.0.10",
     "bibliotecas": [
         "interface",
         "html",
@@ -174,7 +174,7 @@
                     "path": "galleries/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.16",
+                    "version": "1.17",
                     "checksum": {
                         "html": "728eec583f0026e4baed753995b7f03d",
                         "css": "1846f289bfabab888473ab3f779bcb0d",
@@ -289,7 +289,7 @@
                     "path": "galleries/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.16",
+                    "version": "1.17",
                     "checksum": {
                         "html": "71b274f29d32ea7d937b472c79f0eb55",
                         "css": "1846f289bfabab888473ab3f779bcb0d",
@@ -404,7 +404,7 @@
                     "path": "galleries/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.16",
+                    "version": "1.17",
                     "checksum": {
                         "html": "67b535ec41e70089f1b225ce28b2251b",
                         "css": "1846f289bfabab888473ab3f779bcb0d",
@@ -778,7 +778,7 @@
                     "path": "galleries/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.16",
+                    "version": "1.17",
                     "checksum": {
                         "html": "fc3dcee60f09dcc8e59f7e218a778e76",
                         "css": "1846f289bfabab888473ab3f779bcb0d",
@@ -893,7 +893,7 @@
                     "path": "galleries/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.16",
+                    "version": "1.17",
                     "checksum": {
                         "html": "e511dfa8c0421b17ac60fd39aa491e6a",
                         "css": "1846f289bfabab888473ab3f779bcb0d",
@@ -1008,7 +1008,7 @@
                     "path": "galleries/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.16",
+                    "version": "1.17",
                     "checksum": {
                         "html": "0b6edaf92a9d7019bb9e61eb0f629933",
                         "css": "1846f289bfabab888473ab3f779bcb0d",

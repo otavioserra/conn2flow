@@ -1,5 +1,5 @@
 {
-    "versao": "1.1.6",
+    "versao": "1.1.7",
     "bibliotecas": [
         "interface",
         "html",
@@ -277,7 +277,7 @@
                     "path": "forms/view/",
                     "type": "system",
                     "option": "visualizar",
-                    "version": "1.17",
+                    "version": "1.18",
                     "checksum": {
                         "html": "dd3109e054678a01ccb2581474f01597",
                         "css": "e6c2586da202eae176585ed2c79cd6ca",
@@ -348,7 +348,7 @@
                     "path": "forms/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.21",
+                    "version": "1.22",
                     "checksum": {
                         "html": "62acf8f648373370f978d20c4dba650b",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
@@ -464,7 +464,7 @@
                     "path": "forms/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.19",
+                    "version": "1.20",
                     "checksum": {
                         "html": "f8d3164444cc0cc69fcfc76ab5d05527",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
@@ -580,7 +580,7 @@
                     "path": "forms/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.18",
+                    "version": "1.19",
                     "checksum": {
                         "html": "24950a176ff631e927ab13a3c3b39186",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
@@ -1063,7 +1063,7 @@
                     "path": "forms/view/",
                     "type": "system",
                     "option": "visualizar",
-                    "version": "1.20",
+                    "version": "1.21",
                     "checksum": {
                         "html": "190e3bfc216334f0697b146f7763316d",
                         "css": "e6c2586da202eae176585ed2c79cd6ca",
@@ -1134,7 +1134,7 @@
                     "path": "forms/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.23",
+                    "version": "1.24",
                     "checksum": {
                         "html": "c1a12e3921f187f57fadd7de2c7f462b",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
@@ -1250,7 +1250,7 @@
                     "path": "forms/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.21",
+                    "version": "1.22",
                     "checksum": {
                         "html": "7a08c0b305812d25ed8d33bf10ea6875",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
@@ -1366,7 +1366,7 @@
                     "path": "forms/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.20",
+                    "version": "1.21",
                     "checksum": {
                         "html": "f43df32be28499c3e0e2c047b9bf8699",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",

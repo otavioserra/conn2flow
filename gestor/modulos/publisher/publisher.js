@@ -349,6 +349,10 @@ $(document).ready(function () {
             var template_field_id = data.template_field_id || '';
 
             const rowClone = $('#template-skeletons .field-row-skeleton').clone();
+            // REQ-352: o select de tipo vira select UI 3.0 só na cópia. O esqueleto fica num <div> oculto (não
+            // <template>); marcado no HTML, ele seria montado na carga e cada .clone() levaria a casca junto,
+            // e o .dropdown() logo abaixo montaria uma segunda casca dentro da copiada.
+            rowClone.find('.dropdownTemplate').attr('data-c2f-select', '1');
 
             rowClone.attr('data-id', id);
             rowClone.find('.field-label').val(name);

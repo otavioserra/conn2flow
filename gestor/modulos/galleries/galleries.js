@@ -71,7 +71,7 @@ $(document).ready(function () {
             + '.gallery-item-handle:active{cursor:grabbing;}'
             + '.gallery-item-thumb{width:200px;height:140px;object-fit:cover;border-radius:3px;background:#f4f4f4;flex:0 0 auto;}'
             + '.gallery-item-body{flex:1;min-width:0;}'
-            + '.gallery-item-name{font-size:12px;color:#666;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:4px;}'
+            + '.gallery-item-name{font-size:var(--c2fc-texto-xs,12px);color:#666;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:4px;}'
             + '.gallery-item-caption{width:100%;}'
             + '.gallery-item-actions{display:flex;align-items:center;gap:4px;margin-left:auto;}'
             + '.gallery-item-actions .button{margin:0;}'
@@ -84,26 +84,26 @@ $(document).ready(function () {
             + '.gallery-empty{padding:14px;color:#999;font-style:italic;text-align:center;'
             + 'border:1px dashed #ccc;border-radius:4px;background:#fafafa;}'
             // req-024: painel retrátil "Configurar Link" de cada imagem.
-            + '.gallery-item-link-toggle{cursor:pointer;font-size:12px;color:#2185d0;margin-top:6px;display:inline-block;}'
+            + '.gallery-item-link-toggle{cursor:pointer;font-size:var(--c2fc-texto-xs,12px);color:#2185d0;margin-top:6px;display:inline-block;}'
             + '.gallery-item-link-toggle:hover{text-decoration:underline;}'
             + '.gallery-item-link-toggle i{margin-right:4px;}'
             + '.gallery-item-link-fields{margin-top:8px;padding:10px;background:#f9fafb;border:1px solid #e0e0e0;border-radius:4px;}'
             + '.gallery-link-field{margin-bottom:8px;}'
             + '.gallery-link-field label{display:block;font-size:11px;color:#666;margin-bottom:3px;}'
             + '.gallery-link-field select,.gallery-link-field input{width:100%;padding:6px 8px;border:1px solid #ccc;'
-            + 'border-radius:4px;font-size:13px;box-sizing:border-box;background:#fff;}'
+            + 'border-radius:4px;font-size:var(--c2fc-texto-sm,13px);box-sizing:border-box;background:#fff;}'
             // req-025: autocomplete AJAX de páginas (clonado do Menus), isolado por item curado.
-            + '.gallery-page-type-filter{display:flex;gap:10px;margin-bottom:6px;font-size:12px;color:#555;}'
+            + '.gallery-page-type-filter{display:flex;gap:10px;margin-bottom:6px;font-size:var(--c2fc-texto-xs,12px);color:#555;}'
             + '.gallery-page-type-filter label{display:inline-flex;align-items:center;gap:3px;cursor:pointer;width:auto;}'
             + '.gallery-page-type-filter input{width:auto;}'
             + '.gallery-page-search-wrapper{position:relative;}'
             + '.gallery-item-link-suggestions{position:absolute;top:100%;left:0;right:0;z-index:30;background:#fff;'
             + 'border:1px solid #ccc;border-top:none;border-radius:0 0 4px 4px;max-height:220px;overflow-y:auto;'
             + 'box-shadow:0 4px 10px rgba(0,0,0,0.08);}'
-            + '.gallery-item-link-suggestion{padding:7px 10px;cursor:pointer;font-size:13px;border-bottom:1px solid #f0f0f0;}'
+            + '.gallery-item-link-suggestion{padding:7px 10px;cursor:pointer;font-size:var(--c2fc-texto-sm,13px);border-bottom:1px solid #f0f0f0;}'
             + '.gallery-item-link-suggestion:hover{background:#f3f7fb;}'
             + '.gallery-item-link-suggestion.disabled{opacity:0.5;cursor:not-allowed;background:#f7f7f7;}'
-            + '.gallery-suggestion-empty{padding:7px 10px;font-size:12px;color:#999;}'
+            + '.gallery-suggestion-empty{padding:7px 10px;font-size:var(--c2fc-texto-xs,12px);color:#999;}'
             // BATCH-140 (req-137): barra de ferramentas da lista curada — o botão de adicionar à
             // esquerda e o seletor de tamanho à direita. Flex em vez do `right floated` do Fomantic
             // porque o segmento não tem clearfix garantido e o float sairia da caixa.
@@ -617,8 +617,10 @@ $(document).ready(function () {
             : [['_self', 'Same tab (_self)'], ['_blank', 'New tab (_blank)']];
     }
 
+    // REQ-352: `data-c2f-select` faz o observador do controles.js montar o select UI 3.0 quando a linha entra
+    // no DOM; o nativo continua sendo a fonte do valor (`.val()` e o evento `change` seguem iguais).
     function buildSelect(cls, pairs, selected) {
-        var $sel = $('<select class="c2fc-campo-selecao"></select>').addClass(cls);
+        var $sel = $('<select data-c2f-select="1" class="c2fc-campo-selecao"></select>').addClass(cls);
         pairs.forEach(function (p) {
             var $opt = $('<option></option>').attr('value', p[0]).text(p[1]);
             if (String(p[0]) === String(selected)) $opt.prop('selected', true);
@@ -628,7 +630,7 @@ $(document).ready(function () {
     }
 
     function buildDataSelect(cls, list, selected, placeholderTxt) {
-        var $sel = $('<select class="c2fc-campo-selecao"></select>').addClass(cls);
+        var $sel = $('<select data-c2f-select="1" class="c2fc-campo-selecao"></select>').addClass(cls);
         $sel.append($('<option value=""></option>').text(placeholderTxt));
         (list || []).forEach(function (o) {
             var val = (o.id !== undefined) ? o.id : (o.value !== undefined ? o.value : '');

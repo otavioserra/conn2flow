@@ -46,9 +46,9 @@ $(document).ready(function () {
             + '#condition-profile-tags{margin-top:8px;margin-bottom:12px;min-height:1px;}'
             + '.condition-profile-tag{margin:4px 4px 4px 0!important;}'
             + '.menu-tree-placeholder{display:flex;align-items:center;justify-content:center;gap:12px;min-height:38px;'
-            + 'margin:4px 0;border:2px dashed #2185d0;border-radius:4px;background:#e8f3ff;color:#2185d0;font-size:13px;'
+            + 'margin:4px 0;border:2px dashed #2185d0;border-radius:4px;background:#e8f3ff;color:#2185d0;font-size:var(--c2fc-texto-sm,13px);'
             + 'font-weight:bold;user-select:none;box-sizing:border-box;}'
-            + '.menu-tree-placeholder .ph-arrow{font-size:18px;line-height:1;opacity:0.85;}'
+            + '.menu-tree-placeholder .ph-arrow{font-size:var(--c2fc-texto-lg,18px);line-height:1;opacity:0.85;}'
             + '.menu-tree-placeholder .ph-text{letter-spacing:0.3px;}'
             + '.menu-tree-edit-panel{margin:2px 0 8px;padding:10px;}'
             + '.menu-tree-empty{padding:14px;color:#999;font-style:italic;text-align:center;'
@@ -669,7 +669,7 @@ $(document).ready(function () {
             + '<option value="logado">' + (pt ? 'Logado' : 'Logged in') + '</option>'
             + '<option value="perfil_usuario">' + (pt ? 'Perfil de usuário' : 'User profile') + '</option>';
         $form.append('<div class="menu-panel-grid two fields">'
-            + '<div class="c2fc-campo min-w-0 mb-4 field"><label class="c2fc-campo-rotulo">' + (pt ? 'Tipo' : 'Type') + '</label><select id="condition_type" class="c2fc-campo-selecao dropdown">' + options + '</select></div>'
+            + '<div class="c2fc-campo min-w-0 mb-4 field"><label class="c2fc-campo-rotulo">' + (pt ? 'Tipo' : 'Type') + '</label><select data-c2f-select="1" id="condition_type" class="c2fc-campo-selecao dropdown">' + options + '</select></div>'
             + '<div class="c2fc-campo min-w-0 mb-4 field"><label class="c2fc-campo-rotulo">Slug</label><input class="c2fc-campo-entrada" type="text" id="condition_slug" autocomplete="off"></div>'
             + '</div>');
         $form.append('<div id="condition-profile-wrapper" style="display:none;">'
@@ -1372,15 +1372,17 @@ $(document).ready(function () {
 
         function addField(labelText, cls, value) {
             var $f = $('<div class="c2fc-campo min-w-0 mb-4 field" style="margin-bottom:8px;"></div>');
-            $f.append($('<label style="font-size:12px;"></label>').text(labelText));
+            $f.append($('<label style="font-size:var(--c2fc-texto-xs,12px);"></label>').text(labelText));
             $f.append($('<input class="c2fc-campo-entrada" type="text">').addClass(cls).val(value || ''));
             return $f;
         }
 
         function addSelectField(labelText, cls, optionsHtml, value) {
             var $f = $('<div class="c2fc-campo min-w-0 mb-4 field" style="margin-bottom:8px;"></div>');
-            $f.append($('<label style="font-size:12px;"></label>').text(labelText));
-            var $sel = $('<select class="c2fc-campo-selecao fluid dropdown" style="display:block;"></select>').addClass(cls).html(optionsHtml);
+            $f.append($('<label style="font-size:var(--c2fc-texto-xs,12px);"></label>').text(labelText));
+            // REQ-352: select UI 3.0 (montado pelo observador do controles.js). O `display:block` inline foi
+            // retirado: com o nativo escondido pelo motor ele só servia para expor a caixa nativa.
+            var $sel = $('<select data-c2f-select="1" class="c2fc-campo-selecao fluid dropdown"></select>').addClass(cls).html(optionsHtml);
             $sel.val(value || '');
             $f.append($sel);
             return $f;

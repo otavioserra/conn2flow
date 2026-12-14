@@ -4,7 +4,7 @@
     <td><i data-lucide="grip-vertical" class="c2fc-icone forms-field-handle"></i></td>
     <td><input type="text" class="c2fc-campo-entrada forms-field-label"></td>
     <td><input type="text" class="c2fc-campo-entrada forms-field-name"></td>
-    <td><select class="c2fc-campo-selecao forms-field-type dropdown"><option value="text">@[[field-type-text]]@</option>
+    <td><select data-c2f-select="1" class="c2fc-campo-selecao forms-field-type dropdown"><option value="text">@[[field-type-text]]@</option>
 <option value="email">@[[field-type-email]]@</option>
 <option value="tel">@[[field-type-tel]]@</option>
 <option value="number">@[[field-type-number]]@</option>
@@ -27,7 +27,7 @@
 <input type="hidden" name="fields_schema">
 
 <div class="forms-main-tabs">
-<div class="c2fc-abas c2fc-abas-lista c2fc-anexa top attached tabular menu menuForms">
+<div class="c2fc-abas c2fc-abas-lista c2fc-anexa top attached tabular menu menuForms" data-c2f-abas>
     <a class="c2fc-aba active item" data-tab="forms-general" data-c2f-dica="Dados principais do formulário" data-c2f-dica-pos="top left"><i data-lucide="settings" class="size-4 shrink-0 icon "></i> Geral</a>
     <a class="c2fc-aba item" data-tab="forms-email" data-c2f-dica="Destinatários, assunto e mensagem do e-mail" data-c2f-dica-pos="top left"><i data-lucide="mail" class="size-4 shrink-0 icon "></i> E-mail</a>
     <a class="c2fc-aba item" data-tab="forms-redirects" data-c2f-dica="Para onde o visitante vai depois do envio" data-c2f-dica-pos="top left"><i data-lucide="share-2" class="size-4 shrink-0 icon "></i> Redirects</a>
@@ -148,7 +148,7 @@
 </div>
 
 <div class="forms-content-tabs">
-<div class="c2fc-abas c2fc-abas-lista c2fc-anexa top attached tabular menu menuConteudoForm">
+<div class="c2fc-abas c2fc-abas-lista c2fc-anexa top attached tabular menu menuConteudoForm" data-c2f-abas>
     <a class="c2fc-aba active item" data-tab="forms-preview" data-c2f-dica="Veja o formulário como o visitante verá" data-c2f-dica-pos="top left"><i data-lucide="eye" class="size-4 shrink-0 icon "></i> Pré-Visualização</a>
     <a class="c2fc-aba item" data-tab="forms-editor" data-c2f-dica="Edite o HTML e o CSS do formulário" data-c2f-dica-pos="top left"><i data-lucide="code" class="size-4 shrink-0 icon "></i> Editor HTML</a>
     <a class="c2fc-aba item" data-tab="forms-widget" data-c2f-dica="Código para inserir o formulário numa página" data-c2f-dica-pos="top left"><i data-lucide="blocks" class="size-4 shrink-0 icon "></i> Código do Widget</a>
