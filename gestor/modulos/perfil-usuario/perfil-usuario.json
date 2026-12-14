@@ -2054,12 +2054,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.7",
+                    "version": "1.8",
                     "checksum": {
-                        "html": "f37ecac2a56ce6c9ab343e266e43c59e",
+                        "html": "08d6f4139895e787c9e97254382a5980",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "f37ecac2a56ce6c9ab343e266e43c59e"
+                        "combined": "08d6f4139895e787c9e97254382a5980"
                     }
                 },
                 {
@@ -2658,12 +2658,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.7",
+                    "version": "1.8",
                     "checksum": {
-                        "html": "f37ecac2a56ce6c9ab343e266e43c59e",
+                        "html": "08d6f4139895e787c9e97254382a5980",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "f37ecac2a56ce6c9ab343e266e43c59e"
+                        "combined": "08d6f4139895e787c9e97254382a5980"
                     }
                 },
                 {
@@ -4201,7 +4201,7 @@
             ]
         }
     },
-    "asset_version": "aaec512bdfeb7014",
+    "asset_version": "89db054b2dffa6b4",
     "hooks": {
         "controllers": {
             "perfil-usuario": "perfil-usuario.hooks.php"

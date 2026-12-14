@@ -120,7 +120,7 @@
                     "type": "system",
                     "option": "editar-servidor",
                     "root": null,
-                    "version": "1.30",
+                    "version": "1.31",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -146,10 +146,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "879692f98f40cea26ef73381d7575625",
+                        "html": "28fdf07a401b02497e2435703b5c7cb0",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "879692f98f40cea26ef73381d7575625"
+                        "combined": "28fdf07a401b02497e2435703b5c7cb0"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -912,7 +912,7 @@
                     "type": "system",
                     "option": "editar-servidor",
                     "root": null,
-                    "version": "1.29",
+                    "version": "1.30",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -938,10 +938,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "879692f98f40cea26ef73381d7575625",
+                        "html": "28fdf07a401b02497e2435703b5c7cb0",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "879692f98f40cea26ef73381d7575625"
+                        "combined": "28fdf07a401b02497e2435703b5c7cb0"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -1602,5 +1602,5 @@
             ]
         }
     },
-    "asset_version": "67ec5369c9e8a9cb"
+    "asset_version": "5d55a6a2bf35a16d"
 }
