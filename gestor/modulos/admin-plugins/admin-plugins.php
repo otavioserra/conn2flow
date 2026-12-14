@@ -428,7 +428,9 @@ function admin_plugins_executar(){
 		banco_campos_virgulas(['id','nome','origem_tipo','origem_referencia','status'])
 		,
 		$modulo['tabela']['nome'],
-		"WHERE ".$modulo['tabela']['id']."='".$id."'"
+		// REQ-353 C-MODA-001: `id` vem cru de `$_REQUEST` (não passa pela interface, que escapa
+		// `modulo-registro-id`); sem escape, a aspa fechava a string do WHERE.
+		"WHERE ".$modulo['tabela']['id']."='".banco_escape_field((string)$id)."'"
 		." AND ".$modulo['tabela']['status']."!='D'"
 	);
 	
@@ -459,10 +461,12 @@ function admin_plugins_executar(){
 
 	// ===== Popular template com dados do plugin
 	
-	$comp = modelo_var_troca_tudo($comp,'#id#',$plugin_data['id']);
-	$comp = modelo_var_troca_tudo($comp,'#nome#',$plugin_data['nome']);
-	$comp = modelo_var_troca_tudo($comp,'#origem_tipo#',$plugin_data['origem_tipo']);
-	$comp = modelo_var_troca_tudo($comp,'#status#',$plugin_data['status']);
+	// REQ-353 C-MODA-002: nome e id vêm do manifesto do pacote (origem externa); escapados na saída.
+	$esc = static fn($valor) => htmlspecialchars((string)$valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+	$comp = modelo_var_troca_tudo($comp,'#id#',$esc($plugin_data['id']));
+	$comp = modelo_var_troca_tudo($comp,'#nome#',$esc($plugin_data['nome']));
+	$comp = modelo_var_troca_tudo($comp,'#origem_tipo#',$esc($plugin_data['origem_tipo']));
+	$comp = modelo_var_troca_tudo($comp,'#status#',$esc($plugin_data['status']));
 
 	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#dynamic-content#',$comp);
 }
@@ -590,9 +594,68 @@ function admin_plugins_ajax_opcao(){
 	}
 }
 
+/**
+ * REQ-353 C-CSRF-002: instalar, atualizar e reprocessar só valem em POST, onde o Core valida o
+ * CSRF. Só a consulta `status` segue aceita em GET. O painel (`admin-plugins.js`, `ajax()`)
+ * já envia tudo por POST. Função PURA.
+ *
+ * @param string $opcao Valor de `ajax-opcao`.
+ * @param string $metodo Método HTTP.
+ * @param mixed $params Parâmetros `params` recebidos.
+ * @return bool true quando a requisição deve ser recusada com 405.
+ */
+function admin_plugins_ajax_metodo_recusado($opcao, $metodo, $params){
+	if((string)$opcao !== 'update' || strtoupper((string)$metodo) === 'POST') return false;
+
+	return !(is_array($params) && ($params['acao'] ?? '') === 'status');
+}
+
+/**
+ * REQ-353 C-TLS-002: opções TLS das chamadas ao GitHub (API de releases e download do ZIP).
+ *
+ * O certificado é verificado por padrão e o canal fica restrito a HTTPS, inclusive nos
+ * redirecionamentos do GitHub para o host dos assets. O `curl` não reenvia o `Authorization`
+ * de `CURLOPT_HTTPHEADER` a outro host (sem `CURLOPT_UNRESTRICTED_AUTH`). Função PURA.
+ *
+ * @param bool $inseguro Opt-out explícito (`PLUGINS_TLS_INSECURE=true` no `.env`).
+ * @param string $caBundle Caminho de um CA bundle (`PLUGINS_CA_BUNDLE`), para hosts sem bundle do sistema.
+ * @return array
+ */
+function admin_plugins_curl_tls_opcoes($inseguro, $caBundle){
+	$opcoes = Array(
+		CURLOPT_SSL_VERIFYPEER => !$inseguro,
+		CURLOPT_SSL_VERIFYHOST => $inseguro ? 0 : 2,
+		CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+		CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS,
+		CURLOPT_CONNECTTIMEOUT => 10,
+	);
+	if(!$inseguro && is_string($caBundle) && $caBundle !== '') $opcoes[CURLOPT_CAINFO] = $caBundle;
+
+	return $opcoes;
+}
+
+/**
+ * Lê a configuração de TLS do `.env` e devolve as opções de `admin_plugins_curl_tls_opcoes()`.
+ *
+ * Opt-out (ex.: Lab Windows sem CA bundle): `PLUGINS_TLS_INSECURE=true`. Preferir apontar
+ * `PLUGINS_CA_BUNDLE` para um `cacert.pem` em vez de desligar a verificação.
+ *
+ * @return array
+ */
+function admin_plugins_curl_tls(){
+	$ler = static function($chave){
+		$valor = isset($_ENV[$chave]) ? $_ENV[$chave] : getenv($chave);
+		return is_scalar($valor) ? trim((string)$valor) : '';
+	};
+	$inseguro = in_array(strtolower($ler('PLUGINS_TLS_INSECURE')), Array('1', 'true', 'yes', 'sim'), true);
+	if($inseguro) error_log('[admin-plugins] PLUGINS_TLS_INSECURE ativo: certificado do GitHub NAO verificado.');
+
+	return admin_plugins_curl_tls_opcoes($inseguro, $ler('PLUGINS_CA_BUNDLE'));
+}
+
 function admin_plugins_ajax_update(){
 	global $_GESTOR;
-	
+
 	$params = $_POST['params'] ?? $_GET['params'] ?? [];
 	if(!is_array($params)) $params = [];
 	
@@ -860,11 +923,11 @@ function admin_plugins_descobrir_ultima_tag_plugin(string $repo_url, string $plu
             $headers[] = 'Authorization: token ' . $token;
         }
         
-        curl_setopt_array($ch, [
+        // REQ-353 C-TLS-002: verificação de certificado e só HTTPS (opt-out em admin_plugins_curl_tls()).
+        curl_setopt_array($ch, admin_plugins_curl_tls() + [
             CURLOPT_URL => $url,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_SSL_VERIFYPEER => false,
             CURLOPT_USERAGENT => 'Conn2Flow-Plugin-Manager/1.0',
             CURLOPT_TIMEOUT => 30,
             CURLOPT_HTTPHEADER => $headers
@@ -1000,11 +1063,11 @@ function admin_plugins_descobrir_tag_especifica_plugin(string $repo_url, string 
             $headers[] = 'Authorization: token ' . $token;
         }
         
-        curl_setopt_array($ch, [
+        // REQ-353 C-TLS-002: verificação de certificado e só HTTPS (opt-out em admin_plugins_curl_tls()).
+        curl_setopt_array($ch, admin_plugins_curl_tls() + [
             CURLOPT_URL => $url,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_SSL_VERIFYPEER => false,
             CURLOPT_USERAGENT => 'Conn2Flow-Plugin-Manager/1.0',
             CURLOPT_TIMEOUT => 30,
             CURLOPT_HTTPHEADER => $headers
@@ -1206,10 +1269,10 @@ function admin_plugins_download_file(string $url, string $dest_path, string $tok
         $headers[] = 'Authorization: token ' . $token;
     }
 
-    curl_setopt_array($ch, [
+    // REQ-353 C-TLS-002: verificação de certificado e só HTTPS (opt-out em admin_plugins_curl_tls()).
+    curl_setopt_array($ch, admin_plugins_curl_tls() + [
         CURLOPT_FILE => $fp,
         CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_SSL_VERIFYPEER => false,
         CURLOPT_TIMEOUT => 120,
         CURLOPT_HTTPHEADER => $headers
     ]);
@@ -1471,7 +1534,9 @@ function admin_plugins_teste(){
 	$resultado_download = '';
 	$resultado_processamento = '';
 
-	if(isset($_REQUEST['acao'])){
+	// REQ-353 C-CSRF-002: os três formulários desta tela são `method="post"`; os testes baixam e
+	// gravam pacotes, então em GET (link forjado) só a tela é exibida.
+	if(isset($_REQUEST['acao']) && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST'){
 		switch($_REQUEST['acao']){
 			case 'testar_descoberta':
 				if(isset($_REQUEST['teste_repo_url']) && !empty($_REQUEST['teste_repo_url'])){
@@ -1657,7 +1722,15 @@ function admin_plugins_start(){
 	
 	if($_GESTOR['ajax']){
 		interface_ajax_iniciar();
-		
+
+		if(admin_plugins_ajax_metodo_recusado($_GESTOR['ajax-opcao'], $_SERVER['REQUEST_METHOD'] ?? 'GET', $_GET['params'] ?? Array())){
+			http_response_code(405);
+			header('Allow: POST');
+			$_GESTOR['ajax-json'] = Array('status' => 'erro', 'code' => 'METHOD_NOT_ALLOWED');
+			interface_ajax_finalizar();
+			return;
+		}
+
 		switch($_GESTOR['ajax-opcao']){
 			case 'update': admin_plugins_ajax_update(); break;
 		}

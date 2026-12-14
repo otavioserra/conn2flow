@@ -1529,6 +1529,18 @@ function admin_paginas_sitemap_atualizar(){
 	admin_paginas_sitemap_sincronizar(false);
 }
 
+/**
+ * REQ-353 C-CSRF-002: `editor-html-switch` grava uma variável do módulo e só vale em POST, onde o
+ * Core valida o CSRF. Nenhum JS fonte do Core chama essa ação hoje. Função PURA.
+ *
+ * @param string $opcao Valor de `ajax-opcao`.
+ * @param string $metodo Método HTTP.
+ * @return bool true quando a requisição deve ser recusada com 405.
+ */
+function admin_paginas_ajax_metodo_recusado($opcao, $metodo){
+	return (string)$opcao === 'editor-html-switch' && strtoupper((string)$metodo) !== 'POST';
+}
+
 function admin_paginas_start(){
 	global $_GESTOR;
 
@@ -1536,6 +1548,14 @@ function admin_paginas_start(){
 
 	if($_GESTOR['ajax']){
 		interface_ajax_iniciar();
+
+		if(admin_paginas_ajax_metodo_recusado($_GESTOR['ajax-opcao'], $_SERVER['REQUEST_METHOD'] ?? 'GET')){
+			http_response_code(405);
+			header('Allow: POST');
+			$_GESTOR['ajax-json'] = Array('status' => 'Erro', 'code' => 'METHOD_NOT_ALLOWED');
+			interface_ajax_finalizar();
+			return;
+		}
 
 		switch($_GESTOR['ajax-opcao']){
 			case 'editor-html-switch': admin_paginas_ajax_editor_html_switch(); break;

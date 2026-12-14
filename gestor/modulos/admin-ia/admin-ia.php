@@ -772,11 +772,34 @@ function admin_ia_ajax_salvar_modelos_globais(){
 
 // ==== Start
 
+/**
+ * REQ-353 C-CSRF-002: ações que gravam (servidores, chaves, modelos) ou chamam o provedor com
+ * a chave da instalação só valem em POST, onde o Core valida o CSRF. O painel (`admin-ia.js`)
+ * já usa POST em todas. Função PURA.
+ *
+ * @param string $opcao Valor de `ajax-opcao`.
+ * @param string $metodo Método HTTP.
+ * @return bool true quando a requisição deve ser recusada com 405.
+ */
+function admin_ia_ajax_metodo_recusado($opcao, $metodo){
+    $mutacoes = ['salvar', 'editar', 'testar_conexao', 'excluir', 'ativar', 'desativar', 'salvar_modelos_globais'];
+
+    return in_array((string)$opcao, $mutacoes, true) && strtoupper((string)$metodo) !== 'POST';
+}
+
 function admin_ia_start(){
     global $_GESTOR;
 
     if($_GESTOR['ajax']){
         interface_ajax_iniciar();
+
+        if(admin_ia_ajax_metodo_recusado($_GESTOR['ajax-opcao'], $_SERVER['REQUEST_METHOD'] ?? 'GET')){
+            http_response_code(405);
+            header('Allow: POST');
+            $_GESTOR['ajax-json'] = ['status' => 'error', 'code' => 'METHOD_NOT_ALLOWED'];
+            interface_ajax_finalizar();
+            return;
+        }
 
         switch($_GESTOR['ajax-opcao']){
             case 'salvar': admin_ia_ajax_salvar(); break;

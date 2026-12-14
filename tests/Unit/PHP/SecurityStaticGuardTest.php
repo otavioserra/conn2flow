@@ -90,8 +90,7 @@ final class SecurityStaticGuardTest extends TestCase
             [
                 // C-TLS-001: atualizador do core (releases, zip e sha256 do GitHub).
                 'gestor/controladores/atualizacoes/atualizacoes-sistema.php' => 3,
-                // C-TLS-002: gerenciador de plugins (API do GitHub, envia token de repo privado).
-                'gestor/modulos/admin-plugins/admin-plugins.php' => 3,
+                // C-TLS-002 corrigido na Fase 2 (admin_plugins_curl_tls_opcoes): admin-plugins saiu da allowlist.
                 // C-TLS-004: health check pós-deploy, só lê o código HTTP, sem credencial e sem redirect.
                 'gestor/bibliotecas/instalacao-manifesto.php' => 2,
                 // C-TLS-003: CLI com `api_resolve_ip` (Lab com CA própria); envia o Bearer de deploy.

@@ -376,9 +376,13 @@ function admin_cron_disparo_prefixo_ssh(){
 function admin_cron_disparo_ssh_montar(){
 	$host = admin_cron_config('cron_dispatch_ssh_host', 'CRON_DISPATCH_SSH_HOST');
 
-	if($host === '' || !preg_match('/\A[A-Za-z0-9._\-]+\z/', $host)) return '';
+	// REQ-353 C-EXEC-001: nem host nem usuário podem começar com `-`; o destino `-oProxyCommand=…`
+	// seria lido pelo `ssh` como opção. Não usamos `--` antes do destino porque o `-f` vem depois
+	// dele (`admin_cron_disparo_montar_linha`) e passaria a ser tratado como comando remoto.
+	if($host === '' || !preg_match('/\A[A-Za-z0-9_][A-Za-z0-9._\-]*\z/', $host)) return '';
 
 	$usuario = admin_cron_config('cron_dispatch_ssh_user', 'CRON_DISPATCH_SSH_USER');
+	if($usuario !== '' && !preg_match('/\A[a-z_][a-z0-9_.\-]{0,31}\z/i', $usuario)) return '';
 	$porta = (int)admin_cron_config('cron_dispatch_ssh_port', 'CRON_DISPATCH_SSH_PORT');
 	$identidade = admin_cron_config('cron_dispatch_ssh_identity', 'CRON_DISPATCH_SSH_IDENTITY');
 

@@ -1260,6 +1260,24 @@ function admin_arquivos_ajax_mover(){
 
 // ==== Start
 
+/**
+ * REQ-353 C-CSRF-002: envio, exclusão, criação de pasta, renomear, mover e gravação de
+ * categorias só valem em POST, onde o Core valida o CSRF. `categorias-arquivo` sem
+ * `categorias` é leitura e segue em GET. O painel (`admin-arquivos.js`, jQuery File Upload)
+ * já usa POST em todas. Função PURA.
+ *
+ * @param string $opcao Valor de `ajax-opcao`.
+ * @param string $metodo Método HTTP.
+ * @param array $requisicao Parâmetros recebidos (`$_REQUEST`).
+ * @return bool true quando a requisição deve ser recusada com 405.
+ */
+function admin_arquivos_ajax_metodo_recusado($opcao, $metodo, $requisicao){
+	if(strtoupper((string)$metodo) === 'POST') return false;
+	if((string)$opcao === 'categorias-arquivo') return is_array($requisicao) && array_key_exists('categorias', $requisicao);
+
+	return in_array((string)$opcao, Array('uploadFile', 'excluir', 'pasta-criar', 'renomear', 'mover'), true);
+}
+
 function admin_arquivos_start(){
 	global $_GESTOR;
 
@@ -1269,6 +1287,14 @@ function admin_arquivos_start(){
 
 	if($_GESTOR['ajax']){
 		interface_ajax_iniciar();
+
+		if(admin_arquivos_ajax_metodo_recusado($_GESTOR['ajax-opcao'], $_SERVER['REQUEST_METHOD'] ?? 'GET', $_REQUEST)){
+			http_response_code(405);
+			header('Allow: POST');
+			$_GESTOR['ajax-json'] = Array('status' => 'Error', 'code' => 'METHOD_NOT_ALLOWED');
+			interface_ajax_finalizar();
+			return;
+		}
 
 		switch($_GESTOR['ajax-opcao']){
 			// 'navegar' (não 'listar'): 'listar' é reservado por interface_ajax_finalizar() (CRUD genérico).

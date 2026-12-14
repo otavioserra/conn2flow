@@ -1356,6 +1356,25 @@ function admin_environment_ajax_navegador_revogar_todos(){
 
 // ==== Start
 
+/**
+ * REQ-353 C-CSRF-002: gravação do `.env`, rotação das chaves JWT, passe de navegador e os testes
+ * que usam credenciais contra serviços externos (e-mail, PayPal, captcha, OAuth) só valem em POST,
+ * onde o Core valida o CSRF. O painel (`admin-environment.js`) já usa POST em todas. Função PURA.
+ *
+ * @param string $opcao Valor de `ajax-opcao`.
+ * @param string $metodo Método HTTP.
+ * @return bool true quando a requisição deve ser recusada com 405.
+ */
+function admin_environment_ajax_metodo_recusado($opcao, $metodo){
+    $mutacoes = [
+        'salvar', 'testar-recaptcha', 'testar-turnstile', 'testar-recaptcha-v2', 'testar-email',
+        'testar-paypal', 'testar-oauth', 'rotacionar-jwt', 'navegador-autorizar', 'navegador-revogar',
+        'navegador-revogar-todos',
+    ];
+
+    return in_array((string)$opcao, $mutacoes, true) && strtoupper((string)$metodo) !== 'POST';
+}
+
 function admin_environment_start(){
     global $_GESTOR;
 
@@ -1375,6 +1394,18 @@ function admin_environment_start(){
 
     if($_GESTOR['ajax']){
         interface_ajax_iniciar();
+
+        if(admin_environment_ajax_metodo_recusado($_GESTOR['ajax-opcao'], $_SERVER['REQUEST_METHOD'] ?? 'GET')){
+            http_response_code(405);
+            header('Allow: POST');
+            $_GESTOR['ajax-json'] = [
+                'status' => 'error',
+                'code' => 'METHOD_NOT_ALLOWED',
+                'message' => gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => 'msg-post-required']),
+            ];
+            interface_ajax_finalizar();
+            return;
+        }
 
         switch($_GESTOR['ajax-opcao']){
             case 'opcao': admin_environment_ajax_opcao(); break;

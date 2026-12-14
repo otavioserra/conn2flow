@@ -675,6 +675,26 @@ function admin_atualizacoes_ajax_auto(): void {
     }
 }
 
+/**
+ * REQ-353 C-CSRF-002: as ações do atualizador só valem em POST, onde o Core valida o CSRF
+ * (respeitadas as isenções de transição de `seguranca.php`, que também são POST). A consulta
+ * `update` + `acao=status` segue em GET: é leitura e o painel a usa assim
+ * (`admin-atualizacoes.js`, `ajax({acao:'status'}, 'GET')`). Clientes antigos do atualizador
+ * mandavam tudo por POST, então a regra não quebra a transição de versão. Função PURA.
+ *
+ * @param string $opcao Valor de `ajax-opcao`.
+ * @param string $metodo Método HTTP.
+ * @param mixed $params Parâmetros `params` recebidos.
+ * @return bool true quando a requisição deve ser recusada com 405.
+ */
+function admin_atualizacoes_ajax_metodo_recusado($opcao, $metodo, $params){
+    $mutacoes = ['update', 'choque-resolver', 'choques-resolver-lote', 'auto'];
+    if(!in_array((string)$opcao, $mutacoes, true) || strtoupper((string)$metodo) === 'POST') return false;
+    if((string)$opcao === 'update' && is_array($params) && ($params['acao'] ?? '') === 'status') return false;
+
+    return true;
+}
+
 function admin_atualizacoes_start(){
     global $_GESTOR;
 
@@ -682,7 +702,15 @@ function admin_atualizacoes_start(){
 
     if($_GESTOR['ajax']){
 		interface_ajax_iniciar();
-		
+
+		if(admin_atualizacoes_ajax_metodo_recusado($_GESTOR['ajax-opcao'], $_SERVER['REQUEST_METHOD'] ?? 'GET', $_GET['params'] ?? [])){
+			http_response_code(405);
+			header('Allow: POST');
+			$_GESTOR['ajax-json'] = ['status' => 'erro', 'code' => 'METHOD_NOT_ALLOWED'];
+			interface_ajax_finalizar();
+			return;
+		}
+
 		switch($_GESTOR['ajax-opcao']){
 			case 'update': admin_atualizacoes_ajax_update(); break;
 			case 'choque-resolver': admin_atualizacoes_ajax_choque_resolver(); break;
