@@ -16,6 +16,15 @@
 
 ## Tarefas recentes
 
+### REQ-352 / BATCH-362 e REQ-353 / BATCH-363 — UI 3.0 e hardening do Core (2026-12-13)
+
+- Worktree `conn2flow-req352` (junctions de `vendor`/`node_modules`); a suíte PHPUnit vaza `gestor/bibliotecas/y.php`, `gestor/controladores/x.php`, `gestor/gestor.zip` e `gestor/installation/`: conferir `git status` e mover para fora antes de qualquer pipeline.
+- `ProjectUpdateDistTest`: a fixture (`tests/Fixtures/project-update-dist-router.php`) tem de acompanhar o contrato de `usuario.php` (token com perfil de administrador, C-AUTH-003); tokens comum e distribuído recebem 403.
+- Ícone novo no motor (`bot`, `log-out`, `user-round`) precisa entrar no mapa de `interface_botao_tailwind_icone()`, senão `IconesLucideReq240Test` falha.
+- CRLF: o checkout do Windows faz quase tudo parecer modificado; separar mudança real com `git diff --ignore-cr-at-eol`.
+- Ação AJAX que grava passa a exigir POST (405 com `Allow: POST`); ao tocar módulo, conferir se há chamada por GET. Interruptores do `.env`: `PLUGINS_CA_BUNDLE`, `PLUGINS_TLS_INSECURE`, `AUTH_2FA_MAX_ATTEMPTS`.
+- Antes de relatar a suíte, repita a completa após cada correção: aqui a última rodada completa antecede `24530f46`.
+
 ### REQ-349 / BATCH-359 — forms sequenciado e cadastro OAuth (2026-12-11)
 
 - Alterar `formulario.js`, `formulario.php`, `oauth.php`, `forms.json` ou `forms.widget.php` exige `./c2f assets:minify` (quando JS) e novo SHA-256 (CRLF→LF) em `cli/demo-wasm.allowlist`; senão `MinifyDerivadosReq286` e `DemoWasmBundleTest` falham. Cada bump de versão do JSON muda o hash de novo.
