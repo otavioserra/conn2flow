@@ -23,43 +23,76 @@
 global $_GESTOR;
 
 $_GESTOR['biblioteca-ia-provedores'] = Array(
-	'versao' => '1.0.0',
+	'versao' => '1.1.0',
 );
 
-/** Provedores conhecidos: nome, endereço base padrão, modelos padrão e o que cada um faz. */
+/**
+ * Provedores conhecidos: nome, endereço base padrão, modelos padrão e o que cada um faz.
+ *
+ * REQ-356 / BL-070: `modelo_audio` (voz para texto) e `catalogo`, a lista de modelos de fábrica que o painel
+ * oferece por provedor (`id`, `nome`, `modalidade`). Só entram IDs conferidos literalmente nas páginas oficiais de
+ * modelos em 2026-12-14 (os padrões anteriores ficam por compatibilidade); o resto chega pela descoberta via API.
+ * `modelo_audio` fica vazio até haver um ID estável conferido.
+ * Modelo que sai daqui não some da instalação: o catálogo gravado em `servidores_ia_modelos` só cresce (DEC-136).
+ */
 function ia_provedores(){
 	return Array(
 		'gemini' => Array(
 			'nome' => 'Google Gemini',
 			'url_base' => 'https://generativelanguage.googleapis.com/v1beta',
+			// Padrões de fábrica mantidos (decisão do orquestrador na revisão da REQ-356): a troca para os modelos
+			// estáveis mais novos do catálogo é decisão humana.
 			'modelo' => 'models/gemini-3-flash-preview',
 			'modelo_imagem' => 'models/gemini-2.5-flash-image',
+			'modelo_audio' => '',
 			'imagem' => true,
 			'url_base_obrigatoria' => false,
+			'catalogo' => Array(
+				Array('id' => 'models/gemini-3.8-flash', 'nome' => 'Gemini 3.8 Flash', 'modalidade' => 'texto'),
+				Array('id' => 'models/gemini-3.5-flash-lite', 'nome' => 'Gemini 3.5 Flash-Lite', 'modalidade' => 'texto'),
+				Array('id' => 'models/gemini-3-flash-preview', 'nome' => 'Gemini 3 Flash (preview)', 'modalidade' => 'texto'),
+				Array('id' => 'models/gemini-3.1-flash-image', 'nome' => 'Nano Banana 2 (Gemini 3.1 Flash Image)', 'modalidade' => 'imagem'),
+				Array('id' => 'models/gemini-3-pro-image', 'nome' => 'Nano Banana Pro (Gemini 3 Pro Image)', 'modalidade' => 'imagem'),
+				Array('id' => 'models/gemini-2.5-flash-image', 'nome' => 'Nano Banana (Gemini 2.5 Flash Image)', 'modalidade' => 'imagem'),
+			),
 		),
 		'anthropic' => Array(
 			'nome' => 'Anthropic Claude',
 			'url_base' => 'https://api.anthropic.com/v1',
 			'modelo' => 'claude-sonnet-5-5',
 			'modelo_imagem' => '',
+			'modelo_audio' => '',
 			'imagem' => false,
 			'url_base_obrigatoria' => false,
+			'catalogo' => Array(
+				Array('id' => 'claude-sonnet-5-5', 'nome' => 'Claude Sonnet 5.5', 'modalidade' => 'texto'),
+				Array('id' => 'claude-haiku-5-5', 'nome' => 'Claude Haiku 5.5', 'modalidade' => 'texto'),
+				Array('id' => 'claude-opus-5-5', 'nome' => 'Claude Opus 5.5', 'modalidade' => 'texto'),
+				Array('id' => 'claude-fable-5-2', 'nome' => 'Claude Fable 5.2', 'modalidade' => 'texto'),
+			),
 		),
 		'openai' => Array(
 			'nome' => 'OpenAI',
 			'url_base' => 'https://api.openai.com/v1',
 			'modelo' => 'gpt-4.1-mini',
 			'modelo_imagem' => 'gpt-image-1',
+			'modelo_audio' => '',
 			'imagem' => true,
 			'url_base_obrigatoria' => false,
+			'catalogo' => Array(
+				Array('id' => 'gpt-4.1-mini', 'nome' => 'GPT-4.1 mini', 'modalidade' => 'texto'),
+				Array('id' => 'gpt-image-1', 'nome' => 'GPT Image 1', 'modalidade' => 'imagem'),
+			),
 		),
 		'openai-compativel' => Array(
 			'nome' => 'Compatível com OpenAI',
 			'url_base' => '',
 			'modelo' => '',
 			'modelo_imagem' => '',
+			'modelo_audio' => '',
 			'imagem' => false,
 			'url_base_obrigatoria' => true,
+			'catalogo' => Array(),
 		),
 	);
 }
@@ -79,6 +112,107 @@ function ia_provedor_url_base_normalizar($valor){
 	return rtrim($valor, '/');
 }
 
+/** Hosts oficiais dos provedores com endereço próprio. */
+function ia_provedor_hosts_oficiais(){
+	return Array(
+		'gemini' => 'generativelanguage.googleapis.com',
+		'anthropic' => 'api.anthropic.com',
+		'openai' => 'api.openai.com',
+	);
+}
+
+/**
+ * Endereço base permitido para o tipo: nos tipos oficiais só `https` no host oficial (porta 443); no compatível,
+ * qualquer endereço normalizado (o destino é conferido na hora do envio, ver `ia_provedor_destino()`).
+ * Devolve vazio quando não vale.
+ */
+function ia_provedor_url_base_permitida($tipo, $valor){
+	$url = ia_provedor_url_base_normalizar($valor);
+	if($url === '') return '';
+	$hosts = ia_provedor_hosts_oficiais();
+	if(isset($hosts[(string)$tipo])){
+		$partes = parse_url($url);
+		if(strtolower((string)($partes['scheme'] ?? '')) !== 'https') return '';
+		if(strtolower((string)($partes['host'] ?? '')) !== $hosts[(string)$tipo]) return '';
+		if(isset($partes['port']) && (int)$partes['port'] !== 443) return '';
+	}
+
+	return $url;
+}
+
+/**
+ * Endereço IP que nenhum pedido de IA pode alcançar: loopback, "esta rede", link-local (inclui o serviço de
+ * metadados de nuvem 169.254.169.254), metadados Alibaba (100.100.100.200) e os metadados IPv6 da AWS
+ * (fd00:ec2::254) e do Google Cloud (fd20:ce::254). IPv6 com IPv4 embutido vale pelo IPv4. IP inválido conta como
+ * bloqueado.
+ */
+function ia_provedor_ip_bloqueado($ip){
+	$bin = @inet_pton((string)$ip);
+	if($bin === false) return true;
+	if(strlen($bin) === 16){
+		// IPv4 embutido vale pelo IPv4: mapeado (::ffff:a.b.c.d), compatível (::a.b.c.d, inclui :: e ::1) e
+		// NAT64 (64:ff9b::/96).
+		$prefixo = substr($bin, 0, 12);
+		if($prefixo === str_repeat("\0", 10)."\xff\xff" || $prefixo === str_repeat("\0", 12) || $prefixo === substr(inet_pton('64:ff9b::'), 0, 12)){
+			$bin = substr($bin, 12);
+		} else {
+			if(ord($bin[0]) === 0xfe && (ord($bin[1]) & 0xc0) === 0x80) return true;
+			// Metadados IPv6: AWS (fd00:ec2::254) e Google Cloud (fd20:ce::254).
+			return $bin === inet_pton('fd00:ec2::254') || $bin === inet_pton('fd20:ce::254');
+		}
+	}
+	$a = ord($bin[0]);
+	$b = ord($bin[1]);
+	// Faixas privadas (RFC 1918) e CGNAT ficam liberadas para o tipo compatível (decisão de produto, humano).
+	if($bin === inet_pton('100.100.100.200')) return true; // metadados Alibaba Cloud
+
+	return $a === 127 || $a === 0 || ($a === 169 && $b === 254);
+}
+
+/** Endereços do host (IPv4 e IPv6). */
+function ia_provedor_resolver_host($host){
+	$ips = @gethostbynamel($host) ?: Array();
+	if(function_exists('dns_get_record')){
+		$aaaa = @dns_get_record($host, DNS_AAAA);
+		foreach(is_array($aaaa) ? $aaaa : Array() as $registro){
+			if(!empty($registro['ipv6'])) $ips[] = $registro['ipv6'];
+		}
+	}
+
+	return $ips;
+}
+
+/**
+ * Confere o destino de um pedido antes de abrir a conexão: resolve o nome uma vez, recusa se QUALQUER endereço
+ * for bloqueado e devolve `resolve` (`host:porta:ip`) para fixar a conexão nesse endereço com CURLOPT_RESOLVE,
+ * sem nova consulta de DNS no meio (rebinding). `$resolver` troca a resolução (testes).
+ * Devolve `host`, `porta`, `ips` e `resolve`, ou `erro` (`destino` ou `resolucao`).
+ */
+function ia_provedor_destino($url, $resolver = null){
+	$partes = parse_url((string)$url);
+	$host = strtolower((string)($partes['host'] ?? ''));
+	$esquema = strtolower((string)($partes['scheme'] ?? ''));
+	if($host === '' || !in_array($esquema, Array('http', 'https'), true)) return Array('erro' => 'destino');
+	$porta = (int)($partes['port'] ?? ($esquema === 'https' ? 443 : 80));
+	if(filter_var($host, FILTER_VALIDATE_IP) !== false){
+		$ips = Array($host);
+	} else {
+		if($host === 'localhost' || substr($host, -10) === '.localhost') return Array('erro' => 'destino');
+		$ips = is_callable($resolver) ? (array)call_user_func($resolver, $host) : ia_provedor_resolver_host($host);
+	}
+	$ips = array_values(array_filter(array_map('strval', $ips), function($ip){ return filter_var($ip, FILTER_VALIDATE_IP) !== false; }));
+	if(!$ips) return Array('erro' => 'resolucao');
+	foreach($ips as $ip){
+		if(ia_provedor_ip_bloqueado($ip)) return Array('erro' => 'destino');
+	}
+	$fixo = $ips[0];
+	foreach($ips as $ip){
+		if(strpos($ip, ':') === false){ $fixo = $ip; break; }
+	}
+
+	return Array('host' => $host, 'porta' => $porta, 'ips' => $ips, 'resolve' => $host.':'.$porta.':'.(strpos($fixo, ':') !== false ? '['.$fixo.']' : $fixo));
+}
+
 /** Nome de modelo aceito: letras, números e `. _ - : /`, até 150 caracteres; ou vazio. */
 function ia_provedor_modelo_normalizar($valor){
 	$valor = trim((string)$valor);
@@ -93,7 +227,14 @@ function ia_provedor_servidor($servidor){
 	if(!$dados) return Array('erro' => 'Tipo de servidor de IA não suportado.');
 	$chave = (string)($servidor['chave'] ?? '');
 	if($chave === '') return Array('erro' => 'Servidor de IA sem chave.');
-	$base = ia_provedor_url_base_normalizar($servidor['url_base'] ?? '');
+	// REQ-356 M3 / M-A: tipo oficial só fala com o host oficial por https. Endereço válido fora disso é ERRO
+	// visível (código `url_base_nao_oficial`): nunca desviar em silêncio a chave de um proxy para o host oficial.
+	// Endereço inválido (vazio ou malformado) segue usando o padrão do provedor, como antes.
+	$bruto = ia_provedor_url_base_normalizar($servidor['url_base'] ?? '');
+	$base = ia_provedor_url_base_permitida($tipo, $bruto);
+	if($bruto !== '' && $base === ''){
+		return Array('erro' => ia_provedor_mensagem_url_nao_oficial(), 'codigo' => 'url_base_nao_oficial');
+	}
 	if($base === '') $base = $dados['url_base'];
 	if($base === '') return Array('erro' => 'Informe o endereço base do servidor de IA.');
 	$modelo = ia_provedor_modelo_normalizar($servidor['modelo'] ?? '');
@@ -107,6 +248,23 @@ function ia_provedor_servidor($servidor){
 		'modelo_imagem' => $modeloImagem !== '' ? $modeloImagem : $dados['modelo_imagem'],
 		'imagem' => $dados['imagem'] || $modeloImagem !== '',
 	);
+}
+
+/**
+ * Mensagem do endereço base fora do host oficial: a variável `msg-base-url-not-official` do admin-ia quando o
+ * sistema de variáveis está à mão; fora dele (script, teste), o texto de reserva.
+ */
+function ia_provedor_mensagem_url_nao_oficial(){
+	if(function_exists('gestor_variaveis')){
+		try {
+			$texto = (string)gestor_variaveis(Array('modulo' => 'admin-ia', 'id' => 'msg-base-url-not-official'));
+			if($texto !== '') return $texto;
+		} catch (\Throwable $e) {
+			// Sem banco de variáveis: usa a reserva.
+		}
+	}
+
+	return 'O endereço base gravado neste servidor de IA não é o host oficial do provedor; a chave não foi enviada.';
 }
 
 /** Mensagens de uma conversa: só papéis `user` e `assistant`, com texto. */
@@ -323,16 +481,33 @@ function ia_provedor_banco_soltar(){
 	unset($_BANCO['conexao']);
 }
 
+/** Resposta de envio recusado pelo destino (`codigo` `destino`, ou `comunicacao` quando o nome não resolve). */
+function ia_provedor_destino_recusado($destino){
+	return Array('erro' => 'Erro na comunicação com o servidor de IA: destino não permitido.', 'codigo' => ($destino['erro'] ?? '') === 'resolucao' ? 'comunicacao' : 'destino');
+}
+
 /** Envia o pedido montado e devolve `http` e `dados` (JSON decodificado), ou `erro` de comunicação. */
 function ia_provedor_http($pedido, $tempo = 120){
 	ia_provedor_banco_soltar();
+	// REQ-356 M3: destino conferido (sem loopback, link-local nem metadados) e fixado no IP conferido.
+	$destino = ia_provedor_destino($pedido['url'] ?? '');
+	if(isset($destino['erro'])) return ia_provedor_destino_recusado($destino);
 	$ch = curl_init();
 	curl_setopt($ch, CURLOPT_URL, $pedido['url']);
+	curl_setopt($ch, CURLOPT_RESOLVE, Array($destino['resolve']));
+	// Sem proxy (nem o das variáveis de ambiente): com proxy, o RESOLVE não valeria e o destino conferido mudaria.
+	curl_setopt($ch, CURLOPT_PROXY, '');
 	curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-	curl_setopt($ch, CURLOPT_POST, true);
-	curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($pedido['corpo'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+	if(($pedido['metodo'] ?? 'POST') === 'GET'){
+		// REQ-356 / BL-070: listagem de modelos é GET, sem corpo.
+		curl_setopt($ch, CURLOPT_HTTPGET, true);
+	} else {
+		curl_setopt($ch, CURLOPT_POST, true);
+		curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($pedido['corpo'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+	}
 	curl_setopt($ch, CURLOPT_HTTPHEADER, $pedido['cabecalhos']);
 	curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+	curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
 	curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
 	curl_setopt($ch, CURLOPT_TIMEOUT, (int)$tempo);
 	// REQ-353 C-SSRF-002 (parte verde): só http/https e conexão com prazo próprio.
@@ -347,6 +522,285 @@ function ia_provedor_http($pedido, $tempo = 120){
 	$dados = json_decode((string)$resposta, true);
 
 	return Array('http' => $http, 'dados' => is_array($dados) ? $dados : null);
+}
+
+// ===== Catálogo de modelos (REQ-356 / BL-070)
+
+/** Modalidades que o catálogo conhece. */
+function ia_provedor_modalidades(){
+	return Array('texto', 'imagem', 'audio', 'multimodal');
+}
+
+/** Origens de um modelo no catálogo. */
+function ia_provedor_origens(){
+	return Array('padrao_plataforma', 'api', 'manual');
+}
+
+/**
+ * Chave de comparação de um modelo: o Gemini aceita o nome com e sem `models/`, os dois são o mesmo modelo.
+ * Devolve vazio para nome inválido.
+ */
+function ia_provedor_modelo_chave($tipo, $modelo){
+	$modelo = ia_provedor_modelo_normalizar($modelo);
+	if($modelo === '') return '';
+	if((string)$tipo === 'gemini' && strpos($modelo, 'models/') === 0) $modelo = substr($modelo, 7);
+
+	return strtolower($modelo);
+}
+
+/**
+ * Modalidade de um modelo pelo nome (e, no Gemini, pelos métodos que ele aceita). Devolve vazio quando o
+ * modelo não serve para texto, imagem ou voz para texto (embeddings, moderação, síntese de voz, tempo real),
+ * e então fica fora da lista.
+ */
+function ia_provedor_modelo_modalidade($id, $metodos = null){
+	$id = strtolower((string)$id);
+	if(preg_match('/embed|moderation|tts|realtime|-live|computer-use|robotics|aqa|search|davinci|babbage/', $id)) return '';
+	if(preg_match('/transcribe|whisper|speech-to-text/', $id)) return 'audio';
+	// Gemini: só entra o que gera conteúdo por `generateContent`, o único caminho que a camada usa (Imagen, só
+	// `predict`, fica de fora; embedding, contagem de tokens etc. também).
+	if(is_array($metodos) && !in_array('generateContent', $metodos, true)) return '';
+	if(preg_match('/image|imagen|banana|dall-e|flux|stable-diffusion|sdxl/', $id)) return 'imagem';
+
+	return 'texto';
+}
+
+/**
+ * Modelos de fábrica de um provedor, no formato normalizado do catálogo:
+ * `id`, `nome`, `provedor`, `modalidade` e `origem` (`padrao_plataforma`).
+ */
+function ia_provedor_catalogo_padrao($tipo){
+	$dados = ia_provedor_dados($tipo);
+	if(!$dados) return Array();
+	$saida = Array();
+	foreach(($dados['catalogo'] ?? Array()) as $modelo){
+		$saida[] = Array(
+			'id' => (string)$modelo['id'],
+			'nome' => (string)$modelo['nome'],
+			'provedor' => (string)$tipo,
+			'modalidade' => (string)$modelo['modalidade'],
+			'origem' => 'padrao_plataforma',
+		);
+	}
+
+	return $saida;
+}
+
+/**
+ * Pedido HTTP (GET) de listagem de modelos. `$pagina` é o marcador da página seguinte que o provedor devolveu.
+ * Devolve `url`, `cabecalhos` e `metodo`, ou `erro` e `codigo` (`tipo`, `sem_chave`, `url_base`).
+ */
+function ia_provedor_pedido_modelos($servidor, $pagina = ''){
+	$s = ia_provedor_servidor($servidor);
+	if(isset($s['erro'])){
+		$tipo = (string)($servidor['tipo'] ?? '');
+		$codigo = $s['codigo'] ?? (!ia_provedor_dados($tipo) ? 'tipo' : ((string)($servidor['chave'] ?? '') === '' ? 'sem_chave' : 'url_base'));
+		return Array('erro' => $s['erro'], 'codigo' => $codigo);
+	}
+	$pagina = ia_provedor_pagina_token($pagina);
+
+	switch($s['tipo']){
+		case 'gemini':
+			return Array(
+				'url' => $s['url_base'].'/models?pageSize=1000'.($pagina !== '' ? '&pageToken='.rawurlencode($pagina) : ''),
+				'cabecalhos' => Array('x-goog-api-key: '.$s['chave']),
+				'metodo' => 'GET',
+			);
+		case 'anthropic':
+			return Array(
+				'url' => $s['url_base'].'/models?limit=1000'.($pagina !== '' ? '&after_id='.rawurlencode($pagina) : ''),
+				'cabecalhos' => Array('x-api-key: '.$s['chave'], 'anthropic-version: 2023-06-01'),
+				'metodo' => 'GET',
+			);
+		default:
+			return Array(
+				'url' => $s['url_base'].'/models',
+				'cabecalhos' => Array('Authorization: Bearer '.$s['chave']),
+				'metodo' => 'GET',
+			);
+	}
+}
+
+/** Marcador de página aceito (o mesmo filtro do pedido), ou vazio. */
+function ia_provedor_pagina_token($pagina){
+	return is_string($pagina) && preg_match('/^[A-Za-z0-9._~\-=+\/]{1,512}$/', $pagina) ? $pagina : '';
+}
+
+/**
+ * Lê a resposta de listagem de modelos. Em sucesso devolve `modelos` (normalizados, origem `api`) e
+ * `proxima_pagina` (vazio quando acabou). Em falha devolve `codigo`: `autenticacao` (401/403),
+ * `sem_listagem` (404/405/501: serviço compatível sem `/models`), `http` (outros) ou `resposta`.
+ * Nada do pedido (nem a chave) volta.
+ */
+function ia_provedor_resposta_modelos($tipo, $http, $dados){
+	$http = (int)$http;
+	if($http === 401 || $http === 403) return Array('status' => 'error', 'codigo' => 'autenticacao', 'http' => $http);
+	if(in_array($http, Array(404, 405, 501), true)) return Array('status' => 'error', 'codigo' => 'sem_listagem', 'http' => $http);
+	if($http !== 200) return Array('status' => 'error', 'codigo' => 'http', 'http' => $http);
+	if(!is_array($dados)) return Array('status' => 'error', 'codigo' => 'resposta', 'http' => $http);
+
+	$tipo = (string)$tipo;
+	$modelos = Array();
+	$proxima = '';
+
+	if($tipo === 'gemini'){
+		if(!isset($dados['models']) || !is_array($dados['models'])) return Array('status' => 'error', 'codigo' => 'resposta', 'http' => $http);
+		foreach($dados['models'] as $item){
+			if(!is_array($item)) continue;
+			$id = ia_provedor_modelo_normalizar($item['name'] ?? '');
+			if($id === '') continue;
+			$metodos = isset($item['supportedGenerationMethods']) && is_array($item['supportedGenerationMethods']) ? $item['supportedGenerationMethods'] : null;
+			$modalidade = ia_provedor_modelo_modalidade($id, $metodos);
+			if($modalidade === '') continue;
+			$modelos[] = Array(
+				'id' => $id,
+				'nome' => ia_provedor_nome_modelo($item['displayName'] ?? '', $id),
+				'provedor' => $tipo,
+				'modalidade' => $modalidade,
+				'origem' => 'api',
+				'limite_entrada' => isset($item['inputTokenLimit']) ? (int)$item['inputTokenLimit'] : null,
+				'limite_saida' => isset($item['outputTokenLimit']) ? (int)$item['outputTokenLimit'] : null,
+			);
+		}
+		$proxima = is_string($dados['nextPageToken'] ?? null) ? $dados['nextPageToken'] : '';
+	} else {
+		if(!isset($dados['data']) || !is_array($dados['data'])) return Array('status' => 'error', 'codigo' => 'resposta', 'http' => $http);
+		foreach($dados['data'] as $item){
+			if(!is_array($item)) continue;
+			$id = ia_provedor_modelo_normalizar($item['id'] ?? '');
+			if($id === '') continue;
+			$modalidade = ia_provedor_modelo_modalidade($id);
+			if($modalidade === '') continue;
+			$modelos[] = Array(
+				'id' => $id,
+				'nome' => ia_provedor_nome_modelo($item['display_name'] ?? '', $id),
+				'provedor' => $tipo,
+				'modalidade' => $modalidade,
+				'origem' => 'api',
+				'limite_entrada' => isset($item['max_input_tokens']) ? (int)$item['max_input_tokens'] : null,
+				'limite_saida' => isset($item['max_tokens']) ? (int)$item['max_tokens'] : null,
+			);
+		}
+		if($tipo === 'anthropic' && !empty($dados['has_more']) && is_string($dados['last_id'] ?? null)) $proxima = $dados['last_id'];
+	}
+
+	return Array('status' => 'success', 'modelos' => $modelos, 'proxima_pagina' => $proxima);
+}
+
+/** Nome de exibição limpo (sem controle, até 120 caracteres); sem nome, o próprio id. */
+function ia_provedor_nome_modelo($nome, $id){
+	$nome = trim((string)preg_replace('/[\x00-\x1F\x7F]/u', '', (string)$nome));
+
+	return $nome !== '' ? mb_substr($nome, 0, 120) : (string)$id;
+}
+
+/**
+ * Lista os modelos que o provedor oferece, de ponta a ponta (até 10 páginas), sem repetidos.
+ * `$executar` troca o envio HTTP (testes). Devolve `status` e `modelos`, ou `status` error e `codigo`
+ * (`tipo`, `sem_chave`, `url_base`, `comunicacao`, `destino`, `autenticacao`, `sem_listagem`, `http`, `resposta`).
+ */
+function ia_provedor_listar_modelos($servidor, $tempo = 20, $executar = null){
+	$tipo = (string)($servidor['tipo'] ?? '');
+	$executar = is_callable($executar) ? $executar : 'ia_provedor_http';
+	$todos = Array();
+	$vistos = Array();
+	$pagina = '';
+
+	for($volta = 0; $volta < 10; $volta++){
+		$pedido = ia_provedor_pedido_modelos($servidor, $pagina);
+		if(isset($pedido['erro'])) return Array('status' => 'error', 'codigo' => $pedido['codigo']);
+		$retorno = call_user_func($executar, $pedido, $tempo);
+		if(isset($retorno['erro'])) return Array('status' => 'error', 'codigo' => ($retorno['codigo'] ?? '') === 'destino' ? 'destino' : 'comunicacao');
+		$resposta = ia_provedor_resposta_modelos($tipo, $retorno['http'] ?? 0, $retorno['dados'] ?? null);
+		if($resposta['status'] !== 'success') return $resposta;
+		foreach($resposta['modelos'] as $modelo){
+			$chave = ia_provedor_modelo_chave($tipo, $modelo['id']);
+			if($chave === '' || isset($vistos[$chave])) continue;
+			$vistos[$chave] = true;
+			$todos[] = $modelo;
+		}
+		// B5: para quando o marcador seguinte, já filtrado, é vazio ou repete o atual (senão o pedido seguinte
+		// sairia sem marcador e a primeira página voltaria em laço).
+		$seguinte = ia_provedor_pagina_token($resposta['proxima_pagina']);
+		if($seguinte === '' || $seguinte === $pagina) break;
+		$pagina = $seguinte;
+	}
+	usort($todos, function($a, $b){ return strcmp($a['modalidade'].$a['id'], $b['modalidade'].$b['id']); });
+
+	return Array('status' => 'success', 'modelos' => $todos);
+}
+
+/**
+ * Item de catálogo vindo de fora (painel, API): `id` (ou `modelo`), `nome`, `modalidade`. Devolve o item
+ * conferido, ou `null` quando o id ou a modalidade não valem.
+ */
+function ia_provedor_catalogo_item($item, $origem = 'manual'){
+	if(!is_array($item)) return null;
+	$id = ia_provedor_modelo_normalizar($item['id'] ?? ($item['modelo'] ?? ''));
+	$modalidade = (string)($item['modalidade'] ?? '');
+	if($id === '' || !in_array($modalidade, ia_provedor_modalidades(), true)) return null;
+
+	return Array(
+		'id' => $id,
+		'nome' => ia_provedor_nome_modelo($item['nome'] ?? '', $id),
+		'modalidade' => $modalidade,
+		'origem' => in_array($origem, ia_provedor_origens(), true) ? $origem : 'manual',
+	);
+}
+
+/**
+ * Mescla sem apagar (DEC-136): devolve só os itens de `$novos` que ainda não estão em `$existentes` (linhas do
+ * catálogo com `modelo`, ou itens com `id`). Nada de `$existentes` é removido nem alterado: modelo inativo
+ * continua inativo, nome editado continua editado.
+ */
+function ia_provedor_catalogo_mesclar($tipo, $existentes, $novos){
+	$presentes = Array();
+	foreach(is_array($existentes) ? $existentes : Array() as $linha){
+		$chave = ia_provedor_modelo_chave($tipo, $linha['modelo'] ?? ($linha['id'] ?? ''));
+		if($chave !== '') $presentes[$chave] = true;
+	}
+	$inserir = Array();
+	foreach(is_array($novos) ? $novos : Array() as $item){
+		$chave = ia_provedor_modelo_chave($tipo, $item['id'] ?? '');
+		if($chave === '' || isset($presentes[$chave])) continue;
+		$presentes[$chave] = true;
+		$inserir[] = $item;
+	}
+
+	return $inserir;
+}
+
+/**
+ * Modelo padrão de uma modalidade: o ativo marcado como padrão no catálogo do servidor; sem marcação, o
+ * padrão da plataforma para o provedor. `multimodal` vale também como texto.
+ */
+function ia_provedor_catalogo_modelo_padrao($tipo, $catalogo, $modalidade){
+	foreach(is_array($catalogo) ? $catalogo : Array() as $linha){
+		if(($linha['status'] ?? '') !== 'A' || (int)($linha['padrao'] ?? 0) !== 1) continue;
+		$m = (string)($linha['modalidade'] ?? '');
+		if($m === $modalidade || ($modalidade === 'texto' && $m === 'multimodal')) return (string)$linha['modelo'];
+	}
+	$dados = ia_provedor_dados($tipo);
+	if(!$dados) return '';
+	$campo = Array('texto' => 'modelo', 'multimodal' => 'modelo', 'imagem' => 'modelo_imagem', 'audio' => 'modelo_audio');
+
+	return isset($campo[$modalidade]) ? (string)($dados[$campo[$modalidade]] ?? '') : '';
+}
+
+/** Catálogo gravado de um servidor (`servidores_ia_modelos`), ou lista vazia quando a tabela ainda não existe. */
+function ia_provedor_catalogo_do_banco($idServidor){
+	if(!function_exists('banco_select')) return Array();
+	try {
+		$linhas = banco_select(Array(
+			'tabela' => 'servidores_ia_modelos',
+			'campos' => Array('id_servidores_ia_modelos', 'modelo', 'nome', 'modalidade', 'origem', 'status', 'padrao'),
+			'extra' => 'WHERE id_servidores_ia = '.(int)$idServidor.' ORDER BY modalidade ASC, modelo ASC',
+		));
+	} catch (\Throwable $e) {
+		return Array();
+	}
+
+	return is_array($linhas) ? $linhas : Array();
 }
 
 // ===== Pontos de extensão do uso de IA (REQ-262)
@@ -423,7 +877,7 @@ function ia_provedor_concluir($contexto, $uso){
  */
 function ia_provedor_gerar_texto($servidor, $pedido, $tempo = 120){
 	$http = ia_provedor_pedido_texto($servidor, $pedido);
-	if(isset($http['erro'])) return Array('status' => 'error', 'message' => $http['erro']);
+	if(isset($http['erro'])) return Array('status' => 'error', 'message' => $http['erro']) + (isset($http['codigo']) ? Array('codigo' => $http['codigo']) : Array());
 	$contexto = ia_provedor_contexto('texto', $servidor, $pedido, $http['modelo']);
 	$recusa = ia_provedor_autorizar($contexto);
 	if($recusa !== '') return Array('status' => 'error', 'message' => $recusa, 'bloqueado' => true, 'modelo' => $http['modelo']);
@@ -447,7 +901,7 @@ function ia_provedor_gerar_texto($servidor, $pedido, $tempo = 120){
 /** Imagem de ponta a ponta. Aceita `recurso` e `referencia` no pedido e passa pelos mesmos pontos de extensão. */
 function ia_provedor_gerar_imagem($servidor, $pedido, $tempo = 180){
 	$http = ia_provedor_pedido_imagem($servidor, $pedido);
-	if(isset($http['erro'])) return Array('status' => 'error', 'message' => $http['erro']);
+	if(isset($http['erro'])) return Array('status' => 'error', 'message' => $http['erro']) + (isset($http['codigo']) ? Array('codigo' => $http['codigo']) : Array());
 	$contexto = ia_provedor_contexto('imagem', $servidor, $pedido, $http['modelo']);
 	$recusa = ia_provedor_autorizar($contexto);
 	if($recusa !== '') return Array('status' => 'error', 'message' => $recusa, 'bloqueado' => true, 'modelo' => $http['modelo']);

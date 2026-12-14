@@ -63,6 +63,11 @@ function admin_ia_campos_provedor(&$erro){
             $erro = $mensagem($campo === 'url_base' ? 'msg-base-url-invalid' : 'msg-model-invalid');
             return null;
         }
+        // REQ-356 M3: tipo oficial só aceita https no host oficial do provedor.
+        if($campo === 'url_base' && $valor !== '' && ia_provedor_url_base_permitida($tipo, $valor) === ''){
+            $erro = $mensagem('msg-base-url-official');
+            return null;
+        }
         $campos[$campo] = $valor;
     }
 
@@ -228,6 +233,13 @@ function admin_ia_editar(){
     }
     $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '[[provedores-json]]', admin_ia_provedores_json());
 
+    // ===== REQ-356 M-A: endereço gravado que o tipo oficial não aceita mais (o servidor para com erro visível).
+
+    gestor_incluir_biblioteca('ia-provedores');
+    if(!admin_ia_url_base_recusada($servidor['tipo'], $servidor['url_base'] ?? '')){
+        $cel_nome = 'url-base-aviso';$_GESTOR['pagina'] = modelo_tag_del($_GESTOR['pagina'],'<!-- '.$cel_nome.' < -->','<!-- '.$cel_nome.' > -->');
+    }
+
     // ===== Processar células condicionais de status
     if($servidor['status'] == 'A'){
         $cel_nome = 'ativar-cel';$_GESTOR['pagina'] = modelo_tag_del($_GESTOR['pagina'],'<!-- '.$cel_nome.' < -->','<!-- '.$cel_nome.' > -->');
@@ -279,6 +291,14 @@ function admin_ia_editar(){
         $modelosCheckboxesHtml = '<p>'.gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'ui-models-empty')).'</p>';
     }
     $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '[[global_models_checkboxes]]', $modelosCheckboxesHtml);
+}
+
+/** Endereço gravado válido, mas fora do host oficial do tipo (o runtime recusa o servidor). Função pura. */
+function admin_ia_url_base_recusada($tipo, $url_base){
+    gestor_incluir_biblioteca('ia-provedores');
+    $url = ia_provedor_url_base_normalizar($url_base);
+
+    return $url !== '' && ia_provedor_url_base_permitida($tipo, $url) === '';
 }
 
 // ===== Interfaces Principais
@@ -441,9 +461,37 @@ function admin_ia_ajax_editar(){
         return;
     }
 
-    // ===== Verificar se há outro servidor padrão para o mesmo tipo
-		
-    if($_REQUEST['padrao'] == 'on' && banco_select_campos_antes('padrao') != '1'){
+    // ===== Servidor como está gravado (REQ-356)
+
+    $atual = banco_select([
+        'tabela' => 'servidores_ia',
+        'campos' => ['id_servidores_ia', 'tipo', 'url_base', 'modelo', 'modelo_imagem', 'padrao'],
+        'extra' => 'WHERE id_servidores_ia = ' . (int)$id,
+        'unico' => true
+    ]);
+    if(!$atual){
+        $_GESTOR['ajax-json'] = Array(
+            'status' => 'error',
+            'message' => admin_ia_msg('msg-server-not-found')
+        );
+        return;
+    }
+
+    // ===== REQ-356 M3: trocar o destino (tipo ou endereço base) exige redigitar a chave, para a chave gravada
+    // nunca seguir sozinha para um endereço novo.
+
+    $chave_nova = !empty($chave_api) && strpos($chave_api, '***') === false;
+    if(admin_ia_destino_mudou($atual, $campos_provedor) && !$chave_nova){
+        $_GESTOR['ajax-json'] = Array(
+            'status' => 'error',
+            'message' => admin_ia_msg('msg-key-retype')
+        );
+        return;
+    }
+
+    // ===== Outro servidor padrão para o mesmo tipo
+
+    if($_REQUEST['padrao'] == 'on' && (string)$atual['padrao'] != '1'){
         banco_update_campo('padrao', '0');
         banco_update_executar('servidores_ia', "WHERE tipo = '" . banco_escape_field($_REQUEST['tipo']) . "'");
     }
@@ -459,7 +507,7 @@ function admin_ia_ajax_editar(){
     
     // ===== Encriptar chave API apenas se foi alterada
     
-    if(!empty($chave_api) && strpos($chave_api, '***') === false){
+    if($chave_nova){
         // ===== Abrir chave privada e a senha da chave
         
         $keyPrivatePath = $_GESTOR['openssl-path'] . 'privada.key';
@@ -481,7 +529,11 @@ function admin_ia_ajax_editar(){
     
     // ===== Atualizar no banco
     
-    banco_update_executar('servidores_ia',"WHERE id_servidores_ia = '" . banco_escape_field($id) . "'");
+    banco_update_executar('servidores_ia',"WHERE id_servidores_ia = " . (int)$id);
+
+    // ===== REQ-356 A1: a marca de padrão do catálogo acompanha os modelos gravados no servidor.
+
+    admin_ia_modelos_alinhar_servidor((int)$id, $campos_provedor['tipo'], $atual, $campos_provedor);
     
     // ===== Dados de Retorno
     
@@ -489,6 +541,14 @@ function admin_ia_ajax_editar(){
         'status' => 'success',
         'message' => 'Servidor IA atualizado com sucesso!'
     );
+}
+
+/** O destino da chave mudou (outro tipo ou outro endereço base)? Função pura. */
+function admin_ia_destino_mudou($atual, $campos){
+    gestor_incluir_biblioteca('ia-provedores');
+
+    return (string)($atual['tipo'] ?? '') !== (string)($campos['tipo'] ?? '')
+        || ia_provedor_url_base_normalizar($atual['url_base'] ?? '') !== (string)($campos['url_base'] ?? '');
 }
 
 function admin_ia_ajax_testar_conexao(){
@@ -770,6 +830,396 @@ function admin_ia_ajax_salvar_modelos_globais(){
     }
 }
 
+// ==== Catálogo de modelos do servidor (REQ-356 / BL-070)
+
+/** Mensagem do módulo pelo id. */
+function admin_ia_msg($id){
+    return gestor_variaveis(Array('modulo' => 'admin-ia','id' => $id));
+}
+
+/** Resposta de erro do catálogo, com o código HTTP. */
+function admin_ia_modelos_erro($id, $http = 400){
+    global $_GESTOR;
+
+    http_response_code($http);
+    $_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => admin_ia_msg($id));
+}
+
+/**
+ * Confere o acesso ao módulo (operação `modelos`; sem operação cadastrada vale o acesso ao módulo) e carrega o
+ * servidor pelo `id` do pedido. Devolve a linha de `servidores_ia`, ou `null` com a resposta de erro pronta.
+ */
+function admin_ia_modelos_servidor(){
+    // `gestor_acesso` vive no roteador gestor/gestor.php; só falta em testes que chamam a função direto.
+    if(function_exists('gestor_acesso') && !gestor_acesso('modelos')){
+        admin_ia_modelos_erro('msg-access-denied', 403);
+        return null;
+    }
+    $id = (int)($_REQUEST['id'] ?? 0);
+    if($id <= 0){
+        admin_ia_modelos_erro('msg-server-not-found', 404);
+        return null;
+    }
+    $servidor = banco_select(Array(
+        'tabela' => 'servidores_ia',
+        'campos' => Array('id_servidores_ia', 'tipo', 'chave_api', 'url_base', 'modelo', 'modelo_imagem'),
+        'extra' => 'WHERE id_servidores_ia = '.$id,
+        'unico' => true,
+    ));
+    if(!$servidor){
+        admin_ia_modelos_erro('msg-server-not-found', 404);
+        return null;
+    }
+    gestor_incluir_biblioteca('ia-provedores');
+
+    return $servidor;
+}
+
+/** Linha do catálogo pelo `id_modelo` do pedido, só se for do servidor. */
+function admin_ia_modelos_linha($idServidor){
+    $idModelo = (int)($_REQUEST['id_modelo'] ?? 0);
+    if($idModelo <= 0) return null;
+    $linha = banco_select(Array(
+        'tabela' => 'servidores_ia_modelos',
+        'campos' => Array('id_servidores_ia_modelos', 'modelo', 'nome', 'modalidade', 'origem', 'status', 'padrao'),
+        'extra' => 'WHERE id_servidores_ia_modelos = '.$idModelo.' AND id_servidores_ia = '.(int)$idServidor,
+        'unico' => true,
+    ));
+
+    return $linha ?: null;
+}
+
+/** Coluna de `servidores_ia` que guarda o padrão da modalidade (áudio ainda não tem coluna: fica só no catálogo). */
+function admin_ia_modelos_coluna($modalidade){
+    $colunas = Array('texto' => 'modelo', 'multimodal' => 'modelo', 'imagem' => 'modelo_imagem');
+
+    return $colunas[(string)$modalidade] ?? null;
+}
+
+/** Grupo de padrão da modalidade: `multimodal` divide o padrão (e a coluna `modelo`) com `texto`. */
+function admin_ia_modelos_grupo($modalidade){
+    $modalidade = (string)$modalidade;
+
+    return $modalidade === 'multimodal' ? 'texto' : $modalidade;
+}
+
+/**
+ * Alinha a marca de padrão do catálogo com a coluna do servidor (`modelo` ou `modelo_imagem`) quando ela muda
+ * fora do catálogo (formulário de edição): zera a marca do grupo e marca a linha ativa cuja chave bate com o
+ * valor novo, se houver. Coluna que não mudou não mexe no catálogo.
+ */
+function admin_ia_modelos_alinhar_servidor($idServidor, $tipo, $antes, $depois){
+    gestor_incluir_biblioteca('ia-provedores');
+
+    foreach(Array('modelo' => 'texto', 'modelo_imagem' => 'imagem') as $coluna => $grupo){
+        $novo = ia_provedor_modelo_chave($tipo, $depois[$coluna] ?? '');
+        if(ia_provedor_modelo_chave($tipo, $antes[$coluna] ?? '') === $novo) continue;
+        $catalogo = ia_provedor_catalogo_do_banco($idServidor);
+        if(!$catalogo) continue;
+        banco_update_campo('padrao', 0, true);
+        banco_update_executar('servidores_ia_modelos', 'WHERE id_servidores_ia = '.(int)$idServidor.' AND modalidade IN '.admin_ia_modelos_grupo_sql($grupo));
+        if($novo === '') continue;
+        foreach($catalogo as $linha){
+            if($linha['status'] !== 'A' || admin_ia_modelos_grupo($linha['modalidade']) !== $grupo) continue;
+            if(ia_provedor_modelo_chave($tipo, $linha['modelo']) !== $novo) continue;
+            banco_update_campo('padrao', 1, true);
+            banco_update_executar('servidores_ia_modelos', 'WHERE id_servidores_ia_modelos = '.(int)$linha['id_servidores_ia_modelos']);
+            break;
+        }
+    }
+}
+
+/** Modalidades que dividem o mesmo padrão (`multimodal` também responde por texto). */
+function admin_ia_modelos_grupo_sql($modalidade){
+    $grupos = Array(
+        'texto' => "('texto','multimodal')",
+        'multimodal' => "('texto','multimodal')",
+        'imagem' => "('imagem')",
+        'audio' => "('audio')",
+    );
+
+    return $grupos[(string)$modalidade] ?? "('')";
+}
+
+/** Linha do catálogo para a tela: números como números, sem nada além do necessário. */
+function admin_ia_modelos_saida($linha){
+    return Array(
+        'id' => (int)$linha['id_servidores_ia_modelos'],
+        'modelo' => (string)$linha['modelo'],
+        'nome' => (string)($linha['nome'] ?? ''),
+        'modalidade' => (string)$linha['modalidade'],
+        'origem' => (string)$linha['origem'],
+        'status' => (string)$linha['status'] === 'A' ? 'A' : 'I',
+        'padrao' => (int)$linha['padrao'] === 1,
+    );
+}
+
+/** Grava os itens novos no catálogo do servidor. Devolve quantos entraram. */
+function admin_ia_modelos_inserir($servidor, $itens){
+    $existentes = ia_provedor_catalogo_do_banco($servidor['id_servidores_ia']);
+    $inserir = ia_provedor_catalogo_mesclar($servidor['tipo'], $existentes, $itens);
+    $agora = date('Y-m-d H:i:s');
+    $total = 0;
+    foreach($inserir as $item){
+        banco_insert_name_campo('id_servidores_ia', (int)$servidor['id_servidores_ia'], true);
+        banco_insert_name_campo('modelo', $item['id']);
+        banco_insert_name_campo('nome', $item['nome']);
+        banco_insert_name_campo('modalidade', $item['modalidade']);
+        banco_insert_name_campo('origem', $item['origem']);
+        banco_insert_name_campo('status', 'A');
+        banco_insert_name_campo('padrao', 0, true);
+        banco_insert_name_campo('data_criacao', $agora);
+        banco_insert_name_campo('data_modificacao', $agora);
+        // B6: o índice único (servidor, modelo) recusa a corrida de dois pedidos iguais. A falha volta como
+        // `false` de banco_query(), que registra só a estrutura mascarada da consulta (REQ-353 2.7), sem
+        // imprimir SQL nem interromper o pedido; a linha que já entrou fica.
+        if(banco_insert_name(banco_insert_name_campos(), 'servidores_ia_modelos')) $total++;
+    }
+
+    return $total;
+}
+
+/** Resposta com o catálogo atual do servidor e os padrões da plataforma que ainda faltam nele. */
+function admin_ia_modelos_resposta($servidor, $mensagem = ''){
+    global $_GESTOR;
+
+    $catalogo = ia_provedor_catalogo_do_banco($servidor['id_servidores_ia']);
+    $faltam = ia_provedor_catalogo_mesclar($servidor['tipo'], $catalogo, ia_provedor_catalogo_padrao($servidor['tipo']));
+
+    // A1: a tela atualiza os campos Modelo e Modelo de imagem do formulário com o que ficou gravado.
+    $colunas = banco_select(Array(
+        'tabela' => 'servidores_ia',
+        'campos' => Array('tipo', 'modelo', 'modelo_imagem'),
+        'extra' => 'WHERE id_servidores_ia = '.(int)$servidor['id_servidores_ia'],
+        'unico' => true,
+    ));
+
+    $_GESTOR['ajax-json'] = Array(
+        'status' => 'success',
+        'message' => $mensagem,
+        'modelos' => array_map('admin_ia_modelos_saida', $catalogo),
+        'padroes_faltando' => count($faltam),
+        'servidor' => Array(
+            'tipo' => (string)($colunas['tipo'] ?? ''),
+            'modelo' => (string)($colunas['modelo'] ?? ''),
+            'modelo_imagem' => (string)($colunas['modelo_imagem'] ?? ''),
+        ),
+    );
+}
+
+/**
+ * Quando o padrão de uma modalidade deixa de existir (desativado ou mudou de grupo), o servidor volta ao padrão
+ * da plataforma (coluna vazia). Provedor sem modelo de texto de fábrica (`openai-compativel`) não pode ficar sem
+ * `modelo`: outro modelo ativo do mesmo grupo é promovido; sem nenhum, a ação é recusada (M-B).
+ * Devolve o modelo promovido, vazio quando só soltou, ou `false` quando a ação deve ser recusada.
+ */
+function admin_ia_modelos_soltar_padrao($servidor, $linha){
+    $coluna = admin_ia_modelos_coluna($linha['modalidade']);
+    if((int)$linha['padrao'] !== 1 || !$coluna) return '';
+    if(ia_provedor_modelo_chave($servidor['tipo'], $servidor[$coluna] ?? '') !== ia_provedor_modelo_chave($servidor['tipo'], $linha['modelo'])) return '';
+
+    $substituto = null;
+    $dados = ia_provedor_dados($servidor['tipo']);
+    if($coluna === 'modelo' && $dados && (string)$dados['modelo'] === ''){
+        foreach(ia_provedor_catalogo_do_banco($servidor['id_servidores_ia']) as $outra){
+            if((int)$outra['id_servidores_ia_modelos'] === (int)$linha['id_servidores_ia_modelos']) continue;
+            if($outra['status'] !== 'A' || admin_ia_modelos_grupo($outra['modalidade']) !== admin_ia_modelos_grupo($linha['modalidade'])) continue;
+            $substituto = $outra;
+            break;
+        }
+        if(!$substituto) return false;
+        banco_update_campo('padrao', 1, true);
+        banco_update_campo('data_modificacao', date('Y-m-d H:i:s'));
+        banco_update_executar('servidores_ia_modelos', 'WHERE id_servidores_ia_modelos = '.(int)$substituto['id_servidores_ia_modelos']);
+    }
+    banco_update_campo($coluna, $substituto ? (string)$substituto['modelo'] : '');
+    banco_update_executar('servidores_ia', 'WHERE id_servidores_ia = '.(int)$servidor['id_servidores_ia']);
+
+    return $substituto ? (string)$substituto['modelo'] : '';
+}
+
+function admin_ia_ajax_modelos_listar(){
+    $servidor = admin_ia_modelos_servidor();
+    if(!$servidor) return;
+
+    admin_ia_modelos_resposta($servidor);
+}
+
+/** Busca no provedor os modelos disponíveis. Só lista: nada é gravado até o operador escolher. */
+function admin_ia_ajax_modelos_buscar_api(){
+    global $_GESTOR;
+
+    $servidor = admin_ia_modelos_servidor();
+    if(!$servidor) return;
+
+    $servidorIa = ia_provedor_servidor_do_banco($servidor);
+    if(!$servidorIa || $servidorIa['chave'] === ''){
+        admin_ia_modelos_erro('msg-key-missing', 422);
+        return;
+    }
+    $resultado = ia_provedor_listar_modelos($servidorIa);
+    if($resultado['status'] !== 'success'){
+        // Mensagem limpa por código: nada do provedor (nem eco da chave) chega à tela ou ao log.
+        $mensagens = Array(
+            'tipo' => 'msg-type-invalid',
+            'sem_chave' => 'msg-key-missing',
+            'url_base' => 'msg-base-url-required',
+            'comunicacao' => 'msg-models-communication',
+            'destino' => 'msg-models-destination-blocked',
+            'url_base_nao_oficial' => 'msg-base-url-not-official',
+            'autenticacao' => 'msg-models-auth-failed',
+            'sem_listagem' => 'msg-models-list-unsupported',
+            'resposta' => 'msg-models-invalid-response',
+        );
+        $id = $mensagens[$resultado['codigo'] ?? ''] ?? 'msg-models-provider-error';
+        $_GESTOR['ajax-json'] = Array(
+            'status' => 'error',
+            'codigo' => (string)($resultado['codigo'] ?? 'http'),
+            'message' => modelo_var_troca_tudo(admin_ia_msg($id), '#http#', (string)(int)($resultado['http'] ?? 0)),
+        );
+        return;
+    }
+
+    $catalogo = ia_provedor_catalogo_do_banco($servidor['id_servidores_ia']);
+    $presentes = Array();
+    foreach($catalogo as $linha) $presentes[ia_provedor_modelo_chave($servidor['tipo'], $linha['modelo'])] = true;
+    $modelos = Array();
+    foreach($resultado['modelos'] as $modelo){
+        $modelos[] = Array(
+            'modelo' => $modelo['id'],
+            'nome' => $modelo['nome'],
+            'modalidade' => $modelo['modalidade'],
+            'no_catalogo' => isset($presentes[ia_provedor_modelo_chave($servidor['tipo'], $modelo['id'])]),
+        );
+    }
+
+    $_GESTOR['ajax-json'] = Array(
+        'status' => 'success',
+        'message' => modelo_var_troca_tudo(admin_ia_msg('msg-models-found'), '#total#', (string)count($modelos)),
+        'modelos' => $modelos,
+    );
+}
+
+/** Inclui modelos no catálogo: escolhidos da lista da API (`origem=api`) ou digitados (`origem=manual`). */
+function admin_ia_ajax_modelos_adicionar(){
+    $servidor = admin_ia_modelos_servidor();
+    if(!$servidor) return;
+
+    $origem = ($_REQUEST['origem'] ?? '') === 'api' ? 'api' : 'manual';
+    $lista = json_decode((string)($_REQUEST['modelos'] ?? ''), true);
+    if(!is_array($lista) || !$lista || count($lista) > 200){
+        admin_ia_modelos_erro('msg-models-invalid');
+        return;
+    }
+    $itens = Array();
+    foreach($lista as $bruto){
+        $item = ia_provedor_catalogo_item($bruto, $origem);
+        if(!$item){
+            admin_ia_modelos_erro('msg-models-invalid');
+            return;
+        }
+        $itens[] = $item;
+    }
+    $total = admin_ia_modelos_inserir($servidor, $itens);
+
+    admin_ia_modelos_resposta($servidor, modelo_var_troca_tudo(admin_ia_msg($total > 0 ? 'msg-models-added' : 'msg-models-already'), '#total#', (string)$total));
+}
+
+/** Acrescenta os modelos de fábrica que faltam. Não mexe nos que já existem (nem reativa). */
+function admin_ia_ajax_modelos_restaurar(){
+    $servidor = admin_ia_modelos_servidor();
+    if(!$servidor) return;
+
+    $total = admin_ia_modelos_inserir($servidor, ia_provedor_catalogo_padrao($servidor['tipo']));
+
+    admin_ia_modelos_resposta($servidor, modelo_var_troca_tudo(admin_ia_msg($total > 0 ? 'msg-models-added' : 'msg-models-already'), '#total#', (string)$total));
+}
+
+/** Edita nome e modalidade de um modelo. O id do provedor não muda: modelo diferente entra como novo. */
+function admin_ia_ajax_modelos_editar(){
+    $servidor = admin_ia_modelos_servidor();
+    if(!$servidor) return;
+    $linha = admin_ia_modelos_linha($servidor['id_servidores_ia']);
+    if(!$linha){
+        admin_ia_modelos_erro('msg-model-not-found', 404);
+        return;
+    }
+    $item = ia_provedor_catalogo_item(Array('id' => $linha['modelo'], 'nome' => $_REQUEST['nome'] ?? '', 'modalidade' => $_REQUEST['modalidade'] ?? ''), $linha['origem']);
+    if(!$item){
+        admin_ia_modelos_erro('msg-models-invalid');
+        return;
+    }
+    // B2: só a troca de grupo tira a marca de padrão (texto <-> multimodal dividem o mesmo padrão e a coluna).
+    $trocou = admin_ia_modelos_grupo($item['modalidade']) !== admin_ia_modelos_grupo($linha['modalidade']);
+    if($trocou && admin_ia_modelos_soltar_padrao($servidor, $linha) === false){
+        admin_ia_modelos_erro('msg-model-last-default');
+        return;
+    }
+
+    banco_update_campo('nome', $item['nome']);
+    banco_update_campo('modalidade', $item['modalidade']);
+    if($trocou) banco_update_campo('padrao', 0, true);
+    banco_update_campo('data_modificacao', date('Y-m-d H:i:s'));
+    banco_update_executar('servidores_ia_modelos', 'WHERE id_servidores_ia_modelos = '.(int)$linha['id_servidores_ia_modelos']);
+
+    admin_ia_modelos_resposta($servidor, admin_ia_msg('msg-model-saved'));
+}
+
+/** Ativa ou desativa um modelo. Desativar não apaga (DEC-136) e tira a marca de padrão. */
+function admin_ia_ajax_modelos_status(){
+    $servidor = admin_ia_modelos_servidor();
+    if(!$servidor) return;
+    $linha = admin_ia_modelos_linha($servidor['id_servidores_ia']);
+    if(!$linha){
+        admin_ia_modelos_erro('msg-model-not-found', 404);
+        return;
+    }
+    $status = ($_REQUEST['status'] ?? '') === 'A' ? 'A' : 'I';
+    $promovido = $status === 'I' ? admin_ia_modelos_soltar_padrao($servidor, $linha) : '';
+    if($promovido === false){
+        admin_ia_modelos_erro('msg-model-last-default');
+        return;
+    }
+
+    banco_update_campo('status', $status);
+    if($status === 'I') banco_update_campo('padrao', 0, true);
+    banco_update_campo('data_modificacao', date('Y-m-d H:i:s'));
+    banco_update_executar('servidores_ia_modelos', 'WHERE id_servidores_ia_modelos = '.(int)$linha['id_servidores_ia_modelos']);
+
+    $mensagem = $status === 'A' ? admin_ia_msg('msg-model-activated') : admin_ia_msg('msg-model-deactivated');
+    if($promovido !== '') $mensagem = modelo_var_troca_tudo(admin_ia_msg('msg-model-deactivated-promoted'), '#modelo#', $promovido);
+    admin_ia_modelos_resposta($servidor, $mensagem);
+}
+
+/** Marca um modelo ativo como padrão da modalidade no servidor; texto e imagem também vão para o servidor. */
+function admin_ia_ajax_modelos_padrao(){
+    $servidor = admin_ia_modelos_servidor();
+    if(!$servidor) return;
+    $linha = admin_ia_modelos_linha($servidor['id_servidores_ia']);
+    if(!$linha){
+        admin_ia_modelos_erro('msg-model-not-found', 404);
+        return;
+    }
+    if($linha['status'] !== 'A'){
+        admin_ia_modelos_erro('msg-model-inactive-default');
+        return;
+    }
+
+    banco_update_campo('padrao', 0, true);
+    banco_update_executar('servidores_ia_modelos', 'WHERE id_servidores_ia = '.(int)$servidor['id_servidores_ia'].' AND modalidade IN '.admin_ia_modelos_grupo_sql($linha['modalidade']));
+    banco_update_campo('padrao', 1, true);
+    banco_update_campo('data_modificacao', date('Y-m-d H:i:s'));
+    banco_update_executar('servidores_ia_modelos', 'WHERE id_servidores_ia_modelos = '.(int)$linha['id_servidores_ia_modelos']);
+
+    $coluna = admin_ia_modelos_coluna($linha['modalidade']);
+    if($coluna){
+        banco_update_campo($coluna, $linha['modelo']);
+        banco_update_executar('servidores_ia', 'WHERE id_servidores_ia = '.(int)$servidor['id_servidores_ia']);
+    }
+
+    admin_ia_modelos_resposta($servidor, admin_ia_msg('msg-model-default-set'));
+}
+
 // ==== Start
 
 /**
@@ -782,7 +1232,9 @@ function admin_ia_ajax_salvar_modelos_globais(){
  * @return bool true quando a requisição deve ser recusada com 405.
  */
 function admin_ia_ajax_metodo_recusado($opcao, $metodo){
-    $mutacoes = ['salvar', 'editar', 'testar_conexao', 'excluir', 'ativar', 'desativar', 'salvar_modelos_globais'];
+    // REQ-356 / BL-070: o catálogo de modelos (inclusive a busca no provedor, que usa a chave) também é só POST.
+    $mutacoes = ['salvar', 'editar', 'testar_conexao', 'excluir', 'ativar', 'desativar', 'salvar_modelos_globais',
+        'modelos_listar', 'modelos_buscar_api', 'modelos_adicionar', 'modelos_restaurar', 'modelos_editar', 'modelos_status', 'modelos_padrao'];
 
     return in_array((string)$opcao, $mutacoes, true) && strtoupper((string)$metodo) !== 'POST';
 }
@@ -810,6 +1262,13 @@ function admin_ia_start(){
             case 'ativar': admin_ia_ajax_ativar(); break;
             case 'desativar': admin_ia_ajax_desativar(); break;
             case 'salvar_modelos_globais': admin_ia_ajax_salvar_modelos_globais(); break;
+            case 'modelos_listar': admin_ia_ajax_modelos_listar(); break;
+            case 'modelos_buscar_api': admin_ia_ajax_modelos_buscar_api(); break;
+            case 'modelos_adicionar': admin_ia_ajax_modelos_adicionar(); break;
+            case 'modelos_restaurar': admin_ia_ajax_modelos_restaurar(); break;
+            case 'modelos_editar': admin_ia_ajax_modelos_editar(); break;
+            case 'modelos_status': admin_ia_ajax_modelos_status(); break;
+            case 'modelos_padrao': admin_ia_ajax_modelos_padrao(); break;
         }
 
         interface_ajax_finalizar();

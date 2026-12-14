@@ -1,5 +1,5 @@
 {
-    "versao": "1.3.0",
+    "versao": "1.4.0",
     "bibliotecas": [
         "interface",
         "html",
@@ -120,7 +120,7 @@
                     "type": "system",
                     "option": "editar-servidor",
                     "root": null,
-                    "version": "1.29",
+                    "version": "1.30",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -506,6 +506,306 @@
                     "id": "ui-models-empty",
                     "value": "Nenhum modelo disponível.",
                     "type": "string"
+                },
+                {
+                    "id": "msg-access-denied",
+                    "value": "Você não tem permissão para gerenciar os modelos deste servidor.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-server-not-found",
+                    "value": "Servidor de IA não encontrado.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-model-not-found",
+                    "value": "Modelo não encontrado no catálogo deste servidor.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-models-communication",
+                    "value": "Não foi possível falar com o provedor de IA. Confira o endereço base e tente de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-models-auth-failed",
+                    "value": "O provedor recusou a chave de API deste servidor. Confira a chave.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-models-list-unsupported",
+                    "value": "Este provedor não oferece a listagem de modelos. Inclua os modelos manualmente.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-models-invalid-response",
+                    "value": "O provedor respondeu num formato inesperado. Inclua os modelos manualmente.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-models-provider-error",
+                    "value": "O provedor de IA devolveu um erro (HTTP #http#). Tente de novo mais tarde.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-models-found",
+                    "value": "#total# modelo(s) disponível(is) no provedor.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-models-invalid",
+                    "value": "Informe um identificador de modelo válido e uma modalidade.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-models-added",
+                    "value": "#total# modelo(s) incluído(s) no catálogo.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-models-already",
+                    "value": "Nada a incluir: os modelos já estão no catálogo.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-model-saved",
+                    "value": "Modelo atualizado.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-model-activated",
+                    "value": "Modelo ativado.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-model-deactivated",
+                    "value": "Modelo desativado. Ele continua no catálogo e pode ser reativado.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-model-inactive-default",
+                    "value": "Ative o modelo antes de defini-lo como padrão.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-model-default-set",
+                    "value": "Modelo definido como padrão da modalidade.",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-title",
+                    "value": "Catálogo de modelos",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-description",
+                    "value": "Modelos que este servidor oferece aos recursos de IA. Busque no provedor, inclua um modelo recém-lançado pelo identificador, defina o padrão de cada modalidade e desative o que não usa. Nada é apagado.",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-fetch",
+                    "value": "Buscar modelos no provedor",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-restore",
+                    "value": "Restaurar padrões da plataforma",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-loading",
+                    "value": "Carregando o catálogo...",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-empty",
+                    "value": "Nenhum modelo no catálogo ainda. O servidor usa os padrões da plataforma.",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-editing",
+                    "value": "Editando:",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-display-name",
+                    "value": "Nome de exibição",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-modality",
+                    "value": "Modalidade",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-save",
+                    "value": "Salvar modelo",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-cancel",
+                    "value": "Cancelar",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-manual-title",
+                    "value": "Incluir modelo manualmente",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-model-id",
+                    "value": "Identificador do modelo",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-model-id-hint",
+                    "value": "Use o identificador exato da documentação do provedor (ex.: models/gemini-3.8-flash, claude-sonnet-5-5).",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-add",
+                    "value": "Incluir no catálogo",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-api-title",
+                    "value": "Modelos disponíveis no provedor",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-filter",
+                    "value": "Filtrar por nome",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-filter-modality",
+                    "value": "Filtrar por modalidade",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-api-empty",
+                    "value": "Nenhum modelo corresponde ao filtro.",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-add-selected",
+                    "value": "Incluir selecionados",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-in-catalog",
+                    "value": "No catálogo",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-select-none",
+                    "value": "Selecione ao menos um modelo.",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-default-badge",
+                    "value": "Padrão",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-set-default",
+                    "value": "Definir como padrão",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-edit",
+                    "value": "Editar",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-confirm-deactivate",
+                    "value": "Desativar este modelo? Ele continua no catálogo e pode ser reativado.",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-modality-all",
+                    "value": "Todas",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-modality-text",
+                    "value": "Texto",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-modality-image",
+                    "value": "Imagem",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-modality-audio",
+                    "value": "Voz para texto",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-modality-multimodal",
+                    "value": "Multimodal",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-origin-platform",
+                    "value": "Padrão da plataforma",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-origin-api",
+                    "value": "API do provedor",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-origin-manual",
+                    "value": "Manual",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-base-url-official",
+                    "value": "Para este provedor, use o endereço oficial com https (ou deixe em branco para o padrão).",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-key-retype",
+                    "value": "O tipo ou o endereço base mudou: digite de novo a chave de API para confirmar o novo destino.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-models-destination-blocked",
+                    "value": "Endereço do servidor não permitido (rede local da máquina ou serviço de metadados). Use outro endereço.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-base-url-not-official",
+                    "value": "O endereço base gravado neste servidor não é o host oficial do provedor, e a chave não foi enviada. Apague o endereço para usar o oficial ou, se for um proxy, mude o tipo para \"Compatível com OpenAI\" e digite a chave de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-model-last-default",
+                    "value": "Este é o modelo padrão de texto e o provedor não tem modelo de fábrica: ative ou inclua outro modelo de texto antes de desativá-lo ou mudar a modalidade.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-model-deactivated-promoted",
+                    "value": "Modelo desativado. #modelo# passou a ser o padrão de texto.",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-base-url-not-allowed",
+                    "value": "O endereço base gravado não é o host oficial deste provedor: o servidor está parado com erro. Apague o endereço para usar o oficial ou, se for um proxy, mude o tipo para \"Compatível com OpenAI\" e digite a chave de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-confirm-deactivate-default",
+                    "value": "Este é o modelo padrão. Desativar? Outro modelo ativo do mesmo grupo passa a ser o padrão; se o provedor não tiver modelo de fábrica e não houver outro, a ação será recusada.",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-other-provider",
+                    "value": "O tipo do servidor mudou: esta lista pode ter modelos do provedor anterior. \"Definir como padrão\" fica bloqueado nesta tela; confira a lista e desative o que não serve.",
+                    "type": "string"
                 }
             ]
         },
@@ -612,7 +912,7 @@
                     "type": "system",
                     "option": "editar-servidor",
                     "root": null,
-                    "version": "1.28",
+                    "version": "1.29",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -997,6 +1297,306 @@
                 {
                     "id": "ui-models-empty",
                     "value": "No models available.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-access-denied",
+                    "value": "You do not have permission to manage this server's models.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-server-not-found",
+                    "value": "AI server not found.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-model-not-found",
+                    "value": "Model not found in this server's catalog.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-models-communication",
+                    "value": "Could not reach the AI provider. Check the base URL and try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-models-auth-failed",
+                    "value": "The provider rejected this server's API key. Check the key.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-models-list-unsupported",
+                    "value": "This provider does not offer a model listing. Add the models manually.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-models-invalid-response",
+                    "value": "The provider answered in an unexpected format. Add the models manually.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-models-provider-error",
+                    "value": "The AI provider returned an error (HTTP #http#). Try again later.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-models-found",
+                    "value": "#total# model(s) available from the provider.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-models-invalid",
+                    "value": "Enter a valid model identifier and a modality.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-models-added",
+                    "value": "#total# model(s) added to the catalog.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-models-already",
+                    "value": "Nothing to add: the models are already in the catalog.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-model-saved",
+                    "value": "Model updated.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-model-activated",
+                    "value": "Model activated.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-model-deactivated",
+                    "value": "Model deactivated. It stays in the catalog and can be reactivated.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-model-inactive-default",
+                    "value": "Activate the model before setting it as default.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-model-default-set",
+                    "value": "Model set as the modality default.",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-title",
+                    "value": "Model catalog",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-description",
+                    "value": "Models this server offers to AI features. Fetch them from the provider, add a newly released model by its identifier, set the default for each modality and deactivate what you do not use. Nothing is deleted.",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-fetch",
+                    "value": "Fetch models from provider",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-restore",
+                    "value": "Restore platform defaults",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-loading",
+                    "value": "Loading the catalog...",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-empty",
+                    "value": "No models in the catalog yet. The server uses the platform defaults.",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-editing",
+                    "value": "Editing:",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-display-name",
+                    "value": "Display name",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-modality",
+                    "value": "Modality",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-save",
+                    "value": "Save model",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-cancel",
+                    "value": "Cancel",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-manual-title",
+                    "value": "Add a model manually",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-model-id",
+                    "value": "Model identifier",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-model-id-hint",
+                    "value": "Use the exact identifier from the provider documentation (e.g. models/gemini-3.8-flash, claude-sonnet-5-5).",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-add",
+                    "value": "Add to catalog",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-api-title",
+                    "value": "Models available from the provider",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-filter",
+                    "value": "Filter by name",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-filter-modality",
+                    "value": "Filter by modality",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-api-empty",
+                    "value": "No model matches the filter.",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-add-selected",
+                    "value": "Add selected",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-in-catalog",
+                    "value": "In catalog",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-select-none",
+                    "value": "Select at least one model.",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-default-badge",
+                    "value": "Default",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-set-default",
+                    "value": "Set as default",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-edit",
+                    "value": "Edit",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-confirm-deactivate",
+                    "value": "Deactivate this model? It stays in the catalog and can be reactivated.",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-modality-all",
+                    "value": "All",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-modality-text",
+                    "value": "Text",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-modality-image",
+                    "value": "Image",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-modality-audio",
+                    "value": "Speech to text",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-modality-multimodal",
+                    "value": "Multimodal",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-origin-platform",
+                    "value": "Platform default",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-origin-api",
+                    "value": "Provider API",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-origin-manual",
+                    "value": "Manual",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-base-url-official",
+                    "value": "For this provider, use the official https address (or leave it blank for the default).",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-key-retype",
+                    "value": "The type or base URL changed: enter the API key again to confirm the new destination.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-models-destination-blocked",
+                    "value": "Server address not allowed (machine loopback or metadata service). Use another address.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-base-url-not-official",
+                    "value": "This server's saved base URL is not the provider's official host, so the key was not sent. Clear the address to use the official one or, if it is a proxy, change the type to \"OpenAI compatible\" and enter the key again.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-model-last-default",
+                    "value": "This is the default text model and the provider has no factory model: activate or add another text model before deactivating it or changing its modality.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-model-deactivated-promoted",
+                    "value": "Model deactivated. #modelo# is now the default text model.",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-base-url-not-allowed",
+                    "value": "The saved base URL is not this provider's official host: the server is stopped with an error. Clear the address to use the official one or, if it is a proxy, change the type to \"OpenAI compatible\" and enter the key again.",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-confirm-deactivate-default",
+                    "value": "This is the default model. Deactivate it? Another active model of the same group becomes the default; if the provider has no factory model and there is no other, the action will be refused.",
+                    "type": "string"
+                },
+                {
+                    "id": "ui-catalog-other-provider",
+                    "value": "The server type changed: this list may hold models from the previous provider. \"Set as default\" is blocked on this screen; review the list and deactivate what does not apply.",
                     "type": "string"
                 }
             ]

@@ -38,6 +38,8 @@
             <input id="admin-ia-url-base" class="c2fc-campo-entrada w-full" type="text" name="url_base" maxlength="255"
                 autocomplete="off" spellcheck="false" value="[[url-base]]">
             <p class="text-sm text-slate-600">@[[ui-base-url-hint]]@</p>
+            <!-- url-base-aviso < --><p class="rounded border border-amber-300 bg-amber-50 p-2 text-sm text-amber-900"
+                role="alert">@[[ui-base-url-not-allowed]]@</p><!-- url-base-aviso > -->
         </div>
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div class="space-y-1">
@@ -96,6 +98,166 @@
                     data-history-error-message></span></p>
         </article>
     </template>
+    <section id="admin-ia-catalogo" class="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+        data-servidor="[[id]]" data-msg-error-communication="@[[ui-error-communication]]@"
+        data-msg-confirm-deactivate="@[[ui-catalog-confirm-deactivate]]@"
+        data-msg-confirm-deactivate-default="@[[ui-catalog-confirm-deactivate-default]]@" data-msg-select-none="@[[ui-catalog-select-none]]@"
+        data-modalidade-texto="@[[ui-modality-text]]@" data-modalidade-imagem="@[[ui-modality-image]]@"
+        data-modalidade-audio="@[[ui-modality-audio]]@" data-modalidade-multimodal="@[[ui-modality-multimodal]]@"
+        data-origem-padrao_plataforma="@[[ui-origin-platform]]@" data-origem-api="@[[ui-origin-api]]@"
+        data-origem-manual="@[[ui-origin-manual]]@">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0 space-y-1">
+                <h2 class="flex items-center gap-2 text-lg font-semibold"><i data-lucide="library"
+                        class="size-5"></i>@[[ui-catalog-title]]@</h2>
+                <p class="text-sm text-slate-600">@[[ui-catalog-description]]@</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" data-catalogo-buscar
+                    class="c2fc-botao inline-flex items-center gap-2 rounded bg-sky-700 px-4 py-2 text-white"><i
+                        data-lucide="cloud-download" class="size-4"></i>@[[ui-catalog-fetch]]@</button>
+                <button type="button" data-catalogo-restaurar
+                    class="c2fc-botao inline-flex items-center gap-2 rounded border border-slate-300 px-4 py-2"><i
+                        data-lucide="rotate-ccw" class="size-4"></i>@[[ui-catalog-restore]]@<span data-catalogo-faltando
+                        class="hidden rounded-full bg-amber-100 px-2 text-xs font-medium text-amber-800"></span></button>
+            </div>
+        </div>
+        <p data-catalogo-status class="text-sm text-slate-600" role="status" aria-live="polite">@[[ui-catalog-loading]]@</p>
+        <p data-catalogo-aviso-tipo class="hidden rounded border border-amber-300 bg-amber-50 p-2 text-sm text-amber-900"
+            role="alert">@[[ui-catalog-other-provider]]@</p>
+        <ul data-catalogo-lista class="divide-y divide-slate-200 rounded-lg border border-slate-200"></ul>
+        <p data-catalogo-vazio class="hidden text-sm text-slate-600">@[[ui-catalog-empty]]@</p>
+        <form data-catalogo-editor class="hidden space-y-3 rounded-lg border border-sky-200 bg-sky-50 p-4" novalidate>
+            <p class="text-sm font-medium"><span>@[[ui-catalog-editing]]@</span> <code data-catalogo-editor-modelo
+                    class="break-all"></code></p>
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                <div class="space-y-1">
+                    <label class="c2fc-campo-rotulo" for="admin-ia-catalogo-editor-nome">@[[ui-catalog-display-name]]@</label>
+                    <input id="admin-ia-catalogo-editor-nome" class="c2fc-campo-entrada w-full" type="text" name="nome"
+                        maxlength="120" autocomplete="off">
+                </div>
+                <div class="space-y-1">
+                    <label class="c2fc-campo-rotulo"
+                        for="admin-ia-catalogo-editor-modalidade">@[[ui-catalog-modality]]@</label>
+                    <select id="admin-ia-catalogo-editor-modalidade" class="c2fc-campo-selecao w-full" name="modalidade"
+                        data-c2f-select="1">
+                        <option value="texto">@[[ui-modality-text]]@</option>
+                        <option value="imagem">@[[ui-modality-image]]@</option>
+                        <option value="audio">@[[ui-modality-audio]]@</option>
+                        <option value="multimodal">@[[ui-modality-multimodal]]@</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button type="submit"
+                    class="c2fc-botao inline-flex items-center gap-2 rounded bg-sky-700 px-4 py-2 text-white"><i
+                        data-lucide="save" class="size-4"></i>@[[ui-catalog-save]]@</button>
+                <button type="button" data-catalogo-editor-cancelar
+                    class="c2fc-botao inline-flex items-center gap-2 rounded border border-slate-300 px-4 py-2"><i
+                        data-lucide="x" class="size-4"></i>@[[ui-catalog-cancel]]@</button>
+            </div>
+        </form>
+        <form data-catalogo-manual class="space-y-3 rounded-lg border border-slate-200 p-4" novalidate>
+            <h3 class="flex items-center gap-2 font-semibold"><i data-lucide="plus"
+                    class="size-4"></i>@[[ui-catalog-manual-title]]@</h3>
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+                <div class="space-y-1">
+                    <label class="c2fc-campo-rotulo" for="admin-ia-catalogo-modelo">@[[ui-catalog-model-id]]@</label>
+                    <input id="admin-ia-catalogo-modelo" class="c2fc-campo-entrada w-full" type="text" name="catalogo_modelo"
+                        maxlength="150" autocomplete="off" spellcheck="false" required>
+                </div>
+                <div class="space-y-1">
+                    <label class="c2fc-campo-rotulo" for="admin-ia-catalogo-nome">@[[ui-catalog-display-name]]@</label>
+                    <input id="admin-ia-catalogo-nome" class="c2fc-campo-entrada w-full" type="text" name="nome"
+                        maxlength="120" autocomplete="off">
+                </div>
+                <div class="space-y-1">
+                    <label class="c2fc-campo-rotulo" for="admin-ia-catalogo-modalidade">@[[ui-catalog-modality]]@</label>
+                    <select id="admin-ia-catalogo-modalidade" class="c2fc-campo-selecao w-full" name="modalidade"
+                        data-c2f-select="1">
+                        <option value="texto">@[[ui-modality-text]]@</option>
+                        <option value="imagem">@[[ui-modality-image]]@</option>
+                        <option value="audio">@[[ui-modality-audio]]@</option>
+                        <option value="multimodal">@[[ui-modality-multimodal]]@</option>
+                    </select>
+                </div>
+            </div>
+            <p class="text-sm text-slate-600">@[[ui-catalog-model-id-hint]]@</p>
+            <button type="submit"
+                class="c2fc-botao inline-flex items-center gap-2 rounded border border-sky-700 px-4 py-2 text-sky-800"><i
+                    data-lucide="plus" class="size-4"></i>@[[ui-catalog-add]]@</button>
+        </form>
+        <div data-catalogo-api class="hidden space-y-3 rounded-lg border border-slate-200 p-4">
+            <h3 class="flex items-center gap-2 font-semibold"><i data-lucide="cloud"
+                    class="size-4"></i>@[[ui-catalog-api-title]]@</h3>
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                <div class="space-y-1">
+                    <label class="c2fc-campo-rotulo" for="admin-ia-catalogo-filtro">@[[ui-catalog-filter]]@</label>
+                    <input id="admin-ia-catalogo-filtro" class="c2fc-campo-entrada w-full" type="search"
+                        data-catalogo-api-filtro autocomplete="off" spellcheck="false">
+                </div>
+                <div class="space-y-1">
+                    <label class="c2fc-campo-rotulo"
+                        for="admin-ia-catalogo-filtro-modalidade">@[[ui-catalog-filter-modality]]@</label>
+                    <select id="admin-ia-catalogo-filtro-modalidade" class="c2fc-campo-selecao w-full"
+                        data-catalogo-api-modalidade data-c2f-select="1">
+                        <option value="">@[[ui-modality-all]]@</option>
+                        <option value="texto">@[[ui-modality-text]]@</option>
+                        <option value="imagem">@[[ui-modality-image]]@</option>
+                        <option value="audio">@[[ui-modality-audio]]@</option>
+                        <option value="multimodal">@[[ui-modality-multimodal]]@</option>
+                    </select>
+                </div>
+            </div>
+            <ul data-catalogo-api-lista
+                class="max-h-96 divide-y divide-slate-200 overflow-y-auto rounded-lg border border-slate-200"></ul>
+            <p data-catalogo-api-vazio class="hidden text-sm text-slate-600">@[[ui-catalog-api-empty]]@</p>
+            <button type="button" data-catalogo-api-adicionar
+                class="c2fc-botao inline-flex items-center gap-2 rounded bg-sky-700 px-4 py-2 text-white"><i
+                    data-lucide="list-plus" class="size-4"></i>@[[ui-catalog-add-selected]]@</button>
+        </div>
+        <template data-catalogo-item-template>
+            <li class="flex flex-wrap items-center justify-between gap-3 p-3" data-catalogo-item>
+                <div class="min-w-0 space-y-1">
+                    <p class="flex flex-wrap items-center gap-2"><strong data-item-nome class="break-words"></strong>
+                        <span data-item-padrao
+                            class="hidden rounded-full bg-sky-100 px-2 text-xs font-medium text-sky-800">@[[ui-catalog-default-badge]]@</span>
+                        <span data-item-ativo
+                            class="hidden rounded-full bg-emerald-100 px-2 text-xs text-emerald-800">@[[ui-status-active]]@</span>
+                        <span data-item-inativo
+                            class="hidden rounded-full bg-slate-200 px-2 text-xs text-slate-700">@[[ui-status-inactive]]@</span>
+                    </p>
+                    <p class="text-xs text-slate-600"><code data-item-modelo class="break-all"></code> &middot; <span
+                            data-item-modalidade></span> &middot; <span data-item-origem></span></p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" data-item-acao="padrao"
+                        class="c2fc-botao inline-flex items-center gap-1 rounded border border-sky-700 px-3 py-1 text-sm text-sky-800"><i
+                            data-lucide="star" class="size-4"></i>@[[ui-catalog-set-default]]@</button>
+                    <button type="button" data-item-acao="editar"
+                        class="c2fc-botao inline-flex items-center gap-1 rounded border border-slate-300 px-3 py-1 text-sm"><i
+                            data-lucide="pencil" class="size-4"></i>@[[ui-catalog-edit]]@</button>
+                    <button type="button" data-item-acao="ativar"
+                        class="c2fc-botao inline-flex items-center gap-1 rounded border border-emerald-700 px-3 py-1 text-sm text-emerald-800"><i
+                            data-lucide="eye" class="size-4"></i>@[[ui-activate]]@</button>
+                    <button type="button" data-item-acao="desativar"
+                        class="c2fc-botao inline-flex items-center gap-1 rounded border border-amber-700 px-3 py-1 text-sm text-amber-800"><i
+                            data-lucide="eye-off" class="size-4"></i>@[[ui-deactivate]]@</button>
+                </div>
+            </li>
+        </template>
+        <template data-catalogo-api-template>
+            <li class="flex items-start gap-3 p-3">
+                <input type="checkbox" data-api-marcar class="mt-1 size-4 shrink-0">
+                <label data-api-rotulo class="min-w-0 flex-1 space-y-1"><strong data-api-nome
+                        class="block break-words"></strong><code data-api-modelo
+                        class="block break-all text-xs text-slate-600"></code></label>
+                <span data-api-modalidade class="shrink-0 text-xs text-slate-600"></span>
+                <span data-api-no-catalogo
+                    class="hidden shrink-0 rounded-full bg-slate-200 px-2 text-xs text-slate-700">@[[ui-catalog-in-catalog]]@</span>
+            </li>
+        </template>
+    </section>
     <section class="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <h2 class="flex items-center gap-2 text-lg font-semibold"><i data-lucide="cpu"
                 class="size-5"></i>@[[ui-models-title]]@</h2>

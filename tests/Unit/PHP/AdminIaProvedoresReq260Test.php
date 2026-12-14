@@ -127,7 +127,11 @@ PHP;
         $funcao = substr($codigo, $inicio, strpos($codigo, 'function admin_ia_listar(') - $inicio);
         $casos = var_export([
             'gemini-vazio' => ['tipo' => 'gemini'],
-            'openai-completo' => ['tipo' => 'openai', 'url_base' => 'https://proxy.exemplo.com/v1/', 'modelo' => 'gpt-x', 'modelo_imagem' => 'gpt-image-1'],
+            'openai-completo' => ['tipo' => 'openai', 'url_base' => 'https://api.openai.com/v1/', 'modelo' => 'gpt-x', 'modelo_imagem' => 'gpt-image-1'],
+            // REQ-356 M3: tipo oficial só no host oficial por https.
+            'openai-proxy' => ['tipo' => 'openai', 'url_base' => 'https://proxy.exemplo.com/v1/'],
+            'gemini-http' => ['tipo' => 'gemini', 'url_base' => 'http://generativelanguage.googleapis.com/v1beta'],
+            'anthropic-porta' => ['tipo' => 'anthropic', 'url_base' => 'https://api.anthropic.com:8443/v1'],
             'tipo-invalido' => ['tipo' => 'outro'],
             'endereco-invalido' => ['tipo' => 'openai', 'url_base' => 'https://x.com/v1?key=1'],
             'modelo-invalido' => ['tipo' => 'anthropic', 'modelo' => 'claude com espaço'],
@@ -145,7 +149,10 @@ PHP;
 
         $this->assertIsArray($r);
         $this->assertSame(['tipo' => 'gemini', 'url_base' => '', 'modelo' => '', 'modelo_imagem' => ''], $r['gemini-vazio'][0]);
-        $this->assertSame(['tipo' => 'openai', 'url_base' => 'https://proxy.exemplo.com/v1', 'modelo' => 'gpt-x', 'modelo_imagem' => 'gpt-image-1'], $r['openai-completo'][0]);
+        $this->assertSame(['tipo' => 'openai', 'url_base' => 'https://api.openai.com/v1', 'modelo' => 'gpt-x', 'modelo_imagem' => 'gpt-image-1'], $r['openai-completo'][0]);
+        $this->assertSame([null, 'msg:msg-base-url-official'], $r['openai-proxy']);
+        $this->assertSame([null, 'msg:msg-base-url-official'], $r['gemini-http']);
+        $this->assertSame([null, 'msg:msg-base-url-official'], $r['anthropic-porta']);
         $this->assertSame([null, 'msg:msg-type-invalid'], $r['tipo-invalido']);
         $this->assertSame([null, 'msg:msg-base-url-invalid'], $r['endereco-invalido']);
         $this->assertSame([null, 'msg:msg-model-invalid'], $r['modelo-invalido']);
