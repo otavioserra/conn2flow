@@ -50,7 +50,7 @@ describe('Core-A — selects e abas', () => {
 
   it('o select da decisão em lote é UI 3.0 e mantém o gancho do JS', () => {
     expect(ler(`${MOD}/admin-atualizacoes/admin-atualizacoes.php`))
-      .toContain('<select class="c2fc-campo-selecao" data-c2f-select="1" data-choques-lote-entrega>');
+      .toContain('<select id="choques-lote-entrega" class="c2fc-campo-selecao" data-c2f-select="1" data-choques-lote-entrega>');
   });
 
   it('toda .c2fc-abas-lista tem data-c2f-abas (nela ou no invólucro)', () => {

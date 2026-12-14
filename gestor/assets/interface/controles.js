@@ -375,8 +375,13 @@
             var idLista = idNovo('c2fc-l-');
             this.raiz = el('div', { 'class': 'c2fc-select' + (nativo.disabled ? ' c2fc-select-desabilitado' : '') });
             this.raiz.c2fcViva = true;
+            // Rótulo do nativo (`<label for>` ou `<label>` ancestral) passa a nomear o gatilho por aria-labelledby;
+            // o nativo fica fora da árvore de acessibilidade e o clique no rótulo não chega a ele (blindarRotulos).
+            var rotulos = nativo.getAttribute('aria-label') ? [] : Array.prototype.slice.call(nativo.labels || []);
+            var idsRotulo = rotulos.map(function (r) { if (!r.id) r.id = idNovo('c2fc-r-'); return r.id; }).join(' ');
             this.gatilho = el('div', { 'class': 'c2fc-select-gatilho', role: 'combobox', tabindex: nativo.disabled ? '-1' : '0', 'aria-haspopup': 'listbox',
-                'aria-expanded': 'false', 'aria-controls': idLista, 'aria-label': nativo.getAttribute('aria-label') || nativo.getAttribute('name') || '' });
+                'aria-expanded': 'false', 'aria-controls': idLista, 'aria-labelledby': idsRotulo || null,
+                'aria-label': idsRotulo ? null : (nativo.getAttribute('aria-label') || nativo.getAttribute('name') || '') });
             this.painel = el('div', { 'class': 'c2fc-select-painel c2fc-oculto', 'data-c2f-viewport-positioned': '' });
             this.busca = comBusca ? el('input', { type: 'search', 'class': 'c2fc-select-busca', placeholder: texto('buscar'), 'aria-label': texto('buscar') }) : null;
             this.lista = el('ul', { 'class': 'c2fc-select-lista', role: 'listbox', id: idLista, 'aria-multiselectable': this.multiplo ? 'true' : null });
@@ -2108,6 +2113,30 @@
             });
         }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-c2f-select'] });
     }
+
+    // "Select duplo": clique em qualquer ponto de um <label> é repassado pelo navegador ao controle rotulado.
+    // Com o <select> nativo dentro do rótulo (ou ligado por `for`), esse repasse abria o menu nativo por cima
+    // do painel do controle. Aqui o clique no rótulo cujo controle é o nativo de um select montado é cancelado
+    // (preventDefault suspende só o repasse; o gatilho continua recebendo o clique) e, fora da casca, o foco vai
+    // para o gatilho, como o rótulo faria com o nativo. Conteúdo interativo próprio do rótulo segue o padrão.
+    function blindarRotulos() {
+        if (document.c2fcRotulosBlindados) return;
+        document.c2fcRotulosBlindados = true;
+        document.addEventListener('click', function (ev) {
+            var alvo = ev.target && ev.target.nodeType === 1 ? ev.target : (ev.target && ev.target.parentElement);
+            var rotulo = alvo && alvo.closest ? alvo.closest('label') : null;
+            var nativo = rotulo && rotulo.control;
+            if (!nativo || nativo.tagName !== 'SELECT' || !nativo.parentElement || !nativo.parentElement.c2fcViva) return;
+            var interativo = alvo.closest('a[href], button, input, textarea, select, [contenteditable]');
+            if (interativo && interativo !== nativo && rotulo.contains(interativo)) return;
+            ev.preventDefault();
+            var casca = nativo.parentElement;
+            if (casca.contains(alvo) || nativo.disabled) return;
+            var gatilho = Array.prototype.filter.call(casca.children, function (f) { return f.classList.contains('c2fc-select-gatilho'); })[0];
+            if (gatilho) gatilho.focus();
+        }, true);
+    }
+    blindarRotulos();
 
     function preparar() { ponte(global.jQuery); marcarDataChecked(document); iniciar(document); imagemSeletor(); observarSelects(); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', preparar); else preparar();

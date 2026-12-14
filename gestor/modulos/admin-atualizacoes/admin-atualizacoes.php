@@ -232,9 +232,10 @@ function admin_atualizacoes_choques_lote_html(): string {
     return '<div class="flex flex-wrap items-end gap-2 rounded border border-slate-200 bg-slate-50 p-3 text-sm" data-choques-lote'
         .' data-msg-confirmar-manter="'.$v('updates-clash-bulk-confirm-keep').'" data-msg-confirmar-sobrescrever="'.$v('updates-clash-bulk-confirm-overwrite').'"'
         .' data-msg-ok="'.$v('updates-clash-bulk-ok').'">'
-        .'<label class="block space-y-1"><span class="font-semibold text-slate-700">'.$v('updates-clash-bulk-title').'</span>'
-        // REQ-352: select da UI 3.0 (o JS lê o valor do nativo por `.val()`, que o controle mantém).
-        .'<select class="c2fc-campo-selecao" data-c2f-select="1" data-choques-lote-entrega>'.$opcoes.'</select></label>'
+        .'<div class="block space-y-1"><label for="choques-lote-entrega" class="block font-semibold text-slate-700">'.$v('updates-clash-bulk-title').'</label>'
+        // REQ-352: select da UI 3.0 (o JS lê o valor do nativo por `.val()`, que o controle mantém). Rótulo irmão
+        // com `for`: select aninhado no rótulo recebia o clique repassado e abria o menu nativo ("select duplo").
+        .'<select id="choques-lote-entrega" class="c2fc-campo-selecao" data-c2f-select="1" data-choques-lote-entrega>'.$opcoes.'</select></div>'
         .'<button type="button" class="rounded border border-slate-300 bg-white px-3 py-1 font-medium text-slate-700 hover:bg-slate-100" data-choques-lote-acao="manter">'.$v('updates-clash-bulk-keep').'</button>'
         .'<button type="button" class="rounded border border-rose-300 bg-white px-3 py-1 font-medium text-rose-700 hover:bg-rose-50" data-choques-lote-acao="sobrescrever">'.$v('updates-clash-bulk-overwrite').'</button>'
         .'<p class="w-full text-xs text-slate-500">'.$v('updates-clash-bulk-help').'</p>'
