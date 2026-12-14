@@ -16,6 +16,13 @@
 
 ## Tarefas recentes
 
+### REQ-352 / Bloco 3 extra — "select duplo" com select dentro de label (2026-12-14)
+
+- **Causa**: o `<label>` repassa o clique ao controle rotulado (o `<select>` nativo escondido); `pointer-events:none` no nativo não impede esse repasse. `controles.js` ganhou `blindarRotulos()` (click em captura no `document`: se `label.control` é nativo de casca viva, `preventDefault` e foco no gatilho) e o gatilho passa a usar `aria-labelledby` dos `nativo.labels`.
+- Vitest usa **happy-dom** (não há jsdom instalado); o happy-dom reproduz o repasse do rótulo, então dá para provar a regressão. Guarda estática em `controles-select-rotulo.test.js`; comentário com tag literal de label dispara a guarda.
+- Varredura de disco no OneDrive com a suíte inteira passa dos 5 s: `req352-ui3-guarda` (abas) dá timeout pré-existente; teste de varredura novo nasce com timeout de 30 s.
+- `DemoWasmBundleTest` acusa `assets/asset-versions.json` já no HEAD (pré-existente); `controles.min.js` precisa de novo hash no allowlist depois do `assets:minify`.
+
 ### REQ-354 / BATCH-364 — fechamento do Bloco 1 Core (2026-12-14)
 
 - **Incluir `atualizacoes-sistema.php` fixa `$BASE_PATH` global** (`require_once`): testes que o incluem devem usar `RunTestsInSeparateProcesses`, ou reatribuir o global.
