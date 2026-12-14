@@ -11828,6 +11828,24 @@
     {
         "language": "pt-br",
         "modulo": "admin-comunicacao",
+        "id": "msg-content-restricted",
+        "valor": "Conteúdo restrito ao perfil Administradores: esta mensagem pode conter links ou códigos de acesso de outra pessoa.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-comunicacao",
+        "id": "msg-admin-only",
+        "valor": "Ação restrita ao perfil Administradores (reenvio de mensagens e redirecionamento de e-mails).",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-comunicacao",
         "id": "msg-cancel-invalid",
         "valor": "Só é possível cancelar mensagens que ainda estão na fila.",
         "tipo": "string",
@@ -12667,6 +12685,24 @@
         "modulo": "admin-comunicacao",
         "id": "msg-not-found",
         "valor": "Message not found.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-comunicacao",
+        "id": "msg-content-restricted",
+        "valor": "Content restricted to the Administrators profile: this message may contain another person's access links or codes.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-comunicacao",
+        "id": "msg-admin-only",
+        "valor": "Action restricted to the Administrators profile (resending messages and e-mail redirection).",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -14420,6 +14456,15 @@
     {
         "language": "pt-br",
         "modulo": "admin-environment",
+        "id": "site-domains-detected",
+        "valor": "Detectado automaticamente (usado pelo OAuth enquanto este campo estiver vazio):",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
         "id": "site-domains-installation",
         "valor": "Instalação",
         "tipo": "string",
@@ -15628,6 +15673,15 @@
         "modulo": "admin-environment",
         "id": "site-domains-default",
         "valor": "Server default",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-domains-detected",
+        "valor": "Detected automatically (used by OAuth while this field is empty):",
         "tipo": "string",
         "grupo": null,
         "descricao": null

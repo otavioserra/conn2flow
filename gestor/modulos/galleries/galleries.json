@@ -65,12 +65,12 @@
                     "thumbnail": "templates/images/pt-br/galleries-carousel.webp",
                     "target": "galleries",
                     "framework_css": "tailwindcss",
-                    "version": "1.12",
+                    "version": "1.13",
                     "checksum": {
-                        "html": "e935f21723ee889774a4b50537f9f0ed",
+                        "html": "8467baee91ca4f3cf1e28355eb1974d0",
                         "css": "faef67b78cd3cea1d57078ac0ccfb0f8",
                         "css_precompiled": "",
-                        "combined": "2b218b51a2f944ae8d1433734925b81a"
+                        "combined": "b84b5a48274e8e6532ff916bce492145"
                     }
                 },
                 {
@@ -669,12 +669,12 @@
                     "thumbnail": "templates/images/en/galleries-carousel.webp",
                     "target": "galleries",
                     "framework_css": "tailwindcss",
-                    "version": "1.12",
+                    "version": "1.13",
                     "checksum": {
-                        "html": "ebb0c1b46510f1616c4cbc781ed8a137",
+                        "html": "ca24ae5c3392fa1f324770e8d0474a26",
                         "css": "faef67b78cd3cea1d57078ac0ccfb0f8",
                         "css_precompiled": "",
-                        "combined": "8c19378ccf9b255c20de6fa69502f4de"
+                        "combined": "7db618aac10b8bd0936c75c2ef155554"
                     }
                 },
                 {
