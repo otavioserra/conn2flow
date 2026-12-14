@@ -1464,5 +1464,33 @@ if (!defined('SDD_NO_AUTORUN')) {
     global $CLI_OPTS;
     $CLI_OPTS = parseArgs($argv);
     if (isset($CLI_OPTS['help']) || isset($CLI_OPTS['h'])) { echo tr('_args_usage') . PHP_EOL; exit(0); }
+    // REQ-355 / BL-066: o atualizador CLI roda esta etapa como subprocesso isolado. `--data-dir` (REQ-285)
+    // chega pela linha de comando, depois da leitura do topo do arquivo.
+    if (!empty($CLI_OPTS['data-dir']) && is_string($CLI_OPTS['data-dir']) && is_dir($CLI_OPTS['data-dir'])) {
+        $DB_DATA_DIR = rtrim($CLI_OPTS['data-dir'], '/\\') . DIRECTORY_SEPARATOR;
+    }
+    // Com `--env-dir`, a configuração da instalação (`$_BANCO`) vem do `config.php` pelo domínio, como no
+    // processo do atualizador: a senha do banco não passa pela linha de comando.
+    if (!empty($CLI_OPTS['env-dir']) && is_string($CLI_OPTS['env-dir']) && empty($_BANCO['nome']) && is_file($BASE_PATH_DB . 'config.php')) {
+        if (empty($_SERVER['SERVER_NAME'])) $_SERVER['SERVER_NAME'] = $CLI_OPTS['env-dir'];
+        // Sem `.env` para o domínio o `config.php` imprime o JSON 503 e sai com código 0: o pai entenderia
+        // sucesso. A sentinela transforma essa saída em erro (código 3).
+        $GLOBALS['ATUALIZACOES_BANCO_CONFIG_OK'] = false;
+        register_shutdown_function(static function (): void {
+            if (empty($GLOBALS['ATUALIZACOES_BANCO_CONFIG_OK'])) {
+                fwrite(STDERR, PHP_EOL . 'Erro: configuração da instalação não carregada para env-dir=' . ($GLOBALS['CLI_OPTS']['env-dir'] ?? '?') . ' (.env ausente?).' . PHP_EOL);
+                exit(3);
+            }
+        });
+        require_once $BASE_PATH_DB . 'config.php';
+        $GLOBALS['ATUALIZACOES_BANCO_CONFIG_OK'] = true;
+        if (empty($_BANCO['nome'])) {
+            fwrite(STDERR, 'Erro: $_BANCO sem nome de banco após config.php (env-dir=' . $CLI_OPTS['env-dir'] . ').' . PHP_EOL);
+            exit(3);
+        }
+        // O config.php refaz $_GESTOR: os logs desta etapa continuam em logs/atualizacoes/.
+        $_GESTOR['logs-path'] = $BASE_PATH_DB . 'logs' . DIRECTORY_SEPARATOR . 'atualizacoes' . DIRECTORY_SEPARATOR;
+        if (!is_dir($_GESTOR['logs-path'])) @mkdir($_GESTOR['logs-path'], 0775, true);
+    }
     exit(main());
 }

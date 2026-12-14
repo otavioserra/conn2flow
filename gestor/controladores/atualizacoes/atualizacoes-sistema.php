@@ -773,12 +773,160 @@ function atualizacoes_core_dados_dir(): ?string {
     return $dir;
 }
 
+/**
+ * REQ-355 / BL-066: linha de comando do subprocesso da etapa de banco, como lista de argumentos (o
+ * `proc_open` com array não passa por shell: nenhum valor vira comando, e não há escape a errar). A senha
+ * do banco NÃO vai na linha (ficaria visível em `ps`): o filho carrega o `config.php` da instalação pelo
+ * domínio (`--env-dir` + `SERVER_NAME`). Função PURA.
+ *
+ * @return list<string>
+ */
+function atualizacoes_banco_subprocesso_comando(string $phpBinario, string $script, array $opts, ?string $dadosCore = null): array {
+    $envDir = (string)($opts['domain'] ?? ($opts['env-dir'] ?? 'localhost'));
+    if ($envDir === '' || $envDir === '1') $envDir = 'localhost';
+    $cmd = [$phpBinario, $script, '--env-dir=' . $envDir];
+    foreach (['debug','force-all','log-diff','dry-run','orphans-detail','defer-session-reset','confirmar-retirada'] as $k) {
+        if (!empty($opts[$k])) $cmd[] = '--' . $k;
+    }
+    foreach (['tables','orphans-mode'] as $k) {
+        if (!isset($opts[$k]) || $opts[$k] === true || !is_scalar($opts[$k])) continue;
+        $valor = trim((string)$opts[$k]);
+        if ($valor !== '') $cmd[] = '--' . $k . '=' . $valor;
+    }
+    if ($dadosCore !== null && $dadosCore !== '') $cmd[] = '--data-dir=' . $dadosCore;
+    return $cmd;
+}
+
+/**
+ * REQ-355 (diagnóstico REQ-351, correção 1): executa o filho e repassa stdout e stderr linha a linha, sem o
+ * travamento do padrão antigo (stderr acima do buffer do pipe, ~64 KB). Mesma lógica de
+ * `Conn2Flow\Cli\Support\ProcessStreams::run` (o gestor roda sem o CLI instalado):
+ * - Linux/macOS: pipes não bloqueantes lidos alternadamente, com `stream_select`;
+ * - Windows: pipes do `proc_open` não aceitam modo não bloqueante e `stream_select` devolve todos prontos
+ *   (alternar trava). O stderr vai a um arquivo temporário deste processo e o stdout é lido bloqueante; a
+ *   cada linha do stdout, e no fim, o conteúdo novo do arquivo é repassado. O temporário é removido no fim.
+ *
+ * @param list<string> $cmd lista de argumentos (sem shell)
+ * @param callable(string, int): void $linha recebe a linha (sem "\n") e o pipe (1 = stdout, 2 = stderr)
+ * @return array{started: bool, code: int, stdout: string, stderr: string, error: string}
+ */
+function atualizacoes_subprocesso_executar(array $cmd, ?string $cwd, ?array $env, callable $linha, ?bool $windows = null): array {
+    $windows = $windows ?? (PHP_OS_FAMILY === 'Windows');
+    $falha = function (string $erro): array { return ['started' => false, 'code' => 1, 'stdout' => '', 'stderr' => '', 'error' => $erro]; };
+    if (!function_exists('proc_open')) return $falha('proc_open indisponível neste PHP (disable_functions): a etapa de banco precisa de subprocesso.');
+    $tmpErr = null;
+    $descritores = [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']];
+    if ($windows) {
+        $tmpErr = tempnam(sys_get_temp_dir(), 'c2f-stderr-');
+        if ($tmpErr === false) return $falha('Não foi possível criar o temporário do stderr do subprocesso.');
+        $descritores[2] = ['file', $tmpErr, 'w'];
+    }
+    $processo = @proc_open($cmd, $descritores, $pipes, $cwd, $env);
+    if (!is_resource($processo)) {
+        if ($tmpErr !== null) @unlink($tmpErr);
+        $e = error_get_last();
+        return $falha('Não foi possível iniciar o subprocesso' . ($e ? ': ' . $e['message'] : '.'));
+    }
+    fclose($pipes[0]);
+
+    $parcial = [1 => '', 2 => '']; $tudo = [1 => '', 2 => ''];
+    $entregar = static function (int $n, bool $final) use (&$parcial, $linha): void {
+        while (($pos = strpos($parcial[$n], "\n")) !== false) {
+            $linha(rtrim(substr($parcial[$n], 0, $pos), "\r"), $n);
+            $parcial[$n] = (string)substr($parcial[$n], $pos + 1);
+        }
+        if ($parcial[$n] !== '' && ($final || strlen($parcial[$n]) > 8192)) { $linha(rtrim($parcial[$n], "\r"), $n); $parcial[$n] = ''; }
+    };
+
+    if ($windows) {
+        $leitor = @fopen((string)$tmpErr, 'rb'); $posicao = 0;
+        $acompanhar = static function (bool $final) use (&$leitor, &$posicao, &$parcial, &$tudo, $entregar): void {
+            if (!is_resource($leitor)) return;
+            fseek($leitor, $posicao);
+            while (($pedaco = fread($leitor, 65536)) !== false && $pedaco !== '') { $posicao += strlen($pedaco); $parcial[2] .= $pedaco; $tudo[2] .= $pedaco; }
+            $entregar(2, $final);
+        };
+        while (($l = fgets($pipes[1])) !== false) { $parcial[1] .= $l; $tudo[1] .= $l; $entregar(1, false); $acompanhar(false); }
+        $entregar(1, true);
+        fclose($pipes[1]);
+        $codigo = proc_close($processo);
+        $acompanhar(true);
+        if (is_resource($leitor)) fclose($leitor);
+        @unlink((string)$tmpErr);
+        return ['started' => true, 'code' => $codigo, 'stdout' => $tudo[1], 'stderr' => $tudo[2], 'error' => ''];
+    }
+
+    $abertos = [1 => $pipes[1], 2 => $pipes[2]];
+    foreach ($abertos as $p) stream_set_blocking($p, false);
+    $codigoSaida = null;
+    while ($abertos !== []) {
+        $leitura = array_values($abertos); $escrita = null; $excecao = null;
+        $selecionados = @stream_select($leitura, $escrita, $excecao, 0, 20000);
+        $leu = false;
+        foreach ($abertos as $n => $pipe) {
+            $pedaco = fread($pipe, 65536);
+            if (is_string($pedaco) && $pedaco !== '') { $leu = true; $parcial[$n] .= $pedaco; $tudo[$n] .= $pedaco; $entregar($n, false); }
+            if (feof($pipe)) { $entregar($n, true); fclose($pipe); unset($abertos[$n]); }
+        }
+        if ($leu || $abertos === []) continue;
+        if ($codigoSaida === null) {
+            $status = proc_get_status($processo);
+            if (!$status['running']) $codigoSaida = (int)$status['exitcode']; // só vale na primeira leitura
+        }
+        if ($codigoSaida !== null) {
+            foreach ($abertos as $n => $pipe) {
+                stream_set_blocking($pipe, true);
+                $resto = (string)stream_get_contents($pipe);
+                $parcial[$n] .= $resto; $tudo[$n] .= $resto; $entregar($n, true);
+                fclose($pipe); unset($abertos[$n]);
+            }
+            continue;
+        }
+        if ($selecionados !== 0) usleep(20000);
+    }
+    $fechamento = proc_close($processo);
+    return ['started' => true, 'code' => $codigoSaida ?? $fechamento, 'stdout' => $tudo[1], 'stderr' => $tudo[2], 'error' => ''];
+}
+
+/**
+ * REQ-355 / BL-066: a etapa de banco num processo PHP NOVO. O processo do atualizador já carregou as
+ * bibliotecas da versão anterior (ex.: `db-data.php` da 3.1.4 sem `db_data_prepare_row()`); o
+ * `require_once` do script novo pulava o arquivo e caía em "Call to undefined function". O filho carrega
+ * 100% da versão recém-instalada e a sua conexão própria (utf8mb4, `wait_timeout` longo — req-279).
+ */
+function atualizacoes_banco_subprocesso(string $script, array $opts, ?string $dadosCore): void {
+    global $BASE_PATH;
+    $phpBinario = (PHP_BINARY !== '') ? PHP_BINARY : 'php';
+    $cmd = atualizacoes_banco_subprocesso_comando($phpBinario, $script, $opts, $dadosCore);
+    $envDir = substr($cmd[2], strlen('--env-dir='));
+    $ambiente = getenv();
+    $ambiente = is_array($ambiente) ? $ambiente : [];
+    $ambiente['SERVER_NAME'] = $envDir;
+    logAtualizacao('Banco: subprocesso PHP isolado (versão recém-instalada) env-dir='.$envDir);
+    $r = atualizacoes_subprocesso_executar($cmd, rtrim($BASE_PATH, DIRECTORY_SEPARATOR), $ambiente, function (string $linha, int $pipe): void {
+        if (trim($linha) === '') return;
+        logAtualizacao('[BANCO]' . ($pipe === 2 ? '[stderr] ' : ' ') . $linha, $pipe === 2 ? 'WARNING' : 'INFO');
+    });
+    if (!$r['started']) throw new DatabaseUpdateException($r['error']);
+    if ($r['code'] !== 0) {
+        throw new DatabaseUpdateException('Sincronização do banco falhou no subprocesso (exit='.$r['code'].'); veja as linhas [BANCO] do log.');
+    }
+    logAtualizacao('Banco: concluído (subprocesso)');
+}
+
 function executarAtualizacaoBanco(array $opts): void {
         global $BASE_PATH, $GLOBALS, $_BANCO;
         $script = $BASE_PATH . 'controladores' . DIRECTORY_SEPARATOR . 'atualizacoes' . DIRECTORY_SEPARATOR . 'atualizacoes-banco-de-dados.php';
         if (!file_exists($script)) throw new DatabaseUpdateException('Script de banco ausente: ' . $script);
 
-        // Execução estritamente inline (via require), sem subprocessos externos (exec/passthru).
+        // REQ-355 / BL-066: no CLI a etapa roda SEMPRE em subprocesso isolado. O painel (PHP-FPM, sem
+        // binário CLI confiável em PHP_BINARY) segue inline; cada passo dele já é uma requisição nova.
+        if (PHP_SAPI === 'cli') {
+            atualizacoes_banco_subprocesso($script, $opts, atualizacoes_core_dados_dir());
+            return;
+        }
+
+        // Execução inline (via require) no fluxo web.
         // Migrações Phinx e sincronização rodam no mesmo processo PHP. Os logs do banco são
         // capturados por referência em $GLOBALS['EXTERNAL_LOGGER'] e encaminhados ao log do
         // sistema com o prefixo [BANCO].
@@ -985,6 +1133,9 @@ function main_update_executar(array $argv): int {
     try {
         $opts=parseArgsUpdate($argv); if(isset($opts['help'])) { help(); return EXIT_OK; }
         atualizacoes_cli_carregar_config($opts);
+        // REQ-355 (suspeita 6 da REQ-351): pela CLI a conexão global também precisa de `wait_timeout` longo;
+        // `hookAfterAll()` a usa depois da etapa de banco, que pode passar minutos.
+        if(PHP_SAPI === 'cli') atualizacoes_banco_sessao_longa();
         // req-198 / BATCH-203: rollback manual de uma execução (arquivos; banco com --com-banco).
         if(!empty($opts['rollback']) && $opts['rollback'] !== true) return rollbackExecucao($BASE_PATH, (string)$opts['rollback'], !empty($opts['com-banco']));
         $CONTEXT['saude_offset'] = saudeLogOffset($BASE_PATH);
@@ -1382,10 +1533,18 @@ function atualizacoes_web_recursos(): void {
     if($atual !== -1 && $atual < 1024 * 1024 * 1024) @ini_set('memory_limit', '1024M');
     @set_time_limit(0);
     @ignore_user_abort(true);
-    // req-279: a conexão do gestor fica parada enquanto a etapa trabalha e é usada no fim (execução,
-    // choques). Com `wait_timeout` curto no servidor ela caía antes disso.
+    atualizacoes_banco_sessao_longa();
+}
+
+/**
+ * req-279 / REQ-355 (suspeita 6 do diagnóstico da REQ-351): a conexão global `banco_*` fica parada
+ * enquanto a etapa de banco trabalha e é usada depois dela (hooks, execução, choques). Com `wait_timeout`
+ * curto no servidor (10 s no MariaDB de produção) caía com "MySQL server has gone away". Eleva só a sessão;
+ * nunca reduz o valor do servidor. Vale para o painel e para a via CLI (`main_update_executar`).
+ */
+function atualizacoes_banco_sessao_longa(): void {
     if(function_exists('banco_query') && !empty($GLOBALS['_BANCO']['conexao'])){
-        @banco_query('SET SESSION wait_timeout = GREATEST(@@SESSION.wait_timeout, '.(defined('ATUALIZACOES_DB_WAIT_TIMEOUT') ? ATUALIZACOES_DB_WAIT_TIMEOUT : 28800).')');
+        @banco_query('SET SESSION wait_timeout = GREATEST(@@SESSION.wait_timeout, '.(defined('ATUALIZACOES_DB_WAIT_TIMEOUT') ? (int)ATUALIZACOES_DB_WAIT_TIMEOUT : 28800).')');
     }
 }
 

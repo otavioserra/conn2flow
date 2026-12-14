@@ -86,23 +86,42 @@ upload_zip() {
     log "API URL: $api_url"
     log "File size: $(du -h "$zip_file" | cut -f1)"
 
-    # Smart SSL verification: uses local CA with --ssl-no-revoke for Windows Schannel, or -k for .local, strict for production
-    local ssl_opts=()
-    local is_local=$(jq -r ".devProjects.\"$project_target\".local // false" "$ENV_FILE" 2>/dev/null)
-    local ca_file="$HOME/.conn2flow-lab-ca.crt"
-    if [ "$is_local" = "true" ] || [[ "$api_url" == *".local"* ]]; then
-        ssl_opts+=(--ssl-no-revoke -k)
-        if [ -f "$ca_file" ]; then
-            ssl_opts+=(--cacert "$ca_file")
-        fi
+    # REQ-355 / BL-081: TLS chain and name are always verified (lib/api-tls.sh): api_ca_file of the
+    # project, the legacy Lab CA for local projects, or the system CA. No insecure mode.
+    if ! c2f_api_tls_opts "$ENV_FILE" "$project_target"; then
+        UPLOAD_HTTP_CODE=0
+        return 1
     fi
 
-    # Use curl to upload multipart/form-data
-    response=$(curl "${ssl_opts[@]}" -s -w "\n%{http_code}" \
+    # The server processes the whole deploy inside this request and prints nothing until it answers:
+    # bounded wait (REQ-351 suspicion 3). DEPLOY_UPLOAD_MAX_TIME overrides the 30 min default.
+    local max_time="${DEPLOY_UPLOAD_MAX_TIME:-1800}"
+    log "Uploading and waiting for the server to process the deploy (up to ${max_time}s)..."
+
+    # Use curl to upload multipart/form-data. No -L/--location-trusted: a redirect is reported, never
+    # followed, so the Bearer token is not re-sent to another host.
+    local curl_exit=0
+    response=$(curl "${C2F_API_TLS_OPTS[@]}" -sS --connect-timeout 30 --max-time "$max_time" -w "\n%{http_code}" \
         -H "Authorization: Bearer $token" \
         -H "X-Project-ID: $project_target" \
         -F "project_zip=@$zip_file" \
-        "$api_url")
+        "$api_url") || curl_exit=$?
+
+    if [ "$curl_exit" -ne 0 ]; then
+        UPLOAD_HTTP_CODE=0
+        case "$curl_exit" in
+            35|51|53|54|58|59|60|64|66|77|80|82|83|90|91)
+                log_error "TLS trust failure (curl exit $curl_exit): certificate not verified for $api_url. Set devProjects.$project_target.api_ca_file to the CA of this environment. Verification is never disabled."
+                ;;
+            28)
+                log_error "Upload timed out after ${max_time}s (curl exit 28). Raise DEPLOY_UPLOAD_MAX_TIME if the server legitimately needs longer."
+                ;;
+            *)
+                log_error "Upload failed (curl exit $curl_exit): server unreachable or connection dropped."
+                ;;
+        esac
+        return 1
+    fi
 
     # Separate response body and HTTP code
     http_code=$(echo "$response" | tail -n1)
@@ -127,6 +146,9 @@ upload_zip() {
 # Paths
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
+# REQ-355 / BL-081: TLS options for the authenticated upload (always verified).
+# shellcheck source=../lib/api-tls.sh
+. "$SCRIPT_DIR/../lib/api-tls.sh"
 ENV_FILE="$PROJECT_ROOT/dev-environment/data/environment.json"
 TEMP_DIR="$PROJECT_ROOT/temp"
 

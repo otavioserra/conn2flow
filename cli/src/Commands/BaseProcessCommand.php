@@ -6,6 +6,7 @@ namespace Conn2Flow\Cli\Commands;
 
 use Conn2Flow\Cli\Contracts\CommandInterface;
 use Conn2Flow\Cli\Contracts\OutputInterface;
+use Conn2Flow\Cli\Support\ProcessStreams;
 
 abstract class BaseProcessCommand implements CommandInterface
 {
@@ -20,30 +21,20 @@ abstract class BaseProcessCommand implements CommandInterface
     {
         $workingDir = $cwd ?: $this->rootPath;
 
-        $process = proc_open($cmd, [
-            0 => ['pipe', 'r'],
-            1 => ['pipe', 'w'],
-            2 => ['pipe', 'w']
-        ], $pipes, $workingDir);
-
-        if (!is_resource($process)) {
-            $output->error("Failed to spawn process: {$cmd}");
+        // REQ-355 (diagnóstico REQ-351, correção 1): stdout e stderr lidos sem bloqueio e mostrados na
+        // hora. Antes o stderr só era lido depois do stdout: com mais de ~64 KB de warnings o filho travava.
+        // Windows: stderr em arquivo temporário e stdout bloqueante (pipes não aceitam modo não bloqueante).
+        $escrever = static function (string $linha) use ($output): void {
+            $output->write($linha);
+        };
+        $r = ProcessStreams::run($cmd, $workingDir, null, $escrever, $escrever);
+        if (!$r['started']) {
+            $output->error("Failed to spawn process: {$cmd}" . ' ' . $r['error']);
             return 1;
         }
-
-        fclose($pipes[0]);
-
-        while ($line = fgets($pipes[1])) {
-            $output->write($line);
-        }
-        fclose($pipes[1]);
-
-        $err = stream_get_contents($pipes[2]);
-        fclose($pipes[2]);
-
-        $code = proc_close($process);
-        if ($code !== 0 && !empty($err)) {
-            $output->error($err);
+        $code = $r['code'];
+        if ($code !== 0 && trim($r['stderr']) !== '') {
+            $output->error("Process exited with code {$code} (stderr shown above).");
         }
 
         return $code;

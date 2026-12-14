@@ -26,9 +26,9 @@ final class ProjectUpdateSystemCommand extends BaseProcessCommand
 
     public function getHelp(): string
     {
-        return "Usage: c2f project:update-system [projectID] [--insecure]\n\n" .
-            "Runs update-system.sh [--project projectID]. The --insecure flag is restricted to " .
-            "self-signed TLS endpoints in local development.";
+        return "Usage: c2f project:update-system [projectID]\n\n" .
+            "Runs update-system.sh [--project projectID]. TLS is always verified (REQ-355 / BL-081): " .
+            "for a local Lab, set devProjects.<id>.api_ca_file to the environment CA. --insecure was removed.";
     }
 
     public function execute(InputInterface $input, OutputInterface $output): int
@@ -44,8 +44,14 @@ final class ProjectUpdateSystemCommand extends BaseProcessCommand
             return 1;
         }
 
+        // REQ-355 / BL-081: o modo sem verificação TLS (REQ-051) foi retirado; a flag falha com a orientação.
+        if ($input->hasOption('insecure')) {
+            $output->error('--insecure was removed: TLS is always verified. Set devProjects.<id>.api_ca_file '
+                . 'in environment.json to the CA of this environment (e.g. ~/.conn2flow-lab-ca.crt).');
+            return 1;
+        }
+
         $projectArg = $project ? "--project " . escapeshellarg($project) : "";
-        $insecureArg = $input->hasOption('insecure') ? ' --insecure' : '';
-        return $this->runShell("bash " . escapeshellarg($script) . " {$projectArg}{$insecureArg}", $output);
+        return $this->runShell("bash " . escapeshellarg($script) . " {$projectArg}", $output);
     }
 }

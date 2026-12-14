@@ -7,6 +7,8 @@ namespace Conn2Flow\Cli\Commands;
 use Conn2Flow\Cli\Contracts\CommandInterface;
 use Conn2Flow\Cli\Contracts\InputInterface;
 use Conn2Flow\Cli\Contracts\OutputInterface;
+use Conn2Flow\Cli\Support\ProcessStreams;
+use Conn2Flow\Cli\Support\StageTimer;
 
 final class DbTestCommand implements CommandInterface
 {
@@ -39,7 +41,14 @@ final class DbTestCommand implements CommandInterface
 
     public function execute(InputInterface $input, OutputInterface $output): int
     {
+        // REQ-351: tempo da suíte e total; só observa, não muda o código de saída.
+        return StageTimer::run($output, $this->getName(), 1, fn (StageTimer $timer): int => $this->runTests($input, $output, $timer));
+    }
+
+    private function runTests(InputInterface $input, OutputInterface $output, StageTimer $timer): int
+    {
         $output->title('Conn2Flow — Automated Database Unit Tests');
+        $timer->stage('PHPUnit', 1);
         $phpunitBin = $this->rootPath . '/vendor/bin/phpunit';
 
         if (DIRECTORY_SEPARATOR === '\\' && file_exists($phpunitBin . '.bat')) {
@@ -59,29 +68,19 @@ final class DbTestCommand implements CommandInterface
 
         $output->info("Executing: {$cmd}");
 
-        $process = proc_open($cmd, [
-            0 => ['pipe', 'r'],
-            1 => ['pipe', 'w'],
-            2 => ['pipe', 'w']
-        ], $pipes, $this->rootPath);
-
-        if (!is_resource($process)) {
-            $output->error("Failed to run command: {$cmd}");
+        // REQ-355 (diagnóstico REQ-351, correção 1): deprecations/warnings do PHPUnit sem travar o pai.
+        // Windows: stderr em arquivo temporário e stdout bloqueante (pipes não aceitam modo não bloqueante).
+        $escrever = static function (string $linha) use ($output): void {
+            $output->write($linha);
+        };
+        $resultado = ProcessStreams::run($cmd, $this->rootPath, null, $escrever, $escrever);
+        if (!$resultado['started']) {
+            $output->error("Failed to run command: {$cmd}" . ' ' . $resultado['error']);
             return 1;
         }
-
-        fclose($pipes[0]);
-        while ($line = fgets($pipes[1])) {
-            $output->write($line);
-        }
-        fclose($pipes[1]);
-
-        $err = stream_get_contents($pipes[2]);
-        fclose($pipes[2]);
-
-        $code = proc_close($process);
-        if ($code !== 0 && !empty($err)) {
-            $output->error($err);
+        $code = $resultado['code'];
+        if ($code !== 0 && trim($resultado['stderr']) !== '') {
+            $output->error("PHPUnit exited with code {$code} (stderr shown above).");
         }
 
         return $code;

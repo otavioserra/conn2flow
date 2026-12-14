@@ -146,10 +146,19 @@ REFRESH_URL=$(normalize_url "$PROJECT_URL" "/_api/oauth/refresh")
 
 log "Trying to renew tokens via: $REFRESH_URL"
 
+# REQ-355 / BL-081: the refresh token is a credential; TLS is always verified (lib/api-tls.sh), redirects
+# are not followed, and the request is bounded in time.
+# shellcheck source=../lib/api-tls.sh
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../lib/api-tls.sh"
+if ! c2f_api_tls_opts "$ENV_FILE" "$PROJECT_TARGET"; then
+    error "TLS configuration error for project $PROJECT_TARGET (api_ca_file)."
+    exit 1
+fi
+
 # Make refresh request
-RESPONSE=$(curl --ssl-no-revoke -k -s -X POST "$REFRESH_URL" \
+RESPONSE=$(curl "${C2F_API_TLS_OPTS[@]}" -s --connect-timeout 30 --max-time 120 -X POST "$REFRESH_URL" \
     -H "Content-Type: application/json" \
-    -d "{\"refresh_token\": \"$REFRESH_TOKEN\"}" 2>/dev/null)
+    -d "{\"refresh_token\": \"$REFRESH_TOKEN\"}" 2>/dev/null) || true
 
 # Check if response is valid JSON
 if ! echo "$RESPONSE" | jq . >/dev/null 2>&1; then

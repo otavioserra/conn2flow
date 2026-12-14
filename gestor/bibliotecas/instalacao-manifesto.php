@@ -895,11 +895,17 @@ function instalacao_saude_verificar(string $base, int $offsetLog, string $domini
         $espera = (int)($opcoes['espera'] ?? (isset($opcoes['http']) ? 0 : 3));
         if ($espera > 0) sleep($espera);
         $ips = !empty($opcoes['ip']) ? [(string)$opcoes['ip']] : [null, '127.0.0.1'];
+        $tlsFalhou = false;
         foreach ($ips as $ip) {
             $http = (int)$pedir($url, $ip);
+            // REQ-355 / BL-081: falha de confiança TLS não é "no ar" nem "fora do ar"; tenta o próximo endereço.
+            if ($http === INSTALACAO_SAUDE_TLS_FALHOU) { $tlsFalhou = true; $http = 0; continue; }
             if ($http !== 0) break;
         }
-        if ($http === 0) {
+        if ($http === 0 && $tlsFalhou) {
+            $avisos[] = 'HTTP NÃO atestado: falha de confiança TLS em ' . $url . ' (certificado não verificado); configure ATUALIZACOES_CA_BUNDLE com a CA do ambiente';
+            $http = null;
+        } elseif ($http === 0) {
             $avisos[] = 'HTTP não verificado: sem conexão com ' . $url . ' (' . implode(', ', array_map(function ($i) { return $i ?? 'DNS'; }, $ips)) . '); use --health-url/--health-ip';
             $http = null;
         } elseif ($http >= 500) {
@@ -909,20 +915,43 @@ function instalacao_saude_verificar(string $base, int $offsetLog, string $domini
     return ['ok' => !$motivos, 'motivos' => $motivos, 'http' => $http, 'avisos' => $avisos];
 }
 
-/** Código HTTP de `$url` (0 sem conexão). Com `$ip`, o host da URL é resolvido para ele. */
-function instalacao_saude_http(string $url, ?string $ip): int {
-    $ch = curl_init($url);
-    $o = [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 25, CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_SSL_VERIFYPEER => false,
-        CURLOPT_SSL_VERIFYHOST => 0, CURLOPT_FOLLOWLOCATION => false];
+/** REQ-355 / BL-081: `instalacao_saude_http()` devolve isto quando o certificado não foi confiado. */
+if (!defined('INSTALACAO_SAUDE_TLS_FALHOU')) define('INSTALACAO_SAUDE_TLS_FALHOU', -1);
+
+/**
+ * Opções cURL da verificação pós-deploy (REQ-355 / BL-081, C-TLS-004): cadeia e nome verificados, sem
+ * seguir redirecionamento. `$caBundle` (de ATUALIZACOES_CA_BUNDLE, como no atualizador) aponta a CA do
+ * ambiente quando o sistema não a conhece (Lab). Função PURA.
+ */
+function instalacao_saude_curl_opcoes(string $url, ?string $ip, string $caBundle = ''): array {
+    $o = [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 25, CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2, CURLOPT_FOLLOWLOCATION => false];
+    if ($caBundle !== '') $o[CURLOPT_CAINFO] = $caBundle;
     if ($ip !== null) {
         $u = parse_url($url);
         $porta = (int)($u['port'] ?? ((($u['scheme'] ?? 'https') === 'http') ? 80 : 443));
         $o[CURLOPT_RESOLVE] = [($u['host'] ?? '') . ':' . $porta . ':' . $ip];
     }
-    curl_setopt_array($ch, $o);
+    return $o;
+}
+
+/** Erros do cURL que são falha de confiança/negociação TLS (e não indisponibilidade). Função PURA. */
+function instalacao_saude_erro_tls(int $errno): bool {
+    return in_array($errno, [35, 51, 53, 54, 58, 59, 60, 64, 66, 77, 80, 82, 83, 90, 91], true);
+}
+
+/**
+ * Código HTTP de `$url` (0 sem conexão; INSTALACAO_SAUDE_TLS_FALHOU quando o certificado não foi confiado).
+ * Com `$ip`, o host da URL é resolvido para ele — o nome do certificado continua conferido.
+ */
+function instalacao_saude_http(string $url, ?string $ip): int {
+    $ca = $_ENV['ATUALIZACOES_CA_BUNDLE'] ?? getenv('ATUALIZACOES_CA_BUNDLE');
+    $ch = curl_init($url);
+    curl_setopt_array($ch, instalacao_saude_curl_opcoes($url, $ip, is_scalar($ca) ? trim((string)$ca) : ''));
     curl_exec($ch);
     $codigo = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    curl_close($ch);
+    $errno = curl_errno($ch);
+    if ($codigo === 0 && instalacao_saude_erro_tls($errno)) return INSTALACAO_SAUDE_TLS_FALHOU;
     return $codigo;
 }
 

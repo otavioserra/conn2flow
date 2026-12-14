@@ -18,6 +18,13 @@ if (PHP_SAPI !== 'cli') {
     exit(1);
 }
 
+// REQ-351: saída desbufferizada. Mesmo com `output_buffering` ligado no php.ini, as linhas de etapa
+// e de tempo chegam na hora a quem acompanha o comando (os comandos escrevem com fwrite(STDOUT)).
+while (ob_get_level() > 0) {
+    ob_end_flush();
+}
+ob_implicit_flush(true);
+
 // Basic Autoloader for Conn2Flow\Cli namespace
 spl_autoload_register(static function (string $class): void {
     $prefix = 'Conn2Flow\\Cli\\';

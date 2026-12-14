@@ -9,6 +9,7 @@ use Conn2Flow\Cli\Contracts\InputInterface;
 use Conn2Flow\Cli\Contracts\OutputInterface;
 use Conn2Flow\Cli\Support\CoreTransportResolver;
 use Conn2Flow\Cli\Support\GuardsDeployTarget;
+use Conn2Flow\Cli\Support\StageTimer;
 use Conn2Flow\Cli\Support\UsesCoreTransport;
 
 final class ManagerUpdateAllCommand extends BaseProcessCommand
@@ -45,7 +46,18 @@ final class ManagerUpdateAllCommand extends BaseProcessCommand
             . "For backend, database or test changes only: a change to HTML or CSS needs the full pipeline.";
     }
 
+    /** REQ-351: cronômetro das etapas; só observa, não muda o fluxo. */
+    private ?StageTimer $timer = null;
+
     public function execute(InputInterface $input, OutputInterface $output): int
+    {
+        return StageTimer::run($output, $this->getName(), 6, function (StageTimer $timer) use ($input, $output): int {
+            $this->timer = $timer;
+            return $this->pipeline($input, $output);
+        });
+    }
+
+    private function pipeline(InputInterface $input, OutputInterface $output): int
     {
         $output->title('Conn2Flow — Full Manager Update Pipeline');
 
@@ -67,6 +79,7 @@ final class ManagerUpdateAllCommand extends BaseProcessCommand
         // pipeline pelo mesmo motivo da etapa anterior: fora dele viraria "alguém precisa lembrar",
         // e um derivado velho serviria código antigo com cara de novo. Sem `terser` a etapa apenas
         // avisa — o sistema volta a servir o arquivo de autoria, maior porém correto.
+        $this->timer?->stage('Minificando JavaScript de autoria', 1);
         $output->section('1/6 Minificando JavaScript de autoria');
         $minCmd = new AssetsMinifyCommand($this->rootPath);
         $code = $minCmd->execute($input, $output);
@@ -77,6 +90,7 @@ final class ManagerUpdateAllCommand extends BaseProcessCommand
         }
 
         // 2. Resources
+        $this->timer?->stage('Sincronizando Recursos (Data.json)', 2);
         $output->section('2/6 Sincronizando Recursos (Data.json)');
         $resCmd = new ResourcesSyncCommand($this->rootPath);
         $code = $resCmd->execute($input, $output);
@@ -100,6 +114,7 @@ final class ManagerUpdateAllCommand extends BaseProcessCommand
         }
         if ($plan['transport'] === 'api') {
             // O atualizador do servidor cobre arquivos, banco, CSS derivado e dist/ da release instalada.
+            $this->timer?->stage('Atualizando o Core pela API remota (etapas 3 a 6)', 3);
             $output->section('3-6/6 Atualizando o Core pela API remota');
             $code = $this->updateCoreThroughApi((string)$plan['target'], $input, $output);
             if ($code === 0) {
@@ -120,6 +135,8 @@ final class ManagerUpdateAllCommand extends BaseProcessCommand
         }
 
         // Mesmas proteções do pipeline de projeto: outro agente pode estar publicando neste destino.
+        // REQ-351: a espera pela trava (até 30 min por padrão) aparece como tempo de preparo.
+        $this->timer?->stage('Checagem de migrações, trava de deploy e manutenção', 0);
         $check = new Input($target === CoreTransportResolver::CORE_TARGET
             ? ['c2f', 'db:check-migrations']
             : ['c2f', 'db:check-migrations', '--project=' . $target]);
@@ -175,6 +192,7 @@ final class ManagerUpdateAllCommand extends BaseProcessCommand
         );
 
         // 3. Files
+        $this->timer?->stage('Sincronizando Arquivos com Ambiente de Testes', 3);
         $output->section('3/6 Sincronizando Arquivos com Ambiente de Testes');
         $filesCmd = new ManagerSyncFilesCommand($this->rootPath);
         $filesCmd->dockerProbe = $this->dockerProbe;
@@ -186,6 +204,7 @@ final class ManagerUpdateAllCommand extends BaseProcessCommand
         }
 
         // 4. Database
+        $this->timer?->stage('Sincronizando Banco de Dados', 4);
         $output->section('4/6 Sincronizando Banco de Dados');
         $dbCmd = new DbUpdateCommand($this->rootPath);
         $dbCmd->dockerProbe = $this->dockerProbe;
@@ -201,6 +220,7 @@ final class ManagerUpdateAllCommand extends BaseProcessCommand
         // CSS derivado com o que veio do disco: o registro fica com HTML de uma origem e CSS de
         // outra. Regenerar aqui fecha o ciclo no mesmo comando, em vez de depender de alguém
         // lembrar de rodar depois.
+        $this->timer?->stage('Regenerando CSS derivado', 5);
         $output->section('5/6 Regenerando CSS derivado');
         // req-269: a etapa 2 recebeu o mesmo `$input` e já não compilou Tailwind com --skip-css.
         $code = 0;
@@ -224,6 +244,7 @@ final class ManagerUpdateAllCommand extends BaseProcessCommand
         // Última etapa por dependência real: publica o resultado da minificação e do CSS derivado,
         // não o estado anterior a eles. Sem DocumentRoot declarado a etapa apenas informa — a
         // instalação continua servindo tudo pelo controlador `arquivo-estatico`.
+        $this->timer?->stage('Publicando assets estáticos em dist/', 6);
         $output->section('6/6 Publicando assets estáticos em dist/');
         $publishCmd = new AssetsPublishCommand($this->rootPath);
         $code = $publishCmd->execute(

@@ -7,14 +7,18 @@ use PHPUnit\Framework\TestCase;
 /** REQ-051 / BATCH-053 — TLS local e diagnóstico verboso do updater por API. */
 final class ProjectUpdateSystemVmReq051Test extends TestCase
 {
-    public function testScriptAtivaInsecureSomentePorSinalLocalExplicito(): void
+    /** REQ-355 / BL-081 substituiu o opt-in inseguro da REQ-051: TLS sempre verificado, CA do ambiente. */
+    public function testScriptVerificaTlsSempreComCaDoAmbiente(): void
     {
         $script = $this->source('ai-workspace/en/scripts/projects/update-system.sh');
 
-        self::assertStringContainsString('[[ "$PROJECT_URL" =~ ^https://[^/]*\\.local([:/]|$) ]]', $script);
-        self::assertStringContainsString('.api.insecure_ssl', $script);
-        self::assertStringContainsString('CURL_INSECURE_ARGS=(--insecure)', $script);
-        self::assertStringContainsString('"${CURL_INSECURE_ARGS[@]}"', $script);
+        self::assertStringNotContainsString('CURL_INSECURE_ARGS', $script);
+        self::assertStringNotContainsString('insecure_ssl', $script);
+        self::assertStringNotContainsString('\\.local([:/]|$)', $script, 'sem reclassificar .local como inseguro');
+        self::assertStringContainsString('. "$SCRIPT_DIR/../lib/api-tls.sh"', $script);
+        self::assertStringContainsString('c2f_api_tls_opts "$ENV_FILE" "$PROJECT_TARGET"', $script);
+        self::assertStringContainsString('"${C2F_API_TLS_OPTS[@]}"', $script);
+        self::assertMatchesRegularExpression('/--insecure\)\s*\n(?:\s*#[^\n]*\n)*\s*log_error "--insecure was removed[^\n]*\n\s*exit 1/', $script);
     }
 
     public function testFalhaDeTransporteNaoEhEngolidaPeloSetE(): void
@@ -36,13 +40,15 @@ final class ProjectUpdateSystemVmReq051Test extends TestCase
         }
     }
 
-    public function testComandoPhpRepassaFlagInsecure(): void
+    /** REQ-355 / BL-081: a flag `--insecure` falha pedindo `api_ca_file` e não chega mais ao script. */
+    public function testComandoPhpRecusaFlagInsecure(): void
     {
         $command = $this->source('cli/src/Commands/ProjectUpdateSystemCommand.php');
 
         self::assertStringContainsString("hasOption('insecure')", $command);
-        self::assertStringContainsString("' --insecure'", $command);
-        self::assertStringContainsString('[--insecure]', $command);
+        self::assertStringNotContainsString("' --insecure'", $command);
+        self::assertStringNotContainsString('[--insecure]', $command);
+        self::assertMatchesRegularExpression("/hasOption\\('insecure'\\)\\) \\{\\s*\\\$output->error\\([^;]*api_ca_file[^;]*;\\s*return 1;/", $command);
     }
 
     public function testTemplateDocumentaOptInSeguroPorPadrao(): void

@@ -6,6 +6,7 @@ namespace Conn2Flow\Cli\Commands;
 
 use Conn2Flow\Cli\Contracts\InputInterface;
 use Conn2Flow\Cli\Contracts\OutputInterface;
+use Conn2Flow\Cli\Support\StageTimer;
 
 final class ProjectDeployCommand extends BaseProcessCommand
 {
@@ -47,6 +48,10 @@ final class ProjectDeployCommand extends BaseProcessCommand
         $projectArg = $project ? "--project " . escapeshellarg($project) : "";
         $contentsArg = "--contents " . escapeshellarg((string)$contents);
 
-        return $this->runShell("bash " . escapeshellarg($script) . " {$projectArg} {$contentsArg}", $output);
+        // REQ-351: só o tempo total do script; as etapas internas dele são impressas pelo próprio script.
+        return StageTimer::run($output, $this->getName(), 1, function (StageTimer $timer) use ($script, $projectArg, $contentsArg, $output): int {
+            $timer->stage('deploy-project-v2.sh', 1);
+            return $this->runShell("bash " . escapeshellarg($script) . " {$projectArg} {$contentsArg}", $output);
+        });
     }
 }

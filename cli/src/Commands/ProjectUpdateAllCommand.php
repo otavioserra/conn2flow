@@ -9,6 +9,7 @@ use Conn2Flow\Cli\Contracts\OutputInterface;
 use Conn2Flow\Cli\Console\Input;
 use Conn2Flow\Cli\Support\GuardsDeployTarget;
 use Conn2Flow\Cli\Support\ProjectEnvironmentResolver;
+use Conn2Flow\Cli\Support\StageTimer;
 use Throwable;
 
 final class ProjectUpdateAllCommand extends BaseProcessCommand
@@ -48,7 +49,18 @@ final class ProjectUpdateAllCommand extends BaseProcessCommand
         return $input->hasOption('skip-css');
     }
 
+    /** REQ-351: cronômetro das etapas; só observa, não muda o fluxo. */
+    private ?StageTimer $timer = null;
+
     public function execute(InputInterface $input, OutputInterface $output): int
+    {
+        return StageTimer::run($output, $this->getName(), 8, function (StageTimer $timer) use ($input, $output): int {
+            $this->timer = $timer;
+            return $this->pipeline($input, $output);
+        });
+    }
+
+    private function pipeline(InputInterface $input, OutputInterface $output): int
     {
         $project = $input->getOption('project') ?? $input->getArgument(0);
         if (!$project) {
@@ -80,6 +92,8 @@ final class ProjectUpdateAllCommand extends BaseProcessCommand
 
         // req-197: migração com versão ou classe duplicada travaria o Phinx no servidor (e todos os
         // deploys seguintes). A checagem roda antes de qualquer envio.
+        // REQ-351: checagem, espera pela trava (até 30 min por padrão) e manutenção contam como preparo.
+        $this->timer?->stage('Checagem de migrações, trava de deploy e manutenção', 0);
         $check = new DbCheckMigrationsCommand($this->rootPath);
         if ($check->execute(new Input(['db:check-migrations', '--project=' . $project]), $output) !== 0) {
             $output->error('Pipeline interrompido antes de enviar qualquer coisa: corrija as migrações acima.');
@@ -119,6 +133,7 @@ final class ProjectUpdateAllCommand extends BaseProcessCommand
         // pipeline pelo mesmo motivo da etapa anterior: fora dele viraria "alguém precisa lembrar",
         // e um derivado velho serviria código antigo com cara de novo. Sem `terser` a etapa apenas
         // avisa — o sistema volta a servir o arquivo de autoria, maior porém correto.
+        $this->timer?->stage('Minificando JavaScript de autoria', 1);
         $output->section('1/8 Minificando JavaScript de autoria');
         $minCmd = new AssetsMinifyCommand($this->rootPath);
         $code = $minCmd->execute(new Input([]), $output);
@@ -129,6 +144,7 @@ final class ProjectUpdateAllCommand extends BaseProcessCommand
         }
 
         // 2. Sync Core -> ID
+        $this->timer?->stage("Sincronizando Core -> {$project} (inclui limpeza de migrações)", 2);
         $output->section("2/8 Sincronizando Core -> {$project}");
         $coreCmd = new ProjectSyncCoreCommand($this->rootPath);
         $code = $coreCmd->execute($input, $output);
@@ -144,6 +160,7 @@ final class ProjectUpdateAllCommand extends BaseProcessCommand
         }
 
         // 3. Sync DB
+        $this->timer?->stage("Atualizando Banco de Dados ({$project})", 3);
         $output->section("3/8 Atualizando Banco de Dados ({$project})");
         $dbCmd = new ProjectSyncDbCommand($this->rootPath);
         // Neste ponto os Data.json enviados são do core. O projeto identifica o destino,
@@ -153,18 +170,21 @@ final class ProjectUpdateAllCommand extends BaseProcessCommand
         if ($code !== 0) return $code;
 
         // 4. Sync Resources
+        $this->timer?->stage("Sincronizando Recursos ({$project})", 4);
         $output->section("4/8 Sincronizando Recursos ({$project})");
         $resCmd = new ProjectSyncResourcesCommand($this->rootPath);
         $code = $resCmd->execute($input, $output);
         if ($code !== 0) return $code;
 
         // 5. Sync Files
+        $this->timer?->stage("Sincronizando Arquivos ({$project})", 5);
         $output->section("5/8 Sincronizando Arquivos ({$project})");
         $filesCmd = new ProjectSyncFilesCommand($this->rootPath);
         $code = $filesCmd->execute($input, $output);
         if ($code !== 0) return $code;
 
         // 6. Final DB sync
+        $this->timer?->stage("Validação Final do Banco ({$project})", 6);
         $output->section("6/8 Validação Final do Banco ({$project})");
         $code = $dbCmd->execute($input, $output);
         if ($code !== 0) return $code;
@@ -179,6 +199,7 @@ final class ProjectUpdateAllCommand extends BaseProcessCommand
         // Deixar esta etapa fora do pipeline seria transformá-la em "alguém precisa lembrar de
         // rodar", que é exatamente a classe de falha que o req-141 existe para eliminar. Ela é
         // condicionada: sem Tailwind CLI ou sem a coluna de procedência, apenas avisa e segue.
+        $this->timer?->stage("Regenerando CSS derivado ({$project})", 7);
         $output->section("7/8 Regenerando CSS derivado ({$project})");
 
         // req-269: com --skip-css as etapas 2 e 4 não compilaram Tailwind (a flag segue no `$input`
@@ -199,6 +220,7 @@ final class ProjectUpdateAllCommand extends BaseProcessCommand
         // publicação lia o `PUBLIC_PATH` do CORE e mandava o `dist/` do projeto para o
         // DocumentRoot de outro site. Com `deploy_mode: "ssh"`, o destino é o `ssh_public_path`
         // da VM, e o envio continua exigindo `--confirmar-remoto`.
+        $this->timer?->stage('Publicando assets estáticos em dist/', 8);
         $output->section('8/8 Publicando assets estáticos em dist/');
         $argvPublish = ['assets:publish', '--opcional', '--project=' . $project];
         if ($confirmarRemoto) {
@@ -217,6 +239,7 @@ final class ProjectUpdateAllCommand extends BaseProcessCommand
         // req-213: o `rsync -u` não repõe arquivo mais novo no destino e nunca apaga. A conferência só
         // lê e avisa; não muda o resultado do pipeline. `--no-verify` pula.
         if (!$input->hasOption('no-verify')) {
+            $this->timer?->stage("Conferência por hash ({$project})", 0);
             $output->section("Conferência por hash ({$project})");
             (new ProjectVerifyCommand($this->rootPath))->execute(new Input(['project:verify', '--project=' . $project]), $output);
         }

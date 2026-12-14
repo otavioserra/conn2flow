@@ -35,8 +35,10 @@ final class AtualizadorWaitTimeoutReq279Test extends TestCase
         $f = self::fonte('gestor/controladores/atualizacoes/atualizacoes-sistema.php');
         $inicio = strpos($f, 'function atualizacoes_web_recursos(): void {');
         $corpo = substr($f, $inicio, 900);
-
-        self::assertStringContainsString("banco_query('SET SESSION wait_timeout = GREATEST(@@SESSION.wait_timeout, '", $corpo);
+        // REQ-355: o ajuste saiu para `atualizacoes_banco_sessao_longa()`, usado também pela via CLI.
+        self::assertStringContainsString('atualizacoes_banco_sessao_longa();', $corpo);
+        $helper = substr($f, (int)strpos($f, 'function atualizacoes_banco_sessao_longa(): void {'), 400);
+        self::assertStringContainsString("banco_query('SET SESSION wait_timeout = GREATEST(@@SESSION.wait_timeout, '", $helper);
         self::assertStringContainsString("case 'db': atualizacoes_web_recursos();", $f);
     }
 

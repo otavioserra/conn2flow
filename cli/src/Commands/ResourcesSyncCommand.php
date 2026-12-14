@@ -8,6 +8,8 @@ use Conn2Flow\Cli\Console\Input;
 use Conn2Flow\Cli\Contracts\CommandInterface;
 use Conn2Flow\Cli\Contracts\InputInterface;
 use Conn2Flow\Cli\Contracts\OutputInterface;
+use Conn2Flow\Cli\Support\ProcessStreams;
+use Conn2Flow\Cli\Support\StageTimer;
 
 final class ResourcesSyncCommand implements CommandInterface
 {
@@ -49,7 +51,14 @@ final class ResourcesSyncCommand implements CommandInterface
 
     public function execute(InputInterface $input, OutputInterface $output): int
     {
+        // REQ-351: tempo da compilação, da publicação e total; só observa, não muda o fluxo.
+        return StageTimer::run($output, $this->getName(), 2, fn (StageTimer $timer): int => $this->sync($input, $output, $timer));
+    }
+
+    private function sync(InputInterface $input, OutputInterface $output, StageTimer $timer): int
+    {
         $output->title('Conn2Flow — Resource Compilation & Synchronization');
+        $timer->stage('Compilando recursos em Data.json', 1);
         $output->info('Scanning resources and compiling Data.json...');
 
         $scriptPath = $this->rootPath . '/gestor/controladores/agents/arquitetura/atualizacao-dados-recursos.php';
@@ -72,28 +81,17 @@ final class ResourcesSyncCommand implements CommandInterface
             $cmd[] = is_string($value) ? '--' . $scriptOption . '=' . $value : '--' . $scriptOption;
         }
 
-        $process = proc_open($cmd, [
-            0 => ['pipe', 'r'],
-            1 => ['pipe', 'w'],
-            2 => ['pipe', 'w']
-        ], $pipes, $this->rootPath);
-
-        if (!is_resource($process)) {
-            $output->error('Failed to spawn resource compilation subprocess.');
+        // REQ-355 (diagnóstico REQ-351, correção 1): warnings do compilador aparecem na hora e não travam.
+        // Windows: stderr em arquivo temporário e stdout bloqueante (pipes não aceitam modo não bloqueante).
+        $escrever = static function (string $linha) use ($output): void {
+            $output->write($linha);
+        };
+        $resultado = ProcessStreams::run($cmd, $this->rootPath, null, $escrever, $escrever);
+        if (!$resultado['started']) {
+            $output->error('Failed to spawn resource compilation subprocess.' . ' ' . $resultado['error']);
             return 1;
         }
-
-        fclose($pipes[0]);
-
-        while ($line = fgets($pipes[1])) {
-            $output->write($line);
-        }
-        fclose($pipes[1]);
-
-        $stderr = stream_get_contents($pipes[2]);
-        fclose($pipes[2]);
-
-        $exitCode = proc_close($process);
+        $exitCode = $resultado['code'];
 
         if ($exitCode === 0) {
             $output->success('All native resources successfully synchronized into Data.json!');
@@ -101,6 +99,7 @@ final class ResourcesSyncCommand implements CommandInterface
             // req-028: os assets recém-compilados precisam chegar ao DocumentRoot público, senão
             // o servidor web continua entregando a versão anterior de `dist/` enquanto o banco já
             // aponta para a nova. A publicação é idempotente; sem PUBLIC_PATH ela apenas informa.
+            $timer->stage('Publicando assets em dist/', 2);
             $publishCmd = new AssetsPublishCommand($this->rootPath);
             if ($publishCmd->execute(new Input(['--opcional']), $output) !== 0) {
                 $output->warning(
@@ -112,8 +111,8 @@ final class ResourcesSyncCommand implements CommandInterface
             return 0;
         }
 
-        if (!empty($stderr)) {
-            $output->error("Errors encountered during resource synchronization:\n{$stderr}");
+        if (trim($resultado['stderr']) !== '') {
+            $output->error("Errors encountered during resource synchronization (exit code {$exitCode}; stderr shown above).");
         } else {
             $output->error("Resource synchronization process exited with code {$exitCode}.");
         }

@@ -90,12 +90,51 @@ final class SecurityStaticGuardTest extends TestCase
             [
                 // C-TLS-001 corrigido na REQ-354 (atualizacoes_curl_tls_opcoes): atualizador saiu da allowlist.
                 // C-TLS-002 corrigido na Fase 2 (admin_plugins_curl_tls_opcoes): admin-plugins saiu da allowlist.
-                // C-TLS-004: health check pós-deploy, só lê o código HTTP, sem credencial e sem redirect.
-                'gestor/bibliotecas/instalacao-manifesto.php' => 2,
-                // C-TLS-003: CLI com `api_resolve_ip` (Lab com CA própria); envia o Bearer de deploy.
-                'cli/src/Support/ProjectApiClient.php' => 2,
+                // C-TLS-003 e C-TLS-004 corrigidos na REQ-355 / BL-081 (ProjectApiClient com api_ca_file;
+                // verificação pós-deploy com ATUALIZACOES_CA_BUNDLE). A allowlist ficou vazia.
             ]
         );
+    }
+
+    /**
+     * REQ-355 / BL-081 — o deploy autenticado por shell (envio do ZIP com Bearer e renovação do token) não
+     * desliga a verificação TLS nem segue redirecionamento reenviando a credencial.
+     */
+    public function testDeployAutenticadoPorShellSemTlsDesligado(): void
+    {
+        $arquivos = [
+            'ai-workspace/en/scripts/projects/deploy-project-v2.sh',
+            'ai-workspace/en/scripts/projects/update-system.sh',
+            'ai-workspace/en/scripts/api/renew-token.sh',
+            'ai-workspace/en/scripts/lib/api-tls.sh',
+        ];
+        foreach ($arquivos as $rel) {
+            $bruto = (string) file_get_contents(CONN2FLOW_ROOT . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $rel));
+            // Comentários de shell fora: só o código conta. A recusa explícita da flag antiga
+            // (`--insecure)` → log_error + exit 1, em update-system.sh) também não conta.
+            $codigo = (string) preg_replace('/^\s*#.*$/m', '', $bruto);
+            $codigo = (string) preg_replace('/^\s*--insecure\)\s*$|^\s*log_error "--insecure was removed[^\n]*$/m', '', $codigo);
+            self::assertSame(0, preg_match('/(?<![\w-])(?:-k|--insecure)(?![\w-])/', $codigo), $rel . ': -k/--insecure no deploy autenticado');
+            self::assertSame(0, preg_match('/--location-trusted|(?<![\w-])-L(?![\w-])|--location(?![\w-])/', $codigo), $rel . ': redirecionamento seguido com credencial');
+            self::assertStringNotContainsString('insecure_ssl', $codigo, $rel . ': sinal de TLS inseguro');
+        }
+
+        $deploy = (string) file_get_contents(CONN2FLOW_ROOT . '/ai-workspace/en/scripts/projects/deploy-project-v2.sh');
+        self::assertStringContainsString('lib/api-tls.sh', $deploy);
+        $update = (string) file_get_contents(CONN2FLOW_ROOT . '/ai-workspace/en/scripts/projects/update-system.sh');
+        self::assertStringContainsString('c2f_api_tls_opts "$ENV_FILE" "$PROJECT_TARGET"', $update);
+        self::assertMatchesRegularExpression('/--insecure\)\s*\n(?:\s*#[^\n]*\n)*\s*log_error[^\n]*\n\s*exit 1/', $update, 'a flag antiga só recusa');
+        self::assertMatchesRegularExpression('/curl "\$\{C2F_API_TLS_OPTS\[@\]\}"[^\n]*--connect-timeout \d+ --max-time "\$max_time"/', $deploy);
+    }
+
+    /** REQ-355 / BL-081 — clientes PHP com Bearer não seguem redirecionamento. */
+    public function testClientesComBearerNaoSeguemRedirecionamento(): void
+    {
+        $codigo = self::fontes()['cli/src/Support/ProjectApiClient.php'];
+        self::assertMatchesRegularExpression('/CURLOPT_FOLLOWLOCATION\s*=>\s*false/', $codigo);
+        self::assertDoesNotMatchRegularExpression('/CURLOPT_FOLLOWLOCATION\s*=>\s*true/', $codigo);
+        self::assertMatchesRegularExpression('/CURLOPT_SSL_VERIFYPEER\s*=>\s*true/', $codigo);
+        self::assertMatchesRegularExpression('/CURLOPT_SSL_VERIFYHOST\s*=>\s*2/', $codigo);
     }
 
     /** C-TLS-001 (REQ-354) — todo curl do atualizador do core passa pelas opções TLS verificadas. */
@@ -254,10 +293,7 @@ final class SecurityStaticGuardTest extends TestCase
                 'cli/src/Commands/AssetsPublishCommand.php' => 1,
                 'cli/src/Commands/AssetsVendorCommand.php' => 1,
                 'cli/src/Commands/AuthCookieCommand.php' => 1,
-                'cli/src/Commands/BaseProcessCommand.php' => 1,
                 'cli/src/Commands/CssAuditCommand.php' => 2,
-                'cli/src/Commands/CssRebuildCommand.php' => 2,
-                'cli/src/Commands/DbTestCommand.php' => 1,
                 'cli/src/Commands/DockerLogsCommand.php' => 1,
                 'cli/src/Commands/DockerPhpVersionCommand.php' => 1,
                 'cli/src/Commands/DockerStatusCommand.php' => 1,
@@ -266,16 +302,18 @@ final class SecurityStaticGuardTest extends TestCase
                 'cli/src/Commands/MotionCommand.php' => 1,
                 'cli/src/Commands/PageInspectCommand.php' => 2,
                 'cli/src/Commands/ProjectVerifyCommand.php' => 1,
-                'cli/src/Commands/ResourcesSyncCommand.php' => 1,
                 'cli/src/Commands/UpdateCoreCommand.php' => 1,
                 'cli/src/Support/CoreTransportResolver.php' => 1,
                 'cli/src/Support/DemoWasmBundle.php' => 1,
+                // REQ-355: o proc_open dos comandos do pipeline (BaseProcessCommand, ResourcesSync, CssRebuild, DbTest) mudou para cá: leitura sem travamento em Linux e Windows.
+                'cli/src/Support/ProcessStreams.php' => 1,
                 'cli/src/Support/Docs/DocsAuditor.php' => 1,
                 'gestor/bibliotecas/atualizacoes-execucao.php' => 1,
                 'gestor/bibliotecas/demo-pacote.php' => 1,
                 'gestor/bibliotecas/instalacao-manifesto.php' => 1,
                 'gestor/controladores/agents/arquitetura/tailwind-recursos.php' => 1,
-                'gestor/controladores/atualizacoes/atualizacoes-sistema.php' => 1,
+                // passthru do bootstrap + proc_open (array, sem shell) da etapa de banco em subprocesso (REQ-355 / BL-066).
+                'gestor/controladores/atualizacoes/atualizacoes-sistema.php' => 2,
                 'gestor/modulos/admin-cron/includes/admin-cron-dispatch.php' => 2,
             ]
         );

@@ -65,6 +65,9 @@ log_progress() {
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
 ENV_FILE="$PROJECT_ROOT/dev-environment/data/environment.json"
+# REQ-355 / BL-081: TLS options for the authenticated calls (always verified, no insecure mode).
+# shellcheck source=../lib/api-tls.sh
+. "$SCRIPT_DIR/../lib/api-tls.sh"
 
 # Default values
 PROJECT_TARGET_OVERRIDE=""
@@ -77,8 +80,7 @@ NO_DB=""
 FORCE_ALL=""
 LOG_DIFF=""
 BACKUP=""
-FORCE_INSECURE=""
-CURL_INSECURE_ARGS=()
+C2F_API_TLS_OPTS=()
 API_CURL_EXIT=0
 API_CURL_ERROR=""
 
@@ -126,8 +128,10 @@ while [[ $# -gt 0 ]]; do
             shift
             ;;
         --insecure)
-            FORCE_INSECURE="1"
-            shift
+            # REQ-355 / BL-081: TLS verification is no longer optional (the Bearer token would travel
+            # unauthenticated). Trust the environment CA instead.
+            log_error "--insecure was removed: TLS is always verified. Set devProjects.<id>.api_ca_file to the CA of this environment (e.g. ~/.conn2flow-lab-ca.crt)."
+            exit 1
             ;;
         --help|-h)
             echo ""
@@ -146,7 +150,6 @@ while [[ $# -gt 0 ]]; do
             echo "  --force-all           Force all database updates"
             echo "  --log-diff            Log detailed diffs for database"
             echo "  --backup              Create backup before update"
-            echo "  --insecure            Allow a self-signed TLS certificate (local development only)"
             echo "  --help, -h            Show this help"
             echo ""
             echo "Examples:"
@@ -230,8 +233,9 @@ api_call() {
     API_CURL_EXIT=0
     API_CURL_ERROR=""
 
-    response=$(curl -sS -w "\n%{http_code}" \
-        "${CURL_INSECURE_ARGS[@]}" \
+    # No -L/--location-trusted: a redirect is reported, never followed with the Bearer token.
+    response=$(curl -sS --connect-timeout 30 --max-time "${UPDATE_API_MAX_TIME:-1800}" -w "\n%{http_code}" \
+        "${C2F_API_TLS_OPTS[@]}" \
         -X POST \
         -H "Authorization: Bearer $token" \
         -H "Content-Type: application/x-www-form-urlencoded" \
@@ -341,10 +345,10 @@ if [ -z "$PROJECT_URL" ] || [ "$PROJECT_URL" = "null" ]; then
     exit 1
 fi
 
-PROJECT_INSECURE=$(jq -r ".devProjects.\"$PROJECT_TARGET\".api.insecure_ssl // .devProjects.\"$PROJECT_TARGET\".insecure_ssl // false" "$ENV_FILE" 2>/dev/null)
-if [ -n "$FORCE_INSECURE" ] || [ "$PROJECT_INSECURE" = "true" ] || [[ "$PROJECT_URL" =~ ^https://[^/]*\.local([:/]|$) ]]; then
-    CURL_INSECURE_ARGS=(--insecure)
-    log_warning "TLS certificate verification disabled for this local development endpoint."
+# REQ-355 / BL-081: certificate chain and name are verified for every destination, .local included. Trust
+# comes from devProjects.<id>.api_ca_file, the legacy Lab CA for local projects, or the system CA.
+if ! c2f_api_tls_opts "$ENV_FILE" "$PROJECT_TARGET"; then
+    exit 1
 fi
 
 # Get OAuth token

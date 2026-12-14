@@ -11,6 +11,8 @@ require_once CONN2FLOW_ROOT . '/cli/src/Contracts/CommandInterface.php';
 require_once CONN2FLOW_ROOT . '/cli/src/Contracts/InputInterface.php';
 require_once CONN2FLOW_ROOT . '/cli/src/Contracts/OutputInterface.php';
 require_once CONN2FLOW_ROOT . '/cli/src/Console/Input.php';
+require_once CONN2FLOW_ROOT . '/cli/src/Support/StageTimer.php';
+require_once CONN2FLOW_ROOT . '/cli/src/Support/ProcessStreams.php';
 require_once CONN2FLOW_ROOT . '/cli/src/Commands/ResourcesSyncCommand.php';
 
 final class Req202ResourcesSyncTest extends TestCase

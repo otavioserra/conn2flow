@@ -7,8 +7,10 @@ namespace Conn2Flow\Cli\Commands;
 use Conn2Flow\Cli\Contracts\CommandInterface;
 use Conn2Flow\Cli\Contracts\InputInterface;
 use Conn2Flow\Cli\Contracts\OutputInterface;
+use Conn2Flow\Cli\Support\ProcessStreams;
 use Conn2Flow\Cli\Support\ProjectEnvironmentResolver;
 use Conn2Flow\Cli\Support\SshRemoteTransport;
+use Conn2Flow\Cli\Support\StageTimer;
 use Throwable;
 
 /**
@@ -65,9 +67,21 @@ final class CssRebuildCommand implements CommandInterface
                "  --simular-remoto    Print the SSH command line for the VM without executing it.";
     }
 
+    /** REQ-351: cronômetro das etapas; só observa, não muda o fluxo. */
+    private ?StageTimer $timer = null;
+
     public function execute(InputInterface $input, OutputInterface $output): int
     {
-        $gestorPath = (string)($input->getOption('gestor') ?? '');
+        return StageTimer::run($output, $this->getName(), 2, function (StageTimer $timer) use ($input, $output): int {
+            $this->timer = $timer;
+            $timer->stage('Resolvendo alvo', 1);
+            return $this->rebuild($input, $output);
+        });
+    }
+
+    private function rebuild(InputInterface $input, OutputInterface $output): int
+    {
+        $gestorPath =(string)($input->getOption('gestor') ?? '');
         $projectId = (string)($input->getOption('project') ?? $input->getOption('target') ?? '');
         $envFile = (string)($input->getOption('env') ?? '');
         if ($envFile !== '' && ($gestorPath === '' || !is_file($envFile))) {
@@ -171,31 +185,21 @@ final class CssRebuildCommand implements CommandInterface
             }
         }
 
-        $process = proc_open($cmd, [
-            0 => ['pipe', 'r'],
-            1 => ['pipe', 'w'],
-            2 => ['pipe', 'w'],
-        ], $pipes, $this->rootPath);
-
-        if (!is_resource($process)) {
-            $output->error('Failed to spawn the CSS rebuild subprocess.');
+        $this->timer?->stage('Recompilando CSS derivado', 2);
+        // REQ-355 (diagnóstico REQ-351, correção 1): leitura sem bloqueio; warnings aparecem na hora.
+        // Windows: stderr em arquivo temporário e stdout bloqueante (pipes não aceitam modo não bloqueante).
+        $escrever = static function (string $linha) use ($output): void {
+            $output->write($linha);
+        };
+        $resultado = ProcessStreams::run($cmd, $this->rootPath, null, $escrever, $escrever);
+        if (!$resultado['started']) {
+            $output->error('Failed to spawn the CSS rebuild subprocess.' . ' ' . $resultado['error']);
             return 1;
         }
+        $exitCode = $resultado['code'];
 
-        fclose($pipes[0]);
-
-        while ($line = fgets($pipes[1])) {
-            $output->write($line);
-        }
-        fclose($pipes[1]);
-
-        $stderr = stream_get_contents($pipes[2]);
-        fclose($pipes[2]);
-
-        $exitCode = proc_close($process);
-
-        if ($exitCode !== 0 && is_string($stderr) && trim($stderr) !== '') {
-            $output->error(trim($stderr));
+        if ($exitCode !== 0 && trim($resultado['stderr']) !== '') {
+            $output->error("CSS rebuild exited with code {$exitCode} (stderr shown above).");
         }
 
         return $exitCode === 0 ? 0 : 1;
@@ -212,6 +216,7 @@ final class CssRebuildCommand implements CommandInterface
         InputInterface $input,
         OutputInterface $output
     ): int {
+        $this->timer?->stage('Recompilando CSS derivado na VM (SSH)', 2);
         /** @var array<string, mixed> $ssh */
         $ssh = $resolvido['ssh'];
         /** @var array<string, mixed> $config */
@@ -287,31 +292,20 @@ final class CssRebuildCommand implements CommandInterface
 
     private function runShellCommand(string $comando, OutputInterface $output): int
     {
-        $process = proc_open($comando, [
-            0 => ['pipe', 'r'],
-            1 => ['pipe', 'w'],
-            2 => ['pipe', 'w'],
-        ], $pipes, $this->rootPath);
-
-        if (!is_resource($process)) {
-            $output->error('Não foi possível iniciar o processo SSH.');
+        // REQ-355 (diagnóstico REQ-351, correção 1): leitura sem bloqueio do SSH remoto.
+        // Windows: stderr em arquivo temporário e stdout bloqueante (pipes não aceitam modo não bloqueante).
+        $escrever = static function (string $linha) use ($output): void {
+            $output->write($linha);
+        };
+        $resultado = ProcessStreams::run($comando, $this->rootPath, null, $escrever, $escrever);
+        if (!$resultado['started']) {
+            $output->error('Não foi possível iniciar o processo SSH.' . ' ' . $resultado['error']);
             return 1;
         }
+        $codigo = $resultado['code'];
 
-        fclose($pipes[0]);
-
-        while ($linha = fgets($pipes[1])) {
-            $output->write($linha);
-        }
-        fclose($pipes[1]);
-
-        $stderr = stream_get_contents($pipes[2]);
-        fclose($pipes[2]);
-
-        $codigo = proc_close($process);
-
-        if ($codigo !== 0 && is_string($stderr) && trim($stderr) !== '') {
-            $output->error(trim($stderr));
+        if ($codigo !== 0 && trim($resultado['stderr']) !== '') {
+            $output->error("Remote process exited with code {$codigo} (stderr shown above).");
         }
 
         return $codigo;
