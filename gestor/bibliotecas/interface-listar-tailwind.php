@@ -60,7 +60,7 @@ function interface_listar_tailwind_configurar($params, $anterior = Array()){
 
 function interface_listar_tailwind_finalizar($params){
     global $_GESTOR;
-    $chave = $_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-interface-'.$_GESTOR['usuario-id'];
+    $chave = $_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-interface-'.($_GESTOR['usuario-id'] ?? '');
     $interface = interface_listar_tailwind_configurar($params, gestor_sessao_variavel($chave) ?: Array());
     $banco = $interface['banco'];
     gestor_sessao_variavel($chave, $interface);

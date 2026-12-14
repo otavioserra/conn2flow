@@ -1550,6 +1550,19 @@
     // iframe. Sem ajuste necessário, o atributo sai e vale a posição pedida (`data-c2f-dica-pos`).
     var DICA_LARGURA = 260, DICA_MARGEM = 8, DICA_ALTURA = 40;
     function dicaTexto(no) { return no.getAttribute('data-c2f-dica') || (document.documentElement.classList.contains('c2fc-sem-fomantic') ? no.getAttribute('data-tooltip') : '') || ''; }
+    // REQ-354 (BL-063): largura real do texto na fonte do balão (12px/500) quando houver canvas; a estimativa
+    // por caractere fica como piso, porque maiúsculas e acentos ("Recuperação") a ultrapassavam.
+    var dicaCanvas = null;
+    function dicaMedida(conteudo) {
+        try {
+            dicaCanvas = dicaCanvas || document.createElement('canvas');
+            var ctx = dicaCanvas.getContext && dicaCanvas.getContext('2d');
+            if (!ctx || typeof ctx.measureText !== 'function') return 0;
+            var fonte = (global.getComputedStyle && global.getComputedStyle(document.documentElement).getPropertyValue('--c2fc-fonte-sans').trim()) || 'sans-serif';
+            ctx.font = '500 12px ' + fonte;
+            return Math.ceil(ctx.measureText(conteudo).width) + 16;
+        } catch (e) { return 0; }
+    }
     function ajustarDica(no) {
         var conteudo = dicaTexto(no);
         if (!conteudo) return;
@@ -1558,7 +1571,7 @@
         var largura = (raizDoc && raizDoc.clientWidth) || global.innerWidth;
         var altura = global.innerHeight || (raizDoc && raizDoc.clientHeight) || 0;
         if (!largura || (!r.width && !r.height)) { no.removeAttribute('data-c2f-dica-ajuste'); return; }
-        var w = Math.min(DICA_LARGURA, Math.max(40, conteudo.length * 6.5 + 16), largura - DICA_MARGEM * 2);
+        var w = Math.min(DICA_LARGURA, Math.max(40, conteudo.length * 6.5 + 16, dicaMedida(conteudo)), largura - DICA_MARGEM * 2);
         var pos = no.getAttribute('data-c2f-dica-pos') || no.getAttribute('data-position') || 'top';
         var lateral = /^(left|right)/.test(pos);
         var embaixo = /^bottom/.test(pos);
@@ -1580,6 +1593,15 @@
             : fimPedido ? (cabeFim ? null : (cabeInicio ? 'inicio' : 'centro'))
             : (cabeCentro ? (lateral ? 'centro' : null) : (cabeInicio ? 'inicio' : (cabeFim ? 'fim' : 'centro')));
         if (horizontal) ajustes.push(horizontal);
+        // REQ-354 (BL-063): elemento parcialmente fora da janela (tabela rolando a 390 px, ação na borda
+        // direita): nenhuma âncora cabe e o balão é deslocado para dentro pelo que falta.
+        var alinhado = horizontal || (lateral ? 'centro' : inicioPedido ? 'inicio' : fimPedido ? 'fim' : 'centro');
+        var inicio = alinhado === 'inicio' ? r.left : alinhado === 'fim' ? r.right - w : centro - w / 2;
+        var desvio = Math.round(Math.min(Math.max(inicio, 0), Math.max(0, largura - w)) - inicio);
+        if (desvio) {
+            ajustes.push('desvio');
+            no.style.setProperty('--c2f-dica-desvio', desvio + 'px');
+        } else no.style.removeProperty('--c2f-dica-desvio');
         if (ajustes.length) no.setAttribute('data-c2f-dica-ajuste', ajustes.join(' ')); else no.removeAttribute('data-c2f-dica-ajuste');
     }
     function aoApontarDica(ev) {

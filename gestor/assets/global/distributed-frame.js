@@ -8,7 +8,42 @@
     var readyType = 'c2f:distributed:ready';
     var shellType = 'c2f:distributed:shell';
     var backdropType = 'c2f:distributed:backdrop';
+    // REQ-354 (BL-071): the frame reports each screen it shows; the parent mirrors it in its own address.
+    var navigateType = 'c2f:distributed:navigate';
+    // REQ-354 (BL-067): the Central forgot the context; the parent reopens the frame at the same screen.
+    var reentryType = 'c2f:distributed:reentry';
+    var reentryAckType = 'c2f:distributed:reentry-ack';
+    // REQ-354 (BL-058): page loading inside the frame covers the parent too.
+    var loadingType = 'c2f:distributed:loading';
     var defaultShade = 'rgb(15 23 43 / 50%)';
+
+    /**
+     * REQ-354: a module route as `{path: '<slug>/<segments>/', query}`, or null. Only relative segments of
+     * the module itself: no scheme, host, `//`, dot segments, encoded slashes or tokens in the query.
+     */
+    /** Query keys that may carry a secret never reach an address bar: the whole route is refused. */
+    function secretKey(key) {
+        return /csrf|token|nonce|secret|signature|password|passwd|senha|session|sessid/i.test(key) || /key$/i.test(key)
+            || /(?:^|[_.\[\]-])(?:code|key|sig|hash|pass|otp|sess)(?:$|[_.\[\]-])/i.test(key);
+    }
+
+    function cleanRoute(slug, path, query) {
+        if (typeof slug !== 'string' || !/^[a-z0-9_-]+$/.test(slug) || typeof path !== 'string' || path.length > 512) return null;
+        if (typeof query !== 'string' || query.length > 2000 || /[#\s]/.test(query)) return null;
+        // Segments may carry `+ , : @ =`; never `//`, `\`, a scheme (the first segment is the slug), dot
+        // segments, plain or encoded (`%2e`), nor encoded slashes or NUL.
+        if (!/^[a-z0-9_-]+(?:\/[A-Za-z0-9._~%+,:@=-]+)*\/?$/.test(path) || /%(?:2e|2f|5c|00)/i.test(path)) return null;
+        var segments = path.replace(/\/$/, '').split('/');
+        if (segments[0] !== slug) return null;
+        for (var i = 1; i < segments.length; i++) if (/^\.+$/.test(segments[i])) return null;
+        var clean = new URLSearchParams();
+        var unsafe = false;
+        new URLSearchParams(query).forEach(function (value, key) {
+            if (secretKey(key)) unsafe = true;
+            else if (/^[a-zA-Z][a-zA-Z0-9_.\[\]-]{0,63}$/.test(key) && !/^(?:_gestor|ajax)/i.test(key)) clean.append(key, value);
+        });
+        return unsafe ? null : { path: segments.join('/') + '/', query: clean.toString() };
+    }
 
     function httpUrl(value, base) {
         if (typeof value !== 'string' || !value || !URL.canParse(value, base)) return null;
@@ -52,11 +87,40 @@
             return true;
         };
         var bridge = frameBridge(parentUrl);
+        // REQ-354 (BL-067): global.js calls this when the session of the Central is gone (401). The parent
+        // reopens `/_distributed/frame/<route>/` at the customer's site, which issues a fresh context.
+        // `done(true)` only after the parent's ack; `done(false)` on refusal or silence (old core at the
+        // customer's site, quota exhausted), so global.js goes back to its previous flow.
+        var reentryWait = null;
+        var reentryId = 0;
+        window.c2fDistributedReentry = function (done) {
+            var route = bridge && bridge.route(window.location.href, true);
+            if (!route || reentryWait) return false;
+            var id = ++reentryId;
+            var finish = function (ok) {
+                if (!reentryWait || reentryWait.id !== id) return;
+                window.clearTimeout(reentryWait.timer);
+                reentryWait = null;
+                if (typeof done === 'function') done(ok === true);
+            };
+            reentryWait = { id: id, finish: finish, timer: window.setTimeout(function () { finish(false); }, 1500) };
+            window.parent.postMessage({ type: reentryType, id: id, slug: bridge.slug, path: route.path, query: route.query }, parentUrl.origin);
+            return true;
+        };
+        // REQ-354 (BL-071): screens that change by AJAX without a new document call this; `push` adds an
+        // entry to the parent's history (Back returns the iframe to the previous address).
+        window.c2fDistributedNavigate = function (url, options) {
+            return !!(bridge && bridge.report(url, options && options.push ? 'push' : 'replace'));
+        };
         window.addEventListener('message', function (ev) {
             var message = ev.data;
             if (ev.origin !== parentUrl.origin || ev.source !== window.parent || !message) return;
             if (message.type === shellType) {
                 if (bridge) bridge.shell(message);
+                return;
+            }
+            if (message.type === reentryAckType) {
+                if (reentryWait && message.id === reentryWait.id) reentryWait.finish(message.ok);
                 return;
             }
             if (!pending || message.id !== pending.id) return;
@@ -90,30 +154,74 @@
         // a token or must never run again from a bookmark or a second tab.
         var actions = /^(?:excluir|status|clonar|delete|remover|logout|sair)$/i;
 
+        /**
+         * Route of an address of this module (`{path, query}`), or null for another module, an action or a
+         * token. With `fallback`, those cases give the entry of the module instead (reentry never fails).
+         */
+        function routeOf(raw, fallback) {
+            var entry = fallback ? { path: slug + '/', query: '' } : null;
+            var url = httpUrl(typeof raw === 'string' ? raw.trim() : '', loc.href);
+            if (!url || url.origin !== loc.origin) return entry;
+            var path = url.pathname;
+            if (path !== prefix + slug && path.indexOf(prefix + slug + '/') !== 0) return entry;
+            var rest = path.slice(prefix.length).replace(/\/?$/, '/');
+            var segments = rest.split('/');
+            for (var i = 0; i < segments.length; i++) if (actions.test(segments[i])) return entry;
+            var unsafe = false;
+            url.searchParams.forEach(function (value, key) {
+                if (/^(?:opcao|acao|action)$/i.test(key) && actions.test(value)) unsafe = true;
+            });
+            return (!unsafe && cleanRoute(slug, rest, url.search.slice(1))) || entry;
+        }
+
         function parentHref(raw) {
             raw = typeof raw === 'string' ? raw.trim() : '';
             if (!raw || raw.charAt(0) === '#' || /^javascript:/i.test(raw)) return null;
             var url = httpUrl(raw, loc.href);
             if (!url || url.origin !== loc.origin) return null;
-            var path = url.pathname;
-            if (path !== prefix + slug && path.indexOf(prefix + slug + '/') !== 0) return null;
-            if (url.hash && path === loc.pathname && url.search === loc.search) return null;
-            var rest = path.slice(prefix.length).replace(/\/?$/, '/');
-            var segments = rest.split('/');
-            for (var i = 0; i < segments.length; i++) if (actions.test(segments[i])) return null;
-            var query = new URLSearchParams();
-            var unsafe = false;
-            url.searchParams.forEach(function (value, key) {
-                if (/csrf|token|nonce/i.test(key) || (/^(?:opcao|acao|action)$/i.test(key) && actions.test(value))) unsafe = true;
-                else if (!/^(?:_gestor|ajax)/i.test(key)) query.append(key, value);
-            });
-            if (unsafe) return null;
-            var target = new URL(rest, base);
+            if (url.hash && url.pathname === loc.pathname && url.search === loc.search) return null;
+            var route = routeOf(url.href);
+            if (!route) return null;
+            var target = new URL(route.path, base);
             if (target.origin !== base.origin || target.pathname.indexOf(base.pathname) !== 0) return null;
-            target.search = query.toString();
+            target.search = route.query;
             target.hash = url.hash;
             return { internal: url.href, parent: target.href };
         }
+
+        // REQ-354 (BL-071): the current screen goes to the parent once the shell answered (so the parent
+        // speaks this protocol). Documents and history changes of the iframe already add an entry to the
+        // browser's joint history, so they `replace`; only `c2fDistributedNavigate(..., {push: true})` pushes.
+        var shellKnown = false;
+        var reported = '';
+        // Identity of this document in the parent's history state (not a secret).
+        var docId = (Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/[^a-z0-9]/g, '').slice(0, 32);
+        function report(raw, mode) {
+            if (!shellKnown) return false;
+            var url = httpUrl(typeof raw === 'string' ? raw : loc.href, loc.href);
+            if (url) url.hash = '';
+            var route = url && routeOf(url.href);
+            if (!route) return false;
+            var key = route.path + '?' + route.query;
+            if (mode !== 'push' && key === reported) return true;
+            reported = key;
+            window.parent.postMessage({
+                type: navigateType, slug: slug, path: route.path, query: route.query, mode: mode === 'push' ? 'push' : 'replace', doc: docId
+            }, parentUrl.origin);
+            return true;
+        }
+        var history = window.history;
+        ['pushState', 'replaceState'].forEach(function (name) {
+            var original = history && history[name];
+            if (typeof original !== 'function') return;
+            history[name] = function () {
+                var result = original.apply(this, arguments);
+                report(null, 'replace');
+                return result;
+            };
+        });
+        window.addEventListener('popstate', function () { report(null, 'replace'); });
+        window.addEventListener('pageshow', function (ev) { if (ev.persisted) { reported = ''; report(null, 'replace'); } });
 
         function rewrite(a) {
             if (!base || a.tagName !== 'A' || a.hasAttribute('download')) return;
@@ -183,6 +291,43 @@
                     : window.getComputedStyle(modal.el).backgroundColor);
             } catch (e) { return ''; }
         }
+        // REQ-354 (BL-058): the page-wide loading of controles.js (`.c2fc-carregando.c2fc-pagina`) and a
+        // form that leaves this document (classic submit) are mirrored by the parent over the whole screen.
+        // A submit covers the iframe too for 1.5 s; if the document is still here (slow answer or a
+        // download), the cover leaves the iframe free (hole) and ends after 6 s in all.
+        var loading = false;
+        var loadingFull = false;
+        var leaving = false;
+        var leavingFull = false;
+        function syncLoading() {
+            var now = leaving || !!doc.querySelector('.c2fc-carregando.c2fc-pagina');
+            var full = now && leaving && leavingFull;
+            if (now === loading && full === loadingFull) return;
+            loading = now;
+            loadingFull = full;
+            window.parent.postMessage({ type: loadingType, active: loading, full: full }, parentUrl.origin);
+        }
+        window.addEventListener('submit', function (ev) {
+            var form = ev.target;
+            if (!form || form.tagName !== 'FORM') return;
+            var target = (form.getAttribute('target') || '').toLowerCase();
+            if (target && target !== '_self') return;
+            // After every handler ran: AJAX forms cancel the native submit and keep their own overlay.
+            window.setTimeout(function () {
+                if (ev.defaultPrevented || leaving) return;
+                leaving = true;
+                leavingFull = true;
+                syncLoading();
+                window.setTimeout(function () {
+                    leavingFull = false;
+                    syncLoading();
+                }, 1500);
+                window.setTimeout(function () {
+                    leaving = false;
+                    syncLoading();
+                }, 6000);
+            }, 0);
+        });
         function syncBackdrop() {
             var modal = topModal();
             if (!!modal === shaded) return;
@@ -210,20 +355,32 @@
                 if (record.removedNodes.length) dialogs = true;
             }
             if (dialogs) syncBackdrop();
+            syncLoading();
         }).observe(doc.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'class'] });
         window.addEventListener('pagehide', function () {
+            // A document leaving by a form keeps the parent's cover until the next one loads.
+            if (loading && !leaving) {
+                loading = false;
+                window.parent.postMessage({ type: loadingType, active: false, full: false }, parentUrl.origin);
+            }
             if (!shaded) return;
             shaded = false;
             window.parent.postMessage({ type: backdropType, active: false }, parentUrl.origin);
         });
         syncBackdrop();
+        syncLoading();
 
         return {
+            slug: slug,
+            route: routeOf,
+            report: function (url, mode) { return report(typeof url === 'string' ? url : null, mode); },
             shell: function (message) {
                 var url = httpUrl(message.base);
                 if (message.slug !== slug || !url || url.origin !== parentUrl.origin || !/\/$/.test(url.pathname) || url.search || url.hash) return;
                 base = url;
                 scan(doc.documentElement);
+                shellKnown = true;
+                report(null, 'replace');
             }
         };
     }
@@ -246,14 +403,17 @@
     var shade = null;
     var panelBackdrop = null;
     var active;
-    function placeShade() {
-        if (!shade) return;
+    /** Clip path of the whole window with a hole over the iframe. */
+    function aroundPanel() {
         var r = panel.getBoundingClientRect();
         var w = window.innerWidth;
         var h = window.innerHeight;
         var p = function (x, y) { return x + 'px ' + y + 'px'; };
-        shade.style.clipPath = 'polygon(evenodd, ' + [p(0, 0), p(w, 0), p(w, h), p(0, h), p(0, 0),
+        return 'polygon(evenodd, ' + [p(0, 0), p(w, 0), p(w, h), p(0, h), p(0, 0),
             p(r.left, r.top), p(r.left, r.bottom), p(r.right, r.bottom), p(r.right, r.top), p(r.left, r.top)].join(', ') + ')';
+    }
+    function placeShade() {
+        if (shade) shade.style.clipPath = aroundPanel();
     }
     function syncShade() {
         if (active || panelBackdrop === null) {
@@ -277,10 +437,128 @@
         shade.style.background = panelBackdrop;
         placeShade();
     }
+    // REQ-354 (BL-058): page loading inside the iframe. Over the iframe's own overlay the cover leaves a
+    // hole (no double shade); for a form leaving the document (`full`) it covers the iframe as well.
+    var loader = null;
+    var loaderTimer = null;
+    var loaderFull = false;
+    function placeLoader() {
+        if (loader) loader.style.clipPath = loaderFull ? '' : aroundPanel();
+    }
+    function syncLoader(on, full) {
+        if (loaderTimer) {
+            window.clearTimeout(loaderTimer);
+            loaderTimer = null;
+        }
+        if (!on) {
+            if (!loader) return;
+            loader.remove();
+            loader = null;
+            window.removeEventListener('resize', placeLoader);
+            window.removeEventListener('scroll', placeLoader, true);
+            return;
+        }
+        if (!loader) {
+            var controls = window.c2fControles;
+            loader = document.createElement('div');
+            loader.className = 'c2fc-carregando c2fc-pagina c2f-distributed-loading';
+            loader.setAttribute('role', 'status');
+            if (controls && typeof controls.texto === 'function') loader.setAttribute('aria-label', controls.texto('carregando'));
+            loader.style.cssText = 'position:fixed;inset:0;z-index:2147483000;';
+            var spinner = document.createElement('div');
+            spinner.className = 'c2fc-giro';
+            loader.appendChild(spinner);
+            loader.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); });
+            document.body.appendChild(loader);
+            window.addEventListener('resize', placeLoader);
+            window.addEventListener('scroll', placeLoader, true);
+        }
+        loaderFull = !!full;
+        placeLoader();
+        // Never stuck: a submit that answers with a download keeps the document and sends no `load`.
+        loaderTimer = window.setTimeout(function () { syncLoader(false); }, 8000);
+    }
+
+    // REQ-354 (BL-071): the address of this page follows the screen of the iframe (History API; no address
+    // bar is drawn). Iframe documents already add entries to the joint history, so their reports
+    // `replace`; the state keeps which iframe document produced the entry. On Back/Forward, an entry of
+    // another document is restored by the iframe itself; an entry of the same document (AJAX `push`) or
+    // without state makes this page reopen the iframe at the route of the address.
+    var frameBase = (function () {
+        var src = httpUrl(panel.getAttribute('src') || '', window.location.href);
+        var found = src && src.origin === window.location.origin && /^(.*?\/_distributed\/frame\/)/.exec(src.pathname);
+        return found ? new URL(found[1], src) : null;
+    })();
+    var stateKey = 'c2fDistributed';
+    function routeKey(route) { return route.path + '?' + route.query; }
+    function locationRoute() {
+        if (!shell || !slug || window.location.pathname.indexOf(shell.pathname) !== 0) return null;
+        return cleanRoute(slug, window.location.pathname.slice(shell.pathname.length), window.location.search.slice(1));
+    }
+    function under(route, root) {
+        var url = new URL(route.path, root);
+        return url.origin === root.origin && url.pathname.indexOf(root.pathname + slug + '/') === 0 ? url : null;
+    }
+    var current = locationRoute();
+    var currentDoc = '';
+    function navigated(message) {
+        var route = shell && message.slug === slug ? cleanRoute(slug, message.path, message.query) : null;
+        var url = route && under(route, shell);
+        if (!url || (message.doc !== undefined && (typeof message.doc !== 'string' || !/^[a-z0-9]{1,32}$/.test(message.doc)))) return;
+        url.search = route.query;
+        current = route;
+        currentDoc = message.doc || '';
+        var state = {};
+        state[stateKey] = { route: routeKey(route), doc: currentDoc };
+        var here = window.location.href.replace(/#.*$/, '');
+        try {
+            if (message.mode === 'push' && url.href !== here) window.history.pushState(state, '', url.href);
+            else window.history.replaceState(state, '', url.href);
+        } catch (e) { /* address unavailable (sandbox): the iframe still works */ }
+    }
+    function frameAddress(route) {
+        var url = frameBase && under(route, frameBase);
+        if (url) url.search = (route.query ? route.query + '&' : '') + '_gestor_md=1';
+        return url;
+    }
+    function reopen(route) {
+        var url = frameAddress(route);
+        if (!url) return false;
+        try { panel.contentWindow.location.replace(url.href); } catch (e) { return false; }
+        current = route;
+        return true;
+    }
+    window.addEventListener('popstate', function (ev) {
+        var route = locationRoute();
+        if (!route) return;
+        var saved = ev.state && ev.state[stateKey];
+        if (saved && typeof saved.doc === 'string' && saved.doc !== currentDoc) {
+            current = route;
+            return;
+        }
+        if (!current || routeKey(route) !== routeKey(current)) reopen(route);
+    });
+
+    // REQ-354 (BL-067): at most two reentries per module in two minutes, so a broken channel never loops.
+    var reentries = [];
+    function reentryAllowed() {
+        var now = Date.now();
+        var storageKey = 'c2f:distributed:reentry:' + slug;
+        var list = reentries;
+        try { list = JSON.parse(window.sessionStorage.getItem(storageKey) || '[]'); } catch (e) { list = reentries; }
+        list = (Array.isArray(list) ? list : []).filter(function (t) { return typeof t === 'number' && t <= now && now - t < 120000; });
+        if (list.length >= 2) return false;
+        list.push(now);
+        reentries = list;
+        try { window.sessionStorage.setItem(storageKey, JSON.stringify(list)); } catch (e) { /* memory only */ }
+        return true;
+    }
+
     // A new document in the iframe never keeps the shade of the previous one.
     panel.addEventListener('load', function () {
         panelBackdrop = null;
         syncShade();
+        syncLoader(false);
         announce();
     });
 
@@ -350,6 +628,15 @@
             else if (message.type === backdropType && typeof message.active === 'boolean') {
                 panelBackdrop = message.active ? (cssColor(message.color) || defaultShade) : null;
                 syncShade();
+            }
+            else if (message.type === navigateType && (message.mode === 'push' || message.mode === 'replace')) navigated(message);
+            else if (message.type === loadingType && typeof message.active === 'boolean') syncLoader(message.active, message.full === true);
+            else if (message.type === reentryType && message.slug === slug && Number.isSafeInteger(message.id)) {
+                var route = cleanRoute(slug, message.path, message.query);
+                var ok = !!(route && frameAddress(route) && reentryAllowed());
+                // The ack goes before the iframe leaves; a refusal lets global.js go back to its own flow.
+                panel.contentWindow.postMessage({ type: reentryAckType, id: message.id, ok: ok }, central.origin);
+                if (ok) reopen(route);
             }
             else if (localPicker && message.type === openType && Number.isSafeInteger(message.id)
                 && typeof message.title === 'string' && typeof message.cancel === 'string' && typeof message.urlQuery === 'string') open(message);

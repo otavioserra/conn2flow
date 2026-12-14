@@ -622,6 +622,9 @@ input.c2fc-calendario-nativo { position: absolute !important; width: 1px !import
 :is([data-c2f-dica], [data-tooltip])[data-c2f-dica-ajuste~="centro"]:is(:hover, :focus-visible)::after { left: 50%; right: auto; transform: translateX(-50%); }
 :is([data-c2f-dica], [data-tooltip])[data-c2f-dica-ajuste~="inicio"]:is(:hover, :focus-visible)::after { left: 0; right: auto; transform: none; }
 :is([data-c2f-dica], [data-tooltip])[data-c2f-dica-ajuste~="fim"]:is(:hover, :focus-visible)::after { left: auto; right: 0; transform: none; }
+/* REQ-354 (BL-063): elemento parcialmente fora da janela — o balão anda para dentro o que falta (`translate`
+   soma-se ao `transform` da âncora). */
+:is([data-c2f-dica], [data-tooltip])[data-c2f-dica-ajuste~="desvio"]:is(:hover, :focus-visible)::after { translate: var(--c2f-dica-desvio, 0px) 0; }
 
 /* ---------- estados de campo: cursor, desabilitado, somente leitura e erro inline */
 .c2fc-campo-entrada:disabled, .c2fc-campo-selecao:disabled, .c2fc-select-desabilitado .c2fc-select-gatilho { cursor: not-allowed; }

@@ -5326,7 +5326,7 @@ function interface_listar_ajax($params = false){
 	
 	// ===== Dados da Sessão
 	
-	$interface = gestor_sessao_variavel($_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-'.'interface'.'-'.$_GESTOR['usuario-id']);
+	$interface = gestor_sessao_variavel($_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-'.'interface'.'-'.($_GESTOR['usuario-id'] ?? ''));
 	
 	$banco = $interface['banco'];
 	$tabela = $interface['tabela'];
@@ -5468,7 +5468,7 @@ function interface_listar_ajax($params = false){
 	
 	// ===== Salvar Sessão
 	
-	gestor_sessao_variavel($_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-'.'interface'.'-'.$_GESTOR['usuario-id'],$interface);
+	gestor_sessao_variavel($_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-'.'interface'.'-'.($_GESTOR['usuario-id'] ?? ''),$interface);
 	
 	return $jsonObj;
 }
@@ -5480,15 +5480,15 @@ function interface_listar_tabela($params = false){
 	
 	// ===== Dados da Sessão
 	
-	if(!existe(gestor_sessao_variavel($_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-'.'interface'.'-'.$_GESTOR['usuario-id']))){
-		gestor_sessao_variavel($_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-'.'interface'.'-'.$_GESTOR['usuario-id'],Array(
+	if(!existe(gestor_sessao_variavel($_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-'.'interface'.'-'.($_GESTOR['usuario-id'] ?? '')))){
+		gestor_sessao_variavel($_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-'.'interface'.'-'.($_GESTOR['usuario-id'] ?? ''),Array(
 			'totalRegistros' => 0,
 			'registrosPorPagina' => 25,
 			'registroInicial' => 0,
 		));
 	}
 	
-	$interface = gestor_sessao_variavel($_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-'.'interface'.'-'.$_GESTOR['usuario-id']);
+	$interface = gestor_sessao_variavel($_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-'.'interface'.'-'.($_GESTOR['usuario-id'] ?? ''));
 	
 	// ===== Total no Banco
 	
@@ -5773,7 +5773,7 @@ function interface_listar_tabela($params = false){
 	
 	// ===== Salvar Sessão
 	
-	gestor_sessao_variavel($_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-'.'interface'.'-'.$_GESTOR['usuario-id'],$interface);
+	gestor_sessao_variavel($_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-'.'interface'.'-'.($_GESTOR['usuario-id'] ?? ''),$interface);
 	
 	return $lista_tabela;
 }

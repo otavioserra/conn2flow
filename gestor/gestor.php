@@ -1963,7 +1963,7 @@ function gestor_permissao_modulo($alertar = true, $modulo_forcado = false){
 	if($modulos){
 		// ===== Verificar se o usuário é filho de um host ou não.
 		
-		if(existe($usuario['id_hosts'])){
+		if(existe($usuario['id_hosts'] ?? null)){
 			// ===== Verificar se o usuário tem um perfil de gestor ativo.
 			
 			if(existe($usuario['gestor_perfil'])){
@@ -2025,7 +2025,7 @@ function gestor_permissao_modulo($alertar = true, $modulo_forcado = false){
 						"WHERE id_usuarios_perfis='".$usuarios['id_usuarios_perfis']."'"
 				));
 				
-				$perfil = $usuarios_perfis['id'];
+				$perfil = $usuarios_perfis['id'] ?? null;
 				
 				// ===== Verificar se o módulo alvo tem permissão no perfil.
 				
@@ -2056,10 +2056,10 @@ function gestor_permissao_modulo($alertar = true, $modulo_forcado = false){
 					'id',
 				),
 				'extra' => 
-					"WHERE id_usuarios_perfis='".$usuario['id_usuarios_perfis']."'"
+					"WHERE id_usuarios_perfis='".($usuario['id_usuarios_perfis'] ?? '')."'"
 			));
 			
-			$perfil = $usuarios_perfis['id'];
+			$perfil = $usuarios_perfis['id'] ?? null;
 			
 			// ===== Verificar se o módulo alvo tem permissão no perfil.
 			

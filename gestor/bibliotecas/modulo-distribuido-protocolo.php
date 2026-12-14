@@ -1290,6 +1290,10 @@ function modulo_distribuido_operacao_requisicao(array $pagina, array $pedido, $m
         $operacao = $pedido['ajaxOpcao'] ?? '';
         if (!modulo_distribuido_slug_operacao($operacao) || str_starts_with($operacao, 'admin-topbar-')
             || isset($pedido['ajaxWidgets'])) return false;
+        // REQ-354 (BL-062): a tabela da página raiz do módulo já autorizado se carrega por
+        // `opcao=listar&ajaxOpcao=listar`. É leitura da própria página: não exige `listar` nas operações
+        // delegadas (o chamador já exigiu acesso delegado ao módulo; outro módulo continua 403).
+        if ($raiz && $opcaoPagina === '' && $opcao === 'listar' && $operacao === 'listar') return '';
         if ((!$raiz || $opcao !== $opcaoPagina) && $opcao !== '' && !modulo_distribuido_acesso_delegado($modulo, $opcao)) return false;
         return $operacao;
     }
@@ -1435,8 +1439,8 @@ function modulo_distribuido_contexto_renovar(array $dados, array $instalacao, ar
     global $_GESTOR;
     header('Cache-Control: no-store');
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' || !empty($_GESTOR['ajax']) || isset($_REQUEST['ajax'])) {
-        http_response_code(401);
-        exit;
+        // REQ-354 (BL-067): o mesmo 401 marcado da rota de token, para o iframe pedir a reentrada ao pai.
+        modulo_distribuido_csrf_contexto_emitir(modulo_distribuido_csrf_contexto_resposta());
     }
     gestor_redirecionar(modulo_distribuido_contexto_reentrada_url($dados, $instalacao, $caminho, $_GET), '', true);
 }
@@ -1510,6 +1514,8 @@ function modulo_distribuido_csrf_contexto_resposta(string $reentrada = ''): arra
         'Content-Type' => 'application/json; charset=UTF-8',
         'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
         'Pragma' => 'no-cache',
+        // REQ-354 (BL-067): marcador explícito; só ele (ou o `code` do corpo) dispara a reentrada no global.js.
+        'X-Gestor-Distributed-Expired' => '1',
     ];
     $reentrada = str_replace(["\r", "\n"], '', $reentrada);
     if ($reentrada !== '' && preg_match('#^https://[^/\s]+/_distributed/frame/#', $reentrada)) {

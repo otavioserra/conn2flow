@@ -85,6 +85,66 @@
 
 	var redirecionandoParaLogin = false;
 
+	// REQ-354 (BL-067): dentro do iframe distribuído, o contexto do Central que acabou não leva ao login
+	// do Central (tela vazia, outra origem): o distributed-frame.js pede à janela pai que reabra o iframe
+	// pelo site do cliente na mesma tela. Só um 401 da própria origem (o Central) com o marcador explícito
+	// (`X-Gestor-Distributed-Expired: 1` ou `code: DISTRIBUTED_CONTEXT_EXPIRED`) entra aqui; qualquer outro
+	// 401 segue o fluxo de antes. A trava só fica de vez quando o pai confirma (ack); sem confirmação (cota
+	// esgotada, site do cliente com core antigo), volta ao fluxo anterior com o destino de sempre.
+	var DISTRIBUIDO_EXPIRADO = 'DISTRIBUTED_CONTEXT_EXPIRED';
+	var DISTRIBUIDO_CABECALHO = 'X-Gestor-Distributed-Expired';
+	var reentrandoDistribuido = false;
+
+	function expiracaoDistribuida(status, url, marca, corpo) {
+		if (status !== 401) return false;
+		try {
+			if (new URL(url || window.location.href, window.location.href).origin !== window.location.origin) return false;
+		} catch (error) {
+			return false;
+		}
+		return String(marca || '') === '1' || !!(corpo && typeof corpo === 'object' && corpo.code === DISTRIBUIDO_EXPIRADO);
+	}
+
+	/** true quando a reentrada começou (quem chamou não redireciona agora). */
+	function reentradaDistribuida(destinoAnterior) {
+		if (redirecionandoParaLogin || reentrandoDistribuido) return true;
+		var gancho = null;
+		try {
+			if (window.parent && window.parent !== window && typeof window.c2fDistributedReentry === 'function') gancho = window.c2fDistributedReentry;
+		} catch (error) {
+			gancho = null;
+		}
+		if (!gancho) return false;
+		reentrandoDistribuido = true;
+		var iniciou = false;
+		try {
+			iniciou = gancho(function (aceito) {
+				if (aceito === true) {
+					redirecionandoParaLogin = true;
+					return;
+				}
+				reentrandoDistribuido = false;
+				if (destinoAnterior) redirecionarParaLogin(destinoAnterior);
+			}) === true;
+		} catch (error) {
+			iniciou = false;
+		}
+		if (!iniciou) reentrandoDistribuido = false;
+		return iniciou;
+	}
+
+	function tratarExpiracaoDistribuida(status, url, marca, corpo, destinoAnterior) {
+		return expiracaoDistribuida(status, url, marca, corpo) && reentradaDistribuida(destinoAnterior);
+	}
+
+	function corpoJson(texto) {
+		try {
+			return JSON.parse(texto);
+		} catch (error) {
+			return null;
+		}
+	}
+
 	function redirecionarParaLogin(destino) {
 		if (redirecionandoParaLogin || !destino) return;
 		try {
@@ -174,13 +234,15 @@
 		response.clone().json().then(manutencaoAvisar, function () { manutencaoAvisar({}); });
 	}
 
-	function tratarFalhaAutenticacaoXhr(xhr) {
+	function tratarFalhaAutenticacaoXhr(xhr, url) {
 		if (!xhr || xhr.status !== 401) return;
 		var destino = xhr.getResponseHeader('X-Gestor-Auth-Redirect');
 		var resposta = xhr.responseJSON;
 		if (!destino && resposta && resposta.code === 'AUTH_REQUIRED') {
 			destino = String((window.gestor && gestor.raiz) || '/') + String(resposta.redirect || 'signin/');
 		}
+		if (tratarExpiracaoDistribuida(xhr.status, url, xhr.getResponseHeader(DISTRIBUIDO_CABECALHO),
+			resposta || corpoJson(xhr.responseText), destino)) return;
 		if (destino) redirecionarParaLogin(destino);
 	}
 
@@ -292,12 +354,14 @@
 					return null;
 				}).then(function (corpo) {
 					var destino = '';
+					var marca = '';
 					try {
 						destino = resposta.headers.get('X-Gestor-Auth-Redirect') || '';
+						marca = resposta.headers.get(DISTRIBUIDO_CABECALHO) || '';
 					} catch (error) {
 						// Cabeçalho inacessível.
 					}
-					return { status: resposta.status, corpo: corpo, destino: destino };
+					return { status: resposta.status, corpo: corpo, destino: destino, marca: marca, url: url };
 				});
 			});
 		}
@@ -313,7 +377,8 @@
 				} catch (error) {
 					// Corpo não-JSON: tratado como falha abaixo.
 				}
-				resolve({ status: xhr.status, corpo: corpo, destino: xhr.getResponseHeader('X-Gestor-Auth-Redirect') || '' });
+				resolve({ status: xhr.status, corpo: corpo, destino: xhr.getResponseHeader('X-Gestor-Auth-Redirect') || '',
+					marca: xhr.getResponseHeader(DISTRIBUIDO_CABECALHO) || '', url: url });
 			};
 			xhr.onerror = function () {
 				reject(new Error('csrf-refresh-network'));
@@ -357,6 +422,7 @@
 				var erro = new Error('csrf-refresh-failed');
 				erro.sessaoExpirada = resultado.status === 401 || corpo.code === 'AUTH_EXPIRED';
 				erro.destino = resultado.destino || (erro.sessaoExpirada ? gestorRaiz() + String(corpo.redirect || 'signin/') : '');
+				erro.distribuido = expiracaoDistribuida(resultado.status, resultado.url, resultado.marca, corpo);
 				throw erro;
 			}).then(function (token) {
 				var fila = filaCsrf;
@@ -372,7 +438,7 @@
 				var redirecionarAgora = erro && erro.sessaoExpirada && fila.some(function (item) {
 					return item.redirecionar;
 				});
-				if (redirecionarAgora) recuperarSessaoExpirada(erro.destino);
+				if (redirecionarAgora && !(erro.distribuido && reentradaDistribuida(erro.destino))) recuperarSessaoExpirada(erro.destino);
 				fila.forEach(function (item) {
 					item.reject(erro);
 				});
@@ -466,8 +532,8 @@
 			var token = csrfToken();
 			if (token && !options.crossDomain && metodoMutavel(options.type)) xhr.setRequestHeader(CSRF_HEADER, token);
 		});
-		window.jQuery(document).ajaxError(function (event, xhr) {
-			tratarFalhaAutenticacaoXhr(xhr);
+		window.jQuery(document).ajaxError(function (event, xhr, settings) {
+			tratarFalhaAutenticacaoXhr(xhr, settings && settings.url);
 			tratarManutencaoXhr(xhr);
 		});
 
@@ -502,6 +568,7 @@
 			tratarManutencaoFetch(response);
 			if (response.status === 401) {
 				var destino = response.headers.get('X-Gestor-Auth-Redirect');
+				if (tratarExpiracaoDistribuida(401, response.url, response.headers.get(DISTRIBUIDO_CABECALHO), null, destino)) return response;
 				if (destino) redirecionarParaLogin(destino);
 			}
 			return response;
@@ -663,11 +730,14 @@
 					xhr.addEventListener('load', function () {
 						if (xhr.status !== 401) return;
 						var destino = '';
+						var marca = '';
 						try {
 							destino = xhr.getResponseHeader('X-Gestor-Auth-Redirect');
+							marca = xhr.getResponseHeader(DISTRIBUIDO_CABECALHO);
 						} catch (error) {
 							// Cabeçalho inacessível (CORS): sem destino confiável.
 						}
+						if (tratarExpiracaoDistribuida(401, xhr.responseURL, marca, corpoJson(xhr.responseText), destino)) return;
 						if (destino) redirecionarParaLogin(destino);
 					});
 				}

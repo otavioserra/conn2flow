@@ -50,9 +50,9 @@
         "minificado": 1782
     },
     "gestor/assets/global/distributed-frame.js": {
-        "sha1": "93d274c2aa92dfc151ffde70d4365aed0a3bc416",
-        "origem": 19496,
-        "minificado": 8963
+        "sha1": "3f1d5675513a0fc3bbf24b9c1337ddd3c8db3267",
+        "origem": 34890,
+        "minificado": 14807
     },
     "gestor/assets/global/distributed-popup.js": {
         "sha1": "0ad9353190f0bd38c8191bc8bfcb7eb7db0a26de",
@@ -60,9 +60,9 @@
         "minificado": 405
     },
     "gestor/assets/global/global.js": {
-        "sha1": "49975c58819c2060f50eace26cb977ee6839a795",
-        "origem": 49219,
-        "minificado": 21181
+        "sha1": "58f4b06c0086c649c63298add1f962f637f62b02",
+        "origem": 52415,
+        "minificado": 22230
     },
     "gestor/assets/interface-v2/interface-v2.js": {
         "sha1": "0456a69f98872f9a0ab47f238de57570518806f7",
@@ -75,9 +75,9 @@
         "minificado": 2594
     },
     "gestor/assets/interface/controles.js": {
-        "sha1": "d6ae8d5e71f4441c9d70174db692ef194ded4e11",
-        "origem": 132129,
-        "minificado": 66739
+        "sha1": "ead78a1e88984b128d6fbc08a1908b9020b60670",
+        "origem": 133713,
+        "minificado": 67379
     },
     "gestor/assets/interface/editor-texto.js": {
         "sha1": "3a4a2787e357221082a3ec7566bc939804c7a12c",
