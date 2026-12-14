@@ -1815,7 +1815,81 @@ function perfil_usuario_signup_plano_aceito($plano, $permitidos){
 	return in_array($plano, array_map('strval', $permitidos), true);
 }
 
+/** Origem `esquema://host[:porta]` de uma URL http(s) sem credenciais; '' se inválida. */
+function perfil_usuario_oauth_redirect_origem($url){
+	$p = parse_url($url);
+	if(!is_array($p) || !isset($p['scheme'], $p['host']) || isset($p['user']) || isset($p['pass'])) return '';
+	$esquema = strtolower($p['scheme']);
+	if($esquema !== 'http' && $esquema !== 'https') return '';
+	$host = strtolower(rtrim($p['host'], '.'));
+	if($host === '' || !preg_match('/\A(\[[0-9a-f:.]+\]|[a-z0-9.-]+)\z/', $host)) return '';
+	$porta = isset($p['port']) ? (int)$p['port'] : null;
+	if($porta === ($esquema === 'https' ? 443 : 80)) $porta = null;
+	return $esquema . '://' . $host . ($porta !== null ? ':' . $porta : '');
+}
+
+/**
+ * REQ-354 C-AUTH-004: o `url_redirect` do OAuth recebe access/refresh token na query, então só
+ * aceita destinos confiáveis. Lista em OAUTH_REDIRECT_ALLOWLIST (vírgulas): origens exatas
+ * (`https://app.exemplo.com`, `http://localhost:*` para qualquer porta) ou esquemas de app
+ * (`meuapp://`). Sem a variável vale o padrão: loopback http em qualquer porta (fluxo CLI).
+ * A mesma origem da requisição é sempre aceita. CR/LF, espaços e esquemas perigosos são recusados.
+ *
+ * @param string $url URL de redirecionamento pedida pelo cliente.
+ * @param string|array|null $origemAtual Origem(ns) confiável(is) (padrão: origem do navegador e origem pública do OAuth).
+ * @param string|null $allowlist Lista bruta (padrão: $_ENV['OAUTH_REDIRECT_ALLOWLIST']).
+ */
+function perfil_usuario_oauth_redirect_permitido($url, $origemAtual = null, $allowlist = null){
+	if(!is_string($url) || $url === '' || strlen($url) > 2048) return false;
+	if(preg_match('/[\x00-\x20\x7f\\\\]/', $url)) return false;
+	if(!preg_match('/\A([a-z][a-z0-9+.-]*):/i', $url, $m)) return false;
+	$esquema = strtolower($m[1]);
+	if(in_array($esquema, ['javascript', 'data', 'vbscript', 'file', 'blob', 'about'], true)) return false;
+
+	$origemUrl = perfil_usuario_oauth_redirect_origem($url);
+	if($esquema === 'http' || $esquema === 'https'){
+		if($origemUrl === '') return false;
+		if($origemAtual === null){
+			// Atrás de proxy TLS não confiável o servidor vê `http`; a origem pública do OAuth
+			// (`https://` do mesmo host do parque) também é a origem legítima da instalação.
+			gestor_incluir_biblioteca('oauth');
+			$origemAtual = Array(
+				function_exists('oauth_browser_origin') ? oauth_browser_origin() : '',
+				function_exists('oauth_redirect_origin') ? oauth_redirect_origin() : '',
+			);
+		}
+		foreach((array)$origemAtual as $origemConfiavel){
+			if(!is_string($origemConfiavel) || $origemConfiavel === '') continue;
+			if($origemUrl === perfil_usuario_oauth_redirect_origem($origemConfiavel . '/')) return true;
+		}
+	}
+
+	if($allowlist === null) $allowlist = (string)($_ENV['OAUTH_REDIRECT_ALLOWLIST'] ?? '');
+	$entradas = array_values(array_filter(array_map('trim', explode(',', (string)$allowlist)), 'strlen'));
+	if(!$entradas) $entradas = ['http://127.0.0.1:*', 'http://localhost:*'];
+
+	foreach($entradas as $entrada){
+		$entrada = strtolower($entrada);
+		// Esquema de app: `meuapp://` ou `meuapp:`.
+		if(preg_match('/\A([a-z][a-z0-9+.-]*):(?:\/\/)?\z/', $entrada, $e)){
+			if($e[1] !== 'http' && $e[1] !== 'https' && $e[1] === $esquema) return true;
+			continue;
+		}
+		if($origemUrl === '') continue;
+		// Origem com porta curinga: `http://localhost:*`.
+		if(preg_match('/\A(https?:\/\/[^\/:]+):\*\z/', $entrada, $e)){
+			if($origemUrl === $e[1] || strpos($origemUrl, $e[1] . ':') === 0) return true;
+			continue;
+		}
+		if($origemUrl === perfil_usuario_oauth_redirect_origem(rtrim($entrada, '/') . '/')) return true;
+	}
+
+	return false;
+}
+
 function perfil_usuario_oauth_entregar_tokens($tokens, $url_redirect = ''){
+	// REQ-354 C-AUTH-004: destino fora da allowlist nunca recebe os tokens; a resposta vira JSON.
+	if($url_redirect && !perfil_usuario_oauth_redirect_permitido($url_redirect)) $url_redirect = '';
 	if($url_redirect){
 		$query_params = http_build_query($tokens);
 		$redirect_url = $url_redirect . (strpos($url_redirect, '?') !== false ? '&' : '?') . $query_params;
@@ -1963,7 +2037,9 @@ function perfil_usuario_oauth_authenticate(){
 			$usuario = banco_escape_field($_REQUEST['usuario']);
 			$grant_type = isset($_REQUEST['grant_type']) ? $_REQUEST['grant_type'] : '';
 			$scope = isset($_REQUEST['scope']) ? $_REQUEST['scope'] : 'read';
-			$url_redirect = isset($_REQUEST['url_redirect']) ? $_REQUEST['url_redirect'] : '';
+			$url_redirect = isset($_REQUEST['url_redirect']) && is_string($_REQUEST['url_redirect']) ? $_REQUEST['url_redirect'] : '';
+			// REQ-354 C-AUTH-004: redirect fora da allowlist é descartado (resposta JSON).
+			if($url_redirect !== '' && !perfil_usuario_oauth_redirect_permitido($url_redirect)) $url_redirect = '';
 			$user_inactive = false;
 			$user_without_permission = false;
 			$metodo_indisponivel = false;
@@ -2118,7 +2194,7 @@ function perfil_usuario_oauth_authenticate(){
 				'error_description' => 'The provided authorization grant is invalid, expired, revoked, or was issued to another client.'
 			);
 			
-			if($url_redirect){
+			if(!empty($url_redirect) && perfil_usuario_oauth_redirect_permitido($url_redirect)){
 				$query_params = http_build_query($error_response);
 				$redirect_url = $url_redirect . (strpos($url_redirect, '?') !== false ? '&' : '?') . $query_params;
 				header('Location: ' . $redirect_url);
@@ -2864,7 +2940,7 @@ function perfil_usuario_social_login(){
 	// O state e o callback precisam da mesma sessão de navegador. Abra o fluxo
 	// na origem pública antes de consumir o código da popup ou gravar o state.
 	$origem = oauth_redirect_origin();
-	if ($origem !== '' && $origem !== oauth_browser_origin() && oauth_provedor_disponivel($provider)) {
+	if (!oauth_navegador_na_origem_publica() && oauth_provedor_disponivel($provider)) {
 		$query = ['provider' => $provider];
 		foreach (['distributed_popup', 'app_id', 'modulo'] as $campo) {
 			if (is_string($_GET[$campo] ?? null)) $query[$campo] = $_GET[$campo];
@@ -4536,7 +4612,7 @@ function perfil_usuario_ajax_seguranca_social_vincular(){
 		return;
 	}
 
-	if (oauth_redirect_origin() !== oauth_browser_origin()) {
+	if (!oauth_navegador_na_origem_publica()) {
 		$_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => perfil_usuario_seguranca_var('security-social-use-primary'));
 		return;
 	}

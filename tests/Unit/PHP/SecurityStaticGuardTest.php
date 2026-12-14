@@ -88,8 +88,7 @@ final class SecurityStaticGuardTest extends TestCase
             'TLS desligado',
             '/CURLOPT_SSL_VERIFY(?:PEER|HOST)\s*(?:=>|,|\]\s*=)\s*(?:false|0)\b/i',
             [
-                // C-TLS-001: atualizador do core (releases, zip e sha256 do GitHub).
-                'gestor/controladores/atualizacoes/atualizacoes-sistema.php' => 3,
+                // C-TLS-001 corrigido na REQ-354 (atualizacoes_curl_tls_opcoes): atualizador saiu da allowlist.
                 // C-TLS-002 corrigido na Fase 2 (admin_plugins_curl_tls_opcoes): admin-plugins saiu da allowlist.
                 // C-TLS-004: health check pós-deploy, só lê o código HTTP, sem credencial e sem redirect.
                 'gestor/bibliotecas/instalacao-manifesto.php' => 2,
@@ -97,6 +96,18 @@ final class SecurityStaticGuardTest extends TestCase
                 'cli/src/Support/ProjectApiClient.php' => 2,
             ]
         );
+    }
+
+    /** C-TLS-001 (REQ-354) — todo curl do atualizador do core passa pelas opções TLS verificadas. */
+    public function testAtualizadorDoCoreUsaTlsVerificado(): void
+    {
+        $codigo = self::fontes()['gestor/controladores/atualizacoes/atualizacoes-sistema.php'];
+        $chamadas = preg_match_all('/curl_setopt_array\(\s*\$ch\s*,/', $codigo);
+        self::assertGreaterThan(0, $chamadas);
+        self::assertSame($chamadas, preg_match_all('/curl_setopt_array\(\s*\$ch\s*,\s*atualizacoes_curl_tls\(\)\s*\+/', $codigo));
+        self::assertMatchesRegularExpression('/CURLOPT_SSL_VERIFYPEER\s*=>\s*true/', $codigo);
+        self::assertMatchesRegularExpression('/CURLOPT_SSL_VERIFYHOST\s*=>\s*2/', $codigo);
+        self::assertStringContainsString('ATUALIZACOES_CA_BUNDLE', $codigo);
     }
 
     /** G4 — desserialização de objetos. */

@@ -109,10 +109,54 @@ final class SiteDomainsReq327Test extends TestCase
             self::assertSame("https://$host/oauth-callback/?provider=meta", oauth_redirect_uri('meta', false));
         }
         $_SERVER['HTTP_HOST'] = 'preview.local';
-        foreach (['preview.local', '10.1.2.3', 'unknown.example', ''] as $primary) {
+        // Primario local explicito mantem o host local.
+        foreach (['preview.local', '10.1.2.3'] as $primary) {
             $_ENV['SITE_PRIMARY_DOMAIN'] = $primary;
             self::assertSame('https://preview.local/oauth-callback/?provider=meta', oauth_redirect_uri('meta', false));
         }
+        // Vazio ou nao listado com host LOCAL: o fallback do BL-059 nao se aplica (item 3, sem
+        // regressao local); preview.local com copia das autenticacoes da producao mantem a origem.
+        foreach (['', 'unknown.example'] as $primary) {
+            $_ENV['SITE_PRIMARY_DOMAIN'] = $primary;
+            self::assertSame('https://preview.local/oauth-callback/?provider=meta', oauth_redirect_uri('meta', false));
+        }
+        // Com host PUBLICO fora do parque, o fallback vai para o dominio publico da instalacao.
+        $_SERVER['HTTP_HOST'] = 'unknown.example';
+        foreach (['', 'unknown.example'] as $primary) {
+            $_ENV['SITE_PRIMARY_DOMAIN'] = $primary;
+            self::assertSame('https://install.example/oauth-callback/?provider=meta', oauth_redirect_uri('meta', false));
+        }
+    }
+
+    public function testAdminShowsTheEffectiveFallbackDomainWhenPrimaryIsEmpty(): void
+    {
+        global $_GESTOR;
+        $_GESTOR['ajax'] = true;
+        $_GESTOR['ajax-opcao'] = 'test-bootstrap';
+        $_GESTOR['bibliotecas-dados']['interface'] = ['interface.php'];
+        $_GESTOR['bibliotecas-dados']['html'] = ['html.php'];
+        $_GESTOR['bibliotecas-dados']['oauth'] = ['oauth.php'];
+        require_once CONN2FLOW_GESTOR_ROOT . '/vendor/autoload.php';
+        require_once CONN2FLOW_GESTOR_ROOT . '/modulos/admin-environment/admin-environment.php';
+        $_GESTOR['modulo-id'] = 'admin-environment';
+        $_GESTOR['variaveis']['admin-environment']['site-domains-detected'] = 'Detectado:';
+
+        // Mesma fonte que o OAuth usa: um unico dominio publico na instalacao.
+        $_ENV['SITE_PRIMARY_DOMAIN'] = '';
+        self::assertSame('install.example', oauth_dominio_primario());
+        $html = admin_environment_dominio_detectado_html(oauth_dominio_primario());
+        self::assertStringContainsString('data-domain-detected', $html);
+        self::assertStringContainsString('<strong class="break-all">install.example</strong>', $html);
+        self::assertStringContainsString('Detectado:', $html);
+
+        // Sem dominio detectado nada e exibido; valor hostil e escapado.
+        self::assertSame('', admin_environment_dominio_detectado_html(''));
+        self::assertStringNotContainsString('<script>', admin_environment_dominio_detectado_html('<script>x'));
+
+        // Explicito prevalece sobre o fallback.
+        $_ENV['SITE_PARKED_DOMAINS'] = 'explicit.example';
+        $_ENV['SITE_PRIMARY_DOMAIN'] = 'explicit.example';
+        self::assertSame('explicit.example', oauth_dominio_primario());
     }
 
     public function testAdminSaveRejectsInvalidChangesAndPersistsBothValuesTogether(): void

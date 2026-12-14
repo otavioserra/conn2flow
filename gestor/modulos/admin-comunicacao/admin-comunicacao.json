@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.3",
+    "versao": "1.0.4",
     "bibliotecas": [
         "interface",
         "html"
@@ -452,6 +452,16 @@
                 {
                     "id": "msg-not-found",
                     "value": "Mensagem não encontrada.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-content-restricted",
+                    "value": "Conteúdo restrito ao perfil Administradores: esta mensagem pode conter links ou códigos de acesso de outra pessoa.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-admin-only",
+                    "value": "Ação restrita ao perfil Administradores (reenvio de mensagens e redirecionamento de e-mails).",
                     "type": "string"
                 },
                 {
@@ -971,6 +981,16 @@
                 {
                     "id": "msg-not-found",
                     "value": "Message not found.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-content-restricted",
+                    "value": "Content restricted to the Administrators profile: this message may contain another person's access links or codes.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-admin-only",
+                    "value": "Action restricted to the Administrators profile (resending messages and e-mail redirection).",
                     "type": "string"
                 },
                 {

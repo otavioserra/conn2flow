@@ -214,6 +214,17 @@ function admin_environment_oauth_marcadores(array $dados, ?array $rotulos = null
     return $marcadores;
 }
 
+/** BL-059: HTML do domínio efetivo de fallback; vazio quando não há domínio detectado. */
+function admin_environment_dominio_detectado_html(string $dominio): string
+{
+    global $_GESTOR;
+    if ($dominio === '') return '';
+    $rotulo = gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => 'site-domains-detected']);
+    return '<span class="w-full text-xs text-slate-600" data-domain-detected>'
+        . htmlspecialchars((string)$rotulo, ENT_QUOTES, 'UTF-8') . ' <strong class="break-all">'
+        . htmlspecialchars($dominio, ENT_QUOTES, 'UTF-8') . '</strong></span>';
+}
+
 function admin_environment_oauth_urls(string $origem): array
 {
     global $_GESTOR;
@@ -572,8 +583,10 @@ function admin_environment_raiz(){
     // ===== URIs de callback OAuth calculadas (somente leitura)
 
     gestor_incluir_biblioteca('oauth');
-    $primario = gestor_dominio_primario_configurado();
+    $primario = oauth_dominio_primario();
     $origemOAuth = $primario === '' ? oauth_browser_origin() : 'https://' . $primario;
+    // BL-059: domínio efetivo de fallback, mostrado como placeholder quando o campo está vazio.
+    $dados['site_primary_domain_detectado'] = gestor_dominio_primario_configurado() === '' ? $primario : '';
     $urlsOAuth = admin_environment_oauth_urls($origemOAuth);
     $dados['oauth_browser_origin'] = $urlsOAuth['origin'];
     $dados['oauth_google_redirect_uri'] = $urlsOAuth['google'];
@@ -671,6 +684,7 @@ function admin_environment_raiz(){
     foreach ($dominios as $marcador => $valor) {
         $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], $marcador, htmlspecialchars($valor, ENT_QUOTES, 'UTF-8'));
     }
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#site-domains-detected#', admin_environment_dominio_detectado_html($dados['site_primary_domain_detectado']));
 
     // req-132: o `selected` de cada opcao vem pronto do controlador. Montar isso no HTML exigiria
     // logica no recurso, que nao e o lugar dela.
@@ -988,7 +1002,8 @@ function admin_environment_ajax_salvar(){
     ];
     if ($success && isset($data['SITE_PRIMARY_DOMAIN'])) {
         gestor_incluir_biblioteca('oauth');
-        $primario = $data['SITE_PRIMARY_DOMAIN'];
+        // BL-059: mesma regra da tela (admin_environment_raiz): vazio usa o domínio detectado.
+        $primario = oauth_dominio_primario((string)$data['SITE_PRIMARY_DOMAIN']);
         $origemOAuth = $primario === '' ? oauth_browser_origin() : 'https://' . $primario;
         $_GESTOR['ajax-json']['oauthUrls'] = admin_environment_oauth_urls($origemOAuth);
     }

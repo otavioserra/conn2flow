@@ -653,6 +653,17 @@ function admin_plugins_curl_tls(){
 	return admin_plugins_curl_tls_opcoes($inseguro, $ler('PLUGINS_CA_BUNDLE'));
 }
 
+/**
+ * REQ-354: rota legada `acao/`. A antiga função `acao` (mutação por GET) saiu do módulo e o
+ * switch ainda a chamava, causando Fatal Error. Instalar/atualizar/reprocessar vivem na tela `executar/`
+ * (AJAX POST `update`, com CSRF); aqui só se devolve o operador a ela, sem executar nada.
+ */
+function admin_plugins_acao_legada(){
+	global $_GESTOR;
+	$id = isset($_GET['id']) && is_string($_GET['id']) && preg_match('/\A[a-z0-9][a-z0-9_-]{0,99}\z/i', $_GET['id']) ? $_GET['id'] : '';
+	gestor_redirecionar($_GESTOR['modulo-id'].'/'.($id !== '' ? 'executar/?id='.rawurlencode($id) : ''));
+}
+
 function admin_plugins_ajax_update(){
 	global $_GESTOR;
 
@@ -1746,7 +1757,7 @@ function admin_plugins_start(){
 			case 'adicionar': admin_plugins_adicionar(); break;
 			case 'editar': admin_plugins_editar(); break;
 			case 'executar': admin_plugins_executar(); break;
-			case 'acao': admin_plugins_acao(); break;
+			case 'acao': admin_plugins_acao_legada(); break;
 			case 'teste': admin_plugins_teste(); break;
 		}
 		

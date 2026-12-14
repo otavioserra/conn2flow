@@ -207,6 +207,29 @@ function admin_comunicacao_ajax_listar(){
 	);
 }
 
+/**
+ * REQ-354 (RBAC): só o perfil `administradores` lê o conteúdo integral das mensagens. A fila guarda
+ * e-mails de redefinição de senha, códigos 2FA e confirmações de e-mail de todos os usuários; um perfil
+ * delegado com o módulo veria links e códigos de acesso de outras pessoas. Função PURA.
+ *
+ * @param array $usuario Retorno de gestor_usuario().
+ * @return bool true quando o corpo deve ser substituído pelo aviso de conteúdo restrito.
+ */
+function admin_comunicacao_conteudo_restrito($usuario){
+	return !is_array($usuario) || (string)($usuario['perfil_slug'] ?? '') !== 'administradores';
+}
+
+/** Recusa 403 para ação reservada ao perfil administradores. */
+function admin_comunicacao_negado(){
+	if(!headers_sent()) http_response_code(403);
+	admin_comunicacao_erro('msg-admin-only');
+}
+
+/** Preview de conteúdo restrito (texto escapado; vai para o iframe `sandbox`). */
+function admin_comunicacao_preview_restrito(){
+	return '<p style="font:14px sans-serif;color:#475569">'.htmlspecialchars(admin_comunicacao_var('msg-content-restricted'), ENT_QUOTES, 'UTF-8').'</p>';
+}
+
 function admin_comunicacao_ajax_detalhe(){
 	global $_GESTOR;
 
@@ -217,8 +240,14 @@ function admin_comunicacao_ajax_detalhe(){
 	if(!is_array($payload)) $payload = Array();
 	$payload = comunicacao_mascarar_segredos($payload);
 
+	$restrito = admin_comunicacao_conteudo_restrito(gestor_usuario());
+
 	// O preview vai para um iframe `sandbox` sem scripts nem mesma origem; aqui só se escolhe O QUE mostrar.
-	if($linha['canal'] === 'email'){
+	if($restrito){
+		$html = admin_comunicacao_preview_restrito();
+		$anexos = Array();
+		$remetente = $linha['canal'] === 'email' ? trim((string)($payload['sender']['fromName'] ?? '').' <'.(string)($payload['sender']['from'] ?? '').'>') : '';
+	} else if($linha['canal'] === 'email'){
 		$html = comunicacao_email_preview_html((string)($payload['message']['body'] ?? ''), (array)($payload['message']['embeddedImgs'] ?? Array()));
 		$anexos = Array();
 		foreach((array)($payload['message']['attachments'] ?? Array()) as $a){
@@ -237,6 +266,7 @@ function admin_comunicacao_ajax_detalhe(){
 	$item['remetente'] = $remetente;
 	$item['anexos'] = $anexos;
 	$item['html'] = $html;
+	$item['conteudo_restrito'] = $restrito;
 
 	$_GESTOR['ajax-json'] = Array('status' => 'Ok', 'data' => $item);
 }
@@ -250,6 +280,8 @@ function admin_comunicacao_ajax_cancelar(){
 }
 
 function admin_comunicacao_ajax_reenviar(){
+	// REQ-354 (RBAC): reenviar repete e-mails de redefinição de senha/2FA; só administradores.
+	if(admin_comunicacao_conteudo_restrito(gestor_usuario())){ admin_comunicacao_negado(); return; }
 	if(!comunicacao_fila_disponivel()){ admin_comunicacao_erro('msg-table-missing'); return; }
 
 	$r = comunicacao_fila_reenviar(admin_comunicacao_id());
@@ -280,13 +312,25 @@ function admin_comunicacao_ajax_salvar(){
 		return;
 	}
 
-	$ok = admin_comunicacao_env_gravar(Array(
+	$gravar = Array(
 		'COMUNICACAO_MODO' => $modo,
 		'COMUNICACAO_RATE_LIMIT' => (string)$rate,
 		'COMUNICACAO_MAX_TENTATIVAS' => (string)$tentativas,
 		'COMUNICACAO_RETENCAO_DIAS' => (string)$retencao,
 		'MAIL_REDIRECT_TO' => $redirect,
-	));
+	);
+
+	// REQ-354 (RBAC): MAIL_REDIRECT_TO desvia TODOS os e-mails (inclusive redefinição de senha de
+	// administradores). Perfil delegado salva o restante, mas não altera o redirecionamento.
+	if(admin_comunicacao_conteudo_restrito(gestor_usuario())){
+		if(strcasecmp($redirect, (string)admin_comunicacao_config_painel()['mail_redirect_to']) !== 0){
+			admin_comunicacao_negado();
+			return;
+		}
+		unset($gravar['MAIL_REDIRECT_TO']);
+	}
+
+	$ok = admin_comunicacao_env_gravar($gravar);
 
 	if(!$ok){ admin_comunicacao_erro('msg-config-save-error'); return; }
 
@@ -370,6 +414,6 @@ function admin_comunicacao_start(){
 	}
 }
 
-admin_comunicacao_start();
+if(!defined('CONN2FLOW_DISABLE_MODULE_START')) admin_comunicacao_start();
 
 ?>

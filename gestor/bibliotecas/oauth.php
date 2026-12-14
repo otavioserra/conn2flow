@@ -16,7 +16,7 @@
 global $_GESTOR;
 
 $_GESTOR['biblioteca-oauth'] = Array(
-    'versao' => '1.0.0',
+    'versao' => '1.1.0',
 );
 
 // ===== Configuração por provedor
@@ -98,15 +98,58 @@ function oauth_host_publico(string $host): bool {
         && !preg_match('/\.(local|localhost|internal|lan|home\.arpa|test|invalid)$/D', $host);
 }
 
+/**
+ * BL-059: domínio primário efetivo do OAuth. O valor explícito de SITE_PRIMARY_DOMAIN
+ * prevalece; sem ele, usa o único domínio público da instalação (pastas de autenticações).
+ * Mais de um domínio público, ou só domínios locais, não permite escolha segura: retorna ''.
+ */
+function oauth_dominio_primario(?string $explicito = null): string {
+    // $explicito: valor recém-salvo no painel (antes de o $_ENV refletir); null lê o .env.
+    $explicito = $explicito === null ? gestor_dominio_primario_configurado() : gestor_dominio_normalizar($explicito);
+    if ($explicito !== '') return $explicito;
+
+    $publicos = array_values(array_filter(gestor_dominios_instalacao(), 'oauth_host_publico'));
+    return count($publicos) === 1 ? $publicos[0] : '';
+}
+
 function oauth_redirect_origin(): string {
     $origem = oauth_browser_origin();
-    $primario = gestor_dominio_primario_configurado();
-    if ($origem === '' || !oauth_host_publico($primario)) return $origem;
+    if ($origem === '') return '';
 
+    // BL-059: host público do parque sempre sai em HTTPS (proxy TLS sem TRUSTED_PROXY_IPS
+    // entrega a requisição em HTTP e o provedor recusa o redirect_uri http://).
     $host = rtrim((string)parse_url($origem, PHP_URL_HOST), '.');
-    if (oauth_host_publico($host) && in_array($host, gestor_dominios_parque(), true)) return $origem;
+    $porta = parse_url($origem, PHP_URL_PORT);
+    if (oauth_host_publico($host) && in_array($host, gestor_dominios_parque(), true)) {
+        return in_array($porta, [null, 80, 443], true) ? 'https://' . $host : $origem;
+    }
+
+    // O fallback do BL-059 só vale para requisição em host público: um host local (preview.local com
+    // cópia das autenticações da produção) mantém a própria origem, salvo primário explícito.
+    $primario = gestor_dominio_primario_configurado();
+    if ($primario === '' && oauth_host_publico($host)) $primario = oauth_dominio_primario();
+    if (!oauth_host_publico($primario)) return $origem;
 
     return 'https://' . $primario;
+}
+
+/** Autoridade `host[:porta]` com a porta padrão (80/443) omitida; ignora o esquema. */
+function oauth_autoridade_efetiva(string $origem): string {
+    $host = strtolower(rtrim((string)parse_url($origem, PHP_URL_HOST), '.'));
+    if ($host === '') return '';
+    $porta = parse_url($origem, PHP_URL_PORT);
+    return $host . (in_array($porta, [null, 80, 443], true) ? '' : ':' . $porta);
+}
+
+/**
+ * Diz se o navegador já está na origem pública do OAuth. Compara host e porta efetiva, sem o esquema:
+ * atrás de proxy TLS não confiável o servidor vê `http` e oauth_redirect_origin() devolve `https`
+ * para o mesmo host; comparar o esquema faria o login social redirecionar para si mesmo em laço.
+ */
+function oauth_navegador_na_origem_publica(): bool {
+    $publica = oauth_redirect_origin();
+    if ($publica === '') return true;
+    return oauth_autoridade_efetiva($publica) === oauth_autoridade_efetiva(oauth_browser_origin());
 }
 
 function oauth_callback_uri($provider, string $base): string {

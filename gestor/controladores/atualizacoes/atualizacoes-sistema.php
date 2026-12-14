@@ -286,16 +286,41 @@ function prepararStaging(): string {
 }
 
 // ----------------------------
+// TLS das chamadas ao GitHub (REQ-354 C-TLS-001)
+// ----------------------------
+/**
+ * Opções TLS do atualizador: certificado e host verificados, canal só HTTPS (também nos
+ * redirecionamentos do GitHub para o host dos assets) e prazo de conexão. Função PURA.
+ * Hosts sem CA bundle do sistema apontam ATUALIZACOES_CA_BUNDLE para um `cacert.pem`.
+ */
+function atualizacoes_curl_tls_opcoes(string $caBundle = ''): array {
+    $opcoes = [
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2,
+        CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+        CURLOPT_REDIR_PROTOCOLS => CURLPROTO_HTTPS,
+        CURLOPT_CONNECTTIMEOUT => 10,
+    ];
+    if ($caBundle !== '') $opcoes[CURLOPT_CAINFO] = $caBundle;
+    return $opcoes;
+}
+
+/** Lê ATUALIZACOES_CA_BUNDLE do .env (ou do ambiente) e devolve as opções TLS. */
+function atualizacoes_curl_tls(): array {
+    $valor = $_ENV['ATUALIZACOES_CA_BUNDLE'] ?? getenv('ATUALIZACOES_CA_BUNDLE');
+    return atualizacoes_curl_tls_opcoes(is_scalar($valor) ? trim((string)$valor) : '');
+}
+
+// ----------------------------
 // Release Discovery & Download
 // ----------------------------
 function descobrirUltimaTagGestor(): array {
     $url = 'https://api.github.com/repos/otavioserra/conn2flow/releases';
     $ch = curl_init();
-    curl_setopt_array($ch,[
+    curl_setopt_array($ch,atualizacoes_curl_tls()+[
         CURLOPT_URL=>$url,
         CURLOPT_RETURNTRANSFER=>true,
         CURLOPT_FOLLOWLOCATION=>true,
-        CURLOPT_SSL_VERIFYPEER=>false,
         CURLOPT_USERAGENT=>'Conn2Flow-Update/1.0',
         CURLOPT_TIMEOUT=>30,
         CURLOPT_HTTPHEADER=>['Accept: application/vnd.github+json']
@@ -316,11 +341,10 @@ function downloadRelease(string $tag, string $destDir): string {
     $zipPath = rtrim($destDir,DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'gestor.zip';
     logAtualizacao("Download: $tag ($url)");
     $ch = curl_init();
-    curl_setopt_array($ch,[
+    curl_setopt_array($ch,atualizacoes_curl_tls()+[
         CURLOPT_URL=>$url,
         CURLOPT_RETURNTRANSFER=>true,
         CURLOPT_FOLLOWLOCATION=>true,
-        CURLOPT_SSL_VERIFYPEER=>false,
         CURLOPT_USERAGENT=>'Conn2Flow-Update/1.0',
         CURLOPT_TIMEOUT=>120
     ]);
@@ -337,11 +361,10 @@ function downloadZipChecksum(string $tag, string $stagingDir): string {
     $url = "https://github.com/otavioserra/conn2flow/releases/download/$tag/gestor.zip.sha256";
     $dest = $stagingDir.'gestor.zip.sha256';
     $ch=curl_init();
-    curl_setopt_array($ch,[
+    curl_setopt_array($ch,atualizacoes_curl_tls()+[
         CURLOPT_URL=>$url,
         CURLOPT_RETURNTRANSFER=>true,
         CURLOPT_FOLLOWLOCATION=>true,
-        CURLOPT_SSL_VERIFYPEER=>false,
         CURLOPT_USERAGENT=>'Conn2Flow-Update/1.0',
         CURLOPT_TIMEOUT=>30
     ]);
