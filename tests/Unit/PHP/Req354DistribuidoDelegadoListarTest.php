@@ -105,6 +105,32 @@ final class Req354DistribuidoDelegadoListarTest extends TestCase
         self::assertSame([], $avisos);
     }
 
+    public function testSemSessaoAjaxEPostRecebem401MarcadoEDocumentoAvisaOPai(): void
+    {
+        $fonte = str_replace("\r\n", "\n", file_get_contents(CONN2FLOW_GESTOR_ROOT . '/bibliotecas/modulo-distribuido-protocolo.php'));
+        $inicio = strpos($fonte, 'function modulo_distribuido_sem_contexto(');
+        $funcao = substr($fonte, $inicio, strpos($fonte, "\n}\n", $inicio) - $inicio);
+        // POST/AJAX: o mesmo 401 JSON marcado, antes de qualquer saída HTML.
+        $emitir = strpos($funcao, 'modulo_distribuido_csrf_contexto_emitir(modulo_distribuido_csrf_contexto_resposta());');
+        self::assertNotFalse($emitir);
+        self::assertLessThan(strpos($funcao, 'http_response_code(401);'), $emitir);
+        self::assertStringContainsString("isset(\$_REQUEST['ajax'])", $funcao);
+        self::assertStringContainsString('modulo_distribuido_pagina_contexto_perdido()', $funcao);
+
+        $pagina = modulo_distribuido_pagina_contexto_perdido();
+        self::assertMatchesRegularExpression('#^<!doctype html><meta charset="utf-8"><script>(.+)</script>$#', $pagina['html']);
+        preg_match('#<script>(.+)</script>#', $pagina['html'], $m);
+        // Só o tipo vai ao pai: nada da sessão, rota ou instalação.
+        self::assertStringContainsString("{type:'c2f:distributed:lost'}", $m[1]);
+        self::assertDoesNotMatchRegularExpression('/_distributed|https?:|token|cookie/i', $m[1]);
+        $csp = $pagina['headers']['Content-Security-Policy'];
+        self::assertStringContainsString("script-src 'sha256-" . base64_encode(hash('sha256', $m[1], true)) . "'", $csp);
+        self::assertStringContainsString("default-src 'none'", $csp);
+        self::assertStringEndsWith('frame-ancestors *', $csp);
+        self::assertSame('1', $pagina['headers']['X-Gestor-Distributed-Expired']);
+        self::assertSame('no-store', $pagina['headers']['Cache-Control']);
+    }
+
     public function testContextoVencidoLevaMarcadorExplicitoDaReentrada(): void
     {
         $r = modulo_distribuido_csrf_contexto_resposta();

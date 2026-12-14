@@ -1536,16 +1536,51 @@ function modulo_distribuido_csrf_contexto_emitir(array $resposta): void {
 }
 
 function modulo_distribuido_sem_contexto() {
+    // REQ-354 (BL-067): sem a sessão do Central, AJAX e POST recebem o 401 marcado (o global.js pede a
+    // reentrada ao pai) em vez de um 401 vazio que os módulos transformavam em navegação para `signin/`.
+    $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+    if (!in_array($metodo, ['GET', 'HEAD'], true) || isset($_REQUEST['ajax'])
+        || strtolower((string)($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'xmlhttprequest') {
+        modulo_distribuido_csrf_contexto_emitir(modulo_distribuido_csrf_contexto_resposta());
+    }
     $modulo = (string)($_GET['_gestor_md_modulo'] ?? '');
     $instalacao = modulo_distribuido_instalacao($_GET['_gestor_md_app'] ?? '', $modulo);
     http_response_code(401);
-    if (!$instalacao) exit;
+    if (!$instalacao) {
+        // Documento do iframe sem contexto (ex.: um módulo navegou para `signin/` depois do 401): a página
+        // só avisa a janela pai, que reabre o iframe pelo site do cliente na mesma tela.
+        $pagina = modulo_distribuido_pagina_contexto_perdido();
+        foreach ($pagina['headers'] as $nome => $valor) header($nome . ': ' . $valor);
+        header_remove('X-Frame-Options');
+        echo $pagina['html'];
+        exit;
+    }
     modulo_distribuido_cabecalhos_frame($instalacao['url']);
     $h = static function ($v) { return htmlspecialchars($v, ENT_QUOTES, 'UTF-8'); };
     echo modulo_distribuido_shell('cookies', null, [
         'c2f-md-retry-url' => $h($instalacao['url'] . '/_distributed/frame/' . rawurlencode($modulo) . '/'),
         'c2f-md-login-url' => $h($instalacao['url'] . '/_distributed/login/' . rawurlencode($modulo) . '/')], $instalacao['url']);
     exit;
+}
+
+/**
+ * REQ-354 (BL-067): página mínima do iframe que perdeu o contexto. Função PURA. Sem a sessão não se sabe
+ * a instalação: a página pode ser emoldurada por qualquer origem (`frame-ancestors *`), mas não carrega
+ * dado algum: só envia `{type: 'c2f:distributed:lost'}` ao pai, que confere origem e fonte.
+ */
+function modulo_distribuido_pagina_contexto_perdido(): array {
+    $script = "try{if(window.parent!==window)window.parent.postMessage({type:'c2f:distributed:lost'},'*')}catch(e){}";
+    return [
+        'headers' => [
+            'Content-Type' => 'text/html; charset=UTF-8',
+            'Cache-Control' => 'no-store',
+            'Referrer-Policy' => 'no-referrer',
+            'X-Gestor-Distributed-Expired' => '1',
+            'Content-Security-Policy' => "default-src 'none'; script-src 'sha256-" . base64_encode(hash('sha256', $script, true))
+                . "'; base-uri 'none'; form-action 'none'; frame-ancestors *",
+        ],
+        'html' => '<!doctype html><meta charset="utf-8"><script>' . $script . '</script>',
+    ];
 }
 
 /** REQ-315: the account portal of the installation's owner, inside the iframe. */

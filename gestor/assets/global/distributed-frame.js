@@ -13,6 +13,8 @@
     // REQ-354 (BL-067): the Central forgot the context; the parent reopens the frame at the same screen.
     var reentryType = 'c2f:distributed:reentry';
     var reentryAckType = 'c2f:distributed:reentry-ack';
+    // REQ-354 (BL-067): sent by the Central's minimal page for an iframe document without context.
+    var lostType = 'c2f:distributed:lost';
     // REQ-354 (BL-058): page loading inside the frame covers the parent too.
     var loadingType = 'c2f:distributed:loading';
     var defaultShade = 'rgb(15 23 43 / 50%)';
@@ -541,6 +543,7 @@
 
     // REQ-354 (BL-067): at most two reentries per module in two minutes, so a broken channel never loops.
     var reentries = [];
+    var reopenedAt = 0;
     function reentryAllowed() {
         var now = Date.now();
         var storageKey = 'c2f:distributed:reentry:' + slug;
@@ -636,7 +639,14 @@
                 var ok = !!(route && frameAddress(route) && reentryAllowed());
                 // The ack goes before the iframe leaves; a refusal lets global.js go back to its own flow.
                 panel.contentWindow.postMessage({ type: reentryAckType, id: message.id, ok: ok }, central.origin);
-                if (ok) reopen(route);
+                if (ok && reopen(route)) reopenedAt = Date.now();
+            }
+            else if (message.type === lostType) {
+                // The iframe's document has no context (a module went to `signin/` after the 401): reopen at
+                // the last screen shown. Right after an accepted reentry it is the same event (no new quota).
+                var last = current || locationRoute() || cleanRoute(slug, slug + '/', '');
+                var same = Date.now() - reopenedAt < 5000;
+                if (last && frameAddress(last) && (same || reentryAllowed()) && reopen(last)) reopenedAt = same ? reopenedAt : Date.now();
             }
             else if (localPicker && message.type === openType && Number.isSafeInteger(message.id)
                 && typeof message.title === 'string' && typeof message.cancel === 'string' && typeof message.urlQuery === 'string') open(message);

@@ -22,7 +22,8 @@ afterEach(() => {
 
 function load(win, dataset) {
   Object.defineProperty(win.document, 'currentScript', { value: { dataset }, configurable: true });
-  vm.runInNewContext(script, { window: win, document: win.document, URL, URLSearchParams, WeakMap });
+  // `Date` do teste: o vm tem o próprio, e o relógio da cota precisa ser controlável.
+  vm.runInNewContext(script, { window: win, document: win.document, URL, URLSearchParams, WeakMap, Date });
 }
 
 function message(win, origin, source, data) {
@@ -215,6 +216,41 @@ describe('REQ-354 (BL-067) — reentrada após a sessão do Central expirar', ()
     // ids 1 (outro módulo) e 'x' (id inválido) e a origem estranha não recebem resposta alguma.
     expect(acks()).toEqual([[3, false, central], [4, false, central], [5, true, central], [6, true, central], [7, false, central]]);
     expect(JSON.parse(win.sessionStorage.getItem('c2f:distributed:reentry:products'))).toHaveLength(2);
+  });
+});
+
+describe('REQ-354 (BL-067) — documento do iframe sem contexto (signin/ do run) sinaliza o pai', () => {
+  it('c2f:distributed:lost reabre o iframe na última tela; origem/fonte erradas ignoradas; respeita a cota', () => {
+    const { win, panel, other, notify, replaceFrame } = shellPage(`${client}/en/distribuido/products/editar/?id=5`);
+    win.sessionStorage.clear();
+    const lost = { type: 'c2f:distributed:lost' };
+    notify(lost, 'https://evil.example');
+    notify(lost, central, other.contentWindow);
+    expect(replaceFrame).not.toHaveBeenCalled();
+    notify(lost);
+    expect(replaceFrame).toHaveBeenCalledExactlyOnceWith(`${client}/en/_distributed/frame/products/editar/?id=5&_gestor_md=1`);
+    notify(nav('products/', 'pagina=2'));
+    notify(lost);
+    expect(replaceFrame).toHaveBeenLastCalledWith(`${client}/en/_distributed/frame/products/?pagina=2&_gestor_md=1`);
+    expect(JSON.parse(win.sessionStorage.getItem('c2f:distributed:reentry:products'))).toHaveLength(1); // mesmo evento (< 5 s)
+    expect(panel.contentWindow.postMessage.mock.calls.filter(([d]) => d.type === 'c2f:distributed:reentry-ack')).toHaveLength(0);
+  });
+
+  it('reentrada aceita seguida do lost (o módulo navegou para signin/) gasta uma só cota; esgotada, não reabre', () => {
+    const { win, notify, replaceFrame } = shellPage();
+    win.sessionStorage.clear();
+    const now = vi.spyOn(Date, 'now');
+    let t = 1_000_000;
+    now.mockImplementation(() => t);
+    notify({ type: 'c2f:distributed:reentry', id: 1, slug: 'products', path: 'products/', query: '' });
+    notify({ type: 'c2f:distributed:lost' });
+    expect(replaceFrame).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(win.sessionStorage.getItem('c2f:distributed:reentry:products'))).toHaveLength(1);
+    t += 10_000;
+    notify({ type: 'c2f:distributed:lost' });
+    t += 10_000;
+    notify({ type: 'c2f:distributed:lost' });
+    expect(replaceFrame).toHaveBeenCalledTimes(3); // 2 em 2 minutos: a terceira tentativa fica parada (sem laço)
   });
 });
 
