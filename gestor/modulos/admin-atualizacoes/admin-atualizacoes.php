@@ -233,7 +233,8 @@ function admin_atualizacoes_choques_lote_html(): string {
         .' data-msg-confirmar-manter="'.$v('updates-clash-bulk-confirm-keep').'" data-msg-confirmar-sobrescrever="'.$v('updates-clash-bulk-confirm-overwrite').'"'
         .' data-msg-ok="'.$v('updates-clash-bulk-ok').'">'
         .'<label class="block space-y-1"><span class="font-semibold text-slate-700">'.$v('updates-clash-bulk-title').'</span>'
-        .'<select class="block rounded border border-slate-300 bg-white px-2 py-1" data-choques-lote-entrega>'.$opcoes.'</select></label>'
+        // REQ-352: select da UI 3.0 (o JS lê o valor do nativo por `.val()`, que o controle mantém).
+        .'<select class="c2fc-campo-selecao" data-c2f-select="1" data-choques-lote-entrega>'.$opcoes.'</select></label>'
         .'<button type="button" class="rounded border border-slate-300 bg-white px-3 py-1 font-medium text-slate-700 hover:bg-slate-100" data-choques-lote-acao="manter">'.$v('updates-clash-bulk-keep').'</button>'
         .'<button type="button" class="rounded border border-rose-300 bg-white px-3 py-1 font-medium text-rose-700 hover:bg-rose-50" data-choques-lote-acao="sobrescrever">'.$v('updates-clash-bulk-overwrite').'</button>'
         .'<p class="w-full text-xs text-slate-500">'.$v('updates-clash-bulk-help').'</p>'
@@ -281,7 +282,7 @@ function admin_atualizacoes_choque_detalhe(int $id): string {
     $v = function($id){ global $_GESTOR; return htmlspecialchars((string)gestor_variaveis(['modulo'=>$_GESTOR['modulo-id'],'id'=>$id]), ENT_QUOTES, 'UTF-8'); };
     $res = @banco_query("SELECT * FROM atualizacoes_choques WHERE id_atualizacoes_choques=".(int)$id." LIMIT 1");
     $r = $res ? banco_fetch_assoc($res) : null;
-    if(!$r) return '<p class="rounded border border-amber-300 bg-amber-50 p-3 text-amber-900">'.$v('updates-clash-not-found').'</p>';
+    if(!$r) return '<p class="c2fc-alerta c2fc-alerta-aviso" role="alert">'.$v('updates-clash-not-found').'</p>';
     $diff = (string)($r['diff'] ?? '');
     return '<h3 class="text-base font-semibold text-slate-900">'.$v('updates-clash-title').': <code>'.$e($r['caminho']).'</code></h3>'
         .'<dl class="space-y-2 text-sm">'
@@ -305,7 +306,7 @@ function admin_atualizacoes_choque_decisao_html(array $r): string {
     $e = function($t){ return htmlspecialchars((string)$t, ENT_QUOTES, 'UTF-8'); };
     $v = function($id){ global $_GESTOR; return htmlspecialchars((string)gestor_variaveis(['modulo'=>$_GESTOR['modulo-id'],'id'=>$id]), ENT_QUOTES, 'UTF-8'); };
     if(!empty($r['resolucao'])){
-        return '<div class="rounded border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900" data-choque-resolvido>'.$v('updates-clash-res-'.$r['resolucao'])
+        return '<div class="c2fc-alerta c2fc-alerta-sucesso" data-choque-resolvido>'.$v('updates-clash-res-'.$r['resolucao'])
             .(!empty($r['resolvido_em']) ? ' — '.$e($r['resolvido_em']) : '').(!empty($r['resolvido_por']) ? ' ('.$e($r['resolvido_por']).')' : '').'</div>';
     }
     require_once $_GESTOR['bibliotecas-path'].'atualizacoes-choques.php';
@@ -354,7 +355,7 @@ function admin_atualizacoes_detalhe(): void {
             $safe = htmlspecialchars($raw);
             $conteudo = '<h3 class="text-base font-semibold text-slate-900">'.gestor_variaveis(['modulo'=>$_GESTOR['modulo-id'],'id'=>'updates-log-title']).': '.htmlspecialchars($log, ENT_QUOTES, 'UTF-8').'</h3>'
                 .'<pre class="max-h-[60vh] overflow-auto whitespace-pre-wrap rounded border border-slate-200 bg-slate-950 p-3 font-mono text-xs text-slate-100">'.$safe.'</pre>';
-        } else $conteudo = '<p class="rounded border border-amber-300 bg-amber-50 p-3 text-amber-900">'.gestor_variaveis(['modulo'=>$_GESTOR['modulo-id'],'id'=>'updates-invalid-log']).'</p>';
+        } else $conteudo = '<p class="c2fc-alerta c2fc-alerta-aviso" role="alert">'.gestor_variaveis(['modulo'=>$_GESTOR['modulo-id'],'id'=>'updates-invalid-log']).'</p>';
     } elseif($plano){
         // Os planos moram na pasta de logs; a variável `$dir` usada antes não existia neste escopo.
         $path = realpath($dirLogs.$plano);
@@ -363,7 +364,7 @@ function admin_atualizacoes_detalhe(): void {
             $safe = htmlspecialchars($json);
             $conteudo = '<h3 class="text-base font-semibold text-slate-900">'.gestor_variaveis(['modulo'=>$_GESTOR['modulo-id'],'id'=>'updates-plan-json']).': '.htmlspecialchars($plano, ENT_QUOTES, 'UTF-8').'</h3>'
                 .'<pre class="max-h-[60vh] overflow-auto whitespace-pre-wrap rounded border border-slate-200 bg-slate-950 p-3 font-mono text-xs text-slate-100">'.$safe.'</pre>';
-        } else $conteudo = '<p class="rounded border border-amber-300 bg-amber-50 p-3 text-amber-900">'.gestor_variaveis(['modulo'=>$_GESTOR['modulo-id'],'id'=>'updates-invalid-plan']).'</p>';
+        } else $conteudo = '<p class="c2fc-alerta c2fc-alerta-aviso" role="alert">'.gestor_variaveis(['modulo'=>$_GESTOR['modulo-id'],'id'=>'updates-invalid-plan']).'</p>';
     } else {
         $conteudo = '<p class="rounded border border-slate-200 bg-slate-50 p-3 text-slate-700">'.gestor_variaveis(['modulo'=>$_GESTOR['modulo-id'],'id'=>'updates-select-log-plan']).'</p>';
     }

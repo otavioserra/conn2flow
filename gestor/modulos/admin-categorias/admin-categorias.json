@@ -147,7 +147,7 @@
                     "path": "admin-categorias/adicionar-filho/",
                     "type": "system",
                     "option": "adicionar-filho",
-                    "version": "1.5",
+                    "version": "1.6",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -366,7 +366,7 @@
                     "path": "admin-categorias/adicionar-filho/",
                     "type": "system",
                     "option": "adicionar-filho",
-                    "version": "1.5",
+                    "version": "1.6",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [

@@ -41,9 +41,9 @@
         </div>
     </div>
 
-    <div id="com-tabela-aviso" class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 #tabela_aviso_classe#">@[[msg-table-missing]]@</div>
+    <div id="com-tabela-aviso" class="c2fc-alerta c2fc-alerta-erro mb-4 #tabela_aviso_classe#" role="alert">@[[msg-table-missing]]@</div>
 
-    <div id="com-mensagem" class="mb-4 hidden rounded-lg border px-4 py-3 text-sm" role="status" aria-live="polite"></div>
+    <div id="com-mensagem" class="c2fc-alerta mb-4 hidden" role="status" aria-live="polite"></div>
 
     <section class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -65,9 +65,9 @@
     </section>
 
     <!-- Abas -->
-    <div class="mb-4 flex gap-2 border-b border-slate-200" role="tablist">
-        <button type="button" role="tab" class="-mb-px border-b-2 border-sky-700 px-4 py-2 text-sm font-semibold text-sky-800" data-aba="fila" aria-selected="true">@[[tab-queue]]@</button>
-        <button type="button" role="tab" class="-mb-px border-b-2 border-transparent px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900" data-aba="config" aria-selected="false">@[[tab-settings]]@</button>
+    <div class="mb-4 flex gap-2 border-b border-slate-200" role="tablist" data-c2f-abas>
+        <button type="button" role="tab" class="-mb-px border-b-2 border-sky-700 px-4 py-2 text-sm font-semibold text-sky-800" data-aba="fila" data-tab="fila" aria-selected="true">@[[tab-queue]]@</button>
+        <button type="button" role="tab" class="-mb-px border-b-2 border-transparent px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900" data-aba="config" data-tab="config" aria-selected="false">@[[tab-settings]]@</button>
     </div>
 
     <!-- Aba 1: Fila & Histórico -->
@@ -79,7 +79,7 @@
             </div>
             <div>
                 <label for="com-filtro-status" class="sr-only">@[[filter-status-label]]@</label>
-                <select id="com-filtro-status" class="c2fc-campo-selecao">
+                <select id="com-filtro-status" class="c2fc-campo-selecao" data-c2f-select="1">
                     <option value="">@[[filter-status-all]]@</option>
                     <option value="pendente">@[[status-pendente]]@</option>
                     <option value="enviando">@[[status-enviando]]@</option>
@@ -90,7 +90,7 @@
             </div>
             <div>
                 <label for="com-filtro-canal" class="sr-only">@[[filter-channel-label]]@</label>
-                <select id="com-filtro-canal" class="c2fc-campo-selecao">
+                <select id="com-filtro-canal" class="c2fc-campo-selecao" data-c2f-select="1">
                     <option value="">@[[filter-channel-all]]@</option>
                 </select>
             </div>
@@ -139,7 +139,7 @@
 
                 <div class="space-y-1.5">
                     <label for="com-cfg-modo" class="text-sm font-medium text-slate-700">@[[settings-mode-label]]@</label>
-                    <select id="com-cfg-modo" class="c2fc-campo-selecao">
+                    <select id="com-cfg-modo" class="c2fc-campo-selecao" data-c2f-select="1">
                         <option value="hibrido">@[[settings-mode-hibrido]]@</option>
                         <option value="sempre_fila">@[[settings-mode-sempre-fila]]@</option>
                     </select>
@@ -192,8 +192,8 @@
     </div>
 
     <!-- Modal: visualizar mensagem -->
-    <div id="com-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4" role="dialog" aria-modal="true" aria-labelledby="com-modal-titulo">
-        <div class="flex max-h-full w-full max-w-4xl flex-col overflow-hidden rounded-xl bg-white shadow-xl">
+    <dialog id="com-modal" class="m-auto w-[calc(100%-2rem)] max-w-4xl overflow-hidden rounded-xl border border-slate-200 bg-white p-0 shadow-xl backdrop:bg-slate-900/50" aria-labelledby="com-modal-titulo">
+        <div class="flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden">
             <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
                 <h2 id="com-modal-titulo" class="truncate text-base font-semibold text-slate-900">@[[modal-title]]@</h2>
                 <button type="button" id="com-modal-fechar" class="c2fc-botao c2fc-botao-icone c2fc-botao-pequeno" aria-label="@[[button-close]]@" data-c2f-dica="@[[button-close]]@" data-c2f-dica-pos="bottom right">
@@ -220,5 +220,5 @@
                 <button type="button" id="com-det-reenviar" class="c2fc-botao c2fc-botao-primario hidden">@[[action-resend]]@</button>
             </div>
         </div>
-    </div>
+    </dialog>
 </div>

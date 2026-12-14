@@ -1545,7 +1545,7 @@ function admin_plugins_teste(){
 						$resultado = admin_plugins_descobrir_ultima_tag_plugin($repo_url);
 
 						$resultado_descoberta = '
-						<div class="rounded border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+						<div class="c2fc-alerta c2fc-alerta-sucesso">
 							<p class="font-semibold">Descoberta realizada com sucesso!</p>
 							<ul class="mt-2 space-y-1">
 								<li><strong>Tag:</strong> ' . htmlspecialchars((string)$resultado['tag'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</li>
@@ -1555,14 +1555,14 @@ function admin_plugins_teste(){
 						</div>';
 					} catch (Exception $e) {
 						$resultado_descoberta = '
-						<div class="rounded border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
+						<div class="c2fc-alerta c2fc-alerta-erro" role="alert">
 							<p class="font-semibold">Erro na descoberta</p>
 							<p>' . htmlspecialchars($e->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>
 						</div>';
 					}
 				} else {
 					$resultado_descoberta = '
-					<div class="rounded border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+					<div class="c2fc-alerta c2fc-alerta-aviso" role="alert">
 						<p class="font-semibold">URL do repositório é obrigatória</p>
 					</div>';
 				}
@@ -1584,7 +1584,7 @@ function admin_plugins_teste(){
 						$file_size_mb = round($file_size / 1024 / 1024, 2);
 
 						$resultado_download = '
-						<div class="rounded border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+						<div class="c2fc-alerta c2fc-alerta-sucesso">
 							<p class="font-semibold">Download realizado com sucesso!</p>
 							<ul class="mt-2 space-y-1">
 								<li><strong>URL:</strong> ' . htmlspecialchars((string)$zip_url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</li>
@@ -1599,14 +1599,14 @@ function admin_plugins_teste(){
 
 					} catch (Exception $e) {
 						$resultado_download = '
-						<div class="rounded border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
+						<div class="c2fc-alerta c2fc-alerta-erro" role="alert">
 							<p class="font-semibold">Erro no download</p>
 							<p>' . htmlspecialchars($e->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>
 						</div>';
 					}
 				} else {
 					$resultado_download = '
-					<div class="rounded border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+					<div class="c2fc-alerta c2fc-alerta-aviso" role="alert">
 						<p class="font-semibold">URL do ZIP é obrigatória</p>
 					</div>';
 				}
@@ -1625,13 +1625,13 @@ function admin_plugins_teste(){
 
 						if($resultado === false){
 							$resultado_processamento = '
-							<div class="rounded border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
+							<div class="c2fc-alerta c2fc-alerta-erro" role="alert">
 								<p class="font-semibold">Erro no processamento</p>
 								<p>Verifique os logs para mais detalhes.</p>
 							</div>';
 						} else {
 							$resultado_processamento = '
-							<div class="rounded border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+							<div class="c2fc-alerta c2fc-alerta-sucesso">
 								<p class="font-semibold">Processamento realizado com sucesso!</p>
 								<ul class="mt-2 space-y-1">
 									<li><strong>Tipo de origem:</strong> ' . htmlspecialchars((string)$resultado['origem_tipo'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</li>
@@ -1643,14 +1643,14 @@ function admin_plugins_teste(){
 						}
 					} catch (Exception $e) {
 						$resultado_processamento = '
-						<div class="rounded border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
+						<div class="c2fc-alerta c2fc-alerta-erro" role="alert">
 							<p class="font-semibold">Erro no processamento</p>
 							<p>' . htmlspecialchars($e->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>
 						</div>';
 					}
 				} else {
 					$resultado_processamento = '
-					<div class="rounded border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+					<div class="c2fc-alerta c2fc-alerta-aviso" role="alert">
 						<p class="font-semibold">URL de origem é obrigatória</p>
 					</div>';
 				}

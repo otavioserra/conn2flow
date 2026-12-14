@@ -138,18 +138,26 @@
         return saida;
     }
 
+    // REQ-352: alerta em linha da UI 3.0 (`.c2fc-alerta`), no lugar das cores montadas à mão.
     function mostrarMensagem(conteudo, erro) {
         if (!el.mensagem) return;
         el.mensagem.textContent = conteudo;
-        el.mensagem.className = erro
-            ? 'mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800'
-            : 'mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800';
+        el.mensagem.className = 'c2fc-alerta mb-4 ' + (erro ? 'c2fc-alerta-erro' : 'c2fc-alerta-sucesso');
     }
 
     function limparMensagem() {
         if (!el.mensagem) return;
         el.mensagem.textContent = '';
-        el.mensagem.className = 'mb-4 hidden rounded-lg border px-4 py-3 text-sm';
+        el.mensagem.className = 'c2fc-alerta mb-4 hidden';
+    }
+
+    /**
+     * REQ-352: confirmação pelo diálogo da UI 3.0 (assíncrono). O painel administrativo sempre carrega os
+     * controles; se faltarem, a ação NÃO segue (nada é cancelado ou reenviado sem confirmação).
+     */
+    function confirmarAcao(mensagem, perigo) {
+        if (!window.c2fControles || !window.c2fControles.dialogo) return Promise.resolve(false);
+        return window.c2fControles.dialogo.confirmar(mensagem, { perigo: !!perigo });
     }
 
     // ===== Transporte (contrato AJAX do Gestor: `ajax=sim`; o global.js injeta o X-CSRF-Token)
@@ -280,24 +288,28 @@
     // ===== Ações
 
     function cancelar(id) {
-        if (!window.confirm(rotulos.msgConfirmCancel)) return;
-        chamar('cancelar', { id: id }).then(function (json) {
-            mostrarMensagem(json.message, false);
-            fecharModal();
-            return carregar();
-        }).catch(function (erro) {
-            mostrarMensagem(erro.message, true);
+        return confirmarAcao(rotulos.msgConfirmCancel, true).then(function (confirmado) {
+            if (!confirmado) return;
+            return chamar('cancelar', { id: id }).then(function (json) {
+                mostrarMensagem(json.message, false);
+                fecharModal();
+                return carregar();
+            }).catch(function (erro) {
+                mostrarMensagem(erro.message, true);
+            });
         });
     }
 
     function reenviar(id) {
-        if (!window.confirm(rotulos.msgConfirmResend)) return;
-        chamar('reenviar', { id: id }).then(function (json) {
-            mostrarMensagem(json.message, false);
-            fecharModal();
-            return carregar();
-        }).catch(function (erro) {
-            mostrarMensagem(erro.message, true);
+        return confirmarAcao(rotulos.msgConfirmResend, false).then(function (confirmado) {
+            if (!confirmado) return;
+            return chamar('reenviar', { id: id }).then(function (json) {
+                mostrarMensagem(json.message, false);
+                fecharModal();
+                return carregar();
+            }).catch(function (erro) {
+                mostrarMensagem(erro.message, true);
+            });
         });
     }
 
@@ -320,18 +332,29 @@
             el.detCancelar.classList.toggle('hidden', d.status !== 'pendente');
             el.detReenviar.classList.toggle('hidden', d.status !== 'falhou' && d.status !== 'enviado');
 
-            el.modal.classList.remove('hidden');
-            el.modal.classList.add('flex');
+            // REQ-352: modal nativo (<dialog>): foco preso, Esc e clique fora fecham (controles.js).
+            if (typeof el.modal.showModal === 'function') {
+                if (!el.modal.open) el.modal.showModal();
+            } else {
+                el.modal.setAttribute('open', '');
+            }
         }).catch(function (erro) {
             mostrarMensagem(erro.message, true);
         });
     }
 
-    function fecharModal() {
-        el.modal.classList.add('hidden');
-        el.modal.classList.remove('flex');
+    function limparDetalhe() {
         el.detPreview.srcdoc = '';
         estado.aberto = null;
+    }
+
+    function fecharModal() {
+        if (typeof el.modal.close === 'function') {
+            if (el.modal.open) el.modal.close();
+        } else {
+            el.modal.removeAttribute('open');
+        }
+        limparDetalhe();
     }
 
     // ===== Configurações
@@ -437,12 +460,8 @@
     });
 
     el.modalFechar.addEventListener('click', fecharModal);
-    el.modal.addEventListener('click', function (evento) {
-        if (evento.target === el.modal) fecharModal();
-    });
-    document.addEventListener('keydown', function (evento) {
-        if (evento.key === 'Escape' && !el.modal.classList.contains('hidden')) fecharModal();
-    });
+    // Esc e o clique fora fecham o <dialog> sem passar por fecharModal: limpar o detalhe no `close`.
+    el.modal.addEventListener('close', limparDetalhe);
     el.detCancelar.addEventListener('click', function () { if (estado.aberto) cancelar(estado.aberto.id); });
     el.detReenviar.addEventListener('click', function () { if (estado.aberto) reenviar(estado.aberto.id); });
 

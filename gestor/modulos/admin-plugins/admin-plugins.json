@@ -1,5 +1,5 @@
 {
-    "versao": "1.1.0",
+    "versao": "1.1.1",
     "bibliotecas": [
         "interface",
         "html"
@@ -74,7 +74,7 @@
                     "path": "admin-plugins/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.9",
+                    "version": "1.10",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -114,7 +114,7 @@
                     "path": "admin-plugins/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.9",
+                    "version": "1.10",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -189,7 +189,7 @@
                     "path": "admin-plugins/teste/",
                     "type": "system",
                     "option": "teste",
-                    "version": "1.8",
+                    "version": "1.9",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -519,7 +519,7 @@
                     "path": "admin-plugins/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.10",
+                    "version": "1.11",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -559,7 +559,7 @@
                     "path": "admin-plugins/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.10",
+                    "version": "1.11",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -634,7 +634,7 @@
                     "path": "admin-plugins/teste/",
                     "type": "system",
                     "option": "teste",
-                    "version": "1.8",
+                    "version": "1.9",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [

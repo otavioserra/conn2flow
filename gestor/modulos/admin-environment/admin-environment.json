@@ -17,7 +17,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.53",
+                    "version": "1.54",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -741,7 +741,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.55",
+                    "version": "1.56",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [

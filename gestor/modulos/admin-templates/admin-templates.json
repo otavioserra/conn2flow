@@ -228,7 +228,7 @@
                     "path": "admin-templates/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.12",
+                    "version": "1.13",
                     "checksum": {
                         "html": "13ed8bcbc45ac21e9a7c634f84806277",
                         "css": "0c16f753baf4b943069b235d62bbcf49",
@@ -691,7 +691,7 @@
                     "path": "admin-templates/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.7",
+                    "version": "1.8",
                     "checksum": {
                         "html": "3860ca964c6d5d413079a68d86b134f7",
                         "css": "0c16f753baf4b943069b235d62bbcf49",
