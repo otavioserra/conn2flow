@@ -1,7 +1,7 @@
 ---
 id: "BATCH-370"
 req: "REQ-360"
-status: "implemented-pending-review"
+status: "homologated"
 date: "2026-12-15"
 branch: "feat/req-360-ui3-motion-layer"
 topology: "orquestrador-multi-subagente"
@@ -182,3 +182,9 @@ Sem push, tag ou merge na `main`. A branch `integ/req-358-360-lab` deve ser desc
 4. Remover `gestor/temp/req332-asset-version.php` (só com confirmação).
 5. Ordem de integração na `main`: REQ-358 e REQ-360 (só derivados conflitam). Depois, descartar `integ/req-358-360-lab`.
 6. BATCH-INDEX: incluir o BATCH-370 junto com a poda do índice (já com 10 correntes).
+
+## Homologação Humana (2026-12-15)
+
+- **Parecer do Engenheiro Chefe Humano:** **HOMOLOGADO** em 2026-12-15 após validação visual nos Labs (push autorizado em `feat/req-360-ui3-motion-layer`).
+- **A1 (CORS de fonte externa no `/dashboard/`):** classificado pelo Macro-Arquiteto como externo ao lote (`conn2flow-site` / `investor-mdd`), não bloqueante para o CA-8.
+- **Achado visual registrado para próxima onda ([BL-089](../backlog/BL-089-ui3-overlay-duplo-excluir-iframe-distribuido-e-followups-req360.md)):** overlay duplo (faixa mais escura no topo) ao clicar em **Excluir** dentro do módulo **Produtos** no iframe distribuído (`Ctrl+K` OK), agrupado com os follow-ups menores `A2`, `A3` e `M5` para correção conjunta na promoção de `BL-087` / `BL-088`.
