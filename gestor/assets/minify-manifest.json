@@ -65,9 +65,9 @@
         "minificado": 22230
     },
     "gestor/assets/interface-v2/interface-v2.js": {
-        "sha1": "0456a69f98872f9a0ab47f238de57570518806f7",
-        "origem": 41194,
-        "minificado": 13929
+        "sha1": "f8a9f59b5b068adfac5cd77e41e878c31ede1b49",
+        "origem": 42139,
+        "minificado": 13893
     },
     "gestor/assets/interface/campo-moeda.js": {
         "sha1": "815f2e7c873083a6e3239326b167395509cc456c",
@@ -75,9 +75,9 @@
         "minificado": 2594
     },
     "gestor/assets/interface/controles.js": {
-        "sha1": "30419caa8cead77ac9521e14766ad2aa8fc917cc",
-        "origem": 135990,
-        "minificado": 68192
+        "sha1": "5352d2e50a95e00b1c7b2feae27c4884f44ae041",
+        "origem": 147725,
+        "minificado": 72462
     },
     "gestor/assets/interface/editor-texto.js": {
         "sha1": "3a4a2787e357221082a3ec7566bc939804c7a12c",
@@ -95,9 +95,9 @@
         "minificado": 1296
     },
     "gestor/assets/interface/html-editor-interface.js": {
-        "sha1": "1a8a7b9b57ebbdf34acfe47eaec366b9ebc9a258",
-        "origem": 169467,
-        "minificado": 64527
+        "sha1": "3d1612f1e05b4629003b6c05de6424cf7a924363",
+        "origem": 169614,
+        "minificado": 64503
     },
     "gestor/assets/interface/html-editor-modules.js": {
         "sha1": "7c5934089d8e0b3279282539f010b461ec4dcea6",
@@ -105,14 +105,14 @@
         "minificado": 17288
     },
     "gestor/assets/interface/html-editor-visual-controls.js": {
-        "sha1": "4ae460770757875036be0aaa222959dfea88b814",
-        "origem": 25874,
-        "minificado": 12199
+        "sha1": "e977a68fc376cebda562a9454719a9a98b0941fa",
+        "origem": 26760,
+        "minificado": 12287
     },
     "gestor/assets/interface/html-editor.js": {
-        "sha1": "c66dc0689f642894ca530d6d95409e12d8690869",
-        "origem": 361449,
-        "minificado": 190934
+        "sha1": "c1438eec3801de8019bc295d0ca8427da50db583",
+        "origem": 371666,
+        "minificado": 193282
     },
     "gestor/assets/interface/ia.js": {
         "sha1": "1d842ac569c32dcd8d7e090849c68b1519bc1d47",
@@ -130,9 +130,9 @@
         "minificado": 6888
     },
     "gestor/assets/interface/interface.js": {
-        "sha1": "7795ebba1af0f9a5a55d42e53f9c40e52aaf438c",
-        "origem": 36562,
-        "minificado": 18341
+        "sha1": "c41e718840080499d37cf5285470025de13f24dd",
+        "origem": 36436,
+        "minificado": 18215
     },
     "gestor/assets/interface/pdf-viewer.js": {
         "sha1": "6aa8f3569e666c772d4248233d566aa7a02bf394",
@@ -305,9 +305,9 @@
         "minificado": 1451
     },
     "gestor/modulos/galleries/galleries.js": {
-        "sha1": "823cb33586e5e114937d3d5638a7299d5daba5d9",
-        "origem": 61940,
-        "minificado": 31067
+        "sha1": "c7821490aea5f9f8c33d3f7b6d634f2db7f38ece",
+        "origem": 62091,
+        "minificado": 31093
     },
     "gestor/modulos/galleries/galleries.widget.js": {
         "sha1": "ccd82ea2c77c636501c056cd87fb9692853e3df1",
