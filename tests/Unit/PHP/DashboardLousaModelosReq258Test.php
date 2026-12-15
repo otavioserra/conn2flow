@@ -42,7 +42,7 @@ PHP;
 
     private function rodar(string $codigo, array $modelos, bool $administra = true, array $pedido = []): array
     {
-        $fonte = (string) file_get_contents(self::MODULO . 'dashboard.php');
+        $fonte = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(self::MODULO . 'dashboard.php'));
         $inicio = strpos($fonte, '// ===== Lousas nomeadas: registro do sistema, duplicar e versões (REQ-251)');
         $fim = strpos($fonte, "/**\n * req-226 (CA-2, CA-4): Endpoint AJAX para salvar preferências");
         self::assertNotFalse($inicio);
@@ -144,7 +144,7 @@ PHP;
     public function testModelosDoModuloSaoArranjosValidosNosDoisIdiomas(): void
     {
         $modulo = json_decode((string) file_get_contents(self::MODULO . 'dashboard.json'), true, 512, JSON_THROW_ON_ERROR);
-        $php = (string) file_get_contents(self::MODULO . 'dashboard.php');
+        $php = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(self::MODULO . 'dashboard.php'));
         foreach (["case 'lousa-modelos':", "case 'lousa-de-modelo':"] as $rota) {
             self::assertStringContainsString($rota, $php);
         }

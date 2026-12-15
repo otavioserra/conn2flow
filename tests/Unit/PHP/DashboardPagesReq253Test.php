@@ -32,7 +32,7 @@ PHP;
 
     private function rodar(string $codigo, array $entrada = [], array $banco = [])
     {
-        $fonte = (string) file_get_contents(self::MODULO . 'dashboard-pages.php');
+        $fonte = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(self::MODULO . 'dashboard-pages.php'));
         $inicio = strpos($fonte, '// ===== Controles de exibição');
         $fim = strpos($fonte, '// ===== Formulário');
         self::assertNotFalse($inicio);
@@ -203,7 +203,7 @@ PHP;
     {
         $modulo = json_decode((string) file_get_contents(self::MODULO . 'dashboard-pages.json'), true, 512, JSON_THROW_ON_ERROR);
         self::assertSame('paginas', $modulo['tabela']['nome']);
-        $php = (string) file_get_contents(self::MODULO . 'dashboard-pages.php');
+        $php = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(self::MODULO . 'dashboard-pages.php'));
         preg_match_all("/dashboard_pages_texto\('([a-z-]+)'\)|'(alert-[a-z-]+)'|'(form-[a-z-]+-label)'/", $php, $usadas);
         $usadas = array_unique(array_filter(array_merge($usadas[1], $usadas[2], $usadas[3])));
         self::assertGreaterThanOrEqual(12, count($usadas));

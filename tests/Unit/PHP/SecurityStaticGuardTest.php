@@ -311,7 +311,8 @@ final class SecurityStaticGuardTest extends TestCase
                 'gestor/bibliotecas/atualizacoes-execucao.php' => 1,
                 'gestor/bibliotecas/demo-pacote.php' => 1,
                 'gestor/bibliotecas/instalacao-manifesto.php' => 1,
-                'gestor/controladores/agents/arquitetura/tailwind-recursos.php' => 1,
+                // REQ-359: além do exec do CLI, worker Node, pool paralelo e taskkill /T; todos em array com bypass_shell, sem shell.
+                'gestor/controladores/agents/arquitetura/tailwind-recursos.php' => 4,
                 // passthru do bootstrap + proc_open (array, sem shell) da etapa de banco em subprocesso (REQ-355 / BL-066).
                 'gestor/controladores/atualizacoes/atualizacoes-sistema.php' => 2,
                 'gestor/modulos/admin-cron/includes/admin-cron-dispatch.php' => 2,
