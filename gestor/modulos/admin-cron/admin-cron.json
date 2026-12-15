@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.1",
+    "versao": "1.0.2",
     "bibliotecas": [
         "interface",
         "html",
@@ -25,7 +25,7 @@
                     "type": "system",
                     "option": "painel",
                     "root": true,
-                    "version": "1.10",
+                    "version": "1.11",
                     "checksum": {
                         "html": "b7c9231606e68e83359a0248d9faca9c",
                         "css": "",
@@ -531,7 +531,7 @@
                     "type": "system",
                     "option": "painel",
                     "root": true,
-                    "version": "1.10",
+                    "version": "1.11",
                     "checksum": {
                         "html": "b7c9231606e68e83359a0248d9faca9c",
                         "css": "",

@@ -89,6 +89,374 @@
 
     function idNovo(prefixo) { return prefixo + Math.random().toString(36).slice(2); }
 
+    // =========================================================================== movimento (REQ-360)
+
+    /**
+     * REQ-360 — camada de movimento leve, sem dependência: `c2fControles.movimento`.
+     * O visual (durações, curvas, classes de estado) é do controles.css; aqui só ficam estado e medição.
+     * Tudo respeita `prefers-reduced-motion: reduce` (vira instantâneo) e funciona sem matchMedia/rAF.
+     */
+    function reduzido() {
+        try {
+            return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        } catch (e) { return false; }
+    }
+
+    // rAF com reserva por temporizador (ambiente sem rAF); devolve uma função que cancela.
+    function quadro(fn) {
+        if (typeof global.requestAnimationFrame === 'function') {
+            var id = global.requestAnimationFrame(fn);
+            return function () { if (typeof global.cancelAnimationFrame === 'function') global.cancelAnimationFrame(id); };
+        }
+        var t = setTimeout(fn, 16);
+        return function () { clearTimeout(t); };
+    }
+
+    // Maior duração (ms) de animação/transição ativa no nó, lida UMA vez depois de pôr a classe de saída.
+    function duracaoMovimento(no) {
+        var cs;
+        try { cs = global.getComputedStyle ? global.getComputedStyle(no) : null; } catch (e) { cs = null; }
+        if (!cs) return 0;
+        function lista(v) { return String(v || '').split(',').map(function (p) { p = p.trim(); var n = parseFloat(p); return isNaN(n) ? 0 : (/ms$/.test(p) ? n : n * 1000); }); }
+        function maior(duracoes, atrasos) { var m = 0; duracoes.forEach(function (d, i) { m = Math.max(m, d + (atrasos[i % (atrasos.length || 1)] || 0)); }); return m; }
+        var nomes = String(cs.animationName || '').trim();
+        var anim = nomes && nomes !== 'none' ? maior(lista(cs.animationDuration), lista(cs.animationDelay)) : 0;
+        var trans = maior(lista(cs.transitionDuration), lista(cs.transitionDelay));
+        return Math.max(anim, trans);
+    }
+
+    // REQ-360: põe a classe de saída e remove o nó no fim da animação/transição, com reserva por tempo
+    // (~300 ms). Sob reduced motion ou sem movimento declarado no CSS (CSS antigo, jsdom), remove na hora.
+    function sairDepois(no, classe, aoRemover) {
+        var feito = false;
+        function remover() {
+            if (feito) return;
+            feito = true;
+            no.removeEventListener('animationend', fim);
+            no.removeEventListener('transitionend', fim);
+            clearTimeout(relogio);
+            if (no.parentNode) no.parentNode.removeChild(no);
+            if (aoRemover) aoRemover();
+        }
+        function fim(ev) { if (ev.target === no) remover(); }
+        var relogio = null;
+        no.classList.add(classe);
+        var duracao = reduzido() ? 0 : duracaoMovimento(no);
+        if (!(duracao > 0)) { remover(); return; }
+        no.addEventListener('animationend', fim);
+        no.addEventListener('transitionend', fim);
+        relogio = setTimeout(remover, Math.min(1000, Math.max(300, duracao + 50)));
+    }
+
+    /**
+     * REQ-360 (FLIP, REQ-308 multi-linha): indicador `.c2fc-indicador-deslizante` dentro do container
+     * (`.c2fc-com-indicador`, position:relative no CSS). Escreve --c2fc-ind-x/y/w/h (px) do item ativo.
+     * Mesma linha: só troca as variáveis (o CSS anima). Linha diferente (flex-wrap): `.c2fc-indicador-trocando`
+     * + `.c2fc-indicador-instantaneo` e fade no quadro seguinte, sem atravessar na diagonal. Primeira colocação,
+     * resize e reduced motion: instantâneo. Item ausente/oculto (offsetWidth 0, lista display:none no
+     * seletor compacto <640 px, aba em modal fechado): indicador escondido, sem erro.
+     * Devolve o handle `{ atualizar(ativo?), destruir() }` (um por container; chamadas seguintes o reaproveitam).
+     */
+    var indicadores = typeof WeakMap === 'function' ? new WeakMap() : null;
+
+    function Indicador(container) {
+        var self = this;
+        this.container = container;
+        this.ativo = null;
+        this.colocado = false;
+        this.ultimoTop = null;
+        this.seq = 0;
+        this.cancelarLimpeza = null;
+        this.cancelarResize = null;
+        container.classList.add('c2fc-com-indicador');
+        this.span = Array.prototype.filter.call(container.children, function (c) { return c.classList.contains('c2fc-indicador-deslizante'); })[0]
+            || container.appendChild(el('span', { 'class': 'c2fc-indicador-deslizante', 'aria-hidden': 'true' }));
+        // Leitura agrupada num quadro: vários resizes seguidos = uma medição só.
+        this.aoRedimensionar = function () {
+            if (self.cancelarResize) return;
+            self.cancelarResize = quadro(function () { self.cancelarResize = null; self.mover(self.ativo, true); });
+        };
+        // Observa o container E o item ativo (o alvo troca a cada atualização): a largura da aba muda sem
+        // mexer no container (contador no rótulo, fonte web que chega depois). A notificação inicial de cada
+        // `observe()` só registra o tamanho de partida; reposiciona apenas quando o tamanho muda de fato, para
+        // a troca de alvo não cortar o deslize em curso.
+        this.tamanhos = typeof WeakMap === 'function' ? new WeakMap() : null;
+        this.observado = null;
+        if (typeof global.ResizeObserver === 'function') {
+            this.observador = new global.ResizeObserver(function (entradas) {
+                var mudou = false;
+                Array.prototype.forEach.call(entradas || [], function (e) {
+                    var r = e.contentRect || {};
+                    var chave = r.width + 'x' + r.height;
+                    var antes = self.tamanho(e.target);
+                    self.tamanho(e.target, chave);
+                    if (antes !== undefined && antes !== chave) mudou = true;
+                });
+                if (mudou) self.aoRedimensionar();
+            });
+            this.observador.observe(container);
+        } else {
+            global.addEventListener('resize', this.aoRedimensionar);
+        }
+        // Fonte web carregada depois da 1ª medição desloca as abas: reposiciona uma vez, instantâneo.
+        var fontes = global.document && global.document.fonts;
+        if (fontes && fontes.ready && typeof fontes.ready.then === 'function') {
+            fontes.ready.then(function () { if (self.span) self.aoRedimensionar(); }, function () {});
+        }
+    }
+    Indicador.prototype.tamanho = function (alvo, valor) {
+        if (arguments.length < 2) return this.tamanhos ? this.tamanhos.get(alvo) : alvo.c2fcIndTamanho;
+        if (valor === undefined) { if (this.tamanhos) this.tamanhos.delete(alvo); else delete alvo.c2fcIndTamanho; return undefined; }
+        if (this.tamanhos) this.tamanhos.set(alvo, valor); else alvo.c2fcIndTamanho = valor;
+        return valor;
+    };
+    // Troca o item ativo observado (um por vez, além do container).
+    Indicador.prototype.observarAtivo = function (a) {
+        if (!this.observador || a === this.observado) return;
+        if (this.observado && this.observado !== this.container) {
+            if (typeof this.observador.unobserve === 'function') this.observador.unobserve(this.observado);
+            this.tamanho(this.observado, undefined);
+        }
+        this.observado = a || null;
+        if (a && a !== this.container) this.observador.observe(a);
+    };
+    Indicador.prototype.esconder = function () {
+        this.span.style.opacity = '0';
+        this.colocado = false;
+        this.ultimoTop = null;
+    };
+    Indicador.prototype.mover = function (ativo, instantaneo) {
+        if (ativo !== undefined) this.ativo = ativo || null;
+        var a = this.ativo;
+        if (!this.span) return this;
+        // Ativo oculto continua observado: quando aparecer (largura > 0), o resize o reposiciona.
+        this.observarAtivo(a && this.container.contains(a) ? a : null);
+        if (!a || !this.container.contains(a) || !(a.offsetWidth > 0)) { this.esconder(); return this; }
+        var x = a.offsetLeft, y = a.offsetTop, w = a.offsetWidth, h = a.offsetHeight;
+        var calmo = reduzido();
+        var trocaLinha = this.colocado && this.ultimoTop !== y;
+        var instante = instantaneo || calmo || !this.colocado || trocaLinha;
+        var s = this.span;
+        if (instante) s.classList.add('c2fc-indicador-instantaneo');
+        if (trocaLinha && !calmo) s.classList.add('c2fc-indicador-trocando');
+        s.style.setProperty('--c2fc-ind-x', x + 'px');
+        s.style.setProperty('--c2fc-ind-y', y + 'px');
+        s.style.setProperty('--c2fc-ind-w', w + 'px');
+        s.style.setProperty('--c2fc-ind-h', h + 'px');
+        s.style.removeProperty('opacity');
+        this.colocado = true;
+        this.ultimoTop = y;
+        // Dois quadros: o primeiro garante que o estado instantâneo foi pintado; no segundo as classes saem
+        // (fade-in da troca de linha) e os próximos movimentos voltam a animar.
+        var seq = ++this.seq;
+        var self = this;
+        if (this.cancelarLimpeza) this.cancelarLimpeza();
+        this.cancelarLimpeza = quadro(function () {
+            self.cancelarLimpeza = quadro(function () {
+                self.cancelarLimpeza = null;
+                if (seq !== self.seq || !self.span) return;
+                self.span.classList.remove('c2fc-indicador-instantaneo', 'c2fc-indicador-trocando');
+            });
+        });
+        return this;
+    };
+    Indicador.prototype.atualizar = function (ativo) { return this.mover(ativo, false); };
+    Indicador.prototype.destruir = function () {
+        if (this.observador) this.observador.disconnect();
+        else global.removeEventListener('resize', this.aoRedimensionar);
+        if (this.cancelarLimpeza) this.cancelarLimpeza();
+        if (this.cancelarResize) this.cancelarResize();
+        if (this.span && this.span.parentNode) this.span.parentNode.removeChild(this.span);
+        this.container.classList.remove('c2fc-com-indicador');
+        if (indicadores) indicadores.delete(this.container);
+        this.span = null;
+    };
+
+    function deslizarIndicador(container, elementoAtivo, opcoes) {
+        if (!container || !container.classList) return null;
+        opcoes = opcoes || {};
+        var h = indicadores ? indicadores.get(container) : container.c2fcIndicador;
+        if (!h || !h.span) {
+            h = new Indicador(container);
+            if (indicadores) indicadores.set(container, h); else container.c2fcIndicador = h;
+        }
+        h.mover(elementoAtivo === undefined ? h.ativo : elementoAtivo, !!opcoes.instantaneo);
+        return h;
+    }
+
+    /**
+     * REQ-360 — contador: interpola o número exibido até `valorAlvo` (rAF, easeOutCubic).
+     * Opções: duracao (600 ms), casas (padrão: as do alvo, até 4), locale (lang do documento ou pt-BR),
+     * prefixo, sufixo, formatar(valor) => texto, de (valor inicial na 1ª chamada; padrão 0).
+     * Chamada nova durante a animação cancela a anterior e segue do valor exibido (sem salto).
+     * Reduced motion ou sem rAF: texto final na hora. Devolve Promise: true ao terminar, false se foi
+     * substituída por outra chamada no mesmo elemento.
+     */
+    var estadosNumero = typeof WeakMap === 'function' ? new WeakMap() : null;
+
+    function estadoNumero(elemento) { return estadosNumero ? estadosNumero.get(elemento) : elemento.c2fcNumero; }
+    // Registra o valor exibido sem tocar no texto (hidratação da carga): a próxima animação parte dele.
+    function registrarNumero(elemento, valor) {
+        var estado = { valor: valor, cancelar: null, resolver: null };
+        if (estadosNumero) estadosNumero.set(elemento, estado); else elemento.c2fcNumero = estado;
+        return estado;
+    }
+
+    function formatarNumero(valor, op) {
+        if (typeof op.formatar === 'function') return String(op.formatar(valor));
+        var casas = op.casas;
+        var txt;
+        try {
+            txt = Number(valor).toLocaleString(op.locale, { minimumFractionDigits: casas, maximumFractionDigits: casas });
+        } catch (e) { txt = Number(valor).toFixed(casas); }
+        return (op.prefixo || '') + txt + (op.sufixo || '');
+    }
+
+    function numero(elemento, valorAlvo, opcoes) {
+        if (!elemento) return Promise.resolve(false);
+        var alvo = Number(valorAlvo);
+        if (!isFinite(alvo)) return Promise.resolve(false);
+        var op = {};
+        Object.keys(opcoes || {}).forEach(function (k) { op[k] = opcoes[k]; });
+        if (op.casas === undefined || op.casas === null || isNaN(parseInt(op.casas, 10))) {
+            var dec = String(alvo).split('.')[1];
+            op.casas = dec ? Math.min(dec.length, 4) : 0;
+        } else op.casas = Math.max(0, Math.min(20, parseInt(op.casas, 10)));
+        op.locale = op.locale || (document.documentElement && document.documentElement.lang) || 'pt-BR';
+        var duracao = op.duracao === undefined ? 600 : Math.max(0, Number(op.duracao) || 0);
+
+        var estado = estadoNumero(elemento);
+        var inicio = estado ? estado.valor : (op.de !== undefined && isFinite(Number(op.de)) ? Number(op.de) : 0);
+        if (estado && estado.cancelar) { estado.cancelar(); estado.cancelar = null; }
+        if (estado && estado.resolver) { estado.resolver(false); estado.resolver = null; }
+        if (!estado) estado = registrarNumero(elemento, inicio);
+
+        function escrever(v) { estado.valor = v; elemento.textContent = formatarNumero(v, op); }
+
+        if (reduzido() || typeof global.requestAnimationFrame !== 'function' || duracao === 0 || inicio === alvo) {
+            escrever(alvo);
+            return Promise.resolve(true);
+        }
+        return new Promise(function (resolver) {
+            estado.resolver = resolver;
+            var t0 = null;
+            function passo(ts) {
+                var agora = typeof ts === 'number' ? ts : Date.now();
+                if (t0 === null) t0 = agora;
+                var p = Math.min(1, (agora - t0) / duracao);
+                var e = 1 - Math.pow(1 - p, 3);
+                if (p >= 1) {
+                    escrever(alvo);
+                    estado.cancelar = null;
+                    estado.resolver = null;
+                    resolver(true);
+                    return;
+                }
+                escrever(inicio + (alvo - inicio) * e);
+                estado.cancelar = quadro(passo);
+            }
+            estado.cancelar = quadro(passo);
+        });
+    }
+
+    /**
+     * REQ-360 — entrada escalonada: `.c2fc-entrada-escalonada` + --c2fc-stagger-i/-passo/-teto em cada item
+     * (o CSS faz min(i*passo, teto)). Opções: passoMs (20), tetoMs (220), duracaoMs (280: mínimo/reserva
+     * de limpeza; a duração computada do CSS prevalece se maior). A classe sai no animationend (ou por tempo) para não reanimar em reflow.
+     * Devolve quantos itens receberam a classe (0 sob reduced motion: entrada instantânea).
+     */
+    function escalonar(container, seletor, opcoes) {
+        if (!container) return 0;
+        opcoes = opcoes || {};
+        var itens = seletor ? Array.prototype.slice.call(container.querySelectorAll(seletor)) : Array.prototype.slice.call(container.children);
+        if (!itens.length || reduzido()) return 0;
+        var passo = opcoes.passoMs === undefined ? 20 : Math.max(0, Number(opcoes.passoMs) || 0);
+        var teto = opcoes.tetoMs === undefined ? 220 : Math.max(0, Number(opcoes.tetoMs) || 0);
+        var duracao = opcoes.duracaoMs === undefined ? 280 : Math.max(0, Number(opcoes.duracaoMs) || 0);
+        var limpadores = [];
+        // 1ª passada só escreve (classe + variáveis); a 2ª lê a duração computada de cada item: um recálculo
+        // de estilo só, sem intercalar leitura e escrita.
+        itens.forEach(function (item, i) {
+            if (item.c2fcLimparEscalonada) item.c2fcLimparEscalonada();
+            function limpar() {
+                clearTimeout(item.c2fcRelogioEscalonada);
+                item.c2fcRelogioEscalonada = null;
+                item.removeEventListener('animationend', fim);
+                item.classList.remove('c2fc-entrada-escalonada');
+                ['--c2fc-stagger-i', '--c2fc-stagger-passo', '--c2fc-stagger-teto'].forEach(function (p) { item.style.removeProperty(p); });
+                item.c2fcLimparEscalonada = null;
+            }
+            function fim(ev) { if (ev.target === item) limpar(); }
+            item.style.setProperty('--c2fc-stagger-i', String(i));
+            item.style.setProperty('--c2fc-stagger-passo', passo + 'ms');
+            item.style.setProperty('--c2fc-stagger-teto', teto + 'ms');
+            item.classList.add('c2fc-entrada-escalonada');
+            item.addEventListener('animationend', fim);
+            item.c2fcLimparEscalonada = limpar;
+            limpadores.push(limpar);
+        });
+        // Reserva de limpeza: a duração real do CSS (animation-duration + delay do escalonamento), com
+        // `duracaoMs` + atraso calculado como mínimo e como reserva quando o CSS não declara movimento.
+        itens.forEach(function (item, i) {
+            var minimo = Math.min(i * passo, teto) + duracao;
+            var medido = duracaoMovimento(item);
+            var espera = Math.min(5000, Math.max(minimo, medido > 0 ? medido : 0)) + 100;
+            item.c2fcRelogioEscalonada = setTimeout(limpadores[i], espera);
+        });
+        return itens.length;
+    }
+
+    /**
+     * REQ-360 — retira na hora a entrada escalonada (classe + variáveis) dos itens do container, cancelando
+     * a reserva de limpeza. Uso: lista que vai ser refiltrada logo após abrir (paleta), para não reanimar.
+     * Devolve quantos itens foram limpos.
+     */
+    function limparEscalonada(container) {
+        if (!container || !container.querySelectorAll) return 0;
+        var itens = Array.prototype.slice.call(container.querySelectorAll('.c2fc-entrada-escalonada'));
+        itens.forEach(function (item) {
+            if (typeof item.c2fcLimparEscalonada === 'function') { item.c2fcLimparEscalonada(); return; }
+            item.classList.remove('c2fc-entrada-escalonada');
+            ['--c2fc-stagger-i', '--c2fc-stagger-passo', '--c2fc-stagger-teto'].forEach(function (p) { item.style.removeProperty(p); });
+        });
+        return itens.length;
+    }
+
+    // REQ-360 (Frente 2.4): `[data-c2f-numero]` opt-in. Alvo no atributo; casas/prefixo/sufixo opcionais.
+    // PRIMEIRA hidratação: só registra o estado (valor = alvo), sem reescrever o texto do servidor e sem
+    // animar ("1.234", "R$ 10,50" e "1234" ficam como vieram; sem flash e sem custo de LCP). Exceção: com
+    // `data-c2f-numero-de="<n>"` (partida explícita) a primeira hidratação anima de <n> até o alvo.
+    // Hidratações seguintes: atributo com valor novo + iniciar() de novo anima do valor registrado até o novo.
+    function hidratarNumeros(raiz) {
+        Array.prototype.forEach.call(raiz.querySelectorAll('[data-c2f-numero]'), function (no) {
+            var bruto = no.getAttribute('data-c2f-numero');
+            var alvo = Number(String(bruto || '').trim());
+            if (bruto === null || String(bruto).trim() === '' || !isFinite(alvo) || no.c2fcNumeroHidratado === bruto) return;
+            var primeira = no.c2fcNumeroHidratado === undefined;
+            no.c2fcNumeroHidratado = bruto;
+            var op = {};
+            if (primeira) {
+                var de = no.getAttribute('data-c2f-numero-de');
+                var deN = Number(String(de === null ? '' : de).trim());
+                if (de === null || String(de).trim() === '' || !isFinite(deN)) {
+                    if (!estadoNumero(no)) registrarNumero(no, alvo);
+                    return;
+                }
+                op.de = deN;
+            }
+            var casas = no.getAttribute('data-c2f-numero-casas');
+            if (casas !== null && casas !== '') op.casas = casas;
+            if (no.hasAttribute('data-c2f-numero-prefixo')) op.prefixo = no.getAttribute('data-c2f-numero-prefixo');
+            if (no.hasAttribute('data-c2f-numero-sufixo')) op.sufixo = no.getAttribute('data-c2f-numero-sufixo');
+            numero(no, alvo, op);
+        });
+    }
+
+    var movimento = {
+        reduzido: reduzido, deslizarIndicador: deslizarIndicador, numero: numero, escalonar: escalonar,
+        limparEscalonada: limparEscalonada
+    };
+
     // =========================================================================== base e registro
 
     var instancias = typeof WeakMap === 'function' ? new WeakMap() : null;
@@ -193,9 +561,14 @@
             var hospedeiro = modalAberto();
             if (hospedeiro) fundo.classList.add('c2fc-overlay-aninhado');
 
+            var fechado = false;
             function fechar(resultado) {
+                // REQ-360: a Promise resolve na hora; o fundo sai com `.c2fc-overlay-saindo` e é removido no fim
+                // da animação (reserva por tempo; imediato sob reduced motion ou sem animação no CSS).
+                if (fechado) return;
+                fechado = true;
                 document.removeEventListener('keydown', teclas, true);
-                if (fundo.parentNode) fundo.parentNode.removeChild(fundo);
+                if (fundo.parentNode) sairDepois(fundo, 'c2fc-overlay-saindo');
                 var anterior = focoAnterior.pop();
                 if (anterior && anterior.focus) { try { anterior.focus(); } catch (e) { /* elemento saiu da página */ } }
                 resolver(resultado);
@@ -203,7 +576,7 @@
             function aprovar() { fechar(tipo === 'perguntar' ? entrada.value : (tipo === 'confirmar' ? true : undefined)); }
             function negar() { fechar(tipo === 'perguntar' ? null : (tipo === 'confirmar' ? false : undefined)); }
             function teclas(ev) {
-                var abertos = document.querySelectorAll('.c2fc-overlay[data-c2fc-dialogo]');
+                var abertos = document.querySelectorAll('.c2fc-overlay[data-c2fc-dialogo]:not(.c2fc-overlay-saindo)');
                 if (abertos[abertos.length - 1] !== fundo) return;
                 if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); negar(); }
                 else if (ev.key === 'Enter' && (ev.target === entrada || ev.target === ok || ev.target === caixa)) { ev.preventDefault(); aprovar(); }
@@ -299,19 +672,26 @@
         // Com um <dialog> modal aberto (top layer), a área entra nele; senão o aviso ficaria por trás do fundo.
         var destino = modalAberto() || document.body;
         if (area.parentNode !== destino) destino.appendChild(area);
-        Array.prototype.slice.call(area.children).forEach(function (antigo) {
+        // REQ-360: avisos já saindo (`.c2fc-aviso-saindo`) não contam para a dedupe nem para o limite.
+        function vivos() { return Array.prototype.filter.call(area.children, function (c) { return !c.classList.contains('c2fc-aviso-saindo'); }); }
+        vivos().forEach(function (antigo) {
             if (antigo.getAttribute('data-c2fc-mensagem') === conteudo && antigo.c2fcFechar) antigo.c2fcFechar();
         });
-        while (area.children.length >= MAXIMO_AVISOS) {
-            var primeiro = area.firstElementChild;
+        var ativos = vivos();
+        while (ativos.length >= MAXIMO_AVISOS) {
+            var primeiro = ativos.shift();
             if (primeiro.c2fcFechar) primeiro.c2fcFechar(); else area.removeChild(primeiro);
         }
         var item = el('div', { 'class': 'c2fc-aviso' + (tipo !== 'info' ? ' c2fc-aviso-' + tipo : ''), role: tipo === 'erro' ? 'alert' : 'status', 'data-c2fc-mensagem': conteudo },
             [iconeSvg(ICONES_AVISO[tipo], 'c2fc-aviso-icone'), el('span', { 'class': 'c2fc-aviso-texto', text: conteudo })]);
         var relogio = null;
+        var saindo = false;
+        // REQ-360: idempotente; `.c2fc-aviso-saindo` e remoção no fim da animação (reserva ~300 ms).
         var fechar = function () {
             clearTimeout(relogio);
-            if (item.parentNode) item.parentNode.removeChild(item);
+            if (saindo) return;
+            saindo = true;
+            if (item.parentNode) sairDepois(item, 'c2fc-aviso-saindo');
         };
         item.c2fcFechar = fechar;
         item.appendChild(el('button', { type: 'button', 'class': 'c2fc-aviso-fechar', 'aria-label': texto('fechar'), text: '×', onclick: fechar }));
@@ -1065,7 +1445,15 @@
             var atual = this.opcoesSeletor.filter(function (o) { return o.getAttribute('aria-current') === 'true'; })[0];
             if (atual && atual.focus) atual.focus();
         },
+        // REQ-360: indicador deslizante na faixa desktop (some sozinho quando a faixa está oculta: seletor
+        // compacto <640 px, modal fechado). Opt-out: `data-c2f-abas-sem-indicador`.
+        _moverIndicador: function () {
+            if (!this.lista || this.elemento.hasAttribute('data-c2f-abas-sem-indicador')) return;
+            var ativa = this.modoTab ? this._ativaTab() : this.botoes.filter(function (b) { return b.getAttribute('aria-selected') === 'true'; })[0];
+            this.indicador = deslizarIndicador(this.lista, ativa || null);
+        },
         _sincronizarSeletor: function () {
+            this._moverIndicador();
             if (!this.seletor) return;
             var self = this;
             var ativa = this.modoTab ? this._ativaTab() : (this.botoes.filter(function (b) { return b.getAttribute('aria-selected') === 'true'; })[0]
@@ -1091,6 +1479,7 @@
         destruir: function () {
             if (this.observador) this.observador.disconnect();
             if (this.observadorTab) this.observadorTab.disconnect();
+            if (this.indicador) { this.indicador.destruir(); this.indicador = null; }
             if (this.foraSeletor) document.removeEventListener('click', this.foraSeletor);
             if (this.seletor && this.seletor.parentNode) this.seletor.parentNode.removeChild(this.seletor);
             if (this.lista) this.lista.classList.remove('c2fc-abas-com-seletor');
@@ -1347,6 +1736,20 @@
             this.itens.forEach(function (a) { a.classList.add('c2fc-subnav-item'); });
             if (!this.itens.some(function (a) { return a.hasAttribute('aria-current'); })) this._marcarAtual();
             if (this.itens.length >= 3 && !nav.hasAttribute('data-c2f-subnav-sem-seletor-mobile')) this._montarSeletor();
+            // REQ-360: indicador deslizante no item atual; acompanha `aria-current` trocado por JS do módulo.
+            // Opt-out: `data-c2f-subnav-sem-indicador`.
+            if (!nav.hasAttribute('data-c2f-subnav-sem-indicador')) {
+                this.indicador = deslizarIndicador(nav, this.atual());
+                if (typeof global.MutationObserver === 'function') {
+                    var agendado = false;
+                    this.observadorAtual = new global.MutationObserver(function () {
+                        if (agendado) return;
+                        agendado = true;
+                        Promise.resolve().then(function () { agendado = false; if (self.indicador) self.indicador.atualizar(self.atual()); });
+                    });
+                    this.itens.forEach(function (a) { self.observadorAtual.observe(a, { attributes: true, attributeFilter: ['aria-current'] }); });
+                }
+            }
         },
         _marcarAtual: function () {
             var caminho = global.location.pathname;
@@ -1413,6 +1816,8 @@
         },
         destruir: function () {
             if (this.fora) document.removeEventListener('click', this.fora);
+            if (this.observadorAtual) this.observadorAtual.disconnect();
+            if (this.indicador) { this.indicador.destruir(); this.indicador = null; }
             if (this.seletor && this.seletor.parentNode) this.seletor.parentNode.removeChild(this.seletor);
             this.elemento.classList.remove('c2fc-subnav-com-seletor');
             Controle.prototype.destruir.call(this);
@@ -1855,6 +2260,7 @@
         Array.prototype.forEach.call(raiz.querySelectorAll('[data-c2f-filtros]'), function (no) { criar('filtros', no); });
         Array.prototype.forEach.call(raiz.querySelectorAll('dialog[data-c2f-drawer]'), drawerPreparar);
         prepararAlertas(raiz);
+        hidratarNumeros(raiz);
     }
 
     global.c2fControles = {
@@ -1864,6 +2270,8 @@
         semAcento: semAcento, drawer: drawer, ajustarDica: ajustarDica,
         // REQ-357: modais <dialog> compartilhados (editor, IA, iframePagina) e o seletor legado equivalente.
         modal: modal, seletorDialogo: seletorDialogo,
+        // REQ-360: camada de movimento (reduzido, deslizarIndicador, numero, escalonar, limparEscalonada).
+        movimento: movimento,
         // Atalhos.
         select: function (nativo, opcoes) { return nativo && nativo.tagName === 'SELECT' ? criar('select', nativo, opcoes) : null; },
         calendario: function (input, opcoes) { return input && input.tagName === 'INPUT' ? criar('calendario', input, opcoes) : null; },
