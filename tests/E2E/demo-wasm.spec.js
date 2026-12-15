@@ -241,10 +241,16 @@ test('executa o Gestor no Chromium, persiste edições e uploads e atualiza offl
         await expect(toolbar().getByRole('status')).toHaveText('Saved in this browser');
         await expect(toolbar().getByRole('button', { name: 'Reset Demo' })).toBeVisible();
         expect(await toolbar().locator('body').evaluate((body) => body.scrollWidth)).toBeLessThanOrEqual(390);
-        page.once('dialog', (dialog) => dialog.accept());
+        let resetRequested = false;
+        page.on('request', (request) => { if (request.url().endsWith('/_api/demo/reset')) resetRequested = true; });
         const reset = page.waitForResponse((response) => response.url().endsWith('/_api/demo/reset'));
         const reloaded = page.waitForEvent('framenavigated', { predicate: (frame) => frame === page.mainFrame() });
         await toolbar().getByRole('button', { name: 'Reset Demo' }).click();
+        // REQ-352: inside the panel the reset is confirmed by the UI 3.0 dialog (c2fControles), not window.confirm.
+        const confirmation = page.getByRole('dialog', { name: 'Confirm' });
+        await expect(confirmation).toBeVisible();
+        expect(resetRequested).toBe(false);
+        await confirmation.getByRole('button', { name: 'OK' }).click();
         expect((await reset).status()).toBe(204);
         await reloaded;
         await page.goto(host.url + '/');

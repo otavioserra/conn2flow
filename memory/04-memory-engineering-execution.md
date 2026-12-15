@@ -232,3 +232,9 @@ BATCH-249 a BATCH-266 (2026-10-05 a 2026-10-07: harmonização e auditoria human
 - **`DemoWasmBundleTest` no clone LF do `ssh lab`**: 8 de 9 rodam; rode `--filter DemoWasmBundle` depois de renovar.
 - **Canal distribuído no Chromium**: `/checkouts/adicionar/` no host distribuído vira `/distribuido/checkouts/adicionar/` e a tela real roda no frame `https://conn2flow.local/_distributed/run/<hash>/<rota>`; medir dentro desse frame.
 - **Contrato das variantes `-tailwind`** (`HtmlEditorTailwindReq219Test`): toda classe-gancho da original continua na variante; ao trocar markup, mantenha a classe (ex.: `dimmer`) sem `ui`.
+
+### Release gestor-v3.2.0 — Playwright demo-wasm em timeout (2026-12-15)
+
+- **`cli/demo-wasm.allowlist` é o inventário do bundle**: biblioteca nova exigida por `gestor.php` (REQ-355 `site-noindex.php`/`site-logo.php`) fora dela = fatal no PHP-WASM, SW responde 503 e o E2E só estoura o timeout. Guarda: `DemoWasmBundleTest::testApprovedLibrariesOnlyRequireApprovedSiblings`.
+- **Diagnóstico do demo-wasm sem trace na CI**: rode local no Windows (`start /low`, `--trace on`), descompacte `trace.zip` e leia `test.trace` (passo parado) e `0-trace.trace` (eventos `console`: stderr do PHP-WASM aparece lá).
+- **Reset da toolbar do Demo no painel** usa o diálogo UI 3.0 (`c2fControles.dialogo.confirmar`, role `dialog` "Confirm", botão "OK"), não `window.confirm` (REQ-352).

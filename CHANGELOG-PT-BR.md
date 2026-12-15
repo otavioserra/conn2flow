@@ -32,6 +32,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Rota `acao` do `admin-plugins` chamava função inexistente; agora segue o fluxo legado (REQ-354).
 - Domínio primário do OAuth com fallback só para host público e sem laço de redirect atrás de proxy TLS (REQ-354; BL-059).
 - Carrossel do `galleries` sem transbordo da imagem (REQ-354; BL-069).
+- Demo no navegador (PHP-WASM) volta a iniciar: o pacote passa a levar `site-noindex.php` e `site-logo.php`, exigidos pelo `gestor.php` desde a REQ-355.
 
 ### Security
 - Auditoria de segurança do Core com correções de autenticação, CSRF, SQL injection e XSS em bibliotecas, API, cadastro e módulos administrativos (REQ-353).

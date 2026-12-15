@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - The `admin-plugins` `acao` route called a missing function; it now follows the legacy flow (REQ-354).
 - OAuth primary domain falls back only to a public host and no longer loops behind a TLS proxy (REQ-354; BL-059).
 - `galleries` carousel no longer lets the image overflow (REQ-354; BL-069).
+- The browser Demo (PHP-WASM) boots again: the bundle now carries `site-noindex.php` and `site-logo.php`, required by `gestor.php` since REQ-355.
 
 ### Security
 - Core security audit with fixes for authentication, CSRF, SQL injection and XSS across libraries, API, sign-up and admin modules (REQ-353).

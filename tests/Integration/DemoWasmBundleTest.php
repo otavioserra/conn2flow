@@ -43,6 +43,29 @@ final class DemoWasmBundleTest extends TestCase
         }
     }
 
+    /**
+     * The allowlist is the bundle inventory: an approved library that requires a sibling outside it boots
+     * the browser runtime into a fatal error (gestor-v3.2.0: REQ-355 site-noindex.php/site-logo.php).
+     */
+    public function testApprovedLibrariesOnlyRequireApprovedSiblings(): void
+    {
+        $approved = [];
+        foreach (file(CONN2FLOW_ROOT . '/cli/demo-wasm.allowlist', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+            $approved[explode('  ', $line, 2)[1]] = true;
+        }
+        $missing = [];
+        foreach (array_keys($approved) as $path) {
+            if (!preg_match('~\Abibliotecas/[^/]+\.php\z~', $path)) continue;
+            $source = file_get_contents(CONN2FLOW_ROOT . '/gestor/' . $path);
+            preg_match_all('~\brequire(?:_once)?\s*\(?\s*__DIR__\s*\.\s*(?:DIRECTORY_SEPARATOR\s*\.\s*)?[\'"]/?([a-z0-9-]+\.php)[\'"]~i',
+                $source, $matches);
+            foreach ($matches[1] as $sibling) {
+                if (!isset($approved['bibliotecas/' . $sibling])) $missing[] = $path . ' -> bibliotecas/' . $sibling;
+            }
+        }
+        self::assertSame([], $missing);
+    }
+
     public function testCliBuildPublishesOnlyApprovedBytesAndGeneratedPublicResources(): void
     {
         if (!is_dir(CONN2FLOW_ROOT . '/node_modules/@php-wasm/web-8-4')) {
