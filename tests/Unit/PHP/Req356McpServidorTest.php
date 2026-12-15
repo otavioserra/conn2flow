@@ -610,7 +610,8 @@ PHP);
         [, $c] = $this->mcp(self::pat(['mcp:read']) . "mcp_http(['jsonrpc' => '2.0', 'id' => 1, 'method' => 'initialize', 'params' => ['protocolVersion' => '2025-11-25']]);");
         self::assertSame('Conn2Flow', $c['result']['serverInfo']['title']);
 
-        $fonte = (string)file_get_contents(CONN2FLOW_GESTOR_ROOT . '/bibliotecas/mcp.php');
+        // Busca de trecho com várias linhas: independe do CRLF do checkout Windows.
+        $fonte = str_replace(["\r\n", "\r"], "\n", (string)file_get_contents(CONN2FLOW_GESTOR_ROOT . '/bibliotecas/mcp.php'));
         self::assertDoesNotMatchRegularExpression("/'title' => '/", $fonte, 'título literal no catálogo');
         preg_match_all("/\n        '([a-z_]+)' => \[\n            'inputSchema'/", $fonte, $m);
         self::assertCount(10, $m[1]);

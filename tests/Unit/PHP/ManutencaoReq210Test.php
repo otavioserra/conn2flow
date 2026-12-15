@@ -158,7 +158,8 @@ final class ManutencaoReq210Test extends TestCase
         // Antes da configuração: durante o deploy ela pode estar pela metade.
         self::assertLessThan(strpos($gestor, "require_once(__DIR__ . '/config.php');"), strpos($gestor, 'manutencao_verificar(__DIR__);'));
 
-        $api = (string)file_get_contents(CONN2FLOW_GESTOR_ROOT . '/controladores/api/api.php');
+        // Busca de trecho com várias linhas: independe do CRLF do checkout Windows.
+        $api = str_replace(["\r\n", "\r"], "\n", (string)file_get_contents(CONN2FLOW_GESTOR_ROOT . '/controladores/api/api.php'));
         self::assertStringContainsString('manutencao_ligar($manutencao_base', $api);
         self::assertStringContainsString('manutencao_desligar($manutencao_base)', $api);
         // REQ-272: a verificação pós-deploy roda com a manutenção já desligada (senão ela só vê o 503).

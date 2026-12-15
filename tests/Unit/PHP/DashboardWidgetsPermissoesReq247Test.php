@@ -44,7 +44,7 @@ PHP;
     /** @param list<string> $ops @param array<string,string> $layouts */
     private function rodar(string $codigo, array $ops, array $layouts = [], array $request = []): array
     {
-        $fonte = (string) file_get_contents(CONN2FLOW_GESTOR_ROOT . '/modulos/dashboard/dashboard.php');
+        $fonte = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(CONN2FLOW_GESTOR_ROOT . '/modulos/dashboard/dashboard.php'));
         $inicio = strpos($fonte, '// ===== Área de widgets: permissões, layout por perfil e layouts salvos (REQ-247)');
         $fim = strpos($fonte, "/**\n * req-226 (CA-4): Retorna catálogo de widgets ativos");
         self::assertNotFalse($inicio);
@@ -172,7 +172,7 @@ PHP;
 
     public function testCatalogoRegistrosERenderizacaoTemGuarda(): void
     {
-        $fonte = (string) file_get_contents(CONN2FLOW_GESTOR_ROOT . '/modulos/dashboard/dashboard.php');
+        $fonte = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(CONN2FLOW_GESTOR_ROOT . '/modulos/dashboard/dashboard.php'));
         foreach (['dashboard_ajax_widgets_catalogo' => 'dashboard_widgets_pode_administrar', 'dashboard_ajax_widgets_registros' => 'dashboard_widgets_pode_administrar', 'dashboard_ajax_widget_render' => 'dashboard_widgets_pode_ver'] as $funcao => $guarda) {
             preg_match('/function ' . $funcao . '\(\)\{[\s\S]*?\n\}/', $fonte, $m);
             self::assertStringContainsString('if(!' . $guarda . '()){ dashboard_widgets_negar(); return; }', $m[0], $funcao);
@@ -234,7 +234,7 @@ PHP;
         $antigo = $this->rodar('$saida=dashboard_widgets_layout_perfil("consumidores");', [], ['consumidores' => json_encode([['id' => 'menus', 'registro_id' => 'a']])]);
         self::assertFalse($antigo['saida']['primeiro']);
 
-        $fonte = (string) file_get_contents(CONN2FLOW_GESTOR_ROOT . '/modulos/dashboard/dashboard.php');
+        $fonte = str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(CONN2FLOW_GESTOR_ROOT . '/modulos/dashboard/dashboard.php'));
         // Quem ainda não escolheu aba abre na que está em primeiro; a preferência só grava para quem administra.
         self::assertStringContainsString("if(\$widgets_na_frente && dashboard_preferencias_obter('dashboard_aba_ativa', null) === null) \$aba_ativa_salva = 'dashboard-tab-widgets';", $fonte);
         $negado = $this->rodar('dashboard_ajax_preferencia_salvar();', ['widgets-visualizar'], [], ['chave' => 'dashboard_widgets_primeiro', 'valor' => '1']);

@@ -12,7 +12,7 @@ final class DashboardLousasReq251Test extends TestCase
 {
     private function fonte(): string
     {
-        return (string) file_get_contents(CONN2FLOW_GESTOR_ROOT . '/modulos/dashboard/dashboard.php');
+        return str_replace(["\r\n", "\r"], "\n", (string) file_get_contents(CONN2FLOW_GESTOR_ROOT . '/modulos/dashboard/dashboard.php'));
     }
 
     private function rodar(string $codigo, array $entrada = [], bool $administra = true)

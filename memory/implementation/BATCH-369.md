@@ -62,9 +62,16 @@ Fixture: `git archive` do `conn2flow-site` `6622b0a0d` (`gestor/`, sem `db/data`
 - PHPUnit (filtro Tailwind: `TailwindRecursosTest`, `TailwindGuardasTest`, `ModaisSistemaTailwindTest`, `Req204LayoutMultiPerfilTest`, `CssRegeneracaoTest`): **78 testes, 316 asserções, 2 falhas pré-existentes** (inclui o teste da fila com processo concorrente) (CRLF no Windows: `CssRegeneracaoTest::testCssRebuildReconheceCheckoutCoreEInstalacaoPlana` e `TailwindRecursosTest::testPaginasAdministrativasIncluemTopbarNoBundleENosDadosGerados`, que falham igual na árvore original sem esta mudança).
 - Encerramento limpo: após falha forçada no worker, nenhum `node.exe` do worker ficou órfão (só os processos MCP pré-existentes).
 
+### Rodada 2 — suíte completa e testes CRLF do Windows
+
+- Vitest: **1.013/1.013** (98 arquivos).
+- PHPUnit completo no Windows, antes desta rodada: 2.764 testes, 30 falhas + 1 erro. Uma falha era desta REQ: `SecurityStaticGuardTest::testExecucaoDeProcessoSoNaAllowlist` (3 `proc_open` novos em `tailwind-recursos.php`, todos em array com `bypass_shell`; allowlist 1 → 4 com justificativa).
+- As demais eram buscas de trecho com `\n` fixo contra o checkout CRLF do Windows (só nos testes; o produto já normaliza): `TailwindRecursosTest` (topbar), `CssRegeneracaoTest`, `ManutencaoReq210Test`, `Req356McpServidorTest` e os 26 testes `Dashboard*` (o recorte do fonte por âncora quebrava e gerava parse error). Corrigidas normalizando o texto lido.
+- Sobram 2 de ambiente (OpenSSL sem `openssl.cnf` no PHP do Windows): `CoreHelpersTest::testCriptografiaBasicaComChavesRsa` e `DemoSqliteSeedTest`.
+
 ### Pendências
 
-- [ ] Suíte PHPUnit completa no clone LF (`ssh lab`) e Vitest.
+- [x] Vitest e PHPUnit completo no Windows (Rodada 2).
 - [ ] Benchmark `cli --jobs=1/4/10` e calibração em máquina inferior.
 - [ ] Integração na `main` (depende de autorização do operador) para os agentes passarem a usar o motor.
 - [ ] Revisão do Macro-Arquiteto.
