@@ -44,8 +44,9 @@ final class DocsBuildCommand extends BaseProcessCommand
             . "assets/docs/llms*.txt. With sdd.enabled in the configuration, also publishes the filtered Core\n"
             . "engineering memory (memory/, MDD; pt-br only) under /docs/mdd/ (sdd.slug changes it). With the section\n"
             . "off, existing 'docs-sdd*' pages, entries and the MDD menu group are kept untouched (never removed by the\n"
-            . "build). The root index.md may bind reader profiles to its ### headings (profile_business, profile_agencies,\n"
-            . "profile_developers: <anchor>) to enable the profile selector. With 'module' set, pages belong to that module, templates\n"
+            . "build). sdd.keep_menu: false (default true) leaves the MDD group out of the docs-sidebar menu, with the\n"
+            . "section on or off, and keeps the 'docs-sdd*' pages. The root index.md may bind reader profiles to its ###\n"
+            . "headings (profile_business, profile_agencies, profile_developers: <anchor>) to enable the profile selector. With 'module' set, pages belong to that module, templates\n"
             . "are read from its resources first and modulos/<module>/documentation.status.json records the build.\n"
             . "Broken docs links or invalid frontmatter abort the build.\n\n"
             . "Next step (local only): php cli/c2f.php project:update-all <id>";

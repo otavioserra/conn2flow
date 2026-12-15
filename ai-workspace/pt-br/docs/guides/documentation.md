@@ -179,6 +179,8 @@ O subdiretório `archive/` de cada pasta aparece como um subgrupo "Arquivo" no f
 
 Desligar a seção (`"enabled": false`, ou remover a chave) faz o build parar de gerar e de atualizar as páginas `docs-sdd*`, mas **não as retira**: as pastas, as entradas em `pages.json` e `publisher-pages.json` e o grupo da seção no menu lateral ficam como estão. Retirar essas páginas é uma decisão separada, tomada pelo operador.
 
+O grupo da seção no menu lateral tem uma chave própria, `sdd.keep_menu` (padrão `true`). Enquanto `sdd.enabled` decide se as páginas `docs-sdd*` são geradas, `"keep_menu": false` só tira o grupo "MDD" do menu `docs-sidebar` gerado, com a seção ligada ou desligada. As páginas continuam publicadas e acessíveis pelo endereço; nenhuma é retirada por essa chave.
+
 > [!IMPORTANT]
 > O `docs:build` sobrescreve todas as páginas de documentação a cada execução e retira as páginas `docs*` cujo Markdown deixou de existir (exceto as da seção `sdd` desligada). Qualquer edição feita diretamente pelo painel administrativo será perdida — faça correções sempre nos arquivos Markdown e confira a lista do `--dry-run` antes de gravar.
 

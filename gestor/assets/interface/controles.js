@@ -1616,6 +1616,222 @@
     document.addEventListener('mouseover', aoApontarDica, true);
     document.addEventListener('focusin', aoApontarDica, true);
 
+    // =========================================================================== modal <dialog> (REQ-357)
+
+    /**
+     * Modais compartilhados do core (editor HTML, editor visual, prompts da IA, seletor `iframePagina`,
+     * renomear seção) são `<dialog data-c2f-dialogo="tiny|large|fullscreen">` sem `ui modal`. Abrem com
+     * showModal() (top layer, um fundo só: o `::backdrop`), fecham no Esc (nativo), no clique no fundo
+     * (regra REQ-308 acima) e nos botões `.actions .approve|.ok|.positive` (aprova) e
+     * `.actions .deny|.cancel|.negative` / `.close` (nega/fecha).
+     *
+     * Contrato antigo preservado: `$(dialog).modal(config | 'show' | 'hide' | 'toggle' | 'is active' |
+     * 'setting')` e `.dimmer('show'|'hide')` chegam aqui, com ou sem o Fomantic na página (o adaptador
+     * fica por cima do `$.fn.modal` do Fomantic ou da ponte e só desvia o que é <dialog>). Callbacks do
+     * Fomantic: onShow, onVisible, onHide (false segura), onHidden, onApprove/onDeny (false segura),
+     * `closable: false` (Esc e fundo não fecham). Sem jQuery: `c2fControles.modal.abrir|fechar|configurar`.
+     */
+    var MODAL_APROVAR = '.actions .approve, .actions .ok, .actions .positive, [data-c2f-dialogo-aprovar]';
+    var MODAL_NEGAR = '.actions .deny, .actions .cancel, .actions .negative, [data-c2f-dialogo-negar]';
+    var MODAL_FECHAR = '.close, [data-c2f-dialogo-fechar]';
+
+    function modalDe(alvo) {
+        var d = typeof alvo === 'string' ? document.getElementById(alvo) : (alvo && alvo.jquery ? alvo[0] : alvo);
+        return d && d.tagName === 'DIALOG' ? d : null;
+    }
+    function modalJq(no) { return global.jQuery ? global.jQuery(no) : no; }
+    function modalChamar(d, nome, arg) {
+        var fn = d.c2fcModal && d.c2fcModal.config[nome];
+        return typeof fn === 'function' ? fn.call(d, arg) : undefined;
+    }
+    // onHide pode segurar o modal; quem passa aqui uma vez não chama de novo até fechar.
+    function modalPodeOcultar(d) {
+        var e = d.c2fcModal;
+        if (e.ocultando) return true;
+        if (modalChamar(d, 'onHide', modalJq(d)) === false) return false;
+        e.ocultando = true;
+        return true;
+    }
+    function modalAoFechar(d) {
+        var e = d.c2fcModal;
+        if (!e.aberto) return;
+        if (!e.ocultando) modalChamar(d, 'onHide', modalJq(d));
+        e.aberto = false;
+        e.ocultando = false;
+        d.classList.remove('visible', 'active');
+        modalChamar(d, 'onHidden');
+        disparar(d, 'c2f:dialogo-fechado');
+    }
+    function modalPreparar(d) {
+        if (d.c2fcModal) return d.c2fcModal;
+        var e = { config: {}, aberto: false, ocultando: false };
+        d.c2fcModal = e;
+        d.addEventListener('click', function (ev) {
+            var alvo = ev.target && ev.target.closest ? ev.target : null;
+            if (!alvo || alvo.closest('dialog') !== d) return;
+            var aprovar = alvo.closest(MODAL_APROVAR);
+            var negar = !aprovar && alvo.closest(MODAL_NEGAR);
+            var fechar = !aprovar && !negar && alvo.closest(MODAL_FECHAR);
+            if (aprovar) { if (modalChamar(d, 'onApprove', modalJq(aprovar)) !== false) modalFechar(d); }
+            else if (negar) { if (modalChamar(d, 'onDeny', modalJq(negar)) !== false) modalFechar(d); }
+            else if (fechar) modalFechar(d);
+        });
+        // Esc (nativo) e clique no fundo (REQ-308) disparam `cancel`: `closable: false` ou onHide que
+        // devolve false seguram o modal.
+        d.addEventListener('cancel', function (ev) {
+            if (ev.target !== d) return;
+            if (e.config.closable === false || !modalPodeOcultar(d)) ev.preventDefault();
+        });
+        d.addEventListener('close', function (ev) { if (ev.target === d) modalAoFechar(d); });
+        return e;
+    }
+    // O <dialog> dentro de um pai escondido (o editor guarda modais num `.hidden`) não aparece nem na top
+    // layer: ele vai para o <body>, como o Fomantic fazia. Os demais ficam onde estão (o editor visual tem
+    // um iframe dentro, que recarregaria se mudasse de lugar).
+    function modalVisivelNoLugar(d) {
+        for (var p = d.parentElement; p && p !== document.body; p = p.parentElement) {
+            if (p.hidden || p.classList.contains('hidden')) return false;
+            try { if (global.getComputedStyle(p).display === 'none') return false; } catch (err) { /* sem layout */ }
+        }
+        return true;
+    }
+    function modalAbrir(alvo) {
+        var d = modalDe(alvo);
+        if (!d) return null;
+        var e = modalPreparar(d);
+        if (d.open) return d;
+        if (!modalVisivelNoLugar(d) && document.body) document.body.appendChild(d);
+        if (modalChamar(d, 'onShow', modalJq(d)) === false) return d;
+        e.aberto = true;
+        e.ocultando = false;
+        d.classList.add('visible', 'active');
+        if (typeof d.showModal === 'function') {
+            try { d.showModal(); } catch (err) { d.setAttribute('open', ''); }
+        } else {
+            d.setAttribute('open', '');
+        }
+        modalChamar(d, 'onVisible');
+        disparar(d, 'c2f:dialogo-aberto');
+        return d;
+    }
+    function modalFechar(alvo) {
+        var d = modalDe(alvo);
+        if (!d) return null;
+        modalPreparar(d);
+        if (!d.open) return d;
+        if (!modalPodeOcultar(d)) return d;
+        if (typeof d.close === 'function') d.close(); else d.removeAttribute('open');
+        // O evento `close` do navegador chega depois (tarefa); o estado fecha já, e o evento só confirma.
+        modalAoFechar(d);
+        return d;
+    }
+    function modalCarregando(alvo, ligar) {
+        var d = modalDe(alvo);
+        if (!d) return;
+        Array.prototype.forEach.call(d.children, function (c) {
+            if (c.hasAttribute('data-c2f-dialogo-carregando')) c.classList.toggle('active', !!ligar);
+        });
+    }
+    var modal = {
+        abrir: modalAbrir,
+        fechar: modalFechar,
+        configurar: function (alvo, config) {
+            var d = modalDe(alvo);
+            if (!d || !config) return d;
+            var e = modalPreparar(d);
+            Object.keys(config).forEach(function (k) { e.config[k] = config[k]; });
+            return d;
+        },
+        aberto: function (alvo) { var d = modalDe(alvo); return !!(d && d.open); },
+        carregando: modalCarregando
+    };
+
+    // Comando do `$.fn.modal` sobre um <dialog>; devolve valor só nos comandos de consulta.
+    function modalComando(d, comando, chave, valor) {
+        if (comando && typeof comando === 'object') { modal.configurar(d, comando); return undefined; }
+        switch (comando) {
+            case 'show': modalAbrir(d); break;
+            case 'hide': case 'hide all': modalFechar(d); break;
+            case 'toggle': if (d.open) modalFechar(d); else modalAbrir(d); break;
+            case 'is active': return !!d.open;
+            case 'setting':
+                if (chave && typeof chave === 'object') modal.configurar(d, chave);
+                else if (valor === undefined) return modalPreparar(d).config[chave];
+                else { var c = {}; c[chave] = valor; modal.configurar(d, c); }
+                break;
+            default: break; // refresh, observeChanges, destroy...: sem efeito no <dialog>
+        }
+        return undefined;
+    }
+
+    // Seletores antigos (`.ui.modal.iframePagina`, `.modal.iframePagina`, `.previsualizar.modal`) que
+    // módulos de projeto ainda usam: numa cadeia de classes com um destes nomes, `.ui` e `.modal` saem.
+    // O resto do seletor e os demais modais Fomantic passam intactos.
+    var MODAIS_DIALOGO = ['iframePagina', 'ai-prompt-save-modal', 'ai-prompt-del-modal', 'previsualizar', 'page-modification-rename-modal'];
+    function seletorDialogo(seletor) {
+        if (typeof seletor !== 'string' || seletor.indexOf('.modal') < 0) return seletor;
+        return seletor.replace(/(?:\.[\w-]+)+/g, function (cadeia) {
+            var classes = cadeia.split('.').slice(1);
+            if (classes.indexOf('modal') < 0 || !classes.some(function (c) { return MODAIS_DIALOGO.indexOf(c) >= 0; })) return cadeia;
+            return '.' + classes.filter(function (c) { return c !== 'ui' && c !== 'modal'; }).join('.');
+        });
+    }
+
+    function copiarPropriedades(de, para) {
+        Object.keys(de).forEach(function (k) { para[k] = de[k]; });
+        return para;
+    }
+
+    /** Põe o adaptador por cima do `$.fn.modal`/`$.fn.dimmer` atuais (Fomantic ou ponte) e do `$.find`. */
+    function adaptadorDialogo($) {
+        if (!$ || !$.fn) return;
+        if (!($.fn.modal && $.fn.modal.c2fcDialogo)) {
+            var modalOriginal = $.fn.modal;
+            var novoModal = function (comando, chave, valor) {
+                var dialogos = [], outros = [], retorno;
+                for (var i = 0; i < this.length; i++) (this[i] && this[i].tagName === 'DIALOG' ? dialogos : outros).push(this[i]);
+                dialogos.forEach(function (d) {
+                    var r = modalComando(d, comando, chave, valor);
+                    if (retorno === undefined) retorno = r;
+                });
+                if (outros.length && modalOriginal) {
+                    var r = modalOriginal.apply(dialogos.length ? $(outros) : this, arguments);
+                    if (retorno === undefined && !dialogos.length) return r;
+                }
+                return retorno !== undefined ? retorno : this;
+            };
+            if (modalOriginal) copiarPropriedades(modalOriginal, novoModal);
+            novoModal.c2fcDialogo = true;
+            $.fn.modal = novoModal;
+        }
+        if (!($.fn.dimmer && $.fn.dimmer.c2fcDialogo)) {
+            var dimmerOriginal = $.fn.dimmer;
+            var novoDimmer = function (comando) {
+                var outros = [];
+                for (var i = 0; i < this.length; i++) {
+                    if (this[i] && this[i].tagName === 'DIALOG') { if (comando === 'show' || comando === 'hide') modalCarregando(this[i], comando === 'show'); }
+                    else outros.push(this[i]);
+                }
+                if (outros.length && dimmerOriginal) dimmerOriginal.apply(outros.length === this.length ? this : $(outros), arguments);
+                return this;
+            };
+            if (dimmerOriginal) copiarPropriedades(dimmerOriginal, novoDimmer);
+            novoDimmer.c2fcDialogo = true;
+            $.fn.dimmer = novoDimmer;
+        }
+        if (typeof $.find === 'function' && !$.find.c2fcDialogo) {
+            var acharOriginal = $.find;
+            var novoAchar = function (seletor) {
+                var args = Array.prototype.slice.call(arguments);
+                args[0] = seletorDialogo(seletor);
+                return acharOriginal.apply(this, args);
+            };
+            copiarPropriedades(acharOriginal, novoAchar);
+            novoAchar.c2fcDialogo = true;
+            $.find = novoAchar;
+        }
+    }
+
     registrar('select', Select);
     registrar('chave', Chave);
     registrar('abas', Abas);
@@ -1646,6 +1862,8 @@
         tipos: tipos, dialogo: dialogos, aviso: aviso, carregando: carregando, texto: texto, formatado: formatado,
         // REQ-352: busca sem acento igual à do select (paleta da topbar, filtros de módulo).
         semAcento: semAcento, drawer: drawer, ajustarDica: ajustarDica,
+        // REQ-357: modais <dialog> compartilhados (editor, IA, iframePagina) e o seletor legado equivalente.
+        modal: modal, seletorDialogo: seletorDialogo,
         // Atalhos.
         select: function (nativo, opcoes) { return nativo && nativo.tagName === 'SELECT' ? criar('select', nativo, opcoes) : null; },
         calendario: function (input, opcoes) { return input && input.tagName === 'INPUT' ? criar('calendario', input, opcoes) : null; },
@@ -1988,6 +2206,7 @@
             || !$ || !config || global.c2fControles.imagemLigada || !document.querySelector('._gestor-widgetImage-cont')) return;
         global.c2fControles.imagemLigada = true;
         var atual = null;
+        var modalOuvido = null;
         function selecionar(caixa, dados) {
             if (!/^image\//.test(String(dados.tipo || ''))) {
                 dialogo('alerta', (config.alertas && config.alertas.naoImagem) || texto('atencao'), null, { formatado: true });
@@ -2015,9 +2234,15 @@
                 });
                 return;
             }
-            var modal = document.querySelector('.ui.modal.iframePagina');
+            var modal = document.querySelector('.iframePagina');
             if (!modal) return;
             atual = caixa;
+            // REQ-357: fechado sem escolher (Esc, fundo, Cancelar), o widget deixa de ser o alvo: a próxima
+            // escolha no mesmo seletor pode ser de outro consumidor (editor, galeria).
+            if (modal !== modalOuvido) {
+                modalOuvido = modal;
+                modal.addEventListener('close', function () { atual = null; });
+            }
             var cabeca = modal.querySelector('.header');
             var cancelar = modal.querySelector('.cancel');
             if (cabeca && config.modal) cabeca.textContent = config.modal.head || '';
@@ -2030,7 +2255,7 @@
             $modal.modal('show');
         });
         global.addEventListener('message', function (ev) {
-            var quadro = document.querySelector('.ui.modal.iframePagina iframe');
+            var quadro = document.querySelector('.iframePagina iframe');
             if (!atual || ev.origin !== global.location.origin || !quadro || ev.source !== quadro.contentWindow) return;
             var dados;
             try {
@@ -2040,7 +2265,7 @@
             } catch (e) { return; }
             if (!selecionar(atual, dados)) return;
             atual = null;
-            $('.ui.modal.iframePagina').modal('hide');
+            $('.iframePagina').modal('hide');
         });
     }
     global.c2fControles.imagemPreencher = imagemPreencher;
@@ -2048,6 +2273,7 @@
     // A ponte entra já (para quem chama `$.fn.dropdown` no próprio `ready`) e de novo no carregamento.
     // Com o Fomantic, que carrega antes deste arquivo, `$.fn.dropdown` existe e a ponte não entra.
     ponte(global.jQuery);
+    adaptadorDialogo(global.jQuery);
     // req-219: o `interface.js` legado marcava os checkboxes de `data-checked="checked"` (o PHP troca o
     // marcador por "checked" ou vazio). Na página Tailwind ele não existe; a biblioteca faz o mesmo.
     function marcarDataChecked(raiz) {
@@ -2138,6 +2364,6 @@
     }
     blindarRotulos();
 
-    function preparar() { ponte(global.jQuery); marcarDataChecked(document); iniciar(document); imagemSeletor(); observarSelects(); }
+    function preparar() { ponte(global.jQuery); adaptadorDialogo(global.jQuery); marcarDataChecked(document); iniciar(document); imagemSeletor(); observarSelects(); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', preparar); else preparar();
 })(window);

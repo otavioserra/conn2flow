@@ -733,3 +733,28 @@ dialog.c2fc-paleta::backdrop { background: rgba(15, 23, 42, .45); }
 .c2fc-filtro:disabled, .c2fc-filtro[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
 .c2fc-filtro-contador { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 6px; border-radius: 999px; background: #f1f5f9; color: #475569; font-size: 11px; font-weight: 700; }
 .c2fc-filtro[aria-pressed="true"] .c2fc-filtro-contador, .c2fc-filtro[aria-current] .c2fc-filtro-contador { background: var(--c2fc-acao); color: #fff; }
+
+/* ---------- REQ-357: modais compartilhados em <dialog data-c2f-dialogo> (editor HTML, editor visual, prompts da IA,
+   seletor `iframePagina`, renomear seção). Top layer: o `::backdrop` é o único fundo, também no iframe distribuído
+   (o distributed-frame.js avisa o pai por `dialog:modal`). Tamanho por `data-c2f-dialogo="tiny|large|fullscreen"`. */
+dialog[data-c2f-dialogo] { box-sizing: border-box; width: min(56rem, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 0; border-radius: 12px; background: #fff; color: #334155; font: var(--c2fc-texto-base)/var(--c2fc-linha-base, 1.5) var(--c2fc-fonte-sans); box-shadow: 0 25px 50px -12px rgba(15, 23, 42, .35); overflow: hidden; }
+dialog[data-c2f-dialogo][open] { display: flex; flex-direction: column; }
+dialog[data-c2f-dialogo]::backdrop { background: rgba(15, 23, 42, .6); }
+dialog[data-c2f-dialogo="tiny"] { width: min(28rem, calc(100vw - 32px)); }
+dialog[data-c2f-dialogo="large"] { width: min(72rem, calc(100vw - 32px)); }
+dialog[data-c2f-dialogo="fullscreen"] { width: calc(100vw - 32px); height: calc(100dvh - 32px); }
+dialog[data-c2f-dialogo] > .header { flex: 0 0 auto; margin: 0; padding: 12px 48px 12px 20px; border-bottom: 1px solid #e2e8f0; font-size: 16px; font-weight: 600; line-height: 1.4; color: #0f172a; }
+dialog[data-c2f-dialogo] > .content { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 16px 20px; }
+dialog[data-c2f-dialogo] > .actions { flex: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid #e2e8f0; }
+dialog[data-c2f-dialogo] > .close { position: absolute; top: 8px; right: 12px; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #64748b; font-size: 22px; line-height: 1; cursor: pointer; }
+dialog[data-c2f-dialogo] > .close:hover { background: #f1f5f9; color: #0f172a; }
+dialog[data-c2f-dialogo] > .close:focus-visible { outline: 2px solid var(--c2fc-acao); outline-offset: 2px; }
+/* Seletor de arquivos/modelos: o iframe ocupa o espaço entre o título e as ações; quem rola é ele. */
+dialog[data-c2f-dialogo] > .content:has(> .iframe-container) { display: flex; flex-direction: column; overflow: hidden; }
+dialog[data-c2f-dialogo] .iframe-container { position: relative; display: flex; flex: 1; width: auto; height: auto; min-height: 0; }
+dialog[data-c2f-dialogo] .iframe-container iframe { position: static; flex: 1; width: 100%; height: auto !important; min-height: 0; }
+dialog[data-c2f-dialogo].c2f-seletor-multiplo > .actions { display: none; }
+@media (max-width: 639.98px) {
+    dialog[data-c2f-dialogo] { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
+    dialog[data-c2f-dialogo="fullscreen"] { width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+}

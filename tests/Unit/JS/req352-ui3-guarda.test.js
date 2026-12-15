@@ -187,21 +187,23 @@ describe('Ui3ComplianceGuard — HTML administrativo dos módulos', () => {
     expect(barrasSemAtributo('<template><div class="c2fc-abas-lista"></div></template>')).toHaveLength(1);
   });
 
+  // Varre todo o HTML dos módulos: isolado ~1,7 s, com a suíte inteira em paralelo passa de 5 s (medido 8,8 s).
   it('todo <select> administrativo tem data-c2f-select (fora as exceções nomeadas)', () => {
     const faltando = [];
     for (const rel of HTMLS) {
       for (const tag of selectsSemAtributo(ler(rel))) if (!isencao(EXCECOES_SELECT, rel, tag)) faltando.push(`${rel}: ${tag.slice(0, 100)}`);
     }
     expect(faltando, 'use data-c2f-select (ou controles_select() no PHP)').toEqual([]);
-  });
+  }, 30000);
 
+  // Varre todo o HTML dos módulos: isolado ~1,7 s, com a suíte inteira em paralelo passa de 5 s (medido 8,8 s).
   it('toda barra de abas administrativa tem data-c2f-abas (fora as exceções nomeadas)', () => {
     const faltando = [];
     for (const rel of HTMLS) {
       for (const tag of barrasSemAtributo(ler(rel))) if (!isencao(EXCECOES_ABAS, rel, tag)) faltando.push(`${rel}: ${tag.slice(0, 100)}`);
     }
     expect(faltando, 'ponha data-c2f-abas na barra ou no invólucro').toEqual([]);
-  });
+  }, 30000);
 
   it('as listas de exceções só diminuem e não guardam entrada morta', () => {
     expect(Object.keys(EXCECOES_SELECT).length).toBeLessThanOrEqual(TETO_EXCECOES_SELECT);

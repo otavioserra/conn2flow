@@ -103,8 +103,13 @@ $(document).ready(function () {
     }
 
     function modalVisualAberto() {
-        var $modal = $('.previsualizar.modal');
-        return $modal.length > 0 && $modal.hasClass('visible') && $modal.is(':visible');
+        // REQ-357: o editor visual do core é um <dialog> (aberto = `open`); os modais Fomantic de preview de
+        // outros módulos seguem pela classe `visible`.
+        var $modal = $('.previsualizar');
+        for (var i = 0; i < $modal.length; i++) {
+            if ($modal[i].tagName === 'DIALOG' ? $modal[i].open : ($modal.eq(i).hasClass('visible') && $modal.eq(i).is(':visible'))) return true;
+        }
+        return false;
     }
 
     // ===== Estilos (alças de resize, indicador e painel de inclusão)

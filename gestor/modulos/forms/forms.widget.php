@@ -42,7 +42,28 @@ function forms_widget_block($html, $name, $keep) {
 	return preg_replace($pattern, $keep ? '$1' : '', $html);
 }
 
-function forms_widget_options_html($field, $template = '') {
+/**
+ * Conteúdo de um bloco-modelo (`option-choice`, `option-select`, `password-toggle`) — REQ-357 1.3.
+ *
+ * Procura primeiro no bloco `item` (templates que declaram o modelo dentro do item) e depois no
+ * template completo do formulário: os templates do core e dos projetos guardam esses blocos no FIM,
+ * fora do item (ver req-173), e antes só o item era lido, levando o campo ao markup de reserva.
+ *
+ * @param string $bloco Nome do bloco.
+ * @param string $itemTemplate Template do bloco `item`.
+ * @param string $formTemplate Template completo do formulário (opcional).
+ * @return string Modelo encontrado ou '' (quem chama aplica o markup de reserva).
+ */
+function forms_widget_modelo_bloco($bloco, $itemTemplate, $formTemplate = '') {
+	foreach ([$itemTemplate, $formTemplate] as $fonte) {
+		if (!is_string($fonte) || $fonte === '') continue;
+		$modelo = trim((string)modelo_tag_val($fonte, '<!-- '.$bloco.' < -->', '<!-- '.$bloco.' > -->'));
+		if ($modelo !== '') return $modelo;
+	}
+	return '';
+}
+
+function forms_widget_options_html($field, $template = '', $formTemplate = '') {
 	$options = $field['options'] ?? [];
 	$type = $field['type'] ?? 'select';
 	$name = $field['name'] ?? '';
@@ -77,7 +98,7 @@ function forms_widget_options_html($field, $template = '') {
 		// para o compilador Tailwind, que varre recursos — e o campo renderiza sem estilo no site.
 		if ($type === 'radio' || $type === 'checkbox') {
 			$input_name = htmlspecialchars((string)$name, ENT_QUOTES, 'UTF-8').($type === 'checkbox' ? '[]' : '');
-			$modelo = trim((string)modelo_tag_val($template, '<!-- option-choice < -->', '<!-- option-choice > -->'));
+			$modelo = forms_widget_modelo_bloco('option-choice', $template, $formTemplate);
 
 			// Template gravado antes desta mudança não tem o marcador. Sem este fallback, todo campo
 			// radio/checkbox de projeto existente renderizaria VAZIO — regressão silenciosa no site.
@@ -96,7 +117,7 @@ function forms_widget_options_html($field, $template = '') {
 
 			$html .= $item;
 		} else {
-			$modelo = trim((string)modelo_tag_val($template, '<!-- option-select < -->', '<!-- option-select > -->'));
+			$modelo = forms_widget_modelo_bloco('option-select', $template, $formTemplate);
 			if ($modelo === '') {
 				$modelo = '<option value="@[[option#value]]@">@[[option#label]]@</option>';
 			}
@@ -188,10 +209,10 @@ function forms_widget_add_tag_class($html, $tag, $class) {
  * O botão usa a classe `.forms-password-toggle` e o ícone `eye` (Fomantic) com estilos inline
  * para funcionar também em páginas Tailwind / CSS Vanilla sem depender do framework ativo.
  */
-function forms_widget_wrap_password($html, $template = '') {
+function forms_widget_wrap_password($html, $template = '', $formTemplate = '') {
 	// req-141: o markup do botão vem do TEMPLATE. Mesmo sem utility Tailwind aqui, HTML em PHP é o
 	// que a norma proíbe — e é por esse caminho que classe some do alcance do compilador.
-	$modelo = trim((string)modelo_tag_val($template, '<!-- password-toggle < -->', '<!-- password-toggle > -->'));
+	$modelo = forms_widget_modelo_bloco('password-toggle', $template, $formTemplate);
 
 	// Template anterior a esta mudança não declara o bloco: sem o fallback, o campo de senha perde o
 	// botão de mostrar/ocultar em todo projeto já existente. As classes aqui são hooks de JS, não
@@ -236,7 +257,15 @@ function forms_widget_extract_input($html) {
 	return $html;
 }
 
-function forms_widget_render_field($template, $field) {
+/**
+ * Renderiza um campo a partir do template do bloco `item`.
+ *
+ * @param string $template Template do bloco `item`.
+ * @param array $field Campo de `fields_schema.fields[]`.
+ * @param string $formTemplate Template completo do formulário, onde moram os blocos-modelo
+ *        `option-choice`, `option-select` e `password-toggle` (REQ-357 1.3). Opcional.
+ */
+function forms_widget_render_field($template, $field, $formTemplate = '') {
 	$type = $field['type'] ?? 'text';
 	$name = $field['name'] ?? '';
 	$label = $field['label'] ?? $name;
@@ -256,7 +285,7 @@ function forms_widget_render_field($template, $field) {
 	$html = forms_widget_replace_var($html, 'item#type', htmlspecialchars($inputType, ENT_QUOTES, 'UTF-8'));
 	$html = forms_widget_replace_var($html, 'item#required', $required);
 	$html = forms_widget_replace_var($html, 'item#value', htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8'));
-	$html = forms_widget_replace_var($html, 'item#options', forms_widget_options_html($field, $template));
+	$html = forms_widget_replace_var($html, 'item#options', forms_widget_options_html($field, $template, $formTemplate));
 
 	$html = forms_widget_block($html, 'type-select', $type === 'select');
 	$html = forms_widget_block($html, 'type-textarea', $type === 'textarea');
@@ -297,7 +326,7 @@ function forms_widget_render_field($template, $field) {
 		// Sem `autocomplete`, o Chrome alerta no console e pode sugerir a senha salva do site num
 		// campo de cadastro. `new-password` é o valor correto para criação/confirmação de senha.
 		$html = forms_widget_inject_tag_attrs($html, 'input', ' autocomplete="new-password"');
-		$html = forms_widget_wrap_password($html, $template);
+		$html = forms_widget_wrap_password($html, $template, $formTemplate);
 	}
 
 	return $html;
@@ -608,7 +637,8 @@ function forms_widget_render_inline($params) {
 		$itemTemplate = $match[1];
 		$rendered = '';
 		foreach ($fields as $field) {
-			if (is_array($field)) $rendered .= forms_widget_render_field($itemTemplate, $field);
+			// REQ-357 1.3: o template completo vai junto, para os blocos-modelo do fim do formulário.
+			if (is_array($field)) $rendered .= forms_widget_render_field($itemTemplate, $field, $html);
 		}
 		$html = preg_replace($itemRegex, $rendered, $html, 1);
 	}

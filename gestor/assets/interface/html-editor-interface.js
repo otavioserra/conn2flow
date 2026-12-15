@@ -1594,7 +1594,9 @@ $(document).ready(function () {
     function abrirEditorVisualSrcdoc(htmlParaEditor, cssDoUsuario, iframe) {
         const idFramework = frameworkCSS();
         iframe.attr('srcdoc', editorHtmlVisualConteudo(htmlParaEditor, cssDoUsuario, idFramework));
-        $('.previsualizar.modal')
+        // REQ-357: o editor visual é um <dialog> (sem `ui modal`); `.modal()` chega a ele pelo adaptador
+        // do controles.js, com ou sem o Fomantic na página.
+        $('.previsualizar')
             .modal({ allowMultiple: true, observeChanges: true })
             .modal('show');
         if (idFramework === 'tailwindcss') { updateCSSCompiled(iframe); } else { updateCSSCompiled(iframe, true); }
@@ -3492,7 +3494,7 @@ ${htmlSkeleton.split('\n').map(line => line.trim()).join('\n')}
                         }
 
                         // Fechar modal de seleção de arquivos
-                        $('.ui.modal.iframePagina').modal('hide');
+                        $('.iframePagina').modal('hide');
 
                         // Limpar configuração após uso
                         imagepickConfig = null;
@@ -3515,7 +3517,7 @@ ${htmlSkeleton.split('\n').map(line => line.trim()).join('\n')}
             if (!config || !config.modal) return;
 
             // Configurar o modal para permitir múltiplos modais
-            const modal = $('.ui.modal.iframePagina');
+            const modal = $('.iframePagina');
 
             // Inicializar o modal com allowMultiple apenas uma vez
             if (!imagepickModalInitialized) {

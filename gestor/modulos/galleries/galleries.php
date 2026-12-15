@@ -74,7 +74,7 @@ function galleries_variaveis_template(){
 /**
  * Integra o modal de seleção de imagens do servidor (ImagePick / gerenciador admin-arquivos).
  *
- * req-018 §2.3 / DEC-026: inclui o componente `modal-iframe` (modal `.ui.modal.iframePagina`) e
+ * req-018 §2.3 / DEC-026: inclui o componente `modal-iframe` (`<dialog class="iframePagina">`, REQ-357) e
  * expõe a URL do gerenciador e os rótulos do modal numa variável JS própria do módulo. Diferente
  * do widget ImagePick padrão (seleção única que fecha o modal), o galleries.js mantém o modal
  * aberto para seleção em lote.

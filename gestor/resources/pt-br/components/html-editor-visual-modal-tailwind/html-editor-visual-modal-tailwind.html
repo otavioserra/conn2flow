@@ -1,7 +1,8 @@
-<!-- req-219: variante Tailwind. `ui modal previsualizar`, `header/content/actions`, `approve` e `ui dimmer` são
-     ganchos do JS do editor e da ponte de modais (controles.js); `hidden` segura o modal até a ponte montá-lo. -->
-<div class="ui modal overlay fullscreen previsualizar hidden">
-    <div class="header">#title#</div>
+<!-- REQ-357: editor visual em <dialog> nativo (sem `ui modal`). `previsualizar`, `header/content/actions`,
+     `approve` e `ui dimmer` do palco são ganchos do JS do editor; `$(...).modal()` chega ao <dialog> pelo adaptador
+     do controles.js. -->
+<dialog class="c2fc-modal previsualizar" data-c2f-dialogo="fullscreen" aria-labelledby="html-editor-visual-modal-titulo">
+    <div id="html-editor-visual-modal-titulo" class="header">#title#</div>
     <div class="scrolling content">
         <div class="html-editor-visual-topbar mb-4 flex flex-wrap items-center gap-2">
             <div class="c2fc-grupo">
@@ -52,4 +53,4 @@
             #button-value#
         </button>
     </div>
-</div>
+</dialog>

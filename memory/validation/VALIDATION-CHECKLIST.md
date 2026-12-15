@@ -797,3 +797,10 @@ Detalhes: [BATCH-272](../implementation/archive/original/BATCH-272.md).
 Relatório: [BATCH-276](../implementation/BATCH-276.md). Evidências coordenadas no Core: memory/validation/req267-delivery.json.
 
 [Archived history](<archive/compacted/VALIDATION-CHECKLIST-106a0e880f1d.md>)
+
+## BATCH-367 — REQ-357 (modais `<dialog>`, `sdd.keep_menu`, `option-choice`)
+
+- [x] Vitest 1013/1013; PHPUnit LF 2763 testes, 0 falhas; `assets:minify` 0 falhas; allowlist do Demo renovado (27).
+- [x] `manager:update-all` em `conn2flow-site-local` e `conn2flow-site-distribuido-lab`: saída 0.
+- [x] Chromium 1280/390 (`memory/validation/req357-lab.cjs`): 18/18, 0 `.ui.modal`, `<dialog>` aberto pelo caminho legado e fechado com Esc em 14/14 (inclui iframe distribuído).
+- [ ] Homologação humana do editor visual, ImagePick, prompts de IA e galeria. Detalhes no [BATCH-367](../implementation/BATCH-367.md).

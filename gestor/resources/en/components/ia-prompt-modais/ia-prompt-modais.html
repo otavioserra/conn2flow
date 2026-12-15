@@ -1,6 +1,8 @@
-<div class="ui mini modal ai-prompt-save-modal">
-    <i class="close icon"></i>
-    <div class="header">
+<!-- REQ-357: modais de prompt da IA em <dialog> nativo (sem `ui modal`); ia.js segue chamando
+     `$('.ai-prompt-save-modal').modal(...)`, que o adaptador do controles.js leva ao <dialog>. -->
+<dialog class="c2fc-modal ai-prompt-save-modal" data-c2f-dialogo="tiny" aria-labelledby="ai-prompt-save-modal-titulo">
+    <button type="button" class="close" aria-label="Close">&times;</button>
+    <div id="ai-prompt-save-modal-titulo" class="header">
         Create New Prompt
     </div>
     <div class="content">
@@ -11,13 +13,13 @@
             </div>
         </form>
     </div>
-    <div class=" actions">
+    <div class="actions">
         <div class="ui deny button">Cancel</div>
         <div class="ui approve green button">Send</div>
     </div>
-</div>
-<div class="ui mini modal confirm ai-prompt-del-modal">
-    <div class="ui header">Remove Prompt</div>
+</dialog>
+<dialog class="c2fc-modal ai-prompt-del-modal" data-c2f-dialogo="tiny" aria-labelledby="ai-prompt-del-modal-titulo">
+    <div id="ai-prompt-del-modal-titulo" class="ui header">Remove Prompt</div>
     <div class="content">
         <p>Are you sure you want to remove this prompt?</p>
     </div>
@@ -30,4 +32,4 @@
             <i class="share icon"></i>
         </div>
     </div>
-</div>
+</dialog>

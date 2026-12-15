@@ -448,7 +448,7 @@ $(document).ready(function () {
 
                 this.#objPai = $(e.currentTarget).closest('._gestor-widgetImage-cont');
 
-                const $modal = $('.ui.modal.iframePagina');
+                const $modal = $('.iframePagina');
                 $modal.find('iframe').get(0).contentWindow.document.write('<body></body>');
                 $modal.find('iframe').attr('src', this.#config.modal.url);
                 $modal.find('iframe').on('load', () => $modal.dimmer('hide'));
@@ -495,7 +495,7 @@ $(document).ready(function () {
                         $pai.find('.widgetImage-data').append(dados.data);
                         $pai.find('.widgetImage-tipo .icon').get(0).nextSibling?.remove();
                         $pai.find('.widgetImage-tipo').append(dados.tipo);
-                        $('.ui.modal.iframePagina').modal('hide');
+                        $('.iframePagina').modal('hide');
                     } else {
                         AlertManager.show(this.#config.alertas?.naoImagem || 'Not an image');
                     }
@@ -534,7 +534,7 @@ $(document).ready(function () {
 
                 this.#objPai = $(e.currentTarget).closest('._gestor-widgetTemplate-cont');
 
-                const $modal = $('.ui.modal.iframePagina');
+                const $modal = $('.iframePagina');
                 $modal.find('iframe').get(0).contentWindow.document.write('<body></body>');
                 $modal.find('iframe').attr('src', this.#config.modal.url);
                 $modal.find('iframe').on('load', () => $modal.dimmer('hide'));
@@ -557,7 +557,7 @@ $(document).ready(function () {
                     $pai.find('.widgetTemplate-data').append(dados.data);
                     $pai.find('.widgetTemplate-tipo .icon').get(0).nextSibling?.remove();
                     $pai.find('.widgetTemplate-tipo').append(dados.tipo);
-                    $('.ui.modal.iframePagina').modal('hide');
+                    $('.iframePagina').modal('hide');
                 } catch { /* ignore */ }
             });
         }

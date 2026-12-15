@@ -337,6 +337,18 @@ $(document).ready(function () {
                     background:#fff !important;caret-color:#0f172a !important;opacity:1 !important;
                     text-align:left !important;text-transform:none !important;
                     letter-spacing:normal !important;}
+                /* REQ-357: o modal de edição é um <dialog> (top layer, um fundo só). No iframe do editor
+                   visual a folha controles.css não entra: a caixa se veste aqui. */
+                dialog#html-editor-modal{box-sizing:border-box;width:min(56rem,calc(100vw - 32px));
+                    max-width:none;max-height:calc(100vh - 32px);margin:auto;padding:0;border:0;
+                    border-radius:12px;background:#fff;color:#334155;overflow:auto;
+                    box-shadow:0 25px 50px -12px rgba(15,23,42,.35);font-family:sans-serif;}
+                dialog#html-editor-modal::backdrop{background:rgba(15,23,42,.6);}
+                dialog#html-editor-modal>.header{padding:12px 20px;border-bottom:1px solid #e2e8f0;
+                    font-size:16px;font-weight:600;color:#0f172a;}
+                dialog#html-editor-modal>.content{padding:16px 20px;}
+                dialog#html-editor-modal>.actions{display:flex;justify-content:flex-end;gap:8px;
+                    padding:12px 20px;border-top:1px solid #e2e8f0;}
 
                 /* ===== req-096 (BATCH-096) — invólucro atômico de mídia/documento embutido.
                    iframe/object/embed/video/audio capturam o ponteiro dentro do
@@ -2858,8 +2870,12 @@ $(document).ready(function () {
             this.ensureFallbackModal();
             this.modal = $('#html-editor-modal');
             if (!this.modal.length) return;
-            // Usa o modal do Fomantic quando disponível (contexto admin); na página live pública
-            // (sem Fomantic) usa o fallback vanilla injetado por ensureFallbackModal().
+            // REQ-357: o componente do core é um <dialog> nativo (sem `ui modal`), aberto com showModal()
+            // pelo próprio motor — no iframe do editor visual não há controles.js nem Fomantic garantidos.
+            this.usaDialogo = this.modal[0].tagName === 'DIALOG';
+            if (this.usaDialogo) { this.bindDialogModal(this.modal[0]); return; }
+            // Usa o modal do Fomantic quando disponível (marcação antiga de projeto); na página live
+            // pública (sem Fomantic) usa o fallback vanilla injetado por ensureFallbackModal().
             this.usaFomanticModal = !this.modalFallback && (typeof this.modal.modal === 'function');
             if (this.usaFomanticModal) {
                 this.modal.modal({
@@ -2877,6 +2893,36 @@ $(document).ready(function () {
                 if (cancelBtn) cancelBtn.addEventListener('click', () => { this.hideModal(); });
                 if (backdrop) backdrop.addEventListener('click', () => { this.hideModal(); });
             }
+        }
+
+        // REQ-357: <dialog id="html-editor-modal"> — Salvar (`.actions .approve`) grava e fecha; Cancelar,
+        // Esc (nativo) e clique no fundo fecham sem gravar. O estado do motor volta no evento `close`, que
+        // cobre todos os caminhos.
+        bindDialogModal(dialogo) {
+            if (dialogo.c2fHeDialogo) return;
+            dialogo.c2fHeDialogo = true;
+            if (dialogo.parentNode !== document.body && document.body) document.body.appendChild(dialogo);
+            let inicioFora = false;
+            const fora = (ev) => {
+                if (ev.target !== dialogo || (ev.clientX === 0 && ev.clientY === 0)) return false;
+                const r = dialogo.getBoundingClientRect();
+                return ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom;
+            };
+            dialogo.addEventListener('pointerdown', (ev) => { inicioFora = fora(ev); });
+            dialogo.addEventListener('click', (ev) => {
+                const alvo = ev.target && ev.target.closest ? ev.target : null;
+                if (!alvo) return;
+                if (alvo.closest('.actions .approve')) { this.saveChanges(); this.hideModal(); return; }
+                if (alvo.closest('.actions .cancel, .actions .deny, .close')) { this.hideModal(); return; }
+                const gesto = inicioFora;
+                inicioFora = false;
+                if (gesto && fora(ev) && dialogo.open) this.hideModal();
+            });
+            dialogo.addEventListener('close', () => {
+                if (!this.isModalActive) return;
+                this.isModalActive = false;
+                this.restoreChrome();
+            });
         }
 
         // BATCH-075/Meta 3: na página live pública não há Fomantic nem o #html-editor-modal
@@ -3711,6 +3757,16 @@ $(document).ready(function () {
         }
 
         showModal() {
+            if (this.usaDialogo) {
+                const dialogo = this.modal[0];
+                this.isModalActive = true;
+                this.hideHover();
+                this.hideChrome();
+                if (!dialogo.open) {
+                    if (typeof dialogo.showModal === 'function') dialogo.showModal(); else dialogo.setAttribute('open', '');
+                }
+                return;
+            }
             if (this.usaFomanticModal) { this.modal.modal('show'); return; }
             const box = this.modal[0];
             if (!box) return;
@@ -3721,6 +3777,16 @@ $(document).ready(function () {
         }
 
         hideModal() {
+            if (this.usaDialogo) {
+                const dialogo = this.modal[0];
+                const ativo = this.isModalActive;
+                this.isModalActive = false;
+                if (dialogo.open) {
+                    if (typeof dialogo.close === 'function') dialogo.close(); else dialogo.removeAttribute('open');
+                }
+                if (ativo) this.restoreChrome();
+                return;
+            }
             if (this.usaFomanticModal) { this.modal.modal('hide'); return; }
             const box = this.modal[0];
             if (!box) return;

@@ -1,5 +1,7 @@
-<div class="ui modal large" id="html-editor-modal">
-    <div class="header">
+<!-- REQ-357: modal de edição de elemento em <dialog> nativo (sem `ui modal`); o html-editor.js abre com
+     showModal(). Ids, `_html-editor-imagepick-*`, `cancel` e `approve` são ganchos do motor. -->
+<dialog id="html-editor-modal" class="c2fc-modal" data-c2f-dialogo="large" aria-labelledby="html-editor-modal-titulo">
+    <div id="html-editor-modal-titulo" class="header">
         <i class="edit icon"></i>
         Editar Elemento
     </div>
@@ -75,4 +77,4 @@
             Salvar
         </div>
     </div>
-</div>
+</dialog>

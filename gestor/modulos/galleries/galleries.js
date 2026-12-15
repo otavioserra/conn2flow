@@ -376,7 +376,7 @@ $(document).ready(function () {
     $(document).on('mouseup tap', '#btn-select-images', function (e) {
         if (e.which != 1 && e.which != 0 && e.which != undefined) return false;
 
-        var $modal = $('.modal.iframePagina');
+        var $modal = $('.iframePagina');
         if ($modal.length === 0) { msg_erro_mostrar(isPtBr() ? 'Modal do gerenciador indisponível.' : 'File manager modal unavailable.'); return; }
 
         if (!imagepickStarted) {
@@ -399,10 +399,11 @@ $(document).ready(function () {
         $modal.addClass('c2f-seletor-multiplo');
         if (window.MutationObserver && !$modal.data('c2fSeletorObservado')) {
             $modal.data('c2fSeletorObservado', true);
+            // REQ-357: o modal do core é um <dialog>; fechado = sem `open` (Esc, fundo, Cancelar ou concluir).
             new MutationObserver(function () {
                 var no = $modal.get(0);
-                if (no.classList.contains('hidden') || window.getComputedStyle(no).display === 'none') no.classList.remove('c2f-seletor-multiplo');
-            }).observe($modal.get(0), { attributes: true, attributeFilter: ['class', 'style'] });
+                if ((no.tagName === 'DIALOG' && !no.open) || no.classList.contains('hidden') || window.getComputedStyle(no).display === 'none') no.classList.remove('c2f-seletor-multiplo');
+            }).observe($modal.get(0), { attributes: true, attributeFilter: ['class', 'style', 'open'] });
         }
     });
 
@@ -412,7 +413,7 @@ $(document).ready(function () {
         try { data = JSON.parse(e.data); } catch (err) { return; }
         // REQ-243: a bandeja do seletor avisa quando a escolha terminou (concluir ou cancelar) e o modal fecha.
         if (data && data.moduloId === 'admin-arquivos-seletor') {
-            if (data.acao === 'concluir' || data.acao === 'cancelar') $('.modal.iframePagina').modal('hide');
+            if (data.acao === 'concluir' || data.acao === 'cancelar') $('.iframePagina').modal('hide');
             return;
         }
         if (!data || (data.moduloId !== 'admin-arquivos' && data.moduloId !== 'arquivos')) return;

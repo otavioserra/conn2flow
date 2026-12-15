@@ -406,14 +406,14 @@ $(document).ready(function () {
 
 				// ===== Atualizar o iframe e abrir o modal
 
-				$('.ui.modal.iframePagina').find('iframe').get(0).contentWindow.document.write('<body></body>');
-				$('.ui.modal.iframePagina').find('iframe').attr('src', gestor.interface.imagepick.modal.url);
-				$('.ui.modal.iframePagina').find('iframe').on('load', function () {
-					$('.ui.modal.iframePagina').dimmer('hide');
+				$('.iframePagina').find('iframe').get(0).contentWindow.document.write('<body></body>');
+				$('.iframePagina').find('iframe').attr('src', gestor.interface.imagepick.modal.url);
+				$('.iframePagina').find('iframe').on('load', function () {
+					$('.iframePagina').dimmer('hide');
 				});
 
-				$('.ui.modal.iframePagina').dimmer('show');
-				$('.ui.modal.iframePagina').modal('show');
+				$('.iframePagina').dimmer('show');
+				$('.iframePagina').modal('show');
 			});
 
 			$('._gestor-widgetImage-btn-del').on('mouseup tap', function (e) {
@@ -454,7 +454,7 @@ $(document).ready(function () {
 								objPai.find('.widgetImage-tipo').find('.icon').get(0).nextSibling.remove();
 								objPai.find('.widgetImage-tipo').append(dados.tipo);
 
-								$('.ui.modal.iframePagina').modal('hide');
+								$('.iframePagina').modal('hide');
 							} else {
 								alerta({ msg: gestor.interface.imagepick.alertas.naoImagem });
 							}
@@ -487,14 +487,14 @@ $(document).ready(function () {
 
 				// ===== Atualizar o iframe e abrir o modal
 
-				$('.ui.modal.iframePagina').find('iframe').get(0).contentWindow.document.write('<body></body>');
-				$('.ui.modal.iframePagina').find('iframe').attr('src', gestor.interface.templates.modal.url);
-				$('.ui.modal.iframePagina').find('iframe').on('load', function () {
-					$('.ui.modal.iframePagina').dimmer('hide');
+				$('.iframePagina').find('iframe').get(0).contentWindow.document.write('<body></body>');
+				$('.iframePagina').find('iframe').attr('src', gestor.interface.templates.modal.url);
+				$('.iframePagina').find('iframe').on('load', function () {
+					$('.iframePagina').dimmer('hide');
 				});
 
-				$('.ui.modal.iframePagina').dimmer('show');
-				$('.ui.modal.iframePagina').modal('show');
+				$('.iframePagina').dimmer('show');
+				$('.iframePagina').modal('show');
 			});
 
 			bindEvent(window, 'message', function (e) {
@@ -515,7 +515,7 @@ $(document).ready(function () {
 						objPai.find('.widgetTemplate-tipo').find('.icon').get(0).nextSibling.remove();
 						objPai.find('.widgetTemplate-tipo').append(dados.tipo);
 
-						$('.ui.modal.iframePagina').modal('hide');
+						$('.iframePagina').modal('hide');
 						break;
 				}
 			});

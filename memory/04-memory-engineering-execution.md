@@ -225,3 +225,10 @@ BATCH-249 a BATCH-266 (2026-10-05 a 2026-10-07: harmonização e auditoria human
 - **Clipboard API bloqueada em iframe** (sem `clipboard-write`): copiar com fallback `document.execCommand('copy')` a partir de `textarea` temporário.
 - **Escopo de PAT**: guarda central no roteador (`api_rota_cobrar_escopo`); token legado sem `escopos_versao` vale `read+write+deploy`; token na URL responde 400. MCP: `Origin` estranho 403, corpo > 1 MB 413, auditoria `mcp-audit` sem argumentos nem token.
 - **SSRF no `openai-compativel`**: resolver o host e fixar o IP na conexão; bloquear loopback, link-local, metadados e NAT64; sem proxy.
+
+### REQ-357 / BATCH-367 — modais em <dialog> e allowlist do Demo (2026-12-15)
+
+- **Renovar `cli/demo-wasm.allowlist` só nas entradas modificadas** (`git status` M): recalcular todas a partir do checkout Windows troca o hash de binários (png/webp/woff) e de texto inalterado (CRLF). Bytes LF do arquivo modificado; o resto fica.
+- **`DemoWasmBundleTest` no clone LF do `ssh lab`**: 8 de 9 rodam; rode `--filter DemoWasmBundle` depois de renovar.
+- **Canal distribuído no Chromium**: `/checkouts/adicionar/` no host distribuído vira `/distribuido/checkouts/adicionar/` e a tela real roda no frame `https://conn2flow.local/_distributed/run/<hash>/<rota>`; medir dentro desse frame.
+- **Contrato das variantes `-tailwind`** (`HtmlEditorTailwindReq219Test`): toda classe-gancho da original continua na variante; ao trocar markup, mantenha a classe (ex.: `dimmer`) sem `ui`.

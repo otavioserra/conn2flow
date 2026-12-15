@@ -1,7 +1,7 @@
-<!-- req-219: variante Tailwind do modal de edição de elemento. Ids, `_html-editor-imagepick-*`, `cancel` e
-     `approve` são ganchos do html-editor.js e da ponte de modais; `hidden` segura o modal até a ponte montá-lo. -->
-<div class="ui modal large hidden" id="html-editor-modal">
-    <div class="header flex items-center gap-2">
+<!-- REQ-357: variante Tailwind do modal de edição de elemento, em <dialog> nativo (sem `ui modal`). Ids,
+     `_html-editor-imagepick-*`, `cancel` e `approve` são ganchos do html-editor.js. -->
+<dialog id="html-editor-modal" class="c2fc-modal" data-c2f-dialogo="large" aria-labelledby="html-editor-modal-titulo">
+    <div id="html-editor-modal-titulo" class="header flex items-center gap-2">
         <i data-lucide="pencil" class="size-4"></i>
         Editar Elemento
     </div>
@@ -72,4 +72,4 @@
             Salvar
         </button>
     </div>
-</div>
+</dialog>

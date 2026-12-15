@@ -1,15 +1,18 @@
-<div class="ui overlay fullscreen modal iframePagina">
-    <i class="close icon"></i>
-    <div class="header">Head</div>
+<!-- REQ-357: seletor de arquivos/modelos em <dialog> nativo (sem `ui modal`). `iframePagina`, `header`,
+     `cancel`, `iframe-container` e `[data-c2f-dialogo-carregando]` são ganchos do JS; `.modal()`/`.dimmer()` chegam
+     ao <dialog> pelo adaptador do controles.js. Título, Cancelar e Fechar vêm do interface.php (textos `controles-*`). -->
+<dialog class="c2fc-modal iframePagina" data-c2f-dialogo="fullscreen" aria-labelledby="c2f-iframe-pagina-titulo">
+    <button type="button" class="close" aria-label="#fechar#">&times;</button>
+    <div id="c2f-iframe-pagina-titulo" class="header">#titulo#</div>
     <div class="content">
         <div class="iframe-container">
-        	<iframe></iframe>
+            <iframe></iframe>
         </div>
     </div>
     <div class="actions">
-        <div class="ui cancel button">Cancel</div>
+        <button type="button" class="ui cancel button">#cancelar#</button>
     </div>
-    <div class="ui dimmer">
-        <div class="ui large loader"></div>
+    <div class="c2fc-cobertura dimmer" data-c2f-dialogo-carregando>
+        <div class="c2fc-giro"></div>
     </div>
-</div>
+</dialog>

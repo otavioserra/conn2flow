@@ -1,7 +1,8 @@
-<!-- req-219: variante Tailwind dos modais de prompt da IA (ponte de modais e de formulário da biblioteca de controles). -->
-<div class="ui mini tiny modal ai-prompt-save-modal hidden">
-    <button type="button" class="close icon text-xl leading-none text-slate-400 hover:text-slate-700" aria-label="Fechar">&times;</button>
-    <div class="header">
+<!-- REQ-357: modais de prompt da IA em <dialog> nativo (sem `ui modal`); ia.js segue chamando
+     `$('.ai-prompt-save-modal').modal(...)`, que o adaptador do controles.js leva ao <dialog>. -->
+<dialog class="c2fc-modal ai-prompt-save-modal" data-c2f-dialogo="tiny" aria-labelledby="ai-prompt-save-modal-titulo">
+    <button type="button" class="close" aria-label="Fechar">&times;</button>
+    <div id="ai-prompt-save-modal-titulo" class="header">
         Criar Novo Prompt
     </div>
     <div class="content">
@@ -16,9 +17,9 @@
         <button type="button" class="deny c2fc-botao">Cancelar</button>
         <button type="button" class="approve c2fc-botao c2fc-botao-sucesso">Enviar</button>
     </div>
-</div>
-<div class="ui mini tiny modal confirm ai-prompt-del-modal hidden">
-    <div class="header">Remover Prompt</div>
+</dialog>
+<dialog class="c2fc-modal ai-prompt-del-modal" data-c2f-dialogo="tiny" aria-labelledby="ai-prompt-del-modal-titulo">
+    <div id="ai-prompt-del-modal-titulo" class="header">Remover Prompt</div>
     <div class="content">
         <p>Tem certeza que deseja remover este prompt?</p>
     </div>
@@ -31,4 +32,4 @@
             <i data-lucide="trash-2" class="size-4"></i>
         </button>
     </div>
-</div>
+</dialog>

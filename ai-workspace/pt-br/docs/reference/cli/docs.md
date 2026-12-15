@@ -50,8 +50,9 @@ publisher-pages.json and menus.json (merged by id: only ids 'docs' and 'docs-*' 
 assets/docs/llms*.txt. With sdd.enabled in the configuration, also publishes the filtered Core
 engineering memory (memory/, MDD; pt-br only) under /docs/mdd/ (sdd.slug changes it). With the section
 off, existing 'docs-sdd*' pages, entries and the MDD menu group are kept untouched (never removed by the
-build). The root index.md may bind reader profiles to its ### headings (profile_business, profile_agencies,
-profile_developers: <anchor>) to enable the profile selector. With 'module' set, pages belong to that module, templates
+build). sdd.keep_menu: false (default true) leaves the MDD group out of the docs-sidebar menu, with the
+section on or off, and keeps the 'docs-sdd*' pages. The root index.md may bind reader profiles to its ###
+headings (profile_business, profile_agencies, profile_developers: <anchor>) to enable the profile selector. With 'module' set, pages belong to that module, templates
 are read from its resources first and modulos/<module>/documentation.status.json records the build.
 Broken docs links or invalid frontmatter abort the build.
 

@@ -1,0 +1,463 @@
+{
+  "geradoEm": "2026-12-15T09:14:03.881Z",
+  "paginas": [
+    {
+      "projeto": "conn2flow-site-req242-lab",
+      "viewport": "desktop",
+      "rota": "/checkouts/adicionar/",
+      "status": 200,
+      "urlFinal": "/checkouts/adicionar/",
+      "title": "Checkouts - Adicionar",
+      "overflowX": 0,
+      "rawMarkers": false,
+      "uiModal": 0,
+      "uiModalClasses": [],
+      "dialogos": [
+        "c2fc-modal page-modification-rename-modal",
+        "c2fc-modal",
+        "c2fc-modal previsualizar",
+        "c2fc-modal iframePagina",
+        "c2fc-modal ai-prompt-save-modal",
+        "c2fc-modal ai-prompt-del-modal"
+      ],
+      "iframePagina": {
+        "presente": true,
+        "jquery": true,
+        "aberto": true,
+        "fundosVisiveis": 0,
+        "fechouComEsc": true
+      },
+      "captura": "lab-desktop-checkouts_adicionar.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-req242-lab",
+      "viewport": "desktop",
+      "rota": "/subscriptions-config/",
+      "status": 200,
+      "urlFinal": "/subscriptions-config/",
+      "title": "Configurações de Assinatura",
+      "overflowX": 0,
+      "rawMarkers": false,
+      "uiModal": 0,
+      "uiModalClasses": [],
+      "dialogos": [
+        "c2fc-modal iframePagina"
+      ],
+      "iframePagina": {
+        "presente": true,
+        "jquery": true,
+        "aberto": true,
+        "fundosVisiveis": 0,
+        "fechouComEsc": true
+      },
+      "captura": "lab-desktop-subscriptions-config.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-req242-lab",
+      "viewport": "desktop",
+      "rota": "/admin-paginas/",
+      "status": 200,
+      "urlFinal": "/admin-paginas/",
+      "title": "Admin Páginas",
+      "overflowX": 0,
+      "rawMarkers": false,
+      "uiModal": 0,
+      "uiModalClasses": [],
+      "dialogos": [],
+      "iframePagina": {
+        "presente": false
+      },
+      "captura": "lab-desktop-admin-paginas.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-req242-lab",
+      "viewport": "desktop",
+      "rota": "/galleries/adicionar/",
+      "status": 200,
+      "urlFinal": "/galleries/adicionar/",
+      "title": "Galerias - Adicionar",
+      "overflowX": 0,
+      "rawMarkers": true,
+      "uiModal": 0,
+      "uiModalClasses": [],
+      "dialogos": [
+        "c2fc-modal page-modification-rename-modal",
+        "c2fc-modal",
+        "c2fc-modal previsualizar",
+        "c2fc-modal iframePagina",
+        "c2fc-modal ai-prompt-save-modal",
+        "c2fc-modal ai-prompt-del-modal"
+      ],
+      "iframePagina": {
+        "presente": true,
+        "jquery": true,
+        "aberto": true,
+        "fundosVisiveis": 0,
+        "fechouComEsc": true
+      },
+      "captura": "lab-desktop-galleries_adicionar.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-req242-lab",
+      "viewport": "desktop",
+      "rota": "/admin-paginas/editar/?id=docs-sdd-process-00-START-HERE",
+      "status": 200,
+      "urlFinal": "/admin-paginas/editar/?id=docs-sdd-process-00-START-HERE",
+      "title": "00-START-HERE - Admin Páginas - Editar",
+      "overflowX": 0,
+      "rawMarkers": false,
+      "uiModal": 0,
+      "uiModalClasses": [],
+      "dialogos": [
+        "c2fc-modal page-modification-rename-modal",
+        "c2fc-modal",
+        "c2fc-modal previsualizar",
+        "c2fc-modal iframePagina",
+        "c2fc-modal ai-prompt-save-modal",
+        "c2fc-modal ai-prompt-del-modal"
+      ],
+      "iframePagina": {
+        "presente": true,
+        "jquery": true,
+        "aberto": true,
+        "fundosVisiveis": 0,
+        "fechouComEsc": true
+      },
+      "captura": "lab-desktop-admin-paginas_editar__id_docs-sdd-process-00-START-HERE.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-req242-lab",
+      "viewport": "mobile",
+      "rota": "/checkouts/adicionar/",
+      "status": 200,
+      "urlFinal": "/checkouts/adicionar/",
+      "title": "Checkouts - Adicionar",
+      "overflowX": 0,
+      "rawMarkers": false,
+      "uiModal": 0,
+      "uiModalClasses": [],
+      "dialogos": [
+        "c2fc-modal page-modification-rename-modal",
+        "c2fc-modal",
+        "c2fc-modal previsualizar",
+        "c2fc-modal iframePagina",
+        "c2fc-modal ai-prompt-save-modal",
+        "c2fc-modal ai-prompt-del-modal"
+      ],
+      "iframePagina": {
+        "presente": true,
+        "jquery": true,
+        "aberto": true,
+        "fundosVisiveis": 0,
+        "fechouComEsc": true
+      },
+      "captura": "lab-mobile-checkouts_adicionar.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-req242-lab",
+      "viewport": "mobile",
+      "rota": "/subscriptions-config/",
+      "status": 200,
+      "urlFinal": "/subscriptions-config/",
+      "title": "Configurações de Assinatura",
+      "overflowX": 0,
+      "rawMarkers": false,
+      "uiModal": 0,
+      "uiModalClasses": [],
+      "dialogos": [
+        "c2fc-modal iframePagina"
+      ],
+      "iframePagina": {
+        "presente": true,
+        "jquery": true,
+        "aberto": true,
+        "fundosVisiveis": 0,
+        "fechouComEsc": true
+      },
+      "captura": "lab-mobile-subscriptions-config.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-req242-lab",
+      "viewport": "mobile",
+      "rota": "/admin-paginas/",
+      "status": 200,
+      "urlFinal": "/admin-paginas/",
+      "title": "Admin Páginas",
+      "overflowX": 0,
+      "rawMarkers": false,
+      "uiModal": 0,
+      "uiModalClasses": [],
+      "dialogos": [],
+      "iframePagina": {
+        "presente": false
+      },
+      "captura": "lab-mobile-admin-paginas.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-req242-lab",
+      "viewport": "mobile",
+      "rota": "/galleries/adicionar/",
+      "status": 200,
+      "urlFinal": "/galleries/adicionar/",
+      "title": "Galerias - Adicionar",
+      "overflowX": 0,
+      "rawMarkers": true,
+      "uiModal": 0,
+      "uiModalClasses": [],
+      "dialogos": [
+        "c2fc-modal page-modification-rename-modal",
+        "c2fc-modal",
+        "c2fc-modal previsualizar",
+        "c2fc-modal iframePagina",
+        "c2fc-modal ai-prompt-save-modal",
+        "c2fc-modal ai-prompt-del-modal"
+      ],
+      "iframePagina": {
+        "presente": true,
+        "jquery": true,
+        "aberto": true,
+        "fundosVisiveis": 0,
+        "fechouComEsc": true
+      },
+      "captura": "lab-mobile-galleries_adicionar.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-req242-lab",
+      "viewport": "mobile",
+      "rota": "/admin-paginas/editar/?id=docs-sdd-process-00-START-HERE",
+      "status": 200,
+      "urlFinal": "/admin-paginas/editar/?id=docs-sdd-process-00-START-HERE",
+      "title": "00-START-HERE - Admin Páginas - Editar",
+      "overflowX": 0,
+      "rawMarkers": false,
+      "uiModal": 0,
+      "uiModalClasses": [],
+      "dialogos": [
+        "c2fc-modal page-modification-rename-modal",
+        "c2fc-modal",
+        "c2fc-modal previsualizar",
+        "c2fc-modal iframePagina",
+        "c2fc-modal ai-prompt-save-modal",
+        "c2fc-modal ai-prompt-del-modal"
+      ],
+      "iframePagina": {
+        "presente": true,
+        "jquery": true,
+        "aberto": true,
+        "fundosVisiveis": 0,
+        "fechouComEsc": true
+      },
+      "captura": "lab-mobile-admin-paginas_editar__id_docs-sdd-process-00-START-HERE.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-req242-distribuido-lab",
+      "viewport": "desktop",
+      "rota": "/checkouts/adicionar/",
+      "status": 200,
+      "urlFinal": "/distribuido/checkouts/adicionar/",
+      "mediuNoIframe": true,
+      "title": "Checkouts - Adicionar",
+      "overflowX": 0,
+      "rawMarkers": false,
+      "uiModal": 0,
+      "uiModalClasses": [],
+      "dialogos": [
+        "c2fc-modal page-modification-rename-modal",
+        "c2fc-modal",
+        "c2fc-modal previsualizar",
+        "c2fc-modal iframePagina",
+        "c2fc-modal ai-prompt-save-modal",
+        "c2fc-modal ai-prompt-del-modal"
+      ],
+      "iframePagina": {
+        "presente": true,
+        "jquery": true,
+        "aberto": true,
+        "fundosVisiveis": 0,
+        "fechouComEsc": true
+      },
+      "captura": "distribuido-lab-desktop-checkouts_adicionar.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-req242-distribuido-lab",
+      "viewport": "desktop",
+      "rota": "/subscriptions-config/",
+      "status": 200,
+      "urlFinal": "/distribuido/subscriptions-config/",
+      "mediuNoIframe": true,
+      "title": "Configurações de Assinatura",
+      "overflowX": 0,
+      "rawMarkers": false,
+      "uiModal": 0,
+      "uiModalClasses": [],
+      "dialogos": [
+        "c2fc-modal iframePagina"
+      ],
+      "iframePagina": {
+        "presente": true,
+        "jquery": true,
+        "aberto": true,
+        "fundosVisiveis": 0,
+        "fechouComEsc": true
+      },
+      "captura": "distribuido-lab-desktop-subscriptions-config.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-req242-distribuido-lab",
+      "viewport": "desktop",
+      "rota": "/admin-paginas/",
+      "status": 200,
+      "urlFinal": "/admin-paginas/",
+      "title": "Admin Páginas",
+      "overflowX": 0,
+      "rawMarkers": false,
+      "uiModal": 0,
+      "uiModalClasses": [],
+      "dialogos": [],
+      "iframePagina": {
+        "presente": false
+      },
+      "captura": "distribuido-lab-desktop-admin-paginas.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-req242-distribuido-lab",
+      "viewport": "desktop",
+      "rota": "/admin-paginas/editar/?id=404-pagina-nao-encontrada&record_lang=en",
+      "status": 200,
+      "urlFinal": "/admin-paginas/editar/?id=404-pagina-nao-encontrada&record_lang=en",
+      "title": "404 - Page Not Found - Admin Páginas - Editar",
+      "overflowX": 0,
+      "rawMarkers": false,
+      "uiModal": 0,
+      "uiModalClasses": [],
+      "dialogos": [
+        "c2fc-modal page-modification-rename-modal",
+        "c2fc-modal",
+        "c2fc-modal previsualizar",
+        "c2fc-modal iframePagina"
+      ],
+      "iframePagina": {
+        "presente": true,
+        "jquery": true,
+        "aberto": true,
+        "fundosVisiveis": 0,
+        "fechouComEsc": true
+      },
+      "captura": "distribuido-lab-desktop-admin-paginas_editar__id_404-pagina-nao-encontrada_record_lang_en.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-req242-distribuido-lab",
+      "viewport": "mobile",
+      "rota": "/checkouts/adicionar/",
+      "status": 200,
+      "urlFinal": "/distribuido/checkouts/adicionar/",
+      "mediuNoIframe": true,
+      "title": "Checkouts - Adicionar",
+      "overflowX": 0,
+      "rawMarkers": false,
+      "uiModal": 0,
+      "uiModalClasses": [],
+      "dialogos": [
+        "c2fc-modal page-modification-rename-modal",
+        "c2fc-modal",
+        "c2fc-modal previsualizar",
+        "c2fc-modal iframePagina",
+        "c2fc-modal ai-prompt-save-modal",
+        "c2fc-modal ai-prompt-del-modal"
+      ],
+      "iframePagina": {
+        "presente": true,
+        "jquery": true,
+        "aberto": true,
+        "fundosVisiveis": 0,
+        "fechouComEsc": true
+      },
+      "captura": "distribuido-lab-mobile-checkouts_adicionar.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-req242-distribuido-lab",
+      "viewport": "mobile",
+      "rota": "/subscriptions-config/",
+      "status": 200,
+      "urlFinal": "/distribuido/subscriptions-config/",
+      "mediuNoIframe": true,
+      "title": "Configurações de Assinatura",
+      "overflowX": 0,
+      "rawMarkers": false,
+      "uiModal": 0,
+      "uiModalClasses": [],
+      "dialogos": [
+        "c2fc-modal iframePagina"
+      ],
+      "iframePagina": {
+        "presente": true,
+        "jquery": true,
+        "aberto": true,
+        "fundosVisiveis": 0,
+        "fechouComEsc": true
+      },
+      "captura": "distribuido-lab-mobile-subscriptions-config.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-req242-distribuido-lab",
+      "viewport": "mobile",
+      "rota": "/admin-paginas/",
+      "status": 200,
+      "urlFinal": "/admin-paginas/",
+      "title": "Admin Páginas",
+      "overflowX": 0,
+      "rawMarkers": false,
+      "uiModal": 0,
+      "uiModalClasses": [],
+      "dialogos": [],
+      "iframePagina": {
+        "presente": false
+      },
+      "captura": "distribuido-lab-mobile-admin-paginas.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-req242-distribuido-lab",
+      "viewport": "mobile",
+      "rota": "/admin-paginas/editar/?id=404-pagina-nao-encontrada&record_lang=en",
+      "status": 200,
+      "urlFinal": "/admin-paginas/editar/?id=404-pagina-nao-encontrada&record_lang=en",
+      "title": "404 - Page Not Found - Admin Páginas - Editar",
+      "overflowX": 0,
+      "rawMarkers": false,
+      "uiModal": 0,
+      "uiModalClasses": [],
+      "dialogos": [
+        "c2fc-modal page-modification-rename-modal",
+        "c2fc-modal",
+        "c2fc-modal previsualizar",
+        "c2fc-modal iframePagina"
+      ],
+      "iframePagina": {
+        "presente": true,
+        "jquery": true,
+        "aberto": true,
+        "fundosVisiveis": 0,
+        "fechouComEsc": true
+      },
+      "captura": "distribuido-lab-mobile-admin-paginas_editar__id_404-pagina-nao-encontrada_record_lang_en.png",
+      "errosConsole": []
+    }
+  ]
+}

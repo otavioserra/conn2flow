@@ -1274,6 +1274,23 @@ function interface_componente_canonico($id){
 }
 
 /**
+ * REQ-357: texto global `controles-<id>` para o modal `<dialog>` do seletor (iframePagina).
+ *
+ * @param string $id     Sufixo da variável (`cancelar`, `fechar`).
+ * @param string $padrao Texto quando a biblioteca de controles não está carregada.
+ *
+ * @return string Texto sem escape.
+ */
+function interface_iframe_modal_texto($id, $padrao){
+	if(function_exists('controles_texto')) return controles_texto($id, $padrao);
+	if(function_exists('gestor_variaveis')){
+		$valor = (string)gestor_variaveis(Array('id' => 'controles-' . $id));
+		if($valor !== '') return $valor;
+	}
+	return (string)$padrao;
+}
+
+/**
  * Selo de status (ativo/inativo) dos metadados da tela de edição (req-219).
  *
  * Era a mesma mensagem do Fomantic escrita à mão em cada módulo. No modo Tailwind sai como selo
@@ -1424,7 +1441,12 @@ function interface_componentes($params = false){
 						// ===== Modal iframe
 						
 						case 'interface-iframe-modal':
+							// REQ-357: <dialog> nativo. Título e Cancelar são trocados pelo JS de quem abre o
+							// seletor; aqui ficam os textos do sistema (`controles-*`) como ponto de partida.
 							$componente_html = $layout['html'];
+							$componente_html = modelo_var_troca($componente_html,"#titulo#",'');
+							$componente_html = modelo_var_troca($componente_html,"#cancelar#",htmlspecialchars(interface_iframe_modal_texto('cancelar','Cancel'), ENT_QUOTES, 'UTF-8'));
+							$componente_html = modelo_var_troca($componente_html,"#fechar#",htmlspecialchars(interface_iframe_modal_texto('fechar','Close'), ENT_QUOTES, 'UTF-8'));
 						break;
 						
 					}

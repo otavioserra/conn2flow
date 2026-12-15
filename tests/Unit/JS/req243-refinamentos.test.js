@@ -199,7 +199,8 @@ describe('seletor de arquivos: bandeja e conclusão (req-243)', () => {
   it('a galeria fecha o modal quando o seletor conclui ou cancela', () => {
     const fonte = ler('gestor/modulos/galleries/galleries.js');
     expect(fonte).toContain("data.moduloId === 'admin-arquivos-seletor'");
-    expect(fonte).toMatch(/acao === 'concluir' \|\| data\.acao === 'cancelar'\) \$\('\.modal\.iframePagina'\)\.modal\('hide'\)/);
+    // REQ-357: o modal virou <dialog class="iframePagina"> (comportamento coberto em req357-dialogos-compartilhados).
+    expect(fonte).toMatch(/acao === 'concluir' \|\| data\.acao === 'cancelar'\) \$\('\.iframePagina'\)\.modal\('hide'\)/);
   });
 
   it('no seletor múltiplo o botão Selecionar do arquivo marca em vez de enviar na hora', () => {

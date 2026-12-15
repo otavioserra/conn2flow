@@ -1,11 +1,5 @@
-.iframe-container{
-    position: absolute;
-    width:calc(100% - 2rem);
-    height:calc(100% - 12rem);
-}
-.iframe-container iframe{
-    position: absolute;
-    height: 100%;
-    width: 100%;
+/* REQ-357: o seletor virou <dialog data-c2f-dialogo="fullscreen">; o layout do iframe (ocupa o espaço entre o
+   título e as ações) vem do controles.css, em dialog[data-c2f-dialogo] .iframe-container. */
+.iframePagina .iframe-container iframe{
     border:none;
 }

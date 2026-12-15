@@ -291,7 +291,8 @@ final class DocsBuilder
             // ===== menus.json + menus/<menu>/<menu>.html
             $menuId = (string)$this->config['menu']['id'];
             $tree = $this->menuTree($lang, $docs, $pages);
-            // Seção da memória MDD desligada: o grupo dela no menu atual fica onde está (DEC-136).
+            // Seção da memória MDD desligada: o grupo dela no menu atual fica onde está (DEC-136),
+            // salvo `sdd.keep_menu: false`, que tira o grupo do menu sem retirar as páginas.
             $tree = array_merge($tree, $this->preservedSddMenuItems($resDir . '/menus.json', $menuId));
             [$json] = $this->merge($resDir . '/menus.json', 'id', [[
                 'id_usuarios' => 1,
@@ -560,6 +561,19 @@ final class DocsBuilder
         return ($this->config['sdd']['enabled'] ?? false) === true;
     }
 
+    /**
+     * `sdd.keep_menu` decide só o grupo da memória MDD no menu `docs-sidebar`; `sdd.enabled` decide as páginas.
+     *
+     * Padrão `true` (DEC-136): com a seção ligada o grupo é gerado; desligada, o grupo que já está no menu fica
+     * onde está. Com `false`, o grupo não entra no menu gerado em nenhum dos dois casos, mas as páginas
+     * `docs-sdd*` continuam (geradas se a seção estiver ligada, intocadas se desligada): retirá-las é outra
+     * decisão do operador.
+     */
+    private function keepSddMenu(): bool
+    {
+        return ($this->config['sdd']['keep_menu'] ?? true) !== false;
+    }
+
     /** Ids gerados pela seção da memória MDD (`docs-sdd` e `docs-sdd-*`). */
     private static function isSddId(string $id): bool
     {
@@ -569,13 +583,14 @@ final class DocsBuilder
     /**
      * Com a seção desligada, o build deixa de gerar e de atualizar as páginas da memória MDD, mas não as
      * retira (DEC-136: nada sai sem confirmação do operador). Os itens de topo do menu atual que
-     * pertencem à seção (o cabeçalho ou a página de entrada dela) seguem no fim da árvore, como antes.
+     * pertencem à seção (o cabeçalho ou a página de entrada dela) seguem no fim da árvore, como antes,
+     * exceto com `sdd.keep_menu: false`, que deixa o grupo fora do menu gerado.
      *
      * @return list<array<string, mixed>>
      */
     private function preservedSddMenuItems(string $menusJson, string $menuId): array
     {
-        if ($this->sddEnabled() || !is_file($menusJson)) {
+        if ($this->sddEnabled() || !$this->keepSddMenu() || !is_file($menusJson)) {
             return [];
         }
         $dados = json_decode((string)file_get_contents($menusJson), true);
@@ -750,7 +765,8 @@ final class DocsBuilder
         }
 
         foreach (self::SECTION_ORDER as $section) {
-            if (!isset($grouped[$section])) {
+            // `sdd.keep_menu: false`: as páginas da memória MDD são geradas, mas o grupo não entra no menu.
+            if (!isset($grouped[$section]) || ($section === 'sdd' && !$this->keepSddMenu())) {
                 continue;
             }
             $children = [];

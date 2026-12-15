@@ -179,6 +179,8 @@ Each folder's `archive/` subdirectory shows up as an "Archive" subgroup at the e
 
 Turning the section off (`"enabled": false`, or removing the key) makes the build stop generating and updating the `docs-sdd*` pages, but it **does not remove them**: the folders, the entries in `pages.json` and `publisher-pages.json` and the section's group in the side menu stay as they are. Removing those pages is a separate decision, made by the operator.
 
+The section's group in the side menu has its own key, `sdd.keep_menu` (default `true`). While `sdd.enabled` decides whether the `docs-sdd*` pages are generated, `"keep_menu": false` only leaves the "MDD" group out of the generated `docs-sidebar` menu, with the section on or off. The pages stay published and reachable by their address; this key removes none of them.
+
 > [!IMPORTANT]
 > `docs:build` overwrites every documentation page on each run and removes the `docs*` pages whose Markdown no longer exists (except those of a disabled `sdd` section). Any edit made directly in the admin panel will be lost: always fix things in the Markdown files and check the `--dry-run` list before writing.
 
