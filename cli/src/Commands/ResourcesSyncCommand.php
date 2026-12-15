@@ -46,7 +46,9 @@ final class ResourcesSyncCommand implements CommandInterface
                "  --resource=<id>  Compile Tailwind for one resource.\n" .
                "  --no-origin-update  Leave resource source metadata unchanged.\n" .
                "  --no-assets         Leave asset version metadata unchanged.\n" .
-               "  --force          Force rebuild of precompiled CSS and assets cache.";
+               "  --force          Force rebuild of precompiled CSS and assets cache.\n" .
+               "  --jobs=<N>       Parallel Tailwind compilations (or TAILWIND_JOBS; default 4).\n" .
+               "  --tailwind-mode=<auto|worker|cli>  Persistent Node worker or Tailwind CLI (or TAILWIND_MODE; default auto).";
     }
 
     public function execute(InputInterface $input, OutputInterface $output): int
@@ -72,6 +74,8 @@ final class ResourcesSyncCommand implements CommandInterface
         foreach ([
             'only' => 'only', 'skip-css' => 'skip-css', 'resource' => 'resource', 'force' => 'tailwind-force',
             'no-origin-update' => 'no-origin-update', 'no-assets' => 'no-assets',
+            // REQ-359: concorrência e motor da compilação Tailwind por recurso.
+            'jobs' => 'jobs', 'tailwind-mode' => 'tailwind-mode',
         ] as $inputOption => $scriptOption) {
             if (!$input->hasOption($inputOption)) {
                 continue;
