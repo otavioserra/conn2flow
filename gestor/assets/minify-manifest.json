@@ -75,9 +75,9 @@
         "minificado": 2594
     },
     "gestor/assets/interface/controles.js": {
-        "sha1": "5352d2e50a95e00b1c7b2feae27c4884f44ae041",
-        "origem": 147725,
-        "minificado": 72462
+        "sha1": "ee6c32c3ea83883866de8ae22ac63982785e58f7",
+        "origem": 150557,
+        "minificado": 73441
     },
     "gestor/assets/interface/editor-texto.js": {
         "sha1": "3a4a2787e357221082a3ec7566bc939804c7a12c",
