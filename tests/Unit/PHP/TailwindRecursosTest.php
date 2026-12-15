@@ -834,6 +834,44 @@ PHP);
         }
     }
 
+    #[PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+    public function testFilaDaMaquinaEsperaAVezESoltaAoSair(): void
+    {
+        require_once CONN2FLOW_GESTOR_ROOT . '/controladores/agents/arquitetura/atualizacao-dados-recursos.php';
+        $arquivo = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'c2f-tw-fila-teste-' . bin2hex(random_bytes(4)) . '.lock';
+        $previousFile = getenv('TAILWIND_QUEUE_FILE');
+        $previousArgs = $GLOBALS['CLI_ARGS'] ?? null;
+        putenv('TAILWIND_QUEUE_FILE=' . $arquivo);
+        $GLOBALS['CLI_ARGS'] = ['quiet' => true];
+        $codigo = '$h=fopen($argv[1],"c+");flock($h,LOCK_EX);echo "ok\n";usleep(1500000);flock($h,LOCK_UN);';
+        $outro = proc_open([PHP_BINARY, '-r', $codigo, $arquivo], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+        try {
+            self::assertIsResource($outro);
+            self::assertSame("ok\n", fgets($pipes[1])); // o outro processo já segura a vaga
+            $inicio = microtime(true);
+            $vaga = tailwind_recursos_fila_entrar();
+            self::assertIsResource($vaga);
+            self::assertGreaterThan(0.8, microtime(true) - $inicio, 'deveria esperar a vez');
+            tailwind_recursos_fila_sair($vaga);
+
+            // Livre: entra na hora. Desligada: não usa a trava.
+            $inicio = microtime(true);
+            $vaga = tailwind_recursos_fila_entrar();
+            self::assertLessThan(0.5, microtime(true) - $inicio);
+            tailwind_recursos_fila_sair($vaga);
+            $GLOBALS['CLI_ARGS']['tailwind-queue'] = '0';
+            self::assertNull(tailwind_recursos_fila_entrar());
+        } finally {
+            foreach ($pipes as $pipe) if (is_resource($pipe)) fclose($pipe);
+            if (is_resource($outro)) proc_close($outro);
+            putenv($previousFile === false ? 'TAILWIND_QUEUE_FILE' : 'TAILWIND_QUEUE_FILE=' . $previousFile);
+            if ($previousArgs === null) unset($GLOBALS['CLI_ARGS']);
+            else $GLOBALS['CLI_ARGS'] = $previousArgs;
+            @unlink($arquivo);
+        }
+    }
+
     /**
      * Paridade e isolamento: o worker persistente (com e sem cache de varredura) e o pool paralelo
      * do CLI geram exatamente os mesmos sidecars que o CLI sequencial legado, um por recurso.

@@ -502,6 +502,57 @@ function tailwind_recursos_lote_cli(array $command, array $tarefas, int $jobs, s
     }
 }
 
+/**
+ * Fila da máquina (REQ-359): só uma compilação Tailwind por vez, entre todos os agentes, checkouts
+ * e worktrees. Com o worker o lote leva segundos, então esperar a vez sai mais barato do que vários
+ * pools disputando CPU e disco. A trava é um `flock` em arquivo do temp do sistema: o sistema
+ * operacional a solta se o processo morrer, sem lock órfão. `TAILWIND_QUEUE=0` desliga;
+ * `TAILWIND_QUEUE_FILE` troca o arquivo.
+ *
+ * @return resource|null handle que mantém a vaga (null quando a fila está desligada)
+ */
+function tailwind_recursos_fila_entrar()
+{
+    $args = $GLOBALS['CLI_ARGS'] ?? [];
+    $desligada = $args['tailwind-queue'] ?? getenv('TAILWIND_QUEUE');
+    if ($desligada === '0' || $desligada === 'off') return null;
+
+    $arquivo = getenv('TAILWIND_QUEUE_FILE');
+    if (!is_string($arquivo) || $arquivo === '') $arquivo = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'c2f-tailwind-build.lock';
+    $handle = @fopen($arquivo, 'c+');
+    if ($handle === false) {
+        cliProgress('       [aviso] Fila Tailwind indisponível (' . $arquivo . '); compilando sem esperar.', false);
+        return null;
+    }
+
+    $inicio = microtime(true);
+    $avisado = 0.0;
+    while (!flock($handle, LOCK_EX | LOCK_NB)) {
+        $espera = microtime(true) - $inicio;
+        if ($avisado === 0.0 || $espera - $avisado >= 15) {
+            $dono = trim((string)@file_get_contents($arquivo));
+            cliProgress('       Tailwind: aguardando a fila da máquina' . ($dono !== '' ? ' (em uso por ' . $dono . ')' : '') . ', ' . (int)$espera . ' s...');
+            $avisado = $espera > 0 ? $espera : 0.001;
+        }
+        usleep(500000);
+    }
+    $espera = microtime(true) - $inicio;
+    if ($espera >= 1) cliProgress('       Tailwind: vez na fila após ' . number_format($espera, 1, ',', '') . ' s.');
+    ftruncate($handle, 0);
+    fwrite($handle, 'pid ' . getmypid() . ' ' . rtrim(tailwind_recursos_normalizar_path((string)($GLOBALS['GESTOR_DIR'] ?? '')), '/') . ' desde ' . date('H:i:s'));
+    fflush($handle);
+    return $handle;
+}
+
+/** @param resource|null $handle */
+function tailwind_recursos_fila_sair($handle): void
+{
+    if (!is_resource($handle)) return;
+    @ftruncate($handle, 0);
+    flock($handle, LOCK_UN);
+    fclose($handle);
+}
+
 function tailwind_recursos_cli_version(array $command): string
 {
     $result = tailwind_recursos_exec(array_merge($command, ['--help']));
@@ -1366,6 +1417,9 @@ function tailwind_recursos_compilar(array $map): array
     };
     [$toCompile, $newEntries, $stats['cached']] = $verificarCache($version);
 
+    // Fila da máquina: só quem tem o que compilar entra; cache quente não espera ninguém.
+    $fila = $toCompile !== [] && $engine !== 'import-only' ? tailwind_recursos_fila_entrar() : null;
+
     // O worker só sobe se houver o que compilar. No `auto`, falha ao subir cai para o CLI.
     $worker = [];
     if ($engine === 'worker' && $toCompile !== []) {
@@ -1492,6 +1546,8 @@ function tailwind_recursos_compilar(array $map): array
             foreach (array_keys($toCompile) as $index) $finalizar($index);
         } finally {
             if ($worker !== []) tailwind_recursos_worker_encerrar($worker, true);
+            tailwind_recursos_fila_sair($fila);
+            $fila = null;
             foreach ($tarefas as $tarefa) {
                 @unlink($tarefa['input']);
                 if (is_file($tarefa['output'])) @unlink($tarefa['output']);
