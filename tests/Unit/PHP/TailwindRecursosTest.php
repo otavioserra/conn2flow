@@ -605,7 +605,8 @@ PHP);
             $key = implode('|', [$scope, $module, $lang, 'pages', $id]);
             self::assertArrayHasKey($key, $manifest['resources']);
             $entry = $manifest['resources'][$key];
-            $css = (string)file_get_contents($gestor . '/' . $entry['output']);
+            // O checkout do Windows grava o sidecar em CRLF; o compilador normaliza ao ler (readFileIfExists).
+            $css = str_replace(["\r\n", "\r"], "\n", (string)file_get_contents($gestor . '/' . $entry['output']));
             foreach (['.h-16{', '.sticky{', '.top-0{', '.bg-white\\/95{', '.sm\\:gap-3{', '.sm\\:px-4{'] as $selector) {
                 self::assertStringContainsString($selector, $css, $key);
             }
@@ -786,6 +787,298 @@ PHP);
         self::assertStringNotContainsString('<div id="c2f-toolbar-menu"', $php);
         self::assertStringNotContainsString("'Modules'", $php);
         self::assertStringNotContainsString("'Módulos'", $php);
+    }
+
+    // ===== REQ-359: motor híbrido (worker Node persistente + pool paralelo) =====
+
+    public function testJobsEModoVemDoArgumentoDoAmbienteOuDoPadrao(): void
+    {
+        $previousArgs = $GLOBALS['CLI_ARGS'] ?? null;
+        $previousJobs = getenv('TAILWIND_JOBS');
+        $previousMode = getenv('TAILWIND_MODE');
+        try {
+            $GLOBALS['CLI_ARGS'] = [];
+            putenv('TAILWIND_JOBS');
+            putenv('TAILWIND_MODE');
+            self::assertSame(TAILWIND_RECURSOS_JOBS_PADRAO, tailwind_recursos_jobs());
+            self::assertSame('auto', tailwind_recursos_modo());
+
+            putenv('TAILWIND_JOBS=6');
+            putenv('TAILWIND_MODE=CLI');
+            self::assertSame(6, tailwind_recursos_jobs());
+            self::assertSame('cli', tailwind_recursos_modo());
+
+            // O argumento vence o ambiente; o teto protege a máquina.
+            $GLOBALS['CLI_ARGS'] = ['jobs' => '10', 'tailwind-mode' => 'worker'];
+            self::assertSame(10, tailwind_recursos_jobs());
+            self::assertSame('worker', tailwind_recursos_modo());
+            $GLOBALS['CLI_ARGS'] = ['jobs' => '999'];
+            self::assertSame(TAILWIND_RECURSOS_JOBS_MAXIMO, tailwind_recursos_jobs());
+
+            foreach (['0', 'abc', '-2', '1.5'] as $invalido) {
+                $GLOBALS['CLI_ARGS'] = ['jobs' => $invalido];
+                try {
+                    tailwind_recursos_jobs();
+                    self::fail('--jobs=' . $invalido . ' deveria ser recusado.');
+                } catch (RuntimeException $e) {
+                    self::assertStringContainsString('inteiro >= 1', $e->getMessage());
+                }
+            }
+            $GLOBALS['CLI_ARGS'] = ['tailwind-mode' => 'turbo'];
+            $this->expectException(RuntimeException::class);
+            tailwind_recursos_modo();
+        } finally {
+            if ($previousArgs === null) unset($GLOBALS['CLI_ARGS']);
+            else $GLOBALS['CLI_ARGS'] = $previousArgs;
+            putenv($previousJobs === false ? 'TAILWIND_JOBS' : 'TAILWIND_JOBS=' . $previousJobs);
+            putenv($previousMode === false ? 'TAILWIND_MODE' : 'TAILWIND_MODE=' . $previousMode);
+        }
+    }
+
+    #[PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+    public function testFilaDaMaquinaEsperaAVezESoltaAoSair(): void
+    {
+        require_once CONN2FLOW_GESTOR_ROOT . '/controladores/agents/arquitetura/atualizacao-dados-recursos.php';
+        $arquivo = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'c2f-tw-fila-teste-' . bin2hex(random_bytes(4)) . '.lock';
+        $previousFile = getenv('TAILWIND_QUEUE_FILE');
+        $previousArgs = $GLOBALS['CLI_ARGS'] ?? null;
+        putenv('TAILWIND_QUEUE_FILE=' . $arquivo);
+        $GLOBALS['CLI_ARGS'] = ['quiet' => true];
+        $codigo = '$h=fopen($argv[1],"c+");flock($h,LOCK_EX);echo "ok\n";usleep(1500000);flock($h,LOCK_UN);';
+        $outro = proc_open([PHP_BINARY, '-r', $codigo, $arquivo], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+        try {
+            self::assertIsResource($outro);
+            self::assertSame("ok\n", fgets($pipes[1])); // o outro processo já segura a vaga
+            $inicio = microtime(true);
+            $vaga = tailwind_recursos_fila_entrar();
+            self::assertIsResource($vaga);
+            self::assertGreaterThan(0.8, microtime(true) - $inicio, 'deveria esperar a vez');
+            tailwind_recursos_fila_sair($vaga);
+
+            // Livre: entra na hora. Desligada: não usa a trava.
+            $inicio = microtime(true);
+            $vaga = tailwind_recursos_fila_entrar();
+            self::assertLessThan(0.5, microtime(true) - $inicio);
+            tailwind_recursos_fila_sair($vaga);
+            $GLOBALS['CLI_ARGS']['tailwind-queue'] = '0';
+            self::assertNull(tailwind_recursos_fila_entrar());
+        } finally {
+            foreach ($pipes as $pipe) if (is_resource($pipe)) fclose($pipe);
+            if (is_resource($outro)) proc_close($outro);
+            putenv($previousFile === false ? 'TAILWIND_QUEUE_FILE' : 'TAILWIND_QUEUE_FILE=' . $previousFile);
+            if ($previousArgs === null) unset($GLOBALS['CLI_ARGS']);
+            else $GLOBALS['CLI_ARGS'] = $previousArgs;
+            @unlink($arquivo);
+        }
+    }
+
+    /**
+     * Paridade e isolamento: o worker persistente (com e sem cache de varredura) e o pool paralelo
+     * do CLI geram exatamente os mesmos sidecars que o CLI sequencial legado, um por recurso.
+     */
+    #[PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+    public function testWorkerEPoolCliGeramOsMesmosSidecarsQueOCliSequencial(): void
+    {
+        require_once CONN2FLOW_GESTOR_ROOT . '/controladores/agents/arquitetura/atualizacao-dados-recursos.php';
+        $fixture = $this->criarFixtureTailwindReal();
+        try {
+            $rodar = function (array $args) use ($fixture): array {
+                $GLOBALS['CLI_ARGS'] = $args + ['tailwind-force' => true];
+                $stats = tailwind_recursos_compilar($fixture['map']);
+                $hashes = [];
+                foreach ($fixture['outputs'] as $id => $path) $hashes[$id] = hash_file('sha256', $path);
+                return [$stats, $hashes];
+            };
+
+            [$legado, $referencia] = $rodar(['tailwind-mode' => 'cli', 'jobs' => '1']);
+            self::assertSame('cli', $legado['engine']);
+            self::assertSame(4, $legado['compiled']);
+
+            [$worker, $hashesWorker] = $rodar(['tailwind-mode' => 'worker', 'jobs' => '4']);
+            self::assertSame('worker', $worker['engine']);
+            self::assertSame($referencia, $hashesWorker, 'worker difere do CLI sequencial');
+
+            putenv('TAILWIND_SCAN_CACHE=0');
+            [, $hashesSemCache] = $rodar(['tailwind-mode' => 'worker', 'jobs' => '2']);
+            putenv('TAILWIND_SCAN_CACHE');
+            self::assertSame($referencia, $hashesSemCache, 'cache de varredura muda a saída');
+
+            [$pool, $hashesPool] = $rodar(['tailwind-mode' => 'cli', 'jobs' => '3']);
+            self::assertSame('cli', $pool['engine']);
+            self::assertSame($referencia, $hashesPool, 'pool CLI difere do CLI sequencial');
+
+            // Isolamento: cada sidecar só tem as utilities do próprio recurso.
+            $a = (string)file_get_contents($fixture['outputs']['a']);
+            $b = (string)file_get_contents($fixture['outputs']['b']);
+            self::assertStringContainsString('.mt-7{', $a);
+            self::assertStringNotContainsString('.mb-9{', $a);
+            self::assertStringContainsString('.mb-9{', $b);
+            self::assertStringNotContainsString('.mt-7{', $b);
+            // O layout usa a detecção automática: enxerga a classe do PHP do módulo.
+            $layout = (string)file_get_contents($fixture['outputs']['base']);
+            self::assertStringContainsString('grid-cols-7', $layout);
+
+            // Nada temporário fica para trás.
+            self::assertSame([], glob($fixture['gestor'] . '.tailwind-build/outputs/*') ?: []);
+            self::assertSame([], glob($fixture['gestor'] . '.tailwind-build/inputs/*') ?: []);
+            self::assertSame([], array_values(array_filter(
+                $this->listarArquivos($fixture['gestor'] . 'resources'),
+                static fn(string $f): bool => (bool)preg_match('/\.(tmp|new|bak)-/', $f)
+            )));
+        } finally {
+            $this->restaurarFixtureTailwind($fixture);
+        }
+    }
+
+    #[PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+    public function testAutoCaiParaCliQuandoOWorkerNaoSobeEModoWorkerFalhaAlto(): void
+    {
+        require_once CONN2FLOW_GESTOR_ROOT . '/controladores/agents/arquitetura/atualizacao-dados-recursos.php';
+        $fixture = $this->criarFixtureTailwindReal();
+        try {
+            $semNode = 'c2f-node-inexistente-req359';
+            $GLOBALS['CLI_ARGS'] = ['tailwind-mode' => 'auto', 'jobs' => '2', 'tailwind-node' => $semNode, 'tailwind-force' => true];
+            $stats = tailwind_recursos_compilar($fixture['map']);
+            self::assertSame('cli', $stats['engine']);
+            self::assertSame(4, $stats['compiled']);
+
+            // `--tailwind-mode=cli` nunca tenta o worker, mesmo com os pacotes instalados.
+            $GLOBALS['CLI_ARGS'] = ['tailwind-mode' => 'cli', 'jobs' => '2', 'tailwind-force' => true];
+            self::assertSame('cli', tailwind_recursos_compilar($fixture['map'])['engine']);
+
+            $GLOBALS['CLI_ARGS'] = ['tailwind-mode' => 'worker', 'tailwind-node' => $semNode, 'tailwind-force' => true];
+            try {
+                tailwind_recursos_compilar($fixture['map']);
+                self::fail('--tailwind-mode=worker sem Node deveria falhar.');
+            } catch (RuntimeException $e) {
+                self::assertMatchesRegularExpression('/worker Tailwind/i', $e->getMessage());
+            }
+        } finally {
+            $this->restaurarFixtureTailwind($fixture);
+        }
+    }
+
+    #[PHPUnit\Framework\Attributes\RunInSeparateProcess]
+    #[PHPUnit\Framework\Attributes\PreserveGlobalState(false)]
+    public function testFalhaNoPoolParaleloIdentificaORecursoENaoDeixaTemporarios(): void
+    {
+        require_once CONN2FLOW_GESTOR_ROOT . '/controladores/agents/arquitetura/atualizacao-dados-recursos.php';
+        $fixture = $this->criarFixtureTailwindReal(false);
+        $fake = $fixture['root'] . DIRECTORY_SEPARATOR . 'fake-tailwind.php';
+        file_put_contents($fake, <<<'PHP'
+<?php
+$a = array_slice($argv, 1);
+if (in_array('--help', $a, true)) { echo "tailwindcss v4.3.3\n"; exit(0); }
+$in = (string)file_get_contents($a[array_search('-i', $a, true) + 1]);
+if (str_contains($in, '/b.html')) { fwrite(STDERR, "erro simulado em b\n"); exit(3); }
+usleep(300000);
+file_put_contents($a[array_search('-o', $a, true) + 1], ".ok{}\n");
+PHP);
+        try {
+            $GLOBALS['CLI_ARGS'] = [
+                'tailwind-command-json' => json_encode([PHP_BINARY, $fake], JSON_THROW_ON_ERROR),
+                'tailwind-mode' => 'auto', // comando configurado: o auto respeita e usa o CLI
+                'jobs' => '3',
+                'tailwind-force' => true,
+            ];
+            try {
+                tailwind_recursos_compilar($fixture['map']);
+                self::fail('A falha de um recurso deveria interromper o lote.');
+            } catch (RuntimeException $e) {
+                self::assertStringContainsString('components/b (en)', $e->getMessage());
+                self::assertStringContainsString('erro simulado em b', $e->getMessage());
+            }
+            self::assertSame([], glob($fixture['gestor'] . '.tailwind-build/outputs/*') ?: []);
+            self::assertSame([], glob($fixture['gestor'] . '.tailwind-build/inputs/*') ?: []);
+            // Lote interrompido não publica nada nem grava manifest.
+            self::assertFileDoesNotExist($fixture['gestor'] . 'resources/.tailwind-build-manifest.json');
+            foreach ($fixture['outputs'] as $path) self::assertFileDoesNotExist($path);
+        } finally {
+            $this->restaurarFixtureTailwind($fixture);
+        }
+    }
+
+    /**
+     * Fixture com o Tailwind real: um layout (input completo, detecção automática), dois componentes
+     * isolados e um PHP de módulo. Fica sob `tests/Fixtures`, porque o `@import "tailwindcss"` só
+     * resolve com um node_modules acima, e fora de pastas ignoradas pelo git, que a detecção pula.
+     */
+    private function criarFixtureTailwindReal(bool $exigirTailwind = true): array
+    {
+        $root = CONN2FLOW_ROOT . DIRECTORY_SEPARATOR . 'tests' . DIRECTORY_SEPARATOR . 'Fixtures'
+            . DIRECTORY_SEPARATOR . 'req359-motor-' . bin2hex(random_bytes(4));
+        $gestor = $root . DIRECTORY_SEPARATOR . 'gestor' . DIRECTORY_SEPARATOR;
+        $res = $gestor . 'resources' . DIRECTORY_SEPARATOR . 'en' . DIRECTORY_SEPARATOR;
+        $arquivos = [
+            $gestor . 'assets/tailwindcss/system-input.css' => "@import \"tailwindcss\";\n",
+            $res . 'layouts/base/base.html' => "<div class=\"hidden lg:flex bg-sky-600\">@[[pagina#corpo]]@</div>\n",
+            $res . 'components/a/a.html' => "<p class=\"mt-7 text-red-500\">A</p>\n",
+            $res . 'components/b/b.html' => "<p class=\"mb-9 text-lime-400\">B</p>\n",
+            $res . 'components/c/c.html' => "<span class=\"underline px-3\">C</span>\n",
+            $gestor . 'modulos/demo/demo.php' => "<?php echo '<div class=\"grid-cols-7\"></div>';\n",
+            $res . 'layouts.json' => json_encode([['id' => 'base', 'framework_css' => 'tailwindcss']]),
+            $res . 'components.json' => json_encode([
+                ['id' => 'a', 'framework_css' => 'tailwindcss'],
+                ['id' => 'b', 'framework_css' => 'tailwindcss'],
+                ['id' => 'c', 'framework_css' => 'tailwindcss'],
+            ]),
+        ];
+        foreach ($arquivos as $path => $conteudo) {
+            $path = str_replace('/', DIRECTORY_SEPARATOR, $path);
+            if (!is_dir(dirname($path))) mkdir(dirname($path), 0777, true);
+            file_put_contents($path, $conteudo);
+        }
+        mkdir($gestor . '.tailwind-build' . DIRECTORY_SEPARATOR . 'inputs', 0777, true);
+
+        $globals = ['GESTOR_DIR', 'RESOURCES_DIR', 'MODULES_DIR', 'SYSTEM_PATH', 'LOG_FILE', 'CLI_ARGS', 'isProjectMode'];
+        $previous = [];
+        foreach ($globals as $name) $previous[$name] = $GLOBALS[$name] ?? null;
+        $GLOBALS['GESTOR_DIR'] = $gestor;
+        $GLOBALS['RESOURCES_DIR'] = $gestor . 'resources' . DIRECTORY_SEPARATOR;
+        $GLOBALS['MODULES_DIR'] = $gestor . 'modulos' . DIRECTORY_SEPARATOR . 'inexistente' . DIRECTORY_SEPARATOR;
+        $GLOBALS['SYSTEM_PATH'] = CONN2FLOW_ROOT . DIRECTORY_SEPARATOR;
+        $GLOBALS['LOG_FILE'] = 'req359-tailwind-motor-test';
+        $GLOBALS['isProjectMode'] = false;
+
+        $fixture = [
+            'root' => $root,
+            'gestor' => $gestor,
+            'globals' => $previous,
+            'map' => ['languages' => ['en' => ['data' => ['layouts' => 'layouts.json', 'components' => 'components.json']]]],
+            'outputs' => [
+                'base' => $res . 'layouts' . DIRECTORY_SEPARATOR . 'base' . DIRECTORY_SEPARATOR . 'base.precompiled.css',
+                'a' => $res . 'components' . DIRECTORY_SEPARATOR . 'a' . DIRECTORY_SEPARATOR . 'a.precompiled.css',
+                'b' => $res . 'components' . DIRECTORY_SEPARATOR . 'b' . DIRECTORY_SEPARATOR . 'b.precompiled.css',
+                'c' => $res . 'components' . DIRECTORY_SEPARATOR . 'c' . DIRECTORY_SEPARATOR . 'c.precompiled.css',
+            ],
+        ];
+        if ($exigirTailwind && (tailwind_recursos_node_modules() === null || tailwind_recursos_local_candidates() === [])) {
+            $this->restaurarFixtureTailwind($fixture);
+            self::markTestSkipped('Tailwind local (node_modules) indisponível neste ambiente.');
+        }
+        return $fixture;
+    }
+
+    private function restaurarFixtureTailwind(array $fixture): void
+    {
+        foreach ($fixture['globals'] as $name => $value) {
+            if ($value === null) unset($GLOBALS[$name]);
+            else $GLOBALS[$name] = $value;
+        }
+        $this->removeTemporaryDirectory($fixture['root']);
+    }
+
+    /** @return list<string> */
+    private function listarArquivos(string $directory): array
+    {
+        $arquivos = [];
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS)) as $item) {
+            $arquivos[] = $item->getPathname();
+        }
+        return $arquivos;
     }
 
     private function removeTemporaryDirectory(string $directory): void

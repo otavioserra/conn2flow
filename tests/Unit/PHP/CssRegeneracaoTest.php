@@ -173,7 +173,8 @@ final class CssRegeneracaoTest extends TestCase
     {
         $cli = dirname(CONN2FLOW_GESTOR_ROOT) . DIRECTORY_SEPARATOR . 'cli' . DIRECTORY_SEPARATOR
             . 'src' . DIRECTORY_SEPARATOR . 'Commands' . DIRECTORY_SEPARATOR . 'CssRebuildCommand.php';
-        $codigo = (string)file_get_contents($cli);
+        // Trecho de várias linhas: independe das quebras de linha do checkout (CRLF no Windows).
+        $codigo = str_replace(["\r\n", "\r"], "\n", (string)file_get_contents($cli));
 
         self::assertStringContainsString("\$coreGestorPath = \$this->rootPath", $codigo);
         self::assertStringContainsString("? \$coreGestorPath\n            : \$this->rootPath", $codigo);

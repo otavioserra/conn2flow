@@ -227,6 +227,332 @@ function tailwind_recursos_exec(array $command, ?string $cwd = null): array
     return ['code' => $code, 'stdout' => $stdout, 'stderr' => $stderr];
 }
 
+// ===================================================================================
+// REQ-359 — motor híbrido: worker Node persistente + pool paralelo (--jobs / --tailwind-mode)
+// ===================================================================================
+
+/** Concorrência padrão, calibrada pelo benchmark do BATCH-369 no Windows. */
+const TAILWIND_RECURSOS_JOBS_PADRAO = 4;
+const TAILWIND_RECURSOS_JOBS_MAXIMO = 32;
+
+/** Número de compilações simultâneas: `--jobs=N`, depois `TAILWIND_JOBS`, depois o padrão. */
+function tailwind_recursos_jobs(): int
+{
+    $args = $GLOBALS['CLI_ARGS'] ?? [];
+    $valor = $args['jobs'] ?? (getenv('TAILWIND_JOBS') !== false && getenv('TAILWIND_JOBS') !== '' ? getenv('TAILWIND_JOBS') : null);
+    if ($valor === null) return TAILWIND_RECURSOS_JOBS_PADRAO;
+    if (!is_string($valor) && !is_int($valor)) throw new RuntimeException('--jobs exige um inteiro >= 1.');
+    $texto = trim((string)$valor);
+    if (!preg_match('/^[0-9]+$/', $texto) || (int)$texto < 1) {
+        throw new RuntimeException('--jobs/TAILWIND_JOBS exige um inteiro >= 1 (recebido: ' . $texto . ').');
+    }
+    return min((int)$texto, TAILWIND_RECURSOS_JOBS_MAXIMO);
+}
+
+/** Motor: `auto` (padrão), `worker` ou `cli`; vem de `--tailwind-mode` ou `TAILWIND_MODE`. */
+function tailwind_recursos_modo(): string
+{
+    $args = $GLOBALS['CLI_ARGS'] ?? [];
+    $valor = $args['tailwind-mode'] ?? (getenv('TAILWIND_MODE') !== false && getenv('TAILWIND_MODE') !== '' ? getenv('TAILWIND_MODE') : 'auto');
+    $modo = strtolower(trim(is_string($valor) ? $valor : ''));
+    if (!in_array($modo, ['auto', 'worker', 'cli'], true)) {
+        throw new RuntimeException('--tailwind-mode aceita auto, worker ou cli (recebido: ' . (is_string($valor) ? $valor : '?') . ').');
+    }
+    return $modo;
+}
+
+/** Há comando Tailwind configurado explicitamente? No modo `auto`, ele vence o worker. */
+function tailwind_recursos_comando_configurado(): bool
+{
+    $args = $GLOBALS['CLI_ARGS'] ?? [];
+    foreach (['tailwind-command-json' => 'TAILWINDCSS_COMMAND_JSON', 'tailwind-command' => 'TAILWINDCSS_COMMAND'] as $arg => $env) {
+        $valor = $args[$arg] ?? getenv($env);
+        if (is_string($valor) && trim($valor) !== '') return true;
+    }
+    return false;
+}
+
+/**
+ * Pasta `node_modules` com `@tailwindcss/node`, `@tailwindcss/oxide` e `tailwindcss`, nas mesmas
+ * raízes em que o binário local do CLI é procurado.
+ */
+function tailwind_recursos_node_modules(): ?string
+{
+    $candidatas = [];
+    if (!empty($GLOBALS['SYSTEM_PATH'])) $candidatas[] = $GLOBALS['SYSTEM_PATH'] . 'node_modules';
+    if (!empty($GLOBALS['GESTOR_DIR'])) $candidatas[] = rtrim((string)$GLOBALS['GESTOR_DIR'], '/\\') . DIRECTORY_SEPARATOR . 'node_modules';
+    foreach ($candidatas as $pasta) {
+        $ok = true;
+        foreach (['@tailwindcss/node', '@tailwindcss/oxide', 'tailwindcss'] as $pacote) {
+            if (!is_file($pasta . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $pacote) . DIRECTORY_SEPARATOR . 'package.json')) {
+                $ok = false;
+                break;
+            }
+        }
+        if ($ok) return realpath($pasta) ?: $pasta;
+    }
+    return null;
+}
+
+/** Versão do pacote `tailwindcss` (a mesma que o CLI informa no `--help`). */
+function tailwind_recursos_versao_pacote(string $nodeModules): string
+{
+    $json = json_decode((string)@file_get_contents($nodeModules . DIRECTORY_SEPARATOR . 'tailwindcss' . DIRECTORY_SEPARATOR . 'package.json'), true);
+    return is_array($json) && is_string($json['version'] ?? null) ? $json['version'] : 'unknown';
+}
+
+/** Executável do Node: `--tailwind-node`, `TAILWIND_NODE` ou `node` do PATH. */
+function tailwind_recursos_node_binario(): string
+{
+    $args = $GLOBALS['CLI_ARGS'] ?? [];
+    $valor = $args['tailwind-node'] ?? getenv('TAILWIND_NODE');
+    return is_string($valor) && trim($valor) !== '' ? trim($valor) : 'node';
+}
+
+/**
+ * Encerra um processo filho e seus descendentes. No Windows o `proc_terminate` mata só o primeiro
+ * processo: o `tailwindcss.cmd` é um `cmd.exe` cujo `node.exe` ficaria órfão. Por isso `taskkill /T`.
+ *
+ * @param resource $processo
+ */
+function tailwind_recursos_matar_arvore($processo): void
+{
+    if (!is_resource($processo)) return;
+    $status = @proc_get_status($processo);
+    if (is_array($status) && !empty($status['running'])) {
+        if (PHP_OS_FAMILY === 'Windows' && !empty($status['pid'])) {
+            $kill = @proc_open(['taskkill', '/F', '/T', '/PID', (string)$status['pid']], [
+                0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w'],
+            ], $pipes, null, null, ['bypass_shell' => true]);
+            if (is_resource($kill)) {
+                fclose($pipes[0]);
+                stream_get_contents($pipes[1]);
+                stream_get_contents($pipes[2]);
+                fclose($pipes[1]);
+                fclose($pipes[2]);
+                proc_close($kill);
+            }
+        }
+        @proc_terminate($processo);
+    }
+}
+
+/**
+ * Inicia o worker Node persistente e espera o aviso de prontidão.
+ *
+ * @return array{processo:resource,stdin:resource,stdout:resource,stderr_file:string,version:string,jobs:int}
+ */
+function tailwind_recursos_worker_iniciar(string $nodeBinario, string $nodeModules, int $jobs, string $cwd): array
+{
+    $script = __DIR__ . DIRECTORY_SEPARATOR . 'tailwind-worker.mjs';
+    if (!is_file($script)) throw new RuntimeException('Worker Tailwind ausente: ' . $script);
+
+    // stderr vai para arquivo: um pipe não lido poderia encher e travar o Node.
+    $stderrFile = tempnam(sys_get_temp_dir(), 'c2f-tw-worker-');
+    if ($stderrFile === false) throw new RuntimeException('Não foi possível criar o log temporário do worker Tailwind.');
+    $processo = @proc_open(
+        [$nodeBinario, $script, '--node-modules=' . $nodeModules, '--jobs=' . $jobs],
+        [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['file', $stderrFile, 'w']],
+        $pipes,
+        $cwd,
+        null,
+        ['bypass_shell' => true]
+    );
+    if (!is_resource($processo)) {
+        @unlink($stderrFile);
+        throw new RuntimeException('Não foi possível iniciar o Node (' . $nodeBinario . ') para o worker Tailwind.');
+    }
+
+    $worker = ['processo' => $processo, 'stdin' => $pipes[0], 'stdout' => $pipes[1], 'stderr_file' => $stderrFile, 'version' => '', 'jobs' => $jobs];
+    $linha = fgets($pipes[1]);
+    $aviso = is_string($linha) ? json_decode($linha, true) : null;
+    if (!is_array($aviso) || empty($aviso['ready'])) {
+        $detalhe = is_array($aviso) && isset($aviso['error']) ? (string)$aviso['error'] : trim((string)$linha . "\n" . (string)@file_get_contents($stderrFile));
+        tailwind_recursos_worker_encerrar($worker, true);
+        throw new RuntimeException('Worker Tailwind indisponível: ' . ($detalhe !== '' ? $detalhe : 'sem resposta do Node.'));
+    }
+    $worker['version'] = is_string($aviso['version'] ?? null) ? $aviso['version'] : 'unknown';
+    return $worker;
+}
+
+/** Fecha a entrada do worker (ele sai sozinho) ou mata a árvore quando `$forcar`. */
+function tailwind_recursos_worker_encerrar(array &$worker, bool $forcar = false): void
+{
+    if (isset($worker['stdin']) && is_resource($worker['stdin'])) @fclose($worker['stdin']);
+    if ($forcar && isset($worker['processo'])) tailwind_recursos_matar_arvore($worker['processo']);
+    if (isset($worker['stdout']) && is_resource($worker['stdout'])) {
+        if (!$forcar) stream_get_contents($worker['stdout']);
+        @fclose($worker['stdout']);
+    }
+    if (isset($worker['processo']) && is_resource($worker['processo'])) proc_close($worker['processo']);
+    if (!empty($worker['stderr_file'])) @unlink($worker['stderr_file']);
+    $worker = [];
+}
+
+/**
+ * Compila as tarefas no worker persistente. Janela de pedidos em voo = 2 × jobs, para que nem o
+ * PHP nem o Node fiquem bloqueados escrevendo num pipe cheio.
+ *
+ * @param list<array{input:string,output:string}> $tarefas
+ * @param callable(int,bool,string):void $aoConcluir índice da tarefa, sucesso, detalhe do erro
+ */
+function tailwind_recursos_lote_worker(array &$worker, array $tarefas, string $cwd, callable $aoConcluir): void
+{
+    $total = count($tarefas);
+    $janela = max(1, $worker['jobs'] * 2);
+    $enviados = 0;
+    $emVoo = 0;
+    $concluidos = 0;
+    while ($concluidos < $total) {
+        while ($enviados < $total && $emVoo < $janela) {
+            $pedido = json_encode([
+                'id' => (string)$enviados,
+                'input' => $tarefas[$enviados]['input'],
+                'output' => $tarefas[$enviados]['output'],
+                'cwd' => $cwd,
+                'minify' => true,
+            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            if (@fwrite($worker['stdin'], $pedido . "\n") === false) {
+                throw new RuntimeException('Worker Tailwind fechou a entrada durante o lote.');
+            }
+            $enviados++;
+            $emVoo++;
+        }
+        fflush($worker['stdin']);
+        $linha = fgets($worker['stdout']);
+        if ($linha === false) {
+            $stderr = trim((string)@file_get_contents($worker['stderr_file']));
+            throw new RuntimeException('Worker Tailwind terminou antes do fim do lote.' . ($stderr !== '' ? ' ' . $stderr : ''));
+        }
+        $resposta = json_decode($linha, true);
+        if (!is_array($resposta) || !array_key_exists('id', $resposta)) continue;
+        if ($resposta['id'] === null) throw new RuntimeException((string)($resposta['error'] ?? 'Worker Tailwind falhou.'));
+        $emVoo--;
+        $concluidos++;
+        $aoConcluir((int)$resposta['id'], !empty($resposta['ok']), (string)($resposta['error'] ?? ''));
+    }
+}
+
+/**
+ * Compila as tarefas com o Tailwind CLI. `jobs = 1` é o caminho sequencial legado; acima disso, um
+ * pool de `proc_open` com stdout/stderr em arquivos (pipes não multiplexam no Windows) e consulta
+ * por `proc_get_status`. Em erro, mata a árvore de todos os processos ainda ativos.
+ *
+ * @param list<string> $command
+ * @param list<array{input:string,output:string}> $tarefas
+ * @param callable(int,bool,string):void $aoConcluir
+ */
+function tailwind_recursos_lote_cli(array $command, array $tarefas, int $jobs, string $cwd, callable $aoConcluir): void
+{
+    if ($jobs <= 1) {
+        foreach ($tarefas as $indice => $tarefa) {
+            $result = tailwind_recursos_exec(array_merge($command, ['-i', $tarefa['input'], '-o', $tarefa['output'], '--minify']), $cwd);
+            $ok = $result['code'] === 0 && is_file($tarefa['output']);
+            $aoConcluir($indice, $ok, $ok ? '' : trim($result['stderr'] . "\n" . $result['stdout']));
+        }
+        return;
+    }
+
+    $ativos = [];
+    $proximo = 0;
+    $total = count($tarefas);
+    try {
+        while ($proximo < $total || $ativos) {
+            while ($proximo < $total && count($ativos) < $jobs) {
+                $tarefa = $tarefas[$proximo];
+                $log = $tarefa['output'] . '.log';
+                $processo = @proc_open(
+                    array_merge($command, ['-i', $tarefa['input'], '-o', $tarefa['output'], '--minify']),
+                    [0 => ['pipe', 'r'], 1 => ['file', $log, 'w'], 2 => ['file', $log, 'a']],
+                    $pipes,
+                    $cwd,
+                    null,
+                    ['bypass_shell' => true]
+                );
+                if (!is_resource($processo)) {
+                    throw new RuntimeException('Não foi possível iniciar o Tailwind CLI: ' . ($command[0] ?? '(comando vazio)'));
+                }
+                fclose($pipes[0]);
+                $ativos[$proximo] = ['processo' => $processo, 'log' => $log];
+                $proximo++;
+            }
+
+            $terminou = false;
+            foreach ($ativos as $indice => $ativo) {
+                $status = proc_get_status($ativo['processo']);
+                if ($status['running']) continue;
+                // O exitcode só vale na primeira consulta após o fim; proc_close devolveria -1.
+                $codigo = (int)$status['exitcode'];
+                proc_close($ativo['processo']);
+                unset($ativos[$indice]);
+                $terminou = true;
+                $detalhe = trim((string)@file_get_contents($ativo['log']));
+                @unlink($ativo['log']);
+                $ok = $codigo === 0 && is_file($tarefas[$indice]['output']);
+                $aoConcluir($indice, $ok, $ok ? '' : $detalhe);
+            }
+            if (!$terminou) usleep(10000);
+        }
+    } finally {
+        foreach ($ativos as $ativo) {
+            tailwind_recursos_matar_arvore($ativo['processo']);
+            proc_close($ativo['processo']);
+            @unlink($ativo['log']);
+        }
+    }
+}
+
+/**
+ * Fila da máquina (REQ-359): só uma compilação Tailwind por vez, entre todos os agentes, checkouts
+ * e worktrees. Com o worker o lote leva segundos, então esperar a vez sai mais barato do que vários
+ * pools disputando CPU e disco. A trava é um `flock` em arquivo do temp do sistema: o sistema
+ * operacional a solta se o processo morrer, sem lock órfão. `TAILWIND_QUEUE=0` desliga;
+ * `TAILWIND_QUEUE_FILE` troca o arquivo.
+ *
+ * @return resource|null handle que mantém a vaga (null quando a fila está desligada)
+ */
+function tailwind_recursos_fila_entrar()
+{
+    $args = $GLOBALS['CLI_ARGS'] ?? [];
+    $desligada = $args['tailwind-queue'] ?? getenv('TAILWIND_QUEUE');
+    if ($desligada === '0' || $desligada === 'off') return null;
+
+    $arquivo = getenv('TAILWIND_QUEUE_FILE');
+    if (!is_string($arquivo) || $arquivo === '') $arquivo = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'c2f-tailwind-build.lock';
+    $handle = @fopen($arquivo, 'c+');
+    if ($handle === false) {
+        cliProgress('       [aviso] Fila Tailwind indisponível (' . $arquivo . '); compilando sem esperar.', false);
+        return null;
+    }
+
+    $inicio = microtime(true);
+    $avisado = 0.0;
+    while (!flock($handle, LOCK_EX | LOCK_NB)) {
+        $espera = microtime(true) - $inicio;
+        if ($avisado === 0.0 || $espera - $avisado >= 15) {
+            $dono = trim((string)@file_get_contents($arquivo));
+            cliProgress('       Tailwind: aguardando a fila da máquina' . ($dono !== '' ? ' (em uso por ' . $dono . ')' : '') . ', ' . (int)$espera . ' s...');
+            $avisado = $espera > 0 ? $espera : 0.001;
+        }
+        usleep(500000);
+    }
+    $espera = microtime(true) - $inicio;
+    if ($espera >= 1) cliProgress('       Tailwind: vez na fila após ' . number_format($espera, 1, ',', '') . ' s.');
+    ftruncate($handle, 0);
+    fwrite($handle, 'pid ' . getmypid() . ' ' . rtrim(tailwind_recursos_normalizar_path((string)($GLOBALS['GESTOR_DIR'] ?? '')), '/') . ' desde ' . date('H:i:s'));
+    fflush($handle);
+    return $handle;
+}
+
+/** @param resource|null $handle */
+function tailwind_recursos_fila_sair($handle): void
+{
+    if (!is_resource($handle)) return;
+    @ftruncate($handle, 0);
+    flock($handle, LOCK_UN);
+    fclose($handle);
+}
+
 function tailwind_recursos_cli_version(array $command): string
 {
     $result = tailwind_recursos_exec(array_merge($command, ['--help']));
@@ -1033,64 +1359,136 @@ function tailwind_recursos_compilar(array $map): array
     $oldEntries = is_array($oldManifest['resources'] ?? null) ? $oldManifest['resources'] : [];
     $newEntries = $resourceOption !== null ? $oldEntries : [];
 
+    // REQ-359: motor e concorrência. O worker Node persistente é preferido no `auto` quando os
+    // pacotes estão em node_modules e não há comando Tailwind configurado explicitamente; senão,
+    // o CLI (com `--jobs=1` é exatamente o caminho sequencial legado).
+    $modo = tailwind_recursos_modo();
+    $jobs = tailwind_recursos_jobs();
     $command = null;
+    $engine = 'import-only';
+    $nodeModules = null;
     $version = 'import-only';
-    if (!isset($args['tailwind-import-only'])) {
+    $usarCli = static function () use (&$command, &$engine, &$version): void {
         $command = tailwind_recursos_resolver_command();
         if ($command === null) {
             throw new RuntimeException('Tailwind CLI não encontrado. Use --tailwind-command, TAILWINDCSS_COMMAND ou --tailwind-import-only.');
         }
+        $engine = 'cli';
         $version = tailwind_recursos_cli_version($command);
+    };
+    if (!isset($args['tailwind-import-only'])) {
+        if ($modo === 'worker' || ($modo === 'auto' && !tailwind_recursos_comando_configurado())) {
+            $nodeModules = tailwind_recursos_node_modules();
+        }
+        if ($nodeModules !== null) {
+            $engine = 'worker';
+            $version = tailwind_recursos_versao_pacote($nodeModules);
+        } elseif ($modo === 'worker') {
+            throw new RuntimeException('--tailwind-mode=worker exige @tailwindcss/node, @tailwindcss/oxide e tailwindcss em node_modules.');
+        } else {
+            $usarCli();
+        }
     }
-    $stats['version'] = $version;
 
     $tempDir = $GESTOR_DIR . '.tailwind-build' . DIRECTORY_SEPARATOR . 'inputs';
     ensureDir($tempDir, $LOG_FILE);
     $force = isset($args['tailwind-force']);
-    $toCompile = [];
+    $entradasBase = $newEntries;
 
-    foreach ($resources as $resource) {
-        $fingerprint = tailwind_recursos_fingerprint($resource, $centralHash, $version);
-        $old = $oldEntries[$resource['key']] ?? null;
-        if (!$force && is_array($old) && ($old['fingerprint'] ?? '') === $fingerprint && tailwind_recursos_output_valido($resource['output'])) {
-            $outputHash = tailwind_recursos_hash_arquivo($resource['output']);
-            if (($old['output_hash'] ?? '') === $outputHash) {
-                $stats['cached']++;
-                $newEntries[$resource['key']] = $old;
-                continue;
+    $verificarCache = static function (string $version) use ($resources, $oldEntries, $force, $centralHash, $entradasBase): array {
+        $toCompile = [];
+        $entries = $entradasBase;
+        $cached = 0;
+        foreach ($resources as $resource) {
+            $fingerprint = tailwind_recursos_fingerprint($resource, $centralHash, $version);
+            $old = $oldEntries[$resource['key']] ?? null;
+            if (!$force && is_array($old) && ($old['fingerprint'] ?? '') === $fingerprint && tailwind_recursos_output_valido($resource['output'])) {
+                $outputHash = tailwind_recursos_hash_arquivo($resource['output']);
+                if (($old['output_hash'] ?? '') === $outputHash) {
+                    $cached++;
+                    $entries[$resource['key']] = $old;
+                    continue;
+                }
             }
+            $resource['fingerprint'] = $fingerprint;
+            $toCompile[] = $resource;
         }
-        $resource['fingerprint'] = $fingerprint;
-        $toCompile[] = $resource;
+        return [$toCompile, $entries, $cached];
+    };
+    [$toCompile, $newEntries, $stats['cached']] = $verificarCache($version);
+
+    // Fila da máquina: só quem tem o que compilar entra; cache quente não espera ninguém.
+    $fila = $toCompile !== [] && $engine !== 'import-only' ? tailwind_recursos_fila_entrar() : null;
+
+    // O worker só sobe se houver o que compilar. No `auto`, falha ao subir cai para o CLI.
+    $worker = [];
+    if ($engine === 'worker' && $toCompile !== []) {
+        try {
+            $worker = tailwind_recursos_worker_iniciar(tailwind_recursos_node_binario(), (string)$nodeModules, min($jobs, count($toCompile)), $GESTOR_DIR);
+        } catch (RuntimeException $erro) {
+            if ($modo === 'worker') throw $erro;
+            cliProgress('       [aviso] ' . $erro->getMessage() . ' Usando o Tailwind CLI.', false);
+            $versaoWorker = $version;
+            $usarCli();
+            if ($version !== $versaoWorker) [$toCompile, $newEntries, $stats['cached']] = $verificarCache($version);
+        }
     }
+    $stats['version'] = $version;
+    $stats['engine'] = $engine;
+    $stats['jobs'] = $engine === 'import-only' ? 0 : $jobs;
 
     cliProgress(
         '       Tailwind: ' . count($resources) . ' recursos, ' . count($toCompile) .
         ' para compilar, ' . $stats['cached'] . ' em cache; ' .
-        $stats['resources_with_sources'] . ' recursos usam ' . $stats['additional_sources'] . ' fontes adicionais.'
+        $stats['resources_with_sources'] . ' recursos usam ' . $stats['additional_sources'] . ' fontes adicionais.' .
+        ($toCompile !== [] && $engine !== 'import-only' ? ' Motor: ' . $engine . ', jobs=' . $jobs . '.' : '')
     );
 
-    foreach ($toCompile as $index => $resource) {
-        $label = ($resource['module'] ? $resource['module'] . '/' : '') . $resource['type'] . '/' . $resource['id'] . ' (' . $resource['language'] . ')';
-        cliProgress('       [' . ($index + 1) . '/' . count($toCompile) . '] ' . $label);
-        $GLOBALS['CLI_PROGRESS_LAST_CONTEXT'] = 'Tailwind ' . $label;
+    $rotulo = static fn(array $resource): string => ($resource['module'] ? $resource['module'] . '/' : '') . $resource['type'] . '/' . $resource['id'] . ' (' . $resource['language'] . ')';
+    $registrar = static function (array $resource) use (&$newEntries, $version, $GESTOR_DIR): void {
+        $newEntries[$resource['key']] = [
+            'fingerprint' => $resource['fingerprint'],
+            'output_hash' => tailwind_recursos_hash_arquivo($resource['output']),
+            'output' => tailwind_recursos_normalizar_path(tailwind_recursos_relativo($GESTOR_DIR, $resource['output'])),
+            'tailwind_version' => $version,
+            'sources' => array_map(fn($v) => tailwind_recursos_normalizar_path(tailwind_recursos_relativo($GESTOR_DIR, $v)), array_merge([$resource['html']], $resource['sources'])),
+            'safelist' => $resource['safelist'],
+            'built_at' => gmdate(DATE_ATOM),
+        ];
+    };
 
-        if ($command === null) {
+    if ($engine === 'import-only') {
+        foreach ($toCompile as $index => $resource) {
+            $label = $rotulo($resource);
+            cliProgress('       [' . ($index + 1) . '/' . count($toCompile) . '] ' . $label);
+            $GLOBALS['CLI_PROGRESS_LAST_CONTEXT'] = 'Tailwind ' . $label;
             if (!tailwind_recursos_output_valido($resource['output'])) {
                 throw new RuntimeException("Sidecar ausente ou vazio no modo import-only: {$label}");
             }
-        } else {
+            $registrar($resource);
+        }
+    } elseif ($toCompile !== []) {
+        // Cada recurso tem input e saída temporária próprios: nada é compartilhado entre compilações.
+        // A saída temporária fica em `.tailwind-build/outputs`, fora da detecção automática: o Oxide
+        // ignora `.css`, mas lê `*.tmp-*`, e um layout compilado em paralelo leria as classes do CSS
+        // de outro recurso ainda em escrita (medido na REQ-359).
+        $outputDir = $GESTOR_DIR . '.tailwind-build' . DIRECTORY_SEPARATOR . 'outputs';
+        ensureDir($outputDir, $LOG_FILE);
+        $tarefas = [];
+        foreach ($toCompile as $index => $resource) {
             $inputPath = $tempDir . DIRECTORY_SEPARATOR . hash('sha256', $resource['key']) . '.css';
-            $tempOutput = $resource['output'] . '.tmp-' . getmypid() . '-' . bin2hex(random_bytes(3));
             tailwind_recursos_atomic_write($inputPath, tailwind_recursos_input_temporario($resource, $centralInput, $tempDir));
-            $result = tailwind_recursos_exec(array_merge($command, ['-i', $inputPath, '-o', $tempOutput, '--minify']), $GESTOR_DIR);
-            @unlink($inputPath);
-            if ($result['code'] !== 0 || !is_file($tempOutput)) {
-                $stats['failed']++;
-                @unlink($tempOutput);
-                $details = trim($result['stderr'] . "\n" . $result['stdout']);
-                throw new RuntimeException("Falha ao compilar {$label}: {$details}");
-            }
+            $tarefas[$index] = [
+                'input' => $inputPath,
+                'output' => $outputDir . DIRECTORY_SEPARATOR . hash('sha256', $resource['key']) . '-' . getmypid() . '-' . bin2hex(random_bytes(3)) . '.css',
+            ];
+        }
+
+        // Publica o sidecar final de um recurso já compilado e roda as guardas F1/F4c.
+        $finalizar = static function (int $index) use ($toCompile, $tarefas, $rotulo, $registrar, &$stats): void {
+            $resource = $toCompile[$index];
+            $label = $rotulo($resource);
+            $tempOutput = $tarefas[$index]['output'];
             $compiled = (string)file_get_contents($tempOutput);
             @unlink($tempOutput);
             if (trim($compiled) === '') throw new RuntimeException("Tailwind gerou saída vazia para {$label}");
@@ -1119,17 +1517,42 @@ function tailwind_recursos_compilar(array $map): array
                     $label . ': utilities removidas no Tailwind v4 presentes no HTML (' . implode(', ', $removidas) . ').'
                 );
             }
-        }
+            $registrar($resource);
+        };
 
-        $newEntries[$resource['key']] = [
-            'fingerprint' => $resource['fingerprint'],
-            'output_hash' => tailwind_recursos_hash_arquivo($resource['output']),
-            'output' => tailwind_recursos_normalizar_path(tailwind_recursos_relativo($GESTOR_DIR, $resource['output'])),
-            'tailwind_version' => $version,
-            'sources' => array_map(fn($v) => tailwind_recursos_normalizar_path(tailwind_recursos_relativo($GESTOR_DIR, $v)), array_merge([$resource['html']], $resource['sources'])),
-            'safelist' => $resource['safelist'],
-            'built_at' => gmdate(DATE_ATOM),
-        ];
+        // As compilações terminam fora de ordem. Os sidecars só são publicados depois do lote, na
+        // ordem original: nenhuma varredura vê a árvore mudando no meio do build, e avisos e
+        // manifest saem iguais aos do modo sequencial.
+        $total = count($tarefas);
+        $concluidos = 0;
+        $aoConcluir = static function (int $index, bool $ok, string $detalhe) use (&$concluidos, &$stats, $total, $toCompile, $rotulo): void {
+            $label = $rotulo($toCompile[$index]);
+            $concluidos++;
+            $GLOBALS['CLI_PROGRESS_LAST_CONTEXT'] = 'Tailwind ' . $label;
+            cliProgress('       [' . $concluidos . '/' . $total . '] ' . $label);
+            if (!$ok) {
+                $stats['failed']++;
+                throw new RuntimeException("Falha ao compilar {$label}: {$detalhe}");
+            }
+        };
+
+        try {
+            if ($engine === 'worker') {
+                tailwind_recursos_lote_worker($worker, array_values($tarefas), $GESTOR_DIR, $aoConcluir);
+                tailwind_recursos_worker_encerrar($worker);
+            } else {
+                tailwind_recursos_lote_cli($command, array_values($tarefas), min($jobs, $total), $GESTOR_DIR, $aoConcluir);
+            }
+            foreach (array_keys($toCompile) as $index) $finalizar($index);
+        } finally {
+            if ($worker !== []) tailwind_recursos_worker_encerrar($worker, true);
+            tailwind_recursos_fila_sair($fila);
+            $fila = null;
+            foreach ($tarefas as $tarefa) {
+                @unlink($tarefa['input']);
+                if (is_file($tarefa['output'])) @unlink($tarefa['output']);
+            }
+        }
     }
 
     foreach ($oldEntries as $key => $entry) {

@@ -16,6 +16,14 @@
 
 ## Tarefas recentes
 
+### REQ-359 / BATCH-369 — worker Tailwind persistente, pool e fila da máquina (2026-12-15)
+
+- **O custo estava nos inputs completos**: layout, bundle e página com layout por perfil fazem a detecção automática do projeto inteiro. No Site, foram 448 varreduras de ~6 s (97% do lote). O worker guarda a varredura da raiz por thread. Site inteiro: 317,8 s → 51,6 s (`--jobs=4`); 4 páginas: 4,1 s; cache quente: 2,6 s.
+- **O Oxide lê `*.tmp-*`/`*.new-*`** (só `.css` é ignorado): em compilação paralela, temporário dentro de `resources/` vaza classes para o layout de outro recurso. Temporários em `.tailwind-build/outputs/` e publicação dos sidecars só depois do lote.
+- **`jobs=4` venceu `jobs=10`** (51,6 s × 58,0 s, metade da RAM). A fila da máquina (`flock` em `<temp>/c2f-tailwind-build.lock`, `TAILWIND_QUEUE=0` desliga) serializa os agentes.
+- **Fixture de Tailwind real precisa de `node_modules` acima e fora de pasta ignorada pelo git** (`tmp/`, `.tailwind-build/`), senão `@import "tailwindcss"` não resolve ou a detecção automática pula tudo. Use `tests/Fixtures/`.
+- **Cache frio da worktree do Site não era bug**: o manifest é versionado e a chave é relativa; compilar contra um Core com `admin-topbar`/modais diferentes (REQ-352/355) invalida todas as páginas de forma legítima.
+
 ### REQ-358 / BATCH-368 — URL limpa do distribuído, giro único, utf8mb4 (2026-12-15)
 
 - **Emoji no MariaDB**: conexão em `utf8` (3 bytes) recusa emoji mesmo em coluna `utf8mb4`. O conserto é o `mysqli_set_charset('utf8mb4')` em `banco.php` (com recuo para `utf8`); converter a coluna sozinho não basta.
