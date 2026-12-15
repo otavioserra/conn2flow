@@ -753,7 +753,7 @@
         "name": "Interface Listar Tailwind",
         "id": "interface-listar-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.14",
+        "version": "1.15",
         "checksum": {
             "html": "a88a5070b6d2d5b295894d814671ea8d",
             "css": "",
