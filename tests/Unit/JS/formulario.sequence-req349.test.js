@@ -51,3 +51,41 @@ describe('REQ-349 advanceSequence', () => {
     expect(advance($('#solto'), {}, {})).toBe(false);
   });
 });
+
+// REQ-358 (par da Site REQ-254): sem pulo de rolagem ao avançar a etapa do quiz.
+describe('REQ-358 advanceSequence scroll', () => {
+  beforeEach(() => { document.body.innerHTML = ''; });
+
+  function prepare(top, { margin = '96px', height = 800 } = {}) {
+    document.body.innerHTML = step(1, { next: '2' }) + step(2, { hidden: true });
+    const el = document.querySelector('[data-c2f-step="2"]');
+    const calls = [];
+    el.scrollIntoView = (opts) => calls.push(opts);
+    el.getBoundingClientRect = () => ({ top, bottom: top + 300, left: 0, right: 0, width: 0, height: 300 });
+    const focos = [];
+    el.querySelector('input[name="campo2"]').focus = (opts) => focos.push(opts);
+    nav = { location: { href: '' }, innerHeight: height, getComputedStyle: () => ({ scrollMarginTop: margin }) };
+    const advance = new Function('$', 'gestor', 'removeDimmer', 'window', source.slice(start, end) + '\nreturn advanceSequence;')(
+      $, { raiz: '/' }, () => {}, nav);
+    advance($("#f1"), {}, { status: "success", sequence_token: "x" });
+    return { calls, focos };
+  }
+
+  it('não rola quando a etapa nova já está visível abaixo do cabeçalho; foco sem rolagem', () => {
+    const { calls, focos } = prepare(200);
+    expect(calls).toEqual([]);
+    expect(focos).toEqual([{ preventScroll: true }]);
+  });
+
+  it('alinha suave ao topo quando o topo da etapa ficou acima do cabeçalho fixo (scroll-margin)', () => {
+    const { calls, focos } = prepare(-150);
+    expect(calls).toEqual([{ behavior: 'smooth', block: 'start' }]);
+    expect(focos).toEqual([{ preventScroll: true }]);
+    expect(prepare(60).calls).toHaveLength(1);
+  });
+
+  it('alinha quando o topo está abaixo da metade da janela', () => {
+    expect(prepare(600).calls).toHaveLength(1);
+    expect(prepare(390, { height: 800 }).calls).toHaveLength(0);
+  });
+});

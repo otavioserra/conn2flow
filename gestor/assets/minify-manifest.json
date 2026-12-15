@@ -85,9 +85,9 @@
         "minificado": 2320
     },
     "gestor/assets/interface/formulario.js": {
-        "sha1": "2ca93ce06d004e3f20e555a37aef4e17f8a2f661",
-        "origem": 33625,
-        "minificado": 15720
+        "sha1": "7fd392f6859d3c6394cad9b971f011ae64a556ab",
+        "origem": 34603,
+        "minificado": 16110
     },
     "gestor/assets/interface/html-editor-helper.js": {
         "sha1": "fbae2a94586a9c2676c1bf0fc7534e6a10669cca",

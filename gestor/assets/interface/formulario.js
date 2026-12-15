@@ -662,11 +662,24 @@ $(document).ready(function () {
 						removeDimmer(form, data);
 						step.attr('hidden', 'hidden').removeClass('c2f-forms-step-active');
 						next.removeAttr('hidden').addClass('c2f-forms-step-active');
+						// REQ-358 (par da Site REQ-254): sem pulo de rolagem entre etapas. Só rola quando o topo
+						// da etapa nova saiu da área útil (acima do `scroll-margin-top` do cabeçalho fixo ou
+						// abaixo da metade da janela), e o foco no primeiro campo não rola de novo
+						// (`preventScroll`), o que cortava a rolagem suave com um salto.
 						var el = next.get(0);
-						if (el && typeof el.scrollIntoView === 'function') {
-							try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_e) { el.scrollIntoView(); }
+						if (el && typeof el.scrollIntoView === 'function' && typeof el.getBoundingClientRect === 'function') {
+							var topo = el.getBoundingClientRect().top;
+							var margem = 0;
+							try { margem = parseFloat(window.getComputedStyle(el).scrollMarginTop) || 0; } catch (_e) { margem = 0; }
+							var altura = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
+							if (topo < margem || (altura && topo > altura / 2)) {
+								try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_e) { el.scrollIntoView(); }
+							}
 						}
-						next.find('input:not([type="hidden"]), select, textarea').first().trigger('focus');
+						var campo = el && typeof el.querySelector === 'function' ? el.querySelector('input:not([type="hidden"]), select, textarea') : null;
+						if (campo && typeof campo.focus === 'function') {
+							try { campo.focus({ preventScroll: true }); } catch (_e) { campo.focus(); }
+						}
 						$(document).trigger('c2f:forms-sequence-step', [{ group: group, step: nextStep, token: token }]);
 						return true;
 					}
