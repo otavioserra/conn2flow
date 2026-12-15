@@ -5,6 +5,43 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado]
 
+## [3.2.0] - 2026-12-15
+
+### Added
+- Servidor MCP remoto em `/_api/mcp/` (Streamable HTTP, sem estado): 6 ferramentas de leitura, 3 de escrita pelo `api-crud` e exclusão só lógica, com limite de taxa próprio (`API_MCP_RATE_LIMIT_*`), recusa de `Origin` estranho e auditoria sem argumentos nem token (REQ-356).
+- Escopos por token de acesso pessoal (`read`, `write`, `mcp:read`, `mcp:write`, `mcp:delete`, `deploy`), cobrados no roteador da API; tokens antigos equivalem a `read+write+deploy`; atalho "Token para assistente de IA" no perfil do usuário (REQ-356).
+- Catálogo de modelos de IA no `admin-ia`: modelos cadastrados por servidor, com padrão por servidor e host oficial obrigatório nos provedores oficiais (REQ-356).
+- Navegação UI 3.0 no painel: subnavegação, trilha (breadcrumb), gaveta (drawer) e paleta de comandos `Ctrl+K`, inclusive com módulos distribuídos e dentro do iframe (REQ-352).
+- Tokens de escala tipográfica UI 3.0 e guarda automática de conformidade nos módulos do Core (REQ-352).
+- Bloqueio de indexação por domínio ou global (`robots.txt`, `X-Robots-Tag`, sitemap), logo do painel configurável e controles de `APP_ENV` e `MAIL_REDIRECT_TO` no `admin-environment` (REQ-355; BL-068, BL-046, BL-060).
+- Cron com agenda (expressão ou hora), trava contra sobreposição e relógio único (REQ-355; BL-021).
+- Tempo por etapa no CLI (`manager:update-all`, `project:update-all`, `project:deploy`, `resources:sync`, `css:rebuild`, `db:test`) (REQ-351).
+- Opção `sdd.keep_menu` no `docs:build` (padrão `true`): com `false`, o grupo MDD sai do menu lateral gerado sem retirar páginas (REQ-357).
+- Módulos distribuídos: a URL de navegação dentro do iframe passa a refletir na barra do site pai (histórico e voltar), e a reentrada com sessão perdida é sinalizada ao pai (REQ-354; BL-071, BL-067).
+
+### Changed
+- Modais compartilhados do Core (editor HTML, editor visual, prompts de IA e pré-visualização de página) migrados de `.ui.modal` para `<dialog>` nativo, com adaptador compatível com `$.fn.modal` e a nova API `c2fControles.modal` (REQ-357).
+- Conformidade UI 3.0 nos módulos do Core, com `<select>` blindado contra o vazamento da caixa nativa (REQ-352).
+- A etapa de banco do atualizador do CLI roda em subprocesso isolado, com leitura de saída que não trava no Windows (REQ-355; BL-066).
+- Carregamento coordenado e dica de borda no iframe distribuído; listagem implícita na raiz do módulo delegado (REQ-354).
+
+### Fixed
+- `comunicacao.php` respeita `EMAIL_SECURE` (`tls`/587, `ssl`/465, `none`) (REQ-355; BL-020).
+- `configuracao` recusa POST truncado por `max_input_vars` (REQ-355; BL-022).
+- Widget `forms` resolve `option-choice`, `option-select` e `password-toggle` a partir dos blocos-modelo do formulário; mesma correção no `forms-search` (REQ-357).
+- Rota `acao` do `admin-plugins` chamava função inexistente; agora segue o fluxo legado (REQ-354).
+- Domínio primário do OAuth com fallback só para host público e sem laço de redirect atrás de proxy TLS (REQ-354; BL-059).
+- Carrossel do `galleries` sem transbordo da imagem (REQ-354; BL-069).
+
+### Security
+- Auditoria de segurança do Core com correções de autenticação, CSRF, SQL injection e XSS em bibliotecas, API, cadastro e módulos administrativos (REQ-353).
+- Operações que alteram estado passam a exigir POST (405 com `Allow: POST`); pode afetar integrações que chamavam por GET (REQ-353).
+- Limite de tentativas no 2FA (`AUTH_2FA_MAX_ATTEMPTS`, padrão 5; 0 desliga) (REQ-353).
+- TLS verificado no atualizador (`ATUALIZACOES_CA_BUNDLE`), nos plugins (`PLUGINS_CA_BUNDLE`) e estrito nos scripts e cliente de deploy pela API (REQ-353, REQ-354, REQ-355; BL-081).
+- `url_redirect` do OAuth validado, com `OAUTH_REDIRECT_ALLOWLIST` opcional (REQ-354).
+- Ações sensíveis do `admin-comunicacao` restritas a administradores (REQ-354).
+- Token na URL da API responde 400; provedores de IA compatíveis bloqueiam loopback, link-local, metadados e NAT64 (REQ-356).
+
 ## [3.1.9] - 2026-12-12
 
 ### Added

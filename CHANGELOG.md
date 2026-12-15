@@ -5,6 +5,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-15
+
+### Added
+- Remote MCP server at `/_api/mcp/` (stateless Streamable HTTP): 6 read tools, 3 write tools through `api-crud` and soft-delete only, with its own rate limit (`API_MCP_RATE_LIMIT_*`), rejection of foreign `Origin` and auditing without arguments or tokens (REQ-356).
+- Scopes for personal access tokens (`read`, `write`, `mcp:read`, `mcp:write`, `mcp:delete`, `deploy`), enforced in the API router; older tokens count as `read+write+deploy`; "Token for AI assistant" shortcut in the user profile (REQ-356).
+- AI model catalog in `admin-ia`: models registered per server, with a per-server default and the official host required for official providers (REQ-356).
+- UI 3.0 navigation in the admin panel: sub-navigation, breadcrumb, drawer and a `Ctrl+K` command palette, including distributed modules and inside the iframe (REQ-352).
+- UI 3.0 typographic scale tokens and an automatic compliance guard over the Core modules (REQ-352).
+- Search indexing block per domain or global (`robots.txt`, `X-Robots-Tag`, sitemap), configurable panel logo and `APP_ENV` and `MAIL_REDIRECT_TO` controls in `admin-environment` (REQ-355; BL-068, BL-046, BL-060).
+- Cron with schedules (expression or time), overlap lock and a single clock (REQ-355; BL-021).
+- Per-stage timing in the CLI (`manager:update-all`, `project:update-all`, `project:deploy`, `resources:sync`, `css:rebuild`, `db:test`) (REQ-351).
+- `sdd.keep_menu` option in `docs:build` (default `true`): with `false`, the MDD group leaves the generated sidebar without removing pages (REQ-357).
+- Distributed modules: navigation inside the iframe is reflected in the parent site's address bar (history and back), and re-entry after a lost session is signaled to the parent (REQ-354; BL-071, BL-067).
+
+### Changed
+- Shared Core modals (HTML editor, visual editor, AI prompts and page preview) migrated from `.ui.modal` to native `<dialog>`, with an adapter compatible with `$.fn.modal` and the new `c2fControles.modal` API (REQ-357).
+- UI 3.0 compliance across Core modules, with a hardened `<select>` that no longer leaks the native box (REQ-352).
+- The CLI updater's database stage runs in an isolated subprocess, with output reading that does not hang on Windows (REQ-355; BL-066).
+- Coordinated loading and edge hint in the distributed iframe; implicit listing at the root of a delegated module (REQ-354).
+
+### Fixed
+- `comunicacao.php` honors `EMAIL_SECURE` (`tls`/587, `ssl`/465, `none`) (REQ-355; BL-020).
+- `configuracao` rejects POSTs truncated by `max_input_vars` (REQ-355; BL-022).
+- The `forms` widget resolves `option-choice`, `option-select` and `password-toggle` from the form's template blocks; same fix in `forms-search` (REQ-357).
+- The `admin-plugins` `acao` route called a missing function; it now follows the legacy flow (REQ-354).
+- OAuth primary domain falls back only to a public host and no longer loops behind a TLS proxy (REQ-354; BL-059).
+- `galleries` carousel no longer lets the image overflow (REQ-354; BL-069).
+
+### Security
+- Core security audit with fixes for authentication, CSRF, SQL injection and XSS across libraries, API, sign-up and admin modules (REQ-353).
+- State-changing operations now require POST (405 with `Allow: POST`); integrations that called them by GET may be affected (REQ-353).
+- 2FA attempt limit (`AUTH_2FA_MAX_ATTEMPTS`, default 5; 0 disables) (REQ-353).
+- TLS verified in the updater (`ATUALIZACOES_CA_BUNDLE`), in plugins (`PLUGINS_CA_BUNDLE`) and strict in the API deploy scripts and client (REQ-353, REQ-354, REQ-355; BL-081).
+- OAuth `url_redirect` validated, with optional `OAUTH_REDIRECT_ALLOWLIST` (REQ-354).
+- Sensitive `admin-comunicacao` actions restricted to administrators (REQ-354).
+- A token in the API URL returns 400; compatible AI providers block loopback, link-local, metadata and NAT64 addresses (REQ-356).
+
 ## [3.1.9] - 2026-12-12
 
 ### Added
