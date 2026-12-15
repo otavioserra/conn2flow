@@ -227,9 +227,17 @@ jobs:
           body: |
             ## 🚀 Conn2Flow Gestor Release ${{ steps.tag.outputs.TAG_NAME }}
 
-            Linha 3.1: módulos distribuídos numa moldura no site do cliente, login social completo (Google e Meta, inclusive dentro da moldura), exclusão de dados para LGPD e Meta, idiomas pareados por ID e sessões com IP real e método do login. Lista completa no [CHANGELOG](https://github.com/otavioserra/conn2flow/blob/main/CHANGELOG-PT-BR.md).
+            Linha 3.2: interface UI 3.0 em todo o painel, servidor MCP e escopos de token na API, e endurecimento de segurança. Lista completa no [CHANGELOG](https://github.com/otavioserra/conn2flow/blob/main/CHANGELOG-PT-BR.md).
 
-            ### 🆕 Destaques da linha 3.1:
+            ### 🆕 Destaques da linha 3.2:
+            - ✅ **UI 3.0**: conformidade nos módulos do Core, `<select>` blindado, tokens tipográficos, subnavegação, trilha, gaveta e paleta de comandos `Ctrl+K`; modais compartilhados migrados para `<dialog>` nativo.
+            - ✅ **Conexões de IA**: servidor MCP em `/_api/mcp/` (leitura, escrita pelo `api-crud` e exclusão só lógica) e escopos por token de acesso pessoal cobrados no roteador da API.
+            - ✅ **Modelos de IA**: catálogo de modelos por servidor no `admin-ia`, com padrão por servidor e host oficial obrigatório nos provedores oficiais.
+            - ✅ **Segurança**: correções de autenticação, CSRF, SQL injection e XSS; POST obrigatório nas operações que alteram estado; limite de tentativas no 2FA; `url_redirect` do OAuth validado.
+            - ✅ **Atualização e deploy**: TLS verificado no atualizador e nos plugins, estrito no deploy pela API; etapa de banco do CLI em subprocesso isolado e tempo por etapa nos comandos.
+            - ✅ **Configurações de Ambiente**: bloqueio de indexação por domínio ou global, logo do painel configurável e controles de `APP_ENV` e `MAIL_REDIRECT_TO`.
+
+            ### Destaques da linha 3.1:
             - ✅ **Módulos distribuídos**: moldura universal, login e portal da conta dentro da moldura, menu e Dashboard do plano, escopo delegado e bloqueio de acesso direto no Central.
             - ✅ **Login social**: guias de Google e Meta, teste de conexão, janela do Central para a moldura e exclusão de dados do usuário (LGPD/Meta).
             - ✅ **Multilíngue**: troca de idioma pareada por ID, slugs traduzidos e `hreflang`.
