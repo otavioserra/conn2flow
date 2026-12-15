@@ -16,6 +16,15 @@
 
 ## Tarefas recentes
 
+### REQ-358 / BATCH-368 — URL limpa do distribuído, giro único, utf8mb4 (2026-12-15)
+
+- **Emoji no MariaDB**: conexão em `utf8` (3 bytes) recusa emoji mesmo em coluna `utf8mb4`. O conserto é o `mysqli_set_charset('utf8mb4')` em `banco.php` (com recuo para `utf8`); converter a coluna sozinho não basta.
+- **`cli/demo-wasm.allowlist`**: hash SHA-256 dos bytes LF, só de arquivo de **texto**. Script genérico que tira `\r` de tudo estraga ~300 hashes de binário; renove só os arquivos tocados.
+- **happy-dom + jQuery**: `find('input:not([type="hidden"])')` volta vazio no happy-dom; `el.querySelector(...)` nativo funciona.
+- **Contar giro no Chromium**: conte todo `.c2fc-giro` visível (subindo pelos pais: display, visibility, opacity, hidden), não só `.c2fc-carregando.c2fc-pagina`; coberturas de seção (pré-visualização) usam outro contêiner. Captura de tela pega o esmaecer do pai; amostre a cada 15–25 ms.
+- **503 em `/_distributed/run/` no Lab**: sob navegação rápida o Central fica "Sem resposta da instalação distribuída" (`php-error.log`). É ambiente; repita com o Lab ocioso antes de registrar falha.
+- `manager:update-all` em árvore Windows deixa ~25 arquivos só com diferença de fim de linha: restaure um a um (`git checkout -- <arquivo>`) e commite só os derivados reais.
+
 ### REQ-352 / Bloco 3 extra — "select duplo" com select dentro de label (2026-12-14)
 
 - **Causa**: o `<label>` repassa o clique ao controle rotulado (o `<select>` nativo escondido); `pointer-events:none` no nativo não impede esse repasse. `controles.js` ganhou `blindarRotulos()` (click em captura no `document`: se `label.control` é nativo de casca viva, `preventDefault` e foco no gatilho) e o gatilho passa a usar `aria-labelledby` dos `nativo.labels`.
