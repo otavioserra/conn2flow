@@ -127,3 +127,28 @@ describe('admin-comunicacao.js — confirmação pelo diálogo da UI 3.0', () =>
     expect(document.getElementById('com-det-preview').getAttribute('srcdoc') || '').toBe('');
   });
 });
+
+describe('admin-comunicacao.js — REQ-361 A2: trocarAba preserva as classes do controle de abas', () => {
+  afterEach(() => { delete window.c2fControles; });
+
+  it('após a troca, c2fc-aba e as classes do indicador continuam nos botões; só as de cor/borda mudam', async () => {
+    montarPainel();
+    window.fetch = vi.fn(() => resposta({ status: 'Ok', data: { itens: [], pagina: 1, paginas: 1, total: 0 } }));
+    // simula o que o controle de abas (modo ponte) já pôs nos botões antes do JS do módulo trocar de aba
+    document.querySelectorAll('[data-aba]').forEach((b) => b.classList.add('c2fc-aba', 'c2fc-aba-indicador-teste'));
+    vm.runInThisContext(readFileSync(resolve(raiz, JS), 'utf8'), { filename: 'admin-comunicacao.js' });
+    const config = document.querySelector('[data-aba="config"]');
+    const fila = document.querySelector('[data-aba="fila"]');
+    config.click();
+    for (const botao of [config, fila]) {
+      expect(botao.classList.contains('c2fc-aba')).toBe(true);
+      expect(botao.classList.contains('c2fc-aba-indicador-teste')).toBe(true);
+    }
+    expect(config.getAttribute('aria-selected')).toBe('true');
+    expect(config.classList.contains('border-sky-700')).toBe(true);
+    expect(config.classList.contains('border-transparent')).toBe(false);
+    expect(fila.getAttribute('aria-selected')).toBe('false');
+    expect(fila.classList.contains('border-transparent')).toBe(true);
+    expect(fila.classList.contains('border-sky-700')).toBe(false);
+  });
+});

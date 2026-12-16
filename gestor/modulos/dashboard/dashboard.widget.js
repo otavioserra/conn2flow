@@ -6,7 +6,7 @@
  * `dashboard.js`): quem tem posição tenta ficar nela, encosta na borda se não couber e desce se o lugar
  * estiver ocupado; abaixo de 640 px, uma coluna. No modo grade quem posiciona é a folha do componente.
  * Também desenha os ícones dos objetos, carregando o Lucide quando a página ainda não tem, e emite os eventos de
- * medição da lousa (REQ-259).
+ * medição da lousa (REQ-259) e aplica a rotação dos objetos (REQ-361).
  */
 (function () {
 	var CELL = 90, GAP = 20, ROW = 20, MIN_COLS = 2, MAX_COLS = 24;
@@ -61,6 +61,24 @@
 			el.style.gridRow = (place.y + 1) + ' / span ' + place.h;
 		});
 		board.classList.add('is-arranged');
+	}
+
+	// REQ-361: objeto girado no painel. O servidor grava `rotation` (graus em (-180, 180]); o item traz o valor em
+	// `data-rotation` e a folha gira só o conteúdo (`rotate`), sem mexer na grade.
+	function rotation(value) {
+		var n = Math.round(Number(value));
+		if (value === null || value === '' || !isFinite(n)) return 0;
+		n %= 360; if (n > 180) n -= 360; if (n <= -180) n += 360;
+		return n || 0;
+	}
+
+	function rotate(board) {
+		Array.prototype.forEach.call(board.children, function (el) {
+			if (!el.classList.contains('c2f-lousa-item')) return;
+			var turn = rotation(el.getAttribute('data-rotation'));
+			if (turn) el.style.setProperty('--c2f-r', turn + 'deg'); else el.style.removeProperty('--c2f-r');
+			el.classList.toggle('is-rotated', !!turn);
+		});
 	}
 
 	function icons(board) {
@@ -125,6 +143,7 @@
 			if (board._c2fLousa) return;
 			board._c2fLousa = true;
 			icons(board);
+			rotate(board);
 			measure(board);
 			if (board.getAttribute('data-mode') !== 'lousa') return;
 			var seen = '';

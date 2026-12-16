@@ -575,6 +575,19 @@ input[type="checkbox"]:not(:disabled) + label, input[type="radio"]:not(:disabled
 .c2fc-modelos-grade:not([style*="display: none"]) { display: grid !important; }
 .c2fc-modelo-cartao { min-width: 0; }
 .c2fc-modelo-capa > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* REQ-361 (BL-088): cartão de modelo tematizado por `--c2fc-acao*` (hover, foco por teclado e selecionado). Só sombra,
+   cor e transform; a capa recorta (`overflow-hidden` + 4:3 no template), então o zoom leve da imagem não muda o
+   tamanho do cartão. A prévia do Editor (`#iframe-visualizacao-pagina`) só esmaece durante a troca de modelo
+   (`.c2fc-previa-troca`, html-editor-interface.js): nenhuma medida muda; o palco do editor visual (`#iframe-preview`)
+   não é tocado. Sob reduced motion: sem deslocamento, sem zoom e sem transição (bloco no fim do arquivo). */
+.c2fc-modelo-cartao { transition: box-shadow var(--c2fc-dur-base) var(--c2fc-curva-padrao), border-color var(--c2fc-dur-base) var(--c2fc-curva-padrao), transform var(--c2fc-dur-base) var(--c2fc-curva-padrao); }
+.c2fc-modelo-cartao:hover, .c2fc-modelo-cartao:focus-within { border-color: var(--c2fc-acao-borda); box-shadow: 0 6px 16px -8px var(--c2fc-acao-anel), 0 0 0 1px var(--c2fc-acao-borda); transform: translateY(-2px); }
+.c2fc-modelo-cartao .modeloSelecionar:focus-visible { outline: 2px solid var(--c2fc-acao); outline-offset: 2px; }
+.c2fc-modelo-cartao.c2fc-modelo-selecionado { border-color: var(--c2fc-acao); box-shadow: 0 0 0 2px var(--c2fc-acao); }
+.c2fc-modelo-capa > img { transition: transform var(--c2fc-dur-suave) var(--c2fc-curva-padrao); }
+.c2fc-modelo-cartao:hover .c2fc-modelo-capa > img { transform: scale(1.03); }
+#iframe-visualizacao-pagina { transition: opacity var(--c2fc-dur-base) var(--c2fc-curva-padrao); }
+#iframe-visualizacao-pagina.c2fc-previa-troca { opacity: .7; }
 /* REQ-242: destaque do item que é o padrão ativo (estrela cheia). */
 .c2fc-botao-destaque { border-color: #f59e0b; background: #f59e0b; color: #fff; }
 .c2fc-botao-destaque:hover { border-color: #d97706; background: #d97706; }
@@ -900,6 +913,20 @@ dialog[data-c2f-dialogo][open]::backdrop, dialog[data-c2f-drawer][open]::backdro
 .c2fc-entrada-escalonada { animation: c2fc-entrada-escalonada var(--c2fc-dur-suave) var(--c2fc-curva-padrao) backwards; animation-delay: min(calc(var(--c2fc-stagger-i, 0) * var(--c2fc-stagger-passo, 20ms)), var(--c2fc-stagger-teto, 220ms)); }
 @keyframes c2fc-entrada-escalonada { from { opacity: 0; transform: translateY(6px); } }
 
+/* ---------- estados vazios e de sucesso (REQ-361 / BL-088): cena SVG do `window.c2fVazio` (vazio-svg.js), título e
+   texto. Cada traço tem `pathLength="1"` e é desenhado por `stroke-dashoffset` 1 → 0, escalonado por `--i`; ao
+   terminar fica em 0 (desenhado). Cor da cena pelos tokens de ação. Reduced motion: traços já desenhados, estáticos. */
+@layer base {
+    .c2fc-vazio-titulo { font-size: var(--c2fc-texto-base); line-height: var(--c2fc-linha-base); }
+    .c2fc-vazio-texto { font-size: var(--c2fc-texto-sm); line-height: var(--c2fc-linha-sm); }
+}
+.c2fc-vazio { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 16px; text-align: center; color: var(--c2fc-acao); }
+.c2fc-vazio-svg { color: var(--c2fc-acao); max-width: 100%; height: auto; }
+.c2fc-vazio-titulo { margin: 0; font-weight: 600; color: #334155; }
+.c2fc-vazio-texto { margin: 0; color: #64748b; }
+.c2fc-vazio-traco { stroke-dasharray: 1; stroke-dashoffset: 0; animation: c2fc-vazio-desenhar var(--c2fc-dur-suave) var(--c2fc-curva-padrao) both; animation-delay: calc(var(--i, 0) * 90ms); }
+@keyframes c2fc-vazio-desenhar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
 /* ---------- indicador deslizante (controles.js, `c2fControles.movimento.deslizarIndicador`). O JS liga
    `.c2fc-com-indicador` no container (`.c2fc-abas-lista` ou `.c2fc-subnav`), insere o
    `<span class="c2fc-indicador-deslizante" aria-hidden="true">` e escreve `--c2fc-ind-x|y|w|h` (px, relativos ao
@@ -933,4 +960,18 @@ dialog[data-c2f-dialogo][open]::backdrop, dialog[data-c2f-drawer][open]::backdro
         transition-duration: 0.01ms !important;
         transition-delay: 0s !important;
     }
+    /* REQ-361 (A3): sem escala nem deslize em nenhum estado: quem mede o diálogo logo ao abrir (`onVisible`) lê o
+       tamanho real (`transform: none`). Só a opacidade continua mudando (instantânea pelas regras acima). */
+    dialog[data-c2f-dialogo], dialog[data-c2f-dialogo="fullscreen"], dialog.c2fc-paleta, .c2f-distributed-picker { transform: none; }
+    @starting-style {
+        dialog[data-c2f-dialogo][open], dialog[data-c2f-dialogo="fullscreen"][open], dialog.c2fc-paleta[open], .c2f-distributed-picker[open] { transform: none; }
+    }
+    /* Diálogo dinâmico (`.c2fc-overlay`): a caixa não anima (a escala .97 da entrada e .98 da saída ficariam no
+       primeiro quadro); o fundo segue com a animação instantânea, cujo `animationend` o controles.js espera. */
+    .c2fc-overlay > .c2fc-dialogo, .c2fc-overlay.c2fc-overlay-saindo > .c2fc-dialogo { animation: none; }
+    /* REQ-361 (BL-088): traços do estado vazio já desenhados e parados; cartões de modelo e prévia do Editor sem
+       deslocamento, zoom nem transição (a prévia ainda esmaece na troca, na hora). */
+    .c2fc-vazio-traco { animation: none; stroke-dashoffset: 0; }
+    .c2fc-modelo-cartao, .c2fc-modelo-capa > img, #iframe-visualizacao-pagina { transition: none; }
+    .c2fc-modelo-cartao:hover, .c2fc-modelo-cartao:focus-within, .c2fc-modelo-cartao:hover .c2fc-modelo-capa > img { transform: none; }
 }

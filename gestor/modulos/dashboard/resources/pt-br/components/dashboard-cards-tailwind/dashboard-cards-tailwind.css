@@ -437,7 +437,7 @@
 #dashboard-widgets-grid.is-interacting::before { opacity: 1; }
 .dashboard-widget-card, .dashboard-widget-card.h-1x, .dashboard-widget-card[data-widget-height="1"] { min-height: 120px; }
 .dashboard-widget-card.is-resizing { box-shadow: 0 10px 25px -8px rgba(2, 132, 199, .45); }
-.dashboard-widget-card.is-resizing::after { content: attr(data-resize-size); position: absolute; right: 30px; bottom: 6px; z-index: 11; border-radius: 6px; background: #0f172a; padding: 2px 6px; color: #f8fafc; font: 600 11px/1.3 system-ui, sans-serif; pointer-events: none; }
+/* REQ-361: o selo do redimensionamento (`data-resize-size`) virou o selo de geometria `data-geometry`, no fim da folha. */
 .dashboard-widget-card-body { padding: 0; }
 .dashboard-widget-card-body:not(:has(> iframe)) { padding: 1rem; }
 
@@ -533,3 +533,66 @@ html.dashboard-window-open { overflow: hidden; }
 .dashboard-board-versions { margin: 6px 0 0 16px; display: grid; gap: 6px; }
 .dashboard-board-versions[hidden] { display: none; }
 .dashboard-board-versions .dashboard-layout-row { background: #f8fafc; }
+
+/* REQ-361 (BL-087): moldura Transformer da lousa em modo de edição. Contorno nítido em `--c2fc-acao`, 8 alças
+   (a de baixo à direita é a `.dashboard-widget-resize-handle` de sempre) com 24 px de área de toque, alça de rotação
+   nos objetos, guias magnéticas de 1 px e selo de geometria em `tabular-nums`. Nada disso anima sob
+   `prefers-reduced-motion: reduce`. */
+#dashboard-widgets-grid.is-board.is-editing .dashboard-widget-card:focus { outline: none; }
+#dashboard-widgets-grid.is-board.is-editing .dashboard-widget-card:focus-visible { outline: 2px solid var(--c2fc-acao, #0284c7); outline-offset: 3px; }
+#dashboard-widgets-grid.is-board.is-editing .dashboard-widget-card.is-selected { overflow: visible; z-index: 15; outline: 1.5px solid var(--c2fc-acao, #0284c7); outline-offset: 0; }
+#dashboard-widgets-grid.is-board.is-editing .dashboard-widget-card.is-selected:focus-visible { outline-width: 2px; box-shadow: 0 0 0 4px var(--c2fc-acao-anel, rgb(2 132 199 / 0.25)); }
+.dashboard-widget-edge-handle, .dashboard-widget-rotate-handle { display: none; }
+#dashboard-widgets-grid.is-board.is-editing .dashboard-widget-card.is-selected .dashboard-widget-edge-handle,
+#dashboard-widgets-grid.is-board.is-editing .dashboard-widget-card.is-selected .dashboard-widget-rotate-handle { display: block; }
+.dashboard-widget-edge-handle { position: absolute; z-index: 12; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; background: transparent; touch-action: none; }
+.dashboard-widget-edge-handle::before,
+#dashboard-widgets-grid.is-board.is-editing .dashboard-widget-card.is-selected .dashboard-widget-resize-handle::before { content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border: 1.5px solid var(--c2fc-acao, #0284c7); border-radius: 2px; background: #fff; box-shadow: 0 1px 2px rgb(15 23 42 / 0.25); }
+.dashboard-widget-edge-handle:hover::before,
+#dashboard-widgets-grid.is-board.is-editing .dashboard-widget-card.is-selected .dashboard-widget-resize-handle:hover::before { background: var(--c2fc-acao, #0284c7); }
+.dashboard-widget-edge-handle[data-corner="nw"] { top: -12px; left: -12px; cursor: nwse-resize; }
+.dashboard-widget-edge-handle[data-corner="n"] { top: -12px; left: calc(50% - 12px); cursor: ns-resize; }
+.dashboard-widget-edge-handle[data-corner="ne"] { top: -12px; right: -12px; cursor: nesw-resize; }
+.dashboard-widget-edge-handle[data-corner="e"] { top: calc(50% - 12px); right: -12px; cursor: ew-resize; }
+.dashboard-widget-edge-handle[data-corner="sw"] { bottom: -12px; left: -12px; cursor: nesw-resize; }
+.dashboard-widget-edge-handle[data-corner="s"] { bottom: -12px; left: calc(50% - 12px); cursor: ns-resize; }
+.dashboard-widget-edge-handle[data-corner="w"] { top: calc(50% - 12px); left: -12px; cursor: ew-resize; }
+/* No card selecionado da lousa, a alça de sempre vira o canto inferior direito da moldura. */
+#dashboard-widgets-grid.is-board.is-editing .dashboard-widget-card.is-selected .dashboard-widget-resize-handle { right: -12px; bottom: -12px; width: 24px; height: 24px; z-index: 12; color: transparent; background: transparent; }
+#dashboard-widgets-grid.is-board.is-editing .dashboard-widget-card.is-selected .dashboard-widget-resize-handle svg { display: none; }
+/* Rotação: alça redonda acima da moldura, ligada a ela por uma haste de 1 px. */
+.dashboard-widget-rotate-handle { position: absolute; z-index: 12; top: -40px; left: calc(50% - 12px); width: 24px; height: 24px; margin: 0; padding: 0; border: 1.5px solid var(--c2fc-acao, #0284c7); border-radius: 999px; background: #fff; color: var(--c2fc-acao, #0284c7); cursor: grab; touch-action: none; box-shadow: 0 1px 2px rgb(15 23 42 / 0.25); }
+.dashboard-widget-rotate-handle svg { display: block; margin: auto; }
+.dashboard-widget-rotate-handle::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 15px; background: var(--c2fc-acao, #0284c7); pointer-events: none; }
+.dashboard-widget-card.is-rotating .dashboard-widget-rotate-handle { cursor: grabbing; background: var(--c2fc-acao, #0284c7); color: #fff; }
+.dashboard-widget-card.is-rotating { user-select: none; -webkit-user-select: none; }
+@media (pointer: coarse) {
+    .dashboard-widget-edge-handle { width: 32px; height: 32px; }
+    .dashboard-widget-edge-handle[data-corner="nw"], .dashboard-widget-edge-handle[data-corner="ne"], .dashboard-widget-edge-handle[data-corner="n"] { top: -16px; }
+    .dashboard-widget-edge-handle[data-corner="sw"], .dashboard-widget-edge-handle[data-corner="s"] { bottom: -16px; }
+    .dashboard-widget-edge-handle[data-corner="nw"], .dashboard-widget-edge-handle[data-corner="sw"], .dashboard-widget-edge-handle[data-corner="w"] { left: -16px; }
+    .dashboard-widget-edge-handle[data-corner="ne"], .dashboard-widget-edge-handle[data-corner="e"] { right: -16px; }
+    .dashboard-widget-edge-handle[data-corner="n"], .dashboard-widget-edge-handle[data-corner="s"] { left: calc(50% - 16px); }
+    .dashboard-widget-edge-handle[data-corner="e"], .dashboard-widget-edge-handle[data-corner="w"] { top: calc(50% - 16px); }
+    #dashboard-widgets-grid.is-board.is-editing .dashboard-widget-card.is-selected .dashboard-widget-resize-handle { right: -16px; bottom: -16px; width: 32px; height: 32px; }
+    .dashboard-widget-rotate-handle { width: 32px; height: 32px; top: -48px; left: calc(50% - 16px); }
+}
+/* Objeto girado: só o conteúdo gira (`rotate`, composição); moldura e alças continuam no eixo da grade. */
+.dashboard-widget-card.is-object.is-rotated .dashboard-widget-card-body { rotate: var(--widget-rotation, 0deg); }
+.dashboard-widget-card.is-rotated { overflow: visible; }
+/* Guias magnéticas: linhas de 1 px posicionadas por `transform`, que somem ao soltar. */
+.dashboard-board-guide { position: absolute; left: 0; top: 0; z-index: 40; pointer-events: none; background: var(--c2fc-acao, #0284c7); animation: dashboard-guia-entra var(--c2fc-dur-rapida, 120ms) var(--c2fc-curva-padrao, ease-out) both; }
+.dashboard-board-guide[data-axis="x"] { width: 1px; height: 100%; }
+.dashboard-board-guide[data-axis="y"] { width: 100%; height: 1px; }
+.dashboard-board-guide[hidden] { display: none; }
+@keyframes dashboard-guia-entra { from { opacity: 0; } to { opacity: 1; } }
+/* Selo de geometria (W × H, X · Y ou ângulo) só durante a manipulação ativa. */
+.dashboard-widget-card[data-geometry]::after { content: attr(data-geometry); position: absolute; right: 30px; bottom: 6px; z-index: 41; border-radius: 6px; background: #0f172a; padding: 2px 6px; color: #f8fafc; font: 600 11px/1.3 system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; animation: dashboard-guia-entra var(--c2fc-dur-rapida, 120ms) var(--c2fc-curva-padrao, ease-out) both; }
+#dashboard-widgets-grid.is-board .dashboard-widget-card.is-selected[data-geometry]::after { right: auto; bottom: auto; top: calc(100% + 16px); left: 50%; translate: -50% 0; }
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-board-guide, .dashboard-widget-card[data-geometry]::after { animation: none; }
+    .dashboard-widget-card.is-selected, .dashboard-widget-edge-handle::before, .dashboard-widget-rotate-handle { transition: none; }
+}
+/* REQ-361 (revisão M7): na lousa em edição o iframe do widget não engole o ponteiro; clicar no corpo seleciona o card.
+   Fora da edição (e na grade) o widget continua interativo. */
+#dashboard-widgets-grid.is-board.is-editing .dashboard-widget-card iframe { pointer-events: none; }

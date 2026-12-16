@@ -429,8 +429,13 @@
         painel.querySelectorAll('[data-aba]').forEach(function (botao) {
             var ativa = botao.dataset.aba === aba;
             botao.setAttribute('aria-selected', ativa ? 'true' : 'false');
-            botao.className = '-mb-px border-b-2 px-4 py-2 text-sm '
-                + (ativa ? 'border-sky-700 font-semibold text-sky-800' : 'border-transparent font-medium text-slate-600 hover:text-slate-900');
+            // REQ-361 (A2): só troca as classes de estado; atribuir `className` apagava `c2fc-aba` e as do
+            // indicador FLIP que o controle de abas põe no botão, e o indicador não deslizava na 1ª troca.
+            var base = ['-mb-px', 'border-b-2', 'px-4', 'py-2', 'text-sm'];
+            var ligadas = ativa ? ['border-sky-700', 'font-semibold', 'text-sky-800'] : ['border-transparent', 'font-medium', 'text-slate-600', 'hover:text-slate-900'];
+            var desligadas = ativa ? ['border-transparent', 'font-medium', 'text-slate-600', 'hover:text-slate-900'] : ['border-sky-700', 'font-semibold', 'text-sky-800'];
+            botao.classList.remove.apply(botao.classList, desligadas);
+            botao.classList.add.apply(botao.classList, base.concat(ligadas));
         });
         painel.querySelectorAll('[data-painel]').forEach(function (bloco) {
             bloco.classList.toggle('hidden', bloco.dataset.painel !== aba);

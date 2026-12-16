@@ -313,6 +313,21 @@ $(document).ready(function () {
         $.ajax(ajax);
     }
 
+    // REQ-361 (BL-088): entrada escalonada leve só nos cartões marcados; sem c2fControles.movimento (ou sob
+    // reduced motion, que o próprio escalonar() respeita) a grade aparece na hora. Sempre desmarca depois.
+    function modelosEscalonarNovos(grade, marca) {
+        if (!grade) return 0;
+        let total = 0;
+        try {
+            const movimento = window.c2fControles && window.c2fControles.movimento;
+            if (movimento && typeof movimento.escalonar === 'function') {
+                total = movimento.escalonar(grade, '[' + marca + ']', { passoMs: 20, tetoMs: 160, duracaoMs: 240 }) || 0;
+            }
+        } catch (e) { total = 0; }
+        Array.prototype.forEach.call(grade.querySelectorAll('[' + marca + ']'), function (no) { no.removeAttribute(marca); });
+        return total;
+    }
+
     function modelosRenderizar(novos_modelos, tem_mais) {
         const container = $('#modelos-cards');
         const template = $('#modelo-card-template').html();
@@ -329,6 +344,9 @@ $(document).ready(function () {
             $('#modelos-empty').hide();
         }
 
+        // REQ-361 (BL-088): marca só os cartões desta página para a entrada escalonada (não reanima os anteriores).
+        const marca_novos = 'data-modelo-novo';
+
         novos_modelos.forEach(function (modelo) {
             modelos[modelo.id] = modelo;
 
@@ -339,8 +357,11 @@ $(document).ready(function () {
             html = html.replace(/\{\{target\}\}/g, modelo.target);
             html = html.replace(/\{\{language\}\}/g, modelo.language);
 
-            container.append(html);
+            const cartao = $($.parseHTML(html.trim())).filter('[data-modelo-id]').attr(marca_novos, '1');
+            container.append(cartao.length ? cartao : html);
         });
+
+        modelosEscalonarNovos(container[0], marca_novos);
 
         modelos_tem_mais = tem_mais;
 
@@ -557,6 +578,9 @@ $(document).ready(function () {
         if (e.which != 1 && e.which != 0 && e.which != undefined) return false;
 
         const modelo_id = $(this).data('modelo-id');
+        // REQ-361: realce tematizado (transição por CSS) no cartão escolhido.
+        $('#modelos-cards .c2fc-modelo-cartao').removeClass('c2fc-modelo-selecionado');
+        $(this).closest('.c2fc-modelo-cartao').addClass('c2fc-modelo-selecionado');
         modeloSelecionar(modelo_id);
     });
 
@@ -2509,12 +2533,29 @@ $(document).ready(function () {
 		`;
     }
 
+    // REQ-361 (BL-088): `.c2fc-previa-troca` rebaixa a opacidade do iframe até o `load` (ou reserva de 1,2 s);
+    // a transição é do CSS (reduced motion sem movimento). Não altera layout, medição do palco nem o srcdoc.
+    function previaTransicaoIniciar(iframe) {
+        if (!iframe || !iframe.length) return;
+        iframe.addClass('c2fc-previa-troca');
+        const limpar = function () {
+            clearTimeout(iframe.data('c2fPreviaRelogio'));
+            iframe.off('load.c2fprevia').removeClass('c2fc-previa-troca');
+        };
+        clearTimeout(iframe.data('c2fPreviaRelogio'));
+        iframe.off('load.c2fprevia').one('load.c2fprevia', limpar);
+        iframe.data('c2fPreviaRelogio', setTimeout(limpar, 1200));
+    }
+
     function previewHtml() {
         // req-067: não tentar gerar a prévia se os editores de HTML/CSS ainda não foram instanciados.
         if (typeof CodeMirrorHtml === 'undefined' || !CodeMirrorHtml || typeof CodeMirrorCss === 'undefined' || !CodeMirrorCss) return;
         const iframe = $('#iframe-visualizacao-pagina');
 
         iframe.parent().find('.ui.dimmer').addClass('active');
+
+        // REQ-361: transição de opacidade na troca da prévia (só opacity; o srcdoc continua sendo gravado na hora).
+        previaTransicaoIniciar(iframe);
 
         // Remover o dimmer quando o iframe terminar de carregar
         iframe.on('load', function () {

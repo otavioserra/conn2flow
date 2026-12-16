@@ -61,6 +61,37 @@
         return !css || window.CSS.supports('color', value) ? value : '';
     }
 
+    // REQ-361 (BL-089): both windows move their shades at the same pace, instant under reduced motion.
+    function reducedMotion() {
+        try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+    }
+    /** Longest running animation/transition (ms, 0 to 1000) of an element or pseudo-element, read once. */
+    function motionMs(el, pseudo) {
+        var cs;
+        try { cs = el && window.getComputedStyle ? window.getComputedStyle(el, pseudo || null) : null; } catch (e) { cs = null; }
+        if (!cs) return 0;
+        var list = function (v) {
+            return String(v || '').split(',').map(function (p) {
+                p = p.trim();
+                var n = parseFloat(p);
+                return isNaN(n) ? 0 : (/ms$/.test(p) ? n : n * 1000);
+            });
+        };
+        var longest = function (durations, delays) {
+            var max = 0;
+            durations.forEach(function (d, i) { max = Math.max(max, d + (delays[i % (delays.length || 1)] || 0)); });
+            return max;
+        };
+        var names = String(cs.animationName || '').trim();
+        var anim = names && names !== 'none' ? longest(list(cs.animationDuration), list(cs.animationDelay)) : 0;
+        var ms = Math.max(anim, longest(list(cs.transitionDuration), list(cs.transitionDelay)));
+        return ms >= 1 ? Math.min(1000, Math.round(ms)) : 0;
+    }
+    /** `@supports (overlay: auto)`: a closed `<dialog>` stays in the top layer during its exit transition. */
+    function animatedClose() {
+        try { return !!(window.CSS && window.CSS.supports && window.CSS.supports('overlay', 'auto')); } catch (e) { return false; }
+    }
+
     if (window.parent !== window) {
         var parentUrl = httpUrl(config.distributedParent);
         if (!parentUrl) return;
@@ -274,8 +305,12 @@
 
         // A modal is a `<dialog>` opened with showModal() or a UI 3.0 overlay of controles.js
         // (`.c2fc-overlay`: confirmations such as Excluir and the modal bridge, hidden with `.c2fc-oculto`).
+        // REQ-361 (BL-089): also the Tailwind modals of interface-tailwind.js (`[data-c2f-modal]`, such as
+        // the delete confirmation of the edit screen), shown by removing `.hidden`.
         var overlayClass = 'c2fc-overlay';
+        var modalAttr = 'data-c2f-modal';
         var shaded = false;
+        var shadedBy = null;
         function topModal() {
             var open = doc.querySelectorAll('dialog[open]');
             for (var i = open.length - 1; i >= 0; i--) {
@@ -286,7 +321,22 @@
                 // REQ-360: an overlay already leaving (`.c2fc-overlay-saindo`, ~300 ms exit) no longer counts.
                 if (!overlays[j].classList.contains('c2fc-oculto') && !overlays[j].classList.contains('c2fc-overlay-saindo') && !overlays[j].closest('[hidden]')) return { el: overlays[j], backdrop: false };
             }
+            var tailwind = doc.querySelectorAll('[' + modalAttr + ']:not(.hidden)');
+            for (var k = tailwind.length - 1; k >= 0; k--) {
+                if (!tailwind[k].closest('[hidden], .hidden')) return { el: tailwind[k], backdrop: false };
+            }
             return null;
+        }
+        /**
+         * Duration (ms) of the shade of a modal: the fade of its `::backdrop` or overlay on the way in; on the
+         * way out the exit of an overlay still on the page (`.c2fc-overlay-saindo`) or of a `<dialog>` kept in
+         * the top layer. A removed or hidden node leaves at once.
+         */
+        function shadeMs(modal, entering) {
+            if (!modal || reducedMotion() || !modal.el.isConnected) return 0;
+            if (modal.backdrop) return entering || animatedClose() ? motionMs(modal.el, '::backdrop') : 0;
+            if (entering) return motionMs(modal.el);
+            return modal.el.classList.contains('c2fc-overlay-saindo') ? motionMs(modal.el) : 0;
         }
         function shadeColor(modal) {
             try {
@@ -339,13 +389,22 @@
                 }, 6000);
             }, 0);
         });
+        // REQ-361 (BL-089): `phase` and `dur` let the parent fade its shade with the iframe's own (an old
+        // parent ignores them; a message without `dur` is applied at once).
         function syncBackdrop() {
             var modal = topModal();
-            if (!!modal === shaded) return;
+            if (!!modal === shaded) {
+                // The exit is timed by the modal on top at the end (one may replace another while shaded).
+                if (modal) shadedBy = modal;
+                return;
+            }
             shaded = !!modal;
             var message = { type: backdropType, active: shaded };
             var color = shaded ? shadeColor(modal) : '';
             if (color) message.color = color;
+            message.phase = shaded ? 'enter' : 'exit';
+            message.dur = shadeMs(shaded ? modal : shadedBy, shaded);
+            shadedBy = modal;
             window.parent.postMessage(message, parentUrl.origin);
         }
 
@@ -354,14 +413,14 @@
             for (var i = 0; i < records.length; i++) {
                 var record = records[i];
                 if (record.type === 'attributes') {
-                    if (record.attributeName === 'open' || record.target.classList.contains(overlayClass)) dialogs = true;
+                    if (record.attributeName === 'open' || record.target.classList.contains(overlayClass) || record.target.hasAttribute(modalAttr)) dialogs = true;
                     continue;
                 }
                 for (var j = 0; j < record.addedNodes.length; j++) {
                     var node = record.addedNodes[j];
                     scan(node);
-                    if (node.nodeType === 1 && (node.tagName === 'DIALOG' || node.classList.contains(overlayClass)
-                        || node.querySelector('dialog, .' + overlayClass))) dialogs = true;
+                    if (node.nodeType === 1 && (node.tagName === 'DIALOG' || node.classList.contains(overlayClass) || node.hasAttribute(modalAttr)
+                        || node.querySelector('dialog, .' + overlayClass + ', [' + modalAttr + ']'))) dialogs = true;
                 }
                 if (record.removedNodes.length) dialogs = true;
             }
@@ -376,7 +435,8 @@
             }
             if (!shaded) return;
             shaded = false;
-            window.parent.postMessage({ type: backdropType, active: false }, parentUrl.origin);
+            shadedBy = null;
+            window.parent.postMessage({ type: backdropType, active: false, phase: 'exit', dur: 0 }, parentUrl.origin);
         });
         syncBackdrop();
         syncLoading();
@@ -411,29 +471,104 @@
 
     // REQ-338: while a modal dialog is open inside the iframe, the rest of this page is darkened and
     // inert. The shade leaves a hole over the iframe, which is darkened by the dialog's own backdrop.
+    // REQ-361 (BL-089): the shade fades in and out with the iframe's (`dur` of the message, same curve as
+    // controles.css), so the two shades never differ at the edge of the iframe; instant under reduced
+    // motion and for messages without `dur`. The hole snaps INWARDS to whole device pixels and follows the
+    // iframe's size (ResizeObserver). Measured in Chromium (Lab, BATCH-371): an exact fractional edge is
+    // antialiased (.62 luminance) and an edge rounded outwards leaves a light 1-device-pixel gap at DPR 1.1
+    // (.85 vs ~.46 expected); inwards, the shade covers at most 1 device pixel of the iframe (.40, almost
+    // invisible) and DPR 1, 1.25, 1.5 and 1.75 show no artifact. Edges already on the grid stay put.
     var shade = null;
+    var leavingShade = null;
     var panelBackdrop = null;
     var active;
+    var shadeEase = 'var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))';
+    /** A CSS pixel edge moved to the device pixel grid, into the iframe (`up` for left/top, down for right/bottom). */
+    function devicePx(v, up) {
+        var d = window.devicePixelRatio > 0 ? window.devicePixelRatio : 1;
+        var snapped = (up ? Math.ceil(v * d - 0.01) : Math.floor(v * d + 0.01)) / d;
+        return Math.round(snapped * 1000) / 1000;
+    }
     /** Clip path of the whole window with a hole over the iframe. */
     function aroundPanel() {
         var r = panel.getBoundingClientRect();
         var w = window.innerWidth;
         var h = window.innerHeight;
+        var left = devicePx(r.left, true);
+        var top = devicePx(r.top, true);
+        var right = devicePx(r.right, false);
+        var bottom = devicePx(r.bottom, false);
         var p = function (x, y) { return x + 'px ' + y + 'px'; };
         return 'polygon(evenodd, ' + [p(0, 0), p(w, 0), p(w, h), p(0, h), p(0, 0),
-            p(r.left, r.top), p(r.left, r.bottom), p(r.right, r.bottom), p(r.right, r.top), p(r.left, r.top)].join(', ') + ')';
+            p(left, top), p(left, bottom), p(right, bottom), p(right, top), p(left, top)].join(', ') + ')';
     }
     function placeShade() {
         if (shade) shade.style.clipPath = aroundPanel();
+        if (leavingShade) leavingShade.node.style.clipPath = aroundPanel();
     }
-    function syncShade() {
+    function placeAll() {
+        placeShade();
+        placeLoader();
+    }
+    var watching = false;
+    var resizer = null;
+    /** Resize, scroll and the iframe's own size reposition the hole while a shade or the loader is shown. */
+    function syncWatch() {
+        var need = !!(shade || leavingShade || loader);
+        if (need === watching) return;
+        watching = need;
+        var method = need ? 'addEventListener' : 'removeEventListener';
+        window[method]('resize', placeAll);
+        window[method]('scroll', placeAll, true);
+        if (typeof window.ResizeObserver !== 'function') return;
+        if (need) {
+            resizer = resizer || new window.ResizeObserver(placeAll);
+            resizer.observe(panel);
+        } else if (resizer) resizer.disconnect();
+    }
+    function fadeMs(ms) {
+        return typeof ms === 'number' && isFinite(ms) && ms >= 1 && !reducedMotion() ? Math.min(1000, Math.round(ms)) : 0;
+    }
+    function fade(node, ms, opacity) {
+        node.style.transition = ms ? 'opacity ' + ms + 'ms ' + shadeEase : '';
+        node.style.opacity = opacity;
+    }
+    function dropLeavingShade() {
+        if (!leavingShade) return;
+        var leaving = leavingShade;
+        leavingShade = null;
+        window.clearTimeout(leaving.timer);
+        leaving.node.removeEventListener('transitionend', leaving.end);
+        leaving.node.remove();
+        syncWatch();
+    }
+    function syncShade(ms) {
+        ms = fadeMs(ms);
         if (active || panelBackdrop === null) {
             if (!shade) return;
-            shade.remove();
+            var node = shade;
             shade = null;
-            window.removeEventListener('resize', placeShade);
-            window.removeEventListener('scroll', placeShade, true);
+            dropLeavingShade();
+            // The file picker brings its own backdrop: the panel's shade steps aside at once.
+            if (!ms || active) node.remove();
+            else {
+                leavingShade = { node: node };
+                leavingShade.end = function (ev) { if (ev.target === node && ev.propertyName === 'opacity') dropLeavingShade(); };
+                node.addEventListener('transitionend', leavingShade.end);
+                leavingShade.timer = window.setTimeout(dropLeavingShade, ms + 50);
+                fade(node, ms, '0');
+            }
+            syncWatch();
             return;
+        }
+        var entering = false;
+        if (!shade && leavingShade) {
+            // Shaded again during the exit: the same node fades back from where it is.
+            shade = leavingShade.node;
+            window.clearTimeout(leavingShade.timer);
+            shade.removeEventListener('transitionend', leavingShade.end);
+            leavingShade = null;
+            entering = true;
         }
         if (!shade) {
             shade = document.createElement('div');
@@ -441,12 +576,19 @@
             shade.setAttribute('aria-hidden', 'true');
             shade.style.cssText = 'position:fixed;inset:0;z-index:2147483000;';
             shade.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); });
+            if (ms) shade.style.opacity = '0';
             document.body.appendChild(shade);
-            window.addEventListener('resize', placeShade);
-            window.addEventListener('scroll', placeShade, true);
+            entering = true;
         }
         shade.style.background = panelBackdrop;
         placeShade();
+        syncWatch();
+        if (!entering) return;
+        if (ms && shade.style.opacity === '0') {
+            // Starting value committed before the transition (one style read, no layout).
+            try { window.getComputedStyle(shade).opacity; } catch (e) { /* no styles: ends at 1 anyway */ }
+        }
+        fade(shade, ms, '1');
     }
     // REQ-354 (BL-058): page loading inside the iframe. Over the iframe's own overlay the cover leaves a
     // hole (no double shade); for a form leaving the document (`full`) it covers the iframe as well.
@@ -469,8 +611,7 @@
             loader.remove();
             loader = null;
             loaderSpinner = null;
-            window.removeEventListener('resize', placeLoader);
-            window.removeEventListener('scroll', placeLoader, true);
+            syncWatch();
             return;
         }
         if (!loader) {
@@ -485,12 +626,11 @@
             loader.appendChild(loaderSpinner);
             loader.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); });
             document.body.appendChild(loader);
-            window.addEventListener('resize', placeLoader);
-            window.addEventListener('scroll', placeLoader, true);
         }
         loaderFull = !!full;
         loaderSpinner.style.display = (!loaderFull && own === true) ? 'none' : '';
         placeLoader();
+        syncWatch();
         // Never stuck: a submit that answers with a download keeps the document and sends no `load`.
         loaderTimer = window.setTimeout(function () { syncLoader(false); }, 8000);
     }
@@ -579,11 +719,38 @@
         announce();
     });
 
+    // REQ-361 (M5): the picker closes at once (state, focus, answer to the iframe) and its node leaves the
+    // page after the exit transition of controles.css (only where a closed <dialog> stays in the top layer,
+    // `overlay`); a timer backs `transitionend` up. Instant under reduced motion or without that support.
+    var leavingPicker = null;
+    function dropLeavingPicker() {
+        if (!leavingPicker) return;
+        var leaving = leavingPicker;
+        leavingPicker = null;
+        window.clearTimeout(leaving.timer);
+        leaving.dialog.removeEventListener('transitionend', leaving.end);
+        leaving.dialog.remove();
+    }
+    function leavePicker(dialog) {
+        dropLeavingPicker();
+        var ms = reducedMotion() || !animatedClose() ? 0 : motionMs(dialog);
+        if (!ms) {
+            dialog.remove();
+            return;
+        }
+        leavingPicker = { dialog: dialog };
+        // The longest property (transform, overlay, display) ends the exit; opacity ends a little earlier.
+        leavingPicker.end = function (ev) { if (ev.target === dialog && (Number(ev.elapsedTime) || 0) * 1000 >= ms - 1) dropLeavingPicker(); };
+        dialog.addEventListener('transitionend', leavingPicker.end);
+        leavingPicker.timer = window.setTimeout(dropLeavingPicker, ms + 50);
+    }
+
     function finish(type, data) {
         var picker = active;
+        if (!picker) return;
         active = null;
-        picker.dialog.close();
-        picker.dialog.remove();
+        try { if (picker.dialog.open) picker.dialog.close(); } catch (e) { /* already closed */ }
+        leavePicker(picker.dialog);
         syncShade();
         panel.focus();
         panel.contentWindow.postMessage({ type: type, id: picker.id, data: data }, central.origin);
@@ -591,6 +758,8 @@
 
     function open(message) {
         if (active) finish(closedType);
+        // A picker still leaving never stays behind the new one.
+        dropLeavingPicker();
         var url = new URL(localPicker);
         url.searchParams.set('paginaIframe', 'sim');
         var query = new URLSearchParams(message.urlQuery);
@@ -645,7 +814,7 @@
             if (message.type === readyType) announce();
             else if (message.type === backdropType && typeof message.active === 'boolean') {
                 panelBackdrop = message.active ? (cssColor(message.color) || defaultShade) : null;
-                syncShade();
+                syncShade(message.dur);
             }
             else if (message.type === navigateType && (message.mode === 'push' || message.mode === 'replace')) navigated(message);
             else if (message.type === loadingType && typeof message.active === 'boolean') syncLoader(message.active, message.full === true, message.own === true);

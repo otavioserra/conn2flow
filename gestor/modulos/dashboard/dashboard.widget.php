@@ -228,6 +228,8 @@ function dashboard_render($params){
 			'#h#' => (int)$item['height_px'],
 			'#x#' => $item['x'] === null ? '' : (int)$item['x'],
 			'#y#' => $item['y'] === null ? '' : (int)$item['y'],
+			// REQ-361: rotação do objeto livre em graus (0 sem rotação ou em layout antigo); o controlador gira o conteúdo.
+			'#r#' => (int)($item['rotation'] ?? 0),
 			'#esconder#' => $o['hide'],
 			'#tom#' => $escuro ? 'dark' : 'light',
 			'#estilo#' => dashboard_widget_lousa_estilo($estilo),

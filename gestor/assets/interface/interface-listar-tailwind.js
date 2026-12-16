@@ -179,6 +179,28 @@
             proxima.disabled = estado.carregando || estado.inicio + estado.quantidade >= estado.total;
         }
 
+        // req-361: cena SVG decorativa ao lado do <p role=status>, que segue anunciando o texto.
+        // Sem c2fVazio carregado, fica só o texto.
+        function cenaAtual() {
+            var host = q('[data-lista-mensagem]').parentNode;
+            return Array.prototype.filter.call(host.children, function (el) { return el.classList.contains('c2fc-vazio'); })[0] || null;
+        }
+        function cenaVazia(cena) {
+            var host = q('[data-lista-mensagem]').parentNode;
+            var antiga = cenaAtual();
+            if (!cena || !global.c2fVazio || typeof global.c2fVazio.render !== 'function') {
+                if (antiga) antiga.remove();
+                return;
+            }
+            // A mesma cena já na tela fica (buscas vazias seguidas não reiniciam o desenho a cada tecla).
+            if (antiga && antiga.getAttribute('data-cena') === cena) {
+                antiga.style.visibility = '';
+                return;
+            }
+            var no = global.c2fVazio.render(host, { cena: cena });
+            if (no) q('[data-lista-mensagem]').after(no);
+        }
+
         function renderizar(dados) {
             estado.total = Number(dados.recordsFiltered) || 0;
             corpo.replaceChildren();
@@ -199,6 +221,7 @@
                 corpo.appendChild(tr);
             });
             q('[data-lista-mensagem]').textContent = dados.data.length ? '' : mensagens.vazia;
+            cenaVazia(dados.data.length ? null : (estado.busca ? 'busca-vazia' : 'lista-vazia'));
             q('[data-lista-resumo]').textContent = mensagens.resumo
                 .replace('{inicio}', estado.total ? estado.inicio + 1 : 0)
                 .replace('{fim}', Math.min(estado.inicio + dados.data.length, estado.total)).replace('{total}', estado.total);
@@ -226,6 +249,10 @@
             raiz.setAttribute('aria-busy', 'true');
             atualizarPaginacao();
             q('[data-lista-mensagem]').textContent = mensagens.carregando;
+            // Durante o carregamento a cena some da vista sem sair do DOM: `visibility` não reinicia a animação
+            // do traço se a resposta trouxer a mesma cena (`display`/`hidden` reiniciariam) e não muda a altura.
+            var cenaAnterior = cenaAtual();
+            if (cenaAnterior) cenaAnterior.style.visibility = 'hidden';
             var params = new URLSearchParams({ ajax: 'sim', opcao: 'listar', ajaxOpcao: 'listar', draw: sequencia,
                 start: estado.inicio, length: estado.quantidade, 'search[value]': estado.busca });
             if (seletorIdioma) params.set('listLanguage', seletorIdioma.value);
@@ -246,7 +273,10 @@
                 if (estado.inicio > 0 && estado.inicio >= Number(dados.recordsFiltered)) { estado.inicio = 0; return carregar(); }
                 renderizar(dados);
             } catch (erro) {
-                if (sequencia === estado.sequencia && erro.name !== 'AbortError') q('[data-lista-mensagem]').textContent = mensagens.erro;
+                if (sequencia === estado.sequencia && erro.name !== 'AbortError') {
+                    q('[data-lista-mensagem]').textContent = mensagens.erro;
+                    cenaVazia('erro');
+                }
             } finally {
                 if (sequencia === estado.sequencia) {
                     estado.carregando = false;

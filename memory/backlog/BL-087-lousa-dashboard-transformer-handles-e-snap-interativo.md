@@ -1,8 +1,8 @@
 ---
 id: "BL-087"
 title: "Lousa do Dashboard (dashboard-boards): Seleção Tipo Transformer, Alças Vetoriais e Snap Magnético"
-status: "BACKLOG"
-date: "2026-12-15"
+status: "PROMOTED"
+date: "2026-12-16"
 author: "architect"
 target_repo: "conn2flow"
 summary_short: "Refinamento tátil da Lousa do Dashboard inspirado no Transformer do Konva: moldura de seleção nítida, alças de redimensionamento/rotação, guias magnéticas de alinhamento e feedback fluido sem dependências externas."
@@ -11,7 +11,7 @@ summary_medium: "Evolução dedicada à experiência de manipulação direta na 
 
 # BL-087 — Lousa do Dashboard: Seleção Tipo Transformer, Alças Vetoriais e Snap Magnético
 
-- **Status:** `BACKLOG`
+- **Status:** `PROMOTED` → [REQ-361](../human-requests/req-361.md) (`BATCH-371`)
 - **Origem:** curadoria arquitetural de 2026-12-15 (`konvajs.org` — padrão visual e tátil do `Transformer`), separada da `REQ-360` para preservar atomicidade do motor UI 3.0 (`controles.css` / `controles.js`).
 - **Módulos relacionados:** `dashboard` (`dashboard-boards` / Lousa de posição livre da série `REQ-248`..`REQ-259`), `dashboard-pages`.
 
