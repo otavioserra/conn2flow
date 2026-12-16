@@ -126,6 +126,10 @@ function api_module_distributed_db($slug, $corpo_cru) {
 	global $_GESTOR;
 
 	$payload = json_decode((string)$corpo_cru, true);
+	// REQ-370: várias leituras num único POST (`queries[]`, banco_distribuido_lote() no Central).
+	if (is_array($payload) && array_key_exists('queries', $payload) && !isset($payload['sql'])) {
+		api_module_distributed_db_lote($slug, $payload);
+	}
 	if (!is_array($payload) || !isset($payload['sql'])) {
 		api_response_error('Payload distribuído inválido.', 400);
 	}
@@ -158,6 +162,46 @@ function api_module_distributed_db($slug, $corpo_cru) {
 		}
 	}
 
+	api_module_distributed_db_responder($resultado);
+}
+
+/**
+ * REQ-370: executa um lote de leituras (`queries[]`) na mesma conexão e responde num só JSON.
+ *
+ * Mesma trava da consulta avulsa, aplicada a cada item e fail-closed para o lote inteiro: só
+ * SELECT/SHOW COLUMNS, só tabelas dos módulos deste site (REQ-337), no máximo
+ * MODULO_DISTRIBUIDO_LOTE_MAX itens. Uma escrita nunca viaja em lote.
+ *
+ * @param string $slug    Slug do módulo distribuído.
+ * @param array  $payload Payload validado por HMAC com `queries`.
+ *
+ * @return void
+ */
+function api_module_distributed_db_lote($slug, array $payload) {
+	$queries = $payload['queries'];
+	$recusa = modulo_distribuido_lote_validar($slug, $queries, modulo_distribuido_modulos_locais(), modulo_distribuido_tabelas_locais());
+	if ($recusa === 'invalid') api_response_error('Payload distribuído inválido.', 400);
+	if ($recusa !== null) api_response_error('distributed-table-denied', 403);
+
+	$pdo = api_module_distributed_pdo();
+	if (!$pdo instanceof PDO) {
+		api_response_error('Falha ao conectar ao banco local do cliente.', 500);
+	}
+	$resultados = [];
+	foreach ($queries as $sql) {
+		$resultados[] = modulo_distribuido_executar_local(['sql' => $sql], $pdo);
+	}
+	api_module_distributed_db_responder(['status' => 'ok', 'tipo' => 'lote', 'results' => $resultados]);
+}
+
+/**
+ * Responde o resultado do canal em JSON (gzip para corpo grande quando o Central aceita) e encerra.
+ *
+ * @param array $resultado Resposta com `status` ok/error.
+ *
+ * @return void
+ */
+function api_module_distributed_db_responder(array $resultado) {
 	// Resposta padronizada JSON (o executor já retorna status ok/error).
 	while (ob_get_level() > 0) { ob_end_clean(); }
 	http_response_code($resultado['status'] === 'ok' ? 200 : 400);

@@ -353,6 +353,8 @@ function modulo_distribuido_enviar(array $payload, array $config) {
 
 		// Transporte injetável para testes (evita rede real).
 		$GLOBALS['_MODULO_DISTRIBUIDO_HTTP_STATUS'] = 0;
+		// REQ-370: cada POST real do canal entra no contador da requisição (X-C2F-Dist-Db-Stats).
+		$inicioPost = microtime(true);
 		try {
 		if (isset($config['transporte']) && is_callable($config['transporte'])) {
 			$bruto = call_user_func($config['transporte'], $url, $corpoEnvio, $headers);
@@ -363,6 +365,8 @@ function modulo_distribuido_enviar(array $payload, array $config) {
 			error_log('MODULO-DISTRIBUIDO: transport failure');
 			$bruto = false;
 		}
+		banco_distribuido_stats_somar('posts', 1);
+		banco_distribuido_stats_somar('ms', (microtime(true) - $inicioPost) * 1000);
 
 		// Só a recusa da sessão do canal precede o consumo do nonce. O refresh OAuth também
 		// retorna 401, mas a Central já validou o canal e consumiu o nonce nesse caso.
@@ -881,6 +885,13 @@ function modulo_distribuido_montar_url_iframe($endpoint_central, $slug, array $o
  */
 function banco_distribuido_iniciar(array $config) {
 	global $_BANCO;
+	// REQ-370: o memo de leituras vale só dentro de um contexto (um alvo); trocar o contexto o esquece.
+	banco_distribuido_memo_limpar();
+	// Processo longo (CLI, worker) atende vários contextos: contador e lote recusado valem por contexto.
+	if (PHP_SAPI === 'cli') {
+		banco_distribuido_stats_zerar();
+		unset($_BANCO['distribuido-lote-indisponivel']);
+	}
 	$_BANCO['distribuido'] = $config;
 }
 
@@ -891,7 +902,136 @@ function banco_distribuido_iniciar(array $config) {
  */
 function banco_distribuido_finalizar() {
 	global $_BANCO;
+	if (!empty($_BANCO['distribuido'])) banco_distribuido_stats_publicar($_BANCO['distribuido']['slug'] ?? '');
+	banco_distribuido_memo_limpar();
 	unset($_BANCO['distribuido']);
+}
+
+// =========================== REQ-370: memo de leituras, lote e contador do canal
+
+/** Leituras por POST em banco_distribuido_lote() (o cliente recusa acima disso). */
+const MODULO_DISTRIBUIDO_LOTE_MAX = 50;
+/** Teto do memo por contexto: entradas e linhas por entrada (respostas grandes não ficam na memória). */
+const MODULO_DISTRIBUIDO_MEMO_MAX_ENTRADAS = 256;
+const MODULO_DISTRIBUIDO_MEMO_MAX_LINHAS = 2000;
+
+/**
+ * Contador da requisição: POSTs reais, consultas que saíram, acertos de cache (memo + colunas) e tempo de rede.
+ *
+ * @return array{posts:int,queries:int,cache_hits:int,ms:float}
+ */
+function banco_distribuido_stats(): array {
+	global $_BANCO;
+	$stats = $_BANCO['distribuido-stats'] ?? [];
+	return [
+		'posts' => (int)($stats['posts'] ?? 0),
+		'queries' => (int)($stats['queries'] ?? 0),
+		'cache_hits' => (int)($stats['cache_hits'] ?? 0),
+		'ms' => (float)($stats['ms'] ?? 0),
+	];
+}
+
+function banco_distribuido_stats_somar(string $chave, $valor): void {
+	global $_BANCO;
+	$_BANCO['distribuido-stats'][$chave] = ($_BANCO['distribuido-stats'][$chave] ?? 0) + $valor;
+	// Módulo que responde com exit (AJAX, redirecionamento) não chega ao finally de gestor.php: o cabeçalho sai
+	// junto com os demais e o aviso de N+1 no encerramento, uma vez por requisição web.
+	static $registrado = false;
+	if (!$registrado && PHP_SAPI !== 'cli') {
+		$registrado = true;
+		if (banco_distribuido_stats_expor()) {
+			header_register_callback(static function () {
+				$s = banco_distribuido_stats();
+				if ($s['posts'] > 0 || $s['cache_hits'] > 0) header('X-C2F-Dist-Db-Stats: ' . banco_distribuido_stats_texto(), true);
+			});
+		}
+		register_shutdown_function(static function () {
+			global $_BANCO;
+			banco_distribuido_stats_publicar((string)($_BANCO['distribuido']['slug'] ?? ''));
+		});
+	}
+}
+
+function banco_distribuido_stats_zerar(): void {
+	global $_BANCO;
+	unset($_BANCO['distribuido-stats'], $_BANCO['distribuido-stats-alertado']);
+}
+
+/**
+ * O cabeçalho X-C2F-Dist-Db-Stats só sai em ambiente de desenvolvimento (APP_ENV local/dev/testing ou
+ * DEVELOPMENT_ENV=true) ou com `modulo-distribuido.debug-stats` ligado. Leva só contagens e tempo.
+ */
+function banco_distribuido_stats_expor(): bool {
+	global $_CONFIG;
+	if (!empty($_CONFIG['modulo-distribuido']['debug-stats'])) return true;
+	// Interruptor explícito no .env (Lab em modo produção, medição de N+1) sem trocar o APP_ENV.
+	if (filter_var($_ENV['DISTRIBUIDO_DB_STATS'] ?? false, FILTER_VALIDATE_BOOLEAN)) return true;
+	$ambiente = strtolower(trim((string)($_ENV['APP_ENV'] ?? getenv('APP_ENV') ?: '')));
+	if (in_array($ambiente, ['local', 'dev', 'development', 'desenvolvimento', 'testing', 'test'], true)) return true;
+	return $ambiente === '' && filter_var($_ENV['DEVELOPMENT_ENV'] ?? false, FILTER_VALIDATE_BOOLEAN);
+}
+
+function banco_distribuido_stats_texto(): string {
+	$s = banco_distribuido_stats();
+	return 'posts=' . $s['posts'] . '; queries=' . $s['queries'] . '; cache_hits=' . $s['cache_hits'] . '; ms=' . (int)round($s['ms']);
+}
+
+/**
+ * Publica o contador ao fim do contexto: cabeçalho em desenvolvimento e aviso no log quando a tela passa
+ * do limite de POSTs (`DISTRIBUIDO_DB_ALERTA_POSTS`, padrão 20) — sinal de N+1 voltando.
+ */
+function banco_distribuido_stats_publicar(string $slug = ''): void {
+	global $_BANCO;
+	$s = banco_distribuido_stats();
+	if ($s['posts'] === 0 && $s['cache_hits'] === 0) return;
+	if (banco_distribuido_stats_expor() && !headers_sent()) {
+		header('X-C2F-Dist-Db-Stats: ' . banco_distribuido_stats_texto(), true);
+	}
+	$limite = (int)($_ENV['DISTRIBUIDO_DB_ALERTA_POSTS'] ?? 20);
+	if ($limite > 0 && $s['posts'] > $limite && empty($_BANCO['distribuido-stats-alertado'])) {
+		$_BANCO['distribuido-stats-alertado'] = true;
+		error_log('MODULO-DISTRIBUIDO: ' . $s['posts'] . ' POSTs to the distributed channel in one request (module '
+			. preg_replace('/[^a-z0-9_-]/i', '', $slug) . ', limit ' . $limite . '); possible N+1');
+	}
+}
+
+/** Alvo do contexto: o mesmo SQL em dois sites distribuídos nunca compartilha resultado. */
+function banco_distribuido_alvo(array $config): string {
+	return ($config['endpoint'] ?? '') . '|' . ($config['slug'] ?? '') . '|' . ($config['peer'] ?? '');
+}
+
+function banco_distribuido_memo_limpar(): void {
+	global $_BANCO;
+	unset($_BANCO['distribuido-memo']);
+}
+
+/**
+ * Só leitura determinística entra no memo: SELECT/SHOW COLUMNS sem trava nem função de tempo, sorte,
+ * sessão ou contagem. Na dúvida (a palavra aparece até num literal), não guarda.
+ */
+function banco_distribuido_memoizavel($sql): bool {
+	if (modulo_distribuido_detectar_operacao($sql) !== 'select') return false;
+	return !preg_match('/\b(FOR\s+UPDATE|FOR\s+SHARE|LOCK\s+IN\s+SHARE\s+MODE|NOW|SYSDATE|CURDATE|CURTIME|CURRENT_DATE|CURRENT_TIME|CURRENT_TIMESTAMP|UTC_DATE|UTC_TIME|UTC_TIMESTAMP|UNIX_TIMESTAMP|LOCALTIME|LOCALTIMESTAMP|RAND|UUID|UUID_SHORT|LAST_INSERT_ID|FOUND_ROWS|ROW_COUNT|CONNECTION_ID|GET_LOCK|IS_FREE_LOCK|IS_USED_LOCK|RELEASE_LOCK|SQL_CALC_FOUND_ROWS|SQL_NO_CACHE|NEXTVAL|LASTVAL)\b/i', (string)$sql);
+}
+
+function banco_distribuido_memo_chave(array $config, $sql): string {
+	return banco_distribuido_alvo($config) . '#' . hash('sha256', (string)$sql);
+}
+
+/** Resultado guardado como objeto novo (cursor no início), ou null. */
+function banco_distribuido_memo_ler(array $config, $sql): ?BancoResultadoRemoto {
+	global $_BANCO;
+	$entrada = $_BANCO['distribuido-memo'][banco_distribuido_memo_chave($config, $sql)] ?? null;
+	if (!is_array($entrada)) return null;
+	banco_distribuido_stats_somar('cache_hits', 1);
+	return new BancoResultadoRemoto($entrada[0], $entrada[1]);
+}
+
+function banco_distribuido_memo_gravar(array $config, $sql, BancoResultadoRemoto $resultado): void {
+	global $_BANCO;
+	if (count($resultado->rows) > MODULO_DISTRIBUIDO_MEMO_MAX_LINHAS) return;
+	if (count($_BANCO['distribuido-memo'] ?? []) >= MODULO_DISTRIBUIDO_MEMO_MAX_ENTRADAS) return;
+	$_BANCO['distribuido-memo'][banco_distribuido_memo_chave($config, $sql)] = [$resultado->fields, $resultado->rows];
 }
 
 /**
@@ -927,14 +1067,181 @@ function banco_distribuido_query($sql) {
 		return false;
 	}
 
+	// REQ-370: leitura repetida no mesmo contexto volta do memo (0 rede); qualquer escrita o esquece antes
+	// de sair, para que a leitura seguinte já enxergue o que foi gravado.
+	$memoizavel = banco_distribuido_memoizavel($sql);
+	if ($memoizavel) {
+		$memo = banco_distribuido_memo_ler($config, $sql);
+		if ($memo !== null) return $memo;
+	} elseif (modulo_distribuido_detectar_operacao($sql) !== 'select') {
+		banco_distribuido_memo_limpar();
+	}
+
 	$payload = modulo_distribuido_montar_payload($sql, [
 		'modulo'    => $config['slug'] ?? ($_GESTOR['modulo-id'] ?? null),
 		'linguagem' => $_GESTOR['linguagem-codigo'] ?? null,
 	]);
 
+	banco_distribuido_stats_somar('queries', 1);
 	$resposta = modulo_distribuido_enviar($payload, $config);
 
-	return modulo_distribuido_resposta_para_resultado($resposta);
+	$resultado = modulo_distribuido_resposta_para_resultado($resposta);
+	if ($memoizavel && $resultado instanceof BancoResultadoRemoto) banco_distribuido_memo_gravar($config, $sql, $resultado);
+	return $resultado;
+}
+
+/**
+ * REQ-370: executa várias LEITURAS de uma vez — um único POST ao site distribuído em vez de um por consulta.
+ *
+ * Contrato igual ao de banco_query() para cada item, na mesma ordem: BancoResultadoRemoto (ou o resultado
+ * do driver local) em sucesso, false em erro. Com `$assoc`, cada item vira a lista de linhas associativas
+ * (array vazio quando não há linhas; false em erro).
+ *
+ * - Fora do modo distribuído (Central direto), cada consulta roda em banco_query(): o módulo usa o mesmo
+ *   código nos dois modos.
+ * - Havendo qualquer escrita na lista, tudo roda em sequência por banco_query() (a ordem importa).
+ * - Cada consulta passa pelas travas de banco_query_destino() (REQ-337); só as de destino remoto vão no lote.
+ * - Memo: as já lidas no contexto não saem; as lidas no lote ficam para as próximas.
+ * - Site do cliente sem suporte a `queries[]` (Core anterior): a recusa desliga o lote para o alvo nesta
+ *   requisição e as consultas seguem uma a uma, como antes.
+ *
+ * @param string[] $queries Instruções SELECT/SHOW COLUMNS.
+ * @param bool     $assoc   Devolver linhas associativas em vez de objetos de resultado.
+ *
+ * @return array Resultados indexados como `$queries` (lista).
+ */
+function banco_distribuido_lote(array $queries, bool $assoc = false): array {
+	global $_BANCO;
+
+	$queries = array_values(array_map('strval', $queries));
+	$resultados = [];
+	$somenteLeitura = true;
+	foreach ($queries as $sql) {
+		if (modulo_distribuido_detectar_operacao($sql) !== 'select') { $somenteLeitura = false; break; }
+	}
+
+	if (!banco_distribuido_ativo() || !$somenteLeitura) {
+		foreach ($queries as $i => $sql) $resultados[$i] = banco_query($sql);
+		return $assoc ? banco_distribuido_lote_assoc($resultados) : $resultados;
+	}
+
+	$config = $_BANCO['distribuido'];
+	$alvo = banco_distribuido_alvo($config);
+	$pendentes = []; // sql => [índices]
+	$remoto = false;
+	foreach ($queries as $i => $sql) {
+		$resultados[$i] = false;
+		if (banco_query_destino($sql) !== 'remota' || !banco_distribuido_memoizavel($sql)) {
+			$resultados[$i] = banco_query($sql);
+			continue;
+		}
+		$remoto = true;
+		$memo = banco_distribuido_memo_ler($config, $sql);
+		if ($memo !== null) { $resultados[$i] = $memo; continue; }
+		$pendentes[$sql][] = $i;
+	}
+
+	if (count($pendentes) > 1 && empty($_BANCO['distribuido-lote-indisponivel'][$alvo])) {
+		foreach (array_chunk(array_keys($pendentes), MODULO_DISTRIBUIDO_LOTE_MAX) as $bloco) {
+			$antigo = false;
+			$lidos = banco_distribuido_lote_enviar($bloco, $config, $antigo);
+			if ($lidos === null) {
+				// Só o site com Core anterior (400: payload sem `sql`) desliga o lote na requisição; recusa ou
+				// falha momentânea cai para consultas avulsas apenas neste bloco.
+				if ($antigo) {
+					$_BANCO['distribuido-lote-indisponivel'][$alvo] = true;
+					break;
+				}
+				continue;
+			}
+			foreach ($bloco as $j => $sql) {
+				$lido = $lidos[$j];
+				foreach ($pendentes[$sql] as $i) {
+					$resultados[$i] = $lido instanceof BancoResultadoRemoto ? new BancoResultadoRemoto($lido->fields, $lido->rows) : false;
+				}
+				unset($pendentes[$sql]);
+			}
+		}
+	}
+	// Uma só pendente, ou lote indisponível: o caminho de sempre (que também guarda no memo).
+	foreach ($pendentes as $sql => $indices) {
+		$primeiro = banco_query($sql);
+		foreach ($indices as $i) {
+			$resultados[$i] = $primeiro instanceof BancoResultadoRemoto ? new BancoResultadoRemoto($primeiro->fields, $primeiro->rows) : $primeiro;
+		}
+	}
+	// Só marca o canal quando algum item foi ao site; senão banco_last_id() leria o contador remoto antigo.
+	if ($remoto) $_BANCO['distribuido-ultima-query'] = true;
+	ksort($resultados);
+	return $assoc ? banco_distribuido_lote_assoc($resultados) : $resultados;
+}
+
+/**
+ * Envia um bloco de leituras num único POST (`queries[]`). Devolve a lista na ordem do bloco
+ * (BancoResultadoRemoto ou false por item), ou null quando o site não atendeu o lote.
+ */
+function banco_distribuido_lote_enviar(array $bloco, array $config, &$antigo = false): ?array {
+	global $_GESTOR;
+	$payload = [
+		'versao'    => 2,
+		'operacao'  => 'lote',
+		'queries'   => array_values($bloco),
+		'modulo'    => $config['slug'] ?? ($_GESTOR['modulo-id'] ?? null),
+		'linguagem' => $_GESTOR['linguagem-codigo'] ?? null,
+		'timestamp' => time(),
+		'nonce'     => bin2hex(random_bytes(8)),
+	];
+	banco_distribuido_stats_somar('queries', count($bloco));
+	$resposta = modulo_distribuido_enviar($payload, $config);
+	$itens = $resposta['results'] ?? null;
+	if (($resposta['status'] ?? '') !== 'ok' || ($resposta['tipo'] ?? '') !== 'lote' || !is_array($itens) || count($itens) !== count($bloco)) {
+		// Core anterior responde 400 ("Payload distribuído inválido."): http_post devolve false e o status fica no global.
+		$http = (int)($GLOBALS['_MODULO_DISTRIBUIDO_HTTP_STATUS'] ?? 0);
+		$antigo = $http === 400 || ($resposta['message'] ?? '') === 'Payload distribuído inválido.';
+		error_log('MODULO-DISTRIBUIDO: batch not served (HTTP ' . $http . ($antigo ? ', previous Core' : '') . ', '
+			. preg_replace('/[^a-z0-9 _.-]/i', '', substr((string)($resposta['message'] ?? $resposta['code'] ?? ''), 0, 60))
+			. '); falling back to single queries');
+		return null;
+	}
+	$saida = [];
+	foreach (array_values($bloco) as $j => $sql) {
+		$item = $itens[$j] ?? null;
+		$resultado = is_array($item) && ($item['tipo'] ?? '') === 'select' ? modulo_distribuido_resposta_para_resultado($item) : false;
+		if ($resultado === false && is_array($item) && isset($item['message'])) error_log('MODULO-DISTRIBUIDO: batch item failed');
+		if ($resultado instanceof BancoResultadoRemoto) banco_distribuido_memo_gravar($config, $sql, $resultado);
+		$saida[$j] = $resultado instanceof BancoResultadoRemoto ? $resultado : false;
+	}
+	return $saida;
+}
+
+/**
+ * REQ-370 (lado do site do cliente): confere um lote `queries[]` antes de qualquer execução.
+ *
+ * Fail-closed para o lote inteiro: lista de 1 a MODULO_DISTRIBUIDO_LOTE_MAX textos, módulo contratado,
+ * só SELECT/SHOW COLUMNS e só tabelas locais dos módulos (a mesma trava da consulta avulsa, REQ-337).
+ *
+ * @return string|null null = pode executar; 'invalid' = formato; 'denied' = módulo, operação ou tabela.
+ */
+function modulo_distribuido_lote_validar($slug, $queries, array $modulos, array $tabelas): ?string {
+	if (!is_array($queries) || !$queries || !array_is_list($queries) || count($queries) > MODULO_DISTRIBUIDO_LOTE_MAX) return 'invalid';
+	foreach ($queries as $sql) if (!is_string($sql)) return 'invalid';
+	if (!in_array($slug, $modulos, true)) return 'denied';
+	foreach ($queries as $sql) {
+		if (modulo_distribuido_detectar_operacao($sql) !== 'select' || !modulo_distribuido_sql_autorizada($sql, $tabelas)) return 'denied';
+	}
+	return null;
+}
+
+/** Converte resultados em listas de linhas associativas (false continua false). */
+function banco_distribuido_lote_assoc(array $resultados): array {
+	$saida = [];
+	foreach ($resultados as $i => $resultado) {
+		if ($resultado === false || $resultado === null || $resultado === true) { $saida[$i] = $resultado === true ? [] : false; continue; }
+		$linhas = [];
+		while (($linha = banco_fetch_assoc($resultado))) $linhas[] = $linha;
+		$saida[$i] = $linhas;
+	}
+	return $saida;
 }
 
 // =========================== Resolução de configuração e orquestração de módulo

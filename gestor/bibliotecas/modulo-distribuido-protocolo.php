@@ -1827,6 +1827,9 @@ function modulo_distribuido_rotina($nome, array $args = [], array $opcoes = []) 
         'timestamp' => time(),
         'nonce' => bin2hex(random_bytes(16)),
     ];
+    // REQ-370: a rotina roda código do site do cliente e pode gravar; leituras guardadas deixam de valer.
+    // Rotina declarada de leitura (`leitura` => true, ex.: site_local_select) não muda dado e mantém o memo.
+    if (empty($opcoes['leitura']) && function_exists('banco_distribuido_memo_limpar')) banco_distribuido_memo_limpar();
     $resposta = modulo_distribuido_enviar($payload, array_merge($config, ['acao' => 'rotina', 'timeout' => 30]));
     if (($resposta['status'] ?? '') !== 'ok') {
         return ['ok' => false, 'erro' => is_string($resposta['message'] ?? null) ? $resposta['message'] : 'routine-failed'];

@@ -112,6 +112,17 @@ if (!function_exists('assets_externos_registro')) {
 					'mode/javascript/javascript.js',
 					'mode/markdown/markdown.js',
 				),
+				// REQ-370 (par da conn2flow-site:REQ-266): addons que só o editor JSON da visualização de
+				// assinaturas usa (dobra de chaves, barra simples, atualização ao aparecer). Ficam no disco,
+				// sem virar tag em todo editor; quem precisa pede a URL com assets_externos_url().
+				'arquivos' => Array(
+					'addon/fold/foldcode.js',
+					'addon/fold/foldgutter.js',
+					'addon/fold/brace-fold.js',
+					'addon/display/autorefresh.js',
+					'addon/scroll/simplescrollbars.js',
+					'addon/scroll/simplescrollbars.css',
+				),
 			),
 			'fomantic-ui' => Array(
 				'versao' => '2.9.4',

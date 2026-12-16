@@ -211,6 +211,36 @@ function banco_query($query){
     // de rodar no banco local. banco_distribuido_query() devolve um BancoResultadoRemoto
     // (SELECT) ou true/false (escrita), mantendo a mesma semântica de retorno.
     $_BANCO['distribuido-ultima-query'] = false;
+    // REQ-370: DDL muda a estrutura; o cache de colunas da requisição deixa de valer.
+    if (preg_match('/^[\s(]*(ALTER|CREATE|DROP|RENAME|TRUNCATE)\b/i', (string)$query)) banco_campos_nomes_limpar_cache();
+    $destino = banco_query_destino($query);
+    if ($destino === 'bloqueada') return false;
+    if ($destino === 'remota') {
+        $_BANCO['distribuido-ultima-query'] = true;
+        return banco_distribuido_query($query);
+    }
+
+    // Conecta ao banco se necessário
+    $connect_db = false;
+    if(!isset($_BANCO['conexao']))$connect_db = true;
+    if($connect_db)banco_conectar();
+
+    return banco_query_local($query);
+}
+
+/**
+ * REQ-370: decide para onde uma instrução vai, sem executá-la.
+ *
+ * Extraído de banco_query() para que banco_distribuido_lote() aplique exatamente as mesmas travas
+ * (REQ-337 fail-closed) antes de empacotar leituras num único POST.
+ *
+ * @param string $query Instrução SQL.
+ *
+ * @return string 'bloqueada' (nunca executar), 'remota' (canal distribuído) ou 'local'.
+ */
+function banco_query_destino($query){
+    global $_BANCO;
+
     $remotas = $_BANCO['distribuido']['tables'] ?? [];
     $protegidas = $_BANCO['distribuido']['tabelas-protegidas'] ?? [];
     if ($remotas || $protegidas) {
@@ -232,23 +262,29 @@ function banco_query($query){
             if ($escrita || $mencionaProtegida) {
                 error_log('MODULO-DISTRIBUIDO: query blocked by fail-closed guard ('
                     . ($escrita ? 'write' : 'protected table') . ', ' . strlen((string)$query) . ' bytes)');
-                return false;
+                return 'bloqueada';
             }
         } elseif (array_intersect(array_map('strtolower', $tabelasQuery), $tabelasProtegidas)
             && !modulo_distribuido_sql_autorizada($query, $remotas)) {
-            return false;
+            return 'bloqueada';
         }
     }
     if(!empty($_BANCO['distribuido']) && function_exists('banco_distribuido_query')
         && (!isset($_BANCO['distribuido']['tables']) || modulo_distribuido_sql_autorizada($query, $_BANCO['distribuido']['tables']))){
-        $_BANCO['distribuido-ultima-query'] = true;
-        return banco_distribuido_query($query);
+        return 'remota';
     }
+    return 'local';
+}
 
-    // Conecta ao banco se necessário
-    $connect_db = false;
-    if(!isset($_BANCO['conexao']))$connect_db = true;
-    if($connect_db)banco_conectar();
+/**
+ * Executa a instrução no banco local já conectado (SQLite ou MySQL).
+ *
+ * @param string $query Instrução SQL.
+ *
+ * @return mixed Resultado do driver, BancoResultadoRemoto (SQLite) ou false.
+ */
+function banco_query_local($query){
+    global $_BANCO;
 
     if ($_BANCO['tipo'] === 'sqlite') {
         try {
@@ -1377,8 +1413,20 @@ function banco_total_rows($tabela,$extra = null){
  * @return array Array com informações de cada coluna.
  */
 function banco_campos_nomes($tabela){
+	global $_BANCO;
+
+	// REQ-370: a estrutura de uma tabela não muda dentro da requisição (salvo DDL, que limpa o cache em
+	// banco_query()). Pelo canal distribuído cada SHOW COLUMNS era um POST HTTPS; subscriptions repetia
+	// 33 deles numa única tela. A chave separa o banco local de cada site distribuído.
+	$sql = "SHOW COLUMNS FROM ".$tabela;
+	$cacheChave = banco_campos_nomes_cache_chave($sql);
+	if ($cacheChave !== null && isset($_BANCO['campos-nomes-cache'][$cacheChave][$tabela])) {
+		if (function_exists('banco_distribuido_stats_somar')) banco_distribuido_stats_somar('cache_hits', 1);
+		return $_BANCO['campos-nomes-cache'][$cacheChave][$tabela];
+	}
+
 	$campos = [];
-	$rows = banco_sql("SHOW COLUMNS FROM ".$tabela);
+	$rows = banco_sql($sql);
 
 	// Processa resultados removendo chaves numéricas
 	if($rows){
@@ -1393,8 +1441,47 @@ function banco_campos_nomes($tabela){
 			$campos[] = $campos_params;
 		}
 	}
-	
+
+	// Tabela ausente (lista vazia) não entra no cache: pode ser criada por outro caminho na sequência.
+	if ($cacheChave !== null && $campos) $_BANCO['campos-nomes-cache'][$cacheChave][$tabela] = $campos;
+
 	return $campos;
+}
+
+/**
+ * REQ-370: chave do cache de colunas para a instrução, ou null quando não se deve guardar.
+ *
+ * Remoto: endpoint + módulo do canal distribuído ativo. Local: driver + host + banco. Fora da web (CLI:
+ * migrações e atualizações alteram tabelas por PDO, longe de banco_query()) o cache fica desligado, a
+ * não ser em modo distribuído ou quando `$_BANCO['campos-nomes-cache-ativo']` pede (testes).
+ *
+ * @param string $sql Instrução SHOW COLUMNS.
+ *
+ * @return string|null
+ */
+function banco_campos_nomes_cache_chave($sql){
+	global $_BANCO;
+
+	$destino = banco_query_destino($sql);
+	if ($destino === 'bloqueada') return null;
+	if ($destino === 'remota') {
+		$config = $_BANCO['distribuido'];
+		return 'remoto:' . ($config['endpoint'] ?? '') . '|' . ($config['slug'] ?? '') . '|' . ($config['peer'] ?? '');
+	}
+	if (PHP_SAPI === 'cli' && empty($_BANCO['campos-nomes-cache-ativo'])) return null;
+	return 'local:' . ($_BANCO['tipo'] ?? '') . ':' . ($_BANCO['host'] ?? '') . '/' . ($_BANCO['nome'] ?? '');
+}
+
+/**
+ * REQ-370: esquece as colunas guardadas (todas as tabelas, todos os alvos).
+ *
+ * Chamada por banco_query() em qualquer DDL; também serve aos testes.
+ *
+ * @return void
+ */
+function banco_campos_nomes_limpar_cache(){
+	global $_BANCO;
+	unset($_BANCO['campos-nomes-cache']);
 }
 
 /**
