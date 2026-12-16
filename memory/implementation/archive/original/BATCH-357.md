@@ -28,19 +28,19 @@ Projeto `conn2flow`, raiz `C:\Users\otavi\OneDrive\Documentos\GIT\conn2flow`; to
 - Aplicadas por `git apply -3` as 33 fontes do `4075ffcd` (`ce1fb868..4075ffcd`), excluindo memória da REQ-306/307 e derivados (`*.min.js`, `*.precompiled.css`, `db/data/`, `asset-versions.json`, `minify-manifest.json`, `.tailwind-build-manifest.json`), que foram regenerados. Nenhum arquivo `ai-assistant` estava no commit.
 - Único conflito: versão do asset `interface` (main 1.1.7, branch 1.1.6) → **1.1.8**.
 - `./c2f assets:minify`: 1 gerado, 78 coerentes, 0 falhas. `./c2f resources:sync`: 5.192 recursos, 0 problemas; Tailwind 92 compilados (cascata esperada nas páginas que embutem `interface-listar-tailwind`).
-- `cli/demo-wasm.allowlist`: 24 entradas renovadas, só de arquivos tocados por esta REQ, com SHA-256 dos bytes LF do clone Linux ([script](../raw/active/req347-allowlist.py)).
+- `cli/demo-wasm.allowlist`: 24 entradas renovadas, só de arquivos tocados por esta REQ, com SHA-256 dos bytes LF do clone Linux ([script](../../../raw/active/req347-allowlist.py)).
 
 ## Rodada 2 — testes (clone Linux LF no `ssh lab`)
 
 - 1ª execução: Vitest 793/793; PHPUnit 2.392 com 1 falha `DemoWasmBundleTest` (`DEMO_WASM_UNAPPROVED_CONTENT: assets/asset-versions.json`) → allowlist renovada.
-- **Final: PHPUnit focado `InterfaceListarTailwind` verde; suíte completa 2.392 testes, 31.822 asserções, 0 falhas/erros**, 7 pulados, 4 depreciações + 4 do runner (1m35s). **Vitest 74 arquivos, 793 testes, 0 falhas.** [Log](../raw/active/req347-tests-lf-final.log) · [script](../raw/active/req347-linux.py) · [patch testado](../raw/active/req347-validation.patch).
+- **Final: PHPUnit focado `InterfaceListarTailwind` verde; suíte completa 2.392 testes, 31.822 asserções, 0 falhas/erros**, 7 pulados, 4 depreciações + 4 do runner (1m35s). **Vitest 74 arquivos, 793 testes, 0 falhas.** [Log](../../../raw/active/req347-tests-lf-final.log) · [script](../../../raw/active/req347-linux.py) · [patch testado](../../../raw/active/req347-validation.patch).
 
 ## Rodada 3 — Lab e Chromium
 
 - Origem conferida: branch `main`, só arquivos desta REQ + pendências alheias de memória.
-- `./c2f manager:update-all --target=conn2flow-site-local --transport=ssh`: **EXIT 0**, 6/6 etapas (minify, sync, migrações 226 OK, arquivos, banco, CSS derivado na VM, `dist/` remoto). O `ERROR DocumentRoot` da etapa 2 é o `dist/` local, benigno. [Log](../raw/active/req347-manager-lab.log).
+- `./c2f manager:update-all --target=conn2flow-site-local --transport=ssh`: **EXIT 0**, 6/6 etapas (minify, sync, migrações 226 OK, arquivos, banco, CSS derivado na VM, `dist/` remoto). O `ERROR DocumentRoot` da etapa 2 é o `dist/` local, benigno. [Log](../../../raw/active/req347-manager-lab.log).
 - O pipeline só regravou o carimbo `generated_at` do `schema-metadata.json`; restaurado ao valor testado. Árvore final byte a byte igual ao patch testado.
-- [Script Chromium](../validation/evidence-req347/lab.cjs) · [resultado](../validation/evidence-req347/lab-results.json): **4/4 casos verdes** (2 rotas × 1280/390 px).
+- [Script Chromium](../../../validation/evidence-req347/lab.cjs) · [resultado](../../../validation/evidence-req347/lab-results.json): **4/4 casos verdes** (2 rotas × 1280/390 px).
 
 | Rota | Todos | pt-br | en |
 | --- | --- | --- | --- |

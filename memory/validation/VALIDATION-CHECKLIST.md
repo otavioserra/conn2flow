@@ -10,7 +10,7 @@
 - [x] Somente Labs locais (`manager:update-all` em `conn2flow-site-local` e `conn2flow-site-distribuido-lab`); sem push nem release.
 - [ ] Homologação humana e aceite do passo da seta em unidades da grade (I-3).
 
-[Relatório](../implementation/BATCH-371.md) · [Chromium](req-361/README.md)
+[Relatório](../implementation/archive/original/BATCH-371.md) · [Chromium](req-361/README.md)
 
 ## BATCH-359 — REQ-349
 
@@ -32,7 +32,7 @@
 - [x] Nenhuma conexão com produção, push ou release.
 - [ ] Revisão do Macro-Arquiteto e homologação humana.
 
-[Relatório](../implementation/BATCH-358.md) · [Chromium](evidence-req348/admin-paginas-results.json)
+[Relatório](../implementation/archive/original/BATCH-358.md) · [Chromium](evidence-req348/admin-paginas-results.json)
 
 ## BATCH-357 — REQ-347
 
@@ -43,7 +43,7 @@
 - [x] Nenhuma conexão com produção, push ou release.
 - [ ] Revisão do Macro-Arquiteto e homologação humana.
 
-[Relatório](../implementation/BATCH-357.md) · [Chromium](evidence-req347/lab-results.json)
+[Relatório](../implementation/archive/original/BATCH-357.md) · [Chromium](evidence-req347/lab-results.json)
 
 ## BATCH-356 — REQ-346
 
@@ -55,7 +55,7 @@
 - [x] Nenhuma conexão SSH ou escrita em produção nesta requisição.
 - [ ] Revisão do Macro-Arquiteto e homologação humana.
 
-[Relatório](../implementation/BATCH-356.md) · [Chromium](../raw/active/req346-anonymous.json)
+[Relatório](../implementation/archive/original/BATCH-356.md) · [Chromium](../raw/active/req346-anonymous.json)
 
 ## BATCH-354 — REQ-345
 
@@ -144,7 +144,7 @@ Rodada inicial no checkout Windows: 25 falhas (CRLF, skills pré-existentes e bi
 - [x] CA-7. PHPUnit com `TailwindRecursosTest` e `DistributedSyncGuardTest`, Vitest e publicação nos dois Labs com verificação em navegador.
 - [ ] Revisão do Arquiteto Master e homologação humana.
 
-[Relatório](../implementation/BATCH-343.md) · [Resultados Chromium e Firefox](req334-lab.json)
+[Relatório](../implementation/archive/original/BATCH-343.md) · [Resultados Chromium e Firefox](req334-lab.json)
 
 ## BATCH-342 — REQ-333
 

@@ -1,6 +1,6 @@
 # BATCH-268 — Linha 3.1, fase 5 da lousa: medição da lousa publicada
 
-- **Requisição:** [REQ-259](../human-requests/req-259.md)
+- **Requisição:** [REQ-259](../../../human-requests/archive/original/req-259.md)
 - **Status:** `implemented-pending-homologation`
 - **Linha:** `3.1` (branch `feat/req-259`, entregue na `3.1`). Não está na `main` nem na `3.0`.
 - **Data:** 2026-10-07

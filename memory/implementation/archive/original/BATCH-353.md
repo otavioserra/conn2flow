@@ -12,7 +12,7 @@ summary_medium: "gestor-v3.1.5 já existia; o operador aprovou gestor-v3.1.6 (CI
 # BATCH-353 — REQ-344 (Onda 1, passo 1/3)
 
 - Repositório `conn2flow`, `main`, árvore compartilhada (req-341 de outro agente: `req-341.md` não rastreado e uma linha no `CURRENT.md`, ambos fora dos commits).
-- Requisição [REQ-344](../human-requests/req-344.md). Consolida a [REQ-343](../human-requests/req-343.md) / [BATCH-352](BATCH-352.md).
+- Requisição [REQ-344](../../../human-requests/archive/original/req-344.md). Consolida a [REQ-343](../../../human-requests/archive/original/req-343.md) / [BATCH-352](../../BATCH-352.md).
 - Autonomia: supervisionado. Commits locais feitos a pedido da requisição; push, tag e publicação no beta/dev só depois do gate humano.
 
 ## 1. Sincronização da `main`

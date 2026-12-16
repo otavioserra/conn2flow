@@ -11,7 +11,7 @@ summary_medium: "Agrupa três frentes visuais de segunda onda identificadas na c
 
 # BL-088 — Empty States SVG Animados, Preview Vivo em Modelos/Widgets e Referência CSS3D para Sites Públicos
 
-- **Status:** `PROMOTED` (frentes 1 e 2 de Core → [REQ-361](../human-requests/req-361.md) / `BATCH-371`; frente 3 CSS3D permanece como referência para `conn2flow-site`)
+- **Status:** `PROMOTED` (frentes 1 e 2 de Core → [REQ-361](../human-requests/archive/original/req-361.md) / `BATCH-371`; frente 3 CSS3D permanece como referência para `conn2flow-site`)
 - **Origem:** curadoria arquitetural de 2026-12-15 (`lottie`, `remotion.dev`, `animejs.com`, `lume.io`), registrada como segunda onda visual após a `REQ-360`.
 
 ## Frentes Candidatas (para fatiar conforme prioridade)

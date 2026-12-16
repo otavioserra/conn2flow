@@ -10,7 +10,7 @@ autonomy: "autonomo_monitorado"
 
 # BATCH-371 — UI 3.0 Onda 2: Lousa Transformer & Snap, Empty States SVG, Preview Vivo de Modelos e Fix Overlay Duplo Distribuído
 
-- **REQ:** [req-361.md](../human-requests/req-361.md) (promove [BL-087](../backlog/BL-087-lousa-dashboard-transformer-handles-e-snap-interativo.md), [BL-088](../backlog/BL-088-ui3-empty-states-animados-svg-e-preview-vivo-modelos.md) Core e [BL-089](../backlog/BL-089-ui3-overlay-duplo-excluir-iframe-distribuido-e-followups-req360.md)).
+- **REQ:** [req-361.md](../../../human-requests/archive/original/req-361.md) (promove [BL-087](../../../backlog/BL-087-lousa-dashboard-transformer-handles-e-snap-interativo.md), [BL-088](../../../backlog/BL-088-ui3-empty-states-animados-svg-e-preview-vivo-modelos.md) Core e [BL-089](../../../backlog/BL-089-ui3-overlay-duplo-excluir-iframe-distribuido-e-followups-req360.md)).
 - **Raiz:** `C:\Users\otavi\OneDrive\Documentos\GIT\conn2flow`, sem worktree (`git worktree list` só com a raiz; nenhuma concorrência comprovada).
 - **Branch:** `feat/req-361-ui3-onda2-lousa-empty-states-e-fix-distribuido` criada de `feat/req-360-ui3-motion-layer` (`2772a906`) por `checkout -b`. O intake não commitado do Arquiteto Master (req-361, CURRENT, índices, BL-087/088/089) veio junto; `req-359.md` e `BL-085` ficam fora dos commits do lote.
 - **Repasse:** nativo (Agent tool), Opus 5.5 e Sonnet 5.5 em esforço médio, teto de 4 simultâneos, dono único por arquivo.
@@ -127,7 +127,7 @@ Simultâneos: 2 na Onda 0 e 4 na Onda 1 (teto 4). Os derivados compartilhados (`
 
 ## Validação Chromium (Playwright headless, `auth:cookie`)
 
-Evidências e scripts reexecutáveis em [`memory/validation/req-361/`](../validation/req-361/README.md). Os PNGs ficaram no scratchpad da sessão (`C:\Users\otavi\AppData\Local\Temp\claude\s\099249719542\scratchpad\req361\lab\`).
+Evidências e scripts reexecutáveis em [`memory/validation/req-361/`](../../../validation/req-361/README.md). Os PNGs ficaram no scratchpad da sessão (`C:\Users\otavi\AppData\Local\Temp\claude\s\099249719542\scratchpad\req361\lab\`).
 
 ### V1 — Lab distribuído (`/products/`, Opus 5.5): CA-1 aprovado
 

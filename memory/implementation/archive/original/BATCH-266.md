@@ -1,6 +1,6 @@
 # BATCH-266 — Aba Modelos vazia na inclusão e miniaturas cortadas na horizontal (linha 3.0)
 
-- **Requisição:** [REQ-257](../human-requests/req-257.md)
+- **Requisição:** [REQ-257](../../../human-requests/archive/original/req-257.md)
 - **Status:** `implemented-pending-homologation`
 - **Linha:** `3.0` (branch `feat/req-256`, entregue na `3.0` e na `main`)
 - **Data:** 2026-10-07

@@ -1,6 +1,6 @@
 # BATCH-271 — Pontos de extensão do uso de IA: autorizar o pedido e pedido concluído
 
-- **Requisição:** [REQ-262](../human-requests/req-262.md)
+- **Requisição:** [REQ-262](../../../human-requests/archive/original/req-262.md)
 - **Status:** `implemented-pending-homologation`
 - **Linha:** `3.0` (branch `feat/req-262`, entregue em `main`, `3.0` e `3.1`).
 - **Data:** 2026-10-07

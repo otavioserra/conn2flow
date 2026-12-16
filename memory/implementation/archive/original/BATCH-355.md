@@ -12,7 +12,7 @@ summary_medium: "Frentes 1–5 da REQ-341 implementadas em f9da7d51. Neste fecha
 # BATCH-355 — REQ-341
 
 - Repositório `conn2flow` (`C:\Users\otavi\OneDrive\Documentos\GIT\conn2flow`), branch `feat/req-341-archive-memory-v2-recursive-dual`.
-- Requisição: [REQ-341](../human-requests/req-341.md). Topologia dupla, autonomia supervisionado.
+- Requisição: [REQ-341](../../../human-requests/archive/original/req-341.md). Topologia dupla, autonomia supervisionado.
 - **Numeração:** o lote previsto na REQ era `BATCH-350` (já ocupado pela REQ-342); o operador aprovou `BATCH-355`.
 - Árvore compartilhada: o trabalho da REQ-345 / BATCH-354 (outro agente) segue sem commit e **não** foi tocado.
 

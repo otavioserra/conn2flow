@@ -12,7 +12,7 @@ summary_medium: "Três funções novas na biblioteca do Mercado Pago, cinco test
 # BATCH-352 — REQ-343
 
 - Repositório `conn2flow`, árvore compartilhada na `main` (outro agente com `CURRENT.md` e a req-341 pendentes; não trocar de branch nem commitar por conta própria).
-- Requisição [REQ-343](../human-requests/req-343.md). Consumidor: [BATCH-185 do Site](../../../conn2flow-site/memory/implementation/BATCH-185.md), item 3 da REQ-198.
+- Requisição [REQ-343](../human-requests/archive/original/req-343.md). Consumidor: [BATCH-185 do Site](../../../conn2flow-site/memory/implementation/BATCH-185.md), item 3 da REQ-198.
 
 ## Entrega
 

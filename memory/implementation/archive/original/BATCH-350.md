@@ -12,7 +12,7 @@ summary_medium: "Lab com três alvos atualizados, ciclo SnapPhoton sem choques e
 # BATCH-350 — REQ-342
 
 - Repositório `conn2flow` em `C:\Users\otavi\OneDrive\Documentos\GIT\conn2flow`. Branch `feat/req-342-overlay-camadas-e-layout-publico-projeto` a partir de `main` em `577cd2a7`.
-- Requisição [REQ-342](../human-requests/req-342.md). Topologia dupla e modo autônomo monitorado. Coordenação com [BATCH-178 do Site](../../../conn2flow-site/memory/implementation/BATCH-178.md).
+- Requisição [REQ-342](../../../human-requests/req-342.md). Topologia dupla e modo autônomo monitorado. Coordenação com [BATCH-178 do Site](../../../../../conn2flow-site/memory/implementation/BATCH-178.md).
 
 ## Entrega
 

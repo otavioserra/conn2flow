@@ -11,7 +11,7 @@ summary_medium: "Inspirada na curadoria de Motion.dev, Anime.js e Ola, esta cama
 
 # BL-086 — UI 3.0 Motion Layer (Tokens de Movimento & Micro-interações Zero-Dependência)
 
-- **Status:** `PROMOTED` → [REQ-360](../human-requests/req-360.md) (`BATCH-370`)
+- **Status:** `PROMOTED` → [REQ-360](../human-requests/archive/original/req-360.md) (`BATCH-370`)
 - **Origem:** curadoria arquitetural de 2026-12-15 a partir de referências open-source de animação (`motion.dev`, `animejs.com`, `franciscop/ola`), com diretriz explícita do Engenheiro Chefe Humano de absorver as ideias diretamente no motor nativo UI 3.0 sem acoplar bibliotecas externas.
 
 ## Resumo da Visão
@@ -26,4 +26,4 @@ Elevar o acabamento visual e tátil do painel administrativo UI 3.0 mantendo o p
 
 ## Encaminhamento
 
-Promovido na íntegra para [req-360.md](../human-requests/req-360.md) (`BATCH-370`) com execução orquestrada e limite máximo de 2 subagentes concorrentes.
+Promovido na íntegra para [req-360.md](../human-requests/archive/original/req-360.md) (`BATCH-370`) com execução orquestrada e limite máximo de 2 subagentes concorrentes.

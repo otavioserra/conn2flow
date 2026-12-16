@@ -1,6 +1,6 @@
 # BATCH-265 — Miniaturas dos modelos do cadastro de modelos (linha 3.0)
 
-- **Requisição:** [REQ-256](../human-requests/req-256.md)
+- **Requisição:** [REQ-256](../../../human-requests/archive/original/req-256.md)
 - **Status:** `implemented-pending-homologation`
 - **Linha:** `3.0` (branch `feat/req-256`, entregue na `3.0` e na `main`)
 - **Data:** 2026-10-07

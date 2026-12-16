@@ -136,7 +136,7 @@ Para manter o arquivo corrente leve, as decisões `DEC-001` a `DEC-030` foram mo
 ---
 
 
-> `DEC-116` a `DEC-122` arquivadas em [decisions-114-122.md](archive/decisions-114-122.md).
+> `DEC-116` a `DEC-122` arquivadas em [decisions-114-122.md](../decisions-114-122.md).
 
 ## DEC-123 - 2026-08-29 - accepted
 

@@ -1,6 +1,6 @@
 # BATCH-269 — Camada de provedores de IA: Gemini, Claude, OpenAI e compatíveis
 
-- **Requisição:** [REQ-260](../human-requests/req-260.md)
+- **Requisição:** [REQ-260](../../../human-requests/archive/original/req-260.md)
 - **Status:** `implemented-pending-homologation`
 - **Linha:** `3.0` (branch `feat/req-260`, entregue em `main`, `3.0` e `3.1`, que estão no mesmo commit desde a DEC-134).
 - **Data:** 2026-10-07

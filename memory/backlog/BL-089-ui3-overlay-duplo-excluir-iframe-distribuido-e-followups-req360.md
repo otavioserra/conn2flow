@@ -11,8 +11,8 @@ summary_medium: "Achado na homologação humana da REQ-360 (2026-12-15): ao clic
 
 # BL-089 — Overlay Duplo no Excluir do Iframe Distribuído (Produtos) e Follow-ups da REQ-360
 
-- **Status:** `PROMOTED` → [REQ-361](../human-requests/req-361.md) (`BATCH-371`, promovido em conjunto com [BL-087](BL-087-lousa-dashboard-transformer-handles-e-snap-interativo.md) e [BL-088](BL-088-ui3-empty-states-animados-svg-e-preview-vivo-modelos.md)).
-- **Origem:** homologação visual da [REQ-360](../human-requests/req-360.md) / [BATCH-370](../implementation/BATCH-370.md) em 2026-12-15.
+- **Status:** `PROMOTED` → [REQ-361](../human-requests/archive/original/req-361.md) (`BATCH-371`, promovido em conjunto com [BL-087](BL-087-lousa-dashboard-transformer-handles-e-snap-interativo.md) e [BL-088](BL-088-ui3-empty-states-animados-svg-e-preview-vivo-modelos.md)).
+- **Origem:** homologação visual da [REQ-360](../human-requests/archive/original/req-360.md) / [BATCH-370](../implementation/archive/original/BATCH-370.md) em 2026-12-15.
 
 ## 1. Achado Principal — Overlay Duplo ao Excluir no Módulo Produtos (Distribuído)
 

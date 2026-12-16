@@ -1,6 +1,6 @@
 # BATCH-267 — Linha 3.1, fase 4 da lousa: modelos de lousa prontos
 
-- **Requisição:** [REQ-258](../human-requests/req-258.md)
+- **Requisição:** [REQ-258](../../../human-requests/archive/original/req-258.md)
 - **Status:** `implemented-pending-homologation`
 - **Linha:** `3.1` (branch `feat/req-258`, entregue na `3.1`). Não está na `main` nem na `3.0`.
 - **Data:** 2026-10-07

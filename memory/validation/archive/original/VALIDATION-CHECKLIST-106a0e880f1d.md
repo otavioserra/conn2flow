@@ -7,7 +7,7 @@
 - [x] Cancelar não altera campo nem envia; confirmar envia uma vez, com token, também no fallback.
 - [x] Vitest dirigido 23/23; completo 700/700 em 63 arquivos.
 - [x] Versões dos módulos incrementadas; dois minificados e manifesto gerados oficialmente; sintaxe aprovada.
-- [x] Auto-revisão e handoff com escopo e limites em [BATCH-285](../implementation/BATCH-285.md).
+- [x] Auto-revisão e handoff com escopo e limites em [BATCH-285](../../../implementation/BATCH-285.md).
 - [ ] Homologação humana.
 
 Publicação pelo próximo agente. Aviso global de minificação em admin-categorias, fora do diff, registrado no lote.
@@ -29,7 +29,7 @@ Publicação pelo próximo agente. Aviso global de minificação em admin-catego
 - [ ] Persistência via UI e submissão AJAX real no ambiente publicado.
 - [ ] Homologação humana.
 
-Evidências e limitações: [BATCH-282](../implementation/BATCH-282.md).
+Evidências e limitações: [BATCH-282](../../../implementation/BATCH-282.md).
 
 ---
 
@@ -59,7 +59,7 @@ Evidências e limitações: [BATCH-282](../implementation/BATCH-282.md).
 - [x] Causa reproduzida: `existe('0')` verdadeiro abria páginas com `sem_permissao = 0`.
 - [x] `gestor_pagina_sem_permissao()` no roteador e na leitura do `admin-paginas` e do `publisher-pages`; só as duas páginas de investidor tinham `0` no Lab.
 - [x] `GestorPaginaSemPermissaoTest` + `GestorRoteadorErroTerminalTest`: 29 testes OK; Vitest 664 OK.
-- [x] PHPUnit completo: 1.776 testes; 4 falhas anteriores e alheias registradas no [BATCH-277](../implementation/BATCH-277.md).
+- [x] PHPUnit completo: 1.776 testes; 4 falhas anteriores e alheias registradas no [BATCH-277](../../../implementation/BATCH-277.md).
 - [x] Lab: visitante 302 para login, administrador 200; editor de páginas com a caixa certa (evidências no BATCH-118 do site).
 - [x] Arquivos de `contents/` de página restrita seguem abertos; no caso das apresentações de investidor, sem dado confidencial (conferido pelo Engenheiro Chefe).
 - [ ] Homologação humana.
@@ -75,7 +75,7 @@ Evidências e limitações: [BATCH-282](../implementation/BATCH-282.md).
 - [x] PHPUnit completo: 1.768 testes/20.735 asserções, exit 0; 4 skips e depreciações registrados. Teste adicional do catálogo: 5 testes/58 asserções no foco final.
 - [x] Vitest: 60 arquivos/664 testes, exit 0; mensagens do Happy DOM registradas no lote.
 - [x] Memória encontrada (38.451 bytes/252 linhas), exit 0 com alerta preventivo; README atualizado e git diff --check limpo.
-- [x] Revisão própria e limites no [BATCH-275](../implementation/BATCH-275.md), incluindo a checagem adicional de links do Site e a fonte canônica local na matriz.
+- [x] Revisão própria e limites no [BATCH-275](../../../implementation/BATCH-275.md), incluindo a checagem adicional de links do Site e a fonte canônica local na matriz.
 - [ ] Homologação humana global.
 
 ---
@@ -86,7 +86,7 @@ Evidências e limitações: [BATCH-282](../implementation/BATCH-282.md).
 - [x] Recursos sincronizados, 1.763 testes PHP e 664 JS aprovados; pipeline completo publicado no Lab.
 - [x] Logo com CID e arquivo absoluto existente; telas com duas cobranças e histórico recuperado.
 - [x] Nova arquitetura de eventos e unificação registradas em backlog, sem nova tabela nesta entrega.
-- [x] Evidências e limites no [BATCH-274](../implementation/BATCH-274.md); revisão e arquivos explícitos.
+- [x] Evidências e limites no [BATCH-274](../../../implementation/archive/original/BATCH-274.md); revisão e arquivos explícitos.
 - [ ] Homologação humana global.
 
 ---
@@ -99,7 +99,7 @@ Evidências e limitações: [BATCH-282](../implementation/BATCH-282.md).
 - [x] Evidências, avisos herdados e limites registrados; arquivos específicos no commit.
 - [ ] Homologação humana global.
 
-Detalhes: [BATCH-273](../implementation/BATCH-273.md).
+Detalhes: [BATCH-273](../../../implementation/archive/original/BATCH-273.md).
 
 ---
 
@@ -112,7 +112,7 @@ Detalhes: [BATCH-273](../implementation/BATCH-273.md).
 - [ ] Aba Modelos na tela de clonar e nos módulos do site.
 - [ ] Homologação humana.
 
-Detalhes: [BATCH-266](../implementation/BATCH-266.md).
+Detalhes: [BATCH-266](../../../implementation/archive/original/BATCH-266.md).
 
 ---
 
@@ -125,7 +125,7 @@ Detalhes: [BATCH-266](../implementation/BATCH-266.md).
 - [ ] Folhas em inglês conferidas uma a uma.
 - [ ] Homologação humana.
 
-Detalhes: [BATCH-265](../implementation/BATCH-265.md).
+Detalhes: [BATCH-265](../../../implementation/archive/original/BATCH-265.md).
 
 ---
 
@@ -141,10 +141,10 @@ Detalhes: [BATCH-265](../implementation/BATCH-265.md).
 - [x] Arquivamento mantém dez lotes ativos na raiz; links órfãos reparados nos dois repositórios.
 - [x] Revisão final e push das duas main.
 
-Detalhes: [BATCH-255](../implementation/archive/BATCH-255.md), [suítes](req246/tests-summary.json) e [inventário](req246/history-inventory.json).
+Detalhes: [BATCH-255](../../../implementation/archive/BATCH-255.md), [suítes](../../req246/tests-summary.json) e [inventário](../../req246/history-inventory.json).
 
 
-> Lotes anteriores arquivados em [validation-176-239.md](archive/validation-176-239.md).
+> Lotes anteriores arquivados em [validation-176-239.md](../validation-176-239.md).
 
 ## BATCH-272 — REQ-263
 
@@ -155,7 +155,7 @@ Detalhes: [BATCH-255](../implementation/archive/BATCH-255.md), [suítes](req246/
 - [ ] Medição em produção depois de publicar; conferir a memória do banco lá.
 - [ ] Homologação humana.
 
-Detalhes: [BATCH-272](../implementation/BATCH-272.md).
+Detalhes: [BATCH-272](../../../implementation/archive/original/BATCH-272.md).
 
 ---
 
@@ -168,7 +168,7 @@ Detalhes: [BATCH-272](../implementation/BATCH-272.md).
 - [x] Teste automatizado e documentação nos dois idiomas; PHPUnit 1.755.
 - [ ] Homologação humana.
 
-Detalhes: [BATCH-271](../implementation/BATCH-271.md).
+Detalhes: [BATCH-271](../../../implementation/archive/original/BATCH-271.md).
 
 ---
 
@@ -181,7 +181,7 @@ Detalhes: [BATCH-271](../implementation/BATCH-271.md).
 - [x] PHPUnit 1.750; roteiros do site e da REQ-260 nos dois ambientes de teste.
 - [ ] Homologação humana.
 
-Detalhes: [BATCH-270](../implementation/BATCH-270.md).
+Detalhes: [BATCH-270](../../../implementation/archive/original/BATCH-270.md).
 
 ---
 
@@ -196,7 +196,7 @@ Detalhes: [BATCH-270](../implementation/BATCH-270.md).
 - [ ] Pedido real a Claude, OpenAI e a um serviço compatível (falta chave).
 - [ ] Homologação humana.
 
-Detalhes: [BATCH-269](../implementation/BATCH-269.md).
+Detalhes: [BATCH-269](../../../implementation/archive/original/BATCH-269.md).
 
 ---
 
@@ -209,7 +209,7 @@ Detalhes: [BATCH-269](../implementation/BATCH-269.md).
 - [ ] Funil no `analytics-manager` com gatilho de evento personalizado e chegada no GA4.
 - [ ] Homologação humana.
 
-Detalhes: [BATCH-268](../implementation/BATCH-268.md).
+Detalhes: [BATCH-268](../../../implementation/archive/original/BATCH-268.md).
 
 ---
 
@@ -222,7 +222,7 @@ Detalhes: [BATCH-268](../implementation/BATCH-268.md).
 - [ ] Editar um modelo de lousa no `admin-templates`; Assistente IA com servidor de IA.
 - [ ] Homologação humana.
 
-Detalhes: [BATCH-267](../implementation/BATCH-267.md).
+Detalhes: [BATCH-267](../../../implementation/archive/original/BATCH-267.md).
 
 ---
 
@@ -234,7 +234,7 @@ Detalhes: [BATCH-267](../implementation/BATCH-267.md).
 - [ ] Assistente IA com um servidor de IA configurado.
 - [ ] Homologação humana.
 
-Detalhes: [BATCH-264](../implementation/archive/BATCH-264.md).
+Detalhes: [BATCH-264](../../../implementation/archive/BATCH-264.md).
 
 ---
 
@@ -248,7 +248,7 @@ Detalhes: [BATCH-264](../implementation/archive/BATCH-264.md).
 - [ ] Abas Modelos e Assistente IA do editor com o alvo `dashboard-pages`; clique no seletor visual de modelo.
 - [ ] Homologação humana.
 
-Detalhes: [BATCH-263](../implementation/archive/BATCH-263.md).
+Detalhes: [BATCH-263](../../../implementation/archive/BATCH-263.md).
 
 ---
 
@@ -263,7 +263,7 @@ Detalhes: [BATCH-263](../implementation/archive/BATCH-263.md).
 - [ ] Trocar lousa, layout e acesso na edição; modelo novo criado no `admin-templates`.
 - [ ] Homologação humana.
 
-Detalhes: [BATCH-262](../implementation/archive/BATCH-262.md).
+Detalhes: [BATCH-262](../../../implementation/archive/BATCH-262.md).
 
 ---
 
@@ -278,7 +278,7 @@ Detalhes: [BATCH-262](../implementation/archive/BATCH-262.md).
 - [ ] Menu, galeria, formulário e índice de páginas dentro de uma lousa publicada.
 - [ ] Homologação humana.
 
-Detalhes: [BATCH-261](../implementation/archive/BATCH-261.md).
+Detalhes: [BATCH-261](../../../implementation/archive/BATCH-261.md).
 
 ---
 
@@ -292,7 +292,7 @@ Detalhes: [BATCH-261](../implementation/archive/BATCH-261.md).
 - [ ] Conferir com um segundo administrador real (a instalação só tem um).
 - [ ] Homologação humana.
 
-Detalhes: [BATCH-260](../implementation/archive/BATCH-260.md).
+Detalhes: [BATCH-260](../../../implementation/archive/BATCH-260.md).
 
 ---
 
@@ -306,7 +306,7 @@ Detalhes: [BATCH-260](../implementation/archive/BATCH-260.md).
 - [ ] Escolher um arquivo real no gerenciador (a instalação nova não tem arquivo enviado).
 - [ ] Homologação humana.
 
-Detalhes: [BATCH-259](../implementation/archive/BATCH-259.md).
+Detalhes: [BATCH-259](../../../implementation/archive/BATCH-259.md).
 
 ## BATCH-258 — REQ-249
 
@@ -316,7 +316,7 @@ Detalhes: [BATCH-259](../implementation/archive/BATCH-259.md).
 - [x] PHPUnit 1.685 e Vitest 614 sem falhas; site 56 e 13; pipeline do Lab com saída 0; navegador 11/11.
 - [ ] Homologação humana; decisão sobre a ordem do plano da lousa.
 
-Detalhes: [BATCH-258](../implementation/archive/BATCH-258.md).
+Detalhes: [BATCH-258](../../../implementation/archive/BATCH-258.md).
 
 ## BATCH-257 — REQ-248
 
@@ -328,7 +328,7 @@ Detalhes: [BATCH-258](../implementation/archive/BATCH-258.md).
 - [x] Tailwind 4.3.3 fixado; PHPUnit 1.684 e Vitest 606 sem falhas; pipeline do Lab com saída 0; navegador 23/23.
 - [ ] `npm ci` na árvore principal e homologação humana.
 
-Detalhes: [BATCH-257](../implementation/archive/BATCH-257.md).
+Detalhes: [BATCH-257](../../../implementation/archive/BATCH-257.md).
 
 ## BATCH-256 — REQ-247
 
@@ -343,7 +343,7 @@ Detalhes: [BATCH-257](../implementation/archive/BATCH-257.md).
 - [ ] Decidir a versão oficial do Tailwind (4.3.0 do `package-lock` ou 4.3.3) e atualizar a documentação do Dashboard.
 - [ ] Revisão da chefia e homologação humana.
 
-Detalhes: [BATCH-256](../implementation/archive/BATCH-256.md).
+Detalhes: [BATCH-256](../../../implementation/archive/BATCH-256.md).
 
 ## BATCH-254 — REQ-245
 
@@ -356,7 +356,7 @@ Detalhes: [BATCH-256](../implementation/archive/BATCH-256.md).
 - [ ] Atualização real disparada pela rotina, com sucesso e com volta automática, no tenant isolado.
 - [ ] Revisão da chefia e homologação humana.
 
-Detalhes: [BATCH-254](../implementation/archive/BATCH-254.md) e [resultado do navegador](req245/evidencias/resultado.json).
+Detalhes: [BATCH-254](../../../implementation/archive/BATCH-254.md) e [resultado do navegador](../../req245/evidencias/resultado.json).
 
 ## BATCH-252 — REQ-243
 
@@ -372,7 +372,7 @@ Detalhes: [BATCH-254](../implementation/archive/BATCH-254.md) e [resultado do na
 - [x] Revisão da REQ-244 / REQ-109 sem achado bloqueante; mesclagem simulada com um conflito, em arquivo derivado.
 - [ ] Homologação humana.
 
-Detalhes: [BATCH-252](../implementation/archive/BATCH-252.md) e [resultado do navegador](req243/evidencias/resultado.json).
+Detalhes: [BATCH-252](../../../implementation/archive/BATCH-252.md) e [resultado do navegador](../../req243/evidencias/resultado.json).
 ## BATCH-253 — REQ-244 / Site REQ-109
 
 - [x] Backend: colunas opcionais, template/autoria/head completos, tema e assets oficiais.
@@ -384,7 +384,7 @@ Detalhes: [BATCH-252](../implementation/archive/BATCH-252.md) e [resultado do na
 - [x] Consolidação em main pela Fase B (BATCH-255).
 - [ ] Homologação humana.
 
-Detalhes: [BATCH-253](../implementation/archive/BATCH-253.md), [resultado](req244/evidencias/resultado.json) e [métricas/limites](req244/evidencias/checks.json).
+Detalhes: [BATCH-253](../../../implementation/archive/BATCH-253.md), [resultado](../../req244/evidencias/resultado.json) e [métricas/limites](../../req244/evidencias/checks.json).
 
 ## BATCH-251 — REQ-242
 
@@ -399,7 +399,7 @@ Detalhes: [BATCH-253](../implementation/archive/BATCH-253.md), [resultado](req24
 - [x] Memória de execução podada: 296 linhas / 37 KB para 157 linhas / 22 KB, seções antigas em `archive/`.
 - [ ] Homologação humana.
 
-Detalhes: [BATCH-251](../implementation/archive/BATCH-251.md) e [resultado do navegador](req242/evidencias/resultado.json).
+Detalhes: [BATCH-251](../../../implementation/archive/BATCH-251.md) e [resultado do navegador](../../req242/evidencias/resultado.json).
 
 ## BATCH-249 — REQ-240
 
@@ -412,7 +412,7 @@ Detalhes: [BATCH-251](../implementation/archive/BATCH-251.md) e [resultado do na
 - [ ] API de arquivos no `admin-arquivos`.
 - [ ] Homologação humana.
 
-Detalhes: [BATCH-249](../implementation/archive/BATCH-249.md) e [resultado da varredura](archive/req240-browser-results.json).
+Detalhes: [BATCH-249](../../../implementation/archive/BATCH-249.md) e [resultado da varredura](../req240-browser-results.json).
 
 ## BATCH-247 — REQ-238
 
@@ -424,7 +424,7 @@ Detalhes: [BATCH-249](../implementation/archive/BATCH-249.md) e [resultado da va
 - [x] Provas negativas, revisão, versões e evidências registradas.
 - [ ] Homologação humana.
 
-Detalhes: [BATCH-247](../implementation/archive/BATCH-247.md) e [inventário](req238-validation.json).
+Detalhes: [BATCH-247](../../../implementation/archive/BATCH-247.md) e [inventário](../../req238-validation.json).
 
 ## BATCH-246 — req-237
 
@@ -436,7 +436,7 @@ Detalhes: [BATCH-247](../implementation/archive/BATCH-247.md) e [inventário](re
 - [x] Pipeline final saída 0 e manutenção desligada; screenshots desktop/390px e revisão sem bloqueantes.
 - [ ] Homologação humana.
 
-Detalhes: [BATCH-246](../implementation/archive/BATCH-246.md) e [inventário](req237-validation.json).
+Detalhes: [BATCH-246](../../../implementation/archive/BATCH-246.md) e [inventário](../../req237-validation.json).
 
 
 ## BATCH-243 — Tabelas JSON particionadas (req-234)
@@ -453,7 +453,7 @@ Detalhes: [BATCH-246](../implementation/archive/BATCH-246.md) e [inventário](re
 - [x] PHPUnit focado aprovado; `php -l` e `git diff --check` limpos.
 - [x] Suíte geral comparada com checkout limpo de `3e2ad2e9`: mesmos 3 erros de Stripe e 2 falhas de CRLF.
 
-Evidências, comandos e limites: [BATCH-243](../implementation/archive/BATCH-243.md). Banco principal e arquivos de outros lotes preservados; validação com fixtures temporárias, sem deploy de instalação.
+Evidências, comandos e limites: [BATCH-243](../../../implementation/archive/BATCH-243.md). Banco principal e arquivos de outros lotes preservados; validação com fixtures temporárias, sem deploy de instalação.
 
 ## BATCH-245 / REQ-236 — integração homologada no Lab
 
@@ -467,7 +467,7 @@ Evidências, comandos e limites: [BATCH-243](../implementation/archive/BATCH-243
 - [x] Revisão findings-first, controles negativos de instâncias/ícones e diff sem erros de whitespace.
 - [ ] Revisão humana e consolidação final.
 
-Relatório: [BATCH-245](../implementation/archive/BATCH-245.md). Runtime pt-br; contratos bilíngues; OAuth e operações externas reais não exercitados.
+Relatório: [BATCH-245](../../../implementation/archive/BATCH-245.md). Runtime pt-br; contratos bilíngues; OAuth e operações externas reais não exercitados.
 
 ## BATCH-248 / REQ-239 — refinamentos da auditoria humana
 
@@ -478,7 +478,7 @@ Relatório: [BATCH-245](../implementation/archive/BATCH-245.md). Runtime pt-br; 
 - [x] Lab desktop/390px, submissões reais products/variações e herança Stripe autoritativa; dois produtos próprios removidos.
 - [x] Pipeline oficial sequencial concluído, manutenção desligada; 778 hashes normalizados sem diferenças/sobras.
 - [x] Cookie tabs com c2fc-abas-lista c2fc-anexa / c2fc-painel-aba em pt-br/en; recado do agente REQ-240/106 incorporado e trabalho paralelo preservado.
-- [x] Revisão técnica, PHP lint e diff-check aprovados; evidências e limites no [BATCH-248](../implementation/archive/BATCH-248.md).
+- [x] Revisão técnica, PHP lint e diff-check aprovados; evidências e limites no [BATCH-248](../../../implementation/archive/BATCH-248.md).
 - [ ] Homologação humana e consolidação Git.
 
 
@@ -490,4 +490,4 @@ Relatório: [BATCH-245](../implementation/archive/BATCH-245.md). Runtime pt-br; 
 - [x] Distinção registrada: arquivos-api/interface não têm cards neste perfil, mas suas capas são servidas corretamente.
 - [ ] Homologação humana.
 
-Relatório: [BATCH-276](../implementation/BATCH-276.md). Evidências coordenadas no Core: memory/validation/req267-delivery.json.
+Relatório: [BATCH-276](../../../implementation/BATCH-276.md). Evidências coordenadas no Core: memory/validation/req267-delivery.json.

@@ -1,6 +1,6 @@
 # BATCH-272 — Índice de idioma + caminho em `paginas`
 
-- **Requisição:** [REQ-263](../human-requests/req-263.md)
+- **Requisição:** [REQ-263](../../../human-requests/archive/original/req-263.md)
 - **Status:** `implemented-pending-homologation`
 - **Entrega:** `main`, `3.0` e `3.1`
 - **Data:** 2026-10-08

@@ -16,6 +16,19 @@
 
 ## Tarefas recentes
 
+### REQ-362 / BATCH-372 — fechamento UI 3.0 e consolidação na main (2026-12-16)
+
+- **A Editbar (`dashboard.toolbar.js:166-177`) empurra o `top` de todo `position:fixed` da página pela altura dela**, exceto `[data-c2f-viewport-positioned]`. Camada fixa nova (sombra, loader, seletor) precisa do atributo, senão desce 30 px. O jar do `auth:cookie` não recebe a Editbar: para reproduzir, injete `dashboard.toolbar.js` e um `#c2f-site-toolbar`.
+- **Iframe distribuído com altura do conteúdo**: a rolagem fica no pai e o iframe recebe a parte visível (`html[data-c2f-fit]`, `--c2f-vp-top/-h/-bottom`). Recursos novos do canal entram por handshake (`c2f:distributed:features`), nunca presumidos: o Central atualiza separado do site do cliente, e o pai antigo ignoraria a mensagem (link morto).
+- **Link para outro módulo dentro do mesmo `/_distributed/run/<hash>/`** dá 403 em branco (contexto por módulo): o pai abre a rota do módulo (`c2f:distributed:module`).
+- **Classe de tamanho do Lucide fora da folha do Tailwind** (`size-3`) deixa o SVG em 24 px. Meça no Chromium.
+- **Animação curta com expo-out parece estática**: 280 ms com `cubic-bezier(.22,1,.36,1)` termina em ~100 ms. Traço de SVG ficou em 420 ms ease-in-out.
+- **Gaguejo em gesto de grade**: arredondar para a célula a cada `pointermove` congela o objeto e o faz pular. Siga o ponteiro em px e mostre a célula de destino numa sombra; assente só ao soltar. Para medir o atraso, compare cada quadro com `performance.now()` desde o `pointerdown` (o `timeStamp` do evento dá falso atraso de 1 evento).
+- **MutationObserver em `document.body`**: filtre `Element`, agregue o lote num microtask e deduplique por ancestral num `Set` (o `some(contains)` é O(n²) no CodeMirror).
+- **Consolidação de branches na `main` com derivados**: resolva só dentro dos blocos (`resolver_blocos.py` no scratchpad do lote), regenere (`assets:minify` + `--build-only`), restaure os `*Data.json` só de EOL e o `generated_at`. Renove a allowlist sobre a união `git diff --name-only HEAD` ∪ `MERGE_HEAD`. Em versão de componente conflitante, mantenha a maior (o `resources:sync` sobe sozinho). Confira as fontes contra a branch de integração já validada (`git diff integ/... -- gestor tests` vazio).
+- **`ai:archive-memory --repair-links`** reancorou 179 links quebrados antigos. Linha de base com verificador próprio (`links_orfaos.py`): 188 → 9 (todos históricos).
+- PHPUnit completo no Windows com `OPENSSL_CONF` e sem `gestor/temp/req332-asset-version.php`: 2771 testes, 0 falhas.
+
 ### REQ-360 / BATCH-370 — UI 3.0 Motion Layer (2026-12-15)
 
 - **Classe utilitária do `controles.css` fora de camada vence o Tailwind** (`@layer utilities`): pôr `.c2fc-numero-valor` (que já tinha `color`/`line-height`) em cards Tailwind apagou as cores semânticas. Gancho JS em atributo (`data-c2f-numero`) e estilo por utilitário (`tabular-nums`).

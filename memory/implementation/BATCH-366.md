@@ -23,7 +23,7 @@ Projeto `conn2flow`, raiz original `C:\Users\otavi\OneDrive\Documentos\GIT\conn2
 `C:\Users\otavi\OneDrive\Documentos\GIT\conn2flow-req352`, branch `feat/req-352-ui3-conformidade-e-navegacao`, a mesma
 dos lotes [BATCH-361](BATCH-361.md) a [BATCH-365](BATCH-365.md) (junctions de `vendor` e `node_modules` a remover só
 após homologação). Requisição: `memory/human-requests/req-356.md` (na raiz original). Par no Site: REQ-246
-([BATCH-234](../../../conn2flow-site-req242/memory/implementation/BATCH-234.md)). Topologia: orquestrador com
+([BATCH-234](archive/BATCH-234.md)). Topologia: orquestrador com
 subagentes. Autonomia: autônomo monitorado. Destinos: somente Labs locais. Status: **pronto para homologação humana**.
 
 ## Live Todo

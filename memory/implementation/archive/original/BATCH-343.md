@@ -11,7 +11,7 @@ summary_medium: "Implementação coordenada entre Core e Site para a REQ-334. Va
 
 # BATCH-343 — REQ-334
 
-[Requisição aprovada](../human-requests/req-334.md). Categorias A e C. Topologia dupla, modo autônomo monitorado.
+[Requisição aprovada](../../../human-requests/archive/original/req-334.md). Categorias A e C. Topologia dupla, modo autônomo monitorado.
 
 - Core `C:/Users/otavi/OneDrive/Documentos/GIT/conn2flow`, base `4f6e2d98e` após a versão `gestor-v3.1.1`. Worktree `C:/Users/otavi/OneDrive/Documentos/GIT/conn2flow-req334`.
 - Site `C:/Users/otavi/OneDrive/Documentos/GIT/conn2flow-site`, base `d74cac73`. Worktree `C:/Users/otavi/OneDrive/Documentos/GIT/conn2flow-site-req334`.
@@ -37,7 +37,7 @@ summary_medium: "Implementação coordenada entre Core e Site para a REQ-334. Va
 - O pipeline do Site concluiu com HTTP 200 nos dois alvos. Snapshots `api-20261204-083828-dc86` (Central) e `api-20261204-083922-43da` (Distribuído). O Central preservou o ZIP anterior do overlay no deploy. A resolução do choque de arquivo `4610` aplicou a revisão conferida no build. O SHA-256 remoto coincidiu com o ZIP local.
 - O deploy do Site precisou do perfil de login do Git Bash para localizar o 7-Zip. As duas primeiras tentativas pararam antes do upload. As revisões do alerta PHP foram publicadas com `--skip-css` após o rebuild completo do Core nos dois Labs.
 
-[Resultados por navegador](../validation/req334-lab.json) · [Critérios de aceite](../validation/VALIDATION-CHECKLIST.md#batch-343--req-334)
+[Resultados por navegador](../../../validation/req334-lab.json) · [Critérios de aceite](../../../validation/VALIDATION-CHECKLIST.md#batch-343--req-334)
 
 ## Commits da implementação
 

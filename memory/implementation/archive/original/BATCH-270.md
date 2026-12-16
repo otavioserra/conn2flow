@@ -1,6 +1,6 @@
 # BATCH-270 — Ponto de extensão geral das telas do painel (`interface` / `pagina`)
 
-- **Requisição:** [REQ-261](../human-requests/req-261.md)
+- **Requisição:** [REQ-261](../../../human-requests/archive/original/req-261.md)
 - **Status:** `implemented-pending-homologation`
 - **Linha:** `3.0` (branch `feat/req-261`, entregue em `main`, `3.0` e `3.1`).
 - **Data:** 2026-10-07

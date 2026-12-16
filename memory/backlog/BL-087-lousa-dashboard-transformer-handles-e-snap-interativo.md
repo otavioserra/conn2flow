@@ -11,7 +11,7 @@ summary_medium: "Evolução dedicada à experiência de manipulação direta na 
 
 # BL-087 — Lousa do Dashboard: Seleção Tipo Transformer, Alças Vetoriais e Snap Magnético
 
-- **Status:** `PROMOTED` → [REQ-361](../human-requests/req-361.md) (`BATCH-371`)
+- **Status:** `PROMOTED` → [REQ-361](../human-requests/archive/original/req-361.md) (`BATCH-371`)
 - **Origem:** curadoria arquitetural de 2026-12-15 (`konvajs.org` — padrão visual e tátil do `Transformer`), separada da `REQ-360` para preservar atomicidade do motor UI 3.0 (`controles.css` / `controles.js`).
 - **Módulos relacionados:** `dashboard` (`dashboard-boards` / Lousa de posição livre da série `REQ-248`..`REQ-259`), `dashboard-pages`.
 

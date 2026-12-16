@@ -1,6 +1,6 @@
 # BATCH-273 — Instalação funcional e página inicial padrão
 
-- **Requisição:** [REQ-264](../human-requests/req-264.md)
+- **Requisição:** [REQ-264](../../../human-requests/archive/original/req-264.md)
 - **Projeto:** `conn2flow`, `C:\Users\otavi\OneDrive\Documentos\GIT\conn2flow`
 - **Branch:** `feat/req-264`, criada da `main`.
 - **Status:** `implemented-pending-homologation`
@@ -32,8 +32,8 @@ O domínio pelo Caddy respondia HTTP 200 com zero bytes. O VirtualHost HestiaCP 
 - `composer test`: 1.762 testes, 20.600 asserções; zero falhas/erros. Quatro deprecações, quatro avisos PHPUnit e cinco skips herdados registrados. Windows com `OPENSSL_CONF` do Git e fontes LF nos testes que comparam trechos literais. A primeira rodada Windows falhou por OpenSSL/CRLF; a suíte Linux anterior passou.
 - `npm.cmd run test -- --maxWorkers=2`: 60 arquivos, 664 testes aprovados. A primeira rodada teve um teste de temporização CSRF instável; passou isoladamente e na reexecução integral.
 - `project:sync-core conn2flow-meusite-local`, `project:sync-db conn2flow-meusite-local --core-resources`, `css:rebuild --project=conn2flow-meusite-local --confirmar-remoto`, `assets:publish --project=conn2flow-meusite-local --confirmar-remoto`: saídas 0, executados sequencialmente.
-- Navegador em `https://meusite.local/`, 1280 e 390 px: [20/20 verificações](../validation/req264/browser-results.json), logo carregado, sem overflow/erro JS, login e Dashboard respondendo. [Desktop](../validation/req264/homepage-1280.png), [mobile](../validation/req264/homepage-390.png), [roteiro](../validation/req264/req264-browser.cjs).
-- [Resumo de testes](../validation/req264/tests-summary.json). Revisão final sem finding crítico remanescente.
+- Navegador em `https://meusite.local/`, 1280 e 390 px: [20/20 verificações](../../../validation/req264/browser-results.json), logo carregado, sem overflow/erro JS, login e Dashboard respondendo. [Desktop](../../../validation/req264/homepage-1280.png), [mobile](../../../validation/req264/homepage-390.png), [roteiro](../../../validation/req264/req264-browser.cjs).
+- [Resumo de testes](../../../validation/req264/tests-summary.json). Revisão final sem finding crítico remanescente.
 
 ## Limites e governança
 
