@@ -465,14 +465,17 @@
     // inert. The shade leaves a hole over the iframe, which is darkened by the dialog's own backdrop.
     // REQ-361 (BL-089): the shade fades in and out with the iframe's (`dur` of the message, same curve as
     // controles.css), so the two shades never differ at the edge of the iframe; instant under reduced
-    // motion and for messages without `dur`. The hole is rounded outwards to device pixels (no antialiased
-    // line where both shades would overlap) and follows the iframe's size (ResizeObserver).
+    // motion and for messages without `dur`. The hole snaps INWARDS to whole device pixels and follows the
+    // iframe's size (ResizeObserver). Measured in Chromium (Lab, BATCH-371): an exact fractional edge is
+    // antialiased (.62 luminance) and an edge rounded outwards leaves a light 1-device-pixel gap at DPR 1.1
+    // (.85 vs ~.46 expected); inwards, the shade covers at most 1 device pixel of the iframe (.40, almost
+    // invisible) and DPR 1, 1.25, 1.5 and 1.75 show no artifact. Edges already on the grid stay put.
     var shade = null;
     var leavingShade = null;
     var panelBackdrop = null;
     var active;
     var shadeEase = 'var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))';
-    /** A CSS pixel edge moved to the device pixel grid, outwards (`up` for right/bottom). */
+    /** A CSS pixel edge moved to the device pixel grid, into the iframe (`up` for left/top, down for right/bottom). */
     function devicePx(v, up) {
         var d = window.devicePixelRatio > 0 ? window.devicePixelRatio : 1;
         var snapped = (up ? Math.ceil(v * d - 0.01) : Math.floor(v * d + 0.01)) / d;
@@ -483,10 +486,10 @@
         var r = panel.getBoundingClientRect();
         var w = window.innerWidth;
         var h = window.innerHeight;
-        var left = devicePx(r.left, false);
-        var top = devicePx(r.top, false);
-        var right = devicePx(r.right, true);
-        var bottom = devicePx(r.bottom, true);
+        var left = devicePx(r.left, true);
+        var top = devicePx(r.top, true);
+        var right = devicePx(r.right, false);
+        var bottom = devicePx(r.bottom, false);
         var p = function (x, y) { return x + 'px ' + y + 'px'; };
         return 'polygon(evenodd, ' + [p(0, 0), p(w, 0), p(w, h), p(0, h), p(0, 0),
             p(left, top), p(left, bottom), p(right, bottom), p(right, top), p(left, top)].join(', ') + ')';

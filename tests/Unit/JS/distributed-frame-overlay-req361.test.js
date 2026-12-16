@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
  * - Iframe: um detector só (`dialog:modal`, `.c2fc-overlay` visível e fora da saída, `[data-c2f-modal]` sem `.hidden`)
  *   e mensagem `{active, color, phase, dur}`: a saída sai já no início da animação de saída, com a duração dela.
  * - Pai: a sombra acompanha o ritmo (transition de opacity, remoção depois do fade), instantânea sob reduced motion
- *   e para mensagens sem `dur`; furo arredondado para fora em pixel de dispositivo e ResizeObserver no painel.
+ *   e para mensagens sem `dur`; furo arredondado para dentro do iframe em pixel de dispositivo e ResizeObserver no painel.
  * - A3: no bloco reduced motion do controles.css, nenhum estado de diálogo com escala.
  * - M5: seletor fecha na hora (estado, foco), o nó sai depois da transição e nunca fica resíduo.
  * happy-dom não carrega o CSS nem implementa `:modal`: getComputedStyle, matchMedia e `:modal` são dublês.
@@ -264,23 +264,44 @@ describe('pai: sombra no mesmo ritmo e furo sem sobreposição', () => {
     }
   });
 
-  it('furo arredondado para fora no pixel de dispositivo (1,25×) e recalculado quando o painel muda de tamanho', () => {
+  it('furo arredondado para DENTRO no pixel de dispositivo (1,25×) e recalculado quando o painel muda de tamanho', () => {
     const { notify, shades, observers, panel, resize } = shellPage({ dpr: 1.25, rect: { left: 256.3, top: 64.1, right: 1199.7, bottom: 799.9 } });
     notify({ type: 'c2f:distributed:backdrop', active: true });
     const clip = shades()[0].style.clipPath;
-    // 256.3 × 1.25 = 320.375 → 320 → 256; 64.1 → 80.125 → 80 → 64; 1199.7 → 1499.625 → 1500 → 1200; 799.9 → 999.875 → 1000 → 800.
-    expect(clip).toContain('256px 64px, 256px 800px, 1200px 800px, 1200px 64px, 256px 64px');
+    // Esquerda/topo para cima, direita/base para baixo: 256.3 × 1.25 = 320.375 → 321 → 256.8; 64.1 → 80.125 → 81 → 64.8;
+    // 1199.7 → 1499.625 → 1499 → 1199.2; 799.9 → 999.875 → 999 → 799.2.
+    expect(clip).toContain('256.8px 64.8px, 256.8px 799.2px, 1199.2px 799.2px, 1199.2px 64.8px, 256.8px 64.8px');
     expect(observers).toHaveLength(1);
     expect(observers[0].targets).toContain(panel);
     resize({ left: 80.4, top: 64, right: 1200, bottom: 800 });
     observers[0].cb([]);
-    // 80.4 × 1.25 = 100.5 → 100 → 80.
-    expect(shades()[0].style.clipPath).toContain('80px 64px, 80px 800px');
+    // 80.4 × 1.25 = 100.5 → 101 → 80.8; 64 × 1.25 = 80 (já na grade) fica.
+    expect(shades()[0].style.clipPath).toContain('80.8px 64px, 80.8px 800px');
     notify({ type: 'c2f:distributed:backdrop', active: false });
     expect(observers[0].targets).toEqual([]);
   });
 
-  it('em 1× valores inteiros ficam intactos (sem crescer 1 px por erro de ponto flutuante)', () => {
+  it('DPR 1,1 (zoom 110%, medido no Lab): topo e esquerda entram no iframe, sem fresta clara', () => {
+    const { notify, shades } = shellPage({ dpr: 1.1 });
+    notify({ type: 'c2f:distributed:backdrop', active: true });
+    // 64 × 1.1 = 70.4 → 71 → 64.545 (a sombra cobre 0,6 px de dispositivo do iframe, nunca deixa fresta);
+    // 256 × 1.1 = 281.6 → 282 → 256.364; 1200 × 1.1 = 1320 e 800 × 1.1 = 880 já na grade.
+    expect(shades()[0].style.clipPath).toContain('256.364px 64.545px, 256.364px 800px, 1200px 800px, 1200px 64.545px, 256.364px 64.545px');
+  });
+
+  it.each([1, 1.25, 1.5, 1.75])('furo nunca sai do iframe e fica a menos de 1 px de dispositivo da borda (DPR %s)', (dpr) => {
+    const rect = { left: 256.3, top: 64.45, right: 1199.6, bottom: 799.7 };
+    const { notify, shades } = shellPage({ dpr, rect });
+    notify({ type: 'c2f:distributed:backdrop', active: true });
+    const nums = shades()[0].style.clipPath.match(/-?[\d.]+px/g).map(parseFloat).slice(10);
+    const [left, top, , bottom, right] = [nums[0], nums[1], nums[2], nums[3], nums[4]];
+    for (const [v, edge, inside] of [[left, rect.left, 1], [top, rect.top, 1], [right, rect.right, -1], [bottom, rect.bottom, -1]]) {
+      expect((v - edge) * inside).toBeGreaterThanOrEqual(-0.001);
+      expect(Math.abs(v - edge) * dpr).toBeLessThan(1);
+    }
+  });
+
+  it('em 1× valores inteiros ficam intactos (sem encolher 1 px por erro de ponto flutuante)', () => {
     const { notify, shades } = shellPage();
     notify({ type: 'c2f:distributed:backdrop', active: true });
     expect(shades()[0].style.clipPath).toContain('256px 64px, 256px 800px, 1200px 800px, 1200px 64px, 256px 64px');
