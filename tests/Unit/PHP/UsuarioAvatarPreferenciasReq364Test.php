@@ -72,6 +72,35 @@ final class UsuarioAvatarPreferenciasReq364Test extends TestCase
         self::assertSame('nenhum', $emailInvalido['origem']);
     }
 
+    public function testGestorUsuarioAvatarUsaBaseAbsolutaSemIdioma(): void
+    {
+        global $_GESTOR;
+        $salvo = [];
+        foreach (['url-full', 'url-full-http-sem-lang', 'url-raiz-sem-lang', 'url-raiz', 'contents-path'] as $k) {
+            $salvo[$k] = array_key_exists($k, $_GESTOR) ? [$_GESTOR[$k]] : null;
+        }
+        try {
+            $_GESTOR['contents-path'] = $this->dir;
+            $_GESTOR['url-full'] = '//h/en/';
+            $_GESTOR['url-full-http-sem-lang'] = 'https://h/';
+            $usuario = ['id_usuarios' => 9, 'avatar' => 'files/fotos/eu.png', 'email' => ''];
+            $_GESTOR['usuario-preferencias-cache'][9] = [];
+            self::assertSame('https://h/files/fotos/eu.png', gestor_usuario_avatar($usuario)['url']);
+
+            // Fallbacks: url-raiz-sem-lang, depois url-raiz.
+            unset($_GESTOR['url-full-http-sem-lang']);
+            $_GESTOR['url-raiz-sem-lang'] = '/raiz/';
+            self::assertSame('/raiz/files/fotos/eu.png', gestor_usuario_avatar($usuario)['url']);
+            unset($_GESTOR['url-raiz-sem-lang']);
+            $_GESTOR['url-raiz'] = '/r2/';
+            self::assertSame('/r2/files/fotos/eu.png', gestor_usuario_avatar($usuario)['url']);
+        } finally {
+            foreach ($salvo as $k => $v) {
+                if ($v === null) { unset($_GESTOR[$k]); } else { $_GESTOR[$k] = $v[0]; }
+            }
+        }
+    }
+
     public function testUrlDoArquivoCodificaSegmentos(): void
     {
         $r = gestor_usuario_avatar_resolver(['avatar' => 'files/minha foto (1).jpg'], false, '/', null);

@@ -206,7 +206,8 @@ if(!function_exists('gestor_usuario_avatar_resolver')){
 	 *
 	 * @param array       $usuario      Precisa de `avatar` e/ou `email`.
 	 * @param bool        $usarGravatar Preferência `avatar_usar_gravatar` do dono do avatar.
-	 * @param string      $urlBase      URL base dos conteúdos (`$_GESTOR['url-full']`).
+	 * @param string      $urlBase      URL base absoluta e sem idioma dos conteúdos
+	 *                                  (`$_GESTOR['url-full-http-sem-lang']`; `url-full` não serve: sem protocolo e com `en/`).
 	 * @param string|null $contentsPath Raiz física de conteúdos para conferir que o arquivo existe.
 	 */
 	function gestor_usuario_avatar_resolver(array $usuario, $usarGravatar, $urlBase, $contentsPath = null){
@@ -241,7 +242,7 @@ if(!function_exists('gestor_usuario_avatar')){
 		return gestor_usuario_avatar_resolver(
 			$usuario,
 			$usarGravatar,
-			(string)($_GESTOR['url-full'] ?? ($_GESTOR['url-raiz'] ?? '/')),
+			(string)($_GESTOR['url-full-http-sem-lang'] ?? ($_GESTOR['url-raiz-sem-lang'] ?? ($_GESTOR['url-raiz'] ?? '/'))),
 			$_GESTOR['contents-path'] ?? null
 		);
 	}
