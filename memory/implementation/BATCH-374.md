@@ -46,3 +46,17 @@ autonomy: "autonomo_monitorado"
 1. Homologação visual humana.
 2. Nota LGPD (achado #10): com Gravatar ligado por padrão, o hash SHA-256 do e-mail vai ao Gravatar em cada página para quem não tem foto; o `d=404` gera "Failed to load resource 404" no console (sem imagem quebrada). Decisão do humano se o padrão deve continuar `'1'`.
 3. Menores para acabamento: nomes curtos 8.3 do Windows (`AVATAR~1/…`) escapam da recusa de `avatares/` nos Labs Windows (produção é Linux; correção por `realpath`); prévia do avatar depende do `admin-topbar.js` em layouts de cliente (#8).
+
+## Adendo — correção pós-validação do Site (2026-12-16)
+
+- **Achado** (Chromium da REQ-263 do `conn2flow-site`, CA-2): `gestor_usuario_avatar()` montava a URL do arquivo sobre
+  `$_GESTOR['url-full']`, que não tem protocolo (`//host/`) e, nas rotas com idioma, termina em `en/`. A foto saía como
+  `//host/en/<arquivo>` e o widget `logins` do Site a recusava.
+- **Correção** `532bf207`: base `url-full-http-sem-lang` (fallback `url-raiz-sem-lang` > `url-raiz` > `/`); todos os
+  consumidores (topbar, Editbar, dashboard, perfil) herdam. Teste `testGestorUsuarioAvatarUsaBaseAbsolutaSemIdioma`.
+  Allowlist renovada.
+- **Validação**: PHPUnit LF de referência no `ssh lab` **2897/0** (8 pulados); `manager:update-all` nos 2 Labs (exit 0,
+  `css:rebuild`); Chromium: src `https://conn2flow.local/<arquivo>` sem `en/`, carregado, em `/`, `/en/`, `/dashboard/`,
+  `/en/dashboard/` e `/en/perfil-usuario/` (1280 e 390).
+- **Observação fora do escopo**: em `/es/logins/editar/` o jQuery sai de `/es/vendor/jquery/…` e `dist/interface/ia.js`
+  lança `TypeError` (`refresh`/`on`); pt-br/en sem erro. Candidato a item próprio.
