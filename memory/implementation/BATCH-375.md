@@ -1,7 +1,7 @@
 ---
 id: "BATCH-375"
 req: "REQ-365"
-status: "implemented-pending-homologation"
+status: "homologated"
 date: "2026-12-16"
 branch: "feat/req-365-ui3-tooltips-busca-svg-e-modal-editbar"
 commit: "8479faa1"

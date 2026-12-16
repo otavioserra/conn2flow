@@ -1,0 +1,126 @@
+{
+ "rotulo": "view",
+ "url": "https://distribuido-conn2flow.local/subscriptions/view/?id=SUB-TQ5BZL-EE5AC",
+ "resultados": [
+  {
+   "rodada": "cold",
+   "paiLoad": 1600,
+   "iframeLoad": 1602,
+   "navPai": {
+    "ttfb": 65,
+    "dcl": 178,
+    "load": 1596
+   },
+   "navIframe": {
+    "ttfb": 1275,
+    "dcl": 1479,
+    "load": 1483,
+    "recursos": 30
+   },
+   "totalReqs": 48,
+   "docs": [
+    "64ms ttfb / fim 80ms  https://distribuido-conn2flow.local/subscriptions/view/?id=SUB-TQ5BZL-EE5AC",
+    "53ms ttfb / fim 175ms  https://distribuido-conn2flow.local/_distributed/frame/subscriptions/view/?id=SUB-TQ5BZL-EE5AC&",
+    "28ms ttfb / fim 200ms  https://conn2flow.local/_distributed/embed/?ticket=679c63635f79ec3cc47c137f2b8d0da9c24cf000235a",
+    "1190ms ttfb / fim 1412ms  https://conn2flow.local/_distributed/run/a8238ec5161d326e28740caeb2e73439e7a379773fd8958095bcd3"
+   ],
+   "xhr": [],
+   "maisLentos": [
+    "119ms script https://conn2flow.local/dist/global/distributed-frame.js?v=8162165ff3a1fead",
+    "102ms script https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/addon/fold/foldcode.js",
+    "102ms script https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/codemirror.min.js",
+    "97ms script https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.20/addon/display/autorefresh.js"
+   ]
+  },
+  {
+   "rodada": "warm1",
+   "paiLoad": 1408,
+   "iframeLoad": 1409,
+   "navPai": {
+    "ttfb": 48,
+    "dcl": 104,
+    "load": 1406
+   },
+   "navIframe": {
+    "ttfb": 1262,
+    "dcl": 1336,
+    "load": 1340,
+    "recursos": 30
+   },
+   "totalReqs": 48,
+   "docs": [
+    "47ms ttfb / fim 75ms  https://distribuido-conn2flow.local/subscriptions/view/?id=SUB-TQ5BZL-EE5AC",
+    "59ms ttfb / fim 129ms  https://distribuido-conn2flow.local/_distributed/frame/subscriptions/view/?id=SUB-TQ5BZL-EE5AC&",
+    "17ms ttfb / fim 147ms  https://conn2flow.local/_distributed/embed/?ticket=a5c966a6e8d57b9752d008a6565f6329cdbbcdc340a7",
+    "1183ms ttfb / fim 1357ms  https://conn2flow.local/_distributed/run/314147fc413c985f1eabc754e69167380e22259c25386eae6030ce"
+   ],
+   "xhr": [],
+   "maisLentos": [
+    "7ms script https://conn2flow.local/_distributed/run/314147fc413c985f1eabc754e69167380e22259c25386eae6",
+    "7ms stylesheet https://conn2flow.local/_distributed/run/314147fc413c985f1eabc754e69167380e22259c25386eae6",
+    "7ms script https://conn2flow.local/_distributed/run/314147fc413c985f1eabc754e69167380e22259c25386eae6",
+    "6ms script https://conn2flow.local/_distributed/run/314147fc413c985f1eabc754e69167380e22259c25386eae6"
+   ]
+  },
+  {
+   "rodada": "warm2",
+   "paiLoad": 1396,
+   "iframeLoad": 1397,
+   "navPai": {
+    "ttfb": 49,
+    "dcl": 92,
+    "load": 1395
+   },
+   "navIframe": {
+    "ttfb": 1262,
+    "dcl": 1327,
+    "load": 1331,
+    "recursos": 30
+   },
+   "totalReqs": 48,
+   "docs": [
+    "48ms ttfb / fim 67ms  https://distribuido-conn2flow.local/subscriptions/view/?id=SUB-TQ5BZL-EE5AC",
+    "59ms ttfb / fim 126ms  https://distribuido-conn2flow.local/_distributed/frame/subscriptions/view/?id=SUB-TQ5BZL-EE5AC&",
+    "18ms ttfb / fim 145ms  https://conn2flow.local/_distributed/embed/?ticket=04967fe588f9c4c8699fcabde16d3d1f76ae395caa00",
+    "1182ms ttfb / fim 1351ms  https://conn2flow.local/_distributed/run/cc31ab097f97bff9a0f10fbc6f91f6a6586594646a972f1d14d2fe"
+   ],
+   "xhr": [],
+   "maisLentos": [
+    "14ms script https://conn2flow.local/_distributed/run/cc31ab097f97bff9a0f10fbc6f91f6a6586594646a972f1d1",
+    "13ms script https://conn2flow.local/_distributed/run/cc31ab097f97bff9a0f10fbc6f91f6a6586594646a972f1d1",
+    "10ms script https://conn2flow.local/_distributed/run/cc31ab097f97bff9a0f10fbc6f91f6a6586594646a972f1d1",
+    "8ms stylesheet https://conn2flow.local/_distributed/run/cc31ab097f97bff9a0f10fbc6f91f6a6586594646a972f1d1"
+   ]
+  },
+  {
+   "rodada": "warm3",
+   "paiLoad": 1425,
+   "iframeLoad": 1425,
+   "navPai": {
+    "ttfb": 47,
+    "dcl": 90,
+    "load": 1423
+   },
+   "navIframe": {
+    "ttfb": 1291,
+    "dcl": 1357,
+    "load": 1360,
+    "recursos": 30
+   },
+   "totalReqs": 48,
+   "docs": [
+    "46ms ttfb / fim 64ms  https://distribuido-conn2flow.local/subscriptions/view/?id=SUB-TQ5BZL-EE5AC",
+    "60ms ttfb / fim 125ms  https://distribuido-conn2flow.local/_distributed/frame/subscriptions/view/?id=SUB-TQ5BZL-EE5AC&",
+    "18ms ttfb / fim 144ms  https://conn2flow.local/_distributed/embed/?ticket=7fed94ee4ee869f5816ef042d08399a1c0828e659517",
+    "1211ms ttfb / fim 1375ms  https://conn2flow.local/_distributed/run/ee437e6c3ecbc4003756049b0568bf86b5e3f4e7142b20b1e2b41c"
+   ],
+   "xhr": [],
+   "maisLentos": [
+    "13ms script https://conn2flow.local/_distributed/run/ee437e6c3ecbc4003756049b0568bf86b5e3f4e7142b20b1e",
+    "13ms script https://conn2flow.local/_distributed/run/ee437e6c3ecbc4003756049b0568bf86b5e3f4e7142b20b1e",
+    "9ms stylesheet https://conn2flow.local/_distributed/run/ee437e6c3ecbc4003756049b0568bf86b5e3f4e7142b20b1e",
+    "8ms script https://conn2flow.local/_distributed/run/ee437e6c3ecbc4003756049b0568bf86b5e3f4e7142b20b1e"
+   ]
+  }
+ ]
+}

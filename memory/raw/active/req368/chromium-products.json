@@ -1,0 +1,134 @@
+{
+ "rotulo": "products",
+ "url": "https://distribuido-conn2flow.local/products/",
+ "resultados": [
+  {
+   "rodada": "cold",
+   "paiLoad": 390,
+   "iframeLoad": 391,
+   "navPai": {
+    "ttfb": 59,
+    "dcl": 172,
+    "load": 387
+   },
+   "navIframe": {
+    "ttfb": 178,
+    "dcl": 265,
+    "load": 278,
+    "recursos": 17
+   },
+   "totalReqs": 36,
+   "docs": [
+    "58ms ttfb / fim 75ms  https://distribuido-conn2flow.local/products/",
+    "53ms ttfb / fim 170ms  https://distribuido-conn2flow.local/_distributed/frame/products/?_gestor_md=1",
+    "24ms ttfb / fim 191ms  https://conn2flow.local/_distributed/embed/?ticket=94fbec63e18d521db8966110bb56126f520a97b41d07",
+    "98ms ttfb / fim 320ms  https://conn2flow.local/_distributed/run/3db8168cf2848fa9e91a09b0cb5937e8ca75b173043be5c8bbf001"
+   ],
+   "xhr": [
+    "156ms fim 528ms https://conn2flow.local/_distributed/run/3db8168cf2848fa9e91a09b0cb5937e8ca75b173043be5c8bbf001"
+   ],
+   "maisLentos": [
+    "156ms fetch https://conn2flow.local/_distributed/run/3db8168cf2848fa9e91a09b0cb5937e8ca75b173043be5c8b",
+    "40ms script https://distribuido-conn2flow.local/dist/global/distributed-frame.js?v=8162165ff3a1fead",
+    "33ms script https://conn2flow.local/dist/global/distributed-frame.js?v=8162165ff3a1fead",
+    "24ms image https://distribuido-conn2flow.local/Criar-uma-imagem-de-fundo-para-encontros-virtuais.-No-"
+   ]
+  },
+  {
+   "rodada": "warm1",
+   "paiLoad": 303,
+   "iframeLoad": 304,
+   "navPai": {
+    "ttfb": 43,
+    "dcl": 101,
+    "load": 301
+   },
+   "navIframe": {
+    "ttfb": 178,
+    "dcl": 236,
+    "load": 238,
+    "recursos": 17
+   },
+   "totalReqs": 36,
+   "docs": [
+    "42ms ttfb / fim 65ms  https://distribuido-conn2flow.local/products/",
+    "60ms ttfb / fim 126ms  https://distribuido-conn2flow.local/_distributed/frame/products/?_gestor_md=1",
+    "18ms ttfb / fim 145ms  https://conn2flow.local/_distributed/embed/?ticket=6d8ed887b8bcefaf5e436d1f95028b3dc97aa6a8bcd0",
+    "98ms ttfb / fim 260ms  https://conn2flow.local/_distributed/run/704292dabe4e24effe23f8727b4847259027a312f1235d6a43cd0c"
+   ],
+   "xhr": [
+    "110ms fim 408ms https://conn2flow.local/_distributed/run/704292dabe4e24effe23f8727b4847259027a312f1235d6a43cd0c"
+   ],
+   "maisLentos": [
+    "110ms fetch https://conn2flow.local/_distributed/run/704292dabe4e24effe23f8727b4847259027a312f1235d6a4",
+    "13ms script https://conn2flow.local/_distributed/run/704292dabe4e24effe23f8727b4847259027a312f1235d6a4",
+    "12ms script https://conn2flow.local/_distributed/run/704292dabe4e24effe23f8727b4847259027a312f1235d6a4",
+    "10ms stylesheet https://conn2flow.local/_distributed/run/704292dabe4e24effe23f8727b4847259027a312f1235d6a4"
+   ]
+  },
+  {
+   "rodada": "warm2",
+   "paiLoad": 322,
+   "iframeLoad": 323,
+   "navPai": {
+    "ttfb": 47,
+    "dcl": 95,
+    "load": 321
+   },
+   "navIframe": {
+    "ttfb": 203,
+    "dcl": 255,
+    "load": 257,
+    "recursos": 17
+   },
+   "totalReqs": 36,
+   "docs": [
+    "47ms ttfb / fim 65ms  https://distribuido-conn2flow.local/products/",
+    "56ms ttfb / fim 122ms  https://distribuido-conn2flow.local/_distributed/frame/products/?_gestor_md=1",
+    "20ms ttfb / fim 143ms  https://conn2flow.local/_distributed/embed/?ticket=b4839a6d4b0410b41a9cdf0a8fcf9dc399321a233c94",
+    "124ms ttfb / fim 285ms  https://conn2flow.local/_distributed/run/af08d2f177338c17daf310d2dcbebd7d4b374b3a2e5520c2ad28bd"
+   ],
+   "xhr": [
+    "152ms fim 469ms https://conn2flow.local/_distributed/run/af08d2f177338c17daf310d2dcbebd7d4b374b3a2e5520c2ad28bd"
+   ],
+   "maisLentos": [
+    "152ms fetch https://conn2flow.local/_distributed/run/af08d2f177338c17daf310d2dcbebd7d4b374b3a2e5520c2a",
+    "11ms script https://conn2flow.local/_distributed/run/af08d2f177338c17daf310d2dcbebd7d4b374b3a2e5520c2a",
+    "11ms script https://conn2flow.local/_distributed/run/af08d2f177338c17daf310d2dcbebd7d4b374b3a2e5520c2a",
+    "8ms stylesheet https://conn2flow.local/_distributed/run/af08d2f177338c17daf310d2dcbebd7d4b374b3a2e5520c2a"
+   ]
+  },
+  {
+   "rodada": "warm3",
+   "paiLoad": 326,
+   "iframeLoad": 326,
+   "navPai": {
+    "ttfb": 46,
+    "dcl": 94,
+    "load": 324
+   },
+   "navIframe": {
+    "ttfb": 209,
+    "dcl": 257,
+    "load": 262,
+    "recursos": 17
+   },
+   "totalReqs": 36,
+   "docs": [
+    "46ms ttfb / fim 73ms  https://distribuido-conn2flow.local/products/",
+    "56ms ttfb / fim 122ms  https://distribuido-conn2flow.local/_distributed/frame/products/?_gestor_md=1",
+    "17ms ttfb / fim 140ms  https://conn2flow.local/_distributed/embed/?ticket=8e58013a871bcf84a25ba1f3c2c8f0194b63de9e3e9d",
+    "133ms ttfb / fim 291ms  https://conn2flow.local/_distributed/run/36603a09b0c67145e6a727a7c1a19039101651ad154e9b01fd2198"
+   ],
+   "xhr": [
+    "178ms fim 496ms https://conn2flow.local/_distributed/run/36603a09b0c67145e6a727a7c1a19039101651ad154e9b01fd2198"
+   ],
+   "maisLentos": [
+    "178ms fetch https://conn2flow.local/_distributed/run/36603a09b0c67145e6a727a7c1a19039101651ad154e9b01f",
+    "12ms script https://conn2flow.local/_distributed/run/36603a09b0c67145e6a727a7c1a19039101651ad154e9b01f",
+    "12ms script https://conn2flow.local/_distributed/run/36603a09b0c67145e6a727a7c1a19039101651ad154e9b01f",
+    "8ms stylesheet https://conn2flow.local/_distributed/run/36603a09b0c67145e6a727a7c1a19039101651ad154e9b01f"
+   ]
+  }
+ ]
+}

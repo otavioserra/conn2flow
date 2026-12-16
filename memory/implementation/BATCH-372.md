@@ -1,7 +1,7 @@
 ---
 id: "BATCH-372"
 req: "REQ-362"
-status: "implemented-pending-homologation"
+status: "homologated"
 date: "2026-12-16"
 branch: "feat/req-362-ui3-fechamento-distribuido-e-consolidacao"
 topology: "orquestrador-multi-subagente"

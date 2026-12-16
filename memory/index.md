@@ -22,6 +22,7 @@
 - [human-requests](<human-requests/index.md>)
 - [human-reviews](<human-reviews/index.md>)
 - [implementation](<implementation/index.md>)
+- [learnings](<learnings/index.md>)
 - [process](<process/index.md>)
 - [raw](<raw/index.md>)
 - [reports](<reports/index.md>)
@@ -29,57 +30,76 @@
 - [scripts](<scripts/index.md>)
 - [validation](<validation/index.md>)
 
-## Pastas TemÃ¡ticas (gerado por ai:archive-memory)
+## Catálogo de Pastas Temáticas / Thematic Folder Catalog
 
-<!-- BEGIN:THEMATIC-FOLDERS -->
-<!-- Gerado por `c2f ai:archive-memory` (REQ-341). Edite fora deste bloco; a finalidade vem do index.md/README.md de cada pasta. -->
-
-| Pasta | Finalidade | Ativos | Arquivados |
-| --- | --- | ---: | ---: |
-| [backlog/](backlog/) | Esta pasta guarda ideias de longo prazo, discussões e pesquisas que não estão autorizadas para implementação. | 66 | 10 |
-| [change-requests/](change-requests/) | Use este diretório para pedidos de mudança normativa antes de alterar sdd numerados. | 2 | 0 |
-| [completions/](completions/) | [descrever finalidade] | 0 | 0 |
-| [decisions/](decisions/) | [descrever finalidade] | 0 | 12 |
-| [handoffs/](handoffs/) | [descrever finalidade] | 3 | 0 |
-| [human-requests/](human-requests/) | This folder stores human-authored intake files for the SDD workflow. | 89 | 266 |
-| [human-reviews/](human-reviews/) | [descrever finalidade] | 3 | 0 |
-| [implementation/](implementation/) | [descrever finalidade] | 84 | 208 |
-| [learnings/](learnings/) | REQ-103 infrastructure provisioner. | 0 | 0 |
-| [process/](process/) | [descrever finalidade] | 2 | 0 |
-| [raw/](raw/) | [descrever finalidade] | 0 | 1 |
-| [raw/active/](raw/active/) | [descrever finalidade] | 0 | 0 |
-| [reports/](reports/) | Relatórios consolidados de sessão, escritos para leitura humana — tipicamente para a chefia ou para | 6 | 1 |
-| [reviews/](reviews/) | Use este diretório quando um round de review findings-first precisar virar artefato persistente. | 4 | 0 |
-| [scripts/](scripts/) | [descrever finalidade] | 0 | 0 |
-| [scripts/hooks/](scripts/hooks/) | [descrever finalidade] | 0 | 0 |
-| [validation/](validation/) | [descrever finalidade] | 2 | 8 |
-| [validation/assets/](validation/assets/) | [descrever finalidade] | 0 | 0 |
-| [validation/evidence-req236/](validation/evidence-req236/) | [descrever finalidade] | 0 | 0 |
-| [validation/evidence-req236-3d-catalog/](validation/evidence-req236-3d-catalog/) | [descrever finalidade] | 0 | 0 |
-| [validation/evidence-req237/](validation/evidence-req237/) | [descrever finalidade] | 0 | 0 |
-| [validation/evidence-req238/](validation/evidence-req238/) | [descrever finalidade] | 0 | 0 |
-| [validation/evidence-req239/](validation/evidence-req239/) | [descrever finalidade] | 0 | 0 |
-| [validation/evidence-req240/](validation/evidence-req240/) | [descrever finalidade] | 0 | 0 |
-| [validation/req-361/](validation/req-361/) | Scripts Playwright (headless) reexecutáveis da Onda 3. Eles leem os jars de sessão `cookies-local.txt` e `cookies-dist.txt` na mesma pasta,â€¦ | 0 | 0 |
-| [validation/req227-evidence/](validation/req227-evidence/) | [descrever finalidade] | 0 | 0 |
-| [validation/req228-evidence/](validation/req228-evidence/) | [descrever finalidade] | 0 | 0 |
-| [validation/req242/](validation/req242/) | [descrever finalidade] | 0 | 0 |
-| [validation/req243/](validation/req243/) | [descrever finalidade] | 0 | 0 |
-| [validation/req244/](validation/req244/) | [descrever finalidade] | 0 | 0 |
-| [validation/req245/](validation/req245/) | [descrever finalidade] | 0 | 0 |
-| [validation/req246/](validation/req246/) | [descrever finalidade] | 1 | 0 |
-| [validation/req247/](validation/req247/) | [descrever finalidade] | 0 | 0 |
-| [validation/req248/](validation/req248/) | [descrever finalidade] | 0 | 0 |
-| [validation/req249/](validation/req249/) | [descrever finalidade] | 0 | 0 |
-| [validation/req250/](validation/req250/) | [descrever finalidade] | 0 | 0 |
-| [validation/req251/](validation/req251/) | [descrever finalidade] | 0 | 0 |
-| [validation/req252/](validation/req252/) | [descrever finalidade] | 0 | 0 |
-| [validation/req253/](validation/req253/) | [descrever finalidade] | 0 | 0 |
-| [validation/req256/](validation/req256/) | Gera a miniatura de cada modelo do cadastro de modelos que ainda não tem: renderiza o modelo com dados de exemplo no quadro de prévia do edâ€¦ | 0 | 0 |
-| [validation/req258/](validation/req258/) | [descrever finalidade] | 0 | 0 |
-| [validation/req259/](validation/req259/) | [descrever finalidade] | 0 | 0 |
-| [validation/req260/](validation/req260/) | [descrever finalidade] | 0 | 0 |
-| [validation/req264/](validation/req264/) | [descrever finalidade] | 0 | 0 |
-| [validation/req265/](validation/req265/) | [descrever finalidade] | 0 | 0 |
-| [validation/req275/](validation/req275/) | [descrever finalidade] | 0 | 0 |
-<!-- END:THEMATIC-FOLDERS -->
+| Folder | Purpose |
+| --- | --- |
+| [backlog](<backlog/README.md>) | Backlog SDD — Incubadora de Ideias |
+| [change-requests](<change-requests/README.md>) | Change Requests |
+| [completions](<completions/index.md>) | Index — completions |
+| [decisions](<decisions/index.md>) | Index — decisions |
+| [handoffs](<handoffs/index.md>) | Index — handoffs |
+| [human-requests](<human-requests/README.md>) | Human Requests |
+| [human-reviews](<human-reviews/index.md>) | Index — human-reviews |
+| [implementation](<implementation/index.md>) | Index — implementation |
+| [learnings](<learnings/index.md>) | Verified repository learnings |
+| [process](<process/index.md>) | Index — process |
+| [raw](<raw/index.md>) | Index — raw |
+| [raw/active](<raw/active/index.md>) | Index — active |
+| [reports](<reports/README.md>) | Reports |
+| [reviews](<reviews/README.md>) | Reviews |
+| [scripts](<scripts/index.md>) | Index — scripts |
+| [scripts/hooks](<scripts/hooks/index.md>) | Index — hooks |
+| [validation](<validation/index.md>) | Index — validation |
+| [validation/assets](<validation/assets/index.md>) | Index — assets |
+| [validation/assets/req220](<validation/assets/req220/index.md>) | Index — req220 |
+| [validation/evidence-req236](<validation/evidence-req236/index.md>) | Index — evidence-req236 |
+| [validation/evidence-req236-3d-catalog](<validation/evidence-req236-3d-catalog/index.md>) | Index — evidence-req236-3d-catalog |
+| [validation/evidence-req237](<validation/evidence-req237/index.md>) | Index — evidence-req237 |
+| [validation/evidence-req238](<validation/evidence-req238/index.md>) | Index — evidence-req238 |
+| [validation/evidence-req239](<validation/evidence-req239/index.md>) | Index — evidence-req239 |
+| [validation/evidence-req240](<validation/evidence-req240/index.md>) | Index — evidence-req240 |
+| [validation/req-361](<validation/req-361/README.md>) | Validação Chromium — REQ-361 / BATCH-371 |
+| [validation/req227-evidence](<validation/req227-evidence/index.md>) | Index — req227-evidence |
+| [validation/req228-evidence](<validation/req228-evidence/index.md>) | Index — req228-evidence |
+| [validation/req242](<validation/req242/index.md>) | Index — req242 |
+| [validation/req242/evidencias](<validation/req242/evidencias/index.md>) | Index — evidencias |
+| [validation/req243](<validation/req243/index.md>) | Index — req243 |
+| [validation/req243/evidencias](<validation/req243/evidencias/index.md>) | Index — evidencias |
+| [validation/req244](<validation/req244/index.md>) | Index — req244 |
+| [validation/req244/evidencias](<validation/req244/evidencias/index.md>) | Index — evidencias |
+| [validation/req244/evidencias-config](<validation/req244/evidencias-config/index.md>) | Index — evidencias-config |
+| [validation/req244/evidencias-precedencia](<validation/req244/evidencias-precedencia/index.md>) | Index — evidencias-precedencia |
+| [validation/req245](<validation/req245/index.md>) | Index — req245 |
+| [validation/req245/evidencias](<validation/req245/evidencias/index.md>) | Index — evidencias |
+| [validation/req246](<validation/req246/index.md>) | Index — req246 |
+| [validation/req246/docs-browser](<validation/req246/docs-browser/index.md>) | Index — docs-browser |
+| [validation/req246/req243](<validation/req246/req243/index.md>) | Index — req243 |
+| [validation/req246/req245](<validation/req246/req245/index.md>) | Index — req245 |
+| [validation/req246/widget-precedencia](<validation/req246/widget-precedencia/index.md>) | Index — widget-precedencia |
+| [validation/req247](<validation/req247/index.md>) | Index — req247 |
+| [validation/req247/evidencias](<validation/req247/evidencias/index.md>) | Index — evidencias |
+| [validation/req248](<validation/req248/index.md>) | Index — req248 |
+| [validation/req248/evidencias](<validation/req248/evidencias/index.md>) | Index — evidencias |
+| [validation/req249](<validation/req249/index.md>) | Index — req249 |
+| [validation/req249/evidencias](<validation/req249/evidencias/index.md>) | Index — evidencias |
+| [validation/req250](<validation/req250/index.md>) | Index — req250 |
+| [validation/req250/evidencias](<validation/req250/evidencias/index.md>) | Index — evidencias |
+| [validation/req251](<validation/req251/index.md>) | Index — req251 |
+| [validation/req251/evidencias](<validation/req251/evidencias/index.md>) | Index — evidencias |
+| [validation/req252](<validation/req252/index.md>) | Index — req252 |
+| [validation/req252/evidencias](<validation/req252/evidencias/index.md>) | Index — evidencias |
+| [validation/req253](<validation/req253/index.md>) | Index — req253 |
+| [validation/req253/evidencias](<validation/req253/evidencias/index.md>) | Index — evidencias |
+| [validation/req256](<validation/req256/README.md>) | Miniaturas dos modelos (REQ-256) |
+| [validation/req256/evidencias](<validation/req256/evidencias/index.md>) | Index — evidencias |
+| [validation/req258](<validation/req258/index.md>) | Index — req258 |
+| [validation/req258/evidencias](<validation/req258/evidencias/index.md>) | Index — evidencias |
+| [validation/req259](<validation/req259/index.md>) | Index — req259 |
+| [validation/req260](<validation/req260/index.md>) | Index — req260 |
+| [validation/req260/evidencias](<validation/req260/evidencias/index.md>) | Index — evidencias |
+| [validation/req264](<validation/req264/index.md>) | Index — req264 |
+| [validation/req265](<validation/req265/index.md>) | Index — req265 |
+| [validation/req267-evidence/v30](<validation/req267-evidence/v30/index.md>) | Index — v30 |
+| [validation/req267-evidence/v31](<validation/req267-evidence/v31/index.md>) | Index — v31 |
+| [validation/req275](<validation/req275/index.md>) | Index — req275 |
