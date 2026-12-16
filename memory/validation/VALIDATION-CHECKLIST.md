@@ -1,5 +1,17 @@
 # Validation Checklist
 
+## BATCH-371 — REQ-361
+
+- [x] Overlay do Excluir no distribuído: sombra única, fade casado, sem faixa nem fresta (Chromium 1280/390 × normal/reduce, mais DPR 1,25 e 1,1).
+- [x] Deleção na tela de edição, Ctrl+K a partir do frame e picker sem nó residual (M5).
+- [x] Lousa: Transformer, 8 alças, rotação só em objeto livre, guias de 1 px, Alt, selo `tabular-nums`, Tab/setas/Esc, Ctrl+K, 0 long tasks; layout restaurado.
+- [x] Empty states com animação de traço no normal e estáticos sob reduce; Modelos 4:3 com CLS 0; prévia; A2 na 1ª troca.
+- [x] Vitest 1147/1147 (REQ) e 1165/1165 (integração); PHPUnit focado 72 OK; allowlist do Demo verde.
+- [x] Somente Labs locais (`manager:update-all` em `conn2flow-site-local` e `conn2flow-site-distribuido-lab`); sem push nem release.
+- [ ] Homologação humana e aceite do passo da seta em unidades da grade (I-3).
+
+[Relatório](../implementation/BATCH-371.md) · [Chromium](req-361/README.md)
+
 ## BATCH-359 — REQ-349
 
 - [x] Sequência na mesma página: 3 widgets, só a 1ª etapa visível, sem IDs duplicados, token único propagado, última etapa segue o redirect do formulário (Chromium 1280/390 no Lab).

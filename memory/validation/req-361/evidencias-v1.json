@@ -1,0 +1,5191 @@
+{
+ "1280-normal": {
+  "tag": "1280-normal",
+  "vp": {
+   "width": 1280,
+   "height": 800
+  },
+  "reduce": false,
+  "dpr": 1,
+  "status": 200,
+  "frameUrl": "https://conn2flow.local/_distributed/run/<hash>/products/?_gestor_md_app=distribuido-lab&_gestor_md_modulo=products",
+  "overflowListagem": {
+   "pai": 0,
+   "frame": 0
+  },
+  "iframeRect": {
+   "left": 260,
+   "top": 64,
+   "right": 1280,
+   "bottom": 800,
+   "width": 1020,
+   "height": 736,
+   "border": "0px/0px",
+   "dpr": 1
+  },
+  "dialogoTexto": null,
+  "cliques": [
+   "<button type=\"button\" class=\"c2fc-acao c2fc-cor-red\" data-tooltip=\"Clique para E",
+   "<button type=\"button\" class=\"c2fc-botao\" data-c2fc-cancelar=\"\">Cancelar</button>"
+  ],
+  "abrir": [
+   {
+    "ms": 0,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   },
+   {
+    "ms": 16,
+    "pai": {
+     "n": 1,
+     "op": 0,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 50,
+    "pai": {
+     "n": 1,
+     "op": 0.343511,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.597098,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 100,
+    "pai": {
+     "n": 1,
+     "op": 0.866943,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.926873,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 150,
+    "pai": {
+     "n": 1,
+     "op": 0.980935,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.991616,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 200,
+    "pai": {
+     "n": 1,
+     "op": 0.999182,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.999909,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 300,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 1,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   }
+  ],
+  "fechar": [
+   {
+    "ms": 0,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 1,
+     "saindo": false
+    }
+   },
+   {
+    "ms": 40,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "opacity 120ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.47656,
+     "saindo": true
+    }
+   },
+   {
+    "ms": 80,
+    "pai": {
+     "n": 1,
+     "op": 0.0732913,
+     "tr": "opacity 120ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.0242794,
+     "saindo": true
+    }
+   },
+   {
+    "ms": 120,
+    "pai": {
+     "n": 1,
+     "op": 0.00614918,
+     "tr": "opacity 120ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.000815726,
+     "saindo": true
+    }
+   },
+   {
+    "ms": 200,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   },
+   {
+    "ms": 300,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   },
+   {
+    "ms": 400,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   }
+  ],
+  "removidoEmMs": 162,
+  "sombraApareceEmMs": 14,
+  "sombraOpaca1EmMs": 163,
+  "overlayInternoOpaco1EmMs": 147,
+  "sincronia": {
+   "entradaPaiMenosFrameMs": 16,
+   "saidaPaiMenosFrameMs": 17,
+   "saidaFrameInicioMs": 28,
+   "saidaPaiInicioMs": 45,
+   "frameRemovidoMs": 146
+  },
+  "amostrasCruas": {
+   "abrir": [
+    [
+     -20,
+     0,
+     null
+    ],
+    [
+     5,
+     0,
+     null
+    ],
+    [
+     14,
+     1,
+     0
+    ],
+    [
+     31,
+     1,
+     0
+    ],
+    [
+     47,
+     1,
+     0.344
+    ],
+    [
+     63,
+     1,
+     0.597
+    ],
+    [
+     80,
+     1,
+     0.765
+    ],
+    [
+     97,
+     1,
+     0.867
+    ],
+    [
+     113,
+     1,
+     0.927
+    ],
+    [
+     130,
+     1,
+     0.961
+    ],
+    [
+     147,
+     1,
+     0.981
+    ],
+    [
+     163,
+     1,
+     0.992
+    ],
+    [
+     180,
+     1,
+     0.997
+    ],
+    [
+     197,
+     1,
+     0.999
+    ],
+    [
+     214,
+     1,
+     1
+    ],
+    [
+     230,
+     1,
+     1
+    ],
+    [
+     246,
+     1,
+     1
+    ]
+   ],
+   "abrirFrame": [
+    [
+     5,
+     1,
+     0
+    ],
+    [
+     14,
+     1,
+     0
+    ],
+    [
+     31,
+     1,
+     0.343
+    ],
+    [
+     47,
+     1,
+     0.597
+    ],
+    [
+     63,
+     1,
+     0.765
+    ],
+    [
+     80,
+     1,
+     0.867
+    ],
+    [
+     97,
+     1,
+     0.927
+    ],
+    [
+     114,
+     1,
+     0.961
+    ],
+    [
+     130,
+     1,
+     0.981
+    ],
+    [
+     147,
+     1,
+     0.992
+    ],
+    [
+     163,
+     1,
+     0.997
+    ],
+    [
+     180,
+     1,
+     0.999
+    ],
+    [
+     197,
+     1,
+     1
+    ],
+    [
+     214,
+     1,
+     1
+    ],
+    [
+     230,
+     1,
+     1
+    ],
+    [
+     246,
+     1,
+     1
+    ]
+   ],
+   "fechar": [
+    [
+     -5,
+     1,
+     1
+    ],
+    [
+     11,
+     1,
+     1
+    ],
+    [
+     28,
+     1,
+     1
+    ],
+    [
+     45,
+     1,
+     0.476
+    ],
+    [
+     62,
+     1,
+     0.196
+    ],
+    [
+     78,
+     1,
+     0.073
+    ],
+    [
+     95,
+     1,
+     0.024
+    ],
+    [
+     112,
+     1,
+     0.006
+    ],
+    [
+     128,
+     1,
+     0.001
+    ],
+    [
+     146,
+     1,
+     0
+    ],
+    [
+     162,
+     0,
+     null
+    ],
+    [
+     178,
+     0,
+     null
+    ],
+    [
+     195,
+     0,
+     null
+    ],
+    [
+     212,
+     0,
+     null
+    ],
+    [
+     229,
+     0,
+     null
+    ],
+    [
+     244,
+     0,
+     null
+    ]
+   ],
+   "fecharFrame": [
+    [
+     -5,
+     1,
+     1
+    ],
+    [
+     11,
+     1,
+     1
+    ],
+    [
+     28,
+     1,
+     0.477
+    ],
+    [
+     45,
+     1,
+     0.195
+    ],
+    [
+     62,
+     1,
+     0.073
+    ],
+    [
+     78,
+     1,
+     0.024
+    ],
+    [
+     95,
+     1,
+     0.006
+    ],
+    [
+     112,
+     1,
+     0.001
+    ],
+    [
+     128,
+     1,
+     0
+    ],
+    [
+     146,
+     0,
+     null
+    ],
+    [
+     162,
+     0,
+     null
+    ],
+    [
+     178,
+     0,
+     null
+    ],
+    [
+     195,
+     0,
+     null
+    ],
+    [
+     212,
+     0,
+     null
+    ],
+    [
+     229,
+     0,
+     null
+    ],
+    [
+     244,
+     0,
+     null
+    ]
+   ]
+  },
+  "maxSombrasSimultaneas": 1,
+  "mensagens": [
+   {
+    "ms": 13,
+    "type": "c2f:distributed:pointerdown"
+   },
+   {
+    "ms": 14,
+    "type": "c2f:distributed:backdrop",
+    "active": true,
+    "phase": "enter",
+    "dur": 200,
+    "color": "rgba(15, 23, 42, 0.6)"
+   },
+   {
+    "ms": 550,
+    "type": "c2f:distributed:pointerdown"
+   },
+   {
+    "ms": 550,
+    "type": "c2f:distributed:backdrop",
+    "active": false,
+    "phase": "exit",
+    "dur": 120
+   }
+  ],
+  "contorno": {
+   "furo": {
+    "l": 260,
+    "t": 64,
+    "b": 800,
+    "r": 1280
+   },
+   "iframe": {
+    "left": 260,
+    "top": 64,
+    "right": 1280,
+    "bottom": 800,
+    "width": 1020,
+    "height": 736
+   },
+   "folgaCssPx": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "folgaDevPx": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "furoEmPixelInteiroDev": true
+  },
+  "luminancia": {
+   "topbar-pai": {
+    "base": 255,
+    "open": 115.7,
+    "ratio": 0.454
+   },
+   "iframe-interior": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "iframe-interior2": {
+    "base": 241.4,
+    "open": 110.4,
+    "ratio": 0.457
+   },
+   "top-4": {
+    "base": 255,
+    "open": 115.7,
+    "ratio": 0.454
+   },
+   "top-3": {
+    "base": 255,
+    "open": 115.7,
+    "ratio": 0.454
+   },
+   "top-2": {
+    "base": 255,
+    "open": 115.7,
+    "ratio": 0.454
+   },
+   "top-1": {
+    "base": 231.3,
+    "open": 106.3,
+    "ratio": 0.46
+   },
+   "top+0": {
+    "base": 221.7,
+    "open": 100.6,
+    "ratio": 0.454
+   },
+   "top+1": {
+    "base": 235.4,
+    "open": 107.4,
+    "ratio": 0.456
+   },
+   "top+2": {
+    "base": 240.4,
+    "open": 109.5,
+    "ratio": 0.455
+   },
+   "top+3": {
+    "base": 243.4,
+    "open": 110.5,
+    "ratio": 0.454
+   },
+   "top+4": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "left-4": {
+    "base": 22.7,
+    "open": 22.7,
+    "ratio": 1
+   },
+   "left-3": {
+    "base": 22.7,
+    "open": 22.7,
+    "ratio": 1
+   },
+   "left-2": {
+    "base": 22.7,
+    "open": 22.7,
+    "ratio": 1
+   },
+   "left-1": {
+    "base": 22.7,
+    "open": 22.7,
+    "ratio": 1
+   },
+   "left+0": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "left+1": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "left+2": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "left+3": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "left+4": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   }
+  },
+  "aposCancelarLista": {
+   "sombras": 0,
+   "modal": false
+  },
+  "paleta": {
+   "open": true,
+   "modal": true
+  },
+  "paletaFechada": {
+   "open": false,
+   "algumModal": false,
+   "sombras": 0
+  },
+  "editar": {
+   "urlPai": "/products/edit/?id=stripe-catalog-1",
+   "aberto": {
+    "pai": [
+     {
+      "op": "1",
+      "bg": "oklab(0.208 -0.00310889 -0.0418848 / 0.6)"
+     }
+    ],
+    "modalFrame": {
+     "visivel": true,
+     "bg": "oklab(0.208 -0.00310889 -0.0418848 / 0.6)"
+    }
+   },
+   "sombraAbertaMax": 1,
+   "opAberta": 1,
+   "removidoEmMs": 58,
+   "fechar": [
+    {
+     "ms": 40,
+     "n": 1,
+     "op": 1,
+     "tr": ""
+    },
+    {
+     "ms": 80,
+     "n": 0
+    },
+    {
+     "ms": 200,
+     "n": 0
+    },
+    {
+     "ms": 400,
+     "n": 0
+    }
+   ],
+   "mensagens": [
+    {
+     "ms": 49,
+     "active": true,
+     "phase": "enter",
+     "dur": 0,
+     "color": "oklab(0.208 -0.00310889 -0.0418848 / 0.6)"
+    },
+    {
+     "ms": 600,
+     "active": false,
+     "phase": "exit",
+     "dur": 0
+    }
+   ],
+   "modalFechado": true,
+   "final": {
+    "sombras": 0,
+    "modal": false
+   }
+  },
+  "navegacao": {
+   "sombrasMax": 0,
+   "loadingPaiMax": 0,
+   "loadingPaiMs": 0
+  },
+  "overflowEdicao": {
+   "pai": 0,
+   "frame": 0
+  },
+  "carregandoObservado": 0,
+  "picker": {
+   "abriu": true,
+   "aberto": {
+    "open": true,
+    "modal": true,
+    "titulo": "Selecione uma imagem abaixo...",
+    "sombras": 0,
+    "transicao": "opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1) allow-discrete, transform 0.28s linear(0 0%, 0.107 7.1%, 0.318 14.3%, 0.532 21.4%, 0.708 28.6%, 0.835 35.7%, 0.918 42.9%, 0.967 50%, 0.994 57.1%, 1.006 64.3"
+   },
+   "fechar": [
+    {
+     "ms": 16,
+     "pk": 1,
+     "pkop": 1,
+     "pkopen": true,
+     "modal": true,
+     "n": 0
+    },
+    {
+     "ms": 50,
+     "pk": 1,
+     "pkop": 1,
+     "pkopen": true,
+     "modal": true,
+     "n": 0
+    },
+    {
+     "ms": 100,
+     "pk": 1,
+     "pkop": 0.402001,
+     "pkopen": false,
+     "modal": false,
+     "n": 0
+    },
+    {
+     "ms": 150,
+     "pk": 1,
+     "pkop": 0.073474,
+     "pkopen": false,
+     "modal": false,
+     "n": 0
+    },
+    {
+     "ms": 200,
+     "pk": 1,
+     "pkop": 0.00839645,
+     "pkopen": false,
+     "modal": false,
+     "n": 0
+    },
+    {
+     "ms": 300,
+     "pk": 1,
+     "pkop": 0,
+     "pkopen": false,
+     "modal": false,
+     "n": 0
+    }
+   ],
+   "removidoEmMs": 349,
+   "saidaAnimada": true,
+   "final": {
+    "pickers": 0,
+    "foco": "iframe-central",
+    "modal": false,
+    "sombras": 0
+   }
+  },
+  "console": []
+ },
+ "1280-reduce": {
+  "tag": "1280-reduce",
+  "vp": {
+   "width": 1280,
+   "height": 800
+  },
+  "reduce": true,
+  "dpr": 1,
+  "status": 200,
+  "frameUrl": "https://conn2flow.local/_distributed/run/<hash>/products/?_gestor_md_app=distribuido-lab&_gestor_md_modulo=products",
+  "overflowListagem": {
+   "pai": 0,
+   "frame": 0
+  },
+  "iframeRect": {
+   "left": 260,
+   "top": 64,
+   "right": 1280,
+   "bottom": 800,
+   "width": 1020,
+   "height": 736,
+   "border": "0px/0px",
+   "dpr": 1
+  },
+  "dialogoTexto": null,
+  "cliques": [
+   "<button type=\"button\" class=\"c2fc-acao c2fc-cor-red\" data-tooltip=\"Clique para E",
+   "<button type=\"button\" class=\"c2fc-botao\" data-c2fc-cancelar=\"\">Cancelar</button>"
+  ],
+  "abrir": [
+   {
+    "ms": 0,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   },
+   {
+    "ms": 16,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 50,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 1,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 100,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 1,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 150,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 1,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 200,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 1,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 300,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 1,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   }
+  ],
+  "fechar": [
+   {
+    "ms": 0,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 1,
+     "saindo": false
+    }
+   },
+   {
+    "ms": 40,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   },
+   {
+    "ms": 80,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   },
+   {
+    "ms": 120,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   },
+   {
+    "ms": 200,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   },
+   {
+    "ms": 300,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   },
+   {
+    "ms": 400,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   }
+  ],
+  "removidoEmMs": 27,
+  "sombraApareceEmMs": 14,
+  "sombraOpaca1EmMs": 14,
+  "overlayInternoOpaco1EmMs": 32,
+  "sincronia": {
+   "entradaPaiMenosFrameMs": -17,
+   "saidaPaiMenosFrameMs": 16,
+   "saidaFrameInicioMs": 10,
+   "saidaPaiInicioMs": 27,
+   "frameRemovidoMs": 10
+  },
+  "amostrasCruas": {
+   "abrir": [
+    [
+     -19,
+     0,
+     null
+    ],
+    [
+     5,
+     0,
+     null
+    ],
+    [
+     14,
+     1,
+     1
+    ],
+    [
+     31,
+     1,
+     1
+    ],
+    [
+     47,
+     1,
+     1
+    ],
+    [
+     65,
+     1,
+     1
+    ],
+    [
+     80,
+     1,
+     1
+    ],
+    [
+     98,
+     1,
+     1
+    ],
+    [
+     114,
+     1,
+     1
+    ],
+    [
+     130,
+     1,
+     1
+    ],
+    [
+     147,
+     1,
+     1
+    ],
+    [
+     163,
+     1,
+     1
+    ],
+    [
+     181,
+     1,
+     1
+    ],
+    [
+     197,
+     1,
+     1
+    ],
+    [
+     213,
+     1,
+     1
+    ],
+    [
+     230,
+     1,
+     1
+    ],
+    [
+     248,
+     1,
+     1
+    ]
+   ],
+   "abrirFrame": [
+    [
+     -19,
+     0,
+     null
+    ],
+    [
+     5,
+     1,
+     0
+    ],
+    [
+     15,
+     1,
+     0
+    ],
+    [
+     32,
+     1,
+     1
+    ],
+    [
+     48,
+     1,
+     1
+    ],
+    [
+     65,
+     1,
+     1
+    ],
+    [
+     81,
+     1,
+     1
+    ],
+    [
+     99,
+     1,
+     1
+    ],
+    [
+     114,
+     1,
+     1
+    ],
+    [
+     131,
+     1,
+     1
+    ],
+    [
+     148,
+     1,
+     1
+    ],
+    [
+     164,
+     1,
+     1
+    ],
+    [
+     182,
+     1,
+     1
+    ],
+    [
+     198,
+     1,
+     1
+    ],
+    [
+     214,
+     1,
+     1
+    ],
+    [
+     231,
+     1,
+     1
+    ],
+    [
+     249,
+     1,
+     1
+    ]
+   ],
+   "fechar": [
+    [
+     -6,
+     1,
+     1
+    ],
+    [
+     10,
+     1,
+     1
+    ],
+    [
+     27,
+     0,
+     null
+    ],
+    [
+     43,
+     0,
+     null
+    ],
+    [
+     60,
+     0,
+     null
+    ],
+    [
+     76,
+     0,
+     null
+    ],
+    [
+     93,
+     0,
+     null
+    ],
+    [
+     110,
+     0,
+     null
+    ],
+    [
+     127,
+     0,
+     null
+    ],
+    [
+     144,
+     0,
+     null
+    ],
+    [
+     160,
+     0,
+     null
+    ],
+    [
+     177,
+     0,
+     null
+    ],
+    [
+     193,
+     0,
+     null
+    ],
+    [
+     210,
+     0,
+     null
+    ],
+    [
+     227,
+     0,
+     null
+    ],
+    [
+     243,
+     0,
+     null
+    ],
+    [
+     259,
+     0,
+     null
+    ]
+   ],
+   "fecharFrame": [
+    [
+     -5,
+     1,
+     1
+    ],
+    [
+     10,
+     0,
+     null
+    ],
+    [
+     27,
+     0,
+     null
+    ],
+    [
+     43,
+     0,
+     null
+    ],
+    [
+     60,
+     0,
+     null
+    ],
+    [
+     76,
+     0,
+     null
+    ],
+    [
+     93,
+     0,
+     null
+    ],
+    [
+     111,
+     0,
+     null
+    ],
+    [
+     127,
+     0,
+     null
+    ],
+    [
+     144,
+     0,
+     null
+    ],
+    [
+     160,
+     0,
+     null
+    ],
+    [
+     177,
+     0,
+     null
+    ],
+    [
+     193,
+     0,
+     null
+    ],
+    [
+     210,
+     0,
+     null
+    ],
+    [
+     227,
+     0,
+     null
+    ],
+    [
+     243,
+     0,
+     null
+    ],
+    [
+     260,
+     0,
+     null
+    ]
+   ]
+  },
+  "maxSombrasSimultaneas": 1,
+  "mensagens": [
+   {
+    "ms": 13,
+    "type": "c2f:distributed:pointerdown"
+   },
+   {
+    "ms": 13,
+    "type": "c2f:distributed:backdrop",
+    "active": true,
+    "phase": "enter",
+    "dur": 0,
+    "color": "rgba(15, 23, 42, 0.6)"
+   },
+   {
+    "ms": 568,
+    "type": "c2f:distributed:pointerdown"
+   },
+   {
+    "ms": 568,
+    "type": "c2f:distributed:backdrop",
+    "active": false,
+    "phase": "exit",
+    "dur": 0
+   }
+  ],
+  "contorno": {
+   "furo": {
+    "l": 260,
+    "t": 64,
+    "b": 800,
+    "r": 1280
+   },
+   "iframe": {
+    "left": 260,
+    "top": 64,
+    "right": 1280,
+    "bottom": 800,
+    "width": 1020,
+    "height": 736
+   },
+   "folgaCssPx": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "folgaDevPx": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "furoEmPixelInteiroDev": true
+  },
+  "luminancia": {
+   "topbar-pai": {
+    "base": 255,
+    "open": 115.7,
+    "ratio": 0.454
+   },
+   "iframe-interior": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "iframe-interior2": {
+    "base": 241.4,
+    "open": 110.4,
+    "ratio": 0.457
+   },
+   "top-4": {
+    "base": 255,
+    "open": 115.7,
+    "ratio": 0.454
+   },
+   "top-3": {
+    "base": 255,
+    "open": 115.7,
+    "ratio": 0.454
+   },
+   "top-2": {
+    "base": 255,
+    "open": 115.7,
+    "ratio": 0.454
+   },
+   "top-1": {
+    "base": 231.3,
+    "open": 106.3,
+    "ratio": 0.46
+   },
+   "top+0": {
+    "base": 221.7,
+    "open": 100.6,
+    "ratio": 0.454
+   },
+   "top+1": {
+    "base": 235.4,
+    "open": 107.4,
+    "ratio": 0.456
+   },
+   "top+2": {
+    "base": 240.4,
+    "open": 109.5,
+    "ratio": 0.455
+   },
+   "top+3": {
+    "base": 243.4,
+    "open": 110.5,
+    "ratio": 0.454
+   },
+   "top+4": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "left-4": {
+    "base": 22.7,
+    "open": 22.7,
+    "ratio": 1
+   },
+   "left-3": {
+    "base": 22.7,
+    "open": 22.7,
+    "ratio": 1
+   },
+   "left-2": {
+    "base": 22.7,
+    "open": 22.7,
+    "ratio": 1
+   },
+   "left-1": {
+    "base": 22.7,
+    "open": 22.7,
+    "ratio": 1
+   },
+   "left+0": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "left+1": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "left+2": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "left+3": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "left+4": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   }
+  },
+  "aposCancelarLista": {
+   "sombras": 0,
+   "modal": false
+  },
+  "paleta": {
+   "open": true,
+   "modal": true
+  },
+  "paletaFechada": {
+   "open": false,
+   "algumModal": false,
+   "sombras": 0
+  },
+  "editar": {
+   "urlPai": "/products/edit/?id=stripe-catalog-1",
+   "aberto": {
+    "pai": [
+     {
+      "op": "1",
+      "bg": "oklab(0.208 -0.00310889 -0.0418848 / 0.6)"
+     }
+    ],
+    "modalFrame": {
+     "visivel": true,
+     "bg": "oklab(0.208 -0.00310889 -0.0418848 / 0.6)"
+    }
+   },
+   "sombraAbertaMax": 1,
+   "opAberta": 1,
+   "removidoEmMs": 59,
+   "fechar": [
+    {
+     "ms": 40,
+     "n": 1,
+     "op": 1,
+     "tr": ""
+    },
+    {
+     "ms": 80,
+     "n": 0
+    },
+    {
+     "ms": 200,
+     "n": 0
+    },
+    {
+     "ms": 400,
+     "n": 0
+    }
+   ],
+   "mensagens": [
+    {
+     "ms": 55,
+     "active": true,
+     "phase": "enter",
+     "dur": 0,
+     "color": "oklab(0.208 -0.00310889 -0.0418848 / 0.6)"
+    },
+    {
+     "ms": 605,
+     "active": false,
+     "phase": "exit",
+     "dur": 0
+    }
+   ],
+   "modalFechado": true,
+   "final": {
+    "sombras": 0,
+    "modal": false
+   }
+  },
+  "navegacao": {
+   "sombrasMax": 0,
+   "loadingPaiMax": 0,
+   "loadingPaiMs": 0
+  },
+  "overflowEdicao": {
+   "pai": 0,
+   "frame": 0
+  },
+  "carregandoObservado": 0,
+  "picker": {
+   "abriu": true,
+   "aberto": {
+    "open": true,
+    "modal": true,
+    "titulo": "Selecione uma imagem abaixo...",
+    "sombras": 0,
+    "transicao": "opacity 1e-05s cubic-bezier(0.22, 1, 0.36, 1) allow-discrete, transform 1e-05s linear(0 0%, 0.107 7.1%, 0.318 14.3%, 0.532 21.4%, 0.708 28.6%, 0.835 35.7%, 0.918 42.9%, 0.967 50%, 0.994 57.1%, 1.006 6"
+   },
+   "fechar": [
+    {
+     "ms": 16,
+     "pk": 1,
+     "pkop": 1,
+     "pkopen": true,
+     "modal": true,
+     "n": 0
+    },
+    {
+     "ms": 50,
+     "pk": 1,
+     "pkop": 1,
+     "pkopen": true,
+     "modal": true,
+     "n": 0
+    },
+    {
+     "ms": 100,
+     "pk": 0,
+     "modal": false,
+     "n": 0
+    },
+    {
+     "ms": 150,
+     "pk": 0,
+     "modal": false,
+     "n": 0
+    },
+    {
+     "ms": 200,
+     "pk": 0,
+     "modal": false,
+     "n": 0
+    },
+    {
+     "ms": 300,
+     "pk": 0,
+     "modal": false,
+     "n": 0
+    }
+   ],
+   "removidoEmMs": 56,
+   "saidaAnimada": false,
+   "final": {
+    "pickers": 0,
+    "foco": "iframe-central",
+    "modal": false,
+    "sombras": 0
+   }
+  },
+  "console": []
+ },
+ "390-normal": {
+  "tag": "390-normal",
+  "vp": {
+   "width": 390,
+   "height": 844
+  },
+  "reduce": false,
+  "dpr": 1,
+  "status": 200,
+  "frameUrl": "https://conn2flow.local/_distributed/run/<hash>/products/?_gestor_md_app=distribuido-lab&_gestor_md_modulo=products",
+  "overflowListagem": {
+   "pai": 0,
+   "frame": 0
+  },
+  "iframeRect": {
+   "left": 0,
+   "top": 64,
+   "right": 390,
+   "bottom": 844,
+   "width": 390,
+   "height": 780,
+   "border": "0px/0px",
+   "dpr": 1
+  },
+  "dialogoTexto": null,
+  "cliques": [
+   "<button type=\"button\" class=\"c2fc-acao c2fc-cor-red\" data-tooltip=\"Clique para E",
+   "<button type=\"button\" class=\"c2fc-botao\" data-c2fc-cancelar=\"\">Cancelar</button>"
+  ],
+  "abrir": [
+   {
+    "ms": 0,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   },
+   {
+    "ms": 16,
+    "pai": {
+     "n": 1,
+     "op": 0,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 390px 0px, 390px 844px, 0px 844px, 0px 0px, 0px 64px, 0px 844px, 390px 844px, 390px 64px, 0px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.343349,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 50,
+    "pai": {
+     "n": 1,
+     "op": 0.598286,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 390px 0px, 390px 844px, 0px 844px, 0px 0px, 0px 64px, 0px 844px, 390px 844px, 390px 64px, 0px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.764912,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 100,
+    "pai": {
+     "n": 1,
+     "op": 0.926588,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 390px 0px, 390px 844px, 0px 844px, 0px 0px, 0px 64px, 0px 844px, 390px 844px, 390px 64px, 0px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.961392,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 150,
+    "pai": {
+     "n": 1,
+     "op": 0.991569,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 390px 0px, 390px 844px, 0px 844px, 0px 0px, 0px 64px, 0px 844px, 390px 844px, 390px 64px, 0px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.996874,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 200,
+    "pai": {
+     "n": 1,
+     "op": 0.99991,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 390px 0px, 390px 844px, 0px 844px, 0px 0px, 0px 64px, 0px 844px, 390px 844px, 390px 64px, 0px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 1,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 300,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 390px 0px, 390px 844px, 0px 844px, 0px 0px, 0px 64px, 0px 844px, 390px 844px, 390px 64px, 0px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 1,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   }
+  ],
+  "fechar": [
+   {
+    "ms": 0,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 390px 0px, 390px 844px, 0px 844px, 0px 0px, 0px 64px, 0px 844px, 390px 844px, 390px 64px, 0px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 1,
+     "saindo": false
+    }
+   },
+   {
+    "ms": 40,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "opacity 120ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 390px 0px, 390px 844px, 0px 844px, 0px 0px, 0px 64px, 0px 844px, 390px 844px, 390px 64px, 0px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.476393,
+     "saindo": true
+    }
+   },
+   {
+    "ms": 80,
+    "pai": {
+     "n": 1,
+     "op": 0.0729352,
+     "tr": "opacity 120ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 390px 0px, 390px 844px, 0px 844px, 0px 0px, 0px 64px, 0px 844px, 390px 844px, 390px 64px, 0px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.0242672,
+     "saindo": true
+    }
+   },
+   {
+    "ms": 120,
+    "pai": {
+     "n": 1,
+     "op": 0.00622056,
+     "tr": "opacity 120ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 390px 0px, 390px 844px, 0px 844px, 0px 0px, 0px 64px, 0px 844px, 390px 844px, 390px 64px, 0px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.000814803,
+     "saindo": true
+    }
+   },
+   {
+    "ms": 200,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   },
+   {
+    "ms": 300,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   },
+   {
+    "ms": 400,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   }
+  ],
+  "removidoEmMs": 160,
+  "sombraApareceEmMs": 16,
+  "sombraOpaca1EmMs": 148,
+  "overlayInternoOpaco1EmMs": 133,
+  "sincronia": {
+   "entradaPaiMenosFrameMs": 17,
+   "saidaPaiMenosFrameMs": 17,
+   "saidaFrameInicioMs": 27,
+   "saidaPaiInicioMs": 44,
+   "frameRemovidoMs": 145
+  },
+  "amostrasCruas": {
+   "abrir": [
+    [
+     -19,
+     0,
+     null
+    ],
+    [
+     4,
+     0,
+     null
+    ],
+    [
+     16,
+     1,
+     0
+    ],
+    [
+     32,
+     1,
+     0.341
+    ],
+    [
+     48,
+     1,
+     0.598
+    ],
+    [
+     64,
+     1,
+     0.765
+    ],
+    [
+     82,
+     1,
+     0.866
+    ],
+    [
+     98,
+     1,
+     0.927
+    ],
+    [
+     115,
+     1,
+     0.961
+    ],
+    [
+     133,
+     1,
+     0.981
+    ],
+    [
+     148,
+     1,
+     0.992
+    ],
+    [
+     165,
+     1,
+     0.997
+    ],
+    [
+     182,
+     1,
+     0.999
+    ],
+    [
+     198,
+     1,
+     1
+    ],
+    [
+     216,
+     1,
+     1
+    ],
+    [
+     232,
+     1,
+     1
+    ],
+    [
+     248,
+     1,
+     1
+    ]
+   ],
+   "abrirFrame": [
+    [
+     -19,
+     0,
+     null
+    ],
+    [
+     5,
+     1,
+     0
+    ],
+    [
+     16,
+     1,
+     0.343
+    ],
+    [
+     33,
+     1,
+     0.597
+    ],
+    [
+     49,
+     1,
+     0.765
+    ],
+    [
+     65,
+     1,
+     0.867
+    ],
+    [
+     82,
+     1,
+     0.927
+    ],
+    [
+     99,
+     1,
+     0.961
+    ],
+    [
+     115,
+     1,
+     0.981
+    ],
+    [
+     133,
+     1,
+     0.992
+    ],
+    [
+     148,
+     1,
+     0.997
+    ],
+    [
+     165,
+     1,
+     0.999
+    ],
+    [
+     182,
+     1,
+     1
+    ],
+    [
+     199,
+     1,
+     1
+    ],
+    [
+     216,
+     1,
+     1
+    ],
+    [
+     232,
+     1,
+     1
+    ],
+    [
+     248,
+     1,
+     1
+    ]
+   ],
+   "fechar": [
+    [
+     -5,
+     1,
+     1
+    ],
+    [
+     11,
+     1,
+     1
+    ],
+    [
+     27,
+     1,
+     1
+    ],
+    [
+     44,
+     1,
+     0.479
+    ],
+    [
+     60,
+     1,
+     0.196
+    ],
+    [
+     78,
+     1,
+     0.073
+    ],
+    [
+     93,
+     1,
+     0.024
+    ],
+    [
+     110,
+     1,
+     0.006
+    ],
+    [
+     126,
+     1,
+     0.001
+    ],
+    [
+     145,
+     1,
+     0
+    ],
+    [
+     160,
+     0,
+     null
+    ],
+    [
+     178,
+     0,
+     null
+    ],
+    [
+     194,
+     0,
+     null
+    ],
+    [
+     210,
+     0,
+     null
+    ],
+    [
+     227,
+     0,
+     null
+    ],
+    [
+     244,
+     0,
+     null
+    ]
+   ],
+   "fecharFrame": [
+    [
+     -5,
+     1,
+     1
+    ],
+    [
+     11,
+     1,
+     1
+    ],
+    [
+     27,
+     1,
+     0.476
+    ],
+    [
+     44,
+     1,
+     0.196
+    ],
+    [
+     60,
+     1,
+     0.073
+    ],
+    [
+     78,
+     1,
+     0.024
+    ],
+    [
+     93,
+     1,
+     0.006
+    ],
+    [
+     110,
+     1,
+     0.001
+    ],
+    [
+     126,
+     1,
+     0
+    ],
+    [
+     145,
+     0,
+     null
+    ],
+    [
+     160,
+     0,
+     null
+    ],
+    [
+     178,
+     0,
+     null
+    ],
+    [
+     194,
+     0,
+     null
+    ],
+    [
+     210,
+     0,
+     null
+    ],
+    [
+     227,
+     0,
+     null
+    ],
+    [
+     244,
+     0,
+     null
+    ]
+   ]
+  },
+  "maxSombrasSimultaneas": 1,
+  "mensagens": [
+   {
+    "ms": 12,
+    "type": "c2f:distributed:pointerdown"
+   },
+   {
+    "ms": 13,
+    "type": "c2f:distributed:backdrop",
+    "active": true,
+    "phase": "enter",
+    "dur": 200,
+    "color": "rgba(15, 23, 42, 0.6)"
+   },
+   {
+    "ms": 536,
+    "type": "c2f:distributed:pointerdown"
+   },
+   {
+    "ms": 536,
+    "type": "c2f:distributed:backdrop",
+    "active": false,
+    "phase": "exit",
+    "dur": 120
+   }
+  ],
+  "contorno": {
+   "furo": {
+    "l": 0,
+    "t": 64,
+    "b": 844,
+    "r": 390
+   },
+   "iframe": {
+    "left": 0,
+    "top": 64,
+    "right": 390,
+    "bottom": 844,
+    "width": 390,
+    "height": 780
+   },
+   "folgaCssPx": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "folgaDevPx": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "furoEmPixelInteiroDev": true
+  },
+  "luminancia": {
+   "topbar-pai": {
+    "base": 255,
+    "open": 115.7,
+    "ratio": 0.454
+   },
+   "iframe-interior": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "iframe-interior2": {
+    "base": 241.4,
+    "open": 110.4,
+    "ratio": 0.457
+   },
+   "top-4": {
+    "base": 255,
+    "open": 115.7,
+    "ratio": 0.454
+   },
+   "top-3": {
+    "base": 255,
+    "open": 115.7,
+    "ratio": 0.454
+   },
+   "top-2": {
+    "base": 255,
+    "open": 115.7,
+    "ratio": 0.454
+   },
+   "top-1": {
+    "base": 231.3,
+    "open": 106.3,
+    "ratio": 0.46
+   },
+   "top+0": {
+    "base": 221.7,
+    "open": 100.6,
+    "ratio": 0.454
+   },
+   "top+1": {
+    "base": 235.4,
+    "open": 107.4,
+    "ratio": 0.456
+   },
+   "top+2": {
+    "base": 240.4,
+    "open": 109.5,
+    "ratio": 0.455
+   },
+   "top+3": {
+    "base": 243.4,
+    "open": 110.5,
+    "ratio": 0.454
+   },
+   "top+4": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   }
+  },
+  "aposCancelarLista": {
+   "sombras": 0,
+   "modal": false
+  },
+  "paleta": {
+   "open": true,
+   "modal": true
+  },
+  "paletaFechada": {
+   "open": false,
+   "algumModal": false,
+   "sombras": 0
+  },
+  "editar": {
+   "urlPai": "/products/edit/?id=stripe-catalog-1",
+   "aberto": {
+    "pai": [
+     {
+      "op": "1",
+      "bg": "oklab(0.208 -0.00310889 -0.0418848 / 0.6)"
+     }
+    ],
+    "modalFrame": {
+     "visivel": true,
+     "bg": "oklab(0.208 -0.00310889 -0.0418848 / 0.6)"
+    }
+   },
+   "sombraAbertaMax": 1,
+   "opAberta": 1,
+   "removidoEmMs": 53,
+   "fechar": [
+    {
+     "ms": 40,
+     "n": 1,
+     "op": 1,
+     "tr": ""
+    },
+    {
+     "ms": 80,
+     "n": 0
+    },
+    {
+     "ms": 200,
+     "n": 0
+    },
+    {
+     "ms": 400,
+     "n": 0
+    }
+   ],
+   "mensagens": [
+    {
+     "ms": 42,
+     "active": true,
+     "phase": "enter",
+     "dur": 0,
+     "color": "oklab(0.208 -0.00310889 -0.0418848 / 0.6)"
+    },
+    {
+     "ms": 575,
+     "active": false,
+     "phase": "exit",
+     "dur": 0
+    }
+   ],
+   "modalFechado": true,
+   "final": {
+    "sombras": 0,
+    "modal": false
+   }
+  },
+  "navegacao": {
+   "sombrasMax": 0,
+   "loadingPaiMax": 0,
+   "loadingPaiMs": 0
+  },
+  "overflowEdicao": {
+   "pai": 0,
+   "frame": 0
+  },
+  "carregandoObservado": 0,
+  "picker": {
+   "abriu": true,
+   "aberto": {
+    "open": true,
+    "modal": true,
+    "titulo": "Selecione uma imagem abaixo...",
+    "sombras": 0,
+    "transicao": "opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1) allow-discrete, transform 0.28s linear(0 0%, 0.107 7.1%, 0.318 14.3%, 0.532 21.4%, 0.708 28.6%, 0.835 35.7%, 0.918 42.9%, 0.967 50%, 0.994 57.1%, 1.006 64.3"
+   },
+   "fechar": [
+    {
+     "ms": 16,
+     "pk": 1,
+     "pkop": 1,
+     "pkopen": true,
+     "modal": true,
+     "n": 0
+    },
+    {
+     "ms": 50,
+     "pk": 1,
+     "pkop": 1,
+     "pkopen": true,
+     "modal": true,
+     "n": 0
+    },
+    {
+     "ms": 100,
+     "pk": 1,
+     "pkop": 0.657773,
+     "pkopen": false,
+     "modal": false,
+     "n": 0
+    },
+    {
+     "ms": 150,
+     "pk": 1,
+     "pkop": 0.133387,
+     "pkopen": false,
+     "modal": false,
+     "n": 0
+    },
+    {
+     "ms": 200,
+     "pk": 1,
+     "pkop": 0.01904,
+     "pkopen": false,
+     "modal": false,
+     "n": 0
+    },
+    {
+     "ms": 300,
+     "pk": 1,
+     "pkop": 0,
+     "pkopen": false,
+     "modal": false,
+     "n": 0
+    }
+   ],
+   "removidoEmMs": 352,
+   "saidaAnimada": true,
+   "final": {
+    "pickers": 0,
+    "foco": "iframe-central",
+    "modal": false,
+    "sombras": 0
+   }
+  },
+  "console": []
+ },
+ "390-reduce": {
+  "tag": "390-reduce",
+  "vp": {
+   "width": 390,
+   "height": 844
+  },
+  "reduce": true,
+  "dpr": 1,
+  "status": 200,
+  "frameUrl": "https://conn2flow.local/_distributed/run/<hash>/products/?_gestor_md_app=distribuido-lab&_gestor_md_modulo=products",
+  "overflowListagem": {
+   "pai": 0,
+   "frame": 0
+  },
+  "iframeRect": {
+   "left": 0,
+   "top": 64,
+   "right": 390,
+   "bottom": 844,
+   "width": 390,
+   "height": 780,
+   "border": "0px/0px",
+   "dpr": 1
+  },
+  "dialogoTexto": null,
+  "cliques": [
+   "<button type=\"button\" class=\"c2fc-acao c2fc-cor-red\" data-tooltip=\"Clique para E",
+   "<button type=\"button\" class=\"c2fc-botao\" data-c2fc-cancelar=\"\">Cancelar</button>"
+  ],
+  "abrir": [
+   {
+    "ms": 0,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   },
+   {
+    "ms": 16,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 50,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "",
+     "clip": "polygon(evenodd, 0px 0px, 390px 0px, 390px 844px, 0px 844px, 0px 0px, 0px 64px, 0px 844px, 390px 844px, 390px 64px, 0px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 1,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 100,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "",
+     "clip": "polygon(evenodd, 0px 0px, 390px 0px, 390px 844px, 0px 844px, 0px 0px, 0px 64px, 0px 844px, 390px 844px, 390px 64px, 0px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 1,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 150,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "",
+     "clip": "polygon(evenodd, 0px 0px, 390px 0px, 390px 844px, 0px 844px, 0px 0px, 0px 64px, 0px 844px, 390px 844px, 390px 64px, 0px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 1,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 200,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "",
+     "clip": "polygon(evenodd, 0px 0px, 390px 0px, 390px 844px, 0px 844px, 0px 0px, 0px 64px, 0px 844px, 390px 844px, 390px 64px, 0px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 1,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 300,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "",
+     "clip": "polygon(evenodd, 0px 0px, 390px 0px, 390px 844px, 0px 844px, 0px 0px, 0px 64px, 0px 844px, 390px 844px, 390px 64px, 0px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 1,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   }
+  ],
+  "fechar": [
+   {
+    "ms": 0,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "",
+     "clip": "polygon(evenodd, 0px 0px, 390px 0px, 390px 844px, 0px 844px, 0px 0px, 0px 64px, 0px 844px, 390px 844px, 390px 64px, 0px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 1,
+     "saindo": false
+    }
+   },
+   {
+    "ms": 40,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   },
+   {
+    "ms": 80,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   },
+   {
+    "ms": 120,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   },
+   {
+    "ms": 200,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   },
+   {
+    "ms": 300,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   },
+   {
+    "ms": 400,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   }
+  ],
+  "removidoEmMs": 28,
+  "sombraApareceEmMs": 16,
+  "sombraOpaca1EmMs": 16,
+  "overlayInternoOpaco1EmMs": 16,
+  "sincronia": {
+   "entradaPaiMenosFrameMs": 0,
+   "saidaPaiMenosFrameMs": 18,
+   "saidaFrameInicioMs": 10,
+   "saidaPaiInicioMs": 28,
+   "frameRemovidoMs": 10
+  },
+  "amostrasCruas": {
+   "abrir": [
+    [
+     -18,
+     0,
+     null
+    ],
+    [
+     4,
+     0,
+     null
+    ],
+    [
+     16,
+     1,
+     1
+    ],
+    [
+     31,
+     1,
+     1
+    ],
+    [
+     49,
+     1,
+     1
+    ],
+    [
+     66,
+     1,
+     1
+    ],
+    [
+     81,
+     1,
+     1
+    ],
+    [
+     99,
+     1,
+     1
+    ],
+    [
+     114,
+     1,
+     1
+    ],
+    [
+     132,
+     1,
+     1
+    ],
+    [
+     149,
+     1,
+     1
+    ],
+    [
+     164,
+     1,
+     1
+    ],
+    [
+     182,
+     1,
+     1
+    ],
+    [
+     198,
+     1,
+     1
+    ],
+    [
+     215,
+     1,
+     1
+    ],
+    [
+     232,
+     1,
+     1
+    ],
+    [
+     248,
+     1,
+     1
+    ]
+   ],
+   "abrirFrame": [
+    [
+     -18,
+     0,
+     null
+    ],
+    [
+     5,
+     1,
+     0
+    ],
+    [
+     16,
+     1,
+     1
+    ],
+    [
+     31,
+     1,
+     1
+    ],
+    [
+     49,
+     1,
+     1
+    ],
+    [
+     66,
+     1,
+     1
+    ],
+    [
+     82,
+     1,
+     1
+    ],
+    [
+     99,
+     1,
+     1
+    ],
+    [
+     115,
+     1,
+     1
+    ],
+    [
+     132,
+     1,
+     1
+    ],
+    [
+     149,
+     1,
+     1
+    ],
+    [
+     165,
+     1,
+     1
+    ],
+    [
+     182,
+     1,
+     1
+    ],
+    [
+     198,
+     1,
+     1
+    ],
+    [
+     215,
+     1,
+     1
+    ],
+    [
+     232,
+     1,
+     1
+    ],
+    [
+     249,
+     1,
+     1
+    ]
+   ],
+   "fechar": [
+    [
+     -7,
+     1,
+     1
+    ],
+    [
+     10,
+     1,
+     1
+    ],
+    [
+     28,
+     0,
+     null
+    ],
+    [
+     43,
+     0,
+     null
+    ],
+    [
+     59,
+     0,
+     null
+    ],
+    [
+     77,
+     0,
+     null
+    ],
+    [
+     94,
+     0,
+     null
+    ],
+    [
+     111,
+     0,
+     null
+    ],
+    [
+     126,
+     0,
+     null
+    ],
+    [
+     143,
+     0,
+     null
+    ],
+    [
+     160,
+     0,
+     null
+    ],
+    [
+     176,
+     0,
+     null
+    ],
+    [
+     193,
+     0,
+     null
+    ],
+    [
+     210,
+     0,
+     null
+    ],
+    [
+     228,
+     0,
+     null
+    ],
+    [
+     243,
+     0,
+     null
+    ],
+    [
+     259,
+     0,
+     null
+    ]
+   ],
+   "fecharFrame": [
+    [
+     -7,
+     1,
+     1
+    ],
+    [
+     10,
+     0,
+     null
+    ],
+    [
+     28,
+     0,
+     null
+    ],
+    [
+     44,
+     0,
+     null
+    ],
+    [
+     59,
+     0,
+     null
+    ],
+    [
+     77,
+     0,
+     null
+    ],
+    [
+     94,
+     0,
+     null
+    ],
+    [
+     111,
+     0,
+     null
+    ],
+    [
+     126,
+     0,
+     null
+    ],
+    [
+     143,
+     0,
+     null
+    ],
+    [
+     160,
+     0,
+     null
+    ],
+    [
+     176,
+     0,
+     null
+    ],
+    [
+     193,
+     0,
+     null
+    ],
+    [
+     210,
+     0,
+     null
+    ],
+    [
+     228,
+     0,
+     null
+    ],
+    [
+     243,
+     0,
+     null
+    ],
+    [
+     260,
+     0,
+     null
+    ]
+   ]
+  },
+  "maxSombrasSimultaneas": 1,
+  "mensagens": [
+   {
+    "ms": 12,
+    "type": "c2f:distributed:pointerdown"
+   },
+   {
+    "ms": 13,
+    "type": "c2f:distributed:backdrop",
+    "active": true,
+    "phase": "enter",
+    "dur": 0,
+    "color": "rgba(15, 23, 42, 0.6)"
+   },
+   {
+    "ms": 552,
+    "type": "c2f:distributed:pointerdown"
+   },
+   {
+    "ms": 552,
+    "type": "c2f:distributed:backdrop",
+    "active": false,
+    "phase": "exit",
+    "dur": 0
+   }
+  ],
+  "contorno": {
+   "furo": {
+    "l": 0,
+    "t": 64,
+    "b": 844,
+    "r": 390
+   },
+   "iframe": {
+    "left": 0,
+    "top": 64,
+    "right": 390,
+    "bottom": 844,
+    "width": 390,
+    "height": 780
+   },
+   "folgaCssPx": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "folgaDevPx": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "furoEmPixelInteiroDev": true
+  },
+  "luminancia": {
+   "topbar-pai": {
+    "base": 255,
+    "open": 115.7,
+    "ratio": 0.454
+   },
+   "iframe-interior": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "iframe-interior2": {
+    "base": 241.4,
+    "open": 110.4,
+    "ratio": 0.457
+   },
+   "top-4": {
+    "base": 255,
+    "open": 115.7,
+    "ratio": 0.454
+   },
+   "top-3": {
+    "base": 255,
+    "open": 115.7,
+    "ratio": 0.454
+   },
+   "top-2": {
+    "base": 255,
+    "open": 115.7,
+    "ratio": 0.454
+   },
+   "top-1": {
+    "base": 231.3,
+    "open": 106.3,
+    "ratio": 0.46
+   },
+   "top+0": {
+    "base": 221.7,
+    "open": 100.6,
+    "ratio": 0.454
+   },
+   "top+1": {
+    "base": 235.4,
+    "open": 107.4,
+    "ratio": 0.456
+   },
+   "top+2": {
+    "base": 240.4,
+    "open": 109.5,
+    "ratio": 0.455
+   },
+   "top+3": {
+    "base": 243.4,
+    "open": 110.5,
+    "ratio": 0.454
+   },
+   "top+4": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   }
+  },
+  "aposCancelarLista": {
+   "sombras": 0,
+   "modal": false
+  },
+  "paleta": {
+   "open": true,
+   "modal": true
+  },
+  "paletaFechada": {
+   "open": false,
+   "algumModal": false,
+   "sombras": 0
+  },
+  "editar": {
+   "urlPai": "/products/edit/?id=stripe-catalog-1",
+   "aberto": {
+    "pai": [
+     {
+      "op": "1",
+      "bg": "oklab(0.208 -0.00310889 -0.0418848 / 0.6)"
+     }
+    ],
+    "modalFrame": {
+     "visivel": true,
+     "bg": "oklab(0.208 -0.00310889 -0.0418848 / 0.6)"
+    }
+   },
+   "sombraAbertaMax": 1,
+   "opAberta": 1,
+   "removidoEmMs": 71,
+   "fechar": [
+    {
+     "ms": 40,
+     "n": 1,
+     "op": 1,
+     "tr": ""
+    },
+    {
+     "ms": 80,
+     "n": 0
+    },
+    {
+     "ms": 200,
+     "n": 0
+    },
+    {
+     "ms": 400,
+     "n": 0
+    }
+   ],
+   "mensagens": [
+    {
+     "ms": 46,
+     "active": true,
+     "phase": "enter",
+     "dur": 0,
+     "color": "oklab(0.208 -0.00310889 -0.0418848 / 0.6)"
+    },
+    {
+     "ms": 597,
+     "active": false,
+     "phase": "exit",
+     "dur": 0
+    }
+   ],
+   "modalFechado": true,
+   "final": {
+    "sombras": 0,
+    "modal": false
+   }
+  },
+  "navegacao": {
+   "sombrasMax": 0,
+   "loadingPaiMax": 0,
+   "loadingPaiMs": 0
+  },
+  "overflowEdicao": {
+   "pai": 0,
+   "frame": 0
+  },
+  "carregandoObservado": 0,
+  "picker": {
+   "abriu": true,
+   "aberto": {
+    "open": true,
+    "modal": true,
+    "titulo": "Selecione uma imagem abaixo...",
+    "sombras": 0,
+    "transicao": "opacity 1e-05s cubic-bezier(0.22, 1, 0.36, 1) allow-discrete, transform 1e-05s linear(0 0%, 0.107 7.1%, 0.318 14.3%, 0.532 21.4%, 0.708 28.6%, 0.835 35.7%, 0.918 42.9%, 0.967 50%, 0.994 57.1%, 1.006 6"
+   },
+   "fechar": [
+    {
+     "ms": 16,
+     "pk": 1,
+     "pkop": 1,
+     "pkopen": true,
+     "modal": true,
+     "n": 0
+    },
+    {
+     "ms": 50,
+     "pk": 1,
+     "pkop": 1,
+     "pkopen": true,
+     "modal": true,
+     "n": 0
+    },
+    {
+     "ms": 100,
+     "pk": 0,
+     "modal": false,
+     "n": 0
+    },
+    {
+     "ms": 150,
+     "pk": 0,
+     "modal": false,
+     "n": 0
+    },
+    {
+     "ms": 200,
+     "pk": 0,
+     "modal": false,
+     "n": 0
+    },
+    {
+     "ms": 300,
+     "pk": 0,
+     "modal": false,
+     "n": 0
+    }
+   ],
+   "removidoEmMs": 51,
+   "saidaAnimada": false,
+   "final": {
+    "pickers": 0,
+    "foco": "iframe-central",
+    "modal": false,
+    "sombras": 0
+   }
+  },
+  "console": []
+ },
+ "1280-normal-dpr125": {
+  "tag": "1280-normal-dpr125",
+  "vp": {
+   "width": 1280,
+   "height": 800
+  },
+  "reduce": false,
+  "dpr": 1.25,
+  "status": 200,
+  "frameUrl": "https://conn2flow.local/_distributed/run/<hash>/products/?_gestor_md_app=distribuido-lab&_gestor_md_modulo=products",
+  "overflowListagem": {
+   "pai": 0,
+   "frame": 0
+  },
+  "iframeRect": {
+   "left": 260,
+   "top": 64,
+   "right": 1280,
+   "bottom": 800,
+   "width": 1020,
+   "height": 736,
+   "border": "0px/0px",
+   "dpr": 1.25
+  },
+  "dialogoTexto": null,
+  "cliques": [
+   "<button type=\"button\" class=\"c2fc-acao c2fc-cor-red\" data-tooltip=\"Clique para E",
+   "<button type=\"button\" class=\"c2fc-botao\" data-c2fc-cancelar=\"\">Cancelar</button>"
+  ],
+  "abrir": [
+   {
+    "ms": 0,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   },
+   {
+    "ms": 16,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 50,
+    "pai": {
+     "n": 1,
+     "op": 0.597373,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.765442,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 100,
+    "pai": {
+     "n": 1,
+     "op": 0.926662,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.961497,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 150,
+    "pai": {
+     "n": 1,
+     "op": 0.991581,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.996889,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 200,
+    "pai": {
+     "n": 1,
+     "op": 0.999909,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 1,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 300,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 1,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   }
+  ],
+  "fechar": [
+   {
+    "ms": 0,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 1,
+     "saindo": false
+    }
+   },
+   {
+    "ms": 40,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "opacity 120ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.47711,
+     "saindo": true
+    }
+   },
+   {
+    "ms": 80,
+    "pai": {
+     "n": 1,
+     "op": 0.0732552,
+     "tr": "opacity 120ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.0243197,
+     "saindo": true
+    }
+   },
+   {
+    "ms": 120,
+    "pai": {
+     "n": 1,
+     "op": 0.00614448,
+     "tr": "opacity 120ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 64px, 260px 800px, 1280px 800px, 1280px 64px, 260px 64px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.000818763,
+     "saindo": true
+    }
+   },
+   {
+    "ms": 200,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   },
+   {
+    "ms": 300,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   },
+   {
+    "ms": 400,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   }
+  ],
+  "removidoEmMs": 162,
+  "sombraApareceEmMs": 16,
+  "sombraOpaca1EmMs": 148,
+  "overlayInternoOpaco1EmMs": 133,
+  "sincronia": {
+   "entradaPaiMenosFrameMs": 17,
+   "saidaPaiMenosFrameMs": 17,
+   "saidaFrameInicioMs": 27,
+   "saidaPaiInicioMs": 44,
+   "frameRemovidoMs": 147
+  },
+  "amostrasCruas": {
+   "abrir": [
+    [
+     -18,
+     0,
+     null
+    ],
+    [
+     5,
+     0,
+     null
+    ],
+    [
+     16,
+     1,
+     0
+    ],
+    [
+     33,
+     1,
+     0.344
+    ],
+    [
+     49,
+     1,
+     0.597
+    ],
+    [
+     65,
+     1,
+     0.765
+    ],
+    [
+     82,
+     1,
+     0.867
+    ],
+    [
+     99,
+     1,
+     0.927
+    ],
+    [
+     116,
+     1,
+     0.961
+    ],
+    [
+     133,
+     1,
+     0.981
+    ],
+    [
+     148,
+     1,
+     0.992
+    ],
+    [
+     165,
+     1,
+     0.997
+    ],
+    [
+     182,
+     1,
+     0.999
+    ],
+    [
+     199,
+     1,
+     1
+    ],
+    [
+     215,
+     1,
+     1
+    ],
+    [
+     232,
+     1,
+     1
+    ],
+    [
+     249,
+     1,
+     1
+    ]
+   ],
+   "abrirFrame": [
+    [
+     -18,
+     0,
+     null
+    ],
+    [
+     5,
+     1,
+     0
+    ],
+    [
+     16,
+     1,
+     0.343
+    ],
+    [
+     33,
+     1,
+     0.598
+    ],
+    [
+     50,
+     1,
+     0.765
+    ],
+    [
+     66,
+     1,
+     0.867
+    ],
+    [
+     82,
+     1,
+     0.927
+    ],
+    [
+     99,
+     1,
+     0.961
+    ],
+    [
+     116,
+     1,
+     0.981
+    ],
+    [
+     133,
+     1,
+     0.992
+    ],
+    [
+     149,
+     1,
+     0.997
+    ],
+    [
+     166,
+     1,
+     0.999
+    ],
+    [
+     183,
+     1,
+     1
+    ],
+    [
+     199,
+     1,
+     1
+    ],
+    [
+     216,
+     1,
+     1
+    ],
+    [
+     233,
+     1,
+     1
+    ],
+    [
+     249,
+     1,
+     1
+    ]
+   ],
+   "fechar": [
+    [
+     -6,
+     1,
+     1
+    ],
+    [
+     10,
+     1,
+     1
+    ],
+    [
+     27,
+     1,
+     1
+    ],
+    [
+     44,
+     1,
+     0.478
+    ],
+    [
+     61,
+     1,
+     0.195
+    ],
+    [
+     77,
+     1,
+     0.073
+    ],
+    [
+     94,
+     1,
+     0.024
+    ],
+    [
+     110,
+     1,
+     0.006
+    ],
+    [
+     127,
+     1,
+     0.001
+    ],
+    [
+     146,
+     1,
+     0
+    ],
+    [
+     162,
+     0,
+     null
+    ],
+    [
+     177,
+     0,
+     null
+    ],
+    [
+     194,
+     0,
+     null
+    ],
+    [
+     210,
+     0,
+     null
+    ],
+    [
+     227,
+     0,
+     null
+    ],
+    [
+     243,
+     0,
+     null
+    ]
+   ],
+   "fecharFrame": [
+    [
+     -6,
+     1,
+     1
+    ],
+    [
+     11,
+     1,
+     1
+    ],
+    [
+     27,
+     1,
+     0.477
+    ],
+    [
+     44,
+     1,
+     0.195
+    ],
+    [
+     61,
+     1,
+     0.073
+    ],
+    [
+     77,
+     1,
+     0.024
+    ],
+    [
+     94,
+     1,
+     0.006
+    ],
+    [
+     111,
+     1,
+     0.001
+    ],
+    [
+     128,
+     1,
+     0
+    ],
+    [
+     147,
+     0,
+     null
+    ],
+    [
+     162,
+     0,
+     null
+    ],
+    [
+     178,
+     0,
+     null
+    ],
+    [
+     194,
+     0,
+     null
+    ],
+    [
+     211,
+     0,
+     null
+    ],
+    [
+     228,
+     0,
+     null
+    ],
+    [
+     243,
+     0,
+     null
+    ]
+   ]
+  },
+  "maxSombrasSimultaneas": 1,
+  "mensagens": [
+   {
+    "ms": 13,
+    "type": "c2f:distributed:pointerdown"
+   },
+   {
+    "ms": 13,
+    "type": "c2f:distributed:backdrop",
+    "active": true,
+    "phase": "enter",
+    "dur": 200,
+    "color": "rgba(15, 23, 42, 0.6)"
+   },
+   {
+    "ms": 586,
+    "type": "c2f:distributed:pointerdown"
+   },
+   {
+    "ms": 586,
+    "type": "c2f:distributed:backdrop",
+    "active": false,
+    "phase": "exit",
+    "dur": 120
+   }
+  ],
+  "contorno": {
+   "furo": {
+    "l": 260,
+    "t": 64,
+    "b": 800,
+    "r": 1280
+   },
+   "iframe": {
+    "left": 260,
+    "top": 64,
+    "right": 1280,
+    "bottom": 800,
+    "width": 1020,
+    "height": 736
+   },
+   "folgaCssPx": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "folgaDevPx": {
+    "left": 0,
+    "top": 0,
+    "right": 0,
+    "bottom": 0
+   },
+   "furoEmPixelInteiroDev": true
+  },
+  "luminancia": {
+   "topbar-pai": {
+    "base": 255,
+    "open": 115.7,
+    "ratio": 0.454
+   },
+   "iframe-interior": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "iframe-interior2": {
+    "base": 239.4,
+    "open": 109.5,
+    "ratio": 0.457
+   },
+   "top-4": {
+    "base": 255,
+    "open": 115.7,
+    "ratio": 0.454
+   },
+   "top-3": {
+    "base": 255,
+    "open": 115.7,
+    "ratio": 0.454
+   },
+   "top-2": {
+    "base": 248.9,
+    "open": 113.5,
+    "ratio": 0.456
+   },
+   "top-1": {
+    "base": 231.3,
+    "open": 106.3,
+    "ratio": 0.46
+   },
+   "top+0": {
+    "base": 221.7,
+    "open": 100.6,
+    "ratio": 0.454
+   },
+   "top+1": {
+    "base": 232.4,
+    "open": 105.7,
+    "ratio": 0.455
+   },
+   "top+2": {
+    "base": 239.4,
+    "open": 108.5,
+    "ratio": 0.453
+   },
+   "top+3": {
+    "base": 242.4,
+    "open": 110.5,
+    "ratio": 0.456
+   },
+   "top+4": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "left-4": {
+    "base": 22.7,
+    "open": 22.7,
+    "ratio": 1
+   },
+   "left-3": {
+    "base": 22.7,
+    "open": 22.7,
+    "ratio": 1
+   },
+   "left-2": {
+    "base": 22.7,
+    "open": 22.7,
+    "ratio": 1
+   },
+   "left-1": {
+    "base": 22.7,
+    "open": 22.7,
+    "ratio": 1
+   },
+   "left+0": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "left+1": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "left+2": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "left+3": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "left+4": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   }
+  },
+  "aposCancelarLista": {
+   "sombras": 0,
+   "modal": false
+  },
+  "paleta": {
+   "open": true,
+   "modal": true
+  },
+  "paletaFechada": {
+   "open": false,
+   "algumModal": false,
+   "sombras": 0
+  },
+  "editar": {
+   "urlPai": "/products/edit/?id=stripe-catalog-1",
+   "aberto": {
+    "pai": [
+     {
+      "op": "1",
+      "bg": "oklab(0.208 -0.00310889 -0.0418848 / 0.6)"
+     }
+    ],
+    "modalFrame": {
+     "visivel": true,
+     "bg": "oklab(0.208 -0.00310889 -0.0418848 / 0.6)"
+    }
+   },
+   "sombraAbertaMax": 1,
+   "opAberta": 1,
+   "removidoEmMs": 58,
+   "fechar": [
+    {
+     "ms": 40,
+     "n": 1,
+     "op": 1,
+     "tr": ""
+    },
+    {
+     "ms": 80,
+     "n": 0
+    },
+    {
+     "ms": 200,
+     "n": 0
+    },
+    {
+     "ms": 400,
+     "n": 0
+    }
+   ],
+   "mensagens": [
+    {
+     "ms": 58,
+     "active": true,
+     "phase": "enter",
+     "dur": 0,
+     "color": "oklab(0.208 -0.00310889 -0.0418848 / 0.6)"
+    },
+    {
+     "ms": 623,
+     "active": false,
+     "phase": "exit",
+     "dur": 0
+    }
+   ],
+   "modalFechado": true,
+   "final": {
+    "sombras": 0,
+    "modal": false
+   }
+  },
+  "navegacao": {
+   "sombrasMax": 0,
+   "loadingPaiMax": 0,
+   "loadingPaiMs": 0
+  },
+  "overflowEdicao": {
+   "pai": 0,
+   "frame": 0
+  },
+  "carregandoObservado": 0,
+  "picker": {
+   "abriu": true,
+   "aberto": {
+    "open": true,
+    "modal": true,
+    "titulo": "Selecione uma imagem abaixo...",
+    "sombras": 0,
+    "transicao": "opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1) allow-discrete, transform 0.28s linear(0 0%, 0.107 7.1%, 0.318 14.3%, 0.532 21.4%, 0.708 28.6%, 0.835 35.7%, 0.918 42.9%, 0.967 50%, 0.994 57.1%, 1.006 64.3"
+   },
+   "fechar": [
+    {
+     "ms": 16,
+     "pk": 1,
+     "pkop": 1,
+     "pkopen": true,
+     "modal": true,
+     "n": 0
+    },
+    {
+     "ms": 50,
+     "pk": 1,
+     "pkop": 1,
+     "pkopen": true,
+     "modal": true,
+     "n": 0
+    },
+    {
+     "ms": 100,
+     "pk": 1,
+     "pkop": 0.658298,
+     "pkopen": false,
+     "modal": false,
+     "n": 0
+    },
+    {
+     "ms": 150,
+     "pk": 1,
+     "pkop": 0.133057,
+     "pkopen": false,
+     "modal": false,
+     "n": 0
+    },
+    {
+     "ms": 200,
+     "pk": 1,
+     "pkop": 0.0189789,
+     "pkopen": false,
+     "modal": false,
+     "n": 0
+    },
+    {
+     "ms": 300,
+     "pk": 1,
+     "pkop": 0,
+     "pkopen": false,
+     "modal": false,
+     "n": 0
+    }
+   ],
+   "removidoEmMs": 350,
+   "saidaAnimada": true,
+   "final": {
+    "pickers": 0,
+    "foco": "iframe-central",
+    "modal": false,
+    "sombras": 0
+   }
+  },
+  "console": []
+ },
+ "1280-normal-dpr110": {
+  "tag": "1280-normal-dpr110",
+  "vp": {
+   "width": 1280,
+   "height": 800
+  },
+  "reduce": false,
+  "dpr": 1.1,
+  "status": 200,
+  "frameUrl": "https://conn2flow.local/_distributed/run/<hash>/products/?_gestor_md_app=distribuido-lab&_gestor_md_modulo=products",
+  "overflowListagem": {
+   "pai": 0,
+   "frame": 0
+  },
+  "iframeRect": {
+   "left": 260,
+   "top": 64,
+   "right": 1280,
+   "bottom": 800,
+   "width": 1020,
+   "height": 736,
+   "border": "0px/0px",
+   "dpr": 1.100000023841858
+  },
+  "dialogoTexto": null,
+  "cliques": [
+   "<button type=\"button\" class=\"c2fc-acao c2fc-cor-red\" data-tooltip=\"Clique para E",
+   "<button type=\"button\" class=\"c2fc-botao\" data-c2fc-cancelar=\"\">Cancelar</button>"
+  ],
+  "abrir": [
+   {
+    "ms": 0,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   },
+   {
+    "ms": 16,
+    "pai": {
+     "n": 1,
+     "op": 0,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 63.636px, 260px 800px, 1280px 800px, 1280px 63.636px, 260px 63.636px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 50,
+    "pai": {
+     "n": 1,
+     "op": 0.342155,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 63.636px, 260px 800px, 1280px 800px, 1280px 63.636px, 260px 63.636px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.597311,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 100,
+    "pai": {
+     "n": 1,
+     "op": 0.867059,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 63.636px, 260px 800px, 1280px 800px, 1280px 63.636px, 260px 63.636px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.926648,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 150,
+    "pai": {
+     "n": 1,
+     "op": 0.981043,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 63.636px, 260px 800px, 1280px 800px, 1280px 63.636px, 260px 63.636px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.991579,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 200,
+    "pai": {
+     "n": 1,
+     "op": 0.999184,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 63.636px, 260px 800px, 1280px 800px, 1280px 63.636px, 260px 63.636px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.999909,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   },
+   {
+    "ms": 300,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 63.636px, 260px 800px, 1280px 800px, 1280px 63.636px, 260px 63.636px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 1,
+     "saindo": false,
+     "bg": "rgba(15, 23, 42, 0.6)"
+    }
+   }
+  ],
+  "fechar": [
+   {
+    "ms": 0,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "opacity 200ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 63.636px, 260px 800px, 1280px 800px, 1280px 63.636px, 260px 63.636px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 1,
+     "saindo": false
+    }
+   },
+   {
+    "ms": 40,
+    "pai": {
+     "n": 1,
+     "op": 1,
+     "tr": "opacity 120ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 63.636px, 260px 800px, 1280px 800px, 1280px 63.636px, 260px 63.636px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.476919,
+     "saindo": true
+    }
+   },
+   {
+    "ms": 80,
+    "pai": {
+     "n": 1,
+     "op": 0.0733229,
+     "tr": "opacity 120ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 63.636px, 260px 800px, 1280px 800px, 1280px 63.636px, 260px 63.636px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.0243057,
+     "saindo": true
+    }
+   },
+   {
+    "ms": 120,
+    "pai": {
+     "n": 1,
+     "op": 0.00621226,
+     "tr": "opacity 120ms var(--c2fc-curva-padrao, cubic-bezier(.22, 1, .36, 1))",
+     "clip": "polygon(evenodd, 0px 0px, 1280px 0px, 1280px 800px, 0px 800px, 0px 0px, 260px 63.636px, 260px 800px, 1280px 800px, 1280px 63.636px, 260px 63.636px)",
+     "bg": "rgba(15, 23, 42, 0.6)"
+    },
+    "frame": {
+     "nov": 1,
+     "op": 0.000817706,
+     "saindo": true
+    }
+   },
+   {
+    "ms": 200,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   },
+   {
+    "ms": 300,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   },
+   {
+    "ms": 400,
+    "pai": {
+     "n": 0
+    },
+    "frame": {
+     "nov": 0
+    }
+   }
+  ],
+  "removidoEmMs": 161,
+  "sombraApareceEmMs": 14,
+  "sombraOpaca1EmMs": 163,
+  "overlayInternoOpaco1EmMs": 147,
+  "sincronia": {
+   "entradaPaiMenosFrameMs": 17,
+   "saidaPaiMenosFrameMs": 16,
+   "saidaFrameInicioMs": 27,
+   "saidaPaiInicioMs": 43,
+   "frameRemovidoMs": 144
+  },
+  "amostrasCruas": {
+   "abrir": [
+    [
+     4,
+     0,
+     null
+    ],
+    [
+     14,
+     1,
+     0
+    ],
+    [
+     29,
+     1,
+     0
+    ],
+    [
+     46,
+     1,
+     0.342
+    ],
+    [
+     63,
+     1,
+     0.598
+    ],
+    [
+     79,
+     1,
+     0.765
+    ],
+    [
+     96,
+     1,
+     0.867
+    ],
+    [
+     113,
+     1,
+     0.927
+    ],
+    [
+     130,
+     1,
+     0.961
+    ],
+    [
+     147,
+     1,
+     0.981
+    ],
+    [
+     163,
+     1,
+     0.992
+    ],
+    [
+     180,
+     1,
+     0.997
+    ],
+    [
+     197,
+     1,
+     0.999
+    ],
+    [
+     213,
+     1,
+     1
+    ],
+    [
+     230,
+     1,
+     1
+    ],
+    [
+     246,
+     1,
+     1
+    ]
+   ],
+   "abrirFrame": [
+    [
+     4,
+     1,
+     0
+    ],
+    [
+     14,
+     1,
+     0
+    ],
+    [
+     30,
+     1,
+     0.344
+    ],
+    [
+     47,
+     1,
+     0.597
+    ],
+    [
+     63,
+     1,
+     0.765
+    ],
+    [
+     79,
+     1,
+     0.866
+    ],
+    [
+     97,
+     1,
+     0.927
+    ],
+    [
+     113,
+     1,
+     0.961
+    ],
+    [
+     130,
+     1,
+     0.981
+    ],
+    [
+     147,
+     1,
+     0.992
+    ],
+    [
+     163,
+     1,
+     0.997
+    ],
+    [
+     180,
+     1,
+     0.999
+    ],
+    [
+     197,
+     1,
+     1
+    ],
+    [
+     214,
+     1,
+     1
+    ],
+    [
+     230,
+     1,
+     1
+    ],
+    [
+     246,
+     1,
+     1
+    ]
+   ],
+   "fechar": [
+    [
+     -6,
+     1,
+     1
+    ],
+    [
+     10,
+     1,
+     1
+    ],
+    [
+     27,
+     1,
+     1
+    ],
+    [
+     43,
+     1,
+     0.476
+    ],
+    [
+     61,
+     1,
+     0.196
+    ],
+    [
+     76,
+     1,
+     0.073
+    ],
+    [
+     94,
+     1,
+     0.024
+    ],
+    [
+     110,
+     1,
+     0.006
+    ],
+    [
+     127,
+     1,
+     0.001
+    ],
+    [
+     144,
+     1,
+     0
+    ],
+    [
+     161,
+     0,
+     null
+    ],
+    [
+     177,
+     0,
+     null
+    ],
+    [
+     193,
+     0,
+     null
+    ],
+    [
+     210,
+     0,
+     null
+    ],
+    [
+     227,
+     0,
+     null
+    ],
+    [
+     244,
+     0,
+     null
+    ]
+   ],
+   "fecharFrame": [
+    [
+     -6,
+     1,
+     1
+    ],
+    [
+     10,
+     1,
+     1
+    ],
+    [
+     27,
+     1,
+     0.477
+    ],
+    [
+     44,
+     1,
+     0.196
+    ],
+    [
+     61,
+     1,
+     0.073
+    ],
+    [
+     76,
+     1,
+     0.024
+    ],
+    [
+     94,
+     1,
+     0.006
+    ],
+    [
+     110,
+     1,
+     0.001
+    ],
+    [
+     127,
+     1,
+     0
+    ],
+    [
+     144,
+     0,
+     null
+    ],
+    [
+     161,
+     0,
+     null
+    ],
+    [
+     177,
+     0,
+     null
+    ],
+    [
+     193,
+     0,
+     null
+    ],
+    [
+     210,
+     0,
+     null
+    ],
+    [
+     227,
+     0,
+     null
+    ],
+    [
+     244,
+     0,
+     null
+    ]
+   ]
+  },
+  "maxSombrasSimultaneas": 1,
+  "mensagens": [
+   {
+    "ms": 13,
+    "type": "c2f:distributed:pointerdown"
+   },
+   {
+    "ms": 14,
+    "type": "c2f:distributed:backdrop",
+    "active": true,
+    "phase": "enter",
+    "dur": 200,
+    "color": "rgba(15, 23, 42, 0.6)"
+   },
+   {
+    "ms": 584,
+    "type": "c2f:distributed:pointerdown"
+   },
+   {
+    "ms": 584,
+    "type": "c2f:distributed:backdrop",
+    "active": false,
+    "phase": "exit",
+    "dur": 120
+   }
+  ],
+  "contorno": {
+   "furo": {
+    "l": 260,
+    "t": 63.636,
+    "b": 800,
+    "r": 1280
+   },
+   "iframe": {
+    "left": 260,
+    "top": 64,
+    "right": 1280,
+    "bottom": 800,
+    "width": 1020,
+    "height": 736
+   },
+   "folgaCssPx": {
+    "left": 0,
+    "top": 0.364,
+    "right": 0,
+    "bottom": 0
+   },
+   "folgaDevPx": {
+    "left": 0,
+    "top": 0.4,
+    "right": 0,
+    "bottom": 0
+   },
+   "furoEmPixelInteiroDev": true
+  },
+  "luminancia": {
+   "topbar-pai": {
+    "base": 255,
+    "open": 115.7,
+    "ratio": 0.454
+   },
+   "iframe-interior": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "iframe-interior2": {
+    "base": 240.4,
+    "open": 109.7,
+    "ratio": 0.456
+   },
+   "top-4": {
+    "base": 255,
+    "open": 115.7,
+    "ratio": 0.454
+   },
+   "top-3": {
+    "base": 255,
+    "open": 115.7,
+    "ratio": 0.454
+   },
+   "top-2": {
+    "base": 255,
+    "open": 115.7,
+    "ratio": 0.454
+   },
+   "top-1": {
+    "base": 238.3,
+    "open": 109.5,
+    "ratio": 0.46
+   },
+   "top+0": {
+    "base": 234.2,
+    "open": 199.4,
+    "ratio": 0.851
+   },
+   "top+1": {
+    "base": 228.4,
+    "open": 104.4,
+    "ratio": 0.457
+   },
+   "top+2": {
+    "base": 234.4,
+    "open": 106.5,
+    "ratio": 0.454
+   },
+   "top+3": {
+    "base": 239.4,
+    "open": 108.5,
+    "ratio": 0.453
+   },
+   "top+4": {
+    "base": 243.4,
+    "open": 110.5,
+    "ratio": 0.454
+   },
+   "left-4": {
+    "base": 22.7,
+    "open": 22.7,
+    "ratio": 1
+   },
+   "left-3": {
+    "base": 22.7,
+    "open": 22.7,
+    "ratio": 1
+   },
+   "left-2": {
+    "base": 22.7,
+    "open": 22.7,
+    "ratio": 1
+   },
+   "left-1": {
+    "base": 22.7,
+    "open": 22.7,
+    "ratio": 1
+   },
+   "left+0": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "left+1": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "left+2": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "left+3": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   },
+   "left+4": {
+    "base": 244.4,
+    "open": 111.5,
+    "ratio": 0.456
+   }
+  },
+  "aposCancelarLista": {
+   "sombras": 0,
+   "modal": false
+  },
+  "paleta": {
+   "open": true,
+   "modal": true
+  },
+  "paletaFechada": {
+   "open": false,
+   "algumModal": false,
+   "sombras": 0
+  },
+  "editar": {
+   "urlPai": "/products/edit/?id=stripe-catalog-1",
+   "aberto": {
+    "pai": [
+     {
+      "op": "1",
+      "bg": "oklab(0.208 -0.00310889 -0.0418848 / 0.6)"
+     }
+    ],
+    "modalFrame": {
+     "visivel": true,
+     "bg": "oklab(0.208 -0.00310889 -0.0418848 / 0.6)"
+    }
+   },
+   "sombraAbertaMax": 1,
+   "opAberta": 1,
+   "removidoEmMs": 62,
+   "fechar": [
+    {
+     "ms": 40,
+     "n": 1,
+     "op": 1,
+     "tr": ""
+    },
+    {
+     "ms": 80,
+     "n": 0
+    },
+    {
+     "ms": 200,
+     "n": 0
+    },
+    {
+     "ms": 400,
+     "n": 0
+    }
+   ],
+   "mensagens": [
+    {
+     "ms": 55,
+     "active": true,
+     "phase": "enter",
+     "dur": 0,
+     "color": "oklab(0.208 -0.00310889 -0.0418848 / 0.6)"
+    },
+    {
+     "ms": 622,
+     "active": false,
+     "phase": "exit",
+     "dur": 0
+    }
+   ],
+   "modalFechado": true,
+   "final": {
+    "sombras": 0,
+    "modal": false
+   }
+  },
+  "navegacao": {
+   "sombrasMax": 0,
+   "loadingPaiMax": 0,
+   "loadingPaiMs": 0
+  },
+  "overflowEdicao": {
+   "pai": 0,
+   "frame": 0
+  },
+  "carregandoObservado": 0,
+  "picker": {
+   "abriu": true,
+   "aberto": {
+    "open": true,
+    "modal": true,
+    "titulo": "Selecione uma imagem abaixo...",
+    "sombras": 0,
+    "transicao": "opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1) allow-discrete, transform 0.28s linear(0 0%, 0.107 7.1%, 0.318 14.3%, 0.532 21.4%, 0.708 28.6%, 0.835 35.7%, 0.918 42.9%, 0.967 50%, 0.994 57.1%, 1.006 64.3"
+   },
+   "fechar": [
+    {
+     "ms": 16,
+     "pk": 1,
+     "pkop": 1,
+     "pkopen": true,
+     "modal": true,
+     "n": 0
+    },
+    {
+     "ms": 50,
+     "pk": 1,
+     "pkop": 1,
+     "pkopen": true,
+     "modal": true,
+     "n": 0
+    },
+    {
+     "ms": 100,
+     "pk": 1,
+     "pkop": 0.657302,
+     "pkopen": false,
+     "modal": false,
+     "n": 0
+    },
+    {
+     "ms": 150,
+     "pk": 1,
+     "pkop": 0.133266,
+     "pkopen": false,
+     "modal": false,
+     "n": 0
+    },
+    {
+     "ms": 200,
+     "pk": 1,
+     "pkop": 0.0190176,
+     "pkopen": false,
+     "modal": false,
+     "n": 0
+    },
+    {
+     "ms": 300,
+     "pk": 1,
+     "pkop": 0,
+     "pkopen": false,
+     "modal": false,
+     "n": 0
+    }
+   ],
+   "removidoEmMs": 365,
+   "saidaAnimada": true,
+   "final": {
+    "pickers": 0,
+    "foco": "iframe-central",
+    "modal": false,
+    "sombras": 0
+   }
+  },
+  "console": []
+ }
+}

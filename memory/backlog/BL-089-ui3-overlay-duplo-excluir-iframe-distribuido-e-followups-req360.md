@@ -1,8 +1,8 @@
 ---
 id: "BL-089"
 title: "UI 3.0 — Overlay Duplo no Excluir Dentro do Iframe Distribuído (Produtos) e Follow-ups Menores da REQ-360"
-status: "BACKLOG"
-date: "2026-12-15"
+status: "PROMOTED"
+date: "2026-12-16"
 author: "architect"
 target_repo: "conn2flow"
 summary_short: "Registra o bug visual de overlay duplo (faixa mais escura no topo) ao clicar em Excluir no módulo Produtos dentro do iframe distribuído, mais os ajustes finos A2/A3/M5 da REQ-360, para correção conjunta com BL-087 e BL-088."
@@ -11,7 +11,7 @@ summary_medium: "Achado na homologação humana da REQ-360 (2026-12-15): ao clic
 
 # BL-089 — Overlay Duplo no Excluir do Iframe Distribuído (Produtos) e Follow-ups da REQ-360
 
-- **Status:** `BACKLOG` (combinado com o Engenheiro Chefe Humano para promover em conjunto com [BL-087](BL-087-lousa-dashboard-transformer-handles-e-snap-interativo.md) e [BL-088](BL-088-ui3-empty-states-animados-svg-e-preview-vivo-modelos.md)).
+- **Status:** `PROMOTED` → [REQ-361](../human-requests/req-361.md) (`BATCH-371`, promovido em conjunto com [BL-087](BL-087-lousa-dashboard-transformer-handles-e-snap-interativo.md) e [BL-088](BL-088-ui3-empty-states-animados-svg-e-preview-vivo-modelos.md)).
 - **Origem:** homologação visual da [REQ-360](../human-requests/req-360.md) / [BATCH-370](../implementation/BATCH-370.md) em 2026-12-15.
 
 ## 1. Achado Principal — Overlay Duplo ao Excluir no Módulo Produtos (Distribuído)
