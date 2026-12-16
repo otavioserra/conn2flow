@@ -227,9 +227,18 @@ jobs:
           body: |
             ## 🚀 Conn2Flow Gestor Release ${{ steps.tag.outputs.TAG_NAME }}
 
-            Linha 3.2: interface UI 3.0 em todo o painel, servidor MCP e escopos de token na API, e endurecimento de segurança. Lista completa no [CHANGELOG](https://github.com/otavioserra/conn2flow/blob/main/CHANGELOG-PT-BR.md).
+            Linha 3.3: avatar e preferências do usuário, polimento UI 3.0 (movimento, dicas, mobile e Lousa) e canal distribuído sem N+1. Lista completa no [CHANGELOG](https://github.com/otavioserra/conn2flow/blob/main/CHANGELOG-PT-BR.md).
 
-            ### 🆕 Destaques da linha 3.2:
+            ### 🆕 Destaques da linha 3.3:
+            - ✅ **Perfil do usuário**: avatar nativo (galeria, upload seguro via GD ou Gravatar) na Topbar e na Editbar, e aba Personalizações em `/perfil-usuario/` com liga/desliga da Editbar.
+            - ✅ **Movimento UI 3.0**: tokens de movimento, transições nativas de `<dialog>`, gaveta e paleta, indicador FLIP nas abas e `prefers-reduced-motion`, sem dependências externas.
+            - ✅ **Dicas e acessibilidade**: balão de dica flutuante sem corte e dicas com `aria-label` PT-BR/EN em todos os switches e botões de ação do Core.
+            - ✅ **Mobile e Editbar**: Editbar sem rolagem horizontal com menu `•••`, Logo Ícone e Favicon no `admin-environment` e paleta `Ctrl+K` utilizável no iPhone.
+            - ✅ **Lousa e estados vazios**: seleção Transformer com rotação e snap magnético, estados vazios em SVG animado e pré-visualização viva de modelos.
+            - ✅ **Módulos distribuídos**: URL sem `/distribuido/`, rolagem única no pai e carregamento de navegação no iframe; leituras `/db` em lote, cache de colunas e alerta de N+1 no canal.
+            - ✅ **Compilação Tailwind**: worker Node persistente com pool paralelo (`--jobs`) e fila única na máquina.
+
+            ### Destaques da linha 3.2:
             - ✅ **UI 3.0**: conformidade nos módulos do Core, `<select>` blindado, tokens tipográficos, subnavegação, trilha, gaveta e paleta de comandos `Ctrl+K`; modais compartilhados migrados para `<dialog>` nativo.
             - ✅ **Conexões de IA**: servidor MCP em `/_api/mcp/` (leitura, escrita pelo `api-crud` e exclusão só lógica) e escopos por token de acesso pessoal cobrados no roteador da API.
             - ✅ **Modelos de IA**: catálogo de modelos por servidor no `admin-ia`, com padrão por servidor e host oficial obrigatório nos provedores oficiais.

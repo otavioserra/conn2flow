@@ -5,6 +5,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-16
+
+### Added
+- Native user avatar: gallery from `admin-arquivos` for users with access, safe GD upload for customers, SHA-256 Gravatar fallback and removal at any time; shown in the Topbar and the Editbar (REQ-364).
+- "Personalizations" tab in `/perfil-usuario/`: Editbar toggle (`editbar_ativa`, honored by `gestor.php`), Gravatar, width, reduced motion, language and Dashboard preferences (REQ-364).
+- Icon logo and favicon in `admin-environment` (`SITE_LOGO_ICON`, `SITE_FAVICON`), with the `pagina#logo-icone-url` marker and the favicon injected into `<head>` with a fallback (REQ-369).
+- Zero-dependency UI 3.0 Motion Layer: motion tokens (`--c2fc-dur-*`, `--c2fc-curva-*`), global `prefers-reduced-motion`, enter and exit transitions for `<dialog>`, drawer, palette and picker, a sliding FLIP indicator and the `c2fControles.movimento` API (REQ-360).
+- Board: Transformer selection with 8 handles and rotation of free objects, magnetic snap with guides (Alt disables it) and keyboard moves with deferred saving (REQ-361, REQ-362).
+- Empty states with animated SVG scenes (`window.c2fVazio`, static under reduced motion) that tell an empty base from a search with no results, and a live preview in the template grid (REQ-361, REQ-362, REQ-365).
+- Distributed channel: batch transport `banco_distribuido_lote(queries[])` in a single `/db` POST (deduplication, blocks of 50, table locks, sequential fallback for older sites), per-request column cache in `banco_campos_nomes()`, memo of deterministic reads and the `X-C2F-Dist-Db-Stats` header with an N+1 warning in the log (`DISTRIBUIDO_DB_STATS`, `DISTRIBUIDO_DB_ALERTA_POSTS`) (REQ-370).
+- Per-resource Tailwind build with a persistent Node worker and a parallel pool (`--jobs`, `--tailwind-mode=auto|worker|cli`, `TAILWIND_JOBS`, `TAILWIND_MODE`), per-thread scan cache and a machine-wide build queue (`TAILWIND_QUEUE`) (REQ-359).
+- Navigation loading layer restricted to the distributed iframe (`navloading` capability) (REQ-369; BL-093).
+
+### Changed
+- Distributed URL without `/distribuido/` when the slug does not collide with a local module (the alias is kept), and a single spinner in the iframe (REQ-358).
+- Distributed iframe: height follows the content with scrolling only in the parent, dialogs in the visible area, shadow and loader immune to the Editbar offset, a capability handshake (older parents keep the previous behavior) and links to another module of the same run opened through the parent (REQ-361, REQ-362).
+- The UI 3.0 tooltip (`data-c2f-dica`) becomes a single floating balloon (`fixed`/popover) with viewport collision, hidden while dragging or with an open select; tooltips and bilingual `aria-label` (PT-BR/EN) on the topbar, sidebar, shared components, Core modules, every Core switch and color pickers (REQ-365, REQ-366, REQ-369).
+- Editbar without horizontal scroll: real measurement compacts labels and collapses tools into a `•••` menu, in the main bar and in Edit Page mode (REQ-363).
+- Mobile (iPhone): icon logo in the Editbar and in the Topbar below 640 px without colliding with `Ctrl+K`, dropdowns kept inside the viewport and a tappable close button in the command palette (REQ-369).
+- Sliding FLIP indicator on every tab list, including the HTML editor (REQ-362), and UI 3.0 selects in the Topbar user menu (REQ-366).
+- Database connection opened in `utf8mb4` (falling back to `utf8`) and the listings' language filter with `data-c2f-select` (REQ-358).
+- Submitting a form whose invalid field is hidden in a closed tab opens that tab and focuses the field (pair of Site REQ-255).
+- CodeMirror 5.65.20 addons (fold, autorefresh, simplescrollbars) served from the local vendor, without `cdnjs` (REQ-370).
+
+### Fixed
+- `atualizacoes_choques.diff` converted to `utf8mb4` by an idempotent migration, so emojis are stored (REQ-358).
+- Step changes in `forms` sequences no longer jump while scrolling (REQ-358).
+- "Add element" and "Display options" panels of the HTML editor anchored to the open visual editor dialog again (regression from REQ-357) (REQ-366).
+- Distributed shadow hole rounded into the iframe, with no light line at DPR 1.1; the Board's `Esc` ignores hidden `aria-modal` dialogs (REQ-361).
+- Tooltips above the tab bar, and the widget settings modal no longer cut off or leaking its shadow under the Editbar (REQ-365).
+- Raw quotes in the "Load more" switch tooltip, raw "Select all" markers in `usuarios-perfis` and `equipe`, and widget edit wrapper overflow at 375 px (REQ-363, REQ-366, REQ-369).
+- Avatar URL built on the absolute base, without protocol loss or language segment (REQ-364).
+
+### Security
+- Avatar endpoints: the gallery rejects `avatares/`, uploads get a `u<id>-` prefix, the previous file is deleted only when no other user uses it, the session user id is enforced (403/401/400) and Demo mode without a contents path answers 503 (REQ-364).
+
 ## [3.2.0] - 2026-12-15
 
 ### Added
