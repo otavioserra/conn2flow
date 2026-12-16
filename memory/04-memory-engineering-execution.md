@@ -186,3 +186,4 @@
 | 2026-09-25 a 2026-10-01 | BATCH-181 a 214 | [archive/MEMORIA-ENGENHARIA-EXECUCAO-2026-09-25-10-01.md](archive/MEMORIA-ENGENHARIA-EXECUCAO-2026-09-25-10-01.md) |
 | 2026-09-02 a 2026-09-03 | BATCH-155 a 167 | [archive/MEMORIA-ENGENHARIA-EXECUCAO-2026-09-02-03.md](archive/MEMORIA-ENGENHARIA-EXECUCAO-2026-09-02-03.md) |
 | 2026-09-15 a 2026-09-25 e anteriores | BATCH-144/146/147/168/174/175/178/180: relatórios em `sdd/implementation/` (ou `archive/`) e versão `97a6bc9e` deste arquivo | — |
+- 2026-12-16 (REQ-364/REQ-263): `$_GESTOR['url-full']` não tem protocolo (`//host/`) e o roteador acrescenta o idioma (`en/`); para URL de arquivo/conteúdo use `url-full-http-sem-lang`. Deploy de Site a partir de worktree: entradas temporárias no `environment.json` do Core + `project:deploy`, rodar `project:sync-resources` no distribuído e `build.py` antes (o zip do overlay é ignorado pelo git) e commitar os derivados que o pipeline regenera.
