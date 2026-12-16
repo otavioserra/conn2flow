@@ -31,20 +31,16 @@
             </label>
         </fieldset>
         <div class="flex flex-wrap gap-1">
-            <button type="button" class="page-modification-section-rename c2fc-botao c2fc-botao-pequeno c2fc-botao-icone"
-                data-c2f-dica="Click to rename the target section" aria-label="Rename the target section">
+            <button type="button" class="page-modification-section-rename c2fc-botao c2fc-botao-pequeno c2fc-botao-icone" aria-label="@[[pagemod-renomear-label]]@" data-c2f-dica="@[[pagemod-renomear-dica]]@" data-c2f-dica-pos="top">
                 <i data-lucide="pencil" class="size-4"></i>
             </button>
-            <button type="button" class="page-modification-section-up c2fc-botao c2fc-botao-pequeno c2fc-botao-icone"
-                data-c2f-dica="Move section up" aria-label="Move section up">
+            <button type="button" class="page-modification-section-up c2fc-botao c2fc-botao-pequeno c2fc-botao-icone" aria-label="@[[pagemod-subir-label]]@" data-c2f-dica="@[[pagemod-subir-dica]]@" data-c2f-dica-pos="top">
                 <i data-lucide="arrow-up" class="size-4"></i>
             </button>
-            <button type="button" class="page-modification-section-down c2fc-botao c2fc-botao-pequeno c2fc-botao-icone"
-                data-c2f-dica="Move section down" aria-label="Move section down">
+            <button type="button" class="page-modification-section-down c2fc-botao c2fc-botao-pequeno c2fc-botao-icone" aria-label="@[[pagemod-descer-label]]@" data-c2f-dica="@[[pagemod-descer-dica]]@" data-c2f-dica-pos="top">
                 <i data-lucide="arrow-down" class="size-4"></i>
             </button>
-            <button type="button" class="page-modification-section-delete c2fc-botao c2fc-botao-perigo c2fc-botao-pequeno c2fc-botao-icone"
-                data-c2f-dica-pos="top right" data-c2f-dica="Click to delete the target section" aria-label="Delete the target section">
+            <button type="button" class="page-modification-section-delete c2fc-botao c2fc-botao-perigo c2fc-botao-pequeno c2fc-botao-icone" aria-label="@[[pagemod-deletar-label]]@" data-c2f-dica="@[[pagemod-deletar-dica]]@" data-c2f-dica-pos="top right">
                 <i data-lucide="trash-2" class="size-4"></i>
             </button>
         </div>
@@ -67,8 +63,8 @@
             </div>
         </div>
         <div class="actions">
-            <button type="button" class="cancel c2fc-botao">Cancel</button>
-            <button type="button" class="approve c2fc-botao c2fc-botao-primario">Save</button>
+            <button type="button" class="cancel c2fc-botao" aria-label="@[[acao-cancelar-label]]@" data-c2f-dica="@[[acao-cancelar-dica]]@" data-c2f-dica-pos="top"> @[[acao-cancelar-label]]@ </button>
+            <button type="button" class="approve c2fc-botao c2fc-botao-primario" aria-label="@[[acao-salvar-label]]@" data-c2f-dica="@[[acao-salvar-dica]]@" data-c2f-dica-pos="top"> @[[acao-salvar-label]]@ </button>
         </div>
     </dialog>
 </div>
@@ -80,7 +76,7 @@
             <span class="label inline-flex items-center gap-2 rounded-full bg-teal-50 px-3 py-1 text-sm text-teal-800">
                 #name#
                 <span class="detail text-xs text-teal-600">#type#</span>
-                <i class="delete icon cursor-pointer font-bold not-italic" data-index="#index#" aria-label="Remove">&times;</i>
+                <i class="delete icon cursor-pointer font-bold not-italic" data-index="#index#" aria-label="@[[pagemod-remover-item-label]]@">&times;</i>
             </span>
         </div>
     </div>

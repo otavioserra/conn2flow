@@ -978,10 +978,10 @@ function dashboard_cards(){
 		// Documentação e Manual Canônicos (CA-1)
 		$cel_aux = modelo_var_troca($cel_aux, "#modulo-docs-link#", $doc_links['docs_link']);
 		$cel_aux = modelo_var_troca($cel_aux, "#modulo-docs-classe#", $doc_links['docs_classe']);
-		$cel_aux = modelo_var_troca($cel_aux, "#modulo-docs-tooltip#", $doc_links['docs_tooltip']);
+		$cel_aux = modelo_var_troca_tudo($cel_aux, "#modulo-docs-tooltip#", $doc_links['docs_tooltip']);
 		$cel_aux = modelo_var_troca($cel_aux, "#modulo-manual-link#", $doc_links['manual_link']);
 		$cel_aux = modelo_var_troca($cel_aux, "#modulo-manual-classe#", $doc_links['manual_classe']);
-		$cel_aux = modelo_var_troca($cel_aux, "#modulo-manual-tooltip#", $doc_links['manual_tooltip']);
+		$cel_aux = modelo_var_troca_tudo($cel_aux, "#modulo-manual-tooltip#", $doc_links['manual_tooltip']);
 		
 		// Imagem referencial / Cover / Fallback (CA-5)
 		$cel_aux = modelo_var_troca($cel_aux, "#modulo-imagem-tag#", $visual['imagem_tag']);

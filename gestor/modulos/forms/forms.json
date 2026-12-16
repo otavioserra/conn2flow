@@ -348,12 +348,12 @@
                     "path": "forms/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.23",
+                    "version": "1.27",
                     "checksum": {
-                        "html": "d228ebdfd0e57f2af2ea24982463c6a4",
+                        "html": "fc50304c67b1449f947a4e299ca308f8",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
                         "css_precompiled": "",
-                        "combined": "443378061378e35e84e51d12b8bac6ad"
+                        "combined": "2d524a81fef39f78773a0a5c0c3dc2b9"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -464,12 +464,12 @@
                     "path": "forms/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.21",
+                    "version": "1.25",
                     "checksum": {
-                        "html": "6166ffba3e96641e153a13f8f299fcb2",
+                        "html": "a6fe06bbe2450ac2b29f4d5f76a7279d",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
                         "css_precompiled": "",
-                        "combined": "dc2f74117e3dd7cb2f1970685d1bc3ed"
+                        "combined": "f30912a3b4d0b160be91d674f51ad960"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -580,12 +580,12 @@
                     "path": "forms/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.20",
+                    "version": "1.24",
                     "checksum": {
-                        "html": "b104b884996a8b864e49fd4103f9d8f9",
+                        "html": "694e8fc738ee660f30231444e18dcb98",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
                         "css_precompiled": "",
-                        "combined": "342e6ebbc8eac9ba8578b93d95d40b53"
+                        "combined": "f73bb6276142cc682d2bc4ff7b8e287c"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -814,6 +814,31 @@
                 {
                     "id": "field-remove-label",
                     "value": "Remover campo",
+                    "type": "string"
+                },
+                {
+                    "id": "forms-field-remove-tip",
+                    "value": "Remove este campo do formulário.",
+                    "type": "string"
+                },
+                {
+                    "id": "forms-field-add-tip",
+                    "value": "Acrescenta um novo campo ao formulário.",
+                    "type": "string"
+                },
+                {
+                    "id": "forms-copy-widget-tip",
+                    "value": "Copia o código do widget para colar numa página.",
+                    "type": "string"
+                },
+                {
+                    "id": "forms-type-tip",
+                    "value": "Define como o visitante preenche este campo: texto, e-mail, seleção, caixa de marcação e outros.",
+                    "type": "string"
+                },
+                {
+                    "id": "forms-type-label",
+                    "value": "Tipo do campo",
                     "type": "string"
                 }
             ]
@@ -1134,12 +1159,12 @@
                     "path": "forms/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.25",
+                    "version": "1.29",
                     "checksum": {
-                        "html": "a44d59a89cd942013c9acf3ab9e88fba",
+                        "html": "6238ea0d09c3ac0608545fe8ed388511",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
                         "css_precompiled": "",
-                        "combined": "b5f54a3fb00dac0ca8a1a7f0085de545"
+                        "combined": "d6b2551823f64994cfe2ce220da2dc11"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1250,12 +1275,12 @@
                     "path": "forms/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.23",
+                    "version": "1.27",
                     "checksum": {
-                        "html": "e6e9bd173898e8bef0395a5c4b065235",
+                        "html": "c3fa50036048c0598dc3b4eb871c2fd1",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
                         "css_precompiled": "",
-                        "combined": "8120a7986f10b3b0c8bc1c0c4bc0917b"
+                        "combined": "aac72be7f05a60cbbda27e9c87e82ce3"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1366,12 +1391,12 @@
                     "path": "forms/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.22",
+                    "version": "1.26",
                     "checksum": {
-                        "html": "a87a4caaa0889e179661387752bea591",
+                        "html": "25f7e12538e0ac7937bfb74a705191e6",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
                         "css_precompiled": "",
-                        "combined": "ad2f75394c548e2024813e7f760084b6"
+                        "combined": "d151232bae0f3f84b48aece545e16a4c"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1600,6 +1625,31 @@
                 {
                     "id": "field-remove-label",
                     "value": "Remove field",
+                    "type": "string"
+                },
+                {
+                    "id": "forms-field-remove-tip",
+                    "value": "Removes this field from the form.",
+                    "type": "string"
+                },
+                {
+                    "id": "forms-field-add-tip",
+                    "value": "Adds a new field to the form.",
+                    "type": "string"
+                },
+                {
+                    "id": "forms-copy-widget-tip",
+                    "value": "Copies the widget code to paste into a page.",
+                    "type": "string"
+                },
+                {
+                    "id": "forms-type-tip",
+                    "value": "Sets how the visitor fills in this field: text, email, select, checkbox and more.",
+                    "type": "string"
+                },
+                {
+                    "id": "forms-type-label",
+                    "value": "Field type",
                     "type": "string"
                 }
             ]

@@ -259,8 +259,11 @@ describe('Listagem Tailwind (req-220)', () => {
     expect(editar.className).toBe('c2fc-acao c2fc-cor-blue');
     expect(raiz.querySelector('[data-lista-acao="desativar"]').className).toBe('c2fc-acao c2fc-cor-green');
     expect(raiz.querySelector('[data-lista-acao="excluir"]').className).toBe('c2fc-acao c2fc-cor-red');
-    expect(editar.getAttribute('data-tooltip')).toBe('Editar');
-    expect(editar.getAttribute('data-position')).toBe('top left');
+    expect(editar.getAttribute('data-c2f-dica')).toBe('Editar');
+    expect(editar.getAttribute('data-c2f-dica-pos')).toBe('top');
+    expect(editar.getAttribute('aria-label')).toBe('Editar');
+    expect(editar.hasAttribute('data-tooltip')).toBe(false);
+    expect(editar.hasAttribute('data-position')).toBe(false);
     expect(editar.hasAttribute('title')).toBe(false);
   });
 

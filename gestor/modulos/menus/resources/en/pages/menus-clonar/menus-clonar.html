@@ -1,12 +1,12 @@
 <div class="req222-page space-y-4">
-<template id="menu-row-template" data-empty-label="@[[js-row-empty-label]]@" data-no-publisher="@[[js-row-no-publisher]]@" data-publisher="@[[js-row-publisher]]@">
+<template id="menu-row-template" data-js-cond-add-label="@[[js-cond-add-label]]@" data-js-cond-add-tip="@[[js-cond-add-tip]]@" data-js-cond-confirm-label="@[[js-cond-confirm-label]]@" data-js-cond-confirm-tip="@[[js-cond-confirm-tip]]@" data-js-cond-cancel-label="@[[js-cond-cancel-label]]@" data-js-cond-cancel-tip="@[[js-cond-cancel-tip]]@" data-js-tree-save-label="@[[js-tree-save-label]]@" data-js-tree-save-tip="@[[js-tree-save-tip]]@" data-js-tree-cancel-label="@[[js-tree-cancel-label]]@" data-js-tree-cancel-tip="@[[js-tree-cancel-tip]]@" data-js-cond-delete-label="@[[js-cond-delete-label]]@" data-js-cond-delete-tip="@[[js-cond-delete-tip]]@" data-empty-label="@[[js-row-empty-label]]@" data-no-publisher="@[[js-row-no-publisher]]@" data-publisher="@[[js-row-publisher]]@">
  <div class="menu-tree-row">
-  <button type="button" class="c2fc-botao c2fc-botao-icone c2fc-botao-fantasma menu-tree-handle" aria-label="@[[js-row-drag]]@"><i data-lucide="grip-vertical" class="c2fc-icone"></i></button>
+  <button type="button" class="c2fc-botao c2fc-botao-icone c2fc-botao-fantasma menu-tree-handle" aria-label="@[[js-row-drag]]@" data-c2f-dica="@[[menu-row-drag-tip]]@"><i data-lucide="grip-vertical" class="c2fc-icone"></i></button>
   <i data-menu-type-icon class="c2fc-icone"></i>
   <span class="menu-tree-label"></span>
   <span class="c2fc-rotulo menu-tree-type"></span>
-  <button type="button" class="c2fc-botao c2fc-botao-icone c2fc-botao-fantasma menu-tree-edit" aria-label="@[[js-row-edit]]@"><i data-lucide="pencil" class="c2fc-icone"></i></button>
-  <button type="button" class="c2fc-botao c2fc-botao-icone c2fc-botao-fantasma menu-tree-delete" aria-label="@[[js-row-remove]]@"><i data-lucide="trash-2" class="c2fc-icone"></i></button>
+  <button type="button" class="c2fc-botao c2fc-botao-icone c2fc-botao-fantasma menu-tree-edit" aria-label="@[[js-row-edit]]@" data-c2f-dica="@[[menu-row-edit-tip]]@"><i data-lucide="pencil" class="c2fc-icone"></i></button>
+  <button type="button" class="c2fc-botao c2fc-botao-icone c2fc-botao-fantasma menu-tree-delete" aria-label="@[[js-row-remove]]@" data-c2f-dica="@[[menu-row-delete-tip]]@"><i data-lucide="trash-2" class="c2fc-icone"></i></button>
  </div>
 </template>
 
@@ -152,7 +152,7 @@
     </div>
 
     <div id="btn-add-item-wrapper" style="display:none; margin-top: 1rem;">
-        <button type="button" class="c2fc-botao c2fc-botao-primario blue button" id="btn-add-item">
+        <button type="button" class="c2fc-botao c2fc-botao-primario blue button" id="btn-add-item" data-c2f-dica="@[[menu-add-item-tip]]@" aria-label="Add item">
             <i data-lucide="plus" class="size-4 shrink-0 icon "></i> Add item
         </button>
     </div>
@@ -198,7 +198,7 @@
         <label class="c2fc-campo-rotulo">Widget Variable</label>
         <div class="flex items-center gap-2 min-w-0 action input">
             <input class="c2fc-campo-entrada" type="text" id="hep-widget-val" readonly>
-            <button type="button" id="btn-copy-widget-val" class="c2fc-botao c2fc-botao-primario teal button">
+            <button type="button" id="btn-copy-widget-val" class="c2fc-botao c2fc-botao-primario teal button" data-c2f-dica="@[[copy-widget-code-tip]]@" aria-label="Copy">
                 <i data-lucide="copy" class="size-4 shrink-0 icon "></i> Copy
             </button>
         </div>

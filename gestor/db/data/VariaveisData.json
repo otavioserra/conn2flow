@@ -2100,7 +2100,628 @@
         "language": "pt-br",
         "modulo": null,
         "id": "topbar-dashboard",
-        "valor": "Painel inicial",
+        "valor": "Ir para o Dashboard",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "admin-sidebar-site",
+        "valor": "Acessar o site",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "admin-sidebar-dashboard3d",
+        "valor": "Dashboard 3D",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "admin-sidebar-close",
+        "valor": "Fechar menu",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "admin-sidebar-resize",
+        "valor": "Arraste para redimensionar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acao-cancelar-label",
+        "valor": "Cancelar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acao-cancelar-dica",
+        "valor": "Fecha esta janela sem salvar as alterações.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acao-salvar-label",
+        "valor": "Salvar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acao-salvar-dica",
+        "valor": "Grava as alterações e fecha a janela.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acao-enviar-label",
+        "valor": "Enviar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acao-enviar-dica",
+        "valor": "Envia o formulário e cria o novo registro.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acao-confirmar-label",
+        "valor": "Confirmar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acao-confirmar-dica",
+        "valor": "Confirma e remove o item de forma definitiva.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acao-limpar-imagem-label",
+        "valor": "Limpar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acao-limpar-imagem-dica",
+        "valor": "Remove a imagem selecionada deste campo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acao-ia-limpar-label",
+        "valor": "Limpar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acao-ia-limpar-dica",
+        "valor": "Esvazia o campo do prompt.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acao-ia-salvar-atual-label",
+        "valor": "Salvar Atual",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acao-ia-salvar-atual-dica",
+        "valor": "Grava as alterações no prompt selecionado.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acao-ia-excluir-atual-label",
+        "valor": "Excluir Atual",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acao-ia-excluir-atual-dica",
+        "valor": "Remove o prompt selecionado.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acao-ia-criar-novo-label",
+        "valor": "Criar Novo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acao-ia-criar-novo-dica",
+        "valor": "Salva o texto atual como um novo prompt.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acao-ia-processar-label",
+        "valor": "Processar Requisição",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acao-ia-processar-dica",
+        "valor": "Envia o prompt para a IA gerar o conteúdo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acao-visualizar-desktop-dica",
+        "valor": "Pré-visualiza a página em largura de computador (100%).",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acao-visualizar-tablet-dica",
+        "valor": "Pré-visualiza a página em largura de tablet (768 px).",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acao-visualizar-mobile-dica",
+        "valor": "Pré-visualiza a página em largura de celular (375 px).",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "modelos-limpar-busca-label",
+        "valor": "Limpar busca",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "modelos-limpar-busca-dica",
+        "valor": "Apaga o termo digitado e lista todos os modelos.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "modelos-carregar-mais-label",
+        "valor": "Carregar Mais Modelos",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "modelos-carregar-mais-dica",
+        "valor": "Busca a próxima leva de modelos da lista.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "modelos-selecionar-label",
+        "valor": "Selecionar Modelo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "modelos-selecionar-dica",
+        "valor": "Aplica este modelo ao conteúdo da página.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "ia-sem-servidor-nova-label",
+        "valor": "Nova Conexão",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "ia-sem-servidor-nova-dica",
+        "valor": "Abre o cadastro de uma conexão com servidor de IA.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "ia-sem-servidor-gerenciar-label",
+        "valor": "Gerenciar Servidores",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "ia-sem-servidor-gerenciar-dica",
+        "valor": "Abre a lista de servidores de IA cadastrados.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "lista-anterior-label",
+        "valor": "Página anterior",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "lista-anterior-dica",
+        "valor": "Volta para a página anterior da lista.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "lista-proxima-label",
+        "valor": "Próxima página",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "lista-proxima-dica",
+        "valor": "Avança para a próxima página da lista.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pagemod-renomear-label",
+        "valor": "Renomear a sessão alvo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pagemod-renomear-dica",
+        "valor": "Altera o nome da sessão selecionada.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pagemod-subir-label",
+        "valor": "Mover sessão para cima",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pagemod-subir-dica",
+        "valor": "Sobe a sessão selecionada uma posição na página.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pagemod-descer-label",
+        "valor": "Mover sessão para baixo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pagemod-descer-dica",
+        "valor": "Desce a sessão selecionada uma posição na página.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pagemod-deletar-label",
+        "valor": "Deletar a sessão alvo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pagemod-deletar-dica",
+        "valor": "Remove a sessão selecionada da página.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pagemod-remover-item-label",
+        "valor": "Remover",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "editor-estilo-simulacao-dica",
+        "valor": "Escolhe como os dados de simulação são apresentados na página.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "editor-estilo-dados-label",
+        "valor": "Estilo de Dados",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pub-incluir-todas-skeleton-label",
+        "valor": "Incluir Todas (Skeleton)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pub-incluir-todas-skeleton-dica",
+        "valor": "Adiciona ao template todas as variáveis faltantes usando modelos prontos.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pub-gerar-todas-ia-label",
+        "valor": "Gerar com IA",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pub-gerar-todas-ia-dica",
+        "valor": "Pede à IA para criar no template todas as variáveis faltantes.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pub-remover-todas-label",
+        "valor": "Remover Todas Variáveis do Template",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pub-remover-todas-dica",
+        "valor": "Retira do template todas as variáveis do Publisher.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pub-estilo-insercao-label",
+        "valor": "Estilo de Inserção de Skeletons",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pub-estilo-insercao-dica",
+        "valor": "Define o visual usado ao inserir variáveis com skeleton.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pub-copiar-variavel-label",
+        "valor": "Copiar esta variável",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pub-copiar-variavel-dica",
+        "valor": "Copia o código da variável para a área de transferência.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pub-add-variavel-skeleton-label",
+        "valor": "Adicionar variável com Skeleton",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pub-add-variavel-skeleton-dica",
+        "valor": "Insere esta variável no template com um modelo pronto.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pub-add-variavel-ia-label",
+        "valor": "Adicionar variável com IA",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pub-add-variavel-ia-dica",
+        "valor": "Pede à IA para criar esta variável no template.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pub-remover-variavel-label",
+        "valor": "Remover variável do template",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pub-remover-variavel-dica",
+        "valor": "Retira esta variável do template.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "topbar-dashboard-logo-label",
+        "valor": "Conn2Flow - Ir para o Dashboard",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -4845,7 +5466,628 @@
         "language": "en",
         "modulo": null,
         "id": "topbar-dashboard",
-        "valor": "Dashboard",
+        "valor": "Go to Dashboard",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "admin-sidebar-site",
+        "valor": "Go to site",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "admin-sidebar-dashboard3d",
+        "valor": "Dashboard 3D",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "admin-sidebar-close",
+        "valor": "Close menu",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "admin-sidebar-resize",
+        "valor": "Drag to resize",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acao-cancelar-label",
+        "valor": "Cancel",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acao-cancelar-dica",
+        "valor": "Closes this window without saving changes.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acao-salvar-label",
+        "valor": "Save",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acao-salvar-dica",
+        "valor": "Saves your changes and closes the window.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acao-enviar-label",
+        "valor": "Send",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acao-enviar-dica",
+        "valor": "Submits the form and creates the new item.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acao-confirmar-label",
+        "valor": "Confirm",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acao-confirmar-dica",
+        "valor": "Confirms and permanently removes the item.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acao-limpar-imagem-label",
+        "valor": "Clear",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acao-limpar-imagem-dica",
+        "valor": "Removes the image selected in this field.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acao-ia-limpar-label",
+        "valor": "Clear",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acao-ia-limpar-dica",
+        "valor": "Empties the prompt field.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acao-ia-salvar-atual-label",
+        "valor": "Save Current",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acao-ia-salvar-atual-dica",
+        "valor": "Saves your changes to the selected prompt.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acao-ia-excluir-atual-label",
+        "valor": "Delete Current",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acao-ia-excluir-atual-dica",
+        "valor": "Removes the selected prompt.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acao-ia-criar-novo-label",
+        "valor": "Create New",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acao-ia-criar-novo-dica",
+        "valor": "Saves the current text as a new prompt.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acao-ia-processar-label",
+        "valor": "Process Request",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acao-ia-processar-dica",
+        "valor": "Sends the prompt to the AI to generate the content.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acao-visualizar-desktop-dica",
+        "valor": "Previews the page at desktop width (100%).",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acao-visualizar-tablet-dica",
+        "valor": "Previews the page at tablet width (768 px).",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acao-visualizar-mobile-dica",
+        "valor": "Previews the page at mobile width (375 px).",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "modelos-limpar-busca-label",
+        "valor": "Clear search",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "modelos-limpar-busca-dica",
+        "valor": "Clears the search term and lists all templates.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "modelos-carregar-mais-label",
+        "valor": "Load More Templates",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "modelos-carregar-mais-dica",
+        "valor": "Fetches the next batch of templates.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "modelos-selecionar-label",
+        "valor": "Select Template",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "modelos-selecionar-dica",
+        "valor": "Applies this template to the page content.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "ia-sem-servidor-nova-label",
+        "valor": "New Connection",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "ia-sem-servidor-nova-dica",
+        "valor": "Opens the form to add an AI server connection.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "ia-sem-servidor-gerenciar-label",
+        "valor": "Manage Servers",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "ia-sem-servidor-gerenciar-dica",
+        "valor": "Opens the list of registered AI servers.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "lista-anterior-label",
+        "valor": "Previous page",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "lista-anterior-dica",
+        "valor": "Goes back to the previous page of the list.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "lista-proxima-label",
+        "valor": "Next page",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "lista-proxima-dica",
+        "valor": "Moves on to the next page of the list.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pagemod-renomear-label",
+        "valor": "Rename the target section",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pagemod-renomear-dica",
+        "valor": "Changes the name of the selected section.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pagemod-subir-label",
+        "valor": "Move section up",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pagemod-subir-dica",
+        "valor": "Moves the selected section up one position on the page.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pagemod-descer-label",
+        "valor": "Move section down",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pagemod-descer-dica",
+        "valor": "Moves the selected section down one position on the page.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pagemod-deletar-label",
+        "valor": "Delete the target section",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pagemod-deletar-dica",
+        "valor": "Removes the selected section from the page.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pagemod-remover-item-label",
+        "valor": "Remove",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "editor-estilo-simulacao-dica",
+        "valor": "Chooses how the simulation data is shown on the page.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "editor-estilo-dados-label",
+        "valor": "Data Style",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pub-incluir-todas-skeleton-label",
+        "valor": "Include All (Skeleton)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pub-incluir-todas-skeleton-dica",
+        "valor": "Adds every missing variable to the template using ready-made skeletons.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pub-gerar-todas-ia-label",
+        "valor": "Generate with AI",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pub-gerar-todas-ia-dica",
+        "valor": "Asks the AI to create every missing variable in the template.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pub-remover-todas-label",
+        "valor": "Remove All Variables from Template",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pub-remover-todas-dica",
+        "valor": "Removes every Publisher variable from the template.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pub-estilo-insercao-label",
+        "valor": "Skeleton Insertion Style",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pub-estilo-insercao-dica",
+        "valor": "Sets the look used when inserting variables with skeletons.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pub-copiar-variavel-label",
+        "valor": "Copy this variable",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pub-copiar-variavel-dica",
+        "valor": "Copies the variable code to the clipboard.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pub-add-variavel-skeleton-label",
+        "valor": "Add variable using Skeleton",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pub-add-variavel-skeleton-dica",
+        "valor": "Inserts this variable into the template using a ready-made skeleton.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pub-add-variavel-ia-label",
+        "valor": "Add variable using AI",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pub-add-variavel-ia-dica",
+        "valor": "Asks the AI to create this variable in the template.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pub-remover-variavel-label",
+        "valor": "Remove variable from template",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pub-remover-variavel-dica",
+        "valor": "Removes this variable from the template.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "topbar-dashboard-logo-label",
+        "valor": "Conn2Flow - Go to Dashboard",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -6086,6 +7328,33 @@
     {
         "language": "pt-br",
         "modulo": "admin-arquivos",
+        "id": "pick-selected-dica",
+        "valor": "Inclui os arquivos marcados no campo de imagem.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-arquivos",
+        "id": "move-cut-dica",
+        "valor": "Recorta os arquivos marcados para colar em outra pasta.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-arquivos",
+        "id": "delete-selected-dica",
+        "valor": "Exclui os arquivos marcados. Pede confirmação.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-arquivos",
         "id": "picker-title-multiple",
         "valor": "Selecione uma ou mais imagens abaixo...",
         "tipo": "string",
@@ -7015,6 +8284,33 @@
         "modulo": "admin-arquivos",
         "id": "pick-selected",
         "valor": "Add Selected",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-arquivos",
+        "id": "pick-selected-dica",
+        "valor": "Adds the checked files to the image field.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-arquivos",
+        "id": "move-cut-dica",
+        "valor": "Cuts the checked files so you can paste them in another folder.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-arquivos",
+        "id": "delete-selected-dica",
+        "valor": "Deletes the checked files. Asks for confirmation.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -9279,6 +10575,105 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "admin-atualizacoes",
+        "id": "upd-legacy-mode-full-tip",
+        "valor": "Atualiza arquivos e banco de dados de uma só vez.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-atualizacoes",
+        "id": "upd-legacy-mode-files-tip",
+        "valor": "Atualiza apenas os arquivos, sem alterar o banco de dados.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-atualizacoes",
+        "id": "upd-legacy-mode-db-tip",
+        "valor": "Atualiza apenas o banco de dados, sem alterar os arquivos.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-atualizacoes",
+        "id": "upd-start-tip",
+        "valor": "Executa a atualização no modo escolhido; o progresso aparece logo abaixo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-atualizacoes",
+        "id": "upd-cancel-tip",
+        "valor": "Interrompe a atualização que está em andamento.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-atualizacoes",
+        "id": "updates-clash-bulk-keep-tip",
+        "valor": "Mantém a versão que está no ar em todos os choques selecionados.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-atualizacoes",
+        "id": "updates-clash-bulk-overwrite-tip",
+        "valor": "Troca a versão no ar pela nova em todos os choques selecionados.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-atualizacoes",
+        "id": "updates-clash-act-manter-tip",
+        "valor": "Mantém a versão que está no ar e descarta a nova deste arquivo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-atualizacoes",
+        "id": "updates-clash-act-sobrescrever-tip",
+        "valor": "Troca a versão no ar pela nova deste arquivo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-atualizacoes",
+        "id": "updates-clash-act-mesclar-tip",
+        "valor": "Abre o editor para combinar as duas versões à mão.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-atualizacoes",
+        "id": "updates-clash-merge-save-tip",
+        "valor": "Grava o resultado da mescla como versão final do arquivo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "admin-atualizacoes",
         "id": "updates-title",
@@ -11196,6 +12591,105 @@
         "descricao": null
     },
     {
+        "language": "en",
+        "modulo": "admin-atualizacoes",
+        "id": "upd-legacy-mode-full-tip",
+        "valor": "Updates files and database in a single run.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-atualizacoes",
+        "id": "upd-legacy-mode-files-tip",
+        "valor": "Updates only the files, leaving the database untouched.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-atualizacoes",
+        "id": "upd-legacy-mode-db-tip",
+        "valor": "Updates only the database, leaving the files untouched.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-atualizacoes",
+        "id": "upd-start-tip",
+        "valor": "Runs the update in the chosen mode; progress appears right below.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-atualizacoes",
+        "id": "upd-cancel-tip",
+        "valor": "Stops the update that is currently running.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-atualizacoes",
+        "id": "updates-clash-bulk-keep-tip",
+        "valor": "Keeps the live version in every selected clash.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-atualizacoes",
+        "id": "updates-clash-bulk-overwrite-tip",
+        "valor": "Replaces the live version with the new one in every selected clash.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-atualizacoes",
+        "id": "updates-clash-act-manter-tip",
+        "valor": "Keeps the live version and drops the new one for this file.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-atualizacoes",
+        "id": "updates-clash-act-sobrescrever-tip",
+        "valor": "Replaces the live version with the new one for this file.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-atualizacoes",
+        "id": "updates-clash-act-mesclar-tip",
+        "valor": "Opens the editor to combine both versions by hand.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-atualizacoes",
+        "id": "updates-clash-merge-save-tip",
+        "valor": "Saves the merge result as the final version of the file.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "pt-br",
         "modulo": "admin-categorias",
         "id": "form-name-label",
@@ -12708,6 +14202,87 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "admin-comunicacao",
+        "id": "com-page-prev-tip",
+        "valor": "Volta para a página anterior da lista.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-comunicacao",
+        "id": "com-page-next-tip",
+        "valor": "Avança para a próxima página da lista.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-comunicacao",
+        "id": "com-save-config-tip",
+        "valor": "Grava as configurações de comunicação.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-comunicacao",
+        "id": "com-test-config-tip",
+        "valor": "Envia uma mensagem de teste com as configurações atuais.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-comunicacao",
+        "id": "com-detail-cancel-tip",
+        "valor": "Cancela este envio antes que ele seja entregue.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-comunicacao",
+        "id": "com-detail-resend-tip",
+        "valor": "Coloca este envio de novo na fila para uma nova tentativa.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-comunicacao",
+        "id": "com-row-view-tip",
+        "valor": "Abre os detalhes desta mensagem, com destino, tentativas e erro.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-comunicacao",
+        "id": "com-row-resend-tip",
+        "valor": "Coloca esta mensagem de novo na fila para uma nova tentativa.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-comunicacao",
+        "id": "com-row-cancel-tip",
+        "valor": "Cancela esta mensagem antes que ela seja entregue.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "admin-comunicacao",
         "id": "page-title",
@@ -13572,6 +15147,87 @@
         "descricao": null
     },
     {
+        "language": "en",
+        "modulo": "admin-comunicacao",
+        "id": "com-page-prev-tip",
+        "valor": "Goes back to the previous page of the list.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-comunicacao",
+        "id": "com-page-next-tip",
+        "valor": "Moves on to the next page of the list.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-comunicacao",
+        "id": "com-save-config-tip",
+        "valor": "Saves the communication settings.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-comunicacao",
+        "id": "com-test-config-tip",
+        "valor": "Sends a test message with the current settings.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-comunicacao",
+        "id": "com-detail-cancel-tip",
+        "valor": "Cancels this message before it is delivered.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-comunicacao",
+        "id": "com-detail-resend-tip",
+        "valor": "Puts this message back in the queue for another attempt.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-comunicacao",
+        "id": "com-row-view-tip",
+        "valor": "Opens this message details, with recipient, attempts and error.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-comunicacao",
+        "id": "com-row-resend-tip",
+        "valor": "Puts this message back in the queue for another attempt.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-comunicacao",
+        "id": "com-row-cancel-tip",
+        "valor": "Cancels this message before it is delivered.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "pt-br",
         "modulo": "admin-cron",
         "id": "page-title",
@@ -14364,6 +16020,24 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "admin-cron",
+        "id": "cron-form-cancel-tip",
+        "valor": "Fecha o formulário sem salvar as alterações.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-cron",
+        "id": "cron-form-save-tip",
+        "valor": "Grava a rotina com os dados informados.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "admin-cron",
         "id": "page-title",
@@ -15151,6 +16825,24 @@
         "modulo": "admin-cron",
         "id": "api-error-module-task-fields",
         "valor": "Name, description and callback of module tasks are defined in the module file.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-cron",
+        "id": "cron-form-cancel-tip",
+        "valor": "Closes the form without saving changes.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-cron",
+        "id": "cron-form-save-tip",
+        "valor": "Saves the task with the data provided.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -19512,6 +21204,159 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "admin-ia",
+        "id": "ia-submit-tip",
+        "valor": "Grava as alterações desta conexão de IA.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-ia",
+        "id": "ia-activate-connection-tip",
+        "valor": "Ativa a conexão para que as funções de IA possam usá-la.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-ia",
+        "id": "ia-catalog-fetch-tip",
+        "valor": "Consulta o provedor e carrega a lista de modelos disponíveis.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-ia",
+        "id": "ia-catalog-restore-tip",
+        "valor": "Restaura os modelos padrão que estão faltando no catálogo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-ia",
+        "id": "ia-catalog-save-tip",
+        "valor": "Grava as alterações do modelo no catálogo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-ia",
+        "id": "ia-catalog-editor-cancel-tip",
+        "valor": "Fecha o editor do modelo sem salvar.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-ia",
+        "id": "ia-catalog-add-tip",
+        "valor": "Inclui o modelo informado no catálogo desta conexão.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-ia",
+        "id": "ia-catalog-add-selected-tip",
+        "valor": "Inclui no catálogo os modelos marcados da lista do provedor.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-ia",
+        "id": "ia-item-default-tip",
+        "valor": "Define este modelo como o padrão da conexão.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-ia",
+        "id": "ia-item-edit-tip",
+        "valor": "Abre o editor deste modelo do catálogo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-ia",
+        "id": "ia-item-activate-tip",
+        "valor": "Torna este modelo disponível para uso.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-ia",
+        "id": "ia-item-deactivate-tip",
+        "valor": "Retira este modelo de uso sem excluí-lo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-ia",
+        "id": "ia-save-global-models-tip",
+        "valor": "Grava os modelos escolhidos como padrão global de IA.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-ia",
+        "id": "ia-list-test-tip",
+        "valor": "Faz uma chamada de teste ao provedor desta conexão.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-ia",
+        "id": "ia-list-delete-tip",
+        "valor": "Exclui esta conexão de IA; pede confirmação antes.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-ia",
+        "id": "ia-test-connection-tip",
+        "valor": "Faz uma chamada de teste ao provedor com as credenciais salvas.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-ia",
+        "id": "ia-deactivate-connection-tip",
+        "valor": "Desativa a conexão sem apagar as credenciais.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "admin-ia",
         "id": "tipos-servidor-ia",
@@ -20664,6 +22509,159 @@
         "descricao": null
     },
     {
+        "language": "en",
+        "modulo": "admin-ia",
+        "id": "ia-submit-tip",
+        "valor": "Saves the changes to this AI connection.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-ia",
+        "id": "ia-activate-connection-tip",
+        "valor": "Enables the connection so AI features can use it.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-ia",
+        "id": "ia-catalog-fetch-tip",
+        "valor": "Queries the provider and loads the list of available models.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-ia",
+        "id": "ia-catalog-restore-tip",
+        "valor": "Restores the default models that are missing from the catalog.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-ia",
+        "id": "ia-catalog-save-tip",
+        "valor": "Saves the model changes in the catalog.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-ia",
+        "id": "ia-catalog-editor-cancel-tip",
+        "valor": "Closes the model editor without saving.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-ia",
+        "id": "ia-catalog-add-tip",
+        "valor": "Adds the model entered to this connection catalog.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-ia",
+        "id": "ia-catalog-add-selected-tip",
+        "valor": "Adds the models ticked from the provider list to the catalog.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-ia",
+        "id": "ia-item-default-tip",
+        "valor": "Sets this model as the connection default.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-ia",
+        "id": "ia-item-edit-tip",
+        "valor": "Opens the editor for this catalog model.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-ia",
+        "id": "ia-item-activate-tip",
+        "valor": "Makes this model available for use.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-ia",
+        "id": "ia-item-deactivate-tip",
+        "valor": "Takes this model out of use without deleting it.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-ia",
+        "id": "ia-save-global-models-tip",
+        "valor": "Saves the chosen models as the global AI defaults.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-ia",
+        "id": "ia-list-test-tip",
+        "valor": "Makes a test call to this connection provider.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-ia",
+        "id": "ia-list-delete-tip",
+        "valor": "Deletes this AI connection; asks for confirmation first.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-ia",
+        "id": "ia-test-connection-tip",
+        "valor": "Makes a test call to the provider using the saved credentials.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-ia",
+        "id": "ia-deactivate-connection-tip",
+        "valor": "Disables the connection without deleting its credentials.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "pt-br",
         "modulo": "admin-layouts",
         "id": "form-name-label",
@@ -21573,6 +23571,42 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "admin-paginas",
+        "id": "layout-profile-add-tip",
+        "valor": "Acrescenta uma regra que escolhe outro layout para um perfil de usuário.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-paginas",
+        "id": "layout-profile-remove-tip",
+        "valor": "Remove esta regra de layout por perfil.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-paginas",
+        "id": "page-visibility-copy-tip",
+        "valor": "Copia o link de visualização privada desta página para a área de transferência.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-paginas",
+        "id": "page-visibility-regen-tip",
+        "valor": "Gera um novo link de visualização; o anterior deixa de funcionar.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "admin-paginas",
         "id": "profile-mapping-toggle",
@@ -21955,6 +23989,42 @@
         "modulo": "admin-paginas",
         "id": "visibility-regenerate-confirm",
         "valor": "Generate a new link? The current link stops working as soon as the page is saved.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-paginas",
+        "id": "layout-profile-add-tip",
+        "valor": "Adds a rule that picks another layout for a user profile.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-paginas",
+        "id": "layout-profile-remove-tip",
+        "valor": "Removes this per-profile layout rule.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-paginas",
+        "id": "page-visibility-copy-tip",
+        "valor": "Copies this page private preview link to the clipboard.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-paginas",
+        "id": "page-visibility-regen-tip",
+        "valor": "Generates a new preview link; the previous one stops working.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -22356,6 +24426,60 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "admin-plugins",
+        "id": "plugin-install-tip",
+        "valor": "Instala o plugin e executa as migrações dele.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-plugins",
+        "id": "plugin-update-tip",
+        "valor": "Atualiza o plugin para a versão mais recente da fonte.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-plugins",
+        "id": "plugin-reprocess-tip",
+        "valor": "Reaplica os dados do plugin sem baixar nada de novo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-plugins",
+        "id": "plugin-test-discover-tip",
+        "valor": "Procura os plugins disponíveis na fonte informada.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-plugins",
+        "id": "plugin-test-download-tip",
+        "valor": "Baixa o pacote do plugin só para verificar se o download funciona.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-plugins",
+        "id": "plugin-test-process-tip",
+        "valor": "Processa o pacote baixado sem instalar nada.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "admin-plugins",
         "id": "form-name-label",
@@ -22747,6 +24871,60 @@
         "modulo": "admin-plugins",
         "id": "ui-log-last-update",
         "valor": "Last update:",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-plugins",
+        "id": "plugin-install-tip",
+        "valor": "Installs the plugin and runs its migrations.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-plugins",
+        "id": "plugin-update-tip",
+        "valor": "Updates the plugin to the latest version from its source.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-plugins",
+        "id": "plugin-reprocess-tip",
+        "valor": "Reapplies the plugin data without downloading anything again.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-plugins",
+        "id": "plugin-test-discover-tip",
+        "valor": "Looks for the plugins available at the given source.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-plugins",
+        "id": "plugin-test-download-tip",
+        "valor": "Downloads the plugin package only to check the download works.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-plugins",
+        "id": "plugin-test-process-tip",
+        "valor": "Processes the downloaded package without installing anything.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -23346,6 +25524,51 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "cookie-consent",
+        "id": "cc-list-up-tip",
+        "valor": "Move este item uma posição para cima na lista.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "cookie-consent",
+        "id": "cc-list-down-tip",
+        "valor": "Move este item uma posição para baixo na lista.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "cookie-consent",
+        "id": "cc-list-remove-tip",
+        "valor": "Remove este item da lista.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "cookie-consent",
+        "id": "cc-category-add-tip",
+        "valor": "Acrescenta uma nova categoria de cookies ao aviso.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "cookie-consent",
+        "id": "cc-copy-widget-tip",
+        "valor": "Copia o código do widget para colar numa página.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "cookie-consent",
         "id": "form-name-label",
@@ -23647,6 +25870,51 @@
         "modulo": "cookie-consent",
         "id": "default-category-marketing-description",
         "valor": "Allow campaigns to be measured and more relevant ads to be shown on other sites.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "cookie-consent",
+        "id": "cc-list-up-tip",
+        "valor": "Moves this item one position up the list.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "cookie-consent",
+        "id": "cc-list-down-tip",
+        "valor": "Moves this item one position down the list.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "cookie-consent",
+        "id": "cc-list-remove-tip",
+        "valor": "Removes this item from the list.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "cookie-consent",
+        "id": "cc-category-add-tip",
+        "valor": "Adds a new cookie category to the notice.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "cookie-consent",
+        "id": "cc-copy-widget-tip",
+        "valor": "Copies the widget code to paste into a page.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -25672,6 +27940,123 @@
         "modulo": "dashboard",
         "id": "widgets-config-save",
         "valor": "Aplicar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "dashboard",
+        "id": "update-notification-btn-later-dica",
+        "valor": "Esconde o aviso de atualização por enquanto; ele volta mais tarde.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "dashboard",
+        "id": "widgets-btn-add-dica",
+        "valor": "Escolhe um widget do catálogo e o coloca na área de widgets.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "dashboard",
+        "id": "widgets-btn-fechar-dica",
+        "valor": "Fecha esta janela.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "dashboard",
+        "id": "widgets-source-copy-dica",
+        "valor": "Copia o layout padrão do perfil para o seu layout, que passa a ser editável.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "dashboard",
+        "id": "widgets-boards-create-dica",
+        "valor": "Cria uma lousa do sistema com os widgets que estão na tela.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "dashboard",
+        "id": "widgets-boards-from-model-dica",
+        "valor": "Cria uma lousa com os widgets do modelo escolhido.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "dashboard",
+        "id": "widgets-layouts-save-dica",
+        "valor": "Guarda a disposição da tela com o nome informado, para aplicar de novo depois.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "dashboard",
+        "id": "widgets-layouts-publish-dica",
+        "valor": "Define a disposição da tela como layout padrão dos perfis marcados.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "dashboard",
+        "id": "widgets-image-pick-dica",
+        "valor": "Abre a galeria de arquivos para escolher a imagem.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "dashboard",
+        "id": "widgets-image-clear-dica",
+        "valor": "Tira a imagem escolhida.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "dashboard",
+        "id": "widgets-config-reset-dica",
+        "valor": "Volta os campos deste widget aos valores padrão. Só grava ao aplicar.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "dashboard",
+        "id": "widgets-config-save-dica",
+        "valor": "Grava as configurações e atualiza o widget na área.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "dashboard",
+        "id": "widgets-reset-selection-dica",
+        "valor": "Volta à lista de tipos para escolher outro widget.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -27713,6 +30098,123 @@
     {
         "language": "en",
         "modulo": "dashboard",
+        "id": "update-notification-btn-later-dica",
+        "valor": "Hides the update notice for now; it comes back later.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "dashboard",
+        "id": "widgets-btn-add-dica",
+        "valor": "Picks a widget from the catalog and places it in the widgets area.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "dashboard",
+        "id": "widgets-btn-fechar-dica",
+        "valor": "Closes this window.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "dashboard",
+        "id": "widgets-source-copy-dica",
+        "valor": "Copies the profile default layout into your own layout, which you can then edit.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "dashboard",
+        "id": "widgets-boards-create-dica",
+        "valor": "Creates a system board with the widgets currently on screen.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "dashboard",
+        "id": "widgets-boards-from-model-dica",
+        "valor": "Creates a board with the widgets of the chosen template.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "dashboard",
+        "id": "widgets-layouts-save-dica",
+        "valor": "Keeps the on-screen arrangement under the given name, to apply it again later.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "dashboard",
+        "id": "widgets-layouts-publish-dica",
+        "valor": "Sets the on-screen arrangement as the default layout of the checked profiles.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "dashboard",
+        "id": "widgets-image-pick-dica",
+        "valor": "Opens the file gallery to choose the image.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "dashboard",
+        "id": "widgets-image-clear-dica",
+        "valor": "Removes the chosen image.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "dashboard",
+        "id": "widgets-config-reset-dica",
+        "valor": "Resets this widget's fields to the defaults. Saved only when you apply.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "dashboard",
+        "id": "widgets-config-save-dica",
+        "valor": "Saves the settings and updates the widget in the area.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "dashboard",
+        "id": "widgets-reset-selection-dica",
+        "valor": "Goes back to the type list to choose another widget.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "dashboard",
         "id": "widgets-label-more",
         "valor": "Load more",
         "tipo": "string",
@@ -28593,6 +31095,132 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "equipe",
+        "id": "team-new-member-tip",
+        "valor": "Abre o formulário para convidar um novo membro da equipe.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "equipe",
+        "id": "team-form-cancel-tip",
+        "valor": "Fecha o formulário sem criar o membro.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "equipe",
+        "id": "team-form-create-tip",
+        "valor": "Cria o membro com os dados informados.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "equipe",
+        "id": "team-member-edit-tip",
+        "valor": "Altera o nome, o e-mail e o perfil deste membro.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "equipe",
+        "id": "team-member-password-tip",
+        "valor": "Define uma nova senha de acesso para este membro.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "equipe",
+        "id": "team-member-status-tip",
+        "valor": "Ativa ou suspende o acesso deste membro ao sistema.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "equipe",
+        "id": "team-member-delete-tip",
+        "valor": "Remove este membro da equipe; pede confirmação antes.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "equipe",
+        "id": "team-new-profile-tip",
+        "valor": "Abre o formulário para criar um perfil de acesso.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "equipe",
+        "id": "team-profile-check-all-tip",
+        "valor": "Marca todos os módulos deste grupo no perfil.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "equipe",
+        "id": "team-profile-uncheck-all-tip",
+        "valor": "Desmarca todos os módulos deste grupo no perfil.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "equipe",
+        "id": "team-profile-cancel-tip",
+        "valor": "Fecha o formulário sem salvar o perfil.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "equipe",
+        "id": "team-profile-save-tip",
+        "valor": "Grava o perfil com os módulos marcados.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "equipe",
+        "id": "team-profile-edit-tip",
+        "valor": "Altera o nome e os módulos deste perfil.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "equipe",
+        "id": "team-profile-delete-tip",
+        "valor": "Exclui este perfil; pede confirmação antes.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "equipe",
         "id": "team-title",
@@ -29232,6 +31860,132 @@
         "descricao": null
     },
     {
+        "language": "en",
+        "modulo": "equipe",
+        "id": "team-new-member-tip",
+        "valor": "Opens the form to invite a new team member.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "equipe",
+        "id": "team-form-cancel-tip",
+        "valor": "Closes the form without creating the member.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "equipe",
+        "id": "team-form-create-tip",
+        "valor": "Creates the member with the data entered.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "equipe",
+        "id": "team-member-edit-tip",
+        "valor": "Changes this member name, email and profile.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "equipe",
+        "id": "team-member-password-tip",
+        "valor": "Sets a new access password for this member.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "equipe",
+        "id": "team-member-status-tip",
+        "valor": "Enables or suspends this member access to the system.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "equipe",
+        "id": "team-member-delete-tip",
+        "valor": "Removes this member from the team; asks for confirmation first.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "equipe",
+        "id": "team-new-profile-tip",
+        "valor": "Opens the form to create an access profile.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "equipe",
+        "id": "team-profile-check-all-tip",
+        "valor": "Ticks every module in this group for the profile.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "equipe",
+        "id": "team-profile-uncheck-all-tip",
+        "valor": "Unticks every module in this group for the profile.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "equipe",
+        "id": "team-profile-cancel-tip",
+        "valor": "Closes the form without saving the profile.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "equipe",
+        "id": "team-profile-save-tip",
+        "valor": "Saves the profile with the ticked modules.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "equipe",
+        "id": "team-profile-edit-tip",
+        "valor": "Changes this profile name and modules.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "equipe",
+        "id": "team-profile-delete-tip",
+        "valor": "Deletes this profile; asks for confirmation first.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "pt-br",
         "modulo": "forms",
         "id": "form-name-label",
@@ -29425,6 +32179,51 @@
         "modulo": "forms",
         "id": "field-remove-label",
         "valor": "Remover campo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
+        "id": "forms-field-remove-tip",
+        "valor": "Remove este campo do formulário.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
+        "id": "forms-field-add-tip",
+        "valor": "Acrescenta um novo campo ao formulário.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
+        "id": "forms-copy-widget-tip",
+        "valor": "Copia o código do widget para colar numa página.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
+        "id": "forms-type-tip",
+        "valor": "Define como o visitante preenche este campo: texto, e-mail, seleção, caixa de marcação e outros.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
+        "id": "forms-type-label",
+        "valor": "Tipo do campo",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -29628,6 +32427,51 @@
         "descricao": null
     },
     {
+        "language": "en",
+        "modulo": "forms",
+        "id": "forms-field-remove-tip",
+        "valor": "Removes this field from the form.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms",
+        "id": "forms-field-add-tip",
+        "valor": "Adds a new field to the form.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms",
+        "id": "forms-copy-widget-tip",
+        "valor": "Copies the widget code to paste into a page.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms",
+        "id": "forms-type-tip",
+        "valor": "Sets how the visitor fills in this field: text, email, select, checkbox and more.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms",
+        "id": "forms-type-label",
+        "valor": "Field type",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "pt-br",
         "modulo": "forms-search",
         "id": "form-name-label",
@@ -29799,6 +32643,51 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "forms-search",
+        "id": "fsearch-field-remove-tip",
+        "valor": "Remove este campo do formulário de busca.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms-search",
+        "id": "fsearch-field-add-tip",
+        "valor": "Acrescenta um novo campo ao formulário de busca.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms-search",
+        "id": "fsearch-copy-widget-tip",
+        "valor": "Copia o código do widget para colar numa página.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms-search",
+        "id": "fsearch-type-tip",
+        "valor": "Define como o visitante preenche este campo: texto, e-mail, seleção, caixa de marcação e outros.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms-search",
+        "id": "fsearch-type-label",
+        "valor": "Tipo do campo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "forms-search",
         "id": "form-name-label",
@@ -29965,6 +32854,51 @@
         "modulo": "forms-search",
         "id": "field-remove-label",
         "valor": "Remove field",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms-search",
+        "id": "fsearch-field-remove-tip",
+        "valor": "Removes this field from the search form.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms-search",
+        "id": "fsearch-field-add-tip",
+        "valor": "Adds a new field to the search form.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms-search",
+        "id": "fsearch-copy-widget-tip",
+        "valor": "Copies the widget code to paste into a page.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms-search",
+        "id": "fsearch-type-tip",
+        "valor": "Sets how the visitor fills in this field: text, email, select, checkbox and more.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms-search",
+        "id": "fsearch-type-label",
+        "valor": "Field type",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -30771,6 +33705,33 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "galleries",
+        "id": "gal-select-images-tip",
+        "valor": "Abre o gerenciador de arquivos para escolher as imagens da galeria.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "galleries",
+        "id": "gal-copy-widget-tip",
+        "valor": "Copia o código do widget para colar numa página.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "galleries",
+        "id": "item-settings-close-tip",
+        "valor": "Fecha esta janela de configurações.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "galleries",
         "id": "form-name-label",
@@ -30955,6 +33916,33 @@
         "modulo": "galleries",
         "id": "js-row-publisher",
         "valor": "Publisher: {name} (limit: {count})",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "galleries",
+        "id": "gal-select-images-tip",
+        "valor": "Opens the file manager to choose the gallery images.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "galleries",
+        "id": "gal-copy-widget-tip",
+        "valor": "Copies the widget code to paste into a page.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "galleries",
+        "id": "item-settings-close-tip",
+        "valor": "Closes this settings window.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -32706,6 +35694,159 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "menus",
+        "id": "menu-row-drag-tip",
+        "valor": "Arraste para mudar a posição deste item no menu.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "menus",
+        "id": "menu-row-edit-tip",
+        "valor": "Abre a edição deste item do menu.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "menus",
+        "id": "menu-row-delete-tip",
+        "valor": "Remove este item do menu.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "menus",
+        "id": "menu-add-item-tip",
+        "valor": "Acrescenta um novo item ao menu.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "menus",
+        "id": "copy-widget-code-tip",
+        "valor": "Copia o código do widget para colar numa página.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "menus",
+        "id": "js-cond-add-label",
+        "valor": "Adicionar Condição",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "menus",
+        "id": "js-cond-add-tip",
+        "valor": "Abre o formulário para definir quando este item aparece no menu.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "menus",
+        "id": "js-cond-confirm-label",
+        "valor": "Adicionar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "menus",
+        "id": "js-cond-confirm-tip",
+        "valor": "Confirma e inclui esta condição de exibição.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "menus",
+        "id": "js-cond-cancel-label",
+        "valor": "Cancelar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "menus",
+        "id": "js-cond-cancel-tip",
+        "valor": "Fecha o formulário sem incluir a condição.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "menus",
+        "id": "js-tree-save-label",
+        "valor": "Salvar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "menus",
+        "id": "js-tree-save-tip",
+        "valor": "Aplica as alterações feitas neste item do menu.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "menus",
+        "id": "js-tree-cancel-label",
+        "valor": "Cancelar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "menus",
+        "id": "js-tree-cancel-tip",
+        "valor": "Descarta as alterações e fecha a edição do item.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "menus",
+        "id": "js-cond-delete-label",
+        "valor": "Excluir",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "menus",
+        "id": "js-cond-delete-tip",
+        "valor": "Remove esta condição de exibição.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "menus",
         "id": "form-name-label",
@@ -32791,6 +35932,159 @@
         "modulo": "menus",
         "id": "js-row-publisher",
         "valor": "Publisher: {name} (limit: {count})",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "menus",
+        "id": "menu-row-drag-tip",
+        "valor": "Drag to change this item position in the menu.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "menus",
+        "id": "menu-row-edit-tip",
+        "valor": "Opens the editor for this menu item.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "menus",
+        "id": "menu-row-delete-tip",
+        "valor": "Removes this item from the menu.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "menus",
+        "id": "menu-add-item-tip",
+        "valor": "Adds a new item to the menu.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "menus",
+        "id": "copy-widget-code-tip",
+        "valor": "Copies the widget code to paste into a page.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "menus",
+        "id": "js-cond-add-label",
+        "valor": "Add Condition",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "menus",
+        "id": "js-cond-add-tip",
+        "valor": "Opens the form that sets when this item appears in the menu.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "menus",
+        "id": "js-cond-confirm-label",
+        "valor": "Add",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "menus",
+        "id": "js-cond-confirm-tip",
+        "valor": "Confirms and adds this display condition.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "menus",
+        "id": "js-cond-cancel-label",
+        "valor": "Cancel",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "menus",
+        "id": "js-cond-cancel-tip",
+        "valor": "Closes the form without adding the condition.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "menus",
+        "id": "js-tree-save-label",
+        "valor": "Save",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "menus",
+        "id": "js-tree-save-tip",
+        "valor": "Applies the changes made to this menu item.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "menus",
+        "id": "js-tree-cancel-label",
+        "valor": "Cancel",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "menus",
+        "id": "js-tree-cancel-tip",
+        "valor": "Discards the changes and closes the item editor.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "menus",
+        "id": "js-cond-delete-label",
+        "valor": "Delete",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "menus",
+        "id": "js-cond-delete-tip",
+        "valor": "Removes this display condition.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -33588,6 +36882,51 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "pages-index",
+        "id": "copy-widget-code-tip",
+        "valor": "Copia o código do widget para colar numa página.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "pages-index",
+        "id": "pi-unlink-tip",
+        "valor": "Desfaz o vínculo entre esta variável e o campo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "pages-index",
+        "id": "pi-unlink-label",
+        "valor": "Desvincular campo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "pages-index",
+        "id": "pi-remove-tag-tip",
+        "valor": "Tira este item da seleção.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "pages-index",
+        "id": "pi-remove-tag-label",
+        "valor": "Remover da seleção",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "pages-index",
         "id": "form-name-label",
@@ -33691,6 +37030,51 @@
         "modulo": "pages-index",
         "id": "form-show_metrics-label",
         "valor": "Show pagination metrics",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "pages-index",
+        "id": "copy-widget-code-tip",
+        "valor": "Copies the widget code to paste into a page.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "pages-index",
+        "id": "pi-unlink-tip",
+        "valor": "Removes the link between this variable and the field.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "pages-index",
+        "id": "pi-unlink-label",
+        "valor": "Unlink field",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "pages-index",
+        "id": "pi-remove-tag-tip",
+        "valor": "Removes this item from the selection.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "pages-index",
+        "id": "pi-remove-tag-label",
+        "valor": "Remove from selection",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -36342,6 +39726,195 @@
         "descricao": "Classes utilitarias do painel (req-118\/119\/120). Editavel por instancia; o compilador Tailwind le este JSON via tailwind_sources."
     },
     {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-token-new-tip",
+        "valor": "Abre o formulário para gerar um novo token de API.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-token-preset-mcp-tip",
+        "valor": "Preenche as permissões para uso por agentes de IA (MCP).",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-token-preset-read-tip",
+        "valor": "Preenche só a permissão de leitura.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-token-create-tip",
+        "valor": "Gera o token; o valor só aparece uma vez.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-token-cancel-tip",
+        "valor": "Fecha o formulário sem gerar o token.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-token-copy-tip",
+        "valor": "Copia o token para a área de transferência.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-token-revoke-tip",
+        "valor": "Revoga este token; quem o usa perde o acesso na hora.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-2fa-disable-tip",
+        "valor": "Desliga a verificação em duas etapas desta conta.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-2fa-email-send-tip",
+        "valor": "Envia o código de verificação para o seu e-mail.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-2fa-enable-tip",
+        "valor": "Confirma o código e liga a verificação em duas etapas.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-social-unlink-tip",
+        "valor": "Desvincula esta conta social do seu acesso.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-social-link-tip",
+        "valor": "Vincula esta conta social ao seu acesso.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-sessions-revoke-others-tip",
+        "valor": "Encerra todas as outras sessões abertas; só esta continua.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-session-revoke-tip",
+        "valor": "Encerra esta sessão e desconecta o aparelho.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-delete-cancel-tip",
+        "valor": "Fecha o aviso sem excluir a conta.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-delete-confirm-tip",
+        "valor": "Exclui sua conta de forma definitiva.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-signup-submit-tip",
+        "valor": "Cria a sua conta com os dados informados.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-forgot-submit-tip",
+        "valor": "Envia um e-mail com o link para criar uma nova senha.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-2fa-oauth-submit-tip",
+        "valor": "Confere o código de verificação e conclui a autorização.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-reset-submit-tip",
+        "valor": "Grava a nova senha e conclui a redefinição.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-2fa-signin-submit-tip",
+        "valor": "Confere o código de verificação e conclui a entrada.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "perfil-usuario",
         "id": "button-security",
@@ -38988,6 +42561,195 @@
         "descricao": "Classes utilitarias do painel (req-118\/119\/120). Editavel por instancia; o compilador Tailwind le este JSON via tailwind_sources."
     },
     {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-token-new-tip",
+        "valor": "Opens the form to generate a new API token.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-token-preset-mcp-tip",
+        "valor": "Fills in the permissions for AI agent (MCP) use.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-token-preset-read-tip",
+        "valor": "Fills in the read-only permission.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-token-create-tip",
+        "valor": "Generates the token; the value is shown only once.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-token-cancel-tip",
+        "valor": "Closes the form without generating the token.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-token-copy-tip",
+        "valor": "Copies the token to the clipboard.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-token-revoke-tip",
+        "valor": "Revokes this token; anyone using it loses access immediately.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-2fa-disable-tip",
+        "valor": "Turns off two-step verification for this account.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-2fa-email-send-tip",
+        "valor": "Sends the verification code to your email.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-2fa-enable-tip",
+        "valor": "Confirms the code and turns on two-step verification.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-social-unlink-tip",
+        "valor": "Unlinks this social account from your login.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-social-link-tip",
+        "valor": "Links this social account to your login.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-sessions-revoke-others-tip",
+        "valor": "Ends every other open session; only this one stays.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-session-revoke-tip",
+        "valor": "Ends this session and signs the device out.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-delete-cancel-tip",
+        "valor": "Closes the notice without deleting the account.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-delete-confirm-tip",
+        "valor": "Permanently deletes your account.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-signup-submit-tip",
+        "valor": "Creates your account with the data entered.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-forgot-submit-tip",
+        "valor": "Sends an email with the link to set a new password.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-2fa-oauth-submit-tip",
+        "valor": "Checks the verification code and completes the authorization.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-reset-submit-tip",
+        "valor": "Saves the new password and completes the reset.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-2fa-signin-submit-tip",
+        "valor": "Checks the verification code and completes the sign-in.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "pt-br",
         "modulo": "publisher",
         "id": "form-name-label",
@@ -39177,6 +42939,15 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "publisher-highlights",
+        "id": "copy-widget-code-tip",
+        "valor": "Copia o código do widget para colar numa página.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "publisher-highlights",
         "id": "form-name-label",
@@ -39276,6 +43047,15 @@
         "descricao": null
     },
     {
+        "language": "en",
+        "modulo": "publisher-highlights",
+        "id": "copy-widget-code-tip",
+        "valor": "Copies the widget code to paste into a page.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "pt-br",
         "modulo": "publisher-index",
         "id": "form-name-label",
@@ -39366,6 +43146,51 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "publisher-index",
+        "id": "copy-widget-code-tip",
+        "valor": "Copia o código do widget para colar numa página.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "publisher-index",
+        "id": "pubi-unlink-tip",
+        "valor": "Desfaz o vínculo entre esta variável e o campo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "publisher-index",
+        "id": "pubi-unlink-label",
+        "valor": "Desvincular campo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "publisher-index",
+        "id": "pubi-remove-tag-tip",
+        "valor": "Tira este item da seleção.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "publisher-index",
+        "id": "pubi-remove-tag-label",
+        "valor": "Remover da seleção",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "publisher-index",
         "id": "form-name-label",
@@ -39451,6 +43276,51 @@
         "modulo": "publisher-index",
         "id": "form-show_metrics-label",
         "valor": "Show pagination metrics",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "publisher-index",
+        "id": "copy-widget-code-tip",
+        "valor": "Copies the widget code to paste into a page.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "publisher-index",
+        "id": "pubi-unlink-tip",
+        "valor": "Removes the link between this variable and the field.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "publisher-index",
+        "id": "pubi-unlink-label",
+        "valor": "Unlink field",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "publisher-index",
+        "id": "pubi-remove-tag-tip",
+        "valor": "Removes this item from the selection.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "publisher-index",
+        "id": "pubi-remove-tag-label",
+        "valor": "Remove from selection",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -40068,6 +43938,42 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "publisher-pages",
+        "id": "layout-profile-add-tip",
+        "valor": "Acrescenta uma regra que escolhe outro layout para um perfil de usuário.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "publisher-pages",
+        "id": "layout-profile-remove-tip",
+        "valor": "Remove esta regra de layout por perfil.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "publisher-pages",
+        "id": "page-visibility-copy-tip",
+        "valor": "Copia o link de visualização privada desta página para a área de transferência.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "publisher-pages",
+        "id": "page-visibility-regen-tip",
+        "valor": "Gera um novo link de visualização; o anterior deixa de funcionar.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "publisher-pages",
         "id": "profile-mapping-toggle",
@@ -40675,6 +44581,42 @@
         "modulo": "publisher-pages",
         "id": "visibility-regenerate-confirm",
         "valor": "Generate a new link? The current link stops working as soon as the page is saved.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "publisher-pages",
+        "id": "layout-profile-add-tip",
+        "valor": "Adds a rule that picks another layout for a user profile.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "publisher-pages",
+        "id": "layout-profile-remove-tip",
+        "valor": "Removes this per-profile layout rule.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "publisher-pages",
+        "id": "page-visibility-copy-tip",
+        "valor": "Copies this page private preview link to the clipboard.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "publisher-pages",
+        "id": "page-visibility-regen-tip",
+        "valor": "Generates a new preview link; the previous one stops working.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -41697,6 +45639,42 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "usuarios-perfis",
+        "id": "profiles-home-clear-tip",
+        "valor": "Limpa a página inicial escolhida para este perfil.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios-perfis",
+        "id": "profiles-modules-clear-tip",
+        "valor": "Desmarca todos os módulos do perfil de uma vez.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios-perfis",
+        "id": "profiles-select-all-tip",
+        "valor": "Marca todas as operações deste módulo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios-perfis",
+        "id": "profiles-unselect-all-tip",
+        "valor": "Desmarca todas as operações deste módulo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "usuarios-perfis",
         "id": "access-tab-label",
@@ -41881,6 +45859,42 @@
         "modulo": "usuarios-perfis",
         "id": "form-default-label",
         "valor": "Default",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios-perfis",
+        "id": "profiles-home-clear-tip",
+        "valor": "Clears the home page chosen for this profile.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios-perfis",
+        "id": "profiles-modules-clear-tip",
+        "valor": "Unticks every module of the profile at once.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios-perfis",
+        "id": "profiles-select-all-tip",
+        "valor": "Ticks every operation of this module.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios-perfis",
+        "id": "profiles-unselect-all-tip",
+        "valor": "Unticks every operation of this module.",
         "tipo": "string",
         "grupo": null,
         "descricao": null

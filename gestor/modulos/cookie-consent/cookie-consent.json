@@ -134,12 +134,12 @@
                     "path": "cookie-consent/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.13",
+                    "version": "1.15",
                     "checksum": {
-                        "html": "100ed3e85c2d63fdc0ba45835147a466",
+                        "html": "959136b8b3561c0b5f309f07f70ae92c",
                         "css": "7eefce9e5b22045afcf0043357b11f42",
                         "css_precompiled": "",
-                        "combined": "57708de8fc5d60babc8e8073a6bc9753"
+                        "combined": "1cc4d6d4af9ec7eaaf5364d6c9a75470"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -244,12 +244,12 @@
                     "path": "cookie-consent/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.13",
+                    "version": "1.15",
                     "checksum": {
-                        "html": "15b6d11d87400455c3d96fd5778089d8",
+                        "html": "0eb35039d3ecf27cd38466f1718c971c",
                         "css": "7eefce9e5b22045afcf0043357b11f42",
                         "css_precompiled": "",
-                        "combined": "384bffaa7050b73a065fbd0c7d933da1"
+                        "combined": "9c8ae9334e5579f8824ab35dcdbc46c8"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -354,12 +354,12 @@
                     "path": "cookie-consent/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.13",
+                    "version": "1.15",
                     "checksum": {
-                        "html": "9f3a8c63121735d6859fe8b42a8c9502",
+                        "html": "ecef1dd73ecaa83a4a258007dfce0b4a",
                         "css": "7eefce9e5b22045afcf0043357b11f42",
                         "css_precompiled": "",
-                        "combined": "1fb87980b6a32daa0813226f71fb2435"
+                        "combined": "34719eb598d1796cc88d2a55c2f6a478"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -628,6 +628,31 @@
                     "id": "default-category-marketing-description",
                     "value": "Permitem medir campanhas e mostrar anúncios mais relevantes em outros sites.",
                     "type": "string"
+                },
+                {
+                    "id": "cc-list-up-tip",
+                    "value": "Move este item uma posição para cima na lista.",
+                    "type": "string"
+                },
+                {
+                    "id": "cc-list-down-tip",
+                    "value": "Move este item uma posição para baixo na lista.",
+                    "type": "string"
+                },
+                {
+                    "id": "cc-list-remove-tip",
+                    "value": "Remove este item da lista.",
+                    "type": "string"
+                },
+                {
+                    "id": "cc-category-add-tip",
+                    "value": "Acrescenta uma nova categoria de cookies ao aviso.",
+                    "type": "string"
+                },
+                {
+                    "id": "cc-copy-widget-tip",
+                    "value": "Copia o código do widget para colar numa página.",
+                    "type": "string"
                 }
             ]
         },
@@ -747,12 +772,12 @@
                     "path": "cookie-consent/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.13",
+                    "version": "1.15",
                     "checksum": {
-                        "html": "e2f90e0e103fa5e50b12cefc308d1b54",
+                        "html": "4f76789b1c1e3fd10b79344d5d23bf3a",
                         "css": "7eefce9e5b22045afcf0043357b11f42",
                         "css_precompiled": "",
-                        "combined": "42575f75cf2d791fd0eeebd11a62b3c9"
+                        "combined": "12033f43f9cf55771f856c53a285170b"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -857,12 +882,12 @@
                     "path": "cookie-consent/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.13",
+                    "version": "1.15",
                     "checksum": {
-                        "html": "df9bfad11254a8ed176c36c69138e0cf",
+                        "html": "750006720afe12985d48ce12a3ecb7cf",
                         "css": "7eefce9e5b22045afcf0043357b11f42",
                         "css_precompiled": "",
-                        "combined": "38d355af972d1256f61c28f7ce9aaf1b"
+                        "combined": "51279e119273892ef7c7d92ee7febacd"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -967,12 +992,12 @@
                     "path": "cookie-consent/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.13",
+                    "version": "1.15",
                     "checksum": {
-                        "html": "58aa275c79e05a55dbf10793309ef2ba",
+                        "html": "788477e0ab093288f4ebcae605a7ebf1",
                         "css": "7eefce9e5b22045afcf0043357b11f42",
                         "css_precompiled": "",
-                        "combined": "d8b227b06598d950c06447e11828482b"
+                        "combined": "f2f2bf1aa1f18c9c1ae9a348ef1b8c11"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1240,6 +1265,31 @@
                 {
                     "id": "default-category-marketing-description",
                     "value": "Allow campaigns to be measured and more relevant ads to be shown on other sites.",
+                    "type": "string"
+                },
+                {
+                    "id": "cc-list-up-tip",
+                    "value": "Moves this item one position up the list.",
+                    "type": "string"
+                },
+                {
+                    "id": "cc-list-down-tip",
+                    "value": "Moves this item one position down the list.",
+                    "type": "string"
+                },
+                {
+                    "id": "cc-list-remove-tip",
+                    "value": "Removes this item from the list.",
+                    "type": "string"
+                },
+                {
+                    "id": "cc-category-add-tip",
+                    "value": "Adds a new cookie category to the notice.",
+                    "type": "string"
+                },
+                {
+                    "id": "cc-copy-widget-tip",
+                    "value": "Copies the widget code to paste into a page.",
                     "type": "string"
                 }
             ]

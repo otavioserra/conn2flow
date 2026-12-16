@@ -18,10 +18,10 @@
             <div class="c2fc-campo">
                 <span class="c2fc-campo-rotulo">Opções:</span>
                 <div class="flex flex-wrap gap-2">
-                    <button type="button" class="ai-prompt-clear c2fc-botao c2fc-botao-pequeno disabled"><i data-lucide="clipboard" class="size-4"></i>Limpar</button>
-                    <button type="button" class="ai-prompt-edit c2fc-botao c2fc-botao-primario c2fc-botao-pequeno disabled"><i data-lucide="save" class="size-4"></i>Salvar Atual</button>
-                    <button type="button" class="ai-prompt-del c2fc-botao c2fc-botao-perigo c2fc-botao-pequeno disabled"><i data-lucide="circle-x" class="size-4"></i>Excluir Atual</button>
-                    <button type="button" class="ai-prompt-new c2fc-botao c2fc-botao-sucesso c2fc-botao-pequeno"><i data-lucide="copy" class="size-4"></i>Criar Novo</button>
+                    <button type="button" class="ai-prompt-clear c2fc-botao c2fc-botao-pequeno disabled" aria-label="@[[acao-ia-limpar-label]]@" data-c2f-dica="@[[acao-ia-limpar-dica]]@" data-c2f-dica-pos="top"><i data-lucide="clipboard" class="size-4"></i> @[[acao-ia-limpar-label]]@ </button>
+                    <button type="button" class="ai-prompt-edit c2fc-botao c2fc-botao-primario c2fc-botao-pequeno disabled" aria-label="@[[acao-ia-salvar-atual-label]]@" data-c2f-dica="@[[acao-ia-salvar-atual-dica]]@" data-c2f-dica-pos="top"><i data-lucide="save" class="size-4"></i> @[[acao-ia-salvar-atual-label]]@ </button>
+                    <button type="button" class="ai-prompt-del c2fc-botao c2fc-botao-perigo c2fc-botao-pequeno disabled" aria-label="@[[acao-ia-excluir-atual-label]]@" data-c2f-dica="@[[acao-ia-excluir-atual-dica]]@" data-c2f-dica-pos="top"><i data-lucide="circle-x" class="size-4"></i> @[[acao-ia-excluir-atual-label]]@ </button>
+                    <button type="button" class="ai-prompt-new c2fc-botao c2fc-botao-sucesso c2fc-botao-pequeno" aria-label="@[[acao-ia-criar-novo-label]]@" data-c2f-dica="@[[acao-ia-criar-novo-dica]]@" data-c2f-dica-pos="top"><i data-lucide="copy" class="size-4"></i> @[[acao-ia-criar-novo-label]]@ </button>
                 </div>
             </div>
         </div>
@@ -68,7 +68,7 @@
         <span class="ai-error-message"></span>
     </div>
     <div class="mt-4 text-center">
-        <button type="button" class="ai-send-prompt c2fc-botao c2fc-botao-primario"><i data-lucide="sparkles" class="size-4"></i>Processar Requisição</button>
+        <button type="button" class="ai-send-prompt c2fc-botao c2fc-botao-primario" aria-label="@[[acao-ia-processar-label]]@" data-c2f-dica="@[[acao-ia-processar-dica]]@" data-c2f-dica-pos="top"><i data-lucide="sparkles" class="size-4"></i> @[[acao-ia-processar-label]]@ </button>
     </div>
     <div class="ui dimmer c2fc-cobertura rounded-xl">
         <div class="flex flex-col items-center gap-2 text-sm text-slate-700">

@@ -174,12 +174,12 @@
                     "path": "galleries/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.18",
+                    "version": "1.22",
                     "checksum": {
-                        "html": "e35f78e549d41faad4b4e78a9a094cf7",
+                        "html": "9c71ac9490c116ef1e9af129d117e48a",
                         "css": "1846f289bfabab888473ab3f779bcb0d",
                         "css_precompiled": "",
-                        "combined": "bd352f3815050088d561c27eaf3f5668"
+                        "combined": "4a4f4ba5ff1cd7dee780b225d1c251c2"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -289,12 +289,12 @@
                     "path": "galleries/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.18",
+                    "version": "1.22",
                     "checksum": {
-                        "html": "5302a67a848c84d94e610b9af6cd6ef3",
+                        "html": "e72e6e1c37088efff160c2a3d3dd5d74",
                         "css": "1846f289bfabab888473ab3f779bcb0d",
                         "css_precompiled": "",
-                        "combined": "27b01f82317176a5269d6d258c8c7c4e"
+                        "combined": "8214a92dc957edc11f8728fc43bbbade"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -404,12 +404,12 @@
                     "path": "galleries/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.18",
+                    "version": "1.22",
                     "checksum": {
-                        "html": "4e5a2781a9ec5f370d09b1291f58a503",
+                        "html": "e8430eac761b4c8a10ae45c67b67dc12",
                         "css": "1846f289bfabab888473ab3f779bcb0d",
                         "css_precompiled": "",
-                        "combined": "a073dad430a6d0e353ee5fea1823ee6c"
+                        "combined": "17401fbc6f96034e8b06d91e18b157b1"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -618,6 +618,21 @@
                     "id": "js-row-publisher",
                     "value": "Publicador: {name} (limite: {count})",
                     "type": "string"
+                },
+                {
+                    "id": "gal-select-images-tip",
+                    "value": "Abre o gerenciador de arquivos para escolher as imagens da galeria.",
+                    "type": "string"
+                },
+                {
+                    "id": "gal-copy-widget-tip",
+                    "value": "Copia o código do widget para colar numa página.",
+                    "type": "string"
+                },
+                {
+                    "id": "item-settings-close-tip",
+                    "value": "Fecha esta janela de configurações.",
+                    "type": "string"
                 }
             ]
         },
@@ -778,12 +793,12 @@
                     "path": "galleries/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.18",
+                    "version": "1.22",
                     "checksum": {
-                        "html": "3a25b5524f84a1bb9bec1696b68873af",
+                        "html": "f4c2190a48b3e2570c0221e00ad6440b",
                         "css": "1846f289bfabab888473ab3f779bcb0d",
                         "css_precompiled": "",
-                        "combined": "0f128509c4ea85b50b6877fdfb69dd9d"
+                        "combined": "80a16cfef4e68a870ca55d73c81cbfc1"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -893,12 +908,12 @@
                     "path": "galleries/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.18",
+                    "version": "1.22",
                     "checksum": {
-                        "html": "5354c55cf11ce4836e3897739a81332b",
+                        "html": "b0dc5ac2dcf4868ac6a2d751fc70f67e",
                         "css": "1846f289bfabab888473ab3f779bcb0d",
                         "css_precompiled": "",
-                        "combined": "3d3e05006754d0b81eeb8a0165452327"
+                        "combined": "aa6c7e49b6eb809f042e17f1b791f019"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1008,12 +1023,12 @@
                     "path": "galleries/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.18",
+                    "version": "1.22",
                     "checksum": {
-                        "html": "7d70a66a475729869c4d8ca174e5dc1b",
+                        "html": "435c49551d6783d45fabe9c3092a953c",
                         "css": "1846f289bfabab888473ab3f779bcb0d",
                         "css_precompiled": "",
-                        "combined": "ea05bc060d62bf3042175a72007b001e"
+                        "combined": "200d7da18ea2e3636b645c8e2c844f54"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1222,9 +1237,24 @@
                     "id": "js-row-publisher",
                     "value": "Publisher: {name} (limit: {count})",
                     "type": "string"
+                },
+                {
+                    "id": "gal-select-images-tip",
+                    "value": "Opens the file manager to choose the gallery images.",
+                    "type": "string"
+                },
+                {
+                    "id": "gal-copy-widget-tip",
+                    "value": "Copies the widget code to paste into a page.",
+                    "type": "string"
+                },
+                {
+                    "id": "item-settings-close-tip",
+                    "value": "Closes this settings window.",
+                    "type": "string"
                 }
             ]
         }
     },
-    "asset_version": "6873e25e128cf9d8"
+    "asset_version": "b96927653fa89f82"
 }

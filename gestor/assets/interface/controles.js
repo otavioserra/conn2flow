@@ -2097,6 +2097,31 @@
     document.addEventListener('mouseover', aoApontarDica, true);
     document.addEventListener('focusin', aoApontarDica, true);
 
+    // REQ-365: ao abrir um select (nativo ou o combobox UI 3.0) a dica do dono sai da frente da lista de opções.
+    // `data-c2f-dica-oculta` fica até o ponteiro ou o foco deixarem o dono; o próximo hover/foco mostra de novo.
+    // O combobox aberto (`aria-expanded="true"`) também esconde pelo CSS, inclusive quando abre pelo teclado.
+    var DICA_DONO = '[data-c2f-dica], [data-tooltip]';
+    var SELECT_GATILHO = 'select, .c2fc-select-gatilho';
+    var TECLAS_ABRIR = { ' ': 1, Enter: 1, ArrowDown: 1, ArrowUp: 1, F4: 1 };
+    function ocultarDicaDoSelect(ev) {
+        var alvo = ev.target;
+        if (!alvo || !alvo.closest || !alvo.closest(SELECT_GATILHO)) return;
+        if (ev.type === 'keydown' && !TECLAS_ABRIR[ev.key]) return;
+        var dono = alvo.closest(DICA_DONO);
+        if (dono) dono.setAttribute('data-c2f-dica-oculta', '');
+    }
+    function liberarDica(ev) {
+        var dono = ev.target && ev.target.closest && ev.target.closest('[data-c2f-dica-oculta]');
+        if (!dono) return;
+        var para = ev.relatedTarget;
+        if (para && para.nodeType === 1 && dono.contains(para)) return;
+        dono.removeAttribute('data-c2f-dica-oculta');
+    }
+    document.addEventListener('pointerdown', ocultarDicaDoSelect, true);
+    document.addEventListener('keydown', ocultarDicaDoSelect, true);
+    document.addEventListener('mouseout', liberarDica, true);
+    document.addEventListener('focusout', liberarDica, true);
+
     // =========================================================================== modal <dialog> (REQ-357)
 
     /**

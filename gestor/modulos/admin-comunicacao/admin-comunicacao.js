@@ -260,9 +260,12 @@
         });
     }
 
-    function botaoAcao(acao, id, rotulo, primario) {
+    function botaoAcao(acao, id, rotulo, primario, dica) {
+        // REQ-365: dica UI 3.0 (efeito da ação) + aria-label igual ao rótulo visível.
         return '<button type="button" class="c2fc-botao c2fc-botao-pequeno' + (primario ? ' c2fc-botao-primario' : '') + '"'
-            + ' data-acao="' + acao + '" data-id="' + id + '">' + escapar(rotulo) + '</button>';
+            + ' data-acao="' + acao + '" data-id="' + id + '"'
+            + (dica ? ' data-c2f-dica="' + escapar(dica) + '"' : '')
+            + ' aria-label="' + escapar(rotulo) + '">' + escapar(rotulo) + '</button>';
     }
 
     function renderizar() {
@@ -284,9 +287,9 @@
                     status += '<div class="mt-1 max-w-xs truncate text-xs text-rose-700" title="' + escapar(item.erro_ultimo) + '">' + escapar(item.erro_ultimo) + '</div>';
                 }
 
-                var acoes = botaoAcao('ver', item.id, rotulos.labelView, false);
-                if (item.status === 'falhou' || item.status === 'enviado') acoes += ' ' + botaoAcao('reenviar', item.id, rotulos.labelResend, true);
-                if (item.status === 'pendente') acoes += ' ' + botaoAcao('cancelar', item.id, rotulos.labelCancel, false);
+                var acoes = botaoAcao('ver', item.id, rotulos.labelView, false, rotulos.tipView);
+                if (item.status === 'falhou' || item.status === 'enviado') acoes += ' ' + botaoAcao('reenviar', item.id, rotulos.labelResend, true, rotulos.tipResend);
+                if (item.status === 'pendente') acoes += ' ' + botaoAcao('cancelar', item.id, rotulos.labelCancel, false, rotulos.tipCancel);
 
                 return '<tr class="align-top hover:bg-slate-50">'
                     + '<td class="px-4 py-3 whitespace-nowrap text-slate-600">' + escapar(formatarData(item.data_criacao)) + '</td>'

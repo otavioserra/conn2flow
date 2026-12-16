@@ -1223,7 +1223,352 @@
     },
     {
         "id": "topbar-dashboard",
-        "value": "Dashboard",
+        "value": "Go to Dashboard",
+        "type": "string"
+    },
+    {
+        "id": "admin-sidebar-site",
+        "value": "Go to site",
+        "type": "string"
+    },
+    {
+        "id": "admin-sidebar-dashboard3d",
+        "value": "Dashboard 3D",
+        "type": "string"
+    },
+    {
+        "id": "admin-sidebar-close",
+        "value": "Close menu",
+        "type": "string"
+    },
+    {
+        "id": "admin-sidebar-resize",
+        "value": "Drag to resize",
+        "type": "string"
+    },
+    {
+        "id": "acao-cancelar-label",
+        "value": "Cancel",
+        "type": "string"
+    },
+    {
+        "id": "acao-cancelar-dica",
+        "value": "Closes this window without saving changes.",
+        "type": "string"
+    },
+    {
+        "id": "acao-salvar-label",
+        "value": "Save",
+        "type": "string"
+    },
+    {
+        "id": "acao-salvar-dica",
+        "value": "Saves your changes and closes the window.",
+        "type": "string"
+    },
+    {
+        "id": "acao-enviar-label",
+        "value": "Send",
+        "type": "string"
+    },
+    {
+        "id": "acao-enviar-dica",
+        "value": "Submits the form and creates the new item.",
+        "type": "string"
+    },
+    {
+        "id": "acao-confirmar-label",
+        "value": "Confirm",
+        "type": "string"
+    },
+    {
+        "id": "acao-confirmar-dica",
+        "value": "Confirms and permanently removes the item.",
+        "type": "string"
+    },
+    {
+        "id": "acao-limpar-imagem-label",
+        "value": "Clear",
+        "type": "string"
+    },
+    {
+        "id": "acao-limpar-imagem-dica",
+        "value": "Removes the image selected in this field.",
+        "type": "string"
+    },
+    {
+        "id": "acao-ia-limpar-label",
+        "value": "Clear",
+        "type": "string"
+    },
+    {
+        "id": "acao-ia-limpar-dica",
+        "value": "Empties the prompt field.",
+        "type": "string"
+    },
+    {
+        "id": "acao-ia-salvar-atual-label",
+        "value": "Save Current",
+        "type": "string"
+    },
+    {
+        "id": "acao-ia-salvar-atual-dica",
+        "value": "Saves your changes to the selected prompt.",
+        "type": "string"
+    },
+    {
+        "id": "acao-ia-excluir-atual-label",
+        "value": "Delete Current",
+        "type": "string"
+    },
+    {
+        "id": "acao-ia-excluir-atual-dica",
+        "value": "Removes the selected prompt.",
+        "type": "string"
+    },
+    {
+        "id": "acao-ia-criar-novo-label",
+        "value": "Create New",
+        "type": "string"
+    },
+    {
+        "id": "acao-ia-criar-novo-dica",
+        "value": "Saves the current text as a new prompt.",
+        "type": "string"
+    },
+    {
+        "id": "acao-ia-processar-label",
+        "value": "Process Request",
+        "type": "string"
+    },
+    {
+        "id": "acao-ia-processar-dica",
+        "value": "Sends the prompt to the AI to generate the content.",
+        "type": "string"
+    },
+    {
+        "id": "acao-visualizar-desktop-dica",
+        "value": "Previews the page at desktop width (100%).",
+        "type": "string"
+    },
+    {
+        "id": "acao-visualizar-tablet-dica",
+        "value": "Previews the page at tablet width (768 px).",
+        "type": "string"
+    },
+    {
+        "id": "acao-visualizar-mobile-dica",
+        "value": "Previews the page at mobile width (375 px).",
+        "type": "string"
+    },
+    {
+        "id": "modelos-limpar-busca-label",
+        "value": "Clear search",
+        "type": "string"
+    },
+    {
+        "id": "modelos-limpar-busca-dica",
+        "value": "Clears the search term and lists all templates.",
+        "type": "string"
+    },
+    {
+        "id": "modelos-carregar-mais-label",
+        "value": "Load More Templates",
+        "type": "string"
+    },
+    {
+        "id": "modelos-carregar-mais-dica",
+        "value": "Fetches the next batch of templates.",
+        "type": "string"
+    },
+    {
+        "id": "modelos-selecionar-label",
+        "value": "Select Template",
+        "type": "string"
+    },
+    {
+        "id": "modelos-selecionar-dica",
+        "value": "Applies this template to the page content.",
+        "type": "string"
+    },
+    {
+        "id": "ia-sem-servidor-nova-label",
+        "value": "New Connection",
+        "type": "string"
+    },
+    {
+        "id": "ia-sem-servidor-nova-dica",
+        "value": "Opens the form to add an AI server connection.",
+        "type": "string"
+    },
+    {
+        "id": "ia-sem-servidor-gerenciar-label",
+        "value": "Manage Servers",
+        "type": "string"
+    },
+    {
+        "id": "ia-sem-servidor-gerenciar-dica",
+        "value": "Opens the list of registered AI servers.",
+        "type": "string"
+    },
+    {
+        "id": "lista-anterior-label",
+        "value": "Previous page",
+        "type": "string"
+    },
+    {
+        "id": "lista-anterior-dica",
+        "value": "Goes back to the previous page of the list.",
+        "type": "string"
+    },
+    {
+        "id": "lista-proxima-label",
+        "value": "Next page",
+        "type": "string"
+    },
+    {
+        "id": "lista-proxima-dica",
+        "value": "Moves on to the next page of the list.",
+        "type": "string"
+    },
+    {
+        "id": "pagemod-renomear-label",
+        "value": "Rename the target section",
+        "type": "string"
+    },
+    {
+        "id": "pagemod-renomear-dica",
+        "value": "Changes the name of the selected section.",
+        "type": "string"
+    },
+    {
+        "id": "pagemod-subir-label",
+        "value": "Move section up",
+        "type": "string"
+    },
+    {
+        "id": "pagemod-subir-dica",
+        "value": "Moves the selected section up one position on the page.",
+        "type": "string"
+    },
+    {
+        "id": "pagemod-descer-label",
+        "value": "Move section down",
+        "type": "string"
+    },
+    {
+        "id": "pagemod-descer-dica",
+        "value": "Moves the selected section down one position on the page.",
+        "type": "string"
+    },
+    {
+        "id": "pagemod-deletar-label",
+        "value": "Delete the target section",
+        "type": "string"
+    },
+    {
+        "id": "pagemod-deletar-dica",
+        "value": "Removes the selected section from the page.",
+        "type": "string"
+    },
+    {
+        "id": "pagemod-remover-item-label",
+        "value": "Remove",
+        "type": "string"
+    },
+    {
+        "id": "editor-estilo-simulacao-dica",
+        "value": "Chooses how the simulation data is shown on the page.",
+        "type": "string"
+    },
+    {
+        "id": "editor-estilo-dados-label",
+        "value": "Data Style",
+        "type": "string"
+    },
+    {
+        "id": "pub-incluir-todas-skeleton-label",
+        "value": "Include All (Skeleton)",
+        "type": "string"
+    },
+    {
+        "id": "pub-incluir-todas-skeleton-dica",
+        "value": "Adds every missing variable to the template using ready-made skeletons.",
+        "type": "string"
+    },
+    {
+        "id": "pub-gerar-todas-ia-label",
+        "value": "Generate with AI",
+        "type": "string"
+    },
+    {
+        "id": "pub-gerar-todas-ia-dica",
+        "value": "Asks the AI to create every missing variable in the template.",
+        "type": "string"
+    },
+    {
+        "id": "pub-remover-todas-label",
+        "value": "Remove All Variables from Template",
+        "type": "string"
+    },
+    {
+        "id": "pub-remover-todas-dica",
+        "value": "Removes every Publisher variable from the template.",
+        "type": "string"
+    },
+    {
+        "id": "pub-estilo-insercao-label",
+        "value": "Skeleton Insertion Style",
+        "type": "string"
+    },
+    {
+        "id": "pub-estilo-insercao-dica",
+        "value": "Sets the look used when inserting variables with skeletons.",
+        "type": "string"
+    },
+    {
+        "id": "pub-copiar-variavel-label",
+        "value": "Copy this variable",
+        "type": "string"
+    },
+    {
+        "id": "pub-copiar-variavel-dica",
+        "value": "Copies the variable code to the clipboard.",
+        "type": "string"
+    },
+    {
+        "id": "pub-add-variavel-skeleton-label",
+        "value": "Add variable using Skeleton",
+        "type": "string"
+    },
+    {
+        "id": "pub-add-variavel-skeleton-dica",
+        "value": "Inserts this variable into the template using a ready-made skeleton.",
+        "type": "string"
+    },
+    {
+        "id": "pub-add-variavel-ia-label",
+        "value": "Add variable using AI",
+        "type": "string"
+    },
+    {
+        "id": "pub-add-variavel-ia-dica",
+        "value": "Asks the AI to create this variable in the template.",
+        "type": "string"
+    },
+    {
+        "id": "pub-remover-variavel-label",
+        "value": "Remove variable from template",
+        "type": "string"
+    },
+    {
+        "id": "pub-remover-variavel-dica",
+        "value": "Removes this variable from the template.",
+        "type": "string"
+    },
+    {
+        "id": "topbar-dashboard-logo-label",
+        "value": "Conn2Flow - Go to Dashboard",
         "type": "string"
     },
     {

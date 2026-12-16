@@ -310,7 +310,8 @@
         var dica = nome ? rotulo + ': ' + nome : rotulo;
         return '<button type="button" data-acao="' + acao + '" data-id="' + escapar(id) + '" ' +
             'class="c2fc-botao c2fc-botao-pequeno' + (acao === 'delete' ? ' c2fc-botao-perigo-suave' : '') + '" ' +
-            'data-c2f-dica="' + escapar(dica).replace(/"/g, '&quot;') + '" data-c2f-dica-pos="top right">' +
+            'data-c2f-dica="' + escapar(dica).replace(/"/g, '&quot;') + '" data-c2f-dica-pos="top right" ' +
+            'aria-label="' + escapar(dica).replace(/"/g, '&quot;') + '">' +
             escapar(rotulo) + '</button>';
     }
 

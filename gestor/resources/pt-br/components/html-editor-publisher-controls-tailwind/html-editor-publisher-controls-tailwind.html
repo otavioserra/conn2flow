@@ -27,15 +27,11 @@
         <div class="header font-semibold">Variáveis Não Encontradas</div>
         <p>Algumas variáveis do Publisher não foram encontradas no template.</p>
         <div class="flex flex-wrap gap-2 mt-3">
-            <div class="inline-flex items-center justify-center gap-2 rounded-md bg-emerald-600 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-700 cursor-pointer" id="add-all-variables-skeleton"
-                data-c2f-dica="Clique para Incluir todas as variáveis no Template usando Skeleton (modelos prontos)"
-                data-position="top left" data-inverted="">
+            <div class="inline-flex items-center justify-center gap-2 rounded-md bg-emerald-600 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-700 cursor-pointer" id="add-all-variables-skeleton" aria-label="@[[pub-incluir-todas-skeleton-label]]@" data-c2f-dica="@[[pub-incluir-todas-skeleton-dica]]@" data-c2f-dica-pos="top left">
                 <i data-lucide="plus" class="size-5 shrink-0"></i>
                 Incluir Todas (Skeleton)
             </div>
-            <div class="inline-flex items-center justify-center gap-2 rounded-md bg-sky-600 px-3 py-2 text-sm font-medium text-white hover:bg-sky-700 cursor-pointer" id="add-all-variables-ai"
-                data-c2f-dica="Clique para Gerar todas as variáveis no Template usando Assistente de IA"
-                data-position="top left" data-inverted="">
+            <div class="inline-flex items-center justify-center gap-2 rounded-md bg-sky-600 px-3 py-2 text-sm font-medium text-white hover:bg-sky-700 cursor-pointer" id="add-all-variables-ai" aria-label="@[[pub-gerar-todas-ia-label]]@" data-c2f-dica="@[[pub-gerar-todas-ia-dica]]@" data-c2f-dica-pos="top left">
                 <i data-lucide="wand-sparkles" class="size-5 shrink-0"></i>
                 Gerar com IA
             </div>
@@ -53,13 +49,11 @@
 </div>
 
 <div class="mb-3 flex flex-wrap items-center gap-2 hep-variables-toolbar">
-<div class="inline-flex items-center justify-center rounded-md bg-red-600 p-2 text-white hover:bg-red-700 cursor-pointer remove-all-variables hep-initially-hidden"
-    data-c2f-dica="Remover Todas Variáveis do Template" data-position="top left" data-inverted="">
+<div class="inline-flex items-center justify-center rounded-md bg-red-600 p-2 text-white hover:bg-red-700 cursor-pointer remove-all-variables hep-initially-hidden" aria-label="@[[pub-remover-todas-label]]@" data-c2f-dica="@[[pub-remover-todas-dica]]@" data-c2f-dica-pos="top left">
     <i data-lucide="trash-2" class="size-5 shrink-0"></i>
 </div>
 
-<div class="dropdown button c2fc-campo-entrada min-w-0 flex-1 publisher-style-control publisher-design-mode-variables"
-    data-c2f-dica="Alterar o Estilo de Inserção de Skeletons" data-position="top left" data-inverted="">
+<div class="dropdown button c2fc-campo-entrada min-w-0 flex-1 publisher-style-control publisher-design-mode-variables" aria-label="@[[pub-estilo-insercao-label]]@" data-c2f-dica="@[[pub-estilo-insercao-dica]]@" data-c2f-dica-pos="top left">
     <i data-lucide="paintbrush" class="size-5 shrink-0"></i>
     <div class="text" style="display: none;">Sofisticado</div>
     <div class="menu">
@@ -84,8 +78,7 @@
     <tbody>
         <tr>
             <td class="border-b border-slate-100 p-3">
-                <div class="inline-flex max-w-full break-all rounded-md bg-teal-50 px-2 py-1 text-xs font-mono text-teal-800 ring-1 ring-teal-200 copy-to-clipboard" style="cursor: pointer;"
-                    data-c2f-dica="Clique para copiar esta variável" data-position="top left" data-inverted="">
+                <div class="inline-flex max-w-full break-all rounded-md bg-teal-50 px-2 py-1 text-xs font-mono text-teal-800 ring-1 ring-teal-200 copy-to-clipboard" style="cursor: pointer;" aria-label="@[[pub-copiar-variavel-label]]@" data-c2f-dica="@[[pub-copiar-variavel-dica]]@" data-c2f-dica-pos="top left">
                     [[publisher&#35;#val-type#&#35;#val-id#]]
                 </div>
             </td>
@@ -101,20 +94,14 @@
             </td>
             <td class="border-b border-slate-100 p-3 text-center">
                 <div class="inline-flex flex-wrap items-center justify-center gap-2 hep-val-options-buttons hep-initially-hidden">
-                    <div class="inline-flex items-center justify-center gap-2 rounded-md bg-emerald-600 p-2 text-sm font-medium text-white hover:bg-emerald-700 cursor-pointer add-variable-skeleton" data-type="#val-type#" data-id="#val-id#"
-                        data-c2f-dica="Clique para Adicionar esta variável no Template usando Skeleton (modelos prontos)"
-                        data-position="top right" data-inverted="">
+                    <div class="inline-flex items-center justify-center gap-2 rounded-md bg-emerald-600 p-2 text-sm font-medium text-white hover:bg-emerald-700 cursor-pointer add-variable-skeleton" data-type="#val-type#" data-id="#val-id#" aria-label="@[[pub-add-variavel-skeleton-label]]@" data-c2f-dica="@[[pub-add-variavel-skeleton-dica]]@" data-c2f-dica-pos="top right">
                         <i data-lucide="plus" class="size-5 shrink-0"></i>
                     </div>
-                    <div class="inline-flex items-center justify-center gap-2 rounded-md bg-sky-600 p-2 text-sm font-medium text-white hover:bg-sky-700 cursor-pointer add-variable-ai" data-type="#val-type#" data-id="#val-id#"
-                        data-c2f-dica="Clique para Adicionar esta variável no Template usando Assistente de IA"
-                        data-position="top right" data-inverted="">
+                    <div class="inline-flex items-center justify-center gap-2 rounded-md bg-sky-600 p-2 text-sm font-medium text-white hover:bg-sky-700 cursor-pointer add-variable-ai" data-type="#val-type#" data-id="#val-id#" aria-label="@[[pub-add-variavel-ia-label]]@" data-c2f-dica="@[[pub-add-variavel-ia-dica]]@" data-c2f-dica-pos="top right">
                         <i data-lucide="wand-sparkles" class="size-5 shrink-0"></i>
                     </div>
                 </div>
-                <div class="inline-flex items-center justify-center rounded-md bg-red-600 p-2 text-white hover:bg-red-700 cursor-pointer remove-variable-skeleton hep-val-options-ok hep-initially-hidden"
-                    data-type="#val-type#" data-id="#val-id#" data-c2f-dica="Remover esta Variável do Template"
-                    data-position="top right" data-inverted="">
+                <div class="inline-flex items-center justify-center rounded-md bg-red-600 p-2 text-white hover:bg-red-700 cursor-pointer remove-variable-skeleton hep-val-options-ok hep-initially-hidden" data-type="#val-type#" data-id="#val-id#" aria-label="@[[pub-remover-variavel-label]]@" data-c2f-dica="@[[pub-remover-variavel-dica]]@" data-c2f-dica-pos="top right">
                     <i data-lucide="trash-2" class="size-5 shrink-0"></i>
                 </div>
             </td>

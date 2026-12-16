@@ -28,7 +28,7 @@
                     "type": "system",
                     "option": "painel",
                     "root": true,
-                    "version": "1.8",
+                    "version": "1.10",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -55,10 +55,10 @@
                     ],
                     "tailwind_dependencies_reason": "REQ-304: componentes globais montados dinamicamente na página administrativa.",
                     "checksum": {
-                        "html": "9a58ef90f8a461423511a1a56658a61c",
+                        "html": "088978184d68afe0bf45055ca5e73cbd",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "9a58ef90f8a461423511a1a56658a61c"
+                        "combined": "088978184d68afe0bf45055ca5e73cbd"
                     }
                 }
             ],
@@ -543,6 +543,51 @@
                     "id": "msg-test-failed",
                     "value": "O e-mail de teste falhou. Veja o erro no histórico.",
                     "type": "string"
+                },
+                {
+                    "id": "com-page-prev-tip",
+                    "value": "Volta para a página anterior da lista.",
+                    "type": "string"
+                },
+                {
+                    "id": "com-page-next-tip",
+                    "value": "Avança para a próxima página da lista.",
+                    "type": "string"
+                },
+                {
+                    "id": "com-save-config-tip",
+                    "value": "Grava as configurações de comunicação.",
+                    "type": "string"
+                },
+                {
+                    "id": "com-test-config-tip",
+                    "value": "Envia uma mensagem de teste com as configurações atuais.",
+                    "type": "string"
+                },
+                {
+                    "id": "com-detail-cancel-tip",
+                    "value": "Cancela este envio antes que ele seja entregue.",
+                    "type": "string"
+                },
+                {
+                    "id": "com-detail-resend-tip",
+                    "value": "Coloca este envio de novo na fila para uma nova tentativa.",
+                    "type": "string"
+                },
+                {
+                    "id": "com-row-view-tip",
+                    "value": "Abre os detalhes desta mensagem, com destino, tentativas e erro.",
+                    "type": "string"
+                },
+                {
+                    "id": "com-row-resend-tip",
+                    "value": "Coloca esta mensagem de novo na fila para uma nova tentativa.",
+                    "type": "string"
+                },
+                {
+                    "id": "com-row-cancel-tip",
+                    "value": "Cancela esta mensagem antes que ela seja entregue.",
+                    "type": "string"
                 }
             ]
         },
@@ -557,7 +602,7 @@
                     "type": "system",
                     "option": "painel",
                     "root": true,
-                    "version": "1.8",
+                    "version": "1.10",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -584,10 +629,10 @@
                     ],
                     "tailwind_dependencies_reason": "REQ-304: global components mounted dynamically on the admin page.",
                     "checksum": {
-                        "html": "9a58ef90f8a461423511a1a56658a61c",
+                        "html": "088978184d68afe0bf45055ca5e73cbd",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "9a58ef90f8a461423511a1a56658a61c"
+                        "combined": "088978184d68afe0bf45055ca5e73cbd"
                     }
                 }
             ],
@@ -1072,9 +1117,54 @@
                     "id": "msg-test-failed",
                     "value": "The test e-mail failed. See the error in the history.",
                     "type": "string"
+                },
+                {
+                    "id": "com-page-prev-tip",
+                    "value": "Goes back to the previous page of the list.",
+                    "type": "string"
+                },
+                {
+                    "id": "com-page-next-tip",
+                    "value": "Moves on to the next page of the list.",
+                    "type": "string"
+                },
+                {
+                    "id": "com-save-config-tip",
+                    "value": "Saves the communication settings.",
+                    "type": "string"
+                },
+                {
+                    "id": "com-test-config-tip",
+                    "value": "Sends a test message with the current settings.",
+                    "type": "string"
+                },
+                {
+                    "id": "com-detail-cancel-tip",
+                    "value": "Cancels this message before it is delivered.",
+                    "type": "string"
+                },
+                {
+                    "id": "com-detail-resend-tip",
+                    "value": "Puts this message back in the queue for another attempt.",
+                    "type": "string"
+                },
+                {
+                    "id": "com-row-view-tip",
+                    "value": "Opens this message details, with recipient, attempts and error.",
+                    "type": "string"
+                },
+                {
+                    "id": "com-row-resend-tip",
+                    "value": "Puts this message back in the queue for another attempt.",
+                    "type": "string"
+                },
+                {
+                    "id": "com-row-cancel-tip",
+                    "value": "Cancels this message before it is delivered.",
+                    "type": "string"
                 }
             ]
         }
     },
-    "asset_version": "4251f27a6c7d135f"
+    "asset_version": "96568f4a3f520cc6"
 }

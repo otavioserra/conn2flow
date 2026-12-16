@@ -371,12 +371,12 @@
                     "name": "Cards do Painel Tailwind",
                     "id": "dashboard-cards-tailwind",
                     "framework_css": "tailwindcss",
-                    "version": "1.37",
+                    "version": "1.41",
                     "checksum": {
-                        "html": "87df9c05795bcd6cc196f2d15cb169b9",
-                        "css": "5844065f454be289280653dd85808711",
+                        "html": "5f8a372d96b9037ffb431b092c84305d",
+                        "css": "2a1cd4339ca6106c3199e91b12c64ad9",
                         "css_precompiled": "",
-                        "combined": "4dd90cc5fcd9773a1f0c40e6ccfb1856"
+                        "combined": "75d8ee347cd4d793251dbc28d22cc82b"
                     }
                 }
             ],
@@ -1507,6 +1507,71 @@
                     "type": "string"
                 },
                 {
+                    "id": "update-notification-btn-later-dica",
+                    "value": "Esconde o aviso de atualização por enquanto; ele volta mais tarde.",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-btn-add-dica",
+                    "value": "Escolhe um widget do catálogo e o coloca na área de widgets.",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-btn-fechar-dica",
+                    "value": "Fecha esta janela.",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-source-copy-dica",
+                    "value": "Copia o layout padrão do perfil para o seu layout, que passa a ser editável.",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-boards-create-dica",
+                    "value": "Cria uma lousa do sistema com os widgets que estão na tela.",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-boards-from-model-dica",
+                    "value": "Cria uma lousa com os widgets do modelo escolhido.",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-layouts-save-dica",
+                    "value": "Guarda a disposição da tela com o nome informado, para aplicar de novo depois.",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-layouts-publish-dica",
+                    "value": "Define a disposição da tela como layout padrão dos perfis marcados.",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-image-pick-dica",
+                    "value": "Abre a galeria de arquivos para escolher a imagem.",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-image-clear-dica",
+                    "value": "Tira a imagem escolhida.",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-config-reset-dica",
+                    "value": "Volta os campos deste widget aos valores padrão. Só grava ao aplicar.",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-config-save-dica",
+                    "value": "Grava as configurações e atualiza o widget na área.",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-reset-selection-dica",
+                    "value": "Volta à lista de tipos para escolher outro widget.",
+                    "type": "string"
+                },
+                {
                     "id": "widgets-label-more",
                     "value": "Carregar mais",
                     "type": "string"
@@ -1833,12 +1898,12 @@
                     "name": "Dashboard Cards Tailwind",
                     "id": "dashboard-cards-tailwind",
                     "framework_css": "tailwindcss",
-                    "version": "1.37",
+                    "version": "1.41",
                     "checksum": {
-                        "html": "87df9c05795bcd6cc196f2d15cb169b9",
-                        "css": "5844065f454be289280653dd85808711",
+                        "html": "5f8a372d96b9037ffb431b092c84305d",
+                        "css": "2a1cd4339ca6106c3199e91b12c64ad9",
                         "css_precompiled": "",
-                        "combined": "4dd90cc5fcd9773a1f0c40e6ccfb1856"
+                        "combined": "75d8ee347cd4d793251dbc28d22cc82b"
                     }
                 }
             ],
@@ -2966,6 +3031,71 @@
                 {
                     "id": "widgets-config-save",
                     "value": "Apply",
+                    "type": "string"
+                },
+                {
+                    "id": "update-notification-btn-later-dica",
+                    "value": "Hides the update notice for now; it comes back later.",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-btn-add-dica",
+                    "value": "Picks a widget from the catalog and places it in the widgets area.",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-btn-fechar-dica",
+                    "value": "Closes this window.",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-source-copy-dica",
+                    "value": "Copies the profile default layout into your own layout, which you can then edit.",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-boards-create-dica",
+                    "value": "Creates a system board with the widgets currently on screen.",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-boards-from-model-dica",
+                    "value": "Creates a board with the widgets of the chosen template.",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-layouts-save-dica",
+                    "value": "Keeps the on-screen arrangement under the given name, to apply it again later.",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-layouts-publish-dica",
+                    "value": "Sets the on-screen arrangement as the default layout of the checked profiles.",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-image-pick-dica",
+                    "value": "Opens the file gallery to choose the image.",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-image-clear-dica",
+                    "value": "Removes the chosen image.",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-config-reset-dica",
+                    "value": "Resets this widget's fields to the defaults. Saved only when you apply.",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-config-save-dica",
+                    "value": "Saves the settings and updates the widget in the area.",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-reset-selection-dica",
+                    "value": "Goes back to the type list to choose another widget.",
                     "type": "string"
                 },
                 {

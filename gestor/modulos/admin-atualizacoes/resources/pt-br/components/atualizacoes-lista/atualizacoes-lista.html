@@ -6,9 +6,9 @@
     <div class="ui small header" style="margin:0 0 .5em;">1) Escolha o modo &nbsp; 2) Ajuste opções &nbsp; 3) Clique
         Iniciar: <span id="atualizacoes-mode-label">(modo não selecionado)</span></div>
     <div class="ui buttons" id="atualizacoes-buttons" style="margin-bottom:1em;">
-        <button class="ui button upd-mode-btn" data-modo="full">@[[updates-mode-full]]@</button>
-        <button class="ui button upd-mode-btn" data-modo="only-files">@[[updates-mode-files]]@</button>
-        <button class="ui button upd-mode-btn" data-modo="only-db">@[[updates-mode-db]]@</button>
+        <button class="ui button upd-mode-btn" data-modo="full" data-c2f-dica="@[[upd-legacy-mode-full-tip]]@" aria-label="@[[updates-mode-full]]@">@[[updates-mode-full]]@</button>
+        <button class="ui button upd-mode-btn" data-modo="only-files" data-c2f-dica="@[[upd-legacy-mode-files-tip]]@" aria-label="@[[updates-mode-files]]@">@[[updates-mode-files]]@</button>
+        <button class="ui button upd-mode-btn" data-modo="only-db" data-c2f-dica="@[[upd-legacy-mode-db-tip]]@" aria-label="@[[updates-mode-db]]@">@[[updates-mode-db]]@</button>
     </div>
     <div class="ui segment" style="margin-top:1em;">
         <h4 class="ui header">Opções Avançadas</h4>
@@ -62,9 +62,9 @@
         </div>
     </div>
     <div style="margin-bottom:1em;margin-top:1em;">
-        <button class="ui primary button" id="atualizacoes-start-btn">@[[updates-run-button]]@</button>
+        <button class="ui primary button" id="atualizacoes-start-btn" data-c2f-dica="@[[upd-start-tip]]@" aria-label="@[[updates-run-button]]@">@[[updates-run-button]]@</button>
         <button class="ui red button" id="atualizacoes-cancel-btn" data-action="cancel"
-            style="display:none;">@[[updates-cancel]]@</button>
+            style="display:none;" data-c2f-dica="@[[upd-cancel-tip]]@" aria-label="@[[updates-cancel]]@">@[[updates-cancel]]@</button>
         <div class="ui small indicating progress" id="atualizacoes-progress-bar" data-percent="0"
             style="display:none;min-width:200px;margin-top:1em;margin-bottom:2em;vertical-align:middle;">
             <div class="bar">

@@ -11,7 +11,7 @@
                 <a class="c2fc-botao c2fc-botao-primario c2fc-botao-pequeno" href="@[[pagina#url-raiz]]@admin-atualizacoes/">
                     <i data-lucide="download" class="size-4"></i> @[[update-notification-btn-update]]@
                 </a>
-                <button type="button" class="dashboard-update-dismiss c2fc-botao c2fc-botao-pequeno" data-dismiss="update-notification">
+                <button type="button" class="dashboard-update-dismiss c2fc-botao c2fc-botao-pequeno" data-dismiss="update-notification" aria-label="@[[update-notification-btn-later]]@" data-c2f-dica="@[[update-notification-btn-later-dica]]@">
                     <i data-lucide="clock" class="size-4"></i> @[[update-notification-btn-later]]@
                 </button>
             </div>
@@ -150,7 +150,7 @@
         <!-- widgets-aviso-admin < -->
         <div id="dashboard-widgets-source-notice" class="hidden flex flex-wrap items-center justify-between gap-3 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
             <span class="flex min-w-0 items-center gap-2"><i data-lucide="users-round" class="size-4 shrink-0"></i> @[[widgets-source-notice]]@</span>
-            <button type="button" id="dashboard-btn-copy-profile" class="c2fc-botao"><i data-lucide="copy" class="size-4"></i> @[[widgets-source-copy]]@</button>
+            <button type="button" id="dashboard-btn-copy-profile" class="c2fc-botao" aria-label="@[[widgets-source-copy]]@" data-c2f-dica="@[[widgets-source-copy-dica]]@"><i data-lucide="copy" class="size-4"></i> @[[widgets-source-copy]]@</button>
         </div>
         <!-- widgets-aviso-admin > -->
         <div id="dashboard-widgets-grid" class="dashboard-widgets-grid"
@@ -186,7 +186,7 @@
             <p class="mt-1 text-sm text-slate-500" data-empty-text>@[[widgets-empty-desc]]@</p>
             <!-- widgets-vazio-admin < -->
             <div class="mt-6">
-                <button type="button" class="c2fc-botao c2fc-botao-primario dashboard-btn-open-catalog">
+                <button type="button" class="c2fc-botao c2fc-botao-primario dashboard-btn-open-catalog" aria-label="@[[widgets-btn-add]]@" data-c2f-dica="@[[widgets-btn-add-dica]]@">
                     <i data-lucide="plus" class="size-4"></i> @[[widgets-btn-add]]@
                 </button>
             </div>
@@ -203,7 +203,7 @@
             <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-6 py-3">
                 <h3 id="dashboard-image-picker-title" class="text-base font-semibold text-slate-900">@[[widgets-image-picker-title]]@</h3>
                 <span data-picker-status class="min-w-0 flex-1 text-sm text-amber-700" role="status"></span>
-                <button type="button" class="dashboard-image-picker-close text-slate-400 hover:text-slate-700" aria-label="@[[widgets-btn-fechar]]@"><i data-lucide="x" class="size-5"></i></button>
+                <button type="button" class="dashboard-image-picker-close text-slate-400 hover:text-slate-700" aria-label="@[[widgets-btn-fechar]]@" data-c2f-dica="@[[widgets-btn-fechar-dica]]@" data-c2f-dica-pos="bottom right"><i data-lucide="x" class="size-5"></i></button>
             </div>
             <iframe class="min-h-0 w-full flex-1 rounded-b-2xl border-0" title="@[[widgets-image-picker-title]]@"></iframe>
         </div>
@@ -223,7 +223,7 @@
                     <i data-lucide="layout-template" class="size-5 shrink-0 text-sky-600"></i>
                     <h3 id="dashboard-widgets-layouts-title" class="text-lg font-semibold text-slate-900">@[[widgets-layouts-title]]@</h3>
                 </div>
-                <button type="button" class="dashboard-widgets-layouts-close text-slate-400 hover:text-slate-700" aria-label="@[[widgets-btn-fechar]]@">
+                <button type="button" class="dashboard-widgets-layouts-close text-slate-400 hover:text-slate-700" aria-label="@[[widgets-btn-fechar]]@" data-c2f-dica="@[[widgets-btn-fechar-dica]]@" data-c2f-dica-pos="bottom right">
                     <i data-lucide="x" class="size-5"></i>
                 </button>
             </div>
@@ -233,13 +233,13 @@
                     <p class="mt-1 text-xs text-slate-500">@[[widgets-boards-help]]@</p>
                     <div class="mt-3 flex flex-wrap gap-2">
                         <input type="text" id="dashboard-board-name" class="c2fc-campo-entrada min-w-0 flex-1" maxlength="120" placeholder="@[[widgets-boards-name]]@" aria-label="@[[widgets-boards-name]]@">
-                        <button type="button" id="dashboard-board-create" class="c2fc-botao c2fc-botao-primario"><i data-lucide="plus" class="size-4"></i> @[[widgets-boards-create]]@</button>
+                        <button type="button" id="dashboard-board-create" class="c2fc-botao c2fc-botao-primario" aria-label="@[[widgets-boards-create]]@" data-c2f-dica="@[[widgets-boards-create-dica]]@"><i data-lucide="plus" class="size-4"></i> @[[widgets-boards-create]]@</button>
                     </div>
                     <div class="mt-2 flex flex-wrap gap-2">
                         <div class="min-w-0 flex-1"><select id="dashboard-board-model" class="c2fc-campo-selecao w-full" data-c2f-select="1" aria-label="@[[widgets-boards-model]]@">
                             <option value="">@[[widgets-boards-model]]@</option>
                         </select></div>
-                        <button type="button" id="dashboard-board-from-model" class="c2fc-botao"><i data-lucide="layout-template" class="size-4"></i> @[[widgets-boards-from-model]]@</button>
+                        <button type="button" id="dashboard-board-from-model" class="c2fc-botao" aria-label="@[[widgets-boards-from-model]]@" data-c2f-dica="@[[widgets-boards-from-model-dica]]@"><i data-lucide="layout-template" class="size-4"></i> @[[widgets-boards-from-model]]@</button>
                     </div>
                     <div id="dashboard-boards-list" class="mt-3 space-y-2"></div>
                 </section>
@@ -248,7 +248,7 @@
                     <p class="mt-1 text-xs text-slate-500">@[[widgets-layouts-saved-help]]@</p>
                     <div class="mt-3 flex flex-wrap gap-2">
                         <input type="text" id="dashboard-widgets-layout-name" class="c2fc-campo-entrada min-w-0 flex-1" maxlength="60" placeholder="@[[widgets-layouts-name]]@" aria-label="@[[widgets-layouts-name]]@">
-                        <button type="button" id="dashboard-widgets-layout-save" class="c2fc-botao c2fc-botao-primario"><i data-lucide="save" class="size-4"></i> @[[widgets-layouts-save]]@</button>
+                        <button type="button" id="dashboard-widgets-layout-save" class="c2fc-botao c2fc-botao-primario" aria-label="@[[widgets-layouts-save]]@" data-c2f-dica="@[[widgets-layouts-save-dica]]@"><i data-lucide="save" class="size-4"></i> @[[widgets-layouts-save]]@</button>
                     </div>
                     <div id="dashboard-widgets-saved-list" class="mt-3 space-y-2"></div>
                 </section>
@@ -257,13 +257,13 @@
                     <p class="mt-1 text-xs text-slate-500">@[[widgets-layouts-profiles-help]]@</p>
                     <div id="dashboard-widgets-profile-list" class="mt-3 space-y-2"></div>
                     <div class="mt-3">
-                        <button type="button" id="dashboard-widgets-layout-publish" class="c2fc-botao c2fc-botao-primario"><i data-lucide="send" class="size-4"></i> @[[widgets-layouts-publish]]@</button>
+                        <button type="button" id="dashboard-widgets-layout-publish" class="c2fc-botao c2fc-botao-primario" aria-label="@[[widgets-layouts-publish]]@" data-c2f-dica="@[[widgets-layouts-publish-dica]]@"><i data-lucide="send" class="size-4"></i> @[[widgets-layouts-publish]]@</button>
                     </div>
                 </section>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-6 py-3">
                 <span id="dashboard-widgets-layouts-status" class="min-w-0 text-sm font-medium text-sky-700" role="status"></span>
-                <button type="button" class="dashboard-widgets-layouts-close c2fc-botao">@[[widgets-btn-fechar]]@</button>
+                <button type="button" class="dashboard-widgets-layouts-close c2fc-botao" aria-label="@[[widgets-btn-fechar]]@" data-c2f-dica="@[[widgets-btn-fechar-dica]]@">@[[widgets-btn-fechar]]@</button>
             </div>
         </div>
     </div>
@@ -275,7 +275,7 @@
                     <i data-lucide="settings-2" class="size-5 shrink-0 text-sky-600"></i>
                     <h3 id="dashboard-widget-config-title" class="text-lg font-semibold text-slate-900">@[[widgets-config-title]]@</h3>
                 </div>
-                <button type="button" class="dashboard-widget-config-close text-slate-400 hover:text-slate-700" aria-label="@[[widgets-btn-fechar]]@">
+                <button type="button" class="dashboard-widget-config-close text-slate-400 hover:text-slate-700" aria-label="@[[widgets-btn-fechar]]@" data-c2f-dica="@[[widgets-btn-fechar-dica]]@" data-c2f-dica-pos="bottom right">
                     <i data-lucide="x" class="size-5"></i>
                 </button>
             </div>
@@ -331,7 +331,7 @@
                     </div>
                     <div class="c2fc-campo" data-object-for="image">
                         <label class="c2fc-campo-rotulo">@[[widgets-object-src]]@</label>
-                        <div class="flex flex-wrap items-center gap-2"><input type="text" class="c2fc-campo-entrada min-w-0 flex-1" readonly data-object-option="src"><button type="button" class="c2fc-botao" data-pick-image='[data-object-option="src"]'><i data-lucide="image" class="size-4"></i> @[[widgets-image-pick]]@</button><button type="button" class="c2fc-botao c2fc-botao-fantasma" data-clear-image='[data-object-option="src"]'>@[[widgets-image-clear]]@</button></div>
+                        <div class="flex flex-wrap items-center gap-2"><input type="text" class="c2fc-campo-entrada min-w-0 flex-1" readonly data-object-option="src"><button type="button" class="c2fc-botao" data-pick-image='[data-object-option="src"]' aria-label="@[[widgets-image-pick]]@" data-c2f-dica="@[[widgets-image-pick-dica]]@"><i data-lucide="image" class="size-4"></i> @[[widgets-image-pick]]@</button><button type="button" class="c2fc-botao c2fc-botao-fantasma" data-clear-image='[data-object-option="src"]' aria-label="@[[widgets-image-clear]]@" data-c2f-dica="@[[widgets-image-clear-dica]]@">@[[widgets-image-clear]]@</button></div>
                     </div>
                     <div class="c2fc-campo" data-object-for="image">
                         <label class="c2fc-campo-rotulo">@[[widgets-object-alt]]@</label>
@@ -383,7 +383,7 @@
                 </div>
                     <div class="c2fc-campo">
                         <label class="c2fc-campo-rotulo">@[[widgets-config-bg-image]]@</label>
-                        <div class="flex flex-wrap items-center gap-2"><input type="text" class="c2fc-campo-entrada min-w-0 flex-1" readonly data-widget-option="bgImage"><button type="button" class="c2fc-botao" data-pick-image='[data-widget-option="bgImage"]'><i data-lucide="image" class="size-4"></i> @[[widgets-image-pick]]@</button><button type="button" class="c2fc-botao c2fc-botao-fantasma" data-clear-image='[data-widget-option="bgImage"]'>@[[widgets-image-clear]]@</button></div>
+                        <div class="flex flex-wrap items-center gap-2"><input type="text" class="c2fc-campo-entrada min-w-0 flex-1" readonly data-widget-option="bgImage"><button type="button" class="c2fc-botao" data-pick-image='[data-widget-option="bgImage"]' aria-label="@[[widgets-image-pick]]@" data-c2f-dica="@[[widgets-image-pick-dica]]@"><i data-lucide="image" class="size-4"></i> @[[widgets-image-pick]]@</button><button type="button" class="c2fc-botao c2fc-botao-fantasma" data-clear-image='[data-widget-option="bgImage"]' aria-label="@[[widgets-image-clear]]@" data-c2f-dica="@[[widgets-image-clear-dica]]@">@[[widgets-image-clear]]@</button></div>
                     </div>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div class="c2fc-campo">
@@ -405,8 +405,8 @@
                 </div>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-6 py-4">
-                <button type="button" class="dashboard-widget-config-reset c2fc-botao">@[[widgets-config-reset]]@</button>
-                <button type="button" class="dashboard-widget-config-save c2fc-botao c2fc-botao-primario">@[[widgets-config-save]]@</button>
+                <button type="button" class="dashboard-widget-config-reset c2fc-botao" aria-label="@[[widgets-config-reset]]@" data-c2f-dica="@[[widgets-config-reset-dica]]@">@[[widgets-config-reset]]@</button>
+                <button type="button" class="dashboard-widget-config-save c2fc-botao c2fc-botao-primario" aria-label="@[[widgets-config-save]]@" data-c2f-dica="@[[widgets-config-save-dica]]@" data-c2f-dica-pos="top right">@[[widgets-config-save]]@</button>
             </div>
         </div>
     </div>
@@ -418,7 +418,7 @@
                     <i data-lucide="puzzle" class="size-5 text-sky-600"></i>
                     <h3 id="dashboard-widgets-modal-title" class="text-lg font-semibold text-slate-900">@[[widgets-modal-title]]@</h3>
                 </div>
-                <button type="button" class="dashboard-widgets-modal-close text-slate-400 hover:text-slate-700" aria-label="@[[widgets-btn-fechar]]@">
+                <button type="button" class="dashboard-widgets-modal-close text-slate-400 hover:text-slate-700" aria-label="@[[widgets-btn-fechar]]@" data-c2f-dica="@[[widgets-btn-fechar-dica]]@" data-c2f-dica-pos="bottom right">
                     <i data-lucide="x" class="size-5"></i>
                 </button>
             </div>
@@ -426,7 +426,7 @@
                 <p class="text-sm text-slate-600 mb-4">@[[widgets-modal-desc]]@</p>
                 <label for="dashboard-widget-search" class="sr-only">@[[widgets-search]]@</label>
                 <input type="search" id="dashboard-widget-search" class="c2fc-campo-entrada w-full mb-3" placeholder="@[[widgets-search]]@">
-                <div class="mb-3 flex flex-wrap items-center gap-3"><span id="dashboard-widget-selection" class="text-sm font-semibold text-sky-700"></span><button type="button" id="dashboard-widget-reset-selection" class="c2fc-botao">@[[widgets-reset-selection]]@</button></div>
+                <div class="mb-3 flex flex-wrap items-center gap-3"><span id="dashboard-widget-selection" class="text-sm font-semibold text-sky-700"></span><button type="button" id="dashboard-widget-reset-selection" class="c2fc-botao" aria-label="@[[widgets-reset-selection]]@" data-c2f-dica="@[[widgets-reset-selection-dica]]@">@[[widgets-reset-selection]]@</button></div>
                 <div id="dashboard-widgets-modal-list" class="max-h-96 space-y-2 overflow-y-auto pr-1">
                     <div class="text-center py-8 text-sm text-slate-500">
                         <i data-lucide="loader" class="size-6 animate-spin mx-auto text-sky-600 mb-2"></i>
@@ -435,7 +435,7 @@
                 </div>
             </div>
             <div class="flex justify-end border-t border-slate-200 px-6 py-3">
-                <button type="button" class="dashboard-widgets-modal-close c2fc-botao">@[[widgets-btn-fechar]]@</button>
+                <button type="button" class="dashboard-widgets-modal-close c2fc-botao" aria-label="@[[widgets-btn-fechar]]@" data-c2f-dica="@[[widgets-btn-fechar-dica]]@">@[[widgets-btn-fechar]]@</button>
             </div>
         </div>
     </div>

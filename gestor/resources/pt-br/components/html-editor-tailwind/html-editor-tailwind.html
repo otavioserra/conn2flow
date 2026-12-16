@@ -15,7 +15,7 @@
     </div>
     <div class="tab active containerPagina c2fc-painel-aba" data-tab="visualizacao-pagina">
         <div class="mb-3 flex flex-wrap items-center gap-2">
-            <button type="button" class="editorHtmlVisual c2fc-botao c2fc-botao-primario" data-c2f-dica-pos="top left" data-c2f-dica="@[[html-editor-form-page-visual-editor-tooltip]]@">
+            <button type="button" class="editorHtmlVisual c2fc-botao c2fc-botao-primario" aria-label="@[[html-editor-form-page-visual-editor-label]]@" data-c2f-dica-pos="top left" data-c2f-dica="@[[html-editor-form-page-visual-editor-tooltip]]@">
                 <i data-lucide="pencil" class="size-4"></i>
                 @[[html-editor-form-page-visual-editor-label]]@
             </button>
@@ -30,8 +30,8 @@
                     @[[html-editor-publisher-simulation-btn]]@
                 </button>
             </div>
-            <div class="w-44" data-c2f-dica-pos="top left" data-c2f-dica="Alterar o Estilo da Simulação">
-                <select class="ui dropdown publisher-design-mode-simulation c2fc-campo-selecao" data-c2f-select="1" aria-label="Estilo de Dados">
+            <div class="w-44" data-c2f-dica="@[[editor-estilo-simulacao-dica]]@" data-c2f-dica-pos="top left">
+                <select class="ui dropdown publisher-design-mode-simulation c2fc-campo-selecao" data-c2f-select="1" aria-label="@[[editor-estilo-dados-label]]@">
                     <option value="sophisticated" selected>Sofisticado</option>
                     <option value="simple">Simples</option>
                 </select>

@@ -4,7 +4,7 @@
     <td><i data-lucide="grip-vertical" class="c2fc-icone forms-field-handle"></i></td>
     <td><input type="text" class="c2fc-campo-entrada forms-field-label"></td>
     <td><input type="text" class="c2fc-campo-entrada forms-field-name"></td>
-    <td><select data-c2f-select="1" class="c2fc-campo-selecao forms-field-type dropdown"><option value="text">@[[field-type-text]]@</option>
+    <td data-c2f-dica="@[[forms-type-tip]]@"><select data-c2f-select="1" class="c2fc-campo-selecao forms-field-type dropdown"><option value="text">@[[field-type-text]]@</option>
 <option value="email">@[[field-type-email]]@</option>
 <option value="tel">@[[field-type-tel]]@</option>
 <option value="number">@[[field-type-number]]@</option>
@@ -20,7 +20,7 @@
     <td><input type="text" class="c2fc-campo-entrada forms-field-placeholder" data-domain-placeholder="@[[field-placeholder-domain]]@"></td>
     <td><textarea rows="2" class="c2fc-campo-entrada forms-field-options"></textarea></td>
     <td><label class="c2fc-chave checkbox"><input type="checkbox" class="forms-field-required"><span class="c2fc-chave-trilho" aria-hidden="true"></span></label></td>
-    <td><button type="button" class="c2fc-botao c2fc-botao-perigo c2fc-botao-icone forms-field-remove" aria-label="@[[field-remove-label]]@"><i data-lucide="trash-2" class="c2fc-icone"></i></button></td>
+    <td><button type="button" class="c2fc-botao c2fc-botao-perigo c2fc-botao-icone forms-field-remove" aria-label="@[[field-remove-label]]@" data-c2f-dica="@[[forms-field-remove-tip]]@"><i data-lucide="trash-2" class="c2fc-icone"></i></button></td>
   </tr>
 </tbody></table></template>
 
@@ -57,7 +57,7 @@
 </div>
 
 <div class="c2fc-painel-aba min-w-0 bottom attached tab segment" data-tab="forms-fields">
-    <button type="button" class="c2fc-botao c2fc-botao-primario primary button" id="btn-add-form-field" data-c2f-dica="Add a field" data-c2f-dica-pos="top left"><i data-lucide="plus" class="size-4 shrink-0 icon "></i> Field</button>
+    <button type="button" class="c2fc-botao c2fc-botao-primario primary button" id="btn-add-form-field" data-c2f-dica="@[[forms-field-add-tip]]@" data-c2f-dica-pos="top left" aria-label="Field"><i data-lucide="plus" class="size-4 shrink-0 icon "></i> Field</button>
     <div class="max-w-full overflow-x-auto"><table class="w-full text-sm text-left border-collapse my-4 celled compact table" id="forms-fields-table">
         <thead><tr><th class="border-b border-slate-200 px-3 py-2 align-top" style="width:40px;"></th><th class="border-b border-slate-200 px-3 py-2 align-top">Label</th><th class="border-b border-slate-200 px-3 py-2 align-top">Name</th><th class="border-b border-slate-200 px-3 py-2 align-top">Type</th><th class="border-b border-slate-200 px-3 py-2 align-top">Placeholder</th><th class="border-b border-slate-200 px-3 py-2 align-top">Options</th><th class="border-b border-slate-200 px-3 py-2 align-top" style="width:90px;">Required</th><th class="border-b border-slate-200 px-3 py-2 align-top" style="width:60px;"></th></tr></thead>
         <tbody></tbody>
@@ -75,7 +75,7 @@
 <div class="c2fc-painel-aba min-w-0 bottom attached tab segment" data-tab="forms-editor">
     #html-editor#
 </div>
-<div class="c2fc-painel-aba min-w-0 bottom attached tab segment" data-tab="forms-widget"><div class="c2fc-campo min-w-0 mb-4 field"><label class="c2fc-campo-rotulo">Widget Variable</label><div class="flex items-center gap-2 min-w-0 action input"><input class="c2fc-campo-entrada min-w-0 flex-1" type="text" id="forms-widget-val" readonly><button type="button" id="btn-copy-forms-widget-val" class="c2fc-botao c2fc-botao-primario teal button c2fc-botao-compacto" data-c2f-dica="Copy the widget variable" data-c2f-dica-pos="top right"><i data-lucide="copy" class="size-4 shrink-0 icon "></i> Copy</button></div></div><h4 class="text-lg font-semibold text-slate-800 my-4 header">HTML Code</h4><div style="border:1px solid #ccc;"><textarea class="c2fc-campo-entrada" id="forms-widget-code"></textarea></div></div>
+<div class="c2fc-painel-aba min-w-0 bottom attached tab segment" data-tab="forms-widget"><div class="c2fc-campo min-w-0 mb-4 field"><label class="c2fc-campo-rotulo">Widget Variable</label><div class="flex items-center gap-2 min-w-0 action input"><input class="c2fc-campo-entrada min-w-0 flex-1" type="text" id="forms-widget-val" readonly><button type="button" id="btn-copy-forms-widget-val" class="c2fc-botao c2fc-botao-primario teal button c2fc-botao-compacto" data-c2f-dica="@[[forms-copy-widget-tip]]@" data-c2f-dica-pos="top right" aria-label="Copy"><i data-lucide="copy" class="size-4 shrink-0 icon "></i> Copy</button></div></div><h4 class="text-lg font-semibold text-slate-800 my-4 header">HTML Code</h4><div style="border:1px solid #ccc;"><textarea class="c2fc-campo-entrada" id="forms-widget-code"></textarea></div></div>
 </div>
 
 </div>

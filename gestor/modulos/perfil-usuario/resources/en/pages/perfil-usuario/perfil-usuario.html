@@ -98,7 +98,7 @@
             <!-- excluir-bloqueado > -->
             <!-- excluir-acao < -->
             <button type="button" class="c2fc-botao c2fc-botao-perigo mt-3" data-perfil-excluir-abrir
-                data-c2f-dica="@[[privacy-dialog-text]]@"><i data-lucide="trash-2" class="size-4" aria-hidden="true"></i> @[[privacy-button]]@</button>
+                data-c2f-dica="@[[privacy-dialog-text]]@" aria-label="@[[privacy-button]]@"><i data-lucide="trash-2" class="size-4" aria-hidden="true"></i> @[[privacy-button]]@</button>
             <dialog class="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-slate-200 p-0 shadow-xl backdrop:bg-slate-900/50" data-perfil-excluir-dialogo
                 aria-labelledby="perfil-excluir-titulo">
                 <!-- Sem <form>: a página já está dentro do formulário do Gestor e formulário aninhado é descartado. -->
@@ -115,8 +115,8 @@
                     </label>
                     <div class="hidden rounded-lg border px-3 py-2 text-sm" data-perfil-excluir-mensagem role="alert"></div>
                     <div class="flex flex-wrap justify-end gap-2">
-                        <button type="button" class="c2fc-botao" data-perfil-excluir-cancelar>@[[privacy-cancel]]@</button>
-                        <button type="button" class="c2fc-botao c2fc-botao-perigo" data-perfil-excluir-confirmar>@[[privacy-confirm]]@</button>
+                        <button type="button" class="c2fc-botao" data-perfil-excluir-cancelar data-c2f-dica="@[[pu-delete-cancel-tip]]@" aria-label="@[[privacy-cancel]]@">@[[privacy-cancel]]@</button>
+                        <button type="button" class="c2fc-botao c2fc-botao-perigo" data-perfil-excluir-confirmar data-c2f-dica="@[[pu-delete-confirm-tip]]@" aria-label="@[[privacy-confirm]]@">@[[privacy-confirm]]@</button>
                     </div>
                 </div>
             </dialog>

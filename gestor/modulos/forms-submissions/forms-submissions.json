@@ -98,12 +98,12 @@
                     "path": "forms-submissions/view/",
                     "type": "system",
                     "option": "visualizar",
-                    "version": "1.11",
+                    "version": "1.13",
                     "checksum": {
-                        "html": "ac4cd06abbcee628835f401e85f58418",
+                        "html": "056b09c1689d276b8cbc189399ac95c6",
                         "css": "da175501bf976837f91141c83ce82011",
                         "css_precompiled": "",
-                        "combined": "1f80224368ff8148a0aacc901eb60e58"
+                        "combined": "373e39c9aa0bc8bf55a463b31b9f4ffc"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -427,12 +427,12 @@
                     "path": "forms-submissions/view/",
                     "type": "system",
                     "option": "visualizar",
-                    "version": "1.11",
+                    "version": "1.13",
                     "checksum": {
-                        "html": "1fa7eb0a63e2f510733b3d125e010438",
+                        "html": "0339f6fdea621f317d5c7c5ac6cf66fe",
                         "css": "da175501bf976837f91141c83ce82011",
                         "css_precompiled": "",
-                        "combined": "04514c18e2d2269c6cb474b5f071d274"
+                        "combined": "8513aa15a0af20c59aa763a9e139dd69"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,

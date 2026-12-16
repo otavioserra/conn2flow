@@ -523,11 +523,18 @@ html.dashboard-window-open { overflow: hidden; }
 .dashboard-object-action { display: inline-flex; max-width: 100%; align-items: center; justify-content: center; border-radius: 999px; padding: .6em 1.4em; text-align: center; text-decoration: none; line-height: 1.1; box-shadow: 0 6px 18px rgb(15 23 42 / 0.18); }
 .dashboard-object-action:hover { filter: brightness(1.08); }
 #dashboard-widgets-grid.is-editing .dashboard-object-action { pointer-events: none; }
-#dashboard-widget-config-modal > div { display: flex; max-height: calc(100vh - 32px); flex-direction: column; }
+/* REQ-365: os pop-ups fixos ficam dentro de contêineres `space-y-*`; a margem do irmão encolhia o backdrop
+   (faixa sem sombra embaixo). Com a Editbar, o `top` do backdrop desce pela altura dela: o painel usa 100% do
+   espaço que sobrou (não 100vh), fica inteiro entre a barra e o rodapé, e só o corpo rola. */
+#dashboard-image-picker, #dashboard-widgets-layouts-modal, #dashboard-widget-config-modal, #dashboard-widgets-modal { margin: 0; }
+#dashboard-widget-config-modal > div, #dashboard-widgets-modal > div { display: flex; max-height: 100%; flex-direction: column; }
+#dashboard-widgets-modal > div > :not(:first-child):not(:last-child) { min-height: 0; overflow-y: auto; }
 #dashboard-widget-config-modal > div > .space-y-4 { min-height: 0; overflow-y: auto; }
 #dashboard-widget-config-modal [hidden] { display: none !important; }
 /* O seletor de imagem abre por cima do pop-up de configurações, que está na mesma camada dos outros pop-ups. */
-#dashboard-image-picker { z-index: 60; }
+/* REQ-365: os pop-ups ficam acima do botão flutuante do Assistente (z 55), que cobria o "Aplicar" em 390 px. */
+#dashboard-widgets-layouts-modal, #dashboard-widget-config-modal, #dashboard-widgets-modal { z-index: 60; }
+#dashboard-image-picker { z-index: 61; }
 
 /* REQ-251: lousas nomeadas no pop-up de layouts. */
 .dashboard-board-versions { margin: 6px 0 0 16px; display: grid; gap: 6px; }

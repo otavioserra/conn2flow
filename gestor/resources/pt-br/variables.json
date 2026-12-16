@@ -1223,7 +1223,352 @@
     },
     {
         "id": "topbar-dashboard",
-        "value": "Painel inicial",
+        "value": "Ir para o Dashboard",
+        "type": "string"
+    },
+    {
+        "id": "admin-sidebar-site",
+        "value": "Acessar o site",
+        "type": "string"
+    },
+    {
+        "id": "admin-sidebar-dashboard3d",
+        "value": "Dashboard 3D",
+        "type": "string"
+    },
+    {
+        "id": "admin-sidebar-close",
+        "value": "Fechar menu",
+        "type": "string"
+    },
+    {
+        "id": "admin-sidebar-resize",
+        "value": "Arraste para redimensionar",
+        "type": "string"
+    },
+    {
+        "id": "acao-cancelar-label",
+        "value": "Cancelar",
+        "type": "string"
+    },
+    {
+        "id": "acao-cancelar-dica",
+        "value": "Fecha esta janela sem salvar as alterações.",
+        "type": "string"
+    },
+    {
+        "id": "acao-salvar-label",
+        "value": "Salvar",
+        "type": "string"
+    },
+    {
+        "id": "acao-salvar-dica",
+        "value": "Grava as alterações e fecha a janela.",
+        "type": "string"
+    },
+    {
+        "id": "acao-enviar-label",
+        "value": "Enviar",
+        "type": "string"
+    },
+    {
+        "id": "acao-enviar-dica",
+        "value": "Envia o formulário e cria o novo registro.",
+        "type": "string"
+    },
+    {
+        "id": "acao-confirmar-label",
+        "value": "Confirmar",
+        "type": "string"
+    },
+    {
+        "id": "acao-confirmar-dica",
+        "value": "Confirma e remove o item de forma definitiva.",
+        "type": "string"
+    },
+    {
+        "id": "acao-limpar-imagem-label",
+        "value": "Limpar",
+        "type": "string"
+    },
+    {
+        "id": "acao-limpar-imagem-dica",
+        "value": "Remove a imagem selecionada deste campo.",
+        "type": "string"
+    },
+    {
+        "id": "acao-ia-limpar-label",
+        "value": "Limpar",
+        "type": "string"
+    },
+    {
+        "id": "acao-ia-limpar-dica",
+        "value": "Esvazia o campo do prompt.",
+        "type": "string"
+    },
+    {
+        "id": "acao-ia-salvar-atual-label",
+        "value": "Salvar Atual",
+        "type": "string"
+    },
+    {
+        "id": "acao-ia-salvar-atual-dica",
+        "value": "Grava as alterações no prompt selecionado.",
+        "type": "string"
+    },
+    {
+        "id": "acao-ia-excluir-atual-label",
+        "value": "Excluir Atual",
+        "type": "string"
+    },
+    {
+        "id": "acao-ia-excluir-atual-dica",
+        "value": "Remove o prompt selecionado.",
+        "type": "string"
+    },
+    {
+        "id": "acao-ia-criar-novo-label",
+        "value": "Criar Novo",
+        "type": "string"
+    },
+    {
+        "id": "acao-ia-criar-novo-dica",
+        "value": "Salva o texto atual como um novo prompt.",
+        "type": "string"
+    },
+    {
+        "id": "acao-ia-processar-label",
+        "value": "Processar Requisição",
+        "type": "string"
+    },
+    {
+        "id": "acao-ia-processar-dica",
+        "value": "Envia o prompt para a IA gerar o conteúdo.",
+        "type": "string"
+    },
+    {
+        "id": "acao-visualizar-desktop-dica",
+        "value": "Pré-visualiza a página em largura de computador (100%).",
+        "type": "string"
+    },
+    {
+        "id": "acao-visualizar-tablet-dica",
+        "value": "Pré-visualiza a página em largura de tablet (768 px).",
+        "type": "string"
+    },
+    {
+        "id": "acao-visualizar-mobile-dica",
+        "value": "Pré-visualiza a página em largura de celular (375 px).",
+        "type": "string"
+    },
+    {
+        "id": "modelos-limpar-busca-label",
+        "value": "Limpar busca",
+        "type": "string"
+    },
+    {
+        "id": "modelos-limpar-busca-dica",
+        "value": "Apaga o termo digitado e lista todos os modelos.",
+        "type": "string"
+    },
+    {
+        "id": "modelos-carregar-mais-label",
+        "value": "Carregar Mais Modelos",
+        "type": "string"
+    },
+    {
+        "id": "modelos-carregar-mais-dica",
+        "value": "Busca a próxima leva de modelos da lista.",
+        "type": "string"
+    },
+    {
+        "id": "modelos-selecionar-label",
+        "value": "Selecionar Modelo",
+        "type": "string"
+    },
+    {
+        "id": "modelos-selecionar-dica",
+        "value": "Aplica este modelo ao conteúdo da página.",
+        "type": "string"
+    },
+    {
+        "id": "ia-sem-servidor-nova-label",
+        "value": "Nova Conexão",
+        "type": "string"
+    },
+    {
+        "id": "ia-sem-servidor-nova-dica",
+        "value": "Abre o cadastro de uma conexão com servidor de IA.",
+        "type": "string"
+    },
+    {
+        "id": "ia-sem-servidor-gerenciar-label",
+        "value": "Gerenciar Servidores",
+        "type": "string"
+    },
+    {
+        "id": "ia-sem-servidor-gerenciar-dica",
+        "value": "Abre a lista de servidores de IA cadastrados.",
+        "type": "string"
+    },
+    {
+        "id": "lista-anterior-label",
+        "value": "Página anterior",
+        "type": "string"
+    },
+    {
+        "id": "lista-anterior-dica",
+        "value": "Volta para a página anterior da lista.",
+        "type": "string"
+    },
+    {
+        "id": "lista-proxima-label",
+        "value": "Próxima página",
+        "type": "string"
+    },
+    {
+        "id": "lista-proxima-dica",
+        "value": "Avança para a próxima página da lista.",
+        "type": "string"
+    },
+    {
+        "id": "pagemod-renomear-label",
+        "value": "Renomear a sessão alvo",
+        "type": "string"
+    },
+    {
+        "id": "pagemod-renomear-dica",
+        "value": "Altera o nome da sessão selecionada.",
+        "type": "string"
+    },
+    {
+        "id": "pagemod-subir-label",
+        "value": "Mover sessão para cima",
+        "type": "string"
+    },
+    {
+        "id": "pagemod-subir-dica",
+        "value": "Sobe a sessão selecionada uma posição na página.",
+        "type": "string"
+    },
+    {
+        "id": "pagemod-descer-label",
+        "value": "Mover sessão para baixo",
+        "type": "string"
+    },
+    {
+        "id": "pagemod-descer-dica",
+        "value": "Desce a sessão selecionada uma posição na página.",
+        "type": "string"
+    },
+    {
+        "id": "pagemod-deletar-label",
+        "value": "Deletar a sessão alvo",
+        "type": "string"
+    },
+    {
+        "id": "pagemod-deletar-dica",
+        "value": "Remove a sessão selecionada da página.",
+        "type": "string"
+    },
+    {
+        "id": "pagemod-remover-item-label",
+        "value": "Remover",
+        "type": "string"
+    },
+    {
+        "id": "editor-estilo-simulacao-dica",
+        "value": "Escolhe como os dados de simulação são apresentados na página.",
+        "type": "string"
+    },
+    {
+        "id": "editor-estilo-dados-label",
+        "value": "Estilo de Dados",
+        "type": "string"
+    },
+    {
+        "id": "pub-incluir-todas-skeleton-label",
+        "value": "Incluir Todas (Skeleton)",
+        "type": "string"
+    },
+    {
+        "id": "pub-incluir-todas-skeleton-dica",
+        "value": "Adiciona ao template todas as variáveis faltantes usando modelos prontos.",
+        "type": "string"
+    },
+    {
+        "id": "pub-gerar-todas-ia-label",
+        "value": "Gerar com IA",
+        "type": "string"
+    },
+    {
+        "id": "pub-gerar-todas-ia-dica",
+        "value": "Pede à IA para criar no template todas as variáveis faltantes.",
+        "type": "string"
+    },
+    {
+        "id": "pub-remover-todas-label",
+        "value": "Remover Todas Variáveis do Template",
+        "type": "string"
+    },
+    {
+        "id": "pub-remover-todas-dica",
+        "value": "Retira do template todas as variáveis do Publisher.",
+        "type": "string"
+    },
+    {
+        "id": "pub-estilo-insercao-label",
+        "value": "Estilo de Inserção de Skeletons",
+        "type": "string"
+    },
+    {
+        "id": "pub-estilo-insercao-dica",
+        "value": "Define o visual usado ao inserir variáveis com skeleton.",
+        "type": "string"
+    },
+    {
+        "id": "pub-copiar-variavel-label",
+        "value": "Copiar esta variável",
+        "type": "string"
+    },
+    {
+        "id": "pub-copiar-variavel-dica",
+        "value": "Copia o código da variável para a área de transferência.",
+        "type": "string"
+    },
+    {
+        "id": "pub-add-variavel-skeleton-label",
+        "value": "Adicionar variável com Skeleton",
+        "type": "string"
+    },
+    {
+        "id": "pub-add-variavel-skeleton-dica",
+        "value": "Insere esta variável no template com um modelo pronto.",
+        "type": "string"
+    },
+    {
+        "id": "pub-add-variavel-ia-label",
+        "value": "Adicionar variável com IA",
+        "type": "string"
+    },
+    {
+        "id": "pub-add-variavel-ia-dica",
+        "value": "Pede à IA para criar esta variável no template.",
+        "type": "string"
+    },
+    {
+        "id": "pub-remover-variavel-label",
+        "value": "Remover variável do template",
+        "type": "string"
+    },
+    {
+        "id": "pub-remover-variavel-dica",
+        "value": "Retira esta variável do template.",
+        "type": "string"
+    },
+    {
+        "id": "topbar-dashboard-logo-label",
+        "value": "Conn2Flow - Ir para o Dashboard",
         "type": "string"
     },
     {

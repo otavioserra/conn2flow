@@ -147,8 +147,8 @@
                 var url = urlAcao(opcao, linha);
                 if (!url) return;
                 botao.className = 'c2fc-acao c2fc-cor-' + corDe(opcao, excluir);
-                // dica da biblioteca (data-tooltip + posição, como no Fomantic), não o title nativo
-                if (opcao.tooltip) { botao.setAttribute('data-tooltip', opcao.tooltip); botao.setAttribute('data-position', 'top left'); }
+                // REQ-365: dica da biblioteca c2f (data-c2f-dica + posição), não o title nativo nem o data-tooltip do Fomantic
+                if (opcao.tooltip) { botao.setAttribute('data-c2f-dica', opcao.tooltip); botao.setAttribute('data-c2f-dica-pos', 'top'); }
                 botao.setAttribute('aria-label', opcao.tooltip || '');
                 botao.dataset.listaAcao = chave;
                 var icone = document.createElement('i');
@@ -265,7 +265,8 @@
             // Durante o carregamento a cena some da vista sem sair do DOM: `visibility` não reinicia a animação
             // do traço se a resposta trouxer a mesma cena (`display`/`hidden` reiniciariam) e não muda a altura.
             var cenaAnterior = cenaAtual();
-            if (cenaAnterior) cenaAnterior.style.visibility = 'hidden';
+            // REQ-365: exceto em "busca" (digitar mais uma tecla com a lupa já na tela não pode piscar a cada requisição).
+            if (cenaAnterior && raiz.getAttribute('data-lista-estado') !== 'busca') cenaAnterior.style.visibility = 'hidden';
             var params = new URLSearchParams({ ajax: 'sim', opcao: 'listar', ajaxOpcao: 'listar', draw: sequencia,
                 start: estado.inicio, length: estado.quantidade, 'search[value]': estado.busca });
             if (seletorIdioma) params.set('listLanguage', seletorIdioma.value);

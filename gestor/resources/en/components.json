@@ -190,12 +190,12 @@
         "name": "Iframe Modal Interface Tailwind",
         "id": "interface-iframe-modal-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.6",
+        "version": "1.8",
         "checksum": {
-            "html": "766d36629f76fb90b220248741404aba",
+            "html": "f1e4e49dff3d9b13b58d591e92bda382",
             "css": "",
             "css_precompiled": "",
-            "combined": "766d36629f76fb90b220248741404aba"
+            "combined": "f1e4e49dff3d9b13b58d591e92bda382"
         }
     },
     {
@@ -336,24 +336,24 @@
         "name": "Configuration - Fields Tailwind",
         "id": "configuracao-campos-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.3",
+        "version": "1.5",
         "checksum": {
-            "html": "67bcc65233e8cd38059104df415dc224",
+            "html": "7c648cb7b6af4f362b04e72b068ac8b9",
             "css": "",
             "css_precompiled": "",
-            "combined": "67bcc65233e8cd38059104df415dc224"
+            "combined": "7c648cb7b6af4f362b04e72b068ac8b9"
         }
     },
     {
         "name": "Configuration - Widget Tailwind",
         "id": "configuracao-widget-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.3",
+        "version": "1.5",
         "checksum": {
-            "html": "5ae5e004894f97d9210d93c056825baa",
+            "html": "12f5d39814d4861df1d20f2a0bd12c20",
             "css": "",
             "css_precompiled": "",
-            "combined": "5ae5e004894f97d9210d93c056825baa"
+            "combined": "12f5d39814d4861df1d20f2a0bd12c20"
         }
     },
     {
@@ -393,12 +393,12 @@
         "name": "AI Prompt Tailwind",
         "id": "ia-prompt-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.6",
+        "version": "1.8",
         "checksum": {
-            "html": "a55ffd1c98e886f0e0da522690895c2b",
+            "html": "230064b82458bc306e15825b6abe1224",
             "css": "",
             "css_precompiled": "",
-            "combined": "a55ffd1c98e886f0e0da522690895c2b"
+            "combined": "230064b82458bc306e15825b6abe1224"
         }
     },
     {
@@ -416,12 +416,12 @@
         "name": "AI Prompt Modals Tailwind",
         "id": "ia-prompt-modais-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.5",
+        "version": "1.7",
         "checksum": {
-            "html": "6080f560246dd71f269acffe5364c912",
+            "html": "9c1e1d3638c8affa3b2092d0c104a472",
             "css": "",
             "css_precompiled": "",
-            "combined": "6080f560246dd71f269acffe5364c912"
+            "combined": "9c1e1d3638c8affa3b2092d0c104a472"
         }
     },
     {
@@ -439,12 +439,12 @@
         "name": "HTML Editor Tailwind",
         "id": "html-editor-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.6",
+        "version": "1.9",
         "checksum": {
-            "html": "364e09cb0ad8fb0dcdf86c40875ed446",
+            "html": "5253dc7f8513c1460b3eb5bb20db96a0",
             "css": "60744b5d3160d27cabb7a9873dac5c15",
             "css_precompiled": "",
-            "combined": "fd03b8ecb2f840c88ad3961cc08439c4"
+            "combined": "7b656636f56003b8e0d8c2472e8aea9c"
         }
     },
     {
@@ -462,12 +462,12 @@
         "name": "HTML Editor Modal Tailwind",
         "id": "html-editor-modal-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.5",
+        "version": "1.7",
         "checksum": {
-            "html": "33f3899f1dd859eb5ef4a94bb44e12a0",
+            "html": "e6ef731ad6921a2568ec47b9c4d09c94",
             "css": "",
             "css_precompiled": "",
-            "combined": "33f3899f1dd859eb5ef4a94bb44e12a0"
+            "combined": "e6ef731ad6921a2568ec47b9c4d09c94"
         }
     },
     {
@@ -485,12 +485,12 @@
         "name": "HTML Editor Page Modification Tailwind",
         "id": "html-editor-page-modification-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.8",
+        "version": "1.11",
         "checksum": {
-            "html": "87b7e8a69f5941688cef1abe8ff1d76c",
+            "html": "9228f589f3e6153f7d3468af18f6a6bb",
             "css": "",
             "css_precompiled": "",
-            "combined": "87b7e8a69f5941688cef1abe8ff1d76c"
+            "combined": "9228f589f3e6153f7d3468af18f6a6bb"
         }
     },
     {
@@ -508,12 +508,12 @@
         "name": "HTML Editor Visual Modal Tailwind",
         "id": "html-editor-visual-modal-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.6",
+        "version": "1.8",
         "checksum": {
-            "html": "a7d366a07a8426133815954d50c5342b",
+            "html": "a9e972c41855fffe45f69a03a59584d4",
             "css": "",
             "css_precompiled": "",
-            "combined": "a7d366a07a8426133815954d50c5342b"
+            "combined": "a9e972c41855fffe45f69a03a59584d4"
         }
     },
     {
@@ -531,12 +531,12 @@
         "name": "HTML Editor Templates Tailwind",
         "id": "html-editor-modelos-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.5",
+        "version": "1.7",
         "checksum": {
-            "html": "47135faec6e6517192f4621c86d19e89",
+            "html": "53c519639199c4f57e6e28e283b8af75",
             "css": "",
             "css_precompiled": "",
-            "combined": "47135faec6e6517192f4621c86d19e89"
+            "combined": "53c519639199c4f57e6e28e283b8af75"
         }
     },
     {
@@ -576,12 +576,12 @@
         "name": "AI No Server Tailwind",
         "id": "ia-sem-servidor-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.3",
+        "version": "1.5",
         "checksum": {
-            "html": "39fcdeaaef8315adb14bae9158bf11cd",
+            "html": "84db368188261282084ec552040ae305",
             "css": "",
             "css_precompiled": "",
-            "combined": "39fcdeaaef8315adb14bae9158bf11cd"
+            "combined": "84db368188261282084ec552040ae305"
         }
     },
     {
@@ -753,24 +753,24 @@
         "name": "Interface List Tailwind",
         "id": "interface-listar-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.17",
+        "version": "1.19",
         "checksum": {
-            "html": "2c84694fcd8ca2cc430d94d895a34bb4",
+            "html": "67f53f35e824fd0bca3a22ee00121bde",
             "css": "",
             "css_precompiled": "",
-            "combined": "2c84694fcd8ca2cc430d94d895a34bb4"
+            "combined": "67f53f35e824fd0bca3a22ee00121bde"
         }
     },
     {
         "name": "html-editor-publisher-controls-tailwind",
         "id": "html-editor-publisher-controls-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.3",
+        "version": "1.5",
         "checksum": {
-            "html": "f250060edc5dead01361e3362ae1cc7b",
+            "html": "001d1150de7491ca91a55613e1231c98",
             "css": "613b5a4a7431320c837c352f1a2c948a",
             "css_precompiled": "",
-            "combined": "095c9693811979cca2f6cdd71137bb22"
+            "combined": "94ed4f2bbb393dad7241c2c00cdf0b0f"
         }
     },
     {
@@ -801,12 +801,12 @@
         "name": "Administrative topbar Tailwind",
         "id": "admin-topbar-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.9",
+        "version": "1.12",
         "checksum": {
-            "html": "f5f49653fbbf7f64c1d764a6a713cd6a",
+            "html": "803cf76e477f59f3ed97958b248cc214",
             "css": "",
             "css_precompiled": "",
-            "combined": "f5f49653fbbf7f64c1d764a6a713cd6a"
+            "combined": "803cf76e477f59f3ed97958b248cc214"
         }
     },
     {

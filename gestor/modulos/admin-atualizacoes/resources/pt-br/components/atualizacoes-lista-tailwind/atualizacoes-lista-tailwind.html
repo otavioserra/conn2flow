@@ -222,10 +222,10 @@
                 <h2 class="flex items-center gap-3 text-base font-semibold text-slate-900"><span
                         class="flex size-7 shrink-0 items-center justify-center rounded-full bg-sky-700 text-sm font-semibold text-white">3</span>@[[updates-step-run]]@</h2>
                 <div class="flex flex-wrap items-center gap-3">
-                    <button type="button" class="c2fc-botao c2fc-botao-primario" id="atualizacoes-start-btn" disabled><i
+                    <button type="button" class="c2fc-botao c2fc-botao-primario" id="atualizacoes-start-btn" disabled data-c2f-dica="@[[upd-start-tip]]@" aria-label="@[[updates-run-button]]@"><i
                             data-lucide="play" class="size-4"></i>@[[updates-run-button]]@</button>
                     <button type="button" class="c2fc-botao c2fc-botao-perigo hidden" id="atualizacoes-cancel-btn"
-                        data-action="cancel"><i data-lucide="square" class="size-4"></i>@[[updates-cancel]]@</button>
+                        data-action="cancel" data-c2f-dica="@[[upd-cancel-tip]]@" aria-label="@[[updates-cancel]]@"><i data-lucide="square" class="size-4"></i>@[[updates-cancel]]@</button>
                     <span id="atualizacoes-inline-loader"
                         class="hidden size-5 animate-spin rounded-full border-2 border-slate-300 border-t-sky-700"
                         aria-hidden="true"></span>
@@ -301,7 +301,7 @@
                     <span>@[[auto-safety-note]]@</span>
                 </div>
                 <div class="flex flex-wrap items-center gap-3 border-t border-slate-200 pt-4">
-                    <button type="button" class="c2fc-botao c2fc-botao-primario" id="auto-salvar" data-c2f-dica="@[[auto-save-tip]]@" data-c2f-dica-pos="top left"><i
+                    <button type="button" class="c2fc-botao c2fc-botao-primario" id="auto-salvar" data-c2f-dica="@[[auto-save-tip]]@" data-c2f-dica-pos="top left" aria-label="@[[auto-save]]@"><i
                             data-lucide="save" class="size-4"></i>@[[auto-save]]@</button>
                     <span class="text-sm text-slate-600" id="auto-mensagem" role="status" aria-live="polite"></span>
                 </div>
@@ -314,7 +314,7 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <a class="c2fc-botao c2fc-botao-pequeno" href="@[[pagina#url-raiz]]@admin-cron/" data-c2f-dica="@[[auto-cron-link-tip]]@" data-c2f-dica-pos="top right"><i
                                 data-lucide="clock" class="size-4"></i>@[[auto-cron-link]]@</a>
-                        <button type="button" class="c2fc-botao c2fc-botao-pequeno" id="auto-verificar" data-c2f-dica="@[[auto-check-now-tip]]@" data-c2f-dica-pos="top right"><i
+                        <button type="button" class="c2fc-botao c2fc-botao-pequeno" id="auto-verificar" data-c2f-dica="@[[auto-check-now-tip]]@" data-c2f-dica-pos="top right" aria-label="@[[auto-check-now]]@"><i
                                 data-lucide="search-check" class="size-4"></i>@[[auto-check-now]]@</button>
                     </div>
                 </div>

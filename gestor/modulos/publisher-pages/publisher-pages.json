@@ -63,23 +63,23 @@
                 {
                     "name": "Mapeamento de Layout por Perfil",
                     "id": "layout-profile-mapping",
-                    "version": "1.3",
+                    "version": "1.5",
                     "checksum": {
-                        "html": "f8cffe2ecdc3cc62e4f65e1ff95bc09d",
+                        "html": "ff9dd2c1e2792a3a12f8096d97b02b60",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "f8cffe2ecdc3cc62e4f65e1ff95bc09d"
+                        "combined": "ff9dd2c1e2792a3a12f8096d97b02b60"
                     }
                 },
                 {
                     "name": "Linha de Layout por Perfil",
                     "id": "layout-profile-row",
-                    "version": "1.3",
+                    "version": "1.5",
                     "checksum": {
-                        "html": "846642cefd8a44d86588e9eb438cf997",
+                        "html": "71dfa9fba46e4fd58bb27305995f7dbd",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "846642cefd8a44d86588e9eb438cf997"
+                        "combined": "71dfa9fba46e4fd58bb27305995f7dbd"
                     }
                 },
                 {
@@ -109,24 +109,24 @@
                 {
                     "name": "Mapeamento de Layout por Perfil",
                     "id": "layout-profile-mapping-tailwind",
-                    "version": "1.3",
+                    "version": "1.5",
                     "checksum": {
-                        "html": "45e1a237b9f7fdeae9f5e7f724a57e5b",
+                        "html": "4cf7418ba377ae3e6b24aa7f317fcd09",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "45e1a237b9f7fdeae9f5e7f724a57e5b"
+                        "combined": "4cf7418ba377ae3e6b24aa7f317fcd09"
                     },
                     "framework_css": "tailwindcss"
                 },
                 {
                     "name": "Linha de Layout por Perfil",
                     "id": "layout-profile-row-tailwind",
-                    "version": "1.3",
+                    "version": "1.5",
                     "checksum": {
-                        "html": "260ad9cf2c1a4b0e983aad51cc8e2753",
+                        "html": "0e23e65cfe0ee60c69184cd883a80ce1",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "260ad9cf2c1a4b0e983aad51cc8e2753"
+                        "combined": "0e23e65cfe0ee60c69184cd883a80ce1"
                     },
                     "framework_css": "tailwindcss"
                 },
@@ -134,12 +134,12 @@
                     "name": "Visibilidade da Página Tailwind",
                     "id": "page-visibility-tailwind",
                     "framework_css": "tailwindcss",
-                    "version": "1.3",
+                    "version": "1.5",
                     "checksum": {
-                        "html": "8da9d129750ca2854e7ac3cc345e32db",
+                        "html": "243897b9eb4bef7e94f7e6ccbfb51db7",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "8da9d129750ca2854e7ac3cc345e32db"
+                        "combined": "243897b9eb4bef7e94f7e6ccbfb51db7"
                     }
                 }
             ],
@@ -219,12 +219,12 @@
                 {
                     "name": "Publicador Páginas - Editar",
                     "id": "publisher-pages-editar",
-                    "version": "1.22",
+                    "version": "1.24",
                     "checksum": {
-                        "html": "b54c162b98d631dc6955b09b90cdede0",
+                        "html": "3ac60682bbe89142e41f4c3465c8700c",
                         "css": "211c64094ede26b96e3030e476299e1b",
                         "css_precompiled": "",
-                        "combined": "fa289ecce3b2837f690e7f863af09b67"
+                        "combined": "2fea78f325aaae4bf5ca19ea37a40618"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "publisher-pages/editar/",
@@ -947,6 +947,26 @@
                     "id": "visibility-regenerate-confirm",
                     "value": "Gerar um novo link? O link atual deixa de funcionar assim que a página for salva.",
                     "type": "string"
+                },
+                {
+                    "id": "layout-profile-add-tip",
+                    "value": "Acrescenta uma regra que escolhe outro layout para um perfil de usuário.",
+                    "type": "string"
+                },
+                {
+                    "id": "layout-profile-remove-tip",
+                    "value": "Remove esta regra de layout por perfil.",
+                    "type": "string"
+                },
+                {
+                    "id": "page-visibility-copy-tip",
+                    "value": "Copia o link de visualização privada desta página para a área de transferência.",
+                    "type": "string"
+                },
+                {
+                    "id": "page-visibility-regen-tip",
+                    "value": "Gera um novo link de visualização; o anterior deixa de funcionar.",
+                    "type": "string"
                 }
             ]
         },
@@ -976,23 +996,23 @@
                 {
                     "name": "Profile Layout Mapping",
                     "id": "layout-profile-mapping",
-                    "version": "1.3",
+                    "version": "1.5",
                     "checksum": {
-                        "html": "f8cffe2ecdc3cc62e4f65e1ff95bc09d",
+                        "html": "ff9dd2c1e2792a3a12f8096d97b02b60",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "f8cffe2ecdc3cc62e4f65e1ff95bc09d"
+                        "combined": "ff9dd2c1e2792a3a12f8096d97b02b60"
                     }
                 },
                 {
                     "name": "Profile Layout Row",
                     "id": "layout-profile-row",
-                    "version": "1.3",
+                    "version": "1.5",
                     "checksum": {
-                        "html": "846642cefd8a44d86588e9eb438cf997",
+                        "html": "71dfa9fba46e4fd58bb27305995f7dbd",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "846642cefd8a44d86588e9eb438cf997"
+                        "combined": "71dfa9fba46e4fd58bb27305995f7dbd"
                     }
                 },
                 {
@@ -1010,24 +1030,24 @@
                 {
                     "name": "Profile Layout Mapping",
                     "id": "layout-profile-mapping-tailwind",
-                    "version": "1.3",
+                    "version": "1.5",
                     "checksum": {
-                        "html": "45e1a237b9f7fdeae9f5e7f724a57e5b",
+                        "html": "4cf7418ba377ae3e6b24aa7f317fcd09",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "45e1a237b9f7fdeae9f5e7f724a57e5b"
+                        "combined": "4cf7418ba377ae3e6b24aa7f317fcd09"
                     },
                     "framework_css": "tailwindcss"
                 },
                 {
                     "name": "Profile Layout Row",
                     "id": "layout-profile-row-tailwind",
-                    "version": "1.3",
+                    "version": "1.5",
                     "checksum": {
-                        "html": "260ad9cf2c1a4b0e983aad51cc8e2753",
+                        "html": "0e23e65cfe0ee60c69184cd883a80ce1",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "260ad9cf2c1a4b0e983aad51cc8e2753"
+                        "combined": "0e23e65cfe0ee60c69184cd883a80ce1"
                     },
                     "framework_css": "tailwindcss"
                 },
@@ -1047,12 +1067,12 @@
                     "name": "Page Visibility Tailwind",
                     "id": "page-visibility-tailwind",
                     "framework_css": "tailwindcss",
-                    "version": "1.3",
+                    "version": "1.5",
                     "checksum": {
-                        "html": "8da9d129750ca2854e7ac3cc345e32db",
+                        "html": "243897b9eb4bef7e94f7e6ccbfb51db7",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "8da9d129750ca2854e7ac3cc345e32db"
+                        "combined": "243897b9eb4bef7e94f7e6ccbfb51db7"
                     }
                 }
             ],
@@ -1132,12 +1152,12 @@
                 {
                     "name": "Publisher Pages - Edit",
                     "id": "publisher-pages-editar",
-                    "version": "1.22",
+                    "version": "1.24",
                     "checksum": {
-                        "html": "1b8359936d2844e0822a9426702e3338",
+                        "html": "701c476f24a03e273b23e9989aecbac9",
                         "css": "211c64094ede26b96e3030e476299e1b",
                         "css_precompiled": "",
-                        "combined": "239a39430221e59eeaeaab3091b4cc08"
+                        "combined": "85614ae862e130f5f10709b0322f41ec"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "publisher-pages/editar/",
@@ -1859,6 +1879,26 @@
                 {
                     "id": "visibility-regenerate-confirm",
                     "value": "Generate a new link? The current link stops working as soon as the page is saved.",
+                    "type": "string"
+                },
+                {
+                    "id": "layout-profile-add-tip",
+                    "value": "Adds a rule that picks another layout for a user profile.",
+                    "type": "string"
+                },
+                {
+                    "id": "layout-profile-remove-tip",
+                    "value": "Removes this per-profile layout rule.",
+                    "type": "string"
+                },
+                {
+                    "id": "page-visibility-copy-tip",
+                    "value": "Copies this page private preview link to the clipboard.",
+                    "type": "string"
+                },
+                {
+                    "id": "page-visibility-regen-tip",
+                    "value": "Generates a new preview link; the previous one stops working.",
                     "type": "string"
                 }
             ]

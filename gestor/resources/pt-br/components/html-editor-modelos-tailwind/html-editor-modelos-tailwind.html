@@ -5,7 +5,7 @@
     <div class="relative mb-4">
         <i data-lucide="search" class="modelos-search-icon pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400"></i>
         <input type="text" id="modelos-search-input" class="c2fc-campo-entrada pr-9! pl-9!" placeholder="Buscar modelos..." autocomplete="off" aria-label="Buscar modelos">
-        <button type="button" class="modelos-search-clear hidden absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-700" data-c2f-dica-pos="top left" data-c2f-dica="Limpar busca" aria-label="Limpar busca">
+        <button type="button" class="modelos-search-clear hidden absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-700" aria-label="@[[modelos-limpar-busca-label]]@">
             <i data-lucide="circle-x" class="size-4"></i>
         </button>
     </div>
@@ -38,10 +38,8 @@
     </div>
 
     <div class="py-6 text-center" id="modelos-load-more" style="display: none;">
-        <button type="button" class="c2fc-botao c2fc-botao-primario" id="btn-load-more">
-            <i data-lucide="plus" class="size-4"></i>
-            Carregar Mais Modelos
-        </button>
+        <button type="button" class="c2fc-botao c2fc-botao-primario" id="btn-load-more" aria-label="@[[modelos-carregar-mais-label]]@" data-c2f-dica="@[[modelos-carregar-mais-dica]]@" data-c2f-dica-pos="top">
+            <i data-lucide="plus" class="size-4"></i> @[[modelos-carregar-mais-label]]@ </button>
     </div>
 </div>
 <template id="modelo-card-template">
@@ -56,10 +54,7 @@
             </p>
         </div>
         <div class="border-t border-slate-200 px-3 py-2">
-            <button type="button" class="modeloSelecionar c2fc-botao c2fc-botao-primario c2fc-botao-compacto w-full justify-center" data-modelo-id="{{id}}"
-                data-c2f-dica-pos="top left" data-c2f-dica="Clique para selecionar este modelo">
-                Selecionar Modelo
-            </button>
+            <button type="button" class="modeloSelecionar c2fc-botao c2fc-botao-primario c2fc-botao-compacto w-full justify-center" data-modelo-id="{{id}}" aria-label="@[[modelos-selecionar-label]]@" data-c2f-dica="@[[modelos-selecionar-dica]]@" data-c2f-dica-pos="top left"> @[[modelos-selecionar-label]]@ </button>
         </div>
     </div>
 </template>

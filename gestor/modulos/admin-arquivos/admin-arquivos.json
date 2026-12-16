@@ -36,7 +36,7 @@
                     "type": "system",
                     "option": "listar-arquivos",
                     "root": true,
-                    "version": "1.29",
+                    "version": "1.31",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -60,10 +60,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "c00697c07d647e0809158f7b7e3a4f2d",
+                        "html": "265e1442685eacf7edf5b9e75288d06c",
                         "css": "f475562d0faf772f0a930738fb31c938",
                         "css_precompiled": "",
-                        "combined": "d5f5ca984c4a8402693f9a3ca49c47d1"
+                        "combined": "ad3fa50d00d72dff09d3ca8c1ee60e56"
                     },
                     "tailwind_sources_reason": "REQ-236: fontes dinâmicas declaradas pela migração do painel em Tailwind.",
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
@@ -462,6 +462,21 @@
                     "type": "string"
                 },
                 {
+                    "id": "pick-selected-dica",
+                    "value": "Inclui os arquivos marcados no campo de imagem.",
+                    "type": "string"
+                },
+                {
+                    "id": "move-cut-dica",
+                    "value": "Recorta os arquivos marcados para colar em outra pasta.",
+                    "type": "string"
+                },
+                {
+                    "id": "delete-selected-dica",
+                    "value": "Exclui os arquivos marcados. Pede confirmação.",
+                    "type": "string"
+                },
+                {
                     "id": "picker-title-multiple",
                     "value": "Selecione uma ou mais imagens abaixo...",
                     "type": "string"
@@ -664,7 +679,7 @@
                     "type": "system",
                     "option": "listar-arquivos",
                     "root": true,
-                    "version": "1.29",
+                    "version": "1.31",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -688,10 +703,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "c00697c07d647e0809158f7b7e3a4f2d",
+                        "html": "265e1442685eacf7edf5b9e75288d06c",
                         "css": "f475562d0faf772f0a930738fb31c938",
                         "css_precompiled": "",
-                        "combined": "d5f5ca984c4a8402693f9a3ca49c47d1"
+                        "combined": "ad3fa50d00d72dff09d3ca8c1ee60e56"
                     },
                     "tailwind_sources_reason": "REQ-236: fontes dinâmicas declaradas pela migração do painel em Tailwind.",
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
@@ -1087,6 +1102,21 @@
                 {
                     "id": "pick-selected",
                     "value": "Add Selected",
+                    "type": "string"
+                },
+                {
+                    "id": "pick-selected-dica",
+                    "value": "Adds the checked files to the image field.",
+                    "type": "string"
+                },
+                {
+                    "id": "move-cut-dica",
+                    "value": "Cuts the checked files so you can paste them in another folder.",
+                    "type": "string"
+                },
+                {
+                    "id": "delete-selected-dica",
+                    "value": "Deletes the checked files. Asks for confirmation.",
                     "type": "string"
                 },
                 {

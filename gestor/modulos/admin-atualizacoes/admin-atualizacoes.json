@@ -124,12 +124,12 @@
                 {
                     "name": "Atualizações - Lista",
                     "id": "atualizacoes-lista",
-                    "version": "1.19",
+                    "version": "1.21",
                     "checksum": {
-                        "html": "f0ef8db462abf5d6ad84004055c93a2d",
+                        "html": "13ea0d2d889e70ec435c68937b726667",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "f0ef8db462abf5d6ad84004055c93a2d"
+                        "combined": "13ea0d2d889e70ec435c68937b726667"
                     }
                 },
                 {
@@ -146,13 +146,13 @@
                 {
                     "name": "Atualizações - Lista Tailwind",
                     "id": "atualizacoes-lista-tailwind",
-                    "version": "1.8",
+                    "version": "1.10",
                     "framework_css": "tailwindcss",
                     "checksum": {
-                        "html": "a5bf3ff9edf87a6cc14a35bb9e07e855",
+                        "html": "4529cdc755006e824d1a398cf81c2e25",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "a5bf3ff9edf87a6cc14a35bb9e07e855"
+                        "combined": "4529cdc755006e824d1a398cf81c2e25"
                     }
                 },
                 {
@@ -1233,6 +1233,61 @@
                     "id": "updates-unlock-confirm",
                     "value": "A atualização anterior pelo painel ficou travada (a etapa foi interrompida sem liberar a trava). Liberar a trava e tentar de novo agora?",
                     "type": "string"
+                },
+                {
+                    "id": "upd-legacy-mode-full-tip",
+                    "value": "Atualiza arquivos e banco de dados de uma só vez.",
+                    "type": "string"
+                },
+                {
+                    "id": "upd-legacy-mode-files-tip",
+                    "value": "Atualiza apenas os arquivos, sem alterar o banco de dados.",
+                    "type": "string"
+                },
+                {
+                    "id": "upd-legacy-mode-db-tip",
+                    "value": "Atualiza apenas o banco de dados, sem alterar os arquivos.",
+                    "type": "string"
+                },
+                {
+                    "id": "upd-start-tip",
+                    "value": "Executa a atualização no modo escolhido; o progresso aparece logo abaixo.",
+                    "type": "string"
+                },
+                {
+                    "id": "upd-cancel-tip",
+                    "value": "Interrompe a atualização que está em andamento.",
+                    "type": "string"
+                },
+                {
+                    "id": "updates-clash-bulk-keep-tip",
+                    "value": "Mantém a versão que está no ar em todos os choques selecionados.",
+                    "type": "string"
+                },
+                {
+                    "id": "updates-clash-bulk-overwrite-tip",
+                    "value": "Troca a versão no ar pela nova em todos os choques selecionados.",
+                    "type": "string"
+                },
+                {
+                    "id": "updates-clash-act-manter-tip",
+                    "value": "Mantém a versão que está no ar e descarta a nova deste arquivo.",
+                    "type": "string"
+                },
+                {
+                    "id": "updates-clash-act-sobrescrever-tip",
+                    "value": "Troca a versão no ar pela nova deste arquivo.",
+                    "type": "string"
+                },
+                {
+                    "id": "updates-clash-act-mesclar-tip",
+                    "value": "Abre o editor para combinar as duas versões à mão.",
+                    "type": "string"
+                },
+                {
+                    "id": "updates-clash-merge-save-tip",
+                    "value": "Grava o resultado da mescla como versão final do arquivo.",
+                    "type": "string"
                 }
             ]
         },
@@ -1335,12 +1390,12 @@
                 {
                     "name": "Updates - List",
                     "id": "atualizacoes-lista",
-                    "version": "1.20",
+                    "version": "1.22",
                     "checksum": {
-                        "html": "314d1a3e3dfdc9625e3fcf29d67f7a08",
+                        "html": "fbed4e94d9cca0009d5d965a438d42af",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "314d1a3e3dfdc9625e3fcf29d67f7a08"
+                        "combined": "fbed4e94d9cca0009d5d965a438d42af"
                     }
                 },
                 {
@@ -1357,13 +1412,13 @@
                 {
                     "name": "Updates - List Tailwind",
                     "id": "atualizacoes-lista-tailwind",
-                    "version": "1.8",
+                    "version": "1.10",
                     "framework_css": "tailwindcss",
                     "checksum": {
-                        "html": "a5bf3ff9edf87a6cc14a35bb9e07e855",
+                        "html": "4529cdc755006e824d1a398cf81c2e25",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "a5bf3ff9edf87a6cc14a35bb9e07e855"
+                        "combined": "4529cdc755006e824d1a398cf81c2e25"
                     }
                 },
                 {
@@ -2443,6 +2498,61 @@
                 {
                     "id": "updates-unlock-confirm",
                     "value": "The previous panel update got stuck (a step stopped without releasing the lock). Release the lock and try again now?",
+                    "type": "string"
+                },
+                {
+                    "id": "upd-legacy-mode-full-tip",
+                    "value": "Updates files and database in a single run.",
+                    "type": "string"
+                },
+                {
+                    "id": "upd-legacy-mode-files-tip",
+                    "value": "Updates only the files, leaving the database untouched.",
+                    "type": "string"
+                },
+                {
+                    "id": "upd-legacy-mode-db-tip",
+                    "value": "Updates only the database, leaving the files untouched.",
+                    "type": "string"
+                },
+                {
+                    "id": "upd-start-tip",
+                    "value": "Runs the update in the chosen mode; progress appears right below.",
+                    "type": "string"
+                },
+                {
+                    "id": "upd-cancel-tip",
+                    "value": "Stops the update that is currently running.",
+                    "type": "string"
+                },
+                {
+                    "id": "updates-clash-bulk-keep-tip",
+                    "value": "Keeps the live version in every selected clash.",
+                    "type": "string"
+                },
+                {
+                    "id": "updates-clash-bulk-overwrite-tip",
+                    "value": "Replaces the live version with the new one in every selected clash.",
+                    "type": "string"
+                },
+                {
+                    "id": "updates-clash-act-manter-tip",
+                    "value": "Keeps the live version and drops the new one for this file.",
+                    "type": "string"
+                },
+                {
+                    "id": "updates-clash-act-sobrescrever-tip",
+                    "value": "Replaces the live version with the new one for this file.",
+                    "type": "string"
+                },
+                {
+                    "id": "updates-clash-act-mesclar-tip",
+                    "value": "Opens the editor to combine both versions by hand.",
+                    "type": "string"
+                },
+                {
+                    "id": "updates-clash-merge-save-tip",
+                    "value": "Saves the merge result as the final version of the file.",
                     "type": "string"
                 }
             ]

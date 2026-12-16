@@ -88,7 +88,7 @@ function interface_listar_tailwind_finalizar($params){
         'cancelar' => 'delete-confirm-button-cancel', 'confirmar' => 'delete-confirm-button-confirm',
     );
     foreach($textos as $marcador => $id){
-        $pagina = modelo_var_troca($pagina, '#'.$marcador.'#', htmlspecialchars(gestor_variaveis(Array('modulo' => 'interface', 'id' => $id)), ENT_QUOTES, 'UTF-8'));
+        $pagina = modelo_var_troca_tudo($pagina, '#'.$marcador.'#', htmlspecialchars(gestor_variaveis(Array('modulo' => 'interface', 'id' => $id)), ENT_QUOTES, 'UTF-8'));
     }
     $pagina = modelo_var_troca($pagina, '#titulo#', htmlspecialchars($_GESTOR['pagina#titulo'], ENT_QUOTES, 'UTF-8'));
     $pagina = modelo_var_troca($pagina, '#botoes#', isset($params['botoes']) ? interface_botoes_cabecalho($params) : '');

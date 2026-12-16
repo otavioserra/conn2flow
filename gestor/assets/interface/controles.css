@@ -137,7 +137,7 @@ input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), label
     position: fixed;
     inset: 0;
     width: min(96vw, 80rem);
-    height: 92dvh;
+    height: calc(92dvh - var(--c2f-toolbar-offset, 0px));
     max-width: none;
     max-height: none;
     margin: auto;
@@ -422,6 +422,19 @@ svg.icon.outline, svg.lucide.outline, i.icon.outline { outline: 0 !important; }
 .c2fc-ponte-modal.c2f-seletor-multiplo > .actions { display: none; }
 /* REQ-243: dica vazia não desenha balão. */
 [data-c2f-dica=""]::after, [data-c2f-dica=""]::before, .c2fc-sem-fomantic [data-tooltip=""]::after, .c2fc-sem-fomantic [data-tooltip=""]::before { display: none !important; content: none !important; }
+/* REQ-365: o z-index do balão só vale dentro do contexto de empilhamento do dono. Botão com `transform` no hover
+   (`.c2fc-botao:hover`) forma contexto próprio em z=0, e o indicador das abas (z=1) pintava por cima do balão.
+   O dono sobe só o bastante para vencer o indicador (z 2, abaixo da topbar sticky z-20 e de overlays fora do
+   top layer); o balão segue em 100050 dentro do contexto dele. Campos de formulário ficam de fora (o clique dá
+   `:focus-visible` e os elevaria). O contêiner com indicador isola o z dele (`isolation`) e, quando a dica é de
+   um item da própria faixa (aba, subnav), a faixa sobe (z 2) por cima do conteúdo seguinte. */
+[data-c2f-dica]:not(input, select, textarea):is(:hover, :focus-visible), .c2fc-sem-fomantic [data-tooltip]:not(input, select, textarea):is(:hover, :focus-visible) { z-index: 2; }
+.c2fc-com-indicador { isolation: isolate; }
+.c2fc-com-indicador:has(:is([data-c2f-dica], .c2fc-sem-fomantic [data-tooltip]):is(:hover, :focus-visible)) { z-index: 2; }
+/* REQ-365: select aberto (combobox UI 3.0 com `aria-expanded="true"`) ou recém-clicado (`data-c2f-dica-oculta`,
+   ligado pelo controles.js no pointerdown e retirado quando o ponteiro ou o foco saem) não mostra dica: o balão
+   cobriria a lista de opções. */
+:is([data-c2f-dica], .c2fc-sem-fomantic [data-tooltip]):is([data-c2f-dica-oculta], [aria-expanded="true"], :has(.c2fc-select-gatilho[aria-expanded="true"]))::after { display: none !important; content: none !important; }
 /* posições: alinhamento horizontal */
 [data-c2f-dica-pos~="left"]:hover::after, .c2fc-sem-fomantic [data-tooltip][data-position~="left"]:not([data-position^="left"]):hover::after { left: 0; transform: none; }
 [data-c2f-dica-pos~="right"]:hover::after, .c2fc-sem-fomantic [data-tooltip][data-position~="right"]:not([data-position^="right"]):hover::after { left: auto; right: 0; transform: none; }
@@ -438,7 +451,7 @@ svg.icon.outline, svg.lucide.outline, i.icon.outline { outline: 0 !important; }
 @keyframes c2fc-giro { to { transform: rotate(360deg); } }
 
 /* ---------- ponte Fomantic (só quando o Fomantic não está na página) */
-.c2fc-ponte-modal { position: relative; width: 100%; max-width: 56rem; max-height: calc(100vh - 32px); overflow: auto; background: #fff; border-radius: 12px; box-shadow: 0 20px 25px -5px rgba(0,0,0,.2); color: #334155; }
+.c2fc-ponte-modal { position: relative; width: 100%; max-width: 56rem; max-height: calc(100vh - 32px - var(--c2f-toolbar-offset, 0px)); overflow: auto; background: #fff; border-radius: 12px; box-shadow: 0 20px 25px -5px rgba(0,0,0,.2); color: #334155; }
 .c2fc-ponte-modal > .header { padding: 12px 20px; border-bottom: 1px solid #e2e8f0; font-size: 16px; font-weight: 600; color: #0f172a; }
 .c2fc-ponte-modal > .content, .c2fc-ponte-modal > .scrolling.content { padding: 16px 20px; }
 .c2fc-ponte-modal > .actions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid #e2e8f0; }
@@ -446,7 +459,7 @@ svg.icon.outline, svg.lucide.outline, i.icon.outline { outline: 0 !important; }
 .c2fc-ponte-modal.tiny { max-width: 28rem; }
 .c2fc-ponte-modal.small { max-width: 40rem; }
 .c2fc-ponte-modal.large { max-width: 72rem; }
-.c2fc-ponte-modal.fullscreen { max-width: none; width: calc(100vw - 32px); height: calc(100vh - 32px); display: flex !important; flex-direction: column; }
+.c2fc-ponte-modal.fullscreen { max-width: none; width: calc(100vw - 32px); height: calc(100vh - 32px - var(--c2f-toolbar-offset, 0px)); display: flex !important; flex-direction: column; }
 .c2fc-ponte-modal.fullscreen > .content, .c2fc-ponte-modal.fullscreen > .scrolling.content { flex: 1; overflow: auto; }
 .ui.dimmer.c2fc-ponte-dimmer { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(255,255,255,.7); z-index: 100011; }
 .ui.dimmer.c2fc-ponte-dimmer.active { display: flex; }
@@ -705,7 +718,7 @@ input.c2fc-calendario-nativo { position: absolute !important; width: 1px !import
 }
 
 /* ---------- drawer `<dialog data-c2f-drawer="right|left">`: cabeçalho e rodapé fixos, corpo rola */
-dialog[data-c2f-drawer] { position: fixed; inset: 0 0 0 auto; z-index: 100020; box-sizing: border-box; width: min(var(--c2fc-drawer-largura, 28rem), 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0; border-left: 1px solid #e2e8f0; background: #fff; color: #334155; font: var(--c2fc-texto-base)/var(--c2fc-linha-base) var(--c2fc-fonte-sans); box-shadow: -20px 0 25px -5px rgba(15, 23, 42, .2); overflow: hidden; }
+dialog[data-c2f-drawer] { position: fixed; inset: 0 0 0 auto; z-index: 100020; box-sizing: border-box; width: min(var(--c2fc-drawer-largura, 28rem), 100vw); max-width: 100vw; height: calc(100dvh - var(--c2f-toolbar-offset, 0px)); max-height: calc(100dvh - var(--c2f-toolbar-offset, 0px)); margin: 0; padding: 0; border: 0; border-left: 1px solid #e2e8f0; background: #fff; color: #334155; font: var(--c2fc-texto-base)/var(--c2fc-linha-base) var(--c2fc-fonte-sans); box-shadow: -20px 0 25px -5px rgba(15, 23, 42, .2); overflow: hidden; }
 dialog[data-c2f-drawer="left"] { inset: 0 auto 0 0; border-left: 0; border-right: 1px solid #e2e8f0; box-shadow: 20px 0 25px -5px rgba(15, 23, 42, .2); }
 dialog[data-c2f-drawer][open] { display: flex; flex-direction: column; }
 dialog[data-c2f-drawer]::backdrop { background: rgba(15, 23, 42, .5); }
@@ -721,7 +734,7 @@ dialog[data-c2f-drawer]::backdrop { background: rgba(15, 23, 42, .5); }
 /* ---------- paleta de comandos (Ctrl+K / ⌘K) da topbar */
 .c2fc-paleta-gatilho-atalho { display: none; margin-left: 4px; padding: 1px 6px; border: 1px solid #e2e8f0; border-radius: 6px; background: #f8fafc; color: #64748b; font: 600 11px/1.4 var(--c2fc-fonte-sans); white-space: nowrap; }
 @media (min-width: 1024px) { .c2fc-paleta-gatilho-atalho { display: inline-block; } }
-dialog.c2fc-paleta { box-sizing: border-box; width: min(40rem, calc(100vw - 24px)); max-width: none; max-height: min(32rem, calc(100dvh - 48px)); margin: 10vh auto auto; padding: 0; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; color: #334155; font: var(--c2fc-texto-base)/var(--c2fc-linha-base) var(--c2fc-fonte-sans); box-shadow: 0 25px 50px -12px rgba(15, 23, 42, .35); overflow: hidden; }
+dialog.c2fc-paleta { box-sizing: border-box; width: min(40rem, calc(100vw - 24px)); max-width: none; max-height: min(32rem, calc(100dvh - 48px - var(--c2f-toolbar-offset, 0px))); margin: 10vh auto auto; padding: 0; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; color: #334155; font: var(--c2fc-texto-base)/var(--c2fc-linha-base) var(--c2fc-fonte-sans); box-shadow: 0 25px 50px -12px rgba(15, 23, 42, .35); overflow: hidden; }
 dialog.c2fc-paleta[open] { display: flex; flex-direction: column; }
 dialog.c2fc-paleta::backdrop { background: rgba(15, 23, 42, .45); }
 .c2fc-paleta-busca { flex: none; display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 14px 16px; border: 0; border-bottom: 1px solid #e2e8f0; background: transparent; color: #0f172a; font: var(--c2fc-texto-md)/1.4 var(--c2fc-fonte-sans); outline: none; }
@@ -737,7 +750,7 @@ dialog.c2fc-paleta::backdrop { background: rgba(15, 23, 42, .45); }
 .c2fc-paleta-vazio { padding: 16px; color: #64748b; text-align: center; }
 .c2fc-paleta-rodape { flex: none; display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 8px 16px; border-top: 1px solid #e2e8f0; background: #f8fafc; color: #64748b; font-size: var(--c2fc-texto-xs); }
 .c2fc-paleta-rodape kbd { padding: 0 4px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; font: inherit; }
-@media (max-width: 639.98px) { dialog.c2fc-paleta { width: 100vw; max-height: 100dvh; height: 100dvh; margin: 0; border: 0; border-radius: 0; } }
+@media (max-width: 639.98px) { dialog.c2fc-paleta { width: 100vw; max-height: calc(100dvh - var(--c2f-toolbar-offset, 0px)); height: calc(100dvh - var(--c2f-toolbar-offset, 0px)); margin: 0; border: 0; border-radius: 0; } }
 
 /* ---------- passos (stepper) `.c2fc-passos` — `controles_passos()` no PHP */
 .c2fc-passos { display: flex; flex-wrap: wrap; gap: 8px 4px; margin: 0 0 16px; padding: 0; list-style: none; counter-reset: c2fc-passo; font-family: var(--c2fc-fonte-sans); font-size: var(--c2fc-texto-sm); line-height: var(--c2fc-linha-sm); }
@@ -772,12 +785,12 @@ dialog.c2fc-paleta::backdrop { background: rgba(15, 23, 42, .45); }
 /* ---------- REQ-357: modais compartilhados em <dialog data-c2f-dialogo> (editor HTML, editor visual, prompts da IA,
    seletor `iframePagina`, renomear seção). Top layer: o `::backdrop` é o único fundo, também no iframe distribuído
    (o distributed-frame.js avisa o pai por `dialog:modal`). Tamanho por `data-c2f-dialogo="tiny|large|fullscreen"`. */
-dialog[data-c2f-dialogo] { box-sizing: border-box; width: min(56rem, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 0; border-radius: 12px; background: #fff; color: #334155; font: var(--c2fc-texto-base)/var(--c2fc-linha-base, 1.5) var(--c2fc-fonte-sans); box-shadow: 0 25px 50px -12px rgba(15, 23, 42, .35); overflow: hidden; }
+dialog[data-c2f-dialogo] { box-sizing: border-box; width: min(56rem, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px - var(--c2f-toolbar-offset, 0px)); margin: auto; padding: 0; border: 0; border-radius: 12px; background: #fff; color: #334155; font: var(--c2fc-texto-base)/var(--c2fc-linha-base, 1.5) var(--c2fc-fonte-sans); box-shadow: 0 25px 50px -12px rgba(15, 23, 42, .35); overflow: hidden; }
 dialog[data-c2f-dialogo][open] { display: flex; flex-direction: column; }
 dialog[data-c2f-dialogo]::backdrop { background: rgba(15, 23, 42, .6); }
 dialog[data-c2f-dialogo="tiny"] { width: min(28rem, calc(100vw - 32px)); }
 dialog[data-c2f-dialogo="large"] { width: min(72rem, calc(100vw - 32px)); }
-dialog[data-c2f-dialogo="fullscreen"] { width: calc(100vw - 32px); height: calc(100dvh - 32px); }
+dialog[data-c2f-dialogo="fullscreen"] { width: calc(100vw - 32px); height: calc(100dvh - 32px - var(--c2f-toolbar-offset, 0px)); }
 dialog[data-c2f-dialogo] > .header { flex: 0 0 auto; margin: 0; padding: 12px 48px 12px 20px; border-bottom: 1px solid #e2e8f0; font-size: 16px; font-weight: 600; line-height: 1.4; color: #0f172a; }
 dialog[data-c2f-dialogo] > .content { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 16px 20px; }
 dialog[data-c2f-dialogo] > .actions { flex: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid #e2e8f0; }
@@ -790,8 +803,8 @@ dialog[data-c2f-dialogo] .iframe-container { position: relative; display: flex; 
 dialog[data-c2f-dialogo] .iframe-container iframe { position: static; flex: 1; width: 100%; height: auto !important; min-height: 0; }
 dialog[data-c2f-dialogo].c2f-seletor-multiplo > .actions { display: none; }
 @media (max-width: 639.98px) {
-    dialog[data-c2f-dialogo] { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
-    dialog[data-c2f-dialogo="fullscreen"] { width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+    dialog[data-c2f-dialogo] { width: calc(100vw - 16px); max-height: calc(100dvh - 16px - var(--c2f-toolbar-offset, 0px)); }
+    dialog[data-c2f-dialogo="fullscreen"] { width: 100vw; height: calc(100dvh - var(--c2f-toolbar-offset, 0px)); max-height: calc(100dvh - var(--c2f-toolbar-offset, 0px)); border-radius: 0; }
 }
 
 /* =====================================================================================================

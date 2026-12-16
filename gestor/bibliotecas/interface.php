@@ -3334,19 +3334,22 @@ function interface_botoes_html($botoes){
 		$target = isset($botao['target']) ? ' target="'.$botao['target'].'"' : '';
 
 		if($tailwind){
+			// REQ-365: aria-label espelha a dica (botao so com icone) ou usa o rotulo visivel como nome acessivel.
+			$nome_acessivel = htmlspecialchars(trim(strip_tags($rotulo)), ENT_QUOTES, 'UTF-8', false);
+			$aria = ($nome_acessivel !== '' ? $nome_acessivel : $tooltip) !== '' ? ' aria-label="'.($nome_acessivel !== '' ? $nome_acessivel : $tooltip).'"' : '';
 			$classes = interface_botao_tailwind_classes($id === 'excluir' ? 'red' : $cor);
 			$icone = interface_botao_tailwind_icone((string)($botao['icon'] ?? ''));
 			$conteudo = ($icone !== '' ? '<i data-lucide="'.$icone.'" class="size-4"></i>' : '').'<span>'.$rotulo.'</span>';
 
 			if($id === 'excluir'){
 				$botoes_html .= '
-		<button type="button" class="excluir '.$classes.'" data-href="'.$url.'" data-c2f-dica="'.$tooltip.'" data-c2f-dica-pos="bottom center" data-id="'.$id.'">'.$conteudo.'</button>';
+		<button type="button" class="excluir '.$classes.'" data-href="'.$url.'" data-c2f-dica="'.$tooltip.'" data-c2f-dica-pos="bottom center"'.$aria.' data-id="'.$id.'">'.$conteudo.'</button>';
 			} else if(isset($botao['callback'])){
 				$botoes_html .= '
-		<button type="button" class="'.$botao['callback'].' '.$classes.'" data-c2f-dica="'.$tooltip.'" data-c2f-dica-pos="bottom center" data-id="'.$id.'">'.$conteudo.'</button>';
+		<button type="button" class="'.$botao['callback'].' '.$classes.'" data-c2f-dica="'.$tooltip.'" data-c2f-dica-pos="bottom center"'.$aria.' data-id="'.$id.'">'.$conteudo.'</button>';
 			} else {
 				$botoes_html .= '
-		<a class="'.$classes.'" href="'.$url.'" data-c2f-dica="'.$tooltip.'" data-c2f-dica-pos="bottom center" data-id="'.$id.'"'.$target.'>'.$conteudo.'</a>';
+		<a class="'.$classes.'" href="'.$url.'" data-c2f-dica="'.$tooltip.'" data-c2f-dica-pos="bottom center"'.$aria.' data-id="'.$id.'"'.$target.'>'.$conteudo.'</a>';
 			}
 			continue;
 		}

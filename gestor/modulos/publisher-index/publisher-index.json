@@ -193,12 +193,12 @@
                     "path": "publisher-index/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.18",
+                    "version": "1.22",
                     "checksum": {
-                        "html": "8b8de762334cd9e72f639b1be460e477",
+                        "html": "fd1b2517d032bfca58b9e851a32794d9",
                         "css": "f1663baa90072c47d7aa1b3575528e3f",
                         "css_precompiled": "",
-                        "combined": "0ec1c2ff9b666b6ba07fc2c755ba69d6"
+                        "combined": "bf8a23e405e5d2073a4c0cf6ab986e3c"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -307,12 +307,12 @@
                     "path": "publisher-index/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.18",
+                    "version": "1.22",
                     "checksum": {
-                        "html": "331318767a9619af3865342ca9bc0a22",
+                        "html": "f64742342d1d348e4285ad11d2a80b3a",
                         "css": "f1663baa90072c47d7aa1b3575528e3f",
                         "css_precompiled": "",
-                        "combined": "147ad5c5b1f2e928871c8c72111b9a22"
+                        "combined": "16198b2f7a95ec0769420a643fe470c8"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -421,12 +421,12 @@
                     "path": "publisher-index/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.18",
+                    "version": "1.22",
                     "checksum": {
-                        "html": "258d8628008c970f1dbaa26197bb2350",
+                        "html": "bf42bc70faf3ff5a3675bebb7675c85c",
                         "css": "f1663baa90072c47d7aa1b3575528e3f",
                         "css_precompiled": "",
-                        "combined": "99ea005656e97ae1e22cbdb1025d3b95"
+                        "combined": "f0a72d5b9be7cf0fa72313a4a93bc886"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -578,6 +578,31 @@
                 {
                     "id": "form-show_metrics-label",
                     "value": "Exibir métricas de paginação",
+                    "type": "string"
+                },
+                {
+                    "id": "copy-widget-code-tip",
+                    "value": "Copia o código do widget para colar numa página.",
+                    "type": "string"
+                },
+                {
+                    "id": "pubi-unlink-tip",
+                    "value": "Desfaz o vínculo entre esta variável e o campo.",
+                    "type": "string"
+                },
+                {
+                    "id": "pubi-unlink-label",
+                    "value": "Desvincular campo",
+                    "type": "string"
+                },
+                {
+                    "id": "pubi-remove-tag-tip",
+                    "value": "Tira este item da seleção.",
+                    "type": "string"
+                },
+                {
+                    "id": "pubi-remove-tag-label",
+                    "value": "Remover da seleção",
                     "type": "string"
                 }
             ]
@@ -758,12 +783,12 @@
                     "path": "publisher-index/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.19",
+                    "version": "1.23",
                     "checksum": {
-                        "html": "1e58a97ac18854176302303bd261bc1d",
+                        "html": "f1479abe3ea0e19231315147959ade51",
                         "css": "f1663baa90072c47d7aa1b3575528e3f",
                         "css_precompiled": "",
-                        "combined": "51560e6f216c285f7aef2f47ee9d4698"
+                        "combined": "464483e57c8a8ac0ba7ae278d555e4b4"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -872,12 +897,12 @@
                     "path": "publisher-index/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.19",
+                    "version": "1.23",
                     "checksum": {
-                        "html": "64a225d93c760aeb9d09863b0293abaf",
+                        "html": "c12e9b0505f238ecfdde0f1a51b46a6d",
                         "css": "f1663baa90072c47d7aa1b3575528e3f",
                         "css_precompiled": "",
-                        "combined": "15a6fd0ffc1bc873e1442e6e4097a7d8"
+                        "combined": "752e8424db5b31be469eed07e62f2f2c"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -986,12 +1011,12 @@
                     "path": "publisher-index/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.19",
+                    "version": "1.23",
                     "checksum": {
-                        "html": "4ea86bde4fa12385fc34a1bd43114ca4",
+                        "html": "dc7f40810e7785a794983f90dce1aa6d",
                         "css": "f1663baa90072c47d7aa1b3575528e3f",
                         "css_precompiled": "",
-                        "combined": "89251b23ae14edc01db775bdeb13bbeb"
+                        "combined": "a7725a07e169170e8ea2d9e6032adc62"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1144,9 +1169,34 @@
                     "id": "form-show_metrics-label",
                     "value": "Show pagination metrics",
                     "type": "string"
+                },
+                {
+                    "id": "copy-widget-code-tip",
+                    "value": "Copies the widget code to paste into a page.",
+                    "type": "string"
+                },
+                {
+                    "id": "pubi-unlink-tip",
+                    "value": "Removes the link between this variable and the field.",
+                    "type": "string"
+                },
+                {
+                    "id": "pubi-unlink-label",
+                    "value": "Unlink field",
+                    "type": "string"
+                },
+                {
+                    "id": "pubi-remove-tag-tip",
+                    "value": "Removes this item from the selection.",
+                    "type": "string"
+                },
+                {
+                    "id": "pubi-remove-tag-label",
+                    "value": "Remove from selection",
+                    "type": "string"
                 }
             ]
         }
     },
-    "asset_version": "1968ea312477855c"
+    "asset_version": "51c99b1efc749736"
 }

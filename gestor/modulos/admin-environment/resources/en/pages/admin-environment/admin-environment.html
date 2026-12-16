@@ -141,13 +141,13 @@
                         <p class="text-xs text-slate-600">@[[site-restricted-bypass-text]]@</p>
                         <p class="text-sm font-medium text-slate-800" id="site-restricted-bypass-status">#site-restricted-bypass-status#</p>
                         <div class="flex flex-wrap gap-2">
-                            <button type="button" class="c2fc-botao c2fc-botao-primario" id="btn-navegador-autorizar" data-c2f-dica="@[[tip-bypass-authorize]]@" data-c2f-dica-pos="top left">
+                            <button type="button" class="c2fc-botao c2fc-botao-primario" id="btn-navegador-autorizar" data-c2f-dica="@[[tip-bypass-authorize]]@" data-c2f-dica-pos="top left" aria-label="@[[site-restricted-bypass-authorize]]@">
                                 <i data-lucide="badge-check" class="size-4 shrink-0"></i>
                                 @[[site-restricted-bypass-authorize]]@</button>
-                            <button type="button" class="c2fc-botao" id="btn-navegador-revogar" data-c2f-dica="@[[tip-bypass-revoke]]@" data-c2f-dica-pos="top left">
+                            <button type="button" class="c2fc-botao" id="btn-navegador-revogar" data-c2f-dica="@[[tip-bypass-revoke]]@" data-c2f-dica-pos="top left" aria-label="@[[site-restricted-bypass-revoke]]@">
                                 <i data-lucide="x-circle" class="size-4 shrink-0"></i>
                                 @[[site-restricted-bypass-revoke]]@</button>
-                            <button type="button" class="c2fc-botao c2fc-botao-perigo-suave" id="btn-navegador-revogar-todos" data-c2f-dica="@[[tip-bypass-revoke-all]]@" data-c2f-dica-pos="top left">
+                            <button type="button" class="c2fc-botao c2fc-botao-perigo-suave" id="btn-navegador-revogar-todos" data-c2f-dica="@[[tip-bypass-revoke-all]]@" data-c2f-dica-pos="top left" aria-label="@[[site-restricted-bypass-revoke-all]]@">
                                 <i data-lucide="shield-off" class="size-4 shrink-0"></i>
                                 @[[site-restricted-bypass-revoke-all]]@</button>
                         </div>
@@ -182,7 +182,7 @@
                                     <span class="c2fc-rotulo c2fc-cor-blue" data-domain-parked>@[[site-domains-parked]]@</span>
                                 </label>
                                 <button type="button" class="c2fc-botao c2fc-botao-perigo-suave" data-domain-remove
-                                    data-c2f-dica="@[[site-domains-remove]]@">@[[site-domains-remove]]@</button>
+                                    data-c2f-dica="@[[site-domains-remove]]@" aria-label="@[[site-domains-remove]]@">@[[site-domains-remove]]@</button>
                             </li>
                         </template>
 
@@ -193,7 +193,7 @@
                                     placeholder="@[[site-domains-placeholder]]@" inputmode="url" autocomplete="off"
                                     spellcheck="false" aria-describedby="site-domain-message">
                                 <button type="button" class="c2fc-botao c2fc-botao-primario shrink-0" data-domain-add
-                                    data-c2f-dica="@[[site-domains-new]]@">
+                                    data-c2f-dica="@[[site-domains-new]]@" aria-label="@[[site-domains-add]]@">
                                     <i data-lucide="plus" class="size-4 shrink-0" aria-hidden="true"></i>
                                     @[[site-domains-add]]@
                                 </button>
@@ -343,7 +343,7 @@
                                             <div class="flex items-stretch gap-2">
                                                 <input class="c2fc-campo-entrada min-w-0 flex-1" id="oauth-guide-origin" value="#oauth-browser-origin#" readonly>
                                                 <button type="button" class="c2fc-botao" data-oauth-copy="oauth-guide-origin"
-                                                    data-c2f-dica="@[[oauth-guide-origin]]@">@[[oauth-guide-copy]]@</button>
+                                                    data-c2f-dica="@[[oauth-guide-origin]]@" aria-label="@[[oauth-guide-copy]]@">@[[oauth-guide-copy]]@</button>
                                             </div>
                                         </div>
                                         <div class="c2fc-campo">
@@ -351,7 +351,7 @@
                                             <div class="flex items-stretch gap-2">
                                                 <input class="c2fc-campo-entrada min-w-0 flex-1" id="oauth-guide-google-uri" value="#oauth-google-redirect-uri#" readonly>
                                                 <button type="button" class="c2fc-botao" data-oauth-copy="oauth-guide-google-uri"
-                                                    data-c2f-dica="@[[oauth-guide-callback]]@">@[[oauth-guide-copy]]@</button>
+                                                    data-c2f-dica="@[[oauth-guide-callback]]@" aria-label="@[[oauth-guide-copy]]@">@[[oauth-guide-copy]]@</button>
                                             </div>
                                         </div>
                                     </div>
@@ -382,7 +382,7 @@
                         </div>
                         <div class="flex flex-wrap items-center gap-3 pt-1">
                             <button type="button" class="c2fc-botao" data-oauth-test="google" data-c2f-dica="@[[oauth-test-hint]]@"
-                                data-error-message="@[[oauth-test-network]]@">@[[oauth-test-button]]@</button>
+                                data-error-message="@[[oauth-test-network]]@" aria-label="@[[oauth-test-button]]@">@[[oauth-test-button]]@</button>
                             <span class="c2fc-rotulo oauth-test-status"
                                 data-oauth-test-status="google" data-tested="#oauth-google-tested#"
                                 data-label-ok="@[[oauth-test-status-ok]]@" data-label-pending="@[[oauth-test-status-pending]]@"
@@ -413,7 +413,7 @@
                                             <div class="flex items-stretch gap-2">
                                                 <input class="c2fc-campo-entrada min-w-0 flex-1" id="oauth-guide-meta-uri" value="#oauth-meta-redirect-uri#" readonly>
                                                 <button type="button" class="c2fc-botao" data-oauth-copy="oauth-guide-meta-uri"
-                                                    data-c2f-dica="@[[oauth-guide-callback]]@">@[[oauth-guide-copy]]@</button>
+                                                    data-c2f-dica="@[[oauth-guide-callback]]@" aria-label="@[[oauth-guide-copy]]@">@[[oauth-guide-copy]]@</button>
                                             </div>
                                         </div>
                                     </div>
@@ -447,7 +447,7 @@
                                 <div class="flex items-stretch gap-2">
                                     <input class="c2fc-campo-entrada min-w-0 flex-1" id="oauth-meta-deletion-url" value="#oauth-meta-deletion-url#" readonly>
                                     <button type="button" class="c2fc-botao" data-oauth-copy="oauth-meta-deletion-url"
-                                        data-c2f-dica="@[[oauth-meta-deletion-url]]@">@[[oauth-guide-copy]]@</button>
+                                        data-c2f-dica="@[[oauth-meta-deletion-url]]@" aria-label="@[[oauth-guide-copy]]@">@[[oauth-guide-copy]]@</button>
                                 </div>
                             </div>
                             <div class="c2fc-campo">
@@ -455,13 +455,13 @@
                                 <div class="flex items-stretch gap-2">
                                     <input class="c2fc-campo-entrada min-w-0 flex-1" id="oauth-meta-deletion-callback" value="#oauth-meta-deletion-callback#" readonly>
                                     <button type="button" class="c2fc-botao" data-oauth-copy="oauth-meta-deletion-callback"
-                                        data-c2f-dica="@[[oauth-meta-deletion-callback]]@">@[[oauth-guide-copy]]@</button>
+                                        data-c2f-dica="@[[oauth-meta-deletion-callback]]@" aria-label="@[[oauth-guide-copy]]@">@[[oauth-guide-copy]]@</button>
                                 </div>
                             </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-3 pt-1">
                             <button type="button" class="c2fc-botao" data-oauth-test="meta" data-c2f-dica="@[[oauth-test-hint]]@"
-                                data-error-message="@[[oauth-test-network]]@">@[[oauth-test-button]]@</button>
+                                data-error-message="@[[oauth-test-network]]@" aria-label="@[[oauth-test-button]]@">@[[oauth-test-button]]@</button>
                             <span class="c2fc-rotulo oauth-test-status"
                                 data-oauth-test-status="meta" data-tested="#oauth-meta-tested#"
                                 data-label-ok="@[[oauth-test-status-ok]]@" data-label-pending="@[[oauth-test-status-pending]]@"
@@ -539,7 +539,7 @@
                     <div class="space-y-1.5">
                         <button type="button"
                             class="c2fc-botao c2fc-botao-perigo-suave"
-                            id="btn-rotacionar-jwt" data-c2f-dica="@[[tip-rotate-jwt]]@" data-c2f-dica-pos="top left">
+                            id="btn-rotacionar-jwt" data-c2f-dica="@[[tip-rotate-jwt]]@" data-c2f-dica-pos="top left" aria-label="Rotate JWT Keys">
                             <i data-lucide="refresh-cw" class="size-4 shrink-0"></i> Rotate JWT Keys
                         </button>
                     </div>
@@ -576,7 +576,7 @@
                             </select></div>
                         <button type="button"
                             class="c2fc-botao"
-                            id="btn-testar-turnstile" data-c2f-dica="@[[tip-test-turnstile]]@" data-c2f-dica-pos="top left">@[[turnstile-test-label]]@</button>
+                            id="btn-testar-turnstile" data-c2f-dica="@[[tip-test-turnstile]]@" data-c2f-dica-pos="top left" aria-label="@[[turnstile-test-label]]@">@[[turnstile-test-label]]@</button>
                         <div id="turnstile-test-widget"></div>
                     </div>
                     <div id="google-recaptcha-section" class="hidden">
@@ -613,7 +613,7 @@
                         <div class="space-y-1.5">
                             <button type="button"
                                 class="c2fc-botao"
-                                id="btn-testar-recaptcha" data-c2f-dica="@[[tip-test-recaptcha-v3]]@" data-c2f-dica-pos="top left">
+                                id="btn-testar-recaptcha" data-c2f-dica="@[[tip-test-recaptcha-v3]]@" data-c2f-dica-pos="top left" aria-label="Test reCAPTCHA V3">
                                 <i data-lucide="shield" class="size-4 shrink-0"></i> Test reCAPTCHA V3
                             </button>
                         </div>
@@ -652,7 +652,7 @@
                             <div class="space-y-1.5">
                                 <button type="button"
                                     class="c2fc-botao"
-                                    id="btn-testar-recaptcha-v2" data-c2f-dica="@[[tip-test-recaptcha-v2]]@" data-c2f-dica-pos="top left">
+                                    id="btn-testar-recaptcha-v2" data-c2f-dica="@[[tip-test-recaptcha-v2]]@" data-c2f-dica-pos="top left" aria-label="Test reCAPTCHA V2">
                                     <i data-lucide="shield-check" class="size-4 shrink-0"></i> Test reCAPTCHA V2
                                 </button>
                             </div>
@@ -766,7 +766,7 @@
                         <div class="#mail-redirect-shortcut-class# flex flex-wrap items-center gap-2" id="mail-redirect-shortcut">
                             <p class="text-xs">@[[email-redirect-production-warning]]@</p>
                             <button type="button" class="c2fc-botao c2fc-botao-pequeno" id="btn-app-env-staging"
-                                data-c2f-dica="@[[tip-app-env-staging]]@" data-c2f-dica-pos="top left">
+                                data-c2f-dica="@[[tip-app-env-staging]]@" data-c2f-dica-pos="top left" aria-label="@[[email-redirect-staging-shortcut]]@">
                                 <i data-lucide="flask-conical" class="size-4 shrink-0"></i> @[[email-redirect-staging-shortcut]]@</button>
                         </div>
                     </div>
@@ -774,7 +774,7 @@
                     <div class="flex flex-wrap items-center gap-3">
                         <button type="button"
                             class="c2fc-botao"
-                            id="btn-testar-email" data-c2f-dica="@[[tip-test-email]]@" data-c2f-dica-pos="top left">
+                            id="btn-testar-email" data-c2f-dica="@[[tip-test-email]]@" data-c2f-dica-pos="top left" aria-label="Send Test Email">
                             <i data-lucide="send" class="size-4 shrink-0"></i> Send Test Email
                         </button>
 
@@ -902,7 +902,7 @@
                     <div class="space-y-1.5">
                         <button type="button"
                             class="c2fc-botao"
-                            id="btn-testar-paypal" data-c2f-dica="@[[tip-test-paypal]]@" data-c2f-dica-pos="top left">
+                            id="btn-testar-paypal" data-c2f-dica="@[[tip-test-paypal]]@" data-c2f-dica-pos="top left" aria-label="Test Connection">
                             <i data-lucide="credit-card" class="size-4 shrink-0"></i> Test Connection
                         </button>
                     </div>
@@ -984,12 +984,12 @@
             <div class="flex flex-wrap gap-2">
                 <button type="button"
                     class="c2fc-botao c2fc-botao-primario"
-                    id="btn-salvar" data-c2f-dica="@[[tip-save]]@" data-c2f-dica-pos="top left">
+                    id="btn-salvar" data-c2f-dica="@[[tip-save]]@" data-c2f-dica-pos="top left" aria-label="Save Settings">
                     <i data-lucide="save" class="size-4 shrink-0"></i> Save Settings
                 </button>
                 <button type="button"
                     class="c2fc-botao"
-                    onclick="location.reload()" data-c2f-dica="@[[tip-reload]]@" data-c2f-dica-pos="top left">
+                    onclick="location.reload()" data-c2f-dica="@[[tip-reload]]@" data-c2f-dica-pos="top left" aria-label="Reload">
                     <i data-lucide="rotate-cw" class="size-4 shrink-0"></i> Reload
                 </button>
             </div>

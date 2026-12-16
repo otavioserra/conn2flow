@@ -22,7 +22,7 @@
             <div class="c2fc-alerta c2fc-alerta-info" role="status"><i data-lucide="info" class="c2fc-alerta-icone"></i><div class="c2fc-alerta-conteudo"><p class="c2fc-alerta-corpo">@[[team-profile-first]]@</p></div></div><!-- sem-perfil > -->
             <!-- novo-membro < -->
             <div class="flex flex-wrap items-center justify-end gap-2">
-                <button type="button" class="c2fc-botao c2fc-botao-primario w-full justify-center sm:w-auto" id="btn-equipe-novo"><i data-lucide="user-plus" class="size-4"></i> @[[team-add]]@</button>
+                <button type="button" class="c2fc-botao c2fc-botao-primario w-full justify-center sm:w-auto" id="btn-equipe-novo" data-c2f-dica="@[[team-new-member-tip]]@" data-c2f-dica-pos="bottom right" aria-label="@[[team-add]]@"><i data-lucide="user-plus" class="size-4"></i> @[[team-add]]@</button>
             </div><!-- novo-membro > -->
             <div id="equipe-membro-form" class="c2fc-cartao hidden">
                 <h2 class="c2fc-cartao-titulo">@[[team-add]]@</h2>
@@ -46,8 +46,8 @@
                     </div>
                 </div>
                 <div class="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                    <button type="button" class="c2fc-botao justify-center" id="btn-equipe-cancelar">@[[team-cancel]]@</button>
-                    <button type="button" class="c2fc-botao c2fc-botao-primario justify-center" id="btn-equipe-criar"><i data-lucide="check" class="size-4"></i> <span id="equipe-confirmar-rotulo">@[[team-confirm]]@</span></button>
+                    <button type="button" class="c2fc-botao justify-center" id="btn-equipe-cancelar" data-c2f-dica="@[[team-form-cancel-tip]]@" data-c2f-dica-pos="top left" aria-label="@[[team-cancel]]@">@[[team-cancel]]@</button>
+                    <button type="button" class="c2fc-botao c2fc-botao-primario justify-center" id="btn-equipe-criar" data-c2f-dica="@[[team-form-create-tip]]@" data-c2f-dica-pos="top left" aria-label="@[[team-confirm]]@"><i data-lucide="check" class="size-4"></i> <span id="equipe-confirmar-rotulo">@[[team-confirm]]@</span></button>
                 </div>
             </div>
             <!-- membros-vazio < -->
@@ -75,10 +75,10 @@
                             <td class="min-w-[180px]"><select class="equipe-membro-perfil c2fc-campo-selecao" data-c2f-select data-id="#id#" aria-label="@[[team-col-profile]]@">#selecao-perfil#</select></td>
                             <td><span class="c2fc-selo #selo-status#">#status#</span></td>
                             <td><div class="flex flex-wrap gap-2">
-                                <button type="button" class="c2fc-botao c2fc-botao-pequeno btn-equipe-editar" data-id="#id#" data-nome="#nome#" data-email="#email#" data-perfil="#perfil-id#">@[[team-member-edit]]@</button>
-                                <button type="button" class="c2fc-botao c2fc-botao-pequeno btn-equipe-senha" data-id="#id#">@[[team-member-password]]@</button>
-                                <button type="button" class="c2fc-botao c2fc-botao-pequeno btn-equipe-status" data-id="#id#" data-status="#proximo-status#">#acao#</button>
-                                <button type="button" class="c2fc-botao c2fc-botao-pequeno c2fc-botao-perigo-suave btn-equipe-excluir" data-id="#id#">@[[team-member-delete]]@</button>
+                                <button type="button" class="c2fc-botao c2fc-botao-pequeno btn-equipe-editar" data-id="#id#" data-nome="#nome#" data-email="#email#" data-perfil="#perfil-id#" data-c2f-dica="@[[team-member-edit-tip]]@" aria-label="@[[team-member-edit]]@">@[[team-member-edit]]@</button>
+                                <button type="button" class="c2fc-botao c2fc-botao-pequeno btn-equipe-senha" data-id="#id#" data-c2f-dica="@[[team-member-password-tip]]@" aria-label="@[[team-member-password]]@">@[[team-member-password]]@</button>
+                                <button type="button" class="c2fc-botao c2fc-botao-pequeno btn-equipe-status" data-id="#id#" data-status="#proximo-status#" data-c2f-dica="@[[team-member-status-tip]]@" aria-label="#acao#">#acao#</button>
+                                <button type="button" class="c2fc-botao c2fc-botao-pequeno c2fc-botao-perigo-suave btn-equipe-excluir" data-id="#id#" data-c2f-dica="@[[team-member-delete-tip]]@" aria-label="@[[team-member-delete]]@">@[[team-member-delete]]@</button>
                             </div></td>
                         </tr><!-- membro > -->
                     </tbody>
@@ -89,7 +89,7 @@
         <section class="c2fc-painel-aba hidden min-w-0 space-y-5" role="tabpanel" data-equipe-painel="perfis">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <p class="text-sm text-slate-500">@[[team-profiles-help]]@</p>
-                <button type="button" class="c2fc-botao c2fc-botao-primario w-full shrink-0 justify-center sm:w-auto" id="btn-perfil-novo"><i data-lucide="plus" class="size-4"></i> @[[team-profile-add]]@</button>
+                <button type="button" class="c2fc-botao c2fc-botao-primario w-full shrink-0 justify-center sm:w-auto" id="btn-perfil-novo" data-c2f-dica="@[[team-new-profile-tip]]@" data-c2f-dica-pos="bottom right" aria-label="@[[team-profile-add]]@"><i data-lucide="plus" class="size-4"></i> @[[team-profile-add]]@</button>
             </div>
             <div id="equipe-perfil-form" class="c2fc-cartao hidden space-y-4">
                 <input type="hidden" id="equipe-perfil-id" value="0">
@@ -102,8 +102,8 @@
                 <div class="rounded-xl border border-slate-200 bg-white p-4 equipe-grupo">
                     <div class="mb-3 flex flex-wrap items-center gap-2">
                         <h5 class="mr-auto text-base font-semibold text-slate-900">#grupo-nome#</h5>
-                        <button class="c2fc-botao c2fc-botao-pequeno equipe-marcar-grupo" type="button" data-marcar="1"><i data-lucide="circle-check" class="size-4"></i> @[[team-select-all]]@</button>
-                        <button class="c2fc-botao c2fc-botao-pequeno equipe-marcar-grupo" type="button" data-marcar="0"><i data-lucide="circle-x" class="size-4"></i> @[[team-unselect-all]]@</button>
+                        <button class="c2fc-botao c2fc-botao-pequeno equipe-marcar-grupo" type="button" data-marcar="1" data-c2f-dica="@[[team-profile-check-all-tip]]@" aria-label="@[[team-select-all]]@"><i data-lucide="circle-check" class="size-4"></i> @[[team-select-all]]@</button>
+                        <button class="c2fc-botao c2fc-botao-pequeno equipe-marcar-grupo" type="button" data-marcar="0" data-c2f-dica="@[[team-profile-uncheck-all-tip]]@" aria-label="@[[team-unselect-all]]@"><i data-lucide="circle-x" class="size-4"></i> @[[team-unselect-all]]@</button>
                     </div>
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         <!-- opcao-modulo < -->
@@ -123,8 +123,8 @@
                 <!-- opcao-operacao < -->
                 <label class="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" class="equipe-opcao-operacao size-4 rounded border-slate-300" value="#valor#" data-modulo="#modulo#"> <span>#rotulo#</span></label><!-- opcao-operacao > -->
                 <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                    <button type="button" class="c2fc-botao justify-center" id="btn-perfil-cancelar">@[[team-cancel]]@</button>
-                    <button type="button" class="c2fc-botao c2fc-botao-primario justify-center" id="btn-perfil-salvar"><i data-lucide="save" class="size-4"></i> @[[team-profile-save]]@</button>
+                    <button type="button" class="c2fc-botao justify-center" id="btn-perfil-cancelar" data-c2f-dica="@[[team-profile-cancel-tip]]@" data-c2f-dica-pos="top left" aria-label="@[[team-cancel]]@">@[[team-cancel]]@</button>
+                    <button type="button" class="c2fc-botao c2fc-botao-primario justify-center" id="btn-perfil-salvar" data-c2f-dica="@[[team-profile-save-tip]]@" data-c2f-dica-pos="top left" aria-label="@[[team-profile-save]]@"><i data-lucide="save" class="size-4"></i> @[[team-profile-save]]@</button>
                 </div>
             </div>
             <!-- perfis-vazio < -->
@@ -149,8 +149,8 @@
                             <td><div class="flex flex-wrap gap-1">#modulos#</div></td>
                             <td>
                                 <div class="flex flex-wrap gap-2">
-                                    <button type="button" class="c2fc-botao c2fc-botao-pequeno btn-perfil-editar" data-id="#id#" data-nome="#nome#" data-modulos="#json-modulos#" data-operacoes="#json-operacoes#"><i data-lucide="pencil" class="size-4"></i> @[[team-profile-edit]]@</button>
-                                    <button type="button" class="c2fc-botao c2fc-botao-pequeno c2fc-botao-perigo-suave btn-perfil-excluir" data-id="#id#"><i data-lucide="trash-2" class="size-4"></i> @[[team-profile-delete]]@</button>
+                                    <button type="button" class="c2fc-botao c2fc-botao-pequeno btn-perfil-editar" data-id="#id#" data-nome="#nome#" data-modulos="#json-modulos#" data-operacoes="#json-operacoes#" data-c2f-dica="@[[team-profile-edit-tip]]@" aria-label="@[[team-profile-edit]]@"><i data-lucide="pencil" class="size-4"></i> @[[team-profile-edit]]@</button>
+                                    <button type="button" class="c2fc-botao c2fc-botao-pequeno c2fc-botao-perigo-suave btn-perfil-excluir" data-id="#id#" data-c2f-dica="@[[team-profile-delete-tip]]@" aria-label="@[[team-profile-delete]]@"><i data-lucide="trash-2" class="size-4"></i> @[[team-profile-delete]]@</button>
                                 </div>
                             </td>
                         </tr><!-- perfil > -->

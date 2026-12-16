@@ -192,12 +192,12 @@
                     "path": "publisher-highlights/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.23",
+                    "version": "1.25",
                     "checksum": {
-                        "html": "5af96d46ce7daae33b9296f24360a995",
+                        "html": "7646fbb83a0805ef366671a80077f6c7",
                         "css": "18ba12fba5342ece99fd5c6f0389858f",
                         "css_precompiled": "",
-                        "combined": "45853875762d424ff84a9ba2bba57986"
+                        "combined": "5380a196bdbd9da50fc6545822729676"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -316,12 +316,12 @@
                     "path": "publisher-highlights/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.23",
+                    "version": "1.25",
                     "checksum": {
-                        "html": "f884ba52a34dfda8592c6ec3d244884e",
+                        "html": "d2109661557126241e680fb7ff41be55",
                         "css": "18ba12fba5342ece99fd5c6f0389858f",
                         "css_precompiled": "",
-                        "combined": "b467aa77219109797895de536c892295"
+                        "combined": "86f1f1d34306be4f9f2ee439c0489810"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -435,12 +435,12 @@
                     "path": "publisher-highlights/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.21",
+                    "version": "1.23",
                     "checksum": {
-                        "html": "46bec1ab10dbb1ae1974485be81070f0",
+                        "html": "09be33c85a7f61c4fde6c694c9c978e7",
                         "css": "18ba12fba5342ece99fd5c6f0389858f",
                         "css_precompiled": "",
-                        "combined": "82260ddc4f668ee3fb7d5e6286099550"
+                        "combined": "d186c6352713d99b6465a2b17d921462"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -607,6 +607,11 @@
                 {
                     "id": "form-variable_mapping-label",
                     "value": "Mapeamento de Variáveis @[[item#...]]@",
+                    "type": "string"
+                },
+                {
+                    "id": "copy-widget-code-tip",
+                    "value": "Copia o código do widget para colar numa página.",
                     "type": "string"
                 }
             ]
@@ -786,12 +791,12 @@
                     "path": "publisher-highlights/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.21",
+                    "version": "1.23",
                     "checksum": {
-                        "html": "ca940490e65c07e5388b4a7c0ea40f7f",
+                        "html": "1f9cf2e5db889de7bc95c06bef42241d",
                         "css": "18ba12fba5342ece99fd5c6f0389858f",
                         "css_precompiled": "",
-                        "combined": "ac702d05178c6a36e54e3c1b5158225f"
+                        "combined": "fadf723934978540ebae976f90533607"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -910,12 +915,12 @@
                     "path": "publisher-highlights/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.21",
+                    "version": "1.23",
                     "checksum": {
-                        "html": "0d42fbb26c538fce90ce2adc18ef55bf",
+                        "html": "b340ffbc558fda2f00f1adb2ad5b4507",
                         "css": "18ba12fba5342ece99fd5c6f0389858f",
                         "css_precompiled": "",
-                        "combined": "af159ac55263cb7647c7f73e0e5ce6ab"
+                        "combined": "67db9b86845e32fc8bf15356487f7798"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1029,12 +1034,12 @@
                     "path": "publisher-highlights/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.21",
+                    "version": "1.23",
                     "checksum": {
-                        "html": "efc2f1bc118c1447ac311a1a70a46617",
+                        "html": "cb32460e5096eccbdde12bcf512fcaa9",
                         "css": "18ba12fba5342ece99fd5c6f0389858f",
                         "css_precompiled": "",
-                        "combined": "b70dff8acce9c73ecb28e208bec7b9a3"
+                        "combined": "209ff2f3032c4395de93bece623ce09f"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1201,6 +1206,11 @@
                 {
                     "id": "form-variable_mapping-label",
                     "value": "Variable mapping @[[item#...]]@",
+                    "type": "string"
+                },
+                {
+                    "id": "copy-widget-code-tip",
+                    "value": "Copies the widget code to paste into a page.",
                     "type": "string"
                 }
             ]

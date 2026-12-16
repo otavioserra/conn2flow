@@ -972,9 +972,9 @@ function html_editor_componente($params = false){
 	$modalPagina = modelo_var_troca($modalPagina,'#button-back-value#',gestor_variaveis(Array('id' => 'html-editor-button-back-value')));
 
 	// req-034: controles do Editor HTML Visual (inclusão de elementos/widgets + histórico).
-	$modalPagina = modelo_var_troca($modalPagina,'#add-element-tooltip#',gestor_variaveis(Array('id' => 'html-editor-add-element-tooltip')));
-	$modalPagina = modelo_var_troca($modalPagina,'#undo-tooltip#',gestor_variaveis(Array('id' => 'html-editor-undo-tooltip')));
-	$modalPagina = modelo_var_troca($modalPagina,'#redo-tooltip#',gestor_variaveis(Array('id' => 'html-editor-redo-tooltip')));
+	$modalPagina = modelo_var_troca_tudo($modalPagina,'#add-element-tooltip#',gestor_variaveis(Array('id' => 'html-editor-add-element-tooltip')));
+	$modalPagina = modelo_var_troca_tudo($modalPagina,'#undo-tooltip#',gestor_variaveis(Array('id' => 'html-editor-undo-tooltip')));
+	$modalPagina = modelo_var_troca_tudo($modalPagina,'#redo-tooltip#',gestor_variaveis(Array('id' => 'html-editor-redo-tooltip')));
 
 	$html_editor = modelo_var_troca($html_editor,'#html-editor-visual-modal#',$modalPagina);
 

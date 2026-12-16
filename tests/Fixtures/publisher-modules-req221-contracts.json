@@ -281,6 +281,7 @@
       "#publisher_placeholder_option#",
       "#template_id_options#",
       "#template_placeholder_option#",
+      "@[[copy-widget-code-tip]]@",
       "@[[pagina#url-raiz]]@"
     ],
     "/<!--\\s*([\\w-]+\\s*[<>]|[\\w-]+-componente)\\s*-->/": []
@@ -328,7 +329,8 @@
       "#publisher_id_options#",
       "#publisher_placeholder_option#",
       "#template_id_options#",
-      "#template_placeholder_option#"
+      "#template_placeholder_option#",
+      "@[[copy-widget-code-tip]]@"
     ],
     "/<!--\\s*([\\w-]+\\s*[<>]|[\\w-]+-componente)\\s*-->/": []
   },
@@ -378,6 +380,7 @@
       "#publisher_placeholder_option#",
       "#template_id_options#",
       "#template_placeholder_option#",
+      "@[[copy-widget-code-tip]]@",
       "@[[pagina#url-raiz]]@"
     ],
     "/<!--\\s*([\\w-]+\\s*[<>]|[\\w-]+-componente)\\s*-->/": []
@@ -434,6 +437,7 @@
       "#publisher_placeholder_option#",
       "#template_id_options#",
       "#template_placeholder_option#",
+      "@[[copy-widget-code-tip]]@",
       "@[[pagina#url-raiz]]@"
     ],
     "/<!--\\s*([\\w-]+\\s*[<>]|[\\w-]+-componente)\\s*-->/": []
@@ -481,7 +485,8 @@
       "#publisher_id_options#",
       "#publisher_placeholder_option#",
       "#template_id_options#",
-      "#template_placeholder_option#"
+      "#template_placeholder_option#",
+      "@[[copy-widget-code-tip]]@"
     ],
     "/<!--\\s*([\\w-]+\\s*[<>]|[\\w-]+-componente)\\s*-->/": []
   },
@@ -531,6 +536,7 @@
       "#publisher_placeholder_option#",
       "#template_id_options#",
       "#template_placeholder_option#",
+      "@[[copy-widget-code-tip]]@",
       "@[[pagina#url-raiz]]@"
     ],
     "/<!--\\s*([\\w-]+\\s*[<>]|[\\w-]+-componente)\\s*-->/": []

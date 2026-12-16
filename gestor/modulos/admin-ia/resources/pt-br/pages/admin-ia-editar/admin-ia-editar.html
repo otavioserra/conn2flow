@@ -62,17 +62,17 @@
         </label>
         <div class="flex flex-wrap gap-3">
             <button type="submit"
-                class="c2fc-botao js-submit inline-flex items-center gap-2 rounded bg-sky-700 px-4 py-2 text-white"><i
+                class="c2fc-botao js-submit inline-flex items-center gap-2 rounded bg-sky-700 px-4 py-2 text-white" data-c2f-dica="@[[ia-submit-tip]]@" data-c2f-dica-pos="top left" aria-label="@[[ui-update]]@"><i
                     data-lucide="save" class="size-4"></i>@[[ui-update]]@</button>
             <button type="button"
                 class="c2fc-botao testar-conexao inline-flex items-center gap-2 rounded border border-sky-700 px-4 py-2 text-sky-800"
-                data-id="[[id]]"><i data-lucide="plug-zap" class="size-4"></i>@[[ui-test-connection]]@</button>
+                data-id="[[id]]" data-c2f-dica="@[[ia-test-connection-tip]]@" data-c2f-dica-pos="top left" aria-label="@[[ui-test-connection]]@"><i data-lucide="plug-zap" class="size-4"></i>@[[ui-test-connection]]@</button>
             <!-- ativar-cel < --><button type="button"
                 class="c2fc-botao ativar-conexao inline-flex items-center gap-2 rounded border border-emerald-700 px-4 py-2 text-emerald-800"
-                data-id="[[id]]"><i data-lucide="eye" class="size-4"></i>@[[ui-activate]]@</button><!-- ativar-cel > -->
+                data-id="[[id]]" data-c2f-dica="@[[ia-activate-connection-tip]]@" data-c2f-dica-pos="top left" aria-label="@[[ui-activate]]@"><i data-lucide="eye" class="size-4"></i>@[[ui-activate]]@</button><!-- ativar-cel > -->
             <!-- desativar-cel < --><button type="button"
                 class="c2fc-botao desativar-conexao inline-flex items-center gap-2 rounded border border-amber-700 px-4 py-2 text-amber-800"
-                data-id="[[id]]"><i data-lucide="eye-off"
+                data-id="[[id]]" data-c2f-dica="@[[ia-deactivate-connection-tip]]@" data-c2f-dica-pos="top left" aria-label="@[[ui-deactivate]]@"><i data-lucide="eye-off"
                     class="size-4"></i>@[[ui-deactivate]]@</button><!-- desativar-cel > -->
             <a href="@[[pagina#url-raiz]]@admin-ia/listar/"
                 class="c2fc-botao inline-flex items-center gap-2 rounded border border-slate-300 px-4 py-2"><i
@@ -114,10 +114,10 @@
             </div>
             <div class="flex flex-wrap gap-2">
                 <button type="button" data-catalogo-buscar
-                    class="c2fc-botao inline-flex items-center gap-2 rounded bg-sky-700 px-4 py-2 text-white"><i
+                    class="c2fc-botao inline-flex items-center gap-2 rounded bg-sky-700 px-4 py-2 text-white" data-c2f-dica="@[[ia-catalog-fetch-tip]]@" data-c2f-dica-pos="top left" aria-label="@[[ui-catalog-fetch]]@"><i
                         data-lucide="cloud-download" class="size-4"></i>@[[ui-catalog-fetch]]@</button>
                 <button type="button" data-catalogo-restaurar
-                    class="c2fc-botao inline-flex items-center gap-2 rounded border border-slate-300 px-4 py-2"><i
+                    class="c2fc-botao inline-flex items-center gap-2 rounded border border-slate-300 px-4 py-2" data-c2f-dica="@[[ia-catalog-restore-tip]]@" data-c2f-dica-pos="top left" aria-label="@[[ui-catalog-restore]]@"><i
                         data-lucide="rotate-ccw" class="size-4"></i>@[[ui-catalog-restore]]@<span data-catalogo-faltando
                         class="hidden rounded-full bg-amber-100 px-2 text-xs font-medium text-amber-800"></span></button>
             </div>
@@ -150,10 +150,10 @@
             </div>
             <div class="flex flex-wrap gap-2">
                 <button type="submit"
-                    class="c2fc-botao inline-flex items-center gap-2 rounded bg-sky-700 px-4 py-2 text-white"><i
+                    class="c2fc-botao inline-flex items-center gap-2 rounded bg-sky-700 px-4 py-2 text-white" data-c2f-dica="@[[ia-catalog-save-tip]]@" data-c2f-dica-pos="top left" aria-label="@[[ui-catalog-save]]@"><i
                         data-lucide="save" class="size-4"></i>@[[ui-catalog-save]]@</button>
                 <button type="button" data-catalogo-editor-cancelar
-                    class="c2fc-botao inline-flex items-center gap-2 rounded border border-slate-300 px-4 py-2"><i
+                    class="c2fc-botao inline-flex items-center gap-2 rounded border border-slate-300 px-4 py-2" data-c2f-dica="@[[ia-catalog-editor-cancel-tip]]@" data-c2f-dica-pos="top left" aria-label="@[[ui-catalog-cancel]]@"><i
                         data-lucide="x" class="size-4"></i>@[[ui-catalog-cancel]]@</button>
             </div>
         </form>
@@ -184,7 +184,7 @@
             </div>
             <p class="text-sm text-slate-600">@[[ui-catalog-model-id-hint]]@</p>
             <button type="submit"
-                class="c2fc-botao inline-flex items-center gap-2 rounded border border-sky-700 px-4 py-2 text-sky-800"><i
+                class="c2fc-botao inline-flex items-center gap-2 rounded border border-sky-700 px-4 py-2 text-sky-800" data-c2f-dica="@[[ia-catalog-add-tip]]@" data-c2f-dica-pos="top left" aria-label="@[[ui-catalog-add]]@"><i
                     data-lucide="plus" class="size-4"></i>@[[ui-catalog-add]]@</button>
         </form>
         <div data-catalogo-api class="hidden space-y-3 rounded-lg border border-slate-200 p-4">
@@ -213,7 +213,7 @@
                 class="max-h-96 divide-y divide-slate-200 overflow-y-auto rounded-lg border border-slate-200"></ul>
             <p data-catalogo-api-vazio class="hidden text-sm text-slate-600">@[[ui-catalog-api-empty]]@</p>
             <button type="button" data-catalogo-api-adicionar
-                class="c2fc-botao inline-flex items-center gap-2 rounded bg-sky-700 px-4 py-2 text-white"><i
+                class="c2fc-botao inline-flex items-center gap-2 rounded bg-sky-700 px-4 py-2 text-white" data-c2f-dica="@[[ia-catalog-add-selected-tip]]@" data-c2f-dica-pos="top left" aria-label="@[[ui-catalog-add-selected]]@"><i
                     data-lucide="list-plus" class="size-4"></i>@[[ui-catalog-add-selected]]@</button>
         </div>
         <template data-catalogo-item-template>
@@ -232,16 +232,16 @@
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <button type="button" data-item-acao="padrao"
-                        class="c2fc-botao inline-flex items-center gap-1 rounded border border-sky-700 px-3 py-1 text-sm text-sky-800"><i
+                        class="c2fc-botao inline-flex items-center gap-1 rounded border border-sky-700 px-3 py-1 text-sm text-sky-800" data-c2f-dica="@[[ia-item-default-tip]]@" aria-label="@[[ui-catalog-set-default]]@"><i
                             data-lucide="star" class="size-4"></i>@[[ui-catalog-set-default]]@</button>
                     <button type="button" data-item-acao="editar"
-                        class="c2fc-botao inline-flex items-center gap-1 rounded border border-slate-300 px-3 py-1 text-sm"><i
+                        class="c2fc-botao inline-flex items-center gap-1 rounded border border-slate-300 px-3 py-1 text-sm" data-c2f-dica="@[[ia-item-edit-tip]]@" aria-label="@[[ui-catalog-edit]]@"><i
                             data-lucide="pencil" class="size-4"></i>@[[ui-catalog-edit]]@</button>
                     <button type="button" data-item-acao="ativar"
-                        class="c2fc-botao inline-flex items-center gap-1 rounded border border-emerald-700 px-3 py-1 text-sm text-emerald-800"><i
+                        class="c2fc-botao inline-flex items-center gap-1 rounded border border-emerald-700 px-3 py-1 text-sm text-emerald-800" data-c2f-dica="@[[ia-item-activate-tip]]@" aria-label="@[[ui-activate]]@"><i
                             data-lucide="eye" class="size-4"></i>@[[ui-activate]]@</button>
                     <button type="button" data-item-acao="desativar"
-                        class="c2fc-botao inline-flex items-center gap-1 rounded border border-amber-700 px-3 py-1 text-sm text-amber-800"><i
+                        class="c2fc-botao inline-flex items-center gap-1 rounded border border-amber-700 px-3 py-1 text-sm text-amber-800" data-c2f-dica="@[[ia-item-deactivate-tip]]@" aria-label="@[[ui-deactivate]]@"><i
                             data-lucide="eye-off" class="size-4"></i>@[[ui-deactivate]]@</button>
                 </div>
             </li>
@@ -264,7 +264,7 @@
         <p class="text-sm text-slate-600">@[[ui-models-description]]@</p>
         <div id="form-global-models" class="space-y-2">[[global_models_checkboxes]]</div>
         <button type="button" class="c2fc-botao inline-flex items-center gap-2 rounded bg-sky-700 px-4 py-2 text-white"
-            id="btn-save-global-models" onclick="salvarModelosGlobais()"><i data-lucide="save"
+            id="btn-save-global-models" onclick="salvarModelosGlobais()" data-c2f-dica="@[[ia-save-global-models-tip]]@" data-c2f-dica-pos="top left" aria-label="@[[ui-save-models]]@"><i data-lucide="save"
                 class="size-4"></i>@[[ui-save-models]]@</button>
     </section>
 </section>

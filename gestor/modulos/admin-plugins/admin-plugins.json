@@ -189,7 +189,7 @@
                     "path": "admin-plugins/teste/",
                     "type": "system",
                     "option": "teste",
-                    "version": "1.10",
+                    "version": "1.12",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -204,10 +204,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "94afc53af8d21a48d66584434a68429f",
+                        "html": "ba353a7364a7335d376c4fc170573d83",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "94afc53af8d21a48d66584434a68429f"
+                        "combined": "ba353a7364a7335d376c4fc170573d83"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -216,23 +216,23 @@
                 {
                     "name": "Plugins - Exec",
                     "id": "plugins-exec",
-                    "version": "1.6",
+                    "version": "1.8",
                     "checksum": {
-                        "html": "23671934cd24d3fba1fae2dde6a044cb",
+                        "html": "c24ce3cd9180cb1779be414709c02a35",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "23671934cd24d3fba1fae2dde6a044cb"
+                        "combined": "c24ce3cd9180cb1779be414709c02a35"
                     }
                 },
                 {
                     "name": "Plugins - Exec Tailwind",
                     "id": "plugins-exec-tailwind",
-                    "version": "1.2",
+                    "version": "1.4",
                     "checksum": {
-                        "html": "37b1493495e88476630ee1f804aa3c89",
+                        "html": "70a1b807dc714472fe1372d734a3274b",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "37b1493495e88476630ee1f804aa3c89"
+                        "combined": "70a1b807dc714472fe1372d734a3274b"
                     }
                 }
             ],
@@ -456,6 +456,36 @@
                     "id": "ui-log-last-update",
                     "value": "Última atualização:",
                     "type": "string"
+                },
+                {
+                    "id": "plugin-install-tip",
+                    "value": "Instala o plugin e executa as migrações dele.",
+                    "type": "string"
+                },
+                {
+                    "id": "plugin-update-tip",
+                    "value": "Atualiza o plugin para a versão mais recente da fonte.",
+                    "type": "string"
+                },
+                {
+                    "id": "plugin-reprocess-tip",
+                    "value": "Reaplica os dados do plugin sem baixar nada de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "plugin-test-discover-tip",
+                    "value": "Procura os plugins disponíveis na fonte informada.",
+                    "type": "string"
+                },
+                {
+                    "id": "plugin-test-download-tip",
+                    "value": "Baixa o pacote do plugin só para verificar se o download funciona.",
+                    "type": "string"
+                },
+                {
+                    "id": "plugin-test-process-tip",
+                    "value": "Processa o pacote baixado sem instalar nada.",
+                    "type": "string"
                 }
             ]
         },
@@ -634,7 +664,7 @@
                     "path": "admin-plugins/teste/",
                     "type": "system",
                     "option": "teste",
-                    "version": "1.10",
+                    "version": "1.12",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -649,10 +679,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "7f9bd109d8d3e6d4ef06e04d82e65f7c",
+                        "html": "c877d1298ad6860a388f9dcf00b30e8d",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "7f9bd109d8d3e6d4ef06e04d82e65f7c"
+                        "combined": "c877d1298ad6860a388f9dcf00b30e8d"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -661,23 +691,23 @@
                 {
                     "name": "Plugins - Exec",
                     "id": "plugins-exec",
-                    "version": "1.6",
+                    "version": "1.8",
                     "checksum": {
-                        "html": "fdadfd1f10966eac979356e355d7746d",
+                        "html": "fbc81d31f57eabebc5e85e8820bf3c6f",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "fdadfd1f10966eac979356e355d7746d"
+                        "combined": "fbc81d31f57eabebc5e85e8820bf3c6f"
                     }
                 },
                 {
                     "name": "Plugins - Exec Tailwind",
                     "id": "plugins-exec-tailwind",
-                    "version": "1.2",
+                    "version": "1.4",
                     "checksum": {
-                        "html": "37b1493495e88476630ee1f804aa3c89",
+                        "html": "70a1b807dc714472fe1372d734a3274b",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "37b1493495e88476630ee1f804aa3c89"
+                        "combined": "70a1b807dc714472fe1372d734a3274b"
                     }
                 }
             ],
@@ -900,6 +930,36 @@
                 {
                     "id": "ui-log-last-update",
                     "value": "Last update:",
+                    "type": "string"
+                },
+                {
+                    "id": "plugin-install-tip",
+                    "value": "Installs the plugin and runs its migrations.",
+                    "type": "string"
+                },
+                {
+                    "id": "plugin-update-tip",
+                    "value": "Updates the plugin to the latest version from its source.",
+                    "type": "string"
+                },
+                {
+                    "id": "plugin-reprocess-tip",
+                    "value": "Reapplies the plugin data without downloading anything again.",
+                    "type": "string"
+                },
+                {
+                    "id": "plugin-test-discover-tip",
+                    "value": "Looks for the plugins available at the given source.",
+                    "type": "string"
+                },
+                {
+                    "id": "plugin-test-download-tip",
+                    "value": "Downloads the plugin package only to check the download works.",
+                    "type": "string"
+                },
+                {
+                    "id": "plugin-test-process-tip",
+                    "value": "Processes the downloaded package without installing anything.",
                     "type": "string"
                 }
             ]

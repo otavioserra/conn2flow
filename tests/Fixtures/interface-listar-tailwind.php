@@ -24,6 +24,7 @@ function gestor_framework_css_atual() { return ['modo' => 'tailwindcss']; }
 function gestor_componente($p) { return '<div data-id="'.$p['id'].'">#titulo# #resumo#</div>'; }
 function gestor_variaveis($p) { return $p['id']; }
 function modelo_var_troca($p, $de, $para) { return str_replace($de, $para, $p); }
+function modelo_var_troca_tudo($p, $de, $para) { return str_replace($de, $para, $p); }
 function gestor_incluir_biblioteca() {}
 function hook_do_action() {}
 function gestor_redirecionar_raiz() {}

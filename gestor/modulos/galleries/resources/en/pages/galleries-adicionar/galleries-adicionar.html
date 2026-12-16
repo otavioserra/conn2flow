@@ -49,7 +49,7 @@
 </div>
 
 <div class="rounded-xl border border-slate-200 bg-white p-4 my-4 min-w-0 segment gallery-toolbar">
-    <button type="button" class="c2fc-botao c2fc-botao-primario blue button" id="btn-select-images" data-c2f-dica="Open the file manager and pick images" data-c2f-dica-pos="top left">
+    <button type="button" class="c2fc-botao c2fc-botao-primario blue button" id="btn-select-images" data-c2f-dica="@[[gal-select-images-tip]]@" data-c2f-dica-pos="top left" aria-label="Select Images from Server">
         <i data-lucide="folder-open" class="size-4 shrink-0 icon "></i> Select Images from Server
     </button>
     <div class="c2fc-grupo mini icon buttons c2f-gallery-views" id="c2f-gallery-views">
@@ -64,7 +64,7 @@
 
 <!-- Gallery images list (batch curation, rendered by JS) -->
 <div id="gallery-items" data-settings-title="@[[item-settings-title]]@"
-    data-settings-tooltip="@[[item-settings-tooltip]]@" data-settings-close="@[[item-settings-close]]@"
+    data-settings-tooltip="@[[item-settings-tooltip]]@" data-settings-close="@[[item-settings-close]]@" data-settings-close-tip="@[[item-settings-close-tip]]@"
     data-caption-placeholder="@[[item-caption-placeholder]]@" data-caption-label="@[[item-caption-label]]@"></div>
 
 <h4 class="text-lg font-semibold text-slate-800 my-4 dividing header">Display Controls</h4>
@@ -168,7 +168,7 @@
         <label class="c2fc-campo-rotulo">Widget Variable</label>
         <div class="flex items-center gap-2 min-w-0 action input">
             <input class="c2fc-campo-entrada min-w-0 flex-1" type="text" id="hep-widget-val" readonly>
-            <button type="button" id="btn-copy-widget-val" class="c2fc-botao c2fc-botao-primario teal button c2fc-botao-compacto" data-c2f-dica="Copy the widget variable" data-c2f-dica-pos="top right">
+            <button type="button" id="btn-copy-widget-val" class="c2fc-botao c2fc-botao-primario teal button c2fc-botao-compacto" data-c2f-dica="@[[gal-copy-widget-tip]]@" data-c2f-dica-pos="top right" aria-label="Copy">
                 <i data-lucide="copy" class="size-4 shrink-0 icon "></i> Copy
             </button>
         </div>

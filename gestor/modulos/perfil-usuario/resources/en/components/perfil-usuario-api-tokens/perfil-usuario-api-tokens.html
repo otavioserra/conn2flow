@@ -4,7 +4,7 @@
     <div class="@[[classe-cartao]]@">
         <h3 class="@[[classe-titulo]]@"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4" /><path d="m21 2-9.6 9.6" /><circle cx="7.5" cy="15.5" r="5.5" /></svg> @[[api-tokens-title]]@</h3>
         <p class="@[[classe-ajuda]]@">@[[api-tokens-help]]@</p>
-        <button type="button" class="@[[classe-botao-ok]]@ mt-4" id="btn-api-token-novo">
+        <button type="button" class="@[[classe-botao-ok]]@ mt-4" id="btn-api-token-novo" data-c2f-dica="@[[pu-token-new-tip]]@" aria-label="@[[api-tokens-create]]@">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg> @[[api-tokens-create]]@
         </button>
     </div>
@@ -31,8 +31,8 @@
         <fieldset class="mt-4">
             <legend class="@[[classe-rotulo]]@">@[[api-tokens-scopes-label]]@</legend>
             <div class="mb-3 flex flex-wrap items-center gap-2">
-                <button type="button" class="@[[classe-botao-mini]]@" data-api-token-preset="mcp:read mcp:write">@[[api-tokens-preset-ai]]@</button>
-                <button type="button" class="@[[classe-botao-mini]]@" data-api-token-preset="read">@[[api-tokens-preset-readonly]]@</button>
+                <button type="button" class="@[[classe-botao-mini]]@" data-api-token-preset="mcp:read mcp:write" data-c2f-dica="@[[pu-token-preset-mcp-tip]]@" aria-label="@[[api-tokens-preset-ai]]@">@[[api-tokens-preset-ai]]@</button>
+                <button type="button" class="@[[classe-botao-mini]]@" data-api-token-preset="read" data-c2f-dica="@[[pu-token-preset-read-tip]]@" aria-label="@[[api-tokens-preset-readonly]]@">@[[api-tokens-preset-readonly]]@</button>
                 <span class="text-xs text-slate-500">@[[api-tokens-preset-help]]@</span>
             </div>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -41,8 +41,8 @@
             <p class="mt-2 text-xs text-slate-500">@[[api-tokens-scopes-help]]@</p>
         </fieldset>
         <div class="mt-4 flex flex-wrap gap-2">
-            <button type="button" class="@[[classe-botao-ok]]@" id="btn-api-token-criar">@[[api-tokens-confirm]]@</button>
-            <button type="button" class="@[[classe-botao]]@" id="btn-api-token-cancelar">@[[api-tokens-cancel]]@</button>
+            <button type="button" class="@[[classe-botao-ok]]@" id="btn-api-token-criar" data-c2f-dica="@[[pu-token-create-tip]]@" aria-label="@[[api-tokens-confirm]]@">@[[api-tokens-confirm]]@</button>
+            <button type="button" class="@[[classe-botao]]@" id="btn-api-token-cancelar" data-c2f-dica="@[[pu-token-cancel-tip]]@" aria-label="@[[api-tokens-cancel]]@">@[[api-tokens-cancel]]@</button>
         </div>
     </div>
     <div id="api-token-novo" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-4">
@@ -50,7 +50,7 @@
         <div class="mt-3 flex flex-wrap items-center gap-2">
             <code id="api-token-valor"
                 class="flex-1 rounded-md bg-white px-3 py-2 font-mono text-sm break-all text-slate-800"></code>
-            <button type="button" class="@[[classe-botao]]@" id="btn-api-token-copiar">@[[api-tokens-copy]]@</button>
+            <button type="button" class="@[[classe-botao]]@" id="btn-api-token-copiar" data-c2f-dica="@[[pu-token-copy-tip]]@" aria-label="@[[api-tokens-copy]]@">@[[api-tokens-copy]]@</button>
         </div>
     </div>
     <!-- vazio < -->
@@ -104,6 +104,6 @@
     <td class="px-4 py-2">
         <!-- revogar < -->
         <button type="button" class="@[[classe-botao-mini]]@ btn-api-token-revogar"
-            data-id="#id#">@[[api-tokens-revoke]]@</button><!-- revogar > -->
+            data-id="#id#" data-c2f-dica="@[[pu-token-revoke-tip]]@" aria-label="@[[api-tokens-revoke]]@">@[[api-tokens-revoke]]@</button><!-- revogar > -->
     </td>
 </tr><!-- linha > -->

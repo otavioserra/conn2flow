@@ -25,12 +25,12 @@
                     "type": "system",
                     "option": "painel",
                     "root": true,
-                    "version": "1.12",
+                    "version": "1.14",
                     "checksum": {
-                        "html": "305c8c1873ebab09b2258de12616d1dd",
+                        "html": "d947449d0286b9c810e618dfd1c1d726",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "305c8c1873ebab09b2258de12616d1dd"
+                        "combined": "d947449d0286b9c810e618dfd1c1d726"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_sources": [
@@ -518,6 +518,16 @@
                     "id": "api-error-module-task-fields",
                     "value": "Nome, descrição e callback de tarefas de módulo são definidos no arquivo do módulo.",
                     "type": "string"
+                },
+                {
+                    "id": "cron-form-cancel-tip",
+                    "value": "Fecha o formulário sem salvar as alterações.",
+                    "type": "string"
+                },
+                {
+                    "id": "cron-form-save-tip",
+                    "value": "Grava a rotina com os dados informados.",
+                    "type": "string"
                 }
             ]
         },
@@ -531,12 +541,12 @@
                     "type": "system",
                     "option": "painel",
                     "root": true,
-                    "version": "1.12",
+                    "version": "1.14",
                     "checksum": {
-                        "html": "305c8c1873ebab09b2258de12616d1dd",
+                        "html": "d947449d0286b9c810e618dfd1c1d726",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "305c8c1873ebab09b2258de12616d1dd"
+                        "combined": "d947449d0286b9c810e618dfd1c1d726"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_sources": [
@@ -1024,9 +1034,19 @@
                     "id": "api-error-module-task-fields",
                     "value": "Name, description and callback of module tasks are defined in the module file.",
                     "type": "string"
+                },
+                {
+                    "id": "cron-form-cancel-tip",
+                    "value": "Closes the form without saving changes.",
+                    "type": "string"
+                },
+                {
+                    "id": "cron-form-save-tip",
+                    "value": "Saves the task with the data provided.",
+                    "type": "string"
                 }
             ]
         }
     },
-    "asset_version": "44a47e242fdfe2fd"
+    "asset_version": "a02bc286399a1f1f"
 }

@@ -18,7 +18,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.9",
+                    "version": "1.11",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -45,10 +45,10 @@
                     ],
                     "tailwind_dependencies_reason": "REQ-297: componentes globais montados dinamicamente na página administrativa.",
                     "checksum": {
-                        "html": "91f4792d89b4755999288d0471fe4cab",
+                        "html": "1fb2aa8e92aaf2e94d1cc9f8535a747d",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "91f4792d89b4755999288d0471fe4cab"
+                        "combined": "1fb2aa8e92aaf2e94d1cc9f8535a747d"
                     }
                 }
             ],
@@ -408,6 +408,76 @@
                     "id": "team-member-new-password",
                     "value": "Nova senha",
                     "type": "string"
+                },
+                {
+                    "id": "team-new-member-tip",
+                    "value": "Abre o formulário para convidar um novo membro da equipe.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-form-cancel-tip",
+                    "value": "Fecha o formulário sem criar o membro.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-form-create-tip",
+                    "value": "Cria o membro com os dados informados.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-member-edit-tip",
+                    "value": "Altera o nome, o e-mail e o perfil deste membro.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-member-password-tip",
+                    "value": "Define uma nova senha de acesso para este membro.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-member-status-tip",
+                    "value": "Ativa ou suspende o acesso deste membro ao sistema.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-member-delete-tip",
+                    "value": "Remove este membro da equipe; pede confirmação antes.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-new-profile-tip",
+                    "value": "Abre o formulário para criar um perfil de acesso.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-profile-check-all-tip",
+                    "value": "Marca todos os módulos deste grupo no perfil.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-profile-uncheck-all-tip",
+                    "value": "Desmarca todos os módulos deste grupo no perfil.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-profile-cancel-tip",
+                    "value": "Fecha o formulário sem salvar o perfil.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-profile-save-tip",
+                    "value": "Grava o perfil com os módulos marcados.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-profile-edit-tip",
+                    "value": "Altera o nome e os módulos deste perfil.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-profile-delete-tip",
+                    "value": "Exclui este perfil; pede confirmação antes.",
+                    "type": "string"
                 }
             ]
         },
@@ -422,7 +492,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.9",
+                    "version": "1.11",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -449,10 +519,10 @@
                     ],
                     "tailwind_dependencies_reason": "REQ-297: componentes globais montados dinamicamente na página administrativa.",
                     "checksum": {
-                        "html": "91f4792d89b4755999288d0471fe4cab",
+                        "html": "1fb2aa8e92aaf2e94d1cc9f8535a747d",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "91f4792d89b4755999288d0471fe4cab"
+                        "combined": "1fb2aa8e92aaf2e94d1cc9f8535a747d"
                     }
                 }
             ],
@@ -811,6 +881,76 @@
                 {
                     "id": "team-member-new-password",
                     "value": "New password",
+                    "type": "string"
+                },
+                {
+                    "id": "team-new-member-tip",
+                    "value": "Opens the form to invite a new team member.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-form-cancel-tip",
+                    "value": "Closes the form without creating the member.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-form-create-tip",
+                    "value": "Creates the member with the data entered.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-member-edit-tip",
+                    "value": "Changes this member name, email and profile.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-member-password-tip",
+                    "value": "Sets a new access password for this member.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-member-status-tip",
+                    "value": "Enables or suspends this member access to the system.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-member-delete-tip",
+                    "value": "Removes this member from the team; asks for confirmation first.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-new-profile-tip",
+                    "value": "Opens the form to create an access profile.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-profile-check-all-tip",
+                    "value": "Ticks every module in this group for the profile.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-profile-uncheck-all-tip",
+                    "value": "Unticks every module in this group for the profile.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-profile-cancel-tip",
+                    "value": "Closes the form without saving the profile.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-profile-save-tip",
+                    "value": "Saves the profile with the ticked modules.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-profile-edit-tip",
+                    "value": "Changes this profile name and modules.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-profile-delete-tip",
+                    "value": "Deletes this profile; asks for confirmation first.",
                     "type": "string"
                 }
             ]

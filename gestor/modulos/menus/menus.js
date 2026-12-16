@@ -397,6 +397,13 @@ $(document).ready(function () {
 
     // ===== Helpers gerais
 
+    // REQ-365: textos de dica/aria-label vêm de data-* do <template id="menu-row-template"> (variáveis do módulo).
+    function uiTexto(nome) {
+        var t = document.querySelector('#menu-row-template');
+        var chave = nome.replace(/-([a-z])/g, function (m, c) { return c.toUpperCase(); });
+        return String((t && t.dataset[chave]) || '').replace(/"/g, '&quot;');
+    }
+
     function isPtBr() {
         return (typeof gestor !== 'undefined' && gestor.language === 'pt-br');
     }
@@ -660,6 +667,7 @@ $(document).ready(function () {
         var $panel = $('<div class="menu-panel segment"></div>');
         var $actions = $('<div style="margin-bottom:12px;"></div>');
         $actions.append($('<button type="button" class="c2fc-botao c2fc-botao-primario c2fc-botao-pequeno small teal button" id="btn-add-condition"></button>')
+            .attr({ 'data-c2f-dica': uiTexto('js-cond-add-tip'), 'aria-label': uiTexto('js-cond-add-label') })
             .html('<i data-lucide="plus" class="c2fc-icone icon"></i> ' + (pt ? 'Adicionar Condição' : 'Add Condition')));
         $panel.append($actions);
 
@@ -681,9 +689,9 @@ $(document).ready(function () {
             + '</div>'
             + '<div id="condition-profile-tags" style="margin-top:8px;"></div>'
             + '</div></div>');
-        $form.append('<button type="button" class="c2fc-botao c2fc-botao-primario c2fc-botao-pequeno mini primary button" id="btn-confirm-condition">'
+        $form.append('<button type="button" class="c2fc-botao c2fc-botao-primario c2fc-botao-pequeno mini primary button" id="btn-confirm-condition" data-c2f-dica="' + uiTexto('js-cond-confirm-tip') + '" aria-label="' + uiTexto('js-cond-confirm-label') + '">'
             + (pt ? 'Adicionar' : 'Add') + '</button> '
-            + '<button type="button" class="c2fc-botao c2fc-botao-pequeno mini button" id="btn-cancel-condition">'
+            + '<button type="button" class="c2fc-botao c2fc-botao-pequeno mini button" id="btn-cancel-condition" data-c2f-dica="' + uiTexto('js-cond-cancel-tip') + '" aria-label="' + uiTexto('js-cond-cancel-label') + '">'
             + (pt ? 'Cancelar' : 'Cancel') + '</button>');
         $panel.append($form);
 
@@ -704,7 +712,7 @@ $(document).ready(function () {
                 }
                 $tab.append($('<span></span>').text(conditionTabText(cond)));
                 $tab.append(' ');
-                $tab.append($('<i data-lucide="trash-2" class="c2fc-icone icon menu-condition-delete" title="' + (pt ? 'Excluir' : 'Delete') + '"></i>'));
+                $tab.append($('<button type="button" class="c2fc-botao c2fc-botao-icone c2fc-botao-fantasma menu-condition-delete" data-c2f-dica="' + uiTexto('js-cond-delete-tip') + '" aria-label="' + uiTexto('js-cond-delete-label') + '"><i data-lucide="trash-2" class="c2fc-icone icon"></i></button>'));
                 $tabs.append($tab);
             });
             $panel.append($tabs);
@@ -1408,8 +1416,8 @@ $(document).ready(function () {
         if (it.type === 'link-action' || it.type === 'publicador') $panel.append(addField(isPtBr() ? 'Classes CSS' : 'CSS classes', 'edit-css', it.css_classes));
 
         var $btns = $('<div style="margin-top:6px;"></div>');
-        $btns.append($('<button type="button" class="c2fc-botao c2fc-botao-primario c2fc-botao-pequeno mini primary button menu-tree-save"></button>').text(isPtBr() ? 'Salvar' : 'Save'));
-        $btns.append($('<button type="button" class="c2fc-botao c2fc-botao-pequeno mini button menu-tree-cancel"></button>').text(isPtBr() ? 'Cancelar' : 'Cancel'));
+        $btns.append($('<button type="button" class="c2fc-botao c2fc-botao-primario c2fc-botao-pequeno mini primary button menu-tree-save"></button>').attr({ 'data-c2f-dica': uiTexto('js-tree-save-tip'), 'aria-label': uiTexto('js-tree-save-label') }).text(isPtBr() ? 'Salvar' : 'Save'));
+        $btns.append($('<button type="button" class="c2fc-botao c2fc-botao-pequeno mini button menu-tree-cancel"></button>').attr({ 'data-c2f-dica': uiTexto('js-tree-cancel-tip'), 'aria-label': uiTexto('js-tree-cancel-label') }).text(isPtBr() ? 'Cancelar' : 'Cancel'));
         $panel.append($btns);
 
         treeRowEl(id).after($panel);

@@ -34,7 +34,7 @@
                         <option value="#status_id#" #status_selected#>#status_name#</option>
                         <!-- status_option > -->
                     </select>
-                    <button type="button" id="btn-save-status" class="c2fc-botao c2fc-botao-primario c2fc-botao-pequeno" data-c2f-dica="@[[ui-status-save-tip]]@">
+                    <button type="button" id="btn-save-status" class="c2fc-botao c2fc-botao-primario c2fc-botao-pequeno" data-c2f-dica="@[[ui-status-save-tip]]@" aria-label="Save">
                         <i data-lucide="save" class="inline-block size-4 shrink-0 align-middle"></i> Save
                     </button>
                 </div>
@@ -101,7 +101,7 @@
             <label class="c2fc-campo-rotulo">Message</label>
             <textarea class="c2fc-campo-entrada" id="reply-message" rows="8" placeholder="Type your reply here..."></textarea>
         </div>
-        <button type="button" id="btn-send-reply" class="c2fc-botao c2fc-botao-primario" data-c2f-dica="@[[ui-reply-send-tip]]@" data-c2f-dica-pos="top left">
+        <button type="button" id="btn-send-reply" class="c2fc-botao c2fc-botao-primario" data-c2f-dica="@[[ui-reply-send-tip]]@" data-c2f-dica-pos="top left" aria-label="Send Reply">
             <i data-lucide="send" class="inline-block size-4 shrink-0 align-middle"></i> Send Reply
         </button>
     </div>
@@ -111,7 +111,7 @@
 </div><div data-c2f-painel="submission-json" hidden>
 <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
     <p class="inline-flex items-center gap-2 text-sm font-semibold text-slate-800"><i data-lucide="braces" class="size-4 shrink-0"></i>@[[ui-json-title]]@</p>
-    <button type="button" id="btn-copy-submission-json" class="c2fc-botao c2fc-botao-compacto" data-c2f-dica="@[[ui-json-copy-tip]]@" data-c2f-dica-pos="top right" data-copied="@[[ui-json-copied]]@"><i data-lucide="copy" class="size-4 shrink-0"></i>@[[ui-json-copy]]@</button>
+    <button type="button" id="btn-copy-submission-json" class="c2fc-botao c2fc-botao-compacto" data-c2f-dica="@[[ui-json-copy-tip]]@" data-c2f-dica-pos="top right" data-copied="@[[ui-json-copied]]@" aria-label="@[[ui-json-copy]]@"><i data-lucide="copy" class="size-4 shrink-0"></i>@[[ui-json-copy]]@</button>
 </div>
 <div class="forms-submissions-json overflow-hidden rounded-lg border border-slate-200 bg-slate-50"><textarea class="codemirror-json" readonly spellcheck="false" aria-label="@[[ui-json-title]]@">#fields_values#</textarea></div>
 </div>

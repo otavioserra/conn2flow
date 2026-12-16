@@ -584,6 +584,7 @@ $(document).ready(function () {
 
         var $actions = $('<div class="actions"></div>');
         $actions.append($('<button type="button" class="c2fc-botao c2fc-botao-primario primary approve button"></button>')
+            .attr({ 'data-c2f-dica': galleryUiText('settings-close-tip'), 'aria-label': galleryUiText('settings-close') })
             .text(galleryUiText('settings-close')));
         $modal.append($actions);
         $('body').append($modal);

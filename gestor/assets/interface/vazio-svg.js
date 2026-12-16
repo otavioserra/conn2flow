@@ -13,13 +13,27 @@
         'boas-vindas': ['M16 56l10-34 32 22z', 'M26 22l-4-10', 'M58 44l10 2', 'M44 18l6-8']
     };
 
+    // REQ-365 (CA-3): a lupa de "busca sem resultado" precisa de um desenho que o olho acompanhe. Traços
+    // sequenciais (círculo, cabo, as duas pernas do X) com atraso entre eles (`--i` x 90 ms no CSS) e duração
+    // própria (`--c2fc-vazio-traco-dur`, lida pelo CSS). As demais cenas mantêm o ritmo padrão (420 ms, --i 0..n).
+    var RITMO = { 'busca-vazia': { dur: '620ms', passos: [0, 4, 7, 9] } };
+
+    function reduzido() {
+        return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+
     function svg(cena) {
         var tracos = DESENHOS[cena] || DESENHOS['lista-vazia'];
+        var parado = reduzido(); // reduce: traços já desenhados, sem animação (vale mesmo sem o CSS do reduce)
+        var ritmo = !parado && RITMO[cena];
         var corpo = tracos.map(function (d, i) {
-            return '<path class="c2fc-vazio-traco" style="--i:' + i + '" pathLength="1" d="' + d + '"/>';
+            var estilo = parado ? 'animation:none;stroke-dashoffset:0' : '--i:' + (ritmo ? ritmo.passos[i] : i);
+            return '<path class="c2fc-vazio-traco" style="' + estilo + '" pathLength="1" d="' + d + '"/>';
         }).join('');
         return '<svg class="c2fc-vazio-svg" viewBox="0 0 80 80" width="96" height="96" fill="none" stroke="currentColor"'
-            + ' stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + corpo + '</svg>';
+            + ' stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"'
+            + (ritmo ? ' style="--c2fc-vazio-traco-dur:' + ritmo.dur + '"' : '')
+            + (parado ? ' data-movimento="reduzido"' : '') + '>' + corpo + '</svg>';
     }
 
     function filho(container) {

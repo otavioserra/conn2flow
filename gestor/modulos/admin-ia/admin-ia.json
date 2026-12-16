@@ -28,7 +28,7 @@
                     "type": "system",
                     "option": "listar-servidores",
                     "root": true,
-                    "version": "1.19",
+                    "version": "1.21",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -64,10 +64,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "6d7c6535fbf99d650e6ebf56d27aaeae",
+                        "html": "d0e3bf77bcc66fe60289bc09b7085b6d",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "6d7c6535fbf99d650e6ebf56d27aaeae"
+                        "combined": "d0e3bf77bcc66fe60289bc09b7085b6d"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 },
@@ -79,7 +79,7 @@
                     "type": "system",
                     "option": "adicionar-servidor",
                     "root": null,
-                    "version": "1.24",
+                    "version": "1.26",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -105,10 +105,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "09982ea18b00194670d08da61e0c9f66",
+                        "html": "1542de045c0a11ebdcf4529d62390511",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "09982ea18b00194670d08da61e0c9f66"
+                        "combined": "1542de045c0a11ebdcf4529d62390511"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 },
@@ -120,7 +120,7 @@
                     "type": "system",
                     "option": "editar-servidor",
                     "root": null,
-                    "version": "1.31",
+                    "version": "1.34",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -146,10 +146,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "28fdf07a401b02497e2435703b5c7cb0",
+                        "html": "a172b1a695ec88daeabf060909cab9eb",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "28fdf07a401b02497e2435703b5c7cb0"
+                        "combined": "a172b1a695ec88daeabf060909cab9eb"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -806,6 +806,91 @@
                     "id": "ui-catalog-other-provider",
                     "value": "O tipo do servidor mudou: esta lista pode ter modelos do provedor anterior. \"Definir como padrão\" fica bloqueado nesta tela; confira a lista e desative o que não serve.",
                     "type": "string"
+                },
+                {
+                    "id": "ia-submit-tip",
+                    "value": "Grava as alterações desta conexão de IA.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-activate-connection-tip",
+                    "value": "Ativa a conexão para que as funções de IA possam usá-la.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-catalog-fetch-tip",
+                    "value": "Consulta o provedor e carrega a lista de modelos disponíveis.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-catalog-restore-tip",
+                    "value": "Restaura os modelos padrão que estão faltando no catálogo.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-catalog-save-tip",
+                    "value": "Grava as alterações do modelo no catálogo.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-catalog-editor-cancel-tip",
+                    "value": "Fecha o editor do modelo sem salvar.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-catalog-add-tip",
+                    "value": "Inclui o modelo informado no catálogo desta conexão.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-catalog-add-selected-tip",
+                    "value": "Inclui no catálogo os modelos marcados da lista do provedor.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-item-default-tip",
+                    "value": "Define este modelo como o padrão da conexão.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-item-edit-tip",
+                    "value": "Abre o editor deste modelo do catálogo.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-item-activate-tip",
+                    "value": "Torna este modelo disponível para uso.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-item-deactivate-tip",
+                    "value": "Retira este modelo de uso sem excluí-lo.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-save-global-models-tip",
+                    "value": "Grava os modelos escolhidos como padrão global de IA.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-list-test-tip",
+                    "value": "Faz uma chamada de teste ao provedor desta conexão.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-list-delete-tip",
+                    "value": "Exclui esta conexão de IA; pede confirmação antes.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-test-connection-tip",
+                    "value": "Faz uma chamada de teste ao provedor com as credenciais salvas.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-deactivate-connection-tip",
+                    "value": "Desativa a conexão sem apagar as credenciais.",
+                    "type": "string"
                 }
             ]
         },
@@ -820,7 +905,7 @@
                     "type": "system",
                     "option": "listar-servidores",
                     "root": true,
-                    "version": "1.20",
+                    "version": "1.22",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -856,10 +941,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "6d7c6535fbf99d650e6ebf56d27aaeae",
+                        "html": "d0e3bf77bcc66fe60289bc09b7085b6d",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "6d7c6535fbf99d650e6ebf56d27aaeae"
+                        "combined": "d0e3bf77bcc66fe60289bc09b7085b6d"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 },
@@ -871,7 +956,7 @@
                     "type": "system",
                     "option": "adicionar-servidor",
                     "root": null,
-                    "version": "1.25",
+                    "version": "1.27",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -897,10 +982,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "09982ea18b00194670d08da61e0c9f66",
+                        "html": "1542de045c0a11ebdcf4529d62390511",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "09982ea18b00194670d08da61e0c9f66"
+                        "combined": "1542de045c0a11ebdcf4529d62390511"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 },
@@ -912,7 +997,7 @@
                     "type": "system",
                     "option": "editar-servidor",
                     "root": null,
-                    "version": "1.30",
+                    "version": "1.33",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -938,10 +1023,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "28fdf07a401b02497e2435703b5c7cb0",
+                        "html": "a172b1a695ec88daeabf060909cab9eb",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "28fdf07a401b02497e2435703b5c7cb0"
+                        "combined": "a172b1a695ec88daeabf060909cab9eb"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -1597,6 +1682,91 @@
                 {
                     "id": "ui-catalog-other-provider",
                     "value": "The server type changed: this list may hold models from the previous provider. \"Set as default\" is blocked on this screen; review the list and deactivate what does not apply.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-submit-tip",
+                    "value": "Saves the changes to this AI connection.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-activate-connection-tip",
+                    "value": "Enables the connection so AI features can use it.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-catalog-fetch-tip",
+                    "value": "Queries the provider and loads the list of available models.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-catalog-restore-tip",
+                    "value": "Restores the default models that are missing from the catalog.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-catalog-save-tip",
+                    "value": "Saves the model changes in the catalog.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-catalog-editor-cancel-tip",
+                    "value": "Closes the model editor without saving.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-catalog-add-tip",
+                    "value": "Adds the model entered to this connection catalog.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-catalog-add-selected-tip",
+                    "value": "Adds the models ticked from the provider list to the catalog.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-item-default-tip",
+                    "value": "Sets this model as the connection default.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-item-edit-tip",
+                    "value": "Opens the editor for this catalog model.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-item-activate-tip",
+                    "value": "Makes this model available for use.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-item-deactivate-tip",
+                    "value": "Takes this model out of use without deleting it.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-save-global-models-tip",
+                    "value": "Saves the chosen models as the global AI defaults.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-list-test-tip",
+                    "value": "Makes a test call to this connection provider.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-list-delete-tip",
+                    "value": "Deletes this AI connection; asks for confirmation first.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-test-connection-tip",
+                    "value": "Makes a test call to the provider using the saved credentials.",
+                    "type": "string"
+                },
+                {
+                    "id": "ia-deactivate-connection-tip",
+                    "value": "Disables the connection without deleting its credentials.",
                     "type": "string"
                 }
             ]

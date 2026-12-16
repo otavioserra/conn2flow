@@ -63,12 +63,12 @@
                     "type": "system",
                     "option": "oauth-authenticate-2fa",
                     "without_permission": true,
-                    "version": "1.8",
+                    "version": "1.10",
                     "checksum": {
-                        "html": "fa5767d524ce2a49f2c0106d1eeeb7f7",
+                        "html": "0b2c629abf961430a4e4255ff6c70b7f",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "fa5767d524ce2a49f2c0106d1eeeb7f7"
+                        "combined": "0b2c629abf961430a4e4255ff6c70b7f"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_sources": [
@@ -126,17 +126,17 @@
                 {
                     "name": "Verificação em Duas Etapas",
                     "id": "signin-2fa",
-                    "version": "1.8",
+                    "version": "1.10",
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "signin-2fa/",
                     "type": "system",
                     "option": "signin-2fa",
                     "without_permission": true,
                     "checksum": {
-                        "html": "f6951b38e360c6c6eab3f08773c11d83",
+                        "html": "aee63c273794ddebd07d97b272b379ab",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "f6951b38e360c6c6eab3f08773c11d83"
+                        "combined": "aee63c273794ddebd07d97b272b379ab"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_sources": [
@@ -245,12 +245,12 @@
                 {
                     "name": "Perfil Usuário",
                     "id": "perfil-usuario",
-                    "version": "1.17",
+                    "version": "1.19",
                     "checksum": {
-                        "html": "d5f370a09286210fccd1f2d2142b8e62",
+                        "html": "ab67dbe5d85480e3314916fa86ca26f2",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "d5f370a09286210fccd1f2d2142b8e62"
+                        "combined": "ab67dbe5d85480e3314916fa86ca26f2"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "perfil-usuario/",
@@ -387,12 +387,12 @@
                 {
                     "name": "Esqueceu a Senha",
                     "id": "esqueceu-a-senha",
-                    "version": "1.7",
+                    "version": "1.9",
                     "checksum": {
-                        "html": "934c9664b2191b611802068a5ef1ad1f",
+                        "html": "e751ce13f0dd04d2bb198fa705d84570",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "934c9664b2191b611802068a5ef1ad1f"
+                        "combined": "e751ce13f0dd04d2bb198fa705d84570"
                     },
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "forgot-password/",
@@ -433,12 +433,12 @@
                 {
                     "name": "Redefinir Senha",
                     "id": "redefinir-senha",
-                    "version": "1.7",
+                    "version": "1.9",
                     "checksum": {
-                        "html": "fbe4975d6a9a33f36c1d61ce34b7a829",
+                        "html": "ffe8237d9f397c25df6993604f357e21",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "fbe4975d6a9a33f36c1d61ce34b7a829"
+                        "combined": "ffe8237d9f397c25df6993604f357e21"
                     },
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "redefine-password/",
@@ -479,12 +479,12 @@
                 {
                     "name": "Cadastrar no Sistema",
                     "id": "cadastrar-no-sistema",
-                    "version": "1.8",
+                    "version": "1.10",
                     "checksum": {
-                        "html": "dc4a733fa2cec94e5d71b6354b1472bd",
+                        "html": "b3bcd3ea28227ab7267767e0cf2754d4",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "dc4a733fa2cec94e5d71b6354b1472bd"
+                        "combined": "b3bcd3ea28227ab7267767e0cf2754d4"
                     },
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "signup/",
@@ -2008,6 +2008,111 @@
                     "value": "cursor-pointer rounded-lg px-3 py-2 text-center text-sm font-medium text-slate-600 transition hover:bg-white/60 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-sky-600/40 focus-visible:outline-none [&.active]:bg-white [&.active]:font-semibold [&.active]:text-slate-900 [&.active]:shadow-xs [&.active]:ring-1 [&.active]:ring-slate-200/80",
                     "type": "string",
                     "description": "Classes utilitarias do painel (req-118/119/120). Editavel por instancia; o compilador Tailwind le este JSON via tailwind_sources."
+                },
+                {
+                    "id": "pu-token-new-tip",
+                    "value": "Abre o formulário para gerar um novo token de API.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-token-preset-mcp-tip",
+                    "value": "Preenche as permissões para uso por agentes de IA (MCP).",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-token-preset-read-tip",
+                    "value": "Preenche só a permissão de leitura.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-token-create-tip",
+                    "value": "Gera o token; o valor só aparece uma vez.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-token-cancel-tip",
+                    "value": "Fecha o formulário sem gerar o token.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-token-copy-tip",
+                    "value": "Copia o token para a área de transferência.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-token-revoke-tip",
+                    "value": "Revoga este token; quem o usa perde o acesso na hora.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-2fa-disable-tip",
+                    "value": "Desliga a verificação em duas etapas desta conta.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-2fa-email-send-tip",
+                    "value": "Envia o código de verificação para o seu e-mail.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-2fa-enable-tip",
+                    "value": "Confirma o código e liga a verificação em duas etapas.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-social-unlink-tip",
+                    "value": "Desvincula esta conta social do seu acesso.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-social-link-tip",
+                    "value": "Vincula esta conta social ao seu acesso.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-sessions-revoke-others-tip",
+                    "value": "Encerra todas as outras sessões abertas; só esta continua.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-session-revoke-tip",
+                    "value": "Encerra esta sessão e desconecta o aparelho.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-delete-cancel-tip",
+                    "value": "Fecha o aviso sem excluir a conta.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-delete-confirm-tip",
+                    "value": "Exclui sua conta de forma definitiva.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-signup-submit-tip",
+                    "value": "Cria a sua conta com os dados informados.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-forgot-submit-tip",
+                    "value": "Envia um e-mail com o link para criar uma nova senha.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-2fa-oauth-submit-tip",
+                    "value": "Confere o código de verificação e conclui a autorização.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-reset-submit-tip",
+                    "value": "Grava a nova senha e conclui a redefinição.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-2fa-signin-submit-tip",
+                    "value": "Confere o código de verificação e conclui a entrada.",
+                    "type": "string"
                 }
             ],
             "components": [
@@ -2020,12 +2125,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.6",
+                    "version": "1.8",
                     "checksum": {
-                        "html": "5b80b47d23c92cc0212c26aff0a36150",
+                        "html": "ef92a15f280802372fe7b5d1058a7010",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "5b80b47d23c92cc0212c26aff0a36150"
+                        "combined": "ef92a15f280802372fe7b5d1058a7010"
                     }
                 },
                 {
@@ -2037,12 +2142,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.5",
+                    "version": "1.7",
                     "checksum": {
-                        "html": "d1820f68f9e79c22d18a9c7967abe333",
+                        "html": "96d340e69bc66122879a469e9ce7fe36",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "d1820f68f9e79c22d18a9c7967abe333"
+                        "combined": "96d340e69bc66122879a469e9ce7fe36"
                     }
                 },
                 {
@@ -2054,12 +2159,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.8",
+                    "version": "1.10",
                     "checksum": {
-                        "html": "08d6f4139895e787c9e97254382a5980",
+                        "html": "7b3f9fecada4dfb364c72ab55e22ef39",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "08d6f4139895e787c9e97254382a5980"
+                        "combined": "7b3f9fecada4dfb364c72ab55e22ef39"
                     }
                 },
                 {
@@ -2154,12 +2259,12 @@
                     "type": "system",
                     "option": "oauth-authenticate-2fa",
                     "without_permission": true,
-                    "version": "1.8",
+                    "version": "1.10",
                     "checksum": {
-                        "html": "fa5767d524ce2a49f2c0106d1eeeb7f7",
+                        "html": "0b2c629abf961430a4e4255ff6c70b7f",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "fa5767d524ce2a49f2c0106d1eeeb7f7"
+                        "combined": "0b2c629abf961430a4e4255ff6c70b7f"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_sources": [
@@ -2217,17 +2322,17 @@
                 {
                     "name": "Two-Step Verification",
                     "id": "signin-2fa",
-                    "version": "1.8",
+                    "version": "1.10",
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "signin-2fa/",
                     "type": "system",
                     "option": "signin-2fa",
                     "without_permission": true,
                     "checksum": {
-                        "html": "f6951b38e360c6c6eab3f08773c11d83",
+                        "html": "aee63c273794ddebd07d97b272b379ab",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "f6951b38e360c6c6eab3f08773c11d83"
+                        "combined": "aee63c273794ddebd07d97b272b379ab"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_sources": [
@@ -2336,12 +2441,12 @@
                 {
                     "name": "User Profile",
                     "id": "perfil-usuario",
-                    "version": "1.17",
+                    "version": "1.19",
                     "checksum": {
-                        "html": "d5f370a09286210fccd1f2d2142b8e62",
+                        "html": "ab67dbe5d85480e3314916fa86ca26f2",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "d5f370a09286210fccd1f2d2142b8e62"
+                        "combined": "ab67dbe5d85480e3314916fa86ca26f2"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "perfil-usuario/",
@@ -2478,12 +2583,12 @@
                 {
                     "name": "Forgot Password",
                     "id": "esqueceu-a-senha",
-                    "version": "1.8",
+                    "version": "1.10",
                     "checksum": {
-                        "html": "934c9664b2191b611802068a5ef1ad1f",
+                        "html": "e751ce13f0dd04d2bb198fa705d84570",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "934c9664b2191b611802068a5ef1ad1f"
+                        "combined": "e751ce13f0dd04d2bb198fa705d84570"
                     },
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "forgot-password/",
@@ -2524,12 +2629,12 @@
                 {
                     "name": "Reset Password",
                     "id": "redefinir-senha",
-                    "version": "1.7",
+                    "version": "1.9",
                     "checksum": {
-                        "html": "fbe4975d6a9a33f36c1d61ce34b7a829",
+                        "html": "ffe8237d9f397c25df6993604f357e21",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "fbe4975d6a9a33f36c1d61ce34b7a829"
+                        "combined": "ffe8237d9f397c25df6993604f357e21"
                     },
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "redefine-password/",
@@ -2570,12 +2675,12 @@
                 {
                     "name": "Register in System",
                     "id": "cadastrar-no-sistema",
-                    "version": "1.9",
+                    "version": "1.11",
                     "checksum": {
-                        "html": "dc4a733fa2cec94e5d71b6354b1472bd",
+                        "html": "b3bcd3ea28227ab7267767e0cf2754d4",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "dc4a733fa2cec94e5d71b6354b1472bd"
+                        "combined": "b3bcd3ea28227ab7267767e0cf2754d4"
                     },
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "signup/",
@@ -2624,12 +2729,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.6",
+                    "version": "1.8",
                     "checksum": {
-                        "html": "5b80b47d23c92cc0212c26aff0a36150",
+                        "html": "ef92a15f280802372fe7b5d1058a7010",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "5b80b47d23c92cc0212c26aff0a36150"
+                        "combined": "ef92a15f280802372fe7b5d1058a7010"
                     }
                 },
                 {
@@ -2641,12 +2746,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.5",
+                    "version": "1.7",
                     "checksum": {
-                        "html": "d1820f68f9e79c22d18a9c7967abe333",
+                        "html": "96d340e69bc66122879a469e9ce7fe36",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "d1820f68f9e79c22d18a9c7967abe333"
+                        "combined": "96d340e69bc66122879a469e9ce7fe36"
                     }
                 },
                 {
@@ -2658,12 +2763,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.8",
+                    "version": "1.10",
                     "checksum": {
-                        "html": "08d6f4139895e787c9e97254382a5980",
+                        "html": "7b3f9fecada4dfb364c72ab55e22ef39",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "08d6f4139895e787c9e97254382a5980"
+                        "combined": "7b3f9fecada4dfb364c72ab55e22ef39"
                     }
                 },
                 {
@@ -4197,6 +4302,111 @@
                     "value": "cursor-pointer rounded-lg px-3 py-2 text-center text-sm font-medium text-slate-600 transition hover:bg-white/60 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-sky-600/40 focus-visible:outline-none [&.active]:bg-white [&.active]:font-semibold [&.active]:text-slate-900 [&.active]:shadow-xs [&.active]:ring-1 [&.active]:ring-slate-200/80",
                     "type": "string",
                     "description": "Classes utilitarias do painel (req-118/119/120). Editavel por instancia; o compilador Tailwind le este JSON via tailwind_sources."
+                },
+                {
+                    "id": "pu-token-new-tip",
+                    "value": "Opens the form to generate a new API token.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-token-preset-mcp-tip",
+                    "value": "Fills in the permissions for AI agent (MCP) use.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-token-preset-read-tip",
+                    "value": "Fills in the read-only permission.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-token-create-tip",
+                    "value": "Generates the token; the value is shown only once.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-token-cancel-tip",
+                    "value": "Closes the form without generating the token.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-token-copy-tip",
+                    "value": "Copies the token to the clipboard.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-token-revoke-tip",
+                    "value": "Revokes this token; anyone using it loses access immediately.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-2fa-disable-tip",
+                    "value": "Turns off two-step verification for this account.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-2fa-email-send-tip",
+                    "value": "Sends the verification code to your email.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-2fa-enable-tip",
+                    "value": "Confirms the code and turns on two-step verification.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-social-unlink-tip",
+                    "value": "Unlinks this social account from your login.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-social-link-tip",
+                    "value": "Links this social account to your login.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-sessions-revoke-others-tip",
+                    "value": "Ends every other open session; only this one stays.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-session-revoke-tip",
+                    "value": "Ends this session and signs the device out.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-delete-cancel-tip",
+                    "value": "Closes the notice without deleting the account.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-delete-confirm-tip",
+                    "value": "Permanently deletes your account.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-signup-submit-tip",
+                    "value": "Creates your account with the data entered.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-forgot-submit-tip",
+                    "value": "Sends an email with the link to set a new password.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-2fa-oauth-submit-tip",
+                    "value": "Checks the verification code and completes the authorization.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-reset-submit-tip",
+                    "value": "Saves the new password and completes the reset.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-2fa-signin-submit-tip",
+                    "value": "Checks the verification code and completes the sign-in.",
+                    "type": "string"
                 }
             ]
         }

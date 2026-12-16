@@ -488,7 +488,7 @@ $(document).ready(function () {
         keys.forEach(function (varName) {
             var fieldName = schema.variable_mapping[varName];
             var $row = $('<div class="c2fc-selo" style="margin:2px 4px;display:inline-block;"></div>')
-                .html('[[item#' + varName + ']] <span aria-hidden="true">↔</span> <span class="c2fc-selo c2fc-selo-ativo">' + fieldName + '</span> <button type="button" class="c2fc-botao c2fc-botao-icone delete icon" data-unlink="' + varName + '">×</button>');
+                .html('[[item#' + varName + ']] <span aria-hidden="true">↔</span> <span class="c2fc-selo c2fc-selo-ativo">' + fieldName + '</span> <button type="button" class="c2fc-botao c2fc-botao-icone delete icon" data-unlink="' + varName + '" data-c2f-dica="' + uiTexto('unlink-tip') + '" aria-label="' + uiTexto('unlink-label') + '">×</button>');
             $list.append($row);
         });
     }
@@ -580,6 +580,11 @@ $(document).ready(function () {
     function msg_erro_mostrar(mensagem) {
         $('#error-message-content').text(mensagem);
         msg_erro_resetar(true);
+    }
+
+    // REQ-365: textos de dica/aria-label vêm de data-* do #template-skeletons (variáveis do módulo).
+    function uiTexto(nome) {
+        return String($('#template-skeletons').attr('data-' + nome) || '').replace(/"/g, '&quot;');
     }
 
     function getMsg(cssClass, fallback) {
@@ -745,7 +750,7 @@ $(document).ready(function () {
         $label.append('<span aria-hidden="true" style="margin-right: 6px; opacity: 0.6;">⠿</span>');
         // Usar text node para o nome — evita injeção de HTML vindo do nome da publicação.
         $label.append(document.createTextNode(name || slug));
-        $label.append('<button type="button" class="c2fc-botao c2fc-botao-icone remove-tag-btn" style="margin-left: 8px;">×</button>');
+        $label.append('<button type="button" class="c2fc-botao c2fc-botao-icone remove-tag-btn" style="margin-left: 8px;" data-c2f-dica="' + uiTexto('remove-tag-tip') + '" aria-label="' + uiTexto('remove-tag-label') + '">×</button>');
         return $label;
     }
 

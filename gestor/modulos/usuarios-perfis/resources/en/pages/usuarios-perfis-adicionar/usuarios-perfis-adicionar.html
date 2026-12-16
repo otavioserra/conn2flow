@@ -19,7 +19,7 @@
         <div class="tab active c2fc-painel-aba space-y-4" data-tab="profile-modules">
             <div class="flex items-center gap-2">
                 <input type="search" class="c2fc-campo-entrada" data-perfis-modulos-filtro aria-label="@[[module-filter-label]]@" placeholder="@[[module-filter-label]]@">
-                <button type="button" class="c2fc-botao c2fc-botao-pequeno" data-perfis-modulos-limpar>
+                <button type="button" class="c2fc-botao c2fc-botao-pequeno" data-perfis-modulos-limpar data-c2f-dica="@[[profiles-modules-clear-tip]]@" aria-label="@[[module-filter-clear]]@">
                     <i data-lucide="x" class="size-4" aria-hidden="true"></i>@[[module-filter-clear]]@
                 </button>
             </div>
@@ -29,8 +29,8 @@
                 <div class="mb-3">
                     <div class="flex flex-wrap items-center gap-2">
                         <h5 class="mr-auto text-base font-semibold text-slate-900" data-perfis-grupo-nome>#module-grup-name#</h5>
-                        <button class="selectAll c2fc-botao c2fc-botao-pequeno" type="button"><i data-lucide="circle-check" class="size-4"></i>#module-select-all# </button>
-                        <button class="unselectAll c2fc-botao c2fc-botao-pequeno" type="button"><i data-lucide="circle-x" class="size-4"></i> #module-unselect-all# </button>
+                        <button class="selectAll c2fc-botao c2fc-botao-pequeno" type="button" data-c2f-dica="@[[profiles-select-all-tip]]@" aria-label="#module-select-all#"><i data-lucide="circle-check" class="size-4"></i>#module-select-all# </button>
+                        <button class="unselectAll c2fc-botao c2fc-botao-pequeno" type="button" data-c2f-dica="@[[profiles-unselect-all-tip]]@" aria-label="#module-unselect-all#"><i data-lucide="circle-x" class="size-4"></i> #module-unselect-all# </button>
                     </div>
                 </div>
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

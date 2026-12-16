@@ -22,7 +22,7 @@
         <input type="text" id="seg-2fa-codigo" maxlength="6" inputmode="numeric" class="@[[classe-campo]]@">
     </div>
 </div>
-<button type="button" class="@[[classe-botao-alerta]]@ mt-4" id="btn-2fa-desativar">
+<button type="button" class="@[[classe-botao-alerta]]@ mt-4" id="btn-2fa-desativar" data-c2f-dica="@[[pu-2fa-disable-tip]]@" aria-label="@[[security-2fa-disable]]@">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 9.9-1" /></svg> @[[security-2fa-disable]]@
 </button><!-- 2fa-ativo > -->
 <!-- 2fa-sem-metodo < -->
@@ -50,7 +50,7 @@
 </div><!-- app > -->
 <!-- email < -->
 <div id="seg-2fa-email-bloco" class="mt-4">
-    <button type="button" class="@[[classe-botao]]@" id="btn-2fa-email-enviar">
+    <button type="button" class="@[[classe-botao]]@" id="btn-2fa-email-enviar" data-c2f-dica="@[[pu-2fa-email-send-tip]]@" aria-label="@[[security-2fa-send-email]]@">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></svg> @[[security-2fa-send-email]]@
     </button>
 </div><!-- email > -->
@@ -58,7 +58,7 @@
     <label class="@[[classe-rotulo]]@" for="seg-2fa-codigo">@[[security-2fa-code-label]]@</label>
     <input type="text" id="seg-2fa-codigo" maxlength="6" inputmode="numeric" class="@[[classe-campo]]@">
 </div>
-<button type="button" class="@[[classe-botao-ok]]@ mt-4" id="btn-2fa-ativar">
+<button type="button" class="@[[classe-botao-ok]]@ mt-4" id="btn-2fa-ativar" data-c2f-dica="@[[pu-2fa-enable-tip]]@" aria-label="@[[security-2fa-activate]]@">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><path d="M21.801 10A10 10 0 1 1 17 3.335" /><path d="m9 11 3 3L22 4" /></svg> @[[security-2fa-activate]]@
 </button><!-- 2fa-configurar > -->
 <!-- 2fa-metodo-opcao < -->
@@ -79,8 +79,8 @@
     <span class="@[[classe-etiqueta]]@ bg-emerald-50 text-emerald-700">@[[security-social-linked]]@</span>
     <span class="text-xs break-all text-slate-500">#uid#</span>
     <button type="button" class="@[[classe-botao-mini]]@ btn-social-desvincular"
-        data-provider="#provedor#">@[[security-social-unlink]]@</button>
+        data-provider="#provedor#" data-c2f-dica="@[[pu-social-unlink-tip]]@" aria-label="@[[security-social-unlink]]@">@[[security-social-unlink]]@</button>
 </span><!-- social-vinculado > -->
 <!-- social-desvinculado < -->
 <button type="button" class="@[[classe-botao-mini]]@ btn-social-vincular"
-    data-provider="#provedor#">@[[security-social-link]]@ #provedor-nome#</button><!-- social-desvinculado > -->
+    data-provider="#provedor#" data-c2f-dica="@[[pu-social-link-tip]]@" aria-label="@[[security-social-link]]@ #provedor-nome#">@[[security-social-link]]@ #provedor-nome#</button><!-- social-desvinculado > -->

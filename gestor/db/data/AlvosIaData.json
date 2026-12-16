@@ -46,14 +46,14 @@
         "id": "cookie-consent",
         "language": "pt-br",
         "status": "A",
-        "versao": 16
+        "versao": 17
     },
     {
         "nome": "Cookie Consent",
         "id": "cookie-consent",
         "language": "en",
         "status": "A",
-        "versao": 16
+        "versao": 17
     },
     {
         "nome": "Lousas do Dashboard",
@@ -81,7 +81,7 @@
         "id": "dashboard-pages",
         "language": "en",
         "status": "A",
-        "versao": 5
+        "versao": 6
     },
     {
         "nome": "Formulários",
@@ -102,42 +102,42 @@
         "id": "forms-search",
         "language": "pt-br",
         "status": "A",
-        "versao": 18
+        "versao": 20
     },
     {
         "nome": "Search Form",
         "id": "forms-search",
         "language": "en",
         "status": "A",
-        "versao": 18
+        "versao": 20
     },
     {
         "nome": "Galerias",
         "id": "galleries",
         "language": "pt-br",
         "status": "A",
-        "versao": 22
+        "versao": 24
     },
     {
         "nome": "Galleries",
         "id": "galleries",
         "language": "en",
         "status": "A",
-        "versao": 22
+        "versao": 24
     },
     {
         "nome": "Menus",
         "id": "menus",
         "language": "pt-br",
         "status": "A",
-        "versao": 22
+        "versao": 24
     },
     {
         "nome": "Menus",
         "id": "menus",
         "language": "en",
         "status": "A",
-        "versao": 22
+        "versao": 24
     },
     {
         "nome": "Páginas Índice",
@@ -165,34 +165,34 @@
         "id": "publisher",
         "language": "en",
         "status": "A",
-        "versao": 16
+        "versao": 17
     },
     {
         "nome": "Publicador Destaques",
         "id": "publisher-highlights",
         "language": "pt-br",
         "status": "A",
-        "versao": 25
+        "versao": 26
     },
     {
         "nome": "Publisher Highlights",
         "id": "publisher-highlights",
         "language": "en",
         "status": "A",
-        "versao": 25
+        "versao": 26
     },
     {
         "nome": "Publicador Índice",
         "id": "publisher-index",
         "language": "pt-br",
         "status": "A",
-        "versao": 21
+        "versao": 23
     },
     {
         "nome": "Publisher Index",
         "id": "publisher-index",
         "language": "en",
         "status": "A",
-        "versao": 22
+        "versao": 24
     }
 ]

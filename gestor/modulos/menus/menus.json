@@ -189,12 +189,12 @@
                     "path": "menus/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.21",
+                    "version": "1.25",
                     "checksum": {
-                        "html": "cf18a72b520db74287b403720c07aaa4",
+                        "html": "d98febd1729f2a201c982f314c08d399",
                         "css": "5f98bd3f3284d10ffd183e124ad434fd",
                         "css_precompiled": "",
-                        "combined": "eedb34fba3e4efd63cf179c053634cad"
+                        "combined": "4a204b7d131956de9d69b48f54206e20"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -304,12 +304,12 @@
                     "path": "menus/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.21",
+                    "version": "1.25",
                     "checksum": {
-                        "html": "033c9609568c4f8ed8a6de585834d56c",
+                        "html": "baabda84515f8eb98ad6a9d23e3233c7",
                         "css": "5f98bd3f3284d10ffd183e124ad434fd",
                         "css_precompiled": "",
-                        "combined": "ab3ccfcc3203007868848dfcb7e76d8b"
+                        "combined": "238beee30633a8c762e2827296f21cf2"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -419,12 +419,12 @@
                     "path": "menus/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.21",
+                    "version": "1.25",
                     "checksum": {
-                        "html": "ec2d56e3d1c39f0fe16c9ad3081157d2",
+                        "html": "c97647cc1bedfdcf93a87c3bbebe8373",
                         "css": "5f98bd3f3284d10ffd183e124ad434fd",
                         "css_precompiled": "",
-                        "combined": "7e09871ec59853b952386b274a90621d"
+                        "combined": "e5e23064cd84810073cb7d06555605d4"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -577,6 +577,91 @@
                 {
                     "id": "js-row-publisher",
                     "value": "Publicador: {name} (limite: {count})",
+                    "type": "string"
+                },
+                {
+                    "id": "menu-row-drag-tip",
+                    "value": "Arraste para mudar a posição deste item no menu.",
+                    "type": "string"
+                },
+                {
+                    "id": "menu-row-edit-tip",
+                    "value": "Abre a edição deste item do menu.",
+                    "type": "string"
+                },
+                {
+                    "id": "menu-row-delete-tip",
+                    "value": "Remove este item do menu.",
+                    "type": "string"
+                },
+                {
+                    "id": "menu-add-item-tip",
+                    "value": "Acrescenta um novo item ao menu.",
+                    "type": "string"
+                },
+                {
+                    "id": "copy-widget-code-tip",
+                    "value": "Copia o código do widget para colar numa página.",
+                    "type": "string"
+                },
+                {
+                    "id": "js-cond-add-label",
+                    "value": "Adicionar Condição",
+                    "type": "string"
+                },
+                {
+                    "id": "js-cond-add-tip",
+                    "value": "Abre o formulário para definir quando este item aparece no menu.",
+                    "type": "string"
+                },
+                {
+                    "id": "js-cond-confirm-label",
+                    "value": "Adicionar",
+                    "type": "string"
+                },
+                {
+                    "id": "js-cond-confirm-tip",
+                    "value": "Confirma e inclui esta condição de exibição.",
+                    "type": "string"
+                },
+                {
+                    "id": "js-cond-cancel-label",
+                    "value": "Cancelar",
+                    "type": "string"
+                },
+                {
+                    "id": "js-cond-cancel-tip",
+                    "value": "Fecha o formulário sem incluir a condição.",
+                    "type": "string"
+                },
+                {
+                    "id": "js-tree-save-label",
+                    "value": "Salvar",
+                    "type": "string"
+                },
+                {
+                    "id": "js-tree-save-tip",
+                    "value": "Aplica as alterações feitas neste item do menu.",
+                    "type": "string"
+                },
+                {
+                    "id": "js-tree-cancel-label",
+                    "value": "Cancelar",
+                    "type": "string"
+                },
+                {
+                    "id": "js-tree-cancel-tip",
+                    "value": "Descarta as alterações e fecha a edição do item.",
+                    "type": "string"
+                },
+                {
+                    "id": "js-cond-delete-label",
+                    "value": "Excluir",
+                    "type": "string"
+                },
+                {
+                    "id": "js-cond-delete-tip",
+                    "value": "Remove esta condição de exibição.",
                     "type": "string"
                 }
             ]
@@ -753,12 +838,12 @@
                     "path": "menus/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.21",
+                    "version": "1.25",
                     "checksum": {
-                        "html": "4b587c11c7bd1b7a2fd8b475e080b589",
+                        "html": "548766383df54c6278f05d96a0e52713",
                         "css": "5f98bd3f3284d10ffd183e124ad434fd",
                         "css_precompiled": "",
-                        "combined": "955821b2fef44e2157a2e556789beafd"
+                        "combined": "01f66776314d9237a21f89d5bae36b68"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -868,12 +953,12 @@
                     "path": "menus/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.21",
+                    "version": "1.25",
                     "checksum": {
-                        "html": "7bc4025772a184fd613ad30a86664713",
+                        "html": "e36e61d81e5508716b29099f12999942",
                         "css": "5f98bd3f3284d10ffd183e124ad434fd",
                         "css_precompiled": "",
-                        "combined": "3130791b65e8e2f11267adb28b45c9c0"
+                        "combined": "a8f4fce1e452ede6fe0a4012773bf802"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -983,12 +1068,12 @@
                     "path": "menus/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.21",
+                    "version": "1.25",
                     "checksum": {
-                        "html": "a14b0ebb5c6d02ea417c480f0b780c75",
+                        "html": "3e4ddf97bd6d318bab3b611222d3a24e",
                         "css": "5f98bd3f3284d10ffd183e124ad434fd",
                         "css_precompiled": "",
-                        "combined": "e1aa177d5c285be571510f7286428a2b"
+                        "combined": "6f4847ae6d98ad54da09309f10bd4195"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1142,9 +1227,94 @@
                     "id": "js-row-publisher",
                     "value": "Publisher: {name} (limit: {count})",
                     "type": "string"
+                },
+                {
+                    "id": "menu-row-drag-tip",
+                    "value": "Drag to change this item position in the menu.",
+                    "type": "string"
+                },
+                {
+                    "id": "menu-row-edit-tip",
+                    "value": "Opens the editor for this menu item.",
+                    "type": "string"
+                },
+                {
+                    "id": "menu-row-delete-tip",
+                    "value": "Removes this item from the menu.",
+                    "type": "string"
+                },
+                {
+                    "id": "menu-add-item-tip",
+                    "value": "Adds a new item to the menu.",
+                    "type": "string"
+                },
+                {
+                    "id": "copy-widget-code-tip",
+                    "value": "Copies the widget code to paste into a page.",
+                    "type": "string"
+                },
+                {
+                    "id": "js-cond-add-label",
+                    "value": "Add Condition",
+                    "type": "string"
+                },
+                {
+                    "id": "js-cond-add-tip",
+                    "value": "Opens the form that sets when this item appears in the menu.",
+                    "type": "string"
+                },
+                {
+                    "id": "js-cond-confirm-label",
+                    "value": "Add",
+                    "type": "string"
+                },
+                {
+                    "id": "js-cond-confirm-tip",
+                    "value": "Confirms and adds this display condition.",
+                    "type": "string"
+                },
+                {
+                    "id": "js-cond-cancel-label",
+                    "value": "Cancel",
+                    "type": "string"
+                },
+                {
+                    "id": "js-cond-cancel-tip",
+                    "value": "Closes the form without adding the condition.",
+                    "type": "string"
+                },
+                {
+                    "id": "js-tree-save-label",
+                    "value": "Save",
+                    "type": "string"
+                },
+                {
+                    "id": "js-tree-save-tip",
+                    "value": "Applies the changes made to this menu item.",
+                    "type": "string"
+                },
+                {
+                    "id": "js-tree-cancel-label",
+                    "value": "Cancel",
+                    "type": "string"
+                },
+                {
+                    "id": "js-tree-cancel-tip",
+                    "value": "Discards the changes and closes the item editor.",
+                    "type": "string"
+                },
+                {
+                    "id": "js-cond-delete-label",
+                    "value": "Delete",
+                    "type": "string"
+                },
+                {
+                    "id": "js-cond-delete-tip",
+                    "value": "Removes this display condition.",
+                    "type": "string"
                 }
             ]
         }
     },
-    "asset_version": "e18f58c4878a2098"
+    "asset_version": "f526d994abdad9a3"
 }

@@ -33,12 +33,12 @@
         </div>
         <div class="flex flex-wrap gap-2">
             <button type="button" id="cron-btn-sync"
-                class="c2fc-botao" data-c2f-dica="@[[button-sync-modules-tooltip]]@" data-c2f-dica-pos="bottom right">
+                class="c2fc-botao" data-c2f-dica="@[[button-sync-modules-tooltip]]@" data-c2f-dica-pos="bottom right" aria-label="@[[button-sync-modules]]@">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9 9 0 0 1 6.7 3L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9 9 0 0 1-6.7-3L3 16" /><path d="M3 21v-5h5" /></svg>
                 @[[button-sync-modules]]@
             </button>
             <button type="button" id="cron-btn-new"
-                class="c2fc-botao c2fc-botao-primario" data-c2f-dica="@[[button-new-task-tooltip]]@" data-c2f-dica-pos="bottom right">
+                class="c2fc-botao c2fc-botao-primario" data-c2f-dica="@[[button-new-task-tooltip]]@" data-c2f-dica-pos="bottom right" aria-label="@[[button-new-task]]@">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
                 @[[button-new-task]]@
             </button>
@@ -190,9 +190,9 @@
 
                 <div class="flex justify-end gap-2 border-t border-slate-200 pt-4">
                     <button type="button" id="cron-form-cancelar"
-                        class="c2fc-botao">@[[button-cancel]]@</button>
+                        class="c2fc-botao" data-c2f-dica="@[[cron-form-cancel-tip]]@" data-c2f-dica-pos="top left" aria-label="@[[button-cancel]]@">@[[button-cancel]]@</button>
                     <button type="submit" id="cron-form-salvar"
-                        class="c2fc-botao c2fc-botao-primario">@[[button-save]]@</button>
+                        class="c2fc-botao c2fc-botao-primario" data-c2f-dica="@[[cron-form-save-tip]]@" data-c2f-dica-pos="top left" aria-label="@[[button-save]]@">@[[button-save]]@</button>
                 </div>
             </form>
         </div>

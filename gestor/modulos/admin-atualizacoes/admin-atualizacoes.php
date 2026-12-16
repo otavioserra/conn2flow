@@ -236,8 +236,8 @@ function admin_atualizacoes_choques_lote_html(): string {
         // REQ-352: select da UI 3.0 (o JS lê o valor do nativo por `.val()`, que o controle mantém). Rótulo irmão
         // com `for`: select aninhado no rótulo recebia o clique repassado e abria o menu nativo ("select duplo").
         .'<select id="choques-lote-entrega" class="c2fc-campo-selecao" data-c2f-select="1" data-choques-lote-entrega>'.$opcoes.'</select></div>'
-        .'<button type="button" class="rounded border border-slate-300 bg-white px-3 py-1 font-medium text-slate-700 hover:bg-slate-100" data-choques-lote-acao="manter">'.$v('updates-clash-bulk-keep').'</button>'
-        .'<button type="button" class="rounded border border-rose-300 bg-white px-3 py-1 font-medium text-rose-700 hover:bg-rose-50" data-choques-lote-acao="sobrescrever">'.$v('updates-clash-bulk-overwrite').'</button>'
+        .'<button type="button" class="rounded border border-slate-300 bg-white px-3 py-1 font-medium text-slate-700 hover:bg-slate-100" data-choques-lote-acao="manter" data-c2f-dica="'.$v('updates-clash-bulk-keep-tip').'" aria-label="'.$v('updates-clash-bulk-keep').'">'.$v('updates-clash-bulk-keep').'</button>'
+        .'<button type="button" class="rounded border border-rose-300 bg-white px-3 py-1 font-medium text-rose-700 hover:bg-rose-50" data-choques-lote-acao="sobrescrever" data-c2f-dica="'.$v('updates-clash-bulk-overwrite-tip').'" aria-label="'.$v('updates-clash-bulk-overwrite').'">'.$v('updates-clash-bulk-overwrite').'</button>'
         .'<p class="w-full text-xs text-slate-500">'.$v('updates-clash-bulk-help').'</p>'
         .'<div class="hidden w-full rounded border p-2" data-choques-lote-msg role="status"></div>'
         .'</div>';
@@ -315,7 +315,7 @@ function admin_atualizacoes_choque_decisao_html(array $r): string {
     $versoes = instalacao_choque_versoes($_GESTOR['ROOT_PATH'], $r);
     $botoes = '';
     foreach($acoes as $a){
-        $botoes .= '<button type="button" class="rounded border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" data-choque-acao="'.$e($a).'">'.$v('updates-clash-act-'.$a).'</button>';
+        $botoes .= '<button type="button" class="rounded border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" data-choque-acao="'.$e($a).'" data-c2f-dica="'.$v('updates-clash-act-'.$a.'-tip').'" aria-label="'.$v('updates-clash-act-'.$a).'">'.$v('updates-clash-act-'.$a).'</button>';
     }
     $mescla = '';
     if(in_array('mesclar', $acoes, true) && !$versoes['binario']){
@@ -325,7 +325,7 @@ function admin_atualizacoes_choque_decisao_html(array $r): string {
             .'<label class="block space-y-1 text-sm"><span>'.$v('updates-clash-merge-result').'</span><textarea rows="22" data-choque-conteudo class="w-full rounded border border-slate-300 p-2 font-mono">'.$e($versoes['no_ar'] ?? '').'</textarea></label>'
             .'<label class="block space-y-1 text-sm"><span>'.$v('updates-clash-merge-new').'</span><textarea rows="22" readonly class="w-full rounded border border-slate-300 p-2 font-mono">'.$e($versoes['nova'] ?? '').'</textarea></label>'
             .'</div>'
-            .'<button type="button" class="rounded bg-sky-700 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-800" data-choque-mesclar-salvar>'.$v('updates-clash-merge-save').'</button>'
+            .'<button type="button" class="rounded bg-sky-700 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-800" data-choque-mesclar-salvar data-c2f-dica="'.$v('updates-clash-merge-save-tip').'" aria-label="'.$v('updates-clash-merge-save').'">'.$v('updates-clash-merge-save').'</button>'
             .'</div>';
     }
     return '<section class="space-y-3 border-t border-slate-200 pt-4" data-choque-decisao data-choque-id="'.(int)$r['id_atualizacoes_choques'].'"'
@@ -554,7 +554,7 @@ function admin_atualizacoes_auto_estado_html(array $config): string {
         $recusadas .= '<li class="flex flex-wrap items-center justify-between gap-2 py-2">'
             . '<span class="min-w-0 text-sm font-medium break-words text-slate-900">' . $tagHtml . ' · ' . admin_atualizacoes_auto_data((int)$info['quando'])
             . ' <span class="c2fc-rotulo c2fc-cor-' . $cor . '">' . $t($rotulo) . '</span></span>'
-            . '<button type="button" class="c2fc-botao c2fc-botao-pequeno" data-auto-liberar="' . $tagHtml . '" data-c2f-dica="' . $t('auto-retry-tip') . '" data-c2f-dica-pos="top right">'
+            . '<button type="button" class="c2fc-botao c2fc-botao-pequeno" data-auto-liberar="' . $tagHtml . '" data-c2f-dica="' . $t('auto-retry-tip') . '" data-c2f-dica-pos="top right" aria-label="' . $t('auto-retry') . '">'
             . '<i data-lucide="rotate-ccw" class="size-4"></i>' . $t('auto-retry') . '</button></li>';
     }
     $recusadas = $recusadas !== ''
