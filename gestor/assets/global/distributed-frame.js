@@ -297,17 +297,25 @@
         // form that leaves this document (classic submit) are mirrored by the parent over the whole screen.
         // A submit covers the iframe too for 1.5 s; if the document is still here (slow answer or a
         // download), the cover leaves the iframe free (hole) and ends after 6 s in all.
+        // REQ-358: exactly one spinner on screen. While the parent covers the iframe (`full`) this
+        // document hides its own page loading; otherwise the parent leaves the hole without a spinner
+        // when this document shows its own (`own`).
         var loading = false;
         var loadingFull = false;
+        var loadingOwn = false;
         var leaving = false;
         var leavingFull = false;
         function syncLoading() {
-            var now = leaving || !!doc.querySelector('.c2fc-carregando.c2fc-pagina');
+            var own = doc.querySelectorAll('.c2fc-carregando.c2fc-pagina');
+            var now = leaving || own.length > 0;
             var full = now && leaving && leavingFull;
-            if (now === loading && full === loadingFull) return;
+            for (var i = 0; i < own.length; i++) own[i].style.visibility = full ? 'hidden' : '';
+            var hasOwn = own.length > 0;
+            if (now === loading && full === loadingFull && hasOwn === loadingOwn) return;
             loading = now;
             loadingFull = full;
-            window.parent.postMessage({ type: loadingType, active: loading, full: full }, parentUrl.origin);
+            loadingOwn = hasOwn;
+            window.parent.postMessage({ type: loadingType, active: loading, full: full, own: hasOwn }, parentUrl.origin);
         }
         window.addEventListener('submit', function (ev) {
             var form = ev.target;
@@ -363,7 +371,7 @@
             // A document leaving by a form keeps the parent's cover until the next one loads.
             if (loading && !leaving) {
                 loading = false;
-                window.parent.postMessage({ type: loadingType, active: false, full: false }, parentUrl.origin);
+                window.parent.postMessage({ type: loadingType, active: false, full: false, own: false }, parentUrl.origin);
             }
             if (!shaded) return;
             shaded = false;
@@ -441,13 +449,16 @@
     }
     // REQ-354 (BL-058): page loading inside the iframe. Over the iframe's own overlay the cover leaves a
     // hole (no double shade); for a form leaving the document (`full`) it covers the iframe as well.
+    // REQ-358: one spinner only. The parent draws it when it covers the iframe or when the iframe has
+    // no overlay of its own; over the hole of an iframe that shows its own, it draws none.
     var loader = null;
+    var loaderSpinner = null;
     var loaderTimer = null;
     var loaderFull = false;
     function placeLoader() {
         if (loader) loader.style.clipPath = loaderFull ? '' : aroundPanel();
     }
-    function syncLoader(on, full) {
+    function syncLoader(on, full, own) {
         if (loaderTimer) {
             window.clearTimeout(loaderTimer);
             loaderTimer = null;
@@ -456,6 +467,7 @@
             if (!loader) return;
             loader.remove();
             loader = null;
+            loaderSpinner = null;
             window.removeEventListener('resize', placeLoader);
             window.removeEventListener('scroll', placeLoader, true);
             return;
@@ -467,15 +479,16 @@
             loader.setAttribute('role', 'status');
             if (controls && typeof controls.texto === 'function') loader.setAttribute('aria-label', controls.texto('carregando'));
             loader.style.cssText = 'position:fixed;inset:0;z-index:2147483000;';
-            var spinner = document.createElement('div');
-            spinner.className = 'c2fc-giro';
-            loader.appendChild(spinner);
+            loaderSpinner = document.createElement('div');
+            loaderSpinner.className = 'c2fc-giro';
+            loader.appendChild(loaderSpinner);
             loader.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); });
             document.body.appendChild(loader);
             window.addEventListener('resize', placeLoader);
             window.addEventListener('scroll', placeLoader, true);
         }
         loaderFull = !!full;
+        loaderSpinner.style.display = (!loaderFull && own === true) ? 'none' : '';
         placeLoader();
         // Never stuck: a submit that answers with a download keeps the document and sends no `load`.
         loaderTimer = window.setTimeout(function () { syncLoader(false); }, 8000);
@@ -633,7 +646,7 @@
                 syncShade();
             }
             else if (message.type === navigateType && (message.mode === 'push' || message.mode === 'replace')) navigated(message);
-            else if (message.type === loadingType && typeof message.active === 'boolean') syncLoader(message.active, message.full === true);
+            else if (message.type === loadingType && typeof message.active === 'boolean') syncLoader(message.active, message.full === true, message.own === true);
             else if (message.type === reentryType && message.slug === slug && Number.isSafeInteger(message.id)) {
                 var route = cleanRoute(slug, message.path, message.query);
                 var ok = !!(route && frameAddress(route) && reentryAllowed());

@@ -366,13 +366,13 @@ describe('REQ-354 (BL-058) — carregamento coordenado com a janela pai', () => 
     camada.remove();
     await tick();
     expect(sent('c2f:distributed:loading')).toEqual([
-      { type: 'c2f:distributed:loading', active: true, full: false },
-      { type: 'c2f:distributed:loading', active: false, full: false }
+      { type: 'c2f:distributed:loading', active: true, full: false, own: true },
+      { type: 'c2f:distributed:loading', active: false, full: false, own: false }
     ]);
     doc.getElementById('ajax').addEventListener('submit', (ev) => ev.preventDefault());
     for (const id of ['ajax', 'nova', 'classico']) doc.getElementById(id).dispatchEvent(new win.Event('submit', { bubbles: true, cancelable: true }));
     await tick();
-    expect(sent('c2f:distributed:loading').slice(2)).toEqual([{ type: 'c2f:distributed:loading', active: true, full: true }]);
+    expect(sent('c2f:distributed:loading').slice(2)).toEqual([{ type: 'c2f:distributed:loading', active: true, full: true, own: false }]);
     win.dispatchEvent(new win.Event('pagehide'));
     expect(sent('c2f:distributed:loading')).toHaveLength(3);
   });

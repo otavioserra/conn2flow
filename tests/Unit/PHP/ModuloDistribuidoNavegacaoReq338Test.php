@@ -72,15 +72,22 @@ final class ModuloDistribuidoNavegacaoReq338Test extends TestCase
         self::assertSame('/en/_distributed/frame/coupons/editar/?id=3&_gestor_md=1', $this->moldura('distribuido/coupons/editar', ['id' => '3']));
         self::assertNull($this->moldura('coupons/editar'), 'o módulo local com o mesmo nome mantém o próprio endereço');
         self::assertNull($this->moldura('distribuido/desconhecido/editar'));
+        // REQ-358: o endereço antigo `distribuido/<slug>/` segue como alias do endereço limpo.
+        self::assertSame($this->moldura('subscriptions-plans/editar', ['id' => '9']),
+            $this->moldura('distribuido/subscriptions-plans/editar', ['id' => '9']));
     }
 
     public function testFrameScriptAnnouncesTheShellBaseInTheCurrentLanguage(): void
     {
         global $_GESTOR;
-        self::assertSame('defer data-distributed-picker="/en/admin-arquivos/" data-distributed-shell="/en/distribuido/"'
+        // REQ-358: sem módulo local de mesmo nome, o endereço do pai é o limpo `[lang/]<slug>/`.
+        self::assertSame('defer data-distributed-picker="/en/admin-arquivos/" data-distributed-shell="/en/"'
             . ' data-distributed-slug="subscriptions-plans"', modulo_distribuido_moldura_atributos('subscriptions-plans'));
+        // Colisão (módulo local `coupons`): mantém `[lang/]distribuido/<slug>/`.
+        self::assertSame('defer data-distributed-picker="/en/admin-arquivos/" data-distributed-shell="/en/distribuido/"'
+            . ' data-distributed-slug="coupons"', modulo_distribuido_moldura_atributos('coupons'));
         $_GESTOR['url-raiz'] = '/';
-        self::assertSame('defer data-distributed-picker="/admin-arquivos/" data-distributed-shell="/distribuido/" data-distributed-slug="a&quot;b"',
+        self::assertSame('defer data-distributed-picker="/admin-arquivos/" data-distributed-shell="/" data-distributed-slug="a&quot;b"',
             modulo_distribuido_moldura_atributos('a"b'));
     }
 

@@ -938,8 +938,10 @@ function modulo_distribuido_pagina_moldura() {
 
 /**
  * REQ-338: attributes of the frame's script at this site. `distributed-shell` is the address, in the
- * current language, under which every distributed panel answers (`[lang/]distribuido/<slug>/<route>`):
- * the iframe shows its links there, so a new tab opens the same screen inside this site's layout.
+ * current language, under which the distributed panel answers: the iframe shows its links there, so a
+ * new tab opens the same screen inside this site's layout. REQ-358: the clean `[lang/]<slug>/<route>`
+ * when no local module has the slug; `[lang/]distribuido/<slug>/<route>` only on a collision (the old
+ * `distribuido/` address keeps resolving as an alias either way).
  */
 function modulo_distribuido_moldura_atributos($slug) {
     global $_GESTOR;
@@ -947,7 +949,7 @@ function modulo_distribuido_moldura_atributos($slug) {
     // Resolve the picker against the actual origin of the enclosing page, including domain aliases.
     $raiz = $_GESTOR['url-raiz'] ?? '/';
     return 'defer data-distributed-picker="' . $h($raiz . 'admin-arquivos/') . '"'
-        . ' data-distributed-shell="' . $h($raiz . 'distribuido/') . '"'
+        . ' data-distributed-shell="' . $h($raiz . (modulo_distribuido_colide($slug) ? 'distribuido/' : '')) . '"'
         . ' data-distributed-slug="' . $h($slug) . '"';
 }
 

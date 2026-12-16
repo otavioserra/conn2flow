@@ -1099,6 +1099,57 @@
         }
     });
 
+    /**
+     * REQ-255 (item 1.4) — campo inválido em aba fechada. `invalid` não borbulha, então o ouvinte fica no
+     * `document` em CAPTURA. Ao primeiro campo inválido de um envio, abre as abas que o escondem (da mais
+     * externa para a interna, pelo mesmo `definir` do clique) e foca o campo. Como o `invalid` é disparado
+     * ANTES de o navegador relatar o erro (submit, requestSubmit, reportValidity), o painel já está visível
+     * quando ele procura o campo para mostrar a bolha; por isso não chamamos `reportValidity()` (o que
+     * dispararia outro `invalid`). Os demais `invalid` do mesmo envio são ignorados até a próxima tarefa
+     * (setTimeout: no envio nativo há checkpoint de microtarefa entre um `invalid` e outro).
+     */
+    function abasDonasDoPainel(painel) {
+        if (painel.hasAttribute('data-c2f-painel')) {
+            for (var pai = painel.parentElement; pai; pai = pai.parentElement) {
+                if (!pai.hasAttribute('data-c2f-abas')) continue;
+                var inst = de(pai);
+                if (inst && !inst.modoTab && inst.paineis && inst.paineis.indexOf(painel) >= 0) return { abas: inst, nome: painel.getAttribute('data-c2f-painel') };
+            }
+            return null;
+        }
+        // Modo ponte (REQ-352): painel `.tab[data-tab]` irmão da barra; dono é o grupo mais próximo com a aba.
+        var nome = painel.getAttribute('data-tab');
+        for (var anc = painel.parentElement; anc; anc = anc.parentElement) {
+            var grupos = anc.querySelectorAll('[data-c2f-abas]');
+            for (var i = 0; i < grupos.length; i++) {
+                var g = de(grupos[i]);
+                if (g && g.modoTab && g.encontrar(nome)) return { abas: g, nome: nome };
+            }
+        }
+        return null;
+    }
+    var invalidoTratado = false;
+    document.addEventListener('invalid', function (ev) {
+        var campo = ev.target;
+        if (invalidoTratado || !campo || campo.nodeType !== 1) return;
+        invalidoTratado = true;
+        global.setTimeout(function () { invalidoTratado = false; }, 0);
+        var cadeia = [];
+        for (var no = campo.parentElement; no; no = no.parentElement) {
+            if (no.hasAttribute('data-c2f-painel') || (no.hasAttribute('data-tab') && no.classList.contains('tab'))) cadeia.unshift(no);
+        }
+        var trocou = false;
+        cadeia.forEach(function (painel) {
+            var dono = abasDonasDoPainel(painel);
+            if (!dono || dono.abas.valor() === dono.nome) return;
+            dono.abas.definir(dono.nome);
+            trocou = true;
+        });
+        if (trocou && typeof campo.focus === 'function') {
+            try { campo.focus({ preventScroll: false }); } catch (e) { campo.focus(); }
+        }
+    }, true);
+
     function abaRotulo(b) {
         return (b.getAttribute('data-c2f-aba-rotulo') || b.textContent || '').replace(/\s+/g, ' ').trim();
     }

@@ -119,8 +119,14 @@ function banco_conectar(){
 		// Estabelece a conexão com o banco
  		$_BANCO['conexao'] = mysqli_connect($_BANCO['host'],$_BANCO['usuario'],$_BANCO['senha'],$_BANCO['nome']) or die("<p><b>ERRO BANCO:</b> Conexão com o banco de dados não realizada!</p><p><b>Erro MySQL:</b> ".mysqli_error($_BANCO['conexao']).'</p>'.banco_erro_debug());
 		
-		// Define charset UTF-8 para a conexão
-		mysqli_set_charset($_BANCO['conexao'], "utf8");
+		// REQ-358: UTF-8 de 4 bytes na conexão. Com "utf8" (3 bytes) o servidor recusa emoji mesmo em coluna
+		// utf8mb4 ("Incorrect string value: '\xF0\x9F…'"), como no diff de atualizacoes_choques. Servidor
+		// antigo sem utf8mb4 cai no "utf8" de antes.
+		try {
+			if (!mysqli_set_charset($_BANCO['conexao'], "utf8mb4")) mysqli_set_charset($_BANCO['conexao'], "utf8");
+		} catch (\mysqli_sql_exception $e) {
+			mysqli_set_charset($_BANCO['conexao'], "utf8");
+		}
 	}
 }
 

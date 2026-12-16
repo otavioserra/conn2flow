@@ -4201,7 +4201,7 @@
             ]
         }
     },
-    "asset_version": "89db054b2dffa6b4",
+    "asset_version": "5ad791651768645a",
     "hooks": {
         "controllers": {
             "perfil-usuario": "perfil-usuario.hooks.php"
