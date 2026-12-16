@@ -102,6 +102,29 @@ describe('Lousa transformer — seleção e alças (req-361)',()=>{
   edit();expect(card('a').hasAttribute('tabindex')).toBe(false);
  });
 
+ it('Esc ignora modais fantasmas fechados e respeita só diálogo renderizado (validação Chromium)',async()=>{
+  boot([w('a',{x:0,y:0})]);await settle();edit();
+  const esc=()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
+  const selectA=()=>{pointer(card('a'),'pointerdown',10,10);expect(card('a').classList.contains('is-selected')).toBe(true);};
+  // Fantasmas do painel real: alertdialog dentro de overlay `.hidden` e redator com display:none.
+  const overlay=document.createElement('div');overlay.className='hidden';overlay.innerHTML='<div role="alertdialog" aria-modal="true"></div>';document.body.appendChild(overlay);
+  const redator=document.createElement('div');redator.id='ai-fields-redator';redator.setAttribute('aria-modal','true');redator.style.display='none';document.body.appendChild(redator);
+  selectA();esc();
+  expect(card('a').classList.contains('is-selected')).toBe(false);
+  // Paleta Ctrl+K aberta e visível: o Esc é dela.
+  const paleta=document.createElement('dialog');paleta.className='c2fc-paleta';paleta.setAttribute('open','');document.body.appendChild(paleta);
+  selectA();esc();
+  expect(card('a').classList.contains('is-selected')).toBe(true);
+  paleta.remove();
+  // Modal com aria-modal visível também bloqueia.
+  const modalVivo=document.createElement('div');modalVivo.setAttribute('role','dialog');modalVivo.setAttribute('aria-modal','true');document.body.appendChild(modalVivo);
+  esc();
+  expect(card('a').classList.contains('is-selected')).toBe(true);
+  modalVivo.remove();esc();
+  expect(card('a').classList.contains('is-selected')).toBe(false);
+  overlay.remove();redator.remove();
+ });
+
  it('tem 8 alças por card (4 cantos + 4 arestas) e a de rotação só no objeto livre',async()=>{
   boot([w('a',{x:0,y:0}),obj('o',{x:6,y:0})]);await settle();
   const corners=c=>[...c.querySelectorAll('.dashboard-widget-resize-handle, .dashboard-widget-edge-handle')].map(h=>h.dataset.corner).sort();

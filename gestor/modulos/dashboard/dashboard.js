@@ -1076,6 +1076,20 @@ $(document).ready(function () {
 				} else ['tabindex', 'role', 'aria-label', 'aria-keyshortcuts', 'aria-description'].forEach(function (name) { card.removeAttribute(name); });
 			});
 		}
+		// Revisão M6 (validação no Chromium): diálogo de verdade aberto, não modal fantasma fechado. O painel tem
+		// `[aria-modal]` que ficam no DOM escondidos pelo ancestral (`.hidden`) ou por `display: none`; só conta o
+		// que está renderizado: sem `hidden`/`.hidden`/`display: none`/`visibility: hidden` em si nem nos ancestrais e,
+		// onde o navegador oferece, `checkVisibility()` verdadeiro.
+		function shown(el) {
+			for (var node = el; node && node.nodeType === 1; node = node.parentElement) {
+				if (node.hidden || (node.classList && node.classList.contains('hidden'))) return false;
+				var style = typeof getComputedStyle === 'function' ? getComputedStyle(node) : null;
+				if (style && (style.display === 'none' || (node === el && style.visibility === 'hidden'))) return false;
+			}
+			if (typeof el.checkVisibility === 'function') { try { return el.checkVisibility({visibilityProperty: true}); } catch (_) {} }
+			return true;
+		}
+		function modalOpen() { return Array.prototype.some.call(document.querySelectorAll('dialog[open], [aria-modal="true"]'), shown); }
 		function selectObject(id) { if ((id || null) !== selected) flushSave(); selected = id || null; syncSelection(); }
 		// Retângulos dos outros cards visíveis, relativos à lousa, lidos uma vez no início do gesto.
 		function neighbors(card, box) {
@@ -1381,7 +1395,7 @@ $(document).ready(function () {
 			if(e.key==='Escape'){var picking=pickerModal && !pickerModal.classList.contains('hidden');if(picking){closePicker();return;}var popup=[modal,configModal,layoutsModal].some(function(m){return m && !m.classList.contains('hidden');});
 				// REQ-361: sem pop-up aberto, Esc primeiro desmarca o objeto selecionado na lousa.
 				// Revisão M6: com outro diálogo aberto (paleta Ctrl+K, <dialog open>, [aria-modal]) o Esc é dele.
-				var dialogOpen=!!document.querySelector('dialog[open], [aria-modal="true"]:not([hidden]):not(.hidden)');
+				var dialogOpen=modalOpen();
 				if(!popup && !dialogOpen && selected){selectObject(null);return;}
 				close();closeConfig();closeLayouts();if(!popup && !dialogOpen && inWindow())setWindow(false);}
 			if(e.key==='Tab' && modal && !modal.classList.contains('hidden')){
