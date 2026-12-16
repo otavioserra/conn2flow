@@ -25310,6 +25310,24 @@
     {
         "language": "pt-br",
         "modulo": "admin-templates",
+        "id": "publisher-create-label",
+        "valor": "Criar Novo Publicador",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-templates",
+        "id": "publisher-create-tip",
+        "valor": "Abrir a criação de um novo publicador",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-templates",
         "id": "form-name-label",
         "valor": "Nome do Modelo",
         "tipo": "string",
@@ -25366,6 +25384,24 @@
         "modulo": "admin-templates",
         "id": "form-template-content-label",
         "valor": "Conteúdo do Modelo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-templates",
+        "id": "publisher-create-label",
+        "valor": "Create New Publisher",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-templates",
+        "id": "publisher-create-tip",
+        "valor": "Open the creation of a new publisher",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -37011,7 +37047,7 @@
         "language": "pt-br",
         "modulo": "pages-index",
         "id": "pi-switch-loadmore-tip",
-        "valor": "Ativar ou desativar o botão \"Carregar mais\" no site publicado",
+        "valor": "Ativar ou desativar o botão “Carregar mais” no site publicado",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -37200,7 +37236,7 @@
         "language": "en",
         "modulo": "pages-index",
         "id": "pi-switch-loadmore-tip",
-        "valor": "Enable or disable the \"Load more\" button on the published site",
+        "valor": "Enable or disable the “Load more” button on the published site",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -40378,6 +40414,15 @@
         "modulo": "perfil-usuario",
         "id": "avatar-error-not-image",
         "valor": "Escolha um arquivo de imagem JPEG, PNG, WebP ou GIF.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "avatar-error-invalid-path",
+        "valor": "Este arquivo não pode ser usado como foto: escolha uma imagem da sua pasta de arquivos.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -43681,6 +43726,15 @@
         "modulo": "perfil-usuario",
         "id": "avatar-error-not-image",
         "valor": "Choose a JPEG, PNG, WebP or GIF image file.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "avatar-error-invalid-path",
+        "valor": "This file can't be used as a photo: choose an image from your own files folder.",
         "tipo": "string",
         "grupo": null,
         "descricao": null

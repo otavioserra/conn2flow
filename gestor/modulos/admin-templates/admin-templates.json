@@ -228,12 +228,12 @@
                     "path": "admin-templates/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.14",
+                    "version": "1.15",
                     "checksum": {
-                        "html": "cdf922c44dc7ea36e2f4efa77f07b21d",
+                        "html": "f3745ae9240370a5104bd746aaad9fb0",
                         "css": "0c16f753baf4b943069b235d62bbcf49",
                         "css_precompiled": "",
-                        "combined": "a5010f3707188ffca357f9806062e99d"
+                        "combined": "28896c03246de9e5b336bde8bd49d207"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -701,12 +701,12 @@
                     "path": "admin-templates/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.9",
+                    "version": "1.10",
                     "checksum": {
-                        "html": "00806ae7a44409807ed4e1eee5d7e5e5",
+                        "html": "7b545ee66799e1a41ad898d041117c7e",
                         "css": "0c16f753baf4b943069b235d62bbcf49",
                         "css_precompiled": "",
-                        "combined": "6b188bc31e372987e98bb8ba261e2b10"
+                        "combined": "74d521838940eb750f2f2fc2719032d2"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
