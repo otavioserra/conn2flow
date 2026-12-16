@@ -1,0 +1,206 @@
+{
+ "rotulo": "view",
+ "url": "https://distribuido-conn2flow.local/subscriptions/view/?id=SUB-TQ5BZL-EE5AC",
+ "resultados": [
+  {
+   "rodada": "cold",
+   "paiLoad": 506,
+   "iframeLoad": 507,
+   "navPai": {
+    "ttfb": 65,
+    "dcl": 173,
+    "load": 503
+   },
+   "navIframe": {
+    "ttfb": 263,
+    "dcl": 394,
+    "load": 396,
+    "recursos": 30
+   },
+   "totalReqs": 63,
+   "cdnjs": 0,
+   "codemirror": {
+    "total": 28,
+    "redirecionados": 14,
+    "status200": 14,
+    "amostra": [
+     {
+      "status": 302,
+      "url": "/_distributed/run/[token]/vendor/codemirror/5.65.20/c"
+     },
+     {
+      "status": 302,
+      "url": "/_distributed/run/[token]/vendor/codemirror/5.65.20/t"
+     },
+     {
+      "status": 302,
+      "url": "/_distributed/run/[token]/vendor/codemirror/5.65.20/a"
+     }
+    ]
+   },
+   "docs": [
+    "64ms ttfb / fim 79ms  https://distribuido-conn2flow.local/subscriptions/view/?id=SUB-TQ5BZL-EE5AC",
+    "47ms ttfb / fim 158ms  https://distribuido-conn2flow.local/_distributed/frame/subscriptions/view/?id=SUB-TQ5BZL-EE5AC&",
+    "17ms ttfb / fim 176ms  https://conn2flow.local/_distributed/embed/?ticket=[token]",
+    "196ms ttfb / fim 400ms  https://conn2flow.local/_distributed/run/[token]"
+   ],
+   "xhr": [],
+   "maisLentos": [
+    "50ms script https://conn2flow.local/dist/global/distributed-frame.js?v=5fc9646511617931",
+    "35ms image https://distribuido-conn2flow.local/images/LogomarcaIcone.png",
+    "30ms script https://conn2flow.local/vendor/lucide/0.544.0/lucide.min.js",
+    "27ms script https://conn2flow.local/vendor/codemirror/5.65.20/codemirror.min.js"
+   ]
+  },
+  {
+   "rodada": "warm1",
+   "paiLoad": 377,
+   "iframeLoad": 378,
+   "navPai": {
+    "ttfb": 42,
+    "dcl": 99,
+    "load": 375
+   },
+   "navIframe": {
+    "ttfb": 236,
+    "dcl": 311,
+    "load": 314,
+    "recursos": 30
+   },
+   "totalReqs": 63,
+   "cdnjs": 0,
+   "codemirror": {
+    "total": 28,
+    "redirecionados": 14,
+    "status200": 14,
+    "amostra": [
+     {
+      "status": 302,
+      "url": "/_distributed/run/[token]/vendor/codemirror/5.65.20/c"
+     },
+     {
+      "status": 200,
+      "url": "/vendor/codemirror/5.65.20/codemirror.min.css"
+     },
+     {
+      "status": 302,
+      "url": "/_distributed/run/[token]/vendor/codemirror/5.65.20/t"
+     }
+    ]
+   },
+   "docs": [
+    "41ms ttfb / fim 64ms  https://distribuido-conn2flow.local/subscriptions/view/?id=SUB-TQ5BZL-EE5AC",
+    "47ms ttfb / fim 112ms  https://distribuido-conn2flow.local/_distributed/frame/subscriptions/view/?id=SUB-TQ5BZL-EE5AC&",
+    "11ms ttfb / fim 124ms  https://conn2flow.local/_distributed/embed/?ticket=[token]",
+    "175ms ttfb / fim 318ms  https://conn2flow.local/_distributed/run/[token]"
+   ],
+   "xhr": [],
+   "maisLentos": [
+    "16ms script https://conn2flow.local/_distributed/run/[token]",
+    "16ms script https://conn2flow.local/_distributed/run/[token]",
+    "16ms script https://conn2flow.local/_distributed/run/[token]",
+    "16ms script https://conn2flow.local/_distributed/run/[token]"
+   ]
+  },
+  {
+   "rodada": "warm2",
+   "paiLoad": 387,
+   "iframeLoad": 387,
+   "navPai": {
+    "ttfb": 43,
+    "dcl": 86,
+    "load": 385
+   },
+   "navIframe": {
+    "ttfb": 257,
+    "dcl": 324,
+    "load": 327,
+    "recursos": 30
+   },
+   "totalReqs": 63,
+   "cdnjs": 0,
+   "codemirror": {
+    "total": 28,
+    "redirecionados": 14,
+    "status200": 14,
+    "amostra": [
+     {
+      "status": 302,
+      "url": "/_distributed/run/[token]/vendor/codemirror/5.65.20/c"
+     },
+     {
+      "status": 302,
+      "url": "/_distributed/run/[token]/vendor/codemirror/5.65.20/a"
+     },
+     {
+      "status": 302,
+      "url": "/_distributed/run/[token]/vendor/codemirror/5.65.20/t"
+     }
+    ]
+   },
+   "docs": [
+    "42ms ttfb / fim 60ms  https://distribuido-conn2flow.local/subscriptions/view/?id=SUB-TQ5BZL-EE5AC",
+    "51ms ttfb / fim 112ms  https://distribuido-conn2flow.local/_distributed/frame/subscriptions/view/?id=SUB-TQ5BZL-EE5AC&",
+    "10ms ttfb / fim 122ms  https://conn2flow.local/_distributed/embed/?ticket=[token]",
+    "194ms ttfb / fim 338ms  https://conn2flow.local/_distributed/run/[token]"
+   ],
+   "xhr": [],
+   "maisLentos": [
+    "24ms script https://conn2flow.local/_distributed/run/[token]",
+    "24ms script https://conn2flow.local/_distributed/run/[token]",
+    "24ms script https://conn2flow.local/_distributed/run/[token]",
+    "24ms script https://conn2flow.local/_distributed/run/[token]"
+   ]
+  },
+  {
+   "rodada": "warm3",
+   "paiLoad": 350,
+   "iframeLoad": 350,
+   "navPai": {
+    "ttfb": 42,
+    "dcl": 85,
+    "load": 348
+   },
+   "navIframe": {
+    "ttfb": 215,
+    "dcl": 287,
+    "load": 289,
+    "recursos": 30
+   },
+   "totalReqs": 63,
+   "cdnjs": 0,
+   "codemirror": {
+    "total": 28,
+    "redirecionados": 14,
+    "status200": 14,
+    "amostra": [
+     {
+      "status": 302,
+      "url": "/_distributed/run/[token]/vendor/codemirror/5.65.20/c"
+     },
+     {
+      "status": 302,
+      "url": "/_distributed/run/[token]/vendor/codemirror/5.65.20/a"
+     },
+     {
+      "status": 302,
+      "url": "/_distributed/run/[token]/vendor/codemirror/5.65.20/t"
+     }
+    ]
+   },
+   "docs": [
+    "42ms ttfb / fim 60ms  https://distribuido-conn2flow.local/subscriptions/view/?id=SUB-TQ5BZL-EE5AC",
+    "46ms ttfb / fim 107ms  https://distribuido-conn2flow.local/_distributed/frame/subscriptions/view/?id=SUB-TQ5BZL-EE5AC&",
+    "12ms ttfb / fim 120ms  https://conn2flow.local/_distributed/embed/?ticket=[token]",
+    "154ms ttfb / fim 298ms  https://conn2flow.local/_distributed/run/[token]"
+   ],
+   "xhr": [],
+   "maisLentos": [
+    "25ms script https://conn2flow.local/_distributed/run/[token]",
+    "25ms script https://conn2flow.local/_distributed/run/[token]",
+    "25ms script https://conn2flow.local/_distributed/run/[token]",
+    "13ms script https://conn2flow.local/_distributed/run/[token]"
+   ]
+  }
+ ]
+}

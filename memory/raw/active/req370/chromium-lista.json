@@ -1,0 +1,162 @@
+{
+ "rotulo": "lista",
+ "url": "https://distribuido-conn2flow.local/subscriptions/",
+ "resultados": [
+  {
+   "rodada": "cold",
+   "paiLoad": 414,
+   "iframeLoad": 417,
+   "navPai": {
+    "ttfb": 52,
+    "dcl": 154,
+    "load": 412
+   },
+   "navIframe": {
+    "ttfb": 232,
+    "dcl": 304,
+    "load": 317,
+    "recursos": 16
+   },
+   "totalReqs": 36,
+   "cdnjs": 0,
+   "codemirror": {
+    "total": 0,
+    "redirecionados": 0,
+    "status200": 0,
+    "amostra": []
+   },
+   "docs": [
+    "51ms ttfb / fim 66ms  https://distribuido-conn2flow.local/subscriptions/",
+    "45ms ttfb / fim 146ms  https://distribuido-conn2flow.local/_distributed/frame/subscriptions/?_gestor_md=1",
+    "15ms ttfb / fim 159ms  https://conn2flow.local/_distributed/embed/?ticket=[token]",
+    "170ms ttfb / fim 348ms  https://conn2flow.local/_distributed/run/[token]"
+   ],
+   "xhr": [
+    "158ms fim 562ms https://conn2flow.local/_distributed/run/[token]"
+   ],
+   "maisLentos": [
+    "158ms fetch https://conn2flow.local/_distributed/run/[token]",
+    "38ms image https://distribuido-conn2flow.local/images/LogomarcaIcone.png",
+    "34ms script https://distribuido-conn2flow.local/dist/global/distributed-frame.js?v=5fc9646511617931",
+    "27ms script https://conn2flow.local/dist/global/distributed-frame.js?v=5fc9646511617931"
+   ]
+  },
+  {
+   "rodada": "warm1",
+   "paiLoad": 312,
+   "iframeLoad": 312,
+   "navPai": {
+    "ttfb": 41,
+    "dcl": 95,
+    "load": 309
+   },
+   "navIframe": {
+    "ttfb": 194,
+    "dcl": 245,
+    "load": 249,
+    "recursos": 16
+   },
+   "totalReqs": 36,
+   "cdnjs": 0,
+   "codemirror": {
+    "total": 0,
+    "redirecionados": 0,
+    "status200": 0,
+    "amostra": []
+   },
+   "docs": [
+    "41ms ttfb / fim 63ms  https://distribuido-conn2flow.local/subscriptions/",
+    "45ms ttfb / fim 109ms  https://distribuido-conn2flow.local/_distributed/frame/subscriptions/?_gestor_md=1",
+    "12ms ttfb / fim 121ms  https://conn2flow.local/_distributed/embed/?ticket=[token]",
+    "135ms ttfb / fim 274ms  https://conn2flow.local/_distributed/run/[token]"
+   ],
+   "xhr": [
+    "229ms fim 534ms https://conn2flow.local/_distributed/run/[token]"
+   ],
+   "maisLentos": [
+    "229ms fetch https://conn2flow.local/_distributed/run/[token]",
+    "10ms script https://conn2flow.local/_distributed/run/[token]",
+    "10ms script https://conn2flow.local/_distributed/run/[token]",
+    "7ms script https://conn2flow.local/_distributed/run/[token]"
+   ]
+  },
+  {
+   "rodada": "warm2",
+   "paiLoad": 313,
+   "iframeLoad": 313,
+   "navPai": {
+    "ttfb": 41,
+    "dcl": 86,
+    "load": 311
+   },
+   "navIframe": {
+    "ttfb": 189,
+    "dcl": 249,
+    "load": 253,
+    "recursos": 16
+   },
+   "totalReqs": 36,
+   "cdnjs": 0,
+   "codemirror": {
+    "total": 0,
+    "redirecionados": 0,
+    "status200": 0,
+    "amostra": []
+   },
+   "docs": [
+    "40ms ttfb / fim 60ms  https://distribuido-conn2flow.local/subscriptions/",
+    "51ms ttfb / fim 111ms  https://distribuido-conn2flow.local/_distributed/frame/subscriptions/?_gestor_md=1",
+    "10ms ttfb / fim 123ms  https://conn2flow.local/_distributed/embed/?ticket=[token]",
+    "127ms ttfb / fim 273ms  https://conn2flow.local/_distributed/run/[token]"
+   ],
+   "xhr": [
+    "171ms fim 477ms https://conn2flow.local/_distributed/run/[token]"
+   ],
+   "maisLentos": [
+    "171ms fetch https://conn2flow.local/_distributed/run/[token]",
+    "24ms stylesheet https://conn2flow.local/_distributed/run/[token]",
+    "22ms script https://conn2flow.local/_distributed/run/[token]",
+    "7ms script https://conn2flow.local/_distributed/run/[token]"
+   ]
+  },
+  {
+   "rodada": "warm3",
+   "paiLoad": 280,
+   "iframeLoad": 281,
+   "navPai": {
+    "ttfb": 40,
+    "dcl": 84,
+    "load": 279
+   },
+   "navIframe": {
+    "ttfb": 170,
+    "dcl": 220,
+    "load": 222,
+    "recursos": 16
+   },
+   "totalReqs": 36,
+   "cdnjs": 0,
+   "codemirror": {
+    "total": 0,
+    "redirecionados": 0,
+    "status200": 0,
+    "amostra": []
+   },
+   "docs": [
+    "39ms ttfb / fim 58ms  https://distribuido-conn2flow.local/subscriptions/",
+    "46ms ttfb / fim 106ms  https://distribuido-conn2flow.local/_distributed/frame/subscriptions/?_gestor_md=1",
+    "11ms ttfb / fim 119ms  https://conn2flow.local/_distributed/embed/?ticket=[token]",
+    "109ms ttfb / fim 249ms  https://conn2flow.local/_distributed/run/[token]"
+   ],
+   "xhr": [
+    "155ms fim 432ms https://conn2flow.local/_distributed/run/[token]"
+   ],
+   "maisLentos": [
+    "155ms fetch https://conn2flow.local/_distributed/run/[token]",
+    "13ms script https://conn2flow.local/_distributed/run/[token]",
+    "8ms script https://conn2flow.local/_distributed/run/[token]",
+    "8ms script https://conn2flow.local/_distributed/run/[token]"
+   ]
+  }
+ ]
+}
