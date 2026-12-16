@@ -189,11 +189,30 @@
         });
     }
 
+    // REQ-360 (Frente 2.4): cards de resumo com `[data-c2f-numero]` + `tabular-nums`. A carga inicial
+    // já vem com o número final do servidor (a hidratação de controles.js só registra o estado, sem
+    // reescrever o texto nem animar: sem flash/LCP); no refresh por AJAX o número conta do valor
+    // registrado até o novo via `c2fControles.movimento.numero`
+    // (instantâneo sob reduced motion). Sem a camada de movimento, grava o texto como antes.
+    // O card de limite ("usados / limite") é composto e segue só texto.
+    function escreverNumero(no, valor) {
+        if (!no) return;
+        var mov = window.c2fControles && window.c2fControles.movimento;
+        var alvo = Number(valor);
+        if (mov && typeof mov.numero === 'function' && no.hasAttribute('data-c2f-numero') &&
+            valor !== null && valor !== undefined && String(valor).trim() !== '' && isFinite(alvo)) {
+            no.setAttribute('data-c2f-numero', String(alvo));
+            mov.numero(no, alvo);
+            return;
+        }
+        no.textContent = valor;
+    }
+
     function aplicarEstatisticas(stats) {
         if (!stats) return;
-        el.statEnviados.textContent = stats.enviados_hoje;
-        el.statFila.textContent = stats.na_fila;
-        el.statFalhas.textContent = stats.falhas;
+        escreverNumero(el.statEnviados, stats.enviados_hoje);
+        escreverNumero(el.statFila, stats.na_fila);
+        escreverNumero(el.statFalhas, stats.falhas);
         el.statLimite.textContent = stats.usados_minuto + ' / ' + stats.limite_minuto;
     }
 

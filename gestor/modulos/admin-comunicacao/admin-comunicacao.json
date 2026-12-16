@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.4",
+    "versao": "1.0.5",
     "bibliotecas": [
         "interface",
         "html"
@@ -28,7 +28,7 @@
                     "type": "system",
                     "option": "painel",
                     "root": true,
-                    "version": "1.6",
+                    "version": "1.8",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -55,10 +55,10 @@
                     ],
                     "tailwind_dependencies_reason": "REQ-304: componentes globais montados dinamicamente na página administrativa.",
                     "checksum": {
-                        "html": "0cc192f70b443a3d550c6d182774d686",
+                        "html": "9a58ef90f8a461423511a1a56658a61c",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "0cc192f70b443a3d550c6d182774d686"
+                        "combined": "9a58ef90f8a461423511a1a56658a61c"
                     }
                 }
             ],
@@ -557,7 +557,7 @@
                     "type": "system",
                     "option": "painel",
                     "root": true,
-                    "version": "1.6",
+                    "version": "1.8",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -584,10 +584,10 @@
                     ],
                     "tailwind_dependencies_reason": "REQ-304: global components mounted dynamically on the admin page.",
                     "checksum": {
-                        "html": "0cc192f70b443a3d550c6d182774d686",
+                        "html": "9a58ef90f8a461423511a1a56658a61c",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "0cc192f70b443a3d550c6d182774d686"
+                        "combined": "9a58ef90f8a461423511a1a56658a61c"
                     }
                 }
             ],
@@ -1076,5 +1076,5 @@
             ]
         }
     },
-    "asset_version": "6b3411782e0a8677"
+    "asset_version": "9e8cbb5d0189d49b"
 }

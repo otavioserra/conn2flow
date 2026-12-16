@@ -484,6 +484,31 @@
             palette.close();
             window.location.assign(url);
         }
+        // REQ-360 (Frente 2.4): entrada escalonada sutil SÓ na abertura (busca vazia), com teto baixo. A
+        // filtragem por digitação (filterPalette no `input`) nunca chama isto. Sem a camada de movimento
+        // (controles.js ausente) ou sob reduced motion, a lista aparece instantânea.
+        function animarAbertura() {
+            var motion = window.c2fControles && window.c2fControles.movimento;
+            if (!motion || typeof motion.escalonar !== 'function') return;
+            try { motion.escalonar(list, '.c2fc-paleta-item:not([hidden])', { passoMs: 12, tetoMs: 120 }); } catch (error) { /* movimento é cosmético */ }
+            entranceActive = true;
+        }
+        // Digitar logo após abrir refiltra a lista enquanto os itens ainda têm a entrada escalonada: o
+        // `hidden` que some/volta reanimaria cada item. No 1º `input` depois da abertura a entrada é
+        // encerrada na hora (limparEscalonada do controles.js; sem ela, retira classe e variáveis aqui).
+        var entranceActive = false;
+        function stopEntrance() {
+            if (!entranceActive) return;
+            entranceActive = false;
+            var motion = window.c2fControles && window.c2fControles.movimento;
+            try {
+                if (motion && typeof motion.limparEscalonada === 'function') { motion.limparEscalonada(list); return; }
+            } catch (error) { /* segue para a limpeza local */ }
+            Array.prototype.forEach.call(list.querySelectorAll('.c2fc-entrada-escalonada'), function (row) {
+                row.classList.remove('c2fc-entrada-escalonada');
+                ['--c2fc-stagger-i', '--c2fc-stagger-passo', '--c2fc-stagger-teto'].forEach(function (prop) { row.style.removeProperty(prop); });
+            });
+        }
         function open() {
             if (palette.open) return;
             lastFocus = document.activeElement;
@@ -491,9 +516,10 @@
             input.value = '';
             filterPalette();
             if (typeof palette.showModal === 'function') palette.showModal(); else palette.setAttribute('open', '');
+            animarAbertura();
             input.focus();
         }
-        input.addEventListener('input', filterPalette);
+        input.addEventListener('input', function () { stopEntrance(); filterPalette(); });
         input.addEventListener('keydown', function (event) {
             if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
                 event.preventDefault();

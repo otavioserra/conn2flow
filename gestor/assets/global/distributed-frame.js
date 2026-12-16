@@ -283,7 +283,8 @@
             }
             var overlays = doc.getElementsByClassName(overlayClass);
             for (var j = overlays.length - 1; j >= 0; j--) {
-                if (!overlays[j].classList.contains('c2fc-oculto') && !overlays[j].closest('[hidden]')) return { el: overlays[j], backdrop: false };
+                // REQ-360: an overlay already leaving (`.c2fc-overlay-saindo`, ~300 ms exit) no longer counts.
+                if (!overlays[j].classList.contains('c2fc-oculto') && !overlays[j].classList.contains('c2fc-overlay-saindo') && !overlays[j].closest('[hidden]')) return { el: overlays[j], backdrop: false };
             }
             return null;
         }
@@ -610,7 +611,8 @@
             if (!pickerDocument) return;
             pickerDocument.addEventListener('keydown', function (ev) {
                 if (ev.key !== 'Escape' || ev.defaultPrevented || !active || active.frame !== frame) return;
-                if (pickerDocument.querySelector('dialog:modal, .c2fc-overlay:not(.c2fc-oculto):not([hidden], [hidden] *)')) return;
+                // REQ-360: an overlay in its exit transition (`.c2fc-overlay-saindo`) is already closed.
+                if (pickerDocument.querySelector('dialog:modal, .c2fc-overlay:not(.c2fc-oculto):not(.c2fc-overlay-saindo):not([hidden], [hidden] *)')) return;
                 ev.preventDefault();
                 finish(closedType);
             });

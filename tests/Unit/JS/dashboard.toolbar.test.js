@@ -24,6 +24,8 @@ describe('Live Editor - dashboard.toolbar.js (BATCH-079)', () => {
         'handleWidgetRender:function(s,w){return handleEngineWidgetRender(s,w);},' +
         'buildAddPanel:function(){return buildAddPanel();},backupColumn:function(title,items,type){return backupColumn(title,items,type);},' +
         'translate:function(pt,en){return t(pt,en);},' +
+        // REQ-360 (M7): aviso bloqueante sobre os painéis do editor.
+        'avisar:function(m){return avisar(m);},' +
         // BATCH-106: painel de opções de exibição + injeção de um editor de teste (c2fEditor é
         // privado à IIFE e no runtime só existe depois de "Editar Página").
         'openViewOptions:function(x,y){return openViewOptionsPanel(x,y);},' +
@@ -532,6 +534,32 @@ describe('Live Editor - dashboard.toolbar.js (BATCH-079)', () => {
       expect(painel.textContent).toContain('Page code');
       expect(painel.textContent).toContain('Compiled CSS');
       expect(painel.textContent).toContain('Apply to content');
+    });
+  });
+
+  describe('REQ-360 (M7): avisar() sobe o overlay vivo, não o que está saindo', () => {
+    afterEach(() => { delete window.c2fControles; });
+
+    it('ignora .c2fc-overlay-saindo que ficou depois do novo overlay no DOM', async () => {
+      // Overlay anterior em transição de saída (~300 ms) no fim do body; o alerta novo nasce antes dele
+      // (ex.: dentro de um <dialog> aberto). O fundo que sobe é o do alerta novo.
+      document.body.innerHTML = '<dialog open id="m"></dialog>'
+        + '<div class="c2fc-overlay c2fc-overlay-saindo" data-c2fc-dialogo="confirmar" id="velho"></div>';
+      window.c2fControles = {
+        dialogo: {
+          alerta: () => {
+            const novo = document.createElement('div');
+            novo.className = 'c2fc-overlay';
+            novo.dataset.c2fcDialogo = 'alerta';
+            novo.id = 'novo';
+            document.getElementById('m').appendChild(novo);
+            return Promise.resolve();
+          }
+        }
+      };
+      await T.avisar('Falhou');
+      expect(document.getElementById('novo').style.zIndex).toBe('2147483647');
+      expect(document.getElementById('velho').style.zIndex).toBe('');
     });
   });
 

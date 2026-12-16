@@ -57,7 +57,9 @@
 		var controles = window.c2fControles;
 		if (controles && controles.dialogo && typeof controles.dialogo.alerta === 'function') {
 			var promessa = controles.dialogo.alerta(mensagem);
-			var abertos = document.querySelectorAll('.c2fc-overlay[data-c2fc-dialogo]');
+			// REQ-360: overlay em transição de saída (`.c2fc-overlay-saindo`) ainda está no DOM por ~300 ms;
+			// o último VIVO é o do alerta que acabou de abrir.
+			var abertos = document.querySelectorAll('.c2fc-overlay[data-c2fc-dialogo]:not(.c2fc-overlay-saindo)');
 			if (abertos.length) abertos[abertos.length - 1].style.zIndex = '2147483647';
 			return promessa;
 		}

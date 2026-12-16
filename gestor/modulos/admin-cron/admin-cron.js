@@ -207,10 +207,28 @@
 
     // ===== Renderização
 
+    // REQ-360 (Frente 2.4): cards de resumo com `[data-c2f-numero]` + `tabular-nums`. A carga inicial
+    // já vem com o número final do servidor (a hidratação de controles.js só registra o estado, sem
+    // reescrever o texto nem animar: sem flash/LCP); no refresh por AJAX o número conta do valor
+    // registrado até o novo via `c2fControles.movimento.numero`
+    // (instantâneo sob reduced motion). Sem a camada de movimento, grava o texto como antes.
+    function escreverNumero(no, valor) {
+        if (!no) return;
+        var mov = window.c2fControles && window.c2fControles.movimento;
+        var alvo = Number(valor);
+        if (mov && typeof mov.numero === 'function' && no.hasAttribute('data-c2f-numero') &&
+            valor !== null && valor !== undefined && String(valor).trim() !== '' && isFinite(alvo)) {
+            no.setAttribute('data-c2f-numero', String(alvo));
+            mov.numero(no, alvo);
+            return;
+        }
+        no.textContent = valor;
+    }
+
     function atualizarEstatisticas(stats) {
-        if (el.statTotal) el.statTotal.textContent = stats.total;
-        if (el.statAtivas) el.statAtivas.textContent = stats.ativas;
-        if (el.statExecucoes) el.statExecucoes.textContent = stats.execucoes;
+        escreverNumero(el.statTotal, stats.total);
+        escreverNumero(el.statAtivas, stats.ativas);
+        escreverNumero(el.statExecucoes, stats.execucoes);
     }
 
     function atualizarModulos() {

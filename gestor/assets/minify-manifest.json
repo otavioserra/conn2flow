@@ -40,9 +40,9 @@
         "minificado": 8648
     },
     "gestor/assets/global/admin-topbar.js": {
-        "sha1": "0843fc1b1b66da7b20c75dbd886714d4e43cb1f7",
-        "origem": 31520,
-        "minificado": 16484
+        "sha1": "9d0b42cc55e1fb3d667cc988f08ea4299e01948a",
+        "origem": 33397,
+        "minificado": 17140
     },
     "gestor/assets/global/admin.js": {
         "sha1": "e19154482a728143aa064ba28293cb6ab00b8316",
@@ -50,9 +50,9 @@
         "minificado": 1782
     },
     "gestor/assets/global/distributed-frame.js": {
-        "sha1": "3440e5173c8c38a47ee79ae6637fc3a48d065489",
-        "origem": 36589,
-        "minificado": 15140
+        "sha1": "91cffd79e0e9c74c66733564acaf33073e3e63dd",
+        "origem": 37584,
+        "minificado": 15215
     },
     "gestor/assets/global/distributed-popup.js": {
         "sha1": "0ad9353190f0bd38c8191bc8bfcb7eb7db0a26de",
@@ -75,9 +75,9 @@
         "minificado": 2594
     },
     "gestor/assets/interface/controles.js": {
-        "sha1": "ee6c32c3ea83883866de8ae22ac63982785e58f7",
-        "origem": 150557,
-        "minificado": 73441
+        "sha1": "331907497debe5d23768f0c2a5ea65932a57381d",
+        "origem": 174108,
+        "minificado": 83259
     },
     "gestor/assets/interface/editor-texto.js": {
         "sha1": "3a4a2787e357221082a3ec7566bc939804c7a12c",
@@ -175,14 +175,14 @@
         "minificado": 32
     },
     "gestor/modulos/admin-comunicacao/admin-comunicacao.js": {
-        "sha1": "1ffac6cb320e5aa3551c4aac8944b5597d4f9889",
-        "origem": 20960,
-        "minificado": 11365
+        "sha1": "fe06d8e03cdb3578dac6320dfba744ef95fedc16",
+        "origem": 21568,
+        "minificado": 11630
     },
     "gestor/modulos/admin-cron/admin-cron.js": {
-        "sha1": "84d7d71a3456033c2c32898322e68a8e4c992079",
-        "origem": 20896,
-        "minificado": 10561
+        "sha1": "fa6085e764456fd04b9099b8712f044cbd308e14",
+        "origem": 21847,
+        "minificado": 10772
     },
     "gestor/modulos/admin-environment/admin-environment.js": {
         "sha1": "ce0fde5acb5e359c7f9d1704000e044e0f7e6247",
@@ -265,9 +265,9 @@
         "minificado": 52463
     },
     "gestor/modulos/dashboard/dashboard.toolbar.js": {
-        "sha1": "3a053b15f9c83130c1a8d862c7aafd7a3fa88411",
-        "origem": 105780,
-        "minificado": 49770
+        "sha1": "75a85bbf10cbb7eb1f84f27f80ad64d2125efeed",
+        "origem": 105970,
+        "minificado": 49796
     },
     "gestor/modulos/dashboard/dashboard.widget.js": {
         "sha1": "bbfa3b5b1fab5fac8c30ebe2d0910f675ea8ed45",

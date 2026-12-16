@@ -16,6 +16,18 @@
 
 ## Tarefas recentes
 
+### REQ-360 / BATCH-370 — UI 3.0 Motion Layer (2026-12-15)
+
+- **Classe utilitária do `controles.css` fora de camada vence o Tailwind** (`@layer utilities`): pôr `.c2fc-numero-valor` (que já tinha `color`/`line-height`) em cards Tailwind apagou as cores semânticas. Gancho JS em atributo (`data-c2f-numero`) e estilo por utilitário (`tabular-nums`).
+- **Saída de `<dialog>` com `overlay`/`display allow-discrete` só sob `@supports (overlay: auto)`**: sem `overlay` (Safari/Firefox) o diálogo fica ~280 ms "fantasma" no fluxo após `close()`. Painel do select anima só `opacity`+`clip-path` (o JS mede `getBoundingClientRect`, REQ-320).
+- Reduced motion com `0.01ms` (não `none`) mantém `animationend`/`transitionend` disparando; acrescentar `animation-iteration-count: 1` e excluir `.c2fc-giro`/`.loading`.
+- happy-dom não aplica CSS: `sairDepois` remove na hora quando o estilo computado não tem duração, então testes antigos de remoção síncrona seguem verdes; a saída animada se testa com `vi.spyOn(window,'getComputedStyle')`.
+- Indicador FLIP: limpar classes de estado após **dois** rAF (um pode cair antes da pintura); ResizeObserver no container **e** no item ativo, mais `document.fonts.ready`. Módulo que reescreve `className` das abas (admin-comunicacao.js:432) tira `c2fc-aba` e corta o 1º deslize.
+- **Labs rodando branch não integrada**: com a REQ-358 nos Labs e fora da `main`, publicar a REQ-360 (base `main`) a retiraria. O humano escolheu branch local de integração (`integ/req-358-360-lab`): só derivados conflitam; resolver com `assets:minify` + renovar hashes do allowlist dos dois lados.
+- Renovar allowlist só de arquivos alterados (lista do `git diff --name-only`): `tr -d '\r'` corrompe o hash de binários e o próprio allowlist é CRLF (tirar `\r` do caminho).
+- `manager:update-all --build-only` na branch do lote gera os derivados (checksums do `resources:sync`) sem tocar Lab; `AdminCronReq032Test` depende disso.
+- PHPUnit Windows: `gestor/temp/req332-asset-version.php` (ignorado, 05/12) quebra o `SecurityStaticGuardTest` — resíduo ambiental, não apagar sem o humano.
+
 ### REQ-359 / BATCH-369 — worker Tailwind persistente, pool e fila da máquina (2026-12-15)
 
 - **O custo estava nos inputs completos**: layout, bundle e página com layout por perfil fazem a detecção automática do projeto inteiro. No Site, foram 448 varreduras de ~6 s (97% do lote). O worker guarda a varredura da raiz por thread. Site inteiro: 317,8 s → 51,6 s (`--jobs=4`); 4 páginas: 4,1 s; cache quente: 2,6 s.
