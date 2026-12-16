@@ -50,9 +50,9 @@
         "minificado": 1782
     },
     "gestor/assets/global/distributed-frame.js": {
-        "sha1": "7f4c01d7203138bd90642176d647b53cadfdded6",
-        "origem": 36640,
-        "minificado": 15037
+        "sha1": "24996336ec53e1868e4132d1c0b966da43b8e470",
+        "origem": 44594,
+        "minificado": 17737
     },
     "gestor/assets/global/distributed-popup.js": {
         "sha1": "0ad9353190f0bd38c8191bc8bfcb7eb7db0a26de",
@@ -95,9 +95,9 @@
         "minificado": 1296
     },
     "gestor/assets/interface/html-editor-interface.js": {
-        "sha1": "3d1612f1e05b4629003b6c05de6424cf7a924363",
-        "origem": 169614,
-        "minificado": 64503
+        "sha1": "6a08002f13f44cfb1cb94259f3932945a77e6c19",
+        "origem": 172001,
+        "minificado": 65423
     },
     "gestor/assets/interface/html-editor-modules.js": {
         "sha1": "7c5934089d8e0b3279282539f010b461ec4dcea6",
@@ -120,9 +120,9 @@
         "minificado": 8496
     },
     "gestor/assets/interface/interface-listar-tailwind.js": {
-        "sha1": "b4d27b5cef8dbe5a5c053362c696b8da540694e7",
-        "origem": 17961,
-        "minificado": 8379
+        "sha1": "5b9b5fedda2ae1fb000e7c11513eb1172d6440a2",
+        "origem": 19588,
+        "minificado": 8936
     },
     "gestor/assets/interface/interface-tailwind.js": {
         "sha1": "57ff75266e8a921fa17204ac909d2d1dd9dc835b",
@@ -138,6 +138,11 @@
         "sha1": "6aa8f3569e666c772d4248233d566aa7a02bf394",
         "origem": 12091,
         "minificado": 5864
+    },
+    "gestor/assets/interface/vazio-svg.js": {
+        "sha1": "1ad8b889081f8e2f81b6ae5a9b63575c2c8d710d",
+        "origem": 2904,
+        "minificado": 1696
     },
     "gestor/assets/paypal/paypal.js": {
         "sha1": "f6cb18f2d4aea6164a2b9c36ddedc6f9f86cb607",
@@ -175,9 +180,9 @@
         "minificado": 32
     },
     "gestor/modulos/admin-comunicacao/admin-comunicacao.js": {
-        "sha1": "fe06d8e03cdb3578dac6320dfba744ef95fedc16",
-        "origem": 21568,
-        "minificado": 11630
+        "sha1": "50c022f2fbefece558331a8349315dc93763a7ca",
+        "origem": 22643,
+        "minificado": 11861
     },
     "gestor/modulos/admin-cron/admin-cron.js": {
         "sha1": "fa6085e764456fd04b9099b8712f044cbd308e14",
@@ -260,9 +265,9 @@
         "minificado": 5639
     },
     "gestor/modulos/dashboard/dashboard.js": {
-        "sha1": "b6ae3db629984216a36d86868eddbe70f873d811",
-        "origem": 97250,
-        "minificado": 52463
+        "sha1": "047e0102bdae01dcadd9bf600b712cebc8959a23",
+        "origem": 116032,
+        "minificado": 61971
     },
     "gestor/modulos/dashboard/dashboard.toolbar.js": {
         "sha1": "75a85bbf10cbb7eb1f84f27f80ad64d2125efeed",
@@ -270,9 +275,9 @@
         "minificado": 49796
     },
     "gestor/modulos/dashboard/dashboard.widget.js": {
-        "sha1": "bbfa3b5b1fab5fac8c30ebe2d0910f675ea8ed45",
-        "origem": 7406,
-        "minificado": 3710
+        "sha1": "8d344fe61654772997b5e142a93972473330e794",
+        "origem": 8253,
+        "minificado": 4089
     },
     "gestor/modulos/equipe/equipe.js": {
         "sha1": "f3ccea963bdb6fddeaf7dba0a5a4feac6bad2fde",

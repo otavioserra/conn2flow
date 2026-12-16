@@ -24365,6 +24365,24 @@
     {
         "language": "pt-br",
         "modulo": "dashboard",
+        "id": "widgets-label-rotate",
+        "valor": "Girar objeto",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "dashboard",
+        "id": "widgets-transform-hint",
+        "valor": "Selecionado. Setas movem uma coluna ou linha, Shift mais setas movem dez, Alt desliga o encaixe ao arrastar e Esc desmarca.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "dashboard",
         "id": "dashboard-options-label",
         "valor": "Opções",
         "tipo": "string",
@@ -26374,6 +26392,24 @@
         "modulo": "dashboard",
         "id": "widgets-label-resize",
         "valor": "Resize widget",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "dashboard",
+        "id": "widgets-label-rotate",
+        "valor": "Rotate object",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "dashboard",
+        "id": "widgets-transform-hint",
+        "valor": "Selected. Arrow keys move one column or row, Shift plus arrows move ten, Alt turns off snapping while dragging and Esc deselects.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
