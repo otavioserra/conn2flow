@@ -255,12 +255,12 @@
                 {
                     "name": "Lousa em Página",
                     "id": "dashboard-lousa-widget",
-                    "version": "1.5",
+                    "version": "1.6",
                     "checksum": {
-                        "html": "60733f4440efb6279a742f3a7ef25ba2",
-                        "css": "e6918a0de2bd52e2a39103ce295b88c7",
+                        "html": "f3e45cad52cfd76d6107fb6d898d6efe",
+                        "css": "38acae4709a24cc7230ec010a10f958b",
                         "css_precompiled": "",
-                        "combined": "4ec477261fce4c9641a2541d7ccd46a5"
+                        "combined": "6f3a1f25fa0e387f44f266c2bffb9ccb"
                     }
                 },
                 {
@@ -371,12 +371,12 @@
                     "name": "Cards do Painel Tailwind",
                     "id": "dashboard-cards-tailwind",
                     "framework_css": "tailwindcss",
-                    "version": "1.35",
+                    "version": "1.36",
                     "checksum": {
-                        "html": "9be4a6e495d197f11f4fc9d5cf482a1c",
-                        "css": "bd7d8db6f1aab7d8f216ce78b0049733",
+                        "html": "7d912e008c861dfa4442fdad90f710e1",
+                        "css": "68e74f504ab60967e6a34c673ab62d18",
                         "css_precompiled": "",
-                        "combined": "2900e0b6cca256847f6a50cca521dc74"
+                        "combined": "e4be11be04a9c55c12f32f617852f31d"
                     }
                 }
             ],
@@ -814,6 +814,16 @@
                 {
                     "id": "widgets-label-resize",
                     "value": "Redimensionar widget",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-label-rotate",
+                    "value": "Girar objeto",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-transform-hint",
+                    "value": "Selecionado. Setas movem uma coluna ou linha, Shift mais setas movem dez, Alt desliga o encaixe ao arrastar e Esc desmarca.",
                     "type": "string"
                 },
                 {
@@ -1707,12 +1717,12 @@
                 {
                     "name": "Board on Page",
                     "id": "dashboard-lousa-widget",
-                    "version": "1.5",
+                    "version": "1.6",
                     "checksum": {
-                        "html": "60733f4440efb6279a742f3a7ef25ba2",
-                        "css": "e6918a0de2bd52e2a39103ce295b88c7",
+                        "html": "f3e45cad52cfd76d6107fb6d898d6efe",
+                        "css": "38acae4709a24cc7230ec010a10f958b",
                         "css_precompiled": "",
-                        "combined": "4ec477261fce4c9641a2541d7ccd46a5"
+                        "combined": "6f3a1f25fa0e387f44f266c2bffb9ccb"
                     }
                 },
                 {
@@ -1823,12 +1833,12 @@
                     "name": "Dashboard Cards Tailwind",
                     "id": "dashboard-cards-tailwind",
                     "framework_css": "tailwindcss",
-                    "version": "1.35",
+                    "version": "1.36",
                     "checksum": {
-                        "html": "9be4a6e495d197f11f4fc9d5cf482a1c",
-                        "css": "bd7d8db6f1aab7d8f216ce78b0049733",
+                        "html": "7d912e008c861dfa4442fdad90f710e1",
+                        "css": "68e74f504ab60967e6a34c673ab62d18",
                         "css_precompiled": "",
-                        "combined": "2900e0b6cca256847f6a50cca521dc74"
+                        "combined": "e4be11be04a9c55c12f32f617852f31d"
                     }
                 }
             ],
@@ -2266,6 +2276,16 @@
                 {
                     "id": "widgets-label-resize",
                     "value": "Resize widget",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-label-rotate",
+                    "value": "Rotate object",
+                    "type": "string"
+                },
+                {
+                    "id": "widgets-transform-hint",
+                    "value": "Selected. Arrow keys move one column or row, Shift plus arrows move ten, Alt turns off snapping while dragging and Esc deselects.",
                     "type": "string"
                 },
                 {
@@ -2956,5 +2976,5 @@
             ]
         }
     },
-    "asset_version": "4ccefeef1aadb9d4"
+    "asset_version": "2e9c53fb75f79975"
 }

@@ -74,9 +74,24 @@ function dashboard_widgets_celula($valor, $limite){
 }
 
 /**
+ * Rotação de um objeto livre da lousa (REQ-361): graus inteiros em (-180, 180]. Sem número (layout antigo, sem a
+ * chave) vale 0. A mesma regra está em `normalizeRotation` no `dashboard.js`.
+ */
+function dashboard_widgets_rotacao($valor){
+	if(!is_numeric($valor)) return 0;
+	$graus = round((float)$valor);
+	if(!is_finite($graus)) return 0;
+	$graus = fmod($graus, 360.0);
+	if($graus > 180) $graus -= 360;
+	if($graus <= -180) $graus += 360;
+	return (int)$graus;
+}
+
+/**
  * Layout publicado para outros usuários: aceita a string JSON ou o array, descarta item sem widget
  * válido e chave desconhecida, e prende largura (2 a 24 células), altura (120 a 960 px) e a posição
- * na lousa (`x` coluna, `y` linha de 20 px; sem posição, o cliente distribui) na faixa.
+ * na lousa (`x` coluna, `y` linha de 20 px; sem posição, o cliente distribui) na faixa. Objeto livre leva
+ * ainda `rotation` (REQ-361) quando girado.
  */
 function dashboard_widgets_layout_normalizar($layout){
 	if(is_string($layout)) $layout = json_decode($layout, true);
@@ -110,6 +125,9 @@ function dashboard_widgets_layout_normalizar($layout){
 			$saida[$ultimo]['registro_id'] = '';
 			$saida[$ultimo]['params'] = Array();
 			$saida[$ultimo]['object'] = dashboard_widgets_objeto_normalizar($item['object'] ?? null);
+			// REQ-361: rotação só quando diferente de zero; layout antigo sai igual.
+			$rotacao = dashboard_widgets_rotacao($item['rotation'] ?? null);
+			if($rotacao !== 0) $saida[$ultimo]['rotation'] = $rotacao;
 		}
 	}
 	return $saida;

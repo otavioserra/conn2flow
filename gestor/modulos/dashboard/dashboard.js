@@ -664,10 +664,15 @@ $(document).ready(function () {
 
 		var baseUrl = (typeof gestor !== 'undefined' && gestor.raiz ? gestor.raiz : '/') + 'dashboard/';
 
+		// REQ-361: `keepalive` deixa a gravação adiada da lousa terminar mesmo saindo da página (`pagehide`). O
+		// navegador recusa `keepalive` acima de 64 KB somados; layout grande segue sem ele (e sem o flush garantido).
+		var body = params.toString();
+		var bytes = typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(body).length : body.length * 3;
 		return fetch(baseUrl, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-			body: params
+			body: body,
+			keepalive: bytes < 60000
 		})
 		.then(function (res) { return res.json(); })
 		.catch(function (err) {
@@ -855,7 +860,7 @@ $(document).ready(function () {
 		// req-242: altura em passos de 20 px (a malha do redimensionamento), de 120 a 960 px.
 		var MIN_HEIGHT = 120, MAX_HEIGHT = 960, STEP_HEIGHT = 20;
 		var labels = {};
-		['type', 'record', 'loading', 'error', 'empty', 'remove', 'drag', 'more', 'resize', 'switch', 'select', 'config', 'duplicate', 'edit', 'empty-profile', 'object', 'object-empty', 'not-image'].forEach(function (key) {
+		['type', 'record', 'loading', 'error', 'empty', 'remove', 'drag', 'more', 'resize', 'switch', 'select', 'config', 'duplicate', 'edit', 'empty-profile', 'object', 'object-empty', 'not-image', 'rotate', 'transform-hint'].forEach(function (key) {
 			labels[key] = grid.getAttribute('data-label-' + key) || '';
 		});
 		// Configurações por widget: gravadas com o layout, em `options`. Valor fora da lista volta ao padrão.
@@ -946,11 +951,56 @@ $(document).ready(function () {
 		// `y` = linha de 20 px). Valor antigo de largura em texto cai nos degraus de antes.
 		var MIN_COLS = 2, MAX_COLS = 24, GRID_COLS = 12, CELL = 90, GAP = 20, ROW = 20, MAX_ROW = 4000;
 		function cell(value, max) { var n = Number(value); return value !== null && value !== '' && Number.isInteger(n) && n >= 0 && n <= max ? n : null; }
+		// lousa-transformer < (REQ-361 / BL-087): funções puras da moldura Transformer, testadas isoladamente.
+		// O modelo da lousa é de grade (coluna e linha de 20 px). O snap age na posição visual em pixels durante
+		// o gesto; no fim, a posição já encostada vira coluna e linha como antes (`round(px / passo)`).
+		var SNAP = 6, ROTATION_SNAP = 5;
+		// Rotação de objeto livre: graus inteiros em (-180, 180]; sem número vale 0 (JSON antigo não tem a chave).
+		function normalizeRotation(value) {
+			var n = Math.round(Number(value));
+			if (value === null || value === '' || !isFinite(n)) return 0;
+			n %= 360; if (n > 180) n -= 360; if (n <= -180) n += 360;
+			return n || 0;
+		}
+		// Linhas de alinhamento em px relativos à lousa: bordas e centros de cada vizinho e da própria lousa.
+		function snapLines(rects, width, height) {
+			var x = [0, width / 2, width], y = [0, height / 2, height];
+			rects.forEach(function (r) { x.push(r.left, r.left + r.width / 2, r.left + r.width); y.push(r.top, r.top + r.height / 2, r.top + r.height); });
+			return {x: x, y: y};
+		}
+		// Snap num eixo: `edges` são posições do objeto (início, centro, fim). Devolve o deslocamento que encosta a
+		// mais próxima numa linha dentro do limiar e a linha usada (a guia que aparece); sem nada perto, zero e nulo.
+		// `settle(delta, index)` (opcional) diz onde a borda `index` fica depois de o fim do gesto arredondar para a
+		// grade: só vale a linha que sobrevive ao arredondamento (até 1 px), senão a guia mentiria e o card saltaria.
+		function snapAxis(edges, lines, threshold, settle) {
+			var best = null;
+			edges.forEach(function (edge, index) { lines.forEach(function (line) {
+				var d = line - edge;
+				if (Math.abs(d) > threshold || (best && Math.abs(d) >= Math.abs(best.delta))) return;
+				if (settle && Math.abs(settle(d, index) - line) > 1) return;
+				best = {delta: d, line: line};
+			}); });
+			return best || {delta: 0, line: null};
+		}
+		// Rotação: Shift prende em passos de 15°; sem Alt, encosta em 0°, ±90° e 180° a até 5°.
+		function snapRotation(angle, shift, free) {
+			var r = shift ? Math.round(angle / 15) * 15 : Math.round(angle);
+			if (!free && !shift) { var q = Math.round(r / 90) * 90; if (Math.abs(r - q) <= ROTATION_SNAP) r = q; }
+			return normalizeRotation(r);
+		}
+		// Setas no objeto selecionado: x anda uma coluna e y uma linha de 20 px (a unidade da grade); Shift, dez.
+		var ARROWS = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
+		function arrowStep(key, shift) { var d = ARROWS[key]; if (!d) return null; var n = shift ? 10 : 1; return {dx: d[0] * n, dy: d[1] * n}; }
+		// lousa-transformer >
 		function normalizeWidget(w, index) {
 			var width = Math.round(Number(w.width));
 			if (!(width >= MIN_COLS && width <= MAX_COLS)) width = /full|12/.test(w.width) ? 12 : (/8/.test(w.width) ? 8 : (/2|6/.test(w.width) ? 6 : 4));
 			var pixels = Number(w.height_px) || (Number(w.height) === 2 ? 460 : 220);
-			return Object.assign({}, w, {width: width, height_px: Math.max(MIN_HEIGHT, Math.min(MAX_HEIGHT, pixels)), height: Number(w.height) === 2 ? 2 : 1, instance_id: w.instance_id || 'saved-' + index, registro_id: w.registro_id || '', params: w.params || {}, options: normalizeOptions(w.options), x: cell(w.x, MAX_COLS - 1), y: cell(w.y, MAX_ROW)}, w.id === OBJECT_ID ? {object: normalizeObject(w.object), registro_id: ''} : {});
+			var item = Object.assign({}, w, {width: width, height_px: Math.max(MIN_HEIGHT, Math.min(MAX_HEIGHT, pixels)), height: Number(w.height) === 2 ? 2 : 1, instance_id: w.instance_id || 'saved-' + index, registro_id: w.registro_id || '', params: w.params || {}, options: normalizeOptions(w.options), x: cell(w.x, MAX_COLS - 1), y: cell(w.y, MAX_ROW)}, w.id === OBJECT_ID ? {object: normalizeObject(w.object), registro_id: ''} : {});
+			// REQ-361: rotação só em objeto livre e só gravada quando diferente de zero (layout antigo sai igual).
+			var turn = w.id === OBJECT_ID ? normalizeRotation(w.rotation) : 0;
+			if (turn) item.rotation = turn; else delete item.rotation;
+			return item;
 		}
 		function instanceId() { return 'widget-' + Date.now() + '-' + Math.random().toString(36).slice(2); }
 		function copyLayout(list) { return JSON.parse(JSON.stringify(list || [])); }
@@ -972,6 +1022,8 @@ $(document).ready(function () {
 		var editing = false;
 		try { editing = sessionStorage.getItem('dashboard_widgets_editing') === 'true'; } catch (_) {}
 		var target = null, selectedType = null, generation = 0, resize = null, returnFocus = null, pickerReset = false;
+		// REQ-361: objeto selecionado na moldura Transformer (instance_id) e gesto de rotação em curso.
+		var selected = null, rotate = null;
 		var search = document.getElementById('dashboard-widget-search');
 		var resetSelection = document.getElementById('dashboard-widget-reset-selection');
 		var selection = document.getElementById('dashboard-widget-selection');
@@ -989,13 +1041,62 @@ $(document).ready(function () {
 				.then(function (response) { if (!response.ok) throw Error(labels.error); return response.json(); })
 				.then(function (json) { if (!json || json.status !== 'Ok') throw Error(labels.error); return json.data; });
 		}
-		function save() { if (!editable()) return; ownWidgets = widgets; setLocalStorage('dashboard_widgets_layout', widgets, 43200); dashboardSalvarPreferenciaBackend('dashboard_widgets_layout', widgets); }
+		// REQ-361: as setas gravam adiado (400 ms depois da última); qualquer gravação direta leva junto o que estava pendente.
+		var saveTimer = null;
+		function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(function () { saveTimer = null; save(); }, 400); }
+		function flushSave() { if (saveTimer) save(); }
+		function save() { clearTimeout(saveTimer); saveTimer = null; if (!editable()) return; ownWidgets = widgets; setLocalStorage('dashboard_widgets_layout', widgets, 43200); dashboardSalvarPreferenciaBackend('dashboard_widgets_layout', widgets); }
 		function geometry(card, widget) {
 			card.setAttribute('data-widget-cols', board() ? widget.width : Math.min(GRID_COLS, widget.width));
 			card.setAttribute('data-widget-height', widget.height);
 			card.style.height = (widget.height_px || (widget.height === 2 ? 460 : 220)) + 'px';
 			card.style.minHeight = MIN_HEIGHT + 'px';
 		}
+		// REQ-361: a rotação gira o conteúdo do objeto (`rotate`, composição pura); a moldura e as alças ficam no eixo.
+		function applyRotation(card, widget) {
+			var turn = widget.id === OBJECT_ID ? normalizeRotation(widget.rotation) : 0;
+			if (turn) card.style.setProperty('--widget-rotation', turn + 'deg'); else card.style.removeProperty('--widget-rotation');
+			card.classList.toggle('is-rotated', !!turn);
+		}
+		// ----- Moldura Transformer da lousa (REQ-361 / BL-087)
+		// Só na lousa em modo de edição: clicar num card seleciona, clicar no vazio ou Esc desmarca. O card vira
+		// focável para receber as setas.
+		function syncSelection() {
+			var active = editing && board();
+			if (!active || (selected && !widgets.some(function (w) { return w.instance_id === selected; }))) selected = null;
+			Array.from(grid.children).forEach(function (card) {
+				if (!card.classList.contains('dashboard-widget-card')) return;
+				card.classList.toggle('is-selected', active && card.dataset.widgetInstance === selected);
+				if (active) {
+					var title = card.querySelector('.dashboard-widget-title');
+					card.tabIndex = 0; card.setAttribute('role', 'group');
+					if (title) card.setAttribute('aria-label', title.textContent);
+					card.setAttribute('aria-keyshortcuts', 'ArrowUp ArrowDown ArrowLeft ArrowRight Shift+ArrowUp Shift+ArrowDown Shift+ArrowLeft Shift+ArrowRight Escape');
+					if (labels['transform-hint'] && card.dataset.widgetInstance === selected) card.setAttribute('aria-description', labels['transform-hint']); else card.removeAttribute('aria-description');
+				} else ['tabindex', 'role', 'aria-label', 'aria-keyshortcuts', 'aria-description'].forEach(function (name) { card.removeAttribute(name); });
+			});
+		}
+		function selectObject(id) { if ((id || null) !== selected) flushSave(); selected = id || null; syncSelection(); }
+		// Retângulos dos outros cards visíveis, relativos à lousa, lidos uma vez no início do gesto.
+		function neighbors(card, box) {
+			return Array.from(grid.children).filter(function (other) { return other !== card && other.classList.contains('dashboard-widget-card') && !other.classList.contains('is-hidden-now'); }).map(function (other) {
+				var r = other.getBoundingClientRect(); return {left: r.left - box.left, top: r.top - box.top, width: r.width || 0, height: r.height || 0};
+			}).filter(function (r) { return r.width > 0 && r.height > 0; });
+		}
+		// Guias de 1 px: duas linhas criadas no início do gesto, posicionadas só por `transform` e removidas no fim.
+		function guideLines() {
+			var lines = {};
+			['x', 'y'].forEach(function (axis) { var line = document.createElement('div'); line.className = 'dashboard-board-guide'; line.setAttribute('data-axis', axis); line.setAttribute('aria-hidden', 'true'); line.hidden = true; grid.appendChild(line); lines[axis] = line; });
+			return lines;
+		}
+		function moveGuides(lines, x, y) {
+			if (!lines) return;
+			lines.x.hidden = x === null; if (x !== null) lines.x.style.transform = 'translateX(' + Math.round(x) + 'px)';
+			lines.y.hidden = y === null; if (y !== null) lines.y.style.transform = 'translateY(' + Math.round(y) + 'px)';
+		}
+		function dropGuides(lines) { if (lines) { lines.x.remove(); lines.y.remove(); } }
+		function capture(el, id) { try { if (el.setPointerCapture) el.setPointerCapture(id); } catch (_) {} }
+		function release(el, id) { try { if (el.hasPointerCapture && el.hasPointerCapture(id)) el.releasePointerCapture(id); } catch (_) {} }
 		// ----- Objetos livres, fontes e esconder por largura (REQ-250)
 		// Uma folha só do Google Fonts, com as famílias em uso no layout; some quando nenhuma é usada.
 		function useFonts() {
@@ -1090,6 +1191,12 @@ $(document).ready(function () {
 			return places;
 		}
 		// Depois de uma edição: o arranjo que está na tela vira a posição guardada de cada widget.
+		// Como `commit`, mas a gravação fica para `saveSoon` (teclado: segurar a seta não dispara um POST por repetição).
+		function commitSoon(first) {
+			var places = layout(first);
+			widgets.forEach(function (widget) { var place = places[widget.instance_id]; if (place) { widget.x = place.x; widget.y = place.y; } });
+			saveSoon();
+		}
 		function commit(first) {
 			if (!board()) { save(); return; }
 			var places = layout(first);
@@ -1099,9 +1206,16 @@ $(document).ready(function () {
 		function setEditing(value) {
 			if (!value && resize) {
 				geometry(resize.card, resize.widget);
-				resize.card.classList.remove('is-resizing');
-				if (resize.handle.hasPointerCapture(resize.pointer)) resize.handle.releasePointerCapture(resize.pointer);
+				resize.card.classList.remove('is-resizing'); resize.card.removeAttribute('data-geometry'); dropGuides(resize.guides);
+				release(resize.handle, resize.pointer);
 				resize = null;
+			}
+			if (!value) flushSave();
+			if (!value && rotate) {
+				applyRotation(rotate.card, rotate.widget);
+				rotate.card.classList.remove('is-rotating'); rotate.card.removeAttribute('data-geometry');
+				release(rotate.handle, rotate.pointer);
+				rotate = null;
 			}
 			editing = value && editable();
 			grid.classList.toggle('is-editing', editing);
@@ -1115,6 +1229,7 @@ $(document).ready(function () {
 			if (grid._dashboardSortable) grid._dashboardSortable.option('disabled', !editing);
 			// Entrar ou sair da edição muda o que está escondido por largura.
 			if (grid.children.length) layout();
+			syncSelection();
 			try { sessionStorage.setItem('dashboard_widgets_editing', String(editing)); } catch (_) {}
 		}
 		if (editButton) editButton.addEventListener('click', function () { setEditing(!editing); });
@@ -1145,6 +1260,14 @@ $(document).ready(function () {
 				['se'].forEach(function (corner) {
 					var handle = document.createElement('button'); handle.type = 'button'; handle.className = 'dashboard-widget-resize-handle'; handle.dataset.corner = corner; handle.setAttribute('aria-label', labels.resize); handle.innerHTML = '<i data-lucide="move-diagonal-2" class="size-3.5"></i>'; card.appendChild(handle);
 				});
+				// REQ-361: as outras sete alças da moldura Transformer (cantos e arestas); a de baixo à direita é a de cima.
+				// Só aparecem na lousa, no card selecionado. Fora da ordem do Tab: o teclado usa as setas no card.
+				['n', 'ne', 'e', 's', 'sw', 'w', 'nw'].forEach(function (corner) {
+					var edge = document.createElement('button'); edge.type = 'button'; edge.className = 'dashboard-widget-edge-handle'; edge.dataset.corner = corner; edge.tabIndex = -1; edge.setAttribute('aria-label', labels.resize); card.appendChild(edge);
+				});
+				if (widget.id === OBJECT_ID) {
+					var turn = document.createElement('button'); turn.type = 'button'; turn.className = 'dashboard-widget-rotate-handle'; turn.tabIndex = -1; turn.setAttribute('aria-label', labels.rotate); turn.innerHTML = '<i data-lucide="rotate-cw" class="size-3"></i>'; card.appendChild(turn);
+				}
 				grid.appendChild(card);
 				var body = card.querySelector('.dashboard-widget-card-body');
 				if (widget.id === OBJECT_ID) card.classList.add('is-object');
@@ -1199,6 +1322,7 @@ $(document).ready(function () {
 					icons();
 				}).catch(function () { if (card.isConnected) body.textContent = labels.error; }); };
 				applyOptions(card, widget);
+				applyRotation(card, widget);
 				card._load();
 			});
 			layout();
@@ -1254,7 +1378,12 @@ $(document).ready(function () {
 		document.querySelectorAll('.dashboard-widgets-modal-close').forEach(function(b){b.addEventListener('click',close);});
 		if (modal) modal.addEventListener('click',function(e){if(e.target===modal)close();});
 		document.addEventListener('keydown',function(e){
-			if(e.key==='Escape'){var picking=pickerModal && !pickerModal.classList.contains('hidden');if(picking){closePicker();return;}var popup=[modal,configModal,layoutsModal].some(function(m){return m && !m.classList.contains('hidden');});close();closeConfig();closeLayouts();if(!popup && inWindow())setWindow(false);}
+			if(e.key==='Escape'){var picking=pickerModal && !pickerModal.classList.contains('hidden');if(picking){closePicker();return;}var popup=[modal,configModal,layoutsModal].some(function(m){return m && !m.classList.contains('hidden');});
+				// REQ-361: sem pop-up aberto, Esc primeiro desmarca o objeto selecionado na lousa.
+				// Revisão M6: com outro diálogo aberto (paleta Ctrl+K, <dialog open>, [aria-modal]) o Esc é dele.
+				var dialogOpen=!!document.querySelector('dialog[open], [aria-modal="true"]:not([hidden]):not(.hidden)');
+				if(!popup && !dialogOpen && selected){selectObject(null);return;}
+				close();closeConfig();closeLayouts();if(!popup && !dialogOpen && inWindow())setWindow(false);}
 			if(e.key==='Tab' && modal && !modal.classList.contains('hidden')){
 				var buttons=Array.from(modal.querySelectorAll('button:not([disabled]), input:not([disabled])')).filter(function(b){return !b.hidden;});var first=buttons[0],last=buttons[buttons.length-1];
 				if(e.shiftKey && document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey && document.activeElement===last){e.preventDefault();first.focus();}
@@ -1391,6 +1520,8 @@ $(document).ready(function () {
 		}
 		function setSource(next) {
 			if (!canEdit) return;
+			// REQ-361: grava antes de trocar a fonte a posição que as setas deixaram pendente (depois, `editable()` é falso).
+			flushSave();
 			if (source === 'own') ownWidgets = widgets;
 			source = next === 'profile' ? 'profile' : 'own';
 			widgets = source === 'own' ? ownWidgets : profileWidgets;
@@ -1400,6 +1531,7 @@ $(document).ready(function () {
 		// Passa um layout para o próprio do usuário, com instâncias novas, e volta a editar o próprio.
 		function adopt(list, mode, first) {
 			if (!canEdit) return;
+			flushSave();
 			if (typeof first === 'boolean') { ownFirst = first; prefer('dashboard_widgets_primeiro', ownFirst ? '1' : '0'); }
 			if (mode) { ownMode = mode === 'board' ? 'board' : 'grid'; prefer('dashboard_widgets_modo', ownMode === 'board' ? 'lousa' : 'grade'); }
 			ownWidgets = copyLayout(list).map(function (w, index) { w.instance_id = instanceId() + '-' + index; return normalizeWidget(w, index); });
@@ -1636,59 +1768,171 @@ $(document).ready(function () {
 		}
 		var resetButton=document.getElementById('dashboard-btn-reset-widgets');
 		if(resetButton)resetButton.addEventListener('click',function(){if(!editable())return;widgets=[];save();render();});
+		function findWidget(id) { return widgets.find(function (w) { return w.instance_id === id; }); }
+		// REQ-361: seleção da moldura Transformer. Vem antes dos gestos: apertar a alça de arrasto já seleciona.
+		grid.addEventListener('pointerdown', function (e) {
+			if (!editing || !board()) return;
+			var card = e.target.closest('.dashboard-widget-card');
+			if (!card) { if (selected) selectObject(null); return; }
+			if (card.dataset.widgetInstance !== selected) selectObject(card.dataset.widgetInstance);
+			// O foco vai para o card (setas), menos quando o clique é num controle do cabeçalho ou num campo.
+			if (!e.target.closest('a, input, select, textarea, button:not(.dashboard-widget-drag-handle):not(.dashboard-widget-resize-handle):not(.dashboard-widget-edge-handle):not(.dashboard-widget-rotate-handle)') && card.focus) {
+				try { card.focus({preventScroll: true}); } catch (_) { card.focus(); }
+			}
+		});
+		// REQ-361 (revisão I-1): quem usa só teclado seleciona ao focar o card (Tab) ou com Enter/Espaço no card.
+		grid.addEventListener('focusin', function (e) {
+			if (!editing || !board()) return;
+			var card = e.target && e.target.closest ? e.target.closest('.dashboard-widget-card') : null;
+			if (card && card.dataset.widgetInstance !== selected) selectObject(card.dataset.widgetInstance);
+		});
+		grid.addEventListener('keydown', function (e) {
+			if (!editing || !board() || (e.key !== 'Enter' && e.key !== ' ') || !e.target || !e.target.classList || !e.target.classList.contains('dashboard-widget-card')) return;
+			e.preventDefault(); selectObject(e.target.dataset.widgetInstance);
+		});
+		// Setas movem o objeto selecionado (1 coluna / 1 linha de 20 px; Shift, 10). Campo de texto não perde as setas.
+		grid.addEventListener('keydown', function (e) {
+			if (!editing || !board() || !selected || e.altKey || e.ctrlKey || e.metaKey) return;
+			var from = e.target;
+			if (!from || !from.closest || from.isContentEditable || from.closest('input, textarea, select, [contenteditable]')) return;
+			var card = from.closest('.dashboard-widget-card'), step = arrowStep(e.key, e.shiftKey);
+			if (!card || card.dataset.widgetInstance !== selected || !step) return;
+			var widget = findWidget(selected); if (!widget) return;
+			e.preventDefault();
+			var cols = boardCols(), span = Math.max(1, Math.min(widget.width, cols));
+			var x = Number(card.getAttribute('data-board-x')) || 0, y = Number(card.getAttribute('data-board-y')) || 0;
+			widget.x = Math.max(0, Math.min(cols - span, x + step.dx)); widget.y = Math.max(0, Math.min(MAX_ROW, y + step.dy));
+			commitSoon(widget);
+			card.setAttribute('data-geometry', 'X ' + card.getAttribute('data-board-x') + ' · Y ' + card.getAttribute('data-board-y'));
+		});
+		// O selo do teclado some ao soltar a tecla ou sair do card.
+		function clearKeyBadge(e) { var card = e.target && e.target.closest ? e.target.closest('.dashboard-widget-card') : null; if (card && !drag && !resize && !rotate) card.removeAttribute('data-geometry'); }
+		grid.addEventListener('keyup', clearKeyBadge); grid.addEventListener('focusout', clearKeyBadge);
+		// Redimensionar: na grade, só o canto inferior direito; na lousa, as 8 alças da moldura. As horizontais mudam
+		// largura (e coluna, na esquerda); as verticais mudam a altura em px (e a linha, na de cima). A geometria é
+		// lida uma vez aqui; durante o gesto só se escreve.
 		grid.addEventListener('pointerdown',function(e){
-			var handle=e.target.closest('.dashboard-widget-resize-handle');if(!editing || !handle)return;
-			var card=handle.closest('.dashboard-widget-card'),widget=widgets.find(function(w){return w.instance_id===card.dataset.widgetInstance;});
-			var columns=grid.getBoundingClientRect().width,rect=card.getBoundingClientRect();
-			resize={handle:handle,card:card,widget:widget,pointer:e.pointerId,x:e.clientX,y:e.clientY,width:rect.width,height:rect.height,gridWidth:columns,corner:handle.dataset.corner};
-			card.classList.add('is-resizing');grid.classList.add('is-interacting');handle.setPointerCapture(e.pointerId);e.preventDefault();
+			var handle=e.target.closest('.dashboard-widget-resize-handle, .dashboard-widget-edge-handle');if(!editing || !handle || resize)return;
+			var corner=handle.dataset.corner||'se',onBoard=board();if(corner!=='se' && !onBoard)return;
+			var card=handle.closest('.dashboard-widget-card'),widget=findWidget(card.dataset.widgetInstance);if(!widget)return;
+			var box=grid.getBoundingClientRect(),rect=card.getBoundingClientRect();
+			resize={handle:handle,card:card,widget:widget,pointer:e.pointerId,x:e.clientX,y:e.clientY,width:rect.width,height:rect.height,gridWidth:box.width,corner:corner,board:onBoard};
+			if(onBoard){
+				var cols=boardCols();
+				Object.assign(resize,{colsAvail:cols,step:((box.width||1)+GAP)/cols,left:(rect.left||0)-(box.left||0),top:(rect.top||0)-(box.top||0),startX:Number(card.getAttribute('data-board-x'))||0,startY:Number(card.getAttribute('data-board-y'))||0,lines:snapLines(neighbors(card,box),box.width||0,box.height||0),guides:guideLines()});
+				resize.startCols=Math.max(1,Math.min(widget.width,cols));
+			}
+			card.classList.add('is-resizing');grid.classList.add('is-interacting');capture(handle,e.pointerId);e.preventDefault();
 		});
 		grid.addEventListener('pointermove',function(e){
 			if(!resize || resize.pointer!==e.pointerId)return;
-			var dx=e.clientX-resize.x,dy=e.clientY-resize.y;
-			var cols=boardCols(),step=(resize.gridWidth+GAP)/cols;
-			resize.cols=board()?Math.max(Math.min(MIN_COLS,cols),Math.min(cols,Math.round((resize.width+dx+GAP)/step))):Math.max(MIN_COLS,Math.min(GRID_COLS,Math.round(((resize.width+dx)/resize.gridWidth)*GRID_COLS)));resize.rows=Math.max(MIN_HEIGHT,Math.min(MAX_HEIGHT,Math.round((resize.height+dy)/STEP_HEIGHT)*STEP_HEIGHT));
-			geometry(resize.card,{width:resize.cols,height_px:resize.rows});
-			if(board()){resize.card.style.gridColumnEnd='span '+resize.cols;resize.card.style.gridRowEnd='span '+boardRows({height_px:resize.rows});}
-			resize.card.setAttribute('data-resize-size', resize.cols + ' × ' + resize.rows + ' px');
+			var r=resize,dx=e.clientX-r.x,dy=e.clientY-r.y;
+			if(!r.board){
+				resize.cols=Math.max(MIN_COLS,Math.min(GRID_COLS,Math.round(((resize.width+dx)/resize.gridWidth)*GRID_COLS)));resize.rows=Math.max(MIN_HEIGHT,Math.min(MAX_HEIGHT,Math.round((resize.height+dy)/STEP_HEIGHT)*STEP_HEIGHT));
+				geometry(r.card,{width:r.cols,height_px:r.rows});
+				r.card.setAttribute('data-geometry', r.cols + ' × ' + r.rows + ' px');
+				return;
+			}
+			var c=r.corner,cols=r.colsAvail,minCols=Math.min(MIN_COLS,cols),free=e.altKey,none={delta:0,line:null};
+			var x=r.startX,y=r.startY,span=r.widget.width,height=r.widget.height_px,guideX=null,guideY=null,s;
+			if(c.indexOf('e')!==-1){var right=r.left+r.width+dx;s=free?none:snapAxis([right],r.lines.x,SNAP,function(d){return r.left+Math.max(minCols,Math.min(cols,Math.round((right+d-r.left+GAP)/r.step)))*r.step-GAP;});right+=s.delta;guideX=s.line;span=Math.max(minCols,Math.min(cols,Math.round((right-r.left+GAP)/r.step)));}
+			if(c.indexOf('w')!==-1){var left=r.left+dx,end=r.startX+r.startCols;s=free?none:snapAxis([left],r.lines.x,SNAP,function(d){return Math.max(0,Math.min(end-minCols,Math.round((left+d)/r.step)))*r.step;});left+=s.delta;guideX=s.line;x=Math.max(0,Math.min(end-minCols,Math.round(left/r.step)));span=end-x;}
+			if(c.indexOf('s')!==-1){var bottom=r.top+r.height+dy;s=free?none:snapAxis([bottom],r.lines.y,SNAP,function(d){return r.top+Math.max(MIN_HEIGHT,Math.min(MAX_HEIGHT,Math.round((bottom+d-r.top)/STEP_HEIGHT)*STEP_HEIGHT));});bottom+=s.delta;guideY=s.line;height=bottom-r.top;}
+			if(c.indexOf('n')!==-1){var top=r.top+dy;s=free?none:snapAxis([top],r.lines.y,SNAP,function(d){var h=Math.max(MIN_HEIGHT,Math.min(MAX_HEIGHT,Math.round((r.top+r.height-top-d)/STEP_HEIGHT)*STEP_HEIGHT));return Math.max(0,Math.round((r.top+r.height-h)/ROW))*ROW;});top+=s.delta;guideY=s.line;height=r.top+r.height-top;}
+			var rows=Math.max(MIN_HEIGHT,Math.min(MAX_HEIGHT,Math.round(height/STEP_HEIGHT)*STEP_HEIGHT));
+			if(c.indexOf('n')!==-1)y=Math.max(0,Math.round((r.top+r.height-rows)/ROW));
+			r.cols=span;r.rows=rows;r.newX=x;r.newY=y;
+			geometry(r.card,{width:span,height_px:rows});
+			r.card.style.gridColumn=(x+1)+' / span '+Math.max(1,Math.min(span,cols));r.card.style.gridRow=(y+1)+' / span '+boardRows({height_px:rows});
+			moveGuides(r.guides,guideX,guideY);
+			r.card.setAttribute('data-geometry', span + ' × ' + rows + ' px');
 		});
-		function finish(e){if(!resize || resize.pointer!==e.pointerId)return;resize.card.classList.remove('is-resizing');resize.card.removeAttribute('data-resize-size');grid.classList.remove('is-interacting');if(resize.handle.hasPointerCapture(e.pointerId))resize.handle.releasePointerCapture(e.pointerId);var done=resize;resize=null;if(e.type==='pointercancel'||!done.cols){geometry(done.card,done.widget);layout();}else{done.widget.width=done.cols;done.widget.height_px=done.rows;commit(done.widget);}}
+		function finish(e){
+			if(!resize || resize.pointer!==e.pointerId)return;
+			var done=resize;resize=null;
+			done.card.classList.remove('is-resizing');done.card.removeAttribute('data-geometry');dropGuides(done.guides);grid.classList.remove('is-interacting');release(done.handle,e.pointerId);
+			if(e.type==='pointercancel'||!done.cols){geometry(done.card,done.widget);layout();return;}
+			done.widget.width=done.cols;done.widget.height_px=done.rows;
+			if(done.board && done.corner.indexOf('w')!==-1)done.widget.x=done.newX;
+			if(done.board && done.corner.indexOf('n')!==-1)done.widget.y=done.newY;
+			commit(done.widget);
+		}
 		grid.addEventListener('pointerup',finish);grid.addEventListener('pointercancel',finish);
+		// REQ-361: rotação do objeto livre pela alça acima da moldura; o selo mostra o ângulo. Grava só no fim.
+		grid.addEventListener('pointerdown', function (e) {
+			var handle = e.target.closest('.dashboard-widget-rotate-handle'); if (!editing || !board() || !handle || rotate) return;
+			var card = handle.closest('.dashboard-widget-card'), widget = findWidget(card.dataset.widgetInstance);
+			if (!widget || widget.id !== OBJECT_ID) return;
+			var rect = card.getBoundingClientRect(), cx = (rect.left || 0) + (rect.width || 0) / 2, cy = (rect.top || 0) + (rect.height || 0) / 2;
+			rotate = {handle: handle, card: card, widget: widget, pointer: e.pointerId, cx: cx, cy: cy, start: Math.atan2(e.clientY - cy, e.clientX - cx), from: normalizeRotation(widget.rotation), value: null};
+			card.classList.add('is-rotating'); grid.classList.add('is-interacting'); capture(handle, e.pointerId);
+			e.preventDefault();
+		});
+		grid.addEventListener('pointermove', function (e) {
+			if (!rotate || rotate.pointer !== e.pointerId) return;
+			var angle = Math.atan2(e.clientY - rotate.cy, e.clientX - rotate.cx);
+			rotate.value = snapRotation(rotate.from + (angle - rotate.start) * 180 / Math.PI, e.shiftKey, e.altKey);
+			rotate.card.style.setProperty('--widget-rotation', rotate.value + 'deg'); rotate.card.classList.add('is-rotated');
+			rotate.card.setAttribute('data-geometry', rotate.value + '°');
+		});
+		function endRotate(e) {
+			if (!rotate || rotate.pointer !== e.pointerId) return;
+			var done = rotate; rotate = null;
+			done.card.classList.remove('is-rotating'); done.card.removeAttribute('data-geometry'); grid.classList.remove('is-interacting'); release(done.handle, e.pointerId);
+			if (e.type !== 'pointercancel' && done.value !== null) { if (done.value) done.widget.rotation = done.value; else delete done.widget.rotation; save(); }
+			applyRotation(done.card, done.widget);
+		}
+		grid.addEventListener('pointerup', endRotate); grid.addEventListener('pointercancel', endRotate);
 		// REQ-248: arrastar pela alça solta o widget em qualquer célula; a sombra tracejada mostra onde ele cai.
+		// REQ-361: geometria lida uma vez no início; no gesto só `transform` no card, guias e sombra. Snap magnético
+		// (6 px, Alt desliga) nas bordas e centros dos vizinhos e da lousa; a posição encostada vira coluna e linha.
 		var drag = null;
 		grid.addEventListener('pointerdown', function (e) {
 			var handle = e.target.closest('.dashboard-widget-drag-handle'); if (!editing || !board() || !handle || drag) return;
-			var card = handle.closest('.dashboard-widget-card'), widget = widgets.find(function (w) { return w.instance_id === card.dataset.widgetInstance; });
+			var card = handle.closest('.dashboard-widget-card'), widget = findWidget(card.dataset.widgetInstance);
 			if (!widget) return;
-			var rect = card.getBoundingClientRect(), ghost = document.createElement('div');
+			var box = grid.getBoundingClientRect(), rect = card.getBoundingClientRect(), ghost = document.createElement('div'), cols = boardCols();
 			ghost.className = 'dashboard-board-ghost'; ghost.style.gridColumn = card.style.gridColumn; ghost.style.gridRow = card.style.gridRow; grid.appendChild(ghost);
-			drag = {card: card, widget: widget, handle: handle, pointer: e.pointerId, ghost: ghost, startX: e.clientX, startY: e.clientY, offsetX: e.clientX - rect.left, offsetY: e.clientY - rect.top, x: Number(card.getAttribute('data-board-x')) || 0, y: Number(card.getAttribute('data-board-y')) || 0, moved: false};
+			drag = {card: card, widget: widget, handle: handle, pointer: e.pointerId, ghost: ghost, startX: e.clientX, startY: e.clientY, x: Number(card.getAttribute('data-board-x')) || 0, y: Number(card.getAttribute('data-board-y')) || 0, moved: false,
+				cols: cols, span: Math.max(1, Math.min(widget.width, cols)), step: ((box.width || 1) + GAP) / cols, left: (rect.left || 0) - (box.left || 0), top: (rect.top || 0) - (box.top || 0), width: rect.width || 0, height: rect.height || 0,
+				lines: snapLines(neighbors(card, box), box.width || 0, box.height || 0), guides: guideLines()};
 			card.classList.add('is-dragging'); grid.classList.add('is-interacting');
-			if (handle.setPointerCapture) handle.setPointerCapture(e.pointerId);
+			capture(handle, e.pointerId);
 			e.preventDefault();
 		});
 		grid.addEventListener('pointermove', function (e) {
 			if (!drag || drag.pointer !== e.pointerId) return;
-			var box = grid.getBoundingClientRect(), cols = boardCols(), span = Math.max(1, Math.min(drag.widget.width, cols)), step = ((box.width || 1) + GAP) / cols;
+			var dx = e.clientX - drag.startX, dy = e.clientY - drag.startY, left = drag.left + dx, top = drag.top + dy, sx = {delta: 0, line: null}, sy = sx;
+			if (!e.altKey) {
+				// Onde cada borda fica depois do arredondamento para coluna e linha (o mesmo cálculo do fim do gesto).
+				var offsetsX = [0, drag.width / 2, drag.width], offsetsY = [0, drag.height / 2, drag.height];
+				sx = snapAxis(offsetsX.map(function (o) { return left + o; }), drag.lines.x, SNAP, function (d, i) { return Math.max(0, Math.min(drag.cols - drag.span, Math.round((left + d) / drag.step))) * drag.step + offsetsX[i]; });
+				sy = snapAxis(offsetsY.map(function (o) { return top + o; }), drag.lines.y, SNAP, function (d, i) { return Math.max(0, Math.min(MAX_ROW, Math.round((top + d) / ROW))) * ROW + offsetsY[i]; });
+			}
+			left += sx.delta; top += sy.delta;
 			drag.moved = true;
-			drag.card.style.transform = 'translate(' + (e.clientX - drag.startX) + 'px,' + (e.clientY - drag.startY) + 'px)';
-			drag.x = Math.max(0, Math.min(cols - span, Math.round((e.clientX - drag.offsetX - box.left) / step)));
-			drag.y = Math.max(0, Math.min(MAX_ROW, Math.round((e.clientY - drag.offsetY - box.top) / ROW)));
-			drag.ghost.style.gridColumn = (drag.x + 1) + ' / span ' + span; drag.ghost.style.gridRow = (drag.y + 1) + ' / span ' + boardRows(drag.widget);
+			drag.card.style.transform = 'translate(' + (dx + sx.delta) + 'px,' + (dy + sy.delta) + 'px)';
+			drag.x = Math.max(0, Math.min(drag.cols - drag.span, Math.round(left / drag.step)));
+			drag.y = Math.max(0, Math.min(MAX_ROW, Math.round(top / ROW)));
+			drag.ghost.style.gridColumn = (drag.x + 1) + ' / span ' + drag.span; drag.ghost.style.gridRow = (drag.y + 1) + ' / span ' + boardRows(drag.widget);
+			moveGuides(drag.guides, sx.line, sy.line);
+			drag.card.setAttribute('data-geometry', 'X ' + drag.x + ' · Y ' + drag.y);
 		});
 		function drop(e) {
 			if (!drag || drag.pointer !== e.pointerId) return;
 			var done = drag; drag = null;
-			done.ghost.remove(); done.card.style.transform = ''; done.card.classList.remove('is-dragging'); grid.classList.remove('is-interacting');
-			if (done.handle.hasPointerCapture && done.handle.hasPointerCapture(e.pointerId)) done.handle.releasePointerCapture(e.pointerId);
+			done.ghost.remove(); dropGuides(done.guides); done.card.style.transform = ''; done.card.removeAttribute('data-geometry'); done.card.classList.remove('is-dragging'); grid.classList.remove('is-interacting');
+			release(done.handle, e.pointerId);
 			if (e.type === 'pointercancel' || !done.moved) { layout(); return; }
 			done.widget.x = done.x; done.widget.y = done.y;
 			commit(done.widget);
 		}
 		grid.addEventListener('pointerup', drop); grid.addEventListener('pointercancel', drop);
 		// A lousa acompanha a largura: recolher o menu lateral ou estreitar a janela refaz o arranjo, sem gravar.
-		if (typeof ResizeObserver !== 'undefined') new ResizeObserver(function () { if (!drag && !resize) layout(); }).observe(grid);
-		else if (typeof window !== 'undefined') window.addEventListener('resize', function () { if (!drag && !resize) layout(); });
+		// REQ-361: gravação adiada das setas não se perde ao sair da página.
+		if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('pagehide', flushSave);
+		if (typeof ResizeObserver !== 'undefined') new ResizeObserver(function () { if (!drag && !resize && !rotate) layout(); }).observe(grid);
+		else if (typeof window !== 'undefined') window.addEventListener('resize', function () { if (!drag && !resize && !rotate) layout(); });
 		render();
 	}
 

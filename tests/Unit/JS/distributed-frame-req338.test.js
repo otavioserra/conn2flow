@@ -167,10 +167,11 @@ it('trata o overlay de confirmação da UI 3.0 (.c2fc-overlay) como modal, com a
   confirm.innerHTML = '<div class="c2fc-dialogo" role="dialog" aria-modal="true"></div>';
   doc.body.appendChild(confirm);
   await tick();
-  expect(sent()).toEqual([{ type: 'c2f:distributed:backdrop', active: true, color: 'rgba(15, 23, 42, 0.6)' }]);
+  // REQ-361: o contrato ganhou `phase` e `dur` (sem CSS carregado no happy-dom, dur = 0).
+  expect(sent()).toEqual([{ type: 'c2f:distributed:backdrop', active: true, color: 'rgba(15, 23, 42, 0.6)', phase: 'enter', dur: 0 }]);
   confirm.remove();
   await tick();
-  expect(sent()[1]).toEqual({ type: 'c2f:distributed:backdrop', active: false });
+  expect(sent()[1]).toEqual({ type: 'c2f:distributed:backdrop', active: false, phase: 'exit', dur: 0 });
   const bridge = doc.querySelector('[data-c2fc-ponte-modal]');
   bridge.classList.remove('c2fc-oculto');
   await tick();

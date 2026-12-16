@@ -37,6 +37,9 @@ function controles_incluir(){
 	// inclusive nas telas que o módulo desenha sem o formulário do interface.
 	$mascaras = recursos_tag_js('interface/campo-moeda.js', $versao);
 	if(!in_array($mascaras, $_GESTOR['javascript'], true)) $_GESTOR['javascript'][] = $mascaras;
+	// REQ-361 (BL-088): cenas SVG dos estados vazios/sucesso (`window.c2fVazio`), para listagens, Demo e módulos.
+	$vazio = recursos_tag_js('interface/vazio-svg.js', $versao);
+	if(!in_array($vazio, $_GESTOR['javascript'], true)) $_GESTOR['javascript'][] = $vazio;
 	gestor_js_variavel_incluir('controlesTextos', controles_textos());
 }
 
