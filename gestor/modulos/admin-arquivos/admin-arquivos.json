@@ -132,6 +132,61 @@
             ],
             "variables": [
                 {
+                    "id": "filter-button-tip",
+                    "value": "Aplicar os filtros e listar os arquivos",
+                    "type": "string"
+                },
+                {
+                    "id": "clear-button-tip",
+                    "value": "Limpar todos os filtros",
+                    "type": "string"
+                },
+                {
+                    "id": "more-results-button-tip",
+                    "value": "Carregar mais arquivos",
+                    "type": "string"
+                },
+                {
+                    "id": "back-to-files-tip",
+                    "value": "Voltar para a lista de arquivos",
+                    "type": "string"
+                },
+                {
+                    "id": "add-button-label-tip",
+                    "value": "Escolher arquivos no computador para enviar",
+                    "type": "string"
+                },
+                {
+                    "id": "add-file-buton-all-send-tip",
+                    "value": "Enviar todos os arquivos da lista",
+                    "type": "string"
+                },
+                {
+                    "id": "add-file-buton-all-cancel-tip",
+                    "value": "Cancelar o envio de todos os arquivos",
+                    "type": "string"
+                },
+                {
+                    "id": "add-file-buton-send-tip",
+                    "value": "Enviar este arquivo",
+                    "type": "string"
+                },
+                {
+                    "id": "add-file-buton-cancel-tip",
+                    "value": "Cancelar o envio deste arquivo e removê-lo da lista",
+                    "type": "string"
+                },
+                {
+                    "id": "add-files-select-tip",
+                    "value": "Selecionar este arquivo",
+                    "type": "string"
+                },
+                {
+                    "id": "add-files-copy-clipboard-tip",
+                    "value": "Copiar o link do arquivo para a área de transferência",
+                    "type": "string"
+                },
+                {
                     "id": "add-button-label",
                     "value": "Adicionar Arquivos",
                     "type": "string"
@@ -774,6 +829,61 @@
                 }
             ],
             "variables": [
+                {
+                    "id": "filter-button-tip",
+                    "value": "Apply the filters and list the files",
+                    "type": "string"
+                },
+                {
+                    "id": "clear-button-tip",
+                    "value": "Clear all filters",
+                    "type": "string"
+                },
+                {
+                    "id": "more-results-button-tip",
+                    "value": "Load more files",
+                    "type": "string"
+                },
+                {
+                    "id": "back-to-files-tip",
+                    "value": "Back to the file list",
+                    "type": "string"
+                },
+                {
+                    "id": "add-button-label-tip",
+                    "value": "Choose files on your computer to upload",
+                    "type": "string"
+                },
+                {
+                    "id": "add-file-buton-all-send-tip",
+                    "value": "Upload all files in the list",
+                    "type": "string"
+                },
+                {
+                    "id": "add-file-buton-all-cancel-tip",
+                    "value": "Cancel uploading all files",
+                    "type": "string"
+                },
+                {
+                    "id": "add-file-buton-send-tip",
+                    "value": "Upload this file",
+                    "type": "string"
+                },
+                {
+                    "id": "add-file-buton-cancel-tip",
+                    "value": "Cancel uploading this file and remove it from the list",
+                    "type": "string"
+                },
+                {
+                    "id": "add-files-select-tip",
+                    "value": "Select this file",
+                    "type": "string"
+                },
+                {
+                    "id": "add-files-copy-clipboard-tip",
+                    "value": "Copy the file link to the clipboard",
+                    "type": "string"
+                },
                 {
                     "id": "add-button-label",
                     "value": "Add Files",

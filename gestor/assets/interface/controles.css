@@ -443,6 +443,20 @@ svg.icon.outline, svg.lucide.outline, i.icon.outline { outline: 0 !important; }
 /* posições: ao lado ("left center" / "right center") */
 [data-c2f-dica-pos^="left"]:hover::after, .c2fc-sem-fomantic [data-tooltip][data-position^="left"]:hover::after { bottom: auto; top: 50%; left: auto; right: calc(100% + 6px); transform: translateY(-50%); }
 [data-c2f-dica-pos^="right"]:hover::after, .c2fc-sem-fomantic [data-tooltip][data-position^="right"]:hover::after { bottom: auto; top: 50%; left: calc(100% + 6px); right: auto; transform: translateY(-50%); }
+/* REQ-366: com o motor da dica flutuante ativo (`html.c2fc-dica-motor`, ligado pelo controles.js), o balão é um
+   elemento único `.c2fc-dica-balao` em `position: fixed` (top layer via popover quando houver; dentro do
+   `<dialog open>` do dono quando houver): não é cortado por `overflow` nem perde para abas, indicadores,
+   dropdowns ou o arraste. O `::after` acima fica só como reserva sem JS. `.loading` mantém o giro no `::after`. */
+html.c2fc-dica-motor :is([data-c2f-dica], .c2fc-sem-fomantic [data-tooltip]):not(.loading):is(:hover, :focus-visible)::after { content: none !important; display: none !important; }
+.c2fc-dica-balao {
+    position: fixed; left: 0; top: 0; right: auto; bottom: auto; inset-inline: auto; z-index: 2147483600; box-sizing: border-box;
+    width: max-content; height: auto; max-width: min(260px, calc(100vw - 16px)); margin: 0; padding: 6px 8px; border: 0; border-radius: 6px;
+    overflow: visible; background: #0f172a; color: #f8fafc; opacity: 1; visibility: visible; filter: none; mix-blend-mode: normal; isolation: isolate;
+    font: 500 12px/1.35 var(--c2fc-fonte-sans); text-align: left; text-transform: none; letter-spacing: normal; white-space: normal; overflow-wrap: anywhere;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,.2), 0 2px 4px -2px rgba(0,0,0,.15); pointer-events: none; transform: none; transition: none; animation: none;
+}
+.c2fc-dica-balao[popover] { inset: auto; left: 0; top: 0; margin: 0; border: 0; padding: 6px 8px; overflow: visible; color: #f8fafc; background: #0f172a; }
+.c2fc-dica-balao[hidden] { display: none !important; }
 /* ---------- carregando (sobre um elemento ou a página) */
 .c2fc-carregando-alvo { position: relative; }
 .c2fc-carregando { position: absolute; inset: 0; z-index: 100012; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.7); border-radius: inherit; }
@@ -1003,3 +1017,25 @@ dialog[data-c2f-dialogo][open]::backdrop, dialog[data-c2f-drawer][open]::backdro
     .c2fc-modelo-cartao, .c2fc-modelo-capa > img, #iframe-visualizacao-pagina { transition: none; }
     .c2fc-modelo-cartao:hover, .c2fc-modelo-cartao:focus-within, .c2fc-modelo-cartao:hover .c2fc-modelo-capa > img { transform: none; }
 }
+
+/* ---------- REQ-364/366: preferência de movimento reduzido do painel (`html[data-c2f-reduced-motion="1"]`, gravada
+   pelo usuário) vale como `prefers-reduced-motion: reduce`: as mesmas regras do bloco acima, presas ao atributo. */
+:root[data-c2f-reduced-motion="1"] { --c2fc-dur-rapida: 0.01ms; --c2fc-dur-base: 0.01ms; --c2fc-dur-suave: 0.01ms; --c2fc-stagger-passo: 0ms; --c2fc-stagger-teto: 0ms; }
+:root[data-c2f-reduced-motion="1"] :is([class*="c2fc-"]:not(.c2fc-giro):not(.loading), dialog[data-c2f-dialogo], dialog[data-c2f-drawer], .c2f-distributed-picker),
+:root[data-c2f-reduced-motion="1"] :is([class*="c2fc-"]:not(.loading), dialog[data-c2f-dialogo], dialog[data-c2f-drawer], .c2f-distributed-picker)::before,
+:root[data-c2f-reduced-motion="1"] :is([class*="c2fc-"]:not(.loading), dialog[data-c2f-dialogo], dialog[data-c2f-drawer], .c2f-distributed-picker)::after,
+:root[data-c2f-reduced-motion="1"] :is(dialog[data-c2f-dialogo], dialog[data-c2f-drawer], dialog.c2fc-paleta, .c2f-distributed-picker)::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+}
+:root[data-c2f-reduced-motion="1"] :is(dialog[data-c2f-dialogo], dialog[data-c2f-dialogo="fullscreen"], dialog.c2fc-paleta, .c2f-distributed-picker) { transform: none; }
+@starting-style {
+    :root[data-c2f-reduced-motion="1"] :is(dialog[data-c2f-dialogo][open], dialog[data-c2f-dialogo="fullscreen"][open], dialog.c2fc-paleta[open], .c2f-distributed-picker[open]) { transform: none; }
+}
+:root[data-c2f-reduced-motion="1"] :is(.c2fc-overlay > .c2fc-dialogo, .c2fc-overlay.c2fc-overlay-saindo > .c2fc-dialogo) { animation: none; }
+:root[data-c2f-reduced-motion="1"] .c2fc-vazio-traco { animation: none; stroke-dashoffset: 0; }
+:root[data-c2f-reduced-motion="1"] :is(.c2fc-modelo-cartao, .c2fc-modelo-capa > img, #iframe-visualizacao-pagina) { transition: none; }
+:root[data-c2f-reduced-motion="1"] :is(.c2fc-modelo-cartao:hover, .c2fc-modelo-cartao:focus-within, .c2fc-modelo-cartao:hover .c2fc-modelo-capa > img) { transform: none; }

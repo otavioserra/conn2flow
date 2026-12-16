@@ -589,6 +589,26 @@
             ],
             "variables": [
                 {
+                    "id": "pi-switch-search-tip",
+                    "value": "Ativar ou desativar a barra de busca no site publicado",
+                    "type": "string"
+                },
+                {
+                    "id": "pi-switch-sorting-tip",
+                    "value": "Ativar ou desativar a ordenação no site publicado",
+                    "type": "string"
+                },
+                {
+                    "id": "pi-switch-loadmore-tip",
+                    "value": "Ativar ou desativar o botão \"Carregar mais\" no site publicado",
+                    "type": "string"
+                },
+                {
+                    "id": "pi-switch-metrics-tip",
+                    "value": "Ativar ou desativar as métricas de paginação no site publicado",
+                    "type": "string"
+                },
+                {
                     "id": "form-name-label",
                     "value": "Nome do Índice de Publicações",
                     "type": "string"
@@ -1223,6 +1243,26 @@
                 }
             ],
             "variables": [
+                {
+                    "id": "pi-switch-search-tip",
+                    "value": "Enable or disable the search bar on the published site",
+                    "type": "string"
+                },
+                {
+                    "id": "pi-switch-sorting-tip",
+                    "value": "Enable or disable sorting on the published site",
+                    "type": "string"
+                },
+                {
+                    "id": "pi-switch-loadmore-tip",
+                    "value": "Enable or disable the \"Load more\" button on the published site",
+                    "type": "string"
+                },
+                {
+                    "id": "pi-switch-metrics-tip",
+                    "value": "Enable or disable pagination metrics on the published site",
+                    "type": "string"
+                },
                 {
                     "id": "form-name-label",
                     "value": "Publication index name",

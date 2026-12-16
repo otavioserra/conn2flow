@@ -883,6 +883,11 @@
         "type": "string"
     },
     {
+        "id": "controles-selecionar-cor",
+        "value": "Select color",
+        "type": "string"
+    },
+    {
         "id": "controles-trilha",
         "value": "Breadcrumb",
         "type": "string"

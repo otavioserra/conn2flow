@@ -1,7 +1,7 @@
 <div class="mb-6 flex flex-wrap items-center justify-between gap-3 c2f-upload-header">
     <h1 class="text-xl font-semibold text-slate-900"><i data-lucide="upload" class="size-6" aria-hidden="true"></i>@[[pagina#titulo]]@</h1>
     <!-- botao-voltar < -->
-    <a class="c2fc-botao botaoVoltar" id="c2f-back-to-files" href="#url#">
+    <a class="c2fc-botao botaoVoltar" id="c2f-back-to-files" href="#url#" aria-label="@[[back-to-files]]@" data-c2f-dica="@[[back-to-files-tip]]@" data-c2f-dica-pos="bottom left">
         <i data-lucide="arrow-left" class="size-4" aria-hidden="true"></i> @[[back-to-files]]@
     </a><!-- botao-voltar > -->
 </div>
@@ -31,7 +31,7 @@
             <i data-lucide="cloud-upload" class="size-10" aria-hidden="true"></i>
             <p>@[[dropzone-hint]]@</p>
             <input id="fileupload" type="file" name="files[]" multiple="">
-            <label for="fileupload" class="c2fc-botao c2fc-botao-primario cursor-pointer">
+            <label for="fileupload" class="c2fc-botao c2fc-botao-primario cursor-pointer" aria-label="@[[add-button-label]]@" data-c2f-dica="@[[add-button-label-tip]]@">
                 <i data-lucide="file-plus" class="size-4" aria-hidden="true"></i> @[[add-button-label]]@
             </label>
         </div>
@@ -49,9 +49,9 @@
     <div class="lg:col-span-5">
         <div class="fileButtonsAll hidden">
             <div class="w-full c2fc-campo-rotulo">@[[add-buttons-header]]@</div>
-            <button type="button" class="c2fc-botao c2fc-botao-primario fileSendAll">
+            <button type="button" class="c2fc-botao c2fc-botao-primario fileSendAll" aria-label="@[[add-file-buton-all-send]]@" data-c2f-dica="@[[add-file-buton-all-send-tip]]@">
                 <i data-lucide="upload" class="size-4" aria-hidden="true"></i> @[[add-file-buton-all-send]]@</button>
-            <button type="button" class="c2fc-botao fileCancelAll">
+            <button type="button" class="c2fc-botao fileCancelAll" aria-label="@[[add-file-buton-all-cancel]]@" data-c2f-dica="@[[add-file-buton-all-cancel-tip]]@">
                 <i data-lucide="x" class="size-4" aria-hidden="true"></i> @[[add-file-buton-all-cancel]]@</button>
         </div>
     </div>
@@ -77,10 +77,10 @@
     @[[add-files-header]]@
     <div class="ml-auto inline-flex items-center gap-1 c2f-preview-sizes">
         <span class="c2f-preview-size-label">@[[preview-size]]@:</span>
-        <button type="button" class="c2fc-botao c2fc-botao-icone c2f-preview-size" data-size="s" aria-label="@[[view-small]]@" aria-pressed="false"><i data-lucide="grid-3x3" class="size-4" aria-hidden="true"></i></button>
-        <button type="button" class="active c2fc-botao c2fc-botao-icone c2f-preview-size" data-size="m" aria-label="@[[view-medium]]@" aria-pressed="true"><i data-lucide="grid-2x2" class="size-4" aria-hidden="true"></i></button>
-        <button type="button" class="c2fc-botao c2fc-botao-icone c2f-preview-size" data-size="l" aria-label="@[[view-large]]@" aria-pressed="false"><i data-lucide="layout-grid" class="size-4" aria-hidden="true"></i></button>
-        <button type="button" class="c2fc-botao c2fc-botao-icone c2f-preview-size" data-size="xl" aria-label="@[[view-list]]@" aria-pressed="false"><i data-lucide="list" class="size-4" aria-hidden="true"></i></button>
+        <button type="button" class="c2fc-botao c2fc-botao-icone c2f-preview-size" data-size="s" aria-label="@[[view-small]]@" aria-pressed="false" data-c2f-dica="@[[view-small]]@"><i data-lucide="grid-3x3" class="size-4" aria-hidden="true"></i></button>
+        <button type="button" class="active c2fc-botao c2fc-botao-icone c2f-preview-size" data-size="m" aria-label="@[[view-medium]]@" aria-pressed="true" data-c2f-dica="@[[view-medium]]@"><i data-lucide="grid-2x2" class="size-4" aria-hidden="true"></i></button>
+        <button type="button" class="c2fc-botao c2fc-botao-icone c2f-preview-size" data-size="l" aria-label="@[[view-large]]@" aria-pressed="false" data-c2f-dica="@[[view-large]]@"><i data-lucide="layout-grid" class="size-4" aria-hidden="true"></i></button>
+        <button type="button" class="c2fc-botao c2fc-botao-icone c2f-preview-size" data-size="xl" aria-label="@[[view-list]]@" aria-pressed="false" data-c2f-dica="@[[view-list]]@"><i data-lucide="list" class="size-4" aria-hidden="true"></i></button>
     </div>
 </h2>
 <div id="files-cont"></div>
@@ -122,16 +122,16 @@
                 </div>
             </div>
             <div class="flex flex-wrap justify-center gap-2 c2f-upload-buttons">
-                <button type="button" class="c2fc-botao c2fc-botao-primario fileSend">
+                <button type="button" class="c2fc-botao c2fc-botao-primario fileSend" aria-label="@[[add-file-buton-send]]@" data-c2f-dica="@[[add-file-buton-send-tip]]@">
                     <i data-lucide="upload" class="size-4" aria-hidden="true"></i> @[[add-file-buton-send]]@</button>
-                <button type="button" class="c2fc-botao fileCancel">
+                <button type="button" class="c2fc-botao fileCancel" aria-label="@[[add-file-buton-cancel]]@" data-c2f-dica="@[[add-file-buton-cancel-tip]]@">
                     <i data-lucide="x" class="size-4" aria-hidden="true"></i> @[[add-file-buton-cancel]]@</button>
                 <div class="fileDone hidden">
                     <!-- btn-select < -->
-                    <button type="button" class="c2fc-botao c2fc-botao-primario fileSelect">
+                    <button type="button" class="c2fc-botao c2fc-botao-primario fileSelect" aria-label="@[[add-files-select]]@" data-c2f-dica="@[[add-files-select-tip]]@">
                         <i data-lucide="check" class="size-4" aria-hidden="true"></i> @[[add-files-select]]@</button><!-- btn-select > -->
                     <!-- btn-copy < -->
-                    <button type="button" class="c2fc-botao fileCopyClipboard">
+                    <button type="button" class="c2fc-botao fileCopyClipboard" aria-label="@[[add-files-copy-clipboard]]@" data-c2f-dica="@[[add-files-copy-clipboard-tip]]@">
                         <i data-lucide="link" class="size-4" aria-hidden="true"></i> @[[add-files-copy-clipboard]]@</button><!-- btn-copy > -->
                 </div>
             </div>

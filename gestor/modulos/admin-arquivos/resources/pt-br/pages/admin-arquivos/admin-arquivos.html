@@ -101,8 +101,8 @@
                 </div>
                 <div class="flex gap-2 lg:col-span-4">
                     <button class="c2fc-botao c2fc-botao-primario"
-                        id="c2f-filter">@[[filter-button]]@</button>
-                    <button class="c2fc-botao" id="c2f-clear">@[[clear-button]]@</button>
+                        id="c2f-filter" aria-label="@[[filter-button]]@" data-c2f-dica="@[[filter-button-tip]]@">@[[filter-button]]@</button>
+                    <button class="c2fc-botao" id="c2f-clear" aria-label="@[[clear-button]]@" data-c2f-dica="@[[clear-button-tip]]@">@[[clear-button]]@</button>
                 </div>
             </div>
         </div>
@@ -117,7 +117,7 @@
     <div class="hidden" id="c2f-empty">#without-results-cont#</div>
 
     <div class="hidden text-center" id="c2f-more">
-        <button class="c2fc-botao c2fc-botao-primario">@[[more-results-button]]@</button>
+        <button class="c2fc-botao c2fc-botao-primario" aria-label="@[[more-results-button]]@" data-c2f-dica="@[[more-results-button-tip]]@">@[[more-results-button]]@</button>
     </div>
 
     <div class="hidden c2f-pick-tray" id="c2f-pick-tray" role="region" aria-label="@[[picker-tray-label]]@" data-remove-label="@[[picker-tray-remove]]@">

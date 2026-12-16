@@ -282,6 +282,12 @@
       "#template_id_options#",
       "#template_placeholder_option#",
       "@[[copy-widget-code-tip]]@",
+      "@[[hep-tab-editor-label]]@",
+      "@[[hep-tab-editor-tip]]@",
+      "@[[hep-tab-preview-label]]@",
+      "@[[hep-tab-preview-tip]]@",
+      "@[[hep-tab-widget-label]]@",
+      "@[[hep-tab-widget-tip]]@",
       "@[[pagina#url-raiz]]@"
     ],
     "/<!--\\s*([\\w-]+\\s*[<>]|[\\w-]+-componente)\\s*-->/": []
@@ -330,7 +336,13 @@
       "#publisher_placeholder_option#",
       "#template_id_options#",
       "#template_placeholder_option#",
-      "@[[copy-widget-code-tip]]@"
+      "@[[copy-widget-code-tip]]@",
+      "@[[hep-tab-editor-label]]@",
+      "@[[hep-tab-editor-tip]]@",
+      "@[[hep-tab-preview-label]]@",
+      "@[[hep-tab-preview-tip]]@",
+      "@[[hep-tab-widget-label]]@",
+      "@[[hep-tab-widget-tip]]@"
     ],
     "/<!--\\s*([\\w-]+\\s*[<>]|[\\w-]+-componente)\\s*-->/": []
   },
@@ -381,6 +393,12 @@
       "#template_id_options#",
       "#template_placeholder_option#",
       "@[[copy-widget-code-tip]]@",
+      "@[[hep-tab-editor-label]]@",
+      "@[[hep-tab-editor-tip]]@",
+      "@[[hep-tab-preview-label]]@",
+      "@[[hep-tab-preview-tip]]@",
+      "@[[hep-tab-widget-label]]@",
+      "@[[hep-tab-widget-tip]]@",
       "@[[pagina#url-raiz]]@"
     ],
     "/<!--\\s*([\\w-]+\\s*[<>]|[\\w-]+-componente)\\s*-->/": []
@@ -438,6 +456,12 @@
       "#template_id_options#",
       "#template_placeholder_option#",
       "@[[copy-widget-code-tip]]@",
+      "@[[hep-tab-editor-label]]@",
+      "@[[hep-tab-editor-tip]]@",
+      "@[[hep-tab-preview-label]]@",
+      "@[[hep-tab-preview-tip]]@",
+      "@[[hep-tab-widget-label]]@",
+      "@[[hep-tab-widget-tip]]@",
       "@[[pagina#url-raiz]]@"
     ],
     "/<!--\\s*([\\w-]+\\s*[<>]|[\\w-]+-componente)\\s*-->/": []
@@ -486,7 +510,13 @@
       "#publisher_placeholder_option#",
       "#template_id_options#",
       "#template_placeholder_option#",
-      "@[[copy-widget-code-tip]]@"
+      "@[[copy-widget-code-tip]]@",
+      "@[[hep-tab-editor-label]]@",
+      "@[[hep-tab-editor-tip]]@",
+      "@[[hep-tab-preview-label]]@",
+      "@[[hep-tab-preview-tip]]@",
+      "@[[hep-tab-widget-label]]@",
+      "@[[hep-tab-widget-tip]]@"
     ],
     "/<!--\\s*([\\w-]+\\s*[<>]|[\\w-]+-componente)\\s*-->/": []
   },
@@ -537,6 +567,12 @@
       "#template_id_options#",
       "#template_placeholder_option#",
       "@[[copy-widget-code-tip]]@",
+      "@[[hep-tab-editor-label]]@",
+      "@[[hep-tab-editor-tip]]@",
+      "@[[hep-tab-preview-label]]@",
+      "@[[hep-tab-preview-tip]]@",
+      "@[[hep-tab-widget-label]]@",
+      "@[[hep-tab-widget-tip]]@",
       "@[[pagina#url-raiz]]@"
     ],
     "/<!--\\s*([\\w-]+\\s*[<>]|[\\w-]+-componente)\\s*-->/": []

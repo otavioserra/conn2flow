@@ -37,7 +37,7 @@
     var PADRAO = { ok: 'OK', cancelar: 'Cancel', buscar: 'Search…', semResultado: 'No results', carregando: 'Loading…',
         fechar: 'Close', selecione: 'Select…', confirmar: 'Confirm', remover: 'Remove', atencao: 'Attention',
         mesAnterior: 'Previous month', proximoMes: 'Next month', disponivel: 'Available', indisponivel: 'Unavailable',
-        secaoAtual: 'Current section', subnav: 'Module sections', filtros: 'Filters' };
+        secaoAtual: 'Current section', subnav: 'Module sections', filtros: 'Filters', selecionarCor: 'Select color' };
 
     function texto(chave) {
         var t = (global.gestor && global.gestor.controlesTextos) || {};
@@ -98,6 +98,9 @@
      */
     function reduzido() {
         try {
+            // REQ-364/366: a preferência do usuário no painel (`html[data-c2f-reduced-motion="1"]`) vale como a do sistema.
+            var raiz = document.documentElement;
+            if (raiz && raiz.getAttribute('data-c2f-reduced-motion') === '1') return true;
             return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
         } catch (e) { return false; }
     }
@@ -2109,6 +2112,7 @@
         if (ev.type === 'keydown' && !TECLAS_ABRIR[ev.key]) return;
         var dono = alvo.closest(DICA_DONO);
         if (dono) dono.setAttribute('data-c2f-dica-oculta', '');
+        if (dono && dicaMotor.dono === dono) dicaEsconder();
     }
     function liberarDica(ev) {
         var dono = ev.target && ev.target.closest && ev.target.closest('[data-c2f-dica-oculta]');
@@ -2121,6 +2125,332 @@
     document.addEventListener('keydown', ocultarDicaDoSelect, true);
     document.addEventListener('mouseout', liberarDica, true);
     document.addEventListener('focusout', liberarDica, true);
+
+    // =========================================================================== dica flutuante (REQ-366)
+
+    /*
+     * REQ-366 (Frente 2.2): o `::after` ficava preso ao `overflow` de tabelas e cartões e disputava o z-index com
+     * abas, indicadores FLIP, dropdowns e o arraste. Agora um balão ÚNICO `.c2fc-dica-balao` em `position: fixed`
+     * desenha a dica: no `document.body` ou, se o dono estiver num `<dialog open>`, dentro dele (fica na top
+     * layer do modal); com a Popover API, o balão entra na top layer (`popover="manual"`) e passa na frente de
+     * qualquer z-index. Posição medida contra a janela (e a faixa visível do iframe distribuído), descontando a
+     * Editbar (`--c2f-toolbar-offset`): perto da borda esquerda alinha no início e cresce para a direita; perto
+     * da direita, o inverso; sem espaço em cima, abre embaixo (e vice-versa); nunca sai da janela.
+     * Eventos delegados no documento (pointerover/mouseover, focusin, saídas, Escape, rolagem); nenhum
+     * observador. Some durante o arraste (dragstart ou ponteiro pressionado que anda), com select aberto
+     * (`data-c2f-dica-oculta`, `aria-expanded`) e com Escape. `html.c2fc-dica-motor` desliga o `::after`; sem
+     * este JS, o `::after` continua valendo. O balão tem `data-c2f-viewport-positioned` (a Editbar não o
+     * desloca). Switch (`.c2fc-chave`): a âncora é o trilho visível, não o checkbox de 1 px. Seletor de cor sem
+     * dica própria: "Selecionar cor" (`controlesTextos.selecionarCor`). O balão não recebe o ponteiro
+     * (`pointer-events: none`): nunca cobre cliques de linhas vizinhas; Escape o dispensa (WCAG 1.4.13).
+     */
+    var DICA_GAP = 6, DICA_ARRASTE_PX = 4, DICA_TOQUE_MS = 1800;
+    var dicaToken = {};
+    global.__c2fDicaMotorToken = dicaToken;
+    var dicaMotor = { balao: null, dono: null, ancora: null, hover: false, foco: false, arrastando: false, suprimido: null,
+        inicioPress: null, relogioToque: null, cancelarQuadro: null };
+    function dicaVivo() { return global.__c2fDicaMotorToken === dicaToken; }
+    try { document.documentElement.classList.add('c2fc-dica-motor'); } catch (e) { /* sem documento */ }
+
+    function corSemDica(no) {
+        return !!(no && no.tagName === 'INPUT' && String(no.type).toLowerCase() === 'color' && !no.getAttribute('title'));
+    }
+    /** Texto da dica do dono (inclui o padrão do seletor de cor sem dica própria). */
+    function dicaTextoMotor(no) {
+        if (!no || no.nodeType !== 1) return '';
+        var t = dicaTexto(no);
+        if (!t && corSemDica(no)) t = texto('selecionarCor');
+        return String(t || '').trim();
+    }
+    /** Dono da dica a partir do alvo de um evento: o ancestral com dica, ou o seletor de cor sem dica. */
+    function dicaDonoDe(alvo) {
+        if (!alvo || alvo.nodeType !== 1 || !alvo.closest) return null;
+        if (dicaMotor.balao && dicaMotor.balao.contains(alvo)) return null;
+        var no = alvo;
+        while (no && no.nodeType === 1) {
+            var dono = no.closest(DICA_DONO);
+            if (!dono) break;
+            if (dicaTexto(dono)) return dono;
+            no = dono.parentElement;
+        }
+        // Switch com a dica no checkbox (1 px, invisível): pairar no trilho ou no rótulo também a mostra.
+        var chave = alvo.closest('.c2fc-chave');
+        var marcado = chave && chave.querySelector('input[data-c2f-dica], input[data-tooltip]');
+        if (marcado && dicaTexto(marcado)) return marcado;
+        var cor = alvo.closest('input[type="color"]');
+        return corSemDica(cor) ? cor : null;
+    }
+    /** Elemento medido: o trilho do switch (o checkbox real tem 1 px e opacidade 0) ou o próprio dono. */
+    function dicaAncora(dono) {
+        var chave = dono.closest && dono.closest('.c2fc-chave');
+        if (chave && (dono === chave || dono.tagName === 'INPUT')) return chave.querySelector('.c2fc-chave-trilho') || chave;
+        return dono;
+    }
+    function dicaBloqueada(dono) {
+        if (dicaMotor.arrastando || !dono || !dono.isConnected) return true;
+        if (dicaMotor.suprimido === dono) return true;
+        if (dono.hasAttribute('data-c2f-dica-oculta') || dono.getAttribute('aria-expanded') === 'true') return true;
+        return !!(dono.querySelector && dono.querySelector('.c2fc-select-gatilho[aria-expanded="true"]'));
+    }
+
+    function dicaBalao() {
+        var b = dicaMotor.balao;
+        if (!b) {
+            b = dicaMotor.balao = el('div', { 'class': 'c2fc-dica-balao', 'data-c2f-viewport-positioned': '', 'data-c2f-dica-flutuante': '', 'aria-hidden': 'true' });
+            b.hidden = true;
+        }
+        return b;
+    }
+
+    /** Limites da área útil: janela (ou faixa visível do iframe distribuído) menos a Editbar no topo. */
+    function dicaArea(r) {
+        var raiz = document.documentElement;
+        var largura = (raiz && raiz.clientWidth) || global.innerWidth || 0;
+        var altura = global.innerHeight || (raiz && raiz.clientHeight) || 0;
+        var vis = parteVisivel(altura);
+        var barra = 0;
+        try { barra = parseFloat(global.getComputedStyle(raiz).getPropertyValue('--c2f-toolbar-offset')) || 0; } catch (e) { barra = 0; }
+        // Dono dentro da própria Editbar: o limite dela não vale para ele.
+        var topo = r && r.top < vis.inicio + barra ? vis.inicio : vis.inicio + barra;
+        return { esquerda: 0, direita: largura, topo: topo, base: vis.fim };
+    }
+
+    /**
+     * Posição do balão (função pura, exportada para teste): `r` = retângulo da âncora, `w`/`h` = tamanho do
+     * balão, `area` = {esquerda, direita, topo, base}, `pos` = posição pedida (`top`, `bottom`, `left center`,
+     * `right center`, `top left`, `bottom right`…). Devolve {left, top, lado, alinhamento}.
+     */
+    function calcularPosicaoDica(r, w, h, area, pos) {
+        var M = DICA_MARGEM, G = DICA_GAP;
+        pos = String(pos || 'top');
+        var minX = area.esquerda + M, maxX = area.direita - M - w;
+        var minY = area.topo + M, maxY = area.base - M - h;
+        function limitar(v, a, b) { return b < a ? a : Math.min(Math.max(v, a), b); }
+        var cimaTop = r.top - G - h, baixoTop = r.bottom + G;
+        var cabeCima = cimaTop >= minY, cabeBaixo = baixoTop <= maxY;
+        var lado, left, top, alinhamento = 'centro';
+        if (/^(left|right)/.test(pos)) {
+            var esq = r.left - G - w, dir = r.right + G;
+            var cabeEsq = esq >= minX && esq <= maxX, cabeDir = dir >= minX && dir <= maxX;
+            var querEsq = /^left/.test(pos);
+            if ((querEsq && cabeEsq) || (!querEsq && cabeDir) || cabeEsq || cabeDir) {
+                lado = querEsq ? (cabeEsq ? 'esquerda' : 'direita') : (cabeDir ? 'direita' : 'esquerda');
+                left = lado === 'esquerda' ? esq : dir;
+                top = limitar(r.top + r.height / 2 - h / 2, minY, maxY);
+                return { left: Math.round(left), top: Math.round(top), lado: lado, alinhamento: 'centro' };
+            }
+            pos = 'top';
+        }
+        var querBaixo = /^bottom/.test(pos);
+        if (querBaixo) lado = cabeBaixo || !cabeCima && (area.base - r.bottom) >= (r.top - area.topo) ? 'baixo' : 'cima';
+        else lado = cabeCima || !cabeBaixo && (r.top - area.topo) >= (area.base - r.bottom) ? 'cima' : 'baixo';
+        top = limitar(lado === 'cima' ? cimaTop : baixoTop, minY, maxY);
+        // Horizontal: a âncora pedida; perto da borda esquerda cresce para a direita, perto da direita, o inverso.
+        var centro = r.left + r.width / 2;
+        var pedido = /(^|\s)left$/.test(pos) ? 'inicio' : /(^|\s)right$/.test(pos) ? 'fim' : 'centro';
+        var opcoes = { centro: centro - w / 2, inicio: r.left, fim: r.right - w };
+        function cabe(a) { return opcoes[a] >= minX && opcoes[a] <= maxX; }
+        if (cabe(pedido)) alinhamento = pedido;
+        else if (opcoes.centro < minX || pedido === 'fim' && opcoes.fim < minX) alinhamento = 'inicio';
+        else alinhamento = 'fim';
+        left = limitar(opcoes[alinhamento], minX, maxX);
+        return { left: Math.round(left), top: Math.round(top), lado: lado, alinhamento: alinhamento };
+    }
+
+    function dicaEsconder() {
+        if (dicaMotor.cancelarQuadro) { dicaMotor.cancelarQuadro(); dicaMotor.cancelarQuadro = null; }
+        clearTimeout(dicaMotor.relogioToque);
+        var b = dicaMotor.balao;
+        if (b && !b.hidden) {
+            if (typeof b.hidePopover === 'function') { try { b.hidePopover(); } catch (e) { /* não estava aberto */ } }
+            b.hidden = true;
+        }
+        dicaMotor.dono = null; dicaMotor.ancora = null; dicaMotor.hover = false; dicaMotor.foco = false;
+    }
+
+    function dicaPosicionar() {
+        var b = dicaMotor.balao, ancora = dicaMotor.ancora;
+        if (!b || b.hidden || !ancora) return;
+        if (!ancora.isConnected || dicaBloqueada(dicaMotor.dono)) { dicaEsconder(); return; }
+        var r = ancora.getBoundingClientRect();
+        var area = dicaArea(r);
+        // Âncora fora da área visível (rolou para fora): some.
+        if (r.width || r.height) {
+            if (r.bottom < area.topo || r.top > area.base || r.right < area.esquerda || r.left > area.direita) { dicaEsconder(); return; }
+        }
+        b.style.left = '0px'; b.style.top = '0px';
+        var medida = b.getBoundingClientRect();
+        var conteudo = b.textContent;
+        var w = medida.width || Math.min(DICA_LARGURA, Math.max(40, conteudo.length * 6.5 + 16, dicaMedida(conteudo)), Math.max(40, area.direita - DICA_MARGEM * 2));
+        var h = medida.height || Math.max(24, Math.ceil(w ? (conteudo.length * 6.5 + 16) / w : 1) * 16 + 12);
+        var p = calcularPosicaoDica(r, w, h, area, dicaMotor.dono.getAttribute('data-c2f-dica-pos') || dicaMotor.dono.getAttribute('data-position') || 'top');
+        // Ancestral transformado vira bloco de contenção do `fixed` (fora da top layer): corrige pela diferença medida.
+        var dx = medida.width ? medida.left : 0, dy = medida.height ? medida.top : 0;
+        b.style.left = (p.left - dx) + 'px';
+        b.style.top = (p.top - dy) + 'px';
+        b.setAttribute('data-c2f-dica-lado', p.lado);
+        b.setAttribute('data-c2f-dica-alinhamento', p.alinhamento);
+    }
+
+    function dicaMostrar(dono) {
+        if (!dicaVivo()) return;
+        var conteudo = dicaTextoMotor(dono);
+        if (!conteudo || dicaBloqueada(dono)) { if (dicaMotor.dono === dono || !dono) dicaEsconder(); return; }
+        var b = dicaBalao();
+        var ancora = dicaAncora(dono);
+        if (dicaMotor.dono === dono && !b.hidden && b.textContent === conteudo) { dicaMotor.ancora = ancora; dicaPosicionar(); return; }
+        if (corSemDica(dono) && !dono.getAttribute('aria-label') && !dono.getAttribute('aria-labelledby') && !(dono.labels && dono.labels.length)) dono.setAttribute('aria-label', conteudo);
+        // Modal aberto: o balão mora dentro do <dialog> (top layer dele); fora disso, no body.
+        var casa = (ancora.closest && ancora.closest('dialog[open]')) || document.body;
+        if (!casa) return;
+        if (b.parentNode !== casa) casa.appendChild(b);
+        b.textContent = conteudo;
+        b.hidden = false;
+        if (typeof b.showPopover === 'function') {
+            try {
+                if (!b.hasAttribute('popover')) b.setAttribute('popover', 'manual');
+                // Reabrir leva o balão ao topo da top layer (acima de um dropdown em popover aberto depois).
+                if (b.matches(':popover-open')) b.hidePopover();
+                b.showPopover();
+            } catch (e) { /* sem top layer: vale o z-index */ }
+        }
+        dicaMotor.dono = dono;
+        dicaMotor.ancora = ancora;
+        dicaPosicionar();
+    }
+
+    function dicaAtualizar() {
+        if (dicaMotor.dono && !dicaMotor.hover && !dicaMotor.foco) dicaEsconder();
+    }
+
+    function dicaFocoVisivel(alvo) {
+        try { return alvo.matches(':focus-visible'); } catch (e) { return true; }
+    }
+
+    function aoEntrarDica(ev) {
+        if (!dicaVivo()) return;
+        var alvo = ev.target;
+        var dono = dicaDonoDe(alvo);
+        if (!dono) { if (dicaMotor.dono && !dicaMotor.foco) dicaEsconder(); return; }
+        // `mouseover` de compatibilidade depois do `pointerover`: nada a refazer (mantém o relógio do toque).
+        if (ev.type === 'mouseover' && dicaMotor.dono === dono && dicaMotor.balao && !dicaMotor.balao.hidden) { dicaMotor.hover = true; return; }
+        if (dicaMotor.dono && dicaMotor.dono !== dono) dicaEsconder();
+        dicaMostrar(dono);
+        if (dicaMotor.dono === dono) {
+            dicaMotor.hover = true;
+            clearTimeout(dicaMotor.relogioToque);
+            if (ev.pointerType === 'touch') dicaMotor.relogioToque = setTimeout(function () { if (dicaMotor.dono === dono) dicaEsconder(); }, DICA_TOQUE_MS);
+        }
+    }
+    // Dica dispensada com Escape: volta quando ponteiro e foco deixam o dono.
+    function liberarSuprimida(ev, foco) {
+        var s = dicaMotor.suprimido, para = ev.relatedTarget;
+        if (!s || dicaMotor.dono) return;
+        if (para && para.nodeType === 1 && s.contains(para)) return;
+        if (!foco && ev.target && ev.target.nodeType === 1 && !s.contains(ev.target)) return;
+        dicaMotor.suprimido = null;
+    }
+    function aoSairDica(ev) {
+        if (dicaVivo()) liberarSuprimida(ev, false);
+        if (!dicaVivo() || !dicaMotor.dono) return;
+        // Zona do ponteiro: o dono, ou o switch inteiro quando a dica está no checkbox oculto.
+        var zona = (dicaMotor.dono.tagName === 'INPUT' && dicaMotor.dono.closest('.c2fc-chave')) || dicaMotor.dono;
+        var para = ev.relatedTarget;
+        if (para && para.nodeType === 1 && zona.contains(para)) return;
+        var de = ev.target;
+        if (de && de.nodeType === 1 && !zona.contains(de)) return;
+        dicaMotor.hover = false;
+        if (dicaMotor.suprimido && !dicaMotor.foco) dicaMotor.suprimido = null;
+        dicaAtualizar();
+    }
+    function aoFocarDica(ev) {
+        if (!dicaVivo()) return;
+        var dono = dicaDonoDe(ev.target);
+        if (!dono) return;
+        if (corSemDica(dono) && !dono.getAttribute('aria-label') && !dono.getAttribute('aria-labelledby') && !(dono.labels && dono.labels.length)) dono.setAttribute('aria-label', dicaTextoMotor(dono));
+        if (!dicaFocoVisivel(ev.target)) return;
+        if (dicaMotor.dono && dicaMotor.dono !== dono) dicaEsconder();
+        dicaMostrar(dono);
+        if (dicaMotor.dono === dono) dicaMotor.foco = true;
+    }
+    function aoDesfocarDica(ev) {
+        if (dicaVivo()) liberarSuprimida(ev, true);
+        if (!dicaVivo() || !dicaMotor.dono) return;
+        var para = ev.relatedTarget;
+        if (para && para.nodeType === 1 && dicaMotor.dono.contains(para)) return;
+        dicaMotor.foco = false;
+        if (dicaMotor.suprimido === dicaMotor.dono && !dicaMotor.hover) dicaMotor.suprimido = null;
+        dicaAtualizar();
+    }
+    function aoTeclarDica(ev) {
+        if (!dicaVivo() || ev.key !== 'Escape' || !dicaMotor.dono) return;
+        var dono = dicaMotor.dono;
+        dicaEsconder();
+        dicaMotor.suprimido = dono; // só volta depois que o ponteiro (ou o foco) deixar o dono
+    }
+    // Arraste: o balão some (antes ficava translúcido junto com o "fantasma" do item arrastado).
+    function iniciarArraste() { dicaMotor.arrastando = true; dicaEsconder(); }
+    function terminarArraste() { dicaMotor.arrastando = false; dicaMotor.inicioPress = null; }
+    function aoMoverPressionado(ev) {
+        if (!dicaVivo() || !dicaMotor.inicioPress || dicaMotor.arrastando) return;
+        if (ev.buttons === 0) { dicaMotor.inicioPress = null; return; }
+        var dx = ev.clientX - dicaMotor.inicioPress.x, dy = ev.clientY - dicaMotor.inicioPress.y;
+        if (dx * dx + dy * dy >= DICA_ARRASTE_PX * DICA_ARRASTE_PX) iniciarArraste();
+    }
+    function aoPressionarDica(ev) {
+        if (!dicaVivo()) return;
+        if (ev.button !== undefined && ev.button !== 0) return;
+        dicaMotor.inicioPress = { x: ev.clientX || 0, y: ev.clientY || 0 };
+        // Soltar o ponteiro pode acontecer fora da janela (sem pointerup): o próximo pressionar recomeça limpo.
+        dicaMotor.arrastando = false;
+    }
+    function aoSoltarDica() { if (dicaVivo()) terminarArraste(); }
+    function aoRolarDica(ev) {
+        if (!dicaVivo() || !dicaMotor.dono) return;
+        if (dicaMotor.balao && ev && ev.target && ev.target.nodeType === 1 && dicaMotor.balao.contains(ev.target)) return;
+        if (dicaMotor.cancelarQuadro) return;
+        dicaMotor.cancelarQuadro = quadro(function () { dicaMotor.cancelarQuadro = null; dicaPosicionar(); });
+    }
+
+    var temPonteiro = typeof global.PointerEvent === 'function';
+    document.addEventListener('mouseover', aoEntrarDica, true);
+    document.addEventListener('mouseout', aoSairDica, true);
+    if (temPonteiro) {
+        document.addEventListener('pointerover', aoEntrarDica, true);
+        document.addEventListener('pointerout', aoSairDica, true);
+    }
+    document.addEventListener('focusin', aoFocarDica, true);
+    document.addEventListener('focusout', aoDesfocarDica, true);
+    document.addEventListener('keydown', aoTeclarDica, true);
+    document.addEventListener(temPonteiro ? 'pointerdown' : 'mousedown', aoPressionarDica, true);
+    document.addEventListener(temPonteiro ? 'pointermove' : 'mousemove', aoMoverPressionado, { capture: true, passive: true });
+    document.addEventListener(temPonteiro ? 'pointerup' : 'mouseup', aoSoltarDica, true);
+    if (temPonteiro) document.addEventListener('pointercancel', aoSoltarDica, true);
+    document.addEventListener('dragstart', function () { if (dicaVivo()) iniciarArraste(); }, true);
+    document.addEventListener('dragend', function () { if (dicaVivo()) terminarArraste(); }, true);
+    document.addEventListener('drop', function () { if (dicaVivo()) terminarArraste(); }, true);
+    global.addEventListener('scroll', aoRolarDica, { capture: true, passive: true });
+    global.addEventListener('resize', aoRolarDica);
+    global.addEventListener('c2f-toolbar-offset', aoRolarDica);
+
+    /** REQ-366 (2.3.2/2.3.3): switch com dica e sem rótulo acessível herda a dica; seletor de cor ganha o padrão. */
+    function rotularDicas(raiz) {
+        Array.prototype.forEach.call(raiz.querySelectorAll('.c2fc-chave'), function (chave) {
+            var input = chave.querySelector('input');
+            if (!input || input.getAttribute('aria-label') || input.getAttribute('aria-labelledby')) return;
+            var t = dicaTexto(input) || dicaTexto(chave);
+            if (t && !String(chave.textContent || '').trim()) input.setAttribute('aria-label', t);
+        });
+        Array.prototype.forEach.call(raiz.querySelectorAll('input[type="color"]'), function (cor) {
+            if (!corSemDica(cor) || dicaDonoDe(cor) !== cor) return;
+            if (!cor.getAttribute('aria-label') && !cor.getAttribute('aria-labelledby') && !(cor.labels && cor.labels.length)) cor.setAttribute('aria-label', texto('selecionarCor'));
+        });
+    }
+
+    var dicaApi = {
+        calcular: calcularPosicaoDica, mostrar: dicaMostrar, esconder: dicaEsconder, reposicionar: dicaPosicionar,
+        balao: function () { return dicaMotor.balao; }, dono: function () { return dicaMotor.dono; }, rotular: rotularDicas
+    };
 
     // =========================================================================== modal <dialog> (REQ-357)
 
@@ -2451,6 +2781,7 @@
         prepararAlertas(raiz);
         hidratarNumeros(raiz);
         varrerBarras(raiz);
+        rotularDicas(raiz);
     }
 
     global.c2fControles = {
@@ -2458,6 +2789,8 @@
         tipos: tipos, dialogo: dialogos, aviso: aviso, carregando: carregando, texto: texto, formatado: formatado,
         // REQ-352: busca sem acento igual à do select (paleta da topbar, filtros de módulo).
         semAcento: semAcento, drawer: drawer, ajustarDica: ajustarDica,
+        // REQ-366: motor da dica flutuante (calcular, mostrar, esconder, reposicionar, balao, dono, rotular).
+        dica: dicaApi,
         // REQ-357: modais <dialog> compartilhados (editor, IA, iframePagina) e o seletor legado equivalente.
         modal: modal, seletorDialogo: seletorDialogo,
         // REQ-360: camada de movimento (reduzido, deslizarIndicador, numero, escalonar, limparEscalonada).

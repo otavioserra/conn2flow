@@ -610,7 +610,7 @@ function admin_categorias_editar(){
 				$cel_aux = $cel[$cel_nome];
 				
 				$cel_aux = modelo_var_troca($cel_aux,"#label-button-edit#",gestor_variaveis(Array('modulo' => 'interface','id' => 'label-button-edit')));
-				$cel_aux = modelo_var_troca($cel_aux,"#tooltip-button-edit#",gestor_variaveis(Array('modulo' => 'interface','id' => 'tooltip-button-edit')));
+				$cel_aux = modelo_var_troca_tudo($cel_aux,"#tooltip-button-edit#",gestor_variaveis(Array('modulo' => 'interface','id' => 'tooltip-button-edit')));
 				$cel_aux = modelo_var_troca($cel_aux,"#id#",$cFilho[$modulo['tabela']['id']]);
 				$cel_aux = modelo_var_troca($cel_aux,"#nome#",$cFilho['nome']);
 				

@@ -157,6 +157,37 @@ $(document).ready(function () {
 
     // ===== Painel de inclusão ("+")
 
+    // REQ-366: o editor visual é um <dialog> aberto com showModal() (top layer). Um painel preso ao <body>
+    // fica ATRÁS dele, mesmo com z-index alto: clicava e "nada acontecia". Ao abrir, o painel muda para dentro
+    // do dialog aberto (ou volta ao body) e a posição é corrigida pelo retângulo real, pois um ancestral com
+    // transform/animação torna o `position:fixed` relativo a ele.
+    function ancorarNaCamadaAtiva($painelAlvo, $botao) {
+        var el = $painelAlvo[0];
+        if (!el) return;
+        var donoAtivo = null;
+        var daBarra = $botao && $botao[0] && $botao[0].closest ? $botao[0].closest('dialog[open]') : null;
+        if (daBarra) {
+            donoAtivo = daBarra;
+        } else {
+            var abertos = document.querySelectorAll('dialog[open]');
+            donoAtivo = abertos.length ? abertos[abertos.length - 1] : null;
+        }
+        var destino = donoAtivo || document.body;
+        if (el.parentNode !== destino) destino.appendChild(el);
+    }
+
+    function corrigirDeslocamentoFixo($painelAlvo, topDesejado, leftDesejado) {
+        var el = $painelAlvo[0];
+        if (!el || !el.getBoundingClientRect) return;
+        var r = el.getBoundingClientRect();
+        if (!r.width && !r.height) return;
+        var dTop = r.top - topDesejado;
+        var dLeft = r.left - leftDesejado;
+        if (Math.abs(dTop) > 1 || Math.abs(dLeft) > 1) {
+            $painelAlvo.css({ top: (topDesejado - dTop) + 'px', left: (leftDesejado - dLeft) + 'px' });
+        }
+    }
+
     var $painel = null;
 
     function construirPainel() {
@@ -182,12 +213,17 @@ $(document).ready(function () {
     function posicionarPainel($botao) {
         var rect = $botao[0].getBoundingClientRect();
         var $p = construirPainel();
-        $p.css({ top: (rect.bottom + 6) + 'px', left: rect.left + 'px' });
+        ancorarNaCamadaAtiva($p, $botao);
+        var top = rect.bottom + 6;
+        var left = rect.left;
+        $p.css({ top: top + 'px', left: left + 'px' });
         // Ajuste para não sair da viewport à direita.
         var pw = $p.outerWidth();
         if (rect.left + pw > window.innerWidth - 10) {
-            $p.css({ left: Math.max(10, window.innerWidth - pw - 10) + 'px' });
+            left = Math.max(10, window.innerWidth - pw - 10);
+            $p.css({ left: left + 'px' });
         }
+        corrigirDeslocamentoFixo($p, top, left);
     }
 
     function abrirPainel($botao) {
@@ -251,9 +287,11 @@ $(document).ready(function () {
         var rect = $botao[0].getBoundingClientRect();
         var largura = $painelExibicao.outerWidth() || 300;
         var left = Math.min(rect.left, Math.max(10, window.innerWidth - largura - 10));
+        ancorarNaCamadaAtiva($painelExibicao, $botao);
         $painelExibicao.css({ top: (rect.bottom + 6) + 'px', left: left + 'px' });
         sincronizarPainelExibicao();
         $painelExibicao.show();
+        corrigirDeslocamentoFixo($painelExibicao, rect.bottom + 6, left);
     }
 
     function fecharPainelExibicao() {

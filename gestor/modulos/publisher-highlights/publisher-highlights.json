@@ -555,6 +555,36 @@
             ],
             "variables": [
                 {
+                    "id": "hep-tab-preview-label",
+                    "value": "Pré-Visualização",
+                    "type": "string"
+                },
+                {
+                    "id": "hep-tab-preview-tip",
+                    "value": "Ver como o destaque será exibido",
+                    "type": "string"
+                },
+                {
+                    "id": "hep-tab-editor-label",
+                    "value": "Editor HTML",
+                    "type": "string"
+                },
+                {
+                    "id": "hep-tab-editor-tip",
+                    "value": "Editar o HTML do destaque no editor visual",
+                    "type": "string"
+                },
+                {
+                    "id": "hep-tab-widget-label",
+                    "value": "Código do Widget",
+                    "type": "string"
+                },
+                {
+                    "id": "hep-tab-widget-tip",
+                    "value": "Ver o código do widget para colar em páginas",
+                    "type": "string"
+                },
+                {
                     "id": "form-name-label",
                     "value": "Nome do Bloco de Destaques",
                     "type": "string"
@@ -1153,6 +1183,36 @@
                 }
             ],
             "variables": [
+                {
+                    "id": "hep-tab-preview-label",
+                    "value": "Preview",
+                    "type": "string"
+                },
+                {
+                    "id": "hep-tab-preview-tip",
+                    "value": "See how the highlight will be displayed",
+                    "type": "string"
+                },
+                {
+                    "id": "hep-tab-editor-label",
+                    "value": "HTML Editor",
+                    "type": "string"
+                },
+                {
+                    "id": "hep-tab-editor-tip",
+                    "value": "Edit the highlight HTML in the visual editor",
+                    "type": "string"
+                },
+                {
+                    "id": "hep-tab-widget-label",
+                    "value": "Widget Code",
+                    "type": "string"
+                },
+                {
+                    "id": "hep-tab-widget-tip",
+                    "value": "See the widget code to paste into pages",
+                    "type": "string"
+                },
                 {
                     "id": "form-name-label",
                     "value": "Highlights block name",
