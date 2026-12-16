@@ -611,12 +611,12 @@
     {
         "name": "Módulo Distribuído App",
         "id": "modulo-distribuido-app",
-        "version": "1.15",
+        "version": "1.16",
         "checksum": {
             "html": "2d090e8b311df3dd0f6ae97ea9463936",
-            "css": "142b0f3ee6ef82b84bf20841a27813ca",
+            "css": "dd0f06acf77a510e8127d04c8775481c",
             "css_precompiled": "",
-            "combined": "8a567d9effd985739e31d5ef8775c503"
+            "combined": "0b198252f9a7e4588b2c31ef521b23aa"
         }
     },
     {
@@ -753,12 +753,12 @@
         "name": "Interface List Tailwind",
         "id": "interface-listar-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.14",
+        "version": "1.15",
         "checksum": {
-            "html": "a88a5070b6d2d5b295894d814671ea8d",
+            "html": "037d9e24311462e751fe9d6276611e6b",
             "css": "",
             "css_precompiled": "",
-            "combined": "a88a5070b6d2d5b295894d814671ea8d"
+            "combined": "037d9e24311462e751fe9d6276611e6b"
         }
     },
     {
