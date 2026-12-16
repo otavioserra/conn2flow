@@ -290,3 +290,14 @@ BATCH-249 a BATCH-266 (2026-10-05 a 2026-10-07: harmonização e auditoria human
 - **Lousa do Dashboard é grade** (`CELL=90`, `ROW=20`): o snap em px só é honesto se a posição sobreviver ao arredondamento final, e o "1 px" das setas vira 1 coluna / 1 linha. O normalizador PHP (`dashboard_widgets_layout_normalizar`) descarta chaves desconhecidas: campo novo precisa entrar no JS e no PHP, gravado só quando diferente do padrão (assim o JSON legado sai igual byte a byte).
 - **Validação que mexe na Lousa** grava a preferência do admin (localStorage + POST `salvar-preferencias`). O reflow por colisão não se desfaz com a seta oposta: capture o layout antes e reaplique pela mesma rota (`memory/validation/req-361/v2-restaura2.cjs`).
 - **`manager:update-all` reimplanta o Lab inteiro em ~10–25 s:** para validar um ajuste só do lado pai do distribuído, basta reimplantar o Lab distribuído; o principal pode ficar com o validador rodando.
+
+### REQ-365 / BATCH-375 — dicas, busca vazia e modal sob a Editbar (2026-12-16)
+
+- **Editbar real no Chromium sem injeção:** some ao jar do `./c2f auth:cookie` o cookie de perfil `_C2FCP_<sufixo do jar>` com qualquer valor (`gestor_usuario_perfil()` só checa existência). O jar de admin cai para `/signin` quando outro agente gera cookie do mesmo usuário: gere de novo.
+- **`transform` no `:hover` do botão cria contexto de empilhamento** e prende o `::after` da dica abaixo de irmãos posicionados (indicador FLIP z 1). Solução: `isolation:isolate` na faixa com indicador e o dono da dica a z 2 só em hover/foco (nunca 100050: atravessaria overlays e a topbar).
+- **`[data-c2f-dica]{position:relative}`** tira do lugar elementos `absolute/fixed/sticky` do Tailwind; neles só `aria-label`. Dica nunca no `<select>` nativo nem em `.c2fc-select-gatilho` (o `::after` é a seta).
+- **`space-y-*` do Tailwind v4 dá margem a filho `fixed inset-0`** e encolhe o backdrop (faixa sem sombra): `margin:0` nos pop-ups.
+- **`modelo_var_troca` troca só a 1ª ocorrência:** marcador repetido (dica + `aria-label`) precisa de `modelo_var_troca_tudo`, senão sai `#x#` cru no 2º atributo.
+- **`resources:sync` sobe a versão do recurso sozinho quando o checksum muda:** teste não deve fixar versão exata; compare com a de HEAD.
+- **Registro `user_modified=1` no banco do Lab** recebe a versão nova só em `html_updated` (DEC-136): HTML antigo no Lab não é falha do deploy; consulte `layouts.user_modified` antes de investigar.
+- **Renovar a allowlist do Demo por script** (só entradas `M`, bytes LF) e restaurar o carimbo do `schema-metadata.json` também no hash da allowlist.
