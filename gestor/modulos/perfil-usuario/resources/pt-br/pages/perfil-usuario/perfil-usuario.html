@@ -22,10 +22,66 @@
             class="-mb-px inline-flex items-center gap-2 border-b-2 border-transparent px-4 py-3 text-sm font-semibold text-slate-500 transition-colors hover:text-slate-800 focus:outline-none">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4" /><path d="m21 2-9.6 9.6" /><circle cx="7.5" cy="15.5" r="5.5" /></svg> @[[profile-tab-api-tokens]]@
         </button><!-- aba-api-tokens > -->
+        <!-- aba-personalizacoes < -->
+        <button type="button" role="tab" aria-selected="false" aria-controls="perfil-painel-personalizacoes"
+            id="perfil-aba-personalizacoes" data-tab="personalizacoes" data-perfil-aba="personalizacoes"
+            class="-mb-px inline-flex items-center gap-2 border-b-2 border-transparent px-4 py-3 text-sm font-semibold text-slate-500 transition-colors hover:text-slate-800 focus:outline-none">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><path d="M20 7h-9M14 17H5" /><circle cx="17" cy="17" r="3" /><circle cx="7" cy="7" r="3" /></svg> @[[profile-tab-preferences]]@
+        </button><!-- aba-personalizacoes > -->
     </nav>
 
     <section id="perfil-painel-dados" role="tabpanel" aria-labelledby="perfil-aba-dados"
         data-perfil-painel="dados" class="space-y-6">
+        <!-- avatar < -->
+        <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm" data-perfil-avatar data-limite="#avatar-limite#"
+            data-galeria-url="#avatar-galeria-url#">
+            <div class="flex flex-wrap items-center gap-4">
+                <span data-c2f-avatar data-perfil-avatar-previa
+                    class="relative inline-flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-800 text-white"><i
+                        data-lucide="user" class="size-9" aria-hidden="true"></i><!-- avatar-img < --><img src="#c2f-avatar-url#" alt="" data-c2f-avatar-img data-avatar-origem="#c2f-avatar-origem#" referrerpolicy="no-referrer" decoding="async" class="absolute inset-0 size-full rounded-full object-cover"><!-- avatar-img > --></span>
+                <div class="min-w-0 flex-1 space-y-2">
+                    <div>
+                        <h3 class="text-sm font-semibold text-slate-700">@[[avatar-title]]@</h3>
+                        <p class="text-xs text-slate-500" data-perfil-avatar-origem data-origem="#avatar-origem#"
+                            data-rotulo-arquivo="@[[avatar-origin-file]]@" data-rotulo-gravatar="@[[avatar-origin-gravatar]]@"
+                            data-rotulo-nenhum="@[[avatar-origin-none]]@">#avatar-origem-rotulo#</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <!-- avatar-galeria < -->
+                        <button type="button" class="c2fc-botao" data-perfil-avatar-galeria aria-haspopup="dialog"
+                            aria-label="@[[avatar-choose-library]]@" data-c2f-dica="@[[avatar-choose-library-tip]]@"><i data-lucide="images"
+                                class="size-4" aria-hidden="true"></i> @[[avatar-choose-library]]@</button>
+                        <!-- avatar-galeria > -->
+                        <button type="button" class="c2fc-botao" data-perfil-avatar-enviar aria-label="@[[avatar-upload]]@"
+                            data-c2f-dica="@[[avatar-upload-help]]@"><i data-lucide="upload" class="size-4" aria-hidden="true"></i>
+                            @[[avatar-upload]]@</button>
+                        <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" data-perfil-avatar-arquivo
+                            aria-label="@[[avatar-upload]]@" tabindex="-1">
+                        <button type="button" class="c2fc-botao c2fc-botao-perigo" data-perfil-avatar-remover #avatar-remover-oculto#
+                            aria-label="@[[avatar-remove]]@" data-c2f-dica="@[[avatar-remove-tip]]@"><i data-lucide="trash-2" class="size-4"
+                                aria-hidden="true"></i> @[[avatar-remove]]@</button>
+                    </div>
+                    <p class="text-xs text-slate-500">@[[avatar-upload-help]]@</p>
+                    <div id="perfil-avatar-msg" class="hidden rounded-lg border px-3 py-2 text-sm" data-perfil-avatar-mensagem role="status"
+                        aria-live="polite"></div>
+                </div>
+            </div>
+            <!-- avatar-galeria-dialogo < -->
+            <dialog data-perfil-avatar-dialogo aria-labelledby="perfil-avatar-dialogo-titulo"
+                class="m-auto h-[85vh] w-[calc(100%-2rem)] max-w-5xl rounded-xl border border-slate-200 p-0 shadow-xl backdrop:bg-slate-900/50">
+                <div class="flex h-full flex-col">
+                    <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
+                        <h4 id="perfil-avatar-dialogo-titulo" class="text-base font-semibold text-slate-900">@[[avatar-choose-library]]@</h4>
+                        <button type="button" class="c2fc-botao c2fc-botao-icone" data-perfil-avatar-dialogo-fechar
+                            aria-label="@[[avatar-close]]@" data-c2f-dica="@[[avatar-close]]@"><i data-lucide="x" class="size-4" aria-hidden="true"></i></button>
+                    </div>
+                    <iframe data-perfil-avatar-iframe title="@[[avatar-choose-library]]@" class="min-h-0 w-full flex-1 border-0"></iframe>
+                    <p data-perfil-avatar-dialogo-status role="status" aria-live="polite" class="px-4 py-2 text-sm text-rose-700"></p>
+                </div>
+            </dialog>
+            <!-- avatar-galeria-dialogo > -->
+        </div>
+        <!-- avatar > -->
         <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
                 <p class="text-xs font-semibold tracking-wide text-slate-500 uppercase">@[[form-name-account-label]]@</p>
@@ -191,4 +247,118 @@
 
     <section id="perfil-painel-api-tokens" role="tabpanel" aria-labelledby="perfil-aba-api-tokens"
         data-perfil-painel="api-tokens" class="hidden space-y-6"><!-- api-tokens-campos < --><!-- api-tokens-campos > --></section>
+
+    <!-- personalizacoes < -->
+    <section id="perfil-painel-personalizacoes" role="tabpanel" aria-labelledby="perfil-aba-personalizacoes"
+        data-perfil-painel="personalizacoes" class="hidden space-y-6" data-perfil-preferencias>
+        <p class="text-sm text-slate-600">@[[prefs-intro]]@</p>
+        <div id="perfil-preferencias-msg" class="hidden rounded-lg border px-3 py-2 text-sm" role="status" aria-live="polite"></div>
+        <div class="rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div class="border-b border-slate-100 px-4 py-3">
+                <h3 class="text-sm font-semibold text-slate-700">@[[prefs-section-site]]@</h3>
+            </div>
+            <div class="divide-y divide-slate-100">
+                <!-- pref-editbar < -->
+                <div class="flex items-start gap-3 px-4 py-4">
+                    <label class="c2fc-chave mt-0.5 shrink-0" for="perfil-pref-editbar_ativa">
+                        <input type="checkbox" id="perfil-pref-editbar_ativa" role="switch" data-perfil-preferencia="editbar_ativa" #chk-editbar_ativa#>
+                        <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                    </label>
+                    <div class="min-w-0">
+                        <label class="cursor-pointer text-sm font-semibold text-slate-900" for="perfil-pref-editbar_ativa">@[[prefs-editbar-label]]@</label>
+                        <p class="text-sm text-slate-600">@[[prefs-editbar-help]]@</p>
+                    </div>
+                </div>
+                <!-- pref-editbar > -->
+                <div class="flex items-start gap-3 px-4 py-4">
+                    <label class="c2fc-chave mt-0.5 shrink-0" for="perfil-pref-avatar_usar_gravatar">
+                        <input type="checkbox" id="perfil-pref-avatar_usar_gravatar" role="switch" data-perfil-preferencia="avatar_usar_gravatar" #chk-avatar_usar_gravatar#>
+                        <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                    </label>
+                    <div class="min-w-0">
+                        <label class="cursor-pointer text-sm font-semibold text-slate-900" for="perfil-pref-avatar_usar_gravatar">@[[prefs-gravatar-label]]@</label>
+                        <p class="text-sm text-slate-600">@[[prefs-gravatar-help]]@</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div class="border-b border-slate-100 px-4 py-3">
+                <h3 class="text-sm font-semibold text-slate-700">@[[prefs-section-appearance]]@</h3>
+            </div>
+            <div class="divide-y divide-slate-100">
+                <div class="grid grid-cols-1 gap-2 px-4 py-4 sm:grid-cols-2 sm:items-center">
+                    <div class="min-w-0">
+                        <label class="text-sm font-semibold text-slate-900" for="perfil-pref-admin_content_width">@[[prefs-width-label]]@</label>
+                        <p class="text-sm text-slate-600">@[[prefs-width-help]]@</p>
+                    </div>
+                    <select id="perfil-pref-admin_content_width" data-c2f-select data-perfil-preferencia="admin_content_width">
+                        <option value="normal" #sel-admin_content_width-normal#>@[[prefs-width-normal]]@</option>
+                        <option value="expanded" #sel-admin_content_width-expanded#>@[[prefs-width-expanded]]@</option>
+                        <option value="full" #sel-admin_content_width-full#>@[[prefs-width-full]]@</option>
+                    </select>
+                </div>
+                <div class="flex items-start gap-3 px-4 py-4">
+                    <label class="c2fc-chave mt-0.5 shrink-0" for="perfil-pref-ui_reduzir_animacoes">
+                        <input type="checkbox" id="perfil-pref-ui_reduzir_animacoes" role="switch" data-perfil-preferencia="ui_reduzir_animacoes" #chk-ui_reduzir_animacoes#>
+                        <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                    </label>
+                    <div class="min-w-0">
+                        <label class="cursor-pointer text-sm font-semibold text-slate-900" for="perfil-pref-ui_reduzir_animacoes">@[[prefs-motion-label]]@</label>
+                        <p class="text-sm text-slate-600">@[[prefs-motion-help]]@</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 gap-2 px-4 py-4 sm:grid-cols-2 sm:items-center">
+                    <div class="min-w-0">
+                        <label class="text-sm font-semibold text-slate-900" for="perfil-pref-idioma">@[[prefs-language-label]]@</label>
+                        <p class="text-sm text-slate-600">@[[prefs-language-help]]@</p>
+                    </div>
+                    <select id="perfil-pref-idioma" data-c2f-select data-perfil-idioma><!-- pref-idioma < --><option value="#idioma-codigo#" #idioma-selecionado#>#idioma-rotulo#</option><!-- pref-idioma > --></select>
+                </div>
+            </div>
+        </div>
+        <!-- pref-dashboard < -->
+        <div class="rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div class="border-b border-slate-100 px-4 py-3">
+                <h3 class="text-sm font-semibold text-slate-700">@[[prefs-section-dashboard]]@</h3>
+            </div>
+            <div class="divide-y divide-slate-100">
+                <div class="grid grid-cols-1 gap-2 px-4 py-4 sm:grid-cols-2 sm:items-center">
+                    <div class="min-w-0">
+                        <label class="text-sm font-semibold text-slate-900" for="perfil-pref-dashboard_densidade">@[[prefs-density-label]]@</label>
+                        <p class="text-sm text-slate-600">@[[prefs-density-help]]@</p>
+                    </div>
+                    <select id="perfil-pref-dashboard_densidade" data-c2f-select data-perfil-preferencia="dashboard_densidade">
+                        <option value="p" #sel-dashboard_densidade-p#>@[[prefs-density-p]]@</option>
+                        <option value="m" #sel-dashboard_densidade-m#>@[[prefs-density-m]]@</option>
+                        <option value="g" #sel-dashboard_densidade-g#>@[[prefs-density-g]]@</option>
+                    </select>
+                </div>
+                <!-- pref-widgets < -->
+                <div class="flex items-start gap-3 px-4 py-4">
+                    <label class="c2fc-chave mt-0.5 shrink-0" for="perfil-pref-dashboard_widgets_primeiro">
+                        <input type="checkbox" id="perfil-pref-dashboard_widgets_primeiro" role="switch" data-perfil-preferencia="dashboard_widgets_primeiro" #chk-dashboard_widgets_primeiro#>
+                        <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                    </label>
+                    <div class="min-w-0">
+                        <label class="cursor-pointer text-sm font-semibold text-slate-900" for="perfil-pref-dashboard_widgets_primeiro">@[[prefs-widgets-first-label]]@</label>
+                        <p class="text-sm text-slate-600">@[[prefs-widgets-first-help]]@</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 gap-2 px-4 py-4 sm:grid-cols-2 sm:items-center">
+                    <div class="min-w-0">
+                        <label class="text-sm font-semibold text-slate-900" for="perfil-pref-dashboard_widgets_modo">@[[prefs-widgets-mode-label]]@</label>
+                        <p class="text-sm text-slate-600">@[[prefs-widgets-mode-help]]@</p>
+                    </div>
+                    <select id="perfil-pref-dashboard_widgets_modo" data-c2f-select data-perfil-preferencia="dashboard_widgets_modo">
+                        <option value="grade" #sel-dashboard_widgets_modo-grade#>@[[prefs-widgets-mode-grade]]@</option>
+                        <option value="lousa" #sel-dashboard_widgets_modo-lousa#>@[[prefs-widgets-mode-lousa]]@</option>
+                    </select>
+                </div>
+                <!-- pref-widgets > -->
+            </div>
+        </div>
+        <!-- pref-dashboard > -->
+    </section>
+    <!-- personalizacoes > -->
 </div>

@@ -1707,6 +1707,15 @@ function dashboard_site_toolbar(){
 
 	dashboard_site_toolbar_menu();
 
+	// ===== REQ-364: avatar do usuário no botão e no cabeçalho do dropdown de usuário (contrato de
+	//       gestor_usuario(): avatar_url/avatar_origem). Sem foto nem Gravatar, fica o ícone SVG.
+
+	$usuario = gestor_usuario();
+	$_GESTOR['pagina'] = gestor_usuario_avatar_html_aplicar($_GESTOR['pagina'], 'usuario-avatar', Array(
+		'url' => $usuario['avatar_url'] ?? null,
+		'origem' => $usuario['avatar_origem'] ?? 'nenhum',
+	));
+
 	// ===== Script da própria barra (BATCH-077): antes embutido num <script> no template,
 	//       agora injetado como arquivo estático (`dashboard.iframe-toolbar.js`). O hífen em
 	//       `iframe-toolbar` casa a regex do roteador `arquivo-estatico.php` (URL

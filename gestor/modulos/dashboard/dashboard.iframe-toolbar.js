@@ -305,6 +305,14 @@
         registerHoverDropdown(pageDD, pageDD ? pageDD.querySelector('.c2f-dropdown-menu') : null);
         registerHoverDropdown(userDD, userDD ? userDD.querySelector('.c2f-dropdown-menu') : null);
 
+        // ===== REQ-364: avatar do usuário (foto ou Gravatar com d=404). Imagem que falhar sai em
+        //       silêncio e o ícone SVG de pessoa, que fica por baixo, reaparece. Sem `onerror` inline.
+        Array.prototype.forEach.call(document.querySelectorAll('[data-c2f-avatar] [data-c2f-avatar-img]'), function (img) {
+            function falhou() { if (img.parentNode) { img.parentNode.removeChild(img); } }
+            img.addEventListener('error', falhou);
+            if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) { falhou(); }
+        });
+
         // ===== REQ-363: overflow automático das duas barras (principal 30px e edição 44px).
         //
         // Inspirado no seletor compacto das abas UI 3.0 (`data-c2f-abas` em controles.js), mas guiado

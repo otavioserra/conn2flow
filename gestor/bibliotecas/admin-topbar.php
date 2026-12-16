@@ -140,11 +140,15 @@ function admin_topbar_renderizar(){
     foreach($catalogo as $item){
         if(ltrim($item['caminho'], '/') === ltrim($caminho, '/')) $atual = $item['id'];
     }
+    $avatar = ['url' => $usuario['avatar_url'] ?? null, 'origem' => $usuario['avatar_origem'] ?? 'nenhum'];
     $html = strtr($html, [
         '#topbar-nome#' => admin_topbar_escape($usuario['nome'] ?? ''),
         '#topbar-email#' => admin_topbar_escape($usuario['email'] ?? ''),
         '#topbar-perfil#' => admin_topbar_escape($usuario['perfil_nome'] ?? ''),
     ]);
+    // REQ-364: o <img> vive no componente; sem foto/Gravatar o bloco sai e fica o ícone `user`. O
+    // admin-topbar.js retira a imagem que falhar (Gravatar com d=404), sem `onerror` inline.
+    $html = gestor_usuario_avatar_html_aplicar($html, 'topbar-avatar', $avatar);
     $estado = [
         'catalogo' => array_values($catalogo), 'favoritos' => $favoritos,
         'atual' => $atual, 'disponivel' => $disponivel,

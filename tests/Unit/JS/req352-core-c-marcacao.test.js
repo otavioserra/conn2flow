@@ -63,7 +63,8 @@ describe('Core-C — barras de abas com data-c2f-abas', () => {
       const f = ler(`${M}/perfil-usuario/resources/${lang}/pages/perfil-usuario/perfil-usuario.html`);
       expect(f).toContain('aria-label="@[[profile-tabs-label]]@" data-c2f-abas>');
       const abas = [...f.matchAll(/data-perfil-aba="([a-z-]+)"/g)].map((m) => m[1]);
-      expect(abas.length).toBe(4);
+      // REQ-364: + aba Personalizações (dados, segurança, sessões, chaves de API, personalizações).
+      expect(abas.length).toBe(5);
       abas.forEach((nome) => expect(f).toContain(`data-tab="${nome}" data-perfil-aba="${nome}"`));
     });
 

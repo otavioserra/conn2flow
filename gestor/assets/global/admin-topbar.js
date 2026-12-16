@@ -1,7 +1,63 @@
 /** REQ-228 / REQ-232 / REQ-233: native disclosures, account shortcuts, drag-and-drop reorder and content width control. */
 (function () {
     'use strict';
+
+    /**
+     * REQ-364: avatar do usuário. Todo contêiner `[data-c2f-avatar]` guarda o ícone `user` e, por cima, um
+     * <img data-c2f-avatar-img> opcional. Imagem que falha (Gravatar com d=404, arquivo removido) é retirada
+     * em silêncio e o ícone reaparece. `c2fAvatar.atualizar({url, origem})` reflete a troca em todos os
+     * contêineres da página (Topbar, cabeçalho do menu do usuário e a prévia do /perfil-usuario/) e avisa
+     * com o evento `c2f:avatar-atualizado`.
+     */
+    function vigiarAvatar(img) {
+        if (!img || img.dataset.c2fAvatarVigiado) return;
+        img.dataset.c2fAvatarVigiado = '1';
+        function falhou() { if (img.parentNode) img.parentNode.removeChild(img); }
+        img.addEventListener('error', falhou);
+        if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) falhou();
+    }
+    // Só a própria origem (arquivo local) ou o Gravatar oficial; qualquer outro endereço é ignorado.
+    function avatarUrlPermitida(url) {
+        if (!url) return false;
+        try {
+            var alvo = new URL(url, window.location.href);
+            if (alvo.origin === window.location.origin) return true;
+            return alvo.protocol === 'https:' && alvo.host === 'www.gravatar.com' && alvo.pathname.indexOf('/avatar/') === 0;
+        } catch (e) { return false; }
+    }
+    function aplicarAvatar(conteiner, avatar) {
+        if (!conteiner) return;
+        var atual = conteiner.querySelector('[data-c2f-avatar-img]');
+        var url = avatar && typeof avatar.url === 'string' ? avatar.url : '';
+        if (!avatarUrlPermitida(url)) {
+            if (atual) atual.parentNode.removeChild(atual);
+            return;
+        }
+        if (atual && atual.getAttribute('src') === url) return;
+        var img = document.createElement('img');
+        img.setAttribute('alt', '');
+        img.setAttribute('data-c2f-avatar-img', '');
+        img.setAttribute('data-avatar-origem', avatar.origem === 'gravatar' ? 'gravatar' : 'arquivo');
+        img.setAttribute('referrerpolicy', 'no-referrer');
+        img.setAttribute('decoding', 'async');
+        img.className = 'absolute inset-0 size-full rounded-full object-cover';
+        vigiarAvatar(img);
+        img.src = url;
+        if (atual) atual.parentNode.replaceChild(img, atual); else conteiner.appendChild(img);
+    }
+    function atualizarAvatar(avatar) {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-c2f-avatar]'), function (conteiner) {
+            aplicarAvatar(conteiner, avatar);
+        });
+        try { document.dispatchEvent(new CustomEvent('c2f:avatar-atualizado', { detail: avatar || null })); } catch (e) { /* navegador antigo */ }
+    }
+    function iniciarAvatares() {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-c2f-avatar] [data-c2f-avatar-img]'), vigiarAvatar);
+    }
+    window.c2fAvatar = { aplicar: aplicarAvatar, atualizar: atualizarAvatar, vigiar: vigiarAvatar, iniciar: iniciarAvatares };
+
     function iniciar() {
+        iniciarAvatares();
         var bar = document.querySelector('[data-admin-topbar]');
         if (!bar || !window.gestor || bar.dataset.topbarReady) return;
         var state = JSON.parse(bar.getAttribute('data-topbar-state'));
@@ -51,13 +107,15 @@
             button.addEventListener('keydown', function (event) {
                 if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
                     event.preventDefault(); open();
-                    var items = panel.querySelectorAll('a:not([hidden]), button:not([hidden]), select');
+                    // REQ-366 §2.3.1: o select UI 3.0 recebe foco pelo gatilho (combobox); o nativo fica fora do Tab.
+                    var items = panel.querySelectorAll('a:not([hidden]), button:not([hidden]), [role="combobox"], select:not(.c2fc-nativo)');
                     if (items.length) items[event.key === 'ArrowUp' ? items.length - 1 : 0].focus();
                 }
             });
             panel.addEventListener('keydown', function (event) {
-                if (event.target.tagName === 'SELECT') return;
-                var items = Array.from(panel.querySelectorAll('a, button, select')).filter(function (item) {
+                // Setas dentro do select (nativo ou UI 3.0) navegam pelas opções, não pelo menu.
+                if (event.target.tagName === 'SELECT' || (event.target.closest && event.target.closest('.c2fc-select'))) return;
+                var items = Array.from(panel.querySelectorAll('a, button, [role="combobox"], select:not(.c2fc-nativo)')).filter(function (item) {
                     return !item.hidden && !item.disabled && item.getClientRects().length;
                 });
                 if (['ArrowDown', 'ArrowUp', 'Home', 'End'].indexOf(event.key) === -1 || !items.length) return;
@@ -70,6 +128,9 @@
             });
         });
         document.addEventListener('click', function (event) {
+            // A lista do select UI 3.0 pode redesenhar a opção clicada antes deste ouvinte: nó já fora do
+            // documento não é "clique fora" e não fecha o menu do usuário.
+            if (!event.target.isConnected) return;
             if (!event.target.closest('[data-topbar-disclosure]')) closeAll(false);
         });
         document.addEventListener('focusin', function (event) {
@@ -343,6 +404,8 @@
                 if (!response.ok) throw new Error();
                 var json = await response.json();
                 if (json.status !== 'Ok' || !json.data || json.data.larguraConteudo !== value) throw new Error();
+                // REQ-364: a aba Personalizações do perfil acompanha a escolha feita aqui.
+                try { document.dispatchEvent(new CustomEvent('c2f:preferencia-atualizada', { detail: { chave: 'admin_content_width', valor: value, origem: 'topbar' } })); } catch (e) { /* sem CustomEvent */ }
             } catch (error) {
                 applyContentWidth(previous);
                 status.textContent = bar.dataset.msgError;
@@ -352,6 +415,12 @@
         }
         applyContentWidth(state.larguraConteudo || 'normal');
         widthSelect.addEventListener('change', function () { saveContentWidth(widthSelect.value); });
+        // REQ-364: preferência gravada em /perfil-usuario/#personalizacoes vale na hora, sem gravar de novo.
+        document.addEventListener('c2f:preferencia-atualizada', function (event) {
+            var detalhe = event.detail || {};
+            if (detalhe.origem === 'topbar' || detalhe.chave !== 'admin_content_width') return;
+            applyContentWidth(detalhe.valor);
+        });
         var language = bar.querySelector('#topbar-language');
         var codes = window.gestor.languages && window.gestor.languages.codigos;
         Array.from(language.options).forEach(function (option) {

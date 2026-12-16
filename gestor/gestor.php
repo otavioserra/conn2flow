@@ -1372,10 +1372,28 @@ function gestor_dashboard_toolbar_ativo(){
 		$ativo = false;
 	} else if(!gestor_acesso('editar','admin-paginas')){
 		$ativo = false;
+	} else if(function_exists('usuario_editbar_ativa') && !usuario_editbar_ativa()){
+		// REQ-364: o editor desligou a Editbar em /perfil-usuario/#personalizacoes. Sem iframe
+		// #c2f-site-toolbar, sem dashboard.toolbar.js e sem os wrappers de edição in-place.
+		$ativo = false;
 	}
 
 	$_GESTOR['dashboard-toolbar-ativo'] = $ativo;
 	return $ativo;
+}
+
+/**
+ * REQ-364: com `ui_reduzir_animacoes = '1'`, marca o <html> com `data-c2f-reduced-motion="1"` — o
+ * controles.css trata o atributo como `prefers-reduced-motion: reduce`. Só para usuário logado
+ * (a troca em si é gestor_html_movimento_reduzido_aplicar, na biblioteca usuario-preferencias).
+ */
+function gestor_pagina_movimento_reduzido(){
+	global $_GESTOR;
+
+	if(empty($_GESTOR['usuario-id']) || (int)$_GESTOR['usuario-id'] <= 0 || !isset($_GESTOR['pagina'])) return;
+	if(!function_exists('usuario_preferencia_obter') || usuario_preferencia_obter('ui_reduzir_animacoes', '0') !== '1') return;
+
+	$_GESTOR['pagina'] = gestor_html_movimento_reduzido_aplicar($_GESTOR['pagina']);
 }
 
 function gestor_dashboard_toolbar($params = false){
@@ -2257,24 +2275,30 @@ function gestor_usuario(){
 		$operador = $_GESTOR['distributed-context']['operador_local'];
 		return ['id_usuarios' => '0', 'id_usuarios_perfis' => '0', 'id_hosts' => '', 'gestor' => '', 'gestor_perfil' => '',
 			'id' => '_distribuido', 'usuario' => '_distribuido', 'nome' => $operador['email'], 'email' => $operador['email'],
-			'perfil_nome' => '', 'perfil_slug' => '', 'operador_local' => $operador];
+			'perfil_nome' => '', 'perfil_slug' => '', 'operador_local' => $operador,
+			'avatar' => null, 'avatar_url' => null, 'avatar_origem' => 'nenhum'];
 	}
-	
+
 	if(isset($_GESTOR['usuario-id'])){
 		if(!isset($_GESTOR['usuario'])){
+			$camposUsuario = Array(
+				'id_hosts',
+				'id_usuarios',
+				'id_usuarios_perfis',
+				'id',
+				'usuario',
+				'nome',
+				'email',
+				'gestor',
+				'gestor_perfil',
+			);
+			// REQ-364: a coluna chega pela migration, depois dos arquivos; sem ela o avatar fica vazio.
+			$temAvatar = function_exists('gestor_usuario_avatar_coluna_existe') && gestor_usuario_avatar_coluna_existe();
+			if($temAvatar) $camposUsuario[] = 'avatar';
+
 			$usuarios = banco_select_name
 			(
-				banco_campos_virgulas(Array(
-					'id_hosts',
-					'id_usuarios',
-					'id_usuarios_perfis',
-					'id',
-					'usuario',
-					'nome',
-					'email',
-					'gestor',
-					'gestor_perfil',
-				))
+				banco_campos_virgulas($camposUsuario)
 				,
 				"usuarios",
 				"WHERE id_usuarios='".$_GESTOR['usuario-id']."'"
@@ -2294,6 +2318,7 @@ function gestor_usuario(){
 			$_GESTOR['usuario'] = $usuarios[0];
 			$_GESTOR['usuario']['perfil_nome'] = $usuarios_perfis[0]['nome'];
 			$_GESTOR['usuario']['perfil_slug'] = $usuarios_perfis[0]['id'];
+			gestor_usuario_avatar_atualizar($temAvatar ? ($usuarios[0]['avatar'] ?? null) : null);
 		}
 		
 		return $_GESTOR['usuario'];
@@ -3746,6 +3771,10 @@ function gestor_roteador(){
 
 			gestor_dashboard_toolbar(Array('caminho' => $caminho));
 			if(demo_ativo()) demo_toolbar();
+
+			// ===== REQ-364: preferência "Reduzir animações" do usuário logado vai no <html>.
+
+			gestor_pagina_movimento_reduzido();
 
 			// ===== Motor de exibição PDF.js (req-096): assets incluídos só se a página usa o leitor.
 

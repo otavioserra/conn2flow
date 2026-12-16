@@ -51,18 +51,24 @@
         <button type="button" data-topbar-toggle="topbar-profile" aria-controls="topbar-profile" aria-expanded="false"
             aria-label="@[[topbar-user-menu]]@" data-c2f-dica="@[[topbar-user-menu]]@" data-c2f-dica-pos="bottom"
             class="c2fc-topbar-user-btn flex max-w-[200px] items-center gap-2 rounded-lg p-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-sky-600">
-            <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-slate-800 text-white"><i
-                    data-lucide="user" class="size-4" aria-hidden="true"></i></span>
+            <span data-c2f-avatar
+                class="relative inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-800 text-white"><i
+                    data-lucide="user" class="size-4" aria-hidden="true"></i><!-- topbar-avatar < --><img src="#c2f-avatar-url#" alt="" data-c2f-avatar-img data-avatar-origem="#c2f-avatar-origem#" referrerpolicy="no-referrer" decoding="async" class="absolute inset-0 size-full rounded-full object-cover"><!-- topbar-avatar > --></span>
             <span class="c2fc-topbar-user-name min-w-0 truncate">#topbar-nome#</span>
             <i data-lucide="chevron-down" class="size-4" aria-hidden="true"></i>
         </button>
         <div id="topbar-profile" hidden
             class="absolute right-0 top-full z-30 mt-2 w-80 max-w-[calc(100vw-24px)] rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
-            <div class="border-b border-slate-200 px-3 py-3">
-                <p class="break-words text-sm font-semibold text-slate-900">#topbar-nome#</p>
-                <p class="break-all text-xs text-slate-500">#topbar-email#</p>
-                <span
-                    class="mt-2 inline-flex max-w-full break-words rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">#topbar-perfil#</span>
+            <div class="flex items-start gap-3 border-b border-slate-200 px-3 py-3">
+                <span data-c2f-avatar
+                    class="relative inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-800 text-white"><i
+                        data-lucide="user" class="size-5" aria-hidden="true"></i><!-- topbar-avatar < --><img src="#c2f-avatar-url#" alt="" data-c2f-avatar-img data-avatar-origem="#c2f-avatar-origem#" referrerpolicy="no-referrer" decoding="async" class="absolute inset-0 size-full rounded-full object-cover"><!-- topbar-avatar > --></span>
+                <div class="min-w-0 flex-1">
+                    <p class="break-words text-sm font-semibold text-slate-900">#topbar-nome#</p>
+                    <p class="break-all text-xs text-slate-500">#topbar-email#</p>
+                    <span
+                        class="mt-2 inline-flex max-w-full break-words rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">#topbar-perfil#</span>
+                </div>
             </div>
             <a href="@[[pagina#url-raiz]]@perfil-usuario/"
                 class="mt-1 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-sky-600"><i
@@ -75,19 +81,22 @@
                     class="mb-1 flex items-center gap-2 text-xs font-medium text-slate-500"><i
                         data-lucide="move-horizontal" class="size-4"
                         aria-hidden="true"></i>@[[topbar-content-width]]@</label>
-                <select id="topbar-content-width" data-topbar-content-width
-                    class="mb-3 w-full rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm text-slate-700 focus-visible:ring-2 focus-visible:ring-sky-600">
-                    <option value="normal">@[[topbar-width-normal]]@</option>
-                    <option value="expanded">@[[topbar-width-expanded]]@</option>
-                    <option value="full">@[[topbar-width-full]]@</option>
-                </select>
+                <!-- REQ-366 §2.3.1: select UI 3.0 (c2fControles); o nativo segue dono do valor e do evento change. -->
+                <div class="mb-3">
+                    <select id="topbar-content-width" data-topbar-content-width data-c2f-select class="c2fc-campo-selecao w-full">
+                        <option value="normal">@[[topbar-width-normal]]@</option>
+                        <option value="expanded">@[[topbar-width-expanded]]@</option>
+                        <option value="full">@[[topbar-width-full]]@</option>
+                    </select>
+                </div>
                 <label for="topbar-language" class="mb-1 flex items-center gap-2 text-xs font-medium text-slate-500"><i
                         data-lucide="languages" class="size-4" aria-hidden="true"></i>@[[topbar-language]]@</label>
-                <select id="topbar-language"
-                    class="w-full rounded-lg border border-slate-200 bg-white px-2 py-2 text-sm text-slate-700 focus-visible:ring-2 focus-visible:ring-sky-600">
-                    <option value="pt-br">@[[topbar-portuguese]]@</option>
-                    <option value="en">@[[topbar-english]]@</option>
-                </select>
+                <div>
+                    <select id="topbar-language" data-c2f-select class="c2fc-campo-selecao w-full">
+                        <option value="pt-br">@[[topbar-portuguese]]@</option>
+                        <option value="en">@[[topbar-english]]@</option>
+                    </select>
+                </div>
             </div>
             <a href="@[[pagina#url-raiz]]@signout/"
                 class="flex items-center gap-2 rounded-lg border-t border-slate-200 px-3 py-2 text-sm text-red-700 hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-red-600"><i

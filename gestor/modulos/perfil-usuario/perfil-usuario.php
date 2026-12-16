@@ -799,6 +799,11 @@ function perfil_usuario_editar(){
 
 		perfil_usuario_editar_api_tokens();
 
+		// ===== REQ-364: foto de perfil (Dados Pessoais) e aba Personalizações
+
+		perfil_usuario_editar_avatar();
+		perfil_usuario_editar_personalizacoes();
+
 		// A aba só aparece para quem pode usar a API; sem isso o usuário veria uma aba que não
 		// mostra nada e não explica por quê.
 		if(empty($_GESTOR['perfil-api-tokens-visivel'])){
@@ -835,6 +840,14 @@ function perfil_usuario_editar(){
 			'api-tokens-status-revogado' => perfil_usuario_seguranca_var('api-tokens-status-revogado'),
 			'recovery-codes-title' => perfil_usuario_seguranca_var('recovery-codes-title'),
 			'recovery-codes-help' => perfil_usuario_seguranca_var('recovery-codes-help'),
+			// REQ-364: foto de perfil e Personalizações.
+			'avatar-remove-confirm' => perfil_usuario_seguranca_var('avatar-remove-confirm'),
+			'avatar-error' => perfil_usuario_seguranca_var('avatar-error'),
+			'avatar-error-type' => perfil_usuario_seguranca_var('avatar-error-type'),
+			'avatar-error-size' => perfil_usuario_seguranca_var('avatar-error-size'),
+			'avatar-error-not-image' => perfil_usuario_seguranca_var('avatar-error-not-image'),
+			'prefs-saved' => perfil_usuario_seguranca_var('prefs-saved'),
+			'prefs-error' => perfil_usuario_seguranca_var('prefs-error'),
 		);
 
 		// ===== Popular os metaDados
@@ -4883,6 +4896,265 @@ function perfil_usuario_ajax_sessoes_revogar_outras(){
 	$_GESTOR['ajax-json'] = Array('status' => 'success', 'message' => perfil_usuario_seguranca_var('sessions-revoked-others-ok'));
 }
 
+// ==== REQ-364: foto de perfil (Dados Pessoais) e aba Personalizações
+
+/** Quem acessa o módulo admin-arquivos escolhe a foto na biblioteca; os demais só enviam direto. */
+function perfil_usuario_avatar_pode_galeria(){
+	return (bool)gestor_permissao_modulo(false, 'admin-arquivos');
+}
+
+/** Estado público do avatar do usuário da sessão, no formato que o JS recebe. */
+function perfil_usuario_avatar_resposta(){
+	$usuario = gestor_usuario();
+	$origem = (string)($usuario['avatar_origem'] ?? 'nenhum');
+	return Array(
+		'url' => $usuario['avatar_url'] ?? null,
+		'origem' => $origem,
+		'personalizada' => !empty($usuario['avatar']),
+	);
+}
+
+function perfil_usuario_avatar_rotulo($origem){
+	$ids = Array('arquivo' => 'avatar-origin-file', 'gravatar' => 'avatar-origin-gravatar');
+	return perfil_usuario_seguranca_var($ids[$origem] ?? 'avatar-origin-none');
+}
+
+/** Bloco de foto de perfil da aba Dados Pessoais. */
+function perfil_usuario_editar_avatar(){
+	global $_GESTOR;
+
+	$usuario = gestor_usuario();
+	$id_usuarios = isset($usuario['id_usuarios']) ? (int)$usuario['id_usuarios'] : 0;
+
+	// A coluna chega pela migration, depois dos arquivos: sem ela o bloco não existe.
+	if(!$id_usuarios || !gestor_usuario_avatar_coluna_existe()){
+		$_GESTOR['pagina'] = modelo_tag_del($_GESTOR['pagina'], '<!-- avatar < -->', '<!-- avatar > -->');
+		return;
+	}
+
+	$avatar = perfil_usuario_avatar_resposta();
+
+	if(perfil_usuario_avatar_pode_galeria()){
+		foreach(Array('avatar-galeria', 'avatar-galeria-dialogo') as $bloco){
+			$_GESTOR['pagina'] = str_replace(Array('<!-- '.$bloco.' < -->', '<!-- '.$bloco.' > -->'), '', $_GESTOR['pagina']);
+		}
+	} else {
+		// Cliente final nunca vê a biblioteca de arquivos do site.
+		$_GESTOR['pagina'] = modelo_tag_del($_GESTOR['pagina'], '<!-- avatar-galeria < -->', '<!-- avatar-galeria > -->');
+		$_GESTOR['pagina'] = modelo_tag_del($_GESTOR['pagina'], '<!-- avatar-galeria-dialogo < -->', '<!-- avatar-galeria-dialogo > -->');
+	}
+
+	$_GESTOR['pagina'] = str_replace(Array('<!-- avatar < -->', '<!-- avatar > -->'), '', $_GESTOR['pagina']);
+	$_GESTOR['pagina'] = gestor_usuario_avatar_html_aplicar($_GESTOR['pagina'], 'avatar-img', $avatar);
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#avatar-origem#', htmlspecialchars($avatar['origem'], ENT_QUOTES, 'UTF-8'));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#avatar-origem-rotulo#', htmlspecialchars((string)perfil_usuario_avatar_rotulo($avatar['origem']), ENT_QUOTES, 'UTF-8'));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#avatar-remover-oculto#', $avatar['personalizada'] ? '' : 'hidden');
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#avatar-galeria-url#', htmlspecialchars($_GESTOR['url-raiz'].'admin-arquivos/?paginaIframe=sim', ENT_QUOTES, 'UTF-8'));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#avatar-limite#', (string)usuario_avatar_upload_limite_bytes());
+}
+
+/** Preferências que este usuário pode ver/alterar (a allowlist da biblioteca, filtrada por permissão). */
+function perfil_usuario_preferencias_permitidas(){
+	$permitidas = Array('avatar_usar_gravatar', 'admin_content_width', 'ui_reduzir_animacoes');
+	if(gestor_acesso('editar', 'admin-paginas')) $permitidas[] = 'editbar_ativa';
+	if(gestor_permissao_modulo(false, 'dashboard')) $permitidas[] = 'dashboard_densidade';
+	if(gestor_acesso('widgets-administrar', 'dashboard')){
+		$permitidas[] = 'dashboard_widgets_primeiro';
+		$permitidas[] = 'dashboard_widgets_modo';
+	}
+	return $permitidas;
+}
+
+/** Aba Personalizações: valores atuais, blocos por permissão e idiomas ativos. */
+function perfil_usuario_editar_personalizacoes(){
+	global $_GESTOR;
+
+	$usuario = gestor_usuario();
+	$id_usuarios = isset($usuario['id_usuarios']) ? (int)$usuario['id_usuarios'] : 0;
+
+	if(!$id_usuarios || !usuario_preferencias_disponivel()){
+		$_GESTOR['pagina'] = modelo_tag_del($_GESTOR['pagina'], '<!-- aba-personalizacoes < -->', '<!-- aba-personalizacoes > -->');
+		$_GESTOR['pagina'] = modelo_tag_del($_GESTOR['pagina'], '<!-- personalizacoes < -->', '<!-- personalizacoes > -->');
+		return;
+	}
+
+	$permitidas = perfil_usuario_preferencias_permitidas();
+	$blocos = Array(
+		'pref-editbar' => in_array('editbar_ativa', $permitidas, true),
+		'pref-dashboard' => in_array('dashboard_densidade', $permitidas, true),
+		'pref-widgets' => in_array('dashboard_widgets_modo', $permitidas, true),
+	);
+	foreach($blocos as $bloco => $mostrar){
+		$_GESTOR['pagina'] = $mostrar
+			? str_replace(Array('<!-- '.$bloco.' < -->', '<!-- '.$bloco.' > -->'), '', $_GESTOR['pagina'])
+			: modelo_tag_del($_GESTOR['pagina'], '<!-- '.$bloco.' < -->', '<!-- '.$bloco.' > -->');
+	}
+	foreach(Array('aba-personalizacoes', 'personalizacoes') as $bloco){
+		$_GESTOR['pagina'] = str_replace(Array('<!-- '.$bloco.' < -->', '<!-- '.$bloco.' > -->'), '', $_GESTOR['pagina']);
+	}
+
+	// `#chk-<chave>#` nas chavinhas e `#sel-<chave>-<valor>#` nas opções dos seletores.
+	foreach(usuario_preferencias_catalogo() as $chave => $definicao){
+		$atual = usuario_preferencia_obter($chave, null, $id_usuarios);
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#chk-'.$chave.'#', $atual === '1' ? 'checked' : '');
+		foreach($definicao['valores'] as $valor){
+			$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#sel-'.$chave.'-'.$valor.'#', $atual === $valor ? 'selected' : '');
+		}
+	}
+
+	// Idioma: os ativos no .env (LANGUAGES), como na Topbar; a troca navega para a mesma página no idioma.
+	$modelo = perfil_usuario_bloco($_GESTOR['pagina'], 'pref-idioma');
+	$idiomas = Array();
+	$linguagens = isset($_GESTOR['languages']) && is_array($_GESTOR['languages']) ? $_GESTOR['languages'] : Array($_GESTOR['linguagem-codigo']);
+	foreach($linguagens as $codigo){
+		$codigo = (string)$codigo;
+		if(!preg_match('/^[a-z]{2}(?:-[a-z]{2})?$/D', $codigo)) continue;
+		$rotulo = idiomas_rotulo($codigo, function($id){ return gestor_variaveis(Array('id' => $id)); });
+		$idiomas[] = strtr($modelo, Array(
+			'#idioma-codigo#' => $codigo,
+			'#idioma-selecionado#' => $codigo === $_GESTOR['linguagem-codigo'] ? 'selected' : '',
+			'#idioma-rotulo#' => htmlspecialchars((string)$rotulo, ENT_QUOTES, 'UTF-8'),
+		));
+	}
+	$_GESTOR['pagina'] = modelo_tag_in($_GESTOR['pagina'], '<!-- pref-idioma < -->', '<!-- pref-idioma > -->', implode('', $idiomas));
+	$_GESTOR['pagina'] = str_replace(Array('<!-- pref-idioma < -->', '<!-- pref-idioma > -->'), '', $_GESTOR['pagina']);
+}
+
+function perfil_usuario_ajax_erro($variavel, $codigo = 400){
+	global $_GESTOR;
+	http_response_code($codigo);
+	$_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => perfil_usuario_seguranca_var($variavel));
+}
+
+/** Grava `usuarios.avatar` do usuário da sessão e apaga a foto enviada antes (só a da pasta dedicada). */
+function perfil_usuario_avatar_gravar($id_usuarios, $caminho){
+	global $_GESTOR;
+
+	$anterior = banco_select_name('avatar', 'usuarios', "WHERE id_usuarios='".(int)$id_usuarios."'");
+	$anterior = $anterior ? ($anterior[0]['avatar'] ?? null) : null;
+
+	$valor = $caminho === null ? 'avatar=NULL' : "avatar='".banco_escape_field($caminho)."'";
+	if(banco_update($valor, 'usuarios', "WHERE id_usuarios='".(int)$id_usuarios."'") === false) return false;
+
+	if($anterior !== $caminho && usuario_avatar_envio_proprio($anterior)){
+		$arquivo = rtrim(str_replace('\\', '/', $_GESTOR['contents-path']), '/').'/'.$anterior;
+		if(is_file($arquivo)) @unlink($arquivo);
+	}
+
+	gestor_usuario_avatar_atualizar($caminho);
+	return true;
+}
+
+/** Contexto comum dos endpoints de avatar: id da SESSÃO e coluna disponível. */
+function perfil_usuario_avatar_contexto(){
+	$usuario = gestor_usuario();
+	$id_usuarios = isset($usuario['id_usuarios']) ? (int)$usuario['id_usuarios'] : 0;
+	if(!$id_usuarios){ perfil_usuario_ajax_erro('avatar-error', 401); return 0; }
+	if(!gestor_usuario_avatar_coluna_existe()){ perfil_usuario_ajax_erro('avatar-error-unavailable', 503); return 0; }
+	return $id_usuarios;
+}
+
+function perfil_usuario_avatar_sucesso($variavel){
+	global $_GESTOR;
+	$_GESTOR['ajax-json'] = Array('status' => 'success', 'message' => perfil_usuario_seguranca_var($variavel), 'avatar' => perfil_usuario_avatar_resposta());
+}
+
+/**
+ * Valida o caminho escolhido na biblioteca: seguro (sem traversal/protocolo), dentro do escopo de
+ * arquivos do usuário (filtro `admin-arquivos`/`escopo`, o mesmo do gerenciador), existente e com
+ * conteúdo real de imagem raster.
+ *
+ * @return string|null Caminho relativo a contents/ ou null.
+ */
+function perfil_usuario_avatar_caminho_galeria($pedido, $contentsPath){
+	if(!is_string($pedido)) return null;
+	$caminho = gestor_usuario_avatar_caminho_seguro(ltrim(trim($pedido), '/'));
+	if($caminho === null) return null;
+
+	$escopo = function_exists('hook_apply_filters') ? hook_apply_filters('admin-arquivos', 'escopo', '') : '';
+	$escopo = is_string($escopo) ? trim(str_replace('\\', '/', $escopo), '/') : '';
+	if(strpos($escopo, '..') !== false || strpos($escopo, "\0") !== false) return null;
+	if($escopo !== '' && strncmp($caminho, $escopo.'/', strlen($escopo) + 1) !== 0) return null;
+
+	$arquivo = rtrim(str_replace('\\', '/', (string)$contentsPath), '/').'/'.$caminho;
+	if(!is_file($arquivo)) return null;
+	if(class_exists('finfo')){
+		$mime = (string)@(new \finfo(FILEINFO_MIME_TYPE))->file($arquivo);
+		if(!in_array($mime, Array('image/jpeg', 'image/png', 'image/webp', 'image/gif'), true)) return null;
+	}
+	return $caminho;
+}
+
+function perfil_usuario_ajax_avatar_galeria(){
+	global $_GESTOR;
+	$id_usuarios = perfil_usuario_avatar_contexto();
+	if(!$id_usuarios) return;
+	if(!perfil_usuario_avatar_pode_galeria()){ perfil_usuario_ajax_erro('avatar-error', 403); return; }
+
+	$caminho = perfil_usuario_avatar_caminho_galeria($_POST['caminho'] ?? null, $_GESTOR['contents-path']);
+	if($caminho === null){ perfil_usuario_ajax_erro('avatar-error-not-image'); return; }
+
+	if(!perfil_usuario_avatar_gravar($id_usuarios, $caminho)){ perfil_usuario_ajax_erro('avatar-error', 500); return; }
+	perfil_usuario_avatar_sucesso('avatar-saved');
+}
+
+function perfil_usuario_ajax_avatar_upload(){
+	global $_GESTOR;
+	$id_usuarios = perfil_usuario_avatar_contexto();
+	if(!$id_usuarios) return;
+
+	$arquivo = $_FILES['avatar'] ?? null;
+	if(!is_array($arquivo) || is_array($arquivo['tmp_name'] ?? null)){ perfil_usuario_ajax_erro('avatar-error-type'); return; }
+	$codigo = (int)($arquivo['error'] ?? UPLOAD_ERR_NO_FILE);
+	if($codigo === UPLOAD_ERR_INI_SIZE || $codigo === UPLOAD_ERR_FORM_SIZE){ perfil_usuario_ajax_erro('avatar-error-size'); return; }
+	if($codigo !== UPLOAD_ERR_OK || !is_uploaded_file((string)($arquivo['tmp_name'] ?? ''))){ perfil_usuario_ajax_erro('avatar-error-type'); return; }
+
+	$pasta = rtrim(str_replace('\\', '/', $_GESTOR['contents-path']), '/').'/'.usuario_avatar_pasta();
+	$erro = null;
+	$nome = usuario_avatar_upload_processar((string)$arquivo['tmp_name'], $pasta, $erro);
+	if($nome === false){
+		$mapa = Array('tamanho' => 'avatar-error-size', 'dimensoes' => 'avatar-error-dimensions', 'tipo' => 'avatar-error-type');
+		perfil_usuario_ajax_erro($mapa[$erro] ?? 'avatar-error', isset($mapa[$erro]) ? 400 : 500);
+		return;
+	}
+
+	$caminho = usuario_avatar_pasta().'/'.$nome;
+	if(!perfil_usuario_avatar_gravar($id_usuarios, $caminho)){
+		@unlink($pasta.'/'.$nome);
+		perfil_usuario_ajax_erro('avatar-error', 500);
+		return;
+	}
+	perfil_usuario_avatar_sucesso('avatar-saved');
+}
+
+function perfil_usuario_ajax_avatar_remover(){
+	$id_usuarios = perfil_usuario_avatar_contexto();
+	if(!$id_usuarios) return;
+	if(!perfil_usuario_avatar_gravar($id_usuarios, null)){ perfil_usuario_ajax_erro('avatar-error', 500); return; }
+	perfil_usuario_avatar_sucesso('avatar-removed');
+}
+
+/** Grava UMA preferência da allowlist, para o usuário da sessão, se o perfil dele puder vê-la. */
+function perfil_usuario_ajax_preferencia_salvar(){
+	global $_GESTOR;
+	$usuario = gestor_usuario();
+	$id_usuarios = isset($usuario['id_usuarios']) ? (int)$usuario['id_usuarios'] : 0;
+	if(!$id_usuarios){ perfil_usuario_ajax_erro('prefs-error', 401); return; }
+
+	$chave = isset($_POST['chave']) && is_string($_POST['chave']) ? $_POST['chave'] : '';
+	$valor = usuario_preferencia_normalizar($chave, $_POST['valor'] ?? null);
+	if($valor === null){ perfil_usuario_ajax_erro('prefs-error'); return; }
+	if(!in_array($chave, perfil_usuario_preferencias_permitidas(), true)){ perfil_usuario_ajax_erro('prefs-not-allowed', 403); return; }
+	if(!usuario_preferencia_salvar($chave, $valor, $id_usuarios)){ perfil_usuario_ajax_erro('prefs-error', 500); return; }
+
+	$resposta = Array('status' => 'success', 'message' => perfil_usuario_seguranca_var('prefs-saved'), 'chave' => $chave, 'valor' => $valor);
+	if($chave === 'avatar_usar_gravatar'){
+		gestor_usuario_avatar_atualizar($_GESTOR['usuario']['avatar'] ?? null);
+		$resposta['avatar'] = perfil_usuario_avatar_resposta();
+	}
+	$_GESTOR['ajax-json'] = $resposta;
+}
+
 // ==== Start
 
 function perfil_usuario_start(){
@@ -4917,6 +5189,11 @@ function perfil_usuario_start(){
 			case 'api-token-gerar': perfil_usuario_ajax_api_token_gerar(); break;
 			case 'api-token-revogar': perfil_usuario_ajax_api_token_revogar(); break;
 			case 'excluir-conta': perfil_usuario_ajax_excluir_conta(); break;
+			// REQ-364
+			case 'avatar-galeria': perfil_usuario_ajax_avatar_galeria(); break;
+			case 'avatar-upload': perfil_usuario_ajax_avatar_upload(); break;
+			case 'avatar-remover': perfil_usuario_ajax_avatar_remover(); break;
+			case 'preferencia-salvar': perfil_usuario_ajax_preferencia_salvar(); break;
 		}
 		
 		interface_ajax_finalizar();

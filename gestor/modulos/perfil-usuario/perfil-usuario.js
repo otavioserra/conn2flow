@@ -382,8 +382,12 @@ $(document).ready(function(){
 		if (/[?&]configurar-seguranca=/.test(busca)) return 'seguranca';
 		if (/[?&]mudar-(nome|email|usuario|senha)=/.test(busca)) return 'dados';
 
+		// REQ-364: deep-link da aba Personalizações por hash (#personalizacoes) ou parâmetro (?aba=personalizacoes).
+		var porParametro = /[?&]aba=(dados|seguranca|sessoes|api-tokens|personalizacoes)(?:&|$)/.exec(busca);
+		if (porParametro) return porParametro[1];
+
 		var hash = (window.location.hash || '').replace('#', '');
-		if (hash === 'dados' || hash === 'seguranca' || hash === 'sessoes') return hash;
+		if (hash === 'dados' || hash === 'seguranca' || hash === 'sessoes' || hash === 'personalizacoes') return hash;
 
 		return null;
 	}
@@ -955,6 +959,221 @@ $(document).ready(function(){
 		if (entrada) entrada.addEventListener('keydown', function (evento) { if (evento.key === 'Enter') excluir(evento); });
 	}
 
+	// ===================================================================================
+	// REQ-364: foto de perfil (Dados Pessoais)
+	// ===================================================================================
+
+	var ORIGENS_AVATAR = ['arquivo', 'gravatar', 'nenhum'];
+
+	/** Reflete o avatar devolvido pelo servidor na prévia, na Topbar (c2fAvatar) e no rótulo de origem. */
+	function aplicarAvatar(avatar) {
+		if (!avatar) return;
+		if (window.c2fAvatar && typeof window.c2fAvatar.atualizar === 'function') {
+			window.c2fAvatar.atualizar(avatar);
+		} else {
+			try { document.dispatchEvent(new CustomEvent('c2f:avatar-atualizado', { detail: avatar })); } catch (e) { /* sem CustomEvent */ }
+		}
+		var bloco = document.querySelector('[data-perfil-avatar]');
+		if (!bloco) return;
+		var origem = ORIGENS_AVATAR.indexOf(avatar.origem) >= 0 ? avatar.origem : 'nenhum';
+		var rotulo = bloco.querySelector('[data-perfil-avatar-origem]');
+		if (rotulo) {
+			rotulo.setAttribute('data-origem', origem);
+			rotulo.textContent = rotulo.getAttribute('data-rotulo-' + origem) || '';
+		}
+		var remover = bloco.querySelector('[data-perfil-avatar-remover]');
+		if (remover) remover.hidden = !avatar.personalizada;
+	}
+
+	/** Envio multipart (foto). O CSRF entra pelo envelope de `fetch` do global.js, como no `enviar`. */
+	function enviarArquivo(opcao, arquivo, alvoMensagem) {
+		var corpo = new FormData();
+		corpo.append('ajax', 'sim');
+		corpo.append('ajaxOpcao', opcao);
+		corpo.append('avatar', arquivo);
+		carregando(true);
+		return window.fetch(window.location.href, { method: 'POST', body: corpo, credentials: 'same-origin' })
+			.then(function (resposta) {
+				if (resposta.status === 401) {
+					window.location.href = ((window.gestor && gestor.raiz) ? gestor.raiz : '/') + 'signin/';
+					return null;
+				}
+				return resposta.json();
+			}).then(function (json) {
+				carregando(false);
+				if (!json) return null;
+				if (json.status !== 'success') { mensagem(alvoMensagem, 'erro', json.message || texto('avatar-error', 'Erro.')); return null; }
+				return json;
+			}).catch(function () {
+				carregando(false);
+				mensagem(alvoMensagem, 'erro', texto('avatar-error', 'Erro.'));
+				return null;
+			});
+	}
+
+	function iniciarAvatar() {
+		var bloco = document.querySelector('[data-perfil-avatar]');
+		if (!bloco) return;
+		var alvo = '[data-perfil-avatar-mensagem]';
+		var entrada = bloco.querySelector('[data-perfil-avatar-arquivo]');
+		var limite = parseInt(bloco.getAttribute('data-limite') || '0', 10) || 3145728;
+
+		function concluir(json) {
+			if (!json) return;
+			aplicarAvatar(json.avatar);
+			mensagem(alvo, 'sucesso', json.message || '');
+		}
+
+		var enviarBotao = bloco.querySelector('[data-perfil-avatar-enviar]');
+		if (enviarBotao && entrada) enviarBotao.addEventListener('click', function () { entrada.click(); });
+		if (entrada) entrada.addEventListener('change', function () {
+			var arquivo = entrada.files && entrada.files[0];
+			entrada.value = '';
+			if (!arquivo) return;
+			if (['image/jpeg', 'image/png', 'image/webp'].indexOf(arquivo.type) < 0) { mensagem(alvo, 'erro', texto('avatar-error-type', 'Erro.')); return; }
+			if (arquivo.size > limite) { mensagem(alvo, 'erro', texto('avatar-error-size', 'Erro.')); return; }
+			enviarArquivo('avatar-upload', arquivo, alvo).then(concluir);
+		});
+
+		var remover = bloco.querySelector('[data-perfil-avatar-remover]');
+		if (remover) remover.addEventListener('click', function () {
+			confirmar(texto('avatar-remove-confirm', 'Remover a foto?')).then(function (ok) {
+				if (!ok) return;
+				enviar({ ajaxOpcao: 'avatar-remover' }, alvo).then(concluir);
+			});
+		});
+
+		// Biblioteca de arquivos (só renderizada para quem acessa admin-arquivos): o mesmo seletor
+		// `admin-arquivos/?paginaIframe=sim` do Catálogo 3D / Dashboard, com a mesma validação de mensagem.
+		var abrir = bloco.querySelector('[data-perfil-avatar-galeria]');
+		var dialogo = bloco.querySelector('[data-perfil-avatar-dialogo]');
+		if (!abrir || !dialogo) return;
+		var iframe = dialogo.querySelector('[data-perfil-avatar-iframe]');
+		var status = dialogo.querySelector('[data-perfil-avatar-dialogo-status]');
+		var aberto = false;
+		function fechar() {
+			if (!aberto) return;
+			aberto = false;
+			if (typeof dialogo.close === 'function' && dialogo.open) dialogo.close(); else dialogo.removeAttribute('open');
+			if (iframe) iframe.removeAttribute('src');
+		}
+		abrir.addEventListener('click', function () {
+			aberto = true;
+			if (status) status.textContent = '';
+			if (iframe) iframe.src = bloco.getAttribute('data-galeria-url') || (((window.gestor && gestor.raiz) || '/') + 'admin-arquivos/?paginaIframe=sim');
+			if (typeof dialogo.showModal === 'function') dialogo.showModal(); else dialogo.setAttribute('open', '');
+		});
+		Array.prototype.forEach.call(dialogo.querySelectorAll('[data-perfil-avatar-dialogo-fechar]'), function (botao) {
+			botao.addEventListener('click', fechar);
+		});
+		dialogo.addEventListener('close', function () { aberto = false; if (iframe) iframe.removeAttribute('src'); });
+		window.addEventListener('message', function (evento) {
+			if (!aberto || evento.origin !== window.location.origin || (iframe && evento.source !== iframe.contentWindow)) return;
+			var dados;
+			var arquivo;
+			try { dados = typeof evento.data === 'string' ? JSON.parse(evento.data) : evento.data; } catch (e) { return; }
+			if (!dados || typeof dados !== 'object') return;
+			if (dados.moduloId === 'admin-arquivos-seletor') { if (dados.acao === 'cancelar') fechar(); return; }
+			if (dados.moduloId !== 'admin-arquivos') return;
+			try { arquivo = JSON.parse(dados.data); } catch (e) {
+				try { arquivo = JSON.parse(decodeURI(dados.data)); } catch (e2) { return; }
+			}
+			var caminho = arquivo && typeof arquivo.caminho === 'string' ? arquivo.caminho.replace(/^\/+/, '') : '';
+			if (!caminho || !/^image\//.test(arquivo.tipo || '')) {
+				if (status) status.textContent = texto('avatar-error-not-image', 'Escolha uma imagem.');
+				return;
+			}
+			fechar();
+			enviar({ ajaxOpcao: 'avatar-galeria', caminho: caminho }, alvo).then(concluir);
+		});
+	}
+
+	// ===================================================================================
+	// REQ-364: aba Personalizações
+	// ===================================================================================
+
+	function avisarPreferencia(chave, valor) {
+		try {
+			document.dispatchEvent(new CustomEvent('c2f:preferencia-atualizada', { detail: { chave: chave, valor: valor, origem: 'perfil' } }));
+		} catch (e) { /* sem CustomEvent */ }
+	}
+
+	/** Efeito imediato de uma preferência gravada, sem recarregar a página. */
+	function aplicarPreferencia(chave, valor) {
+		if (chave === 'ui_reduzir_animacoes') {
+			if (valor === '1') document.documentElement.setAttribute('data-c2f-reduced-motion', '1');
+			else document.documentElement.removeAttribute('data-c2f-reduced-motion');
+		}
+		avisarPreferencia(chave, valor);
+	}
+
+	function valorDoControle(controle) {
+		return controle.type === 'checkbox' ? (controle.checked ? '1' : '0') : controle.value;
+	}
+
+	function restaurarControle(controle, valor) {
+		if (controle.type === 'checkbox') controle.checked = valor === '1'; else controle.value = valor;
+	}
+
+	function trocarIdioma(codigo) {
+		var daTopbar = document.getElementById('topbar-language');
+		if (daTopbar && Array.prototype.some.call(daTopbar.options, function (o) { return o.value === codigo; })) {
+			// Mesmo mecanismo da Topbar: ela sabe traduzir a URL da página.
+			daTopbar.value = codigo;
+			daTopbar.dispatchEvent(new Event('change', { bubbles: true }));
+			return;
+		}
+		var traduzida = window.gestorUrlIdiomaPagina && window.gestorUrlIdiomaPagina(codigo);
+		if (traduzida) { window.location.assign(traduzida); return; }
+		if (!window.gestor || !gestor.raizSemLang) return;
+		var raiz = new URL(gestor.raizSemLang, window.location.origin);
+		var relativo = window.location.pathname.slice(raiz.pathname.length);
+		if (gestor.language && relativo.indexOf(gestor.language + '/') === 0) relativo = relativo.slice(gestor.language.length + 1);
+		var url = new URL(codigo + '/' + relativo, raiz);
+		url.search = window.location.search;
+		url.hash = 'personalizacoes';
+		window.location.assign(url.href);
+	}
+
+	function iniciarPreferencias() {
+		var secao = document.querySelector('[data-perfil-preferencias]');
+		if (!secao) return;
+		var alvo = '#perfil-preferencias-msg';
+
+		Array.prototype.forEach.call(secao.querySelectorAll('[data-perfil-preferencia]'), function (controle) {
+			var anterior = valorDoControle(controle);
+			controle.addEventListener('change', function () {
+				var chave = controle.getAttribute('data-perfil-preferencia');
+				var valor = valorDoControle(controle);
+				if (valor === anterior) return;
+				controle.disabled = true;
+				enviar({ ajaxOpcao: 'preferencia-salvar', chave: chave, valor: valor }, alvo).then(function (json) {
+					controle.disabled = false;
+					if (!json || json.chave !== chave || json.valor !== valor) {
+						restaurarControle(controle, anterior);
+						if (!json) return;
+						mensagem(alvo, 'erro', texto('prefs-error', 'Erro.'));
+						return;
+					}
+					anterior = valor;
+					aplicarPreferencia(chave, valor);
+					if (json.avatar) aplicarAvatar(json.avatar);
+					mensagem(alvo, 'sucesso', json.message || texto('prefs-saved', 'OK'));
+				});
+			});
+			// A Topbar grava a mesma largura do conteúdo: a aba acompanha sem gravar de novo.
+			document.addEventListener('c2f:preferencia-atualizada', function (evento) {
+				var detalhe = evento.detail || {};
+				if (detalhe.origem === 'perfil' || detalhe.chave !== controle.getAttribute('data-perfil-preferencia')) return;
+				restaurarControle(controle, String(detalhe.valor));
+				anterior = valorDoControle(controle);
+			});
+		});
+
+		var idioma = secao.querySelector('[data-perfil-idioma]');
+		if (idioma) idioma.addEventListener('change', function () { trocarIdioma(idioma.value); });
+	}
+
 	function iniciar() {
 		var painel = document.getElementById('perfil-usuario-painel');
 		if (!painel) return;
@@ -965,6 +1184,8 @@ $(document).ready(function(){
 		iniciarSessoes();
 		iniciarApiTokens();
 		iniciarExclusao();
+		iniciarAvatar();
+		iniciarPreferencias();
 	}
 
 	if (document.readyState === 'loading') {
@@ -977,7 +1198,9 @@ $(document).ready(function(){
 		iniciar: iniciar,
 		forcaDaSenha: forcaDaSenha,
 		abaDaUrl: abaDaUrl,
-		mostrarRecoveryCodes: mostrarRecoveryCodes
+		mostrarRecoveryCodes: mostrarRecoveryCodes,
+		aplicarAvatar: aplicarAvatar,
+		aplicarPreferencia: aplicarPreferencia
 	};
 })();
 

@@ -1,5 +1,5 @@
 {
-    "versao": "1.7.7",
+    "versao": "1.7.8",
     "bibliotecas": [
         "interface",
         "html",
@@ -2112,6 +2112,266 @@
                 {
                     "id": "pu-2fa-signin-submit-tip",
                     "value": "Confere o código de verificação e conclui a entrada.",
+                    "type": "string"
+                },
+                {
+                    "id": "profile-tab-preferences",
+                    "value": "Personalizações",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-title",
+                    "value": "Foto de perfil",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-origin-file",
+                    "value": "Foto personalizada",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-origin-gravatar",
+                    "value": "Gravatar",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-origin-none",
+                    "value": "Padrão",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-choose-library",
+                    "value": "Escolher da Biblioteca de Arquivos",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-choose-library-tip",
+                    "value": "Usar uma imagem que já está na biblioteca de arquivos do site",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-upload",
+                    "value": "Enviar foto",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-upload-help",
+                    "value": "JPEG, PNG ou WebP de até 3 MB. A imagem é recortada em quadrado.",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-remove",
+                    "value": "Remover foto",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-remove-tip",
+                    "value": "Voltar ao Gravatar ou ao ícone padrão",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-remove-confirm",
+                    "value": "Remover a sua foto de perfil?",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-close",
+                    "value": "Fechar",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-saved",
+                    "value": "Foto de perfil atualizada.",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-removed",
+                    "value": "Foto de perfil removida.",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-error",
+                    "value": "Não foi possível salvar a foto de perfil.",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-error-type",
+                    "value": "Envie uma imagem JPEG, PNG ou WebP.",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-error-size",
+                    "value": "A imagem passa de 3 MB.",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-error-dimensions",
+                    "value": "A imagem é grande demais (até 8000 pixels por lado).",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-error-not-image",
+                    "value": "Escolha um arquivo de imagem JPEG, PNG, WebP ou GIF.",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-error-unavailable",
+                    "value": "A foto de perfil fica disponível depois da atualização do banco de dados.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-intro",
+                    "value": "Ajustes que valem só para você e são aplicados na hora.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-section-site",
+                    "value": "Site e identidade",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-editbar-label",
+                    "value": "Exibir barra de edição (Editbar) nas páginas do site",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-editbar-help",
+                    "value": "Desligada, as páginas do site abrem como para um visitante, sem a barra no topo.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-gravatar-label",
+                    "value": "Usar Gravatar automaticamente quando não houver foto personalizada",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-gravatar-help",
+                    "value": "O Gravatar recebe um código derivado do seu e-mail para buscar a imagem.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-section-appearance",
+                    "value": "Aparência e acessibilidade",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-width-label",
+                    "value": "Largura do conteúdo do painel",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-width-help",
+                    "value": "A mesma opção do menu do usuário, no topo.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-width-normal",
+                    "value": "Normal",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-width-expanded",
+                    "value": "Expandida",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-width-full",
+                    "value": "Tela cheia",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-motion-label",
+                    "value": "Reduzir animações da interface",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-motion-help",
+                    "value": "Transições e efeitos do painel passam a ser instantâneos.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-language-label",
+                    "value": "Idioma da interface",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-language-help",
+                    "value": "A página é recarregada no idioma escolhido.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-section-dashboard",
+                    "value": "Painel inicial (Dashboard)",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-density-label",
+                    "value": "Densidade dos cartões",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-density-help",
+                    "value": "Espaço entre os cartões de módulos do Dashboard.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-density-p",
+                    "value": "Compacta",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-density-m",
+                    "value": "Padrão",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-density-g",
+                    "value": "Confortável",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-widgets-first-label",
+                    "value": "Abrir o Dashboard direto na aba Widgets",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-widgets-first-help",
+                    "value": "Vale para o seu layout próprio de widgets.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-widgets-mode-label",
+                    "value": "Modo padrão dos widgets",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-widgets-mode-help",
+                    "value": "Grade organizada ou lousa livre.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-widgets-mode-grade",
+                    "value": "Grade",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-widgets-mode-lousa",
+                    "value": "Lousa interativa",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-saved",
+                    "value": "Preferência salva.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-error",
+                    "value": "Não foi possível salvar a preferência.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-not-allowed",
+                    "value": "Esta preferência não está disponível para o seu perfil.",
                     "type": "string"
                 }
             ],
@@ -4406,6 +4666,266 @@
                 {
                     "id": "pu-2fa-signin-submit-tip",
                     "value": "Checks the verification code and completes the sign-in.",
+                    "type": "string"
+                },
+                {
+                    "id": "profile-tab-preferences",
+                    "value": "Preferences",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-title",
+                    "value": "Profile photo",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-origin-file",
+                    "value": "Custom photo",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-origin-gravatar",
+                    "value": "Gravatar",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-origin-none",
+                    "value": "Default",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-choose-library",
+                    "value": "Choose from File Library",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-choose-library-tip",
+                    "value": "Use an image that is already in the site file library",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-upload",
+                    "value": "Upload photo",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-upload-help",
+                    "value": "JPEG, PNG or WebP up to 3 MB. The image is cropped to a square.",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-remove",
+                    "value": "Remove photo",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-remove-tip",
+                    "value": "Go back to Gravatar or the default icon",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-remove-confirm",
+                    "value": "Remove your profile photo?",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-close",
+                    "value": "Close",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-saved",
+                    "value": "Profile photo updated.",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-removed",
+                    "value": "Profile photo removed.",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-error",
+                    "value": "Could not save the profile photo.",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-error-type",
+                    "value": "Upload a JPEG, PNG or WebP image.",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-error-size",
+                    "value": "The image is larger than 3 MB.",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-error-dimensions",
+                    "value": "The image is too large (up to 8000 pixels per side).",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-error-not-image",
+                    "value": "Choose a JPEG, PNG, WebP or GIF image file.",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-error-unavailable",
+                    "value": "The profile photo becomes available after the database update.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-intro",
+                    "value": "Settings that apply only to you and take effect right away.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-section-site",
+                    "value": "Site and identity",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-editbar-label",
+                    "value": "Show the editing bar (Editbar) on site pages",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-editbar-help",
+                    "value": "When off, site pages open as a visitor sees them, without the bar at the top.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-gravatar-label",
+                    "value": "Use Gravatar automatically when there is no custom photo",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-gravatar-help",
+                    "value": "Gravatar receives a code derived from your e-mail to fetch the image.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-section-appearance",
+                    "value": "Appearance and accessibility",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-width-label",
+                    "value": "Panel content width",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-width-help",
+                    "value": "The same option as the user menu at the top.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-width-normal",
+                    "value": "Normal",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-width-expanded",
+                    "value": "Expanded",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-width-full",
+                    "value": "Full screen",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-motion-label",
+                    "value": "Reduce interface animations",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-motion-help",
+                    "value": "Panel transitions and effects become instant.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-language-label",
+                    "value": "Interface language",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-language-help",
+                    "value": "The page reloads in the chosen language.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-section-dashboard",
+                    "value": "Home panel (Dashboard)",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-density-label",
+                    "value": "Card density",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-density-help",
+                    "value": "Spacing between the Dashboard module cards.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-density-p",
+                    "value": "Compact",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-density-m",
+                    "value": "Default",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-density-g",
+                    "value": "Comfortable",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-widgets-first-label",
+                    "value": "Open the Dashboard on the Widgets tab",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-widgets-first-help",
+                    "value": "Applies to your own widgets layout.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-widgets-mode-label",
+                    "value": "Default widgets mode",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-widgets-mode-help",
+                    "value": "Organized grid or free board.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-widgets-mode-grade",
+                    "value": "Grid",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-widgets-mode-lousa",
+                    "value": "Interactive board",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-saved",
+                    "value": "Preference saved.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-error",
+                    "value": "Could not save the preference.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-not-allowed",
+                    "value": "This preference is not available for your profile.",
                     "type": "string"
                 }
             ]

@@ -4641,4 +4641,7 @@ function gestor_organizacao_perfil_slug(){
 	return (string)($perfil['id'] ?? '');
 }
 
+// REQ-364: preferências por usuário e avatar canônico (usados por gestor_usuario() e pelo gate da Editbar).
+require_once __DIR__.'/usuario-preferencias.php';
+
 ?>
