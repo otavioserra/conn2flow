@@ -82,9 +82,9 @@ Editbar real obtida somando ao jar do `auth:cookie` o cookie de perfil `_C2FCP_<
 ### Ressalva para o humano
 
 - **Sidebar EN no Lab principal:** o registro `layouts` id 19 (`layout-administrativo-tailwind`, `en`) do banco `admin_conn2flow` está com `user_modified=1` (foi editado no próprio Lab). O pipeline preservou o HTML e deixou a versão nova em `html_updated`, como manda a DEC-136. Por isso `/en/` no Lab principal ainda mostra `title` na sidebar. A fonte e o `LayoutsData.json` estão corretos, e o Lab distribuído (`user_modified=0`) mostra o novo. Aplicar a atualização pendente exige confirmação humana.
+- **Resolvida em 2026-12-16 (autorização do Otávio):** o `dev.snapphoton.com` usa layout próprio do Photon (`photon-admin-sidebar`, só PT-BR), sem versão do layout do Core para comparar. O `html` do registro 19 era idêntico ao Core anterior (diff `-w` só com as linhas deste lote; CSS só com linhas em branco), então não havia edição a preservar. Foi aplicado por UPDATE restrito ao registro (`html`/`css` ← `*_updated`, `user_modified=0`), seguido de `manager:update-all --target=conn2flow-site-local`. `/en/admin-componentes/` agora mostra `aria-label` + `data-c2f-dica` na sidebar e 0 `title`.
 
 ## Pendências humanas
 
 1. Homologação visual (CA-1..CA-4) nos Labs.
-2. Decidir sobre o registro EN `user_modified` do layout administrativo no Lab principal.
-3. Integração na `main` e push da `main` só com autorização.
+2. Integração na `main` e push da `main` só com autorização.
