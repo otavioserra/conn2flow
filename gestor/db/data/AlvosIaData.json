@@ -46,42 +46,42 @@
         "id": "cookie-consent",
         "language": "pt-br",
         "status": "A",
-        "versao": 17
+        "versao": 18
     },
     {
         "nome": "Cookie Consent",
         "id": "cookie-consent",
         "language": "en",
         "status": "A",
-        "versao": 17
+        "versao": 18
     },
     {
         "nome": "Lousas do Dashboard",
         "id": "dashboard-boards",
         "language": "pt-br",
         "status": "A",
-        "versao": 31
+        "versao": 32
     },
     {
         "nome": "Dashboard Boards",
         "id": "dashboard-boards",
         "language": "en",
         "status": "A",
-        "versao": 31
+        "versao": 32
     },
     {
         "nome": "Páginas de Lousa",
         "id": "dashboard-pages",
         "language": "pt-br",
         "status": "A",
-        "versao": 5
+        "versao": 6
     },
     {
         "nome": "Board Pages",
         "id": "dashboard-pages",
         "language": "en",
         "status": "A",
-        "versao": 6
+        "versao": 7
     },
     {
         "nome": "Formulários",
@@ -102,42 +102,42 @@
         "id": "forms-search",
         "language": "pt-br",
         "status": "A",
-        "versao": 20
+        "versao": 21
     },
     {
         "nome": "Search Form",
         "id": "forms-search",
         "language": "en",
         "status": "A",
-        "versao": 20
+        "versao": 21
     },
     {
         "nome": "Galerias",
         "id": "galleries",
         "language": "pt-br",
         "status": "A",
-        "versao": 24
+        "versao": 25
     },
     {
         "nome": "Galleries",
         "id": "galleries",
         "language": "en",
         "status": "A",
-        "versao": 24
+        "versao": 25
     },
     {
         "nome": "Menus",
         "id": "menus",
         "language": "pt-br",
         "status": "A",
-        "versao": 24
+        "versao": 25
     },
     {
         "nome": "Menus",
         "id": "menus",
         "language": "en",
         "status": "A",
-        "versao": 24
+        "versao": 25
     },
     {
         "nome": "Páginas Índice",
@@ -158,41 +158,41 @@
         "id": "publisher",
         "language": "pt-br",
         "status": "A",
-        "versao": 16
+        "versao": 17
     },
     {
         "nome": "Publisher",
         "id": "publisher",
         "language": "en",
         "status": "A",
-        "versao": 17
+        "versao": 18
     },
     {
         "nome": "Publicador Destaques",
         "id": "publisher-highlights",
         "language": "pt-br",
         "status": "A",
-        "versao": 26
+        "versao": 27
     },
     {
         "nome": "Publisher Highlights",
         "id": "publisher-highlights",
         "language": "en",
         "status": "A",
-        "versao": 26
+        "versao": 27
     },
     {
         "nome": "Publicador Índice",
         "id": "publisher-index",
         "language": "pt-br",
         "status": "A",
-        "versao": 23
+        "versao": 24
     },
     {
         "nome": "Publisher Index",
         "id": "publisher-index",
         "language": "en",
         "status": "A",
-        "versao": 24
+        "versao": 25
     }
 ]

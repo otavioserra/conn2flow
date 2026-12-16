@@ -40,9 +40,9 @@
         "minificado": 8648
     },
     "gestor/assets/global/admin-topbar.js": {
-        "sha1": "9d0b42cc55e1fb3d667cc988f08ea4299e01948a",
-        "origem": 33397,
-        "minificado": 17140
+        "sha1": "9a859bfb7ded970fe23938b0b1312c94399c58a0",
+        "origem": 37793,
+        "minificado": 18997
     },
     "gestor/assets/global/admin.js": {
         "sha1": "e19154482a728143aa064ba28293cb6ab00b8316",
@@ -75,9 +75,9 @@
         "minificado": 2594
     },
     "gestor/assets/interface/controles.js": {
-        "sha1": "f4ba78782eb390ec728177d7fa8d7cc8247ca38c",
-        "origem": 182833,
-        "minificado": 86866
+        "sha1": "4f2ce6da5a407583fd9aa55af947ddd28b7e6b3d",
+        "origem": 199714,
+        "minificado": 94989
     },
     "gestor/assets/interface/editor-texto.js": {
         "sha1": "3a4a2787e357221082a3ec7566bc939804c7a12c",
@@ -105,9 +105,9 @@
         "minificado": 17288
     },
     "gestor/assets/interface/html-editor-visual-controls.js": {
-        "sha1": "e977a68fc376cebda562a9454719a9a98b0941fa",
-        "origem": 26760,
-        "minificado": 12287
+        "sha1": "423c0ef4bbde3514844de1582b803470cc9ef507",
+        "origem": 28611,
+        "minificado": 12808
     },
     "gestor/assets/interface/html-editor.js": {
         "sha1": "c1438eec3801de8019bc295d0ca8427da50db583",
@@ -260,9 +260,9 @@
         "minificado": 3622
     },
     "gestor/modulos/dashboard/dashboard.iframe-toolbar.js": {
-        "sha1": "f91cf229b1089dbb2a82c0f65a417fa0f2054674",
-        "origem": 17120,
-        "minificado": 5639
+        "sha1": "3ac2dd20b1679d4bfdb4a2e2b05835f3b6117581",
+        "origem": 32156,
+        "minificado": 11669
     },
     "gestor/modulos/dashboard/dashboard.js": {
         "sha1": "fc3108102962a9783f68957826f303968aef8476",
@@ -355,9 +355,9 @@
         "minificado": 5338
     },
     "gestor/modulos/perfil-usuario/perfil-usuario.js": {
-        "sha1": "ba9cd6c6f3873883c485c0a44c9394fcf8dad7e1",
-        "origem": 40056,
-        "minificado": 20282
+        "sha1": "5f0bcff79b80ffaafd27efad05372e5320c9da04",
+        "origem": 51741,
+        "minificado": 25899
     },
     "gestor/modulos/publisher-highlights/publisher-highlights.js": {
         "sha1": "2c84f7c4bb0094fc9a2729fdf82ce82226210161",

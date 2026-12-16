@@ -117,7 +117,7 @@
                     "path": "admin-categorias/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.5",
+                    "version": "1.6",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -133,10 +133,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "25ae765e4b477a7187a850367150962a",
+                        "html": "40df134ae9c244ce646cd955c3703395",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "25ae765e4b477a7187a850367150962a"
+                        "combined": "40df134ae9c244ce646cd955c3703395"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 },
@@ -336,7 +336,7 @@
                     "path": "admin-categorias/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.5",
+                    "version": "1.6",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -352,10 +352,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "25ae765e4b477a7187a850367150962a",
+                        "html": "40df134ae9c244ce646cd955c3703395",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "25ae765e4b477a7187a850367150962a"
+                        "combined": "40df134ae9c244ce646cd955c3703395"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 },

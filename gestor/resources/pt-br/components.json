@@ -801,12 +801,12 @@
         "name": "Topbar administrativa Tailwind",
         "id": "admin-topbar-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.12",
+        "version": "1.13",
         "checksum": {
-            "html": "803cf76e477f59f3ed97958b248cc214",
+            "html": "f6eb876b6ff12e7c7821216f08339501",
             "css": "",
             "css_precompiled": "",
-            "combined": "803cf76e477f59f3ed97958b248cc214"
+            "combined": "f6eb876b6ff12e7c7821216f08339501"
         }
     },
     {

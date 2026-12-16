@@ -1523,6 +1523,15 @@
     {
         "language": "pt-br",
         "modulo": null,
+        "id": "controles-selecionar-cor",
+        "valor": "Selecionar cor",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
         "id": "controles-trilha",
         "valor": "Trilha de navegação",
         "tipo": "string",
@@ -4889,6 +4898,15 @@
     {
         "language": "en",
         "modulo": null,
+        "id": "controles-selecionar-cor",
+        "valor": "Select color",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
         "id": "controles-trilha",
         "valor": "Breadcrumb",
         "tipo": "string",
@@ -6734,6 +6752,105 @@
     {
         "language": "pt-br",
         "modulo": "admin-arquivos",
+        "id": "filter-button-tip",
+        "valor": "Aplicar os filtros e listar os arquivos",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-arquivos",
+        "id": "clear-button-tip",
+        "valor": "Limpar todos os filtros",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-arquivos",
+        "id": "more-results-button-tip",
+        "valor": "Carregar mais arquivos",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-arquivos",
+        "id": "back-to-files-tip",
+        "valor": "Voltar para a lista de arquivos",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-arquivos",
+        "id": "add-button-label-tip",
+        "valor": "Escolher arquivos no computador para enviar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-arquivos",
+        "id": "add-file-buton-all-send-tip",
+        "valor": "Enviar todos os arquivos da lista",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-arquivos",
+        "id": "add-file-buton-all-cancel-tip",
+        "valor": "Cancelar o envio de todos os arquivos",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-arquivos",
+        "id": "add-file-buton-send-tip",
+        "valor": "Enviar este arquivo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-arquivos",
+        "id": "add-file-buton-cancel-tip",
+        "valor": "Cancelar o envio deste arquivo e removê-lo da lista",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-arquivos",
+        "id": "add-files-select-tip",
+        "valor": "Selecionar este arquivo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-arquivos",
+        "id": "add-files-copy-clipboard-tip",
+        "valor": "Copiar o link do arquivo para a área de transferência",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-arquivos",
         "id": "add-button-label",
         "valor": "Adicionar Arquivos",
         "tipo": "string",
@@ -7690,6 +7807,105 @@
         "modulo": "admin-arquivos",
         "id": "upload-error-quota",
         "valor": "Limite de armazenamento atingido. Remova arquivos ou amplie o plano.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-arquivos",
+        "id": "filter-button-tip",
+        "valor": "Apply the filters and list the files",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-arquivos",
+        "id": "clear-button-tip",
+        "valor": "Clear all filters",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-arquivos",
+        "id": "more-results-button-tip",
+        "valor": "Load more files",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-arquivos",
+        "id": "back-to-files-tip",
+        "valor": "Back to the file list",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-arquivos",
+        "id": "add-button-label-tip",
+        "valor": "Choose files on your computer to upload",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-arquivos",
+        "id": "add-file-buton-all-send-tip",
+        "valor": "Upload all files in the list",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-arquivos",
+        "id": "add-file-buton-all-cancel-tip",
+        "valor": "Cancel uploading all files",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-arquivos",
+        "id": "add-file-buton-send-tip",
+        "valor": "Upload this file",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-arquivos",
+        "id": "add-file-buton-cancel-tip",
+        "valor": "Cancel uploading this file and remove it from the list",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-arquivos",
+        "id": "add-files-select-tip",
+        "valor": "Select this file",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-arquivos",
+        "id": "add-files-copy-clipboard-tip",
+        "valor": "Copy the file link to the clipboard",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -36776,6 +36992,42 @@
     {
         "language": "pt-br",
         "modulo": "pages-index",
+        "id": "pi-switch-search-tip",
+        "valor": "Ativar ou desativar a barra de busca no site publicado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "pages-index",
+        "id": "pi-switch-sorting-tip",
+        "valor": "Ativar ou desativar a ordenação no site publicado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "pages-index",
+        "id": "pi-switch-loadmore-tip",
+        "valor": "Ativar ou desativar o botão \"Carregar mais\" no site publicado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "pages-index",
+        "id": "pi-switch-metrics-tip",
+        "valor": "Ativar ou desativar as métricas de paginação no site publicado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "pages-index",
         "id": "form-name-label",
         "valor": "Nome do Índice de Publicações",
         "tipo": "string",
@@ -36922,6 +37174,42 @@
         "modulo": "pages-index",
         "id": "pi-remove-tag-label",
         "valor": "Remover da seleção",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "pages-index",
+        "id": "pi-switch-search-tip",
+        "valor": "Enable or disable the search bar on the published site",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "pages-index",
+        "id": "pi-switch-sorting-tip",
+        "valor": "Enable or disable sorting on the published site",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "pages-index",
+        "id": "pi-switch-loadmore-tip",
+        "valor": "Enable or disable the \"Load more\" button on the published site",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "pages-index",
+        "id": "pi-switch-metrics-tip",
+        "valor": "Enable or disable pagination metrics on the published site",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -39915,6 +40203,474 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "profile-tab-preferences",
+        "valor": "Personalizações",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "avatar-title",
+        "valor": "Foto de perfil",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "avatar-origin-file",
+        "valor": "Foto personalizada",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "avatar-origin-gravatar",
+        "valor": "Gravatar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "avatar-origin-none",
+        "valor": "Padrão",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "avatar-choose-library",
+        "valor": "Escolher da Biblioteca de Arquivos",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "avatar-choose-library-tip",
+        "valor": "Usar uma imagem que já está na biblioteca de arquivos do site",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "avatar-upload",
+        "valor": "Enviar foto",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "avatar-upload-help",
+        "valor": "JPEG, PNG ou WebP de até 3 MB. A imagem é recortada em quadrado.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "avatar-remove",
+        "valor": "Remover foto",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "avatar-remove-tip",
+        "valor": "Voltar ao Gravatar ou ao ícone padrão",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "avatar-remove-confirm",
+        "valor": "Remover a sua foto de perfil?",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "avatar-close",
+        "valor": "Fechar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "avatar-saved",
+        "valor": "Foto de perfil atualizada.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "avatar-removed",
+        "valor": "Foto de perfil removida.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "avatar-error",
+        "valor": "Não foi possível salvar a foto de perfil.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "avatar-error-type",
+        "valor": "Envie uma imagem JPEG, PNG ou WebP.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "avatar-error-size",
+        "valor": "A imagem passa de 3 MB.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "avatar-error-dimensions",
+        "valor": "A imagem é grande demais (até 8000 pixels por lado).",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "avatar-error-not-image",
+        "valor": "Escolha um arquivo de imagem JPEG, PNG, WebP ou GIF.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "avatar-error-unavailable",
+        "valor": "A foto de perfil fica disponível depois da atualização do banco de dados.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-intro",
+        "valor": "Ajustes que valem só para você e são aplicados na hora.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-section-site",
+        "valor": "Site e identidade",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-editbar-label",
+        "valor": "Exibir barra de edição (Editbar) nas páginas do site",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-editbar-help",
+        "valor": "Desligada, as páginas do site abrem como para um visitante, sem a barra no topo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-gravatar-label",
+        "valor": "Usar Gravatar automaticamente quando não houver foto personalizada",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-gravatar-help",
+        "valor": "O Gravatar recebe um código derivado do seu e-mail para buscar a imagem.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-section-appearance",
+        "valor": "Aparência e acessibilidade",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-width-label",
+        "valor": "Largura do conteúdo do painel",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-width-help",
+        "valor": "A mesma opção do menu do usuário, no topo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-width-normal",
+        "valor": "Normal",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-width-expanded",
+        "valor": "Expandida",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-width-full",
+        "valor": "Tela cheia",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-motion-label",
+        "valor": "Reduzir animações da interface",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-motion-help",
+        "valor": "Transições e efeitos do painel passam a ser instantâneos.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-language-label",
+        "valor": "Idioma da interface",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-language-help",
+        "valor": "A página é recarregada no idioma escolhido.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-section-dashboard",
+        "valor": "Painel inicial (Dashboard)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-density-label",
+        "valor": "Densidade dos cartões",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-density-help",
+        "valor": "Espaço entre os cartões de módulos do Dashboard.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-density-p",
+        "valor": "Compacta",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-density-m",
+        "valor": "Padrão",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-density-g",
+        "valor": "Confortável",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-widgets-first-label",
+        "valor": "Abrir o Dashboard direto na aba Widgets",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-widgets-first-help",
+        "valor": "Vale para o seu layout próprio de widgets.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-widgets-mode-label",
+        "valor": "Modo padrão dos widgets",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-widgets-mode-help",
+        "valor": "Grade organizada ou lousa livre.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-widgets-mode-grade",
+        "valor": "Grade",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-widgets-mode-lousa",
+        "valor": "Lousa interativa",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-saved",
+        "valor": "Preferência salva.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-error",
+        "valor": "Não foi possível salvar a preferência.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-not-allowed",
+        "valor": "Esta preferência não está disponível para o seu perfil.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "perfil-usuario",
         "id": "button-security",
@@ -42750,6 +43506,474 @@
         "descricao": null
     },
     {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "profile-tab-preferences",
+        "valor": "Preferences",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "avatar-title",
+        "valor": "Profile photo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "avatar-origin-file",
+        "valor": "Custom photo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "avatar-origin-gravatar",
+        "valor": "Gravatar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "avatar-origin-none",
+        "valor": "Default",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "avatar-choose-library",
+        "valor": "Choose from File Library",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "avatar-choose-library-tip",
+        "valor": "Use an image that is already in the site file library",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "avatar-upload",
+        "valor": "Upload photo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "avatar-upload-help",
+        "valor": "JPEG, PNG or WebP up to 3 MB. The image is cropped to a square.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "avatar-remove",
+        "valor": "Remove photo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "avatar-remove-tip",
+        "valor": "Go back to Gravatar or the default icon",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "avatar-remove-confirm",
+        "valor": "Remove your profile photo?",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "avatar-close",
+        "valor": "Close",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "avatar-saved",
+        "valor": "Profile photo updated.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "avatar-removed",
+        "valor": "Profile photo removed.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "avatar-error",
+        "valor": "Could not save the profile photo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "avatar-error-type",
+        "valor": "Upload a JPEG, PNG or WebP image.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "avatar-error-size",
+        "valor": "The image is larger than 3 MB.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "avatar-error-dimensions",
+        "valor": "The image is too large (up to 8000 pixels per side).",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "avatar-error-not-image",
+        "valor": "Choose a JPEG, PNG, WebP or GIF image file.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "avatar-error-unavailable",
+        "valor": "The profile photo becomes available after the database update.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-intro",
+        "valor": "Settings that apply only to you and take effect right away.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-section-site",
+        "valor": "Site and identity",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-editbar-label",
+        "valor": "Show the editing bar (Editbar) on site pages",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-editbar-help",
+        "valor": "When off, site pages open as a visitor sees them, without the bar at the top.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-gravatar-label",
+        "valor": "Use Gravatar automatically when there is no custom photo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-gravatar-help",
+        "valor": "Gravatar receives a code derived from your e-mail to fetch the image.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-section-appearance",
+        "valor": "Appearance and accessibility",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-width-label",
+        "valor": "Panel content width",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-width-help",
+        "valor": "The same option as the user menu at the top.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-width-normal",
+        "valor": "Normal",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-width-expanded",
+        "valor": "Expanded",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-width-full",
+        "valor": "Full screen",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-motion-label",
+        "valor": "Reduce interface animations",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-motion-help",
+        "valor": "Panel transitions and effects become instant.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-language-label",
+        "valor": "Interface language",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-language-help",
+        "valor": "The page reloads in the chosen language.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-section-dashboard",
+        "valor": "Home panel (Dashboard)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-density-label",
+        "valor": "Card density",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-density-help",
+        "valor": "Spacing between the Dashboard module cards.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-density-p",
+        "valor": "Compact",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-density-m",
+        "valor": "Default",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-density-g",
+        "valor": "Comfortable",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-widgets-first-label",
+        "valor": "Open the Dashboard on the Widgets tab",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-widgets-first-help",
+        "valor": "Applies to your own widgets layout.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-widgets-mode-label",
+        "valor": "Default widgets mode",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-widgets-mode-help",
+        "valor": "Organized grid or free board.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-widgets-mode-grade",
+        "valor": "Grid",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-widgets-mode-lousa",
+        "valor": "Interactive board",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-saved",
+        "valor": "Preference saved.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-error",
+        "valor": "Could not save the preference.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-not-allowed",
+        "valor": "This preference is not available for your profile.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "pt-br",
         "modulo": "publisher",
         "id": "form-name-label",
@@ -42835,6 +44059,60 @@
         "modulo": "publisher",
         "id": "form-field-label-label",
         "valor": "Label of the Fields",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "publisher-highlights",
+        "id": "hep-tab-preview-label",
+        "valor": "Pré-Visualização",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "publisher-highlights",
+        "id": "hep-tab-preview-tip",
+        "valor": "Ver como o destaque será exibido",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "publisher-highlights",
+        "id": "hep-tab-editor-label",
+        "valor": "Editor HTML",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "publisher-highlights",
+        "id": "hep-tab-editor-tip",
+        "valor": "Editar o HTML do destaque no editor visual",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "publisher-highlights",
+        "id": "hep-tab-widget-label",
+        "valor": "Código do Widget",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "publisher-highlights",
+        "id": "hep-tab-widget-tip",
+        "valor": "Ver o código do widget para colar em páginas",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -42943,6 +44221,60 @@
         "modulo": "publisher-highlights",
         "id": "copy-widget-code-tip",
         "valor": "Copia o código do widget para colar numa página.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "publisher-highlights",
+        "id": "hep-tab-preview-label",
+        "valor": "Preview",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "publisher-highlights",
+        "id": "hep-tab-preview-tip",
+        "valor": "See how the highlight will be displayed",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "publisher-highlights",
+        "id": "hep-tab-editor-label",
+        "valor": "HTML Editor",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "publisher-highlights",
+        "id": "hep-tab-editor-tip",
+        "valor": "Edit the highlight HTML in the visual editor",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "publisher-highlights",
+        "id": "hep-tab-widget-label",
+        "valor": "Widget Code",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "publisher-highlights",
+        "id": "hep-tab-widget-tip",
+        "valor": "See the widget code to paste into pages",
         "tipo": "string",
         "grupo": null,
         "descricao": null

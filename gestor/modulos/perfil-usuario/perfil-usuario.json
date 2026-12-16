@@ -245,12 +245,12 @@
                 {
                     "name": "Perfil Usuário",
                     "id": "perfil-usuario",
-                    "version": "1.19",
+                    "version": "1.20",
                     "checksum": {
-                        "html": "ab67dbe5d85480e3314916fa86ca26f2",
+                        "html": "2336cccbdd8e9549f12fcf6647cb8ff1",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "ab67dbe5d85480e3314916fa86ca26f2"
+                        "combined": "2336cccbdd8e9549f12fcf6647cb8ff1"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "perfil-usuario/",
@@ -2701,12 +2701,12 @@
                 {
                     "name": "User Profile",
                     "id": "perfil-usuario",
-                    "version": "1.19",
+                    "version": "1.20",
                     "checksum": {
-                        "html": "ab67dbe5d85480e3314916fa86ca26f2",
+                        "html": "2336cccbdd8e9549f12fcf6647cb8ff1",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "ab67dbe5d85480e3314916fa86ca26f2"
+                        "combined": "2336cccbdd8e9549f12fcf6647cb8ff1"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "perfil-usuario/",
@@ -4931,7 +4931,7 @@
             ]
         }
     },
-    "asset_version": "5ad791651768645a",
+    "asset_version": "f82f78298790d284",
     "hooks": {
         "controllers": {
             "perfil-usuario": "perfil-usuario.hooks.php"
