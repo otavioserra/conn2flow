@@ -978,6 +978,11 @@
         "type": "string"
     },
     {
+        "id": "topbar-paleta-fechar-botao",
+        "value": "Fechar busca",
+        "type": "string"
+    },
+    {
         "id": "list-tailwind-search",
         "value": "Buscar",
         "type": "string",
@@ -1929,6 +1934,11 @@
     {
         "id": "api-mcp-ferramenta-excluir-registro-descricao",
         "value": "Marca o registro como excluído (status D). A exclusão é sempre lógica e reversível pelo painel; exige o escopo mcp:delete.",
+        "type": "string"
+    },
+    {
+        "id": "pagemod-auto-preview-dica",
+        "value": "Ativar ou desativar a visualização automática das alterações da seção",
         "type": "string"
     }
 ]

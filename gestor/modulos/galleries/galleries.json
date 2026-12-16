@@ -174,12 +174,12 @@
                     "path": "galleries/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.22",
+                    "version": "1.23",
                     "checksum": {
-                        "html": "9c71ac9490c116ef1e9af129d117e48a",
+                        "html": "71820b03ff9947bf405491bae5822254",
                         "css": "1846f289bfabab888473ab3f779bcb0d",
                         "css_precompiled": "",
-                        "combined": "4a4f4ba5ff1cd7dee780b225d1c251c2"
+                        "combined": "fe31c1284303a659220b31d255a79054"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -289,12 +289,12 @@
                     "path": "galleries/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.22",
+                    "version": "1.23",
                     "checksum": {
-                        "html": "e72e6e1c37088efff160c2a3d3dd5d74",
+                        "html": "67c9c9c2949db42da2f392d44b0a4096",
                         "css": "1846f289bfabab888473ab3f779bcb0d",
                         "css_precompiled": "",
-                        "combined": "8214a92dc957edc11f8728fc43bbbade"
+                        "combined": "1cc884108a54e64dc058f11d12af203d"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -404,12 +404,12 @@
                     "path": "galleries/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.22",
+                    "version": "1.23",
                     "checksum": {
-                        "html": "e8430eac761b4c8a10ae45c67b67dc12",
+                        "html": "199a6ce6fbcf82c4a657be4d017d1f0a",
                         "css": "1846f289bfabab888473ab3f779bcb0d",
                         "css_precompiled": "",
-                        "combined": "17401fbc6f96034e8b06d91e18b157b1"
+                        "combined": "a83e08e0b578c49fb32fc4b74c09f9a2"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -633,6 +633,26 @@
                     "id": "item-settings-close-tip",
                     "value": "Fecha esta janela de configurações.",
                     "type": "string"
+                },
+                {
+                    "id": "sw-show-arrows-tip",
+                    "value": "Ativar ou desativar a exibição das setas de navegação da galeria",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-show-dots-tip",
+                    "value": "Ativar ou desativar a exibição dos pontos de navegação da galeria",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-loop-tip",
+                    "value": "Ativar ou desativar o loop infinito da galeria",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-autoplay-tip",
+                    "value": "Ativar ou desativar a troca automática de slides da galeria",
+                    "type": "string"
                 }
             ]
         },
@@ -793,12 +813,12 @@
                     "path": "galleries/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.22",
+                    "version": "1.23",
                     "checksum": {
-                        "html": "f4c2190a48b3e2570c0221e00ad6440b",
+                        "html": "1ac37b7f70a5c4dd45eaa9f506694756",
                         "css": "1846f289bfabab888473ab3f779bcb0d",
                         "css_precompiled": "",
-                        "combined": "80a16cfef4e68a870ca55d73c81cbfc1"
+                        "combined": "3c0d31e6b6b3935b1c2df778de2b4f57"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -908,12 +928,12 @@
                     "path": "galleries/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.22",
+                    "version": "1.23",
                     "checksum": {
-                        "html": "b0dc5ac2dcf4868ac6a2d751fc70f67e",
+                        "html": "2d0001a7ccc888cdb204184598b566a9",
                         "css": "1846f289bfabab888473ab3f779bcb0d",
                         "css_precompiled": "",
-                        "combined": "aa6c7e49b6eb809f042e17f1b791f019"
+                        "combined": "4b9baed12d8b42326f7306ad41d3834e"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1023,12 +1043,12 @@
                     "path": "galleries/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.22",
+                    "version": "1.23",
                     "checksum": {
-                        "html": "435c49551d6783d45fabe9c3092a953c",
+                        "html": "623ceb91249deb295344a8eabc48cbc0",
                         "css": "1846f289bfabab888473ab3f779bcb0d",
                         "css_precompiled": "",
-                        "combined": "200d7da18ea2e3636b645c8e2c844f54"
+                        "combined": "18e6cacfcfb61968e2e5ef5d61f106dd"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1251,6 +1271,26 @@
                 {
                     "id": "item-settings-close-tip",
                     "value": "Closes this settings window.",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-show-arrows-tip",
+                    "value": "Enable or disable showing the gallery navigation arrows",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-show-dots-tip",
+                    "value": "Enable or disable showing the gallery navigation dots",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-loop-tip",
+                    "value": "Enable or disable the infinite gallery loop",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-autoplay-tip",
+                    "value": "Enable or disable the automatic slide change of the gallery",
                     "type": "string"
                 }
             ]

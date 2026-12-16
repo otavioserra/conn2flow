@@ -85,12 +85,12 @@
                 {
                     "name": "Usuários Perfis - Adicionar",
                     "id": "usuarios-perfis-adicionar",
-                    "version": "1.21",
+                    "version": "1.22",
                     "checksum": {
-                        "html": "51e11e1673f2e7cd5df25754c2cca58a",
+                        "html": "8d0b058078ef427d4e35f23e4a7365d7",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "51e11e1673f2e7cd5df25754c2cca58a"
+                        "combined": "8d0b058078ef427d4e35f23e4a7365d7"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "usuarios-perfis/adicionar/",
@@ -139,12 +139,12 @@
                 {
                     "name": "Usuários Perfis - Editar",
                     "id": "usuarios-perfis-editar",
-                    "version": "1.21",
+                    "version": "1.22",
                     "checksum": {
-                        "html": "7633516e0d45a00f0948589c4e39ae2f",
+                        "html": "a23852f46f5e80f223819ef957a712f5",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "7633516e0d45a00f0948589c4e39ae2f"
+                        "combined": "a23852f46f5e80f223819ef957a712f5"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "usuarios-perfis/editar/",
@@ -341,6 +341,21 @@
                     "id": "profiles-unselect-all-tip",
                     "value": "Desmarca todas as operações deste módulo.",
                     "type": "string"
+                },
+                {
+                    "id": "sw-padrao-tip",
+                    "value": "Ativar ou desativar este perfil como o perfil padrão",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-modulo-tip",
+                    "value": "Ativar ou desativar o acesso deste perfil a este módulo",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-sub-users-tip",
+                    "value": "Ativar ou desativar a criação de sub-usuários por este perfil",
+                    "type": "string"
                 }
             ]
         },
@@ -405,12 +420,12 @@
                 {
                     "name": "User Profiles - Add",
                     "id": "usuarios-perfis-adicionar",
-                    "version": "1.21",
+                    "version": "1.22",
                     "checksum": {
-                        "html": "51e11e1673f2e7cd5df25754c2cca58a",
+                        "html": "8d0b058078ef427d4e35f23e4a7365d7",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "51e11e1673f2e7cd5df25754c2cca58a"
+                        "combined": "8d0b058078ef427d4e35f23e4a7365d7"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "usuarios-perfis/adicionar/",
@@ -459,12 +474,12 @@
                 {
                     "name": "User Profiles - Edit",
                     "id": "usuarios-perfis-editar",
-                    "version": "1.21",
+                    "version": "1.22",
                     "checksum": {
-                        "html": "7633516e0d45a00f0948589c4e39ae2f",
+                        "html": "a23852f46f5e80f223819ef957a712f5",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "7633516e0d45a00f0948589c4e39ae2f"
+                        "combined": "a23852f46f5e80f223819ef957a712f5"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "usuarios-perfis/editar/",
@@ -660,6 +675,21 @@
                 {
                     "id": "profiles-unselect-all-tip",
                     "value": "Unticks every operation of this module.",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-padrao-tip",
+                    "value": "Enable or disable this profile as the default profile",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-modulo-tip",
+                    "value": "Enable or disable this profile’s access to this module",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-sub-users-tip",
+                    "value": "Enable or disable the creation of sub-users by this profile",
                     "type": "string"
                 }
             ]

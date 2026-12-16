@@ -485,12 +485,12 @@
         "name": "HTML Editor Page Modification Tailwind",
         "id": "html-editor-page-modification-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.11",
+        "version": "1.12",
         "checksum": {
-            "html": "9228f589f3e6153f7d3468af18f6a6bb",
+            "html": "876f37be3624af30257f12e56d0afffc",
             "css": "",
             "css_precompiled": "",
-            "combined": "9228f589f3e6153f7d3468af18f6a6bb"
+            "combined": "876f37be3624af30257f12e56d0afffc"
         }
     },
     {
@@ -801,12 +801,12 @@
         "name": "Administrative topbar Tailwind",
         "id": "admin-topbar-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.13",
+        "version": "1.14",
         "checksum": {
-            "html": "f6eb876b6ff12e7c7821216f08339501",
+            "html": "db51c18be7202aa637ca0b3a56697ccd",
             "css": "",
             "css_precompiled": "",
-            "combined": "f6eb876b6ff12e7c7821216f08339501"
+            "combined": "db51c18be7202aa637ca0b3a56697ccd"
         }
     },
     {

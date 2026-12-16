@@ -84,12 +84,12 @@
                 {
                     "name": "Módulos - Adicionar",
                     "id": "modulos-adicionar",
-                    "version": "1.6",
+                    "version": "1.7",
                     "checksum": {
-                        "html": "1a5fa3c6ced32679591f378ee0bf82a8",
+                        "html": "3244dbd12c5e91cf49c518b4620bd8be",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "1a5fa3c6ced32679591f378ee0bf82a8"
+                        "combined": "3244dbd12c5e91cf49c518b4620bd8be"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "modulos/adicionar/",
@@ -134,12 +134,12 @@
                 {
                     "name": "Módulos - Editar",
                     "id": "modulos-editar",
-                    "version": "1.6",
+                    "version": "1.7",
                     "checksum": {
-                        "html": "84f5d89855ea84cd87a3ba671c8f84b5",
+                        "html": "5781349a48f477aad39a08bd1b14625a",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "84f5d89855ea84cd87a3ba671c8f84b5"
+                        "combined": "5781349a48f477aad39a08bd1b14625a"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "modulos/editar/",
@@ -400,6 +400,11 @@
                     "id": "form-id-label",
                     "value": "Variável",
                     "type": "string"
+                },
+                {
+                    "id": "sw-host-tip",
+                    "value": "Ativar ou desativar a marcação “host” deste módulo (campo que o identifica como módulo do ambiente de hospedagem)",
+                    "type": "string"
                 }
             ]
         },
@@ -464,12 +469,12 @@
                 {
                     "name": "Modules - Add",
                     "id": "modulos-adicionar",
-                    "version": "1.6",
+                    "version": "1.7",
                     "checksum": {
-                        "html": "1a5fa3c6ced32679591f378ee0bf82a8",
+                        "html": "3244dbd12c5e91cf49c518b4620bd8be",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "1a5fa3c6ced32679591f378ee0bf82a8"
+                        "combined": "3244dbd12c5e91cf49c518b4620bd8be"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "modulos/adicionar/",
@@ -514,12 +519,12 @@
                 {
                     "name": "Modules - Edit",
                     "id": "modulos-editar",
-                    "version": "1.6",
+                    "version": "1.7",
                     "checksum": {
-                        "html": "84f5d89855ea84cd87a3ba671c8f84b5",
+                        "html": "5781349a48f477aad39a08bd1b14625a",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "84f5d89855ea84cd87a3ba671c8f84b5"
+                        "combined": "5781349a48f477aad39a08bd1b14625a"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "modulos/editar/",
@@ -760,6 +765,11 @@
                 {
                     "id": "form-id-label",
                     "value": "Variable",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-host-tip",
+                    "value": "Enable or disable the “host” flag of this module (the field that identifies it as a hosting-environment module)",
                     "type": "string"
                 }
             ]

@@ -273,12 +273,38 @@
         // e a altura é medida com a caixa já visível (offsetHeight confiável); (2) o fechamento é
         // ADIADO (hover-intent) e cancelável — o mouse tem tempo de alcançar a caixa enquanto o iframe
         // cresce, e ao entrar nela (mouseenter do próprio group, que a contém) o timer é cancelado.
+        // REQ-369: clamping horizontal da caixa aberta. No iPhone a caixa de "Página" (ancorada à direita do
+        // botão, 256 px) saía pela borda esquerda. Mede com a caixa já visível e desloca por `translateX` o
+        // necessário para ficar entre MARGEM_VIEWPORT px de cada borda (a esquerda prevalece se não couber;
+        // o CSS do template limita a largura a `100vw - 16px`).
+        var MARGEM_VIEWPORT = 8;
+        function larguraViewport() {
+            var a = window.innerWidth || 0;
+            var b = document.documentElement ? (document.documentElement.clientWidth || 0) : 0;
+            return a && b ? Math.min(a, b) : (a || b);
+        }
+        function conterNaViewport(menuEl) {
+            if (!menuEl || !menuEl.style || typeof menuEl.getBoundingClientRect !== 'function') { return 0; }
+            menuEl.style.transform = '';
+            var largura = larguraViewport();
+            if (!largura) { return 0; }
+            var r = menuEl.getBoundingClientRect();
+            if (!r || !r.width) { return 0; }
+            var desloc = 0;
+            if (r.right > largura - MARGEM_VIEWPORT) { desloc = (largura - MARGEM_VIEWPORT) - r.right; }
+            if (r.left + desloc < MARGEM_VIEWPORT) { desloc = MARGEM_VIEWPORT - r.left; }
+            desloc = Math.round(desloc);
+            if (desloc) { menuEl.style.transform = 'translateX(' + desloc + 'px)'; }
+            return desloc;
+        }
+
         function openDropdownMenu(menuEl) {
             if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
             if (openDropdown && openDropdown !== menuEl) { openDropdown.classList.remove(FORCE_OPEN); }
             openDropdown = menuEl;
             fecharMenusMais(null); // REQ-363: um único menu aberto por vez.
             menuEl.classList.add(FORCE_OPEN); // visível ANTES de medir → offsetHeight correto.
+            conterNaViewport(menuEl); // REQ-369: dentro da viewport com 8 px de margem.
             pushHeight();
         }
 
@@ -315,6 +341,24 @@
             if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) { falhou(); }
         }
         Array.prototype.forEach.call(document.querySelectorAll('[data-c2f-avatar] [data-c2f-avatar-img]'), vigiarAvatar);
+
+        // ===== REQ-369: Logo Ícone da marca. Marcador `@[[pagina#logo-icone-url]]@` não trocado (src vazio ou
+        //       cru) ou imagem que falhar caem uma única vez no ícone padrão (`data-c2f-logo-fallback`).
+        function logoIconeFallback(img) {
+            if (!img || img.getAttribute('data-c2f-logo-vigiado')) { return; }
+            img.setAttribute('data-c2f-logo-vigiado', '1');
+            var reserva = img.getAttribute('data-c2f-logo-fallback') || '';
+            function marcadorCru(url) { return !url || url.indexOf('@[[') !== -1 || url.indexOf('#logo-icone') !== -1; }
+            function usarReserva() {
+                img.removeEventListener('error', usarReserva);
+                if (!marcadorCru(reserva) && img.getAttribute('src') !== reserva) { img.setAttribute('src', reserva); }
+            }
+            img.addEventListener('error', usarReserva);
+            var atual = img.getAttribute('src');
+            // SVG só com viewBox tem naturalWidth 0 mesmo carregado (Firefox, em cache): não conta como falha.
+            if (marcadorCru(atual) || (img.complete && img.naturalWidth === 0 && !/\.svg(?:[?#]|$)/i.test(atual))) { usarReserva(); }
+        }
+        Array.prototype.forEach.call(document.querySelectorAll('img[data-c2f-logo-icone]'), logoIconeFallback);
 
         // Mesma regra do host (`admin-topbar.js`): só a própria origem ou o Gravatar oficial.
         function avatarUrlPermitida(url) {
@@ -529,6 +573,7 @@
                 api.aberto = true;
                 botao.setAttribute('aria-expanded', 'true');
                 posicionar();
+                conterNaViewport(menuEl); // REQ-369: mesma margem de 8 px dos dropdowns.
                 menuMaisAberto = menuEl;
                 pushHeight();
                 if (porTeclado) { var itens = itensMenu(); if (itens[0]) { itens[0].focus(); } }
@@ -643,7 +688,12 @@
                 barrasOverflow.forEach(function (b) { observadorBarras.observe(b.bar); });
             }
         }
-        window.addEventListener('resize', function () { recalcularOverflow(); pushHeight(); });
+        window.addEventListener('resize', function () {
+            recalcularOverflow();
+            if (openDropdown) { conterNaViewport(openDropdown); } // REQ-369: girar o celular reposiciona a caixa.
+            if (menuMaisAberto) { conterNaViewport(menuMaisAberto); }
+            pushHeight();
+        });
         recalcularOverflow();
         // Fonte web carregada depois da 1ª medição muda as larguras: mede de novo uma vez.
         if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {

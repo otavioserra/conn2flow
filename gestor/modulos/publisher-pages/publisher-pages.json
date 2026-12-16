@@ -109,12 +109,12 @@
                 {
                     "name": "Mapeamento de Layout por Perfil",
                     "id": "layout-profile-mapping-tailwind",
-                    "version": "1.5",
+                    "version": "1.6",
                     "checksum": {
-                        "html": "4cf7418ba377ae3e6b24aa7f317fcd09",
+                        "html": "d6fbca9581c4907d28cce72e9b00e79d",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "4cf7418ba377ae3e6b24aa7f317fcd09"
+                        "combined": "d6fbca9581c4907d28cce72e9b00e79d"
                     },
                     "framework_css": "tailwindcss"
                 },
@@ -134,12 +134,12 @@
                     "name": "Visibilidade da Página Tailwind",
                     "id": "page-visibility-tailwind",
                     "framework_css": "tailwindcss",
-                    "version": "1.5",
+                    "version": "1.6",
                     "checksum": {
-                        "html": "243897b9eb4bef7e94f7e6ccbfb51db7",
+                        "html": "e71923a8b0762453a9eda9f82109b3dd",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "243897b9eb4bef7e94f7e6ccbfb51db7"
+                        "combined": "e71923a8b0762453a9eda9f82109b3dd"
                     }
                 }
             ],
@@ -219,12 +219,12 @@
                 {
                     "name": "Publicador Páginas - Editar",
                     "id": "publisher-pages-editar",
-                    "version": "1.24",
+                    "version": "1.25",
                     "checksum": {
-                        "html": "3ac60682bbe89142e41f4c3465c8700c",
+                        "html": "f14756be246b7f3c07b81e416b6bda29",
                         "css": "211c64094ede26b96e3030e476299e1b",
                         "css_precompiled": "",
-                        "combined": "2fea78f325aaae4bf5ca19ea37a40618"
+                        "combined": "b6ddfa4dd74cd8b8a7938e78f0504b9a"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "publisher-pages/editar/",
@@ -349,12 +349,12 @@
                 {
                     "name": "Publicador Páginas - Adicionar",
                     "id": "publisher-pages-adicionar",
-                    "version": "1.21",
+                    "version": "1.22",
                     "checksum": {
-                        "html": "a07064713dd48920e563144e3cd8ae03",
+                        "html": "ef63002d6a55ddf360403caf556e6fe6",
                         "css": "211c64094ede26b96e3030e476299e1b",
                         "css_precompiled": "",
-                        "combined": "b389af83268fce1eeed1055d93cb7295"
+                        "combined": "80c49c951918a6086a91b539865b7f4c"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "publisher-pages/adicionar/",
@@ -479,12 +479,12 @@
                 {
                     "name": "Publisher Pages - Clone",
                     "id": "publisher-pages-clonar",
-                    "version": "1.20",
+                    "version": "1.21",
                     "checksum": {
-                        "html": "b1ac70bc9566398ddb9d95e2191e3689",
+                        "html": "93c416b571dd6556b92807dd8a0ae4db",
                         "css": "211c64094ede26b96e3030e476299e1b",
                         "css_precompiled": "",
-                        "combined": "0a6ecc7e240fed0fbc3d3380704efaec"
+                        "combined": "2127c13e4fd06b5933a4215894ae84cc"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "publisher-pages/clonar/",
@@ -967,6 +967,26 @@
                     "id": "page-visibility-regen-tip",
                     "value": "Gera um novo link de visualização; o anterior deixa de funcionar.",
                     "type": "string"
+                },
+                {
+                    "id": "sw-mapear-layouts-tip",
+                    "value": "Ativar ou desativar o mapeamento de layouts por perfil de usuário nesta página",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-visivel-tip",
+                    "value": "Ativar ou desativar a visibilidade pública desta página",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-sem-permissao-tip",
+                    "value": "Ativar ou desativar o acesso público, sem permissão de módulo, a esta página",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-raiz-tip",
+                    "value": "Ativar ou desativar esta página como a raiz do módulo",
+                    "type": "string"
                 }
             ]
         },
@@ -1030,12 +1050,12 @@
                 {
                     "name": "Profile Layout Mapping",
                     "id": "layout-profile-mapping-tailwind",
-                    "version": "1.5",
+                    "version": "1.6",
                     "checksum": {
-                        "html": "4cf7418ba377ae3e6b24aa7f317fcd09",
+                        "html": "d6fbca9581c4907d28cce72e9b00e79d",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "4cf7418ba377ae3e6b24aa7f317fcd09"
+                        "combined": "d6fbca9581c4907d28cce72e9b00e79d"
                     },
                     "framework_css": "tailwindcss"
                 },
@@ -1067,12 +1087,12 @@
                     "name": "Page Visibility Tailwind",
                     "id": "page-visibility-tailwind",
                     "framework_css": "tailwindcss",
-                    "version": "1.5",
+                    "version": "1.6",
                     "checksum": {
-                        "html": "243897b9eb4bef7e94f7e6ccbfb51db7",
+                        "html": "e71923a8b0762453a9eda9f82109b3dd",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "243897b9eb4bef7e94f7e6ccbfb51db7"
+                        "combined": "e71923a8b0762453a9eda9f82109b3dd"
                     }
                 }
             ],
@@ -1152,12 +1172,12 @@
                 {
                     "name": "Publisher Pages - Edit",
                     "id": "publisher-pages-editar",
-                    "version": "1.24",
+                    "version": "1.25",
                     "checksum": {
-                        "html": "701c476f24a03e273b23e9989aecbac9",
+                        "html": "d916f3d0188b8586bc09b14032f51dff",
                         "css": "211c64094ede26b96e3030e476299e1b",
                         "css_precompiled": "",
-                        "combined": "85614ae862e130f5f10709b0322f41ec"
+                        "combined": "97a6733143cc2cf684f38b5ab5fec340"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "publisher-pages/editar/",
@@ -1282,12 +1302,12 @@
                 {
                     "name": "Publisher Pages - Add",
                     "id": "publisher-pages-adicionar",
-                    "version": "1.19",
+                    "version": "1.20",
                     "checksum": {
-                        "html": "d6fd57caf76a357fc088b9806acb904c",
+                        "html": "2be95dc5bbfa2d783d93182e57480744",
                         "css": "211c64094ede26b96e3030e476299e1b",
                         "css_precompiled": "",
-                        "combined": "75910a619d9faa2986829d435aae2bab"
+                        "combined": "0455232504f16b8ed1192bb9dfc723cf"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "publisher-pages/adicionar/",
@@ -1412,12 +1432,12 @@
                 {
                     "name": "Publisher Pages - Clone",
                     "id": "publisher-pages-clonar",
-                    "version": "1.20",
+                    "version": "1.21",
                     "checksum": {
-                        "html": "dbafa8b02a7d3191c60819df074fc7fe",
+                        "html": "5636b31d3372f906ea767bae09224baf",
                         "css": "211c64094ede26b96e3030e476299e1b",
                         "css_precompiled": "",
-                        "combined": "e954729bf572436ba6bf49516e8883fc"
+                        "combined": "f772e5ca4f83e225a3e2871d7f7b6f0f"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "publisher-pages/clonar/",
@@ -1899,6 +1919,26 @@
                 {
                     "id": "page-visibility-regen-tip",
                     "value": "Generates a new preview link; the previous one stops working.",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-mapear-layouts-tip",
+                    "value": "Enable or disable the mapping of layouts by user profile on this page",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-visivel-tip",
+                    "value": "Enable or disable the public visibility of this page",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-sem-permissao-tip",
+                    "value": "Enable or disable public access, without a module permission, to this page",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-raiz-tip",
+                    "value": "Enable or disable this page as the module root",
                     "type": "string"
                 }
             ]

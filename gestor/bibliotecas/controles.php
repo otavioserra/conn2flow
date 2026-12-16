@@ -121,9 +121,11 @@ function controles_select(array $params){
 /** Chave liga/desliga sobre um checkbox nativo (envia `1` quando ligada). */
 function controles_chave(array $params){
 	$nome = (string)($params['name'] ?? '');
-	$html = '<label class="c2fc-chave">';
+	// Dica (balão UI 3.0) e aria-label: o chamador passa `dica`; sem ela vale o rótulo visível do próprio switch.
+	$dica = (string)($params['dica'] ?? ($params['rotulo'] ?? ''));
+	$html = '<label class="c2fc-chave"' . ($dica !== '' ? ' data-c2f-dica="' . controles_esc($dica) . '"' : '') . '>';
 	if(!empty($params['oculto_quando_desligada'])) $html .= '<input type="hidden" name="' . controles_esc($nome) . '" value="0">';
-	$html .= '<input type="checkbox" name="' . controles_esc($nome) . '" value="' . controles_esc($params['valor'] ?? '1') . '"'
+	$html .= '<input type="checkbox"' . ($dica !== '' ? ' aria-label="' . controles_esc($dica) . '"' : '') . ' name="' . controles_esc($nome) . '" value="' . controles_esc($params['valor'] ?? '1') . '"'
 		. (!empty($params['id']) ? ' id="' . controles_esc($params['id']) . '"' : '')
 		. (!empty($params['marcado']) ? ' checked' : '') . (!empty($params['desabilitado']) ? ' disabled' : '') . '>'
 		. '<span class="c2fc-chave-trilho" aria-hidden="true"></span>';

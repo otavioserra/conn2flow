@@ -18,7 +18,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.11",
+                    "version": "1.12",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -45,10 +45,10 @@
                     ],
                     "tailwind_dependencies_reason": "REQ-297: componentes globais montados dinamicamente na página administrativa.",
                     "checksum": {
-                        "html": "1fb2aa8e92aaf2e94d1cc9f8535a747d",
+                        "html": "d1ce5b3cafccd4688c302ebb304fad46",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "1fb2aa8e92aaf2e94d1cc9f8535a747d"
+                        "combined": "d1ce5b3cafccd4688c302ebb304fad46"
                     }
                 }
             ],
@@ -478,6 +478,11 @@
                     "id": "team-profile-delete-tip",
                     "value": "Exclui este perfil; pede confirmação antes.",
                     "type": "string"
+                },
+                {
+                    "id": "sw-opcao-modulo-tip",
+                    "value": "Ativar ou desativar o acesso deste perfil a este módulo",
+                    "type": "string"
                 }
             ]
         },
@@ -492,7 +497,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.11",
+                    "version": "1.12",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -519,10 +524,10 @@
                     ],
                     "tailwind_dependencies_reason": "REQ-297: componentes globais montados dinamicamente na página administrativa.",
                     "checksum": {
-                        "html": "1fb2aa8e92aaf2e94d1cc9f8535a747d",
+                        "html": "d1ce5b3cafccd4688c302ebb304fad46",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "1fb2aa8e92aaf2e94d1cc9f8535a747d"
+                        "combined": "d1ce5b3cafccd4688c302ebb304fad46"
                     }
                 }
             ],
@@ -951,6 +956,11 @@
                 {
                     "id": "team-profile-delete-tip",
                     "value": "Deletes this profile; asks for confirmation first.",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-opcao-modulo-tip",
+                    "value": "Enable or disable this profile’s access to this module",
                     "type": "string"
                 }
             ]

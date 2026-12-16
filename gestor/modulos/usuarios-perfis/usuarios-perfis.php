@@ -326,8 +326,8 @@ function usuarios_perfis_adicionar(){
 	$pagina = modelo_var_troca_tudo($pagina,"#modules-name#",gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'modules-name')));
 	
 	$cel_nome = 'grupo';
-	$cel[$cel_nome] = modelo_var_troca($cel[$cel_nome],"#module-select-all#",gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'module-select-all')));
-	$cel[$cel_nome] = modelo_var_troca($cel[$cel_nome],"#module-unselect-all#",gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'module-unselect-all')));
+	$cel[$cel_nome] = modelo_var_troca_tudo($cel[$cel_nome],"#module-select-all#",gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'module-select-all')));
+	$cel[$cel_nome] = modelo_var_troca_tudo($cel[$cel_nome],"#module-unselect-all#",gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'module-unselect-all')));
 	
 	$cel_nome = 'operacoes';
 	$cel[$cel_nome] = modelo_var_troca($cel[$cel_nome],"#operacoes-nome#",gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'operations-modules-name')));
@@ -415,10 +415,10 @@ function usuarios_perfis_adicionar(){
 								if($mo['modulo_id'] == $m['id']){
 									$cel_aux_op_2 = $cel[$cel_nome_4];
 					
-									$cel_aux_op_2 = modelo_var_troca($cel_aux_op_2,"#operacao-label#",$mo['nome']);
-									$cel_aux_op_2 = modelo_var_troca($cel_aux_op_2,"#operacao-id#",$mo['id']);
-									$cel_aux_op_2 = modelo_var_troca($cel_aux_op_2,"#operacao-num#",$count_operacoes);
-									$cel_aux_op_2 = modelo_var_troca($cel_aux_op_2,"#operacao-checked#",'');
+									$cel_aux_op_2 = modelo_var_troca_tudo($cel_aux_op_2,"#operacao-label#",$mo['nome']);
+									$cel_aux_op_2 = modelo_var_troca_tudo($cel_aux_op_2,"#operacao-id#",$mo['id']);
+									$cel_aux_op_2 = modelo_var_troca_tudo($cel_aux_op_2,"#operacao-num#",$count_operacoes);
+									$cel_aux_op_2 = modelo_var_troca_tudo($cel_aux_op_2,"#operacao-checked#",'');
 									
 									$cel_aux_op = modelo_var_in($cel_aux_op,'<!-- '.$cel_nome_4.' -->',$cel_aux_op_2);
 									
@@ -434,10 +434,10 @@ function usuarios_perfis_adicionar(){
 						
 						// ===== Módulo
 		
-						$cel_aux_2 = modelo_var_troca($cel_aux_2,"#module-label#",$m['nome']);
-						$cel_aux_2 = modelo_var_troca($cel_aux_2,"#id#",$m['id']);
-						$cel_aux_2 = modelo_var_troca($cel_aux_2,"#num#",$count);
-						$cel_aux_2 = modelo_var_troca($cel_aux_2,"#checked#",'');
+						$cel_aux_2 = modelo_var_troca_tudo($cel_aux_2,"#module-label#",htmlspecialchars((string)$m['nome'],ENT_QUOTES,'UTF-8'));
+						$cel_aux_2 = modelo_var_troca_tudo($cel_aux_2,"#id#",$m['id']);
+						$cel_aux_2 = modelo_var_troca_tudo($cel_aux_2,"#num#",$count);
+						$cel_aux_2 = modelo_var_troca_tudo($cel_aux_2,"#checked#",'');
 						$cel_aux_2 = modelo_var_troca($cel_aux_2,'<!-- modulo-opcoes-extra -->',usuarios_perfis_opcoes_extra_render(null, $m['id'], 'adicionar'));
 						
 						$cel_aux = modelo_var_in($cel_aux,'<!-- '.$cel_nome_2.' -->',$cel_aux_2);
@@ -1170,8 +1170,8 @@ function usuarios_perfis_editar(){
 		$pagina = modelo_var_troca_tudo($pagina,"#modules-name#",gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'modules-name')));
 		
 		$cel_nome = 'grupo';
-		$cel[$cel_nome] = modelo_var_troca($cel[$cel_nome],"#module-select-all#",gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'module-select-all')));
-		$cel[$cel_nome] = modelo_var_troca($cel[$cel_nome],"#module-unselect-all#",gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'module-unselect-all')));
+		$cel[$cel_nome] = modelo_var_troca_tudo($cel[$cel_nome],"#module-select-all#",gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'module-select-all')));
+		$cel[$cel_nome] = modelo_var_troca_tudo($cel[$cel_nome],"#module-unselect-all#",gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'module-unselect-all')));
 		
 		$cel_nome = 'operacoes';
 		$cel[$cel_nome] = modelo_var_troca($cel[$cel_nome],"#operacoes-nome#",gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'operations-modules-name')));
@@ -1281,9 +1281,9 @@ function usuarios_perfis_editar(){
 									if($mo['modulo_id'] == $m['id']){
 										$cel_aux_op_2 = $cel[$cel_nome_4];
 						
-										$cel_aux_op_2 = modelo_var_troca($cel_aux_op_2,"#operacao-label#",$mo['nome']);
-										$cel_aux_op_2 = modelo_var_troca($cel_aux_op_2,"#operacao-id#",$mo['id']);
-										$cel_aux_op_2 = modelo_var_troca($cel_aux_op_2,"#operacao-num#",$count_operacoes);
+										$cel_aux_op_2 = modelo_var_troca_tudo($cel_aux_op_2,"#operacao-label#",$mo['nome']);
+										$cel_aux_op_2 = modelo_var_troca_tudo($cel_aux_op_2,"#operacao-id#",$mo['id']);
+										$cel_aux_op_2 = modelo_var_troca_tudo($cel_aux_op_2,"#operacao-num#",$count_operacoes);
 										
 										$operacaoChecked = '';
 										
@@ -1295,7 +1295,7 @@ function usuarios_perfis_editar(){
 											}
 										}
 										
-										$cel_aux_op_2 = modelo_var_troca($cel_aux_op_2,"#operacao-checked#",$operacaoChecked);
+										$cel_aux_op_2 = modelo_var_troca_tudo($cel_aux_op_2,"#operacao-checked#",$operacaoChecked);
 										
 										$cel_aux_op = modelo_var_in($cel_aux_op,'<!-- '.$cel_nome_4.' -->',$cel_aux_op_2);
 										
@@ -1311,9 +1311,9 @@ function usuarios_perfis_editar(){
 							
 							// ===== Módulo
 			
-							$cel_aux_2 = modelo_var_troca($cel_aux_2,"#module-label#",$m['nome']);
-							$cel_aux_2 = modelo_var_troca($cel_aux_2,"#id#",$m['id']);
-							$cel_aux_2 = modelo_var_troca($cel_aux_2,"#num#",$count);
+							$cel_aux_2 = modelo_var_troca_tudo($cel_aux_2,"#module-label#",htmlspecialchars((string)$m['nome'],ENT_QUOTES,'UTF-8'));
+							$cel_aux_2 = modelo_var_troca_tudo($cel_aux_2,"#id#",$m['id']);
+							$cel_aux_2 = modelo_var_troca_tudo($cel_aux_2,"#num#",$count);
 							
 							$checked = '';
 							
@@ -1325,7 +1325,7 @@ function usuarios_perfis_editar(){
 								}
 							}
 							
-							$cel_aux_2 = modelo_var_troca($cel_aux_2,"#checked#",$checked);
+							$cel_aux_2 = modelo_var_troca_tudo($cel_aux_2,"#checked#",$checked);
 							$cel_aux_2 = modelo_var_troca($cel_aux_2,'<!-- modulo-opcoes-extra -->',usuarios_perfis_opcoes_extra_render($id, $m['id'], 'editar'));
 							
 							$cel_aux = modelo_var_in($cel_aux,'<!-- '.$cel_nome_2.' -->',$cel_aux_2);

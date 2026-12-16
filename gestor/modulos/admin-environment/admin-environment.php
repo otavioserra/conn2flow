@@ -31,6 +31,9 @@ function admin_environment_env_read(){
         'SITE_NOINDEX_DOMAINS' => $_ENV['SITE_NOINDEX_DOMAINS'] ?? '',
         // REQ-355 (BL-046): logo do painel (vazio = padrão).
         'SITE_LOGO' => $_ENV['SITE_LOGO'] ?? '',
+        // REQ-369: Logo Ícone (mobile da Topbar e Editbar) e favicon (vazio = padrão).
+        'SITE_LOGO_ICON' => $_ENV['SITE_LOGO_ICON'] ?? '',
+        'SITE_FAVICON' => $_ENV['SITE_FAVICON'] ?? '',
         // REQ-355 (BL-060): ambiente declarado (vazio = regra do config.php) e caixa de teste em pausa.
         'APP_ENV' => $_ENV['APP_ENV'] ?? '',
         'USUARIO_RECAPTCHA_ACTIVE' => $_ENV['USUARIO_RECAPTCHA_ACTIVE'] ?? 'false',
@@ -413,12 +416,38 @@ function admin_environment_noindex_settings(array $input, array $atual = []): ar
  */
 function admin_environment_logo_settings(array $input, string $atual = ''): array
 {
-    if (!array_key_exists('site_logo', $input)) return [];
-    if (!is_string($input['site_logo'])) return ['error' => 'site-logo-invalid'];
-    $logo = gestor_site_logo_normalizar($input['site_logo']);
-    if ($logo === null) return ['error' => 'site-logo-invalid'];
+    return admin_environment_imagem_settings($input, 'site_logo', 'SITE_LOGO', gestor_site_logo_extensoes(), 'site-logo-invalid', $atual);
+}
+
+/**
+ * REQ-369: regra comum dos campos de imagem da aba Site (logo, Logo Ícone, favicon). Função PURA.
+ *
+ * @param string $campo Nome do campo no POST.
+ * @param string $chave Chave do `.env`.
+ * @param array $extensoes Extensões aceitas (ver `gestor_site_imagem_normalizar`).
+ * @param string $erro Id da variável de erro.
+ * @return array `[$chave => valor]`, `[]` quando nada veio ou nada mudou, ou `['error' => $erro]`.
+ */
+function admin_environment_imagem_settings(array $input, string $campo, string $chave, array $extensoes, string $erro, string $atual = ''): array
+{
+    if (!array_key_exists($campo, $input)) return [];
+    if (!is_string($input[$campo])) return ['error' => $erro];
+    $imagem = gestor_site_imagem_normalizar($input[$campo], $extensoes);
+    if ($imagem === null) return ['error' => $erro];
     // Sem mudança (inclusive chave ausente e campo vazio), nada a gravar.
-    return $logo === (gestor_site_logo_normalizar($atual) ?? trim($atual)) ? [] : ['SITE_LOGO' => $logo];
+    return $imagem === (gestor_site_imagem_normalizar($atual, $extensoes) ?? trim($atual)) ? [] : [$chave => $imagem];
+}
+
+/** REQ-369: Logo Ícone vindo do seletor de arquivos. Função PURA. */
+function admin_environment_logo_icone_settings(array $input, string $atual = ''): array
+{
+    return admin_environment_imagem_settings($input, 'site_logo_icon', 'SITE_LOGO_ICON', gestor_site_logo_icone_extensoes(), 'site-logo-icon-invalid', $atual);
+}
+
+/** REQ-369: favicon vindo do seletor de arquivos (png, svg, ico, webp). Função PURA. */
+function admin_environment_favicon_settings(array $input, string $atual = ''): array
+{
+    return admin_environment_imagem_settings($input, 'site_favicon', 'SITE_FAVICON', gestor_site_favicon_extensoes(), 'site-favicon-invalid', $atual);
 }
 
 /** REQ-355 (BL-060): valores de APP_ENV oferecidos no painel. */
@@ -729,9 +758,11 @@ function admin_environment_site_extras_marcadores(array $envData, ?array $ctx = 
     $bloqueados = gestor_site_noindex_dominios((string)($envData['SITE_NOINDEX_DOMAINS'] ?? ''));
     $lista = admin_environment_noindex_lista($bloqueados, $parque);
     $itens = '';
+    // REQ-369 (CA-3): cada chave do parque leva dica e aria-label com o domínio.
+    $dicaDominio = $rotulo('env-switch-noindex-domain-tip');
     foreach ($lista['parque'] as $dominio => $marcado) {
-        $itens .= '<label class="c2fc-chave">'
-            . '<input type="checkbox" class="site-noindex-domain" data-domain="' . $html($dominio) . '"' . ($marcado ? ' checked' : '') . '>'
+        $itens .= '<label class="c2fc-chave" data-c2f-dica="' . $html($dicaDominio) . '">'
+            . '<input type="checkbox" class="site-noindex-domain" aria-label="' . $html($dicaDominio . ': ' . $dominio) . '" data-domain="' . $html($dominio) . '"' . ($marcado ? ' checked' : '') . '>'
             . '<span class="c2fc-chave-trilho" aria-hidden="true"></span>'
             . '<span class="c2fc-chave-rotulo break-all">' . $html($dominio) . '</span></label>';
     }
@@ -760,6 +791,9 @@ function admin_environment_site_extras_marcadores(array $envData, ?array $ctx = 
         '#site-noindex-state#' => $html(str_replace('#host#', $hostAtual, $rotulo($ativoAqui ? 'site-noindex-state-on' : 'site-noindex-state-off'))),
         '#site-noindex-state-class#' => $ativoAqui ? 'c2fc-nota-alerta' : '',
         '#site-logo-effective#' => $html(gestor_site_logo_url($envData['SITE_LOGO'] ?? '', $urlRaiz, $ctx['conteudos'] ?? null)),
+        // REQ-369: Logo Ícone e favicon em uso (favicon sem configuração mostra o padrão do Core).
+        '#site-logo-icon-effective#' => $html(gestor_site_logo_icone_url($envData['SITE_LOGO_ICON'] ?? '', $urlRaiz, $ctx['conteudos'] ?? null)),
+        '#site-favicon-effective#' => $html(gestor_site_favicon_url($envData['SITE_FAVICON'] ?? '', $urlRaiz, $ctx['conteudos'] ?? null) ?: gestor_site_favicon_padrao_url($urlRaiz)),
         '#app-env-options#' => $opcoesHtml,
         '#app-env-current#' => $html($selecionado),
         '#app-env-declared#' => $html(trim((string)($envData['APP_ENV'] ?? '')) !== '' ? (string)$envData['APP_ENV'] : $rotulo('app-env-undeclared')),
@@ -861,13 +895,15 @@ function admin_environment_raiz(){
     ));
 
     $apiProfilesHtml = '';
+    // REQ-369 (CA-3): dica e aria-label de cada perfil.
+    $dicaPerfil = (string)gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => 'env-switch-api-profile-tip']);
     if($perfis){
         foreach($perfis as $perfil){
             $perfilId = (string)$perfil['id_usuarios_perfis'];
             $perfilNome = isset($perfil['nome']) && $perfil['nome'] !== '' ? $perfil['nome'] : $perfil['id'];
             $checked = in_array($perfilId, $perfisPermitidos, true) ? ' checked' : '';
-            $apiProfilesHtml .= '<label class="c2fc-chave">'
-                . '<input type="checkbox" class="auth-api-profile" name="auth_api_allowed_profiles[]" value="'.htmlspecialchars($perfilId, ENT_QUOTES).'"'.$checked.'>'
+            $apiProfilesHtml .= '<label class="c2fc-chave" data-c2f-dica="'.htmlspecialchars($dicaPerfil, ENT_QUOTES, 'UTF-8').'">'
+                . '<input type="checkbox" class="auth-api-profile" name="auth_api_allowed_profiles[]" value="'.htmlspecialchars($perfilId, ENT_QUOTES).'" aria-label="'.htmlspecialchars($dicaPerfil.': '.$perfilNome, ENT_QUOTES, 'UTF-8').'"'.$checked.'>'
                 . '<span class="c2fc-chave-trilho" aria-hidden="true"></span>'
                 . '<span class="c2fc-chave-rotulo">'.htmlspecialchars($perfilNome).' <small class="c2fc-campo-ajuda">#'.htmlspecialchars($perfilId).'</small></span>'
                 . '</label>';
@@ -906,13 +942,17 @@ function admin_environment_raiz(){
     $defaultBadge = $escape(gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => 'language-default-badge']));
     $languageOptions = '';
     $languageList = '';
+    // REQ-369 (CA-3): dica e aria-label de cada idioma.
+    $dicaIdioma = (string)gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => 'env-switch-language-tip']);
     foreach ($catalog as $lang => $name) {
-        $label = $escape(idiomas_rotulo($lang, static fn($id) => gestor_variaveis(['id' => $id]), $name));
+        $rotuloIdioma = idiomas_rotulo($lang, static fn($id) => gestor_variaveis(['id' => $id]), $name);
+        $label = $escape($rotuloIdioma);
         $code = $escape($lang);
         $isDefault = $dados['language_default'] === $lang;
         $active = in_array($lang, $languages, true);
-        $languageList .= '<label class="c2fc-chave flex-wrap">'
+        $languageList .= '<label class="c2fc-chave flex-wrap" data-c2f-dica="' . $escape($dicaIdioma) . '">'
             . '<input type="checkbox" class="language-active-option"'
+            . ' aria-label="' . $escape($dicaIdioma . ': ' . $rotuloIdioma) . '"'
             . ' name="languages[]" value="' . $code . '" data-language-label="' . $label . '"'
             . ($active ? ' checked' : '') . ($isDefault ? ' disabled' : '') . '>'
             . '<span class="c2fc-chave-trilho" aria-hidden="true"></span>'
@@ -953,6 +993,17 @@ function admin_environment_raiz(){
             'id' => 'site-logo',
             'nome' => 'site_logo',
             'caminho' => (string)(gestor_site_logo_normalizar($envData['SITE_LOGO'] ?? '') ?? ''),
+        ], [
+            // REQ-369: Logo Ícone e favicon pelo mesmo seletor (Remover volta ao padrão).
+            'tipo' => 'imagepick',
+            'id' => 'site-logo-icon',
+            'nome' => 'site_logo_icon',
+            'caminho' => (string)(gestor_site_logo_icone_normalizar($envData['SITE_LOGO_ICON'] ?? '') ?? ''),
+        ], [
+            'tipo' => 'imagepick',
+            'id' => 'site-favicon',
+            'nome' => 'site_favicon',
+            'caminho' => (string)(gestor_site_favicon_normalizar($envData['SITE_FAVICON'] ?? '') ?? ''),
         ]],
     ]);
 
@@ -1148,6 +1199,8 @@ function admin_environment_ajax_salvar(){
     $extras = [
         admin_environment_noindex_settings($_POST, $_ENV),
         admin_environment_logo_settings($_POST, (string)($_ENV['SITE_LOGO'] ?? '')),
+        admin_environment_logo_icone_settings($_POST, (string)($_ENV['SITE_LOGO_ICON'] ?? '')),
+        admin_environment_favicon_settings($_POST, (string)($_ENV['SITE_FAVICON'] ?? '')),
         admin_environment_app_env_settings($_POST, $ambienteAtual),
         admin_environment_mail_redirect_settings($_POST, (string)($_ENV['MAIL_REDIRECT_TO_PAUSED'] ?? ''), (string)($_ENV['MAIL_REDIRECT_TO'] ?? '')),
     ];

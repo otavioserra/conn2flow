@@ -146,13 +146,13 @@
                 {
                     "name": "Atualizações - Lista Tailwind",
                     "id": "atualizacoes-lista-tailwind",
-                    "version": "1.10",
+                    "version": "1.11",
                     "framework_css": "tailwindcss",
                     "checksum": {
-                        "html": "4529cdc755006e824d1a398cf81c2e25",
+                        "html": "f450ceb6e0606f53d30e55cef5ac87c8",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "4529cdc755006e824d1a398cf81c2e25"
+                        "combined": "f450ceb6e0606f53d30e55cef5ac87c8"
                     }
                 },
                 {
@@ -1288,6 +1288,11 @@
                     "id": "updates-clash-merge-save-tip",
                     "value": "Grava o resultado da mescla como versão final do arquivo.",
                     "type": "string"
+                },
+                {
+                    "id": "sw-auto-ativo-tip",
+                    "value": "Ativar ou desativar as atualizações automáticas do sistema",
+                    "type": "string"
                 }
             ]
         },
@@ -1412,13 +1417,13 @@
                 {
                     "name": "Updates - List Tailwind",
                     "id": "atualizacoes-lista-tailwind",
-                    "version": "1.10",
+                    "version": "1.11",
                     "framework_css": "tailwindcss",
                     "checksum": {
-                        "html": "4529cdc755006e824d1a398cf81c2e25",
+                        "html": "f450ceb6e0606f53d30e55cef5ac87c8",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "4529cdc755006e824d1a398cf81c2e25"
+                        "combined": "f450ceb6e0606f53d30e55cef5ac87c8"
                     }
                 },
                 {
@@ -2553,6 +2558,11 @@
                 {
                     "id": "updates-clash-merge-save-tip",
                     "value": "Saves the merge result as the final version of the file.",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-auto-ativo-tip",
+                    "value": "Enable or disable automatic system updates",
                     "type": "string"
                 }
             ]

@@ -10,8 +10,11 @@
         </button>
         <a href="@[[pagina#url-raiz]]@dashboard/" aria-label="@[[topbar-dashboard-logo-label]]@"
             data-c2f-dica="@[[topbar-dashboard]]@" data-c2f-dica-pos="bottom"
-            class="inline-flex min-w-0 items-center rounded-lg focus-visible:ring-2 focus-visible:ring-sky-600">
-            <img src="@[[pagina#logo-url]]@" alt="Conn2Flow" class="admin-topbar-logo h-11 w-auto max-w-[190px]" style="height: 2.75rem !important; max-height: 2.75rem !important; max-width: 190px !important; width: auto !important; object-fit: contain !important; display: block !important;">
+            class="c2fc-topbar-marca inline-flex min-w-0 items-center rounded-lg focus-visible:ring-2 focus-visible:ring-sky-600">
+            <!-- REQ-369: logo horizontal a partir de 640 px; abaixo disso, o Logo Ícone (controles.css). -->
+            <span class="c2fc-topbar-logo-largo"><img src="@[[pagina#logo-url]]@" alt="Conn2Flow" class="admin-topbar-logo h-11 w-auto max-w-[190px]" style="height: 2.75rem !important; max-height: 2.75rem !important; max-width: 190px !important; width: auto !important; object-fit: contain !important; display: block !important;"></span>
+            <img src="@[[pagina#logo-icone-url]]@" alt="Conn2Flow" width="28" height="28" decoding="async" class="c2fc-topbar-logo-icone"
+                data-c2f-logo-icone data-c2f-logo-fallback="@[[pagina#url-raiz]]@images/LogomarcaIcone.png">
         </a>
     </div>
     <nav aria-label="@[[topbar-favorites]]@"
@@ -150,13 +153,22 @@
     data-grupo-modulo="@[[topbar-paleta-modulos]]@" data-grupo-distribuido="@[[topbar-paleta-distribuidos]]@"
     data-grupo-conta="@[[topbar-paleta-conta]]@">
     <h2 id="topbar-paleta-titulo" class="sr-only">@[[topbar-paleta-titulo]]@</h2>
-    <input type="text" class="c2fc-paleta-busca" data-topbar-paleta-busca role="combobox" aria-expanded="true"
-        aria-controls="topbar-paleta-lista" aria-autocomplete="list" autocomplete="off" spellcheck="false"
-        placeholder="@[[topbar-paleta-placeholder]]@" aria-label="@[[topbar-paleta-placeholder]]@">
+    <!-- REQ-369: botão real de Fechar ao lado da busca (toque no celular). -->
+    <div class="c2fc-paleta-cabecalho">
+        <input type="text" class="c2fc-paleta-busca" data-topbar-paleta-busca role="combobox" aria-expanded="true"
+            aria-controls="topbar-paleta-lista" aria-autocomplete="list" autocomplete="off" spellcheck="false"
+            placeholder="@[[topbar-paleta-placeholder]]@" aria-label="@[[topbar-paleta-placeholder]]@">
+        <button type="button" class="c2fc-paleta-fechar" data-topbar-paleta-fechar
+            aria-label="@[[topbar-paleta-fechar-botao]]@" data-c2f-dica="@[[topbar-paleta-fechar-botao]]@" data-c2f-dica-pos="bottom">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+    </div>
     <ul id="topbar-paleta-lista" class="c2fc-paleta-lista" role="listbox" aria-label="@[[topbar-paleta-titulo]]@"
         data-topbar-paleta-lista></ul>
     <p class="c2fc-paleta-vazio" data-topbar-paleta-vazio role="status" hidden>@[[topbar-paleta-vazio]]@</p>
-    <p class="c2fc-paleta-rodape" aria-hidden="true"><span><kbd>&uarr;</kbd> <kbd>&darr;</kbd>
-            @[[topbar-paleta-navegar]]@</span><span><kbd>@[[topbar-paleta-tecla-enter]]@</kbd>
-            @[[topbar-paleta-ir]]@</span><span><kbd>@[[topbar-paleta-tecla-esc]]@</kbd> @[[topbar-paleta-fechar]]@</span></p>
+    <p class="c2fc-paleta-rodape" aria-hidden="true"><span data-c2f-so-teclado><kbd>&uarr;</kbd> <kbd>&darr;</kbd>
+            @[[topbar-paleta-navegar]]@</span><span data-c2f-so-teclado><kbd>@[[topbar-paleta-tecla-enter]]@</kbd>
+            @[[topbar-paleta-ir]]@</span><button type="button" class="c2fc-paleta-rodape-fechar" data-topbar-paleta-fechar
+            tabindex="-1"><kbd>@[[topbar-paleta-tecla-esc]]@</kbd> @[[topbar-paleta-fechar]]@</button></p>
 </dialog>

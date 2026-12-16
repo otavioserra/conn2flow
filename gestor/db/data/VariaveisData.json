@@ -1693,6 +1693,15 @@
     },
     {
         "language": "pt-br",
+        "modulo": null,
+        "id": "topbar-paleta-fechar-botao",
+        "valor": "Fechar busca",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
         "modulo": "interface",
         "id": "list-tailwind-search",
         "valor": "Buscar",
@@ -3370,6 +3379,15 @@
         "modulo": null,
         "id": "api-mcp-ferramenta-excluir-registro-descricao",
         "valor": "Marca o registro como excluído (status D). A exclusão é sempre lógica e reversível pelo painel; exige o escopo mcp:delete.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "pagemod-auto-preview-dica",
+        "valor": "Ativar ou desativar a visualização automática das alterações da seção",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -5068,6 +5086,15 @@
     },
     {
         "language": "en",
+        "modulo": null,
+        "id": "topbar-paleta-fechar-botao",
+        "valor": "Close search",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
         "modulo": "interface",
         "id": "list-tailwind-search",
         "valor": "Search",
@@ -6745,6 +6772,15 @@
         "modulo": null,
         "id": "api-mcp-ferramenta-excluir-registro-descricao",
         "valor": "Marks the record as deleted (status D). Deletion is always logical and can be undone in the panel; it requires the mcp:delete scope.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "pagemod-auto-preview-dica",
+        "valor": "Enable or disable the automatic preview of the section changes",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -10890,6 +10926,15 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "admin-atualizacoes",
+        "id": "sw-auto-ativo-tip",
+        "valor": "Ativar ou desativar as atualizações automáticas do sistema",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "admin-atualizacoes",
         "id": "updates-title",
@@ -12901,6 +12946,15 @@
         "modulo": "admin-atualizacoes",
         "id": "updates-clash-merge-save-tip",
         "valor": "Saves the merge result as the final version of the file.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-atualizacoes",
+        "id": "sw-auto-ativo-tip",
+        "valor": "Enable or disable automatic system updates",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -18434,6 +18488,303 @@
     {
         "language": "pt-br",
         "modulo": "admin-environment",
+        "id": "site-logo-icon-title",
+        "valor": "Logo Ícone",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-logo-icon-help",
+        "valor": "Imagem quadrada e compacta usada no celular, na barra superior do painel e na Editbar. Escolha um arquivo do módulo Arquivos (ou informe uma URL https:\/\/). Sem escolha, ou se o arquivo deixar de existir, vale o ícone padrão do Conn2Flow; Remover volta ao padrão.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-logo-icon-effective-label",
+        "valor": "Ícone em uso:",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-logo-icon-invalid",
+        "valor": "O Logo Ícone precisa ser uma imagem (png, jpg, gif, webp, svg ou avif) do módulo Arquivos ou uma URL https:\/\/.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-favicon-title",
+        "valor": "Favicon",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-favicon-help",
+        "valor": "Ícone da aba do navegador, no painel e nas páginas públicas. Aceita PNG, SVG, ICO ou WebP do módulo Arquivos (ou uma URL https:\/\/). Sem escolha, ou se o arquivo deixar de existir, vale o favicon padrão do Conn2Flow; Remover volta ao padrão.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-favicon-effective-label",
+        "valor": "Favicon em uso:",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "site-favicon-invalid",
+        "valor": "O favicon precisa ser um arquivo PNG, SVG, ICO ou WebP do módulo Arquivos ou uma URL https:\/\/.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-site-restricted-access-tip",
+        "valor": "Ativar ou desativar o acesso restrito: ativo, todas as páginas exigem login",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-site-noindex-tip",
+        "valor": "Ativar ou desativar o bloqueio de indexação por buscadores em todos os domínios",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-noindex-domain-tip",
+        "valor": "Bloquear ou liberar a indexação neste domínio",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-crawler-tokens-extra-ativo-tip",
+        "valor": "Ativar ou desativar os tokens adicionais de robô informados abaixo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-method-password-active-tip",
+        "valor": "Ativar ou desativar o login do painel por usuário e senha",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-method-google-active-tip",
+        "valor": "Ativar ou desativar o login com Google",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-method-meta-active-tip",
+        "valor": "Ativar ou desativar o login com Facebook\/Meta",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-method-email-active-tip",
+        "valor": "Ativar ou desativar o login sem senha com código enviado por e-mail",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-2fa-required-tip",
+        "valor": "Ativar ou desativar a exigência de verificação em duas etapas (2FA) para todos os usuários do painel",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-2fa-method-app-tip",
+        "valor": "Ativar ou desativar o aplicativo autenticador (TOTP) como 2FA do painel",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-2fa-method-email-tip",
+        "valor": "Ativar ou desativar o código por e-mail como 2FA do painel",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-usuario-recaptcha-active-tip",
+        "valor": "Ativar ou desativar o Google reCAPTCHA v3 nos formulários",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-usuario-recaptcha-v2-active-tip",
+        "valor": "Ativar ou desativar o desafio visível do Google reCAPTCHA v2",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-email-active-tip",
+        "valor": "Ativar ou desativar o envio de e-mails pelo site",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-mail-redirect-active-tip",
+        "valor": "Ativar ou desativar o desvio de todos os e-mails para a caixa de teste",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-testar-email-debug-tip",
+        "valor": "Ativar ou desativar o modo debug no teste de envio (mostra o diálogo SMTP)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-language-widget-active-tip",
+        "valor": "Ativar ou desativar o widget de seleção de idioma no site",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-language-auto-detect-tip",
+        "valor": "Ativar ou desativar a detecção automática do idioma do visitante",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-language-tip",
+        "valor": "Ativar ou desativar este idioma no site",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-api-method-password-active-tip",
+        "valor": "Ativar ou desativar a emissão de tokens de API por senha",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-api-method-email-active-tip",
+        "valor": "Ativar ou desativar a emissão de tokens de API por código de e-mail",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-api-2fa-required-tip",
+        "valor": "Ativar ou desativar a exigência de 2FA para emitir tokens de API",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-api-2fa-method-app-tip",
+        "valor": "Ativar ou desativar o aplicativo autenticador (TOTP) como 2FA da API",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-api-2fa-method-email-tip",
+        "valor": "Ativar ou desativar o código por e-mail como 2FA da API",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-api-profile-tip",
+        "valor": "Permitir ou não que este perfil emita tokens de API",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
         "id": "app-env-title",
         "valor": "Ambiente da instalação (APP_ENV)",
         "tipo": "string",
@@ -20036,6 +20387,303 @@
     {
         "language": "en",
         "modulo": "admin-environment",
+        "id": "site-logo-icon-title",
+        "valor": "Logo icon",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-logo-icon-help",
+        "valor": "Square, compact image used on mobile, in the panel top bar and in the Editbar. Pick a file from the Files module (or enter an https:\/\/ URL). With nothing picked, or if the file is gone, the default Conn2Flow icon is used; Remove goes back to the default.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-logo-icon-effective-label",
+        "valor": "Icon in use:",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-logo-icon-invalid",
+        "valor": "The logo icon must be an image (png, jpg, gif, webp, svg or avif) from the Files module or an https:\/\/ URL.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-favicon-title",
+        "valor": "Favicon",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-favicon-help",
+        "valor": "Browser tab icon for the panel and the public pages. Accepts PNG, SVG, ICO or WebP from the Files module (or an https:\/\/ URL). With nothing picked, or if the file is gone, the default Conn2Flow favicon is used; Remove goes back to the default.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-favicon-effective-label",
+        "valor": "Favicon in use:",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "site-favicon-invalid",
+        "valor": "The favicon must be a PNG, SVG, ICO or WebP file from the Files module or an https:\/\/ URL.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-site-restricted-access-tip",
+        "valor": "Enable or disable restricted access: when on, every page requires login",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-site-noindex-tip",
+        "valor": "Enable or disable blocking search engine indexing on every domain",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-noindex-domain-tip",
+        "valor": "Block or allow indexing on this domain",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-crawler-tokens-extra-ativo-tip",
+        "valor": "Enable or disable the extra crawler tokens listed below",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-method-password-active-tip",
+        "valor": "Enable or disable panel login with username and password",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-method-google-active-tip",
+        "valor": "Enable or disable sign-in with Google",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-method-meta-active-tip",
+        "valor": "Enable or disable sign-in with Facebook\/Meta",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-method-email-active-tip",
+        "valor": "Enable or disable passwordless sign-in with a code sent by e-mail",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-2fa-required-tip",
+        "valor": "Enable or disable mandatory two-factor authentication (2FA) for every panel user",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-2fa-method-app-tip",
+        "valor": "Enable or disable the authenticator app (TOTP) as panel 2FA",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-2fa-method-email-tip",
+        "valor": "Enable or disable the e-mail code as panel 2FA",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-usuario-recaptcha-active-tip",
+        "valor": "Enable or disable Google reCAPTCHA v3 on forms",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-usuario-recaptcha-v2-active-tip",
+        "valor": "Enable or disable the visible Google reCAPTCHA v2 challenge",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-email-active-tip",
+        "valor": "Enable or disable e-mail sending by the site",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-mail-redirect-active-tip",
+        "valor": "Enable or disable sending every e-mail to the test inbox",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-testar-email-debug-tip",
+        "valor": "Enable or disable debug mode on the send test (shows the SMTP dialog)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-language-widget-active-tip",
+        "valor": "Enable or disable the language selector widget on the site",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-language-auto-detect-tip",
+        "valor": "Enable or disable automatic detection of the visitor language",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-language-tip",
+        "valor": "Enable or disable this language on the site",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-api-method-password-active-tip",
+        "valor": "Enable or disable API token issuance with a password",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-api-method-email-active-tip",
+        "valor": "Enable or disable API token issuance with an e-mail code",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-api-2fa-required-tip",
+        "valor": "Enable or disable mandatory 2FA to issue API tokens",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-api-2fa-method-app-tip",
+        "valor": "Enable or disable the authenticator app (TOTP) as API 2FA",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-api-2fa-method-email-tip",
+        "valor": "Enable or disable the e-mail code as API 2FA",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-api-profile-tip",
+        "valor": "Allow or deny API token issuance for this profile",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
         "id": "app-env-title",
         "valor": "Installation environment (APP_ENV)",
         "tipo": "string",
@@ -21573,6 +22221,33 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "admin-ia",
+        "id": "sw-padrao-tip",
+        "valor": "Ativar ou desativar este provedor como o provedor de IA padrão",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-ia",
+        "id": "sw-testar-conexao-tip",
+        "valor": "Ativar ou desativar o teste de conexão ao salvar o provedor",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-ia",
+        "id": "sw-global-model-tip",
+        "valor": "Ativar ou desativar o uso deste modelo de IA em todo o sistema",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "admin-ia",
         "id": "tipos-servidor-ia",
@@ -22878,6 +23553,33 @@
         "descricao": null
     },
     {
+        "language": "en",
+        "modulo": "admin-ia",
+        "id": "sw-padrao-tip",
+        "valor": "Enable or disable this provider as the default AI provider",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-ia",
+        "id": "sw-testar-conexao-tip",
+        "valor": "Enable or disable the connection test when saving the provider",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-ia",
+        "id": "sw-global-model-tip",
+        "valor": "Enable or disable this AI model across the whole system",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "pt-br",
         "modulo": "admin-layouts",
         "id": "form-name-label",
@@ -23319,6 +24021,15 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "admin-modos-ia",
+        "id": "sw-padrao-tip",
+        "valor": "Ativar ou desativar este modo de IA como o modo padrão",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "admin-modos-ia",
         "id": "form-name-label",
@@ -23395,6 +24106,15 @@
         "modulo": "admin-modos-ia",
         "id": "field-default",
         "valor": "Default",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-modos-ia",
+        "id": "sw-padrao-tip",
+        "valor": "Enable or disable this AI mode as the default mode",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -23823,6 +24543,42 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "admin-paginas",
+        "id": "sw-mapear-layouts-tip",
+        "valor": "Ativar ou desativar o mapeamento de layouts por perfil de usuário nesta página",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-paginas",
+        "id": "sw-visivel-tip",
+        "valor": "Ativar ou desativar a visibilidade pública desta página",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-paginas",
+        "id": "sw-sem-permissao-tip",
+        "valor": "Ativar ou desativar o acesso público, sem permissão de módulo, a esta página",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-paginas",
+        "id": "sw-raiz-tip",
+        "valor": "Ativar ou desativar esta página como a raiz do módulo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "admin-paginas",
         "id": "profile-mapping-toggle",
@@ -24241,6 +24997,42 @@
         "modulo": "admin-paginas",
         "id": "page-visibility-regen-tip",
         "valor": "Generates a new preview link; the previous one stops working.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-paginas",
+        "id": "sw-mapear-layouts-tip",
+        "valor": "Enable or disable the mapping of layouts by user profile on this page",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-paginas",
+        "id": "sw-visivel-tip",
+        "valor": "Enable or disable the public visibility of this page",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-paginas",
+        "id": "sw-sem-permissao-tip",
+        "valor": "Enable or disable public access, without a module permission, to this page",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-paginas",
+        "id": "sw-raiz-tip",
+        "valor": "Enable or disable this page as the module root",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -25227,6 +26019,15 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "admin-prompts-ia",
+        "id": "sw-padrao-tip",
+        "valor": "Ativar ou desativar este prompt como o prompt de IA padrão",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "admin-prompts-ia",
         "id": "form-name-label",
@@ -25303,6 +26104,15 @@
         "modulo": "admin-prompts-ia",
         "id": "field-default",
         "valor": "Default",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-prompts-ia",
+        "id": "sw-padrao-tip",
+        "valor": "Enable or disable this prompt as the default AI prompt",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -25821,6 +26631,33 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "cookie-consent",
+        "id": "sw-show-floating-button-tip",
+        "valor": "Ativar ou desativar o botão flutuante que reabre as preferências de cookies",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "cookie-consent",
+        "id": "sw-consent-mode-tip",
+        "valor": "Ativar ou desativar o envio dos sinais do Google Consent Mode v2",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "cookie-consent",
+        "id": "js-list-switch-tip",
+        "valor": "Ativar ou desativar esta opção da lista (por exemplo, categoria obrigatória)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "cookie-consent",
         "id": "form-name-label",
@@ -26167,6 +27004,33 @@
         "modulo": "cookie-consent",
         "id": "cc-copy-widget-tip",
         "valor": "Copies the widget code to paste into a page.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "cookie-consent",
+        "id": "sw-show-floating-button-tip",
+        "valor": "Enable or disable the floating button that reopens the cookie preferences",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "cookie-consent",
+        "id": "sw-consent-mode-tip",
+        "valor": "Enable or disable sending the Google Consent Mode v2 signals",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "cookie-consent",
+        "id": "js-list-switch-tip",
+        "valor": "Enable or disable this list option (for example, a required category)",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -30591,6 +31455,60 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "dashboard-pages",
+        "id": "sw-sem-permissao-tip",
+        "valor": "Ativar ou desativar o acesso público, sem login, a esta página",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "dashboard-pages",
+        "id": "sw-show-title-tip",
+        "valor": "Ativar ou desativar a exibição do título da página",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "dashboard-pages",
+        "id": "sw-show-item-titles-tip",
+        "valor": "Ativar ou desativar a exibição dos títulos dos itens",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "dashboard-pages",
+        "id": "sw-show-frames-tip",
+        "valor": "Ativar ou desativar a exibição das molduras dos itens",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "dashboard-pages",
+        "id": "sw-show-backgrounds-tip",
+        "valor": "Ativar ou desativar a exibição dos fundos dos itens",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "dashboard-pages",
+        "id": "sw-show-objects-tip",
+        "valor": "Ativar ou desativar a exibição dos objetos livres (texto, forma, imagem, ícone e botão)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "dashboard-pages",
         "id": "form-name-label",
@@ -30703,6 +31621,60 @@
         "modulo": "dashboard-pages",
         "id": "alert-layout-missing",
         "valor": "Choose a site layout.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "dashboard-pages",
+        "id": "sw-sem-permissao-tip",
+        "valor": "Enable or disable public access, without login, to this page",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "dashboard-pages",
+        "id": "sw-show-title-tip",
+        "valor": "Enable or disable showing the page title",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "dashboard-pages",
+        "id": "sw-show-item-titles-tip",
+        "valor": "Enable or disable showing the item titles",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "dashboard-pages",
+        "id": "sw-show-frames-tip",
+        "valor": "Enable or disable showing the item frames",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "dashboard-pages",
+        "id": "sw-show-backgrounds-tip",
+        "valor": "Enable or disable showing the item backgrounds",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "dashboard-pages",
+        "id": "sw-show-objects-tip",
+        "valor": "Enable or disable showing the free objects (text, shape, image, icon and button)",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -31473,6 +32445,15 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "equipe",
+        "id": "sw-opcao-modulo-tip",
+        "valor": "Ativar ou desativar o acesso deste perfil a este módulo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "equipe",
         "id": "team-title",
@@ -32238,6 +33219,15 @@
         "descricao": null
     },
     {
+        "language": "en",
+        "modulo": "equipe",
+        "id": "sw-opcao-modulo-tip",
+        "valor": "Enable or disable this profile’s access to this module",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "pt-br",
         "modulo": "forms",
         "id": "form-name-label",
@@ -32476,6 +33466,24 @@
         "modulo": "forms",
         "id": "forms-type-label",
         "valor": "Tipo do campo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
+        "id": "sw-field-required-tip",
+        "valor": "Ativar ou desativar a obrigatoriedade deste campo no formulário",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
+        "id": "sw-force-recaptcha-tip",
+        "valor": "Ativar ou desativar a verificação reCAPTCHA obrigatória neste formulário",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -32724,6 +33732,24 @@
         "descricao": null
     },
     {
+        "language": "en",
+        "modulo": "forms",
+        "id": "sw-field-required-tip",
+        "valor": "Enable or disable this field as required in the form",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms",
+        "id": "sw-force-recaptcha-tip",
+        "valor": "Enable or disable the mandatory reCAPTCHA check on this form",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "pt-br",
         "modulo": "forms-search",
         "id": "form-name-label",
@@ -32940,6 +33966,15 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "forms-search",
+        "id": "sw-field-required-tip",
+        "valor": "Ativar ou desativar a obrigatoriedade deste campo no formulário de busca",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "forms-search",
         "id": "form-name-label",
@@ -33151,6 +34186,15 @@
         "modulo": "forms-search",
         "id": "fsearch-type-label",
         "valor": "Field type",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms-search",
+        "id": "sw-field-required-tip",
+        "valor": "Enable or disable this field as required in the search form",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -33984,6 +35028,42 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "galleries",
+        "id": "sw-show-arrows-tip",
+        "valor": "Ativar ou desativar a exibição das setas de navegação da galeria",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "galleries",
+        "id": "sw-show-dots-tip",
+        "valor": "Ativar ou desativar a exibição dos pontos de navegação da galeria",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "galleries",
+        "id": "sw-loop-tip",
+        "valor": "Ativar ou desativar o loop infinito da galeria",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "galleries",
+        "id": "sw-autoplay-tip",
+        "valor": "Ativar ou desativar a troca automática de slides da galeria",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "galleries",
         "id": "form-name-label",
@@ -34195,6 +35275,42 @@
         "modulo": "galleries",
         "id": "item-settings-close-tip",
         "valor": "Closes this settings window.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "galleries",
+        "id": "sw-show-arrows-tip",
+        "valor": "Enable or disable showing the gallery navigation arrows",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "galleries",
+        "id": "sw-show-dots-tip",
+        "valor": "Enable or disable showing the gallery navigation dots",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "galleries",
+        "id": "sw-loop-tip",
+        "valor": "Enable or disable the infinite gallery loop",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "galleries",
+        "id": "sw-autoplay-tip",
+        "valor": "Enable or disable the automatic slide change of the gallery",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -36585,6 +37701,15 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "modulos",
+        "id": "sw-host-tip",
+        "valor": "Ativar ou desativar a marcação “host” deste módulo (campo que o identifica como módulo do ambiente de hospedagem)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "modulos",
         "id": "form-name-label",
@@ -36787,6 +37912,15 @@
         "modulo": "modulos",
         "id": "form-id-label",
         "valor": "Variable",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "modulos",
+        "id": "sw-host-tip",
+        "valor": "Enable or disable the “host” flag of this module (the field that identifies it as a hosting-environment module)",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -40716,6 +41850,42 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "sw-editbar-tip",
+        "valor": "Ativar ou desativar a exibição da barra de edição (Editbar) nas páginas do site",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "sw-gravatar-tip",
+        "valor": "Ativar ou desativar o uso automático do Gravatar quando não houver foto personalizada",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "sw-reduzir-animacoes-tip",
+        "valor": "Ativar ou desativar a redução das animações da interface",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "sw-widgets-primeiro-tip",
+        "valor": "Ativar ou desativar a abertura do Dashboard direto na aba Widgets",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "perfil-usuario",
         "id": "button-security",
@@ -44028,6 +45198,42 @@
         "descricao": null
     },
     {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "sw-editbar-tip",
+        "valor": "Enable or disable showing the editing bar (Editbar) on site pages",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "sw-gravatar-tip",
+        "valor": "Enable or disable the automatic use of Gravatar when there is no custom photo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "sw-reduzir-animacoes-tip",
+        "valor": "Enable or disable reducing the interface animations",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "sw-widgets-primeiro-tip",
+        "valor": "Enable or disable opening the Dashboard directly on the Widgets tab",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "pt-br",
         "modulo": "publisher",
         "id": "form-name-label",
@@ -44577,6 +45783,42 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "publisher-index",
+        "id": "pi-switch-search-tip",
+        "valor": "Ativar ou desativar a barra de busca no site publicado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "publisher-index",
+        "id": "pi-switch-sorting-tip",
+        "valor": "Ativar ou desativar a ordenação no site publicado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "publisher-index",
+        "id": "pi-switch-loadmore-tip",
+        "valor": "Ativar ou desativar o botão “Carregar mais” no site publicado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "publisher-index",
+        "id": "pi-switch-metrics-tip",
+        "valor": "Ativar ou desativar as métricas de paginação no site publicado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "publisher-index",
         "id": "form-name-label",
@@ -44707,6 +45949,42 @@
         "modulo": "publisher-index",
         "id": "pubi-remove-tag-label",
         "valor": "Remove from selection",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "publisher-index",
+        "id": "pi-switch-search-tip",
+        "valor": "Enable or disable the search bar on the published site",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "publisher-index",
+        "id": "pi-switch-sorting-tip",
+        "valor": "Enable or disable sorting on the published site",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "publisher-index",
+        "id": "pi-switch-loadmore-tip",
+        "valor": "Enable or disable the “Load more” button on the published site",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "publisher-index",
+        "id": "pi-switch-metrics-tip",
+        "valor": "Enable or disable the pagination metrics on the published site",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -45360,6 +46638,42 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "publisher-pages",
+        "id": "sw-mapear-layouts-tip",
+        "valor": "Ativar ou desativar o mapeamento de layouts por perfil de usuário nesta página",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "publisher-pages",
+        "id": "sw-visivel-tip",
+        "valor": "Ativar ou desativar a visibilidade pública desta página",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "publisher-pages",
+        "id": "sw-sem-permissao-tip",
+        "valor": "Ativar ou desativar o acesso público, sem permissão de módulo, a esta página",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "publisher-pages",
+        "id": "sw-raiz-tip",
+        "valor": "Ativar ou desativar esta página como a raiz do módulo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "publisher-pages",
         "id": "profile-mapping-toggle",
@@ -46003,6 +47317,42 @@
         "modulo": "publisher-pages",
         "id": "page-visibility-regen-tip",
         "valor": "Generates a new preview link; the previous one stops working.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "publisher-pages",
+        "id": "sw-mapear-layouts-tip",
+        "valor": "Enable or disable the mapping of layouts by user profile on this page",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "publisher-pages",
+        "id": "sw-visivel-tip",
+        "valor": "Enable or disable the public visibility of this page",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "publisher-pages",
+        "id": "sw-sem-permissao-tip",
+        "valor": "Enable or disable public access, without a module permission, to this page",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "publisher-pages",
+        "id": "sw-raiz-tip",
+        "valor": "Enable or disable this page as the module root",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -47061,6 +48411,33 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "usuarios-perfis",
+        "id": "sw-padrao-tip",
+        "valor": "Ativar ou desativar este perfil como o perfil padrão",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios-perfis",
+        "id": "sw-modulo-tip",
+        "valor": "Ativar ou desativar o acesso deste perfil a este módulo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios-perfis",
+        "id": "sw-sub-users-tip",
+        "valor": "Ativar ou desativar a criação de sub-usuários por este perfil",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "usuarios-perfis",
         "id": "access-tab-label",
@@ -47281,6 +48658,33 @@
         "modulo": "usuarios-perfis",
         "id": "profiles-unselect-all-tip",
         "valor": "Unticks every operation of this module.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios-perfis",
+        "id": "sw-padrao-tip",
+        "valor": "Enable or disable this profile as the default profile",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios-perfis",
+        "id": "sw-modulo-tip",
+        "valor": "Enable or disable this profile’s access to this module",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios-perfis",
+        "id": "sw-sub-users-tip",
+        "valor": "Enable or disable the creation of sub-users by this profile",
         "tipo": "string",
         "grupo": null,
         "descricao": null

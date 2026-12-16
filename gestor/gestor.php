@@ -890,6 +890,10 @@ function gestor_pagina_variaveis(){
 	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'pagina#url-raiz'.$close,$_GESTOR['url-raiz']);
 	// REQ-355 (BL-046): logo do painel configurável (SITE_LOGO), com o padrão como reserva.
 	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'pagina#logo-url'.$close,htmlspecialchars(gestor_site_logo_url(null,$_GESTOR['url-raiz']),ENT_QUOTES,'UTF-8'));
+	// REQ-369: Logo Ícone (SITE_LOGO_ICON, reserva images/LogomarcaIcone.png) para o mobile da Topbar e a Editbar.
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'pagina#logo-icone-url'.$close,htmlspecialchars(gestor_site_logo_icone_url(null,$_GESTOR['url-raiz']),ENT_QUOTES,'UTF-8'));
+	// REQ-369: favicon configurado (SITE_FAVICON) substitui os <link rel="icon"> do <head>; vazio mantém o do layout.
+	$_GESTOR['pagina'] = gestor_site_favicon_aplicar($_GESTOR['pagina'],gestor_site_favicon_url(null,$_GESTOR['url-raiz']));
 	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'pagina#url-full-http'.$close,$_GESTOR['url-full-http']);
 	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'pagina#url-caminho'.$close,$caminho);
 	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'pagina#titulo'.$close,$_GESTOR['pagina#titulo']);

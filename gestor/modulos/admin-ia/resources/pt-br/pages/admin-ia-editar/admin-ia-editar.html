@@ -21,8 +21,8 @@
                 <option value="openai-compativel" [[sel-compativel]]>@[[ui-provider-compatible]]@</option>
             </select>
         </div>
-        <label class="c2fc-chave">
-            <input type="checkbox" name="padrao" [[padrao]]>
+        <label class="c2fc-chave" data-c2f-dica="@[[sw-padrao-tip]]@">
+            <input type="checkbox" aria-label="@[[sw-padrao-tip]]@" name="padrao" [[padrao]]>
             <span class="c2fc-chave-trilho"></span>
             <span class="c2fc-chave-rotulo">@[[ui-default]]@</span>
         </label>
@@ -55,8 +55,8 @@
                 <p class="text-sm text-slate-600">@[[ui-image-model-hint]]@</p>
             </div>
         </div>
-        <label class="c2fc-chave">
-            <input type="checkbox" name="testar_conexao" checked>
+        <label class="c2fc-chave" data-c2f-dica="@[[sw-testar-conexao-tip]]@">
+            <input type="checkbox" aria-label="@[[sw-testar-conexao-tip]]@" name="testar_conexao" checked>
             <span class="c2fc-chave-trilho"></span>
             <span class="c2fc-chave-rotulo">@[[ui-test-after-save]]@</span>
         </label>

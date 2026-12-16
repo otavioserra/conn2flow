@@ -99,6 +99,9 @@ $(document).ready(function () {
         if (coluna.type === 'checkbox') {
             var label = document.createElement('label');
             label.className = 'c2fc-chave';
+            var dicaChave = texto('js-list-switch-tip');
+            label.setAttribute('data-c2f-dica', dicaChave);
+            input.setAttribute('aria-label', dicaChave);
             input.type = 'checkbox';
             input.checked = valor === true || valor === 'true' || valor === 1 || valor === '1';
             var track = document.createElement('span');

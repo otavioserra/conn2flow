@@ -242,12 +242,12 @@
                         }
                     ],
                     "tailwind_dependencies_reason": "REQ-115: bundle canônico da toolbar inclui o layout declarado na página e os componentes montados dinamicamente pelo PHP.",
-                    "version": "1.26",
+                    "version": "1.27",
                     "checksum": {
-                        "html": "a81f394624bf5720e55a32f34e900637",
+                        "html": "c7390df3a7a505494a62d6405985dce9",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "a81f394624bf5720e55a32f34e900637"
+                        "combined": "c7390df3a7a505494a62d6405985dce9"
                     }
                 }
             ],
@@ -1769,12 +1769,12 @@
                         }
                     ],
                     "tailwind_dependencies_reason": "REQ-115: canonical toolbar bundle includes the page layout and the components assembled dynamically by PHP.",
-                    "version": "1.26",
+                    "version": "1.27",
                     "checksum": {
-                        "html": "ecc96d9a23bdaec1b9027b1c6471043e",
+                        "html": "81212aacdaf7b21c2a404c2ea1e10748",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "ecc96d9a23bdaec1b9027b1c6471043e"
+                        "combined": "81212aacdaf7b21c2a404c2ea1e10748"
                     }
                 }
             ],
@@ -3106,5 +3106,5 @@
             ]
         }
     },
-    "asset_version": "4af924ddac08141b"
+    "asset_version": "7f4e80784ad22bbb"
 }

@@ -1188,6 +1188,12 @@
                 var rotulo = el('label', { 'class': 'c2fc-chave' });
                 input.parentNode.insertBefore(rotulo, input);
                 rotulo.appendChild(input);
+                // Dica UI 3.0 e aria-label: `dica` (ou o rótulo visível) vem de quem monta o controle.
+                var dicaChave = this.opcoes.dica || this.opcoes.rotulo || input.getAttribute('aria-label') || '';
+                if (dicaChave) {
+                    rotulo.setAttribute('data-c2f-dica', dicaChave);
+                    if (!input.getAttribute('aria-label')) input.setAttribute('aria-label', dicaChave);
+                }
                 rotulo.appendChild(el('span', { 'class': 'c2fc-chave-trilho', 'aria-hidden': 'true' }));
                 if (this.opcoes.rotulo) rotulo.appendChild(el('span', { text: this.opcoes.rotulo }));
             }

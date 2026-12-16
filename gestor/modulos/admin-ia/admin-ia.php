@@ -278,8 +278,9 @@ function admin_ia_editar(){
                 $isEnabled = empty($globalModels) ? true : (($globalModels[$modelo['name']] ?? 0) === 1);
                 $checked = $isEnabled ? 'checked="checked"' : '';
 
-                $modelosCheckboxesHtml .= '<label class="c2fc-chave">'
-                    . '<input type="checkbox" name="global_model[]" value="' . $modelName . '" ' . $checked . '>'
+                $swDica = htmlspecialchars(gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'sw-global-model-tip')) . ': ' . $modelo['displayName'], ENT_QUOTES, 'UTF-8');
+                $modelosCheckboxesHtml .= '<label class="c2fc-chave" data-c2f-dica="' . $swDica . '">'
+                    . '<input type="checkbox" name="global_model[]" aria-label="' . $swDica . '" value="' . $modelName . '" ' . $checked . '>'
                     . '<span class="c2fc-chave-trilho"></span>'
                     . '<span class="c2fc-chave-rotulo"><strong>' . $displayName . '</strong> <small>(' . $modelName . ')</small>'
                     . '<br><small>' . $description . '</small></span>'

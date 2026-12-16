@@ -92,6 +92,30 @@
                         </div>
                     </section>
 
+                    <!-- ===== Logo Icon / Logo Ícone (REQ-369) ===== -->
+                    <section id="site-logo-icon-section" class="space-y-3" aria-labelledby="site-logo-icon-title">
+                        <h4 id="site-logo-icon-title" class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">
+                            <i data-lucide="square" class="size-4 shrink-0"></i> @[[site-logo-icon-title]]@</h4>
+                        <p class="text-sm text-slate-600">@[[site-logo-icon-help]]@</p>
+                        <span>#imagepick-site-logo-icon#</span>
+                        <div class="flex flex-wrap items-center gap-3 rounded border border-slate-200 bg-slate-50 p-3">
+                            <span class="text-xs text-slate-600">@[[site-logo-icon-effective-label]]@</span>
+                            <img src="#site-logo-icon-effective#" alt="" class="size-11 shrink-0 object-contain">
+                        </div>
+                    </section>
+
+                    <!-- ===== Favicon (REQ-369) ===== -->
+                    <section id="site-favicon-section" class="space-y-3" aria-labelledby="site-favicon-title">
+                        <h4 id="site-favicon-title" class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">
+                            <i data-lucide="globe" class="size-4 shrink-0"></i> @[[site-favicon-title]]@</h4>
+                        <p class="text-sm text-slate-600">@[[site-favicon-help]]@</p>
+                        <span>#imagepick-site-favicon#</span>
+                        <div class="flex flex-wrap items-center gap-3 rounded border border-slate-200 bg-slate-50 p-3">
+                            <span class="text-xs text-slate-600">@[[site-favicon-effective-label]]@</span>
+                            <img src="#site-favicon-effective#" alt="" class="size-8 shrink-0 object-contain">
+                        </div>
+                    </section>
+
                     <!-- ===== Acesso Restrito ao Site (req-163) ===== -->
                     <h4
                         class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">
@@ -103,8 +127,8 @@
                         de pagamento e os arquivos estáticos continuam funcionando.</p>
 
                     <div class="space-y-1.5">
-                        <label class="c2fc-chave">
-                            <input type="checkbox" id="site_restricted_access" name="site_restricted_access"
+                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-site-restricted-access-tip]]@">
+                            <input type="checkbox" id="site_restricted_access" aria-label="@[[env-switch-site-restricted-access-tip]]@" name="site_restricted_access"
                                 #site-restricted-access-checked#>
                             <span class="c2fc-chave-trilho" aria-hidden="true"></span>
                             <span class="c2fc-chave-rotulo">Ativar acesso restrito ao site</span>
@@ -214,8 +238,8 @@
                         <p class="text-sm text-slate-600">@[[site-noindex-help]]@</p>
                         <p class="c2fc-nota #site-noindex-state-class#" id="site-noindex-state" role="status">#site-noindex-state#</p>
                         <div class="space-y-1.5">
-                            <label class="c2fc-chave">
-                                <input type="checkbox" id="site_noindex" name="site_noindex" #site-noindex-checked#>
+                            <label class="c2fc-chave" data-c2f-dica="@[[env-switch-site-noindex-tip]]@">
+                                <input type="checkbox" id="site_noindex" aria-label="@[[env-switch-site-noindex-tip]]@" name="site_noindex" #site-noindex-checked#>
                                 <span class="c2fc-chave-trilho" aria-hidden="true"></span>
                                 <span class="c2fc-chave-rotulo">@[[site-noindex-global-label]]@</span>
                             </label>
@@ -275,8 +299,8 @@
                         específico que ainda não esteja na lista abaixo.</p>
 
                     <div class="space-y-1.5">
-                        <label class="c2fc-chave">
-                            <input type="checkbox" id="crawler_tokens_extra_ativo" name="crawler_tokens_extra_ativo"
+                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-crawler-tokens-extra-ativo-tip]]@">
+                            <input type="checkbox" id="crawler_tokens_extra_ativo" aria-label="@[[env-switch-crawler-tokens-extra-ativo-tip]]@" name="crawler_tokens_extra_ativo"
                                 #crawler-tokens-extra-ativo-checked#>
                             <span class="c2fc-chave-trilho" aria-hidden="true"></span>
                             <span class="c2fc-chave-rotulo">Ativar tokens adicionais de robô</span>
@@ -318,8 +342,8 @@
                         <i data-lucide="log-in" class="size-4 shrink-0"></i> Métodos de Login</h4>
 
                     <div class="space-y-1.5">
-                        <label class="c2fc-chave">
-                            <input type="checkbox" id="auth_method_password_active" name="auth_method_password_active"
+                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-auth-method-password-active-tip]]@">
+                            <input type="checkbox" id="auth_method_password_active" aria-label="@[[env-switch-auth-method-password-active-tip]]@" name="auth_method_password_active"
                                 #auth-method-password-active-checked#>
                             <span class="c2fc-chave-trilho" aria-hidden="true"></span>
                             <span class="c2fc-chave-rotulo">Permitir login por Usuário/Senha</span>
@@ -327,8 +351,8 @@
                     </div>
 
                     <div class="space-y-1.5">
-                        <label class="c2fc-chave">
-                            <input type="checkbox" id="auth_method_google_active" name="auth_method_google_active"
+                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-auth-method-google-active-tip]]@">
+                            <input type="checkbox" id="auth_method_google_active" aria-label="@[[env-switch-auth-method-google-active-tip]]@" name="auth_method_google_active"
                                 #auth-method-google-active-checked#>
                             <span class="c2fc-chave-trilho" aria-hidden="true"></span>
                             <span class="c2fc-chave-rotulo">Habilitar login com Google</span>
@@ -397,8 +421,8 @@
                     </div>
 
                     <div class="space-y-1.5">
-                        <label class="c2fc-chave">
-                            <input type="checkbox" id="auth_method_meta_active" name="auth_method_meta_active"
+                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-auth-method-meta-active-tip]]@">
+                            <input type="checkbox" id="auth_method_meta_active" aria-label="@[[env-switch-auth-method-meta-active-tip]]@" name="auth_method_meta_active"
                                 #auth-method-meta-active-checked#>
                             <span class="c2fc-chave-trilho" aria-hidden="true"></span>
                             <span class="c2fc-chave-rotulo">Habilitar login com Facebook/Meta</span>
@@ -479,8 +503,8 @@
                         data-copied="@[[oauth-guide-copied]]@" data-manual="@[[oauth-guide-copy-manual]]@"></p>
 
                     <div class="space-y-1.5">
-                        <label class="c2fc-chave">
-                            <input type="checkbox" id="auth_method_email_active" name="auth_method_email_active"
+                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-auth-method-email-active-tip]]@">
+                            <input type="checkbox" id="auth_method_email_active" aria-label="@[[env-switch-auth-method-email-active-tip]]@" name="auth_method_email_active"
                                 #auth-method-email-active-checked#>
                             <span class="c2fc-chave-trilho" aria-hidden="true"></span>
                             <span class="c2fc-chave-rotulo">Habilitar login sem senha via Código por
@@ -496,8 +520,8 @@
                         <i data-lucide="lock" class="size-4 shrink-0"></i> Autenticação de Dois Fatores (2FA)</h4>
 
                     <div class="space-y-1.5">
-                        <label class="c2fc-chave">
-                            <input type="checkbox" id="auth_2fa_required" name="auth_2fa_required"
+                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-auth-2fa-required-tip]]@">
+                            <input type="checkbox" id="auth_2fa_required" aria-label="@[[env-switch-auth-2fa-required-tip]]@" name="auth_2fa_required"
                                 #auth-2fa-required-checked#>
                             <span class="c2fc-chave-trilho" aria-hidden="true"></span>
                             <span class="c2fc-chave-rotulo">Exigir 2FA obrigatório para todos os
@@ -506,8 +530,8 @@
                     </div>
 
                     <div class="space-y-1.5">
-                        <label class="c2fc-chave">
-                            <input type="checkbox" id="auth_2fa_method_app" name="auth_2fa_method_app"
+                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-auth-2fa-method-app-tip]]@">
+                            <input type="checkbox" id="auth_2fa_method_app" aria-label="@[[env-switch-auth-2fa-method-app-tip]]@" name="auth_2fa_method_app"
                                 #auth-2fa-method-app-checked#>
                             <span class="c2fc-chave-trilho" aria-hidden="true"></span>
                             <span class="c2fc-chave-rotulo">Permitir Aplicativo Autenticador
@@ -516,8 +540,8 @@
                     </div>
 
                     <div class="space-y-1.5">
-                        <label class="c2fc-chave">
-                            <input type="checkbox" id="auth_2fa_method_email" name="auth_2fa_method_email"
+                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-auth-2fa-method-email-tip]]@">
+                            <input type="checkbox" id="auth_2fa_method_email" aria-label="@[[env-switch-auth-2fa-method-email-tip]]@" name="auth_2fa_method_email"
                                 #auth-2fa-method-email-checked#>
                             <span class="c2fc-chave-trilho" aria-hidden="true"></span>
                             <span class="c2fc-chave-rotulo">Permitir código por E-mail</span>
@@ -594,8 +618,8 @@
                             <i data-lucide="shield" class="size-4 shrink-0"></i> Proteção reCAPTCHA</h4>
 
                         <div class="space-y-1.5">
-                            <label class="c2fc-chave">
-                                <input type="checkbox" id="usuario_recaptcha_active" name="usuario_recaptcha_active"
+                            <label class="c2fc-chave" data-c2f-dica="@[[env-switch-usuario-recaptcha-active-tip]]@">
+                                <input type="checkbox" id="usuario_recaptcha_active" aria-label="@[[env-switch-usuario-recaptcha-active-tip]]@" name="usuario_recaptcha_active"
                                     #usuario-recaptcha-active-checked#>
                                 <span class="c2fc-chave-trilho" aria-hidden="true"></span>
                                 <span class="c2fc-chave-rotulo">Ativar Google reCAPTCHA v3</span>
@@ -633,8 +657,8 @@
                                 reCAPTCHA V2 (Checkbox)</h4>
 
                             <div class="space-y-1.5">
-                                <label class="c2fc-chave">
-                                    <input type="checkbox" id="usuario_recaptcha_v2_active"
+                                <label class="c2fc-chave" data-c2f-dica="@[[env-switch-usuario-recaptcha-v2-active-tip]]@">
+                                    <input type="checkbox" id="usuario_recaptcha_v2_active" aria-label="@[[env-switch-usuario-recaptcha-v2-active-tip]]@"
                                         name="usuario_recaptcha_v2_active" #usuario-recaptcha-v2-active-checked#>
                                     <span class="c2fc-chave-trilho" aria-hidden="true"></span>
                                     <span class="c2fc-chave-rotulo">Ativar Google reCAPTCHA v2</span>
@@ -683,8 +707,8 @@
 
                 <form class="space-y-4" id="form-email" autocomplete="off">
                     <div class="space-y-1.5">
-                        <label class="c2fc-chave">
-                            <input type="checkbox" id="email_active" name="email_active" #email-active-checked#>
+                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-email-active-tip]]@">
+                            <input type="checkbox" id="email_active" aria-label="@[[env-switch-email-active-tip]]@" name="email_active" #email-active-checked#>
                             <span class="c2fc-chave-trilho" aria-hidden="true"></span>
                             <span class="c2fc-chave-rotulo">Ativar envio de emails</span>
                         </label>
@@ -761,8 +785,8 @@
 
                     <div class="space-y-1.5 rounded border p-3 #mail-redirect-state-class#" id="mail-redirect-box"
                         data-blocked="#mail-redirect-blocked#" data-shortcut-done="@[[email-redirect-staging-done]]@">
-                        <label class="c2fc-chave">
-                            <input type="checkbox" id="mail_redirect_active" #mail-redirect-active-checked#>
+                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-mail-redirect-active-tip]]@">
+                            <input type="checkbox" id="mail_redirect_active" aria-label="@[[env-switch-mail-redirect-active-tip]]@" #mail-redirect-active-checked#>
                             <span class="c2fc-chave-trilho" aria-hidden="true"></span>
                             <span class="c2fc-chave-rotulo">@[[email-redirect-toggle]]@</span>
                         </label>
@@ -787,8 +811,8 @@
                             <i data-lucide="send" class="size-4 shrink-0"></i> Enviar Email de Teste
                         </button>
 
-                        <label class="c2fc-chave">
-                            <input type="checkbox" id="testar-email-debug" name="testar-email-debug">
+                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-testar-email-debug-tip]]@">
+                            <input type="checkbox" id="testar-email-debug" aria-label="@[[env-switch-testar-email-debug-tip]]@" name="testar-email-debug">
                             <span class="c2fc-chave-trilho" aria-hidden="true"></span>
                             <span class="c2fc-chave-rotulo">Modo Debug</span>
                         </label>
@@ -817,8 +841,8 @@
                         </div>
                     </fieldset>
                     <div class="space-y-1.5">
-                        <label class="c2fc-chave">
-                            <input type="checkbox" id="language_widget_active" name="language_widget_active"
+                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-language-widget-active-tip]]@">
+                            <input type="checkbox" id="language_widget_active" aria-label="@[[env-switch-language-widget-active-tip]]@" name="language_widget_active"
                                 #language-widget-active-checked#>
                             <span class="c2fc-chave-trilho" aria-hidden="true"></span>
                             <span class="c2fc-chave-rotulo">Ativar Widget de Seleção de
@@ -827,8 +851,8 @@
                     </div>
 
                     <div class="space-y-1.5">
-                        <label class="c2fc-chave">
-                            <input type="checkbox" id="language_auto_detect" name="language_auto_detect"
+                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-language-auto-detect-tip]]@">
+                            <input type="checkbox" id="language_auto_detect" aria-label="@[[env-switch-language-auto-detect-tip]]@" name="language_auto_detect"
                                 #language-auto-detect-checked#>
                             <span class="c2fc-chave-trilho" aria-hidden="true"></span>
                             <span class="c2fc-chave-rotulo">Ativar Detecção Automática de
@@ -942,8 +966,8 @@
                         class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">
                         <i data-lucide="log-in" class="size-4 shrink-0"></i> Métodos de Autenticação</h4>
                     <div class="space-y-1.5">
-                        <label class="c2fc-chave">
-                            <input type="checkbox" id="auth_api_method_password_active"
+                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-auth-api-method-password-active-tip]]@">
+                            <input type="checkbox" id="auth_api_method_password_active" aria-label="@[[env-switch-auth-api-method-password-active-tip]]@"
                                 name="auth_api_method_password_active" #auth-api-method-password-active-checked#>
                             <span class="c2fc-chave-trilho" aria-hidden="true"></span>
                             <span class="c2fc-chave-rotulo">Permitir autenticação por senha</span>
@@ -951,8 +975,8 @@
                     </div>
 
                     <div class="space-y-1.5">
-                        <label class="c2fc-chave">
-                            <input type="checkbox" id="auth_api_method_email_active" name="auth_api_method_email_active"
+                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-auth-api-method-email-active-tip]]@">
+                            <input type="checkbox" id="auth_api_method_email_active" aria-label="@[[env-switch-auth-api-method-email-active-tip]]@" name="auth_api_method_email_active"
                                 #auth-api-method-email-active-checked#>
                             <span class="c2fc-chave-trilho" aria-hidden="true"></span>
                             <span class="c2fc-chave-rotulo">Permitir autenticação por código de
@@ -964,8 +988,8 @@
                         class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">
                         <i data-lucide="lock" class="size-4 shrink-0"></i> 2FA para Chaves de API</h4>
                     <div class="space-y-1.5">
-                        <label class="c2fc-chave">
-                            <input type="checkbox" id="auth_api_2fa_required" name="auth_api_2fa_required"
+                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-auth-api-2fa-required-tip]]@">
+                            <input type="checkbox" id="auth_api_2fa_required" aria-label="@[[env-switch-auth-api-2fa-required-tip]]@" name="auth_api_2fa_required"
                                 #auth-api-2fa-required-checked#>
                             <span class="c2fc-chave-trilho" aria-hidden="true"></span>
                             <span class="c2fc-chave-rotulo">Exigir 2FA para emissão de tokens de
@@ -974,8 +998,8 @@
                     </div>
 
                     <div class="space-y-1.5">
-                        <label class="c2fc-chave">
-                            <input type="checkbox" id="auth_api_2fa_method_app" name="auth_api_2fa_method_app"
+                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-auth-api-2fa-method-app-tip]]@">
+                            <input type="checkbox" id="auth_api_2fa_method_app" aria-label="@[[env-switch-auth-api-2fa-method-app-tip]]@" name="auth_api_2fa_method_app"
                                 #auth-api-2fa-method-app-checked#>
                             <span class="c2fc-chave-trilho" aria-hidden="true"></span>
                             <span class="c2fc-chave-rotulo">Permitir Aplicativo Autenticador
@@ -984,8 +1008,8 @@
                     </div>
 
                     <div class="space-y-1.5">
-                        <label class="c2fc-chave">
-                            <input type="checkbox" id="auth_api_2fa_method_email" name="auth_api_2fa_method_email"
+                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-auth-api-2fa-method-email-tip]]@">
+                            <input type="checkbox" id="auth_api_2fa_method_email" aria-label="@[[env-switch-auth-api-2fa-method-email-tip]]@" name="auth_api_2fa_method_email"
                                 #auth-api-2fa-method-email-checked#>
                             <span class="c2fc-chave-trilho" aria-hidden="true"></span>
                             <span class="c2fc-chave-rotulo">Permitir código por E-mail</span>

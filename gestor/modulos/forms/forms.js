@@ -234,6 +234,13 @@ $(document).ready(function () {
         options.placeholder = optionsPlaceholder(field.type || 'text');
         options.style.display = typeUsesOptions(field.type || 'text') ? '' : 'none';
         row.querySelector('.forms-field-required').checked = !!field.required;
+        // aria-label contextual por linha: dica genérica + nome do campo (atualizado ao digitar)
+        var chaveInput = row.querySelector('.forms-field-required');
+        var ariaBase = chaveInput.getAttribute('aria-label') || '';
+        var nomeInput = row.querySelector('.forms-field-label');
+        function ariaLinha() { var n = (nomeInput.value || row.querySelector('.forms-field-name').value || '').trim(); chaveInput.setAttribute('aria-label', n ? ariaBase + ': ' + n : ariaBase); }
+        nomeInput.addEventListener('input', ariaLinha);
+        ariaLinha();
         return row;
     }
 

@@ -193,12 +193,12 @@
                     "path": "publisher-index/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.22",
+                    "version": "1.23",
                     "checksum": {
-                        "html": "fd1b2517d032bfca58b9e851a32794d9",
+                        "html": "96ac0e568d2f60839b9ca0fae6f1681c",
                         "css": "f1663baa90072c47d7aa1b3575528e3f",
                         "css_precompiled": "",
-                        "combined": "bf8a23e405e5d2073a4c0cf6ab986e3c"
+                        "combined": "d1aa6304a61a17763b003159cae35f2c"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -307,12 +307,12 @@
                     "path": "publisher-index/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.22",
+                    "version": "1.23",
                     "checksum": {
-                        "html": "f64742342d1d348e4285ad11d2a80b3a",
+                        "html": "a54e76ab19ecddb40d1b436cafbcaac4",
                         "css": "f1663baa90072c47d7aa1b3575528e3f",
                         "css_precompiled": "",
-                        "combined": "16198b2f7a95ec0769420a643fe470c8"
+                        "combined": "253e96e7381b963a72cce459fd57fe9f"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -421,12 +421,12 @@
                     "path": "publisher-index/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.22",
+                    "version": "1.23",
                     "checksum": {
-                        "html": "bf42bc70faf3ff5a3675bebb7675c85c",
+                        "html": "c5c0b3dcc94204e38174b49956c54558",
                         "css": "f1663baa90072c47d7aa1b3575528e3f",
                         "css_precompiled": "",
-                        "combined": "f0a72d5b9be7cf0fa72313a4a93bc886"
+                        "combined": "818adbf57b68e9883316e58e24aadc5d"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -603,6 +603,26 @@
                 {
                     "id": "pubi-remove-tag-label",
                     "value": "Remover da seleção",
+                    "type": "string"
+                },
+                {
+                    "id": "pi-switch-search-tip",
+                    "value": "Ativar ou desativar a barra de busca no site publicado",
+                    "type": "string"
+                },
+                {
+                    "id": "pi-switch-sorting-tip",
+                    "value": "Ativar ou desativar a ordenação no site publicado",
+                    "type": "string"
+                },
+                {
+                    "id": "pi-switch-loadmore-tip",
+                    "value": "Ativar ou desativar o botão “Carregar mais” no site publicado",
+                    "type": "string"
+                },
+                {
+                    "id": "pi-switch-metrics-tip",
+                    "value": "Ativar ou desativar as métricas de paginação no site publicado",
                     "type": "string"
                 }
             ]
@@ -783,12 +803,12 @@
                     "path": "publisher-index/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.23",
+                    "version": "1.24",
                     "checksum": {
-                        "html": "f1479abe3ea0e19231315147959ade51",
+                        "html": "93d2b32bf5a69f71f4f89475e02c8756",
                         "css": "f1663baa90072c47d7aa1b3575528e3f",
                         "css_precompiled": "",
-                        "combined": "464483e57c8a8ac0ba7ae278d555e4b4"
+                        "combined": "ea4093b37dd62e9287ecc14c4923d967"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -897,12 +917,12 @@
                     "path": "publisher-index/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.23",
+                    "version": "1.24",
                     "checksum": {
-                        "html": "c12e9b0505f238ecfdde0f1a51b46a6d",
+                        "html": "eddb8ce3b38e4d8b22c691d4a7904f00",
                         "css": "f1663baa90072c47d7aa1b3575528e3f",
                         "css_precompiled": "",
-                        "combined": "752e8424db5b31be469eed07e62f2f2c"
+                        "combined": "48afb30b97a2dffb1949eb1ca00f0f09"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1011,12 +1031,12 @@
                     "path": "publisher-index/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.23",
+                    "version": "1.24",
                     "checksum": {
-                        "html": "dc7f40810e7785a794983f90dce1aa6d",
+                        "html": "8504921a39c8bae4eea59feeb8fcf285",
                         "css": "f1663baa90072c47d7aa1b3575528e3f",
                         "css_precompiled": "",
-                        "combined": "a7725a07e169170e8ea2d9e6032adc62"
+                        "combined": "0aba22cfdbb98f7e2f07d2d0b3547b3f"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1193,6 +1213,26 @@
                 {
                     "id": "pubi-remove-tag-label",
                     "value": "Remove from selection",
+                    "type": "string"
+                },
+                {
+                    "id": "pi-switch-search-tip",
+                    "value": "Enable or disable the search bar on the published site",
+                    "type": "string"
+                },
+                {
+                    "id": "pi-switch-sorting-tip",
+                    "value": "Enable or disable sorting on the published site",
+                    "type": "string"
+                },
+                {
+                    "id": "pi-switch-loadmore-tip",
+                    "value": "Enable or disable the “Load more” button on the published site",
+                    "type": "string"
+                },
+                {
+                    "id": "pi-switch-metrics-tip",
+                    "value": "Enable or disable the pagination metrics on the published site",
                     "type": "string"
                 }
             ]

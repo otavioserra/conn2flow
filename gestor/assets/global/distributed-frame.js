@@ -28,7 +28,17 @@
     // REQ-362: the frame asks which of these the parent speaks (an older parent never answers, and the
     // frame keeps its own links and scroll). Kept out of `shell`, whose shape older frames rely on.
     var featuresType = 'c2f:distributed:features';
-    var parentFeatureList = ['module', 'fit'];
+    // REQ-369 (BL-093): `navloading` — while the iframe leaves for another screen (link, form, unload) the
+    // parent shows a loading cover over the visible part of the iframe only (menu and top bar stay free).
+    // `{type, active, doc, left?}` (`left`: sent at `pagehide`); it ends with the next document (`ready`, or
+    // `load` after `left`), `active: false` or 8 s (as the BL-058 loader). After 1.5 s it no longer blocks.
+    var navigatingType = 'c2f:distributed:navigating';
+    var navigatingShowMs = 120;
+    var navigatingFreeMs = 1500;
+    var navigatingMaxMs = 8000;
+    // Above the iframe, below the parent's top bar (`sticky top-0 z-20`) and its dropdowns.
+    var navigatingZ = 10;
+    var parentFeatureList = ['module', 'fit', 'navloading'];
     // REQ-362 (CA-1): the parent's own fixed layers opt out of the Editbar's offset (dashboard.toolbar.js
     // pushes `top` of every fixed element down by the bar's height, which moved the shade and its hole).
     var viewportAttr = 'data-c2f-viewport-positioned';
@@ -414,10 +424,14 @@
         var leavingFull = false;
         function syncLoading() {
             var own = doc.querySelectorAll('.c2fc-carregando.c2fc-pagina');
-            var now = leaving || own.length > 0;
+            // REQ-369 (BL-093): while this document leaves, the parent's navigation cover (over the iframe
+            // only) draws the only spinner: the own page loading is hidden and no longer reported, so the
+            // parent drops its BL-058 cover, which would hold the menu and the top bar.
+            var counted = navActive ? 0 : own.length;
+            var now = leaving || counted > 0;
             var full = now && leaving && leavingFull;
-            for (var i = 0; i < own.length; i++) own[i].style.visibility = full ? 'hidden' : '';
-            var hasOwn = own.length > 0;
+            for (var i = 0; i < own.length; i++) own[i].style.visibility = full || navActive ? 'hidden' : '';
+            var hasOwn = counted > 0;
             if (now === loading && full === loadingFull && hasOwn === loadingOwn) return;
             loading = now;
             loadingFull = full;
@@ -427,11 +441,19 @@
         window.addEventListener('submit', function (ev) {
             var form = ev.target;
             if (!form || form.tagName !== 'FORM') return;
-            var target = (form.getAttribute('target') || '').toLowerCase();
+            var submitter = ev.submitter && typeof ev.submitter.getAttribute === 'function' ? ev.submitter : null;
+            var target = ((submitter && submitter.getAttribute('formtarget')) || form.getAttribute('target') || '').toLowerCase();
             if (target && target !== '_self') return;
+            // `method="dialog"` only closes a <dialog>: the document stays.
+            if (((submitter && submitter.getAttribute('formmethod')) || form.getAttribute('method') || '').toLowerCase() === 'dialog') return;
             // After every handler ran: AJAX forms cancel the native submit and keep their own overlay.
             window.setTimeout(function () {
                 if (ev.defaultPrevented || leaving) return;
+                // REQ-369 (BL-093): a parent that speaks `navloading` covers the iframe only (menu stays free).
+                if (navigatingOn()) {
+                    navigatingStart();
+                    return;
+                }
                 leaving = true;
                 leavingFull = true;
                 syncLoading();
@@ -445,6 +467,85 @@
                 }, 6000);
             }, 0);
         });
+        /**
+         * REQ-369 (BL-093): this document is about to be replaced (a plain click on a link, a form that
+         * leaves, an unload). Only when the parent declared `navloading`; a parent that did not keeps its
+         * previous behaviour. Every case is checked after the page's own handlers (`defaultPrevented`).
+         */
+        var navActive = false;
+        var navTimer = 0;
+        var navStartedAt = 0;
+        function navigatingOn() { return shellKnown && !!features.navloading; }
+        function navigatingStart(left) {
+            if (!navigatingOn()) return;
+            if (navActive) {
+                if (left) window.parent.postMessage({ type: navigatingType, active: true, doc: docId, left: true }, parentUrl.origin);
+                return;
+            }
+            navActive = true;
+            navStartedAt = Date.now();
+            window.clearTimeout(navTimer);
+            // Never stuck: an answer that turns into a download keeps this document and sends no `load`.
+            navTimer = window.setTimeout(navigatingEnd, navigatingMaxMs);
+            syncLoading();
+            var message = { type: navigatingType, active: true, doc: docId };
+            if (left) message.left = true;
+            window.parent.postMessage(message, parentUrl.origin);
+        }
+        function navigatingEnd() {
+            if (!navActive) return;
+            navActive = false;
+            window.clearTimeout(navTimer);
+            syncLoading();
+            window.parent.postMessage({ type: navigatingType, active: false, doc: docId }, parentUrl.origin);
+        }
+        function frameTarget(el) {
+            var own = el.getAttribute('target');
+            if (own === null) {
+                var baseEl = doc.querySelector('base[target]');
+                own = baseEl ? baseEl.getAttribute('target') : '';
+            }
+            return String(own || '').toLowerCase();
+        }
+        window.addEventListener('click', function (ev) {
+            if (!navigatingOn() || navActive || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+            var a = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('a[href], area[href]') : null;
+            if (!a || a.hasAttribute('download')) return;
+            var target = frameTarget(a);
+            if (target && target !== '_self') return;
+            // Read now: REQ-338 puts the parent's address back on the link right after the event.
+            var raw = (a.getAttribute('href') || '').trim();
+            if (!raw || raw.charAt(0) === '#') return;
+            var url = httpUrl(raw, loc.href);
+            // `javascript:`, `mailto:`, `tel:` and the like never replace the document.
+            if (!url) return;
+            if (url.hash && url.origin === loc.origin && url.pathname === loc.pathname && url.search === loc.search) return;
+            window.setTimeout(function () { if (!ev.defaultPrevented) navigatingStart(); }, 0);
+        });
+        window.addEventListener('beforeunload', function (ev) {
+            if (!navigatingOn() || navActive) return;
+            navigatingStart();
+            // A page that asks "leave this page?" keeps the document if the user stays.
+            window.setTimeout(function () {
+                if (ev.defaultPrevented || (typeof ev.returnValue === 'string' && ev.returnValue !== '')) navigatingEnd();
+            }, 0);
+        });
+        // The document really goes: the parent may now end the cover at the iframe's next `load`.
+        window.addEventListener('pagehide', function () { navigatingStart(true); });
+        // Still here and used (a download, a 204, a cancelled navigation; the parent's cover stops blocking
+        // after 1.5 s): the first click or key in this document ends the cover. Not a pointerdown: a finger
+        // scrolling over the iframe while the server answers sends one, never a click. Not before 1.5 s: a
+        // double click (or Enter twice) on the link that started it is the same navigation.
+        function navigatingUsed(ev) {
+            if (!navActive || Date.now() - navStartedAt < navigatingFreeMs) return;
+            if (ev.type === 'keydown' && (ev.repeat || /^(?:Shift|Control|Alt|Meta|AltGraph|CapsLock|OS)$/.test(String(ev.key)))) return;
+            navigatingEnd();
+        }
+        doc.addEventListener('click', navigatingUsed, { capture: true, passive: true });
+        doc.addEventListener('keydown', navigatingUsed, { capture: true, passive: true });
+        // Back to this document from the back-forward cache: nothing is loading any more.
+        window.addEventListener('pageshow', function (ev) { if (ev.persisted) navigatingEnd(); });
+
         // REQ-361 (BL-089): `phase` and `dur` let the parent fade its shade with the iframe's own (an old
         // parent ignores them; a message without `dur` is applied at once).
         function syncBackdrop() {
@@ -927,12 +1028,13 @@
     function placeAll() {
         placeShade();
         placeLoader();
+        placeNavigating();
     }
     var watching = false;
     var resizer = null;
     /** Resize, scroll and the iframe's own size reposition the hole while a shade or the loader is shown. */
     function syncWatch() {
-        var need = !!(shade || leavingShade || loader);
+        var need = !!(shade || leavingShade || loader || navCover);
         if (need === watching) return;
         watching = need;
         var method = need ? 'addEventListener' : 'removeEventListener';
@@ -1031,6 +1133,7 @@
             loader = null;
             loaderSpinner = null;
             syncWatch();
+            placeNavigating();
             return;
         }
         if (!loader) {
@@ -1051,8 +1154,123 @@
         loaderSpinner.style.display = (!loaderFull && own === true) ? 'none' : '';
         placeLoader();
         syncWatch();
+        placeNavigating();
         // Never stuck: a submit that answers with a download keeps the document and sends no `load`.
         loaderTimer = window.setTimeout(function () { syncLoader(false); }, 8000);
+    }
+
+    // REQ-369 (BL-093): while the iframe leaves for another screen, a cover over the visible part of the
+    // iframe only (below the bars stuck over it), so the menu and the top bar stay free to change module.
+    // It shows after a short delay (a fast screen never blinks) and stays under the parent's own bars and
+    // their dropdowns (the top bar is `sticky z-20`). Its spinner sits in the middle of that part. REQ-358:
+    // one spinner on screen, so it draws none while another page loading of this page shows its own.
+    // After 1.5 s it no longer blocks (an answer that became a download, a 204 or a cancelled navigation
+    // never sends `load`): the first pointer or key in the iframe ends it. Ends with the next document
+    // (`ready`; `load` only once the old document said it left), the iframe's `active: false` or after 8 s.
+    var nav = null;
+    var navCover = null;
+    var navSpinner = null;
+    var navEnded = [];
+    function retireDoc(id) {
+        if (id && navEnded.indexOf(id) < 0) navEnded = navEnded.concat(id).slice(-8);
+    }
+    /** Another visible page-loading spinner on this page (controles.js or the BL-058 cover). */
+    function otherSpinner() {
+        var all = document.querySelectorAll('.c2fc-carregando.c2fc-pagina .c2fc-giro');
+        for (var i = 0; i < all.length; i++) {
+            if (navCover && navCover.contains(all[i])) continue;
+            var hidden = false;
+            for (var n = all[i]; n && n !== document.body; n = n.parentElement) {
+                if (n.hidden || n.style.display === 'none' || n.style.visibility === 'hidden') { hidden = true; break; }
+            }
+            if (!hidden) return true;
+        }
+        return false;
+    }
+    function placeNavigating() {
+        if (!navCover) return;
+        var r = panel.getBoundingClientRect();
+        var top = Math.max(0, r.top, barsBottom(r));
+        var bottom = Math.min(r.bottom, window.innerHeight);
+        var left = Math.max(0, r.left);
+        var right = Math.min(r.right, window.innerWidth);
+        var s = navCover.style;
+        s.top = top + 'px';
+        s.left = left + 'px';
+        s.width = Math.max(0, right - left) + 'px';
+        s.height = Math.max(0, bottom - top) + 'px';
+        navSpinner.style.display = otherSpinner() ? 'none' : '';
+    }
+    function showNavigating() {
+        if (!nav || navCover) return;
+        var controls = window.c2fControles;
+        navCover = document.createElement('div');
+        navCover.className = 'c2f-distributed-navegando';
+        navCover.setAttribute('role', 'status');
+        navCover.setAttribute('aria-live', 'polite');
+        navCover.setAttribute(viewportAttr, '');
+        // Geometry and stacking inline (they must hold even before the stylesheet); look in controles.css.
+        navCover.style.cssText = 'position:fixed;z-index:' + navigatingZ + ';margin:0;';
+        navSpinner = document.createElement('div');
+        navSpinner.className = 'c2fc-giro';
+        navSpinner.setAttribute('aria-hidden', 'true');
+        navCover.appendChild(navSpinner);
+        if (controls && typeof controls.texto === 'function') {
+            // Read by screen readers inside the live region, invisible on screen.
+            var label = document.createElement('span');
+            label.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;';
+            navCover.appendChild(label);
+            // A live region inserted already filled may go unannounced: it enters empty and is filled next.
+            var text = controls.texto('carregando');
+            var owner = navCover;
+            window.setTimeout(function () { if (navCover === owner) label.textContent = text; }, 0);
+        }
+        navCover.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); });
+        if (nav.freed) freeNavigating();
+        document.body.appendChild(navCover);
+        placeNavigating();
+        syncWatch();
+    }
+    /** From now on clicks reach the iframe (whose first pointer or key ends the cover). */
+    function freeNavigating() {
+        if (!nav) return;
+        nav.freed = true;
+        if (!navCover) return;
+        navCover.style.pointerEvents = 'none';
+        navCover.setAttribute('data-c2f-livre', '');
+    }
+    /**
+     * `docId`: the iframe document of a start; `left`: that document said it is leaving (`pagehide`).
+     * With `on` false, `docId === true` means the document was replaced (`ready` of the next one).
+     */
+    function syncNavigating(on, docId, left) {
+        if (!on) {
+            if (!nav) return;
+            // After a timeout or a cancel the same document may leave again.
+            // Only at `ready` (the next document speaks first, before it can leave itself) the old one is retired.
+            if (docId === true && nav.doc) retireDoc(nav.doc);
+            window.clearTimeout(nav.show);
+            window.clearTimeout(nav.free);
+            window.clearTimeout(nav.end);
+            nav = null;
+            panel.removeAttribute('aria-busy');
+            if (navCover) {
+                navCover.remove();
+                navCover = null;
+                navSpinner = null;
+                syncWatch();
+            }
+            return;
+        }
+        if (!nav) {
+            nav = { doc: '', left: false, freed: false };
+            nav.show = window.setTimeout(showNavigating, navigatingShowMs);
+            nav.free = window.setTimeout(freeNavigating, navigatingFreeMs);
+            nav.end = window.setTimeout(function () { syncNavigating(false); }, navigatingMaxMs);
+            panel.setAttribute('aria-busy', 'true');
+        }
+        if (docId) nav.doc = docId;
+        if (left) nav.left = true;
     }
 
     // REQ-354 (BL-071): the address of this page follows the screen of the iframe (History API; no address
@@ -1084,6 +1302,8 @@
         url.search = route.query;
         current = route;
         currentDoc = message.doc || '';
+        // REQ-369 (BL-093): a document back from the back-forward cache reports again and may leave again.
+        if (currentDoc) navEnded = navEnded.filter(function (id) { return id !== currentDoc; });
         var state = {};
         state[stateKey] = { route: routeKey(route), doc: currentDoc };
         var here = window.location.href.replace(/#.*$/, '');
@@ -1139,6 +1359,8 @@
         panelBackdrop = null;
         syncShade();
         syncLoader(false);
+        // REQ-369: only once the old document left (a `load` of a document still loading is not the next screen).
+        if (nav && (nav.left || navEnded.indexOf(nav.doc) >= 0)) syncNavigating(false);
         announce();
     });
 
@@ -1237,6 +1459,9 @@
             if (!message) return;
             if (message.type === readyType) {
                 readySinceLoad = true;
+                // REQ-369 (BL-093): the next screen is here; the last reported document is gone.
+                syncNavigating(false, true);
+                retireDoc(currentDoc);
                 // A new document waits for its first `viewport` (the last one went to the previous document).
                 viewportSent = '';
                 frameTop();
@@ -1252,6 +1477,14 @@
             }
             else if (message.type === navigateType && (message.mode === 'push' || message.mode === 'replace')) navigated(message);
             else if (message.type === loadingType && typeof message.active === 'boolean') syncLoader(message.active, message.full === true, message.own === true);
+            else if (message.type === navigatingType && typeof message.active === 'boolean') {
+                var navDoc = message.doc === undefined ? '' : message.doc;
+                // As in navigated(): a malformed `doc` drops the whole message.
+                if (navDoc !== '' && (typeof navDoc !== 'string' || !/^[a-z0-9]{1,32}$/.test(navDoc))) return;
+                // A late start of a document already replaced (its unload message after the next `ready`) is dropped.
+                if (!message.active) syncNavigating(false);
+                else if (!navDoc || navEnded.indexOf(navDoc) < 0) syncNavigating(true, navDoc, message.left === true);
+            }
             else if (message.type === reentryType && message.slug === slug && Number.isSafeInteger(message.id)) {
                 var route = cleanRoute(slug, message.path, message.query);
                 var ok = !!(route && frameAddress(route) && reentryAllowed());

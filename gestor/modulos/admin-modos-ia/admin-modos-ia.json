@@ -74,7 +74,7 @@
                     "path": "admin-modos-ia/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.10",
+                    "version": "1.11",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -90,10 +90,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "9e5d687b5c57c0a7b8c412723721c158",
+                        "html": "4ebce054ed30f76c77b2ad16591310b2",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "9e5d687b5c57c0a7b8c412723721c158"
+                        "combined": "4ebce054ed30f76c77b2ad16591310b2"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 },
@@ -104,7 +104,7 @@
                     "path": "admin-modos-ia/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.11",
+                    "version": "1.12",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -120,10 +120,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "dfdce375dc6abb0bc5f97fd31a58eb87",
+                        "html": "a2ab3f126d464340de1de3575e2c4b73",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "dfdce375dc6abb0bc5f97fd31a58eb87"
+                        "combined": "a2ab3f126d464340de1de3575e2c4b73"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -173,6 +173,11 @@
                 {
                     "id": "field-default",
                     "value": "Padrão",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-padrao-tip",
+                    "value": "Ativar ou desativar este modo de IA como o modo padrão",
                     "type": "string"
                 }
             ]
@@ -227,7 +232,7 @@
                     "path": "admin-modos-ia/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.10",
+                    "version": "1.11",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -243,10 +248,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "9e5d687b5c57c0a7b8c412723721c158",
+                        "html": "4ebce054ed30f76c77b2ad16591310b2",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "9e5d687b5c57c0a7b8c412723721c158"
+                        "combined": "4ebce054ed30f76c77b2ad16591310b2"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 },
@@ -257,7 +262,7 @@
                     "path": "admin-modos-ia/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.11",
+                    "version": "1.12",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -273,10 +278,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "dfdce375dc6abb0bc5f97fd31a58eb87",
+                        "html": "a2ab3f126d464340de1de3575e2c4b73",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "dfdce375dc6abb0bc5f97fd31a58eb87"
+                        "combined": "a2ab3f126d464340de1de3575e2c4b73"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -326,6 +331,11 @@
                 {
                     "id": "field-default",
                     "value": "Default",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-padrao-tip",
+                    "value": "Enable or disable this AI mode as the default mode",
                     "type": "string"
                 }
             ]

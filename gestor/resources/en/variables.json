@@ -978,6 +978,11 @@
         "type": "string"
     },
     {
+        "id": "topbar-paleta-fechar-botao",
+        "value": "Close search",
+        "type": "string"
+    },
+    {
         "id": "list-tailwind-search",
         "value": "Search",
         "type": "string",
@@ -1929,6 +1934,11 @@
     {
         "id": "api-mcp-ferramenta-excluir-registro-descricao",
         "value": "Marks the record as deleted (status D). Deletion is always logical and can be undone in the panel; it requires the mcp:delete scope.",
+        "type": "string"
+    },
+    {
+        "id": "pagemod-auto-preview-dica",
+        "value": "Enable or disable the automatic preview of the section changes",
         "type": "string"
     }
 ]

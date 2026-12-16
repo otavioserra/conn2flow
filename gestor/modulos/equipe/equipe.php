@@ -175,7 +175,7 @@ function equipe_grupos_html($pagina,$disponiveis){
 
 				$item = modelo_var_troca($modeloOperacao,'#valor#',htmlspecialchars((string)$operacao['id'],ENT_QUOTES));
 				$item = modelo_var_troca($item,'#modulo#',htmlspecialchars((string)$modulo['id'],ENT_QUOTES));
-				$operacoes .= modelo_var_troca($item,'#rotulo#',htmlspecialchars((string)$operacao['nome']));
+				$operacoes .= modelo_var_troca_tudo($item,'#rotulo#',htmlspecialchars((string)$operacao['nome']));
 			}
 
 			$cartao = modelo_tag_in($modeloModulo,'<!-- operacoes-modulo < -->','<!-- operacoes-modulo > -->',$operacoes !== '' ? modelo_var_troca($modeloOperacoes,'#operacoes#',$operacoes) : '');

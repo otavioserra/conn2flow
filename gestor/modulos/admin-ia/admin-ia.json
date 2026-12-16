@@ -79,7 +79,7 @@
                     "type": "system",
                     "option": "adicionar-servidor",
                     "root": null,
-                    "version": "1.26",
+                    "version": "1.27",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -105,10 +105,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "1542de045c0a11ebdcf4529d62390511",
+                        "html": "407f8ed69cdd6c3c50bfdaf7ecb2a74d",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "1542de045c0a11ebdcf4529d62390511"
+                        "combined": "407f8ed69cdd6c3c50bfdaf7ecb2a74d"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 },
@@ -120,7 +120,7 @@
                     "type": "system",
                     "option": "editar-servidor",
                     "root": null,
-                    "version": "1.34",
+                    "version": "1.35",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -146,10 +146,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "a172b1a695ec88daeabf060909cab9eb",
+                        "html": "9fa766d56f7f73d93f53cc7a397d5447",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "a172b1a695ec88daeabf060909cab9eb"
+                        "combined": "9fa766d56f7f73d93f53cc7a397d5447"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -891,6 +891,21 @@
                     "id": "ia-deactivate-connection-tip",
                     "value": "Desativa a conexão sem apagar as credenciais.",
                     "type": "string"
+                },
+                {
+                    "id": "sw-padrao-tip",
+                    "value": "Ativar ou desativar este provedor como o provedor de IA padrão",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-testar-conexao-tip",
+                    "value": "Ativar ou desativar o teste de conexão ao salvar o provedor",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-global-model-tip",
+                    "value": "Ativar ou desativar o uso deste modelo de IA em todo o sistema",
+                    "type": "string"
                 }
             ]
         },
@@ -956,7 +971,7 @@
                     "type": "system",
                     "option": "adicionar-servidor",
                     "root": null,
-                    "version": "1.27",
+                    "version": "1.28",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -982,10 +997,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "1542de045c0a11ebdcf4529d62390511",
+                        "html": "407f8ed69cdd6c3c50bfdaf7ecb2a74d",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "1542de045c0a11ebdcf4529d62390511"
+                        "combined": "407f8ed69cdd6c3c50bfdaf7ecb2a74d"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 },
@@ -997,7 +1012,7 @@
                     "type": "system",
                     "option": "editar-servidor",
                     "root": null,
-                    "version": "1.33",
+                    "version": "1.34",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -1023,10 +1038,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "a172b1a695ec88daeabf060909cab9eb",
+                        "html": "9fa766d56f7f73d93f53cc7a397d5447",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "a172b1a695ec88daeabf060909cab9eb"
+                        "combined": "9fa766d56f7f73d93f53cc7a397d5447"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -1767,6 +1782,21 @@
                 {
                     "id": "ia-deactivate-connection-tip",
                     "value": "Disables the connection without deleting its credentials.",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-padrao-tip",
+                    "value": "Enable or disable this provider as the default AI provider",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-testar-conexao-tip",
+                    "value": "Enable or disable the connection test when saving the provider",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-global-model-tip",
+                    "value": "Enable or disable this AI model across the whole system",
                     "type": "string"
                 }
             ]

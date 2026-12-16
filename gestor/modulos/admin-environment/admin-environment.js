@@ -518,6 +518,11 @@ $(document).ready(function () {
         }
         var logo = $('#site-logo ._gestor-widgetImage-file-caminho');
         if (logo.length) extras.site_logo = $.trim(logo.val() || '');
+        // REQ-369: Logo Ícone e favicon, mesmo seletor do logo.
+        var logoIcone = $('#site-logo-icon ._gestor-widgetImage-file-caminho');
+        if (logoIcone.length) extras.site_logo_icon = $.trim(logoIcone.val() || '');
+        var favicon = $('#site-favicon ._gestor-widgetImage-file-caminho');
+        if (favicon.length) extras.site_favicon = $.trim(favicon.val() || '');
         if ($('#app_env').length) extras.app_env = $('#app_env').val();
         if ($('#mail_redirect_active').length) extras.mail_redirect_active = $('#mail_redirect_active').is(':checked') ? 'true' : 'false';
         return extras;

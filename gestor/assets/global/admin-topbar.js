@@ -56,8 +56,32 @@
     }
     window.c2fAvatar = { aplicar: aplicarAvatar, atualizar: atualizarAvatar, vigiar: vigiarAvatar, iniciar: iniciarAvatares };
 
+    /**
+     * REQ-369: Logo Ícone da topbar no celular. Se o marcador `@[[pagina#logo-icone-url]]@` não foi trocado
+     * (contexto sem o marcador ou src vazio) ou a imagem falhar, cai uma única vez no ícone padrão do Core
+     * (`data-c2f-logo-fallback`). Sem `onerror` inline (CSP).
+     */
+    function logoIconeFallback(img) {
+        if (!img || img.dataset.c2fLogoVigiado) return;
+        img.dataset.c2fLogoVigiado = '1';
+        var reserva = img.getAttribute('data-c2f-logo-fallback') || '';
+        function marcadorCru(url) { return !url || url.indexOf('@[[') !== -1 || url.indexOf('#logo-icone') !== -1; }
+        function usarReserva() {
+            img.removeEventListener('error', usarReserva);
+            if (!marcadorCru(reserva) && img.getAttribute('src') !== reserva) img.setAttribute('src', reserva);
+        }
+        img.addEventListener('error', usarReserva);
+        var atual = img.getAttribute('src');
+        // SVG só com viewBox tem naturalWidth 0 mesmo carregado (Firefox, em cache): não conta como falha.
+        if (marcadorCru(atual) || (img.complete && img.naturalWidth === 0 && !/\.svg(?:[?#]|$)/i.test(atual))) usarReserva();
+    }
+    function iniciarLogoIcone() {
+        Array.prototype.forEach.call(document.querySelectorAll('img[data-c2f-logo-icone]'), logoIconeFallback);
+    }
+
     function iniciar() {
         iniciarAvatares();
+        iniciarLogoIcone();
         var bar = document.querySelector('[data-admin-topbar]');
         if (!bar || !window.gestor || bar.dataset.topbarReady) return;
         var state = JSON.parse(bar.getAttribute('data-topbar-state'));
@@ -603,6 +627,13 @@
             lastFocus = null;
         });
         opener.addEventListener('click', open);
+        // REQ-369: no celular não há Esc. O botão × do cabeçalho e o "Esc fechar" do rodapé fecham com 1 toque.
+        Array.prototype.forEach.call(palette.querySelectorAll('[data-topbar-paleta-fechar]'), function (botao) {
+            botao.addEventListener('click', function (event) {
+                event.preventDefault();
+                if (palette.open) palette.close();
+            });
+        });
         document.addEventListener('keydown', function (event) {
             if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || String(event.key).toLowerCase() !== 'k') return;
             var target = event.target;

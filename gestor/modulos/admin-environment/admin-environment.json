@@ -17,7 +17,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.61",
+                    "version": "1.62",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -43,10 +43,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "2ba65070b5da09c8400faf29874d1b88",
+                        "html": "da8664b7b066d9d25403dba687bd7222",
                         "css": "6854c853aa50f939254168ff2df5bf2a",
                         "css_precompiled": "",
-                        "combined": "8ea799b5044526846ef61b69a5fe7661"
+                        "combined": "7c19c80c0f3196853268c94de8a78e3a"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -814,6 +814,171 @@
                     "type": "string"
                 },
                 {
+                    "id": "site-logo-icon-title",
+                    "value": "Logo icon",
+                    "type": "string"
+                },
+                {
+                    "id": "site-logo-icon-help",
+                    "value": "Square, compact image used on mobile, in the panel top bar and in the Editbar. Pick a file from the Files module (or enter an https:// URL). With nothing picked, or if the file is gone, the default Conn2Flow icon is used; Remove goes back to the default.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-logo-icon-effective-label",
+                    "value": "Icon in use:",
+                    "type": "string"
+                },
+                {
+                    "id": "site-logo-icon-invalid",
+                    "value": "The logo icon must be an image (png, jpg, gif, webp, svg or avif) from the Files module or an https:// URL.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-favicon-title",
+                    "value": "Favicon",
+                    "type": "string"
+                },
+                {
+                    "id": "site-favicon-help",
+                    "value": "Browser tab icon for the panel and the public pages. Accepts PNG, SVG, ICO or WebP from the Files module (or an https:// URL). With nothing picked, or if the file is gone, the default Conn2Flow favicon is used; Remove goes back to the default.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-favicon-effective-label",
+                    "value": "Favicon in use:",
+                    "type": "string"
+                },
+                {
+                    "id": "site-favicon-invalid",
+                    "value": "The favicon must be a PNG, SVG, ICO or WebP file from the Files module or an https:// URL.",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-site-restricted-access-tip",
+                    "value": "Enable or disable restricted access: when on, every page requires login",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-site-noindex-tip",
+                    "value": "Enable or disable blocking search engine indexing on every domain",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-noindex-domain-tip",
+                    "value": "Block or allow indexing on this domain",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-crawler-tokens-extra-ativo-tip",
+                    "value": "Enable or disable the extra crawler tokens listed below",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-method-password-active-tip",
+                    "value": "Enable or disable panel login with username and password",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-method-google-active-tip",
+                    "value": "Enable or disable sign-in with Google",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-method-meta-active-tip",
+                    "value": "Enable or disable sign-in with Facebook/Meta",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-method-email-active-tip",
+                    "value": "Enable or disable passwordless sign-in with a code sent by e-mail",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-2fa-required-tip",
+                    "value": "Enable or disable mandatory two-factor authentication (2FA) for every panel user",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-2fa-method-app-tip",
+                    "value": "Enable or disable the authenticator app (TOTP) as panel 2FA",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-2fa-method-email-tip",
+                    "value": "Enable or disable the e-mail code as panel 2FA",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-usuario-recaptcha-active-tip",
+                    "value": "Enable or disable Google reCAPTCHA v3 on forms",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-usuario-recaptcha-v2-active-tip",
+                    "value": "Enable or disable the visible Google reCAPTCHA v2 challenge",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-email-active-tip",
+                    "value": "Enable or disable e-mail sending by the site",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-mail-redirect-active-tip",
+                    "value": "Enable or disable sending every e-mail to the test inbox",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-testar-email-debug-tip",
+                    "value": "Enable or disable debug mode on the send test (shows the SMTP dialog)",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-language-widget-active-tip",
+                    "value": "Enable or disable the language selector widget on the site",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-language-auto-detect-tip",
+                    "value": "Enable or disable automatic detection of the visitor language",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-language-tip",
+                    "value": "Enable or disable this language on the site",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-api-method-password-active-tip",
+                    "value": "Enable or disable API token issuance with a password",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-api-method-email-active-tip",
+                    "value": "Enable or disable API token issuance with an e-mail code",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-api-2fa-required-tip",
+                    "value": "Enable or disable mandatory 2FA to issue API tokens",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-api-2fa-method-app-tip",
+                    "value": "Enable or disable the authenticator app (TOTP) as API 2FA",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-api-2fa-method-email-tip",
+                    "value": "Enable or disable the e-mail code as API 2FA",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-api-profile-tip",
+                    "value": "Allow or deny API token issuance for this profile",
+                    "type": "string"
+                },
+                {
                     "id": "app-env-title",
                     "value": "Installation environment (APP_ENV)",
                     "type": "string"
@@ -956,7 +1121,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.63",
+                    "version": "1.64",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -982,10 +1147,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "3411fcefd5fe7d0ba33eaa43934f8aa8",
+                        "html": "355c377ba1df110d0768f2a6ca1b4bb9",
                         "css": "6854c853aa50f939254168ff2df5bf2a",
                         "css_precompiled": "",
-                        "combined": "2efcaef7fecfa247c8e148a0f7b8a138"
+                        "combined": "d89f365e3c814767233e52fa8edd31fc"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -1753,6 +1918,171 @@
                     "type": "string"
                 },
                 {
+                    "id": "site-logo-icon-title",
+                    "value": "Logo Ícone",
+                    "type": "string"
+                },
+                {
+                    "id": "site-logo-icon-help",
+                    "value": "Imagem quadrada e compacta usada no celular, na barra superior do painel e na Editbar. Escolha um arquivo do módulo Arquivos (ou informe uma URL https://). Sem escolha, ou se o arquivo deixar de existir, vale o ícone padrão do Conn2Flow; Remover volta ao padrão.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-logo-icon-effective-label",
+                    "value": "Ícone em uso:",
+                    "type": "string"
+                },
+                {
+                    "id": "site-logo-icon-invalid",
+                    "value": "O Logo Ícone precisa ser uma imagem (png, jpg, gif, webp, svg ou avif) do módulo Arquivos ou uma URL https://.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-favicon-title",
+                    "value": "Favicon",
+                    "type": "string"
+                },
+                {
+                    "id": "site-favicon-help",
+                    "value": "Ícone da aba do navegador, no painel e nas páginas públicas. Aceita PNG, SVG, ICO ou WebP do módulo Arquivos (ou uma URL https://). Sem escolha, ou se o arquivo deixar de existir, vale o favicon padrão do Conn2Flow; Remover volta ao padrão.",
+                    "type": "string"
+                },
+                {
+                    "id": "site-favicon-effective-label",
+                    "value": "Favicon em uso:",
+                    "type": "string"
+                },
+                {
+                    "id": "site-favicon-invalid",
+                    "value": "O favicon precisa ser um arquivo PNG, SVG, ICO ou WebP do módulo Arquivos ou uma URL https://.",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-site-restricted-access-tip",
+                    "value": "Ativar ou desativar o acesso restrito: ativo, todas as páginas exigem login",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-site-noindex-tip",
+                    "value": "Ativar ou desativar o bloqueio de indexação por buscadores em todos os domínios",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-noindex-domain-tip",
+                    "value": "Bloquear ou liberar a indexação neste domínio",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-crawler-tokens-extra-ativo-tip",
+                    "value": "Ativar ou desativar os tokens adicionais de robô informados abaixo",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-method-password-active-tip",
+                    "value": "Ativar ou desativar o login do painel por usuário e senha",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-method-google-active-tip",
+                    "value": "Ativar ou desativar o login com Google",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-method-meta-active-tip",
+                    "value": "Ativar ou desativar o login com Facebook/Meta",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-method-email-active-tip",
+                    "value": "Ativar ou desativar o login sem senha com código enviado por e-mail",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-2fa-required-tip",
+                    "value": "Ativar ou desativar a exigência de verificação em duas etapas (2FA) para todos os usuários do painel",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-2fa-method-app-tip",
+                    "value": "Ativar ou desativar o aplicativo autenticador (TOTP) como 2FA do painel",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-2fa-method-email-tip",
+                    "value": "Ativar ou desativar o código por e-mail como 2FA do painel",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-usuario-recaptcha-active-tip",
+                    "value": "Ativar ou desativar o Google reCAPTCHA v3 nos formulários",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-usuario-recaptcha-v2-active-tip",
+                    "value": "Ativar ou desativar o desafio visível do Google reCAPTCHA v2",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-email-active-tip",
+                    "value": "Ativar ou desativar o envio de e-mails pelo site",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-mail-redirect-active-tip",
+                    "value": "Ativar ou desativar o desvio de todos os e-mails para a caixa de teste",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-testar-email-debug-tip",
+                    "value": "Ativar ou desativar o modo debug no teste de envio (mostra o diálogo SMTP)",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-language-widget-active-tip",
+                    "value": "Ativar ou desativar o widget de seleção de idioma no site",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-language-auto-detect-tip",
+                    "value": "Ativar ou desativar a detecção automática do idioma do visitante",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-language-tip",
+                    "value": "Ativar ou desativar este idioma no site",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-api-method-password-active-tip",
+                    "value": "Ativar ou desativar a emissão de tokens de API por senha",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-api-method-email-active-tip",
+                    "value": "Ativar ou desativar a emissão de tokens de API por código de e-mail",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-api-2fa-required-tip",
+                    "value": "Ativar ou desativar a exigência de 2FA para emitir tokens de API",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-api-2fa-method-app-tip",
+                    "value": "Ativar ou desativar o aplicativo autenticador (TOTP) como 2FA da API",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-api-2fa-method-email-tip",
+                    "value": "Ativar ou desativar o código por e-mail como 2FA da API",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-api-profile-tip",
+                    "value": "Permitir ou não que este perfil emita tokens de API",
+                    "type": "string"
+                },
+                {
                     "id": "app-env-title",
                     "value": "Ambiente da instalação (APP_ENV)",
                     "type": "string"
@@ -1885,5 +2215,5 @@
             ]
         }
     },
-    "asset_version": "ce731506349f4643"
+    "asset_version": "485d2146f1fa813a"
 }

@@ -1039,3 +1039,46 @@ dialog[data-c2f-dialogo][open]::backdrop, dialog[data-c2f-drawer][open]::backdro
 :root[data-c2f-reduced-motion="1"] .c2fc-vazio-traco { animation: none; stroke-dashoffset: 0; }
 :root[data-c2f-reduced-motion="1"] :is(.c2fc-modelo-cartao, .c2fc-modelo-capa > img, #iframe-visualizacao-pagina) { transition: none; }
 :root[data-c2f-reduced-motion="1"] :is(.c2fc-modelo-cartao:hover, .c2fc-modelo-cartao:focus-within, .c2fc-modelo-cartao:hover .c2fc-modelo-capa > img) { transform: none; }
+
+/* ==========================================================================
+   REQ-369 Frente 1 — polimento mobile (iPhone 375/393 px): Topbar e paleta Ctrl+K
+   ========================================================================== */
+/* Topbar: abaixo de 640 px o logo horizontal largo (até 190 px) dá lugar ao Logo Ícone de 28 px, fixo e sem
+   encolher. A nav à direita usa `safe flex-end`: se faltar espaço, o excesso vai para a direita em vez de
+   subir por cima do logo (o `justify-content: flex-end` simples empurrava a lupa do Ctrl+K sobre ele). */
+.c2fc-topbar-logo-largo { display: inline-flex; min-width: 0; }
+.c2fc-topbar-logo-icone { display: none; flex: none; width: 28px; height: 28px; min-width: 28px; min-height: 28px; object-fit: contain; }
+header[data-admin-topbar] > nav { justify-content: safe flex-end; }
+@media (max-width: 639.98px) {
+    header[data-admin-topbar] .c2fc-topbar-marca { flex: none; }
+    header[data-admin-topbar] .c2fc-topbar-logo-largo { display: none; }
+    header[data-admin-topbar] .c2fc-topbar-logo-icone { display: block; }
+}
+/* Paleta: cabeçalho com a busca e um botão × real (alvo de toque de 44 px). O "Esc fechar" do rodapé também
+   é clicável; em tela de toque as dicas só de teclado (setas, Enter) somem. */
+.c2fc-paleta-cabecalho { flex: none; display: flex; align-items: center; gap: 4px; padding-right: 6px; border-bottom: 1px solid #e2e8f0; }
+.c2fc-paleta-cabecalho .c2fc-paleta-busca { flex: 1 1 auto; width: auto; min-width: 0; border-bottom: 0; }
+.c2fc-paleta-fechar { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #64748b; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.c2fc-paleta-fechar:hover { background: #f1f5f9; color: #0f172a; }
+.c2fc-paleta-fechar:focus-visible { outline: 2px solid var(--c2fc-acao); outline-offset: -2px; }
+.c2fc-paleta-fechar svg { width: 20px; height: 20px; pointer-events: none; }
+.c2fc-paleta-rodape-fechar { display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
+.c2fc-paleta-rodape-fechar:hover { color: #0f172a; text-decoration: underline; }
+@media (hover: none) and (pointer: coarse) {
+    .c2fc-paleta-rodape [data-c2f-so-teclado] { display: none; }
+    .c2fc-paleta-rodape-fechar { min-height: 32px; padding: 0 8px; }
+}
+/* fim REQ-369 Frente 1 */
+
+/* REQ-369 Frente 4 (BL-093) — loading de navegação na área do iframe distribuído (distributed-frame.js, lado pai).
+   A camada cobre só a parte visível do iframe (abaixo das barras fixas; geometria inline, com
+   `data-c2f-viewport-positioned`, z-index 10: abaixo da topbar `sticky z-20` e dos dropdowns dela), então o menu lateral e a
+   topbar continuam clicáveis. Fundo translúcido sobre a
+   tela anterior (sem flash branco) e um único `.c2fc-giro` centralizado (REQ-358). O fade usa `--c2fc-dur-rapida`, que a camada de movimento
+   reduzido (`prefers-reduced-motion` e `data-c2f-reduced-motion`) já leva a ~0; o giro segue a regra geral (continua girando). */
+.c2f-distributed-navegando { display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 0; background: rgb(255 255 255 / 55%); cursor: progress; pointer-events: auto; animation: c2fc-overlay-entra var(--c2fc-dur-rapida, 150ms) var(--c2fc-curva-padrao, ease-out) both; }
+/* Depois de 1,5 s (`data-c2f-livre`, sem `load` à vista: download, 204, navegação cancelada) a camada deixa de bloquear: o clique
+   chega ao iframe, cujo primeiro toque ou tecla a encerra. Fundo e giro esmaecem. */
+.c2f-distributed-navegando[data-c2f-livre] { pointer-events: none; cursor: auto; background: rgb(255 255 255 / 20%); }
+.c2f-distributed-navegando[data-c2f-livre] .c2fc-giro { opacity: .5; }
+/* fim REQ-369 Frente 4 */

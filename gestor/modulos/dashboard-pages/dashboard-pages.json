@@ -144,7 +144,7 @@
                     "path": "dashboard-pages/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.4",
+                    "version": "1.5",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -241,10 +241,10 @@
                     ],
                     "tailwind_dependencies_reason": "REQ-254: componentes administrativos e editor HTML montados em runtime.",
                     "checksum": {
-                        "html": "06ef8af097f9443a8624df021dc738e3",
+                        "html": "949358df08032b5ebd4c178f144f04ff",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "06ef8af097f9443a8624df021dc738e3"
+                        "combined": "949358df08032b5ebd4c178f144f04ff"
                     }
                 },
                 {
@@ -254,7 +254,7 @@
                     "path": "dashboard-pages/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.6",
+                    "version": "1.7",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -351,10 +351,10 @@
                     ],
                     "tailwind_dependencies_reason": "REQ-254: componentes administrativos e editor HTML montados em runtime.",
                     "checksum": {
-                        "html": "a293f9d3919d8f2c73ebcbffc1015665",
+                        "html": "d54a3cca5504215acf3cbdc8b067ae9c",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "a293f9d3919d8f2c73ebcbffc1015665"
+                        "combined": "d54a3cca5504215acf3cbdc8b067ae9c"
                     }
                 },
                 {
@@ -364,7 +364,7 @@
                     "path": "dashboard-pages/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.3",
+                    "version": "1.4",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -461,10 +461,10 @@
                     ],
                     "tailwind_dependencies_reason": "REQ-254: componentes administrativos e editor HTML montados em runtime.",
                     "checksum": {
-                        "html": "06ef8af097f9443a8624df021dc738e3",
+                        "html": "949358df08032b5ebd4c178f144f04ff",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "06ef8af097f9443a8624df021dc738e3"
+                        "combined": "949358df08032b5ebd4c178f144f04ff"
                     }
                 }
             ],
@@ -532,6 +532,36 @@
                 {
                     "id": "alert-layout-missing",
                     "value": "Escolha um layout do site.",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-sem-permissao-tip",
+                    "value": "Ativar ou desativar o acesso público, sem login, a esta página",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-show-title-tip",
+                    "value": "Ativar ou desativar a exibição do título da página",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-show-item-titles-tip",
+                    "value": "Ativar ou desativar a exibição dos títulos dos itens",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-show-frames-tip",
+                    "value": "Ativar ou desativar a exibição das molduras dos itens",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-show-backgrounds-tip",
+                    "value": "Ativar ou desativar a exibição dos fundos dos itens",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-show-objects-tip",
+                    "value": "Ativar ou desativar a exibição dos objetos livres (texto, forma, imagem, ícone e botão)",
                     "type": "string"
                 }
             ]
@@ -664,7 +694,7 @@
                     "path": "dashboard-pages/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.4",
+                    "version": "1.5",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -761,10 +791,10 @@
                     ],
                     "tailwind_dependencies_reason": "REQ-254: componentes administrativos e editor HTML montados em runtime.",
                     "checksum": {
-                        "html": "332e379810d1762cea720ad45fdbffe1",
+                        "html": "e1eb50dbcc89a8620a4211e4b563ee3e",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "332e379810d1762cea720ad45fdbffe1"
+                        "combined": "e1eb50dbcc89a8620a4211e4b563ee3e"
                     }
                 },
                 {
@@ -774,7 +804,7 @@
                     "path": "dashboard-pages/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.6",
+                    "version": "1.7",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -871,10 +901,10 @@
                     ],
                     "tailwind_dependencies_reason": "REQ-254: componentes administrativos e editor HTML montados em runtime.",
                     "checksum": {
-                        "html": "130b2aabf7b29bbf051ea615b3d7c01e",
+                        "html": "ca271d52f8c34f9b536843f719524ab3",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "130b2aabf7b29bbf051ea615b3d7c01e"
+                        "combined": "ca271d52f8c34f9b536843f719524ab3"
                     }
                 },
                 {
@@ -884,7 +914,7 @@
                     "path": "dashboard-pages/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.3",
+                    "version": "1.4",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -981,10 +1011,10 @@
                     ],
                     "tailwind_dependencies_reason": "REQ-254: componentes administrativos e editor HTML montados em runtime.",
                     "checksum": {
-                        "html": "332e379810d1762cea720ad45fdbffe1",
+                        "html": "e1eb50dbcc89a8620a4211e4b563ee3e",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "332e379810d1762cea720ad45fdbffe1"
+                        "combined": "e1eb50dbcc89a8620a4211e4b563ee3e"
                     }
                 }
             ],
@@ -1052,6 +1082,36 @@
                 {
                     "id": "alert-layout-missing",
                     "value": "Choose a site layout.",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-sem-permissao-tip",
+                    "value": "Enable or disable public access, without login, to this page",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-show-title-tip",
+                    "value": "Enable or disable showing the page title",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-show-item-titles-tip",
+                    "value": "Enable or disable showing the item titles",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-show-frames-tip",
+                    "value": "Enable or disable showing the item frames",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-show-backgrounds-tip",
+                    "value": "Enable or disable showing the item backgrounds",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-show-objects-tip",
+                    "value": "Enable or disable showing the free objects (text, shape, image, icon and button)",
                     "type": "string"
                 }
             ]

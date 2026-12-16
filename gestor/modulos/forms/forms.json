@@ -348,12 +348,12 @@
                     "path": "forms/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.27",
+                    "version": "1.28",
                     "checksum": {
-                        "html": "fc50304c67b1449f947a4e299ca308f8",
+                        "html": "99486a99f639784c67e440c3a2408809",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
                         "css_precompiled": "",
-                        "combined": "2d524a81fef39f78773a0a5c0c3dc2b9"
+                        "combined": "6847b0c7aa39d9445e36b12d7161d90e"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -464,12 +464,12 @@
                     "path": "forms/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.25",
+                    "version": "1.26",
                     "checksum": {
-                        "html": "a6fe06bbe2450ac2b29f4d5f76a7279d",
+                        "html": "ba46346ec48194b57693bc7118813dd4",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
                         "css_precompiled": "",
-                        "combined": "f30912a3b4d0b160be91d674f51ad960"
+                        "combined": "e00cc2e0f23d7ebaac48b38898f40abd"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -580,12 +580,12 @@
                     "path": "forms/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.24",
+                    "version": "1.25",
                     "checksum": {
-                        "html": "694e8fc738ee660f30231444e18dcb98",
+                        "html": "5241357cb3cf16bb55e0481ac84e8afc",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
                         "css_precompiled": "",
-                        "combined": "f73bb6276142cc682d2bc4ff7b8e287c"
+                        "combined": "a902ba008e025b46f8d9a46894389b69"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -839,6 +839,16 @@
                 {
                     "id": "forms-type-label",
                     "value": "Tipo do campo",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-field-required-tip",
+                    "value": "Ativar ou desativar a obrigatoriedade deste campo no formulário",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-force-recaptcha-tip",
+                    "value": "Ativar ou desativar a verificação reCAPTCHA obrigatória neste formulário",
                     "type": "string"
                 }
             ]
@@ -1159,12 +1169,12 @@
                     "path": "forms/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.29",
+                    "version": "1.30",
                     "checksum": {
-                        "html": "6238ea0d09c3ac0608545fe8ed388511",
+                        "html": "2cd4e134ebcc84f3cb76598545ff85e1",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
                         "css_precompiled": "",
-                        "combined": "d6b2551823f64994cfe2ce220da2dc11"
+                        "combined": "c24723f0bb29c79691d028d04148d2ae"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1275,12 +1285,12 @@
                     "path": "forms/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.27",
+                    "version": "1.28",
                     "checksum": {
-                        "html": "c3fa50036048c0598dc3b4eb871c2fd1",
+                        "html": "c4dd95faad0f67491aaf04d7b2c58954",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
                         "css_precompiled": "",
-                        "combined": "aac72be7f05a60cbbda27e9c87e82ce3"
+                        "combined": "d9dee7da107d2cde42131895e949eca2"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1391,12 +1401,12 @@
                     "path": "forms/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.26",
+                    "version": "1.27",
                     "checksum": {
-                        "html": "25f7e12538e0ac7937bfb74a705191e6",
+                        "html": "716bfbc16a2a1cabc48dc013505103f2",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
                         "css_precompiled": "",
-                        "combined": "d151232bae0f3f84b48aece545e16a4c"
+                        "combined": "b65ca145cdd20dd9ee6b556581b190e8"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1651,9 +1661,19 @@
                     "id": "forms-type-label",
                     "value": "Field type",
                     "type": "string"
+                },
+                {
+                    "id": "sw-field-required-tip",
+                    "value": "Enable or disable this field as required in the form",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-force-recaptcha-tip",
+                    "value": "Enable or disable the mandatory reCAPTCHA check on this form",
+                    "type": "string"
                 }
             ]
         }
     },
-    "asset_version": "1a1e71b25ce19650"
+    "asset_version": "d62062ee9b732375"
 }

@@ -256,7 +256,7 @@ describe('REQ-362 revisão: compatibilidade, piso, transições, retomada e orig
   it('I-1: o pai responde ao pedido com as capacidades que fala', () => {
     const { notify, sent } = shellPage();
     notify({ type: 'c2f:distributed:features' });
-    expect(sent('c2f:distributed:features')).toEqual([{ type: 'c2f:distributed:features', features: ['module', 'fit'] }]);
+    expect(sent('c2f:distributed:features')).toEqual([{ type: 'c2f:distributed:features', features: ['module', 'fit', 'navloading'] }]);
   });
 
   it('I-2a: mudanças do DOM com o dropdown ainda aberto mantêm o piso (sem salto); fechado, encolhe uma vez', async () => {

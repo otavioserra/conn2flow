@@ -48,6 +48,17 @@
         padding: 8px 16px 4px; font-size: 11px; font-weight: 600; text-transform: uppercase;
         letter-spacing: .05em; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+    /* REQ-369: marca da barra com tamanho fixo e nítido no celular. Sem `flex-shrink:0` o link e a imagem
+       encolhiam até ~2 px quando a barra apertava a 375 px. Estilo próprio (não Tailwind) para não depender
+       da folha compilada. */
+    .c2f-tb-marca { flex-shrink: 0; }
+    .c2f-tb-logo {
+        display: block; flex: 0 0 20px; width: 20px; height: 20px; min-width: 20px; min-height: 20px;
+        max-width: none; object-fit: contain;
+    }
+    /* REQ-369: caixas dos dropdowns nunca maiores que a viewport (8 px de margem em cada borda); o
+       deslocamento horizontal é calculado em dashboard.iframe-toolbar.js (clamping). */
+    .c2f-dropdown-menu { max-width: calc(100vw - 16px); box-sizing: border-box; }
 </style>
 <div id="c2f-toolbar-root" data-page-id="#page_id#" class="w-full font-sans select-none text-slate-100 text-sm">
     <!-- Main bar (30px) -->
@@ -55,8 +66,9 @@
     <div id="c2f-toolbar-bar" data-c2f-tb-overflow style="height:30px" class="w-full bg-slate-800 flex items-stretch">
         <!-- Brand / panel access -->
         <a href="@[[pagina#url-raiz]]@dashboard/" target="_parent"
-            class="flex items-center gap-2 px-3 hover:bg-slate-700 transition-colors whitespace-nowrap">
-            <img src="@[[pagina#url-raiz]]@images/LogomarcaIcone.png" alt="Dashboard" class="h-4 w-4 object-contain">
+            class="c2f-tb-marca flex items-center gap-2 px-3 hover:bg-slate-700 transition-colors whitespace-nowrap">
+            <img src="@[[pagina#logo-icone-url]]@" alt="Dashboard" width="20" height="20" decoding="async" class="c2f-tb-logo"
+                data-c2f-logo-icone data-c2f-logo-fallback="@[[pagina#url-raiz]]@images/LogomarcaIcone.png">
             <span class="sm:inline font-semibold" data-c2f-tb-compactar="1">Dashboard</span>
         </a>
 

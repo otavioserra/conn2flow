@@ -245,12 +245,12 @@
                 {
                     "name": "Perfil Usuário",
                     "id": "perfil-usuario",
-                    "version": "1.20",
+                    "version": "1.21",
                     "checksum": {
-                        "html": "2336cccbdd8e9549f12fcf6647cb8ff1",
+                        "html": "466d9e69bb1dd91ef6eba0ecc928b026",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "2336cccbdd8e9549f12fcf6647cb8ff1"
+                        "combined": "466d9e69bb1dd91ef6eba0ecc928b026"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "perfil-usuario/",
@@ -2378,6 +2378,26 @@
                     "id": "prefs-not-allowed",
                     "value": "Esta preferência não está disponível para o seu perfil.",
                     "type": "string"
+                },
+                {
+                    "id": "sw-editbar-tip",
+                    "value": "Ativar ou desativar a exibição da barra de edição (Editbar) nas páginas do site",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-gravatar-tip",
+                    "value": "Ativar ou desativar o uso automático do Gravatar quando não houver foto personalizada",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-reduzir-animacoes-tip",
+                    "value": "Ativar ou desativar a redução das animações da interface",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-widgets-primeiro-tip",
+                    "value": "Ativar ou desativar a abertura do Dashboard direto na aba Widgets",
+                    "type": "string"
                 }
             ],
             "components": [
@@ -2706,12 +2726,12 @@
                 {
                     "name": "User Profile",
                     "id": "perfil-usuario",
-                    "version": "1.20",
+                    "version": "1.21",
                     "checksum": {
-                        "html": "2336cccbdd8e9549f12fcf6647cb8ff1",
+                        "html": "466d9e69bb1dd91ef6eba0ecc928b026",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "2336cccbdd8e9549f12fcf6647cb8ff1"
+                        "combined": "466d9e69bb1dd91ef6eba0ecc928b026"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "perfil-usuario/",
@@ -4936,6 +4956,26 @@
                 {
                     "id": "prefs-not-allowed",
                     "value": "This preference is not available for your profile.",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-editbar-tip",
+                    "value": "Enable or disable showing the editing bar (Editbar) on site pages",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-gravatar-tip",
+                    "value": "Enable or disable the automatic use of Gravatar when there is no custom photo",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-reduzir-animacoes-tip",
+                    "value": "Enable or disable reducing the interface animations",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-widgets-primeiro-tip",
+                    "value": "Enable or disable opening the Dashboard directly on the Widgets tab",
                     "type": "string"
                 }
             ]

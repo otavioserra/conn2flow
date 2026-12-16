@@ -16,7 +16,7 @@
         "data_criacao": "data_criacao",
         "data_modificacao": "data_modificacao"
     },
-    "asset_version": "cc0717c4b7580e08",
+    "asset_version": "e5ee2c75ed0a64ce",
     "resources": {
         "pt-br": {
             "widgets": [
@@ -134,12 +134,12 @@
                     "path": "cookie-consent/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.15",
+                    "version": "1.16",
                     "checksum": {
-                        "html": "959136b8b3561c0b5f309f07f70ae92c",
+                        "html": "d4938785b5e476e6071cfaff3d8dafae",
                         "css": "7eefce9e5b22045afcf0043357b11f42",
                         "css_precompiled": "",
-                        "combined": "1cc4d6d4af9ec7eaaf5364d6c9a75470"
+                        "combined": "9cce041ab57b6677c884fe36a9a65a80"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -244,12 +244,12 @@
                     "path": "cookie-consent/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.15",
+                    "version": "1.16",
                     "checksum": {
-                        "html": "0eb35039d3ecf27cd38466f1718c971c",
+                        "html": "46e4dd423dc034341e8e8e5bdc8c76c1",
                         "css": "7eefce9e5b22045afcf0043357b11f42",
                         "css_precompiled": "",
-                        "combined": "9c8ae9334e5579f8824ab35dcdbc46c8"
+                        "combined": "a079632fb03a9c1939cfa6f4456dc29f"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -354,12 +354,12 @@
                     "path": "cookie-consent/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.15",
+                    "version": "1.16",
                     "checksum": {
-                        "html": "ecef1dd73ecaa83a4a258007dfce0b4a",
+                        "html": "9c798e1a7fe0811c1327068f8ba84d91",
                         "css": "7eefce9e5b22045afcf0043357b11f42",
                         "css_precompiled": "",
-                        "combined": "34719eb598d1796cc88d2a55c2f6a478"
+                        "combined": "cfbf6695b8c5390f711784c85f3c1183"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -653,6 +653,21 @@
                     "id": "cc-copy-widget-tip",
                     "value": "Copia o código do widget para colar numa página.",
                     "type": "string"
+                },
+                {
+                    "id": "sw-show-floating-button-tip",
+                    "value": "Ativar ou desativar o botão flutuante que reabre as preferências de cookies",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-consent-mode-tip",
+                    "value": "Ativar ou desativar o envio dos sinais do Google Consent Mode v2",
+                    "type": "string"
+                },
+                {
+                    "id": "js-list-switch-tip",
+                    "value": "Ativar ou desativar esta opção da lista (por exemplo, categoria obrigatória)",
+                    "type": "string"
                 }
             ]
         },
@@ -772,12 +787,12 @@
                     "path": "cookie-consent/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.15",
+                    "version": "1.16",
                     "checksum": {
-                        "html": "4f76789b1c1e3fd10b79344d5d23bf3a",
+                        "html": "46cf41263e380d891b926a1fc63bb78d",
                         "css": "7eefce9e5b22045afcf0043357b11f42",
                         "css_precompiled": "",
-                        "combined": "12033f43f9cf55771f856c53a285170b"
+                        "combined": "13a9fd492d71511e2335b5af6555c954"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -882,12 +897,12 @@
                     "path": "cookie-consent/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.15",
+                    "version": "1.16",
                     "checksum": {
-                        "html": "750006720afe12985d48ce12a3ecb7cf",
+                        "html": "c1480e28c2b25b710f0d8b0d5d4404e8",
                         "css": "7eefce9e5b22045afcf0043357b11f42",
                         "css_precompiled": "",
-                        "combined": "51279e119273892ef7c7d92ee7febacd"
+                        "combined": "bb380aa4d9961db4cd60241c0b9abb59"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -992,12 +1007,12 @@
                     "path": "cookie-consent/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.15",
+                    "version": "1.16",
                     "checksum": {
-                        "html": "788477e0ab093288f4ebcae605a7ebf1",
+                        "html": "9de16f56e7293830e97f3ca7b062e740",
                         "css": "7eefce9e5b22045afcf0043357b11f42",
                         "css_precompiled": "",
-                        "combined": "f2f2bf1aa1f18c9c1ae9a348ef1b8c11"
+                        "combined": "0ea99983326915efb632a5cafbd30c30"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1290,6 +1305,21 @@
                 {
                     "id": "cc-copy-widget-tip",
                     "value": "Copies the widget code to paste into a page.",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-show-floating-button-tip",
+                    "value": "Enable or disable the floating button that reopens the cookie preferences",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-consent-mode-tip",
+                    "value": "Enable or disable sending the Google Consent Mode v2 signals",
+                    "type": "string"
+                },
+                {
+                    "id": "js-list-switch-tip",
+                    "value": "Enable or disable this list option (for example, a required category)",
                     "type": "string"
                 }
             ]
