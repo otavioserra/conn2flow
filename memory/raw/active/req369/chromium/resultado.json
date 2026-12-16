@@ -1,0 +1,1237 @@
+{
+  "geradoEm": "2026-12-16T20:06:58.227Z",
+  "ca1": [
+    {
+      "viewport": "m375",
+      "publica": {
+        "status": 200,
+        "url": "/",
+        "geral": {
+          "overflowX": 0,
+          "marcadoresCrus": []
+        }
+      },
+      "editbar": {
+        "innerWidth": 375,
+        "overflowX": 0,
+        "logo": {
+          "rect": {
+            "x": 12,
+            "y": 5,
+            "w": 20,
+            "h": 20,
+            "right": 32,
+            "bottom": 25
+          },
+          "naturalWidth": 358,
+          "complete": true,
+          "visivel": true,
+          "src": "/images/LogomarcaIcone.png"
+        },
+        "paginaVisivel": true,
+        "usuarioVisivel": true,
+        "maisVisivel": false,
+        "iframeRect": {
+          "x": 0,
+          "y": 0,
+          "w": 375,
+          "h": 30,
+          "right": 375,
+          "bottom": 30
+        }
+      },
+      "dropdowns": {
+        "pagina": {
+          "visivel": true,
+          "rect": {
+            "x": 55,
+            "y": 30,
+            "w": 256,
+            "h": 181.7,
+            "right": 311,
+            "bottom": 211.7
+          },
+          "innerWidth": 375,
+          "transform": "",
+          "iframeAltura": 220,
+          "dentro8px": true,
+          "captura": "ca1-m375-editbar-pagina.png"
+        },
+        "administrador": {
+          "visivel": true,
+          "rect": {
+            "x": 111,
+            "y": 30,
+            "w": 256,
+            "h": 139,
+            "right": 367,
+            "bottom": 169
+          },
+          "innerWidth": 375,
+          "transform": "translateX(-8px)",
+          "iframeAltura": 177,
+          "dentro8px": true,
+          "captura": "ca1-m375-editbar-administrador.png"
+        },
+        "mais": {
+          "botaoVisivel": false
+        }
+      },
+      "topbar": {
+        "icone": {
+          "visivel": true,
+          "rect": {
+            "x": 56,
+            "y": 47.5,
+            "w": 28,
+            "h": 28,
+            "right": 84,
+            "bottom": 75.5
+          },
+          "naturalWidth": 358,
+          "src": "/images/LogomarcaIcone.png"
+        },
+        "largoVisivel": false,
+        "largoRect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "gatilho": {
+          "visivel": true,
+          "rect": {
+            "x": 131,
+            "y": 45.5,
+            "w": 32,
+            "h": 32,
+            "right": 163,
+            "bottom": 77.5
+          }
+        },
+        "intersecaoLogoGatilhoPx2": 0,
+        "avatar": {
+          "rect": {
+            "x": 215,
+            "y": 39.5,
+            "w": 148,
+            "h": 44,
+            "right": 363,
+            "bottom": 83.5
+          },
+          "dentro": true
+        },
+        "favicons": [
+          "/favicon/favicon-32x32.png",
+          "/favicon/favicon-16x16.png"
+        ],
+        "overflowX": 0,
+        "status": 200,
+        "captura": "ca1-m375-topbar.png"
+      },
+      "paleta": {
+        "abriu1": true,
+        "botaoX": {
+          "visivel": true,
+          "rect": {
+            "x": 325,
+            "y": 32.5,
+            "w": 44,
+            "h": 44,
+            "right": 369,
+            "bottom": 76.5
+          },
+          "ariaLabel": "Fechar busca",
+          "dica": "Fechar busca"
+        },
+        "rodape": {
+          "visivel": true,
+          "rect": {
+            "x": 16,
+            "y": 772,
+            "w": 79.4,
+            "h": 32,
+            "right": 95.4,
+            "bottom": 804
+          },
+          "texto": "Esc fechar"
+        },
+        "captura": "ca1-m375-paleta.png",
+        "fechouPeloX": true,
+        "abriu2": true,
+        "fechouPeloRodape": true
+      },
+      "errosConsole": [
+        "Access to font at 'https://conn2flow.local/presentation/investor-mdd/inter-400.ttf' from origin 'null' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Access to font at 'https://conn2flow.local/presentation/investor-mdd/inter-800.ttf' from origin 'null' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Access to font at 'https://conn2flow.local/presentation/investor-mdd/inter-700.ttf' from origin 'null' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+        "Failed to load resource: net::ERR_FAILED"
+      ]
+    },
+    {
+      "viewport": "m393",
+      "publica": {
+        "status": 200,
+        "url": "/",
+        "geral": {
+          "overflowX": 0,
+          "marcadoresCrus": []
+        }
+      },
+      "editbar": {
+        "innerWidth": 393,
+        "overflowX": 0,
+        "logo": {
+          "rect": {
+            "x": 12,
+            "y": 5,
+            "w": 20,
+            "h": 20,
+            "right": 32,
+            "bottom": 25
+          },
+          "naturalWidth": 358,
+          "complete": true,
+          "visivel": true,
+          "src": "/images/LogomarcaIcone.png"
+        },
+        "paginaVisivel": true,
+        "usuarioVisivel": true,
+        "maisVisivel": false,
+        "iframeRect": {
+          "x": 0,
+          "y": 0,
+          "w": 393,
+          "h": 30,
+          "right": 393,
+          "bottom": 30
+        }
+      },
+      "dropdowns": {
+        "pagina": {
+          "visivel": true,
+          "rect": {
+            "x": 73,
+            "y": 30,
+            "w": 256,
+            "h": 181.7,
+            "right": 329,
+            "bottom": 211.7
+          },
+          "innerWidth": 393,
+          "transform": "",
+          "iframeAltura": 220,
+          "dentro8px": true,
+          "captura": "ca1-m393-editbar-pagina.png"
+        },
+        "administrador": {
+          "visivel": true,
+          "rect": {
+            "x": 129,
+            "y": 30,
+            "w": 256,
+            "h": 139,
+            "right": 385,
+            "bottom": 169
+          },
+          "innerWidth": 393,
+          "transform": "translateX(-8px)",
+          "iframeAltura": 177,
+          "dentro8px": true,
+          "captura": "ca1-m393-editbar-administrador.png"
+        },
+        "mais": {
+          "botaoVisivel": false
+        }
+      },
+      "topbar": {
+        "icone": {
+          "visivel": true,
+          "rect": {
+            "x": 56,
+            "y": 47.5,
+            "w": 28,
+            "h": 28,
+            "right": 84,
+            "bottom": 75.5
+          },
+          "naturalWidth": 358,
+          "src": "/images/LogomarcaIcone.png"
+        },
+        "largoVisivel": false,
+        "largoRect": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0,
+          "right": 0,
+          "bottom": 0
+        },
+        "gatilho": {
+          "visivel": true,
+          "rect": {
+            "x": 149,
+            "y": 45.5,
+            "w": 32,
+            "h": 32,
+            "right": 181,
+            "bottom": 77.5
+          }
+        },
+        "intersecaoLogoGatilhoPx2": 0,
+        "avatar": {
+          "rect": {
+            "x": 233,
+            "y": 39.5,
+            "w": 148,
+            "h": 44,
+            "right": 381,
+            "bottom": 83.5
+          },
+          "dentro": true
+        },
+        "favicons": [
+          "/favicon/favicon-32x32.png",
+          "/favicon/favicon-16x16.png"
+        ],
+        "overflowX": 0,
+        "status": 200,
+        "captura": "ca1-m393-topbar.png"
+      },
+      "paleta": {
+        "abriu1": true,
+        "botaoX": {
+          "visivel": true,
+          "rect": {
+            "x": 343,
+            "y": 32.5,
+            "w": 44,
+            "h": 44,
+            "right": 387,
+            "bottom": 76.5
+          },
+          "ariaLabel": "Fechar busca",
+          "dica": "Fechar busca"
+        },
+        "rodape": {
+          "visivel": true,
+          "rect": {
+            "x": 16,
+            "y": 812,
+            "w": 79.4,
+            "h": 32,
+            "right": 95.4,
+            "bottom": 844
+          },
+          "texto": "Esc fechar"
+        },
+        "captura": "ca1-m393-paleta.png",
+        "fechouPeloX": true,
+        "abriu2": true,
+        "fechouPeloRodape": true
+      },
+      "errosConsole": [
+        "Access to font at 'https://conn2flow.local/presentation/investor-mdd/inter-700.ttf' from origin 'null' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Access to font at 'https://conn2flow.local/presentation/investor-mdd/inter-800.ttf' from origin 'null' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Access to font at 'https://conn2flow.local/presentation/investor-mdd/inter-400.ttf' from origin 'null' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+        "Failed to load resource: net::ERR_FAILED"
+      ]
+    },
+    {
+      "viewport": "d1280",
+      "publica": {
+        "status": 200,
+        "url": "/",
+        "geral": {
+          "overflowX": 0,
+          "marcadoresCrus": []
+        }
+      },
+      "editbar": {
+        "innerWidth": 1280,
+        "overflowX": 0,
+        "logo": {
+          "rect": {
+            "x": 12,
+            "y": 5,
+            "w": 20,
+            "h": 20,
+            "right": 32,
+            "bottom": 25
+          },
+          "naturalWidth": 358,
+          "complete": true,
+          "visivel": true,
+          "src": "/images/LogomarcaIcone.png"
+        },
+        "paginaVisivel": true,
+        "usuarioVisivel": true,
+        "maisVisivel": false,
+        "iframeRect": {
+          "x": 0,
+          "y": 0,
+          "w": 1280,
+          "h": 30,
+          "right": 1280,
+          "bottom": 30
+        }
+      },
+      "dropdowns": {
+        "pagina": {
+          "visivel": true,
+          "rect": {
+            "x": 864,
+            "y": 30,
+            "w": 256,
+            "h": 181.7,
+            "right": 1120,
+            "bottom": 211.7
+          },
+          "innerWidth": 1280,
+          "transform": "",
+          "iframeAltura": 220,
+          "dentro8px": true,
+          "captura": "ca1-d1280-editbar-pagina.png"
+        },
+        "administrador": {
+          "visivel": true,
+          "rect": {
+            "x": 1016,
+            "y": 30,
+            "w": 256,
+            "h": 139,
+            "right": 1272,
+            "bottom": 169
+          },
+          "innerWidth": 1280,
+          "transform": "translateX(-8px)",
+          "iframeAltura": 177,
+          "dentro8px": true,
+          "captura": "ca1-d1280-editbar-administrador.png"
+        },
+        "mais": {
+          "botaoVisivel": false
+        }
+      },
+      "topbar": {
+        "icone": {
+          "visivel": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "naturalWidth": 358,
+          "src": "/images/LogomarcaIcone.png"
+        },
+        "largoVisivel": true,
+        "largoRect": {
+          "x": 276,
+          "y": 39.5,
+          "w": 103.1,
+          "h": 44,
+          "right": 379.1,
+          "bottom": 83.5
+        },
+        "gatilho": {
+          "visivel": true,
+          "rect": {
+            "x": 959.2,
+            "y": 43.8,
+            "w": 81.5,
+            "h": 35.4,
+            "right": 1040.7,
+            "bottom": 79.2
+          }
+        },
+        "intersecaoLogoGatilhoPx2": 0,
+        "avatar": {
+          "rect": {
+            "x": 1096.7,
+            "y": 39.5,
+            "w": 167.3,
+            "h": 44,
+            "right": 1264,
+            "bottom": 83.5
+          },
+          "dentro": true
+        },
+        "favicons": [
+          "/favicon/favicon-32x32.png",
+          "/favicon/favicon-16x16.png"
+        ],
+        "overflowX": 0,
+        "status": 200,
+        "captura": "ca1-d1280-topbar.png"
+      },
+      "paleta": {
+        "abriu1": true,
+        "botaoX": {
+          "visivel": true,
+          "rect": {
+            "x": 909,
+            "y": 123.5,
+            "w": 44,
+            "h": 44,
+            "right": 953,
+            "bottom": 167.5
+          },
+          "ariaLabel": "Fechar busca",
+          "dica": "Fechar busca"
+        },
+        "rodape": {
+          "visivel": true,
+          "rect": {
+            "x": 506.3,
+            "y": 603.6,
+            "w": 63.4,
+            "h": 19.4,
+            "right": 569.7,
+            "bottom": 623
+          },
+          "texto": "Esc fechar"
+        },
+        "captura": "ca1-d1280-paleta.png",
+        "fechouPeloX": true,
+        "abriu2": true,
+        "fechouPeloRodape": true
+      },
+      "errosConsole": [
+        "Access to font at 'https://conn2flow.local/presentation/investor-mdd/inter-700.ttf' from origin 'null' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Access to font at 'https://conn2flow.local/presentation/investor-mdd/inter-800.ttf' from origin 'null' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+        "Failed to load resource: net::ERR_FAILED",
+        "Access to font at 'https://conn2flow.local/presentation/investor-mdd/inter-400.ttf' from origin 'null' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+        "Failed to load resource: net::ERR_FAILED"
+      ]
+    }
+  ],
+  "ca3": [
+    {
+      "projeto": "conn2flow-site-local",
+      "viewport": "d1280",
+      "rota": "/admin-environment/",
+      "status": 200,
+      "urlFinal": "/admin-environment/",
+      "overflowX": 0,
+      "marcadoresCrus": [],
+      "chaves": 41,
+      "comDica": 41,
+      "comAria": 41,
+      "semDica": [],
+      "semAria": [],
+      "balao": {
+        "existe": true,
+        "visivel": true,
+        "texto": "Ativar ou desativar o acesso restrito: ativo, todas as páginas exigem login",
+        "rect": {
+          "x": 199,
+          "y": 404,
+          "w": 260,
+          "h": 44.4,
+          "right": 459,
+          "bottom": 448.4
+        },
+        "dentro": true
+      },
+      "captura": "ca3-local-d1280-admin-environment.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-local",
+      "viewport": "d1280",
+      "rota": "/usuarios-perfis/editar/?id=administradores",
+      "status": 200,
+      "urlFinal": "/usuarios-perfis/editar/",
+      "overflowX": 0,
+      "marcadoresCrus": [],
+      "chaves": 89,
+      "comDica": 89,
+      "comAria": 89,
+      "semDica": [],
+      "semAria": [],
+      "balao": {
+        "existe": true,
+        "visivel": true,
+        "texto": "Ativar ou desativar este perfil como o perfil padrão",
+        "rect": {
+          "x": 668,
+          "y": 321,
+          "w": 260,
+          "h": 44.4,
+          "right": 928,
+          "bottom": 365.4
+        },
+        "dentro": true
+      },
+      "captura": "ca3-local-d1280-usuarios-perfis_editar__id_administradores.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-local",
+      "viewport": "d1280",
+      "rota": "/forms/adicionar/",
+      "status": 200,
+      "urlFinal": "/forms/adicionar/",
+      "overflowX": 0,
+      "marcadoresCrus": [],
+      "chaves": 2,
+      "comDica": 2,
+      "comAria": 2,
+      "semDica": [],
+      "semAria": [],
+      "balao": {
+        "existe": true,
+        "visivel": true,
+        "texto": "Ativar ou desativar a verificação reCAPTCHA obrigatória neste formulário",
+        "rect": {
+          "x": 821,
+          "y": 543,
+          "w": 260,
+          "h": 44.4,
+          "right": 1081,
+          "bottom": 587.4
+        },
+        "dentro": true
+      },
+      "captura": "ca3-local-d1280-forms_adicionar.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-local",
+      "viewport": "d1280",
+      "rota": "/admin-paginas/adicionar/",
+      "status": 200,
+      "urlFinal": "/admin-paginas/adicionar/",
+      "overflowX": 0,
+      "marcadoresCrus": [],
+      "chaves": 5,
+      "comDica": 5,
+      "comAria": 5,
+      "semDica": [],
+      "semAria": [],
+      "balao": {
+        "existe": true,
+        "visivel": true,
+        "texto": "Ativar ou desativar o mapeamento de layouts por perfil de usuário nesta página",
+        "rect": {
+          "x": 191,
+          "y": 320,
+          "w": 260,
+          "h": 44.4,
+          "right": 451,
+          "bottom": 364.4
+        },
+        "dentro": true
+      },
+      "captura": "ca3-local-d1280-admin-paginas_adicionar.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-local",
+      "viewport": "d1280",
+      "rota": "/publisher-pages/adicionar/",
+      "status": 200,
+      "urlFinal": "/publisher-pages/adicionar/",
+      "overflowX": 0,
+      "marcadoresCrus": [],
+      "chaves": 5,
+      "comDica": 5,
+      "comAria": 5,
+      "semDica": [],
+      "semAria": [],
+      "balao": {
+        "existe": true,
+        "visivel": true,
+        "texto": "Ativar ou desativar o mapeamento de layouts por perfil de usuário nesta página",
+        "rect": {
+          "x": 191,
+          "y": 428,
+          "w": 260,
+          "h": 44.4,
+          "right": 451,
+          "bottom": 472.4
+        },
+        "dentro": true
+      },
+      "captura": "ca3-local-d1280-publisher-pages_adicionar.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-local",
+      "viewport": "m375",
+      "rota": "/admin-environment/",
+      "status": 200,
+      "urlFinal": "/admin-environment/",
+      "overflowX": 0,
+      "marcadoresCrus": [],
+      "chaves": 41,
+      "comDica": 41,
+      "comAria": 41,
+      "semDica": [],
+      "semAria": [],
+      "balao": {
+        "existe": true,
+        "visivel": true,
+        "texto": "Ativar ou desativar o acesso restrito: ativo, todas as páginas exigem login",
+        "rect": {
+          "x": 49,
+          "y": 360,
+          "w": 260,
+          "h": 44.4,
+          "right": 309,
+          "bottom": 404.4
+        },
+        "dentro": true
+      },
+      "captura": "ca3-local-m375-admin-environment.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-local",
+      "viewport": "m375",
+      "rota": "/usuarios-perfis/editar/?id=administradores",
+      "status": 200,
+      "urlFinal": "/usuarios-perfis/editar/",
+      "overflowX": 0,
+      "marcadoresCrus": [],
+      "chaves": 89,
+      "comDica": 89,
+      "comAria": 89,
+      "semDica": [],
+      "semAria": [],
+      "balao": {
+        "existe": true,
+        "visivel": true,
+        "texto": "Ativar ou desativar este perfil como o perfil padrão",
+        "rect": {
+          "x": 41,
+          "y": 452,
+          "w": 260,
+          "h": 44.4,
+          "right": 301,
+          "bottom": 496.4
+        },
+        "dentro": true
+      },
+      "captura": "ca3-local-m375-usuarios-perfis_editar__id_administradores.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-distribuido-lab",
+      "viewport": "d1280",
+      "rota": "/admin-environment/",
+      "status": 200,
+      "urlFinal": "/admin-environment/",
+      "overflowX": 0,
+      "marcadoresCrus": [],
+      "chaves": 34,
+      "comDica": 34,
+      "comAria": 34,
+      "semDica": [],
+      "semAria": [],
+      "balao": {
+        "existe": true,
+        "visivel": true,
+        "texto": "Ativar ou desativar o acesso restrito: ativo, todas as páginas exigem login",
+        "rect": {
+          "x": 199,
+          "y": 404,
+          "w": 260,
+          "h": 44.4,
+          "right": 459,
+          "bottom": 448.4
+        },
+        "dentro": true
+      },
+      "captura": "ca3-distribuido-lab-d1280-admin-environment.png",
+      "errosConsole": []
+    },
+    {
+      "projeto": "conn2flow-site-distribuido-lab",
+      "viewport": "d1280",
+      "rota": "/usuarios-perfis/editar/?id=administradores",
+      "status": 200,
+      "urlFinal": "/usuarios-perfis/editar/",
+      "overflowX": 0,
+      "marcadoresCrus": [],
+      "chaves": 75,
+      "comDica": 75,
+      "comAria": 75,
+      "semDica": [],
+      "semAria": [],
+      "balao": {
+        "existe": true,
+        "visivel": true,
+        "texto": "Ativar ou desativar este perfil como o perfil padrão",
+        "rect": {
+          "x": 668,
+          "y": 321,
+          "w": 260,
+          "h": 44.4,
+          "right": 928,
+          "bottom": 365.4
+        },
+        "dentro": true
+      },
+      "captura": "ca3-distribuido-lab-d1280-usuarios-perfis_editar__id_administradores.png",
+      "errosConsole": []
+    }
+  ],
+  "ca4": [
+    {
+      "viewport": "d1280",
+      "atrasoDocumentoFrameMs": 0,
+      "status": 200,
+      "rota": "/subscriptions-plans/",
+      "urlFinal": "/subscriptions-plans/",
+      "geralPai": {
+        "overflowX": 0,
+        "marcadoresCrus": []
+      },
+      "geralFrame": {
+        "overflowX": 0,
+        "marcadoresCrus": []
+      },
+      "link": {
+        "href": "/subscriptions-plans/adicionar/",
+        "rel": "/subscriptions-plans/adicionar/",
+        "texto": "Adicionar Plano",
+        "total": 19
+      },
+      "pontos": {
+        "iframe": {
+          "x": 260,
+          "y": 94,
+          "w": 1020,
+          "h": 1489,
+          "right": 1280,
+          "bottom": 1583
+        },
+        "sidebar": {
+          "x": 40,
+          "y": 230
+        },
+        "sidebarTag": "ASIDE",
+        "topbar": {
+          "x": 300,
+          "y": 62
+        }
+      },
+      "capturaCamada": "ca4-d1280-atraso0-camada.png",
+      "estiloCamada": {
+        "opacity": "0.993805",
+        "background": "rgba(255, 255, 255, 0.55)",
+        "zIndex": "10",
+        "display": "flex",
+        "animacoes": [
+          "c2fc-overlay-entra:running:83"
+        ],
+        "giro": {
+          "display": "block",
+          "opacity": "1",
+          "w": 44.8673095703125,
+          "inline": "",
+          "vis": true
+        }
+      },
+      "girosPorAmostra": "0+0 1+0 1+0 1+0 1+0 1+0",
+      "navegacao": {
+        "amostras": 13,
+        "amostrasComCamada": 6,
+        "camadaPrimeiraMs": 203,
+        "camadaUltimaMs": 449,
+        "fimMs": 535,
+        "camadaSumiu": true,
+        "sempreContidaNoIframe": true,
+        "maxGirosSomados": 1,
+        "maxGirosDuranteCamada": 1,
+        "sidebarClicavelDuranteCamada": true,
+        "topbarClicavelDuranteCamada": true,
+        "exemploRectCamada": {
+          "x": 260,
+          "y": 94,
+          "w": 1020,
+          "h": 806,
+          "right": 1280,
+          "bottom": 900
+        },
+        "liberouAposMs": null,
+        "frameFinal": "/subscriptions-plans/adicionar/",
+        "atrasosAplicados": 0
+      },
+      "depois": {
+        "t": 5057.70000000298,
+        "cover": false,
+        "coverVis": false,
+        "coverRect": null,
+        "livre": null,
+        "contido": null,
+        "girosPai": 0,
+        "sidebarClicavel": true,
+        "topbarClicavel": true
+      },
+      "captura": "ca4-d1280-atraso0-depois.png",
+      "ctrlClique": {
+        "amostras": 30,
+        "comCamada": 0
+      },
+      "targetBlank": {
+        "amostras": 30,
+        "comCamada": 0
+      },
+      "errosConsole": []
+    },
+    {
+      "viewport": "d1280",
+      "atrasoDocumentoFrameMs": 1500,
+      "status": 200,
+      "rota": "/subscriptions-plans/",
+      "urlFinal": "/subscriptions-plans/",
+      "geralPai": {
+        "overflowX": 0,
+        "marcadoresCrus": []
+      },
+      "geralFrame": {
+        "overflowX": 0,
+        "marcadoresCrus": []
+      },
+      "link": {
+        "href": "/subscriptions-plans/adicionar/",
+        "rel": "/subscriptions-plans/adicionar/",
+        "texto": "Adicionar Plano",
+        "total": 19
+      },
+      "pontos": {
+        "iframe": {
+          "x": 260,
+          "y": 94,
+          "w": 1020,
+          "h": 1489,
+          "right": 1280,
+          "bottom": 1583
+        },
+        "sidebar": {
+          "x": 40,
+          "y": 230
+        },
+        "sidebarTag": "ASIDE",
+        "topbar": {
+          "x": 300,
+          "y": 62
+        }
+      },
+      "capturaCamada": "ca4-d1280-atraso1500-camada.png",
+      "estiloCamada": {
+        "opacity": "0.975818",
+        "background": "rgba(255, 255, 255, 0.55)",
+        "zIndex": "10",
+        "display": "flex",
+        "animacoes": [
+          "c2fc-overlay-entra:running:67"
+        ],
+        "giro": {
+          "display": "block",
+          "opacity": "1",
+          "w": 43.7198486328125,
+          "inline": "",
+          "vis": true
+        }
+      },
+      "capturaCamada400": "ca4-d1280-atraso1500-camada-400ms.png",
+      "estiloCamada400": {
+        "opacity": "1",
+        "background": "rgba(255, 255, 255, 0.55)",
+        "giroVis": true,
+        "giroDisplay": ""
+      },
+      "girosPorAmostra": "0+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0",
+      "navegacao": {
+        "amostras": 50,
+        "amostrasComCamada": 43,
+        "camadaPrimeiraMs": 197,
+        "camadaUltimaMs": 2009,
+        "fimMs": 2090,
+        "camadaSumiu": true,
+        "sempreContidaNoIframe": true,
+        "maxGirosSomados": 1,
+        "maxGirosDuranteCamada": 1,
+        "sidebarClicavelDuranteCamada": true,
+        "topbarClicavelDuranteCamada": true,
+        "exemploRectCamada": {
+          "x": 260,
+          "y": 94,
+          "w": 1020,
+          "h": 806,
+          "right": 1280,
+          "bottom": 900
+        },
+        "liberouAposMs": 1551,
+        "frameFinal": "/subscriptions-plans/adicionar/",
+        "atrasosAplicados": 1
+      },
+      "depois": {
+        "t": 5436.0999999940395,
+        "cover": false,
+        "coverVis": false,
+        "coverRect": null,
+        "livre": null,
+        "contido": null,
+        "girosPai": 0,
+        "sidebarClicavel": true,
+        "topbarClicavel": true
+      },
+      "captura": "ca4-d1280-atraso1500-depois.png",
+      "ctrlClique": {
+        "amostras": 30,
+        "comCamada": 0
+      },
+      "targetBlank": {
+        "amostras": 30,
+        "comCamada": 0
+      },
+      "errosConsole": []
+    },
+    {
+      "viewport": "m375",
+      "atrasoDocumentoFrameMs": 1500,
+      "status": 200,
+      "rota": "/subscriptions-plans/",
+      "urlFinal": "/subscriptions-plans/",
+      "geralPai": {
+        "overflowX": 0,
+        "marcadoresCrus": []
+      },
+      "geralFrame": {
+        "overflowX": 0,
+        "marcadoresCrus": []
+      },
+      "link": {
+        "href": "/subscriptions-plans/adicionar/",
+        "rel": "/subscriptions-plans/adicionar/",
+        "texto": "Adicionar Plano",
+        "total": 19
+      },
+      "pontos": {
+        "iframe": {
+          "x": 0,
+          "y": 94,
+          "w": 375,
+          "h": 1548,
+          "right": 375,
+          "bottom": 1642
+        },
+        "sidebar": null,
+        "sidebarTag": "ASIDE",
+        "topbar": {
+          "x": 40,
+          "y": 62
+        }
+      },
+      "capturaCamada": "ca4-m375-atraso1500-camada.png",
+      "estiloCamada": {
+        "opacity": "1",
+        "background": "rgba(255, 255, 255, 0.55)",
+        "zIndex": "10",
+        "display": "flex",
+        "animacoes": [
+          "c2fc-overlay-entra:finished:133"
+        ],
+        "giro": {
+          "display": "block",
+          "opacity": "1",
+          "w": 43.715789794921875,
+          "inline": "",
+          "vis": true
+        }
+      },
+      "capturaCamada400": "ca4-m375-atraso1500-camada-400ms.png",
+      "estiloCamada400": {
+        "opacity": "1",
+        "background": "rgba(255, 255, 255, 0.55)",
+        "giroVis": true,
+        "giroDisplay": ""
+      },
+      "girosPorAmostra": "0+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0 1+0",
+      "navegacao": {
+        "amostras": 48,
+        "amostrasComCamada": 41,
+        "camadaPrimeiraMs": 213,
+        "camadaUltimaMs": 2026,
+        "fimMs": 2126,
+        "camadaSumiu": true,
+        "sempreContidaNoIframe": true,
+        "maxGirosSomados": 1,
+        "maxGirosDuranteCamada": 1,
+        "sidebarClicavelDuranteCamada": "sem-sidebar-visivel",
+        "topbarClicavelDuranteCamada": true,
+        "exemploRectCamada": {
+          "x": 0,
+          "y": 94,
+          "w": 375,
+          "h": 718,
+          "right": 375,
+          "bottom": 812
+        },
+        "liberouAposMs": 1592,
+        "frameFinal": "/subscriptions-plans/adicionar/",
+        "atrasosAplicados": 1
+      },
+      "depois": {
+        "t": 5641.20000000298,
+        "cover": false,
+        "coverVis": false,
+        "coverRect": null,
+        "livre": null,
+        "contido": null,
+        "girosPai": 0,
+        "sidebarClicavel": null,
+        "topbarClicavel": true
+      },
+      "captura": "ca4-m375-atraso1500-depois.png",
+      "errosConsole": []
+    }
+  ],
+  "ca2": {
+    "etapas": [
+      {
+        "etapa": "antes",
+        "logo": "",
+        "logoIcone": "",
+        "favicon": "",
+        "secLogoIcone": true,
+        "secFavicon": true,
+        "tituloLogoIcone": "Logo Ícone",
+        "tituloFavicon": "Favicon",
+        "efetivoLogoIcone": "/images/LogomarcaIcone.png",
+        "efetivoFavicon": "/favicon/favicon-32x32.png",
+        "faviconsHead": [
+          "/favicon/favicon-32x32.png",
+          "/favicon/favicon-16x16.png"
+        ],
+        "topbarIcone": "/images/LogomarcaIcone.png"
+      }
+    ],
+    "original": {
+      "logo": "",
+      "logoIcone": "",
+      "favicon": "",
+      "secLogoIcone": true,
+      "secFavicon": true,
+      "tituloLogoIcone": "Logo Ícone",
+      "tituloFavicon": "Favicon",
+      "efetivoLogoIcone": "/images/LogomarcaIcone.png",
+      "efetivoFavicon": "/favicon/favicon-32x32.png",
+      "faviconsHead": [
+        "/favicon/favicon-32x32.png",
+        "/favicon/favicon-16x16.png"
+      ],
+      "topbarIcone": "/images/LogomarcaIcone.png"
+    },
+    "escolhaLogoIcone": {
+      "ok": true,
+      "escolhido": "e2e-req222-1791127366058.png",
+      "valorCampo": "e2e-req222-1791127366058.png"
+    },
+    "escolhaFavicon": {
+      "ok": true,
+      "escolhido": "e2e-req222-1791127366058.png",
+      "valorCampo": "e2e-req222-1791127366058.png"
+    },
+    "salvar1": {
+      "http": 200,
+      "status": "success",
+      "mensagem": "Configurações salvas com sucesso!"
+    },
+    "depois": {
+      "logo": "",
+      "logoIcone": "e2e-req222-1791127366058.png",
+      "favicon": "e2e-req222-1791127366058.png",
+      "secLogoIcone": true,
+      "secFavicon": true,
+      "tituloLogoIcone": "Logo Ícone",
+      "tituloFavicon": "Favicon",
+      "efetivoLogoIcone": "/e2e-req222-1791127366058.png?t=1791127366",
+      "efetivoFavicon": "/e2e-req222-1791127366058.png?t=1791127366",
+      "faviconsHead": [
+        "/e2e-req222-1791127366058.png?t=1791127366"
+      ],
+      "topbarIcone": "/e2e-req222-1791127366058.png?t=1791127366"
+    },
+    "publica": {
+      "status": 200,
+      "favicons": [
+        "/e2e-req222-1791127366058.png?t=1791127366"
+      ],
+      "editbarLogo": {
+        "src": "/e2e-req222-1791127366058.png?t=1791127366",
+        "naturalWidth": 960,
+        "w": 20
+      }
+    },
+    "topbarMobile": {
+      "src": "/e2e-req222-1791127366058.png?t=1791127366",
+      "naturalWidth": 960,
+      "w": 28,
+      "h": 28
+    },
+    "errosMobile": [
+      "Access to font at 'https://conn2flow.local/presentation/investor-mdd/inter-400.ttf' from origin 'null' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+      "Failed to load resource: net::ERR_FAILED",
+      "Access to font at 'https://conn2flow.local/presentation/investor-mdd/inter-700.ttf' from origin 'null' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+      "Failed to load resource: net::ERR_FAILED",
+      "Access to font at 'https://conn2flow.local/presentation/investor-mdd/inter-800.ttf' from origin 'null' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+      "Failed to load resource: net::ERR_FAILED"
+    ],
+    "reflexo": {
+      "painelHead": true,
+      "publicaHead": true,
+      "topbarMobile": true,
+      "editbar": true,
+      "persistiu": true
+    },
+    "restaurar": {
+      "logoIcone": "",
+      "favicon": ""
+    },
+    "salvar2": {
+      "http": 200,
+      "status": "success",
+      "mensagem": "Configurações salvas com sucesso!"
+    },
+    "final": {
+      "logo": "",
+      "logoIcone": "",
+      "favicon": "",
+      "secLogoIcone": true,
+      "secFavicon": true,
+      "tituloLogoIcone": "Logo Ícone",
+      "tituloFavicon": "Favicon",
+      "efetivoLogoIcone": "/images/LogomarcaIcone.png",
+      "efetivoFavicon": "/favicon/favicon-32x32.png",
+      "faviconsHead": [
+        "/favicon/favicon-32x32.png",
+        "/favicon/favicon-16x16.png"
+      ],
+      "topbarIcone": "/images/LogomarcaIcone.png"
+    },
+    "restaurado": true,
+    "publicaFinal": {
+      "status": 200,
+      "favicons": [
+        "/favicon/Otavio-@-Conn2Flow-Favicon-3-150x150.png",
+        "/favicon/Otavio-@-Conn2Flow-Favicon-3-300x300.png"
+      ]
+    },
+    "errosConsole": []
+  }
+}

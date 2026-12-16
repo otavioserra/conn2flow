@@ -28,6 +28,15 @@
 
 > Mais novas primeiro. Histórico podado em `memory/raw/archive/original/04-memory-engineering-execution-2026-12-16.md` (íntegra) e `memory/raw/archive/compacted/04-memory-engineering-execution-2026-12-16.md` (síntese, 1 linha por tarefa removida); poda anterior em `*-2026-12-02.md` nas mesmas pastas.
 
+### REQ-369 / BATCH-379 — mobile iPhone, Logo Ícone/Favicon, dicas em todos os switches e loading do iframe distribuído (2026-12-16)
+
+- **`modelo_var_troca` troca só a 1ª ocorrência (de novo):** pôr um placeholder `#x#` também no `aria-label` deixa o 2º cru (87/89 switches em `usuarios-perfis`; mesma causa nos "Selecionar todos" da REQ-365). Teste de template não pega: só o HTML renderizado no Chromium pegou. Guarda: `Req369SwitchesDicasTest::testPlaceholdersRepetidosEmAriaOuDicaSaoTrocadosComTrocaTudo`.
+- **Topbar admin mora no componente `admin-topbar-tailwind`**, não nos layouts. O logo tem `display:block !important` inline: para escondê-lo no mobile, envolva num `span`. `justify-content: safe flex-end` evita que a nav estourada suba sobre o logo (ignorado no iOS < 17.6).
+- **Fallback de imagem por `naturalWidth === 0` derruba SVG só com `viewBox`**: use `error`/marcador cru/src vazio.
+- **Favicon injetado por regex no `<head>`**: trate `<!--…-->` como alternativa preservada e procure o `</head>` com comentários mascarados.
+- **Camada fixa no pai do distribuído**: z abaixo da topbar `sticky z-20` (senão cobre os dropdowns dela); não bloquear depois de ~1,5 s (download/204 não disparam `load`/`pagehide`); encerrar por `click` e não `pointerdown` (rolagem por toque no iPhone gera `pointerdown`); `load` do doc antigo pode chegar depois do clique (só encerrar após `left`/`ready`). Recurso novo via handshake (`navloading`).
+- **Orquestração:** dono único por arquivo com um bloco comentado por frente no `controles.css` funcionou com 4 subagentes; derivados só depois das correções da revisão; `distributed-frame.js` editado depois da renovação da allowlist → repetir minify + build-only + renovação (o `asset-versions.json` também muda).
+
 ### REQ-363 + REQ-366 / BATCH-373 + 376 — Editbar responsiva, dica flutuante e P0 do Editor HTML (2026-12-16)
 
 - **Pacote orquestrado numa árvore só, com cadeia de branches** (`363 → 364 → 366`): agentes de REQs diferentes trabalham em paralelo com arquivos disjuntos e sem commit; o orquestrador comita as fontes de cada REQ na branch dela e deixa os derivados para um commit de consolidação por rodada. Com `pathspec-from-file`, nunca `git add -A`.
