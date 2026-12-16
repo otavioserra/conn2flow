@@ -5020,24 +5020,60 @@ function perfil_usuario_editar_personalizacoes(){
 	$_GESTOR['pagina'] = str_replace(Array('<!-- pref-idioma < -->', '<!-- pref-idioma > -->'), '', $_GESTOR['pagina']);
 }
 
+/**
+ * Dependências externas dos endpoints de avatar/preferências (sessão, permissões, banco, hooks, disco).
+ * Em produção chama a implementação padrão; sob `CONN2FLOW_TESTING` os testes de comportamento podem
+ * trocar cada uma por um dublê em `$_GESTOR['perfil-usuario-ambiente'][<nome>]` (nunca banco de dev).
+ */
+function perfil_usuario_ambiente($nome, ...$args){
+	global $_GESTOR;
+	if(defined('CONN2FLOW_TESTING') && isset($_GESTOR['perfil-usuario-ambiente'][$nome]) && is_callable($_GESTOR['perfil-usuario-ambiente'][$nome])){
+		return call_user_func_array($_GESTOR['perfil-usuario-ambiente'][$nome], $args);
+	}
+	switch($nome){
+		case 'usuario': return gestor_usuario();
+		case 'texto': return perfil_usuario_seguranca_var($args[0]);
+		case 'coluna-avatar': return gestor_usuario_avatar_coluna_existe();
+		case 'pode-galeria': return perfil_usuario_avatar_pode_galeria();
+		case 'preferencias-permitidas': return perfil_usuario_preferencias_permitidas();
+		case 'escopo': return function_exists('hook_apply_filters') ? hook_apply_filters('admin-arquivos', 'escopo', '') : '';
+		case 'arquivo-enviado': return is_uploaded_file((string)$args[0]);
+		case 'avatar-ler':
+			$linha = banco_select_name('avatar', 'usuarios', "WHERE id_usuarios='".(int)$args[0]."'");
+			return $linha ? ($linha[0]['avatar'] ?? null) : null;
+		case 'avatar-gravar':
+			$valor = $args[1] === null ? 'avatar=NULL' : "avatar='".banco_escape_field($args[1])."'";
+			return banco_update($valor, 'usuarios', "WHERE id_usuarios='".(int)$args[0]."'") !== false;
+		case 'avatar-outros-usam':
+			// Quantos OUTROS usuários apontam para o mesmo arquivo (cópia de caminho entre contas).
+			$linha = banco_select_name('COUNT(*) AS total', 'usuarios', "WHERE avatar='".banco_escape_field($args[0])."' AND id_usuarios<>'".(int)$args[1]."'");
+			return $linha ? (int)($linha[0]['total'] ?? 0) : 1;
+		case 'preferencia-salvar': return usuario_preferencia_salvar($args[0], $args[1], $args[2]);
+		case 'avatar-resposta': return perfil_usuario_avatar_resposta();
+	}
+	return null;
+}
+
 function perfil_usuario_ajax_erro($variavel, $codigo = 400){
 	global $_GESTOR;
 	http_response_code($codigo);
-	$_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => perfil_usuario_seguranca_var($variavel));
+	$_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => perfil_usuario_ambiente('texto', $variavel), 'codigo' => (int)$codigo);
 }
 
-/** Grava `usuarios.avatar` do usuário da sessão e apaga a foto enviada antes (só a da pasta dedicada). */
+/**
+ * Grava `usuarios.avatar` do usuário da sessão e apaga a foto enviada antes, só quando é do próprio
+ * usuário (pasta dedicada, prefixo `u<id>-` compatível e nenhum outro registro apontando para ela).
+ */
 function perfil_usuario_avatar_gravar($id_usuarios, $caminho){
 	global $_GESTOR;
 
-	$anterior = banco_select_name('avatar', 'usuarios', "WHERE id_usuarios='".(int)$id_usuarios."'");
-	$anterior = $anterior ? ($anterior[0]['avatar'] ?? null) : null;
+	$anterior = perfil_usuario_ambiente('avatar-ler', (int)$id_usuarios);
+	if(!perfil_usuario_ambiente('avatar-gravar', (int)$id_usuarios, $caminho)) return false;
 
-	$valor = $caminho === null ? 'avatar=NULL' : "avatar='".banco_escape_field($caminho)."'";
-	if(banco_update($valor, 'usuarios', "WHERE id_usuarios='".(int)$id_usuarios."'") === false) return false;
-
-	if($anterior !== $caminho && usuario_avatar_envio_proprio($anterior)){
-		$arquivo = rtrim(str_replace('\\', '/', $_GESTOR['contents-path']), '/').'/'.$anterior;
+	if($anterior !== $caminho && usuario_avatar_arquivo_apagavel($anterior, (int)$id_usuarios, function($arquivo, $id){
+		return perfil_usuario_ambiente('avatar-outros-usam', $arquivo, $id);
+	})){
+		$arquivo = rtrim(str_replace('\\', '/', (string)($_GESTOR['contents-path'] ?? '')), '/').'/'.$anterior;
 		if(is_file($arquivo)) @unlink($arquivo);
 	}
 
@@ -5045,34 +5081,42 @@ function perfil_usuario_avatar_gravar($id_usuarios, $caminho){
 	return true;
 }
 
-/** Contexto comum dos endpoints de avatar: id da SESSÃO e coluna disponível. */
+/** Contexto comum dos endpoints de avatar: id da SESSÃO, coluna disponível e pasta de conteúdo (Demo não tem). */
 function perfil_usuario_avatar_contexto(){
-	$usuario = gestor_usuario();
+	global $_GESTOR;
+	$usuario = perfil_usuario_ambiente('usuario');
 	$id_usuarios = isset($usuario['id_usuarios']) ? (int)$usuario['id_usuarios'] : 0;
 	if(!$id_usuarios){ perfil_usuario_ajax_erro('avatar-error', 401); return 0; }
-	if(!gestor_usuario_avatar_coluna_existe()){ perfil_usuario_ajax_erro('avatar-error-unavailable', 503); return 0; }
+	if(!perfil_usuario_ambiente('coluna-avatar')){ perfil_usuario_ajax_erro('avatar-error-unavailable', 503); return 0; }
+	if(trim((string)($_GESTOR['contents-path'] ?? '')) === ''){ perfil_usuario_ajax_erro('avatar-error-unavailable', 503); return 0; }
 	return $id_usuarios;
 }
 
 function perfil_usuario_avatar_sucesso($variavel){
 	global $_GESTOR;
-	$_GESTOR['ajax-json'] = Array('status' => 'success', 'message' => perfil_usuario_seguranca_var($variavel), 'avatar' => perfil_usuario_avatar_resposta());
+	$_GESTOR['ajax-json'] = Array('status' => 'success', 'message' => perfil_usuario_ambiente('texto', $variavel), 'avatar' => perfil_usuario_ambiente('avatar-resposta'));
 }
 
 /**
- * Valida o caminho escolhido na biblioteca: seguro (sem traversal/protocolo), dentro do escopo de
- * arquivos do usuário (filtro `admin-arquivos`/`escopo`, o mesmo do gerenciador), existente e com
- * conteúdo real de imagem raster.
+ * Valida o caminho escolhido na biblioteca: seguro (sem traversal/protocolo), fora da pasta de envios
+ * diretos (`avatares/`, onde estão as fotos de outros usuários), dentro do escopo de arquivos do
+ * usuário (filtro `admin-arquivos`/`escopo`, o mesmo do gerenciador), existente e com conteúdo real
+ * de imagem raster.
  *
+ * @param string|null $escopo Escopo já resolvido; null consulta o filtro.
  * @return string|null Caminho relativo a contents/ ou null.
  */
-function perfil_usuario_avatar_caminho_galeria($pedido, $contentsPath){
+function perfil_usuario_avatar_caminho_galeria($pedido, $contentsPath, $escopo = null){
 	if(!is_string($pedido)) return null;
 	$caminho = gestor_usuario_avatar_caminho_seguro(ltrim(trim($pedido), '/'));
 	if($caminho === null) return null;
 
-	$escopo = function_exists('hook_apply_filters') ? hook_apply_filters('admin-arquivos', 'escopo', '') : '';
-	$escopo = is_string($escopo) ? trim(str_replace('\\', '/', $escopo), '/') : '';
+	$primeiro = strtolower(explode('/', $caminho, 2)[0]);
+	if($primeiro === strtolower(usuario_avatar_pasta())) return null;
+
+	if($escopo === null) $escopo = perfil_usuario_ambiente('escopo');
+	if(!is_string($escopo)) return null;
+	$escopo = trim(str_replace('\\', '/', $escopo), '/');
 	if(strpos($escopo, '..') !== false || strpos($escopo, "\0") !== false) return null;
 	if($escopo !== '' && strncmp($caminho, $escopo.'/', strlen($escopo) + 1) !== 0) return null;
 
@@ -5089,7 +5133,7 @@ function perfil_usuario_ajax_avatar_galeria(){
 	global $_GESTOR;
 	$id_usuarios = perfil_usuario_avatar_contexto();
 	if(!$id_usuarios) return;
-	if(!perfil_usuario_avatar_pode_galeria()){ perfil_usuario_ajax_erro('avatar-error', 403); return; }
+	if(!perfil_usuario_ambiente('pode-galeria')){ perfil_usuario_ajax_erro('avatar-error', 403); return; }
 
 	$caminho = perfil_usuario_avatar_caminho_galeria($_POST['caminho'] ?? null, $_GESTOR['contents-path']);
 	if($caminho === null){ perfil_usuario_ajax_erro('avatar-error-not-image'); return; }
@@ -5107,11 +5151,11 @@ function perfil_usuario_ajax_avatar_upload(){
 	if(!is_array($arquivo) || is_array($arquivo['tmp_name'] ?? null)){ perfil_usuario_ajax_erro('avatar-error-type'); return; }
 	$codigo = (int)($arquivo['error'] ?? UPLOAD_ERR_NO_FILE);
 	if($codigo === UPLOAD_ERR_INI_SIZE || $codigo === UPLOAD_ERR_FORM_SIZE){ perfil_usuario_ajax_erro('avatar-error-size'); return; }
-	if($codigo !== UPLOAD_ERR_OK || !is_uploaded_file((string)($arquivo['tmp_name'] ?? ''))){ perfil_usuario_ajax_erro('avatar-error-type'); return; }
+	if($codigo !== UPLOAD_ERR_OK || !perfil_usuario_ambiente('arquivo-enviado', (string)($arquivo['tmp_name'] ?? ''))){ perfil_usuario_ajax_erro('avatar-error-type'); return; }
 
 	$pasta = rtrim(str_replace('\\', '/', $_GESTOR['contents-path']), '/').'/'.usuario_avatar_pasta();
 	$erro = null;
-	$nome = usuario_avatar_upload_processar((string)$arquivo['tmp_name'], $pasta, $erro);
+	$nome = usuario_avatar_upload_processar((string)$arquivo['tmp_name'], $pasta, $erro, $id_usuarios);
 	if($nome === false){
 		$mapa = Array('tamanho' => 'avatar-error-size', 'dimensoes' => 'avatar-error-dimensions', 'tipo' => 'avatar-error-type');
 		perfil_usuario_ajax_erro($mapa[$erro] ?? 'avatar-error', isset($mapa[$erro]) ? 400 : 500);
@@ -5137,20 +5181,20 @@ function perfil_usuario_ajax_avatar_remover(){
 /** Grava UMA preferência da allowlist, para o usuário da sessão, se o perfil dele puder vê-la. */
 function perfil_usuario_ajax_preferencia_salvar(){
 	global $_GESTOR;
-	$usuario = gestor_usuario();
+	$usuario = perfil_usuario_ambiente('usuario');
 	$id_usuarios = isset($usuario['id_usuarios']) ? (int)$usuario['id_usuarios'] : 0;
 	if(!$id_usuarios){ perfil_usuario_ajax_erro('prefs-error', 401); return; }
 
 	$chave = isset($_POST['chave']) && is_string($_POST['chave']) ? $_POST['chave'] : '';
 	$valor = usuario_preferencia_normalizar($chave, $_POST['valor'] ?? null);
 	if($valor === null){ perfil_usuario_ajax_erro('prefs-error'); return; }
-	if(!in_array($chave, perfil_usuario_preferencias_permitidas(), true)){ perfil_usuario_ajax_erro('prefs-not-allowed', 403); return; }
-	if(!usuario_preferencia_salvar($chave, $valor, $id_usuarios)){ perfil_usuario_ajax_erro('prefs-error', 500); return; }
+	if(!in_array($chave, (array)perfil_usuario_ambiente('preferencias-permitidas'), true)){ perfil_usuario_ajax_erro('prefs-not-allowed', 403); return; }
+	if(!perfil_usuario_ambiente('preferencia-salvar', $chave, $valor, $id_usuarios)){ perfil_usuario_ajax_erro('prefs-error', 500); return; }
 
-	$resposta = Array('status' => 'success', 'message' => perfil_usuario_seguranca_var('prefs-saved'), 'chave' => $chave, 'valor' => $valor);
+	$resposta = Array('status' => 'success', 'message' => perfil_usuario_ambiente('texto', 'prefs-saved'), 'chave' => $chave, 'valor' => $valor);
 	if($chave === 'avatar_usar_gravatar'){
 		gestor_usuario_avatar_atualizar($_GESTOR['usuario']['avatar'] ?? null);
-		$resposta['avatar'] = perfil_usuario_avatar_resposta();
+		$resposta['avatar'] = perfil_usuario_ambiente('avatar-resposta');
 	}
 	$_GESTOR['ajax-json'] = $resposta;
 }

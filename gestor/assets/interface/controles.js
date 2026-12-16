@@ -2327,8 +2327,19 @@
         try { return alvo.matches(':focus-visible'); } catch (e) { return true; }
     }
 
+    /** Dono saiu do DOM (ação pelo teclado removeu o botão; nem sempre há focusout): o balão some. */
+    function dicaDonoSumiu() {
+        if (dicaMotor.dono && !dicaMotor.dono.isConnected) { dicaEsconder(); return true; }
+        return false;
+    }
+    var verificandoDono = null;
+    function verificarDonoDepois() {
+        if (!dicaVivo() || !dicaMotor.dono || verificandoDono) return;
+        verificandoDono = quadro(function () { verificandoDono = null; dicaDonoSumiu(); });
+    }
     function aoEntrarDica(ev) {
         if (!dicaVivo()) return;
+        dicaDonoSumiu();
         var alvo = ev.target;
         var dono = dicaDonoDe(alvo);
         if (!dono) { if (dicaMotor.dono && !dicaMotor.foco) dicaEsconder(); return; }
@@ -2365,8 +2376,10 @@
     }
     function aoFocarDica(ev) {
         if (!dicaVivo()) return;
+        dicaDonoSumiu();
         var dono = dicaDonoDe(ev.target);
-        if (!dono) return;
+        // Foco foi para algo sem dica: a dica que veio do foco sai (a do ponteiro fica).
+        if (!dono) { if (dicaMotor.dono && dicaMotor.foco && !dicaMotor.hover) dicaEsconder(); else if (dicaMotor.dono) dicaMotor.foco = false; return; }
         if (corSemDica(dono) && !dono.getAttribute('aria-label') && !dono.getAttribute('aria-labelledby') && !(dono.labels && dono.labels.length)) dono.setAttribute('aria-label', dicaTextoMotor(dono));
         if (!dicaFocoVisivel(ev.target)) return;
         if (dicaMotor.dono && dicaMotor.dono !== dono) dicaEsconder();
@@ -2422,6 +2435,9 @@
     document.addEventListener('focusin', aoFocarDica, true);
     document.addEventListener('focusout', aoDesfocarDica, true);
     document.addEventListener('keydown', aoTeclarDica, true);
+    // Depois de uma ação (Enter/Espaço/clique), confere no quadro seguinte se o dono ainda existe.
+    document.addEventListener('keyup', verificarDonoDepois, true);
+    document.addEventListener('click', verificarDonoDepois, true);
     document.addEventListener(temPonteiro ? 'pointerdown' : 'mousedown', aoPressionarDica, true);
     document.addEventListener(temPonteiro ? 'pointermove' : 'mousemove', aoMoverPressionado, { capture: true, passive: true });
     document.addEventListener(temPonteiro ? 'pointerup' : 'mouseup', aoSoltarDica, true);

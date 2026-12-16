@@ -195,6 +195,35 @@ describe('motor no DOM', () => {
     expect(visivel()).toBe(false);
   });
 
+  it('teclado: acionar o botão remove o dono do DOM sem focusout; o balão some no quadro seguinte', async () => {
+    document.body.innerHTML = '<div id="linha"><button id="a" data-c2f-dica="Excluir">X</button></div>';
+    const a = document.getElementById('a');
+    a.matches = (s) => (s === ':focus-visible' ? true : Element.prototype.matches.call(a, s));
+    a.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    expect(visivel()).toBe(true);
+    a.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', bubbles: true }));
+    a.remove(); // a ação removeu a linha, sem focusout
+    await new Promise((ok) => setTimeout(ok, 50));
+    expect(visivel()).toBe(false);
+    expect(c.dica.dono()).toBeNull();
+  });
+
+  it('dono desconectado também some no próximo pointerover/focusin, e foco em algo sem dica tira a dica do foco', () => {
+    document.body.innerHTML = '<button id="a" data-c2f-dica="Salvar">S</button><input id="campo">';
+    const a = document.getElementById('a');
+    a.matches = (s) => (s === ':focus-visible' ? true : Element.prototype.matches.call(a, s));
+    a.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    expect(visivel()).toBe(true);
+    // Foco vai para um campo sem dica (focusout perdido): o balão do foco sai.
+    document.getElementById('campo').dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    expect(visivel()).toBe(false);
+    a.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    expect(visivel()).toBe(true);
+    a.remove();
+    apontar(document.body);
+    expect(visivel()).toBe(false);
+  });
+
   it('dica vazia e `data-tooltip` com Fomantic presente não abrem o balão', () => {
     document.body.innerHTML = '<button id="a" data-c2f-dica="">A</button><button id="b" data-tooltip="Fomantic">B</button>';
     apontar(document.getElementById('a'));

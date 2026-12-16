@@ -223,13 +223,15 @@ $(document).ready(function () {
             left = Math.max(10, window.innerWidth - pw - 10);
             $p.css({ left: left + 'px' });
         }
-        corrigirDeslocamentoFixo($p, top, left);
+        return { top: top, left: left };
     }
 
     function abrirPainel($botao) {
         construirPainel();
-        posicionarPainel($botao);
+        var alvo = posicionarPainel($botao);
         $painel.show();
+        // só medido depois de visível (display:none dá retângulo 0x0); show() é síncrono, sem repintura no meio
+        corrigirDeslocamentoFixo($painel, alvo.top, alvo.left);
         carregarCategorias();
     }
 

@@ -119,8 +119,7 @@ function admin_topbar_favoritos($catalogo){
 }
 
 function admin_topbar_largura_conteudo($usuarioId){
-    if(!banco_campo_existe('chave', 'usuarios_preferencias')
-        || !banco_campo_existe('valor', 'usuarios_preferencias')) return 'normal';
+    if(!usuario_preferencias_disponivel()) return 'normal';
     $preferencias = banco_sql("SELECT valor FROM usuarios_preferencias WHERE id_usuarios=".(int)$usuarioId
         ." AND chave='admin_content_width' LIMIT 1");
     $largura = (string)($preferencias[0]['valor'] ?? 'normal');
@@ -178,8 +177,7 @@ function admin_topbar_ajax(){
         if(!is_string($largura) || !in_array($largura, ['normal', 'expanded', 'full'], true)){
             $erro(400); return;
         }
-        if(!banco_campo_existe('chave', 'usuarios_preferencias')
-            || !banco_campo_existe('valor', 'usuarios_preferencias')){ $erro(503); return; }
+        if(!usuario_preferencias_disponivel()){ $erro(503); return; }
         $larguraSql = banco_escape_field($largura);
         $ok = banco_query("INSERT INTO usuarios_preferencias (id_usuarios, chave, valor) VALUES ("
             .$usuarioId.", 'admin_content_width', '".$larguraSql."') ON DUPLICATE KEY UPDATE valor=VALUES(valor)");

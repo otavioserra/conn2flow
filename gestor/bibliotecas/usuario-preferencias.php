@@ -56,12 +56,19 @@ if(!function_exists('usuario_preferencias_usuario_id')){
 if(!function_exists('usuario_preferencias_disponivel')){
 	/** A tabela pode chegar depois dos arquivos no update-all: sem ela tudo cai para o padrão. */
 	function usuario_preferencias_disponivel(){
-		if(!function_exists('banco_campo_existe')) return false;
-		try {
-			return banco_campo_existe('chave', 'usuarios_preferencias') && banco_campo_existe('valor', 'usuarios_preferencias');
-		} catch(\Throwable $e){
-			return false;
+		global $_GESTOR;
+		// Cache por requisição (evita SHOW COLUMNS repetido); os testes zeram `usuario-preferencias-schema`.
+		if(isset($_GESTOR['usuario-preferencias-schema']['preferencias'])) return $_GESTOR['usuario-preferencias-schema']['preferencias'];
+		$disponivel = false;
+		if(function_exists('banco_campo_existe')){
+			try {
+				$disponivel = banco_campo_existe('chave', 'usuarios_preferencias') && banco_campo_existe('valor', 'usuarios_preferencias');
+			} catch(\Throwable $e){
+				$disponivel = false;
+			}
 		}
+		$_GESTOR['usuario-preferencias-schema']['preferencias'] = (bool)$disponivel;
+		return (bool)$disponivel;
 	}
 }
 
@@ -277,12 +284,18 @@ if(!function_exists('gestor_usuario_avatar_atualizar')){
 if(!function_exists('gestor_usuario_avatar_coluna_existe')){
 	/** A coluna `usuarios.avatar` chega pela migration, depois dos arquivos: só lida/gravada após conferir. */
 	function gestor_usuario_avatar_coluna_existe(){
-		if(!function_exists('banco_campo_existe')) return false;
-		try {
-			return (bool)banco_campo_existe('avatar', 'usuarios');
-		} catch(\Throwable $e){
-			return false;
+		global $_GESTOR;
+		if(isset($_GESTOR['usuario-preferencias-schema']['avatar'])) return $_GESTOR['usuario-preferencias-schema']['avatar'];
+		$existe = false;
+		if(function_exists('banco_campo_existe')){
+			try {
+				$existe = (bool)banco_campo_existe('avatar', 'usuarios');
+			} catch(\Throwable $e){
+				$existe = false;
+			}
 		}
+		$_GESTOR['usuario-preferencias-schema']['avatar'] = $existe;
+		return $existe;
 	}
 }
 
@@ -300,7 +313,29 @@ if(!function_exists('usuario_avatar_pasta')){
 if(!function_exists('usuario_avatar_envio_proprio')){
 	/** O caminho é uma foto enviada direto (nome aleatório na pasta dedicada)? Só essas são apagadas. */
 	function usuario_avatar_envio_proprio($caminho){
-		return is_string($caminho) && preg_match('#^'.preg_quote(usuario_avatar_pasta(), '#').'/[a-f0-9]{32}\.(webp|jpg|png)$#D', $caminho) === 1;
+		// Aceita o formato novo `u<id>-<hex32>.<ext>` e o antigo `<hex32>.<ext>` (já gravado nos Labs).
+		return is_string($caminho) && preg_match('#^'.preg_quote(usuario_avatar_pasta(), '#').'/(u[0-9]+-)?[a-f0-9]{32}\.(webp|jpg|png)$#D', $caminho) === 1;
+	}
+}
+
+if(!function_exists('usuario_avatar_arquivo_apagavel')){
+	/**
+	 * Decide se o arquivo anterior pode ser apagado do disco ao trocar/remover o avatar do usuário `$usuarioId`.
+	 * Exige (1) envio direto (`avatares/…`), (2) prefixo `u<id>-`, quando houver, igual ao do usuário e
+	 * (3) nenhum outro usuário referenciando o arquivo (`$outrosUsam($caminho, $usuarioId)` > 0 bloqueia).
+	 * Erro ao consultar os outros registros também bloqueia: na dúvida, o arquivo fica.
+	 */
+	function usuario_avatar_arquivo_apagavel($caminho, $usuarioId, callable $outrosUsam){
+		if(!usuario_avatar_envio_proprio($caminho)) return false;
+		$usuarioId = (int)$usuarioId;
+		if($usuarioId <= 0) return false;
+		$nome = substr($caminho, strlen(usuario_avatar_pasta()) + 1);
+		if(preg_match('#^u([0-9]+)-#', $nome, $m) === 1 && (int)$m[1] !== $usuarioId) return false;
+		try {
+			return (int)$outrosUsam($caminho, $usuarioId) === 0;
+		} catch(\Throwable $e){
+			return false;
+		}
 	}
 }
 
@@ -313,9 +348,10 @@ if(!function_exists('usuario_avatar_upload_processar')){
 	 * @param string $tmp       Arquivo recebido (tmp_name).
 	 * @param string $pastaAbs  Pasta absoluta de destino (criada se faltar).
 	 * @param string $erro      Código do erro: tamanho|tipo|dimensoes|gd|gravar.
+	 * @param int    $usuarioId Dono do envio: o nome ganha o prefixo `u<id>-` (0 = sem prefixo).
 	 * @return string|false Nome do arquivo gerado (sem pasta) ou false.
 	 */
-	function usuario_avatar_upload_processar($tmp, $pastaAbs, &$erro = null){
+	function usuario_avatar_upload_processar($tmp, $pastaAbs, &$erro = null, $usuarioId = 0){
 		$erro = null;
 		if(!is_string($tmp) || $tmp === '' || !is_file($tmp)){ $erro = 'tipo'; return false; }
 		$tamanho = @filesize($tmp);
@@ -365,7 +401,7 @@ if(!function_exists('usuario_avatar_upload_processar')){
 
 			$pastaAbs = rtrim(str_replace('\\', '/', (string)$pastaAbs), '/');
 			if(!is_dir($pastaAbs) && !@mkdir($pastaAbs, 0755, true) && !is_dir($pastaAbs)){ $erro = 'gravar'; return false; }
-			$nome = bin2hex(random_bytes(16)).'.'.$extensao;
+			$nome = ((int)$usuarioId > 0 ? 'u'.(int)$usuarioId.'-' : '').bin2hex(random_bytes(16)).'.'.$extensao;
 			$temporario = $pastaAbs.'/.'.$nome.'.tmp';
 			$gravou = $extensao === 'webp' ? imagewebp($destino, $temporario, 85)
 				: ($extensao === 'jpg' ? imagejpeg($destino, $temporario, 85) : imagepng($destino, $temporario, 6));

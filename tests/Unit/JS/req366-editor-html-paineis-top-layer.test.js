@@ -60,4 +60,41 @@ describe('painéis do Editor HTML visual na top layer', () => {
     fn($(painel), $(fora));
     expect(painel.parentNode).toBe(document.body);
   });
+
+  it('abrirPainel mostra o painel ANTES de medir o deslocamento (display:none mede 0x0)', () => {
+    const abrir = extrairFuncao('abrirPainel');
+    expect(abrir.indexOf('.show()')).toBeGreaterThan(-1);
+    expect(abrir.indexOf('.show()')).toBeLessThan(abrir.indexOf('corrigirDeslocamentoFixo('));
+    expect(extrairFuncao('posicionarPainel')).not.toContain('corrigirDeslocamentoFixo(');
+  });
+
+  it('dialog com transform: o painel termina na posição desejada (corrige o deslocamento medido)', () => {
+    const corrigir = extrairFuncao('corrigirDeslocamentoFixo');
+    const fn = vm.runInThisContext('(' + corrigir.replace('function corrigirDeslocamentoFixo', 'function') + ')');
+    const dialogo = document.createElement('dialog');
+    dialogo.setAttribute('open', '');
+    document.body.appendChild(dialogo);
+    const painel = document.createElement('div');
+    dialogo.appendChild(painel);
+    // O dialog tem transform: o `fixed` do painel é relativo a ele, deslocado em (30, 50) da viewport.
+    const origem = { x: 30, y: 50 };
+    painel.getBoundingClientRect = () => {
+      const top = (parseFloat(painel.style.top) || 0) + origem.y;
+      const left = (parseFloat(painel.style.left) || 0) + origem.x;
+      return { top, left, width: 200, height: 100, right: left + 200, bottom: top + 100 };
+    };
+    const $ = { 0: painel, css(o) { Object.assign(painel.style, o); return this; } };
+    painel.style.top = '120px';
+    painel.style.left = '40px';
+    fn($, 120, 40);
+    const r = painel.getBoundingClientRect();
+    expect(r.top).toBe(120);
+    expect(r.left).toBe(40);
+
+    // sem tamanho (display:none) não faz nada
+    painel.getBoundingClientRect = () => ({ top: 0, left: 0, width: 0, height: 0 });
+    painel.style.top = '7px';
+    fn($, 120, 40);
+    expect(painel.style.top).toBe('7px');
+  });
 });
