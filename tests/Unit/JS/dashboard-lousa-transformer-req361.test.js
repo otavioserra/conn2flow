@@ -176,7 +176,9 @@ describe('Lousa transformer — snap, guias e selo (req-361)',()=>{
   const west=mock(a.querySelector('.dashboard-widget-edge-handle[data-corner="w"]'));
   pointer(west,'pointerdown',440,110);pointer(west,'pointermove',220,110);
   expect(a.getAttribute('data-geometry')).toBe('6 × 220 px');
-  expect(a.style.gridColumn.replace(/\s+/g,' ')).toBe('3 / span 6');
+  // REQ-362 (CA-6b): a célula de destino vai na sombra; o card segue o ponteiro (largura e deslocamento em px).
+  expect(document.querySelector('.dashboard-board-ghost').style.gridColumn.replace(/\s+/g,' ')).toBe('3 / span 6');
+  expect([a.style.width,a.style.transform]).toEqual(['640px','translate(-220px,0px)']);
   pointer(west,'pointerup',220,110);
   expect(a.hasAttribute('data-geometry')).toBe(false);
   expect(last().map(x=>[x.x,x.width,x.height_px])).toEqual([[2,6,220]]);

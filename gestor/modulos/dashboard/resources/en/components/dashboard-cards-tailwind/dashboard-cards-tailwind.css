@@ -596,3 +596,25 @@ html.dashboard-window-open { overflow: hidden; }
 /* REQ-361 (revisão M7): na lousa em edição o iframe do widget não engole o ponteiro; clicar no corpo seleciona o card.
    Fora da edição (e na grade) o widget continua interativo. */
 #dashboard-widgets-grid.is-board.is-editing .dashboard-widget-card iframe { pointer-events: none; }
+/* REQ-362 (CA-6): o ícone da alça de rotação tinha 24 px (a classe `size-3` do Lucide não existe na folha do Tailwind) e
+   encostava na borda do círculo. Tamanho explícito (18 px, 25% menor) e centralizado por flex: margem igual nos quatro lados
+   em DPR 1 e 1,25. A setinha legada do canto também ganha o tamanho que a classe `size-3.5` pretendia. */
+#dashboard-widgets-grid.is-board.is-editing .dashboard-widget-card.is-selected .dashboard-widget-rotate-handle { display: flex; align-items: center; justify-content: center; }
+.dashboard-widget-rotate-handle svg { flex: none; width: 18px; height: 18px; margin: 0; }
+.dashboard-widget-resize-handle svg { flex: none; width: 14px; height: 14px; }
+@media (pointer: coarse) { .dashboard-widget-rotate-handle svg { width: 22px; height: 22px; } }
+/* REQ-362 (CA-6): na lousa em edição, card sem seleção não mostra a setinha legada (↘); quem redimensiona é a moldura
+   Transformer do card selecionado (clique ou Tab). A affordance sem seleção é o contorno tracejado no hover, que convida a
+   clicar. Na grade (sem lousa) a setinha continua: lá ela é a única alça. */
+#dashboard-widgets-grid.is-board.is-editing .dashboard-widget-card:not(.is-selected) .dashboard-widget-resize-handle { display: none; }
+#dashboard-widgets-grid.is-board.is-editing .dashboard-widget-card:not(.is-selected):not([data-widget-hide]):hover { outline: 1px dashed var(--c2fc-acao, #0284c7); outline-offset: 0; }
+/* REQ-362 (CA-6b): nada transiciona durante o gesto (o card segue o ponteiro no mesmo quadro); o assentamento na grade
+   é um FLIP curto no JS ao soltar, que não roda sob reduced motion. */
+.dashboard-widget-card.is-dragging, .dashboard-widget-card.is-resizing, .dashboard-widget-card.is-rotating { transition: none; }
+/* REQ-362 (proposta 1C): a barra Módulos | Widgets & Métricas ganha o indicador deslizante FLIP da camada de movimento
+   (`c2fControles.movimento.deslizarIndicador`, chamado pelo dashboard.js na troca de aba). Não usa `.c2fc-abas-lista`
+   (que exige `data-c2f-abas` e entregaria a troca ao controle de abas). Com o indicador montado, o sublinhado próprio
+   do botão ativo some para não duplicar; sem a camada, ele continua. */
+.dashboard-tabs-nav > .dashboard-tab-trigger { position: relative; z-index: 1; }
+.dashboard-tabs-nav > .c2fc-indicador-deslizante { z-index: 2; height: 2px; transform: translate(var(--c2fc-ind-x, 0px), calc(var(--c2fc-ind-y, 0px) + var(--c2fc-ind-h, 2px) - 2px)); background: var(--c2fc-acao, #0284c7); }
+.dashboard-tabs-nav.c2fc-com-indicador > .dashboard-tab-trigger.active { border-bottom-color: transparent !important; }

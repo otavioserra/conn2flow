@@ -1,7 +1,7 @@
 ---
 id: "BATCH-371"
 req: "REQ-361"
-status: "awaiting-homologation"
+status: "homologated"
 date: "2026-12-16"
 branch: "feat/req-361-ui3-onda2-lousa-empty-states-e-fix-distribuido"
 topology: "orquestrador-multi-subagente"

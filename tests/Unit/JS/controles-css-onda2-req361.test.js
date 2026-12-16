@@ -31,7 +31,7 @@ describe('estados vazios .c2fc-vazio*', () => {
     for (const sel of ['.c2fc-vazio', '.c2fc-vazio-svg', '.c2fc-vazio-titulo', '.c2fc-vazio-texto']) expect(regra(foraReduce, sel), sel).not.toBeNull();
     const traco = regra(foraReduce, '.c2fc-vazio-traco');
     expect(traco).toMatch(/stroke-dasharray:\s*1/);
-    expect(traco).toMatch(/animation:\s*c2fc-vazio-desenhar var\(--c2fc-dur-suave\) var\(--c2fc-curva-padrao\)/);
+    expect(traco).toMatch(/animation:\s*c2fc-vazio-desenhar var\(--c2fc-vazio-traco-dur, 420ms\) cubic-bezier\(\.4, 0, \.2, 1\)/); // REQ-362: duração visível
     expect(css).toMatch(/@keyframes c2fc-vazio-desenhar\s*\{\s*from\s*\{\s*stroke-dashoffset:\s*1;\s*\}\s*to\s*\{\s*stroke-dashoffset:\s*0;\s*\}\s*\}/);
     expect(css).not.toContain('--c2fc-curva-saida');
   });

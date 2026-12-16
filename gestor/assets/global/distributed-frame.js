@@ -17,6 +17,21 @@
     var lostType = 'c2f:distributed:lost';
     // REQ-354 (BL-058): page loading inside the frame covers the parent too.
     var loadingType = 'c2f:distributed:loading';
+    // REQ-362 (CA-2): the frame grows to its content and the parent does all the scrolling. The frame
+    // reports its height; the parent answers with the visible part of the frame (modals and toasts stay
+    // there) and scrolls for the frame's focus, anchors and scrollIntoView.
+    var heightType = 'c2f:distributed:height';
+    var viewportType = 'c2f:distributed:viewport';
+    var revealType = 'c2f:distributed:reveal';
+    // REQ-362 (CA-3): a link to another module of the same site opens that module in the parent.
+    var moduleType = 'c2f:distributed:module';
+    // REQ-362: the frame asks which of these the parent speaks (an older parent never answers, and the
+    // frame keeps its own links and scroll). Kept out of `shell`, whose shape older frames rely on.
+    var featuresType = 'c2f:distributed:features';
+    var parentFeatureList = ['module', 'fit'];
+    // REQ-362 (CA-1): the parent's own fixed layers opt out of the Editbar's offset (dashboard.toolbar.js
+    // pushes `top` of every fixed element down by the bar's height, which moved the shade and its hole).
+    var viewportAttr = 'data-c2f-viewport-positioned';
     var defaultShade = 'rgb(15 23 43 / 50%)';
 
     /**
@@ -156,6 +171,14 @@
                 if (reentryWait && message.id === reentryWait.id) reentryWait.finish(message.ok);
                 return;
             }
+            if (message.type === viewportType) {
+                if (bridge) bridge.viewport(message);
+                return;
+            }
+            if (message.type === featuresType) {
+                if (bridge) bridge.features(message);
+                return;
+            }
             if (!pending || message.id !== pending.id) return;
             if (message.type !== selectedType && message.type !== closedType) return;
             var receive = pending.receive;
@@ -198,13 +221,29 @@
             var path = url.pathname;
             if (path !== prefix + slug && path.indexOf(prefix + slug + '/') !== 0) return entry;
             var rest = path.slice(prefix.length).replace(/\/?$/, '/');
+            return (!isAction(url, rest) && cleanRoute(slug, rest, url.search.slice(1))) || entry;
+        }
+        function isAction(url, rest) {
             var segments = rest.split('/');
-            for (var i = 0; i < segments.length; i++) if (actions.test(segments[i])) return entry;
+            for (var i = 0; i < segments.length; i++) if (actions.test(segments[i])) return true;
             var unsafe = false;
             url.searchParams.forEach(function (value, key) {
                 if (/^(?:opcao|acao|action)$/i.test(key) && actions.test(value)) unsafe = true;
             });
-            return (!unsafe && cleanRoute(slug, rest, url.search.slice(1))) || entry;
+            return unsafe;
+        }
+        /**
+         * REQ-362 (CA-3): route of ANOTHER module under the same run prefix (`{slug, path, query}`), or null.
+         * The context of this document serves only its own module: the Central answers 403 to the iframe
+         * (blank screen, measured in the Lab with Agendamentos → Agendas). The parent opens it instead.
+         */
+        function moduleRoute(url) {
+            if (!url || url.origin !== loc.origin || url.pathname.indexOf(prefix) !== 0) return null;
+            var rest = url.pathname.slice(prefix.length).replace(/\/?$/, '/');
+            var other = rest.split('/')[0];
+            if (!/^[a-z0-9_-]+$/.test(other) || other === slug || isAction(url, rest)) return null;
+            var route = cleanRoute(other, rest, url.search.slice(1));
+            return route ? { slug: other, path: route.path, query: route.query } : null;
         }
 
         function parentHref(raw) {
@@ -226,6 +265,8 @@
         // speaks this protocol). Documents and history changes of the iframe already add an entry to the
         // browser's joint history, so they `replace`; only `c2fDistributedNavigate(..., {push: true})` pushes.
         var shellKnown = false;
+        // REQ-362: what the parent declared (`features` message); nothing until it answers.
+        var features = {};
         var reported = '';
         // Identity of this document in the parent's history state (not a secret).
         var docId = (Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/[^a-z0-9]/g, '').slice(0, 32);
@@ -283,11 +324,26 @@
             return target && typeof target.closest === 'function' ? target.closest('a[href]') : null;
         }
 
+        /**
+         * REQ-362 (CA-3): a plain left click on a link to another module of this site (its `href` stays
+         * the Central's, REQ-338) asks the parent to open that module, once the parent speaks this protocol.
+         */
+        function openOther(a, ev) {
+            if (!shellKnown || !features.module || ev.defaultPrevented || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return false;
+            if (a.hasAttribute('download') || ((a.getAttribute('target') || '').toLowerCase() || '_self') !== '_self') return false;
+            var other = moduleRoute(httpUrl((a.getAttribute('href') || '').trim(), loc.href));
+            if (!other) return false;
+            ev.preventDefault();
+            window.parent.postMessage({ type: moduleType, slug: other.slug, path: other.path, query: other.query }, parentUrl.origin);
+            return true;
+        }
+
         // Left click without modifiers: the iframe navigates to its own address. The address goes back on
         // the link during the event, so the browser and any handler that reads `href` see the central one.
         window.addEventListener('click', function (ev) {
             var a = link(ev.target);
             var pair = a && links.get(a);
+            if (!pair && a && openOther(a, ev)) return;
             if (!pair || a.getAttribute('href') !== pair.parent) return;
             if (ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
             a.setAttribute('href', pair.internal);
@@ -408,6 +464,225 @@
             window.parent.postMessage(message, parentUrl.origin);
         }
 
+        // REQ-362 (CA-2): height of this document for the parent, which sizes the iframe to it (one scroll,
+        // the parent's). Measured with `html`/`body` (and `min-h-screen` boxes) free of the viewport's
+        // height for one synchronous read, so the frame also shrinks. An overflow beyond the iframe (an
+        // absolute dropdown) holds a floor while that overflow is still on the page (re-measured on DOM
+        // changes, never dropped blindly), so the two never chase each other. A document that grows with
+        // the iframe itself (100vh boxes) or keeps reversing (grow/shrink) stops the fit and keeps its own
+        // scroll; after 2 s of calm (or the next `load`) the fit is tried once more. Steady growth, such as
+        // a 500 ms accordion, is not a reversal. Only for a parent that declared `fit`; the scrollbar
+        // hides once it answered (`viewport`).
+        var fit = null;
+        var fitCss = 'html[data-c2f-fit]{scrollbar-width:none}html[data-c2f-fit]::-webkit-scrollbar{display:none}'
+            // Shades still cover the whole iframe; their content is centred in the visible part.
+            // Only centred shades (`[data-c2f-modal]` with `items-center`); `data-c2f-fit-livre` opts out.
+            + 'html[data-c2f-fit] :is(.c2fc-overlay,[data-c2f-modal].items-center,.c2fc-carregando.c2fc-pagina):not([data-c2f-fit-livre]){box-sizing:border-box;'
+            + 'padding-top:calc(var(--c2f-vp-top,0px) + 16px)!important;padding-bottom:calc(var(--c2f-vp-bottom,0px) + 16px)!important}'
+            + 'html[data-c2f-fit] dialog:modal:not([data-c2f-drawer]){inset-block:var(--c2f-vp-top,0px) var(--c2f-vp-bottom,0px)!important;'
+            + 'max-height:calc(var(--c2f-vp-h,100dvh) - 32px)!important}'
+            + 'html[data-c2f-fit] dialog:modal[data-c2f-drawer]{inset-block:var(--c2f-vp-top,0px) auto!important;'
+            + 'height:var(--c2f-vp-h,100dvh)!important;max-height:var(--c2f-vp-h,100dvh)!important}'
+            + 'html[data-c2f-fit] dialog[data-c2f-dialogo="fullscreen"]{height:calc(var(--c2f-vp-h,100dvh) - 32px)!important}'
+            + 'html[data-c2f-fit] .c2fc-ponte-modal{max-height:calc(var(--c2f-vp-h,100vh) - 32px)!important}';
+        var probeCss = 'html,body{height:auto!important;min-height:0!important}'
+            + '.min-h-screen,.min-h-dvh,.min-h-svh,.min-h-lvh{min-height:0!important}';
+        function px(v) { return (parseFloat(v) || 0); }
+        function startFit() {
+            if (fit || typeof window.ResizeObserver !== 'function' || !doc.body) return;
+            var host = doc.head || doc.documentElement;
+            var style = doc.createElement('style');
+            style.textContent = fitCss;
+            var probe = doc.createElement('style');
+            probe.textContent = probeCss;
+            host.appendChild(style);
+            host.appendChild(probe);
+            probe.disabled = true;
+            fit = { on: true, shown: false, style: style, probe: probe, frame: 0, sent: 0, floor: 0, recheck: false, inner: 0, over: 0, same: 0, dir: 0, flips: [], vp: null, pointer: 0, retried: false, retry: 0 };
+            fit.ro = new window.ResizeObserver(scheduleFit);
+            observeFit();
+            window.addEventListener('load', function () {
+                if (fit && !fit.on) resumeFit();
+                else scheduleFit();
+            });
+            doc.addEventListener('pointerdown', function () { if (fit) fit.pointer = Date.now(); }, { capture: true, passive: true });
+            // Focus by keyboard or script, anchors and scrollIntoView move the parent (the frame no longer scrolls).
+            doc.addEventListener('focusin', function (ev) {
+                if (fit && Date.now() - fit.pointer > 600) reveal(ev.target, 'nearest');
+            });
+            window.addEventListener('hashchange', revealHash);
+            var proto = window.Element && window.Element.prototype;
+            ['scrollIntoView', 'scrollIntoViewIfNeeded'].forEach(function (name) {
+                var original = proto && proto[name];
+                if (typeof original !== 'function') return;
+                proto[name] = function (arg) {
+                    var result = original.apply(this, arguments);
+                    var el = this;
+                    // Inside an open modal the box already sits in the visible part: the parent stays put.
+                    if (insideModal(el)) return result;
+                    var block = name === 'scrollIntoViewIfNeeded' ? (arg === false ? 'nearest' : 'center')
+                        : arg === false ? 'end' : (arg && typeof arg === 'object' && typeof arg.block === 'string' ? arg.block : 'start');
+                    var smooth = !!(arg && typeof arg === 'object' && arg.behavior === 'smooth');
+                    if (!smooth) reveal(el, block);
+                    else afterScroll(function () { reveal(el, block, true); });
+                    return result;
+                };
+            });
+            scheduleFit();
+        }
+        function observeFit() {
+            fit.ro.observe(doc.documentElement);
+            fit.ro.observe(doc.body);
+            for (var c = doc.body.firstElementChild; c; c = c.nextElementSibling) fit.ro.observe(c);
+        }
+        function insideModal(el) {
+            try { return !!(el && el.closest && el.closest('dialog:modal, .c2fc-overlay, [data-c2f-modal]')); } catch (e) {
+                return !!(el && el.closest && el.closest('dialog[open], .c2fc-overlay, [data-c2f-modal]'));
+            }
+        }
+        /** After a smooth scroll of the frame's own boxes (scrollend, at most 600 ms), measure once. */
+        function afterScroll(done) {
+            var finished = false;
+            var timer;
+            var end = function () {
+                if (finished) return;
+                finished = true;
+                window.clearTimeout(timer);
+                doc.removeEventListener('scrollend', end, true);
+                done();
+            };
+            doc.addEventListener('scrollend', end, true);
+            timer = window.setTimeout(end, 600);
+        }
+        /** Bottom of what overflows the content (open dropdowns), outside fixed layers; 0 for none. */
+        function overflowBottom(natural) {
+            var all = doc.body ? doc.body.getElementsByTagName('*') : [];
+            var bottom = 0;
+            var sy = window.scrollY || 0;
+            for (var i = 0; i < all.length; i++) {
+                var r = all[i].getBoundingClientRect();
+                var b = r.bottom + sy;
+                if (b <= natural + 1 || b <= bottom || (!r.width && !r.height)) continue;
+                var fixed = false;
+                for (var n = all[i]; n && n !== doc.body; n = n.parentElement) {
+                    if (window.getComputedStyle(n).position === 'fixed') { fixed = true; break; }
+                }
+                if (!fixed) bottom = b;
+            }
+            return bottom;
+        }
+        function scheduleFit() {
+            if (!fit || !fit.on || fit.frame) return;
+            var raf = window.requestAnimationFrame || function (fn) { return window.setTimeout(fn, 16); };
+            fit.frame = raf(measureFit);
+        }
+        function measureFit() {
+            if (!fit) return;
+            fit.frame = 0;
+            if (!fit.on) return;
+            var root = doc.documentElement;
+            var natural, scroll;
+            var inner = window.innerHeight;
+            fit.probe.disabled = false;
+            try {
+                var cs = window.getComputedStyle(root);
+                natural = root.getBoundingClientRect().height + px(cs.marginTop) + px(cs.marginBottom);
+                scroll = root.scrollHeight;
+                // The floor stays while its overflow is still there (a hover or a key on an open dropdown).
+                if (fit.recheck && fit.floor && scroll <= inner + 1) fit.floor = Math.ceil(overflowBottom(natural));
+            } finally {
+                fit.probe.disabled = true;
+            }
+            fit.recheck = false;
+            if (scroll > inner + 1) fit.floor = Math.max(fit.floor, scroll);
+            var height = Math.ceil(Math.max(natural, fit.floor));
+            if (!(height > 0) || Math.abs(height - fit.sent) < 1) return;
+            if (height > inner && fit.inner && inner !== fit.inner && Math.abs(height - inner - fit.over) <= 1) fit.same++;
+            else fit.same = 0;
+            fit.inner = inner;
+            fit.over = height - inner;
+            // Only reversals count (grow after shrink or the opposite): a steady transition never stops the fit.
+            var now = Date.now();
+            var dir = !fit.sent ? 0 : (height > fit.sent ? 1 : -1);
+            fit.flips = fit.flips.filter(function (t) { return now - t < 2000; });
+            if (dir && fit.dir && dir !== fit.dir) fit.flips.push(now);
+            if (dir) fit.dir = dir;
+            if (fit.same >= 2 || fit.flips.length > 8 || height > 100000) {
+                stopFit();
+                return;
+            }
+            fit.sent = height;
+            window.parent.postMessage({ type: heightType, height: height }, parentUrl.origin);
+        }
+        function stopFit() {
+            fit.on = false;
+            fit.shown = false;
+            fit.ro.disconnect();
+            var root = doc.documentElement;
+            root.removeAttribute('data-c2f-fit');
+            ['--c2f-vp-top', '--c2f-vp-h', '--c2f-vp-bottom', '--c2fc-avisos-base'].forEach(function (name) { root.style.removeProperty(name); });
+            window.parent.postMessage({ type: heightType, height: 0 }, parentUrl.origin);
+            if (!fit.retried) fit.retry = window.setTimeout(resumeFit, 2000);
+        }
+        /** One more try after the stop (2 s of calm or the next `load`); a second stop is final. */
+        function resumeFit() {
+            if (!fit || fit.on || fit.retried) return;
+            window.clearTimeout(fit.retry);
+            fit.retried = true;
+            fit.on = true;
+            fit.sent = 0;
+            fit.floor = 0;
+            fit.same = 0;
+            fit.inner = 0;
+            fit.dir = 0;
+            fit.flips = [];
+            observeFit();
+            scheduleFit();
+        }
+        /** The parent's answer: the visible part of the iframe (`top`, `height`, CSS px of the iframe). */
+        function fitViewport(message) {
+            if (!fit || !fit.on) return;
+            var top = Number(message.top);
+            var height = Number(message.height);
+            if (!isFinite(top) || !isFinite(height) || top < 0 || height < 0 || top > 200000 || height > 200000) return;
+            fit.vp = { top: top, height: height };
+            placeViewport();
+            if (!fit.shown) {
+                fit.shown = true;
+                doc.documentElement.setAttribute('data-c2f-fit', '');
+                window.addEventListener('resize', placeViewport);
+                revealHash();
+            }
+        }
+        /** The bottom gap depends on the iframe's own height, which may change after the parent's message. */
+        function placeViewport() {
+            if (!fit || !fit.on || !fit.vp) return;
+            var root = doc.documentElement;
+            var top = fit.vp.top;
+            var height = fit.vp.height;
+            var bottom = Math.max(0, window.innerHeight - top - height);
+            root.style.setProperty('--c2f-vp-top', top + 'px');
+            root.style.setProperty('--c2f-vp-h', Math.max(1, height) + 'px');
+            root.style.setProperty('--c2f-vp-bottom', bottom + 'px');
+            // Toasts of controles.js (`.c2fc-avisos`) sit at the bottom of the visible part.
+            root.style.setProperty('--c2fc-avisos-base', (bottom + 16) + 'px');
+        }
+        function reveal(el, align, smooth) {
+            if (!fit || !fit.on || !fit.shown || !el || typeof el.getBoundingClientRect !== 'function') return;
+            var r = el.getBoundingClientRect();
+            if (!r || (!r.width && !r.height)) return;
+            var message = { type: revealType, top: r.top, bottom: r.bottom, align: /^(?:start|center|end|nearest)$/.test(align) ? align : 'nearest' };
+            if (smooth) message.smooth = true;
+            window.parent.postMessage(message, parentUrl.origin);
+        }
+        function revealHash() {
+            var id = loc.hash ? loc.hash.slice(1) : '';
+            if (!id) return;
+            try { id = decodeURIComponent(id); } catch (e) { /* raw id */ }
+            var target = doc.getElementById(id) || doc.getElementsByName(id)[0];
+            if (target) reveal(target, 'start');
+        }
+
         new Observer(function (records) {
             var dialogs = false;
             for (var i = 0; i < records.length; i++) {
@@ -419,6 +694,7 @@
                 for (var j = 0; j < record.addedNodes.length; j++) {
                     var node = record.addedNodes[j];
                     scan(node);
+                    if (fit && fit.on && node.nodeType === 1 && node.parentNode === doc.body) fit.ro.observe(node);
                     if (node.nodeType === 1 && (node.tagName === 'DIALOG' || node.classList.contains(overlayClass) || node.hasAttribute(modalAttr)
                         || node.querySelector('dialog, .' + overlayClass + ', [' + modalAttr + ']'))) dialogs = true;
                 }
@@ -426,6 +702,11 @@
             }
             if (dialogs) syncBackdrop();
             syncLoading();
+            if (fit && fit.on) {
+                // A DOM change re-measures the overflow behind the floor (an open dropdown) and the height.
+                fit.recheck = true;
+                scheduleFit();
+            }
         }).observe(doc.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'class'] });
         window.addEventListener('pagehide', function () {
             // A document leaving by a form keeps the parent's cover until the next one loads.
@@ -450,9 +731,17 @@
                 if (message.slug !== slug || !url || url.origin !== parentUrl.origin || !/\/$/.test(url.pathname) || url.search || url.hash) return;
                 base = url;
                 scan(doc.documentElement);
+                var first = !shellKnown;
                 shellKnown = true;
                 report(null, 'replace');
-            }
+                if (first) window.parent.postMessage({ type: featuresType }, parentUrl.origin);
+            },
+            features: function (message) {
+                if (!shellKnown || !Array.isArray(message.features)) return;
+                message.features.forEach(function (name) { if (typeof name === 'string' && name.length < 32) features[name] = true; });
+                if (features.fit) startFit();
+            },
+            viewport: fitViewport
         };
     }
 
@@ -467,6 +756,133 @@
 
     function announce() {
         if (shell && slug) panel.contentWindow.postMessage({ type: shellType, base: shell.href, slug: slug }, central.origin);
+    }
+
+    // REQ-362 (CA-2): the iframe takes the height its document reports (at least down to the bottom of
+    // the window) and this page scrolls; without reports (older Central, a page without this script)
+    // the CSS height and the iframe's own scroll stay. The visible part of the iframe, below the fixed
+    // and sticky bars of this page (Editbar, admin top bar), goes back to the iframe after each scroll
+    // or resize (one message per frame, only when it changed).
+    var fitHeight = 0;
+    var readySinceLoad = false;
+    var bars = null;
+    var barsAt = 0;
+    var viewportFrame = 0;
+    var viewportSent = '';
+    var fitWatching = false;
+    /** Bottom edge (viewport px) of the bars stuck at the top of this page over the iframe's columns. */
+    function barsBottom(r) {
+        // Rebuilt at most every 1.5 s (bars added later, such as the Editbar) and on resize.
+        if (!bars || Date.now() - barsAt > 1500) {
+            bars = [];
+            barsAt = Date.now();
+            var all = document.body ? document.body.querySelectorAll('*') : [];
+            for (var i = 0; i < all.length; i++) {
+                var el = all[i];
+                if (el.contains(panel) || el === shade || el === loader || /\bc2f-distributed-/.test(el.className)) continue;
+                var position = window.getComputedStyle(el).position;
+                if (position === 'fixed' || position === 'sticky') bars.push(el);
+            }
+        }
+        var edge = 0;
+        for (var changed = true, pass = 0; changed && pass < 4; pass++) {
+            changed = false;
+            for (var j = 0; j < bars.length; j++) {
+                var b = bars[j].getBoundingClientRect();
+                if (b.height <= 0 || b.height > window.innerHeight / 2 || b.right <= r.left || b.left >= r.right) continue;
+                if (b.top <= edge + 1 && b.bottom > edge) { edge = b.bottom; changed = true; }
+            }
+        }
+        return edge;
+    }
+    function fillHeight() {
+        var r = panel.getBoundingClientRect();
+        return Math.max(0, Math.floor(window.innerHeight - (r.top + (window.scrollY || 0))));
+    }
+    function applyHeight(height) {
+        if (!(height > 0)) {
+            if (!fitHeight) return;
+            fitHeight = 0;
+            viewportSent = '';
+            panel.style.height = '';
+            panel.removeAttribute('data-c2f-fit');
+            watchFit(false);
+            return;
+        }
+        fitHeight = Math.min(100000, Math.ceil(height));
+        panel.style.height = Math.max(fitHeight, fillHeight()) + 'px';
+        panel.setAttribute('data-c2f-fit', '');
+        watchFit(true);
+        sendViewport();
+    }
+    function sendViewport() {
+        viewportFrame = 0;
+        if (!fitHeight) return;
+        var r = panel.getBoundingClientRect();
+        var top = Math.min(r.height, Math.max(0, barsBottom(r) - r.top));
+        var end = Math.max(top, Math.min(r.height, window.innerHeight - r.top));
+        var message = { type: viewportType, top: Math.round(top), height: Math.round(end - top) };
+        var key = message.top + ':' + message.height;
+        if (key === viewportSent) return;
+        viewportSent = key;
+        panel.contentWindow.postMessage(message, central.origin);
+    }
+    function scheduleViewport() {
+        if (!fitHeight || viewportFrame) return;
+        viewportFrame = (window.requestAnimationFrame || function (fn) { return window.setTimeout(fn, 16); })(sendViewport);
+    }
+    function refitOnResize() {
+        bars = null;
+        if (fitHeight) panel.style.height = Math.max(fitHeight, fillHeight()) + 'px';
+        scheduleViewport();
+    }
+    function watchFit(on) {
+        if (on === fitWatching) return;
+        fitWatching = on;
+        var method = on ? 'addEventListener' : 'removeEventListener';
+        window[method]('scroll', scheduleViewport, { capture: true, passive: true });
+        window[method]('resize', refitOnResize);
+    }
+    /** Scrolls this page so a box of the iframe (`top`/`bottom` in the iframe's px) is in its visible part. */
+    function revealBox(message) {
+        var top = Number(message.top);
+        var bottom = Number(message.bottom);
+        if (!fitHeight || !isFinite(top) || !isFinite(bottom) || bottom < top || Math.abs(top) > 200000 || Math.abs(bottom) > 200000) return;
+        var r = panel.getBoundingClientRect();
+        var start = barsBottom(r);
+        var end = window.innerHeight;
+        var a = r.top + top;
+        var b = r.top + bottom;
+        var view = end - start;
+        var dy = 0;
+        if (message.align === 'start') dy = a - start;
+        else if (message.align === 'end') dy = b - end;
+        else if (message.align === 'center') dy = (a + b) / 2 - (start + end) / 2;
+        else if (a < start || b > end) {
+            // `nearest` (CSSOM): the closest edge, or the start of a box taller than the visible part.
+            var tall = b - a > view;
+            dy = (a < start) !== tall ? a - start : b - end;
+        }
+        if (Math.abs(dy) < 1) return;
+        if (message.smooth === true && !reducedMotion()) window.scrollBy({ top: Math.round(dy), behavior: 'smooth' });
+        else window.scrollBy(0, Math.round(dy));
+    }
+    /** A new document of the iframe starts at its top, like any page (this page was scrolled into the old one). */
+    function frameTop() {
+        if (!fitHeight) return;
+        var r = panel.getBoundingClientRect();
+        var start = barsBottom(r);
+        if (r.top < start) window.scrollBy(0, Math.round(r.top - start));
+    }
+    /** REQ-362 (CA-3): another module of this site, asked by the iframe, opens in this page. */
+    function openModule(message) {
+        if (!shell || typeof message.slug !== 'string' || message.slug === slug || !/^[a-z0-9_-]+$/.test(message.slug)) return;
+        var route = cleanRoute(message.slug, message.path, message.query);
+        if (!route) return;
+        var url = new URL(route.path, shell);
+        if (url.origin !== shell.origin || url.pathname.indexOf(shell.pathname + message.slug + '/') !== 0) return;
+        url.search = route.query;
+        window.location.assign(url.href);
     }
 
     // REQ-338: while a modal dialog is open inside the iframe, the rest of this page is darkened and
@@ -495,7 +911,9 @@
         var w = window.innerWidth;
         var h = window.innerHeight;
         var left = devicePx(r.left, true);
-        var top = devicePx(r.top, true);
+        // REQ-362: with the iframe taller than the window, the bars of this page scrolled over it are
+        // shaded too (the hole is only the visible part of the iframe).
+        var top = devicePx(fitHeight ? Math.max(r.top, barsBottom(r)) : r.top, true);
         var right = devicePx(r.right, false);
         var bottom = devicePx(r.bottom, false);
         var p = function (x, y) { return x + 'px ' + y + 'px'; };
@@ -574,6 +992,7 @@
             shade = document.createElement('div');
             shade.className = 'c2f-distributed-backdrop';
             shade.setAttribute('aria-hidden', 'true');
+            shade.setAttribute(viewportAttr, '');
             shade.style.cssText = 'position:fixed;inset:0;z-index:2147483000;';
             shade.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); });
             if (ms) shade.style.opacity = '0';
@@ -619,6 +1038,7 @@
             loader = document.createElement('div');
             loader.className = 'c2fc-carregando c2fc-pagina c2f-distributed-loading';
             loader.setAttribute('role', 'status');
+            loader.setAttribute(viewportAttr, '');
             if (controls && typeof controls.texto === 'function') loader.setAttribute('aria-label', controls.texto('carregando'));
             loader.style.cssText = 'position:fixed;inset:0;z-index:2147483000;';
             loaderSpinner = document.createElement('div');
@@ -713,6 +1133,9 @@
 
     // A new document in the iframe never keeps the shade of the previous one.
     panel.addEventListener('load', function () {
+        // A document that never said `ready` (no bridge: login, error page) gets the CSS height back.
+        if (!readySinceLoad) applyHeight(0);
+        readySinceLoad = false;
         panelBackdrop = null;
         syncShade();
         syncLoader(false);
@@ -767,6 +1190,7 @@
 
         var dialog = document.createElement('dialog');
         dialog.className = 'c2f-distributed-picker';
+        dialog.setAttribute(viewportAttr, '');
         var heading = document.createElement('h2');
         heading.id = 'c2f-distributed-picker-title';
         heading.textContent = message.title;
@@ -811,7 +1235,17 @@
         if (ev.origin === central.origin && ev.source === panel.contentWindow) {
             var message = ev.data;
             if (!message) return;
-            if (message.type === readyType) announce();
+            if (message.type === readyType) {
+                readySinceLoad = true;
+                // A new document waits for its first `viewport` (the last one went to the previous document).
+                viewportSent = '';
+                frameTop();
+                announce();
+            }
+            else if (message.type === featuresType) panel.contentWindow.postMessage({ type: featuresType, features: parentFeatureList.slice() }, central.origin);
+            else if (message.type === heightType && typeof message.height === 'number' && isFinite(message.height) && message.height >= 0) applyHeight(message.height);
+            else if (message.type === revealType) revealBox(message);
+            else if (message.type === moduleType) openModule(message);
             else if (message.type === backdropType && typeof message.active === 'boolean') {
                 panelBackdrop = message.active ? (cssColor(message.color) || defaultShade) : null;
                 syncShade(message.dur);

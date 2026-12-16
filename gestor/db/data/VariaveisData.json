@@ -1793,6 +1793,42 @@
     {
         "language": "pt-br",
         "modulo": "interface",
+        "id": "list-tailwind-empty-title",
+        "valor": "Nada por aqui ainda",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "interface",
+        "id": "list-tailwind-empty-text",
+        "valor": "Quando houver registros, eles aparecerão nesta lista.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "interface",
+        "id": "list-tailwind-nosearch-title",
+        "valor": "Nenhum resultado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "interface",
+        "id": "list-tailwind-nosearch-text",
+        "valor": "Nenhum registro corresponde à busca ou ao filtro. Ajuste ou limpe os filtros.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "interface",
         "id": "list-tailwind-loading",
         "valor": "Carregando registros…",
         "tipo": "string",
@@ -4495,6 +4531,42 @@
         "modulo": "interface",
         "id": "list-tailwind-empty",
         "valor": "No records found.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "interface",
+        "id": "list-tailwind-empty-title",
+        "valor": "Nothing here yet",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "interface",
+        "id": "list-tailwind-empty-text",
+        "valor": "When there are records, they will appear in this list.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "interface",
+        "id": "list-tailwind-nosearch-title",
+        "valor": "No results",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "interface",
+        "id": "list-tailwind-nosearch-text",
+        "valor": "No records match your search or filter. Adjust or clear the filters.",
         "tipo": "string",
         "grupo": null,
         "descricao": null

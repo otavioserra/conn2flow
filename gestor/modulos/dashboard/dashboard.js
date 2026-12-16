@@ -809,6 +809,17 @@ $(document).ready(function () {
 			if (typeof lucide !== 'undefined' && lucide.createIcons) {
 				lucide.createIcons();
 			}
+			slideIndicator(targetId, !persist);
+		}
+
+		// REQ-362 (proposta 1C): indicador deslizante FLIP da camada de movimento UI 3.0 (`c2fControles.movimento`)
+		// sob a aba ativa; a carga inicial posiciona sem animar. Sem a camada, fica o sublinhado próprio do botão.
+		function slideIndicator(targetId, instant) {
+			var nav = document.querySelector('.dashboard-tabs-nav'), api = typeof window !== 'undefined' && window.c2fControles && window.c2fControles.movimento;
+			if (!nav || !api || typeof api.deslizarIndicador !== 'function') return;
+			var active = null;
+			tabButtons.forEach(function (btn) { if (btn.getAttribute('data-tab-target') === targetId) active = btn; });
+			try { api.deslizarIndicador(nav, active, {instantaneo: !!instant}); } catch (_) {}
 		}
 
 		tabButtons.forEach(function (btn) {
@@ -1111,6 +1122,24 @@ $(document).ready(function () {
 		function dropGuides(lines) { if (lines) { lines.x.remove(); lines.y.remove(); } }
 		function capture(el, id) { try { if (el.setPointerCapture) el.setPointerCapture(id); } catch (_) {} }
 		function release(el, id) { try { if (el.hasPointerCapture && el.hasPointerCapture(id)) el.releasePointerCapture(id); } catch (_) {} }
+		// REQ-362 (CA-6b): durante o gesto o card segue o ponteiro em px no mesmo quadro (sem transição); a grade só
+		// assenta ao soltar, num FLIP curto do retângulo visual para o da célula. Sob reduced motion, instantâneo.
+		var SETTLE_MS = 160;
+		function reducedMotion() { try { return !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) { return false; } }
+		function stopSettle(card) { if (card && card._settle) { try { card._settle.cancel(); } catch (_) {} card._settle = null; } }
+		function settleCard(card, first) {
+			stopSettle(card);
+			if (!first || !card.isConnected || typeof card.animate !== 'function' || reducedMotion()) return;
+			var last = card.getBoundingClientRect(), dx = (first.left || 0) - (last.left || 0), dy = (first.top || 0) - (last.top || 0);
+			if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5 && Math.abs((first.width || 0) - (last.width || 0)) < 0.5 && Math.abs((first.height || 0) - (last.height || 0)) < 0.5) return;
+			try {
+				card._settle = card.animate([
+					{transform: 'translate(' + dx + 'px,' + dy + 'px)', width: first.width + 'px', height: first.height + 'px'},
+					{transform: 'translate(0px,0px)', width: last.width + 'px', height: last.height + 'px'}
+				], {duration: SETTLE_MS, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)'});
+				card._settle.onfinish = card._settle.oncancel = function () { card._settle = null; };
+			} catch (_) { card._settle = null; }
+		}
 		// ----- Objetos livres, fontes e esconder por largura (REQ-250)
 		// Uma folha só do Google Fonts, com as famílias em uso no layout; some quando nenhuma é usada.
 		function useFonts() {
@@ -1219,6 +1248,7 @@ $(document).ready(function () {
 		}
 		function setEditing(value) {
 			if (!value && resize) {
+				resize.card.style.width = ''; resize.card.style.transform = ''; if (resize.ghost) resize.ghost.remove();
 				geometry(resize.card, resize.widget);
 				resize.card.classList.remove('is-resizing'); resize.card.removeAttribute('data-geometry'); dropGuides(resize.guides);
 				release(resize.handle, resize.pointer);
@@ -1794,6 +1824,13 @@ $(document).ready(function () {
 				try { card.focus({preventScroll: true}); } catch (_) { card.focus(); }
 			}
 		});
+		// REQ-362 (CA-6): clicar fora da lousa (cabeçalho, menu lateral, margem da página) também desmarca. Pop-up aberto
+		// ou o menu de opções não contam: neles o usuário continua trabalhando no objeto selecionado.
+		document.addEventListener('pointerdown', function (e) {
+			if (!selected || !editing || !board() || !e.target || !e.target.closest || grid.contains(e.target)) return;
+			if (e.target.closest('#dashboard-options, dialog, [role="dialog"], [aria-modal="true"]') || modalOpen()) return;
+			selectObject(null);
+		});
 		// REQ-361 (revisão I-1): quem usa só teclado seleciona ao focar o card (Tab) ou com Enter/Espaço no card.
 		grid.addEventListener('focusin', function (e) {
 			if (!editing || !board()) return;
@@ -1829,12 +1866,15 @@ $(document).ready(function () {
 			var handle=e.target.closest('.dashboard-widget-resize-handle, .dashboard-widget-edge-handle');if(!editing || !handle || resize)return;
 			var corner=handle.dataset.corner||'se',onBoard=board();if(corner!=='se' && !onBoard)return;
 			var card=handle.closest('.dashboard-widget-card'),widget=findWidget(card.dataset.widgetInstance);if(!widget)return;
+			stopSettle(card);
 			var box=grid.getBoundingClientRect(),rect=card.getBoundingClientRect();
 			resize={handle:handle,card:card,widget:widget,pointer:e.pointerId,x:e.clientX,y:e.clientY,width:rect.width,height:rect.height,gridWidth:box.width,corner:corner,board:onBoard};
 			if(onBoard){
 				var cols=boardCols();
 				Object.assign(resize,{colsAvail:cols,step:((box.width||1)+GAP)/cols,left:(rect.left||0)-(box.left||0),top:(rect.top||0)-(box.top||0),startX:Number(card.getAttribute('data-board-x'))||0,startY:Number(card.getAttribute('data-board-y'))||0,lines:snapLines(neighbors(card,box),box.width||0,box.height||0),guides:guideLines()});
 				resize.startCols=Math.max(1,Math.min(widget.width,cols));
+				// REQ-362: a célula de destino vai numa sombra tracejada (como no arraste); o card não muda de célula no gesto.
+				var ghost=document.createElement('div');ghost.className='dashboard-board-ghost';ghost.style.gridColumn=card.style.gridColumn;ghost.style.gridRow=card.style.gridRow;grid.appendChild(ghost);resize.ghost=ghost;resize.place='';
 			}
 			card.classList.add('is-resizing');grid.classList.add('is-interacting');capture(handle,e.pointerId);e.preventDefault();
 		});
@@ -1849,27 +1889,38 @@ $(document).ready(function () {
 			}
 			var c=r.corner,cols=r.colsAvail,minCols=Math.min(MIN_COLS,cols),free=e.altKey,none={delta:0,line:null};
 			var x=r.startX,y=r.startY,span=r.widget.width,height=r.widget.height_px,guideX=null,guideY=null,s;
-			if(c.indexOf('e')!==-1){var right=r.left+r.width+dx;s=free?none:snapAxis([right],r.lines.x,SNAP,function(d){return r.left+Math.max(minCols,Math.min(cols,Math.round((right+d-r.left+GAP)/r.step)))*r.step-GAP;});right+=s.delta;guideX=s.line;span=Math.max(minCols,Math.min(cols,Math.round((right-r.left+GAP)/r.step)));}
-			if(c.indexOf('w')!==-1){var left=r.left+dx,end=r.startX+r.startCols;s=free?none:snapAxis([left],r.lines.x,SNAP,function(d){return Math.max(0,Math.min(end-minCols,Math.round((left+d)/r.step)))*r.step;});left+=s.delta;guideX=s.line;x=Math.max(0,Math.min(end-minCols,Math.round(left/r.step)));span=end-x;}
-			if(c.indexOf('s')!==-1){var bottom=r.top+r.height+dy;s=free?none:snapAxis([bottom],r.lines.y,SNAP,function(d){return r.top+Math.max(MIN_HEIGHT,Math.min(MAX_HEIGHT,Math.round((bottom+d-r.top)/STEP_HEIGHT)*STEP_HEIGHT));});bottom+=s.delta;guideY=s.line;height=bottom-r.top;}
-			if(c.indexOf('n')!==-1){var top=r.top+dy;s=free?none:snapAxis([top],r.lines.y,SNAP,function(d){var h=Math.max(MIN_HEIGHT,Math.min(MAX_HEIGHT,Math.round((r.top+r.height-top-d)/STEP_HEIGHT)*STEP_HEIGHT));return Math.max(0,Math.round((r.top+r.height-h)/ROW))*ROW;});top+=s.delta;guideY=s.line;height=r.top+r.height-top;}
+			// REQ-362 (CA-6b): bordas visuais em px, sem arredondar para a grade (o card segue o ponteiro no mesmo quadro).
+			var right0=r.left+r.width,bottom0=r.top+r.height,minW=minCols*r.step-GAP,vl=r.left,vt=r.top,vr=right0,vb=bottom0;
+			function clamp(v,lo,hi){return Math.max(lo,Math.min(Math.max(lo,hi),v));}
+			if(c.indexOf('e')!==-1){var right=r.left+r.width+dx;s=free?none:snapAxis([right],r.lines.x,SNAP,function(d){return r.left+Math.max(minCols,Math.min(cols,Math.round((right+d-r.left+GAP)/r.step)))*r.step-GAP;});right+=s.delta;guideX=s.line;span=Math.max(minCols,Math.min(cols,Math.round((right-r.left+GAP)/r.step)));vr=clamp(right,r.left+minW,cols*r.step-GAP);}
+			if(c.indexOf('w')!==-1){var left=r.left+dx,end=r.startX+r.startCols;s=free?none:snapAxis([left],r.lines.x,SNAP,function(d){return Math.max(0,Math.min(end-minCols,Math.round((left+d)/r.step)))*r.step;});left+=s.delta;guideX=s.line;x=Math.max(0,Math.min(end-minCols,Math.round(left/r.step)));span=end-x;vl=clamp(left,0,right0-minW);}
+			if(c.indexOf('s')!==-1){var bottom=r.top+r.height+dy;s=free?none:snapAxis([bottom],r.lines.y,SNAP,function(d){return r.top+Math.max(MIN_HEIGHT,Math.min(MAX_HEIGHT,Math.round((bottom+d-r.top)/STEP_HEIGHT)*STEP_HEIGHT));});bottom+=s.delta;guideY=s.line;height=bottom-r.top;vb=r.top+clamp(bottom-r.top,MIN_HEIGHT,MAX_HEIGHT);}
+			if(c.indexOf('n')!==-1){var top=r.top+dy;s=free?none:snapAxis([top],r.lines.y,SNAP,function(d){var h=Math.max(MIN_HEIGHT,Math.min(MAX_HEIGHT,Math.round((r.top+r.height-top-d)/STEP_HEIGHT)*STEP_HEIGHT));return Math.max(0,Math.round((r.top+r.height-h)/ROW))*ROW;});top+=s.delta;guideY=s.line;height=r.top+r.height-top;vt=clamp(top,Math.max(0,bottom0-MAX_HEIGHT),bottom0-MIN_HEIGHT);}
 			var rows=Math.max(MIN_HEIGHT,Math.min(MAX_HEIGHT,Math.round(height/STEP_HEIGHT)*STEP_HEIGHT));
 			if(c.indexOf('n')!==-1)y=Math.max(0,Math.round((r.top+r.height-rows)/ROW));
 			r.cols=span;r.rows=rows;r.newX=x;r.newY=y;
-			geometry(r.card,{width:span,height_px:rows});
-			r.card.style.gridColumn=(x+1)+' / span '+Math.max(1,Math.min(span,cols));r.card.style.gridRow=(y+1)+' / span '+boardRows({height_px:rows});
+			// Só escrita: largura, altura e deslocamento do card; a célula de destino vai para a sombra quando muda.
+			r.card.style.width=(vr-vl)+'px';r.card.style.height=(vb-vt)+'px';
+			r.card.style.transform=(vl!==r.left||vt!==r.top)?'translate('+(vl-r.left)+'px,'+(vt-r.top)+'px)':'';
+			var place=(x+1)+' / span '+Math.max(1,Math.min(span,cols))+'|'+(y+1)+' / span '+boardRows({height_px:rows});
+			if(r.ghost && place!==r.place){r.place=place;var parts=place.split('|');r.ghost.style.gridColumn=parts[0];r.ghost.style.gridRow=parts[1];}
 			moveGuides(r.guides,guideX,guideY);
 			r.card.setAttribute('data-geometry', span + ' × ' + rows + ' px');
 		});
 		function finish(e){
 			if(!resize || resize.pointer!==e.pointerId)return;
 			var done=resize;resize=null;
+			// REQ-362: retângulo visual do fim do gesto (origem do assentamento), lido antes de limpar o estilo do gesto.
+			var first=done.board?done.card.getBoundingClientRect():null;
+			done.card.style.width='';done.card.style.transform='';if(done.ghost)done.ghost.remove();
 			done.card.classList.remove('is-resizing');done.card.removeAttribute('data-geometry');dropGuides(done.guides);grid.classList.remove('is-interacting');release(done.handle,e.pointerId);
 			if(e.type==='pointercancel'||!done.cols){geometry(done.card,done.widget);layout();return;}
 			done.widget.width=done.cols;done.widget.height_px=done.rows;
 			if(done.board && done.corner.indexOf('w')!==-1)done.widget.x=done.newX;
 			if(done.board && done.corner.indexOf('n')!==-1)done.widget.y=done.newY;
+			geometry(done.card,done.widget);
 			commit(done.widget);
+			if(done.board)settleCard(done.card,first);
 		}
 		grid.addEventListener('pointerup',finish);grid.addEventListener('pointercancel',finish);
 		// REQ-361: rotação do objeto livre pela alça acima da moldura; o selo mostra o ângulo. Grava só no fim.
@@ -1877,6 +1928,7 @@ $(document).ready(function () {
 			var handle = e.target.closest('.dashboard-widget-rotate-handle'); if (!editing || !board() || !handle || rotate) return;
 			var card = handle.closest('.dashboard-widget-card'), widget = findWidget(card.dataset.widgetInstance);
 			if (!widget || widget.id !== OBJECT_ID) return;
+			stopSettle(card);
 			var rect = card.getBoundingClientRect(), cx = (rect.left || 0) + (rect.width || 0) / 2, cy = (rect.top || 0) + (rect.height || 0) / 2;
 			rotate = {handle: handle, card: card, widget: widget, pointer: e.pointerId, cx: cx, cy: cy, start: Math.atan2(e.clientY - cy, e.clientX - cx), from: normalizeRotation(widget.rotation), value: null};
 			card.classList.add('is-rotating'); grid.classList.add('is-interacting'); capture(handle, e.pointerId);
@@ -1905,6 +1957,7 @@ $(document).ready(function () {
 			var handle = e.target.closest('.dashboard-widget-drag-handle'); if (!editing || !board() || !handle || drag) return;
 			var card = handle.closest('.dashboard-widget-card'), widget = findWidget(card.dataset.widgetInstance);
 			if (!widget) return;
+			stopSettle(card);
 			var box = grid.getBoundingClientRect(), rect = card.getBoundingClientRect(), ghost = document.createElement('div'), cols = boardCols();
 			ghost.className = 'dashboard-board-ghost'; ghost.style.gridColumn = card.style.gridColumn; ghost.style.gridRow = card.style.gridRow; grid.appendChild(ghost);
 			drag = {card: card, widget: widget, handle: handle, pointer: e.pointerId, ghost: ghost, startX: e.clientX, startY: e.clientY, x: Number(card.getAttribute('data-board-x')) || 0, y: Number(card.getAttribute('data-board-y')) || 0, moved: false,
@@ -1935,11 +1988,14 @@ $(document).ready(function () {
 		function drop(e) {
 			if (!drag || drag.pointer !== e.pointerId) return;
 			var done = drag; drag = null;
+			// REQ-362: o assentamento parte de onde o card estava sob o ponteiro (retângulo com o `transform` do gesto).
+			var first = done.moved && e.type !== 'pointercancel' ? done.card.getBoundingClientRect() : null;
 			done.ghost.remove(); dropGuides(done.guides); done.card.style.transform = ''; done.card.removeAttribute('data-geometry'); done.card.classList.remove('is-dragging'); grid.classList.remove('is-interacting');
 			release(done.handle, e.pointerId);
 			if (e.type === 'pointercancel' || !done.moved) { layout(); return; }
 			done.widget.x = done.x; done.widget.y = done.y;
 			commit(done.widget);
+			settleCard(done.card, first);
 		}
 		grid.addEventListener('pointerup', drop); grid.addEventListener('pointercancel', drop);
 		// A lousa acompanha a largura: recolher o menu lateral ou estreitar a janela refaz o arranjo, sem gravar.
