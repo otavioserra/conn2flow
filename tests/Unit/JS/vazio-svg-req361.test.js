@@ -7,7 +7,8 @@ const vazio = readFileSync('gestor/assets/interface/vazio-svg.js', 'utf8');
 const lista = readFileSync('gestor/assets/interface/interface-listar-tailwind.js', 'utf8');
 const cfg = () => ({ url: 'p/', id: 'id', acoesId: 'id', status: false, pageLength: 10, order: [[1, 'asc']],
   columns: [{ data: 'id', orderable: false }, { data: 'nome', name: 'Nome' }], opcoes: {} });
-const resp = (data) => ({ ok: true, status: 200, json: async () => ({ data, recordsFiltered: data.length, recordsTotal: data.length }) });
+// REQ-362: `total` é a contagem da base sem busca (recordsTotal); por padrão igual ao filtrado.
+const resp = (data, total = data.length) => ({ ok: true, status: 200, json: async () => ({ data, recordsFiltered: data.length, recordsTotal: total }) });
 
 describe('c2fVazio (req-361)', () => {
   beforeEach(() => { delete window.c2fVazio; document.body.innerHTML = '<div id="c"></div>'; vm.runInThisContext(vazio); });
@@ -55,7 +56,7 @@ describe('listagem + vazio (req-361)', () => {
     raiz = document.querySelector('[data-c2f-listar]');
     raiz.dataset.vazia = 'Nada aqui';
     window.gestor = { raiz: '/', csrfToken: 't' };
-    window.fetch = vi.fn().mockResolvedValue(resp(dados));
+    window.fetch = vi.fn().mockResolvedValue(resp(dados, busca ? 5 : dados.length));
     window.c2fControles = { dialogo: { confirmar: vi.fn() } };
     vm.runInThisContext(lista);
     const l = window.c2fListaTailwind.iniciar(raiz, cfg());
@@ -70,7 +71,7 @@ describe('listagem + vazio (req-361)', () => {
     raiz = document.querySelector('[data-c2f-listar]');
     raiz.dataset.vazia = 'Nada aqui';
     window.gestor = { raiz: '/', csrfToken: 't' };
-    window.fetch = vi.fn().mockImplementation(async () => resp(dados));
+    window.fetch = vi.fn().mockImplementation(async () => resp(dados, raiz.c2fLista && raiz.c2fLista.estado.busca ? 5 : dados.length));
     window.c2fControles = { dialogo: { confirmar: vi.fn() } };
     vm.runInThisContext(lista);
     const l = window.c2fListaTailwind.iniciar(raiz, cfg());

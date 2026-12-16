@@ -1045,6 +1045,30 @@
         "modulo": "interface"
     },
     {
+        "id": "list-tailwind-empty-title",
+        "value": "Nothing here yet",
+        "type": "string",
+        "modulo": "interface"
+    },
+    {
+        "id": "list-tailwind-empty-text",
+        "value": "When there are records, they will appear in this list.",
+        "type": "string",
+        "modulo": "interface"
+    },
+    {
+        "id": "list-tailwind-nosearch-title",
+        "value": "No results",
+        "type": "string",
+        "modulo": "interface"
+    },
+    {
+        "id": "list-tailwind-nosearch-text",
+        "value": "No records match your search or filter. Adjust or clear the filters.",
+        "type": "string",
+        "modulo": "interface"
+    },
+    {
         "id": "list-tailwind-loading",
         "value": "Loading records…",
         "type": "string",

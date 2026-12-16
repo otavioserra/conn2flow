@@ -1,9 +1,9 @@
-<section id="_gestor-interface-listar" data-id="1" data-title="listagem" class="min-w-0 space-y-5" data-c2f-listar data-vazia="#vazia#" data-carregando="#carregando#" data-erro="#erro#" data-resumo="#resumo#" data-opcoes="#opcoes#" data-status="#status#" data-titulo-excluir="#titulo-excluir#" data-mensagem-excluir="#mensagem-excluir#" data-cancelar="#cancelar#" data-confirmar="#confirmar#">
+<section id="_gestor-interface-listar" data-id="1" data-title="listagem" class="min-w-0 space-y-5" data-c2f-listar data-lista-estado="inicial" data-vazia="#vazia#" data-vazio-titulo="#vazio-titulo#" data-vazio-texto="#vazio-texto#" data-busca-titulo="#busca-titulo#" data-busca-texto="#busca-texto#" data-carregando="#carregando#" data-erro="#erro#" data-resumo="#resumo#" data-opcoes="#opcoes#" data-status="#status#" data-titulo-excluir="#titulo-excluir#" data-mensagem-excluir="#mensagem-excluir#" data-cancelar="#cancelar#" data-confirmar="#confirmar#">
     <h1 class="text-2xl font-bold text-slate-900">#titulo#</h1>
     <div class="flex flex-wrap justify-end gap-2">#botoes#</div>
     <div class="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
         #cabecalho#
-        <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div data-lista-filtros class="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div class="c2fc-campo min-w-0 w-full sm:w-auto sm:flex-1">
                 <label class="c2fc-campo-rotulo" for="c2f-lista-busca">#busca#</label>
                 <input type="search" id="c2f-lista-busca" data-lista-busca class="c2fc-campo-entrada" />
@@ -24,13 +24,13 @@
             </div>
         </div>
         <p data-lista-mensagem role="status" aria-live="polite" class="mb-3 text-sm text-slate-600"></p>
-        <div class="max-w-full overflow-x-auto">
+        <div data-lista-caixa class="max-w-full overflow-x-auto">
             <table data-lista-tabela class="w-full border-collapse text-left text-sm">
                 <thead class="border-b border-slate-200 bg-slate-50 text-slate-700"><tr data-lista-colunas></tr></thead>
                 <tbody data-lista-linhas class="divide-y divide-slate-200"></tbody>
             </table>
         </div>
-        <nav class="mt-4 flex flex-wrap items-center justify-between gap-3" aria-label="#quantidade#">
+        <nav data-lista-paginacao class="mt-4 flex flex-wrap items-center justify-between gap-3" aria-label="#quantidade#">
             <span data-lista-resumo class="text-sm text-slate-600" aria-live="polite"></span>
             <div class="flex gap-2">
                 <button type="button" data-lista-anterior class="c2fc-botao c2fc-botao-pequeno">#anterior#</button>

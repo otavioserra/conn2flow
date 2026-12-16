@@ -1045,6 +1045,30 @@
         "modulo": "interface"
     },
     {
+        "id": "list-tailwind-empty-title",
+        "value": "Nada por aqui ainda",
+        "type": "string",
+        "modulo": "interface"
+    },
+    {
+        "id": "list-tailwind-empty-text",
+        "value": "Quando houver registros, eles aparecerão nesta lista.",
+        "type": "string",
+        "modulo": "interface"
+    },
+    {
+        "id": "list-tailwind-nosearch-title",
+        "value": "Nenhum resultado",
+        "type": "string",
+        "modulo": "interface"
+    },
+    {
+        "id": "list-tailwind-nosearch-text",
+        "value": "Nenhum registro corresponde à busca ou ao filtro. Ajuste ou limpe os filtros.",
+        "type": "string",
+        "modulo": "interface"
+    },
+    {
         "id": "list-tailwind-loading",
         "value": "Carregando registros…",
         "type": "string",

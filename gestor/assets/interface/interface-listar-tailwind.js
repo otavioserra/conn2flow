@@ -15,7 +15,7 @@
         return resto.length ? resto : [[indice, 'asc']];
     }
 
-    function iniciar(raiz, config) {
+    function iniciarInterno(raiz, config) {
         if (!raiz || raiz.c2fLista) return raiz && raiz.c2fLista;
         var estado = { inicio: Number(config.displayStart) || 0, quantidade: Number(config.pageLength) || 25,
             ordem: config.order || [], busca: '', total: 0, sequencia: 0, carregando: false };
@@ -185,7 +185,7 @@
             var host = q('[data-lista-mensagem]').parentNode;
             return Array.prototype.filter.call(host.children, function (el) { return el.classList.contains('c2fc-vazio'); })[0] || null;
         }
-        function cenaVazia(cena) {
+        function cenaVazia(cena, textos) {
             var host = q('[data-lista-mensagem]').parentNode;
             var antiga = cenaAtual();
             if (!cena || !global.c2fVazio || typeof global.c2fVazio.render !== 'function') {
@@ -197,9 +197,15 @@
                 antiga.style.visibility = '';
                 return;
             }
-            var no = global.c2fVazio.render(host, { cena: cena });
+            textos = textos || {};
+            var no = global.c2fVazio.render(host, { cena: cena, titulo: textos.titulo, texto: textos.texto });
             if (no) q('[data-lista-mensagem]').after(no);
         }
+
+        // req-362 (CA-4): estado da listagem em `data-lista-estado` (o CSS do controles.css decide o que aparece):
+        // inicial (1º render do PHP, filtros/tabela invisíveis sem mudar o layout), normal, vazio (0 registros
+        // na base: só o Empty State), busca (filtro sem resultado: filtros + Empty State) e erro.
+        function definirEstado(nome) { raiz.setAttribute('data-lista-estado', nome); }
 
         function renderizar(dados) {
             estado.total = Number(dados.recordsFiltered) || 0;
@@ -221,7 +227,14 @@
                 corpo.appendChild(tr);
             });
             q('[data-lista-mensagem]').textContent = dados.data.length ? '' : mensagens.vazia;
-            cenaVazia(dados.data.length ? null : (estado.busca ? 'busca-vazia' : 'lista-vazia'));
+            // `recordsTotal` (PHP: contagem sem busca nem idioma escolhido) separa "tabela vazia" de "filtro sem resultado".
+            var total = dados.recordsTotal;
+            var baseVazia = total != null && total !== '' && Number.isFinite(Number(total))
+                ? Number(total) === 0 : !estado.busca && !(seletorIdioma && seletorIdioma.value);
+            if (dados.data.length) { definirEstado('normal'); cenaVazia(null); }
+            else if (baseVazia) { definirEstado('vazio'); cenaVazia('lista-vazia', { titulo: mensagens.vazioTitulo, texto: mensagens.vazioTexto }); }
+            else { definirEstado('busca'); cenaVazia('busca-vazia', { titulo: mensagens.buscaTitulo, texto: mensagens.buscaTexto }); }
+            raiz.setAttribute('data-lista-cena', cenaAtual() ? 'sim' : 'nao');
             q('[data-lista-resumo]').textContent = mensagens.resumo
                 .replace('{inicio}', estado.total ? estado.inicio + 1 : 0)
                 .replace('{fim}', Math.min(estado.inicio + dados.data.length, estado.total)).replace('{total}', estado.total);
@@ -275,7 +288,9 @@
             } catch (erro) {
                 if (sequencia === estado.sequencia && erro.name !== 'AbortError') {
                     q('[data-lista-mensagem]').textContent = mensagens.erro;
+                    definirEstado('erro');
                     cenaVazia('erro');
+                    raiz.setAttribute('data-lista-cena', 'nao');
                 }
             } finally {
                 if (sequencia === estado.sequencia) {
@@ -306,15 +321,28 @@
         q('[data-lista-quantidade]').addEventListener('change', function () { estado.quantidade = Number(this.value); estado.inicio = 0; carregar(); });
         anterior.addEventListener('click', function () { estado.inicio = Math.max(0, estado.inicio - estado.quantidade); carregar(); });
         proxima.addEventListener('click', function () { estado.inicio += estado.quantidade; carregar(); });
+        if (!raiz.hasAttribute('data-lista-estado')) definirEstado('inicial');
         raiz.c2fLista = { carregar: carregar, estado: estado };
         carregar();
         return raiz.c2fLista;
     }
 
+    // REQ-362 (M-4): o HTML nasce em `inicial` (filtros/tabela invisíveis). Falha ao montar (template ausente,
+    // config incompleta) nunca pode deixar a listagem invisível: volta a `normal` e relança o erro.
+    function iniciar(raiz, config) {
+        try { return iniciarInterno(raiz, config); }
+        catch (erro) {
+            if (raiz && raiz.getAttribute && raiz.getAttribute('data-lista-estado') === 'inicial') raiz.setAttribute('data-lista-estado', 'normal');
+            throw erro;
+        }
+    }
+
     global.c2fListaTailwind = { iniciar: iniciar, proximaOrdem: proximaOrdem };
     function boot() {
         var config = global.gestor && global.gestor.interface && global.gestor.interface.lista;
-        if (config) iniciar(document.querySelector('[data-c2f-listar]'), config);
+        var raiz = document.querySelector('[data-c2f-listar]');
+        if (config) iniciar(raiz, config);
+        else if (raiz && raiz.getAttribute('data-lista-estado') === 'inicial') raiz.setAttribute('data-lista-estado', 'normal');
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();

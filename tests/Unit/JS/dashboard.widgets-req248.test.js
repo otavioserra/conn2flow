@@ -104,7 +104,9 @@ describe('Dashboard widgets board (req-248)',()=>{
   handle.setPointerCapture=()=>{};handle.hasPointerCapture=()=>false;handle.releasePointerCapture=()=>{};
   a.getBoundingClientRect=()=>({left:0,top:0,width:420,height:220});
   pointer(handle,'pointerdown',420,220);pointer(handle,'pointermove',640,220);
-  expect(a.getAttribute('data-widget-cols')).toBe('6');
+  // REQ-362 (CA-6b): no gesto o card segue o ponteiro em px e a célula de destino vai na sombra; a grade assenta ao soltar.
+  expect([a.style.width,a.getAttribute('data-geometry')]).toEqual(['640px','6 × 220 px']);
+  expect(document.querySelector('.dashboard-board-ghost').style.gridColumn.replace(/\s+/g,' ')).toBe('1 / span 6');
   pointer(handle,'pointerup',640,220);
   // `a` cresceu sobre `b`, que desce.
   expect(places()).toEqual({a:['1 / span 6','1 / span 12'],b:['5 / span 4','13 / span 12']});

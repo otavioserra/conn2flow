@@ -1082,7 +1082,10 @@
             var raizDoc = document.documentElement;
             var largura = (raizDoc && raizDoc.clientWidth) || global.innerWidth;
             var altura = global.innerHeight || (raizDoc && raizDoc.clientHeight) || 0;
-            var abaixo = altura - caixa.bottom, emCima = caixa.top;
+            // REQ-362: com `html[data-c2f-fit]` (iframe distribuído com altura ajustada ao conteúdo) a janela
+            // útil é só a parte visível do iframe (`--c2f-vp-top`/`--c2f-vp-h`), não `innerHeight`.
+            var vis = parteVisivel(altura);
+            var abaixo = vis.fim - caixa.bottom, emCima = caixa.top - vis.inicio;
             var acima = abaixo < 300 && emCima > abaixo;
             var estilo = this.painel.style;
             this.painel.classList.toggle('c2fc-acima', acima);
@@ -1251,6 +1254,17 @@
             if (this.lista) { this.lista.setAttribute('role', 'tablist'); this.lista.classList.add('c2fc-abas-lista'); }
             this.paineis.forEach(function (p) { p.setAttribute('role', 'tabpanel'); });
             if (this.lista && this.botoes.length >= 3 && !this.elemento.hasAttribute('data-c2f-abas-sem-seletor-mobile')) this._montarSeletor();
+            // REQ-362: com 1 ou 2 abas não há seletor (nem o observador dele): o indicador ainda precisa seguir
+            // o `aria-selected` quando o módulo troca a aba por conta própria.
+            if (!this.observador && this.lista && typeof global.MutationObserver === 'function') {
+                var agendadoInd = false;
+                this.observador = new global.MutationObserver(function () {
+                    if (agendadoInd) return;
+                    agendadoInd = true;
+                    Promise.resolve().then(function () { agendadoInd = false; if (self.lista) self._moverIndicador(); });
+                });
+                this.botoes.forEach(function (b) { self.observador.observe(b, { attributes: true, attributeFilter: ['aria-selected', 'class', 'hidden'] }); });
+            }
             var query = new global.URLSearchParams(global.location.search);
             var hash = global.location.hash.slice(1);
             try { hash = decodeURIComponent(hash); } catch (e) { hash = ''; }
@@ -1973,6 +1987,17 @@
             return Math.ceil(ctx.measureText(conteudo).width) + 16;
         } catch (e) { return 0; }
     }
+    /** REQ-362 (M-1): faixa vertical visível `{inicio, fim}` em coordenadas do iframe; fallback 0..innerHeight. */
+    function parteVisivel(altura) {
+        var raiz = document.documentElement;
+        if (raiz && raiz.hasAttribute('data-c2f-fit')) {
+            var estilo = raiz.style;
+            var topo = parseFloat(estilo.getPropertyValue('--c2f-vp-top'));
+            var h = parseFloat(estilo.getPropertyValue('--c2f-vp-h'));
+            if (isFinite(topo) && isFinite(h) && h > 0) return { inicio: Math.max(0, topo), fim: Math.max(0, topo) + h };
+        }
+        return { inicio: 0, fim: altura };
+    }
     function ajustarDica(no) {
         var conteudo = dicaTexto(no);
         if (!conteudo) return;
@@ -2237,6 +2262,94 @@
         }
     }
 
+    /**
+     * REQ-362 (Frente 1.3): barras de abas UI 3.0 SEM `[data-c2f-abas]` (Editor HTML: `.menuContainerPagina`,
+     * `.menuPaginas`, `.AIMenu`; abas de módulos montadas à mão) também ganham o indicador deslizante. Mecanismo
+     * único: toda `.c2fc-abas-lista` que nenhum controle `abas` conduz é observada (MutationObserver em
+     * `class`/`aria-selected`/`aria-current`/`hidden` e nos filhos) e o indicador acompanha o item ativo
+     * (`.active`, `aria-selected="true"` ou `aria-current`), seja quem for que troque a aba (ponte `.tab()`,
+     * Fomantic, JS do módulo). Opt-out: `data-c2f-abas-sem-indicador` na barra. Idempotente.
+     */
+    var SEL_ITEM_ABA = '.c2fc-aba, [role="tab"], [data-tab]';
+    function itensDaBarra(barra) {
+        return Array.prototype.filter.call(barra.children, function (c) {
+            return !c.classList.contains('c2fc-indicador-deslizante') && !c.classList.contains('tab') && c.matches && c.matches(SEL_ITEM_ABA);
+        });
+    }
+    function itemAtivoDaBarra(barra) {
+        var itens = itensDaBarra(barra);
+        function achar(f) { return itens.filter(f)[0]; }
+        return achar(function (b) { return b.getAttribute('aria-selected') === 'true'; })
+            || achar(function (b) { return b.classList.contains('active'); })
+            || achar(function (b) { var c = b.getAttribute('aria-current'); return c && c !== 'false'; })
+            || null;
+    }
+    function observarBarraAbas(barra) {
+        if (!barra || barra.nodeType !== 1 || barra.c2fcBarraAuto) return null;
+        if (barra.hasAttribute('data-c2f-abas-sem-indicador') || (indicadores ? indicadores.has(barra) : barra.c2fcIndicador)) return null;
+        // Opt-out também vale no invólucro `[data-c2f-abas]` (o controle já montado tem a barra em `indicadores`).
+        var dono = barra.closest ? barra.closest('[data-c2f-abas]') : null;
+        if (dono && dono.hasAttribute('data-c2f-abas-sem-indicador')) return null;
+        var handle = deslizarIndicador(barra, itemAtivoDaBarra(barra));
+        if (!handle) return null;
+        barra.c2fcBarraAuto = handle;
+        if (typeof global.MutationObserver === 'function') {
+            var agendado = false;
+            var obs = new global.MutationObserver(function (registros) {
+                var relevante = Array.prototype.some.call(registros, function (r) {
+                    var alvo = r.target;
+                    if (alvo && alvo.nodeType === 1 && (alvo.classList.contains('c2fc-indicador-deslizante') || (alvo.closest && alvo.closest('.c2fc-indicador-deslizante')))) return false;
+                    if (r.type === 'childList') {
+                        var nos = Array.prototype.slice.call(r.addedNodes).concat(Array.prototype.slice.call(r.removedNodes));
+                        return nos.some(function (n) { return !(n.nodeType === 1 && n.classList.contains('c2fc-indicador-deslizante')); });
+                    }
+                    return true;
+                });
+                if (!relevante || agendado) return;
+                agendado = true;
+                Promise.resolve().then(function () {
+                    agendado = false;
+                    var h = barra.c2fcBarraAuto;
+                    if (h && h.span) h.atualizar(itemAtivoDaBarra(barra));
+                });
+            });
+            obs.observe(barra, { attributes: true, attributeFilter: ['class', 'aria-selected', 'aria-current', 'hidden'], childList: true, subtree: true });
+            handle.observadorBarra = obs;
+        }
+        return handle;
+    }
+    function varrerBarras(raiz) {
+        raiz = raiz || document;
+        if (raiz.nodeType === 1 && raiz.classList && raiz.classList.contains('c2fc-abas-lista')) observarBarraAbas(raiz);
+        if (raiz.querySelectorAll) Array.prototype.forEach.call(raiz.querySelectorAll('.c2fc-abas-lista'), observarBarraAbas);
+    }
+    var barrasObservadas = false;
+    function observarBarrasDinamicas() {
+        if (barrasObservadas || typeof global.MutationObserver !== 'function' || !document.body) return;
+        barrasObservadas = true;
+        // REQ-362 (M-5): só Element entra; os registros do mesmo ciclo viram uma varredura única (microtask).
+        var pendentes = [];
+        new global.MutationObserver(function (registros) {
+            Array.prototype.forEach.call(registros, function (r) {
+                Array.prototype.forEach.call(r.addedNodes, function (no) { if (no.nodeType === 1) pendentes.push(no); });
+            });
+            if (!pendentes.length || pendentes.agendado) return;
+            pendentes.agendado = true;
+            Promise.resolve().then(function () {
+                var lote = pendentes.splice(0);
+                pendentes.agendado = false;
+                // Nó contido em outro do mesmo lote já foi coberto pela varredura do ancestral.
+                // Linear: Set do lote + subida por parentNode (profundidade, não tamanho do lote).
+                var conjunto = new Set(lote);
+                conjunto.forEach(function (no) {
+                    if (no.isConnected === false) return;
+                    for (var pai = no.parentNode; pai; pai = pai.parentNode) { if (conjunto.has(pai)) return; }
+                    varrerBarras(no);
+                });
+            });
+        }).observe(document.body, { childList: true, subtree: true });
+    }
+
     registrar('select', Select);
     registrar('chave', Chave);
     registrar('abas', Abas);
@@ -2261,6 +2374,7 @@
         Array.prototype.forEach.call(raiz.querySelectorAll('dialog[data-c2f-drawer]'), drawerPreparar);
         prepararAlertas(raiz);
         hidratarNumeros(raiz);
+        varrerBarras(raiz);
     }
 
     global.c2fControles = {
@@ -2772,6 +2886,6 @@
     }
     blindarRotulos();
 
-    function preparar() { ponte(global.jQuery); adaptadorDialogo(global.jQuery); marcarDataChecked(document); iniciar(document); imagemSeletor(); observarSelects(); }
+    function preparar() { ponte(global.jQuery); adaptadorDialogo(global.jQuery); marcarDataChecked(document); iniciar(document); imagemSeletor(); observarSelects(); observarBarrasDinamicas(); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', preparar); else preparar();
 })(window);

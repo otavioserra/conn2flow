@@ -52,6 +52,7 @@
     --c2fc-dur-rapida: 120ms;
     --c2fc-dur-base: 200ms;
     --c2fc-dur-suave: 280ms;
+    --c2fc-vazio-traco-dur: 420ms;
     --c2fc-curva-padrao: cubic-bezier(.22, 1, .36, 1);
     --c2fc-curva-mola: linear(0, 0.085 5.6%, 0.267 11.1%, 0.47 16.7%, 0.653 22.2%, 0.797 27.8%, 0.9 33.3%, 0.967 38.9%, 1.006 44.4%, 1.024 50%, 1.03 55.6%, 1.028 61.1%, 1.023 66.7%, 1.017 72.2%, 1.011 77.8%, 1.007 83.3%, 1.003 88.9%, 1.001 94.4%, 1);
     --c2fc-curva-mola-suave: linear(0, 0.107 7.1%, 0.318 14.3%, 0.532 21.4%, 0.708 28.6%, 0.835 35.7%, 0.918 42.9%, 0.967 50%, 0.994 57.1%, 1.006 64.3%, 1.01 71.4%, 1.01 78.6%, 1.008 85.7%, 1.005 92.9%, 1);
@@ -924,8 +925,22 @@ dialog[data-c2f-dialogo][open]::backdrop, dialog[data-c2f-drawer][open]::backdro
 .c2fc-vazio-svg { color: var(--c2fc-acao); max-width: 100%; height: auto; }
 .c2fc-vazio-titulo { margin: 0; font-weight: 600; color: #334155; }
 .c2fc-vazio-texto { margin: 0; color: #64748b; }
-.c2fc-vazio-traco { stroke-dasharray: 1; stroke-dashoffset: 0; animation: c2fc-vazio-desenhar var(--c2fc-dur-suave) var(--c2fc-curva-padrao) both; animation-delay: calc(var(--i, 0) * 90ms); }
+/* REQ-362: 280 ms com a curva expo-out (.22,1,.36,1) terminava em ~100 ms por traço e parecia estático. Agora cada traço
+   leva 420 ms em curva suave (ease-in-out) e entram escalonados em 90 ms: cena completa em ~700 ms. */
+.c2fc-vazio-traco { stroke-dasharray: 1; stroke-dashoffset: 0; animation: c2fc-vazio-desenhar var(--c2fc-vazio-traco-dur, 420ms) cubic-bezier(.4, 0, .2, 1) both; animation-delay: calc(var(--i, 0) * 90ms); }
 @keyframes c2fc-vazio-desenhar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* REQ-362 (CA-4): estados da listagem Tailwind (`data-lista-estado` no `[data-c2f-listar]`, definido por
+   interface-listar-tailwind.js). inicial = 1º render do PHP, antes da resposta (filtros/tabela invisíveis, sem mudar
+   o layout, sem piscar); vazio = 0 registros na base (só o Empty State centralizado); busca = filtro sem resultado
+   (filtros visíveis; tabela e paginação ocultas). O <p role=status> vira só leitor de tela quando a cena aparece. */
+[data-c2f-listar][data-lista-estado="inicial"] :is([data-lista-filtros], [data-lista-caixa], [data-lista-paginacao]) { visibility: hidden; animation: c2fc-lista-revela 0s 3s forwards; }
+/* Fallback sem JS (M-4): se o estado `inicial` não for trocado em ~3 s, os blocos reaparecem. Só visibility, vale também em reduce. */
+@keyframes c2fc-lista-revela { to { visibility: visible; } }
+[data-c2f-listar][data-lista-estado="vazio"] :is([data-lista-filtros], [data-lista-caixa], [data-lista-paginacao]),
+[data-c2f-listar][data-lista-estado="busca"] :is([data-lista-caixa], [data-lista-paginacao]) { display: none; }
+[data-c2f-listar][data-lista-cena="sim"]:is([data-lista-estado="vazio"], [data-lista-estado="busca"]) [data-lista-mensagem] { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+[data-c2f-listar][data-lista-estado="vazio"] .c2fc-vazio, [data-c2f-listar][data-lista-estado="busca"] .c2fc-vazio { gap: 10px; padding: 48px 16px; }
 
 /* ---------- indicador deslizante (controles.js, `c2fControles.movimento.deslizarIndicador`). O JS liga
    `.c2fc-com-indicador` no container (`.c2fc-abas-lista` ou `.c2fc-subnav`), insere o
