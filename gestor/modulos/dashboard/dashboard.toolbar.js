@@ -2073,6 +2073,22 @@
 		handleEngineWidgetRender(data.signature, data.wrapperId);
 	});
 
+	// ===== REQ-364 (CA-2): avatar trocado nesta página (ex.: /perfil-usuario/) chega à Editbar na hora.
+	// O host repassa `c2f:avatar-atualizado` ao iframe `#c2f-site-toolbar` (mesma origem); o
+	// `dashboard.iframe-toolbar.js` valida origem, remetente e URL antes de aplicar.
+	document.addEventListener('c2f:avatar-atualizado', function (ev) {
+		var frame = document.getElementById(TOOLBAR_ID);
+		if (!frame || !frame.contentWindow) { return; }
+		var avatar = (ev && ev.detail) || {};
+		try {
+			frame.contentWindow.postMessage({
+				type: 'c2f-toolbar:avatar',
+				url: typeof avatar.url === 'string' ? avatar.url : '',
+				origem: typeof avatar.origem === 'string' ? avatar.origem : 'nenhum'
+			}, window.location.origin);
+		} catch (e) { /* iframe ainda sem documento: a próxima carga já vem com o avatar novo */ }
+	});
+
 	// ===== Mensagens da toolbar (iframe)
 
 	window.addEventListener('message', function (ev) {

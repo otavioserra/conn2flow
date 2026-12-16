@@ -280,9 +280,14 @@ $(document).ready(function () {
                     padding:6px;max-width:420px;max-height:60vh;overflow:hidden;
                     box-shadow:0 4px 12px rgba(0,0,0,0.15);}
                 #html-editor-insert-ghost *{pointer-events:none !important;}
-                .conn2flow-widget-wrapper{position:relative;border:2px dashed #f59e0b;
-                    background:rgba(245,158,11,0.06);border-radius:4px;padding:18px 4px 4px;margin:4px 0;}
-                .conn2flow-widget-wrapper>.conn2flow-widget-label{position:absolute;top:0;left:0;
+                /* REQ-363: o contorno do widget em edição não soma largura ao layout (outline no lugar de
+                   border, sem padding lateral, limitado a 100%) — antes somava 12px e, num header flex
+                   a 375px, empurrava o hambúrguer e criava scroll horizontal no host e na Editbar. */
+                .conn2flow-widget-wrapper{position:relative;box-sizing:border-box;max-width:100%;min-width:0;
+                    border:0;outline:2px dashed #f59e0b;outline-offset:-2px;
+                    background:rgba(245,158,11,0.06);border-radius:4px;padding:18px 0 0;margin:4px 0;}
+                .conn2flow-widget-wrapper>.conn2flow-widget-label{position:absolute;top:0;left:0;max-width:100%;
+                    box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
                     background:#f59e0b;color:#1f2937;font:10px/1.4 sans-serif;font-weight:bold;
                     padding:1px 6px;border-radius:4px 0 4px 0;}
                 .conn2flow-widget-wrapper>.conn2flow-widget-inner{pointer-events:none;}

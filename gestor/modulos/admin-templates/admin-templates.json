@@ -470,6 +470,16 @@
             "components": [],
             "variables": [
                 {
+                    "id": "publisher-create-label",
+                    "value": "Criar Novo Publicador",
+                    "type": "string"
+                },
+                {
+                    "id": "publisher-create-tip",
+                    "value": "Abrir a criação de um novo publicador",
+                    "type": "string"
+                },
+                {
                     "id": "form-name-label",
                     "value": "Nome do Modelo",
                     "type": "string"
@@ -932,6 +942,16 @@
             ],
             "components": [],
             "variables": [
+                {
+                    "id": "publisher-create-label",
+                    "value": "Create New Publisher",
+                    "type": "string"
+                },
+                {
+                    "id": "publisher-create-tip",
+                    "value": "Open the creation of a new publisher",
+                    "type": "string"
+                },
                 {
                     "id": "form-name-label",
                     "value": "Template Name",

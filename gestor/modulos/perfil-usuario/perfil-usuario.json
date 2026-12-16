@@ -1,5 +1,5 @@
 {
-    "versao": "1.7.8",
+    "versao": "1.7.9",
     "bibliotecas": [
         "interface",
         "html",
@@ -2212,6 +2212,11 @@
                 {
                     "id": "avatar-error-not-image",
                     "value": "Escolha um arquivo de imagem JPEG, PNG, WebP ou GIF.",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-error-invalid-path",
+                    "value": "Este arquivo não pode ser usado como foto: escolha uma imagem da sua pasta de arquivos.",
                     "type": "string"
                 },
                 {
@@ -4766,6 +4771,11 @@
                 {
                     "id": "avatar-error-not-image",
                     "value": "Choose a JPEG, PNG, WebP or GIF image file.",
+                    "type": "string"
+                },
+                {
+                    "id": "avatar-error-invalid-path",
+                    "value": "This file can't be used as a photo: choose an image from your own files folder.",
                     "type": "string"
                 },
                 {

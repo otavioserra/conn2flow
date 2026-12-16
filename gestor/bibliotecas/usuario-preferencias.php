@@ -165,19 +165,23 @@ if(!function_exists('gestor_usuario_avatar_extensoes')){
 if(!function_exists('gestor_usuario_avatar_caminho_seguro')){
 	/**
 	 * Caminho relativo seguro de uma foto de perfil sob contents/, ou null.
-	 * Recusa protocolo (http:, javascript:, data:, //), caminho absoluto, `..`, barra invertida, bytes de
-	 * controle, caracteres fora de letras/números/`._ ()-` nos segmentos e extensão que não seja de imagem raster.
+	 * Aceita os nomes que o admin-arquivos grava (`arquivo_nome_sanitizar`): letras com acento, vírgula,
+	 * espaço, parênteses, `&+;=@!'[]~$#%` etc. — a URL sai com `rawurlencode` por segmento.
+	 * Recusa protocolo/unidade (`:`), caminho absoluto e `//`, `.`/`..`, segmento oculto (`.x`), barra
+	 * invertida, os proibidos do admin-arquivos (`*?"<>|`), bytes de controle, controles Unicode e
+	 * marcas bidirecionais, UTF-8 inválido e extensão que não seja de imagem raster.
 	 */
 	function gestor_usuario_avatar_caminho_seguro($caminho){
 		if(!is_string($caminho)) return null;
 		$caminho = trim($caminho);
 		if($caminho === '' || strlen($caminho) > 512) return null;
-		if(preg_match('/[\x00-\x1F\x7F\\\\:?#%<>"\'`]/', $caminho)) return null;
+		// /u devolve false com UTF-8 inválido: também é recusa.
+		if(preg_match('/[\x{0000}-\x{001F}\x{007F}-\x{009F}\x{200E}\x{200F}\x{202A}-\x{202E}\x{2066}-\x{2069}\\\\:*?"<>|]/u', $caminho) !== 0) return null;
 		if($caminho[0] === '/') return null;
 		$segmentos = explode('/', $caminho);
 		foreach($segmentos as $segmento){
 			if($segmento === '' || $segmento === '.' || $segmento === '..') return null;
-			if(!preg_match('/^[\p{L}\p{N}._ ()\-]+$/uD', $segmento) || $segmento[0] === '.') return null;
+			if($segmento[0] === '.' || trim($segmento) !== $segmento) return null;
 		}
 		$extensao = strtolower(pathinfo(end($segmentos), PATHINFO_EXTENSION));
 		if(!in_array($extensao, gestor_usuario_avatar_extensoes(), true)) return null;

@@ -220,7 +220,7 @@ describe('REQ-363 — barra principal (30px)', () => {
     clicar(botaoMais(bar()));
     const menu = menuMais(bar());
     expect(menu.hidden).toBe(false);
-    const grupos = Array.from(menu.querySelectorAll('.c2f-tb-mais-grupo')).map((g) => g.textContent);
+    const grupos = Array.from(menu.querySelectorAll('.c2f-tb-mais-grupo')).map((g) => g.textContent.replace(/\s+/g, ' ').trim()); // REQ-364: o grupo pode levar o avatar
     expect(grupos).toEqual(['Página', 'Usuário']);
     const itens = Array.from(menu.querySelectorAll('.c2f-tb-mais-item'));
     // Cada item tem ícone + rótulo completo.
@@ -388,5 +388,90 @@ describe('REQ-363 — pushHeight integra o menu "•••"', () => {
     expect(postadas.filter((m) => m && m.type === 'c2f-toolbar:resize').pop()).toEqual({ type: 'c2f-toolbar:resize', height: 528, offset: 74 });
     clicar(document.body);
     expect(postadas.filter((m) => m && m.type === 'c2f-toolbar:resize').pop()).toEqual({ type: 'c2f-toolbar:resize', height: 74, offset: 74 });
+  });
+});
+
+describe('REQ-364 CA-2 — avatar repassado pelo host ao iframe da Editbar', () => {
+  // O `montar` só troca marcadores sem hífen: o src do template fica literal (o PHP o preenche no runtime).
+  const INICIAL = '#c2f-avatar-url#';
+  const URL_NOVA = () => window.location.origin + '/contents/avatares/u7-' + 'a'.repeat(32) + '.webp';
+  const avisar = (data, extra = {}) => window.dispatchEvent(new window.MessageEvent('message', {
+    data, origin: window.location.origin, source: window.parent, ...extra,
+  }));
+  const fotos = () => Array.from(document.querySelectorAll('[data-c2f-avatar]')).map((s) => {
+    const img = s.querySelector('[data-c2f-avatar-img]');
+    return img ? img.getAttribute('src') : null;
+  });
+
+  it('aplica no botão e no cabeçalho do dropdown, sem mexer nos atributos do overflow', () => {
+    montar('pt-br', 1280);
+    expect(fotos()).toEqual([INICIAL, INICIAL]);
+    avisar({ type: 'c2f-toolbar:avatar', url: URL_NOVA(), origem: 'arquivo' });
+    expect(fotos()).toEqual([URL_NOVA(), URL_NOVA()]);
+    const img = $('#c2f-user-dropdown-btn [data-c2f-avatar-img]');
+    expect(img.getAttribute('data-avatar-origem')).toBe('arquivo');
+    expect(img.getAttribute('alt')).toBe('');
+    const dd = $('#c2f-user-dropdown');
+    expect(dd.hasAttribute('data-c2f-tb-recolhivel')).toBe(true);
+    expect(dd.getAttribute('data-c2f-tb-prioridade')).toBe('40');
+    expect($('#c2f-user-dropdown-btn [data-c2f-tb-compactar="2"]')).toBeTruthy();
+  });
+
+  it('remover (url vazia) volta ao ícone; imagem que falha sai em silêncio', () => {
+    montar('pt-br', 1280);
+    avisar({ type: 'c2f-toolbar:avatar', url: '', origem: 'nenhum' });
+    expect(fotos()).toEqual([null, null]);
+    avisar({ type: 'c2f-toolbar:avatar', url: 'https://www.gravatar.com/avatar/abc?s=160&d=404', origem: 'gravatar' });
+    const img = $('#c2f-user-dropdown-btn [data-c2f-avatar-img]');
+    expect(img.getAttribute('data-avatar-origem')).toBe('gravatar');
+    img.dispatchEvent(new window.Event('error'));
+    expect($('#c2f-user-dropdown-btn [data-c2f-avatar-img]')).toBeNull();
+    expect($('#c2f-user-dropdown-btn svg')).toBeTruthy();
+  });
+
+  it('ignora origem estranha, remetente que não é o host, tipo errado e URL externa', () => {
+    montar('pt-br', 1280);
+    avisar({ type: 'c2f-toolbar:avatar', url: URL_NOVA() }, { origin: 'https://evil.example' });
+    avisar({ type: 'c2f-toolbar:avatar', url: URL_NOVA() }, { source: null });
+    avisar({ type: 'c2f-toolbar:outro', url: URL_NOVA() });
+    avisar(JSON.stringify({ type: 'c2f-toolbar:avatar', url: URL_NOVA() }));
+    expect(fotos()).toEqual([INICIAL, INICIAL]);
+    // URL fora da origem e fora do Gravatar oficial: não vira <img> (cai no ícone).
+    avisar({ type: 'c2f-toolbar:avatar', url: 'https://evil.example/a.png', origem: 'arquivo' });
+    expect(fotos()).toEqual([null, null]);
+    avisar({ type: 'c2f-toolbar:avatar', url: 'javascript:alert(1)', origem: 'arquivo' });
+    expect(fotos()).toEqual([null, null]);
+  });
+
+  it('o grupo "Usuário" do "•••" mostra o avatar e acompanha a troca com o menu aberto', () => {
+    montar('pt-br', 250);
+    expect(recolhidosIds(bar())).toEqual(['c2f-user-dropdown']);
+    clicar(botaoMais(bar()));
+    const grupo = Array.from(menuMais(bar()).querySelectorAll('.c2f-tb-mais-grupo')).find((g) => g.textContent === 'Usuário');
+    expect(grupo.querySelector('[data-c2f-avatar] [data-c2f-avatar-img]').getAttribute('src')).toBe(INICIAL);
+    avisar({ type: 'c2f-toolbar:avatar', url: URL_NOVA(), origem: 'arquivo' });
+    expect(grupo.querySelector('[data-c2f-avatar] [data-c2f-avatar-img]').getAttribute('src')).toBe(URL_NOVA());
+    // Reaberto, a cópia nasce do botão já atualizado.
+    clicar(botaoMais(bar()));
+    clicar(botaoMais(bar()));
+    const novo = Array.from(menuMais(bar()).querySelectorAll('.c2f-tb-mais-grupo')).find((g) => g.textContent === 'Usuário');
+    expect(novo.querySelector('[data-c2f-avatar-img]').getAttribute('src')).toBe(URL_NOVA());
+  });
+});
+
+describe('REQ-364 CA-2 — host repassa c2f:avatar-atualizado ao iframe', () => {
+  it('posta c2f-toolbar:avatar só para a própria origem, com url e origem', () => {
+    document.body.innerHTML = '<div id="c2f-site-toolbar"></div>';
+    const enviadas = [];
+    Object.defineProperty($('#c2f-site-toolbar'), 'contentWindow', {
+      configurable: true, value: { postMessage: (msg, alvo) => enviadas.push([msg, alvo]) },
+    });
+    (0, eval)(readFileSync(resolve(RAIZ, 'gestor/modulos/dashboard/dashboard.toolbar.js'), 'utf8'));
+    document.dispatchEvent(new window.CustomEvent('c2f:avatar-atualizado', { detail: { url: '/contents/a.webp', origem: 'arquivo', personalizada: true } }));
+    document.dispatchEvent(new window.CustomEvent('c2f:avatar-atualizado', { detail: null }));
+    expect(enviadas).toEqual([
+      [{ type: 'c2f-toolbar:avatar', url: '/contents/a.webp', origem: 'arquivo' }, window.location.origin],
+      [{ type: 'c2f-toolbar:avatar', url: '', origem: 'nenhum' }, window.location.origin],
+    ]);
   });
 });

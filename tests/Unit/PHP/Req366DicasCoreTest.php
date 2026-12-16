@@ -159,4 +159,41 @@ final class Req366DicasCoreTest extends TestCase
         $texto = $idioma === 'en' ? 'Enable or disable' : 'Ativar ou desativar';
         $this->assertStringStartsWith($texto, $vars['pi-switch-search-tip']);
     }
+
+    public function testValoresDeVariaveisUsadasEmAtributoNaoTemAspasDuplasCruas(): void
+    {
+        $modulos = ['pages-index', 'publisher-highlights', 'admin-arquivos', 'admin-categorias', 'admin-templates'];
+        foreach ($modulos as $modulo) {
+            foreach (['pt-br', 'en'] as $idioma) {
+                $vars = self::variaveis($modulo, $idioma);
+                foreach ($vars as $id => $valor) {
+                    if (preg_match('/(-tip$|^hep-tab-|^pi-switch-|^publisher-create-)/', $id)) {
+                        $this->assertStringNotContainsString('"', $valor, "$modulo/$idioma:$id tem aspas duplas; quebra o atributo HTML");
+                    }
+                }
+            }
+        }
+    }
+
+    #[DataProvider('idiomas')]
+    public function testAdminTemplatesCriarPublicadorTemDicaEAria(string $idioma): void
+    {
+        $vars = self::variaveis('admin-templates', $idioma);
+        $html = self::ler("admin-templates/resources/$idioma/pages/admin-templates-editar/admin-templates-editar.html");
+        $tags = self::tags($html, 'publisher/adicionar"');
+        $this->assertCount(1, $tags);
+        $this->assertStringContainsString('data-c2f-dica="@[[publisher-create-tip]]@"', $tags[0]);
+        $this->assertStringContainsString('aria-label="@[[publisher-create-label]]@"', $tags[0]);
+        $this->assertArrayHasKey('publisher-create-tip', $vars);
+        $this->assertArrayHasKey('publisher-create-label', $vars);
+    }
+
+    public function testBotoesDeItemDoSeletorDeArquivosUsamDicaEAriaNoJs(): void
+    {
+        $js = self::ler('admin-arquivos/admin-arquivos.js');
+        foreach (['c2f-rename', 'c2f-del', 'c2f-select', 'c2f-copy'] as $cls) {
+            $this->assertDoesNotMatchRegularExpression('/' . $cls . '" title=/', $js, $cls);
+            $this->assertMatchesRegularExpression('/' . $cls . '" aria-label="[^>]*data-c2f-dica="/', $js, $cls);
+        }
+    }
 }

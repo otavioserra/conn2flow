@@ -307,10 +307,53 @@
 
         // ===== REQ-364: avatar do usuário (foto ou Gravatar com d=404). Imagem que falhar sai em
         //       silêncio e o ícone SVG de pessoa, que fica por baixo, reaparece. Sem `onerror` inline.
-        Array.prototype.forEach.call(document.querySelectorAll('[data-c2f-avatar] [data-c2f-avatar-img]'), function (img) {
+        function vigiarAvatar(img) {
+            if (!img || img.getAttribute('data-c2f-avatar-vigiado')) { return; }
+            img.setAttribute('data-c2f-avatar-vigiado', '1');
             function falhou() { if (img.parentNode) { img.parentNode.removeChild(img); } }
             img.addEventListener('error', falhou);
             if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) { falhou(); }
+        }
+        Array.prototype.forEach.call(document.querySelectorAll('[data-c2f-avatar] [data-c2f-avatar-img]'), vigiarAvatar);
+
+        // Mesma regra do host (`admin-topbar.js`): só a própria origem ou o Gravatar oficial.
+        function avatarUrlPermitida(url) {
+            if (!url || typeof url !== 'string') { return false; }
+            try {
+                var alvo = new URL(url, window.location.href);
+                if (alvo.origin === origin) { return true; }
+                return alvo.protocol === 'https:' && alvo.host === 'www.gravatar.com' && alvo.pathname.indexOf('/avatar/') === 0;
+            } catch (e) { return false; }
+        }
+
+        // Aplica no botão, no cabeçalho do dropdown e nas cópias do menu "•••" (todo `[data-c2f-avatar]`).
+        function aplicarAvatar(url, origemAvatar) {
+            var permitida = avatarUrlPermitida(url);
+            Array.prototype.forEach.call(document.querySelectorAll('[data-c2f-avatar]'), function (conteiner) {
+                var atual = conteiner.querySelector('[data-c2f-avatar-img]');
+                if (!permitida) {
+                    if (atual && atual.parentNode) { atual.parentNode.removeChild(atual); }
+                    return;
+                }
+                if (atual && atual.getAttribute('src') === url) { return; }
+                var img = document.createElement('img');
+                img.setAttribute('alt', '');
+                img.setAttribute('data-c2f-avatar-img', '');
+                img.setAttribute('data-avatar-origem', origemAvatar === 'gravatar' ? 'gravatar' : 'arquivo');
+                img.setAttribute('referrerpolicy', 'no-referrer');
+                img.setAttribute('decoding', 'async');
+                img.className = 'absolute inset-0 w-full h-full rounded-full object-cover';
+                vigiarAvatar(img);
+                img.setAttribute('src', url);
+                if (atual && atual.parentNode) { atual.parentNode.replaceChild(img, atual); } else { conteiner.appendChild(img); }
+            });
+        }
+
+        window.addEventListener('message', function (ev) {
+            if (ev.origin !== origin || ev.source !== window.parent) { return; }
+            var data = ev.data;
+            if (!data || typeof data !== 'object' || data.type !== 'c2f-toolbar:avatar') { return; }
+            aplicarAvatar(typeof data.url === 'string' ? data.url : '', data.origem);
         });
 
         // ===== REQ-363: overflow automático das duas barras (principal 30px e edição 44px).
@@ -437,6 +480,26 @@
                     grupo.className = 'c2f-tb-mais-grupo';
                     grupo.setAttribute('role', 'presentation');
                     grupo.textContent = rotuloDe(item);
+                    // REQ-364: o grupo "Usuário" leva uma cópia do avatar (também atualizada por aplicarAvatar).
+                    var avatarOrig = item.querySelector('[data-c2f-avatar]');
+                    if (avatarOrig) {
+                        var avatarCopia = avatarOrig.cloneNode(true);
+                        avatarCopia.setAttribute('aria-hidden', 'true');
+                        avatarCopia.style.marginRight = '6px';
+                        avatarCopia.style.verticalAlign = 'middle';
+                        // Sem os espaços de indentação do template: o texto do grupo continua só o rótulo.
+                        (function limparEspacos(no) {
+                            paraLista(no.childNodes).forEach(function (filho) {
+                                if (filho.nodeType === 3 && !filho.nodeValue.trim()) { no.removeChild(filho); }
+                                else if (filho.nodeType === 1) { limparEspacos(filho); }
+                            });
+                        })(avatarCopia);
+                        paraLista(avatarCopia.querySelectorAll('[data-c2f-avatar-img]')).forEach(function (img) {
+                            img.removeAttribute('data-c2f-avatar-vigiado');
+                            vigiarAvatar(img);
+                        });
+                        grupo.insertBefore(avatarCopia, grupo.firstChild);
+                    }
                     menuEl.appendChild(grupo);
                     paraLista(caixa.querySelectorAll('a[href], button')).forEach(function (acao) {
                         menuEl.appendChild(criarProxy(acao, textoAcao(acao)));

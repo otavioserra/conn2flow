@@ -846,6 +846,7 @@ function perfil_usuario_editar(){
 			'avatar-error-type' => perfil_usuario_seguranca_var('avatar-error-type'),
 			'avatar-error-size' => perfil_usuario_seguranca_var('avatar-error-size'),
 			'avatar-error-not-image' => perfil_usuario_seguranca_var('avatar-error-not-image'),
+			'avatar-error-invalid-path' => perfil_usuario_seguranca_var('avatar-error-invalid-path'),
 			'prefs-saved' => perfil_usuario_seguranca_var('prefs-saved'),
 			'prefs-error' => perfil_usuario_seguranca_var('prefs-error'),
 		);
@@ -5104,9 +5105,12 @@ function perfil_usuario_avatar_sucesso($variavel){
  * de imagem raster.
  *
  * @param string|null $escopo Escopo já resolvido; null consulta o filtro.
+ * @param string|null $erro   Variável da mensagem de recusa: `avatar-error-invalid-path` (caminho
+ *                            inseguro, pasta de envios ou fora do escopo) ou `avatar-error-not-image`.
  * @return string|null Caminho relativo a contents/ ou null.
  */
-function perfil_usuario_avatar_caminho_galeria($pedido, $contentsPath, $escopo = null){
+function perfil_usuario_avatar_caminho_galeria($pedido, $contentsPath, $escopo = null, &$erro = null){
+	$erro = 'avatar-error-invalid-path';
 	if(!is_string($pedido)) return null;
 	$caminho = gestor_usuario_avatar_caminho_seguro(ltrim(trim($pedido), '/'));
 	if($caminho === null) return null;
@@ -5120,12 +5124,14 @@ function perfil_usuario_avatar_caminho_galeria($pedido, $contentsPath, $escopo =
 	if(strpos($escopo, '..') !== false || strpos($escopo, "\0") !== false) return null;
 	if($escopo !== '' && strncmp($caminho, $escopo.'/', strlen($escopo) + 1) !== 0) return null;
 
+	$erro = 'avatar-error-not-image';
 	$arquivo = rtrim(str_replace('\\', '/', (string)$contentsPath), '/').'/'.$caminho;
 	if(!is_file($arquivo)) return null;
 	if(class_exists('finfo')){
 		$mime = (string)@(new \finfo(FILEINFO_MIME_TYPE))->file($arquivo);
 		if(!in_array($mime, Array('image/jpeg', 'image/png', 'image/webp', 'image/gif'), true)) return null;
 	}
+	$erro = null;
 	return $caminho;
 }
 
@@ -5135,8 +5141,9 @@ function perfil_usuario_ajax_avatar_galeria(){
 	if(!$id_usuarios) return;
 	if(!perfil_usuario_ambiente('pode-galeria')){ perfil_usuario_ajax_erro('avatar-error', 403); return; }
 
-	$caminho = perfil_usuario_avatar_caminho_galeria($_POST['caminho'] ?? null, $_GESTOR['contents-path']);
-	if($caminho === null){ perfil_usuario_ajax_erro('avatar-error-not-image'); return; }
+	$erro = null;
+	$caminho = perfil_usuario_avatar_caminho_galeria($_POST['caminho'] ?? null, $_GESTOR['contents-path'], null, $erro);
+	if($caminho === null){ perfil_usuario_ajax_erro($erro ?: 'avatar-error-invalid-path'); return; }
 
 	if(!perfil_usuario_avatar_gravar($id_usuarios, $caminho)){ perfil_usuario_ajax_erro('avatar-error', 500); return; }
 	perfil_usuario_avatar_sucesso('avatar-saved');

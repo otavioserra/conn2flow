@@ -146,8 +146,92 @@ final class PerfilUsuarioAvatarEndpointsReq364Test extends TestCase
         perfil_usuario_ajax_avatar_galeria();
 
         self::assertSame('error', $this->resposta()['status']);
+        self::assertSame('txt:avatar-error-invalid-path', $this->resposta()['message']);
+        self::assertSame([], $this->gravacoes);
+    }
+
+    public static function nomesDoAdminArquivos(): array
+    {
+        return [
+            'vírgula' => ['7/fotos/eu,praia.png'],
+            'acentos e parênteses' => ['7/fotos/João (cópia).png'],
+            'espaço (arquivos antigos)' => ['7/fotos/minha foto.png'],
+            'apóstrofo, e comercial e mais' => ["7/fotos/d'avila & cia+1;v=2@x!.png"],
+            'colchetes, til, cifrão, # e %' => ['7/fotos/[1]~$#50%.png'],
+        ];
+    }
+
+    #[DataProvider('nomesDoAdminArquivos')]
+    public function testGaleriaAceitaNomesQueOAdminArquivosGrava(string $relativo): void
+    {
+        $this->criarImagem($relativo);
+        $_POST['caminho'] = $relativo;
+
+        perfil_usuario_ajax_avatar_galeria();
+
+        self::assertSame('success', $this->resposta()['status'], (string)($this->resposta()['message'] ?? ''));
+        self::assertSame([[7, $relativo]], $this->gravacoes);
+    }
+
+    public function testUrlDoAvatarCodificaCadaSegmento(): void
+    {
+        $this->criarImagem('7/fotos/eu,praia #1.png');
+        $r = gestor_usuario_avatar_resolver(['avatar' => '7/fotos/eu,praia #1.png'], false, '//h/raiz/', $this->contents);
+        self::assertSame('//h/raiz/7/fotos/eu%2Cpraia%20%231.png', $r['url']);
+    }
+
+    public static function caminhosInvalidos(): array
+    {
+        return [
+            'traversal' => ['7/../9/dele.png'],
+            'barra invertida' => ['7\\fotos\\eu.png'],
+            'protocolo' => ['javascript:alert(1).png'],
+            'url' => ['https://evil.example/a.png'],
+            'unidade' => ['C:/x/a.png'],
+            'controle' => ["7/fotos/eu\x01.png"],
+            'bidi' => ["7/fotos/eu\u{202E}gnp.png"],
+            'proibido do admin-arquivos' => ['7/fotos/eu?.png'],
+            'aspas' => ['7/fotos/"eu".png'],
+            'oculto' => ['7/.fotos/eu.png'],
+            'segmento vazio' => ['7//eu.png'],
+            'utf-8 inválido' => ["7/fotos/\xC3(.png"],
+            'extensão' => ['7/fotos/eu,praia.svg'],
+        ];
+    }
+
+    #[DataProvider('caminhosInvalidos')]
+    public function testGaleriaRecusaCaminhoInvalidoComMensagemPropria(string $pedido): void
+    {
+        $_POST['caminho'] = $pedido;
+
+        perfil_usuario_ajax_avatar_galeria();
+
+        self::assertSame('error', $this->resposta()['status']);
+        self::assertSame('txt:avatar-error-invalid-path', $this->resposta()['message']);
+        self::assertSame([], $this->gravacoes);
+    }
+
+    public function testArquivoInexistenteOuNaoImagemMantemMensagemDeTipo(): void
+    {
+        file_put_contents($this->contents . '/7/fotos/texto,1.png', 'nao sou imagem');
+        $_POST['caminho'] = '7/fotos/texto,1.png';
+        perfil_usuario_ajax_avatar_galeria();
+        self::assertSame('txt:avatar-error-not-image', $this->resposta()['message']);
+
+        $_POST['caminho'] = '7/fotos/sumiu.png';
+        perfil_usuario_ajax_avatar_galeria();
         self::assertSame('txt:avatar-error-not-image', $this->resposta()['message']);
         self::assertSame([], $this->gravacoes);
+    }
+
+    public function testVariavelDeCaminhoInvalidoExisteNosDoisIdiomas(): void
+    {
+        $json = json_decode((string)file_get_contents(CONN2FLOW_GESTOR_ROOT . '/modulos/perfil-usuario/perfil-usuario.json'), true);
+        foreach (['pt-br', 'en'] as $lang) {
+            $ids = array_column($json['resources'][$lang]['variables'], 'value', 'id');
+            self::assertNotEmpty($ids['avatar-error-invalid-path'] ?? '', $lang);
+            self::assertNotSame($ids['avatar-error-not-image'], $ids['avatar-error-invalid-path']);
+        }
     }
 
     public function testEscopoComPrefixoParecidoNaoVaza(): void

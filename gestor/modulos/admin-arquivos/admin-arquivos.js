@@ -285,8 +285,8 @@ $(document).ready(function () {
 				'    <div class="c2f-sub c2f-col-size">—</div>' +
 				'  </div>' +
 				'  <div class="c2f-actions">' +
-				'    <button class="c2fc-botao c2fc-botao-icone c2f-rename" title="' + adminArquivosEsc(t('folder-rename')) + '"><i data-lucide="pencil" class="size-4" aria-hidden="true"></i></button>' +
-				'    <button class="c2fc-botao c2fc-botao-icone c2f-del" title="' + adminArquivosEsc(t('list-button-del')) + '"><i data-lucide="trash-2" class="size-4" aria-hidden="true"></i></button>' +
+				'    <button class="c2fc-botao c2fc-botao-icone c2f-rename" aria-label="' + adminArquivosEsc(t('folder-rename')) + '" data-c2f-dica="' + adminArquivosEsc(t('folder-rename')) + '"><i data-lucide="pencil" class="size-4" aria-hidden="true"></i></button>' +
+				'    <button class="c2fc-botao c2fc-botao-icone c2f-del" aria-label="' + adminArquivosEsc(t('list-button-del')) + '" data-c2f-dica="' + adminArquivosEsc(t('list-button-del')) + '"><i data-lucide="trash-2" class="size-4" aria-hidden="true"></i></button>' +
 				'  </div>' +
 				'</div>';
 		}
@@ -295,8 +295,8 @@ $(document).ready(function () {
 			var cam = adminArquivosEsc(a.caminho);
 			var img = a.imgSrc || iconePadrao[a.tipo] || iconePadrao.file;
 			var acaoSelecionar = cfg.paginaIframe
-				? '<button class="c2fc-botao c2fc-botao-icone c2fc-botao-primario c2f-select" title="' + adminArquivosEsc(t('list-button-select')) + '"><i data-lucide="check" class="size-4" aria-hidden="true"></i></button>'
-				: '<button class="c2fc-botao c2fc-botao-icone c2f-copy" title="' + adminArquivosEsc(t('list-button-copy')) + '"><i data-lucide="link" class="size-4" aria-hidden="true"></i></button>';
+				? '<button class="c2fc-botao c2fc-botao-icone c2fc-botao-primario c2f-select" aria-label="' + adminArquivosEsc(t('list-button-select')) + '" data-c2f-dica="' + adminArquivosEsc(t('list-button-select')) + '"><i data-lucide="check" class="size-4" aria-hidden="true"></i></button>'
+				: '<button class="c2fc-botao c2fc-botao-icone c2f-copy" aria-label="' + adminArquivosEsc(t('list-button-copy')) + '" data-c2f-dica="' + adminArquivosEsc(t('list-button-copy')) + '"><i data-lucide="link" class="size-4" aria-hidden="true"></i></button>';
 			return '' +
 				'<div class="c2f-item c2f-file" data-tipo="arquivo" data-caminho="' + cam + '" data-nome="' + adminArquivosEsc(a.nome) + '"' +
 				'     data-url="' + adminArquivosEsc(a.url) + '" data-mime="' + adminArquivosEsc(a.mime) + '" data-tipoarq="' + adminArquivosEsc(a.tipo) + '"' +
@@ -311,8 +311,8 @@ $(document).ready(function () {
 				'  </div>' +
 				'  <div class="c2f-actions">' +
 				acaoSelecionar +
-				'    <button class="c2fc-botao c2fc-botao-icone c2f-rename" title="' + adminArquivosEsc(t('folder-rename')) + '"><i data-lucide="pencil" class="size-4" aria-hidden="true"></i></button>' +
-				'    <button class="c2fc-botao c2fc-botao-icone c2f-del" title="' + adminArquivosEsc(t('list-button-del')) + '"><i data-lucide="trash-2" class="size-4" aria-hidden="true"></i></button>' +
+				'    <button class="c2fc-botao c2fc-botao-icone c2f-rename" aria-label="' + adminArquivosEsc(t('folder-rename')) + '" data-c2f-dica="' + adminArquivosEsc(t('folder-rename')) + '"><i data-lucide="pencil" class="size-4" aria-hidden="true"></i></button>' +
+				'    <button class="c2fc-botao c2fc-botao-icone c2f-del" aria-label="' + adminArquivosEsc(t('list-button-del')) + '" data-c2f-dica="' + adminArquivosEsc(t('list-button-del')) + '"><i data-lucide="trash-2" class="size-4" aria-hidden="true"></i></button>' +
 				'  </div>' +
 				'</div>';
 		}

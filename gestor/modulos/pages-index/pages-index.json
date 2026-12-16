@@ -600,7 +600,7 @@
                 },
                 {
                     "id": "pi-switch-loadmore-tip",
-                    "value": "Ativar ou desativar o botão \"Carregar mais\" no site publicado",
+                    "value": "Ativar ou desativar o botão “Carregar mais” no site publicado",
                     "type": "string"
                 },
                 {
@@ -1255,7 +1255,7 @@
                 },
                 {
                     "id": "pi-switch-loadmore-tip",
-                    "value": "Enable or disable the \"Load more\" button on the published site",
+                    "value": "Enable or disable the “Load more” button on the published site",
                     "type": "string"
                 },
                 {
