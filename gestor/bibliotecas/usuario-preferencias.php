@@ -11,7 +11,8 @@
  * - `usuario_preferencia_salvar($chave, $valor, $usuarioId = null)`: só chave e valor da allowlist; o
  *   identificador vem da sessão quando omitido. Endpoints NUNCA repassam id vindo do cliente.
  * - `gestor_usuario_avatar($usuario = null)`: ['url' => string|null, 'origem' => 'arquivo'|'gravatar'|'nenhum',
- *   'caminho' => string|null]. `origem = gravatar` pede `onerror` no <img> (o Gravatar responde 404 com d=404).
+ *   'caminho' => string|null]. `origem = gravatar` só sai quando o servidor já confirmou que a conta tem foto
+ *   (REQ-371); sem confirmação a origem é `nenhum` e vale o fallback do template (ícone ou iniciais).
  */
 
 if(!function_exists('usuario_preferencias_catalogo')){
@@ -42,6 +43,17 @@ if(!function_exists('usuario_preferencia_normalizar')){
 		if(!is_string($valor)) return null;
 		$valor = trim($valor);
 		return in_array($valor, $catalogo[$chave]['valores'], true) ? $valor : null;
+	}
+}
+
+if(!function_exists('usuario_preferencia_chave_reservada')){
+	/**
+	 * REQ-371: chave que nenhum endpoint pode gravar com valor do cliente. Quem aceita chave livre (dashboard)
+	 * confere aqui. A coluna compara sem diferenciar maiúscula, acento nem caractere invisível: por isso a
+	 * chave fora do alfabeto simples também é recusada, e não só o nome exato.
+	 */
+	function usuario_preferencia_chave_reservada($chave){
+		return !is_string($chave) || preg_match('/^[A-Za-z0-9_.:-]+$/D', $chave) !== 1 || strcasecmp($chave, USUARIO_GRAVATAR_CHAVE) === 0;
 	}
 }
 
@@ -84,13 +96,19 @@ if(!function_exists('usuario_preferencias_carregar')){
 		if(isset($_GESTOR['usuario-preferencias-cache'][$usuarioId])) return $_GESTOR['usuario-preferencias-cache'][$usuarioId];
 
 		$valores = Array();
+		$gravatar = null;
 		if(usuario_preferencias_disponivel()){
 			try {
-				$chaves = Array();
+				$chaves = Array("'".USUARIO_GRAVATAR_CHAVE."'");
 				foreach(array_keys(usuario_preferencias_catalogo()) as $chave) $chaves[] = "'".$chave."'";
 				$linhas = banco_sql("SELECT chave, valor FROM usuarios_preferencias WHERE id_usuarios=".$usuarioId
 					." AND chave IN (".implode(',', $chaves).")");
 				foreach((array)$linhas as $linha){
+					// REQ-371: verificação do Gravatar vem na mesma consulta, mas fica fora das preferências.
+					if(($linha['chave'] ?? '') === USUARIO_GRAVATAR_CHAVE){
+						$gravatar = (string)($linha['valor'] ?? '');
+						continue;
+					}
 					$valor = usuario_preferencia_normalizar((string)($linha['chave'] ?? ''), (string)($linha['valor'] ?? ''));
 					if($valor !== null) $valores[$linha['chave']] = $valor;
 				}
@@ -100,6 +118,7 @@ if(!function_exists('usuario_preferencias_carregar')){
 		}
 
 		$_GESTOR['usuario-preferencias-cache'][$usuarioId] = $valores;
+		$_GESTOR['usuario-gravatar-cache'][$usuarioId] = $gravatar;
 		return $valores;
 	}
 }
@@ -189,13 +208,164 @@ if(!function_exists('gestor_usuario_avatar_caminho_seguro')){
 	}
 }
 
-if(!function_exists('gestor_usuario_gravatar_url')){
-	/** URL oficial do Gravatar (hash SHA-256 do e-mail normalizado), ou null sem e-mail válido. */
-	function gestor_usuario_gravatar_url($email, $tamanho = 160){
+if(!function_exists('gestor_usuario_gravatar_hash')){
+	/** Hash SHA-256 do e-mail normalizado (identificador do Gravatar), ou null sem e-mail válido. */
+	function gestor_usuario_gravatar_hash($email){
 		if(!is_string($email)) return null;
 		$email = strtolower(trim($email));
 		if($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) return null;
-		return 'https://www.gravatar.com/avatar/'.hash('sha256', $email).'?s='.(int)$tamanho.'&d=404';
+		return hash('sha256', $email);
+	}
+}
+
+if(!function_exists('gestor_usuario_gravatar_url')){
+	/**
+	 * URL oficial do Gravatar, ou null sem e-mail válido.
+	 * REQ-371: `d=mp` (silhueta genérica, HTTP 200) e não `d=404`: se a foto for apagada lá enquanto a
+	 * verificação ainda vale, o navegador não registra erro no console.
+	 */
+	function gestor_usuario_gravatar_url($email, $tamanho = 160){
+		$hash = gestor_usuario_gravatar_hash($email);
+		return $hash === null ? null : 'https://www.gravatar.com/avatar/'.$hash.'?s='.(int)$tamanho.'&d=mp';
+	}
+}
+
+// =========================== Existência da foto no Gravatar (REQ-371)
+//
+// O <img> só recebe a URL do Gravatar quando o SERVIDOR já confirmou que a conta tem foto; assim quem não tem
+// nunca gera 404 no console e fica com o fallback do template (ícone ou iniciais). A confirmação fica em
+// `usuarios_preferencias` (chave interna, fora da allowlist e recusada por `usuario_preferencia_chave_reservada`) e
+// é renovada DEPOIS da resposta, no encerramento da requisição. Não há rota pública nem endereço vindo de fora.
+
+if(!defined('USUARIO_GRAVATAR_CHAVE')){
+	define('USUARIO_GRAVATAR_CHAVE', 'avatar_gravatar_verificacao');
+	define('USUARIO_GRAVATAR_TTL', 86400);      // resposta do Gravatar, com ou sem foto
+	define('USUARIO_GRAVATAR_TTL_FALHA', 900);  // rede fora, 429, 5xx
+	define('USUARIO_GRAVATAR_RESERVA', 60);     // reduz consultas repetidas do mesmo usuário (não é uma trava)
+	define('USUARIO_GRAVATAR_RECENTE', 60);     // idade máxima aceita na ação explícita do perfil
+}
+
+if(!function_exists('gestor_usuario_gravatar_estado')){
+	/**
+	 * Função pura. Valor gravado: `<sim|nao|?>:<hash do e-mail>:<timestamp da próxima verificação>`.
+	 * Valor ausente, malformado ou de outro e-mail = desconhecido e vencido.
+	 * `recente`: gravado há até USUARIO_GRAVATAR_RECENTE segundos. A idade sai do prazo (resposta ou falha); um
+	 * resultado a ~15 min de vencer se confunde com falha recente, o que só adia a nova consulta em 1 minuto.
+	 * @return array ['existe' => true|false|null, 'vencida' => bool, 'recente' => bool]
+	 */
+	function gestor_usuario_gravatar_estado($valor, $hash, $agora){
+		if(!is_string($valor) || preg_match('/^(sim|nao|\?):([a-f0-9]{64}):([0-9]{1,12})$/D', $valor, $m) !== 1 || $m[2] !== $hash){
+			return Array('existe' => null, 'vencida' => true, 'recente' => false);
+		}
+		$mapa = Array('sim' => true, 'nao' => false, '?' => null);
+		$proxima = (int)$m[3];
+		// Data além do maior TTL (relógio do servidor corrigido) também conta como vencida.
+		$vencida = $proxima <= $agora || $proxima > $agora + USUARIO_GRAVATAR_TTL;
+		$resta = $proxima - $agora;
+		$recente = !$vencida && ($resta >= USUARIO_GRAVATAR_TTL - USUARIO_GRAVATAR_RECENTE
+			|| ($resta <= USUARIO_GRAVATAR_TTL_FALHA && $resta >= USUARIO_GRAVATAR_TTL_FALHA - USUARIO_GRAVATAR_RECENTE));
+		return Array('existe' => $mapa[$m[1]], 'vencida' => $vencida, 'recente' => $recente);
+	}
+}
+
+if(!function_exists('gestor_usuario_gravatar_consultar')){
+	/** Pergunta ao Gravatar (destino fixo, 2 s no total): true = tem foto, false = não tem, null = sem resposta útil. */
+	function gestor_usuario_gravatar_consultar($hash){
+		if(!is_string($hash) || preg_match('/^[a-f0-9]{64}$/D', $hash) !== 1 || !function_exists('curl_init')) return null;
+		$ch = curl_init('https://www.gravatar.com/avatar/'.$hash.'?s=1&d=404');
+		if(!$ch) return null;
+		curl_setopt_array($ch, Array(
+			CURLOPT_NOBODY => true,
+			CURLOPT_RETURNTRANSFER => true,
+			CURLOPT_FOLLOWLOCATION => false,
+			CURLOPT_CONNECTTIMEOUT_MS => 1000,
+			CURLOPT_TIMEOUT_MS => 2000,
+			CURLOPT_NOSIGNAL => true,
+		));
+		curl_exec($ch);
+		$codigo = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+		unset($ch);
+		return $codigo === 200 ? true : ($codigo === 404 ? false : null);
+	}
+}
+
+if(!function_exists('gestor_usuario_gravatar_gravar')){
+	function gestor_usuario_gravatar_gravar($usuarioId, $existe, $hash, $proxima){
+		global $_GESTOR;
+		$usuarioId = (int)$usuarioId;
+		if($usuarioId <= 0 || !is_string($hash) || preg_match('/^[a-f0-9]{64}$/D', $hash) !== 1) return false;
+		$valor = ($existe === null ? '?' : ($existe ? 'sim' : 'nao')).':'.$hash.':'.(int)$proxima;
+		if(isset($_GESTOR['usuario-gravatar-gravar'])){
+			$ok = $_GESTOR['usuario-gravatar-gravar']($usuarioId, $valor); // costura dos testes
+		} else {
+			if(!usuario_preferencias_disponivel()) return false;
+			try {
+				$ok = banco_query("INSERT INTO usuarios_preferencias (id_usuarios, chave, valor) VALUES (".$usuarioId.", '"
+					.USUARIO_GRAVATAR_CHAVE."', '".$valor."') ON DUPLICATE KEY UPDATE valor=VALUES(valor)");
+			} catch(\Throwable $e){
+				return false;
+			}
+		}
+		if($ok === false) return false;
+		$_GESTOR['usuario-gravatar-cache'][$usuarioId] = $valor;
+		return true;
+	}
+}
+
+if(!function_exists('gestor_usuario_gravatar_verificar')){
+	/**
+	 * Renova a verificação de um usuário, se ainda estiver vencida (com `$explicita`, se não for recente). A
+	 * reserva gravada antes da consulta reduz as repetidas, mas não é atômica: duas requisições simultâneas
+	 * ainda podem perguntar as duas, sem prejuízo. Sem conseguir gravar, nem consulta (nunca vira uma consulta
+	 * por requisição). Sem resposta útil, o último resultado conhecido continua valendo.
+	 */
+	function gestor_usuario_gravatar_verificar($usuarioId, $hash, $explicita = false){
+		global $_GESTOR;
+		$agora = time();
+		usuario_preferencias_carregar($usuarioId);
+		$estado = gestor_usuario_gravatar_estado($_GESTOR['usuario-gravatar-cache'][(int)$usuarioId] ?? null, $hash, $agora);
+		if($explicita ? $estado['recente'] : !$estado['vencida']) return $estado['existe'];
+		if(!gestor_usuario_gravatar_gravar($usuarioId, $estado['existe'], $hash, $agora + USUARIO_GRAVATAR_RESERVA)) return $estado['existe'];
+		$consultar = $_GESTOR['usuario-gravatar-consultar'] ?? 'gestor_usuario_gravatar_consultar'; // costura dos testes
+		$existe = $consultar($hash);
+		if($existe === null){
+			gestor_usuario_gravatar_gravar($usuarioId, $estado['existe'], $hash, $agora + USUARIO_GRAVATAR_TTL_FALHA);
+			return $estado['existe'];
+		}
+		gestor_usuario_gravatar_gravar($usuarioId, $existe, $hash, $agora + USUARIO_GRAVATAR_TTL);
+		return $existe;
+	}
+}
+
+if(!function_exists('gestor_usuario_gravatar_permitido')){
+	/** Nada de consulta externa na linha de comando, na Demo nem com o banco apontado para outro site. */
+	function gestor_usuario_gravatar_permitido(){
+		global $_GESTOR, $_BANCO;
+		if(isset($_GESTOR['usuario-gravatar-consultar'])) return true; // costura dos testes
+		if(PHP_SAPI === 'cli' || !empty($_BANCO['distribuido'])) return false;
+		return !(function_exists('demo_ativo') && demo_ativo());
+	}
+}
+
+if(!function_exists('gestor_usuario_gravatar_agendar')){
+	/** Agenda a verificação para depois da resposta: no máximo um usuário por requisição. */
+	function gestor_usuario_gravatar_agendar($usuarioId, $hash){
+		global $_GESTOR;
+		if(isset($_GESTOR['usuario-gravatar-agendado']) || !gestor_usuario_gravatar_permitido()) return false;
+		$_GESTOR['usuario-gravatar-agendado'] = Array((int)$usuarioId, $hash);
+		if(PHP_SAPI === 'cli') return true;
+		register_shutdown_function(function(){
+			// Registrada de novo para rodar por último, depois das funções de encerramento que ainda emitem cabeçalho.
+			register_shutdown_function(function(){
+				global $_GESTOR;
+				if(!gestor_usuario_gravatar_permitido()) return;
+				ignore_user_abort(true);
+				if(function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+				elseif(function_exists('litespeed_finish_request')) litespeed_finish_request();
+				gestor_usuario_gravatar_verificar($_GESTOR['usuario-gravatar-agendado'][0], $_GESTOR['usuario-gravatar-agendado'][1]);
+			});
+		});
+		return true;
 	}
 }
 
@@ -231,20 +401,31 @@ if(!function_exists('gestor_usuario_avatar_resolver')){
 if(!function_exists('gestor_usuario_avatar')){
 	/**
 	 * Avatar de um usuário (padrão: o da sessão, via gestor_usuario()).
-	 * O Gravatar respeita a preferência `avatar_usar_gravatar` DO DONO do avatar (`id_usuarios`).
+	 * O Gravatar respeita a preferência `avatar_usar_gravatar` DO DONO do avatar (`id_usuarios`) e só aparece
+	 * depois de confirmado pelo servidor (REQ-371). Verificação vencida é renovada após a resposta, com o último
+	 * resultado valendo até lá; `$verificarAgora` (ação explícita do usuário no perfil) pergunta já, em até 2 s,
+	 * salvo resultado recente: quem acabou de cadastrar a foto não espera o TTL de um "não".
 	 */
-	function gestor_usuario_avatar($usuario = null){
+	function gestor_usuario_avatar($usuario = null, $verificarAgora = false){
 		global $_GESTOR;
 		if($usuario === null) $usuario = function_exists('gestor_usuario') ? gestor_usuario() : null;
 		if(!is_array($usuario)) return Array('url' => null, 'origem' => 'nenhum', 'caminho' => null);
+		$base = (string)($_GESTOR['url-full-http-sem-lang'] ?? ($_GESTOR['url-raiz-sem-lang'] ?? ($_GESTOR['url-raiz'] ?? '/')));
+		$contents = $_GESTOR['contents-path'] ?? null;
+
+		// Com foto própria, Gravatar desligado ou sem e-mail, o Gravatar nem é consultado.
+		$resolvido = gestor_usuario_avatar_resolver($usuario, false, $base, $contents);
+		if($resolvido['url'] !== null) return $resolvido;
 		$id = (int)($usuario['id_usuarios'] ?? 0);
-		$usarGravatar = $id > 0 ? usuario_preferencia_obter('avatar_usar_gravatar', '1', $id) !== '0' : false;
-		return gestor_usuario_avatar_resolver(
-			$usuario,
-			$usarGravatar,
-			(string)($_GESTOR['url-full-http-sem-lang'] ?? ($_GESTOR['url-raiz-sem-lang'] ?? ($_GESTOR['url-raiz'] ?? '/'))),
-			$_GESTOR['contents-path'] ?? null
-		);
+		if($id <= 0 || usuario_preferencia_obter('avatar_usar_gravatar', '1', $id) === '0') return $resolvido;
+		$hash = gestor_usuario_gravatar_hash($usuario['email'] ?? null);
+		if($hash === null) return $resolvido;
+
+		$estado = gestor_usuario_gravatar_estado($_GESTOR['usuario-gravatar-cache'][$id] ?? null, $hash, time());
+		$existe = $estado['existe'];
+		if($verificarAgora && !$estado['recente'] && gestor_usuario_gravatar_permitido()) $existe = gestor_usuario_gravatar_verificar($id, $hash, true);
+		elseif($estado['vencida']) gestor_usuario_gravatar_agendar($id, $hash);
+		return $existe === true ? gestor_usuario_avatar_resolver($usuario, true, $base, $contents) : $resolvido;
 	}
 }
 
@@ -273,13 +454,14 @@ if(!function_exists('gestor_usuario_avatar_html_aplicar')){
 if(!function_exists('gestor_usuario_avatar_atualizar')){
 	/**
 	 * Grava no cache da sessão (`$_GESTOR['usuario']`) o caminho do avatar e as chaves derivadas
-	 * `avatar_url`/`avatar_origem`. Chamada por gestor_usuario() e depois de trocar/remover a foto.
+	 * `avatar_url`/`avatar_origem`. Chamada por gestor_usuario() e depois de trocar/remover a foto
+	 * (aí com `$verificarAgora`, para a resposta já trazer o Gravatar de quem tem).
 	 */
-	function gestor_usuario_avatar_atualizar($avatar){
+	function gestor_usuario_avatar_atualizar($avatar, $verificarAgora = false){
 		global $_GESTOR;
 		if(!isset($_GESTOR['usuario']) || !is_array($_GESTOR['usuario'])) return null;
 		$_GESTOR['usuario']['avatar'] = gestor_usuario_avatar_caminho_seguro($avatar);
-		$resolvido = gestor_usuario_avatar($_GESTOR['usuario']);
+		$resolvido = gestor_usuario_avatar($_GESTOR['usuario'], $verificarAgora);
 		$_GESTOR['usuario']['avatar_url'] = $resolvido['url'];
 		$_GESTOR['usuario']['avatar_origem'] = $resolvido['origem'];
 		return $resolvido;

@@ -5078,7 +5078,7 @@ function perfil_usuario_avatar_gravar($id_usuarios, $caminho){
 		if(is_file($arquivo)) @unlink($arquivo);
 	}
 
-	gestor_usuario_avatar_atualizar($caminho);
+	gestor_usuario_avatar_atualizar($caminho, true);
 	return true;
 }
 
@@ -5200,7 +5200,7 @@ function perfil_usuario_ajax_preferencia_salvar(){
 
 	$resposta = Array('status' => 'success', 'message' => perfil_usuario_ambiente('texto', 'prefs-saved'), 'chave' => $chave, 'valor' => $valor);
 	if($chave === 'avatar_usar_gravatar'){
-		gestor_usuario_avatar_atualizar($_GESTOR['usuario']['avatar'] ?? null);
+		gestor_usuario_avatar_atualizar($_GESTOR['usuario']['avatar'] ?? null, true);
 		$resposta['avatar'] = perfil_usuario_ambiente('avatar-resposta');
 	}
 	$_GESTOR['ajax-json'] = $resposta;

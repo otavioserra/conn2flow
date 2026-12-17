@@ -4,7 +4,7 @@
 
     /**
      * REQ-364: avatar do usuário. Todo contêiner `[data-c2f-avatar]` guarda o ícone `user` e, por cima, um
-     * <img data-c2f-avatar-img> opcional. Imagem que falha (Gravatar com d=404, arquivo removido) é retirada
+     * <img data-c2f-avatar-img> opcional. Imagem que falha (arquivo removido, rede) é retirada
      * em silêncio e o ícone reaparece. `c2fAvatar.atualizar({url, origem})` reflete a troca em todos os
      * contêineres da página (Topbar, cabeçalho do menu do usuário e a prévia do /perfil-usuario/) e avisa
      * com o evento `c2f:avatar-atualizado`.

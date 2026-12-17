@@ -146,7 +146,7 @@ function admin_topbar_renderizar(){
         '#topbar-perfil#' => admin_topbar_escape($usuario['perfil_nome'] ?? ''),
     ]);
     // REQ-364: o <img> vive no componente; sem foto/Gravatar o bloco sai e fica o ícone `user`. O
-    // admin-topbar.js retira a imagem que falhar (Gravatar com d=404), sem `onerror` inline.
+    // admin-topbar.js retira a imagem que falhar (arquivo removido, rede), sem `onerror` inline.
     $html = gestor_usuario_avatar_html_aplicar($html, 'topbar-avatar', $avatar);
     $estado = [
         'catalogo' => array_values($catalogo), 'favoritos' => $favoritos,

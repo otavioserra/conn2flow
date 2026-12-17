@@ -659,7 +659,7 @@ function dashboard_preferencias_salvar($chave, $valor){
 	global $_GESTOR;
 	
 	$usuario_id = $_GESTOR['usuario-id'] ?? null;
-	if(!$usuario_id) return false;
+	if(!$usuario_id || usuario_preferencia_chave_reservada($chave)) return false;
 	
 	$valor_str = is_array($valor) || is_object($valor) ? json_encode($valor, JSON_UNESCAPED_UNICODE) : (string)$valor;
 	

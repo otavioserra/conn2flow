@@ -331,7 +331,7 @@
         registerHoverDropdown(pageDD, pageDD ? pageDD.querySelector('.c2f-dropdown-menu') : null);
         registerHoverDropdown(userDD, userDD ? userDD.querySelector('.c2f-dropdown-menu') : null);
 
-        // ===== REQ-364: avatar do usuário (foto ou Gravatar com d=404). Imagem que falhar sai em
+        // ===== REQ-364: avatar do usuário (foto ou Gravatar). Imagem que falhar sai em
         //       silêncio e o ícone SVG de pessoa, que fica por baixo, reaparece. Sem `onerror` inline.
         function vigiarAvatar(img) {
             if (!img || img.getAttribute('data-c2f-avatar-vigiado')) { return; }
