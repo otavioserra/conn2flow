@@ -279,7 +279,7 @@ if(!function_exists('gestor_usuario_gravatar_consultar')){
 			CURLOPT_RETURNTRANSFER => true,
 			CURLOPT_FOLLOWLOCATION => false,
 			CURLOPT_CONNECTTIMEOUT_MS => 1000,
-			CURLOPT_TIMEOUT_MS => 2000,
+			CURLOPT_TIMEOUT => 2,
 			CURLOPT_NOSIGNAL => true,
 		));
 		curl_exec($ch);
