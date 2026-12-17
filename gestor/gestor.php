@@ -3731,8 +3731,9 @@ function gestor_roteador(){
 
 			// ===== Inclusão de variáveis de linguagem para o widget e detecção automática
 
-			$widgetActive = !empty($_CONFIG['language']['widget-active']) && !modulo_distribuido_layout_minimo();
-			$autoDetect = (isset($_CONFIG['language']['auto-detect']) && $_CONFIG['language']['auto-detect'] ? true : false);
+			$idiomaCliente = modulo_distribuido_idioma_cliente((array)($_CONFIG['language'] ?? Array()));
+			$widgetActive = $idiomaCliente['widget'];
+			$autoDetect = $idiomaCliente['auto-detect'];
 
 			if($widgetActive || $autoDetect){
 				gestor_incluir_biblioteca('variaveis');
@@ -3756,7 +3757,7 @@ function gestor_roteador(){
 				$_GESTOR['javascript-vars']['languages'] = Array(
 					'codigos' => $languages,
 					'widgetActive' => $widgetActive,
-					'autoDetect' => $autoDetect
+					'autoDetect' => $idiomaCliente['recarga']
 				);
 			}
 			

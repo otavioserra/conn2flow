@@ -1468,6 +1468,25 @@ function modulo_distribuido_layout_minimo() {
     return !empty($_GESTOR['distributed-context']) || !empty($_GESTOR['distributed-frame']);
 }
 
+/**
+ * REQ-371: recursos de idioma que a página entrega ao `global.js` (`LANGUAGE_WIDGET_ACTIVE` e
+ * `LANGUAGE_AUTO_DETECT`). Dentro do iframe ambos ficam desligados: o idioma vem do site em volta
+ * (modulo_distribuido_linguagem), então o `location.reload()` da detecção automática não troca nada e só
+ * carregava o módulo duas vezes na primeira visita (sem parar, quando o idioma do navegador tem região, `en-US`).
+ *
+ * `recarga` é o que o navegador recebe como `autoDetect`: falso fora de GET/HEAD, porque recarregar a resposta
+ * de um POST reenviaria o formulário. Não muda o idioma servido, o widget nem a lista de idiomas.
+ */
+function modulo_distribuido_idioma_cliente(array $config): array {
+    $livre = !modulo_distribuido_layout_minimo();
+    $detecta = $livre && !empty($config['auto-detect']);
+    return [
+        'widget' => $livre && !empty($config['widget-active']),
+        'auto-detect' => $detecta,
+        'recarga' => $detecta && in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true),
+    ];
+}
+
 function modulo_distribuido_script_ponte($url) {
     if (!$url) return '';
     return recursos_tag_js('global/distributed-frame.js', gestor_asset_version('global'),
