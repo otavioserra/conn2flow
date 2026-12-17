@@ -113,7 +113,7 @@ $(document).ready(function () {
         var $row = $(this).closest('tr');
         var $options = $row.find('.forms-field-options');
         var val = fieldTypeValue($(this));
-        $row.find('.forms-field-placeholder').attr('placeholder', domainPlaceholder(val));
+        $row.find('.forms-field-placeholder').each(function () { this.placeholder = typePlaceholder(this, val); });
         if (typeUsesOptions(val)) {
             $options.attr('placeholder', optionsPlaceholder(val)).show();
         } else {
@@ -229,7 +229,7 @@ $(document).ready(function () {
         });
         var options = row.querySelector('.forms-field-options');
         var placeholderInput = row.querySelector('.forms-field-placeholder');
-        placeholderInput.placeholder = field.type === 'domain' ? (placeholderInput.dataset.domainPlaceholder || '') : '';
+        placeholderInput.placeholder = typePlaceholder(placeholderInput, field.type || 'text');
         options.value = Array.isArray(field.options) ? field.options.join('\n') : (field.options || '');
         options.placeholder = optionsPlaceholder(field.type || 'text');
         options.style.display = typeUsesOptions(field.type || 'text') ? '' : 'none';
@@ -242,6 +242,13 @@ $(document).ready(function () {
         nomeInput.addEventListener('input', ariaLinha);
         ariaLinha();
         return row;
+    }
+
+    // Exemplo do tipo no campo Placeholder: `data-<tipo>-placeholder` da linha modelo (ex.: `cpf_cnpj`
+    // lê `data-cpf-cnpj-placeholder`). Tipo sem o atributo fica sem exemplo.
+    function typePlaceholder(input, type) {
+        var key = String(type).replace(/_([a-z])/g, function (m, c) { return c.toUpperCase(); });
+        return input.dataset[key + 'Placeholder'] || '';
     }
 
     function fieldTypeValue($select) {
@@ -506,12 +513,6 @@ $(document).ready(function () {
     // e diretivas de limite (text/textarea: min/max de caracteres; number: min/max/step; date: min/max).
     function typeUsesOptions(type) {
         return ['select', 'radio', 'checkbox', 'hidden', 'text', 'textarea', 'number', 'date'].indexOf(type) !== -1;
-    }
-
-    function domainPlaceholder(type) {
-        if (type !== 'domain') return '';
-        var template = document.querySelector('#field-row-template');
-        return template.content.querySelector('.forms-field-placeholder').dataset.domainPlaceholder || '';
     }
 
     function optionsPlaceholder(type) {

@@ -43,6 +43,19 @@ O controlador trata `listar`, `visualizar`, `adicionar`, `editar`, `clonar` e `t
 
 O widget exige registro ativo. Usa HTML próprio ou o template ativo de alvo `forms`; herda CSS pré-compilado do template quando faltar no formulário. Repete o bloco `<!-- item < -->` para cada campo e substitui `item#label`, `item#name`, `item#type`, `item#value`, `item#options`, `form_id`, `form_action` e `force_recaptcha`. Blocos `type-select`, `type-textarea`, `type-radio`, `type-checkbox` e `type-input` controlam o tipo de campo. Templates fornecidos: `forms-contato-basico`, `forms-newsletter-newsletter`, `forms-registro-usuario`, `forms-pesquisa-satisfacao` e `forms-suporte-tecnico`. O JSON não declara hooks nem `hooks.api` próprios.
 
+Tipos de campo: `text`, `email`, `tel`, `number`, `password`, `date`, `url`, `domain`, `hidden`, `textarea`, `select`, `radio`, `checkbox` e os de documento:
+
+| Tipo | Valor gravado | Validação (JS e PHP) |
+|---|---|---|
+| `cpf` | `000.000.000-00` | Dois dígitos verificadores; recusa sequência repetida. |
+| `cnpj` | `00.000.000/0000-00` | Dois dígitos verificadores; aceita o formato alfanumérico nos 12 primeiros caracteres. |
+| `cpf_cnpj` | Máscara do documento informado | CPF ou CNPJ válido. Letra ou 12 caracteres em diante indicam CNPJ. |
+| `cep` | `00000-000` | Oito dígitos, exceto `00000000`. |
+| `dni_nie` | `00000000-A` ou `X0000000-A` | Letra de controle (módulo 23). |
+| `ein` | `00-0000000` | Nove dígitos com prefixo atribuído pelo IRS. |
+
+Nesses tipos o input sai como `type="text"` com máscara e `inputmode` próprios. O valor pode chegar com ou sem pontuação e é gravado no formato da tabela. As mensagens de erro são as variáveis `field-invalid-*` do módulo.
+
 O envio usa `forms-submissions-process/` por padrão. O widget chama `formulario_controlador`, que injeta a configuração pública; seu JS busca essa configuração via `forms-render-editor-html` somente no preview quando ela falta. A biblioteca `formulario_processador` verifica `_formId`, honeypot, timestamp, acesso, CAPTCHA, campos e limites; insere em `forms_submissions`, registra acesso e tenta e-mail conforme o schema. Valores de campos `password` são gravados vazios na submissão, embora permaneçam no POST durante a requisição.
 
 ## Limitações confirmadas

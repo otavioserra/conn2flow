@@ -33365,6 +33365,168 @@
     {
         "language": "pt-br",
         "modulo": "forms",
+        "id": "field-type-cpf",
+        "valor": "CPF",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
+        "id": "field-placeholder-cpf",
+        "valor": "000.000.000-00",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
+        "id": "field-invalid-cpf",
+        "valor": "O campo #label# precisa de um CPF válido.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
+        "id": "field-type-cnpj",
+        "valor": "CNPJ",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
+        "id": "field-placeholder-cnpj",
+        "valor": "00.000.000\/0000-00",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
+        "id": "field-invalid-cnpj",
+        "valor": "O campo #label# precisa de um CNPJ válido.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
+        "id": "field-type-cpf-cnpj",
+        "valor": "CPF ou CNPJ",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
+        "id": "field-placeholder-cpf-cnpj",
+        "valor": "000.000.000-00",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
+        "id": "field-invalid-cpf-cnpj",
+        "valor": "O campo #label# precisa de um CPF ou CNPJ válido.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
+        "id": "field-type-cep",
+        "valor": "CEP",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
+        "id": "field-placeholder-cep",
+        "valor": "00000-000",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
+        "id": "field-invalid-cep",
+        "valor": "O campo #label# precisa de um CEP válido.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
+        "id": "field-type-dni-nie",
+        "valor": "DNI \/ NIE (Espanha)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
+        "id": "field-placeholder-dni-nie",
+        "valor": "00000000-A",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
+        "id": "field-invalid-dni-nie",
+        "valor": "O campo #label# precisa de um DNI ou NIE válido.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
+        "id": "field-type-ein",
+        "valor": "EIN \/ Tax ID (EUA)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
+        "id": "field-placeholder-ein",
+        "valor": "00-0000000",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
+        "id": "field-invalid-ein",
+        "valor": "O campo #label# precisa de um EIN válido.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "forms",
         "id": "field-type-url",
         "valor": "URL",
         "tipo": "string",
@@ -33619,6 +33781,168 @@
         "modulo": "forms",
         "id": "field-placeholder-domain",
         "valor": "example.com",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms",
+        "id": "field-type-cpf",
+        "valor": "CPF (Brazil)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms",
+        "id": "field-placeholder-cpf",
+        "valor": "000.000.000-00",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms",
+        "id": "field-invalid-cpf",
+        "valor": "The #label# field requires a valid CPF.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms",
+        "id": "field-type-cnpj",
+        "valor": "CNPJ (Brazil)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms",
+        "id": "field-placeholder-cnpj",
+        "valor": "00.000.000\/0000-00",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms",
+        "id": "field-invalid-cnpj",
+        "valor": "The #label# field requires a valid CNPJ.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms",
+        "id": "field-type-cpf-cnpj",
+        "valor": "CPF or CNPJ (Brazil)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms",
+        "id": "field-placeholder-cpf-cnpj",
+        "valor": "000.000.000-00",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms",
+        "id": "field-invalid-cpf-cnpj",
+        "valor": "The #label# field requires a valid CPF or CNPJ.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms",
+        "id": "field-type-cep",
+        "valor": "CEP (Brazil Postal Code)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms",
+        "id": "field-placeholder-cep",
+        "valor": "00000-000",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms",
+        "id": "field-invalid-cep",
+        "valor": "The #label# field requires a valid CEP (Brazilian postal code).",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms",
+        "id": "field-type-dni-nie",
+        "valor": "DNI \/ NIE (Spain)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms",
+        "id": "field-placeholder-dni-nie",
+        "valor": "00000000-A",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms",
+        "id": "field-invalid-dni-nie",
+        "valor": "The #label# field requires a valid DNI or NIE.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms",
+        "id": "field-type-ein",
+        "valor": "EIN \/ Tax ID (USA)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms",
+        "id": "field-placeholder-ein",
+        "valor": "00-0000000",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "forms",
+        "id": "field-invalid-ein",
+        "valor": "The #label# field requires a valid EIN.",
         "tipo": "string",
         "grupo": null,
         "descricao": null

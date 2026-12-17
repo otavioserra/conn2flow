@@ -163,6 +163,18 @@ $(document).ready(function () {
 							input.on('input change blur', function () {
 								validateField($(this), field, data.prompts, data.framework, data);
 							});
+						} else if (isDocumentType(field.type)) {
+							input.on('input compositionend', function (e) {
+								var original = e.originalEvent || {};
+								// Teclado Android/IME: reescrever o valor no meio da composição duplica o texto. A
+								// máscara entra no compositionend; um `input` depois dele não encontra o que mudar.
+								if (e.type === 'input' && original.isComposing) return;
+								maskDocumentInput(this, field.type, original.inputType);
+								// Durante a digitação só reavalia campo já marcado com erro; o resto espera o blur.
+								if ($(this).hasClass('c2fc-campo-invalido')) validateField($(this), field, data.prompts, data.framework, data);
+							}).on('change blur', function () {
+								validateField($(this), field, data.prompts, data.framework, data);
+							});
 						}
 						// apply maxlength (schema override or defaults: text/email=254, textarea=10000)
 						var defaultMaxLength = field.max_length ? parseInt(field.max_length, 10) : (['text', 'email'].indexOf(field.type) !== -1 ? 254 : (field.type === 'textarea' ? 10000 : null));
@@ -323,10 +335,125 @@ $(document).ready(function () {
 				return value.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '').trim().toLowerCase();
 			}
 
+			// REQ-367: documentos e CEP. As regras têm par em `bibliotecas/formulario.php`; os vetores
+			// de teste são os mesmos nos dois lados (tests/Fixtures/req367-documentos.json).
+			function isDocumentType(type) {
+				return ['cpf', 'cnpj', 'cpf_cnpj', 'cep', 'dni_nie', 'ein'].indexOf(type) !== -1;
+			}
+
+			function cleanDocument(type, value) {
+				var alphanumeric = ['cnpj', 'cpf_cnpj', 'dni_nie'].indexOf(type) !== -1;
+				return String(value).replace(alphanumeric ? /[^A-Za-z0-9]+/g : /[^0-9]+/g, '').toUpperCase();
+			}
+
+			// `cpf_cnpj` vira `cnpj` com letra ou mais de 11 caracteres, senão `cpf`. Única regra para
+			// máscara e validação.
+			function resolveDocumentType(type, clean) {
+				if (type !== 'cpf_cnpj') return type;
+				return (clean.length > 11 || /[A-Z]/.test(clean)) ? 'cnpj' : 'cpf';
+			}
+
+			// Recebe o valor já limpo, completo ou parcial. Separador só entra quando há caractere depois
+			// dele; assim o Backspace no fim nunca encontra pontuação sobrando.
+			function formatDocument(type, clean) {
+				type = resolveDocumentType(type, clean);
+				var separators = {
+					cpf: { 3: '.', 6: '.', 9: '-' },
+					cnpj: { 2: '.', 5: '.', 8: '/', 12: '-' },
+					cep: { 5: '-' },
+					dni_nie: { 8: '-' },
+					ein: { 2: '-' }
+				}[type];
+				return clean.split('').map(function (c, i) { return (separators[i] || '') + c; }).join('');
+			}
+
+			function normalizeDocument(type, value) {
+				// Vazio é só espaço, controle ou caractere invisível, inclusive Unicode: mesma classe do PHP.
+				if (/^[\x00-\x20\x7F-\xA0\xAD\u1680\u2000-\u200F\u2028\u2029\u202F\u205F\u2060\u3000\uFEFF]*$/.test(value)) return '';
+				// Preenchido só com lixo continua preenchido: a validação recusa, não vira campo vazio.
+				return formatDocument(type, cleanDocument(type, value)) || value;
+			}
+
+			// Dígito verificador módulo 11, pesos de 2 a maxWeight da direita para a esquerda. Código - 48:
+			// o próprio algarismo nos dígitos e 17 a 42 nas letras do CNPJ alfanumérico.
+			function documentCheckDigit(base, maxWeight) {
+				var sum = 0;
+				var weight = 2;
+				for (var i = base.length - 1; i >= 0; i--) {
+					sum += (base.charCodeAt(i) - 48) * weight;
+					weight = weight === maxWeight ? 2 : weight + 1;
+				}
+				return sum % 11 < 2 ? 0 : 11 - (sum % 11);
+			}
+
+			function isValidDocument(type, value) {
+				var clean = cleanDocument(type, value);
+				var base;
+				type = resolveDocumentType(type, clean);
+				if (type === 'cpf') {
+					if (!/^\d{11}$/.test(clean) || /^(\d)\1+$/.test(clean)) return false;
+					base = clean.slice(0, 9);
+					base += documentCheckDigit(base, 11);
+					base += documentCheckDigit(base, 11);
+					return base === clean;
+				}
+				if (type === 'cnpj') {
+					if (!/^[A-Z0-9]{12}\d{2}$/.test(clean) || /^(\d)\1+$/.test(clean)) return false;
+					base = clean.slice(0, 12);
+					base += documentCheckDigit(base, 9);
+					base += documentCheckDigit(base, 9);
+					return base === clean;
+				}
+				if (type === 'cep') return /^\d{8}$/.test(clean) && clean !== '00000000';
+				if (type === 'dni_nie') {
+					if (!/^[0-9XYZ]\d{7}[A-Z]$/.test(clean)) return false;
+					var number = clean.slice(0, 8).replace('X', '0').replace('Y', '1').replace('Z', '2');
+					return 'TRWAGMYFPDXBNJZSQVHLCKE'.charAt(parseInt(number, 10) % 23) === clean.charAt(8);
+				}
+				// Prefixos de EIN que o IRS nunca atribuiu.
+				if (type === 'ein') return /^\d{9}$/.test(clean) && !/^(0[0789]|1[789]|2[89]|49|69|7[089]|89|9[67])/.test(clean);
+				return false;
+			}
+
+			// Máscara durante a digitação. O cursor acompanha a quantidade de caracteres úteis antes dele,
+			// não a posição no texto, então edição no meio e Backspace sobre pontuação não o prendem.
+			function maskDocumentInput(el, type, inputType) {
+				var raw = el.value;
+				var caret = typeof el.selectionStart === 'number' ? el.selectionStart : raw.length;
+				var clean = cleanDocument(type, raw);
+				var before = cleanDocument(type, raw.slice(0, caret)).length;
+				var max = { cpf: 11, cnpj: 14, cpf_cnpj: 14, cep: 8, dni_nie: 9, ein: 9 }[type];
+				var excess = clean.length - max;
+				if (excess > 0) {
+					// Campo cheio: descarta o que acabou de entrar, não o final que já estava digitado.
+					if (before >= excess) {
+						clean = clean.slice(0, before - excess) + clean.slice(before);
+						before -= excess;
+					}
+					clean = clean.slice(0, max);
+				}
+
+				var masked = formatDocument(type, clean);
+				if (masked === raw) return;
+				var pos = 0;
+				for (var seen = 0; pos < masked.length && seen < before; pos++) {
+					if (/[A-Z0-9]/.test(masked.charAt(pos))) seen++;
+				}
+				// Delete sobre a pontuação: avança para depois dela, senão a tecla não sairia do lugar.
+				if (inputType === 'deleteContentForward') {
+					while (pos < masked.length && !/[A-Z0-9]/.test(masked.charAt(pos))) pos++;
+				}
+				el.value = masked;
+				if (document.activeElement === el) el.setSelectionRange(pos, pos);
+			}
+
 			function validateField(input, field, prompts, framework, data) {
 				var value = input.val().trim();
 				if (field.type === 'domain') {
 					value = normalizeDomain(input.val());
+					if (input.val() !== value) input.val(value);
+				} else if (isDocumentType(field.type)) {
+					value = normalizeDocument(field.type, input.val());
 					if (input.val() !== value) input.val(value);
 				}
 				var isValid = true;
@@ -380,6 +507,12 @@ $(document).ready(function () {
 								? 'The #label# field requires a valid domain (e.g. yourdomain.com).'
 								: 'O campo #label# precisa de um domínio válido (ex: seudominio.com.br).';
 							errorMsg = fillPrompt(pickPrompt(prompts, 'domain', domainFallback), field, null);
+						}
+					} else if (isDocumentType(field.type)) {
+						if (!isValidDocument(field.type, value)) {
+							isValid = false;
+							// O texto vem das variáveis do módulo `forms`; sem ele, resta o rótulo do campo.
+							errorMsg = fillPrompt(pickPrompt(prompts, field.type, '#label#'), field, null);
 						}
 					} else if (field.type === 'url') {
 						if (!/^[a-z][a-z0-9+.-]*:\/\/.+/i.test(value)) {
