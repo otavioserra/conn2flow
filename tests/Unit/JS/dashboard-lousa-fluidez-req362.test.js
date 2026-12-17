@@ -30,7 +30,11 @@ const w=(id,extra)=>Object.assign({id:'menus',name:'Menus',registro_id:'main',in
 const obj=(id,extra)=>Object.assign({id:'objeto',name:'Objeto',instance_id:id,width:2,height:1,height_px:120,object:{type:'text',text:'Oi'}},extra);
 const edit=()=>document.getElementById('dashboard-edit-mode').click();
 const last=()=>saved.dashboard_widgets_layout;
-function pointer(el,type,x,y,extra={}){el.dispatchEvent(new PointerEvent(type,Object.assign({bubbles:true,pointerId:7,clientX:x,clientY:y},extra)));}
+// REQ-367: o gesto escreve uma vez por quadro; aqui cada `pointermove` é seguido do seu quadro.
+let quadros=[];
+globalThis.requestAnimationFrame=cb=>quadros.push(cb);globalThis.cancelAnimationFrame=id=>{quadros[id-1]=null;};
+function quadro(){const fila=quadros;quadros=[];fila.forEach(cb=>cb&&cb(0));}
+function pointer(el,type,x,y,extra={}){el.dispatchEvent(new PointerEvent(type,Object.assign({bubbles:true,pointerId:7,clientX:x,clientY:y},extra)));if(type==='pointermove')quadro();}
 function mock(el){el.setPointerCapture=()=>{};el.hasPointerCapture=()=>false;el.releasePointerCapture=()=>{};return el;}
 const rect=(el,r)=>{el.getBoundingClientRect=()=>r;};
 function reduce(on){window.matchMedia=q=>({matches:on && /reduce/.test(q),media:q,addEventListener(){},removeEventListener(){}});}
@@ -70,7 +74,7 @@ describe('Lousa — redimensionar segue o ponteiro (req-362 CA-6b)',()=>{
   pointer(a,'pointerdown',10,250);
   const north=mock(a.querySelector('.dashboard-widget-edge-handle[data-corner="n"]'));
   pointer(north,'pointerdown',210,200);pointer(north,'pointermove',210,153,{altKey:true});
-  expect([a.style.height,a.style.transform]).toEqual(['267px','translate(0px,-47px)']);
+  expect([a.style.height,a.style.transform]).toEqual(['267px','translate3d(0px,-47px,0)']);
   expect(last()).toBeUndefined();
   pointer(north,'pointerup',210,153,{altKey:true});
   const saveA=last().find(x=>x.instance_id==='a');
@@ -133,7 +137,7 @@ describe('Lousa — assentamento ao soltar (req-362 CA-6b)',()=>{
   const a=card('a'),animate=spyAnimate(a),handle=mock(a.querySelector('.dashboard-widget-drag-handle'));
   let box={left:0,top:0,width:420,height:220};a.getBoundingClientRect=()=>box;
   pointer(handle,'pointerdown',10,10);pointer(handle,'pointermove',60,10,{altKey:true});
-  expect(a.style.transform).toBe('translate(50px,0px)');
+  expect(a.style.transform).toBe('translate3d(50px,0px,0)');
   let reads=0;a.getBoundingClientRect=()=>(reads++===0?{left:50,top:0,width:420,height:220}:{left:0,top:0,width:420,height:220});
   pointer(handle,'pointerup',60,10,{altKey:true});
   expect(animate).toHaveBeenCalledTimes(1);
