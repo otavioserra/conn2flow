@@ -34,7 +34,11 @@ const w=(id,extra)=>Object.assign({id:'menus',name:'Menus',registro_id:'main',in
 const obj=(id,extra)=>Object.assign({id:'objeto',name:'Objeto',instance_id:id,width:2,height:1,height_px:120,object:{type:'text',text:'Oi'}},extra);
 const edit=()=>document.getElementById('dashboard-edit-mode').click();
 const last=()=>saved.dashboard_widgets_layout;
-function pointer(el,type,x,y,extra={}){el.dispatchEvent(new PointerEvent(type,Object.assign({bubbles:true,pointerId:7,clientX:x,clientY:y},extra)));}
+// REQ-367: o gesto escreve uma vez por quadro; aqui cada `pointermove` é seguido do seu quadro.
+let quadros=[];
+globalThis.requestAnimationFrame=cb=>quadros.push(cb);globalThis.cancelAnimationFrame=id=>{quadros[id-1]=null;};
+function quadro(){const fila=quadros;quadros=[];fila.forEach(cb=>cb&&cb(0));}
+function pointer(el,type,x,y,extra={}){el.dispatchEvent(new PointerEvent(type,Object.assign({bubbles:true,pointerId:7,clientX:x,clientY:y},extra)));if(type==='pointermove')quadro();}
 function mock(el){el.setPointerCapture=()=>{};el.hasPointerCapture=()=>false;el.releasePointerCapture=()=>{};return el;}
 const rect=(el,r)=>{el.getBoundingClientRect=()=>r;};
 const key=(el,k,extra={})=>el.dispatchEvent(new KeyboardEvent('keydown',Object.assign({key:k,bubbles:true,cancelable:true},extra)));
@@ -148,18 +152,18 @@ describe('Lousa transformer — snap, guias e selo (req-361)',()=>{
   expect(guides()).toHaveLength(2);
   // Borda esquerda de `a` em 657 px: encosta na esquerda de `b` (660, coluna 6); a de cima já está na linha 0.
   pointer(handle,'pointermove',667,10);
-  expect(a.style.transform).toBe('translate(660px,0px)');
+  expect(a.style.transform).toBe('translate3d(660px,0px,0)');
   const [gx,gy]=guides();
   expect([gx.hidden,gx.style.transform,gy.hidden,gy.style.transform]).toEqual([false,'translateX(660px)',false,'translateY(0px)']);
   expect(a.getAttribute('data-geometry')).toBe('X 6 · Y 0');
   // Alt desliga o snap: o card acompanha o ponteiro e as guias somem.
   pointer(handle,'pointermove',667,10,{altKey:true});
-  expect(a.style.transform).toBe('translate(657px,0px)');
+  expect(a.style.transform).toBe('translate3d(657px,0px,0)');
   expect(guides().every(g=>g.hidden)).toBe(true);
   // Revisão M5: borda direita em 656 px não encosta em 660, porque a coluna arredondada (2) deixaria a borda em 640:
   // a guia mentiria e o card saltaria ao soltar.
   pointer(handle,'pointermove',246,10);
-  expect(a.style.transform).toBe('translate(236px,0px)');
+  expect(a.style.transform).toBe('translate3d(236px,0px,0)');
   expect(guides()[0].hidden).toBe(true);
   pointer(handle,'pointermove',667,10);
   pointer(handle,'pointerup',667,10);
@@ -178,7 +182,7 @@ describe('Lousa transformer — snap, guias e selo (req-361)',()=>{
   expect(a.getAttribute('data-geometry')).toBe('6 × 220 px');
   // REQ-362 (CA-6b): a célula de destino vai na sombra; o card segue o ponteiro (largura e deslocamento em px).
   expect(document.querySelector('.dashboard-board-ghost').style.gridColumn.replace(/\s+/g,' ')).toBe('3 / span 6');
-  expect([a.style.width,a.style.transform]).toEqual(['640px','translate(-220px,0px)']);
+  expect([a.style.width,a.style.transform]).toEqual(['640px','translate3d(-220px,0px,0)']);
   pointer(west,'pointerup',220,110);
   expect(a.hasAttribute('data-geometry')).toBe(false);
   expect(last().map(x=>[x.x,x.width,x.height_px])).toEqual([[2,6,220]]);

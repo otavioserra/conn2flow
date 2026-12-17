@@ -117,9 +117,12 @@ describe('Dashboard widget instances (req-236)',()=>{
   const grid=document.getElementById('dashboard-widgets-grid'),card=grid.firstElementChild,handle=card.querySelector('.dashboard-widget-resize-handle');
   grid.getBoundingClientRect=()=>({width:1200});card.getBoundingClientRect=()=>({width:400,height:240});
   handle.setPointerCapture=()=>{};handle.hasPointerCapture=()=>false;handle.releasePointerCapture=()=>{};
+  // REQ-367: o gesto escreve uma vez por quadro; aqui o quadro roda logo depois do movimento.
+  vi.stubGlobal('requestAnimationFrame',cb=>{cb(0);return 1;});
   const event=(type,y)=>handle.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:1,clientX:400,clientY:y}));
   event('pointerdown',240);event('pointermove',300);expect(card.style.height).toBe('300px');expect(grid.classList.contains('is-interacting')).toBe(true);
   event('pointercancel',300);expect(card.style.height).toBe('240px');expect(saved).toBeNull();expect(grid.classList.contains('is-interacting')).toBe(false);
   event('pointerdown',240);event('pointermove',300);event('pointerup',300);expect(saved[0].height_px).toBe(300);
+  vi.unstubAllGlobals();
  });
 });

@@ -1,5 +1,5 @@
 {
-    "versao": "1.1.8",
+    "versao": "1.1.9",
     "bibliotecas": [
         "interface",
         "html",
@@ -348,12 +348,12 @@
                     "path": "forms/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.28",
+                    "version": "1.29",
                     "checksum": {
-                        "html": "99486a99f639784c67e440c3a2408809",
+                        "html": "e899414776bbb0adf95942a8306a3e22",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
                         "css_precompiled": "",
-                        "combined": "6847b0c7aa39d9445e36b12d7161d90e"
+                        "combined": "e9cebae8ca8a6583062aa70bd7d034f7"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -464,12 +464,12 @@
                     "path": "forms/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.26",
+                    "version": "1.27",
                     "checksum": {
-                        "html": "ba46346ec48194b57693bc7118813dd4",
+                        "html": "38d16d43c4b1cbf89abda652d865d9cb",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
                         "css_precompiled": "",
-                        "combined": "e00cc2e0f23d7ebaac48b38898f40abd"
+                        "combined": "d3bc652b0ca0ff591870ebee0ca3babb"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -580,12 +580,12 @@
                     "path": "forms/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.25",
+                    "version": "1.26",
                     "checksum": {
-                        "html": "5241357cb3cf16bb55e0481ac84e8afc",
+                        "html": "113e0ca09f4fb32f9bcdd05f126554b4",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
                         "css_precompiled": "",
-                        "combined": "a902ba008e025b46f8d9a46894389b69"
+                        "combined": "d9829df4bd2dea201e6bd8023e145d30"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -779,6 +779,96 @@
                 {
                     "id": "field-placeholder-domain",
                     "value": "exemplo.com.br",
+                    "type": "string"
+                },
+                {
+                    "id": "field-type-cpf",
+                    "value": "CPF",
+                    "type": "string"
+                },
+                {
+                    "id": "field-placeholder-cpf",
+                    "value": "000.000.000-00",
+                    "type": "string"
+                },
+                {
+                    "id": "field-invalid-cpf",
+                    "value": "O campo #label# precisa de um CPF válido.",
+                    "type": "string"
+                },
+                {
+                    "id": "field-type-cnpj",
+                    "value": "CNPJ",
+                    "type": "string"
+                },
+                {
+                    "id": "field-placeholder-cnpj",
+                    "value": "00.000.000/0000-00",
+                    "type": "string"
+                },
+                {
+                    "id": "field-invalid-cnpj",
+                    "value": "O campo #label# precisa de um CNPJ válido.",
+                    "type": "string"
+                },
+                {
+                    "id": "field-type-cpf-cnpj",
+                    "value": "CPF ou CNPJ",
+                    "type": "string"
+                },
+                {
+                    "id": "field-placeholder-cpf-cnpj",
+                    "value": "000.000.000-00",
+                    "type": "string"
+                },
+                {
+                    "id": "field-invalid-cpf-cnpj",
+                    "value": "O campo #label# precisa de um CPF ou CNPJ válido.",
+                    "type": "string"
+                },
+                {
+                    "id": "field-type-cep",
+                    "value": "CEP",
+                    "type": "string"
+                },
+                {
+                    "id": "field-placeholder-cep",
+                    "value": "00000-000",
+                    "type": "string"
+                },
+                {
+                    "id": "field-invalid-cep",
+                    "value": "O campo #label# precisa de um CEP válido.",
+                    "type": "string"
+                },
+                {
+                    "id": "field-type-dni-nie",
+                    "value": "DNI / NIE (Espanha)",
+                    "type": "string"
+                },
+                {
+                    "id": "field-placeholder-dni-nie",
+                    "value": "00000000-A",
+                    "type": "string"
+                },
+                {
+                    "id": "field-invalid-dni-nie",
+                    "value": "O campo #label# precisa de um DNI ou NIE válido.",
+                    "type": "string"
+                },
+                {
+                    "id": "field-type-ein",
+                    "value": "EIN / Tax ID (EUA)",
+                    "type": "string"
+                },
+                {
+                    "id": "field-placeholder-ein",
+                    "value": "00-0000000",
+                    "type": "string"
+                },
+                {
+                    "id": "field-invalid-ein",
+                    "value": "O campo #label# precisa de um EIN válido.",
                     "type": "string"
                 },
                 {
@@ -1169,12 +1259,12 @@
                     "path": "forms/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.30",
+                    "version": "1.31",
                     "checksum": {
-                        "html": "2cd4e134ebcc84f3cb76598545ff85e1",
+                        "html": "79b28f75227dd9c6fe049a41def36f2e",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
                         "css_precompiled": "",
-                        "combined": "c24723f0bb29c79691d028d04148d2ae"
+                        "combined": "baaed334e972b030d65dca2aaf6242e3"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1285,12 +1375,12 @@
                     "path": "forms/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.28",
+                    "version": "1.29",
                     "checksum": {
-                        "html": "c4dd95faad0f67491aaf04d7b2c58954",
+                        "html": "c60615de788821500d443166eb5d369e",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
                         "css_precompiled": "",
-                        "combined": "d9dee7da107d2cde42131895e949eca2"
+                        "combined": "cc549a54c79f943455c759b70dad7b02"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1401,12 +1491,12 @@
                     "path": "forms/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.27",
+                    "version": "1.28",
                     "checksum": {
-                        "html": "716bfbc16a2a1cabc48dc013505103f2",
+                        "html": "a9fbe0ec1a6113dc9a1b733191e54327",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
                         "css_precompiled": "",
-                        "combined": "b65ca145cdd20dd9ee6b556581b190e8"
+                        "combined": "64cc06b2480630428ca6d87eac03baf4"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1603,6 +1693,96 @@
                     "type": "string"
                 },
                 {
+                    "id": "field-type-cpf",
+                    "value": "CPF (Brazil)",
+                    "type": "string"
+                },
+                {
+                    "id": "field-placeholder-cpf",
+                    "value": "000.000.000-00",
+                    "type": "string"
+                },
+                {
+                    "id": "field-invalid-cpf",
+                    "value": "The #label# field requires a valid CPF.",
+                    "type": "string"
+                },
+                {
+                    "id": "field-type-cnpj",
+                    "value": "CNPJ (Brazil)",
+                    "type": "string"
+                },
+                {
+                    "id": "field-placeholder-cnpj",
+                    "value": "00.000.000/0000-00",
+                    "type": "string"
+                },
+                {
+                    "id": "field-invalid-cnpj",
+                    "value": "The #label# field requires a valid CNPJ.",
+                    "type": "string"
+                },
+                {
+                    "id": "field-type-cpf-cnpj",
+                    "value": "CPF or CNPJ (Brazil)",
+                    "type": "string"
+                },
+                {
+                    "id": "field-placeholder-cpf-cnpj",
+                    "value": "000.000.000-00",
+                    "type": "string"
+                },
+                {
+                    "id": "field-invalid-cpf-cnpj",
+                    "value": "The #label# field requires a valid CPF or CNPJ.",
+                    "type": "string"
+                },
+                {
+                    "id": "field-type-cep",
+                    "value": "CEP (Brazil Postal Code)",
+                    "type": "string"
+                },
+                {
+                    "id": "field-placeholder-cep",
+                    "value": "00000-000",
+                    "type": "string"
+                },
+                {
+                    "id": "field-invalid-cep",
+                    "value": "The #label# field requires a valid CEP (Brazilian postal code).",
+                    "type": "string"
+                },
+                {
+                    "id": "field-type-dni-nie",
+                    "value": "DNI / NIE (Spain)",
+                    "type": "string"
+                },
+                {
+                    "id": "field-placeholder-dni-nie",
+                    "value": "00000000-A",
+                    "type": "string"
+                },
+                {
+                    "id": "field-invalid-dni-nie",
+                    "value": "The #label# field requires a valid DNI or NIE.",
+                    "type": "string"
+                },
+                {
+                    "id": "field-type-ein",
+                    "value": "EIN / Tax ID (USA)",
+                    "type": "string"
+                },
+                {
+                    "id": "field-placeholder-ein",
+                    "value": "00-0000000",
+                    "type": "string"
+                },
+                {
+                    "id": "field-invalid-ein",
+                    "value": "The #label# field requires a valid EIN.",
+                    "type": "string"
+                },
+                {
                     "id": "field-type-url",
                     "value": "URL",
                     "type": "string"
@@ -1675,5 +1855,5 @@
             ]
         }
     },
-    "asset_version": "d62062ee9b732375"
+    "asset_version": "f1f52334a518e83b"
 }

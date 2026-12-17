@@ -258,6 +258,24 @@ function forms_widget_extract_input($html) {
 }
 
 /**
+ * Atributos do input dos tipos de documento e CEP (REQ-367); '' para os demais tipos.
+ *
+ * `cnpj` e `cpf_cnpj` pedem teclado com letras por causa do CNPJ alfanumérico.
+ */
+function forms_widget_documento_attrs($type) {
+	$alfanumerico = ' inputmode="text" autocapitalize="characters" spellcheck="false" autocomplete="off"';
+	$attrs = [
+		'cpf' => ' inputmode="numeric" autocomplete="off"',
+		'cnpj' => $alfanumerico,
+		'cpf_cnpj' => $alfanumerico,
+		'cep' => ' inputmode="numeric" autocomplete="postal-code"',
+		'dni_nie' => $alfanumerico,
+		'ein' => ' inputmode="numeric" autocomplete="off"',
+	];
+	return is_string($type) ? ($attrs[$type] ?? '') : '';
+}
+
+/**
  * Renderiza um campo a partir do template do bloco `item`.
  *
  * @param string $template Template do bloco `item`.
@@ -273,7 +291,8 @@ function forms_widget_render_field($template, $field, $formTemplate = '') {
 	$required = forms_widget_bool($field['required'] ?? false) ? 'required' : '';
 
 	// Tipos nativos que reaproveitam o bloco de input simples (type-input).
-	$inputType = in_array($type, ['textarea', 'select', 'radio', 'checkbox', 'domain'], true) ? 'text' : (string)$type;
+	$documentoAttrs = forms_widget_documento_attrs($type);
+	$inputType = ($documentoAttrs !== '' || in_array($type, ['textarea', 'select', 'radio', 'checkbox', 'domain'], true)) ? 'text' : (string)$type;
 
 	// Valor padrão do campo (constante para hidden; vazio para os demais).
 	$value = ($type === 'hidden') ? forms_widget_hidden_default($field['options'] ?? []) : '';
@@ -319,6 +338,8 @@ function forms_widget_render_field($template, $field, $formTemplate = '') {
 	// ===== Tratamentos específicos por tipo.
 	if ($type === 'domain') {
 		$html = forms_widget_inject_tag_attrs($html, 'input', ' autocapitalize="none" spellcheck="false" autocomplete="off"');
+	} elseif ($documentoAttrs !== '') {
+		$html = forms_widget_inject_tag_attrs($html, 'input', $documentoAttrs);
 	} elseif ($type === 'hidden') {
 		$html = forms_widget_inject_value_if_absent($html, $value);
 		$html = forms_widget_extract_input($html);
