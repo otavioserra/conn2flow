@@ -1345,10 +1345,16 @@ function gestor_pagina_ultimas_operacoes(){
  * administrativo, não um iframe e não o próprio toolbar). O resultado é cacheado em
  * $_GESTOR para que o wrapper de conteúdo (gestor_pagina_layout) e a injeção do iframe
  * (gestor_dashboard_toolbar) usem exatamente o mesmo gate.
+ *
+ * REQ-372: a página ou o módulo desliga a barra com `$_GESTOR['site-toolbar-desabilitada'] = true`
+ * (ex.: pagamento embutido num quadro). A flag é lida ANTES do cache: vale mesmo se algo consultou o
+ * gate antes de o módulo defini-la. Parâmetro de URL, sozinho, não desliga nada.
  */
 function gestor_dashboard_toolbar_ativo(){
 	if (!empty($GLOBALS['_GESTOR']['distributed-context']) || !empty($GLOBALS['_GESTOR']['distributed-frame'])) return false;
 	global $_GESTOR;
+
+	if(($_GESTOR['site-toolbar-desabilitada'] ?? false) === true) return false;
 
 	if(isset($_GESTOR['dashboard-toolbar-ativo'])) return $_GESTOR['dashboard-toolbar-ativo'];
 
