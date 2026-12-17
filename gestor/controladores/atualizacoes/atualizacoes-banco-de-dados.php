@@ -806,6 +806,7 @@ function sincronizarTabela(PDO $pdo, string $tabela, array $registros, bool $log
                 $diff['user_modified'] = 0; $oldVals['user_modified'] = $exist['user_modified'];
             }
             aplicarPoliticaProcedenciaCss($diff, $exist, $allowedCols);
+            db_data_preservar_versao($diff, $exist);
             // req-086: Forçar inclusão de data_modificacao no diff para evitar que o trigger
             // req-345: preservar também a data do banco quando o JSON omitir o campo.
             if ($diff) {
@@ -958,6 +959,7 @@ function sincronizarTabela(PDO $pdo, string $tabela, array $registros, bool $log
                 $diff['user_modified'] = 0; $oldVals['user_modified'] = $exist['user_modified'];
             }
             aplicarPoliticaProcedenciaCss($diff, $exist, $allowedCols);
+            db_data_preservar_versao($diff, $exist);
             // req-086: Forçar inclusão de data_modificacao no diff para evitar que o trigger
             // req-345: preservar também a data do banco quando o JSON omitir o campo.
             if ($diff) {
@@ -1067,6 +1069,7 @@ function sincronizarTabela(PDO $pdo, string $tabela, array $registros, bool $log
                     $diff['user_modified'] = 0; $oldVals['user_modified'] = $exist['user_modified'];
                 }
                 aplicarPoliticaProcedenciaCss($diff, $exist, $allowedCols);
+                db_data_preservar_versao($diff, $exist);
                 // req-086/req-345: neutralizar ON UPDATE com a data do JSON ou do banco.
                 if ($diff) {
                     if (is_array($allowedCols) && isset($allowedCols['data_modificacao']) && !isset($diff['data_modificacao'])) {

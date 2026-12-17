@@ -261,8 +261,8 @@ final class InstalacaoManifestoTest extends TestCase
 
     public function testFiltroDoChoquePendenteIgual(): void
     {
-        $w = instalacao_choque_pendente_filtro(['caminho' => "a'b.php", 'camada' => 'core', 'motivo' => 'editado', 'hash_disco' => 'h1', 'hash_novo' => null], 'addslashes');
-        $this->assertSame("resolucao IS NULL AND caminho='a\\'b.php' AND camada='core' AND motivo='editado' AND hash_disco='h1' AND hash_novo IS NULL", $w);
+        $w = instalacao_choque_pendente_filtro(['execucao' => '7', 'origem' => 'update-system', 'versao' => null, 'caminho' => "a'b.php", 'camada' => 'core', 'motivo' => 'editado', 'hash_disco' => 'h1', 'hash_novo' => null], 'addslashes');
+        $this->assertSame("(resolucao IS NULL OR (execucao='7' AND origem='update-system' AND versao IS NULL)) AND caminho='a\\'b.php' AND camada='core' AND motivo='editado' AND hash_disco='h1' AND hash_novo IS NULL", $w);
     }
 
     /** Core v1, edição no servidor e core v2: devolve o choque `editado` registrado. */
@@ -368,7 +368,7 @@ final class InstalacaoManifestoTest extends TestCase
     public function testFiltroComResolucaoAutomatica(): void
     {
         $w = instalacao_choque_pendente_filtro(['caminho' => 'a.php', 'camada' => 'core', 'motivo' => 'editado', 'hash_disco' => 'h', 'hash_novo' => 'n', 'resolucao' => 'manter-regra'], 'addslashes');
-        $this->assertStringStartsWith("resolucao='manter-regra' AND ", $w);
+        $this->assertStringStartsWith("(resolucao='manter-regra' OR (", $w);
     }
 
     public function testPastaDoSnapshotPorId(): void
