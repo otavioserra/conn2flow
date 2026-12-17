@@ -29,6 +29,26 @@ Revise o batch atual em modo findings-first.
 2. perguntas ou premissas em seguida
 3. resumo apenas por último
 
+## Revisão financeira (FEAT-020)
+
+Obrigatória antes do commit quando o lote toca pagamento, cupom, assinatura, renovação, estorno ou webhook. Revisor independente de quem implementou; registre o resultado na ficha de revisão.
+
+- [ ] Testes executam o comportamento com entradas simuladas e afirmam valores, estado final e efeitos colaterais; reexecute-os.
+- [ ] Repetição de webhook produz um único efeito.
+- [ ] Isolamento por instalação: chave de idempotência inclui instalação e conta/gateway (FB-018).
+- [ ] Renovação mantém o plano; só upgrade/downgrade explícito troca o plano.
+- [ ] Cancelamento persiste e webhook tardio não reativa nem cobra.
+- [ ] Cupom: consumo único no pagamento confirmado, cupom cancelado sem desconto, estorno conforme a regra.
+- [ ] Moeda e arredondamento: menor unidade por moeda e total igual ao enviado ao gateway.
+- [ ] Nenhum pagamento, estorno ou webhook real; somente dublês ou sandbox autorizado.
+
+Casos de calibração:
+
+- **NEGATIVO**: teste apenas textual (`strpos`/`substr_count` sobre o código do webhook), ainda que verde → `RECOMMEND-REVISION`.
+- **NEGATIVO**: renovação que troca o plano do cliente (Pro vira Basic no webhook de renovação) → `RECOMMEND-REVISION`.
+- **NEGATIVO**: cupom cancelado ainda aplicado na cobrança → `RECOMMEND-REVISION`.
+- **POSITIVO (controle)**: dublê do gateway executa a rota, entrega o mesmo evento duas vezes e afirma plano, período, valor na menor unidade, uso do cupom e um só efeito → seção financeira aprovada; as demais seções seguem.
+
 ## Foco adicional desta rodada
 
 $ARGUMENTS

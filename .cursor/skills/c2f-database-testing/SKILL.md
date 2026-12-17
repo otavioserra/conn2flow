@@ -14,7 +14,7 @@ user-invocable: false
 ---
 
 1. Prefira SQLite em memória para funções puras, CRUD isolado e fluxos com transporte/resolvers injetáveis.
-2. Quando a semântica MySQL for indispensável, use somente o banco dedicado `conn2flow_test` no container local.
+2. Quando a semântica MySQL for indispensável, use o banco dedicado `conn2flow_test` no runtime de testes, acessível via SSH (HestiaCP / VM / WSL), PHP/MySQL local ou Docker legado configurado. A API remota do Core executa atualizações. `db:test` roda PHPUnit localmente.
 3. Nunca rode testes destrutivos contra o banco de desenvolvimento `conn2flow`.
 4. Crie o schema mínimo necessário, isole fixtures e remova o banco/tabelas de teste ao final.
 5. Use guards de autorun para incluir controladores diretamente e injete PDO/configuração em vez de depender do bootstrap completo.

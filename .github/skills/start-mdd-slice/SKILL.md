@@ -29,6 +29,13 @@ Trate `$ARGUMENTS` como a demanda nova a ser classificada e executada.
 3. Implemente o menor slice aprovado.
 4. Valide cedo com a menor checagem capaz de falsificar o batch atual.
 
+## Composição do bloco (FEAT-028)
+
+1. Registre a contagem de itens por repositório. Referência de 6 a 8, sem mínimo; acima de oito, aviso e proposta de quebra ou justificativa.
+2. Quebre por arquivo disputado, contrato, dependência cruzada ou risco financeiro, mesmo abaixo do limite; item financeiro leva o aceite financeiro (`c2f-payment-gateways` §9 e `review-current-batch`).
+3. Um checkpoint com revisão por bloco; após correções, repita as verificações do bloco.
+4. Antes de despachar, rode `mdd req preflight <req> --path <raiz>` (um `--root NOME=CAMINHO` por repositório citado), também nos itens de backlog promovidos, e registre o resultado. Código 1 ou 2 bloqueia; `--warn-only` só converte o 1 em 0, e o 2 continua 2.
+
 ## Demanda atual
 
 $ARGUMENTS

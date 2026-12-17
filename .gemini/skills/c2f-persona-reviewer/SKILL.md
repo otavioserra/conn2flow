@@ -57,6 +57,13 @@ Apresente a auditoria técnica rigorosamente na seguinte ordem:
 - [ ] **CSS & Tailwind**: Nenhuma classe Tailwind órfã ou não purgada (rodar ou verificar auditoria via `c2f css:audit`).
 - [ ] **Integridade Git**: Nenhum arquivo acidental ou fora do escopo foi commitado.
 - [ ] **Relatório Formal**: Registro das evidências e findings em `memory/validation/review-YYY.md` e atualização do checklist.
+- [ ] **Revisão Financeira (FEAT-020)**: em lote que toca pagamento, cupom, assinatura ou webhook, aplique a seção financeira de `review-current-batch` antes de qualquer commit.
+
+## 💰 Revisão financeira independente (FEAT-020)
+
+- Obrigatória antes do commit de lote financeiro. O revisor não é o agente que implementou; sem revisor independente, o lote espera o humano.
+- Reexecute os testes e confira entradas simuladas, valores, estado final e efeitos colaterais contra a matriz de `c2f-payment-gateways` §9. Suíte verde não basta: leia o que cada teste afirma.
+- Teste apenas textual (busca no código-fonte), renovação que troca o plano ou cupom cancelado ainda aplicado resultam em `RECOMMEND-REVISION`. Registre a seção financeira na ficha de revisão.
 
 ---
 

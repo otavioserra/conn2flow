@@ -1,6 +1,6 @@
 ---
 name: c2f-dev-scripts
-description: "LEIA ANTES de rodar scripts em dev-environment/ ou ferramentas CLI do projeto. Se não ler: comandos falham por caminhos relativos errados, variáveis de ambiente ausentes ou execução fora do container Docker."
+description: "LEIA ANTES de rodar scripts em dev-environment/ ou ferramentas CLI do projeto. Se não ler: comandos falham por caminhos relativos errados, variáveis de ambiente ausentes ou execução no alvo errado."
 user-invocable: false
 ---
 
@@ -9,7 +9,7 @@ user-invocable: false
 # ⚡ Gatilho Obrigatório
 - **TRIGGER**: Executar tarefas de automação, sincronização, geração de recursos, migrações ou testes via scripts PowerShell/Bash em `dev-environment/` ou `scripts/`.
 - **SKIP APENAS SE**: Edição manual de documentação Markdown sem execução de scripts auxiliares.
-- **CONSEQUÊNCIA DE IGNORAR**: Comandos falham por caminhos incorretos, permissões do Docker ou sobrescrita indevida de arquivos de ambiente.
+- **CONSEQUÊNCIA DE IGNORAR**: Comandos falham por caminhos incorretos, seleção incorreta do alvo ou sobrescrita indevida de arquivos de ambiente.
 
 ---
 
@@ -36,6 +36,13 @@ ai-workspace/<idioma>/scripts/
 ---
 
 ## 2. Principais Scripts Utilitários Disponíveis
+
+O `manager:update-all` resolve o transporte para arquivos, banco, CSS e publicação de assets. Use `--target` e `--transport` também em `manager:sync-files` e `db:update`. Para `css:rebuild` e `assets:publish` avulsos, confira as opções do comando, que documentam `--project=<id>`. Na versão do Core com a REQ-314, confira `--help`. Use `--target=<projectID>` para selecionar um destino de `environment.json` e `--transport=auto|ssh|docker|api` para escolher o canal. Ordem em `auto`: SSH configurado (HestiaCP / VM / WSL) → Docker legado/opcional (configurado e com `conn2flow-app` ativo) → API remota com URL e token (`/_api/system/update`) → build local (também disponível com `--build-only`). Sem alvo ou transporte explícito, a falta de canal encerra após o build local. Use `--build-only` para compilar assets, recursos e Tailwind sem resolver um alvo nem sincronizar o runtime.
+
+```bash
+./c2f manager:update-all --target=<projectID> --transport=auto
+./c2f manager:update-all --build-only
+```
 
 * `ai-workspace/<idioma>/scripts/resources/upsert-resources.php`: CLI para criar, clonar, editar e deletar recursos com suporte a `--type`, `--id`, `--action=copy` e `--open`.
 * `ai-workspace/<idioma>/scripts/projects/deploy-project-v2.sh`: Empacotamento e deploy automatizado de projetos via API OAuth.

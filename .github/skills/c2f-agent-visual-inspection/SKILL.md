@@ -7,7 +7,7 @@ user-invocable: false
 # Inspeção e Validação Visual Automatizada no Ambiente Local Conn2Flow
 
 # ⚡ Gatilho Obrigatório
-- **TRIGGER**: Validar renderização visual, estilos computados (`getComputedStyle`), animações CSS (`getAnimations`), erros de console JavaScript ou rotas autenticadas do Gestor no ambiente local de testes (Docker).
+- **TRIGGER**: Validar renderização visual, estilos computados (`getComputedStyle`), animações CSS (`getAnimations`), erros de console JavaScript ou rotas autenticadas do Gestor no ambiente local de testes.
 - **SKIP APENAS SE**: Tarefas puramente de backend CLI ou migrations sem renderização de tela.
 - **CONSEQUÊNCIA DE IGNORAR**: Deixar itens pendentes como "aguarda homologação visual do operador", gastando rodadas extras de contexto e mascarando bugs visuais (ex: `@media (prefers-reduced-motion)` ou classes CSS ocultas).
 
@@ -41,7 +41,7 @@ graph LR
 ```bash
 ./c2f auth:cookie --project=<projectID>
 ```
-*Gera `temp/agent-cookies.txt` com as credenciais de sessão autenticadas pelo runtime dentro do container Docker.*
+*Grava em `temp/agent-cookies.txt` as credenciais de sessão emitidas pelo runtime do alvo.*
 
 #### Passo 4: Inspeção Visual e Coleta de Evidências (HTML Verbatim com Bypass de Sanitização)
 ```bash
@@ -62,7 +62,7 @@ graph LR
 ## 🛠️ Guia de Resolução de Problemas (Troubleshooting)
 
 1. **`DB_HOST=mysql` & Conectividade de Banco**:
-   - Os comandos que acessam banco (`auth:cookie`, `db:test`) dependem do container Docker `conn2flow-app` / `mysql` ativo.
+   - Use `auth:cookie --project=<id>` por SSH configurado (HestiaCP / VM / WSL). Em alvos só com API, autentique-se pelo navegador. A API (`/_api/system/update`) atualiza o Core. Rode `db:test` localmente, com fixtures isoladas no PHPUnit. Docker é uma opção legada com container configurado e ativo.
 2. **`503 .env not found`**:
    - Se o projeto não localizar o arquivo `.env`, certifique-se de passar `--project=<projectID>` e verificar se `path_tests` está configurado corretamente em `dev-environment/data/environment.json`.
 3. **Falsos Negativos por Core Desatualizado**:
@@ -138,7 +138,7 @@ Use `c2f page:inspect` quando o MCP estiver indisponível. Registre as evidênci
 
 ## 🧪 Ambiente de teste por SSH (sem Docker): o ciclo que funciona
 
-O ciclo de cinco etapas acima nasceu para o espelho Docker. Num projeto com `deploy_mode: ssh` (o destino é uma VM), use:
+Em projetos com SSH configurado, siga este ciclo para inspecionar o runtime publicado.
 
 1. `./c2f project:deploy <id>` a partir do core: é o que leva código e conteúdo ao ambiente.
 2. `./c2f auth:cookie --project=<id>` (e `--user=<n>` para outro usuário) gera o jar pelo SSH.
@@ -169,6 +169,7 @@ Script de validação escrito durante o lote vai para `memory/validation/` do re
 ## REQ-077 — Pipeline, worktrees e preservação (DEC-136)
 
 - Projeto: `./c2f project:deploy <id>` é o padrão (95% dos casos). Core: `./c2f manager:update-all`. `./c2f project:update-all <id>` é proibido na rotina de projeto; permitido exclusivamente em lote que altera Core e projeto simultaneamente.
+- Na versão do Core com a REQ-314, confira `--help`. Use `--target=<projectID>` para selecionar um destino de `environment.json` e `--transport=auto|ssh|docker|api` para escolher o canal. Ordem em `auto`: SSH configurado (HestiaCP / VM / WSL) → Docker legado/opcional (configurado e com `conn2flow-app` ativo) → API remota com URL e token (`/_api/system/update`) → build local (também disponível com `--build-only`). Sem alvo ou transporte explícito, a falta de canal encerra após o build local. Use `--build-only` para compilar assets, recursos e Tailwind sem resolver um alvo nem sincronizar o runtime.
 - Antes de deploy, confira `git branch --show-current` e `git status --short` na origem; não publique trabalho alheio/inacabado. Confira o destino e sua autorização. Categoria B (skills/documentação/testes/memória): somente checks locais, sem deploy. Execução sequencial, foreground, logs e locks continuam obrigatórios.
 - Worktrees por conveniência são proibidas. Só criar com concorrência multi-agente comprovada no mesmo repositório; em dúvida, consultar o humano antes. Registre raiz original, caminho temporário e concorrência na requisição e lote. Ao concluir/homologar, audite trabalho único, integração na main e junctions, então `git worktree remove <caminho>` e `git worktree prune`. Nunca use força para destruir trabalho não integrado; preserve e reporte impedimentos.
 - DEC-136: manter por padrão; nada é removido (arquivo, `status='D'`, `DELETE`) sem confirmação explícita do operador humano. Retirada vira choque pendente; `--confirmar-retirada` só quando pedido pelo operador. Fonte incompleta não autoriza retirada.
