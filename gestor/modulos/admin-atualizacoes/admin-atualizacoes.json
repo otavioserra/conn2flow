@@ -36,7 +36,7 @@
                     "type": "system",
                     "option": "listar-atualizacoes",
                     "root": true,
-                    "version": "1.7",
+                    "version": "1.8",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -67,10 +67,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "9b845f8a9c71a3c40e2622e345d5ea0f",
+                        "html": "8b1662c95ef006b16d6bc181e4a17ff5",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "9b845f8a9c71a3c40e2622e345d5ea0f"
+                        "combined": "8b1662c95ef006b16d6bc181e4a17ff5"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 },
@@ -81,7 +81,7 @@
                     "path": "admin-atualizacoes/detalhe/",
                     "type": "system",
                     "option": "detalhe-atualizacao",
-                    "version": "1.7",
+                    "version": "1.8",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -112,10 +112,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "1f9a9b1b130cd56422f25910415fa78c",
+                        "html": "0876d20da23fdbf79501a724ebc421f8",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "1f9a9b1b130cd56422f25910415fa78c"
+                        "combined": "0876d20da23fdbf79501a724ebc421f8"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -1307,7 +1307,7 @@
                     "type": "system",
                     "option": "listar-atualizacoes",
                     "root": true,
-                    "version": "1.7",
+                    "version": "1.8",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -1338,10 +1338,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "9b845f8a9c71a3c40e2622e345d5ea0f",
+                        "html": "8b1662c95ef006b16d6bc181e4a17ff5",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "9b845f8a9c71a3c40e2622e345d5ea0f"
+                        "combined": "8b1662c95ef006b16d6bc181e4a17ff5"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 },
@@ -1352,7 +1352,7 @@
                     "path": "admin-atualizacoes/detalhe/",
                     "type": "system",
                     "option": "detalhe-atualizacao",
-                    "version": "1.7",
+                    "version": "1.8",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -1383,10 +1383,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "1f9a9b1b130cd56422f25910415fa78c",
+                        "html": "0876d20da23fdbf79501a724ebc421f8",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "1f9a9b1b130cd56422f25910415fa78c"
+                        "combined": "0876d20da23fdbf79501a724ebc421f8"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }

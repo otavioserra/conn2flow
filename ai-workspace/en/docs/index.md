@@ -40,6 +40,7 @@ If you extend the Core, build admin modules, package plugins or automate deliver
 - [Set up the development environment](guides/development-environment.md): bring up the local Docker stack (MySQL, phpMyAdmin, optional PHP 8.5 and a Cloudflare tunnel).
 - [Use Conn2Flow Dev Tools in VS Code](guides/dev-tools-vscode.md): run SDD, Core, project and diagnostic tasks straight from the editor sidebar.
 - [Create an admin module](guides/create-a-module.md) and [Create a plugin](guides/create-a-plugin.md): from the first scaffold to packaging and installation with SHA-256 validation.
+- [Panel themes and the UI 3.0 gallery](guides/ui-themes.md): appearance tokens, project themes, screen migration and the component gallery.
 - [System architecture](concepts/architecture.md), [Projects](concepts/projects.md) and [Hooks](concepts/hooks.md): the foundations for extending the platform without breaking updates.
 - [Understand releases in CI](guides/ci-cd.md) and [How to write and publish documentation](guides/documentation.md): release automation on GitHub and the contract of the living documentation.
 

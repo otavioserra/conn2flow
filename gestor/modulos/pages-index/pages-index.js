@@ -848,7 +848,7 @@ $(document).ready(function () {
         var rows = (results || []).filter(function (r) { return r && r.value; });
 
         if (rows.length === 0) {
-            $dropdown.append($('<div class="item" style="padding: 8px 12px; color: #999;"></div>').text(manualNoResultsMsg()));
+            $dropdown.append($('<div class="item" style="padding: 8px 12px; color: var(--c2fc-pg-t-tx-4, #999);"></div>').text(manualNoResultsMsg()));
         } else {
             rows.forEach(function (r) {
                 var $item = $('<div class="item" style="padding: 8px 12px; cursor: pointer;"></div>')

@@ -57,6 +57,8 @@ html[data-c2f-appearance="classic"] {
 }
 /* Assinaturas da 2.x que não são cor chapada: sombra do menu, cabeçalho em gradiente e barra do item ativo. */
 html[data-c2f-appearance="classic"] [data-admin-sidebar] { box-shadow: 2px 0 5px rgba(30, 30, 30, .15); }
+/* Fechado no celular, o menu fica logo fora da tela: sem isto a sombra vira uma faixa cinza na borda esquerda. */
+@media (max-width: 1023.98px) { html[data-c2f-appearance="classic"] [data-admin-sidebar].-translate-x-full { box-shadow: none; } }
 html[data-c2f-appearance="classic"] [data-admin-sidebar] > :first-child { border-bottom: 1px solid var(--c2fc-lateral-borda); background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); }
 html[data-c2f-appearance="classic"] [data-admin-sidebar] > :has(> nav) { padding-top: .75rem; }
 html[data-c2f-appearance="classic"] [data-admin-sidebar] [data-menu-item][aria-current="page"] { box-shadow: inset 3px 0 0 var(--c2fc-acao); }

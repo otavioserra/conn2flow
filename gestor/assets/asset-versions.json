@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "system": "73c112a316185262",
+    "system": "ffd1fa0a073ac6c8",
     "owners": {
         "configuracao": "6a13141e6e0e54e4",
         "dashboard": "a98d24f7fc417edd",
@@ -8,14 +8,14 @@
         "favicon": "8587a3f200e38cbe",
         "global": "e3df76f512f695ed",
         "images": "60d97a722a21ccf9",
-        "interface": "37d52dc052d66cc9",
+        "interface": "4c019680a9a5c462",
         "interface-v2": "6b796381ccafc09f",
         "jQuery-File-Upload-10.32.0": "d742d36cb990aa65",
         "jQuery-Mask-Plugin-v1.14.16": "9b9b32d7c5bbb7f2",
         "modulos": "186e611df623e79f",
         "paypal": "0238dd2dfce88bce",
         "stripe": "88a205bb4e7609fd",
-        "tailwindcss": "bfe1850e93d41ced",
+        "tailwindcss": "37a3625019bf7405",
         "templates": "dbde73870aa4255d",
         "widgets": "dce9f96e7c9cd34e"
     }

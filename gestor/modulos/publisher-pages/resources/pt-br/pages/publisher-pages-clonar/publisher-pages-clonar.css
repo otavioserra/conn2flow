@@ -1,5 +1,5 @@
 .CodeMirror{
-    border: 1px solid #ccc;
+    border: 1px solid var(--c2fc-pg-t-borda-forte, #ccc);
 }
 
 .publisher-fields-header{

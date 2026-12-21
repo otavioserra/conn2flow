@@ -415,13 +415,13 @@ $(document).ready(function () {
 
         function updateFieldLists() {
             // Campos Disponíveis: mostrar nome do campo do template
-            $('#available-fields-list').html(gestor.template.fieldSets.available.map(f => `<div class="item"><kbd class="c2fc-selo">[[publisher#${f.type}#${f.id}]]</kbd></div>`).join('') || `<div class="item" style="color:#999">${$('#template-skeletons .msg-nenhum-campo-template').text()}</div>`);
+            $('#available-fields-list').html(gestor.template.fieldSets.available.map(f => `<div class="item"><kbd class="c2fc-selo">[[publisher#${f.type}#${f.id}]]</kbd></div>`).join('') || `<div class="item" style="color:var(--c2fc-pg-t-tx-4,#999)">${$('#template-skeletons .msg-nenhum-campo-template').text()}</div>`);
             // Campos Ausentes: mostrar variável do publisher sem vinculação
-            $('#missing-fields-list').html(gestor.template.fieldSets.missing.map(pf => `<div class="item"><kbd class="c2fc-selo">[[publisher#${pf.type}#${pf.id}]]</kbd></div>`).join('') || `<div class="item" style="color:#999">${$('#template-skeletons .msg-nenhum-campo-publisher').text()}</div>`);
+            $('#missing-fields-list').html(gestor.template.fieldSets.missing.map(pf => `<div class="item"><kbd class="c2fc-selo">[[publisher#${pf.type}#${pf.id}]]</kbd></div>`).join('') || `<div class="item" style="color:var(--c2fc-pg-t-tx-4,#999)">${$('#template-skeletons .msg-nenhum-campo-publisher').text()}</div>`);
             // Campos Vinculados: mostrar variável do template => publisher
             $('#linked-fields-list').html(gestor.template.fieldSets.linked.map(pf => {
                 return `<div class="item"><kbd class="c2fc-selo c2fc-selo-ativo">[[publisher#${pf.type}#${pf.id}]]</kbd></div>`;
-            }).join('') || `<div class="item" style="color:#999">${$('#template-skeletons .msg-nenhum-campo-vinculado').text()}</div>`);
+            }).join('') || `<div class="item" style="color:var(--c2fc-pg-t-tx-4,#999)">${$('#template-skeletons .msg-nenhum-campo-vinculado').text()}</div>`);
         }
 
         function updateFieldTemplateSearches() {

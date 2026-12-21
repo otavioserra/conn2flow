@@ -16,7 +16,7 @@
         "data_criacao": "data_criacao",
         "data_modificacao": "data_modificacao"
     },
-    "asset_version": "e5ee2c75ed0a64ce",
+    "asset_version": "71833e8cad410a8c",
     "resources": {
         "pt-br": {
             "widgets": [
@@ -134,12 +134,12 @@
                     "path": "cookie-consent/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.16",
+                    "version": "1.17",
                     "checksum": {
-                        "html": "d4938785b5e476e6071cfaff3d8dafae",
+                        "html": "f0d360c319fffc5baf6a1359402638be",
                         "css": "7eefce9e5b22045afcf0043357b11f42",
                         "css_precompiled": "",
-                        "combined": "9cce041ab57b6677c884fe36a9a65a80"
+                        "combined": "1a11fc26642745df4cff358495786c6d"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -244,12 +244,12 @@
                     "path": "cookie-consent/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.16",
+                    "version": "1.17",
                     "checksum": {
-                        "html": "46e4dd423dc034341e8e8e5bdc8c76c1",
+                        "html": "f01780057fd773d4bdbdbf9fcef65493",
                         "css": "7eefce9e5b22045afcf0043357b11f42",
                         "css_precompiled": "",
-                        "combined": "a079632fb03a9c1939cfa6f4456dc29f"
+                        "combined": "a5de44fdce048174ab2f9257078f4079"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -354,12 +354,12 @@
                     "path": "cookie-consent/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.16",
+                    "version": "1.17",
                     "checksum": {
-                        "html": "9c798e1a7fe0811c1327068f8ba84d91",
+                        "html": "1117f8dabe24d651b2b51c8a70aa430c",
                         "css": "7eefce9e5b22045afcf0043357b11f42",
                         "css_precompiled": "",
-                        "combined": "cfbf6695b8c5390f711784c85f3c1183"
+                        "combined": "7472426b271b8bf8753a06ab1981cfe7"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -787,12 +787,12 @@
                     "path": "cookie-consent/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.16",
+                    "version": "1.17",
                     "checksum": {
-                        "html": "46cf41263e380d891b926a1fc63bb78d",
+                        "html": "b9eafb6738e1b6d1fa5a449fd3b8e598",
                         "css": "7eefce9e5b22045afcf0043357b11f42",
                         "css_precompiled": "",
-                        "combined": "13a9fd492d71511e2335b5af6555c954"
+                        "combined": "5c3f151b606de36098c7cffa1d0e121c"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -897,12 +897,12 @@
                     "path": "cookie-consent/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.16",
+                    "version": "1.17",
                     "checksum": {
-                        "html": "c1480e28c2b25b710f0d8b0d5d4404e8",
+                        "html": "8160b998bb1f9372595b4a4ea7120a3b",
                         "css": "7eefce9e5b22045afcf0043357b11f42",
                         "css_precompiled": "",
-                        "combined": "bb380aa4d9961db4cd60241c0b9abb59"
+                        "combined": "8a26f5364c3bb4ecd3634a1308f0ed2a"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1007,12 +1007,12 @@
                     "path": "cookie-consent/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.16",
+                    "version": "1.17",
                     "checksum": {
-                        "html": "9de16f56e7293830e97f3ca7b062e740",
+                        "html": "b07849795a2f79ad27e960be653a36a0",
                         "css": "7eefce9e5b22045afcf0043357b11f42",
                         "css_precompiled": "",
-                        "combined": "0ea99983326915efb632a5cafbd30c30"
+                        "combined": "928b34dd66f2b37bc053087d69d8d1a3"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,

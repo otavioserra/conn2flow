@@ -1,5 +1,39 @@
 # Validation Checklist
 
+## BATCH-399 — REQ-389
+
+- [x] Original e flag desligada: 0 diferença no Lab (202 coletas pt-br, 99 rotas en) e em 792 combinações locais, inclusive com tokens públicos redefinidos.
+- [x] Clássico no Lab: ilhas 527 → 0 e contraste novo 0; os 48 contrastes baixos restantes vêm do Original.
+- [x] Sentinela e `req389-area-tema.test.js` reprovam reserva livre, token público e guarda ausente (dez mutações).
+- [x] Autoria SQL: 131 linhas por pipeline, todas `user_modified=0`; os 8 registros `user_modified` não mudaram.
+- [x] Revisão independente: 2 bloqueantes e 3 médios corrigidos; a releitura achou 1 bloqueante no ajuste final, também corrigido.
+- [ ] Cobertura completa: 11 rotas sem registro de teste no Lab; lote próprio para editor visual, `global.js` e `pdf-viewer.js`.
+- [x] Rechecagem final: 6 rotas (visualização de formulários, Arquivos, Atualizações, rotinas, dashboard, perfil), pt-br 1440/393 e en 1440. Original e flag desligada: 0 diferença. Clássico: ilhas estáticas 22 → 0, contraste novo 0. `controles.css` servido igual ao do repositório. Sem 4xx/5xx. Clone limpo: PHPUnit 3.060, 0 falhas.
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-399.md)
+
+## BATCH-398 — REQ-388
+
+- [x] Galeria só local (`tests/Fixtures/req388/`), com HTML, CSS e JS lidos do Core; nenhuma rota nova no produto.
+- [x] Troca de tema sem requisição; duas amostras isoladas; teclado, estados, 1440/393 px e 200% (janela equivalente).
+- [x] Clássico: 0 falha em 464 textos e 131 controles; controle negativo reprova.
+- [x] Sentinela no PHPUnit e guia de temas em pt-br e en.
+- [x] Revisão independente: sem bloqueantes; correções aplicadas e verificadas.
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-398.md)
+
+## BATCH-397 — REQ-387
+
+- [x] Ferramenta só lê: `gestor/` sem mudança antes e depois; recusa gravar em `gestor/` e sobre arquivo alheio.
+- [x] Duas execuções no mesmo SHA com hashes iguais; 42 testes Python e ponte no PHPUnit.
+- [x] Revisão independente: 5 achados altos corrigidos e conferidos de novo pelo coordenador.
+- [x] Sentinela acusa cor nova em HTML e JS e passa sem mudança.
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-397.md)
+
 ## BATCH-383 — REQ-373
 
 - [x] `main` × flag desligada: 0 diferença visual em 39 páginas do Core, 35 telas de projeto e 12 interações (1440 e 393 px).

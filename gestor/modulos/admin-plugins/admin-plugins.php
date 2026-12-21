@@ -341,7 +341,7 @@ function admin_plugins_editar(){
 		if(!empty($retorno_bd['manifest_json'])){
 			$manifestPretty = json_decode($retorno_bd['manifest_json'],true);
 			if(is_array($manifestPretty)){
-				$manifestHtml = '<pre style="max-height:300px;overflow:auto;background:#f8f8f8;border:1px solid #ddd;padding:8px;">'.htmlentities(json_encode($manifestPretty, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE)).'</pre>';
+				$manifestHtml = '<pre style="max-height:300px;overflow:auto;background:var(--c2fc-pg-t-superficie-2, #f8f8f8);border:1px solid var(--c2fc-pg-t-borda, #ddd);padding:8px;">'.htmlentities(json_encode($manifestPretty, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE)).'</pre>';
 				$metaDados[] = Array('titulo'=>'Manifest','dado'=>$manifestHtml);
 			}
 		}

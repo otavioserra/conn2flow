@@ -207,12 +207,12 @@
                     "name": "Autocomplete Página Inicial Tailwind",
                     "id": "home-page-autocomplete-tailwind",
                     "framework_css": "tailwindcss",
-                    "version": "1.5",
+                    "version": "1.6",
                     "checksum": {
-                        "html": "2d56ac2a816253b1ecaca05018f14535",
+                        "html": "740821b5b183c9b9b191d8473968ebd2",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "2d56ac2a816253b1ecaca05018f14535"
+                        "combined": "740821b5b183c9b9b191d8473968ebd2"
                     }
                 }
             ],
@@ -542,12 +542,12 @@
                     "name": "Home Page Autocomplete Tailwind",
                     "id": "home-page-autocomplete-tailwind",
                     "framework_css": "tailwindcss",
-                    "version": "1.5",
+                    "version": "1.6",
                     "checksum": {
-                        "html": "2d56ac2a816253b1ecaca05018f14535",
+                        "html": "740821b5b183c9b9b191d8473968ebd2",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "2d56ac2a816253b1ecaca05018f14535"
+                        "combined": "740821b5b183c9b9b191d8473968ebd2"
                     }
                 }
             ],

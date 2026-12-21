@@ -40,6 +40,7 @@ Se você estende o Core, cria módulos administrativos, empacota plugins ou auto
 - [Prepare o ambiente de desenvolvimento](guides/development-environment.md): suba a pilha Docker local (MySQL, phpMyAdmin, PHP 8.5 opcional e túnel Cloudflare).
 - [Use o Conn2Flow Dev Tools no VS Code](guides/dev-tools-vscode.md): opere SDD, Core, projetos e diagnósticos direto da barra lateral do editor.
 - [Crie um módulo administrativo](guides/create-a-module.md) e [Crie um plugin](guides/create-a-plugin.md): do scaffold inicial ao empacotamento e instalação com validação SHA-256.
+- [Temas do painel e galeria da UI 3.0](guides/ui-themes.md): tokens de aparência, tema de projeto, migração de telas e galeria de componentes.
 - [Arquitetura do sistema](concepts/architecture.md), [Projetos](concepts/projects.md) e [Hooks](concepts/hooks.md): os fundamentos para estender a plataforma sem quebrar atualizações.
 - [Entenda os releases no CI](guides/ci-cd.md) e [Como escrever e publicar a documentação](guides/documentation.md): automação de releases no GitHub e contrato da documentação viva.
 

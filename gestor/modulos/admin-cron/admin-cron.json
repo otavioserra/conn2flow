@@ -25,12 +25,12 @@
                     "type": "system",
                     "option": "painel",
                     "root": true,
-                    "version": "1.14",
+                    "version": "1.15",
                     "checksum": {
-                        "html": "d947449d0286b9c810e618dfd1c1d726",
+                        "html": "c846b1cdbbbe5be0e90712739e20b9a3",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "d947449d0286b9c810e618dfd1c1d726"
+                        "combined": "c846b1cdbbbe5be0e90712739e20b9a3"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_sources": [
@@ -541,12 +541,12 @@
                     "type": "system",
                     "option": "painel",
                     "root": true,
-                    "version": "1.14",
+                    "version": "1.15",
                     "checksum": {
-                        "html": "d947449d0286b9c810e618dfd1c1d726",
+                        "html": "c846b1cdbbbe5be0e90712739e20b9a3",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "d947449d0286b9c810e618dfd1c1d726"
+                        "combined": "c846b1cdbbbe5be0e90712739e20b9a3"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_sources": [
@@ -1048,5 +1048,5 @@
             ]
         }
     },
-    "asset_version": "a02bc286399a1f1f"
+    "asset_version": "98528a30c119c9d9"
 }

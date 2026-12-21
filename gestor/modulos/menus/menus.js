@@ -34,25 +34,25 @@ $(document).ready(function () {
         var css = ''
             + '#menu-tree{margin-top:12px;}'
             + '.menu-tree-row{display:flex;align-items:center;gap:8px;padding:8px 10px;margin:4px 0;'
-            + 'background:#fff;border:1px solid #e0e0e0;border-radius:4px;cursor:pointer;user-select:none;}'
-            + '.menu-tree-row.selected{border-color:#2185d0;box-shadow:0 0 0 1px #2185d0 inset;background:#f4f9ff;}'
+            + 'background:var(--c2fc-pg-t-superficie,#fff);border:1px solid var(--c2fc-pg-t-borda,#e0e0e0);border-radius:4px;cursor:pointer;user-select:none;}'
+            + '.menu-tree-row.selected{border-color:var(--c2fc-pg-t-acao,#2185d0);box-shadow:0 0 0 1px var(--c2fc-pg-t-acao,#2185d0) inset;background:var(--c2fc-pg-t-selecao,#f4f9ff);}'
             + '.menu-tree-row.dragging-block{opacity:0.45;}'
             + '.menu-tree-handle{cursor:grab;opacity:0.6;touch-action:none;}'
             + '.tree-dragging .menu-tree-handle{cursor:grabbing;}'
             + '.menu-tree-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}'
-            + '.menu-tree-label.sep{color:#999;font-style:italic;}'
+            + '.menu-tree-label.sep{color:var(--c2fc-pg-t-tx-4,#999);font-style:italic;}'
             + '.menu-tree-edit,.menu-tree-delete{cursor:pointer;opacity:0.6;}'
             + '.menu-tree-edit:hover,.menu-tree-delete:hover{opacity:1;}'
             + '#condition-profile-tags{margin-top:8px;margin-bottom:12px;min-height:1px;}'
             + '.condition-profile-tag{margin:4px 4px 4px 0!important;}'
             + '.menu-tree-placeholder{display:flex;align-items:center;justify-content:center;gap:12px;min-height:38px;'
-            + 'margin:4px 0;border:2px dashed #2185d0;border-radius:4px;background:#e8f3ff;color:#2185d0;font-size:var(--c2fc-texto-sm,13px);'
+            + 'margin:4px 0;border:2px dashed var(--c2fc-pg-t-acao,#2185d0);border-radius:4px;background:var(--c2fc-pg-t-selecao,#e8f3ff);color:var(--c2fc-pg-t-acao,#2185d0);font-size:var(--c2fc-texto-sm,13px);'
             + 'font-weight:bold;user-select:none;box-sizing:border-box;}'
             + '.menu-tree-placeholder .ph-arrow{font-size:var(--c2fc-texto-lg,18px);line-height:1;opacity:0.85;}'
             + '.menu-tree-placeholder .ph-text{letter-spacing:0.3px;}'
             + '.menu-tree-edit-panel{margin:2px 0 8px;padding:10px;}'
-            + '.menu-tree-empty{padding:14px;color:#999;font-style:italic;text-align:center;'
-            + 'border:1px dashed #ccc;border-radius:4px;background:#fafafa;}';
+            + '.menu-tree-empty{padding:14px;color:var(--c2fc-pg-t-tx-4,#999);font-style:italic;text-align:center;'
+            + 'border:1px dashed var(--c2fc-pg-t-campo-borda,#ccc);border-radius:4px;background:var(--c2fc-pg-t-superficie-2,#fafafa);}';
         var style = document.createElement('style');
         style.id = 'menus-tree-styles';
         style.type = 'text/css';
@@ -616,7 +616,7 @@ $(document).ready(function () {
 
         var rows = (results || []).filter(function (r) { return r && r.value; });
         if (rows.length === 0) {
-            $dropdown.append($('<div class="c2fc-aba item" style="padding: 8px 12px; color: #999;"></div>').text(
+            $dropdown.append($('<div class="c2fc-aba item" style="padding: 8px 12px; color: var(--c2fc-pg-t-tx-4, #999);"></div>').text(
                 isPtBr() ? 'Nenhum perfil encontrado' : 'No profiles found.'
             ));
         } else {
@@ -1215,7 +1215,7 @@ $(document).ready(function () {
         var rows = (results || []).filter(function (r) { return r && r.value; });
 
         if (rows.length === 0) {
-            $dropdown.append($('<div class="c2fc-aba item" style="padding: 8px 12px; color: #999;"></div>').text(manualNoResultsMsg()));
+            $dropdown.append($('<div class="c2fc-aba item" style="padding: 8px 12px; color: var(--c2fc-pg-t-tx-4, #999);"></div>').text(manualNoResultsMsg()));
         } else {
             rows.forEach(function (r) {
                 var $item = $('<div class="c2fc-aba item" style="padding: 8px 12px; cursor: pointer;"></div>')

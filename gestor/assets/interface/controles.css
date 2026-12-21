@@ -11,7 +11,8 @@
    A cor de ação dos controles (botão primário, aba, chave, select aberto, opção marcada, foco, links e
    realces de listagem) vem destes tokens. Os padrões são o sky que o painel do núcleo sempre usou; um
    projeto troca a identidade redefinindo só os tokens (ex.: no CSS do seu layout, `:root { --c2fc-acao: … }`).
-   Azul de informação (`.c2fc-nota`, `.c2fc-alerta-info`) e a paleta `.c2fc-cor-*` são semânticos e não seguem a ação. */
+   Azul de informação (`.c2fc-nota`, `.c2fc-alerta-info`) e a paleta `.c2fc-cor-*` são semânticos e não seguem a ação.
+   Exceção: `.c2fc-cor-grey` e `.c2fc-cor-black` são neutros e, com tema ativo, seguem os papéis dele. */
 :root {
     --c2fc-acao: #0284c7;
     --c2fc-acao-escuro: #0369a1;
@@ -156,8 +157,9 @@
     --c2fc-acao-painel-escuro: var(--c2fc-acao-escuro);
 }
 /* REQ-373: componentes compartilhados que ainda usam utilities literais (listagem, formulário com o cabeçalho e os
-   botões montados em PHP, histórico). Só com tema ativo, e só nestes ganchos, as variáveis do Tailwind apontam para os papéis. */
-:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :is([data-c2f-listar], .interfaceFormPadrao, [data-admin-main]:has(> .interfaceFormPadrao) > div, [data-c2f-historico]) {
+   botões montados em PHP, histórico) e telas que aderem com `data-c2f-area-tema` (REQ-389, bloco abaixo). Só com tema ativo, e só nestes ganchos, as variáveis do Tailwind apontam para os papéis. */
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :is([data-c2f-listar], .interfaceFormPadrao, [data-admin-main]:has(> .interfaceFormPadrao) > div, [data-c2f-historico]),
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) [data-c2f-area-tema]:not([data-c2f-area-tema="nao"]) {
     --color-slate-50: var(--c2fc-superficie-2);
     --color-slate-100: var(--c2fc-superficie-3);
     --color-slate-200: var(--c2fc-borda-base);
@@ -173,6 +175,144 @@
     --radius-xl: var(--c2fc-raio-lg);
 }
 :root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :is([data-c2f-listar] > div:has(> [data-lista-caixa]), .interfaceFormPadrao, [data-admin-main]:has(> .interfaceFormPadrao) > div.border.bg-white, [data-c2f-historico]) { background-color: var(--c2fc-superficie); }
+/* REQ-389: adesão explícita de uma tela ou diálogo. `data-c2f-area-tema` no contêiner liga a ponte acima e os casos abaixo;
+   sem tema ativo o atributo é inerte. Vale para classe alternada por JS e para CSS já compilado, porque troca só a
+   variável que a utility lê (hover, foco e `disabled` continuam da própria classe). `data-c2f-area-tema="nao"` num
+   filho devolve as cores do Tailwind: conteúdo do autor, prévia, miniatura. */
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) {
+    --c2fc-pg-base-slate-50: var(--color-slate-50, oklch(98.4% .003 247.858));
+    --c2fc-pg-base-slate-100: var(--color-slate-100, oklch(96.8% .007 247.896));
+    --c2fc-pg-base-slate-200: var(--color-slate-200, oklch(92.9% .013 255.508));
+    --c2fc-pg-base-slate-300: var(--color-slate-300, oklch(86.9% .022 252.894));
+    --c2fc-pg-base-slate-400: var(--color-slate-400, oklch(70.4% .04 256.788));
+    --c2fc-pg-base-slate-500: var(--color-slate-500, oklch(55.4% .046 257.417));
+    --c2fc-pg-base-slate-600: var(--color-slate-600, oklch(44.6% .043 257.281));
+    --c2fc-pg-base-slate-700: var(--color-slate-700, oklch(37.2% .044 257.287));
+    --c2fc-pg-base-slate-800: var(--color-slate-800, oklch(27.9% .041 260.031));
+    --c2fc-pg-base-slate-900: var(--color-slate-900, oklch(20.8% .042 265.755));
+    --c2fc-pg-base-slate-950: var(--color-slate-950, oklch(12.9% .042 264.695));
+    --c2fc-pg-base-sky-50: var(--color-sky-50, oklch(97.7% .013 236.62));
+    --c2fc-pg-base-sky-100: var(--color-sky-100, oklch(95.1% .026 236.824));
+    --c2fc-pg-base-sky-200: var(--color-sky-200, oklch(90.1% .058 230.902));
+    --c2fc-pg-base-sky-300: var(--color-sky-300, oklch(82.8% .111 230.318));
+    --c2fc-pg-base-sky-400: var(--color-sky-400, oklch(74.6% .16 232.661));
+    --c2fc-pg-base-sky-500: var(--color-sky-500, oklch(68.5% .169 237.323));
+    --c2fc-pg-base-sky-600: var(--color-sky-600, oklch(58.8% .158 241.966));
+    --c2fc-pg-base-sky-700: var(--color-sky-700, oklch(50% .134 242.749));
+    --c2fc-pg-base-sky-800: var(--color-sky-800, oklch(44.3% .11 240.79));
+}
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) [data-c2f-area-tema]:not([data-c2f-area-tema="nao"]) {
+    --color-slate-400: var(--c2fc-tx-4);
+    --color-slate-950: var(--c2fc-tx-forte);
+    --color-sky-50: var(--c2fc-selecao);
+    --color-sky-100: var(--c2fc-acao-suave);
+    --color-sky-200: var(--c2fc-acao-borda);
+    --color-sky-300: var(--c2fc-acao-realce);
+    --color-sky-400: var(--c2fc-acao-realce);
+    --color-sky-500: var(--c2fc-acao-foco);
+    --color-sky-800: var(--c2fc-acao-texto);
+    --radius-md: var(--c2fc-raio-sm);
+    --radius-2xl: var(--c2fc-raio-lg);
+}
+/* Fundo branco é superfície, também nos cartões do formulário do Gestor. Texto branco, iframe e imagem continuam brancos.
+   Seletores daqui terminam em classe ou elemento, nunca em `*` ou atributo solto: o navegador só os testa onde podem valer. */
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :where([data-c2f-area-tema], [data-c2f-area-tema] *, .interfaceFormPadrao *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *).bg-white { --color-white: var(--c2fc-superficie); }
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :where([data-c2f-area-tema], [data-c2f-area-tema] *, .interfaceFormPadrao *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *).text-white,
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) iframe:where([data-c2f-area-tema], [data-c2f-area-tema] *, .interfaceFormPadrao *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *).bg-white,
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) img:where([data-c2f-area-tema], [data-c2f-area-tema] *, .interfaceFormPadrao *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *).bg-white { --color-white: #fff; }
+/* Campo: a borda clara do Tailwind não chega a 3:1. */
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) textarea:where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *),
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) select:where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *),
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) input:where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *):not([type="checkbox"], [type="radio"]) { --color-slate-200: var(--c2fc-campo-borda); --color-slate-300: var(--c2fc-campo-borda); }
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) input:where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *)::placeholder,
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) textarea:where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *)::placeholder { color: var(--c2fc-tx-4); }
+/* Caixa de marcar sem cor própria: sem isto fica o azul do navegador em qualquer tema. */
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) input:where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *):is([type="checkbox"], [type="radio"]):not([class*="accent-"]) { accent-color: var(--c2fc-acao); }
+/* O mesmo nos formulários do Gestor; `accent-blue-600` (Grupos de módulos) é a cor de ação de antes. */
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .interfaceFormPadrao input::placeholder,
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .interfaceFormPadrao textarea::placeholder { color: var(--c2fc-tx-4); }
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .interfaceFormPadrao input:is([type="checkbox"], [type="radio"]):is(.accent-blue-600, :not([class*="accent-"])) { accent-color: var(--c2fc-acao); }
+/* `bg-sky-700` como cor de repouso é ação; o hover em sky-800 continua um tom abaixo. */
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *).bg-sky-700 { --color-sky-700: var(--c2fc-acao); --color-sky-800: var(--c2fc-acao-escuro); }
+/* Fundo atrás de diálogo: sobreposição, não cor de texto. */
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *).bg-slate-900\/50 { background-color: color-mix(in oklab, var(--c2fc-sobreposicao) 50%, transparent); }
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *).bg-slate-900\/60 { background-color: color-mix(in oklab, var(--c2fc-sobreposicao) 60%, transparent); }
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *).bg-slate-900\/70 { background-color: color-mix(in oklab, var(--c2fc-sobreposicao) 70%, transparent); }
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) dialog:where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *)::backdrop { --color-slate-900: var(--c2fc-sobreposicao); }
+/* Azul claro fixo é informação e não segue o tema. Seleção é o azul claro de um estado (`hover:`, `data-[…]:`, aria) ou com borda de ação. */
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *).bg-sky-50:not(.border-sky-600, .border-sky-700, [aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current="page"], [aria-current="true"], [data-selected="true"]),
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *).bg-sky-100:not(.border-sky-600, .border-sky-700, [aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current="page"], [aria-current="true"], [data-selected="true"]) {
+    --color-sky-50: var(--c2fc-pg-base-sky-50);
+    --color-sky-100: var(--c2fc-pg-base-sky-100);
+    --color-sky-200: var(--c2fc-pg-base-sky-200);
+    --color-sky-300: var(--c2fc-pg-base-sky-300);
+    --color-sky-700: var(--c2fc-pg-base-sky-700);
+    --color-sky-800: var(--c2fc-pg-base-sky-800);
+}
+/* Fundo escuro (log, código, botão escuro) e área de fora: as cores do Tailwind, para o texto claro continuar legível. */
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *).bg-slate-700,
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *).bg-slate-800,
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *).bg-slate-900,
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *).bg-slate-950,
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) [data-c2f-area-tema="nao"] {
+    --color-slate-50: var(--c2fc-pg-base-slate-50);
+    --color-slate-100: var(--c2fc-pg-base-slate-100);
+    --color-slate-200: var(--c2fc-pg-base-slate-200);
+    --color-slate-300: var(--c2fc-pg-base-slate-300);
+    --color-slate-400: var(--c2fc-pg-base-slate-400);
+    --color-slate-500: var(--c2fc-pg-base-slate-500);
+    --color-slate-600: var(--c2fc-pg-base-slate-600);
+    --color-slate-700: var(--c2fc-pg-base-slate-700);
+    --color-slate-800: var(--c2fc-pg-base-slate-800);
+    --color-slate-900: var(--c2fc-pg-base-slate-900);
+    --color-slate-950: var(--c2fc-pg-base-slate-950);
+}
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) [data-c2f-area-tema="nao"] {
+    --color-sky-50: var(--c2fc-pg-base-sky-50);
+    --color-sky-100: var(--c2fc-pg-base-sky-100);
+    --color-sky-200: var(--c2fc-pg-base-sky-200);
+    --color-sky-300: var(--c2fc-pg-base-sky-300);
+    --color-sky-400: var(--c2fc-pg-base-sky-400);
+    --color-sky-500: var(--c2fc-pg-base-sky-500);
+    --color-sky-600: var(--c2fc-pg-base-sky-600);
+    --color-sky-700: var(--c2fc-pg-base-sky-700);
+    --color-sky-800: var(--c2fc-pg-base-sky-800);
+    --color-white: #fff;
+    --radius-md: .375rem;
+    --radius-lg: .5rem;
+    --radius-xl: .75rem;
+    --radius-2xl: 1rem;
+}
+/* REQ-389: troca de cor fixa por token no CSS, HTML e JS das telas. Estes nomes só existem com tema ativo, e quem os usa põe
+   a cor antiga de reserva: `var(--c2fc-pg-t-borda, #ccc)`. Assim, com o recurso desligado ou no Original, nada muda, nem em
+   projeto que redefine os tokens públicos. */
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) {
+    --c2fc-pg-t-superficie: var(--c2fc-superficie);
+    --c2fc-pg-t-superficie-2: var(--c2fc-superficie-2);
+    --c2fc-pg-t-superficie-3: var(--c2fc-superficie-3);
+    --c2fc-pg-t-selecao: var(--c2fc-selecao);
+    --c2fc-pg-t-tx-forte: var(--c2fc-tx-forte);
+    --c2fc-pg-t-tx-medio: var(--c2fc-tx-medio);
+    --c2fc-pg-t-tx-2: var(--c2fc-tx-2);
+    --c2fc-pg-t-tx-3: var(--c2fc-tx-3);
+    --c2fc-pg-t-tx-4: var(--c2fc-tx-4);
+    --c2fc-pg-t-borda: var(--c2fc-borda-base);
+    --c2fc-pg-t-borda-forte: var(--c2fc-borda-forte);
+    --c2fc-pg-t-campo-bg: var(--c2fc-campo-bg);
+    --c2fc-pg-t-campo-borda: var(--c2fc-campo-borda);
+    --c2fc-pg-t-acao: var(--c2fc-acao);
+    --c2fc-pg-t-acao-escuro: var(--c2fc-acao-escuro);
+    --c2fc-pg-t-acao-claro: var(--c2fc-acao-claro);
+    --c2fc-pg-t-acao-borda: var(--c2fc-acao-borda);
+    --c2fc-pg-t-acao-realce: var(--c2fc-acao-realce);
+    --c2fc-pg-t-acao-anel: var(--c2fc-acao-anel);
+    --c2fc-pg-t-raio-sm: var(--c2fc-raio-sm);
+    --c2fc-pg-t-raio-md: var(--c2fc-raio-md);
+    --c2fc-pg-t-raio-lg: var(--c2fc-raio-lg);
+}
+/* REQ-389: CodeMirror escuro: número de linha (2,09:1) no cinza padrão do editor e texto do erro (1,30:1) em preto. As cores do código são dele. */
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .cm-s-tomorrow-night-bright .CodeMirror-linenumber { color: #999; }
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .cm-s-tomorrow-night-bright .cm-error { color: #000; }
 /* REQ-373: linhas de "Personalizar favoritos", montadas pelo admin-topbar.js com utilities literais (o CSS compilado da
    topbar copiada por um projeto só conhece essas). O único azul delas é o anel de foco. */
 :root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) [data-topbar-favorite-order] {
@@ -185,6 +325,9 @@
 /* REQ-373: verde de sucesso não é papel público e o tema de projeto não alcança estas cores. Com tema ativo elas descem
    um tom, os mesmos do Clássico: branco sobre #059669/emerald-600 fica abaixo de 4,5:1. O Original não muda. */
 :root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) { --color-emerald-600: #047857; --color-emerald-700: #065f46; }
+/* REQ-389: o mesmo para o botão de editar (branco sobre #0d9488 dá 3,74:1). */
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .c2fc-botao-editar { border-color: #0f766e; background: #0f766e; }
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .c2fc-botao-editar:hover { border-color: #115e59; background: #115e59; }
 :root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .c2fc-botao-sucesso { border-color: #047857; background: #047857; }
 :root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .c2fc-botao-sucesso:hover { background: #065f46; }
 /* REQ-373: item ativo do menu. O PHP e o global.js escrevem estas classes; a regra vale mesmo no layout de projeto
@@ -335,6 +478,9 @@ a.c2fc-botao { text-decoration: none; }
 /* ações (ícone) da listagem e de telas: tom claro da cor em repouso; cor cheia, texto branco e leve elevação no hover */
 .c2fc-acao { --c2fc-forte: #475569; --c2fc-claro: #f1f5f9; --c2fc-borda: #cbd5e1; --c2fc-texto: #334155; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border: 1px solid var(--c2fc-borda); border-radius: var(--c2fc-raio-md); background: var(--c2fc-claro); color: var(--c2fc-texto); cursor: pointer; box-shadow: 0 1px 2px rgba(15,23,42,.06); transition: background-color var(--c2fc-dur-rapida) var(--c2fc-curva-padrao), border-color var(--c2fc-dur-rapida) var(--c2fc-curva-padrao), color var(--c2fc-dur-rapida) var(--c2fc-curva-padrao), box-shadow var(--c2fc-dur-rapida) var(--c2fc-curva-padrao), transform var(--c2fc-dur-rapida) var(--c2fc-curva-padrao); }
 .c2fc-acao svg, .c2fc-acao i { width: 16px; height: 16px; }
+/* REQ-389: o cinza é neutro, não status; com tema ativo segue os papéis. Fica antes do hover de .c2fc-acao: a especificidade é a mesma e a última regra vence. */
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .c2fc-cor-grey,
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .c2fc-cor-black { --c2fc-forte: var(--c2fc-tx-2); --c2fc-claro: var(--c2fc-superficie-3); --c2fc-borda: var(--c2fc-borda-forte); --c2fc-texto: var(--c2fc-tx-medio); border-color: var(--c2fc-borda-forte); color: var(--c2fc-tx-medio); }
 .c2fc-acao:hover { background: var(--c2fc-forte); border-color: var(--c2fc-forte); color: #fff; box-shadow: 0 4px 10px -2px rgba(15,23,42,.25); transform: translateY(-1px); }
 .c2fc-acao:active { transform: scale(.98); box-shadow: 0 1px 2px rgba(15,23,42,.15); }
 .c2fc-acao:focus-visible { outline: 2px solid var(--c2fc-acao); outline-offset: 2px; }
@@ -475,6 +621,9 @@ a.c2fc-rotulo:hover { border-color: var(--c2fc-acao-realce); background: var(--c
 .c2fc-select-painel { position: absolute; z-index: 100015; left: 0; right: 0; top: calc(100% + 4px); background: var(--c2fc-superficie); border: 1px solid var(--c2fc-borda-forte); border-radius: var(--c2fc-raio-md); box-shadow: 0 10px 15px -3px rgba(0,0,0,.15); overflow: hidden; }
 .c2fc-select-painel.c2fc-acima { top: auto; bottom: calc(100% + 4px); }
 .c2fc-select-busca { display: block; width: 100%; box-sizing: border-box; border: 0; border-bottom: 1px solid var(--c2fc-borda-base); padding: 8px 10px; outline: none; }
+/* REQ-389: só com tema ativo; o Original fica como sempre (campo sem contorno nem indicação de foco, herdado). */
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .c2fc-select-busca { border-bottom-color: var(--c2fc-campo-borda); }
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .c2fc-select-busca:focus { box-shadow: inset 0 0 0 2px var(--c2fc-acao-foco); }
 .c2fc-select-lista { list-style: none; margin: 0; padding: 4px 0; max-height: 260px; overflow-y: auto; }
 .c2fc-select-opcao { padding: 7px 12px; cursor: pointer; color: var(--c2fc-tx-forte); overflow-wrap: anywhere; }
 .c2fc-select-opcao[aria-selected="true"] { background: var(--c2fc-acao-suave); color: var(--c2fc-acao-texto); font-weight: 600; }
@@ -664,6 +813,8 @@ html.c2fc-dica-motor :is([data-c2f-dica], .c2fc-sem-fomantic [data-tooltip]):not
 [data-c2f-historico] .item > svg { flex: 0 0 16px; color: var(--c2fc-acao); }
 .c2f-breadcrumb .c2f-crumb { color: var(--c2fc-acao-escuro); cursor: pointer; }
 .c2f-search-box input, .c2f-filter-accordion { background: var(--c2fc-campo-bg); border-color: var(--c2fc-campo-borda); }
+/* REQ-389: o filtro é painel, não campo. */
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .c2f-filter-accordion { background: var(--c2fc-superficie); border-color: var(--c2fc-borda-base); }
 .template-fields-list #linked-fields-list > *, .template-link-publisher-fields .field-row { min-width: 0; }
 .field-row .fields { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
 .field-row .fields > .field { flex: 1 1 140px; margin-bottom: 0; }
@@ -768,6 +919,8 @@ input[type="checkbox"]:not(:disabled) + label, input[type="radio"]:not(:disabled
 .c2fc-selo-recusado { background: #fef2f2; color: #b91c1c; }
 .c2fc-botao-perigo-suave { border-color: #fca5a5; color: #b91c1c; }
 .c2fc-botao-perigo-suave:hover { border-color: #f87171; background: #fef2f2; }
+/* REQ-389: contorno de botão com 3:1; só com tema ativo, como o verde de sucesso. */
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .c2fc-botao-perigo-suave { border-color: #dc2626; }
 
 /* ---------- calendário (REQ-300 / BL-050): grade mensal sobre <input type="date" data-c2f-calendario>.
    Seleção e foco seguem os tokens de ação; dia com vaga usa os tokens de disponibilidade. */

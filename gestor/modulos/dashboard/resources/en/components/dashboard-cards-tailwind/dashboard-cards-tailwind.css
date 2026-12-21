@@ -636,3 +636,12 @@ html.dashboard-window-open { overflow: hidden; }
     --color-sky-700: var(--c2fc-acao-escuro);
     --radius-xl: var(--c2fc-raio-lg);
 }
+/* REQ-389: malha de edição, alça de tamanho e sombra do arraste na cor de ação do tema. */
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) #dashboard-widgets-grid::before {
+    background-color: color-mix(in srgb, var(--c2fc-selecao) 55%, transparent);
+    background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--c2fc-acao) 50%, transparent) 1px, transparent 1.5px), linear-gradient(color-mix(in srgb, var(--c2fc-acao) 7%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--c2fc-acao) 7%, transparent) 1px, transparent 1px);
+}
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :is(.dashboard-widget-resize-handle:hover, .dashboard-widget-card.is-resizing .dashboard-widget-resize-handle) { background-color: color-mix(in srgb, var(--c2fc-acao) 12%, transparent); }
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .dashboard-widget-card.is-resizing { box-shadow: 0 10px 25px -8px color-mix(in srgb, var(--c2fc-acao) 45%, transparent); }
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .dashboard-board-ghost { border-color: var(--c2fc-acao); background: color-mix(in srgb, var(--c2fc-acao) 10%, transparent); }
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) #dashboard-widget-config-modal input[type="range"] { accent-color: var(--c2fc-acao); }

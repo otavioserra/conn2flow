@@ -288,12 +288,12 @@
                 {
                     "name": "Admin Páginas - Editar",
                     "id": "admin-paginas-editar",
-                    "version": "1.39",
+                    "version": "1.40",
                     "checksum": {
                         "html": "a8b5f48ecc387ac9e39c1009bdeb2a84",
-                        "css": "229da3850028443c57c26cc9638f4fb9",
+                        "css": "514cf71ebcfef4d48846f05ed9fe5ced",
                         "css_precompiled": "",
-                        "combined": "4e21a8837233e629aa25641e37a8e082"
+                        "combined": "7f31cd62755866baebcbb2d3c54ecfe1"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "admin-paginas/editar/",
@@ -410,12 +410,12 @@
                 {
                     "name": "Admin Páginas - Adicionar",
                     "id": "admin-paginas-adicionar",
-                    "version": "1.35",
+                    "version": "1.36",
                     "checksum": {
                         "html": "5a96cc74ee6e6af5bd089dbc41228c81",
-                        "css": "229da3850028443c57c26cc9638f4fb9",
+                        "css": "514cf71ebcfef4d48846f05ed9fe5ced",
                         "css_precompiled": "",
-                        "combined": "13cff1dc53dfbced3e400ecf1b530dae"
+                        "combined": "c56e3a1779024a39a5a20b8f151bce48"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "admin-paginas/adicionar/",
@@ -532,12 +532,12 @@
                 {
                     "name": "Admin Páginas - Clonar",
                     "id": "admin-paginas-clonar",
-                    "version": "1.17",
+                    "version": "1.18",
                     "checksum": {
                         "html": "ec0f8661443e18c8712029e371c75ca4",
-                        "css": "229da3850028443c57c26cc9638f4fb9",
+                        "css": "514cf71ebcfef4d48846f05ed9fe5ced",
                         "css_precompiled": "",
-                        "combined": "ec4dbca6ebc7fe81be5330bfece69b3f"
+                        "combined": "48c024b96f6cf0c8a7bd404c337cc3e0"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "admin-paginas/clonar/",
@@ -1070,12 +1070,12 @@
                 {
                     "name": "Admin Pages - Edit",
                     "id": "admin-paginas-editar",
-                    "version": "1.34",
+                    "version": "1.35",
                     "checksum": {
                         "html": "e56c9534c922bff2e2cc0156a57e5757",
-                        "css": "229da3850028443c57c26cc9638f4fb9",
+                        "css": "514cf71ebcfef4d48846f05ed9fe5ced",
                         "css_precompiled": "",
-                        "combined": "58171d5a48f0061cf8dee1efddc83cad"
+                        "combined": "06f8c6bf3f2db7c35be84b4776bdc628"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "admin-paginas/editar/",
@@ -1192,12 +1192,12 @@
                 {
                     "name": "Admin Pages - Add",
                     "id": "admin-paginas-adicionar",
-                    "version": "1.33",
+                    "version": "1.34",
                     "checksum": {
                         "html": "72ecbee090308b1f93e9cecc74ec3352",
-                        "css": "229da3850028443c57c26cc9638f4fb9",
+                        "css": "514cf71ebcfef4d48846f05ed9fe5ced",
                         "css_precompiled": "",
-                        "combined": "8911d1ea0fcef25487bc9f746c9f4e38"
+                        "combined": "39e73c9a0c12a7638863fc92d1d23633"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "admin-paginas/adicionar/",
@@ -1314,12 +1314,12 @@
                 {
                     "name": "Admin Pages - Clone",
                     "id": "admin-paginas-clonar",
-                    "version": "1.17",
+                    "version": "1.18",
                     "checksum": {
                         "html": "281f16662e3cb660e808c3f38e82d3f8",
-                        "css": "229da3850028443c57c26cc9638f4fb9",
+                        "css": "514cf71ebcfef4d48846f05ed9fe5ced",
                         "css_precompiled": "",
-                        "combined": "e8ac0c1fe603775028cbb5b384d061d1"
+                        "combined": "20cab40afa97f9478df4ed3636e199a2"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "admin-paginas/clonar/",

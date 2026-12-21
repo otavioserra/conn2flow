@@ -58,7 +58,7 @@ describe('galleries.js — visualização compacta e alinhamento (req-137/139)',
   });
 
   it('realça o card sem depender de elemento no fluxo', () => {
-    expect(cssInjetado).toContain('border-color:#2185d0;box-shadow:0 4px 14px rgba(33,133,208,0.22);');
+    expect(cssInjetado).toContain('border-color:var(--c2fc-pg-t-acao,#2185d0);box-shadow:0 4px 14px var(--c2fc-pg-t-acao-anel,rgba(33,133,208,0.22));');
     expect(cssInjetado).toContain('.gallery-item-actions{position:absolute;');
   });
 

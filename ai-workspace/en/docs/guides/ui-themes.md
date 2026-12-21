@@ -1,0 +1,244 @@
+---
+title: "Panel themes and the UI 3.0 gallery"
+description: "How to use the appearance tokens, create a project theme, migrate a screen and check the result in the gallery."
+section: guides
+order: 85
+sources:
+  - gestor/assets/interface/controles.css
+  - gestor/resources/themes/classic/classic.css
+  - gestor/bibliotecas/aparencias.php
+  - cli/scripts/ui_inventario.py
+verified_at: 1479d265a
+---
+
+# Panel themes and the UI 3.0 gallery
+
+The panel has two themes, **Original** and **Classic**, and a project can bring its own. A theme changes the value of the `--c2fc-*` CSS variables. A screen that uses these variables follows any theme; a screen with fixed colors does not.
+
+The feature is turned on with `ADMIN_APPEARANCE_ENABLED=true` in the project `.env` and is off by default. `ADMIN_APPEARANCE_DEFAULT` sets the theme for people who have not chosen one yet.
+
+## Open the gallery
+
+The gallery shows the real Core components in any theme and language, side by side. It is a development tool in `tests/Fixtures/req388/`, outside the product package, and needs no database. From the repository root, with PHP 8.4 or later, Node and `npm ci` done:
+
+```bash
+php -S localhost:8388 tests/Fixtures/req388/galeria.php
+```
+
+Open `http://localhost:8388/?idioma=en`. The first load compiles Tailwind and takes a few seconds. Stop it with Ctrl+C.
+
+- **Theme** changes only the sample and saves nothing. **Language** reloads only the sample.
+- **Compare two samples** opens the second one. The address keeps the state: `/?a=original.pt-br.controles&b=classic.en.controles` (theme, language and tab of each sample).
+- To see a sample full screen: `/_galeria/amostra?idioma=en&tema=classic&tab=listas`.
+- Edited a component, `controles.css` or a theme? Reload the page. If a Core file is missing, the gallery stops and names it.
+
+The test starts its own server. With `C2F_GALERIA_CAPTURAS`, it also saves the measured contrast and images of both themes at 1440 px, 393 px and 200% zoom, in a folder that already exists:
+
+```bash
+npx playwright test tests/E2E/req388-galeria.spec.js
+C2F_GALERIA_CAPTURAS=folder npx playwright test tests/E2E/req388-galeria.spec.js
+```
+
+## Pick the token by role
+
+Choose by use, not by the closest color. Names such as `slate-100` are Tailwind colors.
+
+### Background and surfaces
+
+| Token | Use | Original | Classic |
+| --- | --- | --- | --- |
+| `--c2fc-fundo` | Content area background | `slate-100` | `#f4f5fa` |
+| `--c2fc-superficie` | Card, table, dialog | `#fff` | `#ffffff` |
+| `--c2fc-superficie-2` | Table header, card strip | `#f8fafc` | `#f8f9fa` |
+| `--c2fc-superficie-3` | Neutral hover, disabled field | `#f1f5f9` | `#eef1f4` |
+| `--c2fc-selecao` | Selected row or item | `#f0f9ff` | `#e8f4fd` |
+| `--c2fc-sobreposicao` | Color behind dialogs | `#0f172a` | `#152740` |
+
+### Text
+
+| Token | Use | Original | Classic |
+| --- | --- | --- | --- |
+| `--c2fc-tx-forte` | Headings | `#0f172a` | `#2c3e50` |
+| `--c2fc-tx` | Main text | `#1e293b` | `#2c3e50` |
+| `--c2fc-tx-medio` | Labels | `#334155` | `#34495e` |
+| `--c2fc-tx-2` | Secondary text | `#475569` | `#5f6b6c` |
+| `--c2fc-tx-3` | Help and metadata | `#64748b` | `#5f6b6c` |
+| `--c2fc-tx-4` | Placeholder and subtle icon | `#94a3b8` | `#616e6f` |
+
+### Borders, fields and focus
+
+| Token | Use | Original | Classic |
+| --- | --- | --- | --- |
+| `--c2fc-borda-suave` | Inner divider | `#f1f5f9` | `#e9ecef` |
+| `--c2fc-borda-base` | Card and table outline | `#e2e8f0` | `#dee2e6` |
+| `--c2fc-borda-forte` | Secondary button outline | `#cbd5e1` | `#7d8a96` |
+| `--c2fc-borda-hover` | Outline on hover | `#94a3b8` | `#5f6b6c` |
+| `--c2fc-campo-bg` | Field background | `#fff` | `#ffffff` |
+| `--c2fc-campo-borda` | Field outline | `#cbd5e1` | `#7d8a96` |
+| `--c2fc-foco` | Focus outline | `sky-600` | `#1565a8` |
+
+### Action
+
+| Token | Use | Original | Classic |
+| --- | --- | --- | --- |
+| `--c2fc-acao` | Primary button, active tab, switch on | `#0284c7` | `#1565a8` |
+| `--c2fc-acao-escuro` | Action hover and links | `#0369a1` | `#114f85` |
+| `--c2fc-acao-texto` | Action text on a light background | `#075985` | `#114f85` |
+| `--c2fc-acao-claro` | Light action background | `#f0f9ff` | `#eef6fc` |
+| `--c2fc-acao-suave` | Chip and highlight background | `#e0f2fe` | `#e8f4fd` |
+| `--c2fc-acao-borda` | Light action border | `#bae6fd` | `#a9cdea` |
+| `--c2fc-acao-realce` | Chip outline on hover | `#7dd3fc` | `#2185d0` |
+| `--c2fc-acao-foco` | Focused field border | `#0ea5e9` | `#1678c2` |
+| `--c2fc-acao-anel` | Ring around the focused field | `rgba(14, 165, 233, .25)` | `rgba(33, 133, 208, .3)` |
+
+### Shadow and radius
+
+| Token | Use | Original | Classic |
+| --- | --- | --- | --- |
+| `--c2fc-sombra-1` | Card | `0 1px 2px rgba(15,23,42,.05)` | `0 1px 3px rgba(0, 0, 0, .1)` |
+| `--c2fc-sombra-2` | Dialog and open list | `0 20px 25px -5px rgba(0,0,0,.2)` | `0 8px 25px rgba(21, 39, 64, .3)` |
+| `--c2fc-raio-sm` | Chip and small control | `6px` | `4px` |
+| `--c2fc-raio-md` | Button and field | `8px` | `4px` |
+| `--c2fc-raio-lg` | Card | `12px` | `8px` |
+
+### Side menu
+
+| Token | Use | Original | Classic |
+| --- | --- | --- | --- |
+| `--c2fc-lateral` | Background | `slate-900` | `#ffffff` |
+| `--c2fc-lateral-texto` | Text | `slate-100` | `#2c3e50` |
+| `--c2fc-lateral-texto-2` | Menu item | `slate-300` | `#2c3e50` |
+| `--c2fc-lateral-texto-forte` | Item on hover | `white` | `#114f85` |
+| `--c2fc-lateral-titulo` | Group title | `#94a3b8` | `#5f6b6c` |
+| `--c2fc-lateral-ativo` | Active item background | `slate-800` | `#e8f4fd` |
+| `--c2fc-lateral-ativo-texto` | Active item text | `#38bdf8` | `#1565a8` |
+| `--c2fc-lateral-hover` | Hover background | `slate-800` | `#eef1f4` |
+| `--c2fc-lateral-borda` | Dividers | `slate-800` | `#dee2e6` |
+| `--c2fc-lateral-controle` | Header buttons | `slate-800` | `#dee2e6` |
+| `--c2fc-lateral-controle-hover` | Header buttons on hover | `slate-700` | `#ced4da` |
+| `--c2fc-lateral-versao` | Version badge | `slate-800` | `#1565a8` |
+| `--c2fc-lateral-versao-texto` | Badge text | `slate-300` | `#ffffff` |
+| `--c2fc-lateral-alca` | Width handle | `slate-700` | `#7d8a96` |
+| `--c2fc-lateral-rolagem` | Scrollbar | `#334155` | `#7d8a96` |
+
+Error, success, warning, information and the `.c2fc-cor-*` palette carry their own meaning and do not follow the theme. The exception in the palette is `.c2fc-cor-grey` and `.c2fc-cor-black`: they are neutral and follow the text, border and surface roles. `--c2fc-pg-*` and `--c2fc-acao-painel*` are internal: a theme never sets them.
+
+## Write the Tailwind class
+
+```html
+<!-- Right: follows the theme -->
+<div class="border border-[var(--c2fc-borda-base)] bg-[var(--c2fc-superficie)] text-[var(--c2fc-tx)]">
+
+<!-- Wrong: looks the same in every theme -->
+<div class="border border-slate-200 bg-white text-slate-800">
+
+<!-- Wrong: Tailwind reads the file as text and does not generate a class built from pieces -->
+<div class="bg-[var(--c2fc-<?= $papel ?>)]">
+```
+
+Before writing utilities, check for a ready-made control: `controles_botao()`, `controles_campo()`, `controles_select()` and the `.c2fc-botao`, `.c2fc-tabela` and `.c2fc-alerta` classes already follow the theme.
+
+## Create a theme in a project
+
+Without editing the Core, create two files in the project. `resources/themes/themes.json`:
+
+```json
+[{ "owner": "my-project", "id": "brand", "name": "My brand", "contexts": "admin", "status": "A" }]
+```
+
+`resources/themes/brand/brand.css`:
+
+```css
+html[data-c2f-appearance="my-project:brand"] {
+    color-scheme: light;
+    --c2fc-acao: #6b2a8a;
+    --c2fc-acao-escuro: #4f1d68;
+    --c2fc-acao-texto: #4f1d68;
+    --c2fc-acao-claro: #faf5fc;
+    --c2fc-acao-suave: #f3e8f9;
+    --c2fc-acao-borda: #d3b5e2;
+    --c2fc-acao-realce: #b07acb;
+    --c2fc-acao-foco: #6b2a8a;
+    --c2fc-acao-anel: rgba(107, 42, 138, .3);
+    --c2fc-selecao: #f6effa;
+    --c2fc-foco: #6b2a8a;
+}
+html[data-c2f-appearance="my-project:brand"] .tema-my-project--brand-badge { color: var(--c2fc-acao); }
+```
+
+- Every rule starts with `html[data-c2f-appearance="<owner>:<id>"]`. Your own classes and animations take the `tema-<owner>--<id>-` prefix; your own variables, `--tema-<owner>--<id>-`.
+- `!important`, `*` as a target, `@import` and external files are refused, and one refused snippet removes the whole theme from the picker.
+- Whatever you leave out comes from Original: change the whole `acao` family, with `selecao` and `foco`, or some blues remain. If you change a background, also set the text shown on it and check the contrast: 4.5:1 for text and 3:1 for control outlines.
+- Name or adjustment per language: `resources/<language>/themes/`, with the same `owner` and `id`.
+- The theme reaches the panel through the normal project flow ([Update and publish a project](deploy-a-project.md)).
+
+The gallery lists the Core themes. Check a project theme in your local panel.
+
+## Connect a screen to the theme with one attribute
+
+A screen written with `slate`, `sky` and `bg-white` utilities does not need rewriting. Mark the element that wraps the screen:
+
+```html
+<main data-c2f-area-tema>…</main>
+```
+
+With a theme active, those utilities read the tokens, including in `hover:`, `focus:`, classes set by JS or PHP, and the project's already compiled CSS. With Original, or with the feature off, nothing changes. Each screen opts in: do not mark the layout or `[data-admin-main]`, because projects have their own screens there. A dialog outside the element needs its own attribute.
+
+| On the screen | With a theme active |
+| --- | --- |
+| `bg-white`, `slate`, `rounded-md` to `rounded-2xl` | Theme surface, text, border and radius. A field border becomes `--c2fc-campo-borda` |
+| `sky` on buttons, links and focus | The `acao` family |
+| `bg-sky-50` or `bg-sky-100` as a fixed background | Information: the color does not change |
+| The same background in `hover:` or `data-[…]:`, with `border-sky-600`, `border-sky-700`, `aria-current`, `data-selected="true"`, or with `aria-selected`, `aria-pressed` or `aria-checked` set to `true` | Selection: follows the theme |
+| `bg-slate-700` to `bg-slate-950` | Dark block (log, code): the Tailwind colors, so light text stays readable |
+| `red`, `amber`, `emerald` and `rose` | Carry their own meaning and do not follow the theme |
+
+- An item selected by JS with `bg-sky-50` alone is read as information. Mark the state with `aria-selected` or `border-sky-600`.
+- Preview, author content, thumbnail and code editor inside the area: `data-c2f-area-tema="nao"`. Everything inside it returns to the Tailwind colors.
+- The frame of the view screens (`interface-formulario-visualizacao-tailwind`) already carries the attribute, so project content that uses it also follows the active theme. An author preview there needs `data-c2f-area-tema="nao"`.
+- `gray`, `blue`, `bg-white!`, hexadecimal colors and module CSS are not covered. Replace them with tokens, as in the next section.
+- **A fixed color already on a Core screen:** use `var(--c2fc-pg-t-borda, #ccc)`, with the old color as fallback. The `--c2fc-pg-t-*` names exist only while a theme is active, so nothing changes in Original or with the feature off, even in a project that redefines the public tokens. They are internal and live in `controles.css`.
+
+Add the screen to the `TELAS` list (or `EDITORES`, if it uses the standard add, clone and edit form) in `tests/Fixtures/req389/tela.php` and `tests/E2E/req389-area-tema.spec.js`. The test builds the screen without a database, checks that Original did not change, points out colors the theme did not reach, and measures contrast in Classic and in a project theme:
+
+```bash
+npx playwright test tests/E2E/req389-area-tema.spec.js
+```
+
+## Migrate a screen
+
+When the attribute is not enough, replace color by color:
+
+1. List the fixed colors: `python cli/scripts/ui_inventario.py --modulo <module>`. The `--saida <folder>` option also saves the suggested replacement in `simulacao.diff`; review it, because it is a suggestion.
+2. Replace them in the `pt-br` and `en` resources. To keep Original identical, the replacement uses the internal role with the old color as fallback: `border-slate-200` becomes `border-[var(--c2fc-pg-borda-base,var(--color-slate-200))]`. On a new screen, use the public token directly.
+3. **Class toggled by JS:** change the HTML and the JS together. If the HTML loses `bg-slate-100` and the JS still calls `classList.toggle('bg-slate-100')`, the state stops working. The inventory marks these cases as toggled by JS. When possible, use an attribute (`aria-selected`, `data-*`) and style by it.
+4. **Cited class:** if JS, PHP or another component uses a class that only this HTML made Tailwind generate, cite it in an HTML comment. Otherwise it disappears from the compiled CSS.
+5. **Bridge:** projects with already compiled CSS do not know the new classes; `controles.css` delivers them between the `c2f:ponte-utilities` markers. After creating a `*-[var(--c2fc-…)]` class in the Core, regenerate the block (first line) and confirm (second).
+6. Bump the version of the changed resource and compare Original and Classic in the gallery or on the screen, at 1440 and 393 px.
+
+```bash
+REQ373_GERAR_PONTE=1 npx vitest run tests/Unit/JS/req373-ponte-utilities.test.js
+npx vitest run tests/Unit/JS/req373-ponte-utilities.test.js
+```
+
+## When the sentinel fails
+
+`Req388SentinelaCorTest` compares the repository with `tests/Fixtures/req388/linha-de-base-cores.json` and fails when a new literal color appears. To see which ones:
+
+```bash
+python cli/scripts/ui_inventario.py --sentinela --base tests/Fixtures/req388/linha-de-base-cores.json
+```
+
+- **The color should follow the theme:** replace it with a token. This is the common case.
+- **The color is the fallback of a token**, as in `var(--c2fc-tx, #1e293b)`: it does not count, as long as the token exists in `:root` in `controles.css`. If it was reported, check the token name. The fallback of `--c2fc-pg-t-*` does count: it is the color Original shows. If it is the old color, renew the baseline.
+- **The color really is fixed** (brand, author content, drawing): add the file, the classification and the reason (`motivo`) to `cli/scripts/ui_inventario.excecoes.json`. Prefer narrowing by `valor` or `linha` over releasing the whole file.
+- **The file was renamed or the classification changed:** the baseline key is file, classification and value. Check the list and renew the baseline.
+
+Removing a fixed color never makes the sentinel fail. After a migration, renew the baseline in the same commit, so the removed color cannot come back:
+
+```bash
+python cli/scripts/ui_inventario.py --gravar-base tests/Fixtures/req388/linha-de-base-cores.json
+git diff --stat tests/Fixtures/req388/linha-de-base-cores.json
+```
+
+Only renew it when the list of new colors is empty or explained in the review.

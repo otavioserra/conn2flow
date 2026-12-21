@@ -245,12 +245,12 @@
                 {
                     "name": "Perfil Usuário",
                     "id": "perfil-usuario",
-                    "version": "1.22",
+                    "version": "1.23",
                     "checksum": {
-                        "html": "1940754afd4b06e837d08145b6a348d5",
+                        "html": "7c571cebe7e59955760adc95ca6dd074",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "1940754afd4b06e837d08145b6a348d5"
+                        "combined": "7c571cebe7e59955760adc95ca6dd074"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "perfil-usuario/",
@@ -314,12 +314,12 @@
                 {
                     "name": "Área Restrita",
                     "id": "Area-restrita",
-                    "version": "1.11",
+                    "version": "1.12",
                     "checksum": {
-                        "html": "03ef5fe6bc0b62536cc4997ad3b67230",
+                        "html": "4e5095c84505ca047156a978fd71500a",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "03ef5fe6bc0b62536cc4997ad3b67230"
+                        "combined": "4e5095c84505ca047156a978fd71500a"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "restrict-area/",
@@ -2470,12 +2470,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.8",
+                    "version": "1.9",
                     "checksum": {
-                        "html": "ef92a15f280802372fe7b5d1058a7010",
+                        "html": "3ff20c6ea3e44ece564f4dadd25369e3",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "ef92a15f280802372fe7b5d1058a7010"
+                        "combined": "3ff20c6ea3e44ece564f4dadd25369e3"
                     }
                 },
                 {
@@ -2786,12 +2786,12 @@
                 {
                     "name": "User Profile",
                     "id": "perfil-usuario",
-                    "version": "1.22",
+                    "version": "1.23",
                     "checksum": {
-                        "html": "1940754afd4b06e837d08145b6a348d5",
+                        "html": "7c571cebe7e59955760adc95ca6dd074",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "1940754afd4b06e837d08145b6a348d5"
+                        "combined": "7c571cebe7e59955760adc95ca6dd074"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "perfil-usuario/",
@@ -2855,12 +2855,12 @@
                 {
                     "name": "Restricted Area",
                     "id": "Area-restrita",
-                    "version": "1.11",
+                    "version": "1.12",
                     "checksum": {
-                        "html": "03ef5fe6bc0b62536cc4997ad3b67230",
+                        "html": "4e5095c84505ca047156a978fd71500a",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "03ef5fe6bc0b62536cc4997ad3b67230"
+                        "combined": "4e5095c84505ca047156a978fd71500a"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "restrict-area/",
@@ -3074,12 +3074,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.8",
+                    "version": "1.9",
                     "checksum": {
-                        "html": "ef92a15f280802372fe7b5d1058a7010",
+                        "html": "3ff20c6ea3e44ece564f4dadd25369e3",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "ef92a15f280802372fe7b5d1058a7010"
+                        "combined": "3ff20c6ea3e44ece564f4dadd25369e3"
                     }
                 },
                 {

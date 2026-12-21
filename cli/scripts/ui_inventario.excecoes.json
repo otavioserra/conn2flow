@@ -1,0 +1,56 @@
+{
+  "versao": 1,
+  "excecoes": [
+    {
+      "arquivo": "gestor/resources/themes/*",
+      "classificacao": "estrutural",
+      "motivo": "Fontes dos temas Original e Clássico: os valores literais são a definição dos papéis, não consumo."
+    },
+    {
+      "arquivo": "gestor/resources/*/themes/*",
+      "classificacao": "estrutural",
+      "motivo": "Parcela por idioma do recurso themes: define valores de tema."
+    },
+    {
+      "arquivo": "gestor/assets/interface/controles.css",
+      "linha": "^\\.c2fc-cor-",
+      "classificacao": "semantico",
+      "motivo": "Paleta semântica .c2fc-cor-*: independente da ação e do tema (comentário do próprio arquivo, REQ-300). Grey e black são neutros: estes valores são os do Original, e com tema ativo outra regra os leva aos papéis (REQ-389)."
+    },
+    {
+      "arquivo": "gestor/assets/interface/html-editor*.js",
+      "classificacao": "adiado",
+      "motivo": "Editor visual de HTML: mistura interface do editor e cores do conteúdo do autor; precisa de lote próprio para separar as duas. Fora do inventário aplicável até a decisão do Master."
+    },
+    {
+      "arquivo": "gestor/assets/interface/quill-content.css",
+      "classificacao": "autoral",
+      "motivo": "Estilo do conteúdo produzido pelo editor Quill, que pertence ao autor e não ao tema."
+    },
+    {
+      "arquivo": "gestor/assets/dashboard/dashboard-3d-*.js",
+      "classificacao": "estrutural",
+      "motivo": "Cena do Dashboard 3D (layout-administrativo-do-gestor-3d): identidade visual própria, fora do contrato do painel Tailwind."
+    },
+    {
+      "arquivo": "gestor/modulos/dashboard/resources/*/components/dashboard-3d/*",
+      "classificacao": "estrutural",
+      "motivo": "Cena do Dashboard 3D (layout-administrativo-do-gestor-3d): identidade visual própria, fora do contrato do painel Tailwind."
+    },
+    {
+      "arquivo": "gestor/assets/interface-v2/*",
+      "classificacao": "estrutural",
+      "motivo": "CSS da interface 2.x (Fomantic) mantida por compatibilidade; a UI 3.1 não a tema."
+    },
+    {
+      "arquivo": "gestor/modulos/perfil-usuario/resources/*/components/perfil-usuario-login-metodos/*",
+      "classificacao": "marca",
+      "motivo": "Botões de login social com as cores oficiais do logotipo do provedor; marca de terceiro que não muda com o tema."
+    },
+    {
+      "arquivo": "gestor/*/html-editor-publisher-simulation*",
+      "classificacao": "autoral",
+      "motivo": "Simulação de página do publicador dentro do editor: reproduz o site do autor, não a interface do painel."
+    }
+  ]
+}
