@@ -1,5 +1,15 @@
 # Validation Checklist
 
+## BATCH-397 — REQ-387
+
+- [x] Ferramenta só lê: `gestor/` sem mudança antes e depois; recusa gravar em `gestor/` e sobre arquivo alheio.
+- [x] Duas execuções no mesmo SHA com hashes iguais; 42 testes Python e ponte no PHPUnit.
+- [x] Revisão independente: 5 achados altos corrigidos e conferidos de novo pelo coordenador.
+- [x] Sentinela acusa cor nova em HTML e JS e passa sem mudança.
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-397.md)
+
 ## BATCH-383 — REQ-373
 
 - [x] `main` × flag desligada: 0 diferença visual em 39 páginas do Core, 35 telas de projeto e 12 interações (1440 e 393 px).
