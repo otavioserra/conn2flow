@@ -2,12 +2,13 @@
 id: "BATCH-404"
 req: "REQ-394"
 title: "Avisos de sessão e manutenção"
-status: "implemented-pending-review"
+status: "implemented-pending-homologation"
 date: "2026-12-21"
 author: "executor"
 target_repo: "conn2flow"
 branch: "feat/req-392-395-temas-onda-3"
 base: "fbed986f6"
+commit: "4f9006e9b"
 topology: "dupla"
 autonomy: "autonomo_monitorado"
 summary_short: "O aviso de manutenção do painel segue o Clássico e temas de projeto. Expiração de sessão não desenha aviso e a tela de manutenção do servidor fica como está, porque ali o tema não é conhecido sem consulta."
@@ -83,7 +84,16 @@ O critério "provar foco e retorno" foi medido e **não é atendido pelo código
 
 - Leitor de tela conferido pela árvore de acessibilidade do Chromium, não com NVDA ou similar.
 - Zoom de 200% simulado por área de 720 x 450 com densidade 2.
-- Não exercitado no Lab.
+- Em navegador sem `color-mix`, com tema ativo, o véu do aviso (`--c2fc-pg-t-sobreposicao`) fica transparente (a reserva não vale, porque a declaração só falha no cálculo); a caixa e o texto seguem legíveis e o Original não muda. Simulado, não testado em navegador antigo.
+- No Lab, por resposta 503 interceptada no navegador, sem manutenção real: 18 casos, 0 falha.
+
+## Fechamento da onda (`3cc0f37b6`)
+
+- **E2E com os `.min` finais:** 20 aprovados e 1 pulado de propósito (só grava medidas).
+- **Pipeline:** `./c2f manager:update-all --target=conn2flow-v31-local`, 14,0 s, código 0. No banco, só os 2 componentes `html-editor-tailwind` (pt-br e en) foram atualizados.
+- **Vitest:** 131 arquivos, 1.541 testes. **PHPUnit** em clone limpo no Linux: 3.060 testes, 0 falhas, 10 pulados, todos por ambiente (3 a mais que na onda 2, por falta de `node_modules` no clone; esses 3 passaram no Windows). **Sentinela:** ok, base não renovada.
+- **Tamanho final** (bruto / gzip, bytes): `global.min.js` 22.630 / 7.248. Substitui a medida da Rodada 1.
+- **Coleta no Lab:** em andamento, com resultado no [BATCH-402](BATCH-402.md). Homologação humana pendente.
 
 ## Reversão
 

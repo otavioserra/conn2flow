@@ -2,12 +2,13 @@
 id: "BATCH-403"
 req: "REQ-393"
 title: "Clássico na interface do editor HTML"
-status: "implemented-pending-review"
+status: "implemented-pending-homologation"
 date: "2026-12-21"
 author: "executor"
 target_repo: "conn2flow"
 branch: "feat/req-392-395-temas-onda-3"
 base: "fbed986f6"
+commit: "375fc847e"
 topology: "dupla"
 autonomy: "autonomo_monitorado"
 summary_short: "Os controles do editor HTML seguem o tema do painel; o conteúdo do autor, a prévia e a simulação não mudam. O tema entra no iframe só pelos contêineres do próprio editor. HTML e CSS salvos iguais byte a byte aos de antes em qualquer tema; Original idêntico em 216 comparações, com página Fomantic e Tailwind."
@@ -73,7 +74,7 @@ Tamanho na Rodada 1 (bruto / gzip, bytes). A Rodada 2 acrescentou 345 bytes à f
 - Editor na variante Fomantic (`html-editor-modal`, sem Tailwind): botões dessa janela seguem o Fomantic.
 - Aviso âmbar e excluir vermelho são fixos; um tema externo escuro pode pedir ajuste.
 - Versão e checksum de `html-editor-tailwind` sobem no `resources:sync`.
-- Não exercitado no Lab.
+- No Lab, sem salvar, em uma página Tailwind e uma Fomantic (pt-br 1440 e 393, en 1440): 96 comparações com a versão anterior, 0 diferença no Original e no desligado; conteúdo do autor intacto.
 - Homologação humana pendente.
 
 ## Rodada 2: achados da revisão independente
@@ -88,3 +89,11 @@ Tamanho na Rodada 1 (bruto / gzip, bytes). A Rodada 2 acrescentou 345 bytes à f
 - Contar leituras do painel não basta para provar o desligamento. A janela descartada perde o `parent`, então o observador esquecido deixa de ler o painel, mas continua ligado a ele. O teste conta também os observadores ligados.
 - Na comparação do Original, uma execução acusou a altura interna do CodeMirror, que ele remede depois de aberto; as cores eram iguais. Largura e altura dentro do CodeMirror saíram da comparação; as cores ficaram.
 - O caso de teclado tinha uma corrida do próprio teste: o botão "desfazer" do painel muda por mensagem do iframe, e o teste não esperava. Falhou 1 vez na suíte e 2 em 32 repetições; esperando cada mudança, 60 de 60.
+
+## Fechamento da onda (`3cc0f37b6`)
+
+- **E2E com os `.min` finais:** 26 aprovados.
+- **Pipeline:** `./c2f manager:update-all --target=conn2flow-v31-local`, 14,0 s, código 0. No banco, só os 2 componentes `html-editor-tailwind` (pt-br e en) foram atualizados.
+- **Vitest:** 131 arquivos, 1.541 testes. **PHPUnit** em clone limpo no Linux: 3.060 testes, 0 falhas, 10 pulados, todos por ambiente (3 a mais que na onda 2, por falta de `node_modules` no clone; esses 3 passaram no Windows). **Sentinela:** ok, base não renovada.
+- **Tamanho final** (bruto / gzip, bytes): `html-editor.min.js` 203.560 / 49.342 e `html-editor-visual-controls.min.js` 13.379 / 4.402. Substitui a medida da Rodada 1.
+- **Coleta no Lab:** em andamento, com resultado no [BATCH-402](BATCH-402.md). Homologação humana pendente.

@@ -2,12 +2,13 @@
 id: "BATCH-405"
 req: "REQ-395"
 title: "Moldura do leitor de PDF"
-status: "implemented-pending-review"
+status: "implemented-pending-homologation"
 date: "2026-12-21"
 author: "executor"
 target_repo: "conn2flow"
 branch: "feat/req-392-395-temas-onda-3"
 base: "fbed986f6"
+commit: "b377c8583"
 topology: "dupla"
 autonomy: "autonomo_monitorado"
 summary_short: "A moldura do leitor de PDF (fundo, borda, barra, botões, fundo das páginas, link do erro) segue o tema só dentro de uma área administrativa. PDF, canvas, aviso de erro e download não mudam; site público, página do autor e prévia ficam idênticos. A regressão consolidada da onda não faz parte deste lote."
@@ -25,7 +26,7 @@ Categoria C. Raiz: worktree `conn2flow-req373`. Provas só em fixture (PDF gerad
 | Barra | Fundo escuro, texto e botões; só com `data-pdf-toolbar` diferente de 0 | `#1f2937`, `#f8fafc` | Token |
 | Navegação | Setas anterior e próxima, só em `data-pdf-scroll="page"`; estado "Página n / total" ou "n páginas" | herda a barra | Token (barra) |
 | Zoom | Menos e mais, passo 1,25, de 0,25 a 4 | herda a barra | Token (barra) |
-| Botões | Fundo branco a 14% (hover 28%, desabilitado 45% de opacidade), raio 6px | texto `#f8fafc` | Raio e texto com token; translúcido fixo |
+| Botões | Fundo branco a 14% (hover 28%, desabilitado 45% de opacidade), raio 6px | texto `#f8fafc` | Raio, texto e, na área com tema ativo, o fundo translúcido (14% e 28% da cor do texto da barra) com token; a opacidade do desabilitado é fixa |
 | Área das páginas | Rolagem, fundo | `#e2e8f0` | Token |
 | Canvas | Página desenhada pelo PDF.js, fundo branco e sombra | `#fff`, sombra | **Fixo** (documento) |
 | Carregamento | Nenhum indicador: o contêiner fica vazio até o primeiro canvas | n/a | Sem mudança |
@@ -96,6 +97,15 @@ Evidências em `memory/raw/active/req395/` (`mutacoes.txt`) e `capturas/` (12 im
 - O PDF.js real não foi carregado (CDN abortada, sem arquivos de terceiros): a moldura e o fluxo do leitor foram provados com um dublê que lê os bytes do PDF gerado e desenha por página. Renderização real de texto e fontes do PDF.js não foi exercitada.
 - Nenhuma tela do Core monta o leitor dentro de `data-c2f-area-tema`; a área foi simulada na fixture. Não exercitado no Lab.
 - Zoom de 200% simulado por área de 720 x 450 com densidade 2.
+- Em navegador sem `color-mix`, com tema ativo, o fundo do botão e o do hover ficam transparentes na área (a reserva não vale, porque a declaração só falha no cálculo); as setas seguem legíveis e o Original não muda. Simulado, não testado em navegador antigo.
+
+## Fechamento da onda (`3cc0f37b6`)
+
+- **E2E com os `.min` finais:** 35 aprovados.
+- **Pipeline:** `./c2f manager:update-all --target=conn2flow-v31-local`, 14,0 s, código 0. No banco, só os 2 componentes `html-editor-tailwind` (pt-br e en) foram atualizados.
+- **Vitest:** 131 arquivos, 1.541 testes. **PHPUnit** em clone limpo no Linux: 3.060 testes, 0 falhas, 10 pulados, todos por ambiente (3 a mais que na onda 2, por falta de `node_modules` no clone; esses 3 passaram no Windows). **Sentinela:** ok, base não renovada.
+- **Tamanho final** (bruto / gzip, bytes): `pdf-viewer.min.js` 6.833 / 2.501; antes, 5.864 / 2.272.
+- **Coleta no Lab:** em andamento, com resultado no [BATCH-402](BATCH-402.md). Homologação humana pendente.
 
 ## Reversão
 
