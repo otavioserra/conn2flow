@@ -17,6 +17,10 @@
 | [BL-119](temas/evolucao/BL-119-perfil.md) | Core | BACKLOG | Rolagem lateral no perfil em 393 px | Investigar separadamente | 2026-12-21 |
 | [BL-120](temas/evolucao/BL-120-concorrencia.md) | Core | BACKLOG | Concorrência de sessão em widgets e idiomas | Investigar separadamente | 2026-12-21 |
 | [BL-121](temas/evolucao/BL-121-autoria.md) | Core | BACKLOG | Temas de donos diferentes com mesmo identificador | Investigar separadamente | 2026-12-21 |
+| [BL-122](temas/onda-3/BL-122-cobertura.md) | UI/Validação | PROMOTED | Cobertura das 11 rotas e provas de interação | REQ-392 / BATCH-402 | 2026-12-21 |
+| [BL-123](temas/onda-3/BL-123-editor.md) | UI/Validação | PROMOTED | Clássico na interface do editor HTML | REQ-393 / BATCH-403 | 2026-12-21 |
+| [BL-124](temas/onda-3/BL-124-avisos.md) | UI/Validação | PROMOTED | Avisos de sessão e manutenção | REQ-394 / BATCH-404 | 2026-12-21 |
+| [BL-125](temas/onda-3/BL-125-pdf.md) | UI/Validação | PROMOTED | Clássico na moldura do leitor de PDF | REQ-395 / BATCH-405 | 2026-12-21 |
 | [BL-001](archive/BL-001-instalador-integridade-download.md) | Architecture/Security | PROMOTED | Instalador: integridade e TLS no download do gestor (supply chain) | Promovido para [req-107.md](../human-requests/archive/req-107.md) (BATCH-107) | 2026-08-06 |
 | [BL-002](archive/BL-002-rng-sessao-tokens.md) | Security | PROMOTED | RNG fraco em IDs de sessão e tokens (md5/uniqid/rand) | Promovido para [req-107.md](../human-requests/archive/req-107.md) (BATCH-107) | 2026-08-06 |
 | [BL-003](archive/BL-003-path-traversal-arquivo-estatico.md) | Security | PROMOTED | Contenção de path traversal no servidor de arquivos estáticos | Promovido para [req-107.md](../human-requests/archive/req-107.md) (BATCH-107) | 2026-08-06 |

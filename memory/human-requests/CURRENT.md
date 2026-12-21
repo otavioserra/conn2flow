@@ -1,6 +1,6 @@
 # Current Human Request
 
-- [Temas • onda 2](temas/onda-2.md) · [REQ-373 R3](temas/req-373.md) / BATCH-383 com [segundo parecer favorável com ressalvas](temas/parecer-373.md). Operador autorizou Git da frente de temas. Acionamento único para integração e REQ-387 a 389 / BATCH-397 a 399 em paralelo às demais frentes. [REQ-390](temas/req-390.md) / BATCH-400 separado, sem despacho.
+- [Temas • onda 2](temas/onda-2.md) integrada em ef5b8da2, homologação humana pendente. [Onda 3](temas/onda-3/guia.md) proposta, REQ-392 a 395 / BATCH-402 a 405. Aguardar acionamento humano. [REQ-390](temas/req-390.md) separada.
 
 - **Intakes Ativos / Planejados**:
   - Release `gestor-v3.3.0` (2026-12-16, sem REQ própria no Core; par da `conn2flow-site:REQ-268`/`BATCH-256`; aprovada pelo operador): preparada e publicada. Commit `c810390a`, tag em `c810390a`, CI run 49913179867 verde (4m01s), Latest em 2026-12-16T21:52:04Z, `gestor.zip` 19.735.351 B, SHA-256 `a144fca070859c2c9cee698f24dd2ed86bff1da49a2254ceb441f570def3bcb9`. Instalada em beta.conn2flow.com (38 s, copied=15 removed=0) e dev.snapphoton.com (9,6 s, copied=15 removed=0); produção (conn2flow.com 3.1.7, snapphoton.com 3.1.8) intocada.

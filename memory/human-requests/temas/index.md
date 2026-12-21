@@ -3,11 +3,15 @@
 | ID | Title | Executive summary | Relative link | Status |
 | --- | --- | --- | --- | --- |
 | INV-UI-TEMAS | Inventário inicial de cores no Core | Busca determinística nas fontes pt-br, sem alterar o produto. | [source](<inventario.md>) | measured |
-| ONDA-TEMAS-02 | Temas • Integração do piloto e sequência de cobertura | Um acionamento para consolidar o piloto e executar inventário, galeria e cobertura do Clássico. | [source](<onda-2.md>) | proposed |
+| ONDA-TEMAS-02 | Temas • Integração do piloto e sequência de cobertura | Um acionamento para consolidar o piloto e executar inventário, galeria e cobertura do Clássico. | [source](<onda-2.md>) | implemented-pending-homologation |
 | PARECER-373 | Revisão Master do piloto R3 e retorno de correções | Preservar piloto e corrigir recuperação, integração das preferências e provas de compatibilidade antes do merge. | [source](<parecer-373.md>) | reviewed-with-reservations |
 | PLAN-UI-TEMAS | Conn2Flow • Temas do painel e variantes de recursos | Plano de evolução compatível da UI 3.0, com piloto Clássico, quatro aparências e extensão opcional por projeto. | [source](<plano.md>) | proposed |
 | REQ-373 | Conn2Flow • R3 • Temas isolados Original e Clássico na UI 3.0 | Introduzir aparência por usuário em Lab, preservar a UI atual e validar o Clássico em um fluxo completo. | [source](<req-373.md>) | reviewed-with-reservations |
-| REQ-387 | Inventário reproduzível de aparência | Inventário reproduzível de aparência. | [source](<req-387.md>) | proposed |
-| REQ-388 | Galeria técnica interativa da UI 3.0 | Galeria técnica interativa da UI 3.0. | [source](<req-388.md>) | proposed |
-| REQ-389 | Cobertura do Clássico e regressão do Original | Cobertura do Clássico e regressão do Original. | [source](<req-389.md>) | proposed |
+| REQ-387 | Inventário reproduzível de aparência | Inventário reproduzível de aparência. | [source](<req-387.md>) | implemented-pending-homologation |
+| REQ-388 | Galeria técnica interativa da UI 3.0 | Galeria técnica interativa da UI 3.0. | [source](<req-388.md>) | implemented-pending-homologation |
+| REQ-389 | Cobertura do Clássico e regressão do Original | Cobertura do Clássico e regressão do Original. | [source](<req-389.md>) | implemented-pending-homologation |
 | REQ-390 | Recuperação segura das quatro tabelas sem idioma | Recuperação segura das quatro tabelas sem idioma. | [source](<req-390.md>) | proposed |
+
+## Directories
+
+- [onda-3](<onda-3/index.md>)
