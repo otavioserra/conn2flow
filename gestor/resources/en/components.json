@@ -670,12 +670,12 @@
         "name": "Interface View Form Tailwind",
         "id": "interface-formulario-visualizacao-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.7",
+        "version": "1.8",
         "checksum": {
-            "html": "993fa9e288eccd04bd823b209b405411",
+            "html": "e633a2a145abb420df7271b0e8703b90",
             "css": "",
             "css_precompiled": "",
-            "combined": "993fa9e288eccd04bd823b209b405411"
+            "combined": "e633a2a145abb420df7271b0e8703b90"
         }
     },
     {

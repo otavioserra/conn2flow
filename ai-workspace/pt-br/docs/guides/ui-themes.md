@@ -121,7 +121,7 @@ Escolha pelo uso, não pela cor parecida. Nomes como `slate-100` são cores do T
 | `--c2fc-lateral-alca` | Alça de largura | `slate-700` | `#7d8a96` |
 | `--c2fc-lateral-rolagem` | Barra de rolagem | `#334155` | `#7d8a96` |
 
-Erro, sucesso, aviso, informação e a paleta `.c2fc-cor-*` têm significado próprio e não seguem o tema. `--c2fc-pg-*` e `--c2fc-acao-painel*` são internos: um tema nunca os define.
+Erro, sucesso, aviso, informação e a paleta `.c2fc-cor-*` têm significado próprio e não seguem o tema. A exceção na paleta são `.c2fc-cor-grey` e `.c2fc-cor-black`: são neutros e seguem os papéis de texto, borda e superfície. `--c2fc-pg-*` e `--c2fc-acao-painel*` são internos: um tema nunca os define.
 
 ## Escreva a classe Tailwind
 
@@ -195,6 +195,7 @@ Com um tema ativo, essas utilitárias passam a ler os tokens, inclusive em `hove
 
 - Item selecionado por JS só com `bg-sky-50` é lido como informação. Marque o estado com `aria-selected` ou `border-sky-600`.
 - Prévia, conteúdo do autor, miniatura e editor de código dentro da área: `data-c2f-area-tema="nao"`. Dentro dele tudo volta às cores do Tailwind.
+- A moldura das telas de ver (`interface-formulario-visualizacao-tailwind`) já traz o atributo, então o conteúdo de projeto que a usa também segue o tema ativo. Prévia de autor ali precisa de `data-c2f-area-tema="nao"`.
 - `gray`, `blue`, `bg-white!`, cor em hexadecimal e CSS do módulo ficam de fora. Troque por token, como na próxima seção.
 - **Cor fixa que já estava em tela do Core:** use `var(--c2fc-pg-t-borda, #ccc)`, com a cor antiga de reserva. Os nomes `--c2fc-pg-t-*` só existem com tema ativo, então nada muda no Original nem com o recurso desligado, mesmo em projeto que redefine os tokens públicos. São de uso interno e estão em `controles.css`.
 

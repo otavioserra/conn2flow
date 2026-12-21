@@ -11,7 +11,8 @@
    A cor de ação dos controles (botão primário, aba, chave, select aberto, opção marcada, foco, links e
    realces de listagem) vem destes tokens. Os padrões são o sky que o painel do núcleo sempre usou; um
    projeto troca a identidade redefinindo só os tokens (ex.: no CSS do seu layout, `:root { --c2fc-acao: … }`).
-   Azul de informação (`.c2fc-nota`, `.c2fc-alerta-info`) e a paleta `.c2fc-cor-*` são semânticos e não seguem a ação. */
+   Azul de informação (`.c2fc-nota`, `.c2fc-alerta-info`) e a paleta `.c2fc-cor-*` são semânticos e não seguem a ação.
+   Exceção: `.c2fc-cor-grey` e `.c2fc-cor-black` são neutros e, com tema ativo, seguem os papéis dele. */
 :root {
     --c2fc-acao: #0284c7;
     --c2fc-acao-escuro: #0369a1;
@@ -477,6 +478,9 @@ a.c2fc-botao { text-decoration: none; }
 /* ações (ícone) da listagem e de telas: tom claro da cor em repouso; cor cheia, texto branco e leve elevação no hover */
 .c2fc-acao { --c2fc-forte: #475569; --c2fc-claro: #f1f5f9; --c2fc-borda: #cbd5e1; --c2fc-texto: #334155; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; flex: none; border: 1px solid var(--c2fc-borda); border-radius: var(--c2fc-raio-md); background: var(--c2fc-claro); color: var(--c2fc-texto); cursor: pointer; box-shadow: 0 1px 2px rgba(15,23,42,.06); transition: background-color var(--c2fc-dur-rapida) var(--c2fc-curva-padrao), border-color var(--c2fc-dur-rapida) var(--c2fc-curva-padrao), color var(--c2fc-dur-rapida) var(--c2fc-curva-padrao), box-shadow var(--c2fc-dur-rapida) var(--c2fc-curva-padrao), transform var(--c2fc-dur-rapida) var(--c2fc-curva-padrao); }
 .c2fc-acao svg, .c2fc-acao i { width: 16px; height: 16px; }
+/* REQ-389: o cinza é neutro, não status; com tema ativo segue os papéis. Fica antes do hover de .c2fc-acao: a especificidade é a mesma e a última regra vence. */
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .c2fc-cor-grey,
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .c2fc-cor-black { --c2fc-forte: var(--c2fc-tx-2); --c2fc-claro: var(--c2fc-superficie-3); --c2fc-borda: var(--c2fc-borda-forte); --c2fc-texto: var(--c2fc-tx-medio); border-color: var(--c2fc-borda-forte); color: var(--c2fc-tx-medio); }
 .c2fc-acao:hover { background: var(--c2fc-forte); border-color: var(--c2fc-forte); color: #fff; box-shadow: 0 4px 10px -2px rgba(15,23,42,.25); transform: translateY(-1px); }
 .c2fc-acao:active { transform: scale(.98); box-shadow: 0 1px 2px rgba(15,23,42,.15); }
 .c2fc-acao:focus-visible { outline: 2px solid var(--c2fc-acao); outline-offset: 2px; }
@@ -809,6 +813,8 @@ html.c2fc-dica-motor :is([data-c2f-dica], .c2fc-sem-fomantic [data-tooltip]):not
 [data-c2f-historico] .item > svg { flex: 0 0 16px; color: var(--c2fc-acao); }
 .c2f-breadcrumb .c2f-crumb { color: var(--c2fc-acao-escuro); cursor: pointer; }
 .c2f-search-box input, .c2f-filter-accordion { background: var(--c2fc-campo-bg); border-color: var(--c2fc-campo-borda); }
+/* REQ-389: o filtro é painel, não campo. */
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .c2f-filter-accordion { background: var(--c2fc-superficie); border-color: var(--c2fc-borda-base); }
 .template-fields-list #linked-fields-list > *, .template-link-publisher-fields .field-row { min-width: 0; }
 .field-row .fields { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
 .field-row .fields > .field { flex: 1 1 140px; margin-bottom: 0; }

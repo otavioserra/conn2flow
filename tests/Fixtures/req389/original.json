@@ -42,8 +42,11 @@
    ".c2fc-botao-editar:hover { border-color: #115e59; background: #115e59; }",
    ".c2fc-botao-sucesso { border-color: #047857; background: #047857; }",
    ".c2fc-botao-sucesso:hover { background: #065f46; }",
+   ".c2fc-cor-grey { --c2fc-forte: var(--c2fc-tx-2); --c2fc-claro: var(--c2fc-superficie-3); --c2fc-borda: var(--c2fc-borda-forte); --c2fc-texto: var(--c2fc-tx-medio); border-color: var(--c2fc-borda-forte); color: var(--c2fc-tx-medio); }",
+   ".c2fc-cor-black { --c2fc-forte: var(--c2fc-tx-2); --c2fc-claro: var(--c2fc-superficie-3); --c2fc-borda: var(--c2fc-borda-forte); --c2fc-texto: var(--c2fc-tx-medio); border-color: var(--c2fc-borda-forte); color: var(--c2fc-tx-medio); }",
    ".c2fc-select-busca { border-bottom-color: var(--c2fc-campo-borda); }",
    ".c2fc-select-busca:focus { box-shadow: inset 0 0 0 2px var(--c2fc-acao-foco); }",
+   ".c2f-filter-accordion { background: var(--c2fc-superficie); border-color: var(--c2fc-borda-base); }",
    ".c2fc-botao-perigo-suave { border-color: #dc2626; }"
   ],
   "gestor/modulos/admin-arquivos/resources/{idioma}/pages/admin-arquivos/admin-arquivos.css": [

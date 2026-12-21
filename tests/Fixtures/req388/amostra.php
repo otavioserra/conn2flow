@@ -390,7 +390,7 @@ function galeria_tailwind(array $extras = []): string
     if (is_file($css)) return (string)file_get_contents($css);
 
     $caminho = fn(string $p) => str_replace('\\', '/', (string)realpath($p));
-    $entrada = sys_get_temp_dir() . "/c2f-galeria-$chave.input.css";
+    $entrada = sys_get_temp_dir() . "/c2f-galeria-$chave." . getmypid() . '.input.css'; // Testes em paralelo compilam ao mesmo tempo.
     file_put_contents($entrada, '@import "' . $caminho($central) . "\";\n" . implode('', array_map(fn($f) => '@source "' . $caminho($f) . "\";\n", $fontes)));
     $processo = proc_open(['node', $caminho($worker), '--node-modules=' . $caminho($modulos), '--jobs=1'], [['pipe', 'r'], ['pipe', 'w'], ['pipe', 'w']], $canos, $caminho(GALERIA_RAIZ));
     fwrite($canos[0], json_encode(['id' => 'galeria', 'input' => $entrada, 'minify' => true]) . "\n");
@@ -401,6 +401,9 @@ function galeria_tailwind(array $extras = []): string
     unlink($entrada);
     $resposta = json_decode((string)end($saida), true);
     if (empty($resposta['ok'])) throw new RuntimeException('Tailwind não compilou: ' . ($resposta['error'] ?? $erro));
-    file_put_contents($css, $resposta['css']);
+    $parcial = $css . '.' . getmypid();
+    file_put_contents($parcial, $resposta['css']);
+    // No Windows a troca falha se outro processo está lendo o arquivo, que já tem este mesmo conteúdo.
+    if (!@rename($parcial, $css)) unlink($parcial);
     return $resposta['css'];
 }

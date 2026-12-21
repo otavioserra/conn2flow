@@ -121,7 +121,7 @@ Choose by use, not by the closest color. Names such as `slate-100` are Tailwind 
 | `--c2fc-lateral-alca` | Width handle | `slate-700` | `#7d8a96` |
 | `--c2fc-lateral-rolagem` | Scrollbar | `#334155` | `#7d8a96` |
 
-Error, success, warning, information and the `.c2fc-cor-*` palette carry their own meaning and do not follow the theme. `--c2fc-pg-*` and `--c2fc-acao-painel*` are internal: a theme never sets them.
+Error, success, warning, information and the `.c2fc-cor-*` palette carry their own meaning and do not follow the theme. The exception in the palette is `.c2fc-cor-grey` and `.c2fc-cor-black`: they are neutral and follow the text, border and surface roles. `--c2fc-pg-*` and `--c2fc-acao-painel*` are internal: a theme never sets them.
 
 ## Write the Tailwind class
 
@@ -195,6 +195,7 @@ With a theme active, those utilities read the tokens, including in `hover:`, `fo
 
 - An item selected by JS with `bg-sky-50` alone is read as information. Mark the state with `aria-selected` or `border-sky-600`.
 - Preview, author content, thumbnail and code editor inside the area: `data-c2f-area-tema="nao"`. Everything inside it returns to the Tailwind colors.
+- The frame of the view screens (`interface-formulario-visualizacao-tailwind`) already carries the attribute, so project content that uses it also follows the active theme. An author preview there needs `data-c2f-area-tema="nao"`.
 - `gray`, `blue`, `bg-white!`, hexadecimal colors and module CSS are not covered. Replace them with tokens, as in the next section.
 - **A fixed color already on a Core screen:** use `var(--c2fc-pg-t-borda, #ccc)`, with the old color as fallback. The `--c2fc-pg-t-*` names exist only while a theme is active, so nothing changes in Original or with the feature off, even in a project that redefines the public tokens. They are internal and live in `controles.css`.
 

@@ -99,7 +99,9 @@ if ($pagina === 'dashboard') $corpo = gestor_componente(['id' => 'dashboard-card
 if ($pagina === 'autorizacao') $corpo = strtr(gestor_componente(['id' => 'interface-formulario-autorizacao-provisoria-tailwind']), ['#titulo#' => 'Exemplo', '#mensagem#' => 'Exemplo', '#botao-cancelar#' => 'Exemplo', '#botao-confirmar#' => 'Exemplo']);
 if ($pagina === 'perfil-usuario') foreach (['seguranca', 'api-tokens', 'sessoes'] as $id) $corpo = str_replace("<!-- $id-campos > -->", gestor_componente(['id' => "perfil-usuario-$id", 'modulo' => $modulo]), $corpo);
 if ($editor || $pagina === 'perfil-usuario') $corpo = strtr(gestor_componente(['id' => 'interface-formulario-edicao-tailwind']), ['#titulo#' => 'Exemplo', '#form-page#' => $corpo]);
-if ($pagina === 'forms-submissions-view') $corpo = '<div id="_gestor-interface-visualizar-dados">' . $corpo . '</div>';
+// Moldura real das telas de ver: título, botões do cabeçalho, metadados e histórico.
+if (str_ends_with($pagina, '-view')) $corpo = strtr(gestor_componente(['id' => 'interface-formulario-visualizacao-tailwind']), ['#titulo#' => 'Exemplo', '#page#' => $corpo, '#meta-titulo#' => 'Exemplo', '#meta-dado#' => 'Exemplo', '#historico#' => 'Exemplo',
+    '#botoes#' => interface_botoes_cabecalho(['botoes' => ['adicionar' => ['url' => '#', 'rotulo' => 'Exemplo', 'tooltip' => 'Exemplo', 'icon' => 'plus circle', 'cor' => 'blue'], 'excluir' => ['url' => '#', 'rotulo' => 'Exemplo', 'tooltip' => 'Exemplo', 'icon' => 'trash', 'cor' => 'red']]])]);
 $corpo = strtr($corpo, $DADOS);
 $corpo = preg_replace_callback('/@\[\[([\w#-]+)\]\]@/', fn($m) => controles_esc((string)(gestor_variaveis(['id' => $m[1], 'modulo' => $modulo]) ?: gestor_variaveis(['id' => $m[1]]) ?: $m[1])), $corpo);
 $corpo = preg_replace('/(?<=["\'>\s])#[a-z][a-zA-Z0-9_-]*#/', '', $corpo);

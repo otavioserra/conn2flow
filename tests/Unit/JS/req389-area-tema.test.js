@@ -15,7 +15,7 @@ const TELAS = [
   ...[['admin-ia', 'admin-ia-listar'], ['admin-ia', 'admin-ia-adicionar'], ['admin-ia', 'admin-ia-editar'], ['admin-plugins', 'admin-plugins-teste'], ['admin-plugins', 'admin-plugins-executar'], ['forms', 'forms-view'],
     ['forms-search', 'forms-search-view'], ['forms-submissions', 'forms-submissions-view'], ['perfil-usuario', 'Area-restrita'], ['perfil-usuario', 'perfil-usuario']].map(([m, p]) => [`gestor/modulos/${m}/resources`, `pages/${p}/${p}.html`]),
   ...[['dashboard', 'demo-package'], ['usuarios-perfis', 'home-page-autocomplete-tailwind'], ['perfil-usuario', 'perfil-usuario-seguranca']].map(([m, c]) => [`gestor/modulos/${m}/resources`, `components/${c}/${c}.html`]),
-  ...['interface-alerta-modal-tailwind', 'interface-delecao-modal-tailwind', 'interface-iframe-modal-tailwind', 'interface-formulario-autorizacao-provisoria-tailwind', 'html-editor-modelos-tailwind'].map((c) => ['gestor/resources', `components/${c}/${c}.html`]),
+  ...['interface-alerta-modal-tailwind', 'interface-delecao-modal-tailwind', 'interface-iframe-modal-tailwind', 'interface-formulario-autorizacao-provisoria-tailwind', 'interface-formulario-visualizacao-tailwind', 'html-editor-modelos-tailwind'].map((c) => ['gestor/resources', `components/${c}/${c}.html`]),
 ];
 
 describe('REQ-389: data-c2f-area-tema', () => {
@@ -80,6 +80,16 @@ describe('REQ-389: o Original e o recurso desligado não mudam', () => {
     expect(guardadas(arquivo)).toEqual(esperado.regras[chave]);
     const soltas = new Set(seletores(arquivo).filter(([s]) => !s.startsWith(ATIVO)).map(([s, corpo]) => `${s} { ${corpo} }`));
     for (const regra of esperado.regras[chave]) expect(soltas.has(regra), `sem a guarda: ${regra}`).toBe(false);
+  });
+
+  it('o cinza com tema ativo vem antes do hover de .c2fc-acao, que tem a mesma especificidade', () => {
+    const lista = seletores(COM_REGRAS[0]).map(([s]) => s);
+    const hover = lista.indexOf('.c2fc-acao:hover');
+    for (const nome of ['grey', 'black']) {
+      const i = lista.indexOf(`${ATIVO} .c2fc-cor-${nome}`);
+      expect(i, nome).toBeGreaterThan(-1);
+      expect(i, nome).toBeLessThan(hover);
+    }
   });
 
   it('cada troca de cor fixa por token mantém a cor de antes na reserva', () => {

@@ -18,7 +18,7 @@ const RAIZ = path.resolve(__dirname, '../..');
 const ANTES = process.env.C2F_RAIZ_ANTES;
 const capturas = process.env.C2F_TELA_CAPTURAS;
 const COMPLETA = !!(process.env.C2F_TELA_COMPLETA || ANTES || capturas);
-const RAPIDAS = ['admin-atualizacoes', 'admin-cron', 'admin-arquivos', 'forms-submissions-view', 'perfil-usuario', 'autorizacao', 'dashboard', 'usuarios-perfis-editar', 'publisher-editar', 'galleries-editar', 'menus-editar'];
+const RAPIDAS = ['admin-atualizacoes', 'admin-cron', 'admin-arquivos', 'forms-view', 'forms-submissions-view', 'perfil-usuario', 'autorizacao', 'dashboard', 'usuarios-perfis-editar', 'publisher-editar', 'galleries-editar', 'menus-editar'];
 const BASE = 'http://tela.invalid';
 /** Adesão própria da tela ou, nas telas de formulário, a do componente compartilhado (REQ-373). */
 const ADESAO = '[data-c2f-area-tema], .interfaceFormPadrao';
@@ -122,7 +122,7 @@ const foto = async (page) => { await assentar(page); return page.evaluate(fotogr
 
 /** Elemento visível com utility de cor que continua igual à do Original: a cor que o tema não alcançou. */
 async function ilhas(page, tema) {
-    const ler = () => page.evaluate(() => [...document.querySelectorAll('[data-c2f-area-tema], [data-c2f-area-tema] *, .interfaceFormPadrao *')].filter((el) => el.checkVisibility()).map((el) => {
+    const ler = () => page.evaluate(() => [...document.querySelectorAll('[data-admin-main] *')].filter((el) => el.checkVisibility()).map((el) => {
         const s = getComputedStyle(el), classe = el.getAttribute('class') || '';
         const usa = (re) => re.test(classe);
         const saida = [];
@@ -144,17 +144,17 @@ async function ilhas(page, tema) {
     return [...new Set(a.flatMap((lista, i) => lista.filter(([, cor], n) => cor === b[i][n][1]).map(([papel, , classe]) => `${papel}: ${classe}`)))];
 }
 
-/** Fundo branco que não vira a superfície de um tema em que ela não é branca. Iframe, imagem e área de fora ficam brancos. */
+/** Fundo branco da tela que não vira a superfície de um tema em que ela não é branca. Iframe, imagem e área de fora ficam brancos. */
 async function brancos(page) {
-    const ler = () => page.evaluate(() => [...document.querySelectorAll(':is([data-c2f-area-tema], [data-c2f-area-tema] *, .interfaceFormPadrao *).bg-white')].map((el) => getComputedStyle(el).backgroundColor));
+    const ler = () => page.evaluate(() => [...document.querySelectorAll('[data-admin-main] :is(.bg-white, .c2f-filter-accordion)')].map((el) => getComputedStyle(el).backgroundColor));
     await aplicar(page, 'original');
     await assentar(page);
     const antes = await ler();
     await aplicar(page, 'superficie');
     await assentar(page);
-    // Quem já não era branco no Original (item selecionado) não conta.
-    return page.evaluate((antes) => [...document.querySelectorAll(':is([data-c2f-area-tema], [data-c2f-area-tema] *, .interfaceFormPadrao *).bg-white')]
-        .filter((el, i) => antes[i] === 'rgb(255, 255, 255)' && (getComputedStyle(el).backgroundColor === 'rgb(1, 2, 3)') === el.matches('iframe, img, [data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *')).map((el) => `${el.tagName} ${el.className}`), antes);
+    // Quem já não era branco no Original (item selecionado) não conta; nem o oculto, cuja transição o navegador não termina.
+    return page.evaluate((antes) => [...document.querySelectorAll('[data-admin-main] :is(.bg-white, .c2f-filter-accordion)')]
+        .filter((el, i) => el.checkVisibility() && antes[i] === 'rgb(255, 255, 255)' && (getComputedStyle(el).backgroundColor === 'rgb(1, 2, 3)') === el.matches('iframe, img, [data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *')).map((el) => `${el.tagName} ${el.className}`), antes);
 }
 
 for (const [modulo, pagina, estados] of COMPLETA ? TELAS : TELAS.filter(([, p]) => RAPIDAS.includes(p))) {
@@ -260,6 +260,25 @@ test('papéis: estado, informação, fundo escuro, campo e área de fora', async
     // O mesmo elemento, com a classe trocada por JS, muda de papel sem outro ajuste.
     await no('estado').evaluate((el) => { el.className = 'border border-sky-600 bg-sky-50 text-sky-800'; });
     expect([await cor(no('estado')), await cor(no('estado'), 'color')]).toEqual(['rgb(10, 11, 12)', 'rgb(25, 26, 27)']);
+});
+
+test('botão de ação cinza: no hover com tema ativo, fundo cheio e ícone branco legível', async ({ page }) => {
+    await abrir(page, 'admin-cron', 'admin-cron');
+    await provar(page, '<button id="grey" class="c2fc-acao c2fc-cor-grey">a</button> <button id="black" class="c2fc-acao c2fc-cor-black">a</button>');
+    await page.addStyleTag({ content: '.c2fc-acao { transition: none !important; }' });
+    for (const tema of ['original', ...Object.keys(TEMAS)]) {
+        await aplicar(page, tema);
+        for (const id of ['grey', 'black']) {
+            const botao = page.locator(`#${id}`);
+            await page.mouse.move(0, 0);
+            const repouso = await cor(botao);
+            await botao.hover();
+            expect(await cor(botao, 'color'), `${tema} ${id}`).toBe('rgb(255, 255, 255)');
+            expect(await cor(botao), `${tema} ${id}`).not.toBe(repouso);
+            // O Original tem contrastes baixos herdados no resto da tela.
+            if (tema !== 'original') expect((await contraste(page)).falhas, `${tema} ${id}`).toEqual([]);
+        }
+    }
 });
 
 test('CSS já compilado de um projeto recebe o tema sem recompilar', async ({ page }) => {

@@ -15,7 +15,7 @@
       "arquivo": "gestor/assets/interface/controles.css",
       "linha": "^\\.c2fc-cor-",
       "classificacao": "semantico",
-      "motivo": "Paleta semântica .c2fc-cor-*: independente da ação e do tema (comentário do próprio arquivo, REQ-300)."
+      "motivo": "Paleta semântica .c2fc-cor-*: independente da ação e do tema (comentário do próprio arquivo, REQ-300). Grey e black são neutros: estes valores são os do Original, e com tema ativo outra regra os leva aos papéis (REQ-389)."
     },
     {
       "arquivo": "gestor/assets/interface/html-editor*.js",
