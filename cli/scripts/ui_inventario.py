@@ -618,12 +618,42 @@ def classificar_outro(h):
     return "ambiguo", papel, None, "cor literal em %s" % h["ctx"]
 
 
+# ---------------------------------------------------------------- tokens oficiais
+CONTROLES = "gestor/assets/interface/controles.css"
+
+
+def tokens_oficiais(raiz):
+    """Nomes --c2fc-* definidos em :root no controles.css: existem em qualquer tela do painel."""
+    caminho = raiz / CONTROLES
+    if not caminho.is_file():
+        return set()
+    css = mascarar(ler(caminho)[1], RE_COMENT_CSS)
+    return {n for b in re.finditer(r"(?m)^:root\s*\{([^}]*)\}", css) for n in re.findall(r"(--c2fc-[\w-]+)\s*:", b.group(1))}
+
+
+def reserva_oficial(texto, off, oficiais):
+    """A cor em `off` está no valor de reserva de um token oficial, em qualquer nível: var(--c2fc-x, #fff)."""
+    antes = re.split(r"[;{}<>\"'`]", re.sub(r"/\*.*?\*/", "", texto[max(0, off - 400):off], flags=re.S))[-1]
+    abertos = []
+    for m in re.finditer(r"\(|\)", antes):
+        if m.group() == "(":
+            abertos.append(m.start())
+        elif abertos:
+            abertos.pop()
+    for i in abertos:
+        v = re.match(r"\(\s*(--[\w-]+)\s*,", antes[i:])
+        if v and antes[:i].endswith("var") and v.group(1) in oficiais:
+            return True
+    return False
+
+
 # ---------------------------------------------------------------- análise principal
 def analisar(raiz, excecoes, filtro_modulo=None):
     fontes, derivados = descobrir(raiz)
     paginas, componentes = metadados(raiz)
     achados, hashes, arquivos = [], [], []
     classes_consumidor, alternadas, brutos = set(), {}, []
+    oficiais = tokens_oficiais(raiz)
     for fo in fontes:
         dados, texto = ler(raiz / fo.rel)
         hashes.append((fo.rel, hashlib.sha256(dados).hexdigest()))
@@ -687,6 +717,7 @@ def analisar(raiz, excecoes, filtro_modulo=None):
             a["exige_citacao"] = "%s-%s" % (h["util"], h["cor"]) in classes_consumidor
         a["_off"], a["_fim"] = h["off"], h["off"] + len(valor)
         a["_h"] = h
+        a["_oficial"] = fo.rel == CONTROLES or h["prop"] in oficiais if estado == "token" else reserva_oficial(texto, h["off"], oficiais)
         achados.append(a)
     achados.sort(key=lambda a: (a["arquivo"], a["linha"], a["coluna"], a["valor"]))
     der = {"arquivos": 0, "classes": 0, "literais": 0}
@@ -1040,20 +1071,23 @@ def json_texto(rel):
 
 # ---------------------------------------------------------------- sentinela
 def contagem_base(achados):
-    """Toda classificação conta, com a classificação na chave. Só exceção explícita do JSON fica de fora."""
-    c = Counter()
+    """{arquivo: {classificação: {valor: n}}}. Toda classificação conta. Ficam de fora a exceção explícita do JSON, a
+    definição de token oficial e a reserva dele: `var(--c2fc-papel, #fff)` é a migração correta."""
+    c = {}
     for a in achados:
-        if not a["excecao"]:
-            c["%s|%s|%s" % (a["arquivo"], a["classificacao"], a["valor"].lower())] += 1
-    return dict(sorted(c.items()))
+        if not a["excecao"] and not a["_oficial"]:
+            valores = c.setdefault(a["arquivo"], {}).setdefault(a["classificacao"], Counter())
+            valores[a["valor"].lower()] += 1
+    return c
+
+
+def pares_base(contagem):
+    return {(arq, cls, v): n for arq, classes in contagem.items() for cls, valores in classes.items() for v, n in valores.items()}
 
 
 def comparar_base(achados, base):
-    atual, novos = contagem_base(achados), []
-    for k, n in atual.items():
-        if n > base.get(k, 0):
-            novos.append((k, base.get(k, 0), n))
-    return novos
+    antes = pares_base(base)
+    return [("|".join(k), antes.get(k, 0), n) for k, n in sorted(pares_base(contagem_base(achados)).items()) if n > antes.get(k, 0)]
 
 
 # ---------------------------------------------------------------- CLI
@@ -1120,15 +1154,21 @@ def main(argv=None):
     rel = construir(raiz, Path(norm(a.excecoes)), a.modulo, a.papel)
     interno = rel["_achados_internos"]
     if a.gravar_base:
-        Path(norm(a.gravar_base)).write_text(json.dumps({"ferramenta": ASSINATURA, "versao": VERSAO, "head": rel["head"], "contagem": contagem_base(interno)},
-                                                       ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-        print("linha de base gravada: %d chaves" % len(contagem_base(interno)))
+        contagem = contagem_base(interno)
+        # Sem SHA nem data: a base só muda quando as cores mudam.
+        texto = json.dumps({"ferramenta": ASSINATURA, "versao": VERSAO, "contagem": contagem}, ensure_ascii=False, indent=1, sort_keys=True)
+        Path(norm(a.gravar_base)).write_bytes((texto + "\n").encode("utf-8"))
+        print("linha de base gravada: %d valores em %d arquivos" % (len(pares_base(contagem)), len(contagem)))
     if a.sentinela:
         base = ler_json(norm(a.base))
         if base is None:
             print("linha de base ilegível: %s" % a.base, file=sys.stderr)
             return 2
-        novos = comparar_base(interno, base.get("contagem", {}))
+        try:
+            novos = comparar_base(interno, base["contagem"])
+        except (AttributeError, KeyError, TypeError):
+            print("linha de base em formato antigo ou inválido: grave de novo com --gravar-base", file=sys.stderr)
+            return 2
         for k, antes, agora in novos:
             print("NOVO: %s (base %d, agora %d)" % (k, antes, agora))
         print("sentinela: %s" % ("falhou, %d valor(es) novo(s)" % len(novos) if novos else "ok"))

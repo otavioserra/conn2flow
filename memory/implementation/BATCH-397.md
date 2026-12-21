@@ -46,6 +46,8 @@ python cli/scripts/ui_inventario.py --sentinela --base <arquivo>        # códig
 - **Matriz (M3):** só páginas cujo layout adere a temas. Cada linha separa dependências declaradas (`tailwind_dependencies`) de componentes citados literalmente no HTML da página ou no PHP/JS do módulo, e mostra inequívocos / alternados / ambíguos. Prioridade: P1 = admin-atualizacoes, admin-environment, admin-cron e variables com qualquer candidato; P2 = admin-comunicacao e admin-arquivos; P3 = demais com inequívoco na página, nas dependências ou nos citados; P4 = resto.
 - **Saída determinística:** ordem estável, `/` nos caminhos, sem data nem caminho absoluto, com SHA do HEAD, hash do conteúdo (1.936 arquivos) e hash das exceções.
 
+- **Ajuste da REQ-388:** a base é aninhada (arquivo > classificação > valor), sem SHA, e a sentinela não conta token oficial de `controles.css` nem a reserva dele; formato em [BATCH-398](BATCH-398.md).
+
 ## Números (HEAD `6000581e`)
 
 | Procedência | tema | ambíguo | fora do contrato | semântico | autoral | marca | estrutural | adiado | fallback | token |

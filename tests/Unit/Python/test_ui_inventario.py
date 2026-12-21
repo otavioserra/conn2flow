@@ -296,7 +296,8 @@ class Revisao387(Base):
             "style inline": ("p1.html", '<i style="color:#ff0000"></i>'),
             "nome de cor": ("p1.css", ".a{color:red}"),
             "cor em JS": ("m1.js", "el.style.cssText='border:1px solid #ff00aa'"),
-            "fallback novo": ("p1.css", ".a{color:var(--c2fc-tx, #ff00aa)}"),
+            "reserva de variável inexistente": ("p1.css", ".a{color:var(--c2fc-inventado, #ff00aa)}"),
+            "token inventado no módulo": ("p1.css", ".a{--c2fc-inventado:#ff00aa}"),
         }
         for nome, (arq, conteudo) in casos.items():
             with self.subTest(nome):
@@ -306,6 +307,42 @@ class Revisao387(Base):
                 self.assertEqual(self.executar("--sentinela", "--base", str(base))[0], 1)
                 escrever(self.raiz, caminho, original)
                 self.assertEqual(self.executar("--sentinela", "--base", str(base))[0], 0)
+
+    def test_sentinela_aceita_token_oficial_e_a_reserva_dele(self):
+        controles = "gestor/assets/interface/controles.css"
+        escrever(self.raiz, controles, "/* --c2fc-comentado: #000; */\n:root {\n --c2fc-tx: #1e293b;\n}\n.x { --c2fc-local: #123456; }\n")
+        self.pagina("<p>x</p>", css=".a{margin:0}")
+        escrever(self.raiz, "gestor/modulos/m1/m1.js", "var x = 1;")
+        base = Path(self._tmp.name) / "base.json"
+        self.assertEqual(self.executar("--gravar-base", str(base))[0], 0)
+        pasta = "gestor/modulos/m1/resources/pt-br/pages/p1/"
+        aceitos = [(pasta + "p1.css", ".a{color:var(--c2fc-tx, #ff00aa)}"), (pasta + "p1.css", ".a{color:var(--c2fc-tx, white)}"),
+                   (pasta + "p1.css", ".a{border:1px solid var(--c2fc-tx, var(--color-x, rgba(1, 2, 3, .5)))}"),
+                   (pasta + "p1.html", '<i class="bg-[var(--c2fc-tx,#ff00aa)]" style="color:var(--c2fc-tx, #ff00aa)"></i>'),
+                   ("gestor/modulos/m1/m1.js", "el.style.color = 'var(--c2fc-tx, #ff00aa)';"),
+                   (controles, ":root {\n --c2fc-tx: #ff00aa;\n --c2fc-novo: #ff00ab;\n}\n")]
+        acusados = [(pasta + "p1.css", ".a{color:var(--c2fc-%s, #ff00aa)}" % nome) for nome in ("inventado", "comentado", "local")]
+        acusados += [(pasta + "p1.css", ".a{background:linear-gradient(var(--c2fc-tx, #fff), #ff00aa)}"), (pasta + "p1.css", ".a{color:var(--meu, #ff00aa)}"),
+                     (pasta + "p1.html", '<i class="bg-[var(--c2fc-inventado,#ff00aa)]"></i>'), (controles, ".y { color: #ff00aa; }")]
+        for esperado, casos in ((0, aceitos), (1, acusados)):
+            for caminho, conteudo in casos:
+                with self.subTest(conteudo):
+                    original = (self.raiz / caminho).read_bytes()
+                    escrever(self.raiz, caminho, conteudo)
+                    self.assertEqual(self.executar("--sentinela", "--base", str(base))[0], esperado)
+                    escrever(self.raiz, caminho, original)
+
+    def test_base_aninhada_sem_sha_e_recusa_formato_antigo(self):
+        self.pagina('<i class="text-red-500 bg-white text-red-500"></i>')
+        base = Path(self._tmp.name) / "base.json"
+        self.executar("--gravar-base", str(base))
+        dados = json.loads(base.read_text(encoding="utf-8"))
+        self.assertEqual(set(dados), {"ferramenta", "versao", "contagem"})
+        self.assertEqual(dados["contagem"]["gestor/modulos/m1/resources/pt-br/pages/p1/p1.html"], {"semantico": {"text-red-500": 2}, "tema": {"bg-white": 1}})
+        self.assertNotIn(b"\r", base.read_bytes())
+        dados["contagem"] = {"a.html|tema|bg-white": 1}
+        base.write_text(json.dumps(dados), encoding="utf-8")
+        self.assertEqual(self.executar("--sentinela", "--base", str(base))[0], 2)
 
     def test_a2_arquivo_de_marca_novo_e_acusado(self):
         self.pagina("<p>x</p>")

@@ -1,5 +1,16 @@
 # Validation Checklist
 
+## BATCH-398 — REQ-388
+
+- [x] Galeria só local (`tests/Fixtures/req388/`), com HTML, CSS e JS lidos do Core; nenhuma rota nova no produto.
+- [x] Troca de tema sem requisição; duas amostras isoladas; teclado, estados, 1440/393 px e 200% (janela equivalente).
+- [x] Clássico: 0 falha em 464 textos e 131 controles; controle negativo reprova.
+- [x] Sentinela no PHPUnit e guia de temas em pt-br e en.
+- [x] Revisão independente: sem bloqueantes; correções aplicadas e verificadas.
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-398.md)
+
 ## BATCH-397 — REQ-387
 
 - [x] Ferramenta só lê: `gestor/` sem mudança antes e depois; recusa gravar em `gestor/` e sobre arquivo alheio.
