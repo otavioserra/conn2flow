@@ -1,5 +1,18 @@
 # Validation Checklist
 
+## BATCH-399 — REQ-389
+
+- [x] Original e flag desligada: 0 diferença no Lab (202 coletas pt-br, 99 rotas en) e em 792 combinações locais, inclusive com tokens públicos redefinidos.
+- [x] Clássico no Lab: ilhas 527 → 0 e contraste novo 0; os 48 contrastes baixos restantes vêm do Original.
+- [x] Sentinela e `req389-area-tema.test.js` reprovam reserva livre, token público e guarda ausente (dez mutações).
+- [x] Autoria SQL: 131 linhas por pipeline, todas `user_modified=0`; os 8 registros `user_modified` não mudaram.
+- [x] Revisão independente: 2 bloqueantes e 3 médios corrigidos; a releitura achou 1 bloqueante no ajuste final, também corrigido.
+- [ ] Cobertura completa: 11 rotas sem registro de teste no Lab; lote próprio para editor visual, `global.js` e `pdf-viewer.js`.
+- [x] Rechecagem final: 6 rotas (visualização de formulários, Arquivos, Atualizações, rotinas, dashboard, perfil), pt-br 1440/393 e en 1440. Original e flag desligada: 0 diferença. Clássico: ilhas estáticas 22 → 0, contraste novo 0. `controles.css` servido igual ao do repositório. Sem 4xx/5xx. Clone limpo: PHPUnit 3.060, 0 falhas.
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-399.md)
+
 ## BATCH-398 — REQ-388
 
 - [x] Galeria só local (`tests/Fixtures/req388/`), com HTML, CSS e JS lidos do Core; nenhuma rota nova no produto.
