@@ -159,6 +159,7 @@ $(document).ready(function () {
             this.createViewPanels();
             this.createPlaceholder();
             this.bindModal();
+            this.acompanharTemaDoPainel();
             this.bindEvents();
             this.bindMessageBus();
             // BATCH-098: recupera a cópia guardada (de outra página/sessão) antes do 1º render da
@@ -180,62 +181,62 @@ $(document).ready(function () {
                 #html-editor-hover-overlay,#html-editor-selection-overlay{
                     position:absolute;pointer-events:none;box-sizing:border-box;display:none;
                     z-index:999990;border-radius:3px;transition:top .05s,left .05s,width .05s,height .05s;}
-                #html-editor-hover-overlay{border:1px dashed rgba(59,130,246,0.9);
+                #html-editor-hover-overlay{border:1px dashed var(--c2fc-pg-t-acao,rgba(59,130,246,0.9));
                     background:rgba(59,130,246,0.08);z-index:999989;}
-                #html-editor-selection-overlay{border:2px solid rgba(124,58,237,0.95);
+                #html-editor-selection-overlay{border:2px solid var(--c2fc-pg-t-acao-escuro,rgba(124,58,237,0.95));
                     background:rgba(124,58,237,0.10);z-index:999990;}
                 #html-editor-floating-toolbar{position:absolute;display:none;z-index:999999;
-                    background:#1f2937;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,0.3);
+                    background:var(--c2fc-pg-t-superficie,#1f2937);border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,0.3);
                     padding:3px;gap:2px;align-items:center;}
                 #html-editor-floating-toolbar .he-tb-btn{display:inline-flex;align-items:center;justify-content:center;
-                    width:30px;height:30px;border:none;background:transparent;color:#fff;cursor:pointer;border-radius:4px;}
-                #html-editor-floating-toolbar .he-tb-btn:hover{background:rgba(255,255,255,0.18);}
+                    width:30px;height:30px;border:none;background:transparent;color:var(--c2fc-pg-t-tx-forte,#fff);cursor:pointer;border-radius:4px;}
+                #html-editor-floating-toolbar .he-tb-btn:hover{background:var(--c2fc-pg-t-superficie-3,rgba(255,255,255,0.18));}
                 #html-editor-floating-toolbar .he-tb-btn.he-tb-drag{cursor:move;}
                 #html-editor-floating-toolbar .he-tb-btn.he-tb-del:hover{background:rgba(220,38,38,0.85);}
-                #html-editor-floating-toolbar .he-tb-btn.he-tb-deselect{color:#fca5a5;margin-left:4px;
-                    border-left:1px solid rgba(255,255,255,0.18);border-radius:0 4px 4px 0;}
+                #html-editor-floating-toolbar .he-tb-btn.he-tb-deselect{color:var(--c2fc-pg-t-tx-3,#fca5a5);margin-left:4px;
+                    border-left:1px solid var(--c2fc-pg-t-borda,rgba(255,255,255,0.18));border-radius:0 4px 4px 0;}
                 #html-editor-floating-toolbar .he-tb-btn.he-tb-deselect:hover{background:rgba(220,38,38,0.85);color:#fff;}
-                .he-wrap-menu{position:absolute;display:none;z-index:1000000;background:#1f2937;border-radius:6px;
+                .he-wrap-menu{position:absolute;display:none;z-index:1000000;background:var(--c2fc-pg-t-superficie,#1f2937);border-radius:6px;
                     box-shadow:0 2px 10px rgba(0,0,0,0.3);padding:4px;min-width:120px;}
-                .he-wrap-menu .he-wrap-item{padding:5px 10px;color:#e5e7eb;cursor:pointer;border-radius:4px;
+                .he-wrap-menu .he-wrap-item{padding:5px 10px;color:var(--c2fc-pg-t-tx-medio,#e5e7eb);cursor:pointer;border-radius:4px;
                     font:12px monospace;}
-                .he-wrap-menu .he-wrap-item:hover{background:rgba(255,255,255,0.18);}
+                .he-wrap-menu .he-wrap-item:hover{background:var(--c2fc-pg-t-superficie-3,rgba(255,255,255,0.18));}
                 #html-editor-selection-breadcrumb{position:absolute;display:none;z-index:999998;
-                    background:#111827;color:#e5e7eb;font:11px/1.4 monospace;padding:2px 6px;border-radius:0 0 4px 4px;
+                    background:var(--c2fc-pg-t-superficie-2,#111827);color:var(--c2fc-pg-t-tx-medio,#e5e7eb);font:11px/1.4 monospace;padding:2px 6px;border-radius:0 0 4px 4px;
                     max-width:96vw;white-space:normal;flex-wrap:wrap;align-items:center;}
-                #html-editor-selection-breadcrumb .he-crumb{cursor:pointer;color:#93c5fd;}
-                #html-editor-selection-breadcrumb .he-crumb:hover{color:#fff;text-decoration:underline;}
-                #html-editor-selection-breadcrumb .he-crumb-sep{color:#6b7280;margin:0 3px;}
+                #html-editor-selection-breadcrumb .he-crumb{cursor:pointer;color:var(--c2fc-pg-t-acao-escuro,#93c5fd);}
+                #html-editor-selection-breadcrumb .he-crumb:hover{color:var(--c2fc-pg-t-tx-forte,#fff);text-decoration:underline;}
+                #html-editor-selection-breadcrumb .he-crumb-sep{color:var(--c2fc-pg-t-tx-3,#6b7280);margin:0 3px;}
                 #html-editor-selection-breadcrumb .he-crumb-label,
-                #html-editor-selection-children .he-crumb-label{color:#9ca3af;font-weight:bold;margin-right:5px;}
+                #html-editor-selection-children .he-crumb-label{color:var(--c2fc-pg-t-tx-3,#9ca3af);font-weight:bold;margin-right:5px;}
                 #html-editor-selection-children{position:absolute;display:none;z-index:999998;
-                    background:#1f2937;color:#e5e7eb;font:11px/1.4 monospace;padding:2px 6px;border-radius:0 0 4px 4px;
+                    background:var(--c2fc-pg-t-superficie,#1f2937);color:var(--c2fc-pg-t-tx-medio,#e5e7eb);font:11px/1.4 monospace;padding:2px 6px;border-radius:0 0 4px 4px;
                     max-width:96vw;white-space:normal;flex-wrap:wrap;align-items:center;}
-                #html-editor-selection-children .he-crumb-child{cursor:pointer;color:#fcd34d;}
-                #html-editor-selection-children .he-crumb-child:hover{color:#fff;text-decoration:underline;}
-                #html-editor-selection-children .he-child-sep{color:#6b7280;margin:0 3px;}
+                #html-editor-selection-children .he-crumb-child{cursor:pointer;color:var(--c2fc-pg-t-acao-escuro,#fcd34d);}
+                #html-editor-selection-children .he-crumb-child:hover{color:var(--c2fc-pg-t-tx-forte,#fff);text-decoration:underline;}
+                #html-editor-selection-children .he-child-sep{color:var(--c2fc-pg-t-tx-3,#6b7280);margin:0 3px;}
                 #html-editor-breadcrumb-hover-overlay{position:absolute;pointer-events:none;box-sizing:border-box;
-                    display:none;z-index:999991;border-radius:3px;border:2px dashed rgba(124,58,237,0.95);
+                    display:none;z-index:999991;border-radius:3px;border:2px dashed var(--c2fc-pg-t-acao-escuro,rgba(124,58,237,0.95));
                     background:rgba(124,58,237,0.06);}
-                #html-editor-tailwind-styler{position:absolute;display:none;z-index:999998;background:#fff;
-                    border:1px solid #d1d5db;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,0.2);
+                #html-editor-tailwind-styler{position:absolute;display:none;z-index:999998;background:var(--c2fc-pg-t-superficie,#fff);
+                    border:1px solid var(--c2fc-pg-t-borda-forte,#d1d5db);border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,0.2);
                     padding:6px;max-width:560px;max-height:72vh;overflow-y:auto;}
                 #html-editor-tailwind-styler .he-styler-cols{display:flex;gap:10px;align-items:flex-start;}
                 #html-editor-tailwind-styler.he-styler-stacked{max-width:320px;}
                 #html-editor-tailwind-styler.he-styler-stacked .he-styler-cols{flex-direction:column;gap:6px;}
                 #html-editor-tailwind-styler .he-styler-col-visual{flex:0 0 auto;}
                 #html-editor-tailwind-styler .he-styler-col-classes{flex:1 1 190px;min-width:0;
-                    border-left:1px solid #e5e7eb;padding-left:10px;align-self:stretch;}
+                    border-left:1px solid var(--c2fc-pg-t-borda,#e5e7eb);padding-left:10px;align-self:stretch;}
                 #html-editor-tailwind-styler.he-styler-stacked .he-styler-col-classes{border-left:none;
-                    border-top:1px solid #e5e7eb;padding-left:0;padding-top:6px;width:100%;}
-                #html-editor-tailwind-styler .he-helper-section{font:bold 10px sans-serif;color:#1f2937;
+                    border-top:1px solid var(--c2fc-pg-t-borda,#e5e7eb);padding-left:0;padding-top:6px;width:100%;}
+                #html-editor-tailwind-styler .he-helper-section{font:bold 10px sans-serif;color:var(--c2fc-pg-t-tx-forte,#1f2937);
                     text-transform:uppercase;letter-spacing:.6px;margin:4px 0 0;padding:5px 6px;cursor:pointer;
-                    user-select:none;border:1px solid #e5e7eb;border-radius:4px;background:#f9fafb;
+                    user-select:none;border:1px solid var(--c2fc-pg-t-borda,#e5e7eb);border-radius:4px;background:var(--c2fc-pg-t-superficie-2,#f9fafb);
                     display:flex;align-items:center;gap:5px;}
                 #html-editor-tailwind-styler .he-helper-section:first-child{margin-top:0;}
-                #html-editor-tailwind-styler .he-helper-section:hover{background:#f3f4f6;}
-                #html-editor-tailwind-styler .he-helper-section.active{background:#eff6ff;color:#1e40af;
-                    border-color:#bfdbfe;}
+                #html-editor-tailwind-styler .he-helper-section:hover{background:var(--c2fc-pg-t-superficie-3,#f3f4f6);}
+                #html-editor-tailwind-styler .he-helper-section.active{background:var(--c2fc-pg-t-selecao,#eff6ff);color:var(--c2fc-pg-t-acao-escuro,#1e40af);
+                    border-color:var(--c2fc-pg-t-acao-borda,#bfdbfe);}
                 #html-editor-tailwind-styler .he-helper-section i.dropdown.icon{margin:0;font-size:11px;
                     transition:transform .15s;}
                 #html-editor-tailwind-styler .he-helper-section.active i.dropdown.icon{transform:rotate(90deg);}
@@ -243,19 +244,19 @@ $(document).ready(function () {
                 #html-editor-tailwind-styler .he-helper-section-body.active{display:block;}
                 #html-editor-tailwind-styler .he-tw-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px;}
                 #html-editor-tailwind-styler .he-tw-tag{display:inline-flex;align-items:center;gap:4px;
-                    background:#eef2ff;color:#3730a3;border-radius:10px;padding:1px 6px;font:11px monospace;}
-                #html-editor-tailwind-styler .he-tw-tag b{cursor:pointer;color:#9333ea;}
-                #html-editor-tailwind-styler input{width:100%;border:1px solid #d1d5db;border-radius:4px;
+                    background:var(--c2fc-pg-t-acao-claro,#eef2ff);color:var(--c2fc-pg-t-acao-escuro,#3730a3);border-radius:10px;padding:1px 6px;font:11px monospace;}
+                #html-editor-tailwind-styler .he-tw-tag b{cursor:pointer;color:var(--c2fc-pg-t-acao-escuro,#9333ea);}
+                #html-editor-tailwind-styler input{width:100%;border:1px solid var(--c2fc-pg-t-campo-borda,#d1d5db);border-radius:4px;
                     padding:3px 6px;font:12px monospace;outline:none;}
                 #html-editor-tailwind-styler .he-helper-group{margin-bottom:6px;}
-                #html-editor-tailwind-styler .he-helper-title{font:bold 9px sans-serif;color:#6b7280;
+                #html-editor-tailwind-styler .he-helper-title{font:bold 9px sans-serif;color:var(--c2fc-pg-t-tx-3,#6b7280);
                     text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;}
                 #html-editor-tailwind-styler .he-helper-row{display:flex;gap:4px;flex-wrap:wrap;}
                 #html-editor-tailwind-styler .he-helper-btn{min-width:24px;height:24px;display:inline-flex;
-                    align-items:center;justify-content:center;border:1px solid #d1d5db;border-radius:4px;background:#fff;
-                    cursor:pointer;font:11px sans-serif;color:#374151;padding:0 5px;}
-                #html-editor-tailwind-styler .he-helper-btn:hover{background:#f3f4f6;}
-                #html-editor-tailwind-styler .he-helper-btn.active{border-color:#2563eb;background:#dbeafe;color:#1e40af;}
+                    align-items:center;justify-content:center;border:1px solid var(--c2fc-pg-t-borda-forte,#d1d5db);border-radius:4px;background:var(--c2fc-pg-t-superficie,#fff);
+                    cursor:pointer;font:11px sans-serif;color:var(--c2fc-pg-t-tx-medio,#374151);padding:0 5px;}
+                #html-editor-tailwind-styler .he-helper-btn:hover{background:var(--c2fc-pg-t-superficie-3,#f3f4f6);}
+                #html-editor-tailwind-styler .he-helper-btn.active{border-color:var(--c2fc-pg-t-acao,#2563eb);background:var(--c2fc-pg-t-selecao,#dbeafe);color:var(--c2fc-pg-t-acao-escuro,#1e40af);}
                 #html-editor-tailwind-styler .he-helper-btn i.icon{margin:0;}
                 #html-editor-tailwind-styler .he-helper-color{width:20px;height:20px;border-radius:50%;
                     border:1px solid rgba(0,0,0,0.25);cursor:pointer;padding:0;background-clip:padding-box;}
@@ -263,13 +264,13 @@ $(document).ready(function () {
                     background-image:linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%),
                     linear-gradient(45deg,#ccc 25%,#fff 25%,#fff 75%,#ccc 75%);
                     background-size:8px 8px;background-position:0 0,4px 4px;}
-                #html-editor-tailwind-styler .he-helper-color.active{outline:2px solid #2563eb;outline-offset:1px;}
+                #html-editor-tailwind-styler .he-helper-color.active{outline:2px solid var(--c2fc-pg-t-acao,#2563eb);outline-offset:1px;}
                 #html-editor-tailwind-styler .he-helper-bordercolor{background:#fff !important;border-width:3px;
                     border-style:solid;}
                 #html-editor-tailwind-styler .he-bgimage-actions{display:flex;gap:4px;align-items:center;}
                 #html-editor-tailwind-styler .he-bgimage-preview{margin-top:4px;}
                 #html-editor-tailwind-styler .he-bgimage-preview img{max-width:120px;max-height:70px;
-                    border:1px solid #d1d5db;border-radius:4px;display:block;}
+                    border:1px solid var(--c2fc-pg-t-borda-forte,#d1d5db);border-radius:4px;display:block;}
                 .conn2flow-dnd-placeholder{height:0;border-top:3px dashed #f59e0b;margin:0;padding:0;
                     pointer-events:none;position:relative;z-index:999985;box-shadow:0 0 4px rgba(245,158,11,0.6);}
                 #html-editor-parent-highlight-overlay{position:absolute;pointer-events:none;box-sizing:border-box;
@@ -324,36 +325,36 @@ $(document).ready(function () {
                 /* ===== BATCH-078 — blindagem de CSS dos controles do editor injetados na página
                    hospedeira. Força cor/fundo/fonte com !important para não herdar do template do
                    site (ícones apagados na toolbar, textarea ilegível no modal, styler quebrado). */
-                #html-editor-floating-toolbar .he-tb-btn{color:#fff !important;opacity:1 !important;}
+                #html-editor-floating-toolbar .he-tb-btn{color:var(--c2fc-pg-t-tx-forte,#fff) !important;opacity:1 !important;}
                 #html-editor-floating-toolbar .he-tb-btn svg{stroke:currentColor !important;
-                    color:#fff !important;opacity:1 !important;display:block;}
+                    color:var(--c2fc-pg-t-tx-forte,#fff) !important;opacity:1 !important;display:block;}
                 #html-editor-floating-toolbar .he-tb-btn.he-tb-deselect,
-                #html-editor-floating-toolbar .he-tb-btn.he-tb-deselect svg{color:#fca5a5 !important;}
-                #html-editor-tailwind-styler{color:#1f2937 !important;background:#fff !important;
+                #html-editor-floating-toolbar .he-tb-btn.he-tb-deselect svg{color:var(--c2fc-pg-t-tx-3,#fca5a5) !important;}
+                #html-editor-tailwind-styler{color:var(--c2fc-pg-t-tx-forte,#1f2937) !important;background:var(--c2fc-pg-t-superficie,#fff) !important;
                     font-family:sans-serif !important;line-height:normal !important;
                     text-align:left !important;text-transform:none !important;}
-                #html-editor-tailwind-styler input{color:#1f2937 !important;
-                    -webkit-text-fill-color:#1f2937 !important;background:#fff !important;
+                #html-editor-tailwind-styler input{color:var(--c2fc-pg-t-tx-forte,#1f2937) !important;
+                    -webkit-text-fill-color:var(--c2fc-pg-t-tx-forte,#1f2937) !important;background:var(--c2fc-pg-t-campo-bg,#fff) !important;
                     opacity:1 !important;text-align:left !important;letter-spacing:normal !important;}
-                #html-editor-modal label{color:#334155 !important;
-                    -webkit-text-fill-color:#334155 !important;}
+                #html-editor-modal label{color:var(--c2fc-pg-t-tx-medio,#334155) !important;
+                    -webkit-text-fill-color:var(--c2fc-pg-t-tx-medio,#334155) !important;}
                 #html-editor-modal textarea,#html-editor-modal input[type="text"]{
-                    color:#0f172a !important;-webkit-text-fill-color:#0f172a !important;
-                    background:#fff !important;caret-color:#0f172a !important;opacity:1 !important;
+                    color:var(--c2fc-pg-t-tx-forte,#0f172a) !important;-webkit-text-fill-color:var(--c2fc-pg-t-tx-forte,#0f172a) !important;
+                    background:var(--c2fc-pg-t-campo-bg,#fff) !important;caret-color:var(--c2fc-pg-t-tx-forte,#0f172a) !important;opacity:1 !important;
                     text-align:left !important;text-transform:none !important;
                     letter-spacing:normal !important;}
                 /* REQ-357: o modal de edição é um <dialog> (top layer, um fundo só). No iframe do editor
                    visual a folha controles.css não entra: a caixa se veste aqui. */
                 dialog#html-editor-modal{box-sizing:border-box;width:min(56rem,calc(100vw - 32px));
                     max-width:none;max-height:calc(100vh - 32px);margin:auto;padding:0;border:0;
-                    border-radius:12px;background:#fff;color:#334155;overflow:auto;
+                    border-radius:12px;background:var(--c2fc-pg-t-superficie,#fff);color:var(--c2fc-pg-t-tx-medio,#334155);overflow:auto;
                     box-shadow:0 25px 50px -12px rgba(15,23,42,.35);font-family:sans-serif;}
-                dialog#html-editor-modal::backdrop{background:rgba(15,23,42,.6);}
-                dialog#html-editor-modal>.header{padding:12px 20px;border-bottom:1px solid #e2e8f0;
-                    font-size:16px;font-weight:600;color:#0f172a;}
+                dialog#html-editor-modal::backdrop{background:var(--c2fc-pg-t-sobreposicao,rgba(15,23,42,.6));}
+                dialog#html-editor-modal>.header{padding:12px 20px;border-bottom:1px solid var(--c2fc-pg-t-borda,#e2e8f0);
+                    font-size:16px;font-weight:600;color:var(--c2fc-pg-t-tx-forte,#0f172a);}
                 dialog#html-editor-modal>.content{padding:16px 20px;}
                 dialog#html-editor-modal>.actions{display:flex;justify-content:flex-end;gap:8px;
-                    padding:12px 20px;border-top:1px solid #e2e8f0;}
+                    padding:12px 20px;border-top:1px solid var(--c2fc-pg-t-borda,#e2e8f0);}
 
                 /* ===== req-096 (BATCH-096) — invólucro atômico de mídia/documento embutido.
                    iframe/object/embed/video/audio capturam o ponteiro dentro do
@@ -407,38 +408,38 @@ $(document).ready(function () {
                    flutuantes existentes são REALOCADOS (dock) para dentro deles — sem duplicar
                    markup nem handlers. */
                 #c2f-he-element-navbar{position:fixed;left:0;top:0;width:100%;height:44px;
-                    z-index:999997;display:none;box-sizing:border-box;background:#111827;
-                    color:#e5e7eb !important;-webkit-text-fill-color:#e5e7eb !important;
-                    border-bottom:1px solid #374151;font:11px/1.4 monospace !important;
+                    z-index:999997;display:none;box-sizing:border-box;background:var(--c2fc-pg-t-superficie-2,#111827);
+                    color:var(--c2fc-pg-t-tx-medio,#e5e7eb) !important;-webkit-text-fill-color:var(--c2fc-pg-t-tx-medio,#e5e7eb) !important;
+                    border-bottom:1px solid var(--c2fc-pg-t-borda,#374151);font:11px/1.4 monospace !important;
                     text-align:left !important;text-transform:none !important;}
                 #c2f-he-element-navbar.he-view-on{display:flex;}
                 #c2f-he-element-navbar.he-view-bottom{border-bottom:none;
-                    border-top:1px solid #374151;}
+                    border-top:1px solid var(--c2fc-pg-t-borda,#374151);}
                 #c2f-he-element-navbar .c2f-he-navbar-label{flex:0 0 20%;max-width:20%;
                     display:flex;align-items:center;justify-content:space-between;gap:6px;
                     padding:0 6px 0 10px;box-sizing:border-box;
-                    font:bold 10px sans-serif !important;color:#9ca3af !important;
-                    -webkit-text-fill-color:#9ca3af !important;text-transform:uppercase;
-                    letter-spacing:.4px;border-right:1px solid #374151;overflow:hidden;}
+                    font:bold 10px sans-serif !important;color:var(--c2fc-pg-t-tx-3,#9ca3af) !important;
+                    -webkit-text-fill-color:var(--c2fc-pg-t-tx-3,#9ca3af) !important;text-transform:uppercase;
+                    letter-spacing:.4px;border-right:1px solid var(--c2fc-pg-t-borda,#374151);overflow:hidden;}
                 #c2f-he-element-navbar .c2f-he-panel-title{overflow:hidden;text-overflow:ellipsis;
                     white-space:nowrap;}
                 #c2f-he-element-navbar .c2f-he-navbar-area{flex:1 1 80%;max-width:80%;min-width:0;
                     box-sizing:border-box;padding:2px 8px;overflow:auto;display:flex;
                     flex-direction:column;justify-content:center;gap:2px;}
-                #c2f-he-element-navbar .c2f-he-navbar-empty{color:#6b7280 !important;
-                    -webkit-text-fill-color:#6b7280 !important;font:11px monospace !important;}
+                #c2f-he-element-navbar .c2f-he-navbar-empty{color:var(--c2fc-pg-t-tx-3,#6b7280) !important;
+                    -webkit-text-fill-color:var(--c2fc-pg-t-tx-3,#6b7280) !important;font:11px monospace !important;}
                 #c2f-he-css-sidebar{position:fixed;left:0;top:0;width:240px;z-index:999997;
-                    display:none;flex-direction:column;box-sizing:border-box;background:#fff;
-                    border-right:1px solid #d1d5db;box-shadow:2px 0 10px rgba(0,0,0,0.12);
-                    color:#1f2937 !important;font-family:sans-serif !important;
+                    display:none;flex-direction:column;box-sizing:border-box;background:var(--c2fc-pg-t-superficie,#fff);
+                    border-right:1px solid var(--c2fc-pg-t-borda-forte,#d1d5db);box-shadow:2px 0 10px rgba(0,0,0,0.12);
+                    color:var(--c2fc-pg-t-tx-forte,#1f2937) !important;font-family:sans-serif !important;
                     line-height:normal !important;text-align:left !important;
                     text-transform:none !important;}
                 #c2f-he-css-sidebar.he-view-on{display:flex;}
                 #c2f-he-css-sidebar.he-view-right{border-right:none;
-                    border-left:1px solid #d1d5db;box-shadow:-2px 0 10px rgba(0,0,0,0.12);}
+                    border-left:1px solid var(--c2fc-pg-t-borda-forte,#d1d5db);box-shadow:-2px 0 10px rgba(0,0,0,0.12);}
                 #c2f-he-css-sidebar .c2f-he-css-sidebar-head{flex:0 0 auto;padding:6px 6px 6px 10px;
-                    background:#111827;color:#e5e7eb !important;
-                    -webkit-text-fill-color:#e5e7eb !important;font:bold 10px sans-serif !important;
+                    background:var(--c2fc-pg-t-superficie-2,#111827);color:var(--c2fc-pg-t-tx-medio,#e5e7eb) !important;
+                    -webkit-text-fill-color:var(--c2fc-pg-t-tx-medio,#e5e7eb) !important;font:bold 10px sans-serif !important;
                     text-transform:uppercase;letter-spacing:.4px;display:flex;align-items:center;
                     justify-content:space-between;gap:6px;}
                 #c2f-he-css-sidebar .c2f-he-panel-title{overflow:hidden;text-overflow:ellipsis;
@@ -447,16 +448,16 @@ $(document).ready(function () {
                 .c2f-he-panel-actions{display:flex;align-items:center;gap:2px;flex:0 0 auto;}
                 .c2f-he-panel-btn{display:inline-flex;align-items:center;justify-content:center;
                     width:22px;height:22px;padding:0;border:none;border-radius:4px;
-                    background:transparent;cursor:pointer;color:#e5e7eb !important;
-                    -webkit-text-fill-color:#e5e7eb !important;opacity:.85;}
-                .c2f-he-panel-btn:hover{background:rgba(255,255,255,0.18);opacity:1;}
-                .c2f-he-panel-btn svg{stroke:currentColor !important;color:#e5e7eb !important;
+                    background:transparent;cursor:pointer;color:var(--c2fc-pg-t-tx-medio,#e5e7eb) !important;
+                    -webkit-text-fill-color:var(--c2fc-pg-t-tx-medio,#e5e7eb) !important;opacity:.85;}
+                .c2f-he-panel-btn:hover{background:var(--c2fc-pg-t-superficie-3,rgba(255,255,255,0.18));opacity:1;}
+                .c2f-he-panel-btn svg{stroke:currentColor !important;color:var(--c2fc-pg-t-tx-medio,#e5e7eb) !important;
                     display:block;}
                 .c2f-he-panel-btn.c2f-he-panel-close:hover{background:rgba(220,38,38,0.85);}
                 #c2f-he-css-sidebar .c2f-he-css-sidebar-body{flex:1 1 auto;min-height:0;
                     overflow-y:auto;padding:6px;}
-                #c2f-he-css-sidebar .c2f-he-css-sidebar-empty{color:#6b7280 !important;
-                    -webkit-text-fill-color:#6b7280 !important;font:12px sans-serif !important;
+                #c2f-he-css-sidebar .c2f-he-css-sidebar-empty{color:var(--c2fc-pg-t-tx-3,#6b7280) !important;
+                    -webkit-text-fill-color:var(--c2fc-pg-t-tx-3,#6b7280) !important;font:12px sans-serif !important;
                     padding:8px 4px;}
                 /* Encaixe (dock): os painéis perdem o posicionamento absoluto e a moldura própria. */
                 #html-editor-tailwind-styler.he-styler-docked{position:static;max-width:none;
@@ -467,38 +468,71 @@ $(document).ready(function () {
                 /* Blocos de classes/CSS inline da coluna direita do styler (req-106 §2). */
                 #html-editor-tailwind-styler .he-css-block{margin-bottom:6px;}
                 #html-editor-tailwind-styler .he-css-block-title{font:bold 9px sans-serif;
-                    color:#6b7280;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;}
+                    color:var(--c2fc-pg-t-tx-3,#6b7280);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;}
                 #html-editor-tailwind-styler .he-tw-variant{margin-bottom:3px;}
                 #html-editor-tailwind-styler .he-tw-variant-label{font:bold 9px monospace;
-                    color:#9333ea;margin-bottom:2px;}
+                    color:var(--c2fc-pg-t-acao-escuro,#9333ea);margin-bottom:2px;}
                 #html-editor-tailwind-styler .he-tw-tag.he-tw-tag-custom{background:#fef3c7;
                     color:#92400e;}
-                #html-editor-tailwind-styler .he-css-empty{font:11px sans-serif;color:#9ca3af;}
+                #html-editor-tailwind-styler .he-css-empty{font:11px sans-serif;color:var(--c2fc-pg-t-tx-3,#9ca3af);}
                 #html-editor-tailwind-styler .he-class-suggest{display:none;margin-top:3px;
-                    max-height:140px;overflow-y:auto;border:1px solid #e5e7eb;border-radius:4px;}
+                    max-height:140px;overflow-y:auto;border:1px solid var(--c2fc-pg-t-borda,#e5e7eb);border-radius:4px;}
                 #html-editor-tailwind-styler .he-class-suggest.active{display:block;}
                 #html-editor-tailwind-styler .he-class-suggest-item{padding:3px 6px;cursor:pointer;
-                    font:11px monospace;color:#1f2937;}
-                #html-editor-tailwind-styler .he-class-suggest-item:hover{background:#eff6ff;}
+                    font:11px monospace;color:var(--c2fc-pg-t-tx-forte,#1f2937);}
+                #html-editor-tailwind-styler .he-class-suggest-item:hover{background:var(--c2fc-pg-t-selecao,#eff6ff);}
                 #html-editor-tailwind-styler textarea.he-inline-css{width:100%;box-sizing:border-box;
-                    border:1px solid #d1d5db;border-radius:4px;padding:3px 6px;font:11px monospace;
-                    color:#1f2937 !important;-webkit-text-fill-color:#1f2937 !important;
-                    background:#fff !important;resize:vertical;}
+                    border:1px solid var(--c2fc-pg-t-campo-borda,#d1d5db);border-radius:4px;padding:3px 6px;font:11px monospace;
+                    color:var(--c2fc-pg-t-tx-forte,#1f2937) !important;-webkit-text-fill-color:var(--c2fc-pg-t-tx-forte,#1f2937) !important;
+                    background:var(--c2fc-pg-t-campo-bg,#fff) !important;resize:vertical;}
                 /* CodeMirror do campo de CSS inline (req-106 rodada 3). O editor cabe na largura da
                    sidebar; a fonte menor é necessária para uma regra caber sem quebrar. */
-                #html-editor-tailwind-styler .CodeMirror{border:1px solid #d1d5db;border-radius:4px;
+                #html-editor-tailwind-styler .CodeMirror{border:1px solid var(--c2fc-pg-t-borda-forte,#d1d5db);border-radius:4px;
                     height:110px;font-size:11px;line-height:1.4;text-align:left !important;}
                 #html-editor-tailwind-styler .CodeMirror pre{font-family:monospace !important;}
                 #html-editor-tailwind-styler .he-manual-grid{display:flex;flex-wrap:wrap;gap:4px;}
                 #html-editor-tailwind-styler .he-manual-field{flex:1 1 96px;min-width:90px;
                     display:flex;flex-direction:column;gap:2px;}
-                #html-editor-tailwind-styler .he-manual-field span{font:9px sans-serif;color:#6b7280;}
+                #html-editor-tailwind-styler .he-manual-field span{font:9px sans-serif;color:var(--c2fc-pg-t-tx-3,#6b7280);}
                 #html-editor-tailwind-styler .he-computed-row{display:flex;justify-content:space-between;
-                    gap:6px;font:10px monospace;color:#374151;padding:1px 0;
-                    border-bottom:1px dotted #e5e7eb;}
-                #html-editor-tailwind-styler .he-computed-row b{color:#6b7280;font-weight:600;}
-                #html-editor-tailwind-styler .he-computed-row span{color:#111827;
+                    gap:6px;font:10px monospace;color:var(--c2fc-pg-t-tx-medio,#374151);padding:1px 0;
+                    border-bottom:1px dotted var(--c2fc-pg-t-borda,#e5e7eb);}
+                #html-editor-tailwind-styler .he-computed-row b{color:var(--c2fc-pg-t-tx-3,#6b7280);font-weight:600;}
+                #html-editor-tailwind-styler .he-computed-row span{color:var(--c2fc-pg-t-tx-forte,#111827);
                     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%;}
+
+                /* ===== REQ-393 — o que só existe com tema do painel ativo. O atributo é posto por
+                   aplicarTemaDoPainel() nos contêineres do editor; sem tema nada daqui vale. */
+                #html-editor-hover-overlay[data-c2f-he-tema]{background:color-mix(in srgb,var(--c2fc-pg-t-acao) 8%,transparent);}
+                #html-editor-selection-overlay[data-c2f-he-tema]{background:color-mix(in srgb,var(--c2fc-pg-t-acao-escuro) 10%,transparent);}
+                #html-editor-breadcrumb-hover-overlay[data-c2f-he-tema]{background:color-mix(in srgb,var(--c2fc-pg-t-acao-escuro) 6%,transparent);}
+                #html-editor-floating-toolbar[data-c2f-he-tema],.he-wrap-menu[data-c2f-he-tema],
+                #html-editor-selection-breadcrumb[data-c2f-he-tema]:not(.he-nav-docked),
+                #html-editor-selection-children[data-c2f-he-tema]:not(.he-nav-docked){
+                    box-shadow:0 0 0 1px var(--c2fc-pg-t-borda-forte),0 2px 10px color-mix(in srgb,var(--c2fc-pg-t-sobreposicao) 50%,transparent);}
+                #html-editor-floating-toolbar[data-c2f-he-tema] .he-tb-btn:is(.he-tb-del,.he-tb-deselect):hover,
+                #html-editor-floating-toolbar[data-c2f-he-tema] .he-tb-btn:is(.he-tb-del,.he-tb-deselect):hover svg,
+                [data-c2f-he-tema] .c2f-he-panel-btn.c2f-he-panel-close:hover svg{color:var(--c2fc-pg-t-superficie) !important;}
+                #html-editor-tailwind-styler[data-c2f-he-tema] .he-helper-color:not(.he-helper-bordercolor){
+                    border-color:var(--c2fc-pg-t-borda-forte);}
+                [data-c2f-he-tema] :is(.c2f-he-modal-cancel,.c2f-he-embed-cancel,.c2f-he-ip-close){
+                    box-shadow:inset 0 0 0 1px var(--c2fc-pg-t-borda-forte);}
+                #c2f-he-embed-modal[data-c2f-he-tema] :is(select,textarea,input:not([type="checkbox"],[type="radio"])){
+                    background:var(--c2fc-pg-t-campo-bg);color:var(--c2fc-pg-t-tx-forte);}
+                #c2f-he-embed-modal[data-c2f-he-tema] :is(.c2f-he-embed-pick,#c2f-he-embed-param-add){color:var(--c2fc-pg-t-tx-medio);}
+                /* O <dialog> da variante Tailwind chega ao iframe sem controles.css: botões e campos se vestem aqui. */
+                #html-editor-modal[data-c2f-he-tema] .c2fc-botao{border:1px solid var(--c2fc-pg-t-borda-forte);border-radius:8px;
+                    background:var(--c2fc-pg-t-superficie);color:var(--c2fc-pg-t-tx-medio);}
+                #html-editor-modal[data-c2f-he-tema] .c2fc-botao:hover{background:var(--c2fc-pg-t-selecao);color:var(--c2fc-pg-t-tx-forte);}
+                #html-editor-modal[data-c2f-he-tema] .c2fc-botao-primario,
+                #html-editor-modal[data-c2f-he-tema] .c2fc-botao-primario:hover{border-color:var(--c2fc-pg-t-acao);background:var(--c2fc-pg-t-acao);color:#fff;}
+                #html-editor-modal[data-c2f-he-tema] :is(.c2fc-campo-entrada,textarea,input[type="text"]){border:1px solid var(--c2fc-pg-t-borda-forte);}
+                #html-editor-modal[data-c2f-he-tema] :is(.text-slate-700,.text-slate-900){color:var(--c2fc-pg-t-tx-forte);}
+                [data-c2f-he-tema] input:is([type="checkbox"],[type="radio"]){accent-color:var(--c2fc-pg-t-acao);}
+                [data-c2f-he-tema] :is(input,textarea)::placeholder{color:var(--c2fc-pg-t-tx-4) !important;
+                    -webkit-text-fill-color:var(--c2fc-pg-t-tx-4) !important;opacity:1 !important;}
+                [data-c2f-he-tema] :is(a,button,input,select,textarea):focus-visible{
+                    outline:2px solid var(--c2fc-pg-t-acao) !important;outline-offset:1px !important;}
             `;
             const style = document.createElement('style');
             style.id = 'html-editor-visual-styles';
@@ -520,6 +554,62 @@ $(document).ready(function () {
                 });
                 document.body.appendChild(dl);
             }
+        }
+
+        // ===================================================================
+        // REQ-393 — tema do painel nos controles do editor
+        //
+        // Os controles moram no documento do autor. O tema chega só pelos contêineres do editor, em
+        // variáveis `--c2fc-pg-t-*` com o valor já resolvido no painel; html, body, folhas e elementos
+        // do autor não recebem nada, e a extração já descarta estes contêineres. As variáveis só
+        // existem com tema ativo: no Original e com o recurso desligado vale a cor antiga, que é a
+        // reserva de cada var(). Marcas dentro do conteúdo (widget, embed, destino do arraste e a
+        // amostra da inserção) ficam de fora: a cor delas é o sinal do tipo.
+        // ===================================================================
+        controlesComTema() {
+            return [this.hoverOverlay, this.selectionOverlay, this.breadcrumbHoverOverlay, this.breadcrumb, this.childrenBar,
+                this.toolbar, this.wrapMenu, this.styler, this.elementNavbar, this.cssSidebar,
+                document.getElementById('html-editor-modal'), document.getElementById('c2f-he-embed-modal'),
+                document.getElementById('c2f-he-imagepick-overlay')].filter((el) => !!el);
+        }
+
+        /** <html> do painel que contém este iframe; null na página pública e em outra origem. */
+        raizDoPainel() {
+            try {
+                return (window.parent && window.parent !== window) ? window.parent.document.documentElement : null;
+            } catch (e) { return null; }
+        }
+
+        aplicarTemaDoPainel() {
+            const raiz = this.raizDoPainel();
+            const estilo = raiz ? window.parent.getComputedStyle(raiz) : null;
+            const tokens = ['superficie', 'superficie-2', 'superficie-3', 'selecao', 'tx-forte', 'tx-medio', 'tx-3', 'tx-4',
+                'borda', 'borda-forte', 'campo-bg', 'campo-borda', 'acao', 'acao-escuro', 'acao-claro', 'acao-borda', 'sobreposicao']
+                .map((nome) => ['--c2fc-pg-t-' + nome, estilo ? estilo.getPropertyValue('--c2fc-pg-t-' + nome).trim() : '']);
+            // Só com o conjunto completo: tema pela metade misturaria cores claras e escuras.
+            const ativo = tokens.every((token) => token[1] !== '');
+            // Os controles seguem também o esquema de cor do painel: light-dark() num token, campos nativos e rolagem.
+            const esquema = ativo ? estilo.getPropertyValue('color-scheme') : '';
+            this.controlesComTema().forEach((el) => {
+                if (esquema) el.style.setProperty('color-scheme', esquema);
+                else el.style.removeProperty('color-scheme');
+                tokens.forEach((token) => {
+                    if (ativo) el.style.setProperty(token[0], token[1]);
+                    else el.style.removeProperty(token[0]);
+                });
+                if (ativo) el.setAttribute('data-c2f-he-tema', '');
+                else el.removeAttribute('data-c2f-he-tema');
+            });
+        }
+
+        /** Troca de tema com o editor aberto: só as cores mudam; seleção, histórico e conteúdo ficam. */
+        acompanharTemaDoPainel() {
+            this.aplicarTemaDoPainel();
+            const raiz = this.raizDoPainel();
+            if (!raiz || typeof MutationObserver === 'undefined') return;
+            const observador = new MutationObserver(() => this.aplicarTemaDoPainel());
+            observador.observe(raiz, { attributes: true, attributeFilter: ['data-c2f-appearance'] });
+            window.addEventListener('pagehide', () => observador.disconnect());
         }
 
         createOverlays() {
@@ -2943,30 +3033,30 @@ $(document).ready(function () {
             // BATCH-079 item 4: a caixa recebe `resize:both;overflow:auto` (+ min/max) para o usuário
             // ajustar largura/altura arrastando o canto inferior direito.
             div.innerHTML =
-                '<div class="c2f-he-modal-backdrop" style="position:absolute;inset:0;background:rgba(15,23,42,.55);"></div>' +
-                '<div class="c2f-he-modal-box" style="position:relative;width:640px;max-width:96vw;min-width:320px;height:70vh;min-height:220px;max-height:92vh;margin:7vh auto;background:#fff;border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;resize:both;overflow:auto;">' +
-                '<div style="padding:12px 16px;border-bottom:1px solid #e5e7eb;font-weight:600;color:#0f172a;flex:0 0 auto;">' + this.t('Editar elemento', 'Edit element') + '</div>' +
+                '<div class="c2f-he-modal-backdrop" style="position:absolute;inset:0;background:var(--c2fc-pg-t-sobreposicao,rgba(15,23,42,.55));"></div>' +
+                '<div class="c2f-he-modal-box" style="position:relative;width:640px;max-width:96vw;min-width:320px;height:70vh;min-height:220px;max-height:92vh;margin:7vh auto;background:var(--c2fc-pg-t-superficie,#fff);border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;resize:both;overflow:auto;">' +
+                '<div style="padding:12px 16px;border-bottom:1px solid var(--c2fc-pg-t-borda,#e5e7eb);font-weight:600;color:var(--c2fc-pg-t-tx-forte,#0f172a);flex:0 0 auto;">' + this.t('Editar elemento', 'Edit element') + '</div>' +
                 '<div style="padding:16px;overflow:auto;flex:1 1 auto;">' +
                 '<div id="text-field" style="display:none;">' +
-                '<label style="display:block;font-size:13px;color:#334155;margin-bottom:6px;">' + this.t('Texto', 'Text') + '</label>' +
-                '<textarea id="element-text" rows="6" style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:10px;font:14px sans-serif;"></textarea>' +
+                '<label style="display:block;font-size:13px;color:var(--c2fc-pg-t-tx-medio,#334155);margin-bottom:6px;">' + this.t('Texto', 'Text') + '</label>' +
+                '<textarea id="element-text" rows="6" style="width:100%;box-sizing:border-box;border:1px solid var(--c2fc-pg-t-campo-borda,#cbd5e1);border-radius:8px;padding:10px;font:14px sans-serif;"></textarea>' +
                 '</div>' +
                 '<div id="image-field" style="display:none;">' +
-                '<label style="display:block;font-size:13px;color:#334155;margin-bottom:6px;">' + this.t('URL da imagem', 'Image URL') + '</label>' +
+                '<label style="display:block;font-size:13px;color:var(--c2fc-pg-t-tx-medio,#334155);margin-bottom:6px;">' + this.t('URL da imagem', 'Image URL') + '</label>' +
                 // Item 3: input + botão do selecionador de imagens do servidor (admin-arquivos).
                 '<div style="display:flex;gap:6px;align-items:stretch;">' +
-                '<input id="element-src" type="text" style="flex:1 1 auto;min-width:0;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:10px;font:14px sans-serif;">' +
-                '<button type="button" class="_html-editor-imagepick-btn" data-c2f-he-own-pick title="' + this.t('Selecionar imagem do servidor', 'Select image from server') + '" style="flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;border:1px solid #cbd5e1;border-radius:8px;background:#f1f5f9;color:#0f172a;cursor:pointer;">' + this.svgIcon('folder open') + '</button>' +
+                '<input id="element-src" type="text" style="flex:1 1 auto;min-width:0;box-sizing:border-box;border:1px solid var(--c2fc-pg-t-campo-borda,#cbd5e1);border-radius:8px;padding:10px;font:14px sans-serif;">' +
+                '<button type="button" class="_html-editor-imagepick-btn" data-c2f-he-own-pick title="' + this.t('Selecionar imagem do servidor', 'Select image from server') + '" style="flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;border:1px solid var(--c2fc-pg-t-campo-borda,#cbd5e1);border-radius:8px;background:var(--c2fc-pg-t-superficie-3,#f1f5f9);color:var(--c2fc-pg-t-tx-forte,#0f172a);cursor:pointer;">' + this.svgIcon('folder open') + '</button>' +
                 '</div>' +
                 '</div>' +
                 '<div id="code-field" style="display:none;">' +
-                '<label style="display:block;font-size:13px;color:#334155;margin-bottom:6px;">' + this.t('Código HTML', 'HTML Code') + '</label>' +
-                '<textarea id="element-code" rows="10" style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:10px;font:13px ui-monospace,monospace;"></textarea>' +
+                '<label style="display:block;font-size:13px;color:var(--c2fc-pg-t-tx-medio,#334155);margin-bottom:6px;">' + this.t('Código HTML', 'HTML Code') + '</label>' +
+                '<textarea id="element-code" rows="10" style="width:100%;box-sizing:border-box;border:1px solid var(--c2fc-pg-t-campo-borda,#cbd5e1);border-radius:8px;padding:10px;font:13px ui-monospace,monospace;"></textarea>' +
                 '</div>' +
                 '</div>' +
-                '<div style="padding:12px 16px;border-top:1px solid #e5e7eb;display:flex;justify-content:flex-end;gap:8px;flex:0 0 auto;">' +
-                '<button type="button" class="c2f-he-modal-cancel" style="padding:8px 16px;border:0;border-radius:8px;background:#e2e8f0;color:#0f172a;cursor:pointer;font:14px sans-serif;">' + this.t('Cancelar', 'Cancel') + '</button>' +
-                '<button type="button" class="c2f-he-modal-save" style="padding:8px 16px;border:0;border-radius:8px;background:#16a34a;color:#fff;cursor:pointer;font:14px sans-serif;">' + this.t('Salvar', 'Save') + '</button>' +
+                '<div style="padding:12px 16px;border-top:1px solid var(--c2fc-pg-t-borda,#e5e7eb);display:flex;justify-content:flex-end;gap:8px;flex:0 0 auto;">' +
+                '<button type="button" class="c2f-he-modal-cancel" style="padding:8px 16px;border:0;border-radius:8px;background:var(--c2fc-pg-t-superficie-3,#e2e8f0);color:var(--c2fc-pg-t-tx-forte,#0f172a);cursor:pointer;font:14px sans-serif;">' + this.t('Cancelar', 'Cancel') + '</button>' +
+                '<button type="button" class="c2f-he-modal-save" style="padding:8px 16px;border:0;border-radius:8px;background:var(--c2fc-pg-t-acao,#16a34a);color:#fff;cursor:pointer;font:14px sans-serif;">' + this.t('Salvar', 'Save') + '</button>' +
                 '</div>' +
                 '</div>';
             document.body.appendChild(div);
@@ -3045,15 +3135,16 @@ $(document).ready(function () {
                 // req-097 Fix 3: acima de todos os modais/painéis do editor (o de embed usa 1000000).
                 ov.style.cssText = 'position:fixed;inset:0;z-index:1000060;display:none;';
                 ov.innerHTML =
-                    '<div class="c2f-he-ip-backdrop" style="position:absolute;inset:0;background:rgba(15,23,42,.6);"></div>' +
-                    '<div style="position:relative;width:920px;max-width:96vw;height:80vh;margin:7vh auto;background:#fff;border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden;">' +
-                    '<div style="padding:10px 14px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;">' +
-                    '<span style="font-weight:600;color:#0f172a;">' + this.t('Selecionar imagem', 'Select image') + '</span>' +
-                    '<button type="button" class="c2f-he-ip-close" style="border:0;background:#e2e8f0;border-radius:6px;padding:6px 12px;cursor:pointer;color:#0f172a;">' + this.t('Fechar', 'Close') + '</button>' +
+                    '<div class="c2f-he-ip-backdrop" style="position:absolute;inset:0;background:var(--c2fc-pg-t-sobreposicao,rgba(15,23,42,.6));"></div>' +
+                    '<div style="position:relative;width:920px;max-width:96vw;height:80vh;margin:7vh auto;background:var(--c2fc-pg-t-superficie,#fff);border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden;">' +
+                    '<div style="padding:10px 14px;border-bottom:1px solid var(--c2fc-pg-t-borda,#e5e7eb);display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;">' +
+                    '<span style="font-weight:600;color:var(--c2fc-pg-t-tx-forte,#0f172a);">' + this.t('Selecionar imagem', 'Select image') + '</span>' +
+                    '<button type="button" class="c2f-he-ip-close" style="border:0;background:var(--c2fc-pg-t-superficie-3,#e2e8f0);border-radius:6px;padding:6px 12px;cursor:pointer;color:var(--c2fc-pg-t-tx-forte,#0f172a);">' + this.t('Fechar', 'Close') + '</button>' +
                     '</div>' +
                     '<iframe class="c2f-he-ip-frame" style="flex:1 1 auto;border:0;width:100%;padding: 5px 10px 10px;"></iframe>' +
                     '</div>';
                 document.body.appendChild(ov);
+                this.aplicarTemaDoPainel();
                 ov.querySelector('.c2f-he-ip-backdrop').addEventListener('click', () => this.closeLiveImagePicker());
                 ov.querySelector('.c2f-he-ip-close').addEventListener('click', () => this.closeLiveImagePicker());
             }
@@ -5157,19 +5248,19 @@ $(document).ready(function () {
             // req-097 Fix 3: o modal fica ABAIXO do overlay do seletor de arquivos (1000060) — antes o
             // gerenciador abria atrás da caixa e não dava para escolher o arquivo.
             modal.setAttribute('style', 'display:none;position:fixed;inset:0;z-index:1000000;' +
-                'font:14px system-ui,sans-serif;color:#0f172a;');
+                'font:14px system-ui,sans-serif;color:var(--c2fc-pg-t-tx-forte,#0f172a);');
             modal.innerHTML =
-                '<div class="c2f-he-embed-backdrop" style="position:absolute;inset:0;background:rgba(15,23,42,.55);"></div>' +
+                '<div class="c2f-he-embed-backdrop" style="position:absolute;inset:0;background:var(--c2fc-pg-t-sobreposicao,rgba(15,23,42,.55));"></div>' +
                 '<div class="c2f-he-embed-box" style="position:relative;width:720px;max-width:96vw;height:76vh;' +
-                'min-width:340px;min-height:320px;max-height:94vh;margin:6vh auto;background:#fff;border-radius:10px;' +
+                'min-width:340px;min-height:320px;max-height:94vh;margin:6vh auto;background:var(--c2fc-pg-t-superficie,#fff);border-radius:10px;' +
                 'box-shadow:0 20px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;resize:both;overflow:auto;">' +
-                '<div style="padding:12px 16px;border-bottom:1px solid #e5e7eb;font-weight:600;flex:0 0 auto;">' +
+                '<div style="padding:12px 16px;border-bottom:1px solid var(--c2fc-pg-t-borda,#e5e7eb);font-weight:600;flex:0 0 auto;">' +
                 this.t('Editar elemento embutido', 'Edit embedded element') +
-                ' <span id="c2f-he-embed-kind" style="font-weight:400;color:#64748b;"></span></div>' +
-                '<div style="display:flex;gap:4px;padding:8px 12px 0;border-bottom:1px solid #e5e7eb;flex:0 0 auto;flex-wrap:wrap;">' +
+                ' <span id="c2f-he-embed-kind" style="font-weight:400;color:var(--c2fc-pg-t-tx-3,#64748b);"></span></div>' +
+                '<div style="display:flex;gap:4px;padding:8px 12px 0;border-bottom:1px solid var(--c2fc-pg-t-borda,#e5e7eb);flex:0 0 auto;flex-wrap:wrap;">' +
                 tabs.map((tab, idx) => '<button type="button" class="c2f-he-embed-tab" data-tab="' + tab.key + '" ' +
-                    'style="border:1px solid #e2e8f0;border-bottom:0;background:' + (idx === 0 ? '#fff' : '#f1f5f9') +
-                    ';padding:7px 12px;border-radius:6px 6px 0 0;cursor:pointer;font:13px system-ui,sans-serif;color:#0f172a;">' +
+                    'style="border:1px solid var(--c2fc-pg-t-borda,#e2e8f0);border-bottom:0;background:' + (idx === 0 ? 'var(--c2fc-pg-t-superficie,#fff)' : 'var(--c2fc-pg-t-superficie-3,#f1f5f9)') +
+                    ';padding:7px 12px;border-radius:6px 6px 0 0;cursor:pointer;font:13px system-ui,sans-serif;color:var(--c2fc-pg-t-tx-forte,#0f172a);">' +
                     this.escHtml(tab.label) + '</button>').join('') +
                 '</div>' +
                 '<div style="padding:14px 16px;overflow:auto;flex:1 1 auto;">' +
@@ -5180,11 +5271,11 @@ $(document).ready(function () {
                 this.t('URL / Arquivo fonte', 'Source URL / file') + '</label>' +
                 '<div style="display:flex;gap:6px;align-items:stretch;margin-bottom:12px;">' +
                 '<input id="c2f-he-embed-src" type="text" style="flex:1 1 auto;min-width:0;box-sizing:border-box;' +
-                'border:1px solid #cbd5e1;border-radius:8px;padding:9px;font:14px sans-serif;">' +
+                'border:1px solid var(--c2fc-pg-t-campo-borda,#cbd5e1);border-radius:8px;padding:9px;font:14px sans-serif;">' +
                 '<button type="button" class="_html-editor-imagepick-btn c2f-he-embed-pick" ' +
                 'title="' + this.t('Selecionar arquivo do servidor', 'Select file from server') + '" ' +
                 'style="flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;' +
-                'border:1px solid #cbd5e1;border-radius:8px;background:#f1f5f9;cursor:pointer;">' +
+                'border:1px solid var(--c2fc-pg-t-campo-borda,#cbd5e1);border-radius:8px;background:var(--c2fc-pg-t-superficie-3,#f1f5f9);cursor:pointer;">' +
                 this.svgIcon('folder open') + '</button>' +
                 '</div>' +
                 '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;">' +
@@ -5192,21 +5283,21 @@ $(document).ready(function () {
                 this.t('Largura', 'Width') + '</label>' +
                 '<div style="display:flex;gap:6px;">' +
                 '<input id="c2f-he-embed-width" type="text" style="flex:1 1 auto;min-width:0;box-sizing:border-box;' +
-                'border:1px solid #cbd5e1;border-radius:8px;padding:9px;">' +
-                '<select id="c2f-he-embed-width-unit" style="flex:0 0 auto;border:1px solid #cbd5e1;border-radius:8px;padding:9px;">' +
+                'border:1px solid var(--c2fc-pg-t-campo-borda,#cbd5e1);border-radius:8px;padding:9px;">' +
+                '<select id="c2f-he-embed-width-unit" style="flex:0 0 auto;border:1px solid var(--c2fc-pg-t-campo-borda,#cbd5e1);border-radius:8px;padding:9px;">' +
                 unitOptions('%') + '</select></div></div>' +
                 '<div style="flex:1 1 180px;"><label style="display:block;font-size:13px;margin-bottom:6px;">' +
                 this.t('Altura', 'Height') + '</label>' +
                 '<div style="display:flex;gap:6px;">' +
                 '<input id="c2f-he-embed-height" type="text" style="flex:1 1 auto;min-width:0;box-sizing:border-box;' +
-                'border:1px solid #cbd5e1;border-radius:8px;padding:9px;">' +
-                '<select id="c2f-he-embed-height-unit" style="flex:0 0 auto;border:1px solid #cbd5e1;border-radius:8px;padding:9px;">' +
+                'border:1px solid var(--c2fc-pg-t-campo-borda,#cbd5e1);border-radius:8px;padding:9px;">' +
+                '<select id="c2f-he-embed-height-unit" style="flex:0 0 auto;border:1px solid var(--c2fc-pg-t-campo-borda,#cbd5e1);border-radius:8px;padding:9px;">' +
                 unitOptions('px') + '</select></div></div>' +
                 '</div>' +
                 '<label style="display:block;font-size:13px;margin-bottom:6px;">' +
                 this.t('Título / descrição acessível', 'Accessible title / description') + '</label>' +
                 '<input id="c2f-he-embed-title" type="text" style="width:100%;box-sizing:border-box;' +
-                'border:1px solid #cbd5e1;border-radius:8px;padding:9px;">' +
+                'border:1px solid var(--c2fc-pg-t-campo-borda,#cbd5e1);border-radius:8px;padding:9px;">' +
                 '</div>' +
 
                 // Aba 2 — motor de exibição de PDF
@@ -5219,23 +5310,23 @@ $(document).ready(function () {
                 '<label style="display:flex;gap:8px;align-items:flex-start;margin-bottom:10px;cursor:pointer;">' +
                 '<input type="radio" name="c2f-he-embed-engine" value="native" style="margin-top:3px;">' +
                 '<span><b>' + this.t('A — Objeto nativo com fallback', 'A — Native object with fallback') + '</b><br>' +
-                '<span style="color:#64748b;font-size:12px;">' +
+                '<span style="color:var(--c2fc-pg-t-tx-3,#64748b);font-size:12px;">' +
                 this.t('&lt;object type="application/pdf"&gt; com mensagem e botão de download exibidos apenas quando o navegador não renderiza PDF.',
                     '&lt;object type="application/pdf"&gt; with a message and download button shown only when the browser cannot render PDFs.') +
                 '</span></span></label>' +
                 '<label style="display:flex;gap:8px;align-items:flex-start;margin-bottom:10px;cursor:pointer;">' +
                 '<input type="radio" name="c2f-he-embed-engine" value="pdfjs" style="margin-top:3px;">' +
                 '<span><b>' + this.t('B — Renderizador PDF.js', 'B — PDF.js renderer') + '</b><br>' +
-                '<span style="color:#64748b;font-size:12px;">' +
+                '<span style="color:var(--c2fc-pg-t-tx-3,#64748b);font-size:12px;">' +
                 this.t('Renderiza em canvas — exibição idêntica em desktop, Android e iOS.',
                     'Renders to canvas — identical display on desktop, Android and iOS.') +
                 '</span></span></label>' +
-                '<div id="c2f-he-embed-pdfjs-options" style="display:none;background:#f8fafc;border:1px solid #e2e8f0;' +
+                '<div id="c2f-he-embed-pdfjs-options" style="display:none;background:var(--c2fc-pg-t-superficie-2,#f8fafc);border:1px solid var(--c2fc-pg-t-borda,#e2e8f0);' +
                 'border-radius:8px;padding:10px;margin:0 0 10px 26px;">' +
                 '<div style="display:flex;gap:12px;flex-wrap:wrap;">' +
                 '<div style="flex:1 1 150px;"><label style="display:block;font-size:12px;margin-bottom:4px;">' +
                 this.t('Zoom', 'Zoom') + '</label>' +
-                '<select id="c2f-he-embed-pdfjs-zoom" style="width:100%;border:1px solid #cbd5e1;border-radius:6px;padding:7px;">' +
+                '<select id="c2f-he-embed-pdfjs-zoom" style="width:100%;border:1px solid var(--c2fc-pg-t-campo-borda,#cbd5e1);border-radius:6px;padding:7px;">' +
                 '<option value="page-width">' + this.t('Largura da página', 'Page width') + '</option>' +
                 '<option value="page-fit">' + this.t('Página inteira', 'Whole page') + '</option>' +
                 '<option value="0.75">75%</option><option value="1">100%</option>' +
@@ -5244,10 +5335,10 @@ $(document).ready(function () {
                 '<div style="flex:1 1 120px;"><label style="display:block;font-size:12px;margin-bottom:4px;">' +
                 this.t('Página inicial', 'Initial page') + '</label>' +
                 '<input id="c2f-he-embed-pdfjs-page" type="number" min="1" value="1" ' +
-                'style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:6px;padding:7px;"></div>' +
+                'style="width:100%;box-sizing:border-box;border:1px solid var(--c2fc-pg-t-campo-borda,#cbd5e1);border-radius:6px;padding:7px;"></div>' +
                 '<div style="flex:1 1 150px;"><label style="display:block;font-size:12px;margin-bottom:4px;">' +
                 this.t('Modo de rolagem', 'Scroll mode') + '</label>' +
-                '<select id="c2f-he-embed-pdfjs-scroll" style="width:100%;border:1px solid #cbd5e1;border-radius:6px;padding:7px;">' +
+                '<select id="c2f-he-embed-pdfjs-scroll" style="width:100%;border:1px solid var(--c2fc-pg-t-campo-borda,#cbd5e1);border-radius:6px;padding:7px;">' +
                 '<option value="vertical">' + this.t('Vertical (todas as páginas)', 'Vertical (all pages)') + '</option>' +
                 '<option value="page">' + this.t('Página a página', 'Page by page') + '</option>' +
                 '</select></div>' +
@@ -5259,7 +5350,7 @@ $(document).ready(function () {
                 '<label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;">' +
                 '<input type="radio" name="c2f-he-embed-engine" value="google" style="margin-top:3px;">' +
                 '<span><b>' + this.t('C — Visualizador Google Docs', 'C — Google Docs Viewer') + '</b><br>' +
-                '<span style="color:#64748b;font-size:12px;">' +
+                '<span style="color:var(--c2fc-pg-t-tx-3,#64748b);font-size:12px;">' +
                 this.t('Iframe do Google Docs Viewer — ideal para PDFs públicos, sem bibliotecas adicionais.',
                     'Google Docs Viewer iframe — ideal for public PDFs, with no extra libraries.') +
                 '</span></span></label>' +
@@ -5271,7 +5362,7 @@ $(document).ready(function () {
                 '<input id="c2f-he-embed-allowfullscreen" type="checkbox"> allowfullscreen</label>' +
                 '<label style="display:block;font-size:13px;margin:8px 0 6px;">sandbox</label>' +
                 '<input id="c2f-he-embed-sandbox" type="text" placeholder="allow-scripts allow-same-origin" ' +
-                'style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:9px;">' +
+                'style="width:100%;box-sizing:border-box;border:1px solid var(--c2fc-pg-t-campo-borda,#cbd5e1);border-radius:8px;padding:9px;">' +
                 '<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;">' +
                 '<label style="display:flex;gap:6px;align-items:center;cursor:pointer;">' +
                 '<input id="c2f-he-embed-controls" type="checkbox" checked> controls</label>' +
@@ -5284,42 +5375,43 @@ $(document).ready(function () {
                 '</div>' +
                 '<label style="display:block;font-size:13px;margin:12px 0 6px;">poster</label>' +
                 '<input id="c2f-he-embed-poster" type="text" style="width:100%;box-sizing:border-box;' +
-                'border:1px solid #cbd5e1;border-radius:8px;padding:9px;">' +
+                'border:1px solid var(--c2fc-pg-t-campo-borda,#cbd5e1);border-radius:8px;padding:9px;">' +
                 '</div>' +
 
                 // Aba 4 — código e avançado
                 '<div class="c2f-he-embed-pane" data-pane="advanced" style="display:none;">' +
                 '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">' +
                 '<label style="font-size:13px;">' + this.t('Parâmetros internos (&lt;param&gt;)', 'Inner parameters (&lt;param&gt;)') + '</label>' +
-                '<button type="button" id="c2f-he-embed-param-add" style="border:1px solid #cbd5e1;background:#f1f5f9;' +
+                '<button type="button" id="c2f-he-embed-param-add" style="border:1px solid var(--c2fc-pg-t-campo-borda,#cbd5e1);background:var(--c2fc-pg-t-superficie-3,#f1f5f9);' +
                 'border-radius:6px;padding:5px 10px;cursor:pointer;font:12px system-ui,sans-serif;">+ ' +
                 this.t('Adicionar', 'Add') + '</button></div>' +
                 '<div id="c2f-he-embed-params"></div>' +
                 '<label style="display:block;font-size:13px;margin:12px 0 6px;">' +
                 this.t('HTML de fallback customizado', 'Custom fallback HTML') + '</label>' +
                 '<textarea id="c2f-he-embed-fallback" rows="4" style="width:100%;box-sizing:border-box;' +
-                'border:1px solid #cbd5e1;border-radius:8px;padding:9px;font:13px ui-monospace,monospace;"></textarea>' +
+                'border:1px solid var(--c2fc-pg-t-campo-borda,#cbd5e1);border-radius:8px;padding:9px;font:13px ui-monospace,monospace;"></textarea>' +
                 '<label style="display:block;font-size:13px;margin:12px 0 6px;">' +
                 this.t('Estilos inline extras', 'Extra inline styles') + '</label>' +
                 '<input id="c2f-he-embed-style" type="text" placeholder="border:0; margin:0 auto" ' +
-                'style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:9px;">' +
+                'style="width:100%;box-sizing:border-box;border:1px solid var(--c2fc-pg-t-campo-borda,#cbd5e1);border-radius:8px;padding:9px;">' +
                 '<label style="display:block;font-size:13px;margin:12px 0 6px;">' +
                 this.t('Classes CSS extras', 'Extra CSS classes') + '</label>' +
                 '<input id="c2f-he-embed-class" type="text" style="width:100%;box-sizing:border-box;' +
-                'border:1px solid #cbd5e1;border-radius:8px;padding:9px;">' +
+                'border:1px solid var(--c2fc-pg-t-campo-borda,#cbd5e1);border-radius:8px;padding:9px;">' +
                 '</div>' +
 
                 '</div>' +
-                '<div style="padding:12px 16px;border-top:1px solid #e5e7eb;display:flex;justify-content:flex-end;' +
+                '<div style="padding:12px 16px;border-top:1px solid var(--c2fc-pg-t-borda,#e5e7eb);display:flex;justify-content:flex-end;' +
                 'gap:8px;flex:0 0 auto;">' +
                 '<button type="button" class="c2f-he-embed-cancel" style="padding:8px 16px;border:0;border-radius:8px;' +
-                'background:#e2e8f0;color:#0f172a;cursor:pointer;">' + this.t('Cancelar', 'Cancel') + '</button>' +
+                'background:var(--c2fc-pg-t-superficie-3,#e2e8f0);color:var(--c2fc-pg-t-tx-forte,#0f172a);cursor:pointer;">' + this.t('Cancelar', 'Cancel') + '</button>' +
                 '<button type="button" class="c2f-he-embed-apply" style="padding:8px 16px;border:0;border-radius:8px;' +
-                'background:#16a34a;color:#fff;cursor:pointer;">' + this.t('Aplicar', 'Apply') + '</button>' +
+                'background:var(--c2fc-pg-t-acao,#16a34a);color:#fff;cursor:pointer;">' + this.t('Aplicar', 'Apply') + '</button>' +
                 '</div>' +
                 '</div>';
 
             document.body.appendChild(modal);
+            this.aplicarTemaDoPainel();
 
             modal.querySelector('.c2f-he-embed-backdrop').addEventListener('click', () => this.closeEmbedModal());
             modal.querySelector('.c2f-he-embed-cancel').addEventListener('click', () => this.closeEmbedModal());
@@ -5348,7 +5440,7 @@ $(document).ready(function () {
                 pane.style.display = (pane.getAttribute('data-pane') === key) ? 'block' : 'none';
             });
             Array.prototype.forEach.call(modal.querySelectorAll('.c2f-he-embed-tab'), (btn) => {
-                btn.style.background = (btn.getAttribute('data-tab') === key) ? '#fff' : '#f1f5f9';
+                btn.style.background = (btn.getAttribute('data-tab') === key) ? 'var(--c2fc-pg-t-superficie,#fff)' : 'var(--c2fc-pg-t-superficie-3,#f1f5f9)';
             });
         }
 
@@ -5361,10 +5453,10 @@ $(document).ready(function () {
             row.innerHTML =
                 '<input type="text" class="c2f-he-embed-param-name" placeholder="name" value="' +
                 this.escHtml(name || '') + '" style="flex:1 1 40%;min-width:0;box-sizing:border-box;' +
-                'border:1px solid #cbd5e1;border-radius:6px;padding:7px;">' +
+                'border:1px solid var(--c2fc-pg-t-campo-borda,#cbd5e1);border-radius:6px;padding:7px;">' +
                 '<input type="text" class="c2f-he-embed-param-value" placeholder="value" value="' +
                 this.escHtml(value || '') + '" style="flex:1 1 60%;min-width:0;box-sizing:border-box;' +
-                'border:1px solid #cbd5e1;border-radius:6px;padding:7px;">' +
+                'border:1px solid var(--c2fc-pg-t-campo-borda,#cbd5e1);border-radius:6px;padding:7px;">' +
                 '<button type="button" class="c2f-he-embed-param-del" style="flex:0 0 auto;border:1px solid #fecaca;' +
                 'background:#fee2e2;color:#b91c1c;border-radius:6px;padding:0 10px;cursor:pointer;">&times;</button>';
             row.querySelector('.c2f-he-embed-param-del').addEventListener('click', () => row.remove());

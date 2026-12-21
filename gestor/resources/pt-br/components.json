@@ -439,12 +439,12 @@
         "name": "HTML Editor Tailwind",
         "id": "html-editor-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.9",
+        "version": "1.10",
         "checksum": {
-            "html": "7db1c1338e580ede4161907a9ae72812",
+            "html": "e95ef07c7358ce2c4441e5de2fe6662b",
             "css": "60744b5d3160d27cabb7a9873dac5c15",
             "css_precompiled": "",
-            "combined": "b6f0c1ff4796461d2a74523fa3058009"
+            "combined": "102a652b2a60c3a0ad20bdd3277d4966"
         }
     },
     {
