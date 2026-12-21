@@ -357,7 +357,7 @@ function modulo_distribuido_enviar(array $payload, array $config) {
 		$inicioPost = microtime(true);
 		try {
 		if (isset($config['transporte']) && is_callable($config['transporte'])) {
-			$bruto = call_user_func($config['transporte'], $url, $corpoEnvio, $headers);
+			$bruto = call_user_func($config['transporte'], $url, $corpoEnvio, $headers, $config['timeout'] ?? 15);
 		} else {
 			$bruto = modulo_distribuido_http_post($url, $corpoEnvio, $headers, $config['timeout'] ?? 15);
 		}

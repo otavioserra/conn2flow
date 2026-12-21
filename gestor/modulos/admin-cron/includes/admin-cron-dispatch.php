@@ -477,6 +477,10 @@ function admin_cron_executar_sincrono($tarefa, $opcoes = Array()){
 	if($resultado === null || $resultado === false){
 		return Array('ok' => false, 'ocupada' => true, 'resultado' => null);
 	}
+	// REQ-386: sem trava por falha do banco, a tarefa não rodou.
+	if(($resultado['executada'] ?? true) === false){
+		return Array('ok' => false, 'ocupada' => false, 'resultado' => $resultado);
+	}
 
 	return Array('ok' => true, 'ocupada' => false, 'resultado' => $resultado);
 }

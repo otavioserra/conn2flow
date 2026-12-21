@@ -176,12 +176,8 @@ function cron_log($msg){
 	} else {
 		$myFile = $_CRON['ROOT_PATH'] . "logs/cron-".date('d-m-Y').".log";
 
-		$file = '';
-		if(file_exists($myFile) && filesize($myFile) > 0){
-			$file = file_get_contents($myFile);
-		}
-
-		file_put_contents($myFile, $file . $msg . "\n");
+		// REQ-386: acréscimo com trava; ler e regravar perdia linhas de ticks simultâneos.
+		cron_log_gravar($myFile, $msg);
 	}
 }
 
@@ -271,6 +267,12 @@ function cron_pipeline(){
 			continue;
 		}
 
+		// REQ-386: sem trava por falha do banco não é o mesmo que execução em curso.
+		if(($resultado['executada'] ?? true) === false){
+			cron_log('  '.$tarefa['id'].' [erro] '.$resultado['log']);
+			continue;
+		}
+
 		cron_log(sprintf(
 			'  %s [%s] %dms%s',
 			$tarefa['id'],
@@ -278,6 +280,10 @@ function cron_pipeline(){
 			$resultado['duracao'],
 			($resultado['log'] !== '' ? ' :: '.str_replace("\n", ' ', $resultado['log']) : '')
 		));
+
+		if(($resultado['registrada'] ?? true) === false){
+			cron_log('  ERRO: resultado de '.$tarefa['id'].' nao foi gravado em cron_tarefas (falha do banco).');
+		}
 	}
 
 	if($foraDaAgenda){
@@ -288,6 +294,11 @@ function cron_pipeline(){
 	// notificados, agora com a janela correta em vez do 'diario' fixo anterior.
 	if($tarefaUnica === null){
 		hook_do_action('cron', $frequencia);
+	}
+
+	// REQ-386: rede só aqui, fora das travas das tarefas.
+	if(cron_distribuido_renovar() === false){
+		cron_log('  AVISO: o Central nao respondeu; o ultimo estado conhecido da conta distribuida continua valendo.');
 	}
 
 	cron_log('Concluido '.$alvo.'.');
@@ -311,6 +322,10 @@ function cron_start(){
 	if($bufferLog){
 		ob_start();
 	}
+
+	// ===== REQ-386: a conexão e as travas precisam sobreviver às esperas de rede das tarefas.
+
+	cron_banco_sessao_longa();
 
 	// ===== Pipeline.
 

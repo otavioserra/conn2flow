@@ -12,6 +12,9 @@ function modulo_distribuido_pdo() {
             PDO::ATTR_EMULATE_PREPARES => false,
             PDO::MYSQL_ATTR_MULTI_STATEMENTS => false,
         ]);
+        // REQ-386: a long routine (cron) asks for a session that survives waiting for the network.
+        $espera = (int)($_BANCO['sessao-wait-timeout'] ?? 0);
+        if ($espera > 0) $conexoes[$chave]->exec('SET SESSION wait_timeout = GREATEST(@@SESSION.wait_timeout, ' . $espera . ')');
     }
     return $conexoes[$chave];
 }
@@ -498,12 +501,16 @@ function modulo_distribuido_grupos($grupos) {
  * the central does not answer, the last known state stays. A module that has been in the plan once
  * stays in `ativados`: unpaid bills take the panel away, never the running site.
  *
- * @param array $opcoes 'forcar' => true ignores the cache; 'transporte' and 'pdo' for tests.
+ * REQ-386: while `$GLOBALS['_MODULO_DISTRIBUIDO_CONTA_SEM_REDE']` is set (a cron task, under its lock), an
+ * expired but known state is used as it is, and modulo_distribuido_conta_renovar() refreshes it later.
+ *
+ * @param array $opcoes 'forcar' => true ignores the cache; 'renovar' => true ignores only the memory of
+ *                      this process and an expired state; 'transporte' and 'pdo' for tests.
  * @return array{estado: string, modulos: string[], ativados: string[], destino: ?string, atualizado_em: int, conhecido: bool}
  */
 function modulo_distribuido_conta_local(array $opcoes = []) {
     static $memoria = null;
-    if ($memoria !== null && empty($opcoes['forcar'])) return $memoria;
+    if ($memoria !== null && empty($opcoes['forcar']) && empty($opcoes['renovar'])) return $memoria;
 
     $vazio = ['estado' => 'ativo', 'modulos' => [], 'ativados' => [], 'destino' => null, 'atualizado_em' => 0,
         'valido_ate' => 0, 'conhecido' => false, 'grupos' => [], 'plano' => []];
@@ -524,6 +531,11 @@ function modulo_distribuido_conta_local(array $opcoes = []) {
     }
     $atual = is_array($guardado) ? array_merge($vazio, $guardado) : $vazio;
     if (empty($opcoes['forcar']) && $atual['conhecido'] && $atual['valido_ate'] > time()) return $memoria = $atual;
+    if (empty($opcoes['forcar']) && empty($opcoes['renovar']) && $atual['conhecido']
+        && !empty($GLOBALS['_MODULO_DISTRIBUIDO_CONTA_SEM_REDE'])) {
+        $GLOBALS['_MODULO_DISTRIBUIDO_CONTA_VENCIDA'] = true;
+        return $memoria = $atual;
+    }
 
     $config = modulo_distribuido_canal_distribuido([], ['slug' => MODULO_DISTRIBUIDO_SLUG_CONTA]);
     if (isset($opcoes['transporte'])) $config['transporte'] = $opcoes['transporte'];
@@ -566,6 +578,18 @@ function modulo_distribuido_conta_local(array $opcoes = []) {
         error_log('MODULO-DISTRIBUIDO: account cache not written');
     }
     return $memoria = $atual;
+}
+
+/**
+ * REQ-386: refreshes the account state when this process used an expired one (see modulo_distribuido_conta_local).
+ *
+ * @return bool|null null when there is nothing to refresh; false when the central did not answer.
+ */
+function modulo_distribuido_conta_renovar(array $opcoes = []): ?bool {
+    if (empty($GLOBALS['_MODULO_DISTRIBUIDO_CONTA_VENCIDA'])) return null;
+    $GLOBALS['_MODULO_DISTRIBUIDO_CONTA_VENCIDA'] = false;
+    $conta = modulo_distribuido_conta_local(['renovar' => true] + $opcoes);
+    return ($conta['consulta_ok'] ?? false) === true;
 }
 
 /** req-216: account state of this installation (`ativo` where nothing says otherwise). */
@@ -2012,16 +2036,32 @@ function modulo_distribuido_sessao_saida(array $config, $renovar = false) {
     return ['nova' => true] + $sessao;
 }
 
+/** REQ-386: seconds the caller waits for `abrir`: its own limit, never above 10 nor below 2 (see below). */
+function modulo_distribuido_prazo_abrir($timeout = null): int {
+    return max(2, min(10, $timeout === null ? 10 : (int)$timeout));
+}
+
+/**
+ * REQ-386: seconds the receiver of `abrir` waits for `confirmar`. Always strictly less than the caller
+ * waits for `abrir`, so there is still time to answer it. A caller that does not send `prazo` (before
+ * REQ-386) waits 10.
+ */
+function modulo_distribuido_prazo_confirmar($prazo = null): int {
+    $abrir = modulo_distribuido_prazo_abrir(is_int($prazo) ? $prazo : null);
+    return $abrir - max(1, (int)ceil($abrir * 0.2));
+}
+
 /** req-217 (sender): challenge, `abrir`, and the session key the other side handed out after confirming. */
 function modulo_distribuido_sessao_abrir(array $config, $pdo) {
     $secret = (string)$config['secret'];
     $peer = (string)($config['peer'] ?? '');
     $desafio = modulo_distribuido_registro_emitir('origem', ['peer' => $peer], $secret, 60, $pdo);
     if (!$desafio) return false;
-    $payload = ['modulo' => MODULO_DISTRIBUIDO_SLUG_CONTA, 'desafio' => $desafio, 'timestamp' => time(), 'nonce' => bin2hex(random_bytes(16))];
+    $prazo = modulo_distribuido_prazo_abrir($config['timeout'] ?? null);
+    $payload = ['modulo' => MODULO_DISTRIBUIDO_SLUG_CONTA, 'desafio' => $desafio, 'prazo' => $prazo, 'timestamp' => time(), 'nonce' => bin2hex(random_bytes(16))];
     $app = (string)modulo_distribuido_config_get('modulo-distribuido.app-id', '');
     if ($app !== '') $payload['app_id'] = $app;
-    $resposta = modulo_distribuido_enviar($payload, array_merge($config, ['slug' => MODULO_DISTRIBUIDO_SLUG_CONTA, 'acao' => 'abrir', 'timeout' => 10]));
+    $resposta = modulo_distribuido_enviar($payload, array_merge($config, ['slug' => MODULO_DISTRIBUIDO_SLUG_CONTA, 'acao' => 'abrir', 'timeout' => $prazo]));
     $dados = modulo_distribuido_envelope_resposta($resposta, $secret, $pdo);
     if (!is_array($dados) || !is_string($dados['desafio'] ?? null) || !hash_equals($desafio, $dados['desafio'])
         || !is_string($dados['sessao'] ?? null) || !preg_match('/^[a-f0-9]{64}$/D', $dados['sessao'])) return false;
@@ -2049,7 +2089,8 @@ function modulo_distribuido_sessao_conceder(array $dados, $secret, $peer, array 
     $app = (string)modulo_distribuido_config_get('modulo-distribuido.app-id', '');
     if ($app !== '') $pergunta['app_id'] = $app;
     $resposta = modulo_distribuido_enviar($pergunta, array_merge($retorno,
-        ['slug' => MODULO_DISTRIBUIDO_SLUG_CONTA, 'acao' => 'confirmar', 'secret' => $secret, 'timeout' => 10]));
+        ['slug' => MODULO_DISTRIBUIDO_SLUG_CONTA, 'acao' => 'confirmar', 'secret' => $secret,
+            'timeout' => modulo_distribuido_prazo_confirmar($dados['prazo'] ?? null)]));
     $confirmacao = modulo_distribuido_envelope_resposta($resposta, $secret, $pdo);
     if (!is_array($confirmacao) || ($confirmacao['confirmado'] ?? false) !== true
         || !hash_equals($desafio, (string)($confirmacao['desafio'] ?? ''))) {
