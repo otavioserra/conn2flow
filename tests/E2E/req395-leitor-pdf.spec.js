@@ -187,6 +187,15 @@ for (const idioma of ['pt-br', 'en']) test(`tema escuro sintético (${idioma}): 
     const fundoBotao = sobre(botao, barra);
     expect(razao(texto, fundoBotao), 'seta sobre o botão').toBeGreaterThanOrEqual(4.5);
     expect(razao(fundoBotao, barra), 'o botão não some na barra').toBeGreaterThanOrEqual(1.3);
+    // Hover medido no navegador, com o ponteiro no botão: 28% da cor do texto da barra.
+    await page.locator('.c2f-pdfjs-next').hover();
+    const hover = await rgba(await page.locator('.c2f-pdfjs-next').evaluate((el) => getComputedStyle(el).backgroundColor));
+    const [hr, hg, hb, ha] = hover.match(/[\d.]+/g).map(Number);
+    expect(ha, 'o hover acompanha o texto da barra, não o branco').toBeGreaterThan(0.27);
+    expect(hr + hg + hb, 'hover escuro sobre barra clara').toBeLessThan(150);
+    expect(razao(sobre(hover, barra), barra), 'o hover não some na barra').toBeGreaterThan(razao(fundoBotao, barra));
+    expect(razao(texto, sobre(hover, barra)), 'seta sobre o hover').toBeGreaterThanOrEqual(4.5);
+    await page.mouse.move(0, 0); // as telas seguintes são medidas sem o ponteiro sobre o botão
     // Fora da área o tema escuro não chega: barra e botão de sempre.
     const fora = await dentro({ area: 'sem', tema: 'ficticio:escuro' });
     expect([fora.barra, fora.texto, fora.botao]).toEqual(['rgb(31, 41, 55)', 'rgb(248, 250, 252)', 'rgba(255, 255, 255, 0.14)']);
