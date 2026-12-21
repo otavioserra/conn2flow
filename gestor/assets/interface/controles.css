@@ -309,6 +309,7 @@
     --c2fc-pg-t-raio-sm: var(--c2fc-raio-sm);
     --c2fc-pg-t-raio-md: var(--c2fc-raio-md);
     --c2fc-pg-t-raio-lg: var(--c2fc-raio-lg);
+    --c2fc-pg-t-sobreposicao: color-mix(in srgb, var(--c2fc-sobreposicao) 60%, transparent);
 }
 /* REQ-389: CodeMirror escuro: número de linha (2,09:1) no cinza padrão do editor e texto do erro (1,30:1) em preto. As cores do código são dele. */
 :root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .cm-s-tomorrow-night-bright .CodeMirror-linenumber { color: #999; }

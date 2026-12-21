@@ -1,5 +1,53 @@
 # Validation Checklist
 
+## BATCH-405 — REQ-395
+
+- [x] Moldura segue o tema só dentro de `data-c2f-area-tema`; `"nao"` protege no próprio leitor e no ancestral.
+- [x] Recurso desligado, Original, site público e fora de área: os 25 casos passam iguais contra o `pdf-viewer.js` da base.
+- [x] Quadros de canvas e SHA-256 do download iguais em todos os temas.
+- [x] E2E com o `.min`: 35 aprovados; 13 mutações reprovadas pelo Vitest.
+- [x] Revisão independente: 3 ressalvas baixas corrigidas.
+- [ ] PDF.js 3.11.174 (versão do produto) com o tema; os testes usam um dublê.
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-405.md)
+
+## BATCH-404 — REQ-394
+
+- [x] Aviso de manutenção no Clássico e em tema de projeto; título 10,98:1, texto 5,52:1 e botão 6,07:1 no Clássico.
+- [x] Original, recurso desligado e página pública iguais; mesmas requisições, nenhuma consulta nova.
+- [x] E2E com o `.min`: 20 aprovados e 1 pulado de propósito; 6 mutações reprovadas.
+- [x] Achados da revisão independente tratados (véu, iframe do painel e foco registrados).
+- [ ] Foco e retorno: **não atendido**. O foco não entra no aviso nem volta à origem, e falta nome acessível; já era assim na base.
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-404.md)
+
+## BATCH-403 — REQ-393
+
+- [x] Tema só nos contêineres do editor; HTML e CSS salvos iguais byte a byte em qualquer tema.
+- [x] Original, recurso desligado e projeto com tokens próprios: 0 diferença em 216 comparações.
+- [x] Clássico e tema externo: texto a partir de 4,5:1 e controles a partir de 3:1, em 1440, 393 e 200%.
+- [x] E2E com o `.min`: 26 aprovados, em página Fomantic e Tailwind.
+- [x] Revisão independente: 4 achados corrigidos; 17 mutações reprovadas (11 no Vitest, 6 no Playwright).
+- [x] Editor no Lab, sem salvar, em Tailwind e Fomantic: 96 comparações, 0 diferença.
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-403.md)
+
+## BATCH-402 — REQ-392
+
+- [x] Matriz única: 113 rotas, 4 fora de escopo, 109 em escopo; 104 com execução no Lab, 1 só por tela montada.
+- [x] Correção da REQ-389: 20 de 303 coletas mediram outra tela; das seis rotas aprovadas assim, 3 refeitas e 3 de volta a pendente.
+- [x] 13 rotas, 52 coletas: 0 diferença no Original e desligado, 0 falha de contraste no Clássico.
+- [x] Estados: 778 de 812 alcançados e 6 excluídos com prova no código.
+- [ ] Quatro rotas pendentes: `/admin-plugins/editar/`, `/dashboard-pages/clonar/`, `/dashboard-pages/editar/` e `/equipe/`.
+- [ ] 28 estados pendentes.
+- [x] Coleta consolidada: 450 coletas de rotas (inclui en 393 e zoom de 200%), amostra de 214 estados, editor e aviso (18 casos), sem regressão.
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-402.md)
+
 ## BATCH-399 — REQ-389
 
 - [x] Original e flag desligada: 0 diferença no Lab (202 coletas pt-br, 99 rotas en) e em 792 combinações locais, inclusive com tokens públicos redefinidos.

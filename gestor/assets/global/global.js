@@ -161,6 +161,7 @@
 	// `X-C2F-Maintenance` e um JSON com os textos. Em vez de a ação falhar em silêncio, a página
 	// mostra um aviso por cima e consulta o próprio endereço até a atualização terminar; aí o aviso
 	// some e o usuário repete a ação. Os textos vêm da resposta: não há texto fixo aqui.
+	// REQ-394: os tokens `--c2fc-pg-t-*` só existem com tema ativo no painel; no resto vale a reserva, a cor de sempre.
 	var manutencaoAviso = null;
 	var manutencaoTimer = null;
 
@@ -178,18 +179,18 @@
 		fundo.setAttribute('data-c2f-maintenance-notice', '');
 		fundo.setAttribute('role', 'alertdialog');
 		fundo.setAttribute('aria-modal', 'true');
-		fundo.style.cssText = 'position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.6);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+		fundo.style.cssText = 'position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--c2fc-pg-t-sobreposicao,rgba(15,23,42,.6));font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 		var caixa = document.createElement('div');
-		caixa.style.cssText = 'max-width:460px;padding:28px;border-radius:10px;background:#fff;color:#1b1c1d;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)';
+		caixa.style.cssText = 'max-width:460px;padding:28px;border-radius:var(--c2fc-pg-t-raio-lg,10px);background:var(--c2fc-pg-t-superficie,#fff);color:var(--c2fc-pg-t-tx-forte,#1b1c1d);text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)';
 		var titulo = document.createElement('h2');
-		titulo.style.cssText = 'margin:0 0 10px;font-size:19px;line-height:1.3;color:#1b1c1d';
+		titulo.style.cssText = 'margin:0 0 10px;font-size:19px;line-height:1.3;color:var(--c2fc-pg-t-tx-forte,#1b1c1d)';
 		titulo.textContent = dados.title || '';
 		var texto = document.createElement('p');
-		texto.style.cssText = 'margin:0 0 20px;font-size:15px;line-height:1.5;color:#5b5f66';
+		texto.style.cssText = 'margin:0 0 20px;font-size:15px;line-height:1.5;color:var(--c2fc-pg-t-tx-2,#5b5f66)';
 		texto.textContent = dados.text || dados.message || '';
 		var botao = document.createElement('button');
 		botao.type = 'button';
-		botao.style.cssText = 'padding:10px 22px;border:0;border-radius:6px;background:#2185d0;color:#fff;font-size:15px;cursor:pointer';
+		botao.style.cssText = 'padding:10px 22px;border:0;border-radius:var(--c2fc-pg-t-raio-md,6px);background:var(--c2fc-pg-t-acao,#2185d0);color:#fff;font-size:15px;cursor:pointer';
 		botao.textContent = dados.retry || 'OK';
 		// A logo vem embutida na resposta (`data:`): um arquivo do site também estaria em manutenção.
 		if (typeof dados.logo === 'string' && dados.logo.indexOf('data:image/') === 0) {

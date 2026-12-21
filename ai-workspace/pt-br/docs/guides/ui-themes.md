@@ -8,7 +8,10 @@ sources:
   - gestor/resources/themes/classic/classic.css
   - gestor/bibliotecas/aparencias.php
   - cli/scripts/ui_inventario.py
-verified_at: 1479d265a
+  - gestor/assets/interface/html-editor.js
+  - gestor/assets/global/global.js
+  - gestor/assets/interface/pdf-viewer.js
+verified_at: 3cc0f37b6
 ---
 
 # Temas do painel e galeria da UI 3.0
@@ -204,6 +207,14 @@ Acrescente a tela à lista `TELAS` (ou `EDITORES`, se ela usa o formulário padr
 ```bash
 npx playwright test tests/E2E/req389-area-tema.spec.js
 ```
+
+### Editor HTML, aviso de manutenção e leitor de PDF
+
+Estes três desenham a própria interface por JS e também seguem o tema ativo. Não há nada a configurar.
+
+- **Editor HTML:** os controles que ficam dentro da página em edição (barra flutuante, seletor de CSS, janelas) recebem os valores dos tokens no `style` dos contêineres do próprio editor. O `<html>`, o `<body>`, os estilos e os elementos do autor não recebem nada, e o HTML salvo não muda. A troca de tema vale com o editor aberto. Marcas de widget e de embed e a prévia mantêm as cores de sempre.
+- **Aviso de manutenção:** o aviso que aparece por cima do painel durante uma atualização segue o tema. Num iframe com `layout-iframe-tailwindcss`, fica com as cores do Original, porque esse layout não recebe o tema. O site público e a página de manutenção em tela cheia também não mudam.
+- **Leitor de PDF:** a moldura (barra, botões e fundo) segue o tema só dentro de `data-c2f-area-tema`. Com `data-c2f-area-tema="nao"`, no próprio leitor ou em volta dele, ela mantém as cores de sempre. As páginas do PDF e a caixa de erro nunca mudam; o link da caixa segue o tema.
 
 ## Migre uma tela
 

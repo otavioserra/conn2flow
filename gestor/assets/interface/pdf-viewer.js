@@ -47,26 +47,41 @@
         if (document.getElementById(STYLE_ID)) return;
         var style = document.createElement('style');
         style.id = STYLE_ID;
+        // REQ-395: a moldura (fundo, borda, raios, barra, botões, fundo das páginas e link do erro) lê as variáveis
+        // locais `--c2f-pdfjs-*` com a cor de sempre de reserva. Só dentro de `data-c2f-area-tema` (e fora de `="nao"`)
+        // elas recebem `--c2fc-pg-t-*`, que só existem com tema ativo: sem tema, o token falta, a variável fica inválida
+        // e vale a reserva. Fora da área (site público, página do autor, prévia) nada muda. Canvas, sombra, aviso de erro
+        // não entram. O fundo translúcido dos botões acompanha a cor do texto da barra (superficie).
         style.textContent = [
+            '[data-c2f-area-tema]:not([data-c2f-area-tema="nao"]) .conn2flow-pdfjs:not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *){',
+            '--c2f-pdfjs-fundo:var(--c2fc-pg-t-superficie-2);--c2f-pdfjs-borda:var(--c2fc-pg-t-borda);',
+            '--c2f-pdfjs-raio:var(--c2fc-pg-t-raio-sm);--c2f-pdfjs-barra:var(--c2fc-pg-t-tx-forte);',
+            '--c2f-pdfjs-barra-tx:var(--c2fc-pg-t-superficie);--c2f-pdfjs-botao-raio:var(--c2fc-pg-t-raio-md);',
+            '--c2f-pdfjs-paginas:var(--c2fc-pg-t-superficie-3);--c2f-pdfjs-link:var(--c2fc-pg-t-acao-escuro);',
+            '--c2f-pdfjs-botao:color-mix(in srgb,var(--c2fc-pg-t-superficie) 14%,transparent);',
+            '--c2f-pdfjs-botao-hover:color-mix(in srgb,var(--c2fc-pg-t-superficie) 28%,transparent);}',
             '.conn2flow-pdfjs{position:relative;display:block;box-sizing:border-box;overflow:hidden;',
-            'background:#f1f5f9;border:1px solid #cbd5e1;border-radius:4px;}',
+            'background:var(--c2f-pdfjs-fundo,#f1f5f9);border:1px solid var(--c2f-pdfjs-borda,#cbd5e1);',
+            'border-radius:var(--c2f-pdfjs-raio,4px);}',
             // O layout do leitor vem do CSS (e não de `style` inline no contêiner), para o editor
             // visual poder salvar o contêiner sem sujeira de runtime — req-097 Fix 1.
             '.conn2flow-pdfjs[data-c2f-pdfjs-ready]{display:flex;flex-direction:column;}',
             '.conn2flow-pdfjs-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;',
-            'padding:6px 8px;background:#1f2937;color:#f8fafc;font:13px system-ui,sans-serif;}',
-            '.conn2flow-pdfjs-toolbar button{border:0;background:rgba(255,255,255,.14);color:#f8fafc;',
-            'border-radius:6px;padding:4px 10px;cursor:pointer;font:13px system-ui,sans-serif;}',
-            '.conn2flow-pdfjs-toolbar button:hover{background:rgba(255,255,255,.28);}',
+            'padding:6px 8px;background:var(--c2f-pdfjs-barra,#1f2937);color:var(--c2f-pdfjs-barra-tx,#f8fafc);',
+            'font:13px system-ui,sans-serif;}',
+            '.conn2flow-pdfjs-toolbar button{border:0;background:var(--c2f-pdfjs-botao,rgba(255,255,255,.14));',
+            'color:var(--c2f-pdfjs-barra-tx,#f8fafc);border-radius:var(--c2f-pdfjs-botao-raio,6px);',
+            'padding:4px 10px;cursor:pointer;font:13px system-ui,sans-serif;}',
+            '.conn2flow-pdfjs-toolbar button:hover{background:var(--c2f-pdfjs-botao-hover,rgba(255,255,255,.28));}',
             '.conn2flow-pdfjs-toolbar button[disabled]{opacity:.45;cursor:default;}',
             '.conn2flow-pdfjs-status{flex:1 1 auto;text-align:center;}',
             '.conn2flow-pdfjs-pages{overflow:auto;height:100%;padding:8px;box-sizing:border-box;',
-            'display:flex;flex-direction:column;align-items:center;gap:10px;background:#e2e8f0;}',
+            'display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--c2f-pdfjs-paginas,#e2e8f0);}',
             '.conn2flow-pdfjs-pages canvas{max-width:100%;height:auto;background:#fff;',
             'box-shadow:0 1px 6px rgba(15,23,42,.25);}',
             '.conn2flow-pdfjs-error{padding:18px;text-align:center;font:14px/1.5 system-ui,sans-serif;',
             'color:#7f1d1d;background:#fef2f2;}',
-            '.conn2flow-pdfjs-error a{color:#1d4ed8;}'
+            '.conn2flow-pdfjs-error a{color:var(--c2f-pdfjs-link,#1d4ed8);}'
         ].join('');
         document.head.appendChild(style);
     }

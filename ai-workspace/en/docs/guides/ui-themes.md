@@ -8,7 +8,10 @@ sources:
   - gestor/resources/themes/classic/classic.css
   - gestor/bibliotecas/aparencias.php
   - cli/scripts/ui_inventario.py
-verified_at: 1479d265a
+  - gestor/assets/interface/html-editor.js
+  - gestor/assets/global/global.js
+  - gestor/assets/interface/pdf-viewer.js
+verified_at: 3cc0f37b6
 ---
 
 # Panel themes and the UI 3.0 gallery
@@ -204,6 +207,14 @@ Add the screen to the `TELAS` list (or `EDITORES`, if it uses the standard add, 
 ```bash
 npx playwright test tests/E2E/req389-area-tema.spec.js
 ```
+
+### HTML editor, maintenance notice and PDF viewer
+
+These three draw their own interface with JS and also follow the active theme. There is nothing to configure.
+
+- **HTML editor:** the controls that sit inside the page being edited (floating toolbar, CSS picker, dialogs) receive the token values in the `style` of the editor's own containers. The `<html>`, the `<body>`, the styles and the author's elements receive nothing, and the saved HTML does not change. Switching themes works with the editor open. Widget and embed marks and the preview keep their usual colors.
+- **Maintenance notice:** the notice shown over the panel during an update follows the theme. In an iframe with `layout-iframe-tailwindcss` it keeps the Original colors, because that layout does not receive the theme. The public site and the full-page maintenance screen do not change either.
+- **PDF viewer:** the frame (toolbar, buttons and background) follows the theme only inside `data-c2f-area-tema`. With `data-c2f-area-tema="nao"`, on the viewer itself or around it, the frame keeps its usual colors. The PDF pages and the error box never change; the link in the box follows the theme.
 
 ## Migrate a screen
 

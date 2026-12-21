@@ -60,9 +60,9 @@
         "minificado": 405
     },
     "gestor/assets/global/global.js": {
-        "sha1": "c8c3f5dcf70f9bb1244a3b8103e4a20a5979b244",
-        "origem": 54303,
-        "minificado": 22426
+        "sha1": "a66f1cc6822561462ca8d9b16de675138e802102",
+        "origem": 54627,
+        "minificado": 22630
     },
     "gestor/assets/interface-v2/interface-v2.js": {
         "sha1": "f8a9f59b5b068adfac5cd77e41e878c31ede1b49",
@@ -105,14 +105,14 @@
         "minificado": 17288
     },
     "gestor/assets/interface/html-editor-visual-controls.js": {
-        "sha1": "5c8862b30d9d0058ee7bba75174fb73972ad7f10",
-        "origem": 28799,
-        "minificado": 12845
+        "sha1": "aafb3e4ddc55d9ea8f88fa41044d83208e945a76",
+        "origem": 29351,
+        "minificado": 13379
     },
     "gestor/assets/interface/html-editor.js": {
-        "sha1": "ddf9906e8b0206b60dbc0c64ef65261f208ed937",
-        "origem": 372203,
-        "minificado": 193819
+        "sha1": "12ba5d4d876acdebc5ed232d0d78d4cd2ede50fe",
+        "origem": 384170,
+        "minificado": 203560
     },
     "gestor/assets/interface/ia.js": {
         "sha1": "1d842ac569c32dcd8d7e090849c68b1519bc1d47",
@@ -135,9 +135,9 @@
         "minificado": 18215
     },
     "gestor/assets/interface/pdf-viewer.js": {
-        "sha1": "6aa8f3569e666c772d4248233d566aa7a02bf394",
-        "origem": 12091,
-        "minificado": 5864
+        "sha1": "fa35833b78400a1a5e3d7960021659fa1096dfdb",
+        "origem": 14060,
+        "minificado": 6833
     },
     "gestor/assets/interface/vazio-svg.js": {
         "sha1": "c0b9307f65fe05a72fd4e83fda106d8bb6647381",
