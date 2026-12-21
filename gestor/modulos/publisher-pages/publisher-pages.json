@@ -219,12 +219,12 @@
                 {
                     "name": "Publicador Páginas - Editar",
                     "id": "publisher-pages-editar",
-                    "version": "1.25",
+                    "version": "1.26",
                     "checksum": {
                         "html": "f14756be246b7f3c07b81e416b6bda29",
-                        "css": "211c64094ede26b96e3030e476299e1b",
+                        "css": "7db0004cb8a8dd9709e13cc1f3c7f4e3",
                         "css_precompiled": "",
-                        "combined": "b6ddfa4dd74cd8b8a7938e78f0504b9a"
+                        "combined": "2f3e4957f452741ea2cf8c633327e138"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "publisher-pages/editar/",
@@ -349,12 +349,12 @@
                 {
                     "name": "Publicador Páginas - Adicionar",
                     "id": "publisher-pages-adicionar",
-                    "version": "1.22",
+                    "version": "1.23",
                     "checksum": {
                         "html": "ef63002d6a55ddf360403caf556e6fe6",
-                        "css": "211c64094ede26b96e3030e476299e1b",
+                        "css": "7db0004cb8a8dd9709e13cc1f3c7f4e3",
                         "css_precompiled": "",
-                        "combined": "80c49c951918a6086a91b539865b7f4c"
+                        "combined": "fdf396ef7143159245bd0bae5f5bb919"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "publisher-pages/adicionar/",
@@ -479,12 +479,12 @@
                 {
                     "name": "Publisher Pages - Clone",
                     "id": "publisher-pages-clonar",
-                    "version": "1.21",
+                    "version": "1.22",
                     "checksum": {
                         "html": "93c416b571dd6556b92807dd8a0ae4db",
-                        "css": "211c64094ede26b96e3030e476299e1b",
+                        "css": "7db0004cb8a8dd9709e13cc1f3c7f4e3",
                         "css_precompiled": "",
-                        "combined": "2127c13e4fd06b5933a4215894ae84cc"
+                        "combined": "8da646904e40e08a030ebebfd35a6ffe"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "publisher-pages/clonar/",
@@ -1172,12 +1172,12 @@
                 {
                     "name": "Publisher Pages - Edit",
                     "id": "publisher-pages-editar",
-                    "version": "1.25",
+                    "version": "1.26",
                     "checksum": {
                         "html": "d916f3d0188b8586bc09b14032f51dff",
-                        "css": "211c64094ede26b96e3030e476299e1b",
+                        "css": "7db0004cb8a8dd9709e13cc1f3c7f4e3",
                         "css_precompiled": "",
-                        "combined": "97a6733143cc2cf684f38b5ab5fec340"
+                        "combined": "ecdc9a85bcf1962ef8886592b92fd643"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "publisher-pages/editar/",
@@ -1302,12 +1302,12 @@
                 {
                     "name": "Publisher Pages - Add",
                     "id": "publisher-pages-adicionar",
-                    "version": "1.20",
+                    "version": "1.21",
                     "checksum": {
                         "html": "2be95dc5bbfa2d783d93182e57480744",
-                        "css": "211c64094ede26b96e3030e476299e1b",
+                        "css": "7db0004cb8a8dd9709e13cc1f3c7f4e3",
                         "css_precompiled": "",
-                        "combined": "0455232504f16b8ed1192bb9dfc723cf"
+                        "combined": "0b771f33c76f5428fc40fe3d0bbdec48"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "publisher-pages/adicionar/",
@@ -1432,12 +1432,12 @@
                 {
                     "name": "Publisher Pages - Clone",
                     "id": "publisher-pages-clonar",
-                    "version": "1.21",
+                    "version": "1.22",
                     "checksum": {
                         "html": "5636b31d3372f906ea767bae09224baf",
-                        "css": "211c64094ede26b96e3030e476299e1b",
+                        "css": "7db0004cb8a8dd9709e13cc1f3c7f4e3",
                         "css_precompiled": "",
-                        "combined": "f772e5ca4f83e225a3e2871d7f7b6f0f"
+                        "combined": "50fa39ca5188af0e49d6e5beaa08b400"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "publisher-pages/clonar/",

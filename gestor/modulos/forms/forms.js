@@ -412,7 +412,7 @@ $(document).ready(function () {
                     $results.append('<div class="result" style="padding:.6em .8em;">' + (isPtBr() ? 'Nenhum resultado' : 'No results') + '</div>');
                 } else {
                     resp.results.forEach(function (item) {
-                        $('<div class="result" style="cursor:pointer;padding:.6em .8em;border-bottom:1px solid #eee;"></div>')
+                        $('<div class="result" style="cursor:pointer;padding:.6em .8em;border-bottom:1px solid var(--c2fc-pg-t-borda, #eee);"></div>')
                             .text(item.text)
                             .attr('data-id', item.id)
                             .appendTo($results);

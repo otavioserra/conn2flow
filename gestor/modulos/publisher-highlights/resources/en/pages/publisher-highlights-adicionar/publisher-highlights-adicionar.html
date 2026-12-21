@@ -59,7 +59,7 @@
     </div>
 
     <!-- Selected tags container (reorderable via Sortable.js) -->
-    <div id="selected-labels-container" class="segment sortable-labels-container relative rounded-lg border border-slate-200 p-4 my-4" style="margin-top: 12px; min-height: 50px; padding: 10px; border: 1px dashed #ccc; border-radius: 4px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #fafafa;">
+    <div id="selected-labels-container" class="segment sortable-labels-container relative rounded-lg border border-slate-200 p-4 my-4" style="margin-top: 12px; min-height: 50px; padding: 10px; border: 1px dashed var(--c2fc-pg-t-campo-borda, #ccc); border-radius: 4px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--c2fc-pg-t-superficie-2, #fafafa);">
         <!-- Labels inserted dynamically by JS -->
     </div>
 </div>
@@ -144,7 +144,7 @@
 </div>
 <div class="bottom attached active tab segment c2fc-aba-painel rounded-lg border border-slate-200 p-4" data-tab="hep-preview">
     <div style="position: relative;">
-        <iframe id="iframe-publisher-highlights-preview" style="width:100%;height:900px;border:1px solid #ccc;"></iframe>
+        <iframe id="iframe-publisher-highlights-preview" style="width:100%;height:900px;border:1px solid var(--c2fc-pg-t-borda, #ccc);"></iframe>
         <div class="dimmer hep-preview-dimmer c2fc-cobertura">
             <div class="loader"></div>
         </div>
@@ -174,7 +174,7 @@
         </div>
     </div>
     <h4 class="header font-semibold text-slate-800 my-4" style="margin-top:1rem;">HTML Code</h4>
-    <div style="border:1px solid #ccc;">
+    <div style="border:1px solid var(--c2fc-pg-t-borda, #ccc);">
         <textarea class="c2fc-campo-entrada" id="hep-widget-code" name="hep-widget-code"></textarea>
     </div>
 </div>

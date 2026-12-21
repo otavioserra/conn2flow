@@ -623,7 +623,7 @@ CONTROLES = "gestor/assets/interface/controles.css"
 
 
 def tokens_oficiais(raiz):
-    """Nomes --c2fc-* definidos em :root no controles.css: existem em qualquer tela do painel."""
+    """Nomes --c2fc-* definidos em :root no controles.css: a reserva deles nunca aparece. A de --c2fc-pg-t-*, que só existe com tema ativo, é a cor do Original: conta."""
     caminho = raiz / CONTROLES
     if not caminho.is_file():
         return set()

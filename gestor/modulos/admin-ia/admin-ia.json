@@ -28,7 +28,7 @@
                     "type": "system",
                     "option": "listar-servidores",
                     "root": true,
-                    "version": "1.21",
+                    "version": "1.22",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -64,10 +64,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "d0e3bf77bcc66fe60289bc09b7085b6d",
+                        "html": "49925c661a7d5df9ed5a967eb024ff87",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "d0e3bf77bcc66fe60289bc09b7085b6d"
+                        "combined": "49925c661a7d5df9ed5a967eb024ff87"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 },
@@ -79,7 +79,7 @@
                     "type": "system",
                     "option": "adicionar-servidor",
                     "root": null,
-                    "version": "1.27",
+                    "version": "1.28",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -105,10 +105,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "407f8ed69cdd6c3c50bfdaf7ecb2a74d",
+                        "html": "b872efb1c0c04058ae4926cfa489032a",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "407f8ed69cdd6c3c50bfdaf7ecb2a74d"
+                        "combined": "b872efb1c0c04058ae4926cfa489032a"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 },
@@ -120,7 +120,7 @@
                     "type": "system",
                     "option": "editar-servidor",
                     "root": null,
-                    "version": "1.35",
+                    "version": "1.36",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -146,10 +146,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "9fa766d56f7f73d93f53cc7a397d5447",
+                        "html": "459a5435d7bf6232baaa5c5ff3696317",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "9fa766d56f7f73d93f53cc7a397d5447"
+                        "combined": "459a5435d7bf6232baaa5c5ff3696317"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -920,7 +920,7 @@
                     "type": "system",
                     "option": "listar-servidores",
                     "root": true,
-                    "version": "1.22",
+                    "version": "1.23",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -956,10 +956,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "d0e3bf77bcc66fe60289bc09b7085b6d",
+                        "html": "49925c661a7d5df9ed5a967eb024ff87",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "d0e3bf77bcc66fe60289bc09b7085b6d"
+                        "combined": "49925c661a7d5df9ed5a967eb024ff87"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 },
@@ -971,7 +971,7 @@
                     "type": "system",
                     "option": "adicionar-servidor",
                     "root": null,
-                    "version": "1.28",
+                    "version": "1.29",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -997,10 +997,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "407f8ed69cdd6c3c50bfdaf7ecb2a74d",
+                        "html": "b872efb1c0c04058ae4926cfa489032a",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "407f8ed69cdd6c3c50bfdaf7ecb2a74d"
+                        "combined": "b872efb1c0c04058ae4926cfa489032a"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 },
@@ -1012,7 +1012,7 @@
                     "type": "system",
                     "option": "editar-servidor",
                     "root": null,
-                    "version": "1.34",
+                    "version": "1.35",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_dependencies": [
@@ -1038,10 +1038,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "9fa766d56f7f73d93f53cc7a397d5447",
+                        "html": "459a5435d7bf6232baaa5c5ff3696317",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "9fa766d56f7f73d93f53cc7a397d5447"
+                        "combined": "459a5435d7bf6232baaa5c5ff3696317"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }

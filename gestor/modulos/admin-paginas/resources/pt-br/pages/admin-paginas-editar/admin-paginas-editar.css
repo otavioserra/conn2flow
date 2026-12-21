@@ -1,5 +1,5 @@
 /* req-219: página Tailwind. Sem o `.hidden !important` antigo: ele vencia a aba ativa da ponte de controles. */
 .CodeMirror{
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--c2fc-pg-t-borda-forte, #cbd5e1);
     border-radius: 8px;
 }

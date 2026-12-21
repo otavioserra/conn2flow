@@ -174,7 +174,39 @@ html[data-c2f-appearance="meu-projeto:marca"] .tema-meu-projeto--marca-selo { co
 
 A galeria lista os temas do Core. O do projeto você confere no painel local.
 
+## Ligue uma tela ao tema com um atributo
+
+Uma tela escrita com utilitárias `slate`, `sky` e `bg-white` não precisa ser reescrita. Marque o elemento que envolve a tela:
+
+```html
+<main data-c2f-area-tema>…</main>
+```
+
+Com um tema ativo, essas utilitárias passam a ler os tokens, inclusive em `hover:`, `focus:`, classe posta por JS ou PHP e CSS já compilado do projeto. Com o Original, ou com o recurso desligado, nada muda. A adesão é por tela: não marque o layout nem `[data-admin-main]`, porque projetos têm telas próprias ali. Diálogo fora do elemento precisa do seu próprio atributo.
+
+| Na tela | Com tema ativo |
+| --- | --- |
+| `bg-white`, `slate`, `rounded-md` a `rounded-2xl` | Superfície, texto, borda e raio do tema. Borda de campo vira `--c2fc-campo-borda` |
+| `sky` em botão, link e foco | Família `acao` |
+| `bg-sky-50` ou `bg-sky-100` como fundo fixo | Informação: a cor não muda |
+| O mesmo fundo em `hover:` ou `data-[…]:`, com `border-sky-600`, `border-sky-700`, `aria-current`, `data-selected="true"`, ou com `aria-selected`, `aria-pressed` ou `aria-checked` em `true` | Seleção: segue o tema |
+| `bg-slate-700` a `bg-slate-950` | Bloco escuro (log, código): as cores do Tailwind, para o texto claro continuar legível |
+| `red`, `amber`, `emerald` e `rose` | Têm significado próprio e não seguem o tema |
+
+- Item selecionado por JS só com `bg-sky-50` é lido como informação. Marque o estado com `aria-selected` ou `border-sky-600`.
+- Prévia, conteúdo do autor, miniatura e editor de código dentro da área: `data-c2f-area-tema="nao"`. Dentro dele tudo volta às cores do Tailwind.
+- `gray`, `blue`, `bg-white!`, cor em hexadecimal e CSS do módulo ficam de fora. Troque por token, como na próxima seção.
+- **Cor fixa que já estava em tela do Core:** use `var(--c2fc-pg-t-borda, #ccc)`, com a cor antiga de reserva. Os nomes `--c2fc-pg-t-*` só existem com tema ativo, então nada muda no Original nem com o recurso desligado, mesmo em projeto que redefine os tokens públicos. São de uso interno e estão em `controles.css`.
+
+Acrescente a tela à lista `TELAS` (ou `EDITORES`, se ela usa o formulário padrão de adicionar, clonar e editar) de `tests/Fixtures/req389/tela.php` e de `tests/E2E/req389-area-tema.spec.js`. O teste monta a tela sem banco, confere que o Original não mudou, aponta cor que o tema não alcançou e mede o contraste no Clássico e num tema de projeto:
+
+```bash
+npx playwright test tests/E2E/req389-area-tema.spec.js
+```
+
 ## Migre uma tela
+
+Quando o atributo não resolve, troque cor a cor:
 
 1. Liste as cores fixas: `python cli/scripts/ui_inventario.py --modulo <modulo>`. A opção `--saida <pasta>` grava também a troca sugerida em `simulacao.diff`; revise, porque é sugestão.
 2. Troque nos recursos `pt-br` e `en`. Para manter o Original idêntico, a troca usa o papel interno com a cor antiga de reserva: `border-slate-200` vira `border-[var(--c2fc-pg-borda-base,var(--color-slate-200))]`. Em tela nova, use o token público direto.
@@ -197,7 +229,7 @@ python cli/scripts/ui_inventario.py --sentinela --base tests/Fixtures/req388/lin
 ```
 
 - **A cor devia seguir o tema:** troque por um token. É o caso comum.
-- **A cor é a reserva de um token**, como em `var(--c2fc-tx, #1e293b)`: não conta, desde que o token exista em `:root` no `controles.css`. Se acusou, confira o nome do token.
+- **A cor é a reserva de um token**, como em `var(--c2fc-tx, #1e293b)`: não conta, desde que o token exista em `:root` no `controles.css`. Se acusou, confira o nome do token. A reserva de `--c2fc-pg-t-*` conta: ela é a cor que o Original mostra. Se é a cor de antes, renove a base.
 - **A cor é mesmo fixa** (marca, conteúdo do autor, desenho): acrescente em `cli/scripts/ui_inventario.excecoes.json` o arquivo, a classificação e o `motivo`. Prefira limitar por `valor` ou `linha` a liberar o arquivo todo.
 - **O arquivo mudou de nome ou a classificação mudou:** a chave da base é arquivo, classificação e valor. Confira a lista e renove a base.
 

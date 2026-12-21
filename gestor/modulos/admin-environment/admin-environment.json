@@ -17,7 +17,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.62",
+                    "version": "1.63",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -43,10 +43,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "da8664b7b066d9d25403dba687bd7222",
+                        "html": "e5e0490e7fbb1674fbdb9b467cee3ef6",
                         "css": "6854c853aa50f939254168ff2df5bf2a",
                         "css_precompiled": "",
-                        "combined": "7c19c80c0f3196853268c94de8a78e3a"
+                        "combined": "9a73edf0acab51aeb3314cb30a44e509"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -1121,7 +1121,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.64",
+                    "version": "1.65",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -1147,10 +1147,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "355c377ba1df110d0768f2a6ca1b4bb9",
+                        "html": "ca73474b352e4d3938d36f344711d3dd",
                         "css": "6854c853aa50f939254168ff2df5bf2a",
                         "css_precompiled": "",
-                        "combined": "d89f365e3c814767233e52fa8edd31fc"
+                        "combined": "ac5b5608f105b2a0e4db17e7c792b8ab"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }

@@ -28,7 +28,7 @@
                     "type": "system",
                     "option": "painel",
                     "root": true,
-                    "version": "1.10",
+                    "version": "1.11",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -55,10 +55,10 @@
                     ],
                     "tailwind_dependencies_reason": "REQ-304: componentes globais montados dinamicamente na página administrativa.",
                     "checksum": {
-                        "html": "088978184d68afe0bf45055ca5e73cbd",
+                        "html": "86144630c118a5036fa691c54574c93b",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "088978184d68afe0bf45055ca5e73cbd"
+                        "combined": "86144630c118a5036fa691c54574c93b"
                     }
                 }
             ],
@@ -602,7 +602,7 @@
                     "type": "system",
                     "option": "painel",
                     "root": true,
-                    "version": "1.10",
+                    "version": "1.11",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -629,10 +629,10 @@
                     ],
                     "tailwind_dependencies_reason": "REQ-304: global components mounted dynamically on the admin page.",
                     "checksum": {
-                        "html": "088978184d68afe0bf45055ca5e73cbd",
+                        "html": "86144630c118a5036fa691c54574c93b",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "088978184d68afe0bf45055ca5e73cbd"
+                        "combined": "86144630c118a5036fa691c54574c93b"
                     }
                 }
             ],

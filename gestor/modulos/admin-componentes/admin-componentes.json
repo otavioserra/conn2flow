@@ -174,12 +174,12 @@
                     "path": "admin-componentes/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.11",
+                    "version": "1.12",
                     "checksum": {
                         "html": "86415abff68473496732764d7f92d881",
-                        "css": "0c16f753baf4b943069b235d62bbcf49",
+                        "css": "904d250a641564bcbe4919754341ba1c",
                         "css_precompiled": "",
-                        "combined": "4632570a20087fd1258db454c9657d00"
+                        "combined": "18ca67bd997b943ef9320b45d47ffcc9"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -284,12 +284,12 @@
                     "path": "admin-componentes/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.11",
+                    "version": "1.12",
                     "checksum": {
                         "html": "d65d223ddeb3cd2e8c960f00588748ed",
-                        "css": "0c16f753baf4b943069b235d62bbcf49",
+                        "css": "904d250a641564bcbe4919754341ba1c",
                         "css_precompiled": "",
-                        "combined": "69e4c5f6071718a41330673a90d37818"
+                        "combined": "4d657d431a468a58d39d852343fa5e1c"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -640,12 +640,12 @@
                     "path": "admin-componentes/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.11",
+                    "version": "1.12",
                     "checksum": {
                         "html": "86415abff68473496732764d7f92d881",
-                        "css": "0c16f753baf4b943069b235d62bbcf49",
+                        "css": "904d250a641564bcbe4919754341ba1c",
                         "css_precompiled": "",
-                        "combined": "4632570a20087fd1258db454c9657d00"
+                        "combined": "18ca67bd997b943ef9320b45d47ffcc9"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -750,12 +750,12 @@
                     "path": "admin-componentes/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.11",
+                    "version": "1.12",
                     "checksum": {
                         "html": "d65d223ddeb3cd2e8c960f00588748ed",
-                        "css": "0c16f753baf4b943069b235d62bbcf49",
+                        "css": "904d250a641564bcbe4919754341ba1c",
                         "css_precompiled": "",
-                        "combined": "69e4c5f6071718a41330673a90d37818"
+                        "combined": "4d657d431a468a58d39d852343fa5e1c"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -976,5 +976,5 @@
             ]
         }
     },
-    "asset_version": "4ff63fa09dd6ae34"
+    "asset_version": "f7e2704bdc041b4f"
 }

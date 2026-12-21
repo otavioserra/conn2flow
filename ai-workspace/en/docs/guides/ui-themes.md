@@ -174,7 +174,39 @@ html[data-c2f-appearance="my-project:brand"] .tema-my-project--brand-badge { col
 
 The gallery lists the Core themes. Check a project theme in your local panel.
 
+## Connect a screen to the theme with one attribute
+
+A screen written with `slate`, `sky` and `bg-white` utilities does not need rewriting. Mark the element that wraps the screen:
+
+```html
+<main data-c2f-area-tema>…</main>
+```
+
+With a theme active, those utilities read the tokens, including in `hover:`, `focus:`, classes set by JS or PHP, and the project's already compiled CSS. With Original, or with the feature off, nothing changes. Each screen opts in: do not mark the layout or `[data-admin-main]`, because projects have their own screens there. A dialog outside the element needs its own attribute.
+
+| On the screen | With a theme active |
+| --- | --- |
+| `bg-white`, `slate`, `rounded-md` to `rounded-2xl` | Theme surface, text, border and radius. A field border becomes `--c2fc-campo-borda` |
+| `sky` on buttons, links and focus | The `acao` family |
+| `bg-sky-50` or `bg-sky-100` as a fixed background | Information: the color does not change |
+| The same background in `hover:` or `data-[…]:`, with `border-sky-600`, `border-sky-700`, `aria-current`, `data-selected="true"`, or with `aria-selected`, `aria-pressed` or `aria-checked` set to `true` | Selection: follows the theme |
+| `bg-slate-700` to `bg-slate-950` | Dark block (log, code): the Tailwind colors, so light text stays readable |
+| `red`, `amber`, `emerald` and `rose` | Carry their own meaning and do not follow the theme |
+
+- An item selected by JS with `bg-sky-50` alone is read as information. Mark the state with `aria-selected` or `border-sky-600`.
+- Preview, author content, thumbnail and code editor inside the area: `data-c2f-area-tema="nao"`. Everything inside it returns to the Tailwind colors.
+- `gray`, `blue`, `bg-white!`, hexadecimal colors and module CSS are not covered. Replace them with tokens, as in the next section.
+- **A fixed color already on a Core screen:** use `var(--c2fc-pg-t-borda, #ccc)`, with the old color as fallback. The `--c2fc-pg-t-*` names exist only while a theme is active, so nothing changes in Original or with the feature off, even in a project that redefines the public tokens. They are internal and live in `controles.css`.
+
+Add the screen to the `TELAS` list (or `EDITORES`, if it uses the standard add, clone and edit form) in `tests/Fixtures/req389/tela.php` and `tests/E2E/req389-area-tema.spec.js`. The test builds the screen without a database, checks that Original did not change, points out colors the theme did not reach, and measures contrast in Classic and in a project theme:
+
+```bash
+npx playwright test tests/E2E/req389-area-tema.spec.js
+```
+
 ## Migrate a screen
+
+When the attribute is not enough, replace color by color:
 
 1. List the fixed colors: `python cli/scripts/ui_inventario.py --modulo <module>`. The `--saida <folder>` option also saves the suggested replacement in `simulacao.diff`; review it, because it is a suggestion.
 2. Replace them in the `pt-br` and `en` resources. To keep Original identical, the replacement uses the internal role with the old color as fallback: `border-slate-200` becomes `border-[var(--c2fc-pg-borda-base,var(--color-slate-200))]`. On a new screen, use the public token directly.
@@ -197,7 +229,7 @@ python cli/scripts/ui_inventario.py --sentinela --base tests/Fixtures/req388/lin
 ```
 
 - **The color should follow the theme:** replace it with a token. This is the common case.
-- **The color is the fallback of a token**, as in `var(--c2fc-tx, #1e293b)`: it does not count, as long as the token exists in `:root` in `controles.css`. If it was reported, check the token name.
+- **The color is the fallback of a token**, as in `var(--c2fc-tx, #1e293b)`: it does not count, as long as the token exists in `:root` in `controles.css`. If it was reported, check the token name. The fallback of `--c2fc-pg-t-*` does count: it is the color Original shows. If it is the old color, renew the baseline.
 - **The color really is fixed** (brand, author content, drawing): add the file, the classification and the reason (`motivo`) to `cli/scripts/ui_inventario.excecoes.json`. Prefer narrowing by `valor` or `linha` over releasing the whole file.
 - **The file was renamed or the classification changed:** the baseline key is file, classification and value. Check the list and renew the baseline.
 

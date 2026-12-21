@@ -79,7 +79,7 @@ describe('REQ-373: folhas dos temas', () => {
 
   it('todo seletor fica sob o atributo do próprio tema', () => {
     for (const [id, css] of [['original', original], ['classic', classico]]) {
-      const seletores = [...css.matchAll(/([^{}]+)\{/g)].flatMap((m) => m[1].trim().split(/,(?![^(]*\))/));
+      const seletores = [...css.replace(/@media[^{]*\{/g, '').matchAll(/([^{}]+)\{/g)].flatMap((m) => m[1].trim().split(/,(?![^(]*\))/));
       expect(seletores.length).toBeGreaterThan(0);
       for (const s of seletores) expect(s.trim().startsWith(`html[data-c2f-appearance="${id}"]`), s).toBe(true);
     }

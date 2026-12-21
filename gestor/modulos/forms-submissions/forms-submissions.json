@@ -98,12 +98,12 @@
                     "path": "forms-submissions/view/",
                     "type": "system",
                     "option": "visualizar",
-                    "version": "1.13",
+                    "version": "1.14",
                     "checksum": {
-                        "html": "056b09c1689d276b8cbc189399ac95c6",
-                        "css": "da175501bf976837f91141c83ce82011",
+                        "html": "7c751e9c26e1e1b77ba4e0672688af5b",
+                        "css": "c2e738f5b56a0b1254b528790d2541ae",
                         "css_precompiled": "",
-                        "combined": "373e39c9aa0bc8bf55a463b31b9f4ffc"
+                        "combined": "5439ff6bdb36b7c133093101f3efe51d"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -427,12 +427,12 @@
                     "path": "forms-submissions/view/",
                     "type": "system",
                     "option": "visualizar",
-                    "version": "1.13",
+                    "version": "1.14",
                     "checksum": {
-                        "html": "0339f6fdea621f317d5c7c5ac6cf66fe",
-                        "css": "da175501bf976837f91141c83ce82011",
+                        "html": "61d31bc99de7a4628fba75b7609a3f57",
+                        "css": "c2e738f5b56a0b1254b528790d2541ae",
                         "css_precompiled": "",
-                        "combined": "8513aa15a0af20c59aa763a9e139dd69"
+                        "combined": "2ccd6346f6b0307618447ab080b20590"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -675,5 +675,5 @@
             ]
         }
     },
-    "asset_version": "5312fc24fb81e391"
+    "asset_version": "017d6a20db1ad5fd"
 }

@@ -299,13 +299,13 @@
                 {
                     "name": "Pacote da demonstração",
                     "id": "demo-package",
-                    "version": "1.3",
+                    "version": "1.4",
                     "framework_css": "tailwindcss",
                     "checksum": {
-                        "html": "8aabe98cfce55aaa8e91ec4e096a7222",
-                        "css": "40a2462c96cc0f0739147a369fb04abf",
+                        "html": "d7fd5a0a5ef3e2babfe8088ee9e25d42",
+                        "css": "be5657d4186a558b074c102f44fbc851",
                         "css_precompiled": "",
-                        "combined": "adc486d4cd06b2558648cd69da25b210"
+                        "combined": "3712931d9a9285c0cdef548f463c3176"
                     }
                 },
                 {
@@ -371,12 +371,12 @@
                     "name": "Cards do Painel Tailwind",
                     "id": "dashboard-cards-tailwind",
                     "framework_css": "tailwindcss",
-                    "version": "1.43",
+                    "version": "1.44",
                     "checksum": {
                         "html": "ab0d9f334293b14d909437adfa93eb81",
-                        "css": "bc889fe1237709d92bde963b3dff0611",
+                        "css": "f886b8f93c4f6b2a36cc36891e201e11",
                         "css_precompiled": "",
-                        "combined": "410379611f427b6400e642dac094a957"
+                        "combined": "de17726f4eed08f08c837a0058210133"
                     }
                 }
             ],
@@ -1826,13 +1826,13 @@
                 {
                     "name": "Demo package",
                     "id": "demo-package",
-                    "version": "1.3",
+                    "version": "1.4",
                     "framework_css": "tailwindcss",
                     "checksum": {
-                        "html": "8aabe98cfce55aaa8e91ec4e096a7222",
-                        "css": "40a2462c96cc0f0739147a369fb04abf",
+                        "html": "d7fd5a0a5ef3e2babfe8088ee9e25d42",
+                        "css": "be5657d4186a558b074c102f44fbc851",
                         "css_precompiled": "",
-                        "combined": "adc486d4cd06b2558648cd69da25b210"
+                        "combined": "3712931d9a9285c0cdef548f463c3176"
                     }
                 },
                 {
@@ -1898,12 +1898,12 @@
                     "name": "Dashboard Cards Tailwind",
                     "id": "dashboard-cards-tailwind",
                     "framework_css": "tailwindcss",
-                    "version": "1.43",
+                    "version": "1.44",
                     "checksum": {
                         "html": "ab0d9f334293b14d909437adfa93eb81",
-                        "css": "bc889fe1237709d92bde963b3dff0611",
+                        "css": "f886b8f93c4f6b2a36cc36891e201e11",
                         "css_precompiled": "",
-                        "combined": "410379611f427b6400e642dac094a957"
+                        "combined": "de17726f4eed08f08c837a0058210133"
                     }
                 }
             ],

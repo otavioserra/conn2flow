@@ -247,12 +247,12 @@
                     "path": "forms-search/view/",
                     "type": "system",
                     "option": "visualizar",
-                    "version": "1.20",
+                    "version": "1.21",
                     "checksum": {
-                        "html": "4e200938bd2ca5db048039f9d8fb0e56",
+                        "html": "d3c73cd505e5081e6b666c17cc130ec4",
                         "css": "e6c2586da202eae176585ed2c79cd6ca",
                         "css_precompiled": "",
-                        "combined": "990922265b5b4832022793977a212002"
+                        "combined": "648c80a9351708f5091315df9f1e34d5"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -318,12 +318,12 @@
                     "path": "forms-search/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.28",
+                    "version": "1.29",
                     "checksum": {
-                        "html": "ac93db740fb99e51aa728da3d3e6c1ab",
+                        "html": "44347c10efbae9a90ca7bb804c39f722",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
                         "css_precompiled": "",
-                        "combined": "4dcc218b0ffb3ab6d32df5ea93390f39"
+                        "combined": "80af2382a70af8bfe08b74849825b4e0"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -434,12 +434,12 @@
                     "path": "forms-search/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.26",
+                    "version": "1.27",
                     "checksum": {
-                        "html": "6b82c096babd8fcec266aabc6201f188",
+                        "html": "f84769afc7c1d175732884f312bad974",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
                         "css_precompiled": "",
-                        "combined": "6404f79cf6f85afee0c02405b092bbc1"
+                        "combined": "e0383197f6fc79626ea2ba2c2560384b"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -550,12 +550,12 @@
                     "path": "forms-search/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.25",
+                    "version": "1.26",
                     "checksum": {
-                        "html": "737a110b1f7c1bf0eab55489ca25a88d",
+                        "html": "fc0df9f5049326782aaf376da5210eb4",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
                         "css_precompiled": "",
-                        "combined": "3937725735f9dde6c05e9d0a0eb3a36c"
+                        "combined": "734b424d095c7eb7737d0da7a9855a59"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1003,12 +1003,12 @@
                     "path": "forms-search/view/",
                     "type": "system",
                     "option": "visualizar",
-                    "version": "1.23",
+                    "version": "1.24",
                     "checksum": {
-                        "html": "dcf53311a517f71c296c04f7de38a168",
+                        "html": "3351c4b663e358d643ec2053b6386afa",
                         "css": "e6c2586da202eae176585ed2c79cd6ca",
                         "css_precompiled": "",
-                        "combined": "c5c2da93a80d8210b1a6e031bb93aa78"
+                        "combined": "0a2ed548f84945967b6a0d9540a36dad"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1074,12 +1074,12 @@
                     "path": "forms-search/adicionar/",
                     "type": "system",
                     "option": "adicionar",
-                    "version": "1.30",
+                    "version": "1.31",
                     "checksum": {
-                        "html": "245d844c13492f4d6ba7429b57616e7b",
+                        "html": "77672513ca033d896335343950f12c54",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
                         "css_precompiled": "",
-                        "combined": "27cbb6c895bf8dea5b864101023dabba"
+                        "combined": "9109b97d3af51dfc988b0613a8c284d8"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1190,12 +1190,12 @@
                     "path": "forms-search/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.28",
+                    "version": "1.29",
                     "checksum": {
-                        "html": "989ca7c329b73d9bd7a61b9f530ffc2e",
+                        "html": "3c7c4646815ed12b30486343360e7985",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
                         "css_precompiled": "",
-                        "combined": "df028df1f2ccd4f545313d1b9c2616fb"
+                        "combined": "8ef556429ddd931c4e67e071f3eb8f1d"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1306,12 +1306,12 @@
                     "path": "forms-search/clonar/",
                     "type": "system",
                     "option": "clonar",
-                    "version": "1.27",
+                    "version": "1.28",
                     "checksum": {
-                        "html": "3b7c2b3de781192e3e0b809022296a73",
+                        "html": "35410ef9725759d33b621983f00deb2c",
                         "css": "2bab8fae8edd7ed380a506c0beb750e1",
                         "css_precompiled": "",
-                        "combined": "7fab77f17b7003869be955bc77ab64d2"
+                        "combined": "20c621240aba46f96d56fc8b9076af02"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1545,5 +1545,5 @@
             ]
         }
     },
-    "asset_version": "8a5c0f3f80416de9"
+    "asset_version": "55ddd5591b805f7c"
 }

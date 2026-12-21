@@ -372,10 +372,10 @@ function galeria_amostra(string $tema): string
     return aparencia_html_aplicar((string)preg_replace('/<html lang="[^"]*"/', '<html lang="' . $idioma . '"', $html, 1), $tema);
 }
 
-/** CSS das utilities, pelo compilador do repositório (tailwind-worker.mjs) e com o tema central do Core. */
-function galeria_tailwind(): string
+/** CSS das utilities, pelo compilador do repositório (tailwind-worker.mjs) e com o tema central do Core. `$extras`: outras fontes. */
+function galeria_tailwind(array $extras = []): string
 {
-    $fontes = [__FILE__, galeria_fonte('assets/global/admin-topbar.js'), galeria_fonte('assets/global/global.js')];
+    $fontes = [__FILE__, galeria_fonte('assets/global/admin-topbar.js'), galeria_fonte('assets/global/global.js'), ...$extras];
     foreach (GALERIA_IDIOMAS as $idioma) {
         foreach (["resources/$idioma/layouts/layout-administrativo-tailwind/*.html", "resources/$idioma/components/admin-topbar-tailwind/*.html", "resources/$idioma/components/menu-principal-sistema-tailwind/*.html",
             "resources/$idioma/components/interface-*-tailwind/*.html", "modulos/dashboard/resources/$idioma/components/dashboard-cards-tailwind/*.html", "modulos/admin-categorias/resources/$idioma/pages/admin-categorias-adicionar/*.html"] as $padrao) {

@@ -1,0 +1,371 @@
+{
+ "regras": {
+  "gestor/assets/interface/controles.css": [
+   " { --c2fc-pg-superficie-2: var(--c2fc-superficie-2); --c2fc-pg-superficie-3: var(--c2fc-superficie-3); --c2fc-pg-tx-forte: var(--c2fc-tx-forte); --c2fc-pg-tx: var(--c2fc-tx); --c2fc-pg-tx-medio: var(--c2fc-tx-medio); --c2fc-pg-tx-2: var(--c2fc-tx-2); --c2fc-pg-tx-3: var(--c2fc-tx-3); --c2fc-pg-tx-4: var(--c2fc-tx-4); --c2fc-pg-borda-suave: var(--c2fc-borda-suave); --c2fc-pg-borda-base: var(--c2fc-borda-base); --c2fc-pg-borda-forte: var(--c2fc-borda-forte); --c2fc-pg-campo-bg: var(--c2fc-campo-bg); --c2fc-pg-campo-borda: var(--c2fc-campo-borda); --c2fc-pg-campo-borda-suave: var(--c2fc-campo-borda); --c2fc-pg-acao: var(--c2fc-acao); --c2fc-pg-acao-escuro: var(--c2fc-acao-escuro); --c2fc-pg-acao-borda: var(--c2fc-acao-borda); --c2fc-pg-selecao: var(--c2fc-selecao); --c2fc-pg-sobreposicao: var(--c2fc-sobreposicao); --c2fc-pg-raio: var(--c2fc-raio-lg); --c2fc-acao-painel: var(--c2fc-acao); --c2fc-acao-painel-escuro: var(--c2fc-acao-escuro); }",
+   ":is([data-c2f-listar], .interfaceFormPadrao, [data-admin-main]:has(> .interfaceFormPadrao) > div, [data-c2f-historico]) { --color-slate-50: var(--c2fc-superficie-2); --color-slate-100: var(--c2fc-superficie-3); --color-slate-200: var(--c2fc-borda-base); --color-slate-300: var(--c2fc-borda-forte); --color-slate-500: var(--c2fc-tx-3); --color-slate-600: var(--c2fc-tx-2); --color-slate-700: var(--c2fc-tx-medio); --color-slate-800: var(--c2fc-tx); --color-slate-900: var(--c2fc-tx-forte); --color-sky-600: var(--c2fc-acao); --color-sky-700: var(--c2fc-acao-escuro); --radius-lg: var(--c2fc-raio-md); --radius-xl: var(--c2fc-raio-lg); }",
+   "[data-c2f-area-tema]:not([data-c2f-area-tema=\"nao\"]) { --color-slate-50: var(--c2fc-superficie-2); --color-slate-100: var(--c2fc-superficie-3); --color-slate-200: var(--c2fc-borda-base); --color-slate-300: var(--c2fc-borda-forte); --color-slate-500: var(--c2fc-tx-3); --color-slate-600: var(--c2fc-tx-2); --color-slate-700: var(--c2fc-tx-medio); --color-slate-800: var(--c2fc-tx); --color-slate-900: var(--c2fc-tx-forte); --color-sky-600: var(--c2fc-acao); --color-sky-700: var(--c2fc-acao-escuro); --radius-lg: var(--c2fc-raio-md); --radius-xl: var(--c2fc-raio-lg); }",
+   ":is([data-c2f-listar] > div:has(> [data-lista-caixa]), .interfaceFormPadrao, [data-admin-main]:has(> .interfaceFormPadrao) > div.border.bg-white, [data-c2f-historico]) { background-color: var(--c2fc-superficie); }",
+   " { --c2fc-pg-base-slate-50: var(--color-slate-50, oklch(98.4% .003 247.858)); --c2fc-pg-base-slate-100: var(--color-slate-100, oklch(96.8% .007 247.896)); --c2fc-pg-base-slate-200: var(--color-slate-200, oklch(92.9% .013 255.508)); --c2fc-pg-base-slate-300: var(--color-slate-300, oklch(86.9% .022 252.894)); --c2fc-pg-base-slate-400: var(--color-slate-400, oklch(70.4% .04 256.788)); --c2fc-pg-base-slate-500: var(--color-slate-500, oklch(55.4% .046 257.417)); --c2fc-pg-base-slate-600: var(--color-slate-600, oklch(44.6% .043 257.281)); --c2fc-pg-base-slate-700: var(--color-slate-700, oklch(37.2% .044 257.287)); --c2fc-pg-base-slate-800: var(--color-slate-800, oklch(27.9% .041 260.031)); --c2fc-pg-base-slate-900: var(--color-slate-900, oklch(20.8% .042 265.755)); --c2fc-pg-base-slate-950: var(--color-slate-950, oklch(12.9% .042 264.695)); --c2fc-pg-base-sky-50: var(--color-sky-50, oklch(97.7% .013 236.62)); --c2fc-pg-base-sky-100: var(--color-sky-100, oklch(95.1% .026 236.824)); --c2fc-pg-base-sky-200: var(--color-sky-200, oklch(90.1% .058 230.902)); --c2fc-pg-base-sky-300: var(--color-sky-300, oklch(82.8% .111 230.318)); --c2fc-pg-base-sky-400: var(--color-sky-400, oklch(74.6% .16 232.661)); --c2fc-pg-base-sky-500: var(--color-sky-500, oklch(68.5% .169 237.323)); --c2fc-pg-base-sky-600: var(--color-sky-600, oklch(58.8% .158 241.966)); --c2fc-pg-base-sky-700: var(--color-sky-700, oklch(50% .134 242.749)); --c2fc-pg-base-sky-800: var(--color-sky-800, oklch(44.3% .11 240.79)); }",
+   "[data-c2f-area-tema]:not([data-c2f-area-tema=\"nao\"]) { --color-slate-400: var(--c2fc-tx-4); --color-slate-950: var(--c2fc-tx-forte); --color-sky-50: var(--c2fc-selecao); --color-sky-100: var(--c2fc-acao-suave); --color-sky-200: var(--c2fc-acao-borda); --color-sky-300: var(--c2fc-acao-realce); --color-sky-400: var(--c2fc-acao-realce); --color-sky-500: var(--c2fc-acao-foco); --color-sky-800: var(--c2fc-acao-texto); --radius-md: var(--c2fc-raio-sm); --radius-2xl: var(--c2fc-raio-lg); }",
+   ":where([data-c2f-area-tema], [data-c2f-area-tema] *, .interfaceFormPadrao *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *).bg-white { --color-white: var(--c2fc-superficie); }",
+   ":where([data-c2f-area-tema], [data-c2f-area-tema] *, .interfaceFormPadrao *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *).text-white { --color-white: #fff; }",
+   "iframe:where([data-c2f-area-tema], [data-c2f-area-tema] *, .interfaceFormPadrao *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *).bg-white { --color-white: #fff; }",
+   "img:where([data-c2f-area-tema], [data-c2f-area-tema] *, .interfaceFormPadrao *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *).bg-white { --color-white: #fff; }",
+   "textarea:where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *) { --color-slate-200: var(--c2fc-campo-borda); --color-slate-300: var(--c2fc-campo-borda); }",
+   "select:where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *) { --color-slate-200: var(--c2fc-campo-borda); --color-slate-300: var(--c2fc-campo-borda); }",
+   "input:where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *):not([type=\"checkbox\"], [type=\"radio\"]) { --color-slate-200: var(--c2fc-campo-borda); --color-slate-300: var(--c2fc-campo-borda); }",
+   "input:where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *)::placeholder { color: var(--c2fc-tx-4); }",
+   "textarea:where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *)::placeholder { color: var(--c2fc-tx-4); }",
+   "input:where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *):is([type=\"checkbox\"], [type=\"radio\"]):not([class*=\"accent-\"]) { accent-color: var(--c2fc-acao); }",
+   ".interfaceFormPadrao input::placeholder { color: var(--c2fc-tx-4); }",
+   ".interfaceFormPadrao textarea::placeholder { color: var(--c2fc-tx-4); }",
+   ".interfaceFormPadrao input:is([type=\"checkbox\"], [type=\"radio\"]):is(.accent-blue-600, :not([class*=\"accent-\"])) { accent-color: var(--c2fc-acao); }",
+   ":where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *).bg-sky-700 { --color-sky-700: var(--c2fc-acao); --color-sky-800: var(--c2fc-acao-escuro); }",
+   ":where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *).bg-slate-900\\/50 { background-color: color-mix(in oklab, var(--c2fc-sobreposicao) 50%, transparent); }",
+   ":where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *).bg-slate-900\\/60 { background-color: color-mix(in oklab, var(--c2fc-sobreposicao) 60%, transparent); }",
+   ":where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *).bg-slate-900\\/70 { background-color: color-mix(in oklab, var(--c2fc-sobreposicao) 70%, transparent); }",
+   "dialog:where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *)::backdrop { --color-slate-900: var(--c2fc-sobreposicao); }",
+   ":where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *).bg-sky-50:not(.border-sky-600, .border-sky-700, [aria-selected=\"true\"], [aria-pressed=\"true\"], [aria-checked=\"true\"], [aria-current=\"page\"], [aria-current=\"true\"], [data-selected=\"true\"]) { --color-sky-50: var(--c2fc-pg-base-sky-50); --color-sky-100: var(--c2fc-pg-base-sky-100); --color-sky-200: var(--c2fc-pg-base-sky-200); --color-sky-300: var(--c2fc-pg-base-sky-300); --color-sky-700: var(--c2fc-pg-base-sky-700); --color-sky-800: var(--c2fc-pg-base-sky-800); }",
+   ":where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *).bg-sky-100:not(.border-sky-600, .border-sky-700, [aria-selected=\"true\"], [aria-pressed=\"true\"], [aria-checked=\"true\"], [aria-current=\"page\"], [aria-current=\"true\"], [data-selected=\"true\"]) { --color-sky-50: var(--c2fc-pg-base-sky-50); --color-sky-100: var(--c2fc-pg-base-sky-100); --color-sky-200: var(--c2fc-pg-base-sky-200); --color-sky-300: var(--c2fc-pg-base-sky-300); --color-sky-700: var(--c2fc-pg-base-sky-700); --color-sky-800: var(--c2fc-pg-base-sky-800); }",
+   ":where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *).bg-slate-700 { --color-slate-50: var(--c2fc-pg-base-slate-50); --color-slate-100: var(--c2fc-pg-base-slate-100); --color-slate-200: var(--c2fc-pg-base-slate-200); --color-slate-300: var(--c2fc-pg-base-slate-300); --color-slate-400: var(--c2fc-pg-base-slate-400); --color-slate-500: var(--c2fc-pg-base-slate-500); --color-slate-600: var(--c2fc-pg-base-slate-600); --color-slate-700: var(--c2fc-pg-base-slate-700); --color-slate-800: var(--c2fc-pg-base-slate-800); --color-slate-900: var(--c2fc-pg-base-slate-900); --color-slate-950: var(--c2fc-pg-base-slate-950); }",
+   ":where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *).bg-slate-800 { --color-slate-50: var(--c2fc-pg-base-slate-50); --color-slate-100: var(--c2fc-pg-base-slate-100); --color-slate-200: var(--c2fc-pg-base-slate-200); --color-slate-300: var(--c2fc-pg-base-slate-300); --color-slate-400: var(--c2fc-pg-base-slate-400); --color-slate-500: var(--c2fc-pg-base-slate-500); --color-slate-600: var(--c2fc-pg-base-slate-600); --color-slate-700: var(--c2fc-pg-base-slate-700); --color-slate-800: var(--c2fc-pg-base-slate-800); --color-slate-900: var(--c2fc-pg-base-slate-900); --color-slate-950: var(--c2fc-pg-base-slate-950); }",
+   ":where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *).bg-slate-900 { --color-slate-50: var(--c2fc-pg-base-slate-50); --color-slate-100: var(--c2fc-pg-base-slate-100); --color-slate-200: var(--c2fc-pg-base-slate-200); --color-slate-300: var(--c2fc-pg-base-slate-300); --color-slate-400: var(--c2fc-pg-base-slate-400); --color-slate-500: var(--c2fc-pg-base-slate-500); --color-slate-600: var(--c2fc-pg-base-slate-600); --color-slate-700: var(--c2fc-pg-base-slate-700); --color-slate-800: var(--c2fc-pg-base-slate-800); --color-slate-900: var(--c2fc-pg-base-slate-900); --color-slate-950: var(--c2fc-pg-base-slate-950); }",
+   ":where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *).bg-slate-950 { --color-slate-50: var(--c2fc-pg-base-slate-50); --color-slate-100: var(--c2fc-pg-base-slate-100); --color-slate-200: var(--c2fc-pg-base-slate-200); --color-slate-300: var(--c2fc-pg-base-slate-300); --color-slate-400: var(--c2fc-pg-base-slate-400); --color-slate-500: var(--c2fc-pg-base-slate-500); --color-slate-600: var(--c2fc-pg-base-slate-600); --color-slate-700: var(--c2fc-pg-base-slate-700); --color-slate-800: var(--c2fc-pg-base-slate-800); --color-slate-900: var(--c2fc-pg-base-slate-900); --color-slate-950: var(--c2fc-pg-base-slate-950); }",
+   "[data-c2f-area-tema=\"nao\"] { --color-slate-50: var(--c2fc-pg-base-slate-50); --color-slate-100: var(--c2fc-pg-base-slate-100); --color-slate-200: var(--c2fc-pg-base-slate-200); --color-slate-300: var(--c2fc-pg-base-slate-300); --color-slate-400: var(--c2fc-pg-base-slate-400); --color-slate-500: var(--c2fc-pg-base-slate-500); --color-slate-600: var(--c2fc-pg-base-slate-600); --color-slate-700: var(--c2fc-pg-base-slate-700); --color-slate-800: var(--c2fc-pg-base-slate-800); --color-slate-900: var(--c2fc-pg-base-slate-900); --color-slate-950: var(--c2fc-pg-base-slate-950); }",
+   "[data-c2f-area-tema=\"nao\"] { --color-sky-50: var(--c2fc-pg-base-sky-50); --color-sky-100: var(--c2fc-pg-base-sky-100); --color-sky-200: var(--c2fc-pg-base-sky-200); --color-sky-300: var(--c2fc-pg-base-sky-300); --color-sky-400: var(--c2fc-pg-base-sky-400); --color-sky-500: var(--c2fc-pg-base-sky-500); --color-sky-600: var(--c2fc-pg-base-sky-600); --color-sky-700: var(--c2fc-pg-base-sky-700); --color-sky-800: var(--c2fc-pg-base-sky-800); --color-white: #fff; --radius-md: .375rem; --radius-lg: .5rem; --radius-xl: .75rem; --radius-2xl: 1rem; }",
+   " { --c2fc-pg-t-superficie: var(--c2fc-superficie); --c2fc-pg-t-superficie-2: var(--c2fc-superficie-2); --c2fc-pg-t-superficie-3: var(--c2fc-superficie-3); --c2fc-pg-t-selecao: var(--c2fc-selecao); --c2fc-pg-t-tx-forte: var(--c2fc-tx-forte); --c2fc-pg-t-tx-medio: var(--c2fc-tx-medio); --c2fc-pg-t-tx-2: var(--c2fc-tx-2); --c2fc-pg-t-tx-3: var(--c2fc-tx-3); --c2fc-pg-t-tx-4: var(--c2fc-tx-4); --c2fc-pg-t-borda: var(--c2fc-borda-base); --c2fc-pg-t-borda-forte: var(--c2fc-borda-forte); --c2fc-pg-t-campo-bg: var(--c2fc-campo-bg); --c2fc-pg-t-campo-borda: var(--c2fc-campo-borda); --c2fc-pg-t-acao: var(--c2fc-acao); --c2fc-pg-t-acao-escuro: var(--c2fc-acao-escuro); --c2fc-pg-t-acao-claro: var(--c2fc-acao-claro); --c2fc-pg-t-acao-borda: var(--c2fc-acao-borda); --c2fc-pg-t-acao-realce: var(--c2fc-acao-realce); --c2fc-pg-t-acao-anel: var(--c2fc-acao-anel); --c2fc-pg-t-raio-sm: var(--c2fc-raio-sm); --c2fc-pg-t-raio-md: var(--c2fc-raio-md); --c2fc-pg-t-raio-lg: var(--c2fc-raio-lg); }",
+   ".cm-s-tomorrow-night-bright .CodeMirror-linenumber { color: #999; }",
+   ".cm-s-tomorrow-night-bright .cm-error { color: #000; }",
+   "[data-topbar-favorite-order] { --color-slate-100: var(--c2fc-superficie-3); --color-slate-200: var(--c2fc-borda-base); --color-slate-500: var(--c2fc-tx-3); --color-slate-700: var(--c2fc-tx-medio); --color-sky-600: var(--c2fc-foco); }",
+   " { --color-emerald-600: #047857; --color-emerald-700: #065f46; }",
+   ".c2fc-botao-editar { border-color: #0f766e; background: #0f766e; }",
+   ".c2fc-botao-editar:hover { border-color: #115e59; background: #115e59; }",
+   ".c2fc-botao-sucesso { border-color: #047857; background: #047857; }",
+   ".c2fc-botao-sucesso:hover { background: #065f46; }",
+   ".c2fc-select-busca { border-bottom-color: var(--c2fc-campo-borda); }",
+   ".c2fc-select-busca:focus { box-shadow: inset 0 0 0 2px var(--c2fc-acao-foco); }",
+   ".c2fc-botao-perigo-suave { border-color: #dc2626; }"
+  ],
+  "gestor/modulos/admin-arquivos/resources/{idioma}/pages/admin-arquivos/admin-arquivos.css": [
+   ".c2f-item { border-color: var(--c2fc-borda-base); }",
+   ".c2f-item:hover { border-color: var(--c2fc-borda-hover); }",
+   ".c2f-item.c2f-selecionado { border-color: var(--c2fc-acao); box-shadow: 0 0 0 2px var(--c2fc-acao-anel); }",
+   ".c2f-item:not(.c2f-folder) .c2f-thumb { background: var(--c2fc-superficie-2); }",
+   ".c2f-sub { color: var(--c2fc-tx-3); }",
+   ".c2f-pick-tray:not(.hidden) { background: var(--c2fc-superficie); }",
+   ":is(.view-medium, .view-small) .c2f-actions .c2f-select { background: var(--c2fc-acao); }",
+   ":is(.view-medium, .view-small) .c2f-actions .c2f-select:hover { background: var(--c2fc-acao-escuro); }"
+  ],
+  "gestor/modulos/dashboard/resources/{idioma}/components/dashboard-cards-tailwind/dashboard-cards-tailwind.css": [
+   ":is(.dashboard-widget-card, #dashboard-density-selector) { --color-white: var(--c2fc-superficie); --color-slate-100: var(--c2fc-superficie-3); --color-slate-200: var(--c2fc-borda-base); --color-slate-600: var(--c2fc-tx-2); --color-slate-900: var(--c2fc-tx-forte); --color-sky-700: var(--c2fc-acao-escuro); --radius-xl: var(--c2fc-raio-lg); }",
+   "#dashboard-widgets-grid::before { background-color: color-mix(in srgb, var(--c2fc-selecao) 55%, transparent); background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--c2fc-acao) 50%, transparent) 1px, transparent 1.5px), linear-gradient(color-mix(in srgb, var(--c2fc-acao) 7%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--c2fc-acao) 7%, transparent) 1px, transparent 1px); }",
+   ":is(.dashboard-widget-resize-handle:hover, .dashboard-widget-card.is-resizing .dashboard-widget-resize-handle) { background-color: color-mix(in srgb, var(--c2fc-acao) 12%, transparent); }",
+   ".dashboard-widget-card.is-resizing { box-shadow: 0 10px 25px -8px color-mix(in srgb, var(--c2fc-acao) 45%, transparent); }",
+   ".dashboard-board-ghost { border-color: var(--c2fc-acao); background: color-mix(in srgb, var(--c2fc-acao) 10%, transparent); }",
+   "#dashboard-widget-config-modal input[type=\"range\"] { accent-color: var(--c2fc-acao); }"
+  ]
+ },
+ "trocas": {
+  "gestor/modulos/admin-arquivos/resources/{idioma}/pages/admin-arquivos-adicionar/admin-arquivos-adicionar.css": [
+   "tx-forte #0f172a",
+   "tx-4 #94a3b8",
+   "campo-borda #cbd5e1",
+   "raio-lg .75rem",
+   "superficie-2 #f8fafc",
+   "tx-2 #475569",
+   "tx-4 #94a3b8",
+   "acao-claro #f0f9ff",
+   "tx-3 #64748b",
+   "acao-claro #f0f9ff",
+   "tx-forte #0f172a",
+   "tx-3 #64748b",
+   "borda #e2e8f0",
+   "borda-forte #cbd5e1",
+   "tx-medio #334155",
+   "acao-realce #7dd3fc",
+   "tx-2 #475569",
+   "superficie-2 #f8fafc"
+  ],
+  "gestor/modulos/admin-arquivos/resources/{idioma}/pages/admin-arquivos/admin-arquivos.css": [
+   "raio-sm 6px",
+   "superficie #fff",
+   "tx-4 #94a3b8",
+   "acao #0284c7",
+   "acao-claro #f0f9ff",
+   "acao-escuro #0369a1",
+   "acao #0284c7",
+   "selecao #f0f9ff",
+   "acao #0284c7",
+   "superficie-2 #f8fafc",
+   "acao-borda #bae6fd",
+   "raio-lg 12px",
+   "borda-forte #cbd5e1",
+   "raio-md 8px",
+   "superficie-3 #f1f5f9",
+   "tx-forte #0f172a"
+  ],
+  "gestor/modulos/admin-componentes/resources/{idioma}/pages/admin-componentes-adicionar/admin-componentes-adicionar.css": [
+   "borda-forte #cbd5e1"
+  ],
+  "gestor/modulos/admin-componentes/resources/{idioma}/pages/admin-componentes-editar/admin-componentes-editar.css": [
+   "borda-forte #cbd5e1"
+  ],
+  "gestor/modulos/admin-layouts/resources/{idioma}/pages/admin-layouts-adicionar/admin-layouts-adicionar.css": [
+   "borda-forte #cbd5e1"
+  ],
+  "gestor/modulos/admin-layouts/resources/{idioma}/pages/admin-layouts-editar/admin-layouts-editar.css": [
+   "borda-forte #cbd5e1"
+  ],
+  "gestor/modulos/admin-paginas/resources/{idioma}/pages/admin-paginas-adicionar/admin-paginas-adicionar.css": [
+   "borda-forte #cbd5e1"
+  ],
+  "gestor/modulos/admin-paginas/resources/{idioma}/pages/admin-paginas-clonar/admin-paginas-clonar.css": [
+   "borda-forte #cbd5e1"
+  ],
+  "gestor/modulos/admin-paginas/resources/{idioma}/pages/admin-paginas-editar/admin-paginas-editar.css": [
+   "borda-forte #cbd5e1"
+  ],
+  "gestor/modulos/admin-plugins/admin-plugins.php": [
+   "superficie-2 #f8f8f8",
+   "borda #ddd"
+  ],
+  "gestor/modulos/admin-templates/resources/{idioma}/pages/admin-templates-adicionar/admin-templates-adicionar.css": [
+   "borda-forte #cbd5e1"
+  ],
+  "gestor/modulos/admin-templates/resources/{idioma}/pages/admin-templates-clonar/admin-templates-clonar.css": [
+   "borda-forte #cbd5e1"
+  ],
+  "gestor/modulos/admin-templates/resources/{idioma}/pages/admin-templates-editar/admin-templates-editar.css": [
+   "borda-forte #cbd5e1"
+  ],
+  "gestor/modulos/cookie-consent/resources/{idioma}/pages/cookie-consent-adicionar/cookie-consent-adicionar.html": [
+   "borda #ccc",
+   "borda #ccc"
+  ],
+  "gestor/modulos/cookie-consent/resources/{idioma}/pages/cookie-consent-clonar/cookie-consent-clonar.html": [
+   "borda #ccc",
+   "borda #ccc"
+  ],
+  "gestor/modulos/cookie-consent/resources/{idioma}/pages/cookie-consent-editar/cookie-consent-editar.html": [
+   "borda #ccc",
+   "borda #ccc"
+  ],
+  "gestor/modulos/dashboard/resources/{idioma}/components/demo-package/demo-package.css": [
+   "borda-forte #cbd5e1"
+  ],
+  "gestor/modulos/forms-search/resources/{idioma}/pages/forms-search-adicionar/forms-search-adicionar.html": [
+   "borda #ccc",
+   "borda #ccc"
+  ],
+  "gestor/modulos/forms-search/resources/{idioma}/pages/forms-search-clonar/forms-search-clonar.html": [
+   "borda #ccc",
+   "borda #ccc"
+  ],
+  "gestor/modulos/forms-search/resources/{idioma}/pages/forms-search-editar/forms-search-editar.html": [
+   "borda #ccc",
+   "borda #ccc"
+  ],
+  "gestor/modulos/forms-submissions/resources/{idioma}/pages/forms-submissions-view/forms-submissions-view.css": [
+   "superficie-2 #f8fafc",
+   "tx-forte #0f172a",
+   "superficie-2 #f8fafc",
+   "tx-forte #0f172a",
+   "borda #e2e8f0",
+   "superficie-3 #f1f5f9",
+   "tx-4 #94a3b8"
+  ],
+  "gestor/modulos/forms/forms.js": [
+   "borda #eee"
+  ],
+  "gestor/modulos/forms/resources/{idioma}/pages/forms-adicionar/forms-adicionar.html": [
+   "borda #ccc",
+   "borda #ccc"
+  ],
+  "gestor/modulos/forms/resources/{idioma}/pages/forms-clonar/forms-clonar.html": [
+   "borda #ccc",
+   "borda #ccc"
+  ],
+  "gestor/modulos/forms/resources/{idioma}/pages/forms-editar/forms-editar.html": [
+   "borda #ccc",
+   "borda #ccc"
+  ],
+  "gestor/modulos/galleries/galleries.js": [
+   "superficie #fff",
+   "borda #e0e0e0",
+   "acao #2185d0",
+   "acao-anel rgba(33,133,208,0.22)",
+   "borda-forte #cbd5e1",
+   "superficie #fff",
+   "tx-medio #334155",
+   "tx-2 #666",
+   "tx-4 #999",
+   "campo-borda #ccc",
+   "superficie-2 #fafafa",
+   "acao #2185d0",
+   "superficie-2 #f9fafb",
+   "borda #e0e0e0",
+   "tx-2 #666",
+   "campo-borda #ccc",
+   "campo-bg #fff",
+   "tx-2 #555",
+   "superficie #fff",
+   "campo-borda #ccc",
+   "borda #f0f0f0",
+   "superficie-2 #f3f7fb",
+   "superficie-2 #f7f7f7",
+   "tx-4 #999"
+  ],
+  "gestor/modulos/galleries/resources/{idioma}/pages/galleries-adicionar/galleries-adicionar.html": [
+   "borda #ccc",
+   "borda #ccc"
+  ],
+  "gestor/modulos/galleries/resources/{idioma}/pages/galleries-clonar/galleries-clonar.html": [
+   "borda #ccc",
+   "borda #ccc"
+  ],
+  "gestor/modulos/galleries/resources/{idioma}/pages/galleries-editar/galleries-editar.html": [
+   "borda #ccc",
+   "borda #ccc"
+  ],
+  "gestor/modulos/menus/menus.js": [
+   "superficie #fff",
+   "borda #e0e0e0",
+   "acao #2185d0",
+   "acao #2185d0",
+   "selecao #f4f9ff",
+   "tx-4 #999",
+   "acao #2185d0",
+   "selecao #e8f3ff",
+   "acao #2185d0",
+   "tx-4 #999",
+   "campo-borda #ccc",
+   "superficie-2 #fafafa",
+   "tx-4 #999",
+   "tx-4 #999"
+  ],
+  "gestor/modulos/menus/resources/{idioma}/pages/menus-adicionar/menus-adicionar.css": [
+   "borda #e2e8f0",
+   "raio-lg 12px",
+   "superficie white",
+   "borda #e2e8f0",
+   "raio-md 8px",
+   "superficie white",
+   "borda #e2e8f0"
+  ],
+  "gestor/modulos/menus/resources/{idioma}/pages/menus-adicionar/menus-adicionar.html": [
+   "borda #ccc",
+   "borda #ccc"
+  ],
+  "gestor/modulos/menus/resources/{idioma}/pages/menus-clonar/menus-clonar.css": [
+   "borda #e2e8f0",
+   "raio-lg 12px",
+   "superficie white",
+   "borda #e2e8f0",
+   "raio-md 8px",
+   "superficie white",
+   "borda #e2e8f0"
+  ],
+  "gestor/modulos/menus/resources/{idioma}/pages/menus-clonar/menus-clonar.html": [
+   "borda #ccc",
+   "borda #ccc"
+  ],
+  "gestor/modulos/menus/resources/{idioma}/pages/menus-editar/menus-editar.css": [
+   "borda #e2e8f0",
+   "raio-lg 12px",
+   "superficie white",
+   "borda #e2e8f0",
+   "raio-md 8px",
+   "superficie white",
+   "borda #e2e8f0"
+  ],
+  "gestor/modulos/menus/resources/{idioma}/pages/menus-editar/menus-editar.html": [
+   "borda #ccc",
+   "borda #ccc"
+  ],
+  "gestor/modulos/menus/resources/{idioma}/pages/menus/menus.css": [
+   "borda #e2e8f0",
+   "raio-lg 12px",
+   "superficie white",
+   "borda #e2e8f0",
+   "raio-md 8px",
+   "superficie white",
+   "borda #e2e8f0"
+  ],
+  "gestor/modulos/pages-index/pages-index.js": [
+   "tx-4 #999"
+  ],
+  "gestor/modulos/pages-index/resources/{idioma}/pages/pages-index-adicionar/pages-index-adicionar.html": [
+   "campo-borda #ccc",
+   "superficie-2 #fafafa",
+   "borda #ccc"
+  ],
+  "gestor/modulos/pages-index/resources/{idioma}/pages/pages-index-clonar/pages-index-clonar.html": [
+   "campo-borda #ccc",
+   "superficie-2 #fafafa",
+   "borda #ccc"
+  ],
+  "gestor/modulos/pages-index/resources/{idioma}/pages/pages-index-editar/pages-index-editar.html": [
+   "campo-borda #ccc",
+   "superficie-2 #fafafa",
+   "borda #ccc"
+  ],
+  "gestor/modulos/publisher-highlights/publisher-highlights.js": [
+   "tx-4 #999"
+  ],
+  "gestor/modulos/publisher-highlights/resources/{idioma}/pages/publisher-highlights-adicionar/publisher-highlights-adicionar.html": [
+   "campo-borda #ccc",
+   "superficie-2 #fafafa",
+   "borda #ccc",
+   "borda #ccc"
+  ],
+  "gestor/modulos/publisher-highlights/resources/{idioma}/pages/publisher-highlights-clonar/publisher-highlights-clonar.html": [
+   "campo-borda #ccc",
+   "superficie-2 #fafafa",
+   "borda #ccc",
+   "borda #ccc"
+  ],
+  "gestor/modulos/publisher-highlights/resources/{idioma}/pages/publisher-highlights-editar/publisher-highlights-editar.html": [
+   "campo-borda #ccc",
+   "superficie-2 #fafafa",
+   "borda #ccc",
+   "borda #ccc"
+  ],
+  "gestor/modulos/publisher-index/publisher-index.js": [
+   "tx-4 #999"
+  ],
+  "gestor/modulos/publisher-index/resources/{idioma}/pages/publisher-index-adicionar/publisher-index-adicionar.html": [
+   "campo-borda #ccc",
+   "superficie-2 #fafafa",
+   "borda #ccc"
+  ],
+  "gestor/modulos/publisher-index/resources/{idioma}/pages/publisher-index-clonar/publisher-index-clonar.html": [
+   "campo-borda #ccc",
+   "superficie-2 #fafafa",
+   "borda #ccc"
+  ],
+  "gestor/modulos/publisher-index/resources/{idioma}/pages/publisher-index-editar/publisher-index-editar.html": [
+   "campo-borda #ccc",
+   "superficie-2 #fafafa",
+   "borda #ccc"
+  ],
+  "gestor/modulos/publisher-pages/resources/{idioma}/pages/publisher-pages-adicionar/publisher-pages-adicionar.css": [
+   "borda-forte #ccc"
+  ],
+  "gestor/modulos/publisher-pages/resources/{idioma}/pages/publisher-pages-clonar/publisher-pages-clonar.css": [
+   "borda-forte #ccc"
+  ],
+  "gestor/modulos/publisher-pages/resources/{idioma}/pages/publisher-pages-editar/publisher-pages-editar.css": [
+   "borda-forte #ccc"
+  ],
+  "gestor/modulos/publisher/publisher.js": [
+   "tx-4 #999",
+   "tx-4 #999",
+   "tx-4 #999"
+  ],
+  "gestor/modulos/usuarios-perfis/resources/{idioma}/components/home-page-autocomplete-tailwind/home-page-autocomplete-tailwind.html": [
+   "tx-forte #0f172a",
+   "superficie-3 #f1f5f9",
+   "tx-4 #94a3b8"
+  ]
+ }
+}

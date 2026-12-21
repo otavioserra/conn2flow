@@ -36,7 +36,7 @@
                     "type": "system",
                     "option": "listar-arquivos",
                     "root": true,
-                    "version": "1.32",
+                    "version": "1.33",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -60,10 +60,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "d952b5cb06eec9cd2c0871624b53f614",
-                        "css": "f475562d0faf772f0a930738fb31c938",
+                        "html": "427aaabf47f784b03db8bb046f7db6a1",
+                        "css": "dcc4caab22db81da51741d946aa6f760",
                         "css_precompiled": "",
-                        "combined": "467be51234e24f445ca20662efb6d8d3"
+                        "combined": "dde9d40e1e25ce729ec4d01e26f2e140"
                     },
                     "tailwind_sources_reason": "REQ-236: fontes dinâmicas declaradas pela migração do painel em Tailwind.",
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
@@ -75,7 +75,7 @@
                     "path": "admin-arquivos/adicionar/",
                     "type": "system",
                     "option": "upload",
-                    "version": "1.20",
+                    "version": "1.21",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -94,10 +94,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "76fffd12363d2c0b24414effbe673745",
-                        "css": "857d6abd93fb747417434881ebb7e888",
+                        "html": "5c36fcb18d003a7738a40f200442b998",
+                        "css": "33970e6b02fdc62008096a7f4af4a05c",
                         "css_precompiled": "",
-                        "combined": "5f59b68883b3cbd64731d1a4011f093a"
+                        "combined": "a43884a04cfa1faf893f80dd94dcae78"
                     },
                     "tailwind_sources_reason": "REQ-236: fontes dinâmicas declaradas pela migração do painel em Tailwind.",
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
@@ -734,7 +734,7 @@
                     "type": "system",
                     "option": "listar-arquivos",
                     "root": true,
-                    "version": "1.32",
+                    "version": "1.33",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -758,10 +758,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "d952b5cb06eec9cd2c0871624b53f614",
-                        "css": "f475562d0faf772f0a930738fb31c938",
+                        "html": "427aaabf47f784b03db8bb046f7db6a1",
+                        "css": "dcc4caab22db81da51741d946aa6f760",
                         "css_precompiled": "",
-                        "combined": "467be51234e24f445ca20662efb6d8d3"
+                        "combined": "dde9d40e1e25ce729ec4d01e26f2e140"
                     },
                     "tailwind_sources_reason": "REQ-236: fontes dinâmicas declaradas pela migração do painel em Tailwind.",
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
@@ -773,7 +773,7 @@
                     "path": "admin-arquivos/adicionar/",
                     "type": "system",
                     "option": "upload",
-                    "version": "1.20",
+                    "version": "1.21",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -792,10 +792,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "76fffd12363d2c0b24414effbe673745",
-                        "css": "857d6abd93fb747417434881ebb7e888",
+                        "html": "5c36fcb18d003a7738a40f200442b998",
+                        "css": "33970e6b02fdc62008096a7f4af4a05c",
                         "css_precompiled": "",
-                        "combined": "5f59b68883b3cbd64731d1a4011f093a"
+                        "combined": "a43884a04cfa1faf893f80dd94dcae78"
                     },
                     "tailwind_sources_reason": "REQ-236: fontes dinâmicas declaradas pela migração do painel em Tailwind.",
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."

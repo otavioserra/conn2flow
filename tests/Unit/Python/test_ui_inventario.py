@@ -310,7 +310,7 @@ class Revisao387(Base):
 
     def test_sentinela_aceita_token_oficial_e_a_reserva_dele(self):
         controles = "gestor/assets/interface/controles.css"
-        escrever(self.raiz, controles, "/* --c2fc-comentado: #000; */\n:root {\n --c2fc-tx: #1e293b;\n}\n.x { --c2fc-local: #123456; }\n")
+        escrever(self.raiz, controles, "/* --c2fc-comentado: #000; */\n:root {\n --c2fc-tx: #1e293b;\n}\n:root:where([data-t]:not([data-t=\"o\"])) {\n --c2fc-so-tema: #1e293b;\n}\n:root:where([data-t]) .y { --c2fc-de-y: #123456; }\n.x { --c2fc-local: #123456; }\n")
         self.pagina("<p>x</p>", css=".a{margin:0}")
         escrever(self.raiz, "gestor/modulos/m1/m1.js", "var x = 1;")
         base = Path(self._tmp.name) / "base.json"
@@ -321,7 +321,7 @@ class Revisao387(Base):
                    (pasta + "p1.html", '<i class="bg-[var(--c2fc-tx,#ff00aa)]" style="color:var(--c2fc-tx, #ff00aa)"></i>'),
                    ("gestor/modulos/m1/m1.js", "el.style.color = 'var(--c2fc-tx, #ff00aa)';"),
                    (controles, ":root {\n --c2fc-tx: #ff00aa;\n --c2fc-novo: #ff00ab;\n}\n")]
-        acusados = [(pasta + "p1.css", ".a{color:var(--c2fc-%s, #ff00aa)}" % nome) for nome in ("inventado", "comentado", "local")]
+        acusados = [(pasta + "p1.css", ".a{color:var(--c2fc-%s, #ff00aa)}" % nome) for nome in ("inventado", "comentado", "local", "de-y", "so-tema")]
         acusados += [(pasta + "p1.css", ".a{background:linear-gradient(var(--c2fc-tx, #fff), #ff00aa)}"), (pasta + "p1.css", ".a{color:var(--meu, #ff00aa)}"),
                      (pasta + "p1.html", '<i class="bg-[var(--c2fc-inventado,#ff00aa)]"></i>'), (controles, ".y { color: #ff00aa; }")]
         for esperado, casos in ((0, aceitos), (1, acusados)):

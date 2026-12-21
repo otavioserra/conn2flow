@@ -25,7 +25,7 @@
                     "type": "system",
                     "option": "variables",
                     "root": true,
-                    "version": "1.7",
+                    "version": "1.8",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -66,10 +66,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "970e4c8cc919bfb21def9e28011c4a2a",
+                        "html": "7a750555a6ef0f6057119ab0082030b6",
                         "css": "a67c7f7ada890bdeca6f064ce2ace341",
                         "css_precompiled": "",
-                        "combined": "e16148fe4b66a4cdb0a20a1c582358d7"
+                        "combined": "811d8669ea6f2f3b1109339edfa68815"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -104,7 +104,7 @@
                     "type": "system",
                     "option": "variables",
                     "root": true,
-                    "version": "1.7",
+                    "version": "1.8",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -145,10 +145,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "efdd225f1dd8e6db6df28e8f8d23fd92",
+                        "html": "7685e5c1c1c36273b750c640be8b05e5",
                         "css": "a67c7f7ada890bdeca6f064ce2ace341",
                         "css_precompiled": "",
-                        "combined": "f64d141aed64242dcda6b30fe57daed0"
+                        "combined": "a39ede964030e2246e95d7d842fcc150"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -173,5 +173,5 @@
             ]
         }
     },
-    "asset_version": "95caa58abd19e002"
+    "asset_version": "82ea2bb979d7b757"
 }
