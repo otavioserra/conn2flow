@@ -4963,7 +4963,45 @@ function perfil_usuario_preferencias_permitidas(){
 		$permitidas[] = 'dashboard_widgets_primeiro';
 		$permitidas[] = 'dashboard_widgets_modo';
 	}
+	if(aparencia_ativa()) $permitidas[] = USUARIO_APARENCIA_CHAVE;
 	return $permitidas;
+}
+
+/**
+ * REQ-373: bloco `<!-- pref-aparencia < --> … <!-- pref-aparencia > -->` da aba Personalizações. Fora
+ * das condições de aparencia_pagina_estado() o bloco sai. Dentro dele, `#aparencia-atual#` e `#aparencia-padrao#`, e as células repetidas por tema
+ * `pref-aparencia-opcao` (seletor) e `pref-aparencia-cartao` (miniatura), ambas opcionais, com `#aparencia-id#`,
+ * `#aparencia-nome#`, `#aparencia-selecionada#` (`selected`), `#aparencia-marcada#` (`checked`).
+ */
+function perfil_usuario_editar_aparencia($id_usuarios){
+	global $_GESTOR;
+
+	$bloco = 'pref-aparencia';
+	if(strpos($_GESTOR['pagina'], '<!-- '.$bloco.' < -->') === false) return;
+	$estado = aparencia_pagina_estado($id_usuarios);
+	if($estado === null){
+		$_GESTOR['pagina'] = modelo_tag_del($_GESTOR['pagina'], '<!-- '.$bloco.' < -->', '<!-- '.$bloco.' > -->');
+		return;
+	}
+
+	foreach(Array('pref-aparencia-opcao', 'pref-aparencia-cartao') as $celula){
+		if(strpos($_GESTOR['pagina'], '<!-- '.$celula.' < -->') === false) continue;
+		$modelo = perfil_usuario_bloco($_GESTOR['pagina'], $celula);
+		$itens = Array();
+		foreach($estado['opcoes'] as $opcao){
+			$emUso = $opcao['id'] === $estado['atual'];
+			$itens[] = strtr($modelo, Array(
+				'#aparencia-id#' => htmlspecialchars($opcao['id'], ENT_QUOTES, 'UTF-8'),
+				'#aparencia-nome#' => htmlspecialchars($opcao['nome'], ENT_QUOTES, 'UTF-8'),
+				'#aparencia-selecionada#' => $emUso ? 'selected' : '',
+				'#aparencia-marcada#' => $emUso ? 'checked' : '',
+			));
+		}
+		$_GESTOR['pagina'] = modelo_tag_in($_GESTOR['pagina'], '<!-- '.$celula.' < -->', '<!-- '.$celula.' > -->', implode('', $itens));
+	}
+	$_GESTOR['pagina'] = str_replace(Array('<!-- '.$bloco.' < -->', '<!-- '.$bloco.' > -->'), '', $_GESTOR['pagina']);
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#aparencia-atual#', htmlspecialchars($estado['atual'], ENT_QUOTES, 'UTF-8'));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#aparencia-padrao#', htmlspecialchars($estado['padrao'], ENT_QUOTES, 'UTF-8'));
 }
 
 /** Aba Personalizações: valores atuais, blocos por permissão e idiomas ativos. */
@@ -4996,12 +5034,16 @@ function perfil_usuario_editar_personalizacoes(){
 
 	// `#chk-<chave>#` nas chavinhas e `#sel-<chave>-<valor>#` nas opções dos seletores.
 	foreach(usuario_preferencias_catalogo() as $chave => $definicao){
+		if(isset($definicao['opcoes'])) continue; // valores de catálogo próprio: bloco `pref-aparencia`
 		$atual = usuario_preferencia_obter($chave, null, $id_usuarios);
 		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#chk-'.$chave.'#', $atual === '1' ? 'checked' : '');
 		foreach($definicao['valores'] as $valor){
 			$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#sel-'.$chave.'-'.$valor.'#', $atual === $valor ? 'selected' : '');
 		}
 	}
+
+	// O bloco depende do layout, que só entra na página depois do módulo: gestor_pagina_aparencia() o resolve.
+	$_GESTOR['aparencia-apos-layout'][] = function() use ($id_usuarios){ perfil_usuario_editar_aparencia($id_usuarios); };
 
 	// Idioma: os ativos no .env (LANGUAGES), como na Topbar; a troca navega para a mesma página no idioma.
 	$modelo = perfil_usuario_bloco($_GESTOR['pagina'], 'pref-idioma');
@@ -5193,10 +5235,14 @@ function perfil_usuario_ajax_preferencia_salvar(){
 	if(!$id_usuarios){ perfil_usuario_ajax_erro('prefs-error', 401); return; }
 
 	$chave = isset($_POST['chave']) && is_string($_POST['chave']) ? $_POST['chave'] : '';
-	$valor = usuario_preferencia_normalizar($chave, $_POST['valor'] ?? null);
-	if($valor === null){ perfil_usuario_ajax_erro('prefs-error'); return; }
-	if(!in_array($chave, (array)perfil_usuario_ambiente('preferencias-permitidas'), true)){ perfil_usuario_ajax_erro('prefs-not-allowed', 403); return; }
-	if(!perfil_usuario_ambiente('preferencia-salvar', $chave, $valor, $id_usuarios)){ perfil_usuario_ajax_erro('prefs-error', 500); return; }
+	$pedido = usuario_preferencia_salvar_pedido($chave, $_POST['valor'] ?? null, $id_usuarios,
+		(array)perfil_usuario_ambiente('preferencias-permitidas'),
+		function($chave, $valor, $id){ return perfil_usuario_ambiente('preferencia-salvar', $chave, $valor, $id); });
+	if($pedido['codigo'] !== 200){
+		perfil_usuario_ajax_erro($pedido['codigo'] === 403 ? 'prefs-not-allowed' : 'prefs-error', $pedido['codigo']);
+		return;
+	}
+	$valor = $pedido['valor'];
 
 	$resposta = Array('status' => 'success', 'message' => perfil_usuario_ambiente('texto', 'prefs-saved'), 'chave' => $chave, 'valor' => $valor);
 	if($chave === 'avatar_usar_gravatar'){

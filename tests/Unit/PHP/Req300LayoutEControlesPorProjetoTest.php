@@ -61,6 +61,31 @@ final class Req300LayoutEControlesPorProjetoTest extends TestCase
         self::assertStringContainsString("gestor_incluir_biblioteca('controles');", $bloco);
     }
 
+    /**
+     * REQ-373: página com topbar que chega sem os controles (layout trocado por perfil ou próprio e não listado) só recebe a
+     * biblioteca se aderiu às aparências; senão, apenas as cores da topbar. Página pronta: Req373LayoutEHtmlProprioTest.
+     */
+    public function testTopbarSemControlesSoOsRecebeQuandoOLayoutAdereAsAparencias(): void
+    {
+        self::assertSame(1, preg_match('/if\(empty\(\$_GESTOR\[\'controles-incluidos\'\]\)\)\{.*?\n\t{4}\}/s', self::$source, $m));
+        // Antes de montar a topbar, que só mostra o seletor de aparência na página que já tem os controles.
+        $topbar = strpos(self::$source, "str_replace('@[[admin-topbar]]@'");
+        self::assertLessThan($topbar, strpos(self::$source, $m[0]));
+        self::assertLessThan(strpos(self::$source, "gestor_pagina_css();", (int)$topbar), $topbar);
+        $codigo = strtr($m[0], ["gestor_incluir_biblioteca('controles');" => '', 'controles_incluir();' => "\$_GESTOR['controles-incluidos'] = true; \$_GESTOR['css'][] = 'controles';",
+            "aparencia_html_suportado(\$_GESTOR['pagina'])" => '$marca', 'aparencia_estado() !== null' => '$ativa', 'aparencia_ponte_css()' => "'cores'"]);
+        foreach ([
+            [[], true, true, ['controles', 'layout', 'pagina'], []],
+            [[], true, false, ['layout', 'pagina'], ['cores']],
+            [[], false, true, ['layout', 'pagina'], ['cores']],
+            [['controles-incluidos' => true], true, true, ['layout', 'pagina'], []],
+        ] as [$estado, $marca, $ativa, $css, $fim]) {
+            $_GESTOR = $estado + ['css' => ['layout', 'pagina'], 'css-fim' => []];
+            eval($codigo);
+            self::assertSame([$css, $fim], [$_GESTOR['css'], $_GESTOR['css-fim']]);
+        }
+    }
+
     public function testEquipeUsaOContainerDoPainelPorVariavel(): void
     {
         foreach (['pt-br', 'en'] as $lang) {

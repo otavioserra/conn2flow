@@ -2009,6 +2009,33 @@
     {
         "language": "pt-br",
         "modulo": null,
+        "id": "topbar-appearance",
+        "valor": "Aparência",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "topbar-appearance-saved",
+        "valor": "Aparência salva.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "topbar-appearance-error",
+        "valor": "Não foi possível salvar a aparência. A anterior foi mantida. Tente novamente.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
         "id": "topbar-language",
         "valor": "Idioma da Interface",
         "tipo": "string",
@@ -5395,6 +5422,33 @@
         "modulo": null,
         "id": "topbar-width-full",
         "valor": "Full width (100%)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "topbar-appearance",
+        "valor": "Appearance",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "topbar-appearance-saved",
+        "valor": "Appearance saved.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "topbar-appearance-error",
+        "valor": "Could not save the appearance. The previous one was kept. Please try again.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -41681,6 +41735,114 @@
     {
         "language": "pt-br",
         "modulo": "perfil-usuario",
+        "id": "prefs-theme-label",
+        "valor": "Aparência do painel",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-theme-help",
+        "valor": "Escolha um cartão para ver a prévia nesta página. A mudança só fica salva ao aplicar.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-theme-in-use",
+        "valor": "Em uso",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-theme-preview",
+        "valor": "Prévia",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-theme-apply",
+        "valor": "Aplicar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-theme-cancel",
+        "valor": "Cancelar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-theme-restore",
+        "valor": "Restaurar original",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-theme-saved",
+        "valor": "Aparência salva.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-theme-error",
+        "valor": "Não foi possível salvar a aparência. A anterior foi mantida. Tente novamente.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-theme-apply-tip",
+        "valor": "Salva esta aparência na sua conta e passa a usá-la em todos os dispositivos.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-theme-cancel-tip",
+        "valor": "Descarta a prévia e volta à aparência que está em uso.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-theme-restore-tip",
+        "valor": "Volta para a aparência Original e salva essa escolha na sua conta.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
         "id": "prefs-motion-label",
         "valor": "Reduzir animações da interface",
         "tipo": "string",
@@ -45022,6 +45184,114 @@
         "modulo": "perfil-usuario",
         "id": "prefs-width-full",
         "valor": "Full screen",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-theme-label",
+        "valor": "Panel appearance",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-theme-help",
+        "valor": "Choose a card to preview it on this page. The change is only saved when you apply it.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-theme-in-use",
+        "valor": "In use",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-theme-preview",
+        "valor": "Preview",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-theme-apply",
+        "valor": "Apply",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-theme-cancel",
+        "valor": "Cancel",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-theme-restore",
+        "valor": "Restore original",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-theme-saved",
+        "valor": "Appearance saved.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-theme-error",
+        "valor": "Could not save the appearance. The previous one was kept. Please try again.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-theme-apply-tip",
+        "valor": "Saves this appearance to your account and uses it on all your devices.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-theme-cancel-tip",
+        "valor": "Discards the preview and returns to the appearance in use.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-theme-restore-tip",
+        "valor": "Returns to the Original appearance and saves that choice to your account.",
         "tipo": "string",
         "grupo": null,
         "descricao": null

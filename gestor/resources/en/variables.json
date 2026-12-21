@@ -1172,6 +1172,21 @@
         "type": "string"
     },
     {
+        "id": "topbar-appearance",
+        "value": "Appearance",
+        "type": "string"
+    },
+    {
+        "id": "topbar-appearance-saved",
+        "value": "Appearance saved.",
+        "type": "string"
+    },
+    {
+        "id": "topbar-appearance-error",
+        "value": "Could not save the appearance. The previous one was kept. Please try again.",
+        "type": "string"
+    },
+    {
         "id": "topbar-language",
         "value": "Interface Language",
         "type": "string"

@@ -111,6 +111,8 @@ final class DistributedEmbedTailwindReq184Test extends TestCase
     {
         $admin = (string)file_get_contents(self::recursos() . 'pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.css');
         $h1Painel = self::declaracoes($admin, '[data-admin-main] h1');
+        // REQ-373: a cor do painel é token com o literal de reserva; o embed, outro documento, usa o literal.
+        $h1Painel['color'] = preg_replace('/^var\(--c2fc-[\w-]+, (.+)\)$/', '$1', $h1Painel['color']);
         $iconePainel = self::declaracoes($admin, '[data-admin-main] h1 > svg');
 
         foreach (self::LINGUAS as $lingua) {

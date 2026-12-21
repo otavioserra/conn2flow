@@ -423,6 +423,8 @@ $(document).ready(function(){
 			});
 
 			if (historico) historico.classList.toggle('hidden', nome !== ABA_DO_HISTORICO);
+			// REQ-373: a prévia de aparência só vale com a aba à vista.
+			if (nome !== 'personalizacoes' && window.c2fAparencia) window.c2fAparencia.cancelarPrevia();
 
 			if (persistir) {
 				try { window.localStorage.setItem(CHAVE_ABA, nome); } catch (e) { /* sem persistência */ }
@@ -1174,6 +1176,76 @@ $(document).ready(function(){
 		if (idioma) idioma.addEventListener('change', function () { trocarIdioma(idioma.value); });
 	}
 
+	/**
+	 * REQ-373: cartões de aparência. A escolha só mostra a prévia; Aplicar e Restaurar gravam. A lógica (fila de
+	 * gravação, volta em erro, sincronia com a Topbar) é a de `window.c2fAparencia`, em admin-topbar.js.
+	 */
+	function iniciarAparencia() {
+		var bloco = document.querySelector('[data-perfil-aparencia]');
+		var aparencia = window.c2fAparencia;
+		// Sem o atributo no <html> os temas não estão na página (ex.: dentro de um iframe distribuído).
+		if (!bloco || !aparencia || !document.documentElement.hasAttribute('data-c2f-appearance')) return;
+
+		var alvo = '#perfil-aparencia-msg';
+		var radios = Array.prototype.slice.call(bloco.querySelectorAll('input[type="radio"]'));
+		var aplicar = bloco.querySelector('[data-aparencia-aplicar]');
+		var cancelar = bloco.querySelector('[data-aparencia-cancelar]');
+		var restaurar = bloco.querySelector('[data-aparencia-restaurar]');
+		var atual = { confirmada: bloco.getAttribute('data-atual'), desejada: bloco.getAttribute('data-atual'), previa: null, gravando: false };
+
+		// `aria-disabled` em vez de `disabled`: o botão usado não perde o foco do teclado.
+		function habilitar(botao, sim) {
+			botao.setAttribute('aria-disabled', sim ? 'false' : 'true');
+			botao.classList.toggle('disabled', !sim);
+		}
+
+		function desenhar() {
+			var escolha = atual.previa || atual.desejada;
+			var focado = radios.indexOf(document.activeElement) !== -1;
+			radios.forEach(function (radio) {
+				radio.checked = radio.value === escolha;
+				if (focado && radio.checked && radio !== document.activeElement) radio.focus();
+				var rotulo = radio.value === atual.previa ? 'data-rotulo-previa' : (radio.value === atual.confirmada ? 'data-rotulo-em-uso' : '');
+				radio.closest('[data-aparencia-cartao]').querySelector('[data-aparencia-situacao]').textContent = rotulo ? bloco.getAttribute(rotulo) : '';
+			});
+			habilitar(aplicar, atual.previa !== null);
+			habilitar(cancelar, atual.previa !== null);
+			habilitar(restaurar, atual.desejada !== 'original' || atual.previa !== null);
+		}
+
+		function limparMensagem() { document.querySelector(alvo).classList.add('hidden'); }
+
+		function gravar(id) {
+			limparMensagem();
+			aparencia.gravar(id, 'perfil');
+		}
+
+		function aoClicar(botao, acao) {
+			botao.addEventListener('click', function () { if (botao.getAttribute('aria-disabled') !== 'true') acao(); });
+		}
+
+		restaurar.hidden = !radios.some(function (radio) { return radio.value === 'original'; });
+		bloco.hidden = false;
+		aparencia.iniciar(atual.confirmada);
+		aparencia.assinar(function (estado, aviso) {
+			atual = estado;
+			desenhar();
+			if (aviso && aviso.origem === 'perfil') {
+				mensagem(alvo, aviso.tipo === 'salva' ? 'sucesso' : 'erro', bloco.getAttribute(aviso.tipo === 'salva' ? 'data-msg-salva' : 'data-msg-erro'));
+			}
+		});
+		radios.forEach(function (radio) {
+			radio.addEventListener('change', function () { limparMensagem(); if (radio.checked) aparencia.prever(radio.value); });
+		});
+		aoClicar(aplicar, function () { gravar(atual.previa); });
+		aoClicar(cancelar, aparencia.cancelarPrevia);
+		aoClicar(restaurar, function () { gravar('original'); });
+		bloco.addEventListener('keydown', function (evento) {
+			if (evento.key === 'Escape' && aparencia.cancelarPrevia()) evento.preventDefault();
+		});
+		desenhar();
+	}
+
 	function iniciar() {
 		var painel = document.getElementById('perfil-usuario-painel');
 		if (!painel) return;
@@ -1186,6 +1258,7 @@ $(document).ready(function(){
 		iniciarExclusao();
 		iniciarAvatar();
 		iniciarPreferencias();
+		iniciarAparencia();
 	}
 
 	if (document.readyState === 'loading') {

@@ -119,11 +119,7 @@ function admin_topbar_favoritos($catalogo){
 }
 
 function admin_topbar_largura_conteudo($usuarioId){
-    if(!usuario_preferencias_disponivel()) return 'normal';
-    $preferencias = banco_sql("SELECT valor FROM usuarios_preferencias WHERE id_usuarios=".(int)$usuarioId
-        ." AND chave='admin_content_width' LIMIT 1");
-    $largura = (string)($preferencias[0]['valor'] ?? 'normal');
-    return in_array($largura, ['normal', 'expanded', 'full'], true) ? $largura : 'normal';
+    return usuario_preferencia_obter('admin_content_width', 'normal', (int)$usuarioId);
 }
 
 function admin_topbar_renderizar(){
@@ -155,9 +151,19 @@ function admin_topbar_renderizar(){
         // REQ-352: paleta Ctrl+K, já filtrada pelo RBAC do usuário (ver admin_topbar_paleta_montar).
         'paleta' => admin_topbar_paleta($catalogo),
     ];
+    // REQ-373: temas do seletor Aparência; a chave só existe na página que pode recebê-los.
+    $aparencia = aparencia_pagina_estado((int)$usuario['id_usuarios']);
+    if($aparencia !== null) $estado['aparencia'] = $aparencia;
     $html = str_replace('#topbar-state#', admin_topbar_escape(json_encode($estado)), $html);
     gestor_pagina_javascript_incluir(recursos_tag_js('global/admin-topbar.js', gestor_asset_version()));
     return $html;
+}
+
+/** Grava uma preferência do usuário da sessão; o valor precisa chegar exatamente como está no catálogo. */
+function admin_topbar_preferencia_salvar($chave, $valor){
+    global $_GESTOR;
+    if(!is_string($valor) || trim($valor) !== $valor) return ['codigo' => 400, 'valor' => null];
+    return usuario_preferencia_salvar_pedido($chave, $valor, (int)($_GESTOR['usuario-id'] ?? 0));
 }
 
 function admin_topbar_ajax(){
@@ -167,22 +173,23 @@ function admin_topbar_ajax(){
     $erro = function($codigo){
         global $_GESTOR;
         http_response_code($codigo);
-        $_GESTOR['ajax-json'] = ['status' => 'Erro', 'message' => gestor_variaveis(['id' => 'topbar-save-error'])];
+        $_GESTOR['ajax-json'] = ['status' => 'Erro', 'message' => gestor_variaveis(['id' => $_GESTOR['ajax-opcao'] === 'admin-topbar-aparencia' ? 'topbar-appearance-error' : 'topbar-save-error'])];
     };
     if(empty($_GESTOR['usuario-id'])){ $erro(401); return; }
     if(($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST'){ $erro(405); return; }
     if($_GESTOR['ajax-opcao'] === 'admin-topbar-largura'){
-        $usuarioId = (int)$_GESTOR['usuario-id'];
-        $largura = $_POST['largura'] ?? null;
-        if(!is_string($largura) || !in_array($largura, ['normal', 'expanded', 'full'], true)){
-            $erro(400); return;
-        }
-        if(!usuario_preferencias_disponivel()){ $erro(503); return; }
-        $larguraSql = banco_escape_field($largura);
-        $ok = banco_query("INSERT INTO usuarios_preferencias (id_usuarios, chave, valor) VALUES ("
-            .$usuarioId.", 'admin_content_width', '".$larguraSql."') ON DUPLICATE KEY UPDATE valor=VALUES(valor)");
-        if($ok === false){ $erro(500); return; }
-        $_GESTOR['ajax-json'] = ['status' => 'Ok', 'data' => ['larguraConteudo' => $largura]];
+        $pedido = admin_topbar_preferencia_salvar('admin_content_width', $_POST['largura'] ?? null);
+        if($pedido['codigo'] !== 200){ $erro($pedido['codigo']); return; }
+        $_GESTOR['ajax-json'] = ['status' => 'Ok', 'data' => ['larguraConteudo' => $pedido['valor']]];
+        interface_ajax_finalizar();
+        return;
+    }
+    if($_GESTOR['ajax-opcao'] === 'admin-topbar-aparencia'){
+        // Flag desligada ou catálogo indisponível: nada é gravado e o seletor volta ao último valor confirmado.
+        if(aparencia_estado() === null){ $erro(503); return; }
+        $pedido = admin_topbar_preferencia_salvar(USUARIO_APARENCIA_CHAVE, $_POST['aparencia'] ?? null);
+        if($pedido['codigo'] !== 200){ $erro($pedido['codigo']); return; }
+        $_GESTOR['ajax-json'] = ['status' => 'Ok', 'data' => ['aparencia' => $pedido['valor']]];
         interface_ajax_finalizar();
         return;
     }

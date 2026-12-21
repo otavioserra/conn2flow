@@ -371,12 +371,12 @@
                     "name": "Cards do Painel Tailwind",
                     "id": "dashboard-cards-tailwind",
                     "framework_css": "tailwindcss",
-                    "version": "1.41",
+                    "version": "1.43",
                     "checksum": {
-                        "html": "5f8a372d96b9037ffb431b092c84305d",
-                        "css": "2a1cd4339ca6106c3199e91b12c64ad9",
+                        "html": "ab0d9f334293b14d909437adfa93eb81",
+                        "css": "bc889fe1237709d92bde963b3dff0611",
                         "css_precompiled": "",
-                        "combined": "75d8ee347cd4d793251dbc28d22cc82b"
+                        "combined": "410379611f427b6400e642dac094a957"
                     }
                 }
             ],
@@ -1898,12 +1898,12 @@
                     "name": "Dashboard Cards Tailwind",
                     "id": "dashboard-cards-tailwind",
                     "framework_css": "tailwindcss",
-                    "version": "1.41",
+                    "version": "1.43",
                     "checksum": {
-                        "html": "5f8a372d96b9037ffb431b092c84305d",
-                        "css": "2a1cd4339ca6106c3199e91b12c64ad9",
+                        "html": "ab0d9f334293b14d909437adfa93eb81",
+                        "css": "bc889fe1237709d92bde963b3dff0611",
                         "css_precompiled": "",
-                        "combined": "75d8ee347cd4d793251dbc28d22cc82b"
+                        "combined": "410379611f427b6400e642dac094a957"
                     }
                 }
             ],
@@ -3106,5 +3106,5 @@
             ]
         }
     },
-    "asset_version": "7f4e80784ad22bbb"
+    "asset_version": "2280e5f873856436"
 }

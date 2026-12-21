@@ -6,12 +6,12 @@
  *
  * ATENÇÃO (F1 do review de 2026-08-15): este arquivo NÃO passa pelo compilador Tailwind. Se ele
  * consumir um token de `@theme` que o build podou, a declaração inteira é invalidada em silêncio —
- * por isso aqui só há valores literais.
+ * por isso aqui só há valores literais, ou tokens `--c2fc-*` (controles.css) sempre com o literal de reserva.
  */
 
 [data-admin-sidebar] nav {
     scrollbar-width: thin;
-    scrollbar-color: #334155 transparent;
+    scrollbar-color: var(--c2fc-lateral-rolagem, #334155) transparent;
 }
 
 [data-admin-sidebar] nav::-webkit-scrollbar {
@@ -19,7 +19,7 @@
 }
 
 [data-admin-sidebar] nav::-webkit-scrollbar-thumb {
-    background-color: #334155;
+    background-color: var(--c2fc-lateral-rolagem, #334155);
     border-radius: 9999px;
 }
 
@@ -80,8 +80,22 @@ body.c2f-toolbar-ativa #c2f-admin-shell [data-admin-conteudo] {
 /* REQ-238: deterministic shell typography and disclosure geometry across module bundles. */
 [data-admin-sidebar] [data-menu-item] { font-weight: 500; }
 [data-admin-sidebar] [data-menu-item].active,
-[data-admin-sidebar] [data-menu-item][aria-current="page"] { font-weight: 600; color: #38bdf8; }
-[data-admin-sidebar] [data-menu-grupo-titulo] { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8; }
+[data-admin-sidebar] [data-menu-item][aria-current="page"] { font-weight: 600; color: var(--c2fc-lateral-ativo-texto, #38bdf8); }
+/* REQ-373: ponte do menu (menu-principal-sistema-tailwind usa utilities literais, algumas com `!`). Só com tema
+   ativo, as variáveis do Tailwind apontam para os papéis da lateral dentro do menu. */
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) [data-admin-sidebar] > :has(> nav) {
+    --color-slate-300: var(--c2fc-lateral-texto-2);
+    --color-slate-400: var(--c2fc-lateral-titulo);
+    --color-slate-800: var(--c2fc-lateral-hover);
+    --color-white: var(--c2fc-lateral-texto-forte);
+}
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) [data-admin-sidebar] #gestor-menu-filtro {
+    --color-slate-100: var(--c2fc-tx);
+    --color-slate-400: var(--c2fc-tx-4);
+    --color-slate-700: var(--c2fc-campo-borda);
+    --color-slate-800: var(--c2fc-campo-bg);
+}
+[data-admin-sidebar] [data-menu-grupo-titulo] { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--c2fc-lateral-titulo, #94a3b8); }
 [data-admin-topbar] .c2fc-topbar-user-btn { display: flex; min-width: 0; max-width: 200px; }
 [data-admin-topbar] .c2fc-topbar-user-name { display: inline; max-width: 8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 [data-admin-topbar] .c2fc-topbar-user-btn > span:first-child { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; flex-shrink: 0; border-radius: 9999px; background: #1e293b; color: #fff; }
@@ -95,7 +109,7 @@ body.c2f-toolbar-ativa #c2f-admin-shell [data-admin-conteudo] {
 }
 
 /* REQ-238: page headings share size, alignment and module icon dimensions. */
-[data-admin-main] h1 { display: flex; align-items: center; gap: .5rem; font-size: 1.5rem; line-height: 2rem; font-weight: 700; color: #0f172a; }
+[data-admin-main] h1 { display: flex; align-items: center; gap: .5rem; font-size: 1.5rem; line-height: 2rem; font-weight: 700; color: var(--c2fc-tx-forte, #0f172a); }
 [data-admin-main] h1 > svg { width: 1.5rem; height: 1.5rem; flex-shrink: 0; }
 
 /* REQ-242: favoritos e "mais atalhos" sempre ancorados à direita, ao lado do perfil; a ordem dos

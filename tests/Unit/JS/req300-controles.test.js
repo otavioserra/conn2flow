@@ -31,7 +31,7 @@ describe('BATCH-308: tokens de ação no controles.css', () => {
   });
 
   it('nenhum hex de ação fora dos tokens, exceto o azul semântico de informação', () => {
-    const linhas = css().split('\n').filter((l) => /#(0284c7|0369a1|075985|f0f9ff|e0f2fe|bae6fd|7dd3fc|0ea5e9)/i.test(l) && !/--c2fc-acao/.test(l));
+    const linhas = css().split('\n').filter((l) => /#(0284c7|0369a1|075985|f0f9ff|e0f2fe|bae6fd|7dd3fc|0ea5e9)/i.test(l) && !/--c2fc-(acao|selecao)/.test(l));
     expect(linhas.every((l) => /^\s*\.(c2fc-nota|c2fc-alerta-info)\b/.test(l))).toBe(true);
     for (const seletor of ['.c2fc-botao-primario {', '.c2fc-chave input:checked + .c2fc-chave-trilho {', '.c2fc-select-opcao[aria-selected="true"] {']) {
       const regra = css().split('\n').find((l) => l.startsWith(seletor));

@@ -21,10 +21,10 @@
 
 
     <div class="flex flex-wrap items-center justify-between gap-3">
-        <h1 class="dashboard-cards-title text-2xl font-semibold text-slate-900">#titulo#</h1>
+        <h1 class="dashboard-cards-title text-2xl font-semibold text-[var(--c2fc-pg-tx-forte,var(--color-slate-900))]">#titulo#</h1>
         <details id="dashboard-options" class="relative">
             <summary class="c2fc-botao cursor-pointer"><i data-lucide="sliders-horizontal" class="size-4"></i> @[[dashboard-options-label]]@</summary>
-            <div class="dashboard-options-menu absolute right-0 z-40 mt-2 w-64 max-w-full rounded-lg border border-slate-200 bg-white p-1 text-xs shadow-lg" role="menu">
+            <div class="dashboard-options-menu absolute right-0 z-40 mt-2 w-64 max-w-full rounded-lg border border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] bg-[var(--c2fc-superficie,var(--color-white))] p-1 text-xs shadow-lg" role="menu">
                 <!-- widgets-menu-admin < -->
                 <button type="button" id="dashboard-edit-mode" class="dashboard-menu-item" role="switch" aria-checked="false" data-label-on="@[[dashboard-edit-mode-on]]@" data-label-off="@[[dashboard-edit-mode-off]]@"><i data-lucide="pencil-ruler" class="size-4 shrink-0"></i><span data-edit-label class="min-w-0 flex-1">@[[dashboard-edit-mode-off]]@</span><span class="dashboard-edit-track" aria-hidden="true"><span class="dashboard-edit-thumb"></span></span></button>
                 <button type="button" id="dashboard-btn-add-widget" class="dashboard-menu-item" role="menuitem"><i data-lucide="plus" class="size-4 shrink-0"></i><span class="min-w-0 flex-1">@[[widgets-btn-add]]@</span></button>
@@ -40,8 +40,8 @@
                 <!-- widgets-menu-ver < -->
                 <button type="button" id="dashboard-btn-widgets-window" class="dashboard-menu-item" role="switch" aria-checked="false"><i data-lucide="maximize" class="size-4 shrink-0"></i><span class="min-w-0 flex-1">@[[widgets-btn-window]]@</span><span class="dashboard-edit-track" aria-hidden="true"><span class="dashboard-edit-thumb"></span></span></button>
                 <!-- widgets-menu-ver > -->
-                <div class="my-1 h-px bg-slate-100" role="separator"></div>
-                <p class="px-2 pb-1 pt-1 font-semibold text-slate-500">@[[density-selector-label]]@</p>
+                <div class="my-1 h-px bg-[var(--c2fc-pg-superficie-3,var(--color-slate-100))]" role="separator"></div>
+                <p class="px-2 pb-1 pt-1 font-semibold text-[var(--c2fc-pg-tx-3,var(--color-slate-500))]">@[[density-selector-label]]@</p>
                 <!-- density-selector < -->
                 <div id="dashboard-density-selector" class="mx-2 mb-2 inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1 text-slate-600 shadow-inner" role="group" aria-label="@[[density-selector-label]]@">
                     <button type="button" class="dashboard-density-btn rounded-md px-2.5 py-1 text-xs font-semibold transition-all hover:text-slate-900" data-density="p" data-c2f-dica="@[[density-p-tooltip]]@" data-c2f-dica-pos="bottom left" aria-label="@[[density-p-tooltip]]@">
@@ -60,7 +60,7 @@
     </div>
 
     <!-- dashboard-tabs < -->
-    <div class="dashboard-tabs-container border-b border-slate-200">
+    <div class="dashboard-tabs-container border-b border-[var(--c2fc-pg-borda-base,var(--color-slate-200))]">
         <nav class="dashboard-tabs-nav -mb-px flex gap-6" role="tablist" aria-label="@[[dashboard-tabs-label]]@">
             <button type="button" id="dashboard-tab-btn-modulos" class="dashboard-tab-trigger active flex items-center gap-2 px-1 py-3 text-sm" data-tab-target="dashboard-tab-modulos" role="tab" aria-selected="true">
                 <i data-lucide="layout-grid" class="size-4"></i>
@@ -94,32 +94,32 @@
         <!-- cards-container < -->
         <div id="dashboard-sortable-cards" class="dashboard-sortable-cards density-m grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             <!-- card < -->
-            <div class="dashboard-module-card group #modulo-has-image-class# flex flex-col overflow-visible rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md" data-module-id="#modulo-id#" data-module-order="#modulo-order#">
-                <div class="dashboard-card-header relative overflow-visible rounded-t-xl bg-slate-50 transition-colors" style="position: relative !important; overflow: visible !important; width: 100% !important;">
-                    <div class="dashboard-card-drag-handle absolute top-2.5 left-2.5 z-20 cursor-grab rounded-md bg-white/85 p-1 text-slate-500 shadow-sm backdrop-blur-sm transition-colors hover:bg-white hover:text-slate-800" aria-hidden="true" data-c2f-dica="@[[cards-tooltip-drag]]@" data-c2f-dica-pos="bottom left" style="position: absolute !important; top: 0.625rem !important; left: 0.625rem !important; z-index: 20 !important; width: 2rem !important; height: 2rem !important; display: flex; align-items: center !important; justify-content: center !important;">
+            <div class="dashboard-module-card group #modulo-has-image-class# flex flex-col overflow-visible rounded-[var(--c2fc-pg-raio,var(--radius-xl))] border border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] bg-[var(--c2fc-superficie,var(--color-white))] shadow-sm transition-shadow duration-200 hover:shadow-md" data-module-id="#modulo-id#" data-module-order="#modulo-order#">
+                <div class="dashboard-card-header relative overflow-visible rounded-t-[var(--c2fc-pg-raio,var(--radius-xl))] bg-[var(--c2fc-pg-superficie-2,var(--color-slate-50))] transition-colors" style="position: relative !important; overflow: visible !important; width: 100% !important;">
+                    <div class="dashboard-card-drag-handle absolute top-2.5 left-2.5 z-20 cursor-grab rounded-md bg-[var(--c2fc-superficie,var(--color-white))]/85 p-1 text-[var(--c2fc-pg-tx-3,var(--color-slate-500))] shadow-sm backdrop-blur-sm transition-colors hover:bg-[var(--c2fc-superficie,var(--color-white))] hover:text-[var(--c2fc-pg-tx,var(--color-slate-800))]" aria-hidden="true" data-c2f-dica="@[[cards-tooltip-drag]]@" data-c2f-dica-pos="bottom left" style="position: absolute !important; top: 0.625rem !important; left: 0.625rem !important; z-index: 20 !important; width: 2rem !important; height: 2rem !important; display: flex; align-items: center !important; justify-content: center !important;">
                         <i data-lucide="grip-vertical" class="size-4"></i>
                     </div>
                     <a href="#modulo-link#" class="dashboard-card-header-link absolute inset-0 z-10 block cursor-pointer transition-transform duration-300 group-hover:scale-105" aria-label="@[[cards-btn-acessar]]@ #modulo-nome#">
-                    <div class="dashboard-card-cover-wrapper rounded-t-xl" style="position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; overflow: hidden !important;">
+                    <div class="dashboard-card-cover-wrapper rounded-t-[var(--c2fc-pg-raio,var(--radius-xl))]" style="position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; overflow: hidden !important;">
                         #modulo-imagem-tag#
                     </div>
                     <!-- svg < -->
-                    <div class="dashboard-card-svg text-slate-700" style="position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; align-items: center !important; justify-content: center !important; color: #334155 !important;">
+                    <div class="dashboard-card-svg text-[var(--c2fc-pg-tx-medio,var(--color-slate-700))]" style="position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; align-items: center !important; justify-content: center !important; color: var(--c2fc-tx-medio, #334155) !important;">
                         #modulo-svg#
                     </div>
                     <!-- svg > -->
                     </a>
                 </div>
                 <div class="dashboard-card-body flex-1 space-y-1.5 px-4 py-3">
-                    <a class="dashboard-card-title block font-semibold text-slate-900 transition-colors hover:text-sky-700" href="#modulo-link#">#modulo-nome#</a>
-                    <div class="dashboard-card-meta text-xs text-slate-500">
-                        <span class="inline-flex items-center rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-medium text-sky-700 border border-sky-200/80">#modulo-grupo#</span>
+                    <a class="dashboard-card-title block font-semibold text-[var(--c2fc-pg-tx-forte,var(--color-slate-900))] transition-colors hover:text-[var(--c2fc-pg-acao-escuro,var(--color-sky-700))]" href="#modulo-link#">#modulo-nome#</a>
+                    <div class="dashboard-card-meta text-xs text-[var(--c2fc-pg-tx-3,var(--color-slate-500))]">
+                        <span class="inline-flex items-center rounded-full bg-[var(--c2fc-pg-selecao,var(--color-sky-50))] px-2.5 py-0.5 text-xs font-medium text-[var(--c2fc-pg-acao-escuro,var(--color-sky-700))] border border-[var(--c2fc-pg-acao-borda,var(--color-sky-200))]/80">#modulo-grupo#</span>
                     </div>
-                    <div class="dashboard-card-description text-sm text-slate-600 line-clamp-2">
+                    <div class="dashboard-card-description text-sm text-[var(--c2fc-pg-tx-2,var(--color-slate-600))] line-clamp-2">
                         #modulo-descricao#
                     </div>
                 </div>
-                <div class="dashboard-card-actions flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/50 px-4 py-2.5">
+                <div class="dashboard-card-actions flex flex-wrap items-center justify-between gap-2 border-t border-[var(--c2fc-pg-borda-suave,var(--color-slate-100))] bg-[var(--c2fc-pg-superficie-2,var(--color-slate-50))]/50 px-4 py-2.5">
                     <div class="dashboard-card-actions-left flex flex-wrap items-center gap-2">
                         <a class="c2fc-botao c2fc-botao-primario c2fc-botao-pequeno" href="#modulo-link#" data-c2f-dica="@[[cards-tooltip-acessar]]@" data-c2f-dica-pos="top left">
                             <i data-lucide="arrow-right" class="size-4"></i> <span>@[[cards-btn-acessar]]@</span>
@@ -153,6 +153,10 @@
             <button type="button" id="dashboard-btn-copy-profile" class="c2fc-botao" aria-label="@[[widgets-source-copy]]@" data-c2f-dica="@[[widgets-source-copy-dica]]@"><i data-lucide="copy" class="size-4"></i> @[[widgets-source-copy]]@</button>
         </div>
         <!-- widgets-aviso-admin > -->
+        <!-- REQ-373: cores que JS, PHP e outros componentes usam e que vinham deste HTML; citadas para o Tailwind gerar:
+             border-slate-100 rounded-t-xl border-sky-200/80 border-slate-300 bg-slate-50 bg-slate-50/50 bg-slate-200
+             bg-slate-900/50 bg-slate-900/60 bg-white/85 text-sky-600 text-slate-400 text-slate-500 text-slate-700
+             text-slate-900 hover:bg-white hover:text-sky-700 hover:text-slate-700 hover:text-slate-800 -->
         <div id="dashboard-widgets-grid" class="dashboard-widgets-grid"
             data-label-switch="@[[widgets-label-switch]]@"
             data-label-config="@[[widgets-label-config]]@"
@@ -180,10 +184,10 @@
             <!-- Widgets renderizados dinamicamente pelo JS em malha canônica de 12 colunas -->
         </div>
 
-        <div id="dashboard-widgets-empty" class="hidden rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/50 p-12 text-center">
-            <i data-lucide="layout" class="mx-auto size-12 text-slate-400"></i>
-            <h3 class="mt-3 text-base font-semibold text-slate-900">@[[widgets-empty-title]]@</h3>
-            <p class="mt-1 text-sm text-slate-500" data-empty-text>@[[widgets-empty-desc]]@</p>
+        <div id="dashboard-widgets-empty" class="hidden rounded-xl border-2 border-dashed border-[var(--c2fc-pg-borda-forte,var(--color-slate-300))] bg-[var(--c2fc-pg-superficie-2,var(--color-slate-50))]/50 p-12 text-center">
+            <i data-lucide="layout" class="mx-auto size-12 text-[var(--c2fc-pg-tx-4,var(--color-slate-400))]"></i>
+            <h3 class="mt-3 text-base font-semibold text-[var(--c2fc-pg-tx-forte,var(--color-slate-900))]">@[[widgets-empty-title]]@</h3>
+            <p class="mt-1 text-sm text-[var(--c2fc-pg-tx-3,var(--color-slate-500))]" data-empty-text>@[[widgets-empty-desc]]@</p>
             <!-- widgets-vazio-admin < -->
             <div class="mt-6">
                 <button type="button" class="c2fc-botao c2fc-botao-primario dashboard-btn-open-catalog" aria-label="@[[widgets-btn-add]]@" data-c2f-dica="@[[widgets-btn-add-dica]]@">
@@ -198,18 +202,18 @@
 
     <!-- widgets-modais-admin < -->
     <!-- widgets-catalog-modal < -->
-    <div id="dashboard-image-picker" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm hidden" role="dialog" aria-modal="true" aria-labelledby="dashboard-image-picker-title">
-        <div class="relative flex h-full max-h-full w-full max-w-5xl flex-col rounded-2xl border border-slate-200 bg-white shadow-2xl">
-            <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-6 py-3">
-                <h3 id="dashboard-image-picker-title" class="text-base font-semibold text-slate-900">@[[widgets-image-picker-title]]@</h3>
+    <div id="dashboard-image-picker" class="fixed inset-0 z-50 flex items-center justify-center bg-[var(--c2fc-pg-sobreposicao,var(--color-slate-900))]/60 p-4 backdrop-blur-sm hidden" role="dialog" aria-modal="true" aria-labelledby="dashboard-image-picker-title">
+        <div class="relative flex h-full max-h-full w-full max-w-5xl flex-col rounded-2xl border border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] bg-[var(--c2fc-superficie,var(--color-white))] shadow-2xl">
+            <div class="flex items-center justify-between gap-3 border-b border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] px-6 py-3">
+                <h3 id="dashboard-image-picker-title" class="text-base font-semibold text-[var(--c2fc-pg-tx-forte,var(--color-slate-900))]">@[[widgets-image-picker-title]]@</h3>
                 <span data-picker-status class="min-w-0 flex-1 text-sm text-amber-700" role="status"></span>
-                <button type="button" class="dashboard-image-picker-close text-slate-400 hover:text-slate-700" aria-label="@[[widgets-btn-fechar]]@" data-c2f-dica="@[[widgets-btn-fechar-dica]]@" data-c2f-dica-pos="bottom right"><i data-lucide="x" class="size-5"></i></button>
+                <button type="button" class="dashboard-image-picker-close text-[var(--c2fc-pg-tx-4,var(--color-slate-400))] hover:text-[var(--c2fc-pg-tx-medio,var(--color-slate-700))]" aria-label="@[[widgets-btn-fechar]]@" data-c2f-dica="@[[widgets-btn-fechar-dica]]@" data-c2f-dica-pos="bottom right"><i data-lucide="x" class="size-5"></i></button>
             </div>
             <iframe class="min-h-0 w-full flex-1 rounded-b-2xl border-0" title="@[[widgets-image-picker-title]]@"></iframe>
         </div>
     </div>
 
-    <div id="dashboard-widgets-layouts-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm hidden" role="dialog" aria-modal="true" aria-labelledby="dashboard-widgets-layouts-title"
+    <div id="dashboard-widgets-layouts-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-[var(--c2fc-pg-sobreposicao,var(--color-slate-900))]/50 p-4 backdrop-blur-sm hidden" role="dialog" aria-modal="true" aria-labelledby="dashboard-widgets-layouts-title"
         data-label-apply="@[[widgets-layouts-apply]]@" data-label-delete="@[[widgets-layouts-delete]]@" data-label-remove="@[[widgets-layouts-remove]]@" data-label-all="@[[widgets-layouts-all]]@"
         data-label-published="@[[widgets-layouts-published]]@" data-label-count="@[[widgets-layouts-count]]@" data-label-done="@[[widgets-layouts-done]]@" data-label-none="@[[widgets-layouts-none]]@"
         data-label-name="@[[widgets-layouts-name-required]]@" data-label-pick="@[[widgets-layouts-sem-perfil]]@"
@@ -217,20 +221,20 @@
         data-label-board-restore="@[[widgets-boards-restore]]@" data-label-board-none="@[[widgets-boards-none]]@" data-label-board-no-versions="@[[widgets-boards-no-versions]]@" data-label-board-version="@[[widgets-boards-version]]@"
         data-label-board-items="@[[widgets-boards-items]]@" data-label-mode-grid="@[[widgets-boards-mode-grid]]@" data-label-mode-board="@[[widgets-boards-mode-board]]@"
         data-label-board-model-required="@[[widgets-boards-model-required]]@" data-label-board-model-skipped="@[[widgets-boards-model-skipped]]@">
-        <div class="relative flex max-h-full w-full max-w-2xl flex-col rounded-2xl border border-slate-200 bg-white shadow-2xl">
-            <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+        <div class="relative flex max-h-full w-full max-w-2xl flex-col rounded-2xl border border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] bg-[var(--c2fc-superficie,var(--color-white))] shadow-2xl">
+            <div class="flex items-center justify-between border-b border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] px-6 py-4">
                 <div class="flex min-w-0 items-center gap-2">
-                    <i data-lucide="layout-template" class="size-5 shrink-0 text-sky-600"></i>
-                    <h3 id="dashboard-widgets-layouts-title" class="text-lg font-semibold text-slate-900">@[[widgets-layouts-title]]@</h3>
+                    <i data-lucide="layout-template" class="size-5 shrink-0 text-[var(--c2fc-pg-acao,var(--color-sky-600))]"></i>
+                    <h3 id="dashboard-widgets-layouts-title" class="text-lg font-semibold text-[var(--c2fc-pg-tx-forte,var(--color-slate-900))]">@[[widgets-layouts-title]]@</h3>
                 </div>
-                <button type="button" class="dashboard-widgets-layouts-close text-slate-400 hover:text-slate-700" aria-label="@[[widgets-btn-fechar]]@" data-c2f-dica="@[[widgets-btn-fechar-dica]]@" data-c2f-dica-pos="bottom right">
+                <button type="button" class="dashboard-widgets-layouts-close text-[var(--c2fc-pg-tx-4,var(--color-slate-400))] hover:text-[var(--c2fc-pg-tx-medio,var(--color-slate-700))]" aria-label="@[[widgets-btn-fechar]]@" data-c2f-dica="@[[widgets-btn-fechar-dica]]@" data-c2f-dica-pos="bottom right">
                     <i data-lucide="x" class="size-5"></i>
                 </button>
             </div>
             <div class="min-h-0 space-y-6 overflow-y-auto px-6 py-4">
                 <section>
-                    <h4 class="text-sm font-semibold text-slate-900">@[[widgets-boards-title]]@</h4>
-                    <p class="mt-1 text-xs text-slate-500">@[[widgets-boards-help]]@</p>
+                    <h4 class="text-sm font-semibold text-[var(--c2fc-pg-tx-forte,var(--color-slate-900))]">@[[widgets-boards-title]]@</h4>
+                    <p class="mt-1 text-xs text-[var(--c2fc-pg-tx-3,var(--color-slate-500))]">@[[widgets-boards-help]]@</p>
                     <div class="mt-3 flex flex-wrap gap-2">
                         <input type="text" id="dashboard-board-name" class="c2fc-campo-entrada min-w-0 flex-1" maxlength="120" placeholder="@[[widgets-boards-name]]@" aria-label="@[[widgets-boards-name]]@">
                         <button type="button" id="dashboard-board-create" class="c2fc-botao c2fc-botao-primario" aria-label="@[[widgets-boards-create]]@" data-c2f-dica="@[[widgets-boards-create-dica]]@"><i data-lucide="plus" class="size-4"></i> @[[widgets-boards-create]]@</button>
@@ -243,46 +247,46 @@
                     </div>
                     <div id="dashboard-boards-list" class="mt-3 space-y-2"></div>
                 </section>
-                <section class="border-t border-slate-200 pt-4">
-                    <h4 class="text-sm font-semibold text-slate-900">@[[widgets-layouts-saved]]@</h4>
-                    <p class="mt-1 text-xs text-slate-500">@[[widgets-layouts-saved-help]]@</p>
+                <section class="border-t border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] pt-4">
+                    <h4 class="text-sm font-semibold text-[var(--c2fc-pg-tx-forte,var(--color-slate-900))]">@[[widgets-layouts-saved]]@</h4>
+                    <p class="mt-1 text-xs text-[var(--c2fc-pg-tx-3,var(--color-slate-500))]">@[[widgets-layouts-saved-help]]@</p>
                     <div class="mt-3 flex flex-wrap gap-2">
                         <input type="text" id="dashboard-widgets-layout-name" class="c2fc-campo-entrada min-w-0 flex-1" maxlength="60" placeholder="@[[widgets-layouts-name]]@" aria-label="@[[widgets-layouts-name]]@">
                         <button type="button" id="dashboard-widgets-layout-save" class="c2fc-botao c2fc-botao-primario" aria-label="@[[widgets-layouts-save]]@" data-c2f-dica="@[[widgets-layouts-save-dica]]@"><i data-lucide="save" class="size-4"></i> @[[widgets-layouts-save]]@</button>
                     </div>
                     <div id="dashboard-widgets-saved-list" class="mt-3 space-y-2"></div>
                 </section>
-                <section class="border-t border-slate-200 pt-4">
-                    <h4 class="text-sm font-semibold text-slate-900">@[[widgets-layouts-profiles]]@</h4>
-                    <p class="mt-1 text-xs text-slate-500">@[[widgets-layouts-profiles-help]]@</p>
+                <section class="border-t border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] pt-4">
+                    <h4 class="text-sm font-semibold text-[var(--c2fc-pg-tx-forte,var(--color-slate-900))]">@[[widgets-layouts-profiles]]@</h4>
+                    <p class="mt-1 text-xs text-[var(--c2fc-pg-tx-3,var(--color-slate-500))]">@[[widgets-layouts-profiles-help]]@</p>
                     <div id="dashboard-widgets-profile-list" class="mt-3 space-y-2"></div>
                     <div class="mt-3">
                         <button type="button" id="dashboard-widgets-layout-publish" class="c2fc-botao c2fc-botao-primario" aria-label="@[[widgets-layouts-publish]]@" data-c2f-dica="@[[widgets-layouts-publish-dica]]@"><i data-lucide="send" class="size-4"></i> @[[widgets-layouts-publish]]@</button>
                     </div>
                 </section>
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-6 py-3">
-                <span id="dashboard-widgets-layouts-status" class="min-w-0 text-sm font-medium text-sky-700" role="status"></span>
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] px-6 py-3">
+                <span id="dashboard-widgets-layouts-status" class="min-w-0 text-sm font-medium text-[var(--c2fc-pg-acao-escuro,var(--color-sky-700))]" role="status"></span>
                 <button type="button" class="dashboard-widgets-layouts-close c2fc-botao" aria-label="@[[widgets-btn-fechar]]@" data-c2f-dica="@[[widgets-btn-fechar-dica]]@">@[[widgets-btn-fechar]]@</button>
             </div>
         </div>
     </div>
 
-    <div id="dashboard-widget-config-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm hidden" role="dialog" aria-modal="true" aria-labelledby="dashboard-widget-config-title">
-        <div class="relative w-full max-w-lg rounded-2xl border border-slate-200 bg-white shadow-2xl">
-            <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+    <div id="dashboard-widget-config-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-[var(--c2fc-pg-sobreposicao,var(--color-slate-900))]/50 p-4 backdrop-blur-sm hidden" role="dialog" aria-modal="true" aria-labelledby="dashboard-widget-config-title">
+        <div class="relative w-full max-w-lg rounded-2xl border border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] bg-[var(--c2fc-superficie,var(--color-white))] shadow-2xl">
+            <div class="flex items-center justify-between border-b border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] px-6 py-4">
                 <div class="flex min-w-0 items-center gap-2">
-                    <i data-lucide="settings-2" class="size-5 shrink-0 text-sky-600"></i>
-                    <h3 id="dashboard-widget-config-title" class="text-lg font-semibold text-slate-900">@[[widgets-config-title]]@</h3>
+                    <i data-lucide="settings-2" class="size-5 shrink-0 text-[var(--c2fc-pg-acao,var(--color-sky-600))]"></i>
+                    <h3 id="dashboard-widget-config-title" class="text-lg font-semibold text-[var(--c2fc-pg-tx-forte,var(--color-slate-900))]">@[[widgets-config-title]]@</h3>
                 </div>
-                <button type="button" class="dashboard-widget-config-close text-slate-400 hover:text-slate-700" aria-label="@[[widgets-btn-fechar]]@" data-c2f-dica="@[[widgets-btn-fechar-dica]]@" data-c2f-dica-pos="bottom right">
+                <button type="button" class="dashboard-widget-config-close text-[var(--c2fc-pg-tx-4,var(--color-slate-400))] hover:text-[var(--c2fc-pg-tx-medio,var(--color-slate-700))]" aria-label="@[[widgets-btn-fechar]]@" data-c2f-dica="@[[widgets-btn-fechar-dica]]@" data-c2f-dica-pos="bottom right">
                     <i data-lucide="x" class="size-5"></i>
                 </button>
             </div>
             <div class="space-y-4 px-6 py-4">
-                <p class="text-sm text-slate-600">@[[widgets-config-desc]]@ <span data-widget-config-name class="font-semibold text-sky-700"></span></p>
-                <div data-object-section hidden class="space-y-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
-                    <h4 class="text-sm font-semibold text-slate-900">@[[widgets-object-section]]@</h4>
+                <p class="text-sm text-[var(--c2fc-pg-tx-2,var(--color-slate-600))]">@[[widgets-config-desc]]@ <span data-widget-config-name class="font-semibold text-[var(--c2fc-pg-acao-escuro,var(--color-sky-700))]"></span></p>
+                <div data-object-section hidden class="space-y-4 rounded-lg border border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] bg-[var(--c2fc-pg-superficie-2,var(--color-slate-50))] p-4">
+                    <h4 class="text-sm font-semibold text-[var(--c2fc-pg-tx-forte,var(--color-slate-900))]">@[[widgets-object-section]]@</h4>
                     <div class="c2fc-campo">
                         <label class="c2fc-campo-rotulo">@[[widgets-object-type]]@</label>
                         <select class="c2fc-campo-selecao w-full" data-c2f-select="1" data-object-option="type"><option value="text">@[[widgets-object-type-text]]@</option><option value="shape">@[[widgets-object-type-shape]]@</option><option value="image">@[[widgets-object-type-image]]@</option><option value="icon">@[[widgets-object-type-icon]]@</option><option value="button">@[[widgets-object-type-button]]@</option></select>
@@ -345,7 +349,7 @@
                 </div>
                 <div>
                     <label class="dashboard-menu-item dashboard-widget-config-switch"><i data-lucide="panel-top" class="size-4 shrink-0"></i><span class="min-w-0 flex-1">@[[widgets-config-header]]@</span><input type="checkbox" class="sr-only" data-widget-option="header"><span class="dashboard-edit-track" aria-hidden="true"><span class="dashboard-edit-thumb"></span></span></label>
-                    <p class="mt-1 px-2 text-xs text-slate-500">@[[widgets-config-header-help]]@</p>
+                    <p class="mt-1 px-2 text-xs text-[var(--c2fc-pg-tx-3,var(--color-slate-500))]">@[[widgets-config-header-help]]@</p>
                 </div>
                 <div class="c2fc-campo">
                     <label class="c2fc-campo-rotulo" for="dashboard-widget-config-title-input">@[[widgets-config-name]]@</label>
@@ -355,7 +359,7 @@
                     <label class="dashboard-menu-item dashboard-widget-config-switch"><i data-lucide="palette" class="size-4 shrink-0"></i><span class="min-w-0 flex-1">@[[widgets-config-background]]@</span><input type="checkbox" class="sr-only" data-widget-option="background-custom"><span class="dashboard-edit-track" aria-hidden="true"><span class="dashboard-edit-thumb"></span></span></label>
                     <div class="mt-2 flex items-center gap-3 px-2">
                         <input type="color" class="dashboard-widget-config-color" value="#ffffff" aria-label="@[[widgets-config-background]]@" data-widget-option="background">
-                        <span class="text-xs text-slate-500">@[[widgets-config-background-help]]@</span>
+                        <span class="text-xs text-[var(--c2fc-pg-tx-3,var(--color-slate-500))]">@[[widgets-config-background-help]]@</span>
                     </div>
                 </div>
                 <div>
@@ -404,37 +408,37 @@
                     </div>
                 </div>
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-6 py-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] px-6 py-4">
                 <button type="button" class="dashboard-widget-config-reset c2fc-botao" aria-label="@[[widgets-config-reset]]@" data-c2f-dica="@[[widgets-config-reset-dica]]@">@[[widgets-config-reset]]@</button>
                 <button type="button" class="dashboard-widget-config-save c2fc-botao c2fc-botao-primario" aria-label="@[[widgets-config-save]]@" data-c2f-dica="@[[widgets-config-save-dica]]@" data-c2f-dica-pos="top right">@[[widgets-config-save]]@</button>
             </div>
         </div>
     </div>
 
-    <div id="dashboard-widgets-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm hidden" role="dialog" aria-modal="true" aria-labelledby="dashboard-widgets-modal-title">
-        <div class="relative w-full max-w-2xl rounded-2xl border border-slate-200 bg-white shadow-2xl">
-            <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+    <div id="dashboard-widgets-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-[var(--c2fc-pg-sobreposicao,var(--color-slate-900))]/50 p-4 backdrop-blur-sm hidden" role="dialog" aria-modal="true" aria-labelledby="dashboard-widgets-modal-title">
+        <div class="relative w-full max-w-2xl rounded-2xl border border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] bg-[var(--c2fc-superficie,var(--color-white))] shadow-2xl">
+            <div class="flex items-center justify-between border-b border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] px-6 py-4">
                 <div class="flex items-center gap-2">
-                    <i data-lucide="puzzle" class="size-5 text-sky-600"></i>
-                    <h3 id="dashboard-widgets-modal-title" class="text-lg font-semibold text-slate-900">@[[widgets-modal-title]]@</h3>
+                    <i data-lucide="puzzle" class="size-5 text-[var(--c2fc-pg-acao,var(--color-sky-600))]"></i>
+                    <h3 id="dashboard-widgets-modal-title" class="text-lg font-semibold text-[var(--c2fc-pg-tx-forte,var(--color-slate-900))]">@[[widgets-modal-title]]@</h3>
                 </div>
-                <button type="button" class="dashboard-widgets-modal-close text-slate-400 hover:text-slate-700" aria-label="@[[widgets-btn-fechar]]@" data-c2f-dica="@[[widgets-btn-fechar-dica]]@" data-c2f-dica-pos="bottom right">
+                <button type="button" class="dashboard-widgets-modal-close text-[var(--c2fc-pg-tx-4,var(--color-slate-400))] hover:text-[var(--c2fc-pg-tx-medio,var(--color-slate-700))]" aria-label="@[[widgets-btn-fechar]]@" data-c2f-dica="@[[widgets-btn-fechar-dica]]@" data-c2f-dica-pos="bottom right">
                     <i data-lucide="x" class="size-5"></i>
                 </button>
             </div>
             <div class="px-6 py-4">
-                <p class="text-sm text-slate-600 mb-4">@[[widgets-modal-desc]]@</p>
+                <p class="text-sm text-[var(--c2fc-pg-tx-2,var(--color-slate-600))] mb-4">@[[widgets-modal-desc]]@</p>
                 <label for="dashboard-widget-search" class="sr-only">@[[widgets-search]]@</label>
                 <input type="search" id="dashboard-widget-search" class="c2fc-campo-entrada w-full mb-3" placeholder="@[[widgets-search]]@">
-                <div class="mb-3 flex flex-wrap items-center gap-3"><span id="dashboard-widget-selection" class="text-sm font-semibold text-sky-700"></span><button type="button" id="dashboard-widget-reset-selection" class="c2fc-botao" aria-label="@[[widgets-reset-selection]]@" data-c2f-dica="@[[widgets-reset-selection-dica]]@">@[[widgets-reset-selection]]@</button></div>
+                <div class="mb-3 flex flex-wrap items-center gap-3"><span id="dashboard-widget-selection" class="text-sm font-semibold text-[var(--c2fc-pg-acao-escuro,var(--color-sky-700))]"></span><button type="button" id="dashboard-widget-reset-selection" class="c2fc-botao" aria-label="@[[widgets-reset-selection]]@" data-c2f-dica="@[[widgets-reset-selection-dica]]@">@[[widgets-reset-selection]]@</button></div>
                 <div id="dashboard-widgets-modal-list" class="max-h-96 space-y-2 overflow-y-auto pr-1">
-                    <div class="text-center py-8 text-sm text-slate-500">
-                        <i data-lucide="loader" class="size-6 animate-spin mx-auto text-sky-600 mb-2"></i>
+                    <div class="text-center py-8 text-sm text-[var(--c2fc-pg-tx-3,var(--color-slate-500))]">
+                        <i data-lucide="loader" class="size-6 animate-spin mx-auto text-[var(--c2fc-pg-acao,var(--color-sky-600))] mb-2"></i>
                         @[[widgets-label-loading]]@
                     </div>
                 </div>
             </div>
-            <div class="flex justify-end border-t border-slate-200 px-6 py-3">
+            <div class="flex justify-end border-t border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] px-6 py-3">
                 <button type="button" class="dashboard-widgets-modal-close c2fc-botao" aria-label="@[[widgets-btn-fechar]]@" data-c2f-dica="@[[widgets-btn-fechar-dica]]@">@[[widgets-btn-fechar]]@</button>
             </div>
         </div>
@@ -443,10 +447,10 @@
     <!-- widgets-modais-admin > -->
 
     <!-- logout-section < -->
-    <div class="dashboard-cards-divider flex items-center gap-3 text-sm text-slate-500">
-        <span class="h-px flex-1 bg-slate-200"></span>
+    <div class="dashboard-cards-divider flex items-center gap-3 text-sm text-[var(--c2fc-pg-tx-3,var(--color-slate-500))]">
+        <span class="h-px flex-1 bg-[var(--c2fc-pg-borda-base,var(--color-slate-200))]"></span>
         <i data-lucide="log-out" class="size-4"></i> @[[logout-grup]]@
-        <span class="h-px flex-1 bg-slate-200"></span>
+        <span class="h-px flex-1 bg-[var(--c2fc-pg-borda-base,var(--color-slate-200))]"></span>
     </div>
     <div class="dashboard-logout-segment text-center">
         <a class="c2fc-botao c2fc-botao-perigo" href="@[[pagina#url-raiz]]@signout/">

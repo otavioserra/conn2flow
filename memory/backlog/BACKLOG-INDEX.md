@@ -2,6 +2,21 @@
 
 | ID | Tipo | Status | Título | Próxima ação | Atualizado em |
 | --- | --- | --- | --- | --- | --- |
+| [BL-095](temas/BL-095-fundacao.md) | UI/Arquitetura | PROMOTED | UI 3.1 proposta • Aparência por usuário e piloto Clássico | [REQ-373](../human-requests/temas/req-373.md) | 2026-12-17 |
+| [BL-096](temas/BL-096-cobertura.md) | UI/Arquitetura | PROMOTED | Cobertura do Clássico no painel completo | REQ-389 / BATCH-399 | 2026-12-21 |
+| [BL-097](temas/BL-097-tons.md) | UI/Arquitetura | BACKLOG | Claro e Escuro para a família Atual | Refinar após piloto | 2026-12-17 |
+| [BL-098](temas/BL-098-acesso.md) | UI/Arquitetura | BACKLOG | Aparência no acesso público | Refinar após piloto | 2026-12-17 |
+| [BL-099](temas/BL-099-variantes.md) | UI/Arquitetura | BACKLOG | Variantes de recursos por projeto e contexto | Refinar após piloto | 2026-12-17 |
+| [BL-100](temas/BL-100-kit.md) | UI/Arquitetura | PROMOTED | Guia de autoria e verificação da UI temática | REQ-388 / BATCH-398 | 2026-12-21 |
+| [BL-101](temas/BL-101-temas.md) | UI/Arquitetura | BACKLOG | Compatibilidade contínua entre temas e Core | Após validação da onda anterior | 2026-12-17 |
+| [BL-102](temas/evolucao/BL-102-guardas.md) | UI/Produto | BACKLOG | Guardas independentes para recursos e extensões | Refinar após piloto | 2026-12-17 |
+| [BL-107](temas/evolucao/BL-107-preferencias.md) | UI/Produto | BACKLOG | Densidade, movimento e acessibilidade independentes | Refinar após piloto | 2026-12-17 |
+| [BL-111](temas/evolucao/BL-111-inventario.md) | UI/Produto | PROMOTED | Inventário determinístico de aparência nos recursos | REQ-387 / BATCH-397 | 2026-12-21 |
+| [BL-117](temas/evolucao/BL-117-recuperacao.md) | Core | PROMOTED | Recuperação das sementes globais | REQ-390 / BATCH-400 | 2026-12-21 |
+| [BL-118](temas/evolucao/BL-118-sqlite.md) | Core | BACKLOG | Persistência de preferências em SQLite | Investigar separadamente | 2026-12-21 |
+| [BL-119](temas/evolucao/BL-119-perfil.md) | Core | BACKLOG | Rolagem lateral no perfil em 393 px | Investigar separadamente | 2026-12-21 |
+| [BL-120](temas/evolucao/BL-120-concorrencia.md) | Core | BACKLOG | Concorrência de sessão em widgets e idiomas | Investigar separadamente | 2026-12-21 |
+| [BL-121](temas/evolucao/BL-121-autoria.md) | Core | BACKLOG | Temas de donos diferentes com mesmo identificador | Investigar separadamente | 2026-12-21 |
 | [BL-001](archive/BL-001-instalador-integridade-download.md) | Architecture/Security | PROMOTED | Instalador: integridade e TLS no download do gestor (supply chain) | Promovido para [req-107.md](../human-requests/archive/req-107.md) (BATCH-107) | 2026-08-06 |
 | [BL-002](archive/BL-002-rng-sessao-tokens.md) | Security | PROMOTED | RNG fraco em IDs de sessão e tokens (md5/uniqid/rand) | Promovido para [req-107.md](../human-requests/archive/req-107.md) (BATCH-107) | 2026-08-06 |
 | [BL-003](archive/BL-003-path-traversal-arquivo-estatico.md) | Security | PROMOTED | Contenção de path traversal no servidor de arquivos estáticos | Promovido para [req-107.md](../human-requests/archive/req-107.md) (BATCH-107) | 2026-08-06 |

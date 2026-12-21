@@ -4643,5 +4643,7 @@ function gestor_organizacao_perfil_slug(){
 
 // REQ-364: preferências por usuário e avatar canônico (usados por gestor_usuario() e pelo gate da Editbar).
 require_once __DIR__.'/usuario-preferencias.php';
+// REQ-373: aparências do painel (catálogo `themes` e última camada de CSS).
+require_once __DIR__.'/aparencias.php';
 
 ?>

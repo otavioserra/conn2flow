@@ -1,5 +1,23 @@
 # Validation Checklist
 
+## BATCH-383 — REQ-373
+
+- [x] `main` × flag desligada: 0 diferença visual em 39 páginas do Core, 35 telas de projeto e 12 interações (1440 e 393 px).
+- [x] Clássico sem falha de contraste no piloto; zoom 200%, teclado, Escape e foco.
+- [x] `themes` global e por idioma em SQL; segunda sincronização sem mudanças; tema invasor recusado.
+- [x] Duas contas, CSRF, anônimo, valor inválido e falha de gravação; página inicial de projeto preservada.
+- [x] Vitest 1479/1479; PHPUnit 3047 sem erro em um processo só (os 6 erros antes atribuídos à `main` vinham da divisão da suíte).
+- [x] Parecer do Master: recuperação de `themes`, lista exata de chaves do dashboard, layout alternativo com 0 diferença e contraste do tema fictício.
+- [x] Aceite no Lab: 19 de 19 com o tema externo; controle negativo reprova; autoria SQL com hashes iguais.
+- [x] Login por senha e avatar com contas fictícias, localmente em SQLite.
+- [x] Somente o Lab `v3.1-conn2flow.local`; sem release.
+- [x] Aprovação visual do operador em 2026-12-21, no alcance que ele pôde ver.
+- [ ] Login por senha, tabela ausente e erro 500 em instalação real.
+- [x] Segunda revisão do Arquiteto Master, favorável à integração.
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-383.md)
+
 ## BATCH-371 — REQ-361
 
 - [x] Overlay do Excluir no distribuído: sombra única, fade casado, sem faixa nem fresta (Chromium 1280/390 × normal/reduce, mais DPR 1,25 e 1,1).

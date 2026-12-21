@@ -298,6 +298,42 @@
                         <option value="full" #sel-admin_content_width-full#>@[[prefs-width-full]]@</option>
                     </select>
                 </div>
+                <!-- pref-aparencia < -->
+                <!-- REQ-373: prévia só nesta página; grava em Aplicar ou Restaurar. `form=""` deixa os rádios fora do formulário do Gestor. -->
+                <div data-perfil-aparencia hidden role="group" aria-labelledby="perfil-aparencia-titulo" aria-describedby="perfil-aparencia-ajuda"
+                    class="space-y-3 px-4 py-4" data-atual="#aparencia-atual#"
+                    data-rotulo-em-uso="@[[prefs-theme-in-use]]@" data-rotulo-previa="@[[prefs-theme-preview]]@"
+                    data-msg-salva="@[[prefs-theme-saved]]@" data-msg-erro="@[[prefs-theme-error]]@">
+                    <div class="min-w-0">
+                        <p id="perfil-aparencia-titulo" class="text-sm font-semibold text-[var(--c2fc-pg-tx-forte,var(--color-slate-900))]">@[[prefs-theme-label]]@</p>
+                        <p id="perfil-aparencia-ajuda" class="text-sm text-[var(--c2fc-pg-tx-2,var(--color-slate-600))]">@[[prefs-theme-help]]@</p>
+                    </div>
+                    <div role="radiogroup" aria-labelledby="perfil-aparencia-titulo" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        <!-- pref-aparencia-cartao < --><label data-aparencia-cartao
+                            class="flex min-w-0 cursor-pointer flex-col gap-3 rounded-xl border-2 border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] bg-[var(--c2fc-superficie,var(--color-white))] p-3 hover:border-[var(--c2fc-pg-borda-forte,var(--color-slate-300))] has-checked:border-[var(--c2fc-pg-acao,var(--color-sky-600))] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[var(--c2fc-foco,var(--color-sky-600))]">
+                            <span aria-hidden="true" data-aparencia-miniatura data-tema="#aparencia-id#"
+                                class="flex h-28 w-full overflow-hidden rounded-lg border border-(--mini-borda) bg-(--mini-fundo) [--mini-fundo:#f3f4f6] [--mini-superficie:#ffffff] [--mini-borda:#d1d5db] [--mini-lateral:#d1d5db] [--mini-marca:#9ca3af] [--mini-item:#9ca3af] [--mini-ativo:#e5e7eb] [--mini-ativo-texto:#4b5563] [--mini-texto:#9ca3af] [--mini-acao:#6b7280] data-[tema=original]:[--mini-fundo:#f1f5f9] data-[tema=original]:[--mini-borda:#e2e8f0] data-[tema=original]:[--mini-lateral:#0f172a] data-[tema=original]:[--mini-marca:#1e293b] data-[tema=original]:[--mini-item:#64748b] data-[tema=original]:[--mini-ativo:#1e293b] data-[tema=original]:[--mini-ativo-texto:#38bdf8] data-[tema=original]:[--mini-texto:#94a3b8] data-[tema=original]:[--mini-acao:#0284c7] data-[tema=classic]:[--mini-fundo:#f4f5fa] data-[tema=classic]:[--mini-borda:#dee2e6] data-[tema=classic]:[--mini-lateral:#ffffff] data-[tema=classic]:[--mini-marca:#e9ecef] data-[tema=classic]:[--mini-item:#7d8a96] data-[tema=classic]:[--mini-ativo:#e8f4fd] data-[tema=classic]:[--mini-ativo-texto:#1565a8] data-[tema=classic]:[--mini-texto:#7d8a96] data-[tema=classic]:[--mini-acao:#1565a8]">
+                                <span class="flex w-1/4 shrink-0 flex-col gap-1 border-r border-(--mini-borda) bg-(--mini-lateral) p-1"><span class="mb-1 h-3 rounded-sm bg-(--mini-marca)"></span><span class="flex h-2.5 items-center rounded-sm bg-(--mini-ativo) px-1"><span class="h-1 w-3/4 rounded-full bg-(--mini-ativo-texto)"></span></span><span class="flex h-2.5 items-center rounded-sm px-1"><span class="h-1 w-3/4 rounded-full bg-(--mini-item)"></span></span><span class="flex h-2.5 items-center rounded-sm px-1"><span class="h-1 w-3/4 rounded-full bg-(--mini-item)"></span></span></span>
+                                <span class="flex min-w-0 flex-1 flex-col"><span class="flex h-4 shrink-0 items-center justify-end border-b border-(--mini-borda) bg-(--mini-superficie) px-2"><span class="size-2 rounded-full bg-(--mini-texto)"></span></span><span class="flex min-h-0 flex-1 gap-2 p-2"><span class="flex min-w-0 flex-1 flex-col gap-1.5 rounded border border-(--mini-borda) bg-(--mini-superficie) p-1.5"><span class="h-1 w-3/4 rounded-full bg-(--mini-texto)"></span><span class="h-1 w-1/2 rounded-full bg-(--mini-borda)"></span><span class="mt-auto h-2 w-1/2 rounded-sm bg-(--mini-acao)"></span></span><span class="flex min-w-0 flex-1 flex-col gap-1.5 rounded border border-(--mini-borda) bg-(--mini-superficie) p-1.5"><span class="h-1 w-3/4 rounded-full bg-(--mini-texto)"></span><span class="h-1 w-1/2 rounded-full bg-(--mini-borda)"></span><span class="mt-auto h-2 w-1/2 rounded-sm bg-(--mini-acao)"></span></span></span></span>
+                            </span>
+                            <span class="flex min-h-6 min-w-0 items-center gap-2">
+                                <input type="radio" name="c2f-aparencia" form="" value="#aparencia-id#" #aparencia-marcada#
+                                    class="size-5 shrink-0 outline-none accent-[var(--c2fc-pg-acao,var(--color-sky-600))]">
+                                <span class="min-w-0 flex-1 break-words text-sm font-medium text-[var(--c2fc-pg-tx-forte,var(--color-slate-900))]">#aparencia-nome#</span>
+                                <span data-aparencia-situacao class="shrink-0 text-xs font-semibold text-[var(--c2fc-pg-acao-escuro,var(--color-sky-700))]"></span>
+                            </span>
+                        </label><!-- pref-aparencia-cartao > -->
+                    </div>
+                    <div role="status" aria-live="polite">
+                        <p id="perfil-aparencia-msg" class="hidden rounded-lg border px-3 py-2 text-sm"></p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" data-aparencia-aplicar aria-disabled="true" aria-label="@[[prefs-theme-apply]]@" data-c2f-dica="@[[prefs-theme-apply-tip]]@" class="c2fc-botao c2fc-botao-primario disabled min-h-11 sm:min-h-9">@[[prefs-theme-apply]]@</button>
+                        <button type="button" data-aparencia-cancelar aria-disabled="true" aria-label="@[[prefs-theme-cancel]]@" data-c2f-dica="@[[prefs-theme-cancel-tip]]@" class="c2fc-botao disabled min-h-11 sm:min-h-9">@[[prefs-theme-cancel]]@</button>
+                        <button type="button" data-aparencia-restaurar aria-disabled="true" aria-label="@[[prefs-theme-restore]]@" data-c2f-dica="@[[prefs-theme-restore-tip]]@" class="c2fc-botao disabled min-h-11 sm:min-h-9">@[[prefs-theme-restore]]@</button>
+                    </div>
+                </div>
+                <!-- pref-aparencia > -->
                 <div class="flex items-start gap-3 px-4 py-4">
                     <label class="c2fc-chave mt-0.5 shrink-0" for="perfil-pref-ui_reduzir_animacoes" data-c2f-dica="@[[sw-reduzir-animacoes-tip]]@">
                         <input type="checkbox" aria-label="@[[sw-reduzir-animacoes-tip]]@" id="perfil-pref-ui_reduzir_animacoes" role="switch" data-perfil-preferencia="ui_reduzir_animacoes" #chk-ui_reduzir_animacoes#>

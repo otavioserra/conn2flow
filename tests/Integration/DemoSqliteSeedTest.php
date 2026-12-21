@@ -116,9 +116,11 @@ final class DemoSqliteSeedTest extends TestCase
         foreach (array_diff_key($depois['indices'], $antes['indices']) as $indice => $_) {
             $db->exec('DROP INDEX IF EXISTS ' . $q($indice));
         }
+        $origens = $db->prepare('DELETE FROM demo_resource_origins WHERE table_name = ?');
         foreach ($depois['colunas'] as $tabela => $colunas) {
             if (!isset($antes['colunas'][$tabela])) {
                 $db->exec('DROP TABLE IF EXISTS ' . $q($tabela));
+                $origens->execute([$tabela]); // um snapshot daquela época também não teria estas origens
                 continue;
             }
             foreach (array_diff($colunas, $antes['colunas'][$tabela]) as $coluna) {

@@ -1,5 +1,5 @@
 {
-    "generated_at": "2026-12-15T17:32:21-03:00",
+    "generated_at": "2026-12-21T08:30:24-03:00",
     "tables": {
         "alvos_ia": {
             "nome": "alvos_ia",
@@ -287,6 +287,43 @@
             ],
             "insert_only": false,
             "source": "module:admin-templates",
+            "partitioned": false,
+            "total_parts": 1
+        },
+        "themes": {
+            "nome": "themes",
+            "id": "id",
+            "id_numerico": "id_themes",
+            "data_file": "ThemesData.json",
+            "strategy": "natural_key",
+            "natural_key_columns": [
+                "owner",
+                "id"
+            ],
+            "preserve_on_user_modified": [
+                "css"
+            ],
+            "insert_only": false,
+            "source": "global:tables_config.json",
+            "partitioned": false,
+            "total_parts": 1
+        },
+        "themes_languages": {
+            "nome": "themes_languages",
+            "id": "id",
+            "id_numerico": "id_themes_languages",
+            "data_file": "ThemesLanguagesData.json",
+            "strategy": "natural_key",
+            "natural_key_columns": [
+                "owner",
+                "language",
+                "id"
+            ],
+            "preserve_on_user_modified": [
+                "css"
+            ],
+            "insert_only": false,
+            "source": "global:tables_config.json",
             "partitioned": false,
             "total_parts": 1
         },

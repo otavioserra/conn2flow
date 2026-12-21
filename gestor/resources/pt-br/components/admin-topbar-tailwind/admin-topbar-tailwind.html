@@ -1,16 +1,16 @@
 <header data-admin-topbar
-    class="sticky top-0 z-20 flex h-16 min-w-0 items-center gap-2 border-b border-slate-200 bg-white/95 px-3 shadow-sm backdrop-blur-sm sm:gap-3 sm:px-4"
+    class="sticky top-0 z-20 flex h-16 min-w-0 items-center gap-2 border-b border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] bg-[var(--c2fc-superficie,var(--color-white))]/95 px-3 shadow-sm backdrop-blur-sm sm:gap-3 sm:px-4"
     data-topbar-state="#topbar-state#" data-msg-error="@[[topbar-save-error]]@"
     data-msg-unavailable="@[[topbar-unavailable]]@" data-msg-saved="@[[topbar-saved]]@">
     <div class="flex min-w-0 shrink-0 items-center gap-2">
         <button type="button" data-admin-abrir aria-label="@[[topbar-open-menu]]@"
             data-c2f-dica="@[[topbar-open-menu]]@" data-c2f-dica-pos="bottom"
-            class="inline-flex size-9 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-sky-600 lg:hidden">
+            class="inline-flex size-9 items-center justify-center rounded-lg text-[var(--c2fc-pg-tx-2,var(--color-slate-600))] transition-colors hover:bg-[var(--c2fc-pg-superficie-3,var(--color-slate-100))] focus-visible:ring-2 focus-visible:ring-[var(--c2fc-foco,var(--color-sky-600))] lg:hidden">
             <i data-lucide="menu" class="size-4" aria-hidden="true"></i>
         </button>
         <a href="@[[pagina#url-raiz]]@dashboard/" aria-label="@[[topbar-dashboard-logo-label]]@"
             data-c2f-dica="@[[topbar-dashboard]]@" data-c2f-dica-pos="bottom"
-            class="c2fc-topbar-marca inline-flex min-w-0 items-center rounded-lg focus-visible:ring-2 focus-visible:ring-sky-600">
+            class="c2fc-topbar-marca inline-flex min-w-0 items-center rounded-lg focus-visible:ring-2 focus-visible:ring-[var(--c2fc-foco,var(--color-sky-600))]">
             <!-- REQ-369: logo horizontal a partir de 640 px; abaixo disso, o Logo Ícone (controles.css). -->
             <span class="c2fc-topbar-logo-largo"><img src="@[[pagina#logo-url]]@" alt="Conn2Flow" class="admin-topbar-logo h-11 w-auto max-w-[190px]" style="height: 2.75rem !important; max-height: 2.75rem !important; max-width: 190px !important; width: auto !important; object-fit: contain !important; display: block !important;"></span>
             <img src="@[[pagina#logo-icone-url]]@" alt="Conn2Flow" width="28" height="28" decoding="async" class="c2fc-topbar-logo-icone"
@@ -22,7 +22,7 @@
         <button type="button" data-topbar-paleta-abrir aria-haspopup="dialog" aria-controls="topbar-paleta"
             aria-keyshortcuts="Control+K Meta+K" aria-label="@[[topbar-paleta-abrir]]@"
             data-c2f-dica="@[[topbar-paleta-abrir]]@" data-c2f-dica-pos="bottom"
-            class="inline-flex shrink-0 items-center gap-1 rounded-lg p-2 text-slate-600 transition-colors hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-sky-600">
+            class="inline-flex shrink-0 items-center gap-1 rounded-lg p-2 text-[var(--c2fc-pg-tx-2,var(--color-slate-600))] transition-colors hover:bg-[var(--c2fc-pg-superficie-3,var(--color-slate-100))] focus-visible:ring-2 focus-visible:ring-[var(--c2fc-foco,var(--color-sky-600))]">
             <i data-lucide="search" class="size-4" aria-hidden="true"></i><kbd class="c2fc-paleta-gatilho-atalho"
                 data-topbar-paleta-atalho data-atalho-mac="@[[topbar-paleta-atalho-mac]]@">@[[topbar-paleta-atalho]]@</kbd>
         </button>
@@ -30,21 +30,21 @@
         <div class="relative" data-topbar-disclosure>
             <button type="button" data-topbar-toggle="topbar-more" aria-controls="topbar-more" aria-expanded="false"
                 aria-label="@[[topbar-more]]@" data-c2f-dica="@[[topbar-more]]@" data-c2f-dica-pos="bottom"
-                class="inline-flex size-9 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-sky-600">
+                class="inline-flex size-9 items-center justify-center rounded-lg text-[var(--c2fc-pg-tx-2,var(--color-slate-600))] transition-colors hover:bg-[var(--c2fc-pg-superficie-3,var(--color-slate-100))] focus-visible:ring-2 focus-visible:ring-[var(--c2fc-foco,var(--color-sky-600))]">
                 <i data-lucide="ellipsis" class="size-4" aria-hidden="true"></i>
             </button>
             <div id="topbar-more" hidden
-                class="absolute right-0 top-full z-30 mt-2 w-64 max-w-[calc(100vw-24px)] rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
-                <p class="px-2 py-2 text-xs font-semibold text-slate-500">@[[topbar-favorites]]@</p>
+                class="absolute right-0 top-full z-30 mt-2 w-64 max-w-[calc(100vw-24px)] rounded-xl border border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] bg-[var(--c2fc-superficie,var(--color-white))] p-2 shadow-xl">
+                <p class="px-2 py-2 text-xs font-semibold text-[var(--c2fc-pg-tx-3,var(--color-slate-500))]">@[[topbar-favorites]]@</p>
                 <div data-topbar-overflow></div>
-                <p data-topbar-empty class="px-2 py-2 text-sm text-slate-500">@[[topbar-empty]]@</p>
+                <p data-topbar-empty class="px-2 py-2 text-sm text-[var(--c2fc-pg-tx-3,var(--color-slate-500))]">@[[topbar-empty]]@</p>
                 <button type="button" data-topbar-current aria-pressed="false" hidden
                     data-add-label="@[[topbar-add-current]]@" data-remove-label="@[[topbar-remove-current]]@"
-                    class="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-sky-600">
+                    class="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-[var(--c2fc-pg-tx-medio,var(--color-slate-700))] hover:bg-[var(--c2fc-pg-superficie-3,var(--color-slate-100))] focus-visible:ring-2 focus-visible:ring-[var(--c2fc-foco,var(--color-sky-600))]">
                     <i data-lucide="star" class="size-4" aria-hidden="true"></i><span></span>
                 </button>
                 <button type="button" data-topbar-customize
-                    class="flex w-full items-center gap-2 rounded-lg border-t border-slate-200 px-2 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-sky-600">
+                    class="flex w-full items-center gap-2 rounded-lg border-t border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] px-2 py-2 text-left text-sm text-[var(--c2fc-pg-tx-medio,var(--color-slate-700))] hover:bg-[var(--c2fc-pg-superficie-3,var(--color-slate-100))] focus-visible:ring-2 focus-visible:ring-[var(--c2fc-foco,var(--color-sky-600))]">
                     <i data-lucide="settings-2" class="size-4" aria-hidden="true"></i>@[[topbar-customize]]@
                 </button>
             </div>
@@ -53,7 +53,7 @@
     <div class="relative min-w-0 shrink-0" data-topbar-disclosure>
         <button type="button" data-topbar-toggle="topbar-profile" aria-controls="topbar-profile" aria-expanded="false"
             aria-label="@[[topbar-user-menu]]@" data-c2f-dica="@[[topbar-user-menu]]@" data-c2f-dica-pos="bottom"
-            class="c2fc-topbar-user-btn flex max-w-[200px] items-center gap-2 rounded-lg p-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-sky-600">
+            class="c2fc-topbar-user-btn flex max-w-[200px] items-center gap-2 rounded-lg p-1.5 text-sm font-medium text-[var(--c2fc-pg-tx-medio,var(--color-slate-700))] transition-colors hover:bg-[var(--c2fc-pg-superficie-3,var(--color-slate-100))] focus-visible:ring-2 focus-visible:ring-[var(--c2fc-foco,var(--color-sky-600))]">
             <span data-c2f-avatar
                 class="relative inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-800 text-white"><i
                     data-lucide="user" class="size-4" aria-hidden="true"></i><!-- topbar-avatar < --><img src="#c2f-avatar-url#" alt="" data-c2f-avatar-img data-avatar-origem="#c2f-avatar-origem#" referrerpolicy="no-referrer" decoding="async" class="absolute inset-0 size-full rounded-full object-cover"><!-- topbar-avatar > --></span>
@@ -61,27 +61,27 @@
             <i data-lucide="chevron-down" class="size-4" aria-hidden="true"></i>
         </button>
         <div id="topbar-profile" hidden
-            class="absolute right-0 top-full z-30 mt-2 w-80 max-w-[calc(100vw-24px)] rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
-            <div class="flex items-start gap-3 border-b border-slate-200 px-3 py-3">
+            class="absolute right-0 top-full z-30 mt-2 w-80 max-w-[calc(100vw-24px)] rounded-xl border border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] bg-[var(--c2fc-superficie,var(--color-white))] p-2 shadow-xl">
+            <div class="flex items-start gap-3 border-b border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] px-3 py-3">
                 <span data-c2f-avatar
                     class="relative inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-800 text-white"><i
                         data-lucide="user" class="size-5" aria-hidden="true"></i><!-- topbar-avatar < --><img src="#c2f-avatar-url#" alt="" data-c2f-avatar-img data-avatar-origem="#c2f-avatar-origem#" referrerpolicy="no-referrer" decoding="async" class="absolute inset-0 size-full rounded-full object-cover"><!-- topbar-avatar > --></span>
                 <div class="min-w-0 flex-1">
-                    <p class="break-words text-sm font-semibold text-slate-900">#topbar-nome#</p>
-                    <p class="break-all text-xs text-slate-500">#topbar-email#</p>
+                    <p class="break-words text-sm font-semibold text-[var(--c2fc-pg-tx-forte,var(--color-slate-900))]">#topbar-nome#</p>
+                    <p class="break-all text-xs text-[var(--c2fc-pg-tx-3,var(--color-slate-500))]">#topbar-email#</p>
                     <span
-                        class="mt-2 inline-flex max-w-full break-words rounded-lg bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">#topbar-perfil#</span>
+                        class="mt-2 inline-flex max-w-full break-words rounded-lg bg-[var(--c2fc-pg-superficie-3,var(--color-slate-100))] px-2 py-1 text-xs font-medium text-[var(--c2fc-pg-tx-2,var(--color-slate-600))]">#topbar-perfil#</span>
                 </div>
             </div>
             <a href="@[[pagina#url-raiz]]@perfil-usuario/"
-                class="mt-1 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-sky-600"><i
+                class="mt-1 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[var(--c2fc-pg-tx-medio,var(--color-slate-700))] hover:bg-[var(--c2fc-pg-superficie-3,var(--color-slate-100))] focus-visible:ring-2 focus-visible:ring-[var(--c2fc-foco,var(--color-sky-600))]"><i
                     data-lucide="user-round" class="size-4" aria-hidden="true"></i>@[[topbar-my-profile]]@</a>
             <a href="@[[pagina#url-raiz]]@perfil-usuario/#seguranca"
-                class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-sky-600"><i
+                class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[var(--c2fc-pg-tx-medio,var(--color-slate-700))] hover:bg-[var(--c2fc-pg-superficie-3,var(--color-slate-100))] focus-visible:ring-2 focus-visible:ring-[var(--c2fc-foco,var(--color-sky-600))]"><i
                     data-lucide="shield-check" class="size-4" aria-hidden="true"></i>@[[topbar-security]]@</a>
             <div class="px-3 py-2">
                 <label for="topbar-content-width"
-                    class="mb-1 flex items-center gap-2 text-xs font-medium text-slate-500"><i
+                    class="mb-1 flex items-center gap-2 text-xs font-medium text-[var(--c2fc-pg-tx-3,var(--color-slate-500))]"><i
                         data-lucide="move-horizontal" class="size-4"
                         aria-hidden="true"></i>@[[topbar-content-width]]@</label>
                 <!-- REQ-366 §2.3.1: select UI 3.0 (c2fControles); o nativo segue dono do valor e do evento change. -->
@@ -92,7 +92,19 @@
                         <option value="full">@[[topbar-width-full]]@</option>
                     </select>
                 </div>
-                <label for="topbar-language" class="mb-1 flex items-center gap-2 text-xs font-medium text-slate-500"><i
+                <!-- REQ-373: só aparece com `aparencia` no estado da topbar; as opções vêm do catálogo de temas. -->
+                <div data-topbar-aparencia hidden class="mb-3" data-msg-salva="@[[topbar-appearance-saved]]@"
+                    data-msg-erro="@[[topbar-appearance-error]]@">
+                    <label for="topbar-appearance"
+                        class="mb-1 flex items-center gap-2 text-xs font-medium text-[var(--c2fc-pg-tx-3,var(--color-slate-500))]"><i
+                            data-lucide="palette" class="size-4" aria-hidden="true"></i>@[[topbar-appearance]]@</label>
+                    <div>
+                        <select id="topbar-appearance" data-topbar-appearance data-c2f-select class="c2fc-campo-selecao w-full"></select>
+                    </div>
+                    <p data-topbar-aparencia-erro role="alert" hidden
+                        class="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"></p>
+                </div>
+                <label for="topbar-language" class="mb-1 flex items-center gap-2 text-xs font-medium text-[var(--c2fc-pg-tx-3,var(--color-slate-500))]"><i
                         data-lucide="languages" class="size-4" aria-hidden="true"></i>@[[topbar-language]]@</label>
                 <div>
                     <select id="topbar-language" data-c2f-select class="c2fc-campo-selecao w-full">
@@ -102,7 +114,7 @@
                 </div>
             </div>
             <a href="@[[pagina#url-raiz]]@signout/"
-                class="flex items-center gap-2 rounded-lg border-t border-slate-200 px-3 py-2 text-sm text-red-700 hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-red-600"><i
+                class="flex items-center gap-2 rounded-lg border-t border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] px-3 py-2 text-sm text-red-700 hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-red-600"><i
                     data-lucide="log-out" class="size-4" aria-hidden="true"></i>@[[topbar-signout]]@</a>
         </div>
     </div>
@@ -112,40 +124,44 @@
     </p>
     <template data-topbar-link-template>
         <a
-            class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-sky-600"><i
+            class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-[var(--c2fc-pg-tx-2,var(--color-slate-600))] transition-colors hover:bg-[var(--c2fc-pg-superficie-3,var(--color-slate-100))] focus-visible:ring-2 focus-visible:ring-[var(--c2fc-foco,var(--color-sky-600))]"><i
                 data-lucide="star" class="size-4" aria-hidden="true"></i><span class="sr-only"></span></a>
     </template>
     <template data-topbar-overflow-template>
         <a
-            class="flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-sky-600"><i
+            class="flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-[var(--c2fc-pg-tx-medio,var(--color-slate-700))] hover:bg-[var(--c2fc-pg-superficie-3,var(--color-slate-100))] focus-visible:ring-2 focus-visible:ring-[var(--c2fc-foco,var(--color-sky-600))]"><i
                 data-lucide="star" class="size-4 shrink-0" aria-hidden="true"></i><span class="truncate"></span></a>
     </template>
     <template data-topbar-choice-template>
         <label
-            class="flex min-w-0 cursor-pointer items-start gap-2 rounded-lg border border-slate-100 px-3 py-3 text-sm text-slate-700 hover:bg-slate-50"><input
-                type="checkbox" class="mt-0.5 size-4 shrink-0 accent-sky-600"><i data-lucide="star"
+            class="flex min-w-0 cursor-pointer items-start gap-2 rounded-lg border border-[var(--c2fc-pg-borda-suave,var(--color-slate-100))] px-3 py-3 text-sm text-[var(--c2fc-pg-tx-medio,var(--color-slate-700))] hover:bg-[var(--c2fc-pg-superficie-2,var(--color-slate-50))]"><input
+                type="checkbox" class="mt-0.5 size-4 shrink-0 accent-[var(--c2fc-pg-acao,var(--color-sky-600))]"><i data-lucide="star"
                 class="mt-0.5 size-4 shrink-0" aria-hidden="true"></i><span
                 class="min-w-0 flex-1 break-words"></span></label>
     </template>
 </header>
 <dialog id="topbar-customize" aria-labelledby="topbar-customize-title" data-label-reorder="@[[topbar-reorder]]@"
-    class="m-auto w-full max-w-lg rounded-xl border border-slate-200 bg-white p-0 text-slate-800 shadow-xl backdrop:bg-slate-900/50">
-    <div class="flex items-center justify-between gap-3 border-b border-slate-200 p-4">
+    class="m-auto w-full max-w-lg rounded-xl border border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] bg-[var(--c2fc-superficie,var(--color-white))] p-0 text-[var(--c2fc-pg-tx,var(--color-slate-800))] shadow-xl backdrop:bg-[var(--c2fc-pg-sobreposicao,var(--color-slate-900))]/50">
+    <div class="flex items-center justify-between gap-3 border-b border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] p-4">
         <h2 id="topbar-customize-title" class="text-base font-semibold">@[[topbar-customize]]@</h2>
         <button type="button" data-topbar-dialog-close aria-label="@[[topbar-close]]@"
-            class="inline-flex size-9 items-center justify-center rounded-lg hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-sky-600"><i
+            class="inline-flex size-9 items-center justify-center rounded-lg hover:bg-[var(--c2fc-pg-superficie-3,var(--color-slate-100))] focus-visible:ring-2 focus-visible:ring-[var(--c2fc-foco,var(--color-sky-600))]"><i
                 data-lucide="x" class="size-4" aria-hidden="true"></i></button>
     </div>
     <div class="p-4">
-        <p class="mb-3 text-sm text-slate-500">@[[topbar-customize-help]]@</p>
-        <h3 class="mb-2 text-sm font-semibold text-slate-700">@[[topbar-active-favorites]]@</h3>
+        <p class="mb-3 text-sm text-[var(--c2fc-pg-tx-3,var(--color-slate-500))]">@[[topbar-customize-help]]@</p>
+        <h3 class="mb-2 text-sm font-semibold text-[var(--c2fc-pg-tx-medio,var(--color-slate-700))]">@[[topbar-active-favorites]]@</h3>
+        <!-- REQ-373: cores que JS, PHP e outros componentes usam e que vinham deste HTML; citadas para o Tailwind gerar:
+             border-slate-200 text-slate-500 text-slate-700 hover:bg-slate-100 focus-visible:ring-sky-600
+             border-slate-100 bg-slate-100 bg-white bg-white/95 text-slate-600 text-slate-800 text-slate-900
+             accent-sky-600 backdrop:bg-slate-900/50 hover:bg-slate-50 -->
         <div data-topbar-favorite-order class="mb-4 max-h-48 space-y-2 overflow-y-auto"></div>
         <label for="topbar-search" class="sr-only">@[[topbar-search]]@</label>
         <input id="topbar-search" type="search" placeholder="@[[topbar-search]]@"
-            class="mb-3 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-sky-600">
-        <p data-topbar-dialog-status role="status" aria-live="polite" class="mb-2 text-sm text-slate-600"></p>
+            class="mb-3 w-full rounded-lg border border-[var(--c2fc-pg-campo-borda-suave,var(--color-slate-200))] bg-[var(--c2fc-pg-campo-bg,transparent)] px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-[var(--c2fc-foco,var(--color-sky-600))]">
+        <p data-topbar-dialog-status role="status" aria-live="polite" class="mb-2 text-sm text-[var(--c2fc-pg-tx-2,var(--color-slate-600))]"></p>
         <div data-topbar-choices class="max-h-[50vh] space-y-2 overflow-y-auto"></div>
-        <p data-topbar-no-results hidden class="py-3 text-sm text-slate-500">@[[topbar-no-results]]@</p>
+        <p data-topbar-no-results hidden class="py-3 text-sm text-[var(--c2fc-pg-tx-3,var(--color-slate-500))]">@[[topbar-no-results]]@</p>
     </div>
 </dialog>
 <dialog id="topbar-paleta" class="c2fc-paleta" aria-labelledby="topbar-paleta-titulo" data-topbar-paleta

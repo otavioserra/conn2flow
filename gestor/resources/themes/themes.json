@@ -1,0 +1,16 @@
+[
+    {
+        "owner": "core",
+        "id": "original",
+        "name": "Original",
+        "contexts": "admin",
+        "status": "A"
+    },
+    {
+        "owner": "core",
+        "id": "classic",
+        "name": "Classic",
+        "contexts": "admin",
+        "status": "A"
+    }
+]

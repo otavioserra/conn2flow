@@ -1,0 +1,3 @@
+/* Original (REQ-373): a aparência padrão do painel. Não redefine tokens de propósito: os valores moram no `:root` do
+   controles.css, e o projeto que os personaliza não pode perder para o tema. */
+html[data-c2f-appearance="original"] { color-scheme: light; }
