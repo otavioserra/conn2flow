@@ -1,0 +1,47 @@
+/* REQ-373: tema fictício usado no aceite. Um tema que muda fundo ou lateral precisa definir também os papéis de texto,
+   ação e campo que aparecem sobre eles: o que ele omite vem do Original, que não foi medido sobre estas cores. */
+html[data-c2f-appearance="ficticio:marca"] {
+    color-scheme: light;
+    --c2fc-fundo: #f3efe6;
+    --c2fc-superficie: #ffffff;
+    --c2fc-superficie-2: #faf8f3;
+    --c2fc-superficie-3: #f1ecf4;
+    --c2fc-tx-forte: #2a1434;
+    --c2fc-tx: #2a1434;
+    --c2fc-tx-medio: #43304c;
+    --c2fc-tx-2: #55425e;
+    --c2fc-tx-3: #5f4d68;
+    --c2fc-tx-4: #655470;
+    --c2fc-borda-forte: #84728d;
+    --c2fc-borda-hover: #5f4d68;
+    --c2fc-campo-bg: #ffffff;
+    --c2fc-campo-borda: #84728d;
+    --c2fc-foco: #6b2a8a;
+    --c2fc-selecao: #f6effa;
+    --c2fc-acao: #6b2a8a;
+    --c2fc-acao-escuro: #4f1d68;
+    --c2fc-acao-texto: #4f1d68;
+    --c2fc-acao-claro: #faf5fc;
+    --c2fc-acao-suave: #f3e8f9;
+    --c2fc-acao-borda: #d3b5e2;
+    --c2fc-acao-realce: #b07acb;
+    --c2fc-acao-foco: #6b2a8a;
+    --c2fc-acao-anel: rgba(107, 42, 138, .3);
+    --c2fc-lateral: #3b1d4a;
+    --c2fc-lateral-texto: #ffffff;
+    --c2fc-lateral-texto-2: #f3e8ff;
+    --c2fc-lateral-texto-forte: #ffffff;
+    --c2fc-lateral-titulo: #e9d5ff;
+    --c2fc-lateral-ativo: #5b2a73;
+    --c2fc-lateral-ativo-texto: #ffffff;
+    --c2fc-lateral-hover: #4c2460;
+    --c2fc-lateral-borda: #5b2a73;
+    --c2fc-lateral-controle: #5b2a73;
+    --c2fc-lateral-controle-hover: #6d3589;
+    --c2fc-lateral-versao: #5b2a73;
+    --c2fc-lateral-versao-texto: #ffffff;
+    --c2fc-lateral-alca: #9478a4;
+    --c2fc-lateral-rolagem: #b89ac8;
+    --tema-ficticio--marca-origem: global;
+}
+html[data-c2f-appearance="ficticio:marca"] .tema-ficticio--marca-selo { color: rgb(1, 2, 3); }

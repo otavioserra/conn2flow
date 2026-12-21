@@ -79,6 +79,95 @@
         Array.prototype.forEach.call(document.querySelectorAll('img[data-c2f-logo-icone]'), logoIconeFallback);
     }
 
+    /**
+     * REQ-373: aparência do painel, uma lógica só para o menu da conta e para /perfil-usuario/#personalizacoes.
+     * Os temas já estão na página: trocar é mudar `data-c2f-appearance` no <html>. No máximo uma gravação em voo;
+     * das escolhas feitas nesse meio-tempo só a última é enviada. Em erro volta ao último valor confirmado.
+     * `assinar(fn)` recebe `({confirmada, desejada, previa, gravando}, aviso)`; `aviso` é `{tipo: 'salva'|'erro', origem}`.
+     */
+    window.c2fAparencia = (function () {
+        var CHAVE = 'admin_appearance';
+        var confirmada = null, desejada = null, previa = null;
+        var emVoo = null, fila = null, emitindo = false;
+        var assinantes = [];
+        var envios = {
+            topbar: function (id) {
+                return { url: window.location.pathname, campos: { ajax: 'sim', opcao: window.gestor.moduloOpcao || '', ajaxOpcao: 'admin-topbar-aparencia', aparencia: id } };
+            },
+            perfil: function (id) {
+                return { url: window.location.href, campos: { ajax: 'sim', ajaxOpcao: 'preferencia-salvar', chave: CHAVE, valor: id } };
+            }
+        };
+        function refletir(aviso) {
+            document.documentElement.setAttribute('data-c2f-appearance', previa || desejada);
+            assinantes.forEach(function (fn) {
+                fn({ confirmada: confirmada, desejada: desejada, previa: previa, gravando: !!emVoo }, aviso || null);
+            });
+        }
+        async function postar(pedido) {
+            var envio = envios[pedido.origem](pedido.id);
+            var token = document.querySelector('meta[name=csrf-token]');
+            var response = await fetch(envio.url, {
+                method: 'POST', credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                    'X-CSRF-Token': window.gestor.csrfToken || (token ? token.content : '')
+                }, body: new URLSearchParams(envio.campos).toString()
+            });
+            if (response.status === 401) window.location.assign(window.gestor.raiz + 'signin/');
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            var json = await response.json();
+            if ((json.data ? json.data.aparencia : json.valor) !== pedido.id) throw new Error(json.message);
+        }
+        async function enviarFila() {
+            var pedido = fila, gravou = true;
+            fila = null;
+            emVoo = pedido;
+            refletir();
+            try { await postar(pedido); } catch (error) { gravou = false; }
+            emVoo = null;
+            if (gravou) {
+                confirmada = pedido.id;
+                emitindo = true;
+                try { document.dispatchEvent(new CustomEvent('c2f:preferencia-atualizada', { detail: { chave: CHAVE, valor: confirmada, origem: pedido.origem } })); } finally { emitindo = false; }
+            }
+            if (fila && (!gravou || fila.id !== confirmada)) { enviarFila(); return; }
+            var origem = fila ? fila.origem : pedido.origem;
+            fila = null;
+            desejada = confirmada;
+            if (previa === desejada) previa = null;
+            refletir({ tipo: gravou ? 'salva' : 'erro', origem: origem });
+        }
+        function cancelarPrevia() {
+            if (previa === null) return false;
+            previa = null;
+            refletir();
+            return true;
+        }
+        // Página guardada pelo navegador (voltar/avançar) não reaparece em prévia.
+        window.addEventListener('pagehide', cancelarPrevia);
+        document.addEventListener('c2f:preferencia-atualizada', function (event) {
+            var detalhe = event.detail || {};
+            if (emitindo || confirmada === null || detalhe.chave !== CHAVE) return;
+            confirmada = String(detalhe.valor);
+            if (!emVoo) { desejada = confirmada; previa = null; }
+            refletir();
+        });
+        return {
+            iniciar: function (atual) { if (confirmada === null) confirmada = desejada = atual; },
+            assinar: function (fn) { assinantes.push(fn); },
+            prever: function (id) { previa = id === desejada ? null : id; refletir(); },
+            cancelarPrevia: cancelarPrevia,
+            gravar: function (id, origem) {
+                previa = null;
+                if (id === desejada) { refletir(); return; }
+                desejada = id;
+                fila = { id: id, origem: origem };
+                if (emVoo) refletir(); else enviarFila();
+            }
+        };
+    })();
+
     function iniciar() {
         iniciarAvatares();
         iniciarLogoIcone();
@@ -445,6 +534,40 @@
             if (detalhe.origem === 'topbar' || detalhe.chave !== 'admin_content_width') return;
             applyContentWidth(detalhe.valor);
         });
+        /** REQ-373: seletor Aparência; aplica na hora e não trava durante a gravação (troca rápida). */
+        function iniciarAparencia() {
+            var bloco = bar.querySelector('[data-topbar-aparencia]');
+            // Sem o atributo no <html> o servidor não aplicou tema nesta página: não há o que trocar.
+            if (!bloco || !state.aparencia || !document.documentElement.hasAttribute('data-c2f-appearance')) return;
+            var select = bloco.querySelector('[data-topbar-appearance]');
+            var erro = bloco.querySelector('[data-topbar-aparencia-erro]');
+            var painel = document.getElementById('topbar-profile');
+            state.aparencia.opcoes.forEach(function (opcao) {
+                var item = document.createElement('option');
+                item.value = opcao.id;
+                item.textContent = opcao.nome;
+                select.appendChild(item);
+            });
+            select.value = state.aparencia.atual;
+            bloco.hidden = false;
+            window.c2fAparencia.iniciar(state.aparencia.atual);
+            window.c2fAparencia.assinar(function (estado, aviso) {
+                if (select.value !== estado.desejada) select.value = estado.desejada;
+                if (!aviso || aviso.origem !== 'topbar') return;
+                if (aviso.tipo === 'salva') { status.textContent = bloco.dataset.msgSalva; return; }
+                // Com o menu fechado, o aviso sai na mensagem geral da topbar: dentro dele ninguém veria nem ouviria.
+                var alvo = painel.hidden ? errorNotice : erro;
+                alvo.textContent = bloco.dataset.msgErro;
+                alvo.hidden = false;
+                // Tela baixa ou zoom alto: o menu rola por dentro e o aviso pode nascer fora da vista.
+                if (alvo === erro) erro.scrollIntoView({ block: 'nearest' });
+            });
+            select.addEventListener('change', function () {
+                erro.hidden = true; errorNotice.hidden = true; status.textContent = '';
+                window.c2fAparencia.gravar(select.value, 'topbar');
+            });
+        }
+        iniciarAparencia();
         var language = bar.querySelector('#topbar-language');
         var codes = window.gestor.languages && window.gestor.languages.codigos;
         Array.from(language.options).forEach(function (option) {

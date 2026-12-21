@@ -1,5 +1,5 @@
 {
-    "versao": "1.7.9",
+    "versao": "1.8.0",
     "bibliotecas": [
         "interface",
         "html",
@@ -245,12 +245,12 @@
                 {
                     "name": "Perfil Usuário",
                     "id": "perfil-usuario",
-                    "version": "1.21",
+                    "version": "1.22",
                     "checksum": {
-                        "html": "466d9e69bb1dd91ef6eba0ecc928b026",
+                        "html": "1940754afd4b06e837d08145b6a348d5",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "466d9e69bb1dd91ef6eba0ecc928b026"
+                        "combined": "1940754afd4b06e837d08145b6a348d5"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "perfil-usuario/",
@@ -2285,6 +2285,66 @@
                     "type": "string"
                 },
                 {
+                    "id": "prefs-theme-label",
+                    "value": "Aparência do painel",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-theme-help",
+                    "value": "Escolha um cartão para ver a prévia nesta página. A mudança só fica salva ao aplicar.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-theme-in-use",
+                    "value": "Em uso",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-theme-preview",
+                    "value": "Prévia",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-theme-apply",
+                    "value": "Aplicar",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-theme-cancel",
+                    "value": "Cancelar",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-theme-restore",
+                    "value": "Restaurar original",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-theme-saved",
+                    "value": "Aparência salva.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-theme-error",
+                    "value": "Não foi possível salvar a aparência. A anterior foi mantida. Tente novamente.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-theme-apply-tip",
+                    "value": "Salva esta aparência na sua conta e passa a usá-la em todos os dispositivos.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-theme-cancel-tip",
+                    "value": "Descarta a prévia e volta à aparência que está em uso.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-theme-restore-tip",
+                    "value": "Volta para a aparência Original e salva essa escolha na sua conta.",
+                    "type": "string"
+                },
+                {
                     "id": "prefs-motion-label",
                     "value": "Reduzir animações da interface",
                     "type": "string"
@@ -2726,12 +2786,12 @@
                 {
                     "name": "User Profile",
                     "id": "perfil-usuario",
-                    "version": "1.21",
+                    "version": "1.22",
                     "checksum": {
-                        "html": "466d9e69bb1dd91ef6eba0ecc928b026",
+                        "html": "1940754afd4b06e837d08145b6a348d5",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "466d9e69bb1dd91ef6eba0ecc928b026"
+                        "combined": "1940754afd4b06e837d08145b6a348d5"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "perfil-usuario/",
@@ -4864,6 +4924,66 @@
                     "type": "string"
                 },
                 {
+                    "id": "prefs-theme-label",
+                    "value": "Panel appearance",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-theme-help",
+                    "value": "Choose a card to preview it on this page. The change is only saved when you apply it.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-theme-in-use",
+                    "value": "In use",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-theme-preview",
+                    "value": "Preview",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-theme-apply",
+                    "value": "Apply",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-theme-cancel",
+                    "value": "Cancel",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-theme-restore",
+                    "value": "Restore original",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-theme-saved",
+                    "value": "Appearance saved.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-theme-error",
+                    "value": "Could not save the appearance. The previous one was kept. Please try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-theme-apply-tip",
+                    "value": "Saves this appearance to your account and uses it on all your devices.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-theme-cancel-tip",
+                    "value": "Discards the preview and returns to the appearance in use.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-theme-restore-tip",
+                    "value": "Returns to the Original appearance and saves that choice to your account.",
+                    "type": "string"
+                },
+                {
                     "id": "prefs-motion-label",
                     "value": "Reduce interface animations",
                     "type": "string"
@@ -4981,7 +5101,7 @@
             ]
         }
     },
-    "asset_version": "f82f78298790d284",
+    "asset_version": "663ebd47d90e00e5",
     "hooks": {
         "controllers": {
             "perfil-usuario": "perfil-usuario.hooks.php"

@@ -479,7 +479,9 @@ final class PerfilUsuarioAvatarEndpointsReq364Test extends TestCase
 
         $topbar = (string)file_get_contents(CONN2FLOW_GESTOR_ROOT . '/bibliotecas/admin-topbar.php');
         self::assertStringNotContainsString("banco_campo_existe('chave', 'usuarios_preferencias')", $topbar);
-        self::assertGreaterThanOrEqual(2, substr_count($topbar, 'usuario_preferencias_disponivel()'));
+        // REQ-373: a topbar não lê nem grava a tabela por conta própria; a checagem em cache fica na biblioteca.
+        self::assertStringNotContainsString('usuarios_preferencias', $topbar);
+        self::assertStringContainsString('usuario_preferencia_salvar_pedido(', $topbar);
     }
 
     public function testDublesSoValemSobTesting(): void

@@ -651,15 +651,18 @@ function dashboard_preferencias_obter($chave, $padrao = null){
 /**
  * req-226: Salva preferência do usuário no banco (usuarios_preferencias).
  *
- * @param string $chave Identificador da preferência
+ * @param string $chave Uma das chaves de usuario_preferencias_dashboard(); qualquer outra é recusada (REQ-373)
  * @param mixed $valor Valor a ser gravado (escalar ou array)
  * @return bool
  */
 function dashboard_preferencias_salvar($chave, $valor){
 	global $_GESTOR;
 	
+	// Só as chaves do próprio painel, por nome exato: a chave vem do cliente.
+	if(!in_array($chave, usuario_preferencias_dashboard(), true)) return false;
+
 	$usuario_id = $_GESTOR['usuario-id'] ?? null;
-	if(!$usuario_id) return false;
+	if(!$usuario_id || usuario_preferencia_chave_reservada($chave)) return false;
 	
 	$valor_str = is_array($valor) || is_object($valor) ? json_encode($valor, JSON_UNESCAPED_UNICODE) : (string)$valor;
 	

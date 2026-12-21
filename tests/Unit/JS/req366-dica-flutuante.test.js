@@ -329,7 +329,7 @@ describe('folha: balão opaco, acima de tudo, e ::after desligado com o motor', 
 describe('REQ-364: html[data-c2f-reduced-motion="1"] equivale a prefers-reduced-motion', () => {
   it('a folha repete as regras de movimento reduzido presas ao atributo', () => {
     expect(controlesCss).toContain(':root[data-c2f-reduced-motion="1"] { --c2fc-dur-rapida: 0.01ms; --c2fc-dur-base: 0.01ms; --c2fc-dur-suave: 0.01ms;');
-    expect(controlesCss).toMatch(/:root\[data-c2f-reduced-motion="1"\] :is\(\[class\*="c2fc-"\]:not\(\.c2fc-giro\)[\s\S]*?transition-duration: 0\.01ms !important;/);
+    expect(controlesCss).toMatch(/:root\[data-c2f-reduced-motion="1"\] :is\(:is\(\[class\^="c2fc-"\], \[class\*=" c2fc-"\]\):not\(\.c2fc-giro\)[\s\S]*?transition-duration: 0\.01ms !important;/);
     expect(controlesCss).toContain(':root[data-c2f-reduced-motion="1"] .c2fc-vazio-traco { animation: none; stroke-dashoffset: 0; }');
   });
 

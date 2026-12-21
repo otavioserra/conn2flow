@@ -863,7 +863,18 @@
 	// `aria-current="page"`; quando ele não marca (página de um módulo que não é o do item, menu de
 	// projeto sem a marca), o item é achado pelo endereço: o `href` que for o prefixo mais longo do
 	// caminho atual.
-	var MENU_REALCE = { fomantic: ['active'], tailwind: ['bg-slate-800', 'text-white'] };
+	// REQ-373: com aparência no <html> as cores saem dos papéis da lateral; sem ela, as utilities de sempre
+	// (mesmo critério do menu montado em PHP).
+	var MENU_REALCE = {
+		fomantic: ['active'],
+		tailwind: ['bg-slate-800', 'text-white'],
+		aparencia: ['bg-[var(--c2fc-lateral-ativo)]', 'text-[var(--c2fc-lateral-ativo-texto)]']
+	};
+
+	function menuRealce(tipo) {
+		var raiz = document.documentElement;
+		return MENU_REALCE[tipo === 'tailwind' && raiz && raiz.hasAttribute('data-c2f-appearance') ? 'aparencia' : tipo];
+	}
 
 	function menuContextos() {
 		var contextos = [];
@@ -911,7 +922,7 @@
 			if (!item) return;
 			if (item.getAttribute('aria-current') !== 'page') {
 				item.setAttribute('aria-current', 'page');
-				MENU_REALCE[ctx.tipo].forEach(function (classe) { item.classList.add(classe); });
+				menuRealce(ctx.tipo).forEach(function (classe) { item.classList.add(classe); });
 			}
 			var caixa = ctx.rolagem.getBoundingClientRect();
 			if (!caixa.height) return;

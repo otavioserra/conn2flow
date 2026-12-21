@@ -13,7 +13,8 @@
  * EXATO de processarRegistroDinamico()/lerMetadadosDinamicos(). Em particular, os arquivos
  * file:<ext> vão para
  *   <base_dir>/<lang>/<resources_dir|tabela>/<id>/<id>.<ext>
- * usando uma subpasta por recurso, no mesmo padrão dos recursos fixos do core.
+ * usando uma subpasta por recurso, no mesmo padrão dos recursos fixos do core. A tabela `themes` (REQ-373) não
+ * tem idioma: arquivos e metadados voltam para <base_dir>/themes, sem <lang>.
  *
  * Saneamento de cada registro (reverso das injeções do compilador):
  *   - decodifica campos field_types "json" (string JSON do banco -> array/objeto);
@@ -139,6 +140,7 @@ function rdr_normalizar_config(array $meta, string $scope, ?string $modulo, stri
             'resources_dir' => $resourcesDir,
             'metadata_file' => $metadataFile,
             'field_types' => $fieldTypes,
+            'language_agnostic' => !empty($config['language_agnostic']),
             'scope' => $effectiveScope,
             'modulo' => $effectiveModulo,
             'base_dir' => $effectiveBaseDir,
@@ -207,12 +209,29 @@ function rdr_id_col(array $cfg): string {
     return (isset($cfg['id']) && is_string($cfg['id']) && $cfg['id'] !== '') ? $cfg['id'] : 'id';
 }
 
-/** Idioma do registro (language ou linguagem_codigo legado; fallback pt-br para tabelas sem idioma). */
-function rdr_resolve_lang(array $rec): ?string {
+/**
+ * REQ-373: a tabela volta para a raiz de recursos, sem pasta de idioma? Restrito a `themes`, cuja parcela por idioma
+ * (`themes_languages`) usa o mesmo `themes/themes.json`: com o fallback pt-br as duas cairiam no mesmo caminho.
+ *
+ * As outras tabelas `language_agnostic` seguem no fallback pt-br de sempre. O compilador as lê na raiz, então ampliar
+ * este contrato faria a recuperação passar a sobrescrever as sementes delas (perfis, usuários e categorias).
+ */
+function rdr_na_raiz(array $cfg): bool {
+    return !empty($cfg['language_agnostic']) && $cfg['nome'] === 'themes';
+}
+
+/** Idioma do registro (language ou linguagem_codigo legado; fallback pt-br para tabelas sem idioma; '' = raiz). */
+function rdr_resolve_lang(array $rec, array $cfg = []): ?string {
+    if ($cfg && rdr_na_raiz($cfg)) return '';
     foreach (['language', 'linguagem_codigo'] as $k) {
         if (isset($rec[$k]) && $rec[$k] !== '') return (string)$rec[$k];
     }
     return 'pt-br';
+}
+
+/** Pasta de recursos do idioma, ou a própria raiz quando o idioma é '' (rdr_na_raiz). */
+function rdr_lang_dir(array $cfg, string $lang): string {
+    return $cfg['base_dir'] . ($lang === '' ? '' : DIRECTORY_SEPARATOR . $lang);
 }
 
 /**
@@ -221,7 +240,7 @@ function rdr_resolve_lang(array $rec): ?string {
  */
 function rdr_files_dir(array $cfg, string $lang): string {
     $resDir = $cfg['resources_dir'] ?? $cfg['nome'];
-    return $cfg['base_dir'] . DIRECTORY_SEPARATOR . $lang . DIRECTORY_SEPARATOR . $resDir;
+    return rdr_lang_dir($cfg, $lang) . DIRECTORY_SEPARATOR . $resDir;
 }
 
 /**
@@ -231,16 +250,16 @@ function rdr_files_dir(array $cfg, string $lang): string {
 function rdr_metadata_path(array $cfg, string $lang): ?string {
     $metaFile = $cfg['metadata_file'] ?? null;
     if (!$metaFile) return null;
-    $baseDir = $cfg['base_dir'];
+    $langDir = rdr_lang_dir($cfg, $lang);
     $resDirExplicit = $cfg['resources_dir'] ?? null;
     if ($cfg['scope'] === 'module') {
         $resDir = $resDirExplicit ?? $cfg['nome'];
-        return $baseDir . DIRECTORY_SEPARATOR . $lang . DIRECTORY_SEPARATOR . $resDir . DIRECTORY_SEPARATOR . $metaFile;
+        return $langDir . DIRECTORY_SEPARATOR . $resDir . DIRECTORY_SEPARATOR . $metaFile;
     }
     // global
     return $resDirExplicit
-        ? $baseDir . DIRECTORY_SEPARATOR . $lang . DIRECTORY_SEPARATOR . $resDirExplicit . DIRECTORY_SEPARATOR . $metaFile
-        : $baseDir . DIRECTORY_SEPARATOR . $lang . DIRECTORY_SEPARATOR . $metaFile;
+        ? $langDir . DIRECTORY_SEPARATOR . $resDirExplicit . DIRECTORY_SEPARATOR . $metaFile
+        : $langDir . DIRECTORY_SEPARATOR . $metaFile;
 }
 
 // ========================= DESCOMPILAÇÃO DE REGISTRO =========================
@@ -464,7 +483,7 @@ function rdr_processar(string $sourceDir, string $gestorDir): array {
         $idCol = rdr_id_col($cfg);
         foreach ($registros as $rec) {
             if (!is_array($rec)) continue;
-            $lang = rdr_resolve_lang($rec);
+            $lang = rdr_resolve_lang($rec, $cfg);
             if ($lang === null) {
                 rdr_log("RDR_REGISTRO_SEM_LANG tabela=$tabela id=" . ($rec[$idCol] ?? '?'));
                 continue;

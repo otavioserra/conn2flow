@@ -607,7 +607,9 @@ PHP);
             $entry = $manifest['resources'][$key];
             // O checkout do Windows grava o sidecar em CRLF; o compilador normaliza ao ler (readFileIfExists).
             $css = str_replace(["\r\n", "\r"], "\n", (string)file_get_contents($gestor . '/' . $entry['output']));
-            foreach (['.h-16{', '.sticky{', '.top-0{', '.bg-white\\/95{', '.sm\\:gap-3{', '.sm\\:px-4{'] as $selector) {
+            // REQ-373: o fundo da topbar é o token de superfície (antes, `bg-white/95`).
+            self::assertMatchesRegularExpression('~\.bg-(?:white|\\\\\[var\\\\\(--c2fc-superficie[^{]*)\\\\/95\{~', $css, $key);
+            foreach (['.h-16{', '.sticky{', '.top-0{', '.sm\\:gap-3{', '.sm\\:px-4{'] as $selector) {
                 self::assertStringContainsString($selector, $css, $key);
             }
             self::assertSame(trim($css), trim($page['css_precompiled']), $key);

@@ -147,12 +147,12 @@
             }
         ],
         "tailwind_dependencies_reason": "REQ-118: o menu e os componentes da interface administrativa sao montados em runtime pelo PHP e nao possuem sidecar proprio na cascata; sem declara-los, o layout compila sem as utilities deles.",
-        "version": "1.26",
+        "version": "1.28",
         "checksum": {
-            "html": "6ea552098c7ce17ac2094a0fd40dde30",
-            "css": "cac35ad11b5a80564d73a91cd7f8103d",
+            "html": "060c6ded90ef8ae913f657d4565fe8f1",
+            "css": "fc5a10d5d9312e1729e13968dfe004b0",
             "css_precompiled": "",
-            "combined": "59cf88c7c8940476fa27f932755293f3"
+            "combined": "0c1a797597133e1a636f32fe750de369"
         }
     },
     {

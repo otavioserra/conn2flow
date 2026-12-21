@@ -1024,6 +1024,11 @@ function coletarRecursos(array $existentes, array $map): array {
         foreach ($languagesToRead as $lang) {
             foreach (lerMetadadosDinamicos($cfg, $lang) as $rec) {
                 if (!is_array($rec)) continue;
+                if (temaRecusadoNoProjeto($tabelaNome, $rec)) {
+                    // Chave presente mesmo sem linha válida: o Data.json do projeto é regravado sem o registro.
+                    $dynamicTablesData[$tabelaNome] ??= [];
+                    continue;
+                }
                 $registro = processarRegistroDinamico($rec, $cfg, $lang);
                 $kExist = dynamicTableRecordKey($registro, $cfg, $lang);
                 if ($kExist === null) continue;
@@ -1297,6 +1302,25 @@ function sementesDinamicasExistem(array $cfg, array $languages): bool {
         if ($path !== null && is_file($path)) return true;
     }
     return false;
+}
+
+/**
+ * REQ-373: o projeto semeia temas próprios, nunca os do Core. O atualizador entrega ao projeto a linha de mesma chave
+ * natural, então `owner=core` na semente do projeto tomaria o Original e o Clássico de todos. O dono também precisa
+ * ser um identificador simples: a collation do banco iguala maiúsculas, acentos e espaços finais (`Córe ` = `core`).
+ * Vale só para `themes`/`themes_languages`; os demais recursos seguem com a sobrescrita de sempre.
+ */
+function temaRecusadoNoProjeto(string $tabela, array $rec): bool {
+    if ($tabela !== 'themes' && $tabela !== 'themes_languages') return false;
+    if (empty($GLOBALS['CLI_ARGS']['project-path'])) return false;
+    $owner = $rec['owner'] ?? null;
+    if (is_string($owner) && $owner !== 'core' && strlen($owner) <= 64 && preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $owner)) return false;
+    $msg = "THEMES_OWNER_RECUSADO tabela=$tabela owner=" . json_encode($owner, JSON_UNESCAPED_UNICODE)
+        . ' id=' . json_encode($rec['id'] ?? null, JSON_UNESCAPED_UNICODE)
+        . ' — tema de projeto precisa de "owner" próprio (minúsculas, números e hífen, até 64 caracteres); "core" é reservado ao Core.';
+    log_disco_local($msg, $GLOBALS['LOG_FILE'] ?? 'atualizacao-dados-recursos');
+    cliProgress('⚠️  ' . $msg, true);
+    return true;
 }
 
 function lerMetadadosDinamicos(array $cfg, string $lang): array {

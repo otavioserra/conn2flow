@@ -456,7 +456,9 @@ function gestor_pagina_menu($params = false){
 		$cel_aux = modelo_var_troca($cel_aux,"#nome#",(existe($modulo['titulo']) ? $modulo['titulo'] : $modulo['nome']));
 		// O estado ativo é escrito no vocabulário do framework: `.active` é uma classe do Fomantic e
 		// não existe em Tailwind, onde o realce precisa vir de utilities.
-		$menuClasseAtiva = $menuTailwind ? ' bg-slate-800 text-white' : ' active';
+		// REQ-373: com aparência no <html>, as cores saem dos papéis da lateral (mesmo critério do global.js).
+		$menuClasseAtiva = !$menuTailwind ? ' active' : (!empty($_GESTOR['aparencia-aplicada'])
+			? ' bg-[var(--c2fc-lateral-ativo)] text-[var(--c2fc-lateral-ativo-texto)]' : ' bg-slate-800 text-white');
 
 		$menuItemAtual = (isset($_GESTOR['modulo-id']) && $modulo['id'] == $_GESTOR['modulo-id'])
 			|| $modulo['id'] === ($_GESTOR['distributed-menu-ativo'] ?? null);
@@ -3793,8 +3795,26 @@ function gestor_roteador(){
 			// REQ-228: montar antes dos assets e variáveis; só layouts com o marcador participam.
 			if(strpos($_GESTOR['pagina'], '@[[admin-topbar]]@') !== false){
 				gestor_incluir_biblioteca('admin-topbar');
+				// REQ-373: layout trocado por perfil ou layout próprio não listado em `project-controles-layouts` chega aqui
+				// sem a biblioteca de controles, e ela alcança o conteúdo do projeto (selects, abas, máscaras, foco, cursor).
+				// Só quem aderiu às aparências (marca no layout e catálogo ativo) a recebe, antes do CSS autoral, como no
+				// fluxo comum. Os demais recebem apenas as cores da topbar.
+				if(empty($_GESTOR['controles-incluidos'])){
+					if(aparencia_html_suportado($_GESTOR['pagina']) && aparencia_estado() !== null){
+						$cssAutoral = $_GESTOR['css'] ?? Array();
+						$_GESTOR['css'] = Array();
+						gestor_incluir_biblioteca('controles');
+						controles_incluir();
+						$_GESTOR['css'] = array_merge($_GESTOR['css'], $cssAutoral);
+					} else {
+						$_GESTOR['css-fim'][] = aparencia_ponte_css();
+					}
+				}
 				$_GESTOR['pagina'] = str_replace('@[[admin-topbar]]@', admin_topbar_renderizar(), $_GESTOR['pagina']);
 			}
+
+			// REQ-373: aparência do painel no <html> e na última camada de CSS (inerte com a flag desligada).
+			gestor_pagina_aparencia();
 
 			gestor_pagina_css();
 			gestor_pagina_extra_head_e_javascript();

@@ -1,0 +1,6 @@
+/* REQ-373: controle negativo do medidor. É o CSS da primeira rodada (28 ocorrências), só com o id trocado: define fundo e
+   lateral e herda do Original os textos, a ação e as bordas de campo. O medidor tem de reprová-lo. */
+html[data-c2f-appearance="ficticio:marca-negativa"] {
+ --c2fc-fundo: #f3efe6; --c2fc-lateral: #3b1d4a; --c2fc-lateral-texto: #ffffff; --c2fc-lateral-texto-2: #f3e8ff; --c2fc-lateral-texto-forte: #ffffff; --c2fc-lateral-titulo: #e9d5ff; --c2fc-lateral-ativo: #5b2a73; --c2fc-lateral-ativo-texto: #ffffff; --c2fc-lateral-hover: #4c2460; --c2fc-lateral-controle: #5b2a73; --c2fc-lateral-controle-hover: #6d3589;
+ --tema-ficticio--marca-negativa-origem: global; color-scheme: light;
+}

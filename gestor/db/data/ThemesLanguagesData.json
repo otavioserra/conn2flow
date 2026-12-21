@@ -1,0 +1,13 @@
+[
+    {
+        "owner": "core",
+        "id": "classic",
+        "name": "Clássico",
+        "status": "A",
+        "css": null,
+        "language": "pt-br",
+        "versao": 1,
+        "checksum": "061e18b3c17d2e7758f6d693a45b4986",
+        "user_modified": 0
+    }
+]

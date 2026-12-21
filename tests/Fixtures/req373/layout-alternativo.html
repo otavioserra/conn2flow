@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <!-- pagina#titulo -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script defer src="@[[pagina#url-raiz]]@vendor/lucide/0.544.0/lucide.min.js"></script>
+    <!-- pagina#css -->
+    <!-- pagina#js -->
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
+    <!-- REQ-373: layout próprio fictício. Tem a topbar do Core, não declara `data-c2f-aparencias` nem está em
+         `project-controles-layouts`. -->
+    <div class="min-h-screen">
+        @[[admin-topbar]]@
+        <main data-admin-main class="mx-auto max-w-4xl p-4">@[[pagina#corpo]]@</main>
+    </div>
+</body>
+</html>

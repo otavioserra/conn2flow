@@ -15,9 +15,12 @@
  */
 
 if(!function_exists('usuario_preferencias_catalogo')){
-	/** Allowlist de chaves e valores aceitos, com o padrão de cada uma. */
+	/**
+	 * Allowlist de chaves e valores aceitos, com o padrão de cada uma. Chave com `opcoes` tira os valores aceitos de uma
+	 * função, chamada só ao gravar e em usuario_preferencia_obter(); o carregamento confere apenas o `formato`.
+	 */
 	function usuario_preferencias_catalogo(){
-		return Array(
+		$catalogo = Array(
 			'editbar_ativa' => Array('padrao' => '1', 'valores' => Array('0', '1')),
 			'avatar_usar_gravatar' => Array('padrao' => '1', 'valores' => Array('0', '1')),
 			'admin_content_width' => Array('padrao' => 'normal', 'valores' => Array('normal', 'expanded', 'full')),
@@ -25,6 +28,31 @@ if(!function_exists('usuario_preferencias_catalogo')){
 			'dashboard_densidade' => Array('padrao' => 'm', 'valores' => Array('p', 'm', 'g')),
 			'dashboard_widgets_primeiro' => Array('padrao' => '0', 'valores' => Array('0', '1')),
 			'dashboard_widgets_modo' => Array('padrao' => 'grade', 'valores' => Array('grade', 'lousa')),
+		);
+		// REQ-373: a aparência só existe como preferência com a flag ligada; os valores vêm do catálogo de temas.
+		if(function_exists('aparencia_ativa') && aparencia_ativa()){
+			$catalogo[USUARIO_APARENCIA_CHAVE] = Array('padrao' => 'original', 'valores' => Array(),
+				'opcoes' => 'aparencia_ids_permitidos', 'formato' => '/^[a-z0-9-]{1,100}(?::[a-z0-9-]{1,100})?$/D');
+		}
+		return $catalogo;
+	}
+}
+
+if(!function_exists('usuario_preferencias_dashboard')){
+	/**
+	 * REQ-373: lista única das chaves que o gravador do Dashboard aceita (nome exato). Chave nova do painel entra aqui.
+	 * As `dashboard_widgets_*` ainda dependem da permissão de administrar widgets, conferida no endpoint.
+	 */
+	function usuario_preferencias_dashboard(){
+		return Array(
+			'dashboard_aba_ativa',
+			'dashboard_cards_order',
+			'dashboard_densidade',
+			'dashboard_widgets_fonte',
+			'dashboard_widgets_layout',
+			'dashboard_widgets_modo',
+			'dashboard_widgets_primeiro',
+			'dashboard_widgets_salvos',
 		);
 	}
 }
@@ -41,7 +69,31 @@ if(!function_exists('usuario_preferencia_normalizar')){
 		if(is_int($valor)) $valor = (string)$valor;
 		if(!is_string($valor)) return null;
 		$valor = trim($valor);
-		return in_array($valor, $catalogo[$chave]['valores'], true) ? $valor : null;
+		$valores = isset($catalogo[$chave]['opcoes']) ? (array)call_user_func($catalogo[$chave]['opcoes']) : $catalogo[$chave]['valores'];
+		return in_array($valor, $valores, true) ? $valor : null;
+	}
+}
+
+if(!function_exists('usuario_preferencia_chave_reservada')){
+	/**
+	 * Chave que um endpoint não pode gravar com valor livre do cliente: as da allowlist que não são do dashboard, e as
+	 * fixas de `$reservadas`, que valem mesmo fora do catálogo (a da aparência, com a flag desligada). A coluna compara
+	 * sem diferenciar maiúscula, acento nem caractere invisível: por isso a chave fora do alfabeto simples também é
+	 * recusada, e não só o nome exato.
+	 *
+	 * Integração com a REQ-371, que traz uma função de mesmo nome: fica só esta, com a chave interna dela
+	 * (USUARIO_GRAVATAR_CHAVE) em `$reservadas`. As reservas somam. Manter as duas funções também perde a dela, porque
+	 * só a primeira é definida. Req373AparenciaRuntimeTest acusa os dois casos.
+	 */
+	function usuario_preferencia_chave_reservada($chave){
+		if(!is_string($chave) || preg_match('/^[A-Za-z0-9_.:-]+$/D', $chave) !== 1) return true;
+		$reservadas = Array(
+			'admin_appearance',
+		);
+		foreach(array_merge($reservadas, array_keys(usuario_preferencias_catalogo())) as $reservada){
+			if(strncmp($reservada, 'dashboard_', 10) !== 0 && strcasecmp($chave, $reservada) === 0) return true;
+		}
+		return false;
 	}
 }
 
@@ -87,11 +139,15 @@ if(!function_exists('usuario_preferencias_carregar')){
 		if(usuario_preferencias_disponivel()){
 			try {
 				$chaves = Array();
-				foreach(array_keys(usuario_preferencias_catalogo()) as $chave) $chaves[] = "'".$chave."'";
+				$catalogo = usuario_preferencias_catalogo();
+				foreach(array_keys($catalogo) as $chave) $chaves[] = "'".$chave."'";
 				$linhas = banco_sql("SELECT chave, valor FROM usuarios_preferencias WHERE id_usuarios=".$usuarioId
 					." AND chave IN (".implode(',', $chaves).")");
 				foreach((array)$linhas as $linha){
-					$valor = usuario_preferencia_normalizar((string)($linha['chave'] ?? ''), (string)($linha['valor'] ?? ''));
+					$formato = $catalogo[(string)($linha['chave'] ?? '')]['formato'] ?? null;
+					$valor = $formato !== null
+						? (preg_match($formato, (string)($linha['valor'] ?? '')) === 1 ? (string)$linha['valor'] : null)
+						: usuario_preferencia_normalizar((string)($linha['chave'] ?? ''), (string)($linha['valor'] ?? ''));
 					if($valor !== null) $valores[$linha['chave']] = $valor;
 				}
 			} catch(\Throwable $e){
@@ -111,7 +167,8 @@ if(!function_exists('usuario_preferencia_obter')){
 		if($padrao === null) $padrao = $catalogo[$chave]['padrao'];
 		$usuarioId = $usuarioId === null ? usuario_preferencias_usuario_id() : (int)$usuarioId;
 		$valores = usuario_preferencias_carregar($usuarioId);
-		return array_key_exists($chave, $valores) ? $valores[$chave] : $padrao;
+		if(!array_key_exists($chave, $valores)) return $padrao;
+		return isset($catalogo[$chave]['opcoes']) ? (usuario_preferencia_normalizar($chave, $valores[$chave]) ?? $padrao) : $valores[$chave];
 	}
 }
 
@@ -133,6 +190,30 @@ if(!function_exists('usuario_preferencia_salvar')){
 		if($ok === false) return false;
 		if(isset($_GESTOR['usuario-preferencias-cache'][$usuarioId])) $_GESTOR['usuario-preferencias-cache'][$usuarioId][$chave] = $valor;
 		return true;
+	}
+}
+
+if(!function_exists('usuario_preferencia_salvar_pedido')){
+	/**
+	 * REQ-373: caminho único dos endpoints que gravam UMA preferência escolhida pelo usuário (topbar e perfil).
+	 * Método e CSRF são conferidos antes, pelo roteador e pelo endpoint; a mensagem também é de cada endpoint.
+	 *
+	 * @param int           $usuarioId  Id da SESSÃO, nunca do cliente.
+	 * @param array|null    $permitidas Chaves que o usuário pode alterar nesta tela (null = sem restrição extra).
+	 * @param callable|null $gravar     Gravador (chave, valor, id) => bool; padrão usuario_preferencia_salvar().
+	 * @return array ['codigo' => 200|400|401|403|500|503, 'valor' => string|null] — só 200 significa gravado.
+	 */
+	function usuario_preferencia_salvar_pedido($chave, $valor, $usuarioId, $permitidas = null, $gravar = null){
+		if((int)$usuarioId <= 0) return Array('codigo' => 401, 'valor' => null);
+		$valor = usuario_preferencia_normalizar($chave, $valor);
+		if($valor === null) return Array('codigo' => 400, 'valor' => null);
+		if(is_array($permitidas) && !in_array($chave, $permitidas, true)) return Array('codigo' => 403, 'valor' => null);
+		if($gravar === null){
+			if(!usuario_preferencias_disponivel()) return Array('codigo' => 503, 'valor' => null);
+			$gravar = 'usuario_preferencia_salvar';
+		}
+		if(!call_user_func($gravar, $chave, $valor, (int)$usuarioId)) return Array('codigo' => 500, 'valor' => null);
+		return Array('codigo' => 200, 'valor' => $valor);
 	}
 }
 

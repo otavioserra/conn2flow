@@ -80,7 +80,7 @@ describe('REQ-352: diálogo e aviso dentro de <dialog>', () => {
     const overlay = document.querySelector('.c2fc-overlay[data-c2fc-dialogo]');
     expect(overlay.parentNode).toBe(document.getElementById('m'));
     expect(overlay.classList.contains('c2fc-overlay-aninhado')).toBe(true);
-    expect(css()).toContain('.c2fc-overlay.c2fc-overlay-aninhado { background: rgba(15, 23, 42, .25); }');
+    expect(css()).toContain('.c2fc-overlay.c2fc-overlay-aninhado { background: color-mix(in srgb, var(--c2fc-sobreposicao, #0f172a) 25%, transparent); }');
     overlay.querySelector('[data-c2fc-ok]').click();
     await r;
   });

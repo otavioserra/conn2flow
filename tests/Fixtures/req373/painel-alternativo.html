@@ -1,0 +1,21 @@
+<h1 class="mb-4 text-xl font-bold">Painel fictício</h1>
+<form id="f" class="loja-form grid gap-3" action="#" method="get">
+    <label for="cor">Cor</label>
+    <select id="cor" name="cor" class="loja-select"><option value="">Escolha</option><option value="a">Azul</option><option value="v">Verde</option></select>
+    <select id="tam" name="tam" class="ui dropdown"><option value="p">P</option><option value="g">G</option></select>
+    <select id="tags" name="tags[]" multiple data-c2f-select><option value="1" selected>Um</option><option value="2">Dois</option></select>
+    <input id="nome" name="nome" value="Exemplo" class="rounded border border-slate-300 px-3 py-2">
+    <input id="preco" name="preco" value="1234.5" data-c2f-mascara="moeda" class="loja-campo">
+    <input id="dia" name="dia" type="date" data-c2f-calendario>
+    <textarea id="obs" name="obs" rows="2">Texto</textarea>
+    <label><input id="ok" name="ok" type="checkbox" value="1"> Aceito</label>
+    <div class="ui checkbox"><input id="ui" name="ui" type="checkbox"><label for="ui">Opção</label></div>
+    <button id="enviar" type="submit" class="ui button rounded-lg bg-sky-600 px-4 py-2 text-white">Enviar</button>
+</form>
+<div class="mt-4 flex gap-2" data-c2f-abas><div><button id="aba1" type="button" data-c2f-aba="x">X</button><button type="button" data-c2f-aba="y">Y</button></div><div data-c2f-painel="x">Painel X</div><div data-c2f-painel="y">Painel Y</div></div>
+<button id="abrir" type="button" data-tooltip="Dica própria" title="Abrir" onclick="document.getElementById('dlg').showModal()">Abrir diálogo</button>
+<details><summary id="mais">Mais</summary><p>Detalhe</p></details>
+<span role="tab" id="papel" tabindex="0">Aba própria</span>
+<table class="mt-4"><tr><th>Item</th><td>Valor</td></tr></table>
+<div class="ui modal"><div class="header">Modal próprio</div></div>
+<dialog id="dlg" data-c2f-dialogo class="loja-dialogo"><p>Diálogo próprio</p><button id="fechar" type="button" onclick="this.closest('dialog').close()">Fechar</button></dialog>

@@ -1172,6 +1172,21 @@
         "type": "string"
     },
     {
+        "id": "topbar-appearance",
+        "value": "Aparência",
+        "type": "string"
+    },
+    {
+        "id": "topbar-appearance-saved",
+        "value": "Aparência salva.",
+        "type": "string"
+    },
+    {
+        "id": "topbar-appearance-error",
+        "value": "Não foi possível salvar a aparência. A anterior foi mantida. Tente novamente.",
+        "type": "string"
+    },
+    {
         "id": "topbar-language",
         "value": "Idioma da Interface",
         "type": "string"
