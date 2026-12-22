@@ -10,5 +10,11 @@
         "id": "light",
         "name": "Claro",
         "status": "A"
+    },
+    {
+        "owner": "core",
+        "id": "dark",
+        "name": "Escuro",
+        "status": "A"
     }
 ]

@@ -12,6 +12,17 @@
     },
     {
         "owner": "core",
+        "id": "dark",
+        "name": "Escuro",
+        "status": "A",
+        "css": null,
+        "language": "pt-br",
+        "versao": 1,
+        "checksum": "061e18b3c17d2e7758f6d693a45b4986",
+        "user_modified": 0
+    },
+    {
+        "owner": "core",
         "id": "light",
         "name": "Claro",
         "status": "A",

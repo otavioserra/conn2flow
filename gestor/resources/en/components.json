@@ -658,12 +658,12 @@
         "name": "Interface Edit Form Tailwind",
         "id": "interface-formulario-edicao-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.10",
+        "version": "1.11",
         "checksum": {
-            "html": "649f38a183b09a4e83e4a671ec315182",
+            "html": "165118debe3be8e73c9e0269b6dfb041",
             "css": "",
             "css_precompiled": "",
-            "combined": "649f38a183b09a4e83e4a671ec315182"
+            "combined": "165118debe3be8e73c9e0269b6dfb041"
         }
     },
     {

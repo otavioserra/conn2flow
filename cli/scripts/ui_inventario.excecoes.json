@@ -4,7 +4,7 @@
     {
       "arquivo": "gestor/resources/themes/*",
       "classificacao": "estrutural",
-      "motivo": "Fontes dos temas do Core (Original, Clássico e Claro): os valores literais são a definição dos papéis, não consumo."
+      "motivo": "Fontes dos temas do Core (Original, Clássico, Claro e Escuro): os valores literais são a definição dos papéis, não consumo."
     },
     {
       "arquivo": "gestor/resources/*/themes/*",

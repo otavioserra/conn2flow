@@ -11,21 +11,25 @@ const padrao = declaracoes(controles.slice(inicio, controles.indexOf('\n}', inic
 const folha = (id) => declaracoes(semComentarios(ler(`gestor/resources/themes/${id}/${id}.css`)));
 const classico = folha('classic');
 const claro = folha('light');
+// Os papéis do Escuro estão no primeiro bloco; o fim da folha devolve os claros à tela sem adesão.
+const doEscuro = semComentarios(ler('gestor/resources/themes/dark/dark.css'));
+const escuro = declaracoes(doEscuro.slice(0, doEscuro.indexOf('}')));
 // Fora da tabela: internos, tipografia, movimento e o verde de disponível, que é semântico.
 const publicos = Object.keys(padrao).filter((t) => !/^--c2fc-(pg-|acao-painel|disponivel|avisos-|fonte-|texto-|linha-|dur-|vazio-|curva-|backdrop-)/.test(t)).sort();
 
 describe.each(['pt-br', 'en'])('REQ-388: guia de temas (%s)', (idioma) => {
-  const linhas = [...ler(`ai-workspace/${idioma}/docs/guides/ui-themes.md`).matchAll(/^\| `(--c2fc-[\w-]+)` \| .+? \| `(.+?)` \| `(.+?)` \| `(.+?)` \|$/gm)];
+  const linhas = [...ler(`ai-workspace/${idioma}/docs/guides/ui-themes.md`).matchAll(/^\| `(--c2fc-[\w-]+)` \| .+? \| `(.+?)` \| `(.+?)` \| `(.+?)` \| `(.+?)` \|$/gm)];
 
   it('lista todos os papéis públicos, uma vez cada', () => {
     expect(linhas.map((l) => l[1]).sort()).toEqual(publicos);
   });
 
-  it('mostra os valores atuais do Original, do Clássico e do Claro', () => {
-    for (const [, token, original, doClassico, doClaro] of linhas) {
+  it('mostra os valores atuais dos quatro temas', () => {
+    for (const [, token, original, doClassico, doClaro, doEscuro] of linhas) {
       expect(original, `${token} no Original`).toBe(padrao[token].match(/^var\(--color-([\w-]+)/)?.[1] ?? padrao[token]);
       expect(doClassico, `${token} no Clássico`).toBe(classico[token]);
       expect(doClaro, `${token} no Claro`).toBe(claro[token]);
+      expect(doEscuro, `${token} no Escuro`).toBe(escuro[token]);
     }
   });
 });

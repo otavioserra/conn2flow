@@ -245,12 +245,12 @@
                 {
                     "name": "Perfil Usuário",
                     "id": "perfil-usuario",
-                    "version": "1.24",
+                    "version": "1.25",
                     "checksum": {
-                        "html": "dfe2a124d65bd39f23762454fdcbb846",
+                        "html": "48157526db9a8bb1e3ad94ed61f29f9b",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "dfe2a124d65bd39f23762454fdcbb846"
+                        "combined": "48157526db9a8bb1e3ad94ed61f29f9b"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "perfil-usuario/",
@@ -2786,12 +2786,12 @@
                 {
                     "name": "User Profile",
                     "id": "perfil-usuario",
-                    "version": "1.24",
+                    "version": "1.25",
                     "checksum": {
-                        "html": "dfe2a124d65bd39f23762454fdcbb846",
+                        "html": "48157526db9a8bb1e3ad94ed61f29f9b",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "dfe2a124d65bd39f23762454fdcbb846"
+                        "combined": "48157526db9a8bb1e3ad94ed61f29f9b"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "perfil-usuario/",

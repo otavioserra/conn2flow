@@ -512,7 +512,7 @@ $(document).ready(function () {
                     box-shadow:0 0 0 1px var(--c2fc-pg-t-borda-forte),0 2px 10px color-mix(in srgb,var(--c2fc-pg-t-sobreposicao) 50%,transparent);}
                 #html-editor-floating-toolbar[data-c2f-he-tema] .he-tb-btn:is(.he-tb-del,.he-tb-deselect):hover,
                 #html-editor-floating-toolbar[data-c2f-he-tema] .he-tb-btn:is(.he-tb-del,.he-tb-deselect):hover svg,
-                [data-c2f-he-tema] .c2f-he-panel-btn.c2f-he-panel-close:hover svg{color:var(--c2fc-pg-t-superficie) !important;}
+                [data-c2f-he-tema] .c2f-he-panel-btn.c2f-he-panel-close:hover svg{color:#fff !important;}
                 #html-editor-tailwind-styler[data-c2f-he-tema] .he-helper-color:not(.he-helper-bordercolor){
                     border-color:var(--c2fc-pg-t-borda-forte);}
                 [data-c2f-he-tema] :is(.c2f-he-modal-cancel,.c2f-he-embed-cancel,.c2f-he-ip-close){
@@ -525,7 +525,7 @@ $(document).ready(function () {
                     background:var(--c2fc-pg-t-superficie);color:var(--c2fc-pg-t-tx-medio);}
                 #html-editor-modal[data-c2f-he-tema] .c2fc-botao:hover{background:var(--c2fc-pg-t-selecao);color:var(--c2fc-pg-t-tx-forte);}
                 #html-editor-modal[data-c2f-he-tema] .c2fc-botao-primario,
-                #html-editor-modal[data-c2f-he-tema] .c2fc-botao-primario:hover{border-color:var(--c2fc-pg-t-acao);background:var(--c2fc-pg-t-acao);color:#fff;}
+                #html-editor-modal[data-c2f-he-tema] .c2fc-botao-primario:hover{border-color:var(--c2fc-pg-t-acao);background:var(--c2fc-pg-t-acao);color:var(--c2fc-acao-sobre,#fff);}
                 #html-editor-modal[data-c2f-he-tema] :is(.c2fc-campo-entrada,textarea,input[type="text"]){border:1px solid var(--c2fc-pg-t-borda-forte);}
                 #html-editor-modal[data-c2f-he-tema] :is(.text-slate-700,.text-slate-900){color:var(--c2fc-pg-t-tx-forte);}
                 [data-c2f-he-tema] input:is([type="checkbox"],[type="radio"]){accent-color:var(--c2fc-pg-t-acao);}
@@ -588,13 +588,15 @@ $(document).ready(function () {
                 .map((nome) => ['--c2fc-pg-t-' + nome, estilo ? estilo.getPropertyValue('--c2fc-pg-t-' + nome).trim() : '']);
             // Só com o conjunto completo: tema pela metade misturaria cores claras e escuras.
             const ativo = tokens.every((token) => token[1] !== '');
+            // REQ-400: texto sobre a cor de ação; opcional, porque só tema de ação clara o define (nos outros vale #fff).
+            tokens.push(['--c2fc-acao-sobre', ativo ? estilo.getPropertyValue('--c2fc-acao-sobre').trim() : '']);
             // Os controles seguem também o esquema de cor do painel: light-dark() num token, campos nativos e rolagem.
             const esquema = ativo ? estilo.getPropertyValue('color-scheme') : '';
             this.controlesComTema().forEach((el) => {
                 if (esquema) el.style.setProperty('color-scheme', esquema);
                 else el.style.removeProperty('color-scheme');
                 tokens.forEach((token) => {
-                    if (ativo) el.style.setProperty(token[0], token[1]);
+                    if (ativo && token[1]) el.style.setProperty(token[0], token[1]);
                     else el.style.removeProperty(token[0]);
                 });
                 if (ativo) el.setAttribute('data-c2f-he-tema', '');
@@ -3056,7 +3058,7 @@ $(document).ready(function () {
                 '</div>' +
                 '<div style="padding:12px 16px;border-top:1px solid var(--c2fc-pg-t-borda,#e5e7eb);display:flex;justify-content:flex-end;gap:8px;flex:0 0 auto;">' +
                 '<button type="button" class="c2f-he-modal-cancel" style="padding:8px 16px;border:0;border-radius:8px;background:var(--c2fc-pg-t-superficie-3,#e2e8f0);color:var(--c2fc-pg-t-tx-forte,#0f172a);cursor:pointer;font:14px sans-serif;">' + this.t('Cancelar', 'Cancel') + '</button>' +
-                '<button type="button" class="c2f-he-modal-save" style="padding:8px 16px;border:0;border-radius:8px;background:var(--c2fc-pg-t-acao,#16a34a);color:#fff;cursor:pointer;font:14px sans-serif;">' + this.t('Salvar', 'Save') + '</button>' +
+                '<button type="button" class="c2f-he-modal-save" style="padding:8px 16px;border:0;border-radius:8px;background:var(--c2fc-pg-t-acao,#16a34a);color:var(--c2fc-acao-sobre,#fff);cursor:pointer;font:14px sans-serif;">' + this.t('Salvar', 'Save') + '</button>' +
                 '</div>' +
                 '</div>';
             document.body.appendChild(div);
@@ -5406,7 +5408,7 @@ $(document).ready(function () {
                 '<button type="button" class="c2f-he-embed-cancel" style="padding:8px 16px;border:0;border-radius:8px;' +
                 'background:var(--c2fc-pg-t-superficie-3,#e2e8f0);color:var(--c2fc-pg-t-tx-forte,#0f172a);cursor:pointer;">' + this.t('Cancelar', 'Cancel') + '</button>' +
                 '<button type="button" class="c2f-he-embed-apply" style="padding:8px 16px;border:0;border-radius:8px;' +
-                'background:var(--c2fc-pg-t-acao,#16a34a);color:#fff;cursor:pointer;">' + this.t('Aplicar', 'Apply') + '</button>' +
+                'background:var(--c2fc-pg-t-acao,#16a34a);color:var(--c2fc-acao-sobre,#fff);cursor:pointer;">' + this.t('Aplicar', 'Apply') + '</button>' +
                 '</div>' +
                 '</div>';
 

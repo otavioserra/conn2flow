@@ -331,7 +331,7 @@
 		if (texto.textContent) fundo.setAttribute('aria-describedby', texto.id);
 		var botao = document.createElement('button');
 		botao.type = 'button';
-		botao.style.cssText = 'padding:10px 22px;border:0;border-radius:var(--c2fc-pg-t-raio-md,6px);background:var(--c2fc-pg-t-acao,#2185d0);color:#fff;font-size:15px;cursor:pointer';
+		botao.style.cssText = 'padding:10px 22px;border:0;border-radius:var(--c2fc-pg-t-raio-md,6px);background:var(--c2fc-pg-t-acao,#2185d0);color:var(--c2fc-acao-sobre,#fff);font-size:15px;cursor:pointer';
 		botao.textContent = dados.retry || 'OK';
 		// A logo vem embutida na resposta (`data:`): um arquivo do site também estaria em manutenção.
 		if (typeof dados.logo === 'string' && dados.logo.indexOf('data:image/') === 0) {

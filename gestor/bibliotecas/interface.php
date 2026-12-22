@@ -5945,8 +5945,11 @@ function interface_ajax_finalizar($params = false){
 			$bibliotecas = array_merge($bibliotecas,$_GESTOR['bibliotecas']);
 		}
 
-		if(isset($_GESTOR['modulo#'.$_GESTOR['modulo-id']]['bibliotecas'])){
-			$bibliotecas = array_merge($bibliotecas,$_GESTOR['modulo#'.$_GESTOR['modulo-id']]['bibliotecas']);
+		// O AJAX da topbar passa por aqui sem módulo: o aviso de índice indefinido sujava o JSON (REQ-400).
+		$modulo_ajax = 'modulo#'.($_GESTOR['modulo-id'] ?? '');
+
+		if(isset($_GESTOR[$modulo_ajax]['bibliotecas'])){
+			$bibliotecas = array_merge($bibliotecas,$_GESTOR[$modulo_ajax]['bibliotecas']);
 		}
 
 		foreach($bibliotecas as $biblioteca){

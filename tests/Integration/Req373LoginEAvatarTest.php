@@ -270,33 +270,35 @@ final class Req373LoginEAvatarTest extends TestCase
         self::assertSame('original', self::atributo(self::pagina($c, 'dashboard/')));
     }
 
-    /** REQ-399: Original, Claro, Clássico e Original em duas contas; tema retirado de uso cai no padrão sem gravar. */
-    public function testClaroEmDuasContasEFallbackSemEscrita(): void
+    /** REQ-399 e REQ-400: Claro e Escuro entre os outros temas, em duas contas; tema retirado de uso cai no padrão sem gravar. */
+    public function testClaroEEscuroEmDuasContasEFallbackSemEscrita(): void
     {
         $pdo = self::pdo();
-        $pdo->exec("DELETE FROM themes WHERE owner='core' AND id='light'");
-        $pdo->prepare("INSERT INTO themes (owner, id, name, contexts, css, status) VALUES ('core', 'light', 'Light', 'admin', ?, 'A')")
-            ->execute([file_get_contents(CONN2FLOW_GESTOR_ROOT . '/resources/themes/light/light.css')]);
+        foreach (['light' => 'Light', 'dark' => 'Dark'] as $id => $nome) {
+            $pdo->exec("DELETE FROM themes WHERE owner='core' AND id='$id'");
+            $pdo->prepare("INSERT INTO themes (owner, id, name, contexts, css, status) VALUES ('core', ?, ?, 'admin', ?, 'A')")
+                ->execute([$id, $nome, file_get_contents(CONN2FLOW_GESTOR_ROOT . "/resources/themes/$id/$id.css")]);
+        }
         [$a, $b] = [self::navegador(), self::navegador()];
         self::assertSame('/dashboard/', self::entrar($a, 901)['destino']);
         self::assertSame('/dashboard/', self::entrar($b, 902)['destino']);
 
-        // O endpoint aceita o Claro e recusa o que não está no catálogo.
+        // O endpoint aceita os dois e recusa o que não está no catálogo.
         foreach ([['dashboard/', ['ajaxOpcao' => 'admin-topbar-aparencia'], 'aparencia'], ['perfil-usuario/', ['ajaxOpcao' => 'preferencia-salvar', 'chave' => 'admin_appearance'], 'valor']] as [$rota, $campos, $campo]) {
             self::assertSame(400, self::enviar($a, $rota, [$campo => 'lighter'] + $campos)['codigo']);
             // 500 só no SQLite desta fixture, que recusa ON DUPLICATE KEY; em MySQL só 200 (Req399PreferenciaBancoRealTest).
-            self::assertContains(self::enviar($a, $rota, [$campo => 'light'] + $campos)['codigo'], [200, 500]);
+            foreach (['light', 'dark'] as $tema) self::assertContains(self::enviar($a, $rota, [$campo => $tema] + $campos)['codigo'], [200, 500]);
         }
 
         self::preferir(902, 'admin_appearance', 'classic');
-        foreach (['original', 'light', 'classic', 'original'] as $tema) {
+        foreach (['original', 'light', 'dark', 'classic', 'original'] as $tema) {
             self::preferir(901, 'admin_appearance', $tema);
             foreach (['dashboard/', 'perfil-usuario/'] as $rota) {
                 self::assertSame($tema, self::atributo($html = self::pagina($a, $rota)), $rota);
-                self::assertStringContainsString('html[data-c2f-appearance="light"]', $html);
+                foreach (['light', 'dark'] as $id) self::assertStringContainsString('html[data-c2f-appearance="' . $id . '"]', $html);
             }
             self::assertSame(1, preg_match('~value="' . $tema . '" checked~', $html), 'cartão em uso');
-            self::assertStringContainsString('data-tema="light"', $html);
+            foreach (['light', 'dark'] as $id) self::assertStringContainsString('data-tema="' . $id . '"', $html);
             self::assertSame('classic', self::atributo(self::pagina($b, 'dashboard/')));
         }
 

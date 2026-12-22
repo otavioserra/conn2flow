@@ -40,11 +40,12 @@ describe('REQ-394: avisos de sessão e manutenção', () => {
   it('cada token tem de reserva o valor de antes, e só existe com tema ativo', () => {
     expect([...desenho.matchAll(/var\((--c2fc-[\w-]+)(?:,((?:[^()]|\([^()]*\))*))?\)/g)].map(([, nome, reserva]) => `${nome} ${reserva}`)).toEqual([
       '--c2fc-pg-t-sobreposicao rgba(15,23,42,.6)', '--c2fc-pg-t-raio-lg 10px', '--c2fc-pg-t-superficie #fff', '--c2fc-pg-t-tx-forte #1b1c1d', '--c2fc-pg-t-tx-forte #1b1c1d',
-      '--c2fc-pg-t-tx-2 #5b5f66', '--c2fc-pg-t-raio-md 6px', '--c2fc-pg-t-acao #2185d0',
+      '--c2fc-pg-t-tx-2 #5b5f66', '--c2fc-pg-t-raio-md 6px', '--c2fc-pg-t-acao #2185d0', '--c2fc-acao-sobre #fff',
     ]);
     const blocos = [...ler('gestor/assets/interface/controles.css').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+    // `--c2fc-acao-sobre` é opcional (REQ-400): só a folha que precisa de texto escuro sobre a ação o declara.
     for (const [, nome] of desenho.matchAll(/var\((--c2fc-[\w-]+)/g)) {
-      expect(blocos.filter(([, , corpo]) => new RegExp(`${nome}\\s*:`).test(corpo)).map(([, s]) => s.trim()), nome).toEqual([':root:where([data-c2f-appearance]:not([data-c2f-appearance="original"]))']);
+      expect(blocos.filter(([, , corpo]) => new RegExp(`${nome}\\s*:`).test(corpo)).map(([, s]) => s.trim()), nome).toEqual(nome === '--c2fc-acao-sobre' ? [] : [':root:where([data-c2f-appearance]:not([data-c2f-appearance="original"]))']);
     }
   });
 

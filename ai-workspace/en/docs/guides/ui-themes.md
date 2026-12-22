@@ -7,6 +7,7 @@ sources:
   - gestor/assets/interface/controles.css
   - gestor/resources/themes/classic/classic.css
   - gestor/resources/themes/light/light.css
+  - gestor/resources/themes/dark/dark.css
   - gestor/bibliotecas/aparencias.php
   - cli/scripts/ui_inventario.py
   - gestor/assets/interface/html-editor.js
@@ -17,7 +18,7 @@ verified_at: 3cc0f37b6
 
 # Panel themes and the UI 3.0 gallery
 
-The panel has three themes, **Original**, **Classic** and **Light**, and a project can bring its own. Original and Light use the same family of blue; in Light the side menu is light too and outlines are stronger. Classic resembles the old panel. A theme changes the value of the `--c2fc-*` CSS variables. A screen that uses these variables follows any theme; a screen with fixed colors does not.
+The panel has four themes, **Original**, **Classic**, **Light** and **Dark**, and a project can bring its own. Original and Light use the same family of blue; in Light the side menu is light too and outlines are stronger. Classic resembles the old panel. Dark has a dark background and light text, in the same family of blue; when printed, the page comes out light. A theme changes the value of the `--c2fc-*` CSS variables. A screen that uses these variables follows any theme; a screen with fixed colors does not.
 
 The feature is turned on with `ADMIN_APPEARANCE_ENABLED=true` in the project `.env` and is off by default. `ADMIN_APPEARANCE_DEFAULT` sets the theme for people who have not chosen one yet.
 
@@ -32,7 +33,7 @@ php -S localhost:8388 tests/Fixtures/req388/galeria.php
 Open `http://localhost:8388/?idioma=en`. The first load compiles Tailwind and takes a few seconds. Stop it with Ctrl+C.
 
 - **Theme** changes only the sample and saves nothing. **Language** reloads only the sample.
-- **Compare two samples** opens the second one. The address keeps the state: `/?a=original.pt-br.controles&b=classic.en.controles` (theme, language and tab of each sample). The identifiers are `original`, `classic` and `light`.
+- **Compare two samples** opens the second one. The address keeps the state: `/?a=original.pt-br.controles&b=classic.en.controles` (theme, language and tab of each sample). The identifiers are `original`, `classic`, `light` and `dark`.
 - To see a sample full screen: `/_galeria/amostra?idioma=en&tema=classic&tab=listas`.
 - Edited a component, `controles.css` or a theme? Reload the page. If a Core file is missing, the gallery stops and names it.
 
@@ -49,83 +50,83 @@ Choose by use, not by the closest color. Names such as `slate-100` are Tailwind 
 
 ### Background and surfaces
 
-| Token | Use | Original | Classic | Light |
-| --- | --- | --- | --- | --- |
-| `--c2fc-fundo` | Content area background | `slate-100` | `#f4f5fa` | `#f6f8fb` |
-| `--c2fc-superficie` | Card, table, dialog | `#fff` | `#ffffff` | `#ffffff` |
-| `--c2fc-superficie-2` | Table header, card strip | `#f8fafc` | `#f8f9fa` | `#f4f7fa` |
-| `--c2fc-superficie-3` | Neutral hover, disabled field | `#f1f5f9` | `#eef1f4` | `#eaeff5` |
-| `--c2fc-selecao` | Selected row or item | `#f0f9ff` | `#e8f4fd` | `#e0f2fe` |
-| `--c2fc-sobreposicao` | Color behind dialogs | `#0f172a` | `#152740` | `#0f172a` |
+| Token | Use | Original | Classic | Light | Dark |
+| --- | --- | --- | --- | --- | --- |
+| `--c2fc-fundo` | Content area background | `slate-100` | `#f4f5fa` | `#f6f8fb` | `#0b1120` |
+| `--c2fc-superficie` | Card, table, dialog | `#fff` | `#ffffff` | `#ffffff` | `#151e30` |
+| `--c2fc-superficie-2` | Table header, card strip | `#f8fafc` | `#f8f9fa` | `#f4f7fa` | `#1b263a` |
+| `--c2fc-superficie-3` | Neutral hover, disabled field | `#f1f5f9` | `#eef1f4` | `#eaeff5` | `#24314a` |
+| `--c2fc-selecao` | Selected row or item | `#f0f9ff` | `#e8f4fd` | `#e0f2fe` | `#12344c` |
+| `--c2fc-sobreposicao` | Color behind dialogs | `#0f172a` | `#152740` | `#0f172a` | `#020617` |
 
 ### Text
 
-| Token | Use | Original | Classic | Light |
-| --- | --- | --- | --- | --- |
-| `--c2fc-tx-forte` | Headings | `#0f172a` | `#2c3e50` | `#0f172a` |
-| `--c2fc-tx` | Main text | `#1e293b` | `#2c3e50` | `#1e293b` |
-| `--c2fc-tx-medio` | Labels | `#334155` | `#34495e` | `#334155` |
-| `--c2fc-tx-2` | Secondary text | `#475569` | `#5f6b6c` | `#475569` |
-| `--c2fc-tx-3` | Help and metadata | `#64748b` | `#5f6b6c` | `#546278` |
-| `--c2fc-tx-4` | Placeholder and subtle icon | `#94a3b8` | `#616e6f` | `#5b697f` |
+| Token | Use | Original | Classic | Light | Dark |
+| --- | --- | --- | --- | --- | --- |
+| `--c2fc-tx-forte` | Headings | `#0f172a` | `#2c3e50` | `#0f172a` | `#f1f5f9` |
+| `--c2fc-tx` | Main text | `#1e293b` | `#2c3e50` | `#1e293b` | `#e2e8f0` |
+| `--c2fc-tx-medio` | Labels | `#334155` | `#34495e` | `#334155` | `#cbd5e1` |
+| `--c2fc-tx-2` | Secondary text | `#475569` | `#5f6b6c` | `#475569` | `#b6c2d3` |
+| `--c2fc-tx-3` | Help and metadata | `#64748b` | `#5f6b6c` | `#546278` | `#a6b3c7` |
+| `--c2fc-tx-4` | Placeholder and subtle icon | `#94a3b8` | `#616e6f` | `#5b697f` | `#9aa8bd` |
 
 ### Borders, fields and focus
 
-| Token | Use | Original | Classic | Light |
-| --- | --- | --- | --- | --- |
-| `--c2fc-borda-suave` | Inner divider | `#f1f5f9` | `#e9ecef` | `#e6ebf2` |
-| `--c2fc-borda-base` | Card and table outline | `#e2e8f0` | `#dee2e6` | `#d3dce7` |
-| `--c2fc-borda-forte` | Secondary button outline | `#cbd5e1` | `#7d8a96` | `#76869c` |
-| `--c2fc-borda-hover` | Outline on hover | `#94a3b8` | `#5f6b6c` | `#475569` |
-| `--c2fc-campo-bg` | Field background | `#fff` | `#ffffff` | `#ffffff` |
-| `--c2fc-campo-borda` | Field outline | `#cbd5e1` | `#7d8a96` | `#76869c` |
-| `--c2fc-foco` | Focus outline | `sky-600` | `#1565a8` | `#0369a1` |
+| Token | Use | Original | Classic | Light | Dark |
+| --- | --- | --- | --- | --- | --- |
+| `--c2fc-borda-suave` | Inner divider | `#f1f5f9` | `#e9ecef` | `#e6ebf2` | `#222e45` |
+| `--c2fc-borda-base` | Card and table outline | `#e2e8f0` | `#dee2e6` | `#d3dce7` | `#31405b` |
+| `--c2fc-borda-forte` | Secondary button outline | `#cbd5e1` | `#7d8a96` | `#76869c` | `#7586a1` |
+| `--c2fc-borda-hover` | Outline on hover | `#94a3b8` | `#5f6b6c` | `#475569` | `#9aa8bd` |
+| `--c2fc-campo-bg` | Field background | `#fff` | `#ffffff` | `#ffffff` | `#0f1728` |
+| `--c2fc-campo-borda` | Field outline | `#cbd5e1` | `#7d8a96` | `#76869c` | `#7586a1` |
+| `--c2fc-foco` | Focus outline | `sky-600` | `#1565a8` | `#0369a1` | `#7dd3fc` |
 
 ### Action
 
-| Token | Use | Original | Classic | Light |
-| --- | --- | --- | --- | --- |
-| `--c2fc-acao` | Primary button, active tab, switch on | `#0284c7` | `#1565a8` | `#0369a1` |
-| `--c2fc-acao-escuro` | Action hover and links | `#0369a1` | `#114f85` | `#075985` |
-| `--c2fc-acao-texto` | Action text on a light background | `#075985` | `#114f85` | `#075985` |
-| `--c2fc-acao-claro` | Light action background | `#f0f9ff` | `#eef6fc` | `#f0f9ff` |
-| `--c2fc-acao-suave` | Chip and highlight background | `#e0f2fe` | `#e8f4fd` | `#e0f2fe` |
-| `--c2fc-acao-borda` | Light action border | `#bae6fd` | `#a9cdea` | `#bae6fd` |
-| `--c2fc-acao-realce` | Chip outline on hover | `#7dd3fc` | `#2185d0` | `#0ea5e9` |
-| `--c2fc-acao-foco` | Focused field border | `#0ea5e9` | `#1678c2` | `#075985` |
-| `--c2fc-acao-anel` | Ring around the focused field | `rgba(14, 165, 233, .25)` | `rgba(33, 133, 208, .3)` | `rgba(3, 105, 161, .5)` |
+| Token | Use | Original | Classic | Light | Dark |
+| --- | --- | --- | --- | --- | --- |
+| `--c2fc-acao` | Primary button, active tab, switch on | `#0284c7` | `#1565a8` | `#0369a1` | `#38bdf8` |
+| `--c2fc-acao-escuro` | Action hover and links | `#0369a1` | `#114f85` | `#075985` | `#7dd3fc` |
+| `--c2fc-acao-texto` | Action text on a light background | `#075985` | `#114f85` | `#075985` | `#bae6fd` |
+| `--c2fc-acao-claro` | Light action background | `#f0f9ff` | `#eef6fc` | `#f0f9ff` | `#112c42` |
+| `--c2fc-acao-suave` | Chip and highlight background | `#e0f2fe` | `#e8f4fd` | `#e0f2fe` | `#143a55` |
+| `--c2fc-acao-borda` | Light action border | `#bae6fd` | `#a9cdea` | `#bae6fd` | `#1c4c6c` |
+| `--c2fc-acao-realce` | Chip outline on hover | `#7dd3fc` | `#2185d0` | `#0ea5e9` | `#38bdf8` |
+| `--c2fc-acao-foco` | Focused field border | `#0ea5e9` | `#1678c2` | `#075985` | `#7dd3fc` |
+| `--c2fc-acao-anel` | Ring around the focused field | `rgba(14, 165, 233, .25)` | `rgba(33, 133, 208, .3)` | `rgba(3, 105, 161, .5)` | `rgba(56, 189, 248, .35)` |
 
 ### Shadow and radius
 
-| Token | Use | Original | Classic | Light |
-| --- | --- | --- | --- | --- |
-| `--c2fc-sombra-1` | Card | `0 1px 2px rgba(15,23,42,.05)` | `0 1px 3px rgba(0, 0, 0, .1)` | `0 1px 3px rgba(15, 23, 42, .08)` |
-| `--c2fc-sombra-2` | Dialog and open list | `0 20px 25px -5px rgba(0,0,0,.2)` | `0 8px 25px rgba(21, 39, 64, .3)` | `0 20px 25px -5px rgba(15, 23, 42, .22)` |
-| `--c2fc-raio-sm` | Chip and small control | `6px` | `4px` | `6px` |
-| `--c2fc-raio-md` | Button and field | `8px` | `4px` | `8px` |
-| `--c2fc-raio-lg` | Card | `12px` | `8px` | `12px` |
+| Token | Use | Original | Classic | Light | Dark |
+| --- | --- | --- | --- | --- | --- |
+| `--c2fc-sombra-1` | Card | `0 1px 2px rgba(15,23,42,.05)` | `0 1px 3px rgba(0, 0, 0, .1)` | `0 1px 3px rgba(15, 23, 42, .08)` | `0 1px 2px rgba(0, 0, 0, .4)` |
+| `--c2fc-sombra-2` | Dialog and open list | `0 20px 25px -5px rgba(0,0,0,.2)` | `0 8px 25px rgba(21, 39, 64, .3)` | `0 20px 25px -5px rgba(15, 23, 42, .22)` | `0 0 0 1px #31405b, 0 20px 25px -5px rgba(0, 0, 0, .6)` |
+| `--c2fc-raio-sm` | Chip and small control | `6px` | `4px` | `6px` | `6px` |
+| `--c2fc-raio-md` | Button and field | `8px` | `4px` | `8px` | `8px` |
+| `--c2fc-raio-lg` | Card | `12px` | `8px` | `12px` | `12px` |
 
 ### Side menu
 
-| Token | Use | Original | Classic | Light |
-| --- | --- | --- | --- | --- |
-| `--c2fc-lateral` | Background | `slate-900` | `#ffffff` | `#e8eef5` |
-| `--c2fc-lateral-texto` | Text | `slate-100` | `#2c3e50` | `#1e293b` |
-| `--c2fc-lateral-texto-2` | Menu item | `slate-300` | `#2c3e50` | `#334155` |
-| `--c2fc-lateral-texto-forte` | Item on hover | `white` | `#114f85` | `#0f172a` |
-| `--c2fc-lateral-titulo` | Group title | `#94a3b8` | `#5f6b6c` | `#4d5b70` |
-| `--c2fc-lateral-ativo` | Active item background | `slate-800` | `#e8f4fd` | `#ffffff` |
-| `--c2fc-lateral-ativo-texto` | Active item text | `#38bdf8` | `#1565a8` | `#075985` |
-| `--c2fc-lateral-hover` | Hover background | `slate-800` | `#eef1f4` | `#d9e3ee` |
-| `--c2fc-lateral-borda` | Dividers | `slate-800` | `#dee2e6` | `#cbd7e4` |
-| `--c2fc-lateral-controle` | Header buttons | `slate-800` | `#dee2e6` | `#d9e3ee` |
-| `--c2fc-lateral-controle-hover` | Header buttons on hover | `slate-700` | `#ced4da` | `#c7d4e2` |
-| `--c2fc-lateral-versao` | Version badge | `slate-800` | `#1565a8` | `#075985` |
-| `--c2fc-lateral-versao-texto` | Badge text | `slate-300` | `#ffffff` | `#ffffff` |
-| `--c2fc-lateral-alca` | Width handle | `slate-700` | `#7d8a96` | `#6b7b92` |
-| `--c2fc-lateral-rolagem` | Scrollbar | `#334155` | `#7d8a96` | `#6b7b92` |
+| Token | Use | Original | Classic | Light | Dark |
+| --- | --- | --- | --- | --- | --- |
+| `--c2fc-lateral` | Background | `slate-900` | `#ffffff` | `#e8eef5` | `#0f1727` |
+| `--c2fc-lateral-texto` | Text | `slate-100` | `#2c3e50` | `#1e293b` | `#e2e8f0` |
+| `--c2fc-lateral-texto-2` | Menu item | `slate-300` | `#2c3e50` | `#334155` | `#cbd5e1` |
+| `--c2fc-lateral-texto-forte` | Item on hover | `white` | `#114f85` | `#0f172a` | `#ffffff` |
+| `--c2fc-lateral-titulo` | Group title | `#94a3b8` | `#5f6b6c` | `#4d5b70` | `#9aa8bd` |
+| `--c2fc-lateral-ativo` | Active item background | `slate-800` | `#e8f4fd` | `#ffffff` | `#12344c` |
+| `--c2fc-lateral-ativo-texto` | Active item text | `#38bdf8` | `#1565a8` | `#075985` | `#7dd3fc` |
+| `--c2fc-lateral-hover` | Hover background | `slate-800` | `#eef1f4` | `#d9e3ee` | `#1f2b42` |
+| `--c2fc-lateral-borda` | Dividers | `slate-800` | `#dee2e6` | `#cbd7e4` | `#2a3850` |
+| `--c2fc-lateral-controle` | Header buttons | `slate-800` | `#dee2e6` | `#d9e3ee` | `#24314a` |
+| `--c2fc-lateral-controle-hover` | Header buttons on hover | `slate-700` | `#ced4da` | `#c7d4e2` | `#31405b` |
+| `--c2fc-lateral-versao` | Version badge | `slate-800` | `#1565a8` | `#075985` | `#24314a` |
+| `--c2fc-lateral-versao-texto` | Badge text | `slate-300` | `#ffffff` | `#ffffff` | `#cbd5e1` |
+| `--c2fc-lateral-alca` | Width handle | `slate-700` | `#7d8a96` | `#6b7b92` | `#7586a1` |
+| `--c2fc-lateral-rolagem` | Scrollbar | `#334155` | `#7d8a96` | `#6b7b92` | `#7586a1` |
 
-Error, success, warning, information and the `.c2fc-cor-*` palette carry their own meaning and do not follow the theme. The exception in the palette is `.c2fc-cor-grey` and `.c2fc-cor-black`: they are neutral and follow the text, border and surface roles. `--c2fc-pg-*` and `--c2fc-acao-painel*` are internal: a theme never sets them.
+Error, success, warning, information and the `.c2fc-cor-*` palette carry their own meaning and do not follow the tokens. Dark brings dark versions of these colors in its own sheet; a project theme with a dark background does not inherit them. The exception in the palette is `.c2fc-cor-grey` and `.c2fc-cor-black`: they are neutral and follow the text, border and surface roles. `--c2fc-pg-*` and `--c2fc-acao-painel*` are internal: a theme never sets them.
 
 ## Write the Tailwind class
 
@@ -188,22 +189,24 @@ A screen written with `slate`, `sky` and `bg-white` utilities does not need rewr
 
 With a theme active, those utilities read the tokens, including in `hover:`, `focus:`, classes set by JS or PHP, and the project's already compiled CSS. With Original, or with the feature off, nothing changes. Each screen opts in: do not mark the layout or `[data-admin-main]`, because projects have their own screens there. A dialog outside the element needs its own attribute.
 
+In Dark, a screen that has not opted in stays light, on a light background, with the menu and the top bar dark. A page inside an iframe without a theme stays light too. The project logo is not recolored: it gets a light background.
+
 | On the screen | With a theme active |
 | --- | --- |
 | `bg-white`, `slate`, `rounded-md` to `rounded-2xl` | Theme surface, text, border and radius. A field border becomes `--c2fc-campo-borda` |
 | `sky` on buttons, links and focus | The `acao` family |
-| `bg-sky-50` or `bg-sky-100` as a fixed background | Information: the color does not change |
+| `bg-sky-50` or `bg-sky-100` as a fixed background | Information: the color changes only in Dark |
 | The same background in `hover:` or `data-[…]:`, with `border-sky-600`, `border-sky-700`, `aria-current`, `data-selected="true"`, or with `aria-selected`, `aria-pressed` or `aria-checked` set to `true` | Selection: follows the theme |
 | `bg-slate-700` to `bg-slate-950` | Dark block (log, code): the Tailwind colors, so light text stays readable |
-| `red`, `amber`, `emerald` and `rose` | Carry their own meaning and do not follow the theme |
+| `red`, `amber`, `emerald` and `rose` | Carry their own meaning and do not follow the tokens; Dark darkens them in its own sheet |
 
 - An item selected by JS with `bg-sky-50` alone is read as information. Mark the state with `aria-selected` or `border-sky-600`.
-- Preview, author content, thumbnail and code editor inside the area: `data-c2f-area-tema="nao"`. Everything inside it returns to the Tailwind colors.
+- Preview, author content, thumbnail and code editor inside the area: `data-c2f-area-tema="nao"`. Inside it the utilities return to the Tailwind colors. Text without its own color inherits the page color, which follows the theme. In Dark, the area gets a white background and dark text when the content does not set its own; any class or CSS in the content wins. The `c2fc` controls inside it also stay light.
 - The frame of the view screens (`interface-formulario-visualizacao-tailwind`) already carries the attribute, so project content that uses it also follows the active theme. An author preview there needs `data-c2f-area-tema="nao"`.
 - `gray`, `blue`, `bg-white!`, hexadecimal colors and module CSS are not covered. Replace them with tokens, as in the next section.
 - **A fixed color already on a Core screen:** use `var(--c2fc-pg-t-borda, #ccc)`, with the old color as fallback. The `--c2fc-pg-t-*` names exist only while a theme is active, so nothing changes in Original or with the feature off, even in a project that redefines the public tokens. They are internal and live in `controles.css`.
 
-Add the screen to the `TELAS` list (or `EDITORES`, if it uses the standard add, clone and edit form) in `tests/Fixtures/req389/tela.php` and `tests/E2E/req389-area-tema.spec.js`. The test builds the screen without a database, checks that Original did not change, points out colors the theme did not reach, and measures contrast in Classic, in Light and in a project theme:
+Add the screen to the `TELAS` list (or `EDITORES`, if it uses the standard add, clone and edit form) in `tests/Fixtures/req389/tela.php` and `tests/E2E/req389-area-tema.spec.js`. The test builds the screen without a database, checks that Original did not change, points out colors the theme did not reach, and measures contrast in every Core theme except Original and in a project theme:
 
 ```bash
 npx playwright test tests/E2E/req389-area-tema.spec.js
@@ -215,7 +218,7 @@ These three draw their own interface with JS and also follow the active theme. T
 
 - **HTML editor:** the controls that sit inside the page being edited (floating toolbar, CSS picker, dialogs) receive the token values in the `style` of the editor's own containers. The `<html>`, the `<body>`, the styles and the author's elements receive nothing, and the saved HTML does not change. Switching themes works with the editor open. Widget and embed marks and the preview keep their usual colors.
 - **Maintenance notice:** the notice shown over the panel during an update follows the theme. In an iframe with `layout-iframe-tailwindcss` it keeps the Original colors, because that layout does not receive the theme. The public site and the full-page maintenance screen do not change either.
-- **PDF viewer:** the frame (toolbar, buttons and background) follows the theme only inside `data-c2f-area-tema`. With `data-c2f-area-tema="nao"`, on the viewer itself or around it, the frame keeps its usual colors. The PDF pages and the error box never change; the link in the box follows the theme. With a theme active, the buttons get an outline, and keyboard focus shows on them and on the page area. Everywhere, with or without a theme, the buttons and the page area have names for screen readers, and page changes are announced.
+- **PDF viewer:** the frame (toolbar, buttons and background) follows the theme only inside `data-c2f-area-tema`. With `data-c2f-area-tema="nao"`, on the viewer itself or around it, the frame keeps its usual colors. The PDF pages and the error box never change; the link in the box follows the theme, except in Dark, where it keeps the usual blue because the box is light. With a theme active, the buttons get an outline, and keyboard focus shows on them and on the page area. Everywhere, with or without a theme, the buttons and the page area have names for screen readers, and page changes are announced.
 - **Browser without `color-mix()`:** the viewer button background and the veil behind the maintenance notice and the HTML editor windows use a fixed color instead of the mix with the theme color. Nothing turns transparent.
 
 ## Migrate a screen
@@ -227,7 +230,7 @@ When the attribute is not enough, replace color by color:
 3. **Class toggled by JS:** change the HTML and the JS together. If the HTML loses `bg-slate-100` and the JS still calls `classList.toggle('bg-slate-100')`, the state stops working. The inventory marks these cases as toggled by JS. When possible, use an attribute (`aria-selected`, `data-*`) and style by it.
 4. **Cited class:** if JS, PHP or another component uses a class that only this HTML made Tailwind generate, cite it in an HTML comment. Otherwise it disappears from the compiled CSS.
 5. **Bridge:** projects with already compiled CSS do not know the new classes; `controles.css` delivers them between the `c2f:ponte-utilities` markers. After creating a `*-[var(--c2fc-…)]` class in the Core, regenerate the block (first line) and confirm (second).
-6. Bump the version of the changed resource and compare Original, Classic and Light in the gallery or on the screen, at 1440 and 393 px.
+6. Bump the version of the changed resource and compare Original, Classic, Light and Dark in the gallery or on the screen, at 1440 and 393 px.
 
 ```bash
 REQ373_GERAR_PONTE=1 npx vitest run tests/Unit/JS/req373-ponte-utilities.test.js

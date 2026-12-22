@@ -479,7 +479,7 @@ PHP;
     public function testSementesReaisDoCoreCompilamEPassamNaValidacao(): void
     {
         $base = json_decode((string)file_get_contents(CONN2FLOW_GESTOR_ROOT . '/resources/themes/themes.json'), true);
-        self::assertSame([['core', 'original'], ['core', 'classic'], ['core', 'light']], array_map(fn ($t) => [$t['owner'], $t['id']], $base));
+        self::assertSame([['core', 'original'], ['core', 'classic'], ['core', 'light'], ['core', 'dark']], array_map(fn ($t) => [$t['owner'], $t['id']], $base));
         foreach ($base as $tema) {
             $css = (string)file_get_contents(CONN2FLOW_GESTOR_ROOT . "/resources/themes/{$tema['id']}/{$tema['id']}.css");
             self::assertNull(aparencia_css_recusa($css, $tema['id']), $tema['id']);
@@ -497,7 +497,7 @@ PHP;
             $this->temas('core', $idioma, json_decode((string)file_get_contents("$origem/themes.json"), true, 512, JSON_THROW_ON_ERROR), $css);
         }
         $this->compilar('core');
-        self::assertSame([3, 2], [($r = $this->sincronizar('core'))['themes']['inserted'], $r['themes_languages']['inserted']]);
+        self::assertSame([4, 3], [($r = $this->sincronizar('core'))['themes']['inserted'], $r['themes_languages']['inserted']]);
         $retrato = fn(): array => array_map(fn(string $t): array => $this->pdo()->query("SELECT * FROM $t ORDER BY id")->fetchAll(PDO::FETCH_ASSOC), ['themes', 'themes_languages']);
         [$antes, $dados] = [$retrato(), $this->dados('core', 'ThemesData.json')];
 
@@ -508,12 +508,12 @@ PHP;
         }
         self::assertSame([$antes, $dados], [$retrato(), $this->dados('core', 'ThemesData.json')]);
 
-        self::assertSame(['original' => 'Original', 'classic' => 'Clássico', 'light' => 'Claro'], array_map(fn($t) => $t['nome'], $this->catalogo('pt-br')));
-        self::assertSame(['original' => 'Original', 'classic' => 'Classic', 'light' => 'Light'], array_map(fn($t) => $t['nome'], $en = $this->catalogo('en')));
+        self::assertSame(['original' => 'Original', 'classic' => 'Clássico', 'dark' => 'Escuro', 'light' => 'Claro'], array_map(fn($t) => $t['nome'], $this->catalogo('pt-br')));
+        self::assertSame(['original' => 'Original', 'classic' => 'Classic', 'dark' => 'Dark', 'light' => 'Light'], array_map(fn($t) => $t['nome'], $en = $this->catalogo('en')));
         self::assertStringContainsString('--c2fc-lateral: #e8eef5;', $en['light']['css']);
 
         // Tema retirado de uso: sai do catálogo e os outros ficam.
         $this->pdo()->exec("UPDATE themes SET status='I' WHERE id='light'");
-        self::assertSame(['original', 'classic'], array_keys($this->catalogo('pt-br')));
+        self::assertSame(['original', 'classic', 'dark'], array_keys($this->catalogo('pt-br')));
     }
 }

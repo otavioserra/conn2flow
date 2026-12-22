@@ -10,12 +10,15 @@ const semComentarios = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '');
 const controles = semComentarios(ler('gestor/assets/interface/controles.css'));
 const classico = semComentarios(ler('gestor/resources/themes/classic/classic.css'));
 const claro = semComentarios(ler('gestor/resources/themes/light/light.css'));
+const escuro = semComentarios(ler('gestor/resources/themes/dark/dark.css'));
 const original = semComentarios(ler('gestor/resources/themes/original/original.css'));
 const raiz = controles.slice(controles.indexOf('\n:root {') + 8, controles.indexOf('}', controles.indexOf('\n:root {')));
 const declaracoes = (corpo) => Object.fromEntries([...corpo.matchAll(/(--c2fc-[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
 const padrao = declaracoes(raiz);
 const tema = declaracoes(classico);
 const temaClaro = declaracoes(claro);
+// Só o bloco dos papéis: no fim da folha, a tela sem adesão recebe os valores claros de volta.
+const temaEscuro = declaracoes(escuro.slice(escuro.indexOf('html[data-c2f-appearance="dark"] {'), escuro.indexOf('}')));
 // Temas fictícios do aceite: base e variação pt-br, como no painel em português.
 const ficticio = (id) => semComentarios(ler(`tests/Fixtures/req373/${id}.css`) + ler(`tests/Fixtures/req373/${id}.pt-br.css`));
 
@@ -48,11 +51,12 @@ describe('REQ-373: papéis de aparência', () => {
   it('nenhum var(--c2fc-*) sem definição ou reserva', () => {
     const definidos = new Set([...controles.matchAll(/(--c2fc-[\w-]+)\s*:/g)].map((m) => m[1]));
     const fontes = ['gestor/assets/interface/controles.css', 'gestor/assets/global/admin-topbar.js', 'gestor/assets/global/global.js',
-      'gestor/resources/themes/classic/classic.css', 'gestor/resources/themes/light/light.css', ...recursos('pt-br'), ...recursos('en')];
+      'gestor/resources/themes/classic/classic.css', 'gestor/resources/themes/light/light.css', 'gestor/resources/themes/dark/dark.css', ...recursos('pt-br'), ...recursos('en')];
     for (const p of fontes) {
       for (const m of semComentarios(ler(p)).matchAll(/var\((--c2fc-[\w-]+)\s*(,?)/g)) {
         // Definidos por elemento, em JS ou no style: sempre com reserva.
-        if (!m[2]) expect(definidos.has(m[1]), `${p}: ${m[1]}`).toBe(true);
+        // O tema também pode ler o que ele mesmo define.
+        if (!m[2]) expect(definidos.has(m[1]) || (p.endsWith('/dark.css') && m[1] in temaEscuro), `${p}: ${m[1]}`).toBe(true);
       }
     }
   });
@@ -76,12 +80,14 @@ describe('REQ-373: papéis de aparência', () => {
 
 describe('REQ-373: folhas dos temas', () => {
   it('nada de @import, </style, @[[ nem !important', () => {
-    for (const p of ['original', 'classic', 'light']) expect(ler(`gestor/resources/themes/${p}/${p}.css`)).not.toMatch(/@import|<\/style|@\[\[|!important/i);
+    for (const p of ['original', 'classic', 'light', 'dark']) expect(ler(`gestor/resources/themes/${p}/${p}.css`)).not.toMatch(/@import|<\/style|@\[\[|!important/i);
   });
 
   it('todo seletor fica sob o atributo do próprio tema', () => {
-    for (const [id, css] of [['original', original], ['classic', classico], ['light', claro]]) {
-      const seletores = [...css.replace(/@media[^{]*\{/g, '').matchAll(/([^{}]+)\{/g)].flatMap((m) => m[1].trim().split(/,(?![^(]*\))/));
+    for (const [id, css] of [['original', original], ['classic', classico], ['light', claro], ['dark', escuro]]) {
+      // Vírgula dentro de parênteses não separa seletores.
+      const partes = (s) => { let nivel = 0; return [...s].map((c) => { nivel += { '(': 1, ')': -1 }[c] ?? 0; return c === ',' && !nivel ? '\n,' : c; }).join('').split('\n,').map((p) => p.trim()).filter(Boolean); };
+      const seletores = [...css.replace(/@media[^{]*\{/g, '').matchAll(/([^{}]+)\{/g)].flatMap((m) => partes(m[1]));
       expect(seletores.length).toBeGreaterThan(0);
       for (const s of seletores) expect(s.trim().startsWith(`html[data-c2f-appearance="${id}"]`), s).toBe(true);
     }
@@ -91,8 +97,9 @@ describe('REQ-373: folhas dos temas', () => {
     expect(original).not.toMatch(/--[\w-]+\s*:/);
   });
 
-  it.each([['Clássico', tema], ['Claro', temaClaro]])('o %s só usa papéis públicos existentes e define todos', (nome, tema) => {
-    for (const k of Object.keys(tema)) {
+  it.each([['Clássico', tema], ['Claro', temaClaro], ['Escuro', temaEscuro]])('o %s só usa papéis públicos existentes e define todos', (nome, tema) => {
+    // `--c2fc-acao-sobre` não está em :root: é reserva interna, lida com #fff ao lado (REQ-400).
+    for (const k of Object.keys(tema).filter((n) => nome !== 'Escuro' || n !== '--c2fc-acao-sobre')) {
       expect(padrao, k).toHaveProperty(k);
       expect(k).not.toMatch(/^--c2fc-(pg-|acao-painel)/);
     }
@@ -102,7 +109,7 @@ describe('REQ-373: folhas dos temas', () => {
   });
 });
 
-describe.each([['Clássico', tema], ['Claro', temaClaro], ['tema fictício do aceite', declaracoes(ficticio('marca'))]])('REQ-373: contraste: %s', (_, tema) => {
+describe.each([['Clássico', tema], ['Claro', temaClaro], ['Escuro', temaEscuro], ['tema fictício do aceite', declaracoes(ficticio('marca'))]])('REQ-373: contraste: %s', (_, tema) => {
   const lum = (hex) => {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -116,7 +123,7 @@ describe.each([['Clássico', tema], ['Claro', temaClaro], ['tema fictício do ac
     ['tx-4', 'superficie', 'superficie-2', 'superficie-3', 'fundo', 'campo-bg'],
     ['acao', 'superficie', 'superficie-2', 'fundo', 'acao-claro', 'acao-suave'],
     ['acao-escuro', 'superficie', 'fundo', 'selecao'], ['acao-texto', 'acao-claro', 'acao-suave', 'superficie'],
-    ['#ffffff', 'acao', 'acao-escuro'],
+    [tema['--c2fc-acao-sobre'] ?? '#ffffff', 'acao', 'acao-escuro'],
     ['lateral-texto', 'lateral', 'lateral-hover'], ['lateral-texto-2', 'lateral', 'lateral-hover', 'lateral-controle'],
     ['lateral-texto-forte', 'lateral-hover', 'lateral-controle-hover'], ['lateral-titulo', 'lateral', 'lateral-hover', 'lateral-ativo'],
     ['lateral-ativo-texto', 'lateral-ativo', 'lateral-hover'], ['lateral-versao-texto', 'lateral-versao'],
@@ -128,7 +135,7 @@ describe.each([['Clássico', tema], ['Claro', temaClaro], ['tema fictício do ac
     ['lateral-alca', 'lateral', 'fundo'], ['lateral-rolagem', 'lateral'],
   ]));
 
-  it.runIf(_ === 'Claro')('campo em foco distinto do repouso, na borda e no halo', () => {
+  it.runIf(['Claro', 'Escuro'].includes(_))('campo em foco distinto do repouso, na borda e no halo', () => {
     expect(razao('acao-foco', 'campo-borda')).toBeGreaterThanOrEqual(2);
     const [r, g, b, a] = tema['--c2fc-acao-anel'].match(/[\d.]+/g).map(Number);
     const halo = (fundo) => '#' + [r, g, b].map((v, i) => Math.round(v * a + parseInt(cor(fundo).slice(1 + 2 * i, 3 + 2 * i), 16) * (1 - a)).toString(16).padStart(2, '0')).join('');
@@ -158,6 +165,43 @@ describe('REQ-399: Claro', () => {
     const mini = Object.fromEntries([...html.matchAll(/data-\[tema=light\]:\[--mini-([\w-]+):(#[0-9a-f]{6})\]/g)].map((m) => [m[1], m[2]]));
     const papeis = { fundo: 'fundo', borda: 'borda-base', lateral: 'lateral', marca: 'lateral-controle', item: 'lateral-alca', ativo: 'lateral-ativo', 'ativo-texto': 'lateral-ativo-texto', texto: 'tx-4', acao: 'acao' };
     expect(mini).toEqual(Object.fromEntries(Object.entries(papeis).map(([k, papel]) => [k, temaClaro['--c2fc-' + papel]])));
+  });
+});
+
+describe('REQ-400: Escuro', () => {
+  it('só vale na tela, com esquema escuro e sem filtro', () => {
+    expect(escuro.trim()).toMatch(/^@media screen \{[^]*\}\s*\}\s*@media print \{[^{}]*\{[^{}]*\}\s*\}$/);
+    expect(declaracoes(escuro.slice(escuro.indexOf('@media print')).match(/\{[^{]*\{([^}]*)\}/)[1])).toEqual({ '--c2fc-acao': '#0369a1', '--c2fc-tx-4': '#5b697f', '--c2fc-campo-borda': '#76869c' });
+    expect(escuro).toMatch(/html\[data-c2f-appearance="dark"\] \{\s*color-scheme: dark;/);
+    expect(escuro).not.toMatch(/filter\s*:|invert\(|mix-blend/);
+  });
+
+  it('fundo e texto do conteúdo do autor ficam na camada base, para qualquer classe ou CSS dele vencer', () => {
+    expect(controles).toMatch(/@layer base \{ @media screen \{\s*html\[data-c2f-appearance="dark"\] \[data-c2f-area-tema="nao"\]:not\(\[data-c2f-area-tema="nao"\] \*\) \{ background-color: #fff; color: #1e293b; \}\s*\} \}/);
+  });
+
+  it('o texto sobre a ação tem reserva branca em todo consumidor e fica fora do contrato público', () => {
+    expect(padrao).not.toHaveProperty('--c2fc-acao-sobre');
+    const usos = ['gestor/assets/interface/controles.css', 'gestor/assets/global/global.js', 'gestor/assets/interface/html-editor.js', 'gestor/assets/interface/html-editor-visual-controls.js']
+      .map((p) => [...semComentarios(ler(p)).matchAll(/var\(--c2fc-acao-sobre(,?\s*#fff)?\)/g)].map((m) => !!m[1]));
+    expect(usos.map((u) => u.length)).toEqual([4, 1, 3, 1]);
+    expect(usos.flat()).not.toContain(false);
+    for (const l of ['pt-br', 'en']) expect(ler(`ai-workspace/${l}/docs/guides/ui-themes.md`)).not.toContain('--c2fc-acao-sobre');
+  });
+
+  it('a tela sem adesão e o conteúdo do autor recebem de volta todos os papéis de cor que o tema troca, menos os da lateral', () => {
+    const [caixa, ilha] = [...escuro.matchAll(/\[data-admin-main\]:not\(:has\([^{]*\{([^}]*)\}/g)].map((m) => m[1]);
+    expect(escuro).toMatch(/\[data-c2f-area-tema="nao"\],\s*html\[data-c2f-appearance="dark"\] \[data-admin-main\]:not\(:has\([^{]*\{\s*--c2fc-fundo/);
+    const cores = Object.keys(temaEscuro).filter((k) => !/^--c2fc-(lateral|raio|sombra|disponivel|sobreposicao|acao-anel)/.test(k));
+    expect(cores.filter((k) => !declaracoes(ilha)[k])).toEqual([]);
+    expect(caixa).toContain('color-scheme: light');
+  });
+
+  it.each(['pt-br', 'en'])('a miniatura do perfil repete as cores da folha (%s)', (l) => {
+    const html = ler(`gestor/modulos/perfil-usuario/resources/${l}/pages/perfil-usuario/perfil-usuario.html`);
+    const mini = Object.fromEntries([...html.matchAll(/data-\[tema=dark\]:\[--mini-([\w-]+):(#[0-9a-f]{6})\]/g)].map((m) => [m[1], m[2]]));
+    const papeis = { fundo: 'fundo', superficie: 'superficie', borda: 'borda-base', lateral: 'lateral', marca: 'lateral-controle', item: 'lateral-alca', ativo: 'lateral-ativo', 'ativo-texto': 'lateral-ativo-texto', texto: 'tx-4', acao: 'acao' };
+    expect(mini).toEqual(Object.fromEntries(Object.entries(papeis).map(([k, papel]) => [k, temaEscuro['--c2fc-' + papel]])));
   });
 });
 
@@ -211,7 +255,7 @@ describe('REQ-373: consumidores', () => {
       return a.className;
     };
     expect(realce(null)).toBe('bg-slate-800 text-white');
-    for (const tema of ['original', 'classic', 'light']) expect(realce(tema)).toBe('bg-[var(--c2fc-lateral-ativo)] text-[var(--c2fc-lateral-ativo-texto)]');
+    for (const tema of ['original', 'classic', 'light', 'dark']) expect(realce(tema)).toBe('bg-[var(--c2fc-lateral-ativo)] text-[var(--c2fc-lateral-ativo-texto)]');
     document.documentElement.removeAttribute('data-c2f-appearance');
     document.body.innerHTML = '';
   });

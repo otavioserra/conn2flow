@@ -191,9 +191,9 @@ final class Req373LayoutEHtmlProprioTest extends TestCase
         };
         $referencia = [$publica(false), $publica(true)];
 
-        self::temaDaFonte($this->pdo(), 'light');
+        foreach (['light', 'dark'] as $tema) self::temaDaFonte($this->pdo(), $tema);
         $folhas = [];
-        foreach (['original', 'light', 'classic', 'ficticio:marca', 'original'] as $tema) {
+        foreach (['original', 'light', 'dark', 'classic', 'ficticio:marca', 'original'] as $tema) {
             $this->preferir($tema);
             $painel = $this->servir('dashboard/', true);
             self::assertSame($tema, self::atributo($painel));

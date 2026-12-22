@@ -103,6 +103,20 @@ describe('REQ-393: o tema chega só aos controles do editor', () => {
     expect(document.body.innerHTML).not.toContain('--c2fc-pg-t-acao:');
   });
 
+  it('o texto sobre a ação é opcional: chega ao editor quando o tema o define e sai com ele (REQ-400)', async () => {
+    const sobre = () => [...new Set(editor.controlesComTema().map((el) => el.style.getPropertyValue('--c2fc-acao-sobre')))];
+    comPainel();
+    painel.documentElement.dataset.c2fAppearance = 'classic';
+    montar();
+    expect([marcados().length > 8, sobre()]).toEqual([true, ['']]);
+    tokens['--c2fc-acao-sobre'] = 'rgb(8, 32, 50)';
+    editor.aplicarTemaDoPainel();
+    expect(sobre()).toEqual(['rgb(8, 32, 50)']);
+    painel.documentElement.dataset.c2fAppearance = 'original';
+    await esperarObservador();
+    expect([marcados().length, sobre()]).toEqual([0, ['']]);
+  });
+
   it('tema incompleto não entra pela metade', () => {
     comPainel();
     painel.documentElement.dataset.c2fAppearance = 'classic';

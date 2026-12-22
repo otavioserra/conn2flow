@@ -354,6 +354,11 @@
     /* Página do painel: família e tamanho base do painel; utilitário no container ou nos filhos vence. */
     .c2f-painel-pagina { font-family: var(--c2fc-fonte-sans); font-size: var(--c2fc-texto-base); line-height: var(--c2fc-linha-base); }
 }
+/* Conteúdo do autor no Escuro: a folha clara para a qual ele foi feito, só na tela. Na camada `base`, perde para qualquer classe ou
+   CSS dele; por isso não está na folha do tema, que fica fora de camada. Só a área mais externa: a de dentro herda. */
+@layer base { @media screen {
+    html[data-c2f-appearance="dark"] [data-c2f-area-tema="nao"]:not([data-c2f-area-tema="nao"] *) { background-color: #fff; color: #1e293b; }
+} }
 
 /* REQ-352: tipografia semântica do painel. Classes de opt-in (o módulo as escolhe), fora de camada. */
 .c2fc-titulo-pagina { margin: 0; font-family: var(--c2fc-fonte-sans); font-size: var(--c2fc-titulo-pagina-tamanho, var(--c2fc-texto-xl)); line-height: var(--c2fc-linha-xl); font-weight: 700; color: var(--c2fc-tx-forte); }
@@ -437,7 +442,7 @@ input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), label
 .c2fc-botao:hover { background: var(--c2fc-superficie-3); border-color: var(--c2fc-borda-hover); box-shadow: 0 4px 10px -3px rgba(15,23,42,.2); transform: translateY(-1px); }
 .c2fc-botao:active { transform: scale(.98); box-shadow: 0 1px 2px rgba(15,23,42,.12); }
 .c2fc-botao:focus-visible, .c2fc-entrada:focus-visible, .c2fc-select-gatilho:focus-visible, .c2fc-aba:focus-visible { outline: 2px solid var(--c2fc-acao); outline-offset: 2px; }
-.c2fc-botao-primario { border-color: var(--c2fc-acao); background: var(--c2fc-acao); color: #fff; }
+.c2fc-botao-primario { border-color: var(--c2fc-acao); background: var(--c2fc-acao); color: var(--c2fc-acao-sobre, #fff); }
 .c2fc-botao-primario:hover { background: var(--c2fc-acao-escuro); border-color: var(--c2fc-acao-escuro); }
 .c2fc-botao-perigo { border-color: #dc2626; background: #dc2626; color: #fff; }
 .c2fc-botao-perigo:hover { background: #b91c1c; border-color: #b91c1c; }
@@ -949,7 +954,7 @@ input.c2fc-calendario-nativo { position: absolute !important; width: 1px !import
 .c2fc-dia-hoje { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .c2fc-dia-disponivel { background: var(--c2fc-disponivel-claro); border-color: var(--c2fc-disponivel-borda); color: var(--c2fc-disponivel); font-weight: 600; }
 .c2fc-dia-indisponivel:disabled { background: var(--c2fc-superficie-2); text-decoration: line-through; }
-.c2fc-calendario-dia[aria-selected="true"], .c2fc-calendario-dia[aria-selected="true"]:hover { background: var(--c2fc-acao); border-color: var(--c2fc-acao); color: #fff; }
+.c2fc-calendario-dia[aria-selected="true"], .c2fc-calendario-dia[aria-selected="true"]:hover { background: var(--c2fc-acao); border-color: var(--c2fc-acao); color: var(--c2fc-acao-sobre, #fff); }
 .c2fc-calendario-legenda { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 0; font-size: 12px; color: var(--c2fc-tx-2); }
 .c2fc-calendario-legenda span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; }
 .c2fc-legenda-disponivel::before { background: var(--c2fc-disponivel-claro); border: 1px solid var(--c2fc-disponivel-borda); }
@@ -1067,7 +1072,7 @@ dialog.c2fc-paleta::backdrop { background: color-mix(in srgb, var(--c2fc-sobrepo
 .c2fc-passo-rotulo { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
 .c2fc-passo > a { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: inherit; text-decoration: none; border-radius: var(--c2fc-raio-md); }
 .c2fc-passo > a:focus-visible { outline: 2px solid var(--c2fc-acao); outline-offset: 2px; }
-.c2fc-passo[data-estado="concluido"] .c2fc-passo-marcador { border-color: var(--c2fc-acao); background: var(--c2fc-acao); color: #fff; }
+.c2fc-passo[data-estado="concluido"] .c2fc-passo-marcador { border-color: var(--c2fc-acao); background: var(--c2fc-acao); color: var(--c2fc-acao-sobre, #fff); }
 .c2fc-passo[data-estado="concluido"] { color: var(--c2fc-tx-medio); }
 .c2fc-passo[data-estado="atual"] .c2fc-passo-marcador { border-color: var(--c2fc-acao); background: var(--c2fc-acao-claro); color: var(--c2fc-acao-texto); box-shadow: 0 0 0 3px var(--c2fc-acao-anel); }
 .c2fc-passo[data-estado="atual"] { color: var(--c2fc-acao-texto); }
@@ -1086,7 +1091,7 @@ dialog.c2fc-paleta::backdrop { background: color-mix(in srgb, var(--c2fc-sobrepo
 .c2fc-filtro[aria-pressed="true"], .c2fc-filtro[aria-current="page"], .c2fc-filtro[aria-current="true"] { border-color: var(--c2fc-acao); background: var(--c2fc-acao-claro); color: var(--c2fc-acao-texto); }
 .c2fc-filtro:disabled, .c2fc-filtro[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
 .c2fc-filtro-contador { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 6px; border-radius: 999px; background: var(--c2fc-superficie-3); color: var(--c2fc-tx-2); font-size: 11px; font-weight: 700; }
-.c2fc-filtro[aria-pressed="true"] .c2fc-filtro-contador, .c2fc-filtro[aria-current] .c2fc-filtro-contador { background: var(--c2fc-acao); color: #fff; }
+.c2fc-filtro[aria-pressed="true"] .c2fc-filtro-contador, .c2fc-filtro[aria-current] .c2fc-filtro-contador { background: var(--c2fc-acao); color: var(--c2fc-acao-sobre, #fff); }
 
 /* ---------- REQ-357: modais compartilhados em <dialog data-c2f-dialogo> (editor HTML, editor visual, prompts da IA,
    seletor `iframePagina`, renomear seção). Top layer: o `::backdrop` é o único fundo, também no iframe distribuído

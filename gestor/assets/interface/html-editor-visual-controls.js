@@ -123,7 +123,7 @@ $(document).ready(function () {
             + '.iframe-resize-handle-left{left:-10px;border-radius:4px 0 0 4px;}'
             + '.iframe-resize-handle-right{right:-10px;border-radius:0 4px 4px 0;}'
             + '.iframe-resize-indicator{position:absolute;top:6px;left:50%;transform:translateX(-50%);'
-            + 'background:var(--c2fc-pg-t-acao,rgba(17,24,39,0.85));color:#fff;font-size:12px;padding:2px 8px;border-radius:10px;'
+            + 'background:var(--c2fc-pg-t-acao,rgba(17,24,39,0.85));color:var(--c2fc-acao-sobre,#fff);font-size:12px;padding:2px 8px;border-radius:10px;'
             + 'z-index:6;pointer-events:none;font-family:monospace;}'
             + '.html-editor-add-panel{position:fixed;z-index:100050;min-width:260px;max-width:320px;'
             + 'max-height:70vh;overflow-y:auto;background:var(--c2fc-pg-t-superficie,#fff);border:1px solid var(--c2fc-pg-t-borda-forte,#d4d4d5);border-radius:6px;'

@@ -304,8 +304,8 @@ final class Req373AparenciaRuntimeTest extends TestCase
         self::assertSame([], preg_grep('/themes|admin_appearance/', $this->pdo->consultas));
     }
 
-    /** Folhas reais do Core: o Claro soma bytes à folha única, sem consulta a mais. */
-    public function testClaroNaoAcrescentaConsulta(): void
+    /** Folhas reais do Core: Claro e Escuro somam bytes à folha única, sem consulta a mais. */
+    public function testClaroEEscuroNaoAcrescentamConsulta(): void
     {
         $medir = function (string ...$ids): array {
             $this->pdo->exec("DELETE FROM themes_languages; DELETE FROM themes WHERE id<>'original'");
@@ -322,9 +322,12 @@ final class Req373AparenciaRuntimeTest extends TestCase
         };
         [$sem, $folhaSem] = $medir('classic');
         [$com, $folhaCom] = $medir('classic', 'light');
-        self::assertSame([3, 3], [$sem, $com], 'colunas, preferências e catálogo');
-        self::assertCount(1, $folhaCom);
+        [$quatro, $folhaQuatro] = $medir('classic', 'light', 'dark');
+        self::assertSame([3, 3, 3], [$sem, $com, $quatro], 'colunas, preferências e catálogo');
+        self::assertSame([1, 1], [count($folhaCom), count($folhaQuatro)]);
         self::assertGreaterThan(strlen($folhaSem[0]), strlen($folhaCom[0]));
+        self::assertGreaterThan(strlen($folhaCom[0]), strlen($folhaQuatro[0]));
+        self::assertStringContainsString('@media screen', $folhaQuatro[0], 'a folha do Escuro chega inteira');
     }
 
     // ---------------------------------------------------------------- topbar

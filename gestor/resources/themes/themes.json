@@ -19,5 +19,12 @@
         "name": "Light",
         "contexts": "admin",
         "status": "A"
+    },
+    {
+        "owner": "core",
+        "id": "dark",
+        "name": "Dark",
+        "contexts": "admin",
+        "status": "A"
     }
 ]

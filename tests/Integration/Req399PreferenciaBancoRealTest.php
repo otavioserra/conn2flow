@@ -181,12 +181,12 @@ PHP;
         banco_conectar();
 
         // Sincronização: nomes nos dois idiomas; a segunda não muda nada.
-        self::assertSame(['themes' => [3, 0], 'themes_languages' => [2, 0]], $this->sincronizar());
+        self::assertSame(['themes' => [4, 0], 'themes_languages' => [3, 0]], $this->sincronizar());
         $retrato = fn(): array => array_map(fn(string $t): array => $this->pdo->query("SELECT * FROM $t ORDER BY id")->fetchAll(PDO::FETCH_ASSOC), ['themes', 'themes_languages']);
         $antes = $retrato();
         self::assertSame(['themes' => [0, 0], 'themes_languages' => [0, 0]], $this->sincronizar());
         self::assertSame($antes, $retrato());
-        foreach (['pt-br' => ['original' => 'Original', 'classic' => 'Clássico', 'light' => 'Claro'], 'en' => ['original' => 'Original', 'classic' => 'Classic', 'light' => 'Light']] as $idioma => $nomes) {
+        foreach (['pt-br' => ['original' => 'Original', 'classic' => 'Clássico', 'dark' => 'Escuro', 'light' => 'Claro'], 'en' => ['original' => 'Original', 'classic' => 'Classic', 'dark' => 'Dark', 'light' => 'Light']] as $idioma => $nomes) {
             $this->requisicao();
             self::assertSame($nomes, array_map(static fn(array $t): string => $t['nome'], aparencia_catalogo($idioma)), $idioma);
         }
@@ -197,14 +197,14 @@ PHP;
         self::assertSame(200, $this->gravar($a, 'light'));
         self::assertSame(['light', 'original'], [$this->emUso($a), $this->emUso($b)]);
         self::assertSame(200, $this->gravar($b, 'classic'));
-        foreach (['classic', 'original', 'light', 'light'] as $tema) {
+        foreach (['classic', 'dark', 'original', 'light', 'light'] as $tema) {
             self::assertSame(200, $this->gravar($a, $tema));
             self::assertSame([$tema, 'classic'], [$this->emUso($a), $this->emUso($b)]);
         }
         self::assertSame([[$a, 'light'], [$b, 'classic']], array_map(static fn(array $l): array => [(int)$l['id_usuarios'], $l['valor']], $antes = $this->preferencias()));
 
         // Valor inválido: recusado, sem escrita.
-        foreach (['lighter', 'LIGHT', 'light x', 'core:light', "light'", ''] as $valor) self::assertSame(400, $this->gravar($a, $valor), "[$valor]");
+        foreach (['lighter', 'LIGHT', 'light x', 'core:light', "light'", 'darker', 'DARK', 'core:dark', ''] as $valor) self::assertSame(400, $this->gravar($a, $valor), "[$valor]");
         self::assertSame($antes, $this->preferencias());
 
         // Tema fora de uso: Original na tela, escolha guardada como estava, e volta sozinho.

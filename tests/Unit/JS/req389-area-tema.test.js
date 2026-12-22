@@ -7,6 +7,10 @@ const ler = (p) => readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 const controles = ler('gestor/assets/interface/controles.css').replace(/\/\*[\s\S]*?\*\//g, '');
 const ATIVO = ':root:where([data-c2f-appearance]:not([data-c2f-appearance="original"]))';
 const regras = [...controles.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim(), m[2]]).filter(([s]) => s.includes('data-c2f-area-tema'));
+/** A única regra fora do gancho geral (REQ-400): só no Escuro, na camada base e na tela, fundo e texto do conteúdo do autor. */
+const AUTOR_NO_ESCURO = 'html[data-c2f-appearance="dark"] [data-c2f-area-tema="nao"]:not([data-c2f-area-tema="nao"] *)';
+/** Sem a camada base e o `@media screen`, a regra venceria o CSS do autor ou valeria na impressão. */
+const AUTOR_EMBRULHADO = new RegExp(`@layer base\\s*\\{\\s*@media screen\\s*\\{\\s*${AUTOR_NO_ESCURO.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{[^{}]*\\}\\s*\\}\\s*\\}`);
 
 /** Telas e componentes que já aderiram; tela nova entra aqui. */
 const TELAS = [
@@ -21,12 +25,14 @@ const TELAS = [
 describe('REQ-389: data-c2f-area-tema', () => {
   it('toda regra do gancho exige tema ativo diferente do Original', () => {
     expect(regras.length).toBeGreaterThan(8);
-    for (const [seletor] of regras) for (const parte of seletor.split('\n').map((s) => s.trim().replace(/,$/, ''))) expect(parte.startsWith(ATIVO), parte).toBe(true);
+    expect(controles, 'regra do autor fora de `@layer base { @media screen`').toMatch(AUTOR_EMBRULHADO);
+    expect(regras.filter(([s]) => s === AUTOR_NO_ESCURO).map(([, corpo]) => corpo.trim())).toEqual(['background-color: #fff; color: #1e293b;']);
+    for (const [seletor] of regras) if (seletor !== AUTOR_NO_ESCURO) for (const parte of seletor.split('\n').map((s) => s.trim().replace(/,$/, ''))) expect(parte.startsWith(ATIVO), parte).toBe(true);
   });
 
   it('as regras trocam variáveis, não propriedades: hover, foco e disabled continuam da própria classe', () => {
     for (const [seletor, corpo] of regras) {
-      if (/::placeholder$|:not\(\[class\*="accent-"\]\)$|\.bg-slate-900\\\/\d+$/.test(seletor)) continue;
+      if (seletor === AUTOR_NO_ESCURO || /::placeholder$|:not\(\[class\*="accent-"\]\)$|\.bg-slate-900\\\/\d+$/.test(seletor)) continue;
       for (const [, nome] of corpo.matchAll(/(?:^|;)\s*([\w-]+)\s*:/g)) expect(nome, seletor).toMatch(/^--(color|radius)-/);
     }
   });
