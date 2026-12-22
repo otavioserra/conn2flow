@@ -2,12 +2,13 @@
 id: "BATCH-410"
 req: "REQ-400"
 title: "Tema Escuro do painel"
-status: "implemented-pending-review"
+status: "implemented-pending-homologation"
 date: "2026-12-22"
 author: "executor"
 target_repo: "conn2flow"
 branch: "feat/req-396-400-temas-onda-4"
 base: "579fa52e3"
+commit: "424fe0f9a"
 topology: "dupla"
 autonomy: "autonomo_monitorado"
 summary_short: "Tema global dark (Escuro/Dark) com superfícies em camadas, só na tela. Texto sobre a cor de ação por reserva interna. Desligado, Original, Clássico e Claro iguais à base."
@@ -118,3 +119,81 @@ O teste `req389-area-tema.test.js` exige que as regras de adesão só troquem va
 ## Reversão
 
 Reverter o commit e sincronizar. Quem tiver escolhido o Escuro volta ao Original sem alteração na preferência guardada.
+
+## Fechamento (2026-12-22)
+
+Commits `424fe0f9a` (tema) e `65fae2ad8` (amostra E2E das REQ-399 e 400), ainda sem push nem integração.
+
+**Revisão independente:** reprovada na 1ª (texto do autor a 1,23:1 no Escuro) e aprovada na releitura: 305 E2E passam e 6 pulados; Vitest 1.652 passam e 2 pulados; PHPUnit de temas 169, 0 falhas, 1 pulado; 12 de 12 mutações detectadas; Escuro com 19.835 B (gzip 4.136).
+
+### Pipeline no Lab (`v3.1-conn2flow.local`)
+
+- 1ª rodada: código 0 em 23 s. 2ª rodada: código 0 em 12 s, sem mudança de tabela.
+- `themes` de 6 para 7 (`dark`); `themes_languages` de 5 para 6 (pt-br, Escuro).
+- Demais temas, layouts, variáveis, preferências, `user_modified` e flag inalterados.
+- `instalacao-sucesso` reaparece porque o dashboard a apaga ao carregar e o update a repõe (comportamento anterior).
+
+### Pendências de fechamento
+
+- **PENDENTE-FECHAMENTO (E2E com os `.min` finais):** 304 passam e 1 falha intermitente (Busca, sem resultado, en, 393), em diagnóstico por outro agente.
+- **PENDENTE-FECHAMENTO (suíte Linux com Playwright):** em andamento, sem resultado.
+
+## Achado do operador no Lab: fundo branco atrás do menu da Editbar
+
+**Causa provada em Chromium.** O documento de `#c2f-site-toolbar` é claro e transparente, e o elemento herdava `color-scheme: dark` do `html`. Com esquemas diferentes, o navegador pinta fundo opaco no iframe; aberto o menu, ele cobre a página. Só aparece quando o esquema já vale na carga: trocar o tema com a tela aberta não mostra o defeito até recarregar.
+
+| Defeito | Correção |
+| --- | --- |
+| Barra do site e barra do Demo com fundo branco em página escura | `color-scheme:light` no próprio iframe, em `gestor/gestor.php` e `gestor/bibliotecas/demo.php`. Vale também para tema escuro de projeto e página pública escura |
+| Painéis da edição pela barra (adicionar, exibição, configurações, backups) com caixas e texto digitado do esquema escuro sobre branco | `color-scheme:light` nos quatro painéis, em `dashboard.toolbar.js` |
+| Seletor de idioma (`#gestor-language-iframe`, com `LANGUAGE_WIDGET_ACTIVE=true` e fora do dashboard): caixa branca de 270 x 124 px | `colorScheme = 'light'` no iframe, em `global.js` |
+| Prévia de modelo (cookies, formulários, busca, galerias, menus e destaques): ao trocar para o Escuro com a tela aberta, texto preto sobre `#151e30` até recarregar | Regra única em `dark.css` dá fundo branco a esses seis iframes. Os HTML não mudaram, e os outros temas não recebem a regra. Nos cinco módulos além de cookies só ocorre com modelo Tailwind, porque o CSS do Fomantic já pinta o fundo |
+| Widget do dashboard: o Escuro cobria de branco a cor que o usuário deu ao card; na troca ao vivo, o widget sem cor ficava com texto preto sobre fundo escuro | `dark.css`: esquema claro no miolo do card com iframe e fundo branco quando o card não tem cor |
+| Traço branco de 2 px ao lado do menu lateral em parte das cargas (9 de 15 com a linha interna; 0 de 15 com a externa) | `dark.css`: linha de separação externa, retirada com o menu fechado |
+
+A prévia transparente mostra o que está atrás dela. Aberta já no Escuro, o navegador a pinta de branco; aberta em tema claro e trocada depois, não. Com fundo próprio, os dois caminhos dão branco, que é a superfície do Original, do Clássico e do Claro.
+
+**Todos os iframes do Gestor** (busca por `createElement('iframe')`, `<iframe` e `srcdoc` em JS, PHP e HTML; classificação por leitura, com medição só onde indicado):
+
+| Iframe | Classe |
+| --- | --- |
+| `#c2f-site-toolbar` (`gestor.php`) | Transparente sobreposto: corrigido e medido |
+| `#c2f-demo-toolbar` (`demo.php`) | Transparente sobreposto: corrigido e medido |
+| `#gestor-language-iframe` (`global.js`) | Transparente sobreposto: corrigido e medido |
+| `.dashboard-widget-frame` (`dashboard.js`) | Transparente sobre o card: corrigido no tema e medido |
+| `#iframe-widget-preview` (cookie-consent, 6 HTML) | Prévia: fundo próprio pela regra de `dark.css`; medida em adicionar pt-br |
+| `#iframe-forms-preview` (6 HTML) | Prévia: fundo próprio pela regra de `dark.css`; defeito medido antes, mesma regra, id conferido no código |
+| `#iframe-forms-search-preview` (6 HTML) | Idem |
+| `#iframe-galleries-preview` (6 HTML) | Idem |
+| `#iframe-menus-preview` (6 HTML) | Idem |
+| `#iframe-publisher-highlights-preview` (6 HTML) | Idem |
+| `#iframe-pages-index-preview` (6 HTML) | Prévia com `bg-white` |
+| `#iframe-publisher-index-preview` (6 HTML) | Prévia com `bg-white` |
+| `#com-det-preview` (admin-comunicacao) | Prévia com `bg-white` |
+| `#iframe-visualizacao-pagina` (html-editor-tailwind) | Prévia com `bg-white` |
+| `#iframe-preview` (html-editor-visual-modal-tailwind) | Prévia com `bg-white` |
+| Prévia de dispositivo (`dashboard.toolbar.js`) | Prévia com `background:#fff` |
+| `.c2f-pcp-frame` (`dashboard.toolbar.js`) | Opaco: seletor de arquivos, com fundo na página |
+| `.c2f-he-ip-frame` (`html-editor.js`) | Opaco: seletor de arquivos |
+| `#dashboard-image-picker iframe` (dashboard-cards-tailwind) | Opaco: seletor de arquivos |
+| `[data-perfil-avatar-iframe]` (perfil-usuario) | Opaco: seletor de arquivos |
+| `interface-iframe-modal-tailwind` | Opaco: seletor de arquivos |
+| Seletor de `distributed-frame.js` | Opaco: seletor de arquivos |
+| `.c2f-md-iframe` (modulo-distribuido-app) | Página do Central, de outra origem: o fundo é dela; não medido aqui |
+| `html-editor`, `html-editor-visual-modal` e `interface-iframe-modal` (sem Tailwind) | Variante do layout Fomantic, que não recebe tema |
+| `modal-componente`, `modal-layout` | Sem chamada no código atual |
+| `dashboard-3d` (`#module-iframe`) | Tela 3D antiga, com página do Gestor dentro |
+| `html-editor.js` (dois embeds) e modelos `sessao-contato-mapa*` (4) | Conteúdo do autor: PDF, vídeo e mapa |
+| `jquery.iframe-transport`, `jquery.postmessage-transport` | Invisíveis: envio de arquivo |
+
+`pdf-viewer.js`, `cookie-consent.widget.js` e o modo de IA de `dashboard-pages` só citam a palavra; não criam iframe.
+
+**Por que os testes não viram:** nenhum abria a barra real com o menu aberto e olhava a imagem; o fundo do iframe não está em estilo computado. `tests/E2E/req400-editbar-escuro.spec.js` compara os pixels com e sem o iframe. São 9 testes. Os 6 primeiros reprovam na base `65fae2ad8`; retirada uma a uma, reprovam também as correções do seletor de idioma (33.480 px), da prévia (212.000 px), do widget, do painel de backups e da regra do menu lateral em 393 px.
+
+**Só registro:** as janelas de arquivos em iframe continuam claras no Escuro; os menus da barra são brancos em todos os temas; a capa do cartão passa da borda em hover e o topo do painel de código fica sob a barra também no Original; o traço de 2 px ocorre no Claro (7 de 15) e, às vezes, no Original, quase invisível sobre fundo claro. O traço foi medido em Chromium sem GPU.
+
+**Limites:** tema escuro de projeto precisa de regras iguais para a prévia e para o widget. Card com imagem de fundo e sem cor continua com miolo branco no Escuro, que cobre a imagem, como antes.
+
+**Derivados a gerar pelo pipeline:** `ThemesData.json`, `dashboard.toolbar.min.js`, `global.min.js`, `asset-versions.json`, `minify-manifest.json` e a versão de asset em `dashboard.json`. Em `cli/demo-wasm.allowlist`: `gestor.php`, `bibliotecas/demo.php`, `modulos/dashboard/dashboard.toolbar.js` e `.min.js`, `modulos/dashboard/dashboard.json`, `assets/global/global.js` e `.min.js`, `assets/asset-versions.json` e `assets/minify-manifest.json`. Até lá, `DemoWasmBundleTest` reprova por conteúdo não aprovado.
+
+Capturas e scripts: `memory/raw/active/req400/editbar/` (`antes/` e `depois/`).

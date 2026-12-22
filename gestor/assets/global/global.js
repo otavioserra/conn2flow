@@ -1438,6 +1438,7 @@ $(document).ready(function () {
 			iframe.style.border = 'none';
 			iframe.style.zIndex = '99999';
 			iframe.style.overflow = 'hidden';
+			iframe.style.colorScheme = 'light'; // O documento do widget é claro: com outro esquema o navegador pinta fundo opaco (REQ-400).
 			iframe.allowTransparency = "true"; // Para navegadores antigos
 
 			document.body.appendChild(iframe);

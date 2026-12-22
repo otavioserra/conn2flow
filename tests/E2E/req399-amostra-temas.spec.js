@@ -15,7 +15,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { medir } from '../Fixtures/req388/contraste.js';
 import { FAMILIAS } from './apoio/familias-temas.js';
-import { NAVEGADOR, entrar, subirGestor } from './apoio/gestor-sqlite.js';
+import { NAVEGADOR, entrar, pedidosPerdidos, subirGestor } from './apoio/gestor-sqlite.js';
 import { esperadoDaRota, exigirEstado, exigirTela, rotasDoCore } from './apoio/identidade.js';
 import { aplicar, autoria, foco, folhasEmEstudo, fotografar, ilhas } from './apoio/medidas-temas.js';
 import { COM_TEMA, DO_CORE, cobertura, nomeDoTema } from './apoio/temas.js';
@@ -76,7 +76,7 @@ async function preparar(contexto, familia) {
     const { base } = gestor.ligada, page = await contexto.newPage(), erros = [];
     await contexto.route((url) => url.origin !== base, (rota) => (familia.qr && /qrcode/.test(rota.request().url()) ? rota.fulfill({ contentType: 'text/javascript', body: familia.qr }) : rota.abort()));
     page.on('pageerror', (e) => erros.push(e.message));
-    return { page, erros };
+    return { page, erros, perdidos: pedidosPerdidos(page, gestor.ligada) };
 }
 const alvoDe = (familia, idioma) => esperadoDaRota(rotas, `${gestor.ligada.base}/${idioma === 'en' ? 'en/' : ''}${familia.rota}`, familia.opcoes);
 async function abrir(page, alvo) {
@@ -89,14 +89,16 @@ for (const familia of FAMILIAS) test(familia.nome, async ({ browser }) => {
     if (familia.preferencia) gestor.preferir(gestor.ligada, 901, familia.preferencia[1], familia.preferencia[0]);
     for (const { idioma, viewport } of VISTAS) {
         const contexto = await browser.newContext({ viewport, storageState: sessao, reducedMotion: 'reduce' });
-        const { page, erros } = await preparar(contexto, familia), alvo = alvoDe(familia, idioma);
+        const { page, erros, perdidos } = await preparar(contexto, familia), alvo = alvoDe(familia, idioma);
         await abrir(page, alvo);
         for (const passo of familia.passos) await test.step(`${passo.nome}, ${idioma} ${viewport.width}`, async () => {
             if (passo.nova) await abrir(page, alvo);
             else await page.mouse.move(0, 0);
             await passo.acao?.(page);
+            // Pedido que não chegou ao servidor deixa a tela em erro: a falha tem de dizer isso, não só que a peça faltou.
+            const comPedidos = (e) => { throw new Error(`${e.message}\nPedidos perdidos: ${perdidos.join(', ') || 'nenhum'}`); };
             const exige = typeof passo.exige === 'function' ? passo.exige(page) : passo.exige;
-            await expect(page.locator(exige).filter({ visible: true }).first()).toBeVisible();
+            await expect(page.locator(exige).filter({ visible: true }).first()).toBeVisible().catch(comPedidos);
             await expect(page.locator('.c2fc-giro').filter({ visible: true }), 'carregamento terminado').toHaveCount(0);
             const ver = async (tema) => { await aplicar(page, tema); await exigirEstado(page, alvo, { exige }); return { ...await fotografar(page), autor: await autoria(page, passo.isolados ?? []) }; };
             const desligado = await ver(null), original = await ver('original');

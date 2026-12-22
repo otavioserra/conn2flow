@@ -1240,7 +1240,8 @@
 		if (addPanel) { return addPanel; }
 		addPanel = document.createElement('div');
 		addPanel.id = 'c2f-add-panel';
-		addPanel.style.cssText = 'position:fixed;z-index:2147483645;width:560px;max-width:94vw;max-height:72vh;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px;display:none;font:14px system-ui,sans-serif;color:#0f172a;';
+		// Painéis claros sobre qualquer página: sem `color-scheme`, numa página escura os campos nativos sairiam com texto e caixas do esquema escuro (REQ-400).
+		addPanel.style.cssText = 'position:fixed;z-index:2147483645;width:560px;max-width:94vw;max-height:72vh;overflow:auto;background:#fff;color-scheme:light;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px;display:none;font:14px system-ui,sans-serif;color:#0f172a;';
 		var titulo = function (t) { return '<div style="font:600 11px sans-serif;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin:2px 0 6px;">' + t + '</div>'; };
 
 		var elementosHtml = titulo(t('Elementos HTML', 'HTML Elements'));
@@ -1350,7 +1351,7 @@
 		if (viewOptionsPanel) { return viewOptionsPanel; }
 		viewOptionsPanel = document.createElement('div');
 		viewOptionsPanel.id = 'c2f-view-options-panel';
-		viewOptionsPanel.style.cssText = 'position:fixed;z-index:2147483645;width:300px;max-width:94vw;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px;display:none;font:14px system-ui,sans-serif;color:#0f172a;';
+		viewOptionsPanel.style.cssText = 'position:fixed;z-index:2147483645;width:300px;max-width:94vw;background:#fff;color-scheme:light;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px;display:none;font:14px system-ui,sans-serif;color:#0f172a;';
 		var h = '<div style="font:600 11px sans-serif;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin:2px 0 6px;">' +
 			t('Opções de Exibição', 'Display Options') + '</div>';
 		VIEW_OPTIONS.forEach(function (o) {
@@ -1415,7 +1416,7 @@
 		// req-112: `pointer-events:auto` e `isolation:isolate` são explícitos porque o painel é
 		// injetado na página EDITADA — que pode ter regras próprias de `pointer-events` herdadas, e
 		// cujo motor de edição escuta o documento inteiro.
-		pageConfigPanel.style.cssText = 'position:fixed;z-index:2147483646;isolation:isolate;pointer-events:auto;width:380px;max-width:94vw;max-height:80vh;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:12px;display:none;font:14px system-ui,sans-serif;color:#0f172a;';
+		pageConfigPanel.style.cssText = 'position:fixed;z-index:2147483646;isolation:isolate;pointer-events:auto;width:380px;max-width:94vw;max-height:80vh;overflow:auto;background:#fff;color-scheme:light;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:12px;display:none;font:14px system-ui,sans-serif;color:#0f172a;';
 		document.body.appendChild(pageConfigPanel);
 
 		// req-112: reforço contra vazamento de evento para a página editada. A correção PRINCIPAL é o
@@ -1657,7 +1658,7 @@
 		if (backupPanel) { return backupPanel; }
 		backupPanel = document.createElement('div');
 		backupPanel.id = 'c2f-backup-panel';
-		backupPanel.style.cssText = 'position:fixed;z-index:2147483645;min-width:440px;max-width:600px;max-height:70vh;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:8px;display:none;font:14px system-ui,sans-serif;color:#0f172a;';
+		backupPanel.style.cssText = 'position:fixed;z-index:2147483645;min-width:440px;max-width:600px;max-height:70vh;overflow:auto;background:#fff;color-scheme:light;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:8px;display:none;font:14px system-ui,sans-serif;color:#0f172a;';
 		document.body.appendChild(backupPanel);
 		backupPanel.addEventListener('mouseover', function (e) { var it = e.target.closest && e.target.closest('.c2f-backup-item'); if (it) { it.style.background = '#f1f5f9'; } });
 		backupPanel.addEventListener('mouseout', function (e) { var it = e.target.closest && e.target.closest('.c2f-backup-item'); if (it) { it.style.background = ''; } });

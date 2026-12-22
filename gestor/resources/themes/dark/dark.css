@@ -76,8 +76,10 @@ html[data-c2f-appearance="dark"] {
     --tema-dark-b-sky-900: var(--color-sky-900);
     --tema-dark-b-teal-50: var(--color-teal-50); --tema-dark-b-teal-100: var(--color-teal-100); --tema-dark-b-teal-200: var(--color-teal-200); --tema-dark-b-teal-600: var(--color-teal-600); --tema-dark-b-teal-800: var(--color-teal-800); --tema-dark-b-teal-900: var(--color-teal-900);
 }
-/* Menu: linha interna de separação e barra no item ativo. */
-html[data-c2f-appearance="dark"] [data-admin-sidebar] { box-shadow: inset -1px 0 0 var(--c2fc-lateral-borda); }
+/* Menu: linha de separação e barra no item ativo. A linha é externa: a interna, com a alça que passa da borda, deixava no Chromium um traço branco ao lado do menu. */
+html[data-c2f-appearance="dark"] [data-admin-sidebar] { box-shadow: 1px 0 0 var(--c2fc-lateral-borda); }
+html[data-c2f-appearance="dark"] [data-admin-sidebar].-translate-x-full:not(.lg\:translate-x-0) { box-shadow: none; }
+@media (max-width: 1023.98px) { html[data-c2f-appearance="dark"] [data-admin-sidebar].-translate-x-full { box-shadow: none; } }
 html[data-c2f-appearance="dark"] [data-admin-sidebar] [data-menu-item][aria-current="page"] { box-shadow: inset 4px 0 0 var(--c2fc-acao); }
 html[data-c2f-appearance="dark"] [data-admin-sidebar] [data-menu-item]:focus-visible { outline: 2px solid var(--c2fc-foco); outline-offset: -2px; }
 /* O anel de foco do navegador é quase preto em qualquer esquema: aqui ele não apareceria. */
@@ -191,6 +193,11 @@ html[data-c2f-appearance="dark"] [data-admin-topbar] .c2fc-topbar-logo-largo:has
 
 /* Lousa: texto, ícone e forma têm a cor que o usuário escolheu sobre branco. Sem fundo próprio no card, o miolo fica branco. */
 html[data-c2f-appearance="dark"] .dashboard-widget-card:is([data-object-type="text"], [data-object-type="icon"], [data-object-type="shape"]):not([style*="background-color"]) .dashboard-widget-card-body { color-scheme: light; background: #fff; --c2fc-tx-4: #5b697f; }
+/* Widget: documento claro e transparente. Com o esquema dele o navegador não pinta fundo opaco e a cor que o usuário deu ao card aparece; sem cor, branco. */
+html[data-c2f-appearance="dark"] .dashboard-widget-card-body:has(> .dashboard-widget-frame) { color-scheme: light; }
+html[data-c2f-appearance="dark"] .dashboard-widget-card:not([style*="background-color"]) .dashboard-widget-card-body:has(> .dashboard-widget-frame) { background: #fff; }
+/* Prévia de modelo: documento claro e transparente. Trocado o tema com a tela aberta, o navegador não refaz o fundo do iframe. */
+html[data-c2f-appearance="dark"] :is(#iframe-widget-preview, #iframe-forms-preview, #iframe-forms-search-preview, #iframe-galleries-preview, #iframe-menus-preview, #iframe-publisher-highlights-preview) { background: #fff; }
 html[data-c2f-appearance="dark"] .dashboard-edit-thumb { background: var(--c2fc-tx); }
 /* Busca de telas (Ctrl+K): contorno de campo, tirado do preenchimento para nada mudar de lugar. */
 html[data-c2f-appearance="dark"] .c2fc-paleta-cabecalho .c2fc-paleta-busca { margin: 8px 0 8px 8px; padding: 5px 7px; border: 1px solid var(--c2fc-campo-borda); border-radius: var(--c2fc-raio-md); background: var(--c2fc-campo-bg); }

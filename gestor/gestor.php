@@ -1449,10 +1449,12 @@ function gestor_dashboard_toolbar($params = false){
 	}
 
 	// ===== Iframe fixo no topo (~30px) da barra.
+	//       `color-scheme: light`: o documento da barra é claro e transparente. Numa página escura, o iframe
+	//       herdaria `dark` e o navegador pintaria um fundo branco atrás dos menus (REQ-400).
 
 	$iframe =
 		'<iframe id="c2f-site-toolbar" src="'.$src.'" title="Dashboard Site Toolbar" '
-		.'style="position:fixed;top:0;left:0;width:100%;height:30px;border:0;margin:0;padding:0;z-index:2147483000;background:transparent;" allowtransparency="true"></iframe>';
+		.'style="position:fixed;top:0;left:0;width:100%;height:30px;border:0;margin:0;padding:0;z-index:2147483000;background:transparent;color-scheme:light;" allowtransparency="true"></iframe>';
 
 	// ===== Injetar o iframe imediatamente após a abertura do <body>.
 	//

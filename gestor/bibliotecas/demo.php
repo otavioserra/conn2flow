@@ -280,9 +280,10 @@ function demo_toolbar(): void
             '#reset#' => $text('reset'), '#export#' => $text('export'),
             '#logo#' => $escape($_GESTOR['url-raiz-sem-lang'] . 'images/logo-principal.png'), '#actions#' => $links,
         ]).'</body></html>';
+    // `color-scheme: light` como o documento da barra: sem isso, página escura ganha fundo branco no iframe (REQ-400).
     $iframe = '<iframe id="c2f-demo-toolbar" title="'.$text('label').'" srcdoc="'.$escape($document).'" '
         .'sandbox="allow-same-origin allow-top-navigation-by-user-activation" '
-        .'style="position:fixed;top:0;left:0;width:100%;height:44px;border:0;z-index:2147483001;" '
+        .'style="position:fixed;top:0;left:0;width:100%;height:44px;border:0;z-index:2147483001;color-scheme:light;" '
         .'data-api="'.$escape($_GESTOR['url-raiz-sem-lang'].'_api/demo/').'" data-token="'.$escape(gestor_csrf_token()).'" '
         .'data-generation="'.$escape($_GESTOR['demo-geracao']).'" data-fresh="'.(demo_wasm_ativo() || is_file($_GESTOR['demo-base'].'.ready') ? '0' : '1').'" '
         .(demo_wasm_ativo() ? 'data-storage="wasm" ' : '')

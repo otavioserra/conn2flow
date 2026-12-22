@@ -68,6 +68,17 @@ export async function subirGestor({ folhas = {} } = {}) {
     }
 }
 
+/**
+ * Pedidos ao Gestor que o navegador não completou ou que voltaram 5xx; o cancelado pela própria tela não conta. No Windows a porta de cada conexão fica
+ * presa por dois minutos: com várias suítes na máquina elas acabam, e um pedido qualquer (até o da busca) volta ERR_NO_BUFFER_SPACE.
+ */
+export function pedidosPerdidos(page, { base }) {
+    const perdidos = [];
+    page.on('requestfailed', (r) => { const erro = r.failure()?.errorText; if (r.url().startsWith(base) && erro !== 'net::ERR_ABORTED') perdidos.push(`${erro} ${r.method()} ${r.url()}`); });
+    page.on('response', (r) => { if (r.url().startsWith(base) && r.status() >= 500) perdidos.push(`${r.status()} ${r.request().method()} ${r.url()}`); });
+    return perdidos;
+}
+
 /** Entra pelo formulário real. Fora do endereço do teste nenhum pedido sai do navegador. */
 export async function entrar(page, { base }, conta) {
     await page.context().route((url) => url.origin !== base, (rota) => rota.abort());
