@@ -100,7 +100,7 @@ function equipe_raiz(){
 		$linha = modelo_var_troca($linha,'#status#',equipe_var($ativo ? 'team-status-active' : 'team-status-inactive'));
 		$linha = modelo_var_troca_tudo($linha,'#id#',(string)(int)$membro['id_usuarios']);
 		$linha = modelo_var_troca($linha,'#proximo-status#',$ativo ? 'I' : 'A');
-		$linha = modelo_var_troca($linha,'#acao#',equipe_var($ativo ? 'team-deactivate' : 'team-activate'));
+		$linha = modelo_var_troca_tudo($linha,'#acao#',equipe_var($ativo ? 'team-deactivate' : 'team-activate'));
 
 		return $linha;
 	});

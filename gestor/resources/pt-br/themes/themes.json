@@ -4,5 +4,11 @@
         "id": "classic",
         "name": "Clássico",
         "status": "A"
+    },
+    {
+        "owner": "core",
+        "id": "light",
+        "name": "Claro",
+        "status": "A"
     }
 ]

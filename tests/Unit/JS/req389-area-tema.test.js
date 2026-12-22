@@ -11,7 +11,7 @@ const regras = [...controles.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1]
 /** Telas e componentes que já aderiram; tela nova entra aqui. */
 const TELAS = [
   ...[['admin-atualizacoes', 'admin-atualizacoes'], ['admin-atualizacoes', 'admin-atualizacoes-detalhe'], ['admin-environment', 'admin-environment'], ['admin-cron', 'admin-cron'], ['admin-comunicacao', 'admin-comunicacao'],
-    ['admin-arquivos', 'admin-arquivos'], ['admin-arquivos', 'admin-arquivos-adicionar'], ['variables', 'variables']].map(([m, p]) => [`gestor/modulos/${m}/resources`, `pages/${p}/${p}.html`]),
+    ['admin-arquivos', 'admin-arquivos'], ['admin-arquivos', 'admin-arquivos-adicionar'], ['variables', 'variables'], ['equipe', 'equipe'], ['modulos', 'modulos-variaveis']].map(([m, p]) => [`gestor/modulos/${m}/resources`, `pages/${p}/${p}.html`]),
   ...[['admin-ia', 'admin-ia-listar'], ['admin-ia', 'admin-ia-adicionar'], ['admin-ia', 'admin-ia-editar'], ['admin-plugins', 'admin-plugins-teste'], ['admin-plugins', 'admin-plugins-executar'], ['forms', 'forms-view'],
     ['forms-search', 'forms-search-view'], ['forms-submissions', 'forms-submissions-view'], ['perfil-usuario', 'Area-restrita'], ['perfil-usuario', 'perfil-usuario']].map(([m, p]) => [`gestor/modulos/${m}/resources`, `pages/${p}/${p}.html`]),
   ...[['dashboard', 'demo-package'], ['usuarios-perfis', 'home-page-autocomplete-tailwind'], ['perfil-usuario', 'perfil-usuario-seguranca']].map(([m, c]) => [`gestor/modulos/${m}/resources`, `components/${c}/${c}.html`]),

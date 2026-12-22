@@ -63,6 +63,20 @@ final class EquipePermissoesReq298Test extends TestCase
         self::assertSame(['user-subscription', 'agenda'], $chamadas, 'cada módulo é consultado uma vez');
     }
 
+    /** REQ-399: o rótulo de ativar e desativar aparece no nome acessível e no texto do botão. */
+    public function testBotaoDeStatusDoMembroNaoDeixaMarcadorNaTela(): void
+    {
+        $fonte = self::fonte('gestor/modulos/equipe/equipe.php');
+        self::assertSame(1, preg_match('/^\s*\$linha = (modelo_var_troca\w*)\(\$linha,\'#acao#\'/m', $fonte, $m));
+        require_once dirname(__DIR__, 3) . '/gestor/bibliotecas/modelo.php';
+        foreach (['pt-br', 'en'] as $idioma) {
+            self::assertSame(1, preg_match('~<button[^>]*btn-equipe-status.*?</button>~s', self::fonte("gestor/modulos/equipe/resources/$idioma/pages/equipe/equipe.html"), $botao));
+            $html = $m[1]($botao[0], '#acao#', 'Desativar');
+            self::assertStringNotContainsString('#acao#', $html);
+            self::assertStringContainsString('aria-label="Desativar">Desativar</button>', $html);
+        }
+    }
+
     public function testHtmlSemMarcadorNaoMuda(): void
     {
         $html = '<div><!-- outro comentário --></div>';

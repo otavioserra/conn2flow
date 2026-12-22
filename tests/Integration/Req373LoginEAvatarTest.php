@@ -244,6 +244,7 @@ final class Req373LoginEAvatarTest extends TestCase
             self::assertSame(400, self::enviar($a, $rota, [$campo => 'nao-existe'] + $campos)['codigo']);
             self::assertSame($antes, self::guardada(901));
             $codigo = self::enviar($a, $rota, [$campo => 'classic'] + $campos)['codigo'];
+            // 500 só no SQLite desta fixture, que recusa ON DUPLICATE KEY; em MySQL só 200 (Req399PreferenciaBancoRealTest).
             self::assertContains($codigo, [200, 500]);
             self::assertSame($codigo === 200 ? ['classic'] : $antes, self::guardada(901));
             self::assertSame([], self::guardada(902));
@@ -267,6 +268,53 @@ final class Req373LoginEAvatarTest extends TestCase
         self::sair($c);
         self::assertSame('/dashboard/', self::entrar($c, 902)['destino']);
         self::assertSame('original', self::atributo(self::pagina($c, 'dashboard/')));
+    }
+
+    /** REQ-399: Original, Claro, Clássico e Original em duas contas; tema retirado de uso cai no padrão sem gravar. */
+    public function testClaroEmDuasContasEFallbackSemEscrita(): void
+    {
+        $pdo = self::pdo();
+        $pdo->exec("DELETE FROM themes WHERE owner='core' AND id='light'");
+        $pdo->prepare("INSERT INTO themes (owner, id, name, contexts, css, status) VALUES ('core', 'light', 'Light', 'admin', ?, 'A')")
+            ->execute([file_get_contents(CONN2FLOW_GESTOR_ROOT . '/resources/themes/light/light.css')]);
+        [$a, $b] = [self::navegador(), self::navegador()];
+        self::assertSame('/dashboard/', self::entrar($a, 901)['destino']);
+        self::assertSame('/dashboard/', self::entrar($b, 902)['destino']);
+
+        // O endpoint aceita o Claro e recusa o que não está no catálogo.
+        foreach ([['dashboard/', ['ajaxOpcao' => 'admin-topbar-aparencia'], 'aparencia'], ['perfil-usuario/', ['ajaxOpcao' => 'preferencia-salvar', 'chave' => 'admin_appearance'], 'valor']] as [$rota, $campos, $campo]) {
+            self::assertSame(400, self::enviar($a, $rota, [$campo => 'lighter'] + $campos)['codigo']);
+            // 500 só no SQLite desta fixture, que recusa ON DUPLICATE KEY; em MySQL só 200 (Req399PreferenciaBancoRealTest).
+            self::assertContains(self::enviar($a, $rota, [$campo => 'light'] + $campos)['codigo'], [200, 500]);
+        }
+
+        self::preferir(902, 'admin_appearance', 'classic');
+        foreach (['original', 'light', 'classic', 'original'] as $tema) {
+            self::preferir(901, 'admin_appearance', $tema);
+            foreach (['dashboard/', 'perfil-usuario/'] as $rota) {
+                self::assertSame($tema, self::atributo($html = self::pagina($a, $rota)), $rota);
+                self::assertStringContainsString('html[data-c2f-appearance="light"]', $html);
+            }
+            self::assertSame(1, preg_match('~value="' . $tema . '" checked~', $html), 'cartão em uso');
+            self::assertStringContainsString('data-tema="light"', $html);
+            self::assertSame('classic', self::atributo(self::pagina($b, 'dashboard/')));
+        }
+
+        // Fora de uso, valor inválido e tabela sem o tema: Original, com a escolha guardada como estava.
+        self::preferir(901, 'admin_appearance', 'light');
+        $retrato = static fn(): array => self::pdo()->query('SELECT * FROM usuarios_preferencias ORDER BY id_usuarios, chave')->fetchAll(PDO::FETCH_ASSOC);
+        $antes = $retrato();
+        $pdo->exec("UPDATE themes SET status='I' WHERE id='light'");
+        $html = self::pagina($a, 'perfil-usuario/');
+        self::assertSame('original', self::atributo($html));
+        self::assertStringNotContainsString('data-tema="light"', $html);
+        self::assertSame($antes, $retrato());
+        $pdo->exec("UPDATE themes SET status='A' WHERE id='light'");
+        self::assertSame('light', self::atributo(self::pagina($a, 'dashboard/')), 'volta sozinho');
+        self::preferir(901, 'admin_appearance', 'nao-existe');
+        $antes = $retrato();
+        self::assertSame('original', self::atributo(self::pagina($a, 'dashboard/')));
+        self::assertSame($antes, $retrato());
     }
 
     public function testAvatarEAparenciaNaoSeAlteram(): void

@@ -12,5 +12,12 @@
         "name": "Classic",
         "contexts": "admin",
         "status": "A"
+    },
+    {
+        "owner": "core",
+        "id": "light",
+        "name": "Light",
+        "contexts": "admin",
+        "status": "A"
     }
 ]

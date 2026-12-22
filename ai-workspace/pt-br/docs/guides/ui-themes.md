@@ -6,6 +6,7 @@ order: 85
 sources:
   - gestor/assets/interface/controles.css
   - gestor/resources/themes/classic/classic.css
+  - gestor/resources/themes/light/light.css
   - gestor/bibliotecas/aparencias.php
   - cli/scripts/ui_inventario.py
   - gestor/assets/interface/html-editor.js
@@ -16,7 +17,7 @@ verified_at: 3cc0f37b6
 
 # Temas do painel e galeria da UI 3.0
 
-O painel tem dois temas, **Original** e **Clássico**, e um projeto pode trazer o seu. O tema troca o valor de variáveis CSS `--c2fc-*`. Uma tela que usa essas variáveis acompanha qualquer tema; uma tela com cor fixa, não.
+O painel tem três temas, **Original**, **Clássico** e **Claro**, e um projeto pode trazer o seu. O Original e o Claro usam a mesma família de azul; no Claro o menu lateral também é claro e os contornos são mais fortes. O Clássico lembra o painel antigo. O tema troca o valor de variáveis CSS `--c2fc-*`. Uma tela que usa essas variáveis acompanha qualquer tema; uma tela com cor fixa, não.
 
 O recurso é ligado por `ADMIN_APPEARANCE_ENABLED=true` no `.env` do projeto e vem desligado. `ADMIN_APPEARANCE_DEFAULT` define o tema de quem ainda não escolheu.
 
@@ -31,11 +32,11 @@ php -S localhost:8388 tests/Fixtures/req388/galeria.php
 Abra `http://localhost:8388/`. A primeira abertura compila o Tailwind e leva alguns segundos. Encerre com Ctrl+C.
 
 - **Tema** troca só a amostra e não grava nada. **Idioma** recarrega só a amostra.
-- **Comparar duas amostras** abre a segunda. O endereço guarda o estado: `/?a=original.pt-br.controles&b=classic.en.controles` (tema, idioma e aba de cada amostra).
+- **Comparar duas amostras** abre a segunda. O endereço guarda o estado: `/?a=original.pt-br.controles&b=classic.en.controles` (tema, idioma e aba de cada amostra). Os identificadores são `original`, `classic` e `light`.
 - Para ver a amostra em tela inteira: `/_galeria/amostra?idioma=pt-br&tema=classic&tab=listas`.
 - Editou um componente, `controles.css` ou um tema? Recarregue a página. Se um arquivo do Core sumir, a galeria para e diz qual.
 
-O teste sobe o próprio servidor. Com `C2F_GALERIA_CAPTURAS`, grava também o contraste medido e as imagens dos dois temas em 1440 px, 393 px e zoom de 200%, numa pasta que já exista:
+O teste sobe o próprio servidor. Com `C2F_GALERIA_CAPTURAS`, grava também o contraste medido e as imagens dos temas em 1440 px, 393 px e zoom de 200%, numa pasta que já exista:
 
 ```bash
 npx playwright test tests/E2E/req388-galeria.spec.js
@@ -48,81 +49,81 @@ Escolha pelo uso, não pela cor parecida. Nomes como `slate-100` são cores do T
 
 ### Fundo e superfícies
 
-| Token | Uso | Original | Clássico |
-| --- | --- | --- | --- |
-| `--c2fc-fundo` | Fundo da área de conteúdo | `slate-100` | `#f4f5fa` |
-| `--c2fc-superficie` | Cartão, tabela, diálogo | `#fff` | `#ffffff` |
-| `--c2fc-superficie-2` | Cabeçalho de tabela, faixa de cartão | `#f8fafc` | `#f8f9fa` |
-| `--c2fc-superficie-3` | Hover neutro, campo desabilitado | `#f1f5f9` | `#eef1f4` |
-| `--c2fc-selecao` | Linha ou item selecionado | `#f0f9ff` | `#e8f4fd` |
-| `--c2fc-sobreposicao` | Cor atrás dos diálogos | `#0f172a` | `#152740` |
+| Token | Uso | Original | Clássico | Claro |
+| --- | --- | --- | --- | --- |
+| `--c2fc-fundo` | Fundo da área de conteúdo | `slate-100` | `#f4f5fa` | `#f6f8fb` |
+| `--c2fc-superficie` | Cartão, tabela, diálogo | `#fff` | `#ffffff` | `#ffffff` |
+| `--c2fc-superficie-2` | Cabeçalho de tabela, faixa de cartão | `#f8fafc` | `#f8f9fa` | `#f4f7fa` |
+| `--c2fc-superficie-3` | Hover neutro, campo desabilitado | `#f1f5f9` | `#eef1f4` | `#eaeff5` |
+| `--c2fc-selecao` | Linha ou item selecionado | `#f0f9ff` | `#e8f4fd` | `#e0f2fe` |
+| `--c2fc-sobreposicao` | Cor atrás dos diálogos | `#0f172a` | `#152740` | `#0f172a` |
 
 ### Texto
 
-| Token | Uso | Original | Clássico |
-| --- | --- | --- | --- |
-| `--c2fc-tx-forte` | Títulos | `#0f172a` | `#2c3e50` |
-| `--c2fc-tx` | Texto principal | `#1e293b` | `#2c3e50` |
-| `--c2fc-tx-medio` | Rótulos | `#334155` | `#34495e` |
-| `--c2fc-tx-2` | Texto secundário | `#475569` | `#5f6b6c` |
-| `--c2fc-tx-3` | Ajuda e metadados | `#64748b` | `#5f6b6c` |
-| `--c2fc-tx-4` | Placeholder e ícone discreto | `#94a3b8` | `#616e6f` |
+| Token | Uso | Original | Clássico | Claro |
+| --- | --- | --- | --- | --- |
+| `--c2fc-tx-forte` | Títulos | `#0f172a` | `#2c3e50` | `#0f172a` |
+| `--c2fc-tx` | Texto principal | `#1e293b` | `#2c3e50` | `#1e293b` |
+| `--c2fc-tx-medio` | Rótulos | `#334155` | `#34495e` | `#334155` |
+| `--c2fc-tx-2` | Texto secundário | `#475569` | `#5f6b6c` | `#475569` |
+| `--c2fc-tx-3` | Ajuda e metadados | `#64748b` | `#5f6b6c` | `#546278` |
+| `--c2fc-tx-4` | Placeholder e ícone discreto | `#94a3b8` | `#616e6f` | `#5b697f` |
 
 ### Bordas, campos e foco
 
-| Token | Uso | Original | Clássico |
-| --- | --- | --- | --- |
-| `--c2fc-borda-suave` | Divisória interna | `#f1f5f9` | `#e9ecef` |
-| `--c2fc-borda-base` | Contorno de cartão e tabela | `#e2e8f0` | `#dee2e6` |
-| `--c2fc-borda-forte` | Contorno de botão secundário | `#cbd5e1` | `#7d8a96` |
-| `--c2fc-borda-hover` | Contorno no hover | `#94a3b8` | `#5f6b6c` |
-| `--c2fc-campo-bg` | Fundo do campo | `#fff` | `#ffffff` |
-| `--c2fc-campo-borda` | Contorno do campo | `#cbd5e1` | `#7d8a96` |
-| `--c2fc-foco` | Contorno de foco | `sky-600` | `#1565a8` |
+| Token | Uso | Original | Clássico | Claro |
+| --- | --- | --- | --- | --- |
+| `--c2fc-borda-suave` | Divisória interna | `#f1f5f9` | `#e9ecef` | `#e6ebf2` |
+| `--c2fc-borda-base` | Contorno de cartão e tabela | `#e2e8f0` | `#dee2e6` | `#d3dce7` |
+| `--c2fc-borda-forte` | Contorno de botão secundário | `#cbd5e1` | `#7d8a96` | `#76869c` |
+| `--c2fc-borda-hover` | Contorno no hover | `#94a3b8` | `#5f6b6c` | `#475569` |
+| `--c2fc-campo-bg` | Fundo do campo | `#fff` | `#ffffff` | `#ffffff` |
+| `--c2fc-campo-borda` | Contorno do campo | `#cbd5e1` | `#7d8a96` | `#76869c` |
+| `--c2fc-foco` | Contorno de foco | `sky-600` | `#1565a8` | `#0369a1` |
 
 ### Ação
 
-| Token | Uso | Original | Clássico |
-| --- | --- | --- | --- |
-| `--c2fc-acao` | Botão primário, aba ativa, chave ligada | `#0284c7` | `#1565a8` |
-| `--c2fc-acao-escuro` | Hover da ação e links | `#0369a1` | `#114f85` |
-| `--c2fc-acao-texto` | Texto de ação sobre fundo claro | `#075985` | `#114f85` |
-| `--c2fc-acao-claro` | Fundo leve de ação | `#f0f9ff` | `#eef6fc` |
-| `--c2fc-acao-suave` | Fundo de ficha e destaque | `#e0f2fe` | `#e8f4fd` |
-| `--c2fc-acao-borda` | Borda leve de ação | `#bae6fd` | `#a9cdea` |
-| `--c2fc-acao-realce` | Contorno de ficha no hover | `#7dd3fc` | `#2185d0` |
-| `--c2fc-acao-foco` | Borda do campo em foco | `#0ea5e9` | `#1678c2` |
-| `--c2fc-acao-anel` | Anel em volta do campo em foco | `rgba(14, 165, 233, .25)` | `rgba(33, 133, 208, .3)` |
+| Token | Uso | Original | Clássico | Claro |
+| --- | --- | --- | --- | --- |
+| `--c2fc-acao` | Botão primário, aba ativa, chave ligada | `#0284c7` | `#1565a8` | `#0369a1` |
+| `--c2fc-acao-escuro` | Hover da ação e links | `#0369a1` | `#114f85` | `#075985` |
+| `--c2fc-acao-texto` | Texto de ação sobre fundo claro | `#075985` | `#114f85` | `#075985` |
+| `--c2fc-acao-claro` | Fundo leve de ação | `#f0f9ff` | `#eef6fc` | `#f0f9ff` |
+| `--c2fc-acao-suave` | Fundo de ficha e destaque | `#e0f2fe` | `#e8f4fd` | `#e0f2fe` |
+| `--c2fc-acao-borda` | Borda leve de ação | `#bae6fd` | `#a9cdea` | `#bae6fd` |
+| `--c2fc-acao-realce` | Contorno de ficha no hover | `#7dd3fc` | `#2185d0` | `#0ea5e9` |
+| `--c2fc-acao-foco` | Borda do campo em foco | `#0ea5e9` | `#1678c2` | `#075985` |
+| `--c2fc-acao-anel` | Anel em volta do campo em foco | `rgba(14, 165, 233, .25)` | `rgba(33, 133, 208, .3)` | `rgba(3, 105, 161, .5)` |
 
 ### Sombra e raio
 
-| Token | Uso | Original | Clássico |
-| --- | --- | --- | --- |
-| `--c2fc-sombra-1` | Cartão | `0 1px 2px rgba(15,23,42,.05)` | `0 1px 3px rgba(0, 0, 0, .1)` |
-| `--c2fc-sombra-2` | Diálogo e lista aberta | `0 20px 25px -5px rgba(0,0,0,.2)` | `0 8px 25px rgba(21, 39, 64, .3)` |
-| `--c2fc-raio-sm` | Ficha e controle pequeno | `6px` | `4px` |
-| `--c2fc-raio-md` | Botão e campo | `8px` | `4px` |
-| `--c2fc-raio-lg` | Cartão | `12px` | `8px` |
+| Token | Uso | Original | Clássico | Claro |
+| --- | --- | --- | --- | --- |
+| `--c2fc-sombra-1` | Cartão | `0 1px 2px rgba(15,23,42,.05)` | `0 1px 3px rgba(0, 0, 0, .1)` | `0 1px 3px rgba(15, 23, 42, .08)` |
+| `--c2fc-sombra-2` | Diálogo e lista aberta | `0 20px 25px -5px rgba(0,0,0,.2)` | `0 8px 25px rgba(21, 39, 64, .3)` | `0 20px 25px -5px rgba(15, 23, 42, .22)` |
+| `--c2fc-raio-sm` | Ficha e controle pequeno | `6px` | `4px` | `6px` |
+| `--c2fc-raio-md` | Botão e campo | `8px` | `4px` | `8px` |
+| `--c2fc-raio-lg` | Cartão | `12px` | `8px` | `12px` |
 
 ### Menu lateral
 
-| Token | Uso | Original | Clássico |
-| --- | --- | --- | --- |
-| `--c2fc-lateral` | Fundo | `slate-900` | `#ffffff` |
-| `--c2fc-lateral-texto` | Texto | `slate-100` | `#2c3e50` |
-| `--c2fc-lateral-texto-2` | Item do menu | `slate-300` | `#2c3e50` |
-| `--c2fc-lateral-texto-forte` | Item no hover | `white` | `#114f85` |
-| `--c2fc-lateral-titulo` | Título de grupo | `#94a3b8` | `#5f6b6c` |
-| `--c2fc-lateral-ativo` | Fundo do item ativo | `slate-800` | `#e8f4fd` |
-| `--c2fc-lateral-ativo-texto` | Texto do item ativo | `#38bdf8` | `#1565a8` |
-| `--c2fc-lateral-hover` | Fundo no hover | `slate-800` | `#eef1f4` |
-| `--c2fc-lateral-borda` | Divisórias | `slate-800` | `#dee2e6` |
-| `--c2fc-lateral-controle` | Botões do cabeçalho | `slate-800` | `#dee2e6` |
-| `--c2fc-lateral-controle-hover` | Botões no hover | `slate-700` | `#ced4da` |
-| `--c2fc-lateral-versao` | Selo da versão | `slate-800` | `#1565a8` |
-| `--c2fc-lateral-versao-texto` | Texto do selo | `slate-300` | `#ffffff` |
-| `--c2fc-lateral-alca` | Alça de largura | `slate-700` | `#7d8a96` |
-| `--c2fc-lateral-rolagem` | Barra de rolagem | `#334155` | `#7d8a96` |
+| Token | Uso | Original | Clássico | Claro |
+| --- | --- | --- | --- | --- |
+| `--c2fc-lateral` | Fundo | `slate-900` | `#ffffff` | `#e8eef5` |
+| `--c2fc-lateral-texto` | Texto | `slate-100` | `#2c3e50` | `#1e293b` |
+| `--c2fc-lateral-texto-2` | Item do menu | `slate-300` | `#2c3e50` | `#334155` |
+| `--c2fc-lateral-texto-forte` | Item no hover | `white` | `#114f85` | `#0f172a` |
+| `--c2fc-lateral-titulo` | Título de grupo | `#94a3b8` | `#5f6b6c` | `#4d5b70` |
+| `--c2fc-lateral-ativo` | Fundo do item ativo | `slate-800` | `#e8f4fd` | `#ffffff` |
+| `--c2fc-lateral-ativo-texto` | Texto do item ativo | `#38bdf8` | `#1565a8` | `#075985` |
+| `--c2fc-lateral-hover` | Fundo no hover | `slate-800` | `#eef1f4` | `#d9e3ee` |
+| `--c2fc-lateral-borda` | Divisórias | `slate-800` | `#dee2e6` | `#cbd7e4` |
+| `--c2fc-lateral-controle` | Botões do cabeçalho | `slate-800` | `#dee2e6` | `#d9e3ee` |
+| `--c2fc-lateral-controle-hover` | Botões no hover | `slate-700` | `#ced4da` | `#c7d4e2` |
+| `--c2fc-lateral-versao` | Selo da versão | `slate-800` | `#1565a8` | `#075985` |
+| `--c2fc-lateral-versao-texto` | Texto do selo | `slate-300` | `#ffffff` | `#ffffff` |
+| `--c2fc-lateral-alca` | Alça de largura | `slate-700` | `#7d8a96` | `#6b7b92` |
+| `--c2fc-lateral-rolagem` | Barra de rolagem | `#334155` | `#7d8a96` | `#6b7b92` |
 
 Erro, sucesso, aviso, informação e a paleta `.c2fc-cor-*` têm significado próprio e não seguem o tema. A exceção na paleta são `.c2fc-cor-grey` e `.c2fc-cor-black`: são neutros e seguem os papéis de texto, borda e superfície. `--c2fc-pg-*` e `--c2fc-acao-painel*` são internos: um tema nunca os define.
 
@@ -202,7 +203,7 @@ Com um tema ativo, essas utilitárias passam a ler os tokens, inclusive em `hove
 - `gray`, `blue`, `bg-white!`, cor em hexadecimal e CSS do módulo ficam de fora. Troque por token, como na próxima seção.
 - **Cor fixa que já estava em tela do Core:** use `var(--c2fc-pg-t-borda, #ccc)`, com a cor antiga de reserva. Os nomes `--c2fc-pg-t-*` só existem com tema ativo, então nada muda no Original nem com o recurso desligado, mesmo em projeto que redefine os tokens públicos. São de uso interno e estão em `controles.css`.
 
-Acrescente a tela à lista `TELAS` (ou `EDITORES`, se ela usa o formulário padrão de adicionar, clonar e editar) de `tests/Fixtures/req389/tela.php` e de `tests/E2E/req389-area-tema.spec.js`. O teste monta a tela sem banco, confere que o Original não mudou, aponta cor que o tema não alcançou e mede o contraste no Clássico e num tema de projeto:
+Acrescente a tela à lista `TELAS` (ou `EDITORES`, se ela usa o formulário padrão de adicionar, clonar e editar) de `tests/Fixtures/req389/tela.php` e de `tests/E2E/req389-area-tema.spec.js`. O teste monta a tela sem banco, confere que o Original não mudou, aponta cor que o tema não alcançou e mede o contraste no Clássico, no Claro e num tema de projeto:
 
 ```bash
 npx playwright test tests/E2E/req389-area-tema.spec.js
@@ -214,7 +215,8 @@ Estes três desenham a própria interface por JS e também seguem o tema ativo. 
 
 - **Editor HTML:** os controles que ficam dentro da página em edição (barra flutuante, seletor de CSS, janelas) recebem os valores dos tokens no `style` dos contêineres do próprio editor. O `<html>`, o `<body>`, os estilos e os elementos do autor não recebem nada, e o HTML salvo não muda. A troca de tema vale com o editor aberto. Marcas de widget e de embed e a prévia mantêm as cores de sempre.
 - **Aviso de manutenção:** o aviso que aparece por cima do painel durante uma atualização segue o tema. Num iframe com `layout-iframe-tailwindcss`, fica com as cores do Original, porque esse layout não recebe o tema. O site público e a página de manutenção em tela cheia também não mudam.
-- **Leitor de PDF:** a moldura (barra, botões e fundo) segue o tema só dentro de `data-c2f-area-tema`. Com `data-c2f-area-tema="nao"`, no próprio leitor ou em volta dele, ela mantém as cores de sempre. As páginas do PDF e a caixa de erro nunca mudam; o link da caixa segue o tema.
+- **Leitor de PDF:** a moldura (barra, botões e fundo) segue o tema só dentro de `data-c2f-area-tema`. Com `data-c2f-area-tema="nao"`, no próprio leitor ou em volta dele, ela mantém as cores de sempre. As páginas do PDF e a caixa de erro nunca mudam; o link da caixa segue o tema. Com tema ativo, os botões ganham contorno, e o foco do teclado aparece neles e na área das páginas. Em qualquer lugar, com ou sem tema, botões e área das páginas têm nome para leitor de tela, e a troca de página é anunciada.
+- **Navegador sem `color-mix()`:** o fundo dos botões do leitor e o véu atrás do aviso de manutenção e das janelas do editor HTML usam uma cor fixa, em vez da mistura com a cor do tema. Nada fica transparente.
 
 ## Migre uma tela
 
@@ -225,7 +227,7 @@ Quando o atributo não resolve, troque cor a cor:
 3. **Classe que o JS alterna:** mude o HTML e o JS juntos. Se o HTML perde `bg-slate-100` e o JS continua chamando `classList.toggle('bg-slate-100')`, o estado para de funcionar. O inventário marca esses casos como alternados por JS. Se der, use um atributo (`aria-selected`, `data-*`) e estilize por ele.
 4. **Classe citada:** se JS, PHP ou outro componente usa uma classe que só este HTML fazia o Tailwind gerar, cite-a num comentário do HTML. Sem isso ela some do CSS compilado.
 5. **Ponte:** projetos com CSS já compilado não conhecem as classes novas; `controles.css` as entrega entre os marcadores `c2f:ponte-utilities`. Depois de criar uma classe `*-[var(--c2fc-…)]` no Core, gere o bloco de novo (primeira linha) e confirme (segunda).
-6. Suba a versão do recurso alterado e compare Original e Clássico na galeria ou na tela, em 1440 e 393 px.
+6. Suba a versão do recurso alterado e compare Original, Clássico e Claro na galeria ou na tela, em 1440 e 393 px.
 
 ```bash
 REQ373_GERAR_PONTE=1 npx vitest run tests/Unit/JS/req373-ponte-utilities.test.js

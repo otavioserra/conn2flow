@@ -69,6 +69,14 @@ final class Req373LayoutEHtmlProprioTest extends TestCase
         $pdo->prepare("INSERT INTO usuarios_preferencias (id_usuarios, chave, valor) VALUES (1, 'admin_appearance', ?)")->execute([$tema]);
     }
 
+    /** REQ-399: o tema vem da folha de autoria; os dados compilados do Core podem estar uma sincronização atrás dela. */
+    private static function temaDaFonte(PDO $pdo, string $id): void
+    {
+        $pdo->prepare("DELETE FROM themes WHERE owner='core' AND id=?")->execute([$id]);
+        $pdo->prepare("INSERT INTO themes (owner, id, name, contexts, css, status) VALUES ('core', ?, ?, 'admin', ?, 'A')")
+            ->execute([$id, ucfirst($id), file_get_contents(CONN2FLOW_GESTOR_ROOT . "/resources/themes/$id/$id.css")]);
+    }
+
     private static function atributo(string $html): ?string
     {
         return preg_match('/<html[^>]*\sdata-c2f-appearance="([^"]*)"/', $html, $m) === 1 ? $m[1] : null;
@@ -183,8 +191,9 @@ final class Req373LayoutEHtmlProprioTest extends TestCase
         };
         $referencia = [$publica(false), $publica(true)];
 
+        self::temaDaFonte($this->pdo(), 'light');
         $folhas = [];
-        foreach (['original', 'classic', 'ficticio:marca', 'original'] as $tema) {
+        foreach (['original', 'light', 'classic', 'ficticio:marca', 'original'] as $tema) {
             $this->preferir($tema);
             $painel = $this->servir('dashboard/', true);
             self::assertSame($tema, self::atributo($painel));

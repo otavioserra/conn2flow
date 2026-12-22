@@ -9,11 +9,13 @@ const ler = (p) => readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 const semComentarios = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '');
 const controles = semComentarios(ler('gestor/assets/interface/controles.css'));
 const classico = semComentarios(ler('gestor/resources/themes/classic/classic.css'));
+const claro = semComentarios(ler('gestor/resources/themes/light/light.css'));
 const original = semComentarios(ler('gestor/resources/themes/original/original.css'));
 const raiz = controles.slice(controles.indexOf('\n:root {') + 8, controles.indexOf('}', controles.indexOf('\n:root {')));
 const declaracoes = (corpo) => Object.fromEntries([...corpo.matchAll(/(--c2fc-[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
 const padrao = declaracoes(raiz);
 const tema = declaracoes(classico);
+const temaClaro = declaracoes(claro);
 // Temas fictícios do aceite: base e variação pt-br, como no painel em português.
 const ficticio = (id) => semComentarios(ler(`tests/Fixtures/req373/${id}.css`) + ler(`tests/Fixtures/req373/${id}.pt-br.css`));
 
@@ -46,7 +48,7 @@ describe('REQ-373: papéis de aparência', () => {
   it('nenhum var(--c2fc-*) sem definição ou reserva', () => {
     const definidos = new Set([...controles.matchAll(/(--c2fc-[\w-]+)\s*:/g)].map((m) => m[1]));
     const fontes = ['gestor/assets/interface/controles.css', 'gestor/assets/global/admin-topbar.js', 'gestor/assets/global/global.js',
-      'gestor/resources/themes/classic/classic.css', ...recursos('pt-br'), ...recursos('en')];
+      'gestor/resources/themes/classic/classic.css', 'gestor/resources/themes/light/light.css', ...recursos('pt-br'), ...recursos('en')];
     for (const p of fontes) {
       for (const m of semComentarios(ler(p)).matchAll(/var\((--c2fc-[\w-]+)\s*(,?)/g)) {
         // Definidos por elemento, em JS ou no style: sempre com reserva.
@@ -74,11 +76,11 @@ describe('REQ-373: papéis de aparência', () => {
 
 describe('REQ-373: folhas dos temas', () => {
   it('nada de @import, </style, @[[ nem !important', () => {
-    for (const p of ['original', 'classic']) expect(ler(`gestor/resources/themes/${p}/${p}.css`)).not.toMatch(/@import|<\/style|@\[\[|!important/i);
+    for (const p of ['original', 'classic', 'light']) expect(ler(`gestor/resources/themes/${p}/${p}.css`)).not.toMatch(/@import|<\/style|@\[\[|!important/i);
   });
 
   it('todo seletor fica sob o atributo do próprio tema', () => {
-    for (const [id, css] of [['original', original], ['classic', classico]]) {
+    for (const [id, css] of [['original', original], ['classic', classico], ['light', claro]]) {
       const seletores = [...css.replace(/@media[^{]*\{/g, '').matchAll(/([^{}]+)\{/g)].flatMap((m) => m[1].trim().split(/,(?![^(]*\))/));
       expect(seletores.length).toBeGreaterThan(0);
       for (const s of seletores) expect(s.trim().startsWith(`html[data-c2f-appearance="${id}"]`), s).toBe(true);
@@ -89,18 +91,18 @@ describe('REQ-373: folhas dos temas', () => {
     expect(original).not.toMatch(/--[\w-]+\s*:/);
   });
 
-  it('o Clássico só usa papéis públicos existentes', () => {
+  it.each([['Clássico', tema], ['Claro', temaClaro]])('o %s só usa papéis públicos existentes e define todos', (nome, tema) => {
     for (const k of Object.keys(tema)) {
       expect(padrao, k).toHaveProperty(k);
       expect(k).not.toMatch(/^--c2fc-(pg-|acao-painel)/);
     }
     for (const k of Object.keys(padrao).filter((n) => /^--c2fc-(fundo|superficie|lateral|tx|borda|campo|selecao|foco|sobreposicao|sombra|raio)/.test(n))) {
-      expect(tema, `Clássico sem ${k}`).toHaveProperty(k);
+      expect(tema, `${nome} sem ${k}`).toHaveProperty(k);
     }
   });
 });
 
-describe.each([['Clássico', tema], ['tema fictício do aceite', declaracoes(ficticio('marca'))]])('REQ-373: contraste: %s', (_, tema) => {
+describe.each([['Clássico', tema], ['Claro', temaClaro], ['tema fictício do aceite', declaracoes(ficticio('marca'))]])('REQ-373: contraste: %s', (_, tema) => {
   const lum = (hex) => {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -125,6 +127,38 @@ describe.each([['Clássico', tema], ['tema fictício do aceite', declaracoes(fic
     ['borda-hover', 'superficie', 'fundo'], ['foco', 'superficie', 'fundo', 'superficie-3'], ['acao-foco', 'campo-bg'],
     ['lateral-alca', 'lateral', 'fundo'], ['lateral-rolagem', 'lateral'],
   ]));
+
+  it.runIf(_ === 'Claro')('campo em foco distinto do repouso, na borda e no halo', () => {
+    expect(razao('acao-foco', 'campo-borda')).toBeGreaterThanOrEqual(2);
+    const [r, g, b, a] = tema['--c2fc-acao-anel'].match(/[\d.]+/g).map(Number);
+    const halo = (fundo) => '#' + [r, g, b].map((v, i) => Math.round(v * a + parseInt(cor(fundo).slice(1 + 2 * i, 3 + 2 * i), 16) * (1 - a)).toString(16).padStart(2, '0')).join('');
+    for (const f of ['superficie', 'fundo']) expect(razao(halo(f), f), f).toBeGreaterThanOrEqual(2);
+    expect(razao('acao-foco', halo('superficie'))).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('REQ-399: Claro', () => {
+  it('é outra paleta que não a do Clássico, com menu claro separado da página', () => {
+    for (const k of ['fundo', 'superficie-2', 'tx-forte', 'acao', 'campo-borda', 'lateral', 'lateral-ativo', 'raio-md']) expect(temaClaro['--c2fc-' + k], k).not.toBe(tema['--c2fc-' + k]);
+    expect(temaClaro['--c2fc-lateral']).not.toBe(temaClaro['--c2fc-fundo']);
+  });
+
+  it('item ativo e foco do menu têm forma, não só cor', () => {
+    expect(claro).toMatch(/\[data-menu-item\]\[aria-current="page"\] \{ box-shadow: inset 4px 0 0 var\(--c2fc-acao\)/);
+    expect(claro).toMatch(/\[data-menu-item\]:focus-visible \{ outline: 2px solid var\(--c2fc-foco\)/);
+    expect(claro).toMatch(/\[data-admin-sidebar\] \{ box-shadow: inset -1px 0 0 var\(--c2fc-lateral-borda\)/);
+  });
+
+  it('não mexe em largura, densidade nem movimento', () => {
+    expect(claro).not.toMatch(/(?:width|padding|margin|font|transition|animation|height)[\w-]*\s*:/);
+  });
+
+  it.each(['pt-br', 'en'])('a miniatura do perfil repete as cores da folha (%s)', (l) => {
+    const html = ler(`gestor/modulos/perfil-usuario/resources/${l}/pages/perfil-usuario/perfil-usuario.html`);
+    const mini = Object.fromEntries([...html.matchAll(/data-\[tema=light\]:\[--mini-([\w-]+):(#[0-9a-f]{6})\]/g)].map((m) => [m[1], m[2]]));
+    const papeis = { fundo: 'fundo', borda: 'borda-base', lateral: 'lateral', marca: 'lateral-controle', item: 'lateral-alca', ativo: 'lateral-ativo', 'ativo-texto': 'lateral-ativo-texto', texto: 'tx-4', acao: 'acao' };
+    expect(mini).toEqual(Object.fromEntries(Object.entries(papeis).map(([k, papel]) => [k, temaClaro['--c2fc-' + papel]])));
+  });
 });
 
 describe('REQ-373: tema fictício do aceite', () => {
@@ -177,7 +211,7 @@ describe('REQ-373: consumidores', () => {
       return a.className;
     };
     expect(realce(null)).toBe('bg-slate-800 text-white');
-    for (const tema of ['original', 'classic']) expect(realce(tema)).toBe('bg-[var(--c2fc-lateral-ativo)] text-[var(--c2fc-lateral-ativo-texto)]');
+    for (const tema of ['original', 'classic', 'light']) expect(realce(tema)).toBe('bg-[var(--c2fc-lateral-ativo)] text-[var(--c2fc-lateral-ativo-texto)]');
     document.documentElement.removeAttribute('data-c2f-appearance');
     document.body.innerHTML = '';
   });

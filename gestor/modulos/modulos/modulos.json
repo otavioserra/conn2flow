@@ -184,12 +184,12 @@
                 {
                     "name": "Módulos - Variáveis",
                     "id": "modulos-variaveis",
-                    "version": "1.7",
+                    "version": "1.8",
                     "checksum": {
-                        "html": "123e04500871d753d0e7492ae40cbc36",
+                        "html": "66005265d0586c51cda972a477916622",
                         "css": "a67c7f7ada890bdeca6f064ce2ace341",
                         "css_precompiled": "",
-                        "combined": "929af1252bcaeaee55a3513b06c3ab72"
+                        "combined": "254d63d3866bbc5fd50f043378c55684"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "modulos/variaveis/",
@@ -569,12 +569,12 @@
                 {
                     "name": "Modules - Variables",
                     "id": "modulos-variaveis",
-                    "version": "1.8",
+                    "version": "1.9",
                     "checksum": {
-                        "html": "86b2f283c79ea907ee1a65cc63b14640",
+                        "html": "cca30ec0a39862d9a7fea7a3f266d985",
                         "css": "a67c7f7ada890bdeca6f064ce2ace341",
                         "css_precompiled": "",
-                        "combined": "5c3a0830f4562eb86cc12dabdf1f6a7e"
+                        "combined": "74c1a4ef4426a2a51c4033710b9d0b5e"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "modulos/variaveis/",

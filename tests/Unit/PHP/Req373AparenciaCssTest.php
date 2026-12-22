@@ -175,7 +175,7 @@ final class Req373AparenciaCssTest extends TestCase
 
         $css = "/* a */\r\n\r\n:s {\r\n\t--c2fc-fundo: #123; /* b */\r\n}\r\n  :s /* c */ .:pa,\n\n  :s .:pb { content: \"  x // y \"; }\n/* fim */";
         $casos = ['ficticio:marca' => strtr($css, [':s' => self::H, ':p' => 'tema-ficticio--marca-'])];
-        foreach (['original', 'classic'] as $id) $casos[$id] = (string)file_get_contents(CONN2FLOW_GESTOR_ROOT . "/resources/themes/$id/$id.css");
+        foreach (['original', 'classic', 'light'] as $id) $casos[$id] = (string)file_get_contents(CONN2FLOW_GESTOR_ROOT . "/resources/themes/$id/$id.css");
         foreach ($casos as $id => $css) {
             self::assertNull(aparencia_css_recusa($css, $id, $limpo), $id);
             self::assertStringNotContainsString('/*', $limpo);

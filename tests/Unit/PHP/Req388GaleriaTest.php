@@ -23,7 +23,7 @@ final class Req388GaleriaTest extends TestCase
 
     public static function amostras(): array
     {
-        return ['pt-br' => ['pt-br', 'classic', 'Registros por página'], 'en' => ['en', 'original', 'Deletion Confirmation']];
+        return ['pt-br' => ['pt-br', 'classic', 'Registros por página'], 'en' => ['en', 'original', 'Deletion Confirmation'], 'Claro' => ['pt-br', 'light', 'Registros por página']];
     }
 
     #[DataProvider('amostras')]
@@ -35,7 +35,7 @@ final class Req388GaleriaTest extends TestCase
         self::assertStringContainsString('lang="' . $idioma . '"', $raiz[0]);
         self::assertStringContainsString('data-c2f-appearance="' . $tema . '"', $raiz[0]);
         self::assertStringContainsString($textoReal, $html);
-        foreach (['data-admin-sidebar', 'id="topbar-', 'data-c2f-listar', 'data-c2f-modal="delecao"', 'dashboard-module-card', 'id="form-real"', '[data-c2f-appearance="classic"]'] as $real) {
+        foreach (['data-admin-sidebar', 'id="topbar-', 'data-c2f-listar', 'data-c2f-modal="delecao"', 'dashboard-module-card', 'id="form-real"', '[data-c2f-appearance="classic"]', '[data-c2f-appearance="light"]'] as $real) {
             self::assertStringContainsString($real, $html);
         }
         $visivel = (string)preg_replace('~<(script|style)\b.*?</\1>~s', '', $html);

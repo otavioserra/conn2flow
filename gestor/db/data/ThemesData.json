@@ -12,6 +12,17 @@
     },
     {
         "owner": "core",
+        "id": "light",
+        "name": "Light",
+        "contexts": "admin",
+        "status": "A",
+        "css": "\/* Claro (REQ-399): a UI 3.0 atual, em sky e slate, com o menu lateral também claro. Só papéis públicos `--c2fc-*`;\n   regra própria só onde token não chega. *\/\nhtml[data-c2f-appearance=\"light\"] {\n    color-scheme: light;\n\n    --c2fc-fundo: #f6f8fb;\n    --c2fc-superficie: #ffffff;\n    --c2fc-superficie-2: #f4f7fa;\n    --c2fc-superficie-3: #eaeff5;\n    --c2fc-tx-forte: #0f172a;\n    --c2fc-tx: #1e293b;\n    --c2fc-tx-medio: #334155;\n    --c2fc-tx-2: #475569;\n    --c2fc-tx-3: #546278;\n    --c2fc-tx-4: #5b697f;\n    --c2fc-borda-suave: #e6ebf2;\n    --c2fc-borda-base: #d3dce7;\n    --c2fc-borda-forte: #76869c;\n    --c2fc-borda-hover: #475569;\n    --c2fc-campo-bg: #ffffff;\n    --c2fc-campo-borda: #76869c;\n    --c2fc-foco: #0369a1;\n    --c2fc-selecao: #e0f2fe;\n    --c2fc-sobreposicao: #0f172a;\n    --c2fc-sombra-1: 0 1px 3px rgba(15, 23, 42, .08);\n    --c2fc-sombra-2: 0 20px 25px -5px rgba(15, 23, 42, .22);\n    --c2fc-raio-sm: 6px;\n    --c2fc-raio-md: 8px;\n    --c2fc-raio-lg: 12px;\n\n    \/* Sky um tom abaixo do Original: branco sobre #0284c7 dá 4,10:1. *\/\n    --c2fc-acao: #0369a1;\n    --c2fc-acao-escuro: #075985;\n    --c2fc-acao-texto: #075985;\n    --c2fc-acao-claro: #f0f9ff;\n    --c2fc-acao-suave: #e0f2fe;\n    --c2fc-acao-borda: #bae6fd;\n    --c2fc-acao-realce: #0ea5e9;\n    --c2fc-acao-foco: #075985;\n    --c2fc-acao-anel: rgba(3, 105, 161, .5);\n\n    --c2fc-lateral: #e8eef5;\n    --c2fc-lateral-texto: #1e293b;\n    --c2fc-lateral-texto-2: #334155;\n    --c2fc-lateral-texto-forte: #0f172a;\n    --c2fc-lateral-titulo: #4d5b70;\n    --c2fc-lateral-ativo: #ffffff;\n    --c2fc-lateral-ativo-texto: #075985;\n    --c2fc-lateral-hover: #d9e3ee;\n    --c2fc-lateral-borda: #cbd7e4;\n    --c2fc-lateral-controle: #d9e3ee;\n    --c2fc-lateral-controle-hover: #c7d4e2;\n    --c2fc-lateral-versao: #075985;\n    --c2fc-lateral-versao-texto: #ffffff;\n    --c2fc-lateral-alca: #6b7b92;\n    --c2fc-lateral-rolagem: #6b7b92;\n}\n\/* Menu: linha que o separa da página e item ativo como cartão branco com barra (forma e peso, não só cor). A linha é\n   interna: fechado no celular, o menu não deixa risco na borda da tela. *\/\nhtml[data-c2f-appearance=\"light\"] [data-admin-sidebar] { box-shadow: inset -1px 0 0 var(--c2fc-lateral-borda); }\nhtml[data-c2f-appearance=\"light\"] [data-admin-sidebar] [data-menu-item][aria-current=\"page\"] { box-shadow: inset 4px 0 0 var(--c2fc-acao), 0 1px 2px rgba(15, 23, 42, .12); }\nhtml[data-c2f-appearance=\"light\"] [data-admin-sidebar] [data-menu-item]:focus-visible { outline: 2px solid var(--c2fc-foco); outline-offset: -2px; }\n\/* Campos sem controle c2fc: o placeholder padrão do Tailwind (metade da cor do texto) fica abaixo de 4,5:1. *\/\nhtml[data-c2f-appearance=\"light\"] :is(#c2f-admin-shell, dialog) ::placeholder { color: var(--c2fc-tx-4); opacity: 1; }\n\/* O \"×\" do aviso de atualização fica no azul da ação. *\/\nhtml[data-c2f-appearance=\"light\"] .dashboard-update-message { --color-sky-500: var(--c2fc-acao); }\n",
+        "versao": 1,
+        "checksum": "9abe31a764809eef839f94469a2adb9c",
+        "user_modified": 0
+    },
+    {
+        "owner": "core",
         "id": "original",
         "name": "Original",
         "contexts": "admin",

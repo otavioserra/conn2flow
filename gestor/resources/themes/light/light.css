@@ -1,0 +1,66 @@
+/* Claro (REQ-399): a UI 3.0 atual, em sky e slate, com o menu lateral também claro. Só papéis públicos `--c2fc-*`;
+   regra própria só onde token não chega. */
+html[data-c2f-appearance="light"] {
+    color-scheme: light;
+
+    --c2fc-fundo: #f6f8fb;
+    --c2fc-superficie: #ffffff;
+    --c2fc-superficie-2: #f4f7fa;
+    --c2fc-superficie-3: #eaeff5;
+    --c2fc-tx-forte: #0f172a;
+    --c2fc-tx: #1e293b;
+    --c2fc-tx-medio: #334155;
+    --c2fc-tx-2: #475569;
+    --c2fc-tx-3: #546278;
+    --c2fc-tx-4: #5b697f;
+    --c2fc-borda-suave: #e6ebf2;
+    --c2fc-borda-base: #d3dce7;
+    --c2fc-borda-forte: #76869c;
+    --c2fc-borda-hover: #475569;
+    --c2fc-campo-bg: #ffffff;
+    --c2fc-campo-borda: #76869c;
+    --c2fc-foco: #0369a1;
+    --c2fc-selecao: #e0f2fe;
+    --c2fc-sobreposicao: #0f172a;
+    --c2fc-sombra-1: 0 1px 3px rgba(15, 23, 42, .08);
+    --c2fc-sombra-2: 0 20px 25px -5px rgba(15, 23, 42, .22);
+    --c2fc-raio-sm: 6px;
+    --c2fc-raio-md: 8px;
+    --c2fc-raio-lg: 12px;
+
+    /* Sky um tom abaixo do Original: branco sobre #0284c7 dá 4,10:1. */
+    --c2fc-acao: #0369a1;
+    --c2fc-acao-escuro: #075985;
+    --c2fc-acao-texto: #075985;
+    --c2fc-acao-claro: #f0f9ff;
+    --c2fc-acao-suave: #e0f2fe;
+    --c2fc-acao-borda: #bae6fd;
+    --c2fc-acao-realce: #0ea5e9;
+    --c2fc-acao-foco: #075985;
+    --c2fc-acao-anel: rgba(3, 105, 161, .5);
+
+    --c2fc-lateral: #e8eef5;
+    --c2fc-lateral-texto: #1e293b;
+    --c2fc-lateral-texto-2: #334155;
+    --c2fc-lateral-texto-forte: #0f172a;
+    --c2fc-lateral-titulo: #4d5b70;
+    --c2fc-lateral-ativo: #ffffff;
+    --c2fc-lateral-ativo-texto: #075985;
+    --c2fc-lateral-hover: #d9e3ee;
+    --c2fc-lateral-borda: #cbd7e4;
+    --c2fc-lateral-controle: #d9e3ee;
+    --c2fc-lateral-controle-hover: #c7d4e2;
+    --c2fc-lateral-versao: #075985;
+    --c2fc-lateral-versao-texto: #ffffff;
+    --c2fc-lateral-alca: #6b7b92;
+    --c2fc-lateral-rolagem: #6b7b92;
+}
+/* Menu: linha que o separa da página e item ativo como cartão branco com barra (forma e peso, não só cor). A linha é
+   interna: fechado no celular, o menu não deixa risco na borda da tela. */
+html[data-c2f-appearance="light"] [data-admin-sidebar] { box-shadow: inset -1px 0 0 var(--c2fc-lateral-borda); }
+html[data-c2f-appearance="light"] [data-admin-sidebar] [data-menu-item][aria-current="page"] { box-shadow: inset 4px 0 0 var(--c2fc-acao), 0 1px 2px rgba(15, 23, 42, .12); }
+html[data-c2f-appearance="light"] [data-admin-sidebar] [data-menu-item]:focus-visible { outline: 2px solid var(--c2fc-foco); outline-offset: -2px; }
+/* Campos sem controle c2fc: o placeholder padrão do Tailwind (metade da cor do texto) fica abaixo de 4,5:1. */
+html[data-c2f-appearance="light"] :is(#c2f-admin-shell, dialog) ::placeholder { color: var(--c2fc-tx-4); opacity: 1; }
+/* O "×" do aviso de atualização fica no azul da ação. */
+html[data-c2f-appearance="light"] .dashboard-update-message { --color-sky-500: var(--c2fc-acao); }

@@ -8,21 +8,24 @@ const declaracoes = (css) => Object.fromEntries([...css.matchAll(/(--c2fc-[\w-]+
 const controles = semComentarios(ler('gestor/assets/interface/controles.css'));
 const inicio = controles.indexOf('\n:root {');
 const padrao = declaracoes(controles.slice(inicio, controles.indexOf('\n}', inicio)));
-const classico = declaracoes(semComentarios(ler('gestor/resources/themes/classic/classic.css')));
+const folha = (id) => declaracoes(semComentarios(ler(`gestor/resources/themes/${id}/${id}.css`)));
+const classico = folha('classic');
+const claro = folha('light');
 // Fora da tabela: internos, tipografia, movimento e o verde de disponível, que é semântico.
 const publicos = Object.keys(padrao).filter((t) => !/^--c2fc-(pg-|acao-painel|disponivel|avisos-|fonte-|texto-|linha-|dur-|vazio-|curva-|backdrop-)/.test(t)).sort();
 
 describe.each(['pt-br', 'en'])('REQ-388: guia de temas (%s)', (idioma) => {
-  const linhas = [...ler(`ai-workspace/${idioma}/docs/guides/ui-themes.md`).matchAll(/^\| `(--c2fc-[\w-]+)` \| .+? \| `(.+?)` \| `(.+?)` \|$/gm)];
+  const linhas = [...ler(`ai-workspace/${idioma}/docs/guides/ui-themes.md`).matchAll(/^\| `(--c2fc-[\w-]+)` \| .+? \| `(.+?)` \| `(.+?)` \| `(.+?)` \|$/gm)];
 
   it('lista todos os papéis públicos, uma vez cada', () => {
     expect(linhas.map((l) => l[1]).sort()).toEqual(publicos);
   });
 
-  it('mostra os valores atuais do Original e do Clássico', () => {
-    for (const [, token, original, doClassico] of linhas) {
+  it('mostra os valores atuais do Original, do Clássico e do Claro', () => {
+    for (const [, token, original, doClassico, doClaro] of linhas) {
       expect(original, `${token} no Original`).toBe(padrao[token].match(/^var\(--color-([\w-]+)/)?.[1] ?? padrao[token]);
       expect(doClassico, `${token} no Clássico`).toBe(classico[token]);
+      expect(doClaro, `${token} no Claro`).toBe(claro[token]);
     }
   });
 });

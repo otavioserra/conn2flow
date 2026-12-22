@@ -14,7 +14,7 @@ const controlesJs = ler('gestor/assets/interface/controles.js');
 const perfilJs = ler('gestor/modulos/perfil-usuario/perfil-usuario.js');
 const topbarHtml = (lang) => ler(`gestor/resources/${lang}/components/admin-topbar-tailwind/admin-topbar-tailwind.html`);
 const perfilHtml = (lang) => ler(`gestor/modulos/perfil-usuario/resources/${lang}/pages/perfil-usuario/perfil-usuario.html`);
-const TEMAS = [{ id: 'original', nome: 'Original' }, { id: 'classic', nome: 'Clássico' }, { id: 'projeto-x:azul', nome: 'Azul' }];
+const TEMAS = [{ id: 'original', nome: 'Original' }, { id: 'classic', nome: 'Clássico' }, { id: 'light', nome: 'Claro' }, { id: 'projeto-x:azul', nome: 'Azul' }];
 
 const $ = (seletor) => document.querySelector(seletor);
 const tema = () => document.documentElement.getAttribute('data-c2f-appearance');
@@ -248,7 +248,7 @@ describe('REQ-373 — cartões do perfil', () => {
   it('um cartão por tema, com nome, miniatura decorativa e "em uso" em texto; rádios fora do formulário', () => {
     montar({ atual: 'classic' });
     expect($('[data-perfil-aparencia]').hidden).toBe(false);
-    expect(document.querySelectorAll('[data-aparencia-cartao]')).toHaveLength(3);
+    expect(document.querySelectorAll('[data-aparencia-cartao]')).toHaveLength(TEMAS.length);
     expect(radio('classic').checked).toBe(true);
     expect(situacao('classic')).toBe('@[[prefs-theme-in-use]]@');
     expect(situacao('original')).toBe('');
@@ -279,6 +279,21 @@ describe('REQ-373 — cartões do perfil', () => {
     expect(document.activeElement).toBe(botao('cancelar'));
     expect(botao('aplicar').getAttribute('aria-disabled')).toBe('true');
     expect(window.fetch).not.toHaveBeenCalled();
+  });
+
+  it('REQ-399: Original, Claro, Clássico e Original, um pedido por troca; prévia do Claro cancelada não grava', async () => {
+    montar();
+    escolherCartao('light');
+    expect(tema()).toBe('light');
+    botao('cancelar').click();
+    expect([tema(), pedidos.length]).toEqual(['original', 0]);
+    for (const [n, id] of ['light', 'classic', 'original'].entries()) {
+      escolherTopbar(id);
+      expect(tema()).toBe(id);
+      await responder(n);
+      expect([tema(), seletor().value, radio(id).checked, pedidos.length]).toEqual([id, id, true, n + 1]);
+    }
+    expect(pedidos.map((p) => p.corpo.get('aparencia'))).toEqual(['light', 'classic', 'original']);
   });
 
   it('Escape no grupo desfaz a prévia e devolve o foco ao rádio em uso', () => {

@@ -304,6 +304,29 @@ final class Req373AparenciaRuntimeTest extends TestCase
         self::assertSame([], preg_grep('/themes|admin_appearance/', $this->pdo->consultas));
     }
 
+    /** Folhas reais do Core: o Claro soma bytes à folha única, sem consulta a mais. */
+    public function testClaroNaoAcrescentaConsulta(): void
+    {
+        $medir = function (string ...$ids): array {
+            $this->pdo->exec("DELETE FROM themes_languages; DELETE FROM themes WHERE id<>'original'");
+            foreach ($ids as $id) {
+                $this->pdo->prepare("INSERT INTO themes (owner, id, name, css) VALUES ('core', ?, ?, ?)")
+                    ->execute([$id, $id, file_get_contents(CONN2FLOW_GESTOR_ROOT . "/resources/themes/$id/$id.css")]);
+            }
+            $this->gravar(7, 'admin_appearance', end($ids));
+            $this->requisicao(7);
+            usuario_preferencia_obter('ui_reduzir_animacoes', '0');
+            [$html, $css] = $this->pagina();
+            self::assertStringContainsString('data-c2f-appearance="' . end($ids) . '"', $html);
+            return [count($this->pdo->consultas), $css];
+        };
+        [$sem, $folhaSem] = $medir('classic');
+        [$com, $folhaCom] = $medir('classic', 'light');
+        self::assertSame([3, 3], [$sem, $com], 'colunas, preferências e catálogo');
+        self::assertCount(1, $folhaCom);
+        self::assertGreaterThan(strlen($folhaSem[0]), strlen($folhaCom[0]));
+    }
+
     // ---------------------------------------------------------------- topbar
 
     public function testTopbarGravaAparenciaEMantemARespostaDaLargura(): void
