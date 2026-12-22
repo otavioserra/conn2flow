@@ -309,7 +309,12 @@
     --c2fc-pg-t-raio-sm: var(--c2fc-raio-sm);
     --c2fc-pg-t-raio-md: var(--c2fc-raio-md);
     --c2fc-pg-t-raio-lg: var(--c2fc-raio-lg);
-    --c2fc-pg-t-sobreposicao: color-mix(in srgb, var(--c2fc-sobreposicao) 60%, transparent);
+    --c2fc-pg-t-sobreposicao: var(--c2fc-veu-mistura, rgba(15, 23, 42, .6));
+}
+/* REQ-398: sem color-mix o véu ficaria transparente (a declaração só falha no cálculo); a mistura com a cor do tema só
+   existe onde o navegador a entende, e fora disso vale a reserva acima. */
+@supports (color: color-mix(in srgb, red, blue)) {
+    :root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) { --c2fc-veu-mistura: color-mix(in srgb, var(--c2fc-sobreposicao) 60%, transparent); }
 }
 /* REQ-389: CodeMirror escuro: número de linha (2,09:1) no cinza padrão do editor e texto do erro (1,30:1) em preto. As cores do código são dele. */
 :root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .cm-s-tomorrow-night-bright .CodeMirror-linenumber { color: #999; }

@@ -1,0 +1,106 @@
+{
+ "pontos": [
+  [
+   0.25,
+   0.2
+  ],
+  [
+   0.11,
+   0.11
+  ],
+  [
+   0.39,
+   0.29
+  ],
+  [
+   0.41,
+   0.31
+  ],
+  [
+   0.09,
+   0.09
+  ],
+  [
+   0.7,
+   0.7
+  ]
+ ],
+ "telas": {
+  "393": [
+   {
+    "largura": 371,
+    "altura": 480,
+    "amostras": [
+     "#c0392b",
+     "#c0392b",
+     "#c0392b",
+     "#ffffff",
+     "#ffffff",
+     "#ffffff"
+    ]
+   },
+   {
+    "largura": 371,
+    "altura": 480,
+    "amostras": [
+     "#27ae60",
+     "#27ae60",
+     "#27ae60",
+     "#ffffff",
+     "#ffffff",
+     "#ffffff"
+    ]
+   },
+   {
+    "largura": 371,
+    "altura": 480,
+    "amostras": [
+     "#2980b9",
+     "#2980b9",
+     "#2980b9",
+     "#ffffff",
+     "#ffffff",
+     "#ffffff"
+    ]
+   }
+  ],
+  "1440": [
+   {
+    "largura": 1418,
+    "altura": 1835,
+    "amostras": [
+     "#c0392b",
+     "#c0392b",
+     "#c0392b",
+     "#ffffff",
+     "#ffffff",
+     "#ffffff"
+    ]
+   },
+   {
+    "largura": 1418,
+    "altura": 1835,
+    "amostras": [
+     "#27ae60",
+     "#27ae60",
+     "#27ae60",
+     "#ffffff",
+     "#ffffff",
+     "#ffffff"
+    ]
+   },
+   {
+    "largura": 1418,
+    "altura": 1835,
+    "amostras": [
+     "#2980b9",
+     "#2980b9",
+     "#2980b9",
+     "#ffffff",
+     "#ffffff",
+     "#ffffff"
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,1 @@
+color-mix(in srgb, var(--c2fc-sobreposicao) 60%, transparent)

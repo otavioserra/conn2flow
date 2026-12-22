@@ -74,7 +74,14 @@ describe('REQ-393: o tema chega só aos controles do editor', () => {
   afterEach(() => { Object.defineProperty(window, 'parent', pai); });
 
   const comPainel = () => usarPai({ value: { document: painel, getComputedStyle: () => ({ getPropertyValue: (n) => (painel.documentElement.dataset.c2fAppearance === 'classic' ? tokens[n] ?? '' : '') }) } });
-  const montar = () => { editor = new window.HtmlEditorClass(); return editor; };
+  // O happy-dom guarda o callback do MutationObserver em WeakRef: uma coleta de lixo entre duas trocas de tema o apagaria, e a
+  // troca seguinte se perderia. Num navegador o observador ligado não é coletado; aqui a referência é forte enquanto o editor liga.
+  const montar = () => {
+    const Fraca = globalThis.WeakRef;
+    globalThis.WeakRef = class { constructor(alvo) { this.alvo = alvo; } deref() { return this.alvo; } };
+    try { editor = new window.HtmlEditorClass(); } finally { globalThis.WeakRef = Fraca; }
+    return editor;
+  };
   const marcados = () => [...document.querySelectorAll('[data-c2f-he-tema]')];
   const autor = () => [document.documentElement, document.body, document.getElementById('autor')].map((el) => el.cloneNode(false).outerHTML).join();
   const esperarObservador = () => new Promise((r) => setTimeout(r, 0));

@@ -52,14 +52,21 @@
         // elas recebem `--c2fc-pg-t-*`, que só existem com tema ativo: sem tema, o token falta, a variável fica inválida
         // e vale a reserva. Fora da área (site público, página do autor, prévia) nada muda. Canvas, sombra, aviso de erro
         // não entram. O fundo translúcido dos botões acompanha a cor do texto da barra (superficie).
+        // REQ-398: sem `color-mix` a variável ficaria inválida só no cálculo e o botão, transparente; por isso o fundo
+        // translúcido só é declarado dentro de `@supports` e, fora dele, vale a reserva. Com tema ativo (painel) o botão
+        // ganha contorno e foco na cor do texto da barra; sem tema nenhuma dessas regras casa.
+        var area = '[data-c2f-area-tema]:not([data-c2f-area-tema="nao"]) .conn2flow-pdfjs:not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *)';
+        var ativo = ':root[data-c2f-appearance]:not([data-c2f-appearance="original"]) ' + area;
+        var botaoTema = ativo + ' .conn2flow-pdfjs-toolbar button';
         style.textContent = [
-            '[data-c2f-area-tema]:not([data-c2f-area-tema="nao"]) .conn2flow-pdfjs:not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *){',
+            area + '{',
             '--c2f-pdfjs-fundo:var(--c2fc-pg-t-superficie-2);--c2f-pdfjs-borda:var(--c2fc-pg-t-borda);',
             '--c2f-pdfjs-raio:var(--c2fc-pg-t-raio-sm);--c2f-pdfjs-barra:var(--c2fc-pg-t-tx-forte);',
             '--c2f-pdfjs-barra-tx:var(--c2fc-pg-t-superficie);--c2f-pdfjs-botao-raio:var(--c2fc-pg-t-raio-md);',
-            '--c2f-pdfjs-paginas:var(--c2fc-pg-t-superficie-3);--c2f-pdfjs-link:var(--c2fc-pg-t-acao-escuro);',
+            '--c2f-pdfjs-paginas:var(--c2fc-pg-t-superficie-3);--c2f-pdfjs-link:var(--c2fc-pg-t-acao-escuro);}',
+            '@supports (color:color-mix(in srgb,red,blue)){' + area + '{',
             '--c2f-pdfjs-botao:color-mix(in srgb,var(--c2fc-pg-t-superficie) 14%,transparent);',
-            '--c2f-pdfjs-botao-hover:color-mix(in srgb,var(--c2fc-pg-t-superficie) 28%,transparent);}',
+            '--c2f-pdfjs-botao-hover:color-mix(in srgb,var(--c2fc-pg-t-superficie) 28%,transparent);}}',
             '.conn2flow-pdfjs{position:relative;display:block;box-sizing:border-box;overflow:hidden;',
             'background:var(--c2f-pdfjs-fundo,#f1f5f9);border:1px solid var(--c2f-pdfjs-borda,#cbd5e1);',
             'border-radius:var(--c2f-pdfjs-raio,4px);}',
@@ -81,7 +88,18 @@
             'box-shadow:0 1px 6px rgba(15,23,42,.25);}',
             '.conn2flow-pdfjs-error{padding:18px;text-align:center;font:14px/1.5 system-ui,sans-serif;',
             'color:#7f1d1d;background:#fef2f2;}',
-            '.conn2flow-pdfjs-error a{color:var(--c2f-pdfjs-link,#1d4ed8);}'
+            '.conn2flow-pdfjs-error a{color:var(--c2f-pdfjs-link,#1d4ed8);}',
+            botaoTema + '{box-shadow:inset 0 0 0 1px currentColor;}',
+            // Sem color-mix o fundo do hover quase não aparece em barra clara: o contorno interno engrossa (o foco é por fora).
+            botaoTema + ':hover:not([disabled]){box-shadow:inset 0 0 0 2px currentColor;}',
+            botaoTema + ':focus-visible{outline:2px solid currentColor;outline-offset:2px;}',
+            botaoTema + '[disabled]{opacity:.7;}',
+            botaoTema + '[disabled]:hover{background:var(--c2f-pdfjs-botao,transparent);}',
+            // A área das páginas rola e entra na ordem do Tab; o contorno vai para dentro, senão o contêiner o corta.
+            ativo + ' .conn2flow-pdfjs-pages:focus-visible{outline:2px solid var(--c2f-pdfjs-barra,Highlight);outline-offset:-2px;}',
+            // Nas cores forçadas o navegador descarta sombra e fundo: o botão precisa de borda de verdade.
+            '@media (forced-colors:active){.conn2flow-pdfjs-toolbar button{border:1px solid ButtonText;}',
+            '.conn2flow-pdfjs-toolbar button[disabled]{border-color:GrayText;}}'
         ].join('');
         document.head.appendChild(style);
     }
@@ -166,12 +184,14 @@
         if (showToolbar) {
             toolbar = document.createElement('div');
             toolbar.className = 'conn2flow-pdfjs-toolbar';
+            toolbar.setAttribute('role', 'group');
+            toolbar.setAttribute('aria-label', t('Controles do leitor de PDF', 'PDF viewer controls'));
             toolbar.innerHTML =
-                '<button type="button" class="c2f-pdfjs-prev">&#8592;</button>' +
-                '<span class="conn2flow-pdfjs-status"></span>' +
-                '<button type="button" class="c2f-pdfjs-next">&#8594;</button>' +
-                '<button type="button" class="c2f-pdfjs-zoom-out">&minus;</button>' +
-                '<button type="button" class="c2f-pdfjs-zoom-in">+</button>';
+                '<button type="button" class="c2f-pdfjs-prev" aria-label="' + t('Página anterior', 'Previous page') + '">&#8592;</button>' +
+                '<span class="conn2flow-pdfjs-status" role="status"></span>' +
+                '<button type="button" class="c2f-pdfjs-next" aria-label="' + t('Próxima página', 'Next page') + '">&#8594;</button>' +
+                '<button type="button" class="c2f-pdfjs-zoom-out" aria-label="' + t('Diminuir zoom', 'Zoom out') + '">&minus;</button>' +
+                '<button type="button" class="c2f-pdfjs-zoom-in" aria-label="' + t('Aumentar zoom', 'Zoom in') + '">+</button>';
             host.appendChild(toolbar);
             status = toolbar.querySelector('.conn2flow-pdfjs-status');
             prevBtn = toolbar.querySelector('.c2f-pdfjs-prev');
@@ -180,6 +200,8 @@
 
         var pagesBox = document.createElement('div');
         pagesBox.className = 'conn2flow-pdfjs-pages';
+        pagesBox.setAttribute('role', 'group');
+        pagesBox.setAttribute('aria-label', t('Páginas do PDF', 'PDF pages'));
         host.appendChild(pagesBox);
 
         var state = { doc: null, page: startPage, scaleFactor: 1, total: 0 };
@@ -209,11 +231,27 @@
 
         function updateStatus() {
             if (!status) return;
-            status.textContent = (scrollMode === 'page')
+            var text = (scrollMode === 'page')
                 ? (t('Página', 'Page') + ' ' + state.page + ' / ' + state.total)
                 : (state.total + ' ' + t('páginas', 'pages'));
-            if (prevBtn) prevBtn.disabled = (scrollMode !== 'page' || state.page <= 1);
-            if (nextBtn) nextBtn.disabled = (scrollMode !== 'page' || state.page >= state.total);
+            // Só escreve quando muda: `role="status"` não repete o anúncio a cada zoom.
+            if (status.textContent !== text) status.textContent = text;
+            var focused = document.activeElement;
+            prevBtn.disabled = (scrollMode !== 'page' || state.page <= 1);
+            nextBtn.disabled = (scrollMode !== 'page' || state.page >= state.total);
+            // Botão com foco que fica desabilitado deixaria o foco no body: vai para o outro ou para as páginas.
+            if ((focused === prevBtn || focused === nextBtn) && focused.disabled) {
+                var other = focused === prevBtn ? nextBtn : prevBtn;
+                if (other.disabled) focusPages();
+                else other.focus();
+            }
+        }
+
+        // `tabindex` só enquanto há foco: fixo, ele tiraria da ordem do Tab a área que rola.
+        function focusPages() {
+            pagesBox.setAttribute('tabindex', '-1');
+            pagesBox.addEventListener('blur', function () { pagesBox.removeAttribute('tabindex'); }, { once: true });
+            pagesBox.focus();
         }
 
         function render() {
