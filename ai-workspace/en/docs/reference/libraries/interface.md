@@ -130,7 +130,7 @@ $_GESTOR['interface']['listar']['finalizar'] = Array(
 );
 ```
 
-- `interface_listar_finalizar()` draws the `interface-listar` layout and the `interface-delecao-modal` modal, and includes DataTables. `interface_listar_tabela()` builds the first page on the server and publishes the configuration in `javascript-vars.interface.lista`.
+- `interface_listar_finalizar()` draws the `interface-listar` layout and the `interface-delecao-modal` modal, and includes DataTables. `interface_listar_tabela()` builds the first page on the server and publishes the configuration in `javascript-vars.interface.lista`. In a customized `interface-delecao-modal-tailwind` component, the cancel button needs `data-c2f-modal-negar`: focus starts on it. Without that attribute, focus stays on the dialog box and the button does not close the modal.
 - The **actions column is the first one** and uses its own key (`INTERFACE_COLUNA_ACOES`), so that button ids never come from a formatted column.
 - Columns: `ordenar` (`asc`/`desc`), `nao_ordenar`, `nao_procurar`, `nao_visivel`, `className` and `formatar` (see *Formatting*).
 - Records with `status='D'` never show up. The current page, total and page size live in a **per-user session variable** (`<module>-<option>-interface-<user>`), which later AJAX calls use.

@@ -164,30 +164,171 @@
 	// REQ-394: os tokens `--c2fc-pg-t-*` só existem com tema ativo no painel; no resto vale a reserva, a cor de sempre.
 	var manutencaoAviso = null;
 	var manutencaoTimer = null;
+	var manutencaoOrigem = null;
+	var manutencaoMovendo = false;
+
+	// REQ-396: foco dos diálogos. `focoOrigem()` diz para onde voltar; `focoDevolver()` volta para lá ou, se o
+	// elemento saiu, sumiu ou está desabilitado, para o diálogo que ficou aberto, o <main> ou o título da página.
+	var focoUltimo = null;
+	var focoPendente = null;
+	document.addEventListener('focusin', function (ev) { focoUltimo = ev.target; }, true);
+
+	function focar(el) {
+		if (!el || el === document.body || typeof el.focus !== 'function') return false;
+		try { el.focus({ preventScroll: true }); } catch (error) { return false; }
+		return document.activeElement === el;
+	}
+
+	function focoOrigem() {
+		var ativo = document.activeElement;
+		if (manutencaoAviso && manutencaoAviso.contains(ativo)) return manutencaoOrigem;
+		// O controles.js anima a saída: o botão do diálogo que está saindo ainda consta como focado.
+		if (ativo && ativo !== document.body && !ativo.closest('.c2fc-overlay-saindo')) return ativo;
+		// Diálogo aberto em seguida a outro, antes de o acionador ser reabilitado: a origem é a mesma.
+		if (focoPendente) return focoPendente;
+		// Botão que se desabilita durante a requisição perde o foco para o <body>: a origem continua sendo ele.
+		return focoUltimo && focoUltimo.isConnected && focoUltimo.matches(':disabled') ? focoUltimo : null;
+	}
+
+	function focoAlternativo() {
+		var abertos = [].slice.call(document.querySelectorAll('[aria-modal="true"],dialog[open]')).reverse();
+		var alvos = abertos.concat([].slice.call(document.querySelectorAll('main,[role="main"],h1')));
+		for (var i = 0; i < alvos.length; i++) {
+			var el = alvos[i];
+			if (el.closest('.c2fc-overlay-saindo')) continue;
+			if (focar(el)) return;
+			if (el.hasAttribute('tabindex')) continue;
+			el.setAttribute('tabindex', '-1');
+			var focou = focar(el);
+			if (!focou) { el.removeAttribute('tabindex'); continue; }
+			el.addEventListener('blur', function (ev) { ev.currentTarget.removeAttribute('tabindex'); }, { once: true });
+			return;
+		}
+	}
+
+	function focoDevolver(origem) {
+		if (focar(origem)) return;
+		if (!origem || !origem.isConnected || !origem.matches(':disabled')) { focoAlternativo(); return; }
+		// Quem abriu costuma reabilitar o botão logo depois da resposta.
+		focoPendente = origem;
+		setTimeout(function () {
+			if (focoPendente === origem) focoPendente = null;
+			var ativo = document.activeElement;
+			if (ativo && ativo !== document.body && !ativo.closest('.c2fc-overlay-saindo')) return;
+			if (!focar(origem)) focoAlternativo();
+		}, 0);
+	}
+
+	window.gestorFoco = { origem: focoOrigem, devolver: focoDevolver };
+
+	// Num iframe em segundo plano, focar tiraria o usuário de onde ele está na página de fora.
+	function focoNestaJanela() {
+		try {
+			for (var j = window; j !== j.parent; j = j.parent) {
+				if (j.parent.document.activeElement !== j.frameElement) return false;
+			}
+			return true;
+		} catch (error) {
+			return document.hasFocus();
+		}
+	}
+
+	// O aviso fica no <dialog> modal de cima, se houver: fora dele estaria por trás e inerte. Ali ele vai como
+	// popover, para cobrir a tela mesmo que o <dialog> tenha `transform`. O de cima é o que aceita o foco.
+	function manutencaoAcomodar() {
+		// Marca antes de focar: outra trava de foco na página não pode disputar com esta sem fim.
+		manutencaoMovendo = true;
+		manutencaoColocar();
+		manutencaoMovendo = false;
+	}
+
+	function manutencaoColocar() {
+		var comFoco = focoNestaJanela();
+		var hospedeiro = manutencaoAviso.closest('dialog');
+		// Num <dialog> que acabou de fechar, o botão escondido ainda consta como focado por um instante.
+		if (comFoco && (!hospedeiro || hospedeiro.open) && focar(manutencaoAviso.querySelector('button'))) return;
+		var destinos = [].slice.call(document.querySelectorAll('dialog[open]')).filter(function (d) {
+			try { return d.matches(':modal'); } catch (error) { return true; }
+		}).reverse().concat(document.body);
+		for (var i = 0; i < destinos.length; i++) {
+			if (manutencaoAviso.parentNode !== destinos[i]) {
+				manutencaoAviso.removeAttribute('popover');
+				destinos[i].appendChild(manutencaoAviso);
+				if (destinos[i] !== document.body && typeof manutencaoAviso.showPopover === 'function') {
+					manutencaoAviso.setAttribute('popover', 'manual');
+					manutencaoAviso.showPopover();
+				}
+			}
+			if (!comFoco || focar(manutencaoAviso.querySelector('button'))) break;
+		}
+	}
+
+	// Fora da página, ou dentro de um <dialog> que deixou de estar aberto sem disparar `close`.
+	function manutencaoPerdida() {
+		var hospedeiro = manutencaoAviso.closest('dialog');
+		return !manutencaoAviso.isConnected || (!!hospedeiro && !hospedeiro.open);
+	}
+
+	// Foco que tente sair do aviso volta para ele, e o alvo dessa tentativa vira o ponto de retorno.
+	function manutencaoFoco(ev) {
+		if (manutencaoMovendo || manutencaoAviso.contains(ev.target)) return;
+		manutencaoOrigem = ev.target;
+		manutencaoAcomodar();
+	}
+
+	function manutencaoDialogoFechou(ev) {
+		if (ev.target.contains(manutencaoAviso)) manutencaoAcomodar();
+	}
+
+	// Na janela, em captura: antes dos outros diálogos da página. Esc não dispensa a manutenção.
+	function manutencaoTeclas(ev) {
+		if (ev.key !== 'Escape' && ev.key !== 'Tab') return;
+		ev.preventDefault();
+		ev.stopImmediatePropagation();
+		if (ev.key === 'Tab') manutencaoAcomodar();
+	}
 
 	function manutencaoFechar() {
 		if (manutencaoTimer) { clearInterval(manutencaoTimer); manutencaoTimer = null; }
-		if (manutencaoAviso && manutencaoAviso.parentNode) manutencaoAviso.parentNode.removeChild(manutencaoAviso);
+		if (!manutencaoAviso) return;
+		var ativo = document.activeElement;
+		var devolver = focoNestaJanela() && (!ativo || ativo === document.body || manutencaoAviso.contains(ativo));
+		window.removeEventListener('keydown', manutencaoTeclas, true);
+		document.removeEventListener('focusin', manutencaoFoco, true);
+		document.removeEventListener('close', manutencaoDialogoFechou, true);
+		if (manutencaoAviso.parentNode) manutencaoAviso.parentNode.removeChild(manutencaoAviso);
 		manutencaoAviso = null;
+		if (devolver) focoDevolver(manutencaoOrigem);
+		manutencaoOrigem = null;
 	}
 
 	function manutencaoAvisar(dados) {
 		dados = dados || {};
-		if (manutencaoAviso || !document.body) return;
+		if (!document.body) return;
+		if (manutencaoAviso) {
+			if (manutencaoPerdida()) manutencaoAcomodar();
+			return;
+		}
 
 		var fundo = document.createElement('div');
 		fundo.setAttribute('data-c2f-maintenance-notice', '');
 		fundo.setAttribute('role', 'alertdialog');
 		fundo.setAttribute('aria-modal', 'true');
-		fundo.style.cssText = 'position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--c2fc-pg-t-sobreposicao,rgba(15,23,42,.6));font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+		fundo.style.cssText = 'position:fixed;inset:0;width:auto;height:auto;margin:0;border:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--c2fc-pg-t-sobreposicao,rgba(15,23,42,.6));font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 		var caixa = document.createElement('div');
 		caixa.style.cssText = 'max-width:460px;padding:28px;border-radius:var(--c2fc-pg-t-raio-lg,10px);background:var(--c2fc-pg-t-superficie,#fff);color:var(--c2fc-pg-t-tx-forte,#1b1c1d);text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.3)';
 		var titulo = document.createElement('h2');
 		titulo.style.cssText = 'margin:0 0 10px;font-size:19px;line-height:1.3;color:var(--c2fc-pg-t-tx-forte,#1b1c1d)';
+		titulo.id = 'c2f-manutencao-titulo';
 		titulo.textContent = dados.title || '';
 		var texto = document.createElement('p');
 		texto.style.cssText = 'margin:0 0 20px;font-size:15px;line-height:1.5;color:var(--c2fc-pg-t-tx-2,#5b5f66)';
+		texto.id = 'c2f-manutencao-texto';
 		texto.textContent = dados.text || dados.message || '';
+		// Resposta sem textos (corpo que não é JSON): o nome vem dos textos do painel ou do título da página.
+		if (titulo.textContent) fundo.setAttribute('aria-labelledby', titulo.id);
+		else fundo.setAttribute('aria-label', (window.gestor && gestor.controlesTextos && gestor.controlesTextos.atencao) || document.title);
+		if (texto.textContent) fundo.setAttribute('aria-describedby', texto.id);
 		var botao = document.createElement('button');
 		botao.type = 'button';
 		botao.style.cssText = 'padding:10px 22px;border:0;border-radius:var(--c2fc-pg-t-raio-md,6px);background:var(--c2fc-pg-t-acao,#2185d0);color:#fff;font-size:15px;cursor:pointer';
@@ -204,8 +345,12 @@
 		caixa.appendChild(texto);
 		caixa.appendChild(botao);
 		fundo.appendChild(caixa);
-		document.body.appendChild(fundo);
+		manutencaoOrigem = focoOrigem();
 		manutencaoAviso = fundo;
+		manutencaoAcomodar();
+		window.addEventListener('keydown', manutencaoTeclas, true);
+		document.addEventListener('focusin', manutencaoFoco, true);
+		document.addEventListener('close', manutencaoDialogoFechou, true);
 
 		// Consulta o endereço atual; quando ele deixa de responder com a marca de manutenção, o aviso some.
 		var consultar = function () {
@@ -214,7 +359,10 @@
 			xhr.setRequestHeader('X-C2F-Maintenance-Probe', '1');
 			xhr.onreadystatechange = function () {
 				if (xhr.readyState !== 4 || xhr.status === 0) return;
+				// Consulta atrasada de um aviso que já fechou não mexe no atual.
+				if (manutencaoAviso !== fundo) return;
 				if (!(xhr.status === 503 && xhr.getResponseHeader('X-C2F-Maintenance'))) manutencaoFechar();
+				else if (manutencaoPerdida()) manutencaoAcomodar();
 			};
 			xhr.send();
 		};

@@ -161,7 +161,7 @@ for (const [nome, opcoes] of [['desligado', {}], ['Clássico', { tema: 'classic'
     expect(estado.pedidos).toEqual(['POST /expirada', 'GET /signin/']);
 });
 
-test('dívida prévia medida: foco e nome do aviso (só registro)', async ({ page }) => {
+test('medidas de foco e nome do aviso (só registro; o contrato é da REQ-396)', async ({ page }) => {
     test.skip(!capturas, 'grava em C2F_AVISO_CAPTURAS');
     const saida = {};
     for (const tema of [null, 'classic']) {

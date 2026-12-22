@@ -24,16 +24,121 @@
         return document.querySelector('[data-c2f-modal="' + nome + '"]');
     }
 
-    function abrirModal(el) {
+    // REQ-396: diálogos abertos, do mais antigo ao mais novo. O foco entra na ação menos destrutiva, circula no
+    // de cima e volta a quem abriu (origem e retorno no global.js; sem ele, o básico). O `carregando` fica fora.
+    var pilha = [];
+
+    function visivel(el) {
+        return typeof el.checkVisibility === 'function' ? el.checkVisibility({ visibilityProperty: true }) : el.getClientRects().length > 0;
+    }
+
+    function focaveis(el) {
+        return Array.prototype.slice.call(el.querySelectorAll('button, a[href], input:not([type="hidden"]), select, textarea, summary, [tabindex], [contenteditable]:not([contenteditable="false"])'))
+            // `tabIndex` vale -1 em contenteditable sem o atributo, embora o Tab o alcance.
+            .filter(function (no) { return (no.tabIndex >= 0 || (no.isContentEditable && !no.hasAttribute('tabindex'))) && !no.matches(':disabled') && visivel(no); });
+    }
+
+    function caixaDe(el) {
+        return el.querySelector('[role="alertdialog"], [role="dialog"]') || el.firstElementChild || el;
+    }
+
+    // Sem alvo seguro, o foco fica na própria caixa: o teclado entra no diálogo sem estar sobre nenhuma ação.
+    function focarCaixa(el) {
+        var caixa = caixaDe(el);
+        if (!caixa.hasAttribute('tabindex')) caixa.setAttribute('tabindex', '-1');
+        caixa.focus();
+    }
+
+    function dialogosControles() {
+        return Array.prototype.slice.call(document.querySelectorAll('.c2fc-overlay[data-c2fc-dialogo]:not(.c2fc-overlay-saindo)'));
+    }
+
+    // O <dialog> modal deixa inerte tudo o que está fora dele (mesma regra do controles.js).
+    function modalNativo() {
+        return Array.prototype.slice.call(document.querySelectorAll('dialog[open]')).filter(function (d) {
+            try { return d.matches(':modal'); } catch (e) { return true; }
+        }).pop() || null;
+    }
+
+    function soltar(item) {
+        pilha.splice(pilha.indexOf(item), 1);
+        item.el.style.zIndex = '';
+        if (item.el.isConnected && item.el.parentNode !== item.casa) (item.casa.isConnected ? item.casa : document.body).appendChild(item.el);
+    }
+
+    // Diálogo escondido ou arrancado da página por outro código não segura o teclado.
+    function limparPilha() {
+        pilha.slice().forEach(function (item) {
+            var el = item.el;
+            if (!el.isConnected || el.classList.contains('hidden') || window.getComputedStyle(el).display === 'none') soltar(item);
+        });
+    }
+
+    function itemDe(el) {
+        return pilha.filter(function (item) { return item.el === el; })[0] || null;
+    }
+
+    /** Diálogo que manda no teclado agora, ou null quando outro foi aberto por cima dele. */
+    function doTopo() {
+        limparPilha();
+        var item = pilha[pilha.length - 1];
+        if (!item) return null;
+        var nativo = modalNativo();
+        if (nativo && !nativo.contains(item.el)) return null;
+        return dialogosControles().every(function (d) { return item.abaixo.indexOf(d) >= 0; }) ? item : null;
+    }
+
+    function acomodar(item) {
+        var destino = modalNativo() || item.casa;
+        if (item.el.parentNode !== destino) destino.appendChild(item.el);
+        var negar = item.el.querySelector('[data-c2f-modal-negar]');
+        // Exclusão sem botão de negar conhecido (componente do projeto): nunca começar no de aprovar.
+        var inicial = negar && focaveis(item.el).indexOf(negar) >= 0 ? negar
+            : (item.el.getAttribute('data-c2f-modal') === 'delecao' ? null : focaveis(item.el)[0]);
+        if (inicial) inicial.focus(); else focarCaixa(item.el);
+    }
+
+    // Nome e descrição pelo título e pelo texto da própria caixa, também em componente alterado pelo projeto.
+    function nomear(el) {
+        var caixa = caixaDe(el);
+        if (!caixa.hasAttribute('role')) return;
+        [['aria-labelledby', 'h2', 'titulo'], ['aria-describedby', '[data-c2f-modal-mensagem], p', 'texto']].forEach(function (par) {
+            var no = caixa.querySelector(par[1]);
+            if (!no || caixa.hasAttribute(par[0]) || (par[2] === 'titulo' && caixa.hasAttribute('aria-label'))) return;
+            if (!no.id) no.id = 'c2f-modal-' + el.getAttribute('data-c2f-modal') + '-' + par[2];
+            caixa.setAttribute(par[0], no.id);
+        });
+    }
+
+    function abrirModal(el, origem) {
         if (!el) return;
+        limparPilha();
         el.classList.remove('hidden');
         el.classList.add('flex');
+        if (el.getAttribute('data-c2f-modal') === 'carregando' || itemDe(el)) return;
+
+        nomear(el);
+        var item = { el: el, casa: el.parentNode, abaixo: dialogosControles(),
+            origem: origem || (window.gestorFoco ? window.gestorFoco.origem() : document.activeElement) };
+        // Por cima de outro diálogo (os do controles.js têm z-index 100020), precisa aparecer na frente dele.
+        if (item.abaixo.length || pilha.length) el.style.zIndex = String(100021 + pilha.length);
+        pilha.push(item);
+        acomodar(item);
     }
 
     function fecharModal(el) {
         if (!el) return;
+        var item = itemDe(el);
+        var ativo = document.activeElement;
+        var devolver = item && (!ativo || ativo === document.body || el.contains(ativo));
         el.classList.add('hidden');
         el.classList.remove('flex');
+        if (!item) return;
+
+        soltar(item);
+        if (!devolver) return;
+        if (window.gestorFoco) window.gestorFoco.devolver(item.origem);
+        else if (item.origem && item.origem.focus) item.origem.focus();
     }
 
     var carregandoAtivo = 0;
@@ -62,10 +167,10 @@
         abrirModal(el);
     }
 
-    function deletarConfirmacao() {
+    function deletarConfirmacao(origem) {
         var el = modal('delecao');
         if (!el) return;
-        abrirModal(el);
+        abrirModal(el, origem);
     }
 
     /**
@@ -92,7 +197,7 @@
             window.gestor = window.gestor || {};
             gestor.interface = gestor.interface || {};
             gestor.interface.excluir_url = botao.getAttribute('data-href');
-            deletarConfirmacao();
+            deletarConfirmacao(botao);
         });
     }
 
@@ -194,7 +299,16 @@
             if (aprovar) {
                 aprovar.addEventListener('click', function () {
                     if (nome === 'delecao' && window.gestor && gestor.interface && gestor.interface.excluir_url) {
-                        window.open(urlCsrf(gestor.interface.excluir_url), '_self');
+                        // Uma exclusão por abertura: Enter repetido ou clique duplo não a chamam de novo.
+                        var item = itemDe(el);
+                        if (item && item.disparado) return;
+                        if (item) item.disparado = true;
+                        try {
+                            window.open(urlCsrf(gestor.interface.excluir_url), '_self');
+                        } catch (erro) {
+                            if (item) item.disparado = false;
+                            throw erro;
+                        }
                         return;
                     }
                     fecharModal(el);
@@ -208,12 +322,41 @@
             // Clique no backdrop e Esc fecham — exceto o modal obrigatório (Área Restrita), onde
             // sair sem escolher equivaleria a burlar a trava.
             el.addEventListener('mousedown', function (evento) {
-                if (evento.target === el) fecharModal(el);
+                if (evento.target !== el) return;
+                evento.preventDefault(); // senão o próprio clique leva para o <body> o foco que acabou de voltar
+                fecharModal(el);
             });
         });
 
+        // Em captura: Esc e Tab são do diálogo de cima, e não do <dialog> ou do diálogo que estiver por baixo.
         document.addEventListener('keydown', function (evento) {
-            if (evento.key !== 'Escape') return;
+            var item = evento.key === 'Escape' || evento.key === 'Tab' ? doTopo() : null;
+            if (!item) return;
+            evento.preventDefault();
+            evento.stopImmediatePropagation();
+            if (evento.key === 'Escape') {
+                if (!item.el.hasAttribute('data-c2f-modal-obrigatorio')) fecharModal(item.el);
+                return;
+            }
+            var lista = focaveis(item.el);
+            var i = lista.indexOf(document.activeElement);
+            var proximo = evento.shiftKey ? (i > 0 ? i : lista.length) - 1 : (i + 1) % lista.length;
+            if (lista[proximo]) lista[proximo].focus(); else focarCaixa(item.el);
+        }, true);
+
+        // Página trazida de volta pelo botão Voltar com o diálogo aberto: a exclusão pode ser tentada de novo.
+        window.addEventListener('pageshow', function () {
+            pilha.forEach(function (item) { item.disparado = false; });
+        });
+
+        // O <dialog> que hospedava o diálogo fechou: ele volta para a página, ainda aberto.
+        document.addEventListener('close', function (evento) {
+            pilha.forEach(function (item) { if (evento.target.contains(item.el)) acomodar(item); });
+        }, true);
+
+        // Sem diálogo na pilha, Esc ainda esconde o que estiver aberto (o carregando), como antes.
+        document.addEventListener('keydown', function (evento) {
+            if (evento.key !== 'Escape' || pilha.length) return;
 
             Array.prototype.forEach.call(document.querySelectorAll('[data-c2f-modal]:not(.hidden)'), function (el) {
                 if (!el.hasAttribute('data-c2f-modal-obrigatorio')) fecharModal(el);

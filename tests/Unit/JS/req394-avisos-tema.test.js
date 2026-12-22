@@ -23,7 +23,7 @@ function carregar() {
     responder(status, manutencao = false) { Object.assign(this, { readyState: 4, status, manutencao }); this.onreadystatechange(); }
   }
   const assign = vi.fn();
-  const janela = { gestor: { raiz: '/' }, jQuery: jquery, location: { href: 'http://localhost/a/', origin: 'http://localhost', pathname: '/a/', assign } };
+  const janela = { gestor: { raiz: '/' }, jQuery: jquery, location: { href: 'http://localhost/a/', origin: 'http://localhost', pathname: '/a/', assign }, addEventListener() {}, removeEventListener() {} };
   janela.parent = janela.top = janela;
   vm.runInNewContext(fonte.slice(0, fonte.search(/\n\n\$\(document\)\.ready/)), { window: janela, document, gestor: janela.gestor, XMLHttpRequest: Xhr, Headers, URL, setInterval, clearInterval });
   const responder = (status, cabecalhos, corpo) => ajaxError(null, { status, responseJSON: corpo, getResponseHeader: (n) => cabecalhos[n] ?? null }, { url: '/x' });
@@ -32,8 +32,10 @@ function carregar() {
 const avisos = () => document.querySelectorAll('[data-c2f-maintenance-notice]');
 
 describe('REQ-394: avisos de sessão e manutenção', () => {
-  beforeEach(() => { vi.useFakeTimers(); document.head.innerHTML = ''; document.body.innerHTML = ''; });
-  afterEach(() => vi.useRealTimers());
+  // Um aviso por teste no mesmo documento: os ouvintes de foco (REQ-396) saem com ele.
+  const ouvintes = [], adicionar = document.addEventListener.bind(document);
+  beforeEach(() => { document.addEventListener = (...a) => { ouvintes.push(a); adicionar(...a); }; vi.useFakeTimers(); document.head.innerHTML = ''; document.body.innerHTML = ''; });
+  afterEach(() => { for (const a of ouvintes.splice(0)) document.removeEventListener(...a); document.addEventListener = adicionar; vi.useRealTimers(); });
 
   it('cada token tem de reserva o valor de antes, e só existe com tema ativo', () => {
     expect([...desenho.matchAll(/var\((--c2fc-[\w-]+)(?:,((?:[^()]|\([^()]*\))*))?\)/g)].map(([, nome, reserva]) => `${nome} ${reserva}`)).toEqual([

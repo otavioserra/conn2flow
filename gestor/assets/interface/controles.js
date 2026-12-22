@@ -505,7 +505,12 @@
 
     // =========================================================================== diálogos
 
-    var focoAnterior = [];
+    // REQ-396: origem e retorno do foco são do global.js, que sabe achar uma alternativa; sem ele, o básico.
+    function focoOrigem() { return global.gestorFoco ? global.gestorFoco.origem() : document.activeElement; }
+    function focoDevolver(origem) {
+        if (global.gestorFoco) global.gestorFoco.devolver(origem);
+        else if (origem && origem.focus) { try { origem.focus(); } catch (e) { /* elemento saiu da página */ } }
+    }
 
     // REQ-300 (BATCH-308): um <dialog> aberto com showModal() fica na top layer e deixa o resto da página
     // inerte. Diálogo dos controles aberto de dentro dele precisa nascer DENTRO dele, senão fica por trás e
@@ -542,7 +547,8 @@
         return new Promise(function (resolver) {
             var entrada = tipo === 'perguntar' ? el('input', { type: 'text', 'class': 'c2fc-entrada', value: valor === undefined || valor === null ? '' : String(valor) }) : null;
             var corpo = el('div', { 'class': 'c2fc-dialogo-corpo' });
-            var paragrafo = el('p');
+            var idTexto = idNovo('c2fc-d-');
+            var paragrafo = el('p', { id: idTexto });
             if (opcoes.html) paragrafo.innerHTML = String(mensagem);
             else if (opcoes.formatado) formatado(paragrafo, mensagem);
             else paragrafo.textContent = String(mensagem === undefined ? '' : mensagem);
@@ -550,7 +556,7 @@
             if (entrada) corpo.appendChild(entrada);
             var titulo = opcoes.titulo || (tipo === 'alerta' ? texto('atencao') : texto('confirmar'));
             var idTitulo = idNovo('c2fc-t-');
-            var caixa = el('div', { 'class': 'c2fc-dialogo', role: tipo === 'alerta' ? 'alertdialog' : 'dialog', 'aria-modal': 'true', 'aria-labelledby': idTitulo, tabindex: '-1' }, [
+            var caixa = el('div', { 'class': 'c2fc-dialogo', role: tipo === 'alerta' ? 'alertdialog' : 'dialog', 'aria-modal': 'true', 'aria-labelledby': idTitulo, 'aria-describedby': idTexto, tabindex: '-1' }, [
                 el('h2', { 'class': 'c2fc-dialogo-titulo', id: idTitulo, text: titulo }), corpo]);
             var acoes = el('div', { 'class': 'c2fc-dialogo-acoes' });
             var cancelar = tipo !== 'alerta' ? el('button', { type: 'button', 'class': 'c2fc-botao', 'data-c2fc-cancelar': true, text: opcoes.cancelar || texto('cancelar') }) : null;
@@ -559,7 +565,7 @@
             acoes.appendChild(ok);
             caixa.appendChild(acoes);
             var fundo = el('div', { 'class': 'c2fc-overlay', 'data-c2fc-dialogo': tipo }, [caixa]);
-            focoAnterior.push(document.activeElement);
+            var origem = focoOrigem();
             // REQ-352: dentro de um <dialog> modal o fundo dele já escurece a página: o do diálogo fica leve.
             var hospedeiro = modalAberto();
             if (hospedeiro) fundo.classList.add('c2fc-overlay-aninhado');
@@ -571,9 +577,10 @@
                 if (fechado) return;
                 fechado = true;
                 document.removeEventListener('keydown', teclas, true);
+                var ativo = document.activeElement;
+                var devolver = !ativo || ativo === document.body || fundo.contains(ativo);
                 if (fundo.parentNode) sairDepois(fundo, 'c2fc-overlay-saindo');
-                var anterior = focoAnterior.pop();
-                if (anterior && anterior.focus) { try { anterior.focus(); } catch (e) { /* elemento saiu da página */ } }
+                if (devolver) focoDevolver(origem);
                 resolver(resultado);
             }
             function aprovar() { fechar(tipo === 'perguntar' ? entrada.value : (tipo === 'confirmar' ? true : undefined)); }
@@ -582,7 +589,7 @@
                 var abertos = document.querySelectorAll('.c2fc-overlay[data-c2fc-dialogo]:not(.c2fc-overlay-saindo)');
                 if (abertos[abertos.length - 1] !== fundo) return;
                 if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); negar(); }
-                else if (ev.key === 'Enter' && (ev.target === entrada || ev.target === ok || ev.target === caixa)) { ev.preventDefault(); aprovar(); }
+                else if (ev.key === 'Enter' && (ev.target === entrada || ev.target === ok || (ev.target === caixa && !opcoes.perigo))) { ev.preventDefault(); aprovar(); }
                 else if (ev.key === 'Tab') {
                     // Foco preso no diálogo.
                     var focaveis = [entrada, cancelar, ok].filter(Boolean);
@@ -593,10 +600,15 @@
             }
             ok.addEventListener('click', aprovar);
             if (cancelar) cancelar.addEventListener('click', negar);
-            fundo.addEventListener('mousedown', function (ev) { if (ev.target === fundo && tipo !== 'alerta') negar(); });
+            fundo.addEventListener('mousedown', function (ev) {
+                if (ev.target !== fundo || tipo === 'alerta') return;
+                ev.preventDefault(); // senão o próprio clique leva para o <body> o foco que acabou de voltar
+                negar();
+            });
             document.addEventListener('keydown', teclas, true);
             (hospedeiro || document.body).appendChild(fundo);
-            (entrada || ok).focus();
+            // REQ-396: em ação destrutiva o foco começa em Cancelar, e Enter na caixa não aprova.
+            (entrada || (opcoes.perigo && cancelar) || ok).focus();
             if (entrada) entrada.select();
         });
     }

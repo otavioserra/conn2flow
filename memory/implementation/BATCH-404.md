@@ -70,7 +70,11 @@ Evidências em `memory/raw/active/req394/`: `capturas/` (12 imagens e `foco-e-le
 4. Com um `<dialog>` nativo aberto, o aviso fica atrás dele.
 5. No Original e no site público, o botão tem 3,94:1 de contraste (branco sobre `#2185d0`); o texto do estado na tela do servidor, 4,03:1.
 
+> **2026-12-22:** os itens 1 a 4 foram resolvidos tecnicamente pela REQ-396 / [BATCH-406](BATCH-406.md), após revisão independente. O item 5 (contraste de 3,94:1) continua. O texto acima fica como registro da época.
+
 ## Critério não atendido
+
+> **2026-12-22:** atendido tecnicamente pela REQ-396 / [BATCH-406](BATCH-406.md), após revisão independente. Homologação humana pendente. O texto abaixo fica como registro da época.
 
 O critério "provar foco e retorno" foi medido e **não é atendido pelo código**, já na base e igual depois deste lote: o foco não entra no aviso, não volta à origem e o `alertdialog` não tem nome acessível (itens 1 a 3 acima). Corrigir muda comportamento e está fora desta REQ. Será proposto ao Master como item próprio.
 
