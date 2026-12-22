@@ -4,7 +4,7 @@
 | --- | --- | --- | --- | --- | --- |
 | [BL-095](temas/BL-095-fundacao.md) | UI/Arquitetura | PROMOTED | UI 3.1 proposta • Aparência por usuário e piloto Clássico | [REQ-373](../human-requests/temas/req-373.md) | 2026-12-17 |
 | [BL-096](temas/BL-096-cobertura.md) | UI/Arquitetura | PROMOTED | Cobertura do Clássico no painel completo | REQ-389 / BATCH-399 | 2026-12-21 |
-| [BL-097](temas/BL-097-tons.md) | UI/Arquitetura | BACKLOG | Claro e Escuro para a família Atual | Refinar após piloto | 2026-12-17 |
+| [BL-097](temas/BL-097-tons.md) | UI/Arquitetura | PROMOTED | Claro e Escuro para a família Atual | REQ-399 e 400 / BATCH-409 e 410 | 2026-12-22 |
 | [BL-098](temas/BL-098-acesso.md) | UI/Arquitetura | BACKLOG | Aparência no acesso público | Refinar após piloto | 2026-12-17 |
 | [BL-099](temas/BL-099-variantes.md) | UI/Arquitetura | BACKLOG | Variantes de recursos por projeto e contexto | Refinar após piloto | 2026-12-17 |
 | [BL-100](temas/BL-100-kit.md) | UI/Arquitetura | PROMOTED | Guia de autoria e verificação da UI temática | REQ-388 / BATCH-398 | 2026-12-21 |
@@ -21,6 +21,10 @@
 | [BL-123](temas/onda-3/BL-123-editor.md) | UI/Validação | PROMOTED | Clássico na interface do editor HTML | REQ-393 / BATCH-403 | 2026-12-21 |
 | [BL-124](temas/onda-3/BL-124-avisos.md) | UI/Validação | PROMOTED | Avisos de sessão e manutenção | REQ-394 / BATCH-404 | 2026-12-21 |
 | [BL-125](temas/onda-3/BL-125-pdf.md) | UI/Validação | PROMOTED | Clássico na moldura do leitor de PDF | REQ-395 / BATCH-405 | 2026-12-21 |
+| [BL-126](temas/onda-4/BL-126-foco.md) | UI/Validação | PROMOTED | Foco e nome acessível nos diálogos | REQ-396 / BATCH-406 | 2026-12-22 |
+| [BL-127](temas/onda-4/BL-127-cobertura.md) | UI/Validação | PROMOTED | Cobertura real e detecção de redirecionamentos | REQ-397 / BATCH-407 | 2026-12-22 |
+| [BL-128](temas/onda-4/BL-128-pdf.md) | UI/Validação | PROMOTED | Leitor de PDF acessível e cores de reserva | REQ-398 / BATCH-408 | 2026-12-22 |
+| [BL-129](temas/onda-4/BL-129-validacao.md) | UI/Validação | PROMOTED | Identificador de campos na validação do navegador | REQ-401 / BATCH-411 | 2026-12-22 |
 | [BL-001](archive/BL-001-instalador-integridade-download.md) | Architecture/Security | PROMOTED | Instalador: integridade e TLS no download do gestor (supply chain) | Promovido para [req-107.md](../human-requests/archive/req-107.md) (BATCH-107) | 2026-08-06 |
 | [BL-002](archive/BL-002-rng-sessao-tokens.md) | Security | PROMOTED | RNG fraco em IDs de sessão e tokens (md5/uniqid/rand) | Promovido para [req-107.md](../human-requests/archive/req-107.md) (BATCH-107) | 2026-08-06 |
 | [BL-003](archive/BL-003-path-traversal-arquivo-estatico.md) | Security | PROMOTED | Contenção de path traversal no servidor de arquivos estáticos | Promovido para [req-107.md](../human-requests/archive/req-107.md) (BATCH-107) | 2026-08-06 |

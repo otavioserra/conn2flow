@@ -1,7 +1,7 @@
 ---
 id: "ONDA-TEMAS-03"
 title: "Temas • Provas de cobertura e superfícies compartilhadas"
-status: "proposed"
+status: "integrated-pending-acceptance"
 date: "2026-12-21"
 author: "architect"
 target_repo: "conn2flow"
@@ -10,12 +10,24 @@ summary_short: "Quatro blocos com acionamento único depois da integração da o
 
 # Onda 3 • Guia do Arquiteto de Execução
 
+## Parecer de 22/12/2026 • integração confirmada, aceite parcial
+
+A árvore de db852059d coincide com 39aeaecb5. O Master conferiu commits, código e recibos BATCH-402 a 405 na worktree, sem repetir o Lab ou as suítes. Os relatórios registram 3.060 PHPUnit com 10 pulados, 1.541 Vitest, 109 Playwright com 2 pulados. Aceito o aumento de CSS e JS registrado, com consultas estáveis. A última edição de documentos e teste não teve revisão independente. Homologação humana não assinada.
+
+Corrigir a interpretação da onda 2: houve seis falsas aprovações causadas por destino incorreto. Três foram refeitas. Das 109 rotas elegíveis, 104 tiveram execução real, uma somente montagem e quatro ficaram pendentes. As 450 coletas sem desvio não cobrem a matriz inteira. Foram alcançadas 778 de 812 combinações, com 28 pendentes e seis exclusões. A medição final por componente inclui limites de idioma e simulação. Manter prova da URL e da identidade real. Não instalar plugins.
+
+O critério de foco da REQ-394 permanece bloqueado. O aviso é o de manutenção AJAX 503 em manutencaoAvisar, não o redirecionamento de sessão 401. O nome acessível, a entrada do foco, sua contenção e a restauração serão reavaliados na REQ-396. Leitor de PDF conferido como fixture, sem rota consumidora. Registrar oito dados de teste e resíduos locais preservados. O relato de troca de token da conta 1 e das seis leituras anônimas requer isolamento de conta e rede nos ensaios seguintes. Sem descarte ou rotação adicional neste parecer.
+
+Próximo acionamento em [onda 4](../onda-4/guia.md). Não repetir a abertura abaixo.
+
+## Histórico da onda 3
+
 Projeto conn2flow. Governança em C:/Users/otavi/OneDrive/Documentos/GIT/conn2flow. Implementação em C:/Users/otavi/OneDrive/Documentos/GIT/conn2flow-req373. Base técnica da onda 2 em ef5b8da2, já integrada. Não reaplicar merges. Ler o [parecer](../onda-2.md). O acionamento humano ao fim deste guia autoriza a fila indicada, sem assinar homologação humana da onda anterior. Dupla autonomo_monitorado. Até dois subagentes simultâneos, sem redelegação. Em cada repasse declarar projeto, raiz, branch, REQ, BATCH, proprietário de arquivos, provas e pendências.
 
-- [ ] [REQ-392](req-392.md) / BATCH-402 • registros mínimos e matriz de cobertura.
-- [ ] [REQ-393](req-393.md) / BATCH-403 • controles do editor HTML.
+- [x] [REQ-392](req-392.md) / BATCH-402 • registros mínimos e matriz de cobertura.
+- [x] [REQ-393](req-393.md) / BATCH-403 • controles do editor HTML.
 - [ ] [REQ-394](req-394.md) / BATCH-404 • sessão e manutenção.
-- [ ] [REQ-395](req-395.md) / BATCH-405 • leitor de PDF e regressão consolidada.
+- [x] [REQ-395](req-395.md) / BATCH-405 • leitor de PDF e regressão consolidada.
 
 ## Procedimento
 
