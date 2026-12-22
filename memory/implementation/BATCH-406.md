@@ -8,10 +8,10 @@ author: "executor"
 target_repo: "conn2flow"
 branch: "feat/req-396-400-temas-onda-4"
 base: "230be6545"
-commit: ""
+commit: "0ab781e67"
 topology: "dupla"
 autonomy: "autonomo_monitorado"
-summary_short: "O aviso de manutenção e os diálogos de alerta e exclusão têm nome, recebem o foco, prendem o Tab e devolvem o foco. A exclusão começa em Cancelar. Aprovado com ressalvas na releitura; geração dos .min.js e homologação humana pendentes."
+summary_short: "O aviso de manutenção e os diálogos de alerta e exclusão têm nome, recebem o foco, prendem o Tab e devolvem o foco. A exclusão começa em Cancelar. Aprovado com ressalvas na releitura; .min.js gerados com a REQ-398; homologação humana pendente."
 ---
 
 # BATCH-406: REQ-396 (foco e nome acessível nos diálogos)

@@ -1,5 +1,58 @@
 # Validation Checklist
 
+## BATCH-410 — REQ-400
+
+- [x] Tema Escuro com contraste mínimo na folha: texto 5,40:1, campo 4,10:1 e foco 7,81:1.
+- [x] Revisão independente: reprovada na 1ª (texto do autor a 1,23:1) e aprovada na releitura; 305 E2E e 6 pulados, Vitest 1.652 e 2 pulados, PHPUnit de temas 169 sem falhas e 1 pulado, 12 de 12 mutações.
+- [x] Pipeline no Lab duas vezes com código 0; a segunda sem mudança de tabela.
+- [x] Falha intermitente da Busca apurada: POST perdido, causa provável (não provada) no Windows sob carga; produto sem defeito; 30 de 30.
+- [x] Fundo branco de iframes no Escuro corrigido (`b43871bef`), revisão aprovada e pipeline com código 0.
+- [x] Linux em `65fae2ad8`: as 3 falhas ocorrem iguais na base `230be6545`.
+- [ ] Rodada Linux final sobre `b43871bef` (ver BATCH-410).
+- [ ] Causa da falha de `demo-wasm.spec.js:225`, que pode afetar a próxima release.
+- [ ] Painel no Lab, MariaDB e impressora real.
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-410.md)
+
+## BATCH-409 — REQ-399
+
+- [x] 112 pares da folha do Claro sem contraste abaixo do limite; foco reforçado após a revisão.
+- [x] Recurso desligado e Original iguais à base em 16 de 16 comparações; 14 de 14 mutações.
+- [x] Preferência em MySQL 8 descartável; 2 rodadas do pipeline com código 0.
+- [ ] Gravar pela topbar e pelo perfil no painel do Lab; MariaDB.
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-409.md)
+
+## BATCH-408 — REQ-398
+
+- [x] Nomes acessíveis, estado anunciado e cores de reserva sem `color-mix`.
+- [x] Público, desligado e Original iguais à base na tela e na impressão emulada.
+- [x] Revisão independente aprovada.
+- [ ] PDF.js 3.11.174 e tela real do produto.
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-408.md)
+
+## BATCH-407 — REQ-397
+
+- [x] Verificador de identidade de tela e guarda de rede com controles negativos; revisão independente aprovada.
+- [x] Rotas reconciliadas: 104 com execução real, 5 só em montagem, 4 fora de escopo.
+- [ ] Quatro rotas sem execução no Lab; verificador contra o Lab.
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-407.md)
+
+## BATCH-406 — REQ-396
+
+- [x] Nome, foco, Tab preso e retorno nos avisos e diálogos; exclusão começa em Cancelar.
+- [x] Revisão independente aprovada; `.min.js` gerados e servidos no Lab.
+- [ ] Leitor de tela real, Firefox e Safari.
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-406.md)
+
 ## BATCH-405 — REQ-395
 
 - [x] Moldura segue o tema só dentro de `data-c2f-area-tema`; `"nao"` protege no próprio leitor e no ancestral.
@@ -18,7 +71,7 @@
 - [x] Original, recurso desligado e página pública iguais; mesmas requisições, nenhuma consulta nova.
 - [x] E2E com o `.min`: 20 aprovados e 1 pulado de propósito; 6 mutações reprovadas.
 - [x] Achados da revisão independente tratados (véu, iframe do painel e foco registrados).
-- [ ] Foco e retorno: **não atendido**. O foco não entra no aviso nem volta à origem, e falta nome acessível; já era assim na base.
+- [ ] Foco e retorno: **não atendido** neste lote (atendido tecnicamente depois pela REQ-396 / BATCH-406). O foco não entra no aviso nem volta à origem, e falta nome acessível; já era assim na base.
 - [ ] Homologação formal.
 
 [Relatório](../implementation/BATCH-404.md)
@@ -179,16 +232,6 @@ Rodada inicial no checkout Windows: 25 falhas (CRLF, skills pré-existentes e bi
 
 [Relatório](../implementation/BATCH-349.md)
 
-## BATCH-348 — REQ-339
-
-- [x] CA-1. Seleção de imagem real no Catálogo 3D a partir de `/3d-catalog/`. `admin-arquivos` do cliente lista os itens, a seleção preenche o campo e Cancelar e Escape fecham o diálogo. Um backdrop enquanto aberto e nenhum ao concluir.
-- [x] CA-2. Recarregamento sem cache no Chromium com o widget ativo no Central. Widget presente na página direta e ausente no painel distribuído, sem recusas `X-Frame-Options`. A configuração foi restaurada.
-- [x] CA-3. Chromium nos três alvos do Lab, pilares da REQ-338, Vitest completo 791/791 e PHPUnit focado e de integração no Linux. Scanner, fail-closed e tetos com gzip cobertos na suíte distribuída.
-- [x] CA-4. `main`, `3.1` e a tag anotada `gestor-v3.1.3` atualizadas em `origin`, sem Modo Demo na tag. Documentação sincronizada e Release Gestor verde com ZIP e SHA-256 válidos e Latest confirmada. [Workflow](https://github.com/otavioserra/conn2flow/actions/runs/48047621718)
-- [x] CA-5. Produção, beta e Dev preservados. Recibo e `CURRENT.md` atualizados.
-
-[Relatório](../implementation/BATCH-348.md) · [Roteiro Chromium](req339-lab.cjs) · [Resultado](req339-lab.json)
-
 ## BATCH-347 — REQ-338
 
 - [x] CA-1. Hover em `Adicionar`/`Editar` mostra `https://distribuido-conn2flow.local/distribuido/products/...`. Clique esquerdo navega só o iframe. Ctrl+Click e botão do meio abrem a sub-rota com HTTP 200 e o iframe na tela certa (zero 401). Links `opcao=status` + `_csrf_token` ficam com a URL do Central.
@@ -211,16 +254,6 @@ Rodada inicial no checkout Windows: 25 falhas (CRLF, skills pré-existentes e bi
 - [ ] Revisão do Arquiteto Master e homologação humana.
 
 [Relatório](../implementation/BATCH-346.md) · [Script E2E](req337-e2e-subscriptions-plans.mjs)
-
-## BATCH-345 — REQ-336
-
-- [x] CA-1 admin ➔ logout ➔ operador ➔ logout ➔ admin sem login do Central (Distribuído e SnapPhoton, Chromium).
-- [x] CA-2 Desconectar apaga o bundle e pausa todos até a reconexão (PHPUnit).
-- [x] CA-3 AES-256-GCM no banco, sem token em claro, lock por `app_id`.
-- [x] CA-4 PHPUnit Linux 2.261/0 falhas, Vitest 777/777.
-- [x] CA-5 Publicado nos 3 Labs.
-
-[Relatório](../implementation/BATCH-345.md) · [Chromium](req336-lab.json)
 
 ## BATCH-344 — REQ-335
 
@@ -691,19 +724,6 @@ Relatório: [BATCH-305](../implementation/BATCH-305.md).
 
 ---
 
-## BATCH-304 — REQ-296
-
-- [x] Fixture de upload substituída por PHP inofensivo, preservando as sete rejeições por extensão.
-- [x] PHPUnit no Windows: **OK (8 tests, 46 assertions)**, saída 0.
-- [x] `gestor/bibliotecas/arquivo.php` sem alterações; `git diff --check` sem erros.
-- [x] Defender: log operacional acessível e habilitado; zero eventos 1116 desde o início do teste (2026-10-28 12:17:05 -03:00) na consulta após a execução.
-- [x] Auto-revisão solo e commit pontual da fixture `8b077602`.
-- [x] Homologação humana (merged to main).
-
-Relatório: [BATCH-304](../implementation/BATCH-304.md).
-
----
-
 ## BATCH-297 — REQ-289
 
 - [x] Causa: navegador servido por `dist/` publicado em 16/10 (Lab) e 15/10 (produção); Playwright confirmou o recarregamento.
@@ -815,17 +835,6 @@ Evidências e limitações: [BATCH-282](../implementation/BATCH-282.md).
 
 ---
 
-## BATCH-280 — REQ-271
-
-- [x] `pagamentos_com_trava()` em `gestor/bibliotecas/stripe.php`; `gestor/bibliotecas/pagamentos.php` removido com `git rm`.
-- [x] Fixture REQ-265 carrega `gestor_incluir_biblioteca('stripe')`; `PaymentsReq265Test` OK.
-- [x] PHPUnit completo no `lab`: 1.788 testes, 1 falha anterior e alheia (`MemoryDualReq266Test`, 41/45 skills).
-- [x] Lab: `project:update-all conn2flow-site-local --skip-css` saída 0; `stripe.php` publicado define a função; sem novo fatal no `php-error.log`.
-- [x] Sobra remota `bibliotecas/pagamentos.php` removida e `public_html/dist` em `755 admin:www-data` (via `ssh lab`).
-- [x] Homologação assinada em 14/10/2026 pelo agente, por instrução expressa do Humano.
-
----
-
 ## BATCH-278 — REQ-269
 
 - [x] `project:update-all <id> --skip-css`: saída 0 em 36 s no Lab, etapas 2, 4 e 7 puladas com aviso.
@@ -909,6 +918,13 @@ Detalhes: [BATCH-272](../implementation/archive/original/BATCH-272.md).
 Relatório: [BATCH-276](../implementation/BATCH-276.md). Evidências coordenadas no Core: memory/validation/req267-delivery.json.
 
 [Archived history](<archive/compacted/VALIDATION-CHECKLIST-106a0e880f1d.md>)
+
+| Arquivado | Resumo |
+| --- | --- |
+| [BATCH-348](<archive/validation-concluidos-280-348.md>) | REQ-339 · todos os itens marcados |
+| [BATCH-345](<archive/validation-concluidos-280-348.md>) | REQ-336 · todos os itens marcados |
+| [BATCH-304](<archive/validation-concluidos-280-348.md>) | REQ-296 · todos os itens marcados |
+| [BATCH-280](<archive/validation-concluidos-280-348.md>) | REQ-271 · todos os itens marcados |
 
 ## BATCH-367 — REQ-357 (modais `<dialog>`, `sdd.keep_menu`, `option-choice`)
 

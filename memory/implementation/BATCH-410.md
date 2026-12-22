@@ -122,7 +122,7 @@ Reverter o commit e sincronizar. Quem tiver escolhido o Escuro volta ao Original
 
 ## Fechamento (2026-12-22)
 
-Commits `424fe0f9a` (tema) e `65fae2ad8` (amostra E2E das REQ-399 e 400), ainda sem push nem integração.
+Commits `424fe0f9a` (tema), `65fae2ad8` (amostra E2E das REQ-399 e 400) e `b43871bef` (fundo branco de iframes no Escuro), integrados na `main` em 2026-12-22.
 
 **Revisão independente:** reprovada na 1ª (texto do autor a 1,23:1 no Escuro) e aprovada na releitura: 305 E2E passam e 6 pulados; Vitest 1.652 passam e 2 pulados; PHPUnit de temas 169, 0 falhas, 1 pulado; 12 de 12 mutações detectadas; Escuro com 19.835 B (gzip 4.136).
 
@@ -133,10 +133,19 @@ Commits `424fe0f9a` (tema) e `65fae2ad8` (amostra E2E das REQ-399 e 400), ainda 
 - Demais temas, layouts, variáveis, preferências, `user_modified` e flag inalterados.
 - `instalacao-sucesso` reaparece porque o dashboard a apaga ao carregar e o update a repõe (comportamento anterior).
 
-### Pendências de fechamento
+### Correção do achado do operador (`b43871bef`)
 
-- **PENDENTE-FECHAMENTO (E2E com os `.min` finais):** 304 passam e 1 falha intermitente (Busca, sem resultado, en, 393), em diagnóstico por outro agente.
-- **PENDENTE-FECHAMENTO (suíte Linux com Playwright):** em andamento, sem resultado.
+- Fundo branco de iframes no Escuro, achado no Lab; detalhe na seção abaixo. Revisão independente aprovada.
+- Pipeline final: código 0 em 16 s; `themes` (`dark`) da versão 1 para a 2.
+- E2E: 313 passam, 1 falha e 6 pulados. A falha era uma leitura direta do tema no teste novo; corrigida e reexecutada: 10 passam, 1 pulado.
+
+### Fechamento das pendências
+
+- **Busca (sem resultado, en, 393):** o POST se perdeu e a tela mostrou o aviso de tentar de novo. Causa provável, **não provada**: falta de portas no Windows sob muita carga. Sem defeito no produto; o teste agora nomeia o pedido perdido. Busca: 30 de 30.
+- **Linux em `65fae2ad8`** (Ubuntu 24.04, PHP 8.4, Node 22): PHPUnit 3.069 testes, 3.059 passam, 2 falham e 8 pulados; Vitest 1.652 passam e 2 pulados; E2E 315 passam, 1 falha e 9 pulados.
+- As 3 falhas (`demo-wasm.spec.js:225`; `CliProjectEnvironmentTest:133` e `:165`) ocorrem iguais na base `230be6545`. A do Demo não tem causa apurada e **pode afetar a próxima release**.
+- **Linux em `b43871bef`** (rodada final): PHPUnit 3.069 testes, 3.059 passam, 2 falham e 8 pulados; Vitest 1.652 passam e 2 pulados; E2E 324 passam, 1 falha e 9 pulados. As mesmas 3 falhas da base, nenhuma nova.
+- O operador conferiu no Lab a Editbar corrigida (menus abrem sem fundo branco). Não é a homologação da onda.
 
 ## Achado do operador no Lab: fundo branco atrás do menu da Editbar
 

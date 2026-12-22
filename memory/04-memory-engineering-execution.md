@@ -26,6 +26,17 @@
 
 ## Tarefas recentes
 
+### REQ-396 a 400 / BATCH-406 a 410 — onda 4 de temas (2026-12-22)
+
+- Suíte com `reducedMotion` forçado escondeu o foco perdido durante a animação de saída: provar foco com o movimento padrão e ter casos reduzidos à parte.
+- Modal sem marca de negar (`data-c2f-modal-negar`) focava **Confirmar**; em ação destrutiva o padrão tem de ser seguro mesmo sem a marca.
+- Verificador de tela aceitava página com "Fatal error" do PHP em HTTP 200: URL certa e título não bastam, exigir painel visível e reprovar a mensagem de erro.
+- O `happy-dom` guarda o callback do `MutationObserver` em `WeakRef`: falha intermitente após coleta de lixo; o teste precisa de referência forte.
+- No Escuro, conteúdo do autor precisa de fundo **e** texto próprios, em `@layer base` (classe ou CSS do autor continua vencendo).
+- Diferença intermitente: comparar base contra base antes de chamar de regressão.
+- Iframe transparente ganha fundo opaco quando o `color-scheme` dele difere do da página; o estilo computado não mostra, compare pixels. Só aparece com a página **carregada** no tema: trocar o atributo no navegador não revela.
+- Validação de tema por amostra (orientação do operador no guia da onda 4); rodada Linux final de `b43871bef` sem falha nova (BATCH-410).
+
 > Mais novas primeiro. Histórico podado em `memory/raw/archive/original/04-memory-engineering-execution-2026-12-16.md` (íntegra) e `memory/raw/archive/compacted/04-memory-engineering-execution-2026-12-16.md` (síntese, 1 linha por tarefa removida); poda anterior em `*-2026-12-02.md` nas mesmas pastas.
 
 - 2026-12-16 (release gestor-v3.3.0, par do Site REQ-268/BATCH-256): preparação e publicação sem REQ própria. Aprendizados: (1) `cli/demo-wasm.allowlist` é LF (não CRLF; a nota antiga estava errada). O conferidor deve seguir `DemoWasmBundle::readPublicFile`: CRLF→LF só nas extensões de texto, exceto `*.part-N.json`. Na 3.3.0 só o `config.php` precisou de hash novo, porque cada REQ já renovava os seus. (2) O atualizador grava choques em `atualizacoes_choques.diff` ANTES de aplicar a migration utf8mb4 da própria versão: na 3.2.0→3.3.0, 12 (beta) e 14 (dev) choques com emoji não gravaram e ficaram em `installation/choques/`. A partir da 3.3.0 a coluna já é `utf8mb4_unicode_ci`. Sugestão: aplicar migrations antes de arquivar choques. (3) A sincronização do Core reescreve `paginas.versao` de página `user_modified=1` (`pagina-raiz-do-sistema` no dev: 19→9) mantendo html/css: compare páginas protegidas por md5 de conteúdo, não por `versao`. (4) Referência PHPUnit LF em `~/c2f-lf-baseline/conn2flow` no `c810390a`: 2944 testes / 0 falhas / 8 skipped em 4:24; Vitest 1410/1410.

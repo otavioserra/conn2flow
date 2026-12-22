@@ -1,7 +1,7 @@
 ---
 id: "ONDA-TEMAS-04"
 title: "Temas • Acessibilidade, cobertura, Claro e Escuro"
-status: "proposed"
+status: "implemented-pending-homologation"
 date: "2026-12-22"
 author: "architect"
 target_repo: "conn2flow"
@@ -12,15 +12,42 @@ summary_short: "Cinco blocos, revisão por etapa e uma devolutiva ao Master."
 
 Projeto conn2flow. Governança em C:/Users/otavi/OneDrive/Documentos/GIT/conn2flow. Implementação em C:/Users/otavi/OneDrive/Documentos/GIT/conn2flow-req373. Base anterior db852059d em origin/main. Ler [parecer anterior](../onda-3/guia.md) e BATCH-402 a 405 na worktree. A homologação das ondas anteriores continua humana. Aguardar o envio do prompt para executar. Dupla autonomo_monitorado.
 
+## Quadro de status • 22/12/2026
+
+| REQ | Batch | Estado | Commit |
+| --- | --- | --- | --- |
+| REQ-396 | BATCH-406 | implemented-pending-homologation | `0ab781e67` |
+| REQ-397 | BATCH-407 | implemented-pending-homologation | `f74850691` |
+| REQ-398 | BATCH-408 | implemented-pending-homologation | `1f99cac62`, `2f1112bde` (derivados) |
+| REQ-399 | BATCH-409 | implemented-pending-homologation | `579fa52e3` |
+| REQ-400 | BATCH-410 | implemented-pending-homologation | `424fe0f9a`, `65fae2ad8` (amostra E2E 399/400), `b43871bef` (iframes no Escuro) |
+
+Revisão independente aprovada nas cinco e na correção `b43871bef`; integradas na `main` em 2026-12-22, sem homologação humana. Rodada Linux final registrada no [BATCH-410](../../../implementation/BATCH-410.md).
+
+## Orientações do operador para as próximas ondas
+
+**Validação por amostra.** Uma tela por tipo (lista, formulário, diálogo, editor e dashboard com Editbar), carregada **já no tema**, em um idioma e duas larguras. O revisor segue o mesmo teto. A E2E completa roda uma vez, no fim. Lotes em sequência e uma olhada humana geral depois.
+
+**Dívida de cor e estilo fixos.** Levar o que está fixo em JS, PHP e HTML para a estrutura de recursos (HTML, CSS e variáveis, servidos do banco). Frente a ser aberta pelo Arquiteto Master. Literais na linha de base da sentinela:
+
+| Tipo | Literais | Observação |
+| --- | ---: | --- |
+| JS | 188 | 94 em `dashboard.toolbar.js` |
+| PHP | 36 | |
+| HTML | 2.333 | boa parte em modelos de página do autor |
+| CSS | 863 | |
+
+A onda 4 somou 40 (38 em HTML, 2 em CSS). A regra escrita encontrada proíbe textos fixos; para cor, falta texto explícito.
+
 ## Fila e delegação
 
 Arquiteto de Execução com Opus 5.6. Até quatro subagentes diretos Sonnet 5.6 simultâneos incluindo o revisor, sem redelegação. Confirmar os modelos no cliente e registrar os usados. Não inventar IDs nem substituir modelo sem informar a indisponibilidade ao operador. Usar c2f-persona-executor e c2f-persona-reviewer. Em todo despacho repetir projeto, raiz absoluta, REQ, BATCH, branch, topologia, autonomia, limites, evidências e pendências. Um dono por arquivo e um único coordenador para integração, Git e pipeline.
 
-- [ ] A • [REQ-396](req-396.md) / BATCH-406. Nome, foco e retorno dos avisos e modais. Reabrir o aceite da 394 depois da prova.
-- [ ] B • [REQ-397](req-397.md) / BATCH-407. Verificação de identidade da rota e cobertura pendente. Categoria B, independente de A.
-- [ ] C • [REQ-398](req-398.md) / BATCH-408. Leitor de PDF e compatibilidade. D faz revisão independente dos blocos sem editar a implementação.
-- [ ] [REQ-399](req-399.md) / BATCH-409. Tema Claro após consolidar o contrato dos controles. A implementa, B testa e C audita superfícies sem sobrepor arquivos. D revisa.
-- [ ] [REQ-400](req-400.md) / BATCH-410. Escuro após Claro, com consolidação da matriz. Mesmo limite global de quatro. Sem mudanças paralelas em controles.css, catálogo ou derivados.
+- [x] A • [REQ-396](req-396.md) / BATCH-406. Nome, foco e retorno dos avisos e modais. Reabrir o aceite da 394 depois da prova.
+- [x] B • [REQ-397](req-397.md) / BATCH-407. Verificação de identidade da rota e cobertura pendente. Categoria B, independente de A.
+- [x] C • [REQ-398](req-398.md) / BATCH-408. Leitor de PDF e compatibilidade. D faz revisão independente dos blocos sem editar a implementação.
+- [x] [REQ-399](req-399.md) / BATCH-409. Tema Claro após consolidar o contrato dos controles. A implementa, B testa e C audita superfícies sem sobrepor arquivos. D revisa.
+- [x] [REQ-400](req-400.md) / BATCH-410. Escuro após Claro, com consolidação da matriz. Mesmo limite global de quatro. Sem mudanças paralelas em controles.css, catálogo ou derivados.
 
 Não iniciar [REQ-401](req-401.md), REQ-390, temas de acesso ou projetos externos. Se um bloco travar, continuar as partes independentes e não marcar o aceite bloqueado como aprovado. Uma devolutiva ao final salvo bloqueio incontornável.
 

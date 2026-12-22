@@ -1,6 +1,6 @@
 # Current Human Request
 
-- [Temas • parecer da onda 3](temas/onda-3/guia.md) · integrada em db852059d, REQ-394 com aceite bloqueado. [Onda 4](temas/onda-4/guia.md) · REQ-396 a 400 / BATCH-406 a 410, acionamento humano único. REQ-390 e [REQ-401](temas/onda-4/req-401.md) fora da fila. Homologação humana pendente.
+- [Temas • parecer da onda 3](temas/onda-3/guia.md) · integrada em db852059d, REQ-394 com aceite bloqueado. [Onda 4](temas/onda-4/guia.md) · REQ-396 a 400 / BATCH-406 a 410, `implemented-pending-homologation` e aprovadas em revisão independente e integradas na `main` em 2026-12-22 (até `b43871bef`); falta homologação humana; limpeza de cor fixa a abrir pelo Arquiteto Master ([orientações](temas/onda-4/guia.md), [BATCH-410](../implementation/BATCH-410.md)). REQ-390 e [REQ-401](temas/onda-4/req-401.md) fora da fila. Homologação humana pendente.
 
 - **Intakes Ativos / Planejados**:
   - Release `gestor-v3.3.0` (2026-12-16, sem REQ própria no Core; par da `conn2flow-site:REQ-268`/`BATCH-256`; aprovada pelo operador): preparada e publicada. Commit `c810390a`, tag em `c810390a`, CI run 49913179867 verde (4m01s), Latest em 2026-12-16T21:52:04Z, `gestor.zip` 19.735.351 B, SHA-256 `a144fca070859c2c9cee698f24dd2ed86bff1da49a2254ceb441f570def3bcb9`. Instalada em beta.conn2flow.com (38 s, copied=15 removed=0) e dev.snapphoton.com (9,6 s, copied=15 removed=0); produção (conn2flow.com 3.1.7, snapphoton.com 3.1.8) intocada.

@@ -2,12 +2,13 @@
 id: "BATCH-408"
 req: "REQ-398"
 title: "Leitor de PDF acessível e cores de reserva"
-status: "implemented-pending-review"
+status: "implemented-pending-homologation"
 date: "2026-12-22"
 author: "executor"
 target_repo: "conn2flow"
 branch: "feat/req-396-400-temas-onda-4"
 base: "230be6545"
+commit: "1f99cac62"
 topology: "dupla"
 autonomy: "autonomo_monitorado"
 summary_short: "Leitor de PDF ganha nomes acessíveis e estado anunciado em qualquer lugar; no painel com tema ativo, contorno e foco legíveis. Sem color-mix, botão e véu deixam de ficar transparentes. Público, desligado e Original iguais à base na tela e na impressão."
@@ -16,6 +17,8 @@ summary_short: "Leitor de PDF ganha nomes acessíveis e estado anunciado em qual
 # BATCH-408: REQ-398
 
 Categoria C. Raiz: worktree `conn2flow-req373`. Provas só em fixture: o Core não tem rota que monte o leitor no painel. Sem Lab, sem pipeline e sem `assets:minify` (ficam com o Arquiteto de Execução).
+
+Revisão independente: aprovado. Commits `1f99cac62` e, para os derivados, `2f1112bde`.
 
 ## Mudança
 
