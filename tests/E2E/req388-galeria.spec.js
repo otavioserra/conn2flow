@@ -12,6 +12,7 @@ import http from 'node:http';
 import net from 'node:net';
 import path from 'node:path';
 import { assentar, contraste, medir } from '../Fixtures/req388/contraste.js';
+import { cobertura, CSS_TEMAS, DO_CORE, EM_ESTUDO } from './apoio/temas.js';
 
 let BASE;
 const ABAS = ['visao-geral', 'controles', 'formularios', 'navegacao', 'listas', 'feedback'];
@@ -44,6 +45,14 @@ test.afterAll(() => { php?.kill(); });
 
 const pronta = (alvo) => expect(alvo.locator('html')).toHaveAttribute('data-galeria-pronta', '1');
 async function amostra(page, { tema = 'classic', idioma = 'pt-br', aba = 'visao-geral' } = {}) {
+    // Folha em estudo (C2F_TEMA_CSS): entra no HTML no lugar da do catálogo, que é a que o servidor conhece.
+    if (EM_ESTUDO) {
+        await page.unrouteAll();
+        await page.route('**/_galeria/amostra?*', async (rota) => {
+            const html = await (await rota.fetch({ url: rota.request().url().replace(/tema=[^&]*/, 'tema=original') })).text();
+            await rota.fulfill({ contentType: 'text/html; charset=utf-8', body: html.replace(/(<style data-c2f-css-role="appearance">)[^]*?(<\/style>)/, (_, a, b) => a + CSS_TEMAS + b).replace('data-c2f-appearance="original"', `data-c2f-appearance="${tema}"`) });
+        });
+    }
     await page.goto(`${BASE}/_galeria/amostra?idioma=${idioma}&tema=${tema}&tab=${aba}`);
     await pronta(page);
 }
@@ -127,7 +136,7 @@ test('Voltar sai da galeria e Avançar a devolve no mesmo estado', async ({ page
     await page.locator('[data-instancia="a"] [data-tema]').selectOption('classic');
     expect(await page.evaluate(() => history.length)).toBe(passos);
     await page.goBack();
-    expect(page.url()).toContain('favicon');
+    await expect(page).toHaveURL(/favicon/);
     await page.goForward();
     await expect(raiz).toHaveAttribute('lang', 'en');
     await expect(raiz).toHaveAttribute('data-c2f-appearance', 'classic');
@@ -202,8 +211,10 @@ test('teclado: setas nas abas, foco visível e Escape no select e no menu', asyn
     expect(await estilo(page.locator('[data-idioma]').first(), 'outline-style')).toEqual(['solid']);
 });
 
-test('hover e foco forçados são iguais aos verdadeiros nos dois temas', async ({ page }) => {
-    for (const tema of ['original', 'classic']) {
+test('hover e foco forçados são iguais aos verdadeiros em todos os temas do Core', async ({ page }) => {
+    test.setTimeout(30_000 * (1 + DO_CORE.length));
+    const medidos = cobertura('Botões e campos, hover e foco');
+    for (const tema of ['original', ...DO_CORE]) {
         await amostra(page, { tema, aba: 'controles' });
         for (const controle of ['botao-primario', 'botao-secundario', 'botao-perigo', 'botao-linha', 'entrada', 'selecao']) {
             const celula = (estado) => page.locator(`[data-controle="${controle}"] [data-estado="${estado}"]`).locator('.c2fc-select-gatilho, input:not(.c2fc-nativo), button').first();
@@ -219,7 +230,9 @@ test('hover e foco forçados são iguais aos verdadeiros nos dois temas', async 
             await normal.focus();
             await expect.poll(() => estilo(normal, ...APARENCIA), { message: `${tema} ${controle}: foco` }).toEqual(foco);
         }
+        medidos.anotar(tema);
     }
+    medidos.cobrar();
 });
 
 test('estados da listagem, dos avisos e do carregando vêm dos controladores reais', async ({ page }) => {
@@ -259,28 +272,30 @@ test('sem rolagem lateral em 1440, 720 (zoom de 200%) e 393 px', async ({ page }
     }
 });
 
-test('contraste do Clássico passa em todas as abas; o do Original é só registrado', async ({ page }) => {
+// O Original tem contrastes baixos herdados: é medido e registrado, sem reprovar.
+for (const tema of ['original', ...DO_CORE]) test(`contraste em todas as abas, diálogos e select aberto: ${tema}`, async ({ page }) => {
     test.setTimeout(90_000);
     const registro = {};
-    for (const tema of ['classic', 'original']) {
-        for (const aba of ABAS) {
-            await amostra(page, { tema, aba });
-            if (aba === 'feedback') for (const nome of ['Aviso', 'Sucesso', 'Erro']) await page.getByRole('button', { name: nome, exact: true }).click();
-            registro[`${tema}/${aba}`] = await contraste(page);
-            expect(registro[`${tema}/${aba}`].texto).toBeGreaterThan(20);
+    for (const aba of ABAS) {
+        await amostra(page, { tema, aba });
+        if (aba === 'feedback') for (const nome of ['Aviso', 'Sucesso', 'Erro']) await page.getByRole('button', { name: nome, exact: true }).click();
+        registro[aba] = await contraste(page);
+        expect(registro[aba].texto).toBeGreaterThan(20);
+    }
+    if (tema !== 'original') {
+        for (const acao of DIALOGOS) {
+            await abrirDialogo(page, acao, { tema });
+            registro[`dialogo-${acao}`] = await contraste(page);
         }
+        await amostra(page, { tema, aba: 'controles' });
+        await page.locator('[data-estado="aberto"] .c2fc-select-gatilho').click();
+        registro['select-aberto'] = await contraste(page);
+        expect(registro['select-aberto'].texto).toBeGreaterThan(registro.controles.texto);
     }
-    for (const acao of DIALOGOS) {
-        await abrirDialogo(page, acao);
-        registro[`classic/dialogo-${acao}`] = await contraste(page);
-    }
-    await amostra(page, { aba: 'controles' });
-    await page.locator('[data-estado="aberto"] .c2fc-select-gatilho').click();
-    registro['classic/select-aberto'] = await contraste(page);
-    expect(registro['classic/select-aberto'].texto).toBeGreaterThan(registro['classic/controles'].texto);
     await test.info().attach('contraste.json', { body: JSON.stringify(registro, null, 1), contentType: 'application/json' });
-    if (capturas) fs.writeFileSync(path.join(capturas, 'contraste.json'), JSON.stringify(registro, null, 1));
-    const problemas = Object.entries(registro).filter(([k, v]) => k.startsWith('classic') && (v.falhas.length || v.semMedida)).map(([k, v]) => [k, v.semMedida, v.falhas]);
+    if (capturas) fs.writeFileSync(path.join(capturas, `contraste-${tema}.json`), JSON.stringify(registro, null, 1));
+    if (tema === 'original') return;
+    const problemas = Object.entries(registro).filter(([, v]) => v.falhas.length || v.semMedida).map(([k, v]) => [k, v.semMedida, v.falhas]);
     expect(problemas, 'aba, itens sem medida, falhas').toEqual([]);
 });
 
@@ -299,15 +314,15 @@ test('capturas comparáveis', async ({ browser }) => {
         const contexto = await browser.newContext({ viewport, deviceScaleFactor, reducedMotion: 'reduce' });
         const page = await contexto.newPage();
         for (const aba of nome === 'zoom200' ? ['visao-geral', 'formularios'] : ABAS) {
-            for (const tema of ['original', 'classic']) {
+            for (const tema of ['original', ...DO_CORE]) {
                 await amostra(page, { tema, aba });
                 await page.screenshot({ path: path.join(capturas, `${aba}-${nome}-${tema}.png`), fullPage: true });
             }
         }
         await duas(page);
         await page.screenshot({ path: path.join(capturas, `hospedeira-${nome}.png`) });
-        // Abertos: nos dois temas, e uma tela em inglês.
-        const abertas = nome === '1440' ? [['original', 'pt-br'], ['classic', 'pt-br'], ['classic', 'en']] : [];
+        // Abertos: em cada tema, e uma tela em inglês.
+        const abertas = nome === '1440' ? [...['original', ...DO_CORE].map((t) => [t, 'pt-br']), ['classic', 'en']] : [];
         for (const [tema, idioma] of abertas) {
             const foto = async (item) => {
                 await assentar(page);

@@ -2,7 +2,7 @@
  * REQ-398: fixture reutilizável do leitor de PDF (não é tela real: o Core não tem rota que monte o leitor no painel).
  * Gera o PDF sintético, serve os arquivos do repositório numa origem falsa (nada sai para a rede) e mede cor efetiva.
  *
- * Tema novo (Claro, Escuro): passe `temaCss` com o CSS do catálogo e `tema` com o valor de `data-c2f-appearance`.
+ * `tema` é o valor de `data-c2f-appearance`; as folhas de todo o catálogo do Core já estão na página (apoio/temas.js).
  * PDF.js real: só com `C2F_PDFJS_DIRS` (pastas com pdf.min.js e pdf.worker.min.js, separadas por `path.delimiter`);
  * sem ela os testes do motor real são pulados. Nada é copiado para o repositório.
  * "Base" é o leitor anterior à REQ-398, versionado em tests/Fixtures/req398/: o CSS dele, o valor do véu e a referência
@@ -10,6 +10,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { CSS_TEMAS } from './apoio/temas.js';
 
 export const RAIZ = path.resolve(__dirname, '../..');
 export const BASE = 'http://pdf.invalid';
@@ -22,7 +23,7 @@ const VEU_BASE = ler('tests/Fixtures/req398/veu-base.txt').trim();
 
 /** Tema escuro sintético (não é o tema Escuro da REQ-400): superfícies escuras, texto claro. */
 export const ESCURO = 'html[data-c2f-appearance="ficticio:escuro"] { --c2fc-superficie: #101418; --c2fc-superficie-2: #1b2128; --c2fc-superficie-3: #232b33; --c2fc-tx-forte: #e8edf2; --c2fc-borda-base: #3a444e; --c2fc-acao-escuro: #8ec5ff; --c2fc-sobreposicao: #000000; }';
-export const TEMAS = `${ler('gestor/resources/themes/classic/classic.css')}\n${ler('tests/Fixtures/req373/marca.css')}\n${ESCURO}`;
+export const TEMAS = `${CSS_TEMAS}\n${ESCURO}`;
 
 /** PDF válido de `n` páginas, com fonte padrão declarada (o PDF.js real desenha o texto) e um retângulo de cor por página. */
 export function gerarPdf(n) {

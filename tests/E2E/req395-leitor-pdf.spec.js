@@ -12,6 +12,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { assentar, contraste } from '../Fixtures/req388/contraste.js';
+import { cobertura, COM_TEMA, CSS_TEMAS, DO_CORE, papel } from './apoio/temas.js';
 
 const RAIZ = path.resolve(__dirname, '../..');
 const BASE = 'http://pdf.invalid';
@@ -19,8 +20,7 @@ const VIEWER = process.env.C2F_PDF_VIEWER || path.join(RAIZ, 'gestor/assets/inte
 const capturas = process.env.C2F_PDF_CAPTURAS;
 /** Tema escuro sintético: superfície e fundos escuros, texto forte claro. */
 const ESCURO = 'html[data-c2f-appearance="ficticio:escuro"] { --c2fc-superficie: #101418; --c2fc-superficie-2: #1b2128; --c2fc-superficie-3: #232b33; --c2fc-tx-forte: #e8edf2; --c2fc-borda-base: #3a444e; --c2fc-acao-escuro: #8ec5ff; --c2fc-raio-sm: 2px; --c2fc-raio-md: 2px; }';
-const TEMAS0 = `${fs.readFileSync(path.join(RAIZ, 'gestor/resources/themes/classic/classic.css'), 'utf8')}\n${fs.readFileSync(path.join(RAIZ, 'tests/Fixtures/req373/marca.css'), 'utf8')}`;
-const TEMAS = `${TEMAS0}\n${ESCURO}`;
+const TEMAS = `${CSS_TEMAS}\n${ESCURO}`;
 /** Projeto que redefine os tokens públicos com o recurso desligado: o leitor não pode mudar. */
 const PROJETO = ':root { --c2fc-superficie: rgb(9, 9, 9); --c2fc-superficie-2: rgb(9, 9, 9); --c2fc-superficie-3: rgb(9, 9, 9); --c2fc-tx-forte: rgb(8, 8, 8); --c2fc-borda-base: rgb(7, 7, 7); --c2fc-acao-escuro: rgb(6, 6, 6); --c2fc-raio-sm: 1px; --c2fc-raio-md: 1px; }';
 
@@ -65,6 +65,11 @@ const FUNDO_BOTAO = (rgb) => `color(srgb ${rgb.split(', ').map((v) => +(v / 255)
 const ORIGINAL = { host: ['rgb(241, 245, 249)', 'rgb(203, 213, 225)', '4px'], barra: ['rgb(31, 41, 55)', 'rgb(248, 250, 252)'], botao: ['rgb(248, 250, 252)', '6px', 'rgba(255, 255, 255, 0.14)'], paginas: 'rgb(226, 232, 240)', link: 'rgb(29, 78, 216)', canvas: ['rgb(255, 255, 255)', 'rgba(15, 23, 42, 0.25) 0px 1px 6px 0px'], erro: ['rgb(127, 29, 29)', 'rgb(254, 242, 242)'] };
 const CLASSICO = { ...ORIGINAL, host: ['rgb(248, 249, 250)', 'rgb(222, 226, 230)', '4px'], barra: ['rgb(44, 62, 80)', 'rgb(255, 255, 255)'], botao: ['rgb(255, 255, 255)', '4px', FUNDO_BOTAO('255, 255, 255')], paginas: 'rgb(238, 241, 244)', link: 'rgb(17, 79, 133)' };
 const MARCA = { ...ORIGINAL, host: ['rgb(250, 248, 243)', 'rgb(226, 232, 240)', '6px'], barra: ['rgb(42, 20, 52)', 'rgb(255, 255, 255)'], botao: ['rgb(255, 255, 255)', '8px', FUNDO_BOTAO('255, 255, 255')], paginas: 'rgb(241, 236, 244)', link: 'rgb(79, 29, 104)' };
+/** O que os papéis da folha têm de produzir na moldura. O Clássico e o fictício também estão escritos à mão, acima. */
+/** No Escuro o texto forte é claro e a caixa de erro continua clara: barra e link usam os papéis que a folha dele escolhe. O contraste dos dois é medido adiante. */
+const PROPRIO = { dark: () => ({ barra: [papel('dark', 'superficie-3'), papel('dark', 'tx-forte')], botao: [papel('dark', 'tx-forte'), papel('dark', 'raio-md'), 'rgba(255, 255, 255, 0.14)'], link: ORIGINAL.link }) };
+const daFolha = (t) => ({ ...ORIGINAL, host: [papel(t, 'superficie-2'), papel(t, 'borda-base', '#e2e8f0'), papel(t, 'raio-sm', '6px')], barra: [papel(t, 'tx-forte'), papel(t, 'superficie')],
+    botao: [papel(t, 'superficie'), papel(t, 'raio-md', '8px'), FUNDO_BOTAO(papel(t, 'superficie').match(/\d+/g).join(', '))], paginas: papel(t, 'superficie-3'), link: papel(t, 'acao-escuro'), ...PROPRIO[t]?.() });
 
 test.use({ trace: 'off', contextOptions: { reducedMotion: 'reduce' }, viewport: { width: 1440, height: 900 } });
 test.describe.configure({ timeout: 60_000 });
@@ -131,6 +136,8 @@ const CONTEXTOS = [
     ['área sem controles.css, Clássico', { area: 'admin', tema: 'classic', controles: false }, ORIGINAL],
     ['painel, Clássico', { area: 'admin', tema: 'classic' }, CLASSICO],
     ['painel, tema de projeto', { area: 'admin', tema: 'ficticio:marca' }, MARCA],
+    ...DO_CORE.map((tema) => [`painel, ${tema}, pelos papéis da folha`, { area: 'admin', tema }, daFolha(tema)]),
+    ...DO_CORE.filter((t) => t !== 'classic').map((tema) => [`conteúdo do autor (área "nao"), ${tema}`, { area: 'nao', tema }, ORIGINAL]),
 ];
 
 for (const [nome, opcoes, esperado] of CONTEXTOS) test(`moldura: ${nome}`, async ({ page }) => {
@@ -143,7 +150,7 @@ for (const [nome, opcoes, esperado] of CONTEXTOS) test(`moldura: ${nome}`, async
 
 test('o canvas não muda com o tema (pixels iguais)', async ({ page }) => {
     const base = [];
-    const todos = [['desligado', { area: 'admin' }], ['Original', { area: 'admin', tema: 'original' }], ['Clássico no painel', { area: 'admin', tema: 'classic' }], ['tema de projeto', { area: 'admin', tema: 'ficticio:marca' }], ['Clássico fora de área', { area: 'sem', tema: 'classic' }]];
+    const todos = [['desligado', { area: 'admin' }], ['Original', { area: 'admin', tema: 'original' }], ...COM_TEMA.map((tema) => [`${tema} no painel`, { area: 'admin', tema }]), ['Clássico fora de área', { area: 'sem', tema: 'classic' }]];
     for (const [nome, opcoes] of todos) {
         await page.unrouteAll();
         await abrir(page, { ...opcoes, scroll: 'vertical' });
@@ -158,7 +165,7 @@ test('o canvas não muda com o tema (pixels iguais)', async ({ page }) => {
 
 // Download pelo caminho do produto: o link que o leitor mostra na caixa de erro (biblioteca indisponível) leva ao arquivo, e os bytes têm o SHA-256 do gerado.
 test('o download pelo link do leitor entrega os mesmos bytes em qualquer tema', async ({ page }) => {
-    for (const [nome, opcoes] of [['desligado', {}], ['Original', { tema: 'original' }], ['Clássico no painel', { tema: 'classic' }], ['tema de projeto', { tema: 'ficticio:marca' }], ['tema escuro', { tema: 'ficticio:escuro' }], ['Clássico fora de área', { area: 'sem', tema: 'classic' }]]) {
+    for (const [nome, opcoes] of [['desligado', {}], ['Original', { tema: 'original' }], ...COM_TEMA.map((tema) => [`${tema} no painel`, { tema }]), ['tema escuro', { tema: 'ficticio:escuro' }], ['Clássico fora de área', { area: 'sem', tema: 'classic' }]]) {
         await page.unrouteAll();
         await abrir(page, { ...opcoes, duble: false });
         const link = page.locator('.conn2flow-pdfjs-error a');
@@ -257,7 +264,7 @@ for (const idioma of ['pt-br', 'en']) for (const tema of [null, 'classic']) test
     if (capturas) fs.writeFileSync(path.join(capturas, `navegacao-${tema ?? 'desligado'}-${idioma}.json`), JSON.stringify(observado, null, 1));
 });
 
-test('navegação e zoom: o resultado no Clássico é o mesmo do recurso desligado', async ({ page }) => {
+test('navegação e zoom: o resultado em todo tema é o mesmo do recurso desligado', async ({ page }) => {
     const rodar = async (tema) => {
         await page.unrouteAll();
         await abrir(page, { tema });
@@ -270,9 +277,7 @@ test('navegação e zoom: o resultado no Clássico é o mesmo do recurso desliga
         return saida;
     };
     const desligado = await rodar(null);
-    expect(await rodar('original')).toEqual(desligado);
-    expect(await rodar('classic')).toEqual(desligado);
-    expect(await rodar('ficticio:marca')).toEqual(desligado);
+    for (const tema of ['original', ...COM_TEMA]) expect(await rodar(tema), tema).toEqual(desligado);
 });
 
 test('sem barra (data-pdf-toolbar=0) e sem origem: sem botão, sem erro de script', async ({ page }) => {
@@ -293,8 +298,8 @@ for (const idioma of ['pt-br', 'en']) for (const [rotulo, preparar] of [
     ['PDF inválido', (estado) => { estado.pdf = INVALIDO; }],
     ['biblioteca indisponível (CDN abortada)', null],
 ]) test(`falha controlada (${rotulo}, ${idioma}): caixa de erro, link do arquivo e cores fixas`, async ({ page }) => {
-    const L = IDIOMAS[idioma];
-    for (const tema of [null, 'classic']) {
+    const L = IDIOMAS[idioma], medidos = cobertura('PDF, erro');
+    for (const tema of [null, ...DO_CORE]) {
         await page.unrouteAll();
         const estado = await abrir(page, { tema, idioma, duble: preparar !== null, preparar });
         await expect(page.locator('.conn2flow-pdfjs-error p').first()).toHaveText(L.erro);
@@ -307,7 +312,8 @@ for (const idioma of ['pt-br', 'en']) for (const [rotulo, preparar] of [
         const c = await cores(page);
         expect(c.erro).toEqual(['rgb(127, 29, 29)', 'rgb(254, 242, 242)']);
         // Dentro do painel só a moldura e o link acompanham o tema; o aviso de erro fica como está.
-        expect(c.link).toBe(tema === 'classic' ? 'rgb(17, 79, 133)' : 'rgb(29, 78, 216)');
+        expect(c.link).toBe(tema ? daFolha(tema).link : 'rgb(29, 78, 216)');
+        medidos.anotar(tema);
         const medida = await contraste(page);
         expect([medida.semMedida, medida.falhas], `${tema}: contraste da caixa de erro`).toEqual([0, []]);
         if (tema) expect(razao(c.link, c.erro[1]), 'link sobre o fundo do aviso').toBeGreaterThanOrEqual(4.5);
@@ -316,9 +322,10 @@ for (const idioma of ['pt-br', 'en']) for (const [rotulo, preparar] of [
         // O link de erro é o único meio de baixar: leva ao arquivo, que segue com os mesmos bytes.
         if (preparar === null) expect(sha(PDF)).toBe(SHA_PDF);
     }
+    medidos.cobrar();
 });
 
-for (const tema of ['classic', 'ficticio:marca']) for (const idioma of ['pt-br', 'en']) test(`contraste e medidas em ${tema}, ${idioma}: 1440, 393 e zoom de 200%`, async ({ browser }) => {
+for (const tema of COM_TEMA) for (const idioma of ['pt-br', 'en']) test(`contraste e medidas em ${tema}, ${idioma}: 1440, 393 e zoom de 200%`, async ({ browser }) => {
     const L = IDIOMAS[idioma];
     for (const [nome, viewport, deviceScaleFactor] of [['1440', { width: 1440, height: 900 }, 1], ['393', { width: 393, height: 852 }, 1], ['zoom200', { width: 720, height: 450 }, 2]]) {
         const contexto = await browser.newContext({ viewport, deviceScaleFactor, reducedMotion: 'reduce' }), page = await contexto.newPage();
@@ -358,8 +365,7 @@ for (const tema of [null, 'classic']) test(`pedidos e injeção (${tema ?? 'desl
 test('a marcação do leitor não ganha atributo, classe nem estilo em linha por causa do tema', async ({ page }) => {
     const fotografia = async (tema) => { await page.unrouteAll(); await abrir(page, { tema }); return page.evaluate(() => document.querySelector('.conn2flow-pdfjs').outerHTML.replace(/<canvas[^>]*>/g, '<canvas>')); };
     const desligado = await fotografia(null);
-    expect(await fotografia('classic')).toBe(desligado);
-    expect(await fotografia('ficticio:marca')).toBe(desligado);
+    for (const tema of COM_TEMA) expect(await fotografia(tema), tema).toBe(desligado);
     expect(desligado).toContain('data-c2f-pdfjs-ready="1"');
     expect(desligado).not.toMatch(/data-c2f-(pdfjs-moldura|appearance)/);
 });

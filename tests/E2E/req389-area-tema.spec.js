@@ -13,6 +13,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { assentar, contraste } from '../Fixtures/req388/contraste.js';
+import { cobertura, COM_TEMA, corDoTema, CSS_TEMAS } from './apoio/temas.js';
 
 const RAIZ = path.resolve(__dirname, '../..');
 const ANTES = process.env.C2F_RAIZ_ANTES;
@@ -22,8 +23,7 @@ const RAPIDAS = ['admin-atualizacoes', 'admin-cron', 'admin-arquivos', 'forms-vi
 const BASE = 'http://tela.invalid';
 /** Adesão própria da tela ou, nas telas de formulário, a do componente compartilhado (REQ-373). */
 const ADESAO = '[data-c2f-area-tema], .interfaceFormPadrao';
-const TEMAS = { classic: ['gestor/resources/themes/classic/classic.css'], 'ficticio:marca': ['tests/Fixtures/req373/marca.css'] };
-const ESTILO_TEMAS = `${fs.readFileSync(path.join(RAIZ, TEMAS['ficticio:marca'][0]), 'utf8')}\nhtml[data-c2f-appearance="superficie"] { --c2fc-superficie: rgb(1, 2, 3); }`;
+const ESTILO_TEMAS = `${CSS_TEMAS}\nhtml[data-c2f-appearance="superficie"] { --c2fc-superficie: rgb(1, 2, 3); }`;
 
 // Pelo DOM: no celular, três abas ou mais viram o seletor compacto e a aba fica oculta.
 const clicar = (seletor) => (page) => page.locator(seletor).first().evaluate((el) => el.click());
@@ -121,7 +121,7 @@ function fotografar() {
 const foto = async (page) => { await assentar(page); return page.evaluate(fotografar); };
 
 /** Elemento visível com utility de cor que continua igual à do Original: a cor que o tema não alcançou. */
-async function ilhas(page, tema) {
+async function ilhas(page, tema, original) {
     const ler = () => page.evaluate(() => [...document.querySelectorAll('[data-admin-main] *')].filter((el) => el.checkVisibility()).map((el) => {
         const s = getComputedStyle(el), classe = el.getAttribute('class') || '';
         const usa = (re) => re.test(classe);
@@ -134,14 +134,18 @@ async function ilhas(page, tema) {
         // De propósito com a cor do Tailwind: informação e fundo escuro.
         return el.closest('.bg-sky-50:not(.border-sky-600), .bg-slate-900, .bg-slate-950, [data-c2f-area-tema=nao]') ? [] : saida.filter(([, cor]) => cor !== 'rgba(0, 0, 0, 0)').map(([papel, cor]) => [papel, cor, classe.slice(0, 90)]);
     }));
-    await aplicar(page, 'original');
-    await assentar(page);
-    const a = await ler();
+    // As cores do Original são as mesmas para todos os temas do estado: lê uma vez.
+    if (!original.lido) {
+        await aplicar(page, 'original');
+        await assentar(page);
+        original.lido = await ler();
+    }
+    const a = original.lido;
     await aplicar(page, tema);
     await assentar(page);
     const b = await ler();
     expect(b.map((l) => l.length)).toEqual(a.map((l) => l.length));
-    return [...new Set(a.flatMap((lista, i) => lista.filter(([, cor], n) => cor === b[i][n][1]).map(([papel, , classe]) => `${papel}: ${classe}`)))];
+    return [...new Set(a.flatMap((lista, i) => lista.filter(([papel, cor], n) => cor === b[i][n][1] && !corDoTema(tema, papel, cor)).map(([papel, , classe]) => `${papel}: ${classe}`)))];
 }
 
 /** Fundo branco da tela que não vira a superfície de um tema em que ela não é branca. Iframe, imagem e área de fora ficam brancos. */
@@ -159,6 +163,7 @@ async function brancos(page) {
 
 for (const [modulo, pagina, estados] of COMPLETA ? TELAS : TELAS.filter(([, p]) => RAPIDAS.includes(p))) {
     test(`${pagina}: Original igual com e sem o atributo; temas cobrem a tela e passam no contraste`, async ({ page }) => {
+        const medidos = cobertura(pagina);
         for (const idioma of COMPLETA ? ['pt-br', 'en'] : ['pt-br']) {
             await abrir(page, modulo, pagina, { idioma });
             expect(await page.locator('[data-admin-main]').locator(ADESAO).count()).toBeGreaterThan(0);
@@ -175,11 +180,13 @@ for (const [modulo, pagina, estados] of COMPLETA ? TELAS : TELAS.filter(([, p]) 
                     expect(com.length).toBeGreaterThan(200);
                     expect(com.filter((v, i) => v !== sem[i]), `${idioma} ${nome} ${tema}`).toEqual([]);
                 }
-                for (const tema of Object.keys(TEMAS)) {
-                    expect(await ilhas(page, tema), `${idioma} ${nome} ${tema}: sem a cor do tema`).toEqual([]);
+                const original = {};
+                for (const tema of COM_TEMA) {
+                    expect(await ilhas(page, tema, original), `${idioma} ${nome} ${tema}: sem a cor do tema`).toEqual([]);
                     const medida = await contraste(page);
                     expect(medida.texto).toBeGreaterThan(5);
                     expect([medida.semMedida, medida.falhas], `${idioma} ${nome} ${tema}: sem medida, contraste`).toEqual([0, []]);
+                    medidos.anotar(tema);
                 }
                 expect(await brancos(page), `${idioma} ${nome}: fundo branco fora da superfície`).toEqual([]);
                 if (capturas) {
@@ -187,7 +194,7 @@ for (const [modulo, pagina, estados] of COMPLETA ? TELAS : TELAS.filter(([, p]) 
                         await page.setViewportSize({ width: largura, height: altura });
                         if (largura < 1024) await page.locator('[data-admin-fechar]').first().evaluate((el) => el.click());
                         await page.evaluate(() => window.scrollTo(0, 0));
-                        for (const tema of idioma === 'pt-br' ? ['original', ...Object.keys(TEMAS)] : ['classic']) {
+                        for (const tema of idioma === 'pt-br' ? ['original', ...COM_TEMA] : ['classic']) {
                             await aplicar(page, tema);
                             await assentar(page);
                             await page.screenshot({ path: path.join(capturas, `${pagina}-${nome}-${tema.replace(':', '-')}-${idioma}-${largura}.png`), fullPage: !/edicao|saida|mensagem|dialogo/.test(nome) });
@@ -197,6 +204,7 @@ for (const [modulo, pagina, estados] of COMPLETA ? TELAS : TELAS.filter(([, p]) 
                 }
             }
         }
+        medidos.cobrar();
     });
 }
 
@@ -266,7 +274,7 @@ test('botão de ação cinza: no hover com tema ativo, fundo cheio e ícone bran
     await abrir(page, 'admin-cron', 'admin-cron');
     await provar(page, '<button id="grey" class="c2fc-acao c2fc-cor-grey">a</button> <button id="black" class="c2fc-acao c2fc-cor-black">a</button>');
     await page.addStyleTag({ content: '.c2fc-acao { transition: none !important; }' });
-    for (const tema of ['original', ...Object.keys(TEMAS)]) {
+    for (const tema of ['original', ...COM_TEMA]) {
         await aplicar(page, tema);
         for (const id of ['grey', 'black']) {
             const botao = page.locator(`#${id}`);

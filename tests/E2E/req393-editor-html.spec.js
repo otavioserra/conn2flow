@@ -13,6 +13,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { assentar, medir } from '../Fixtures/req388/contraste.js';
+import { cobertura, COM_TEMA, CSS_TEMAS, DO_CORE, FICTICIO, papel } from './apoio/temas.js';
 
 /**
  * As duas páginas que o editor abre. Na Tailwind, o iframe roda o Tailwind de navegador do repositório, a janela "Editar elemento" é
@@ -32,7 +33,7 @@ const GOLDEN = path.join(RAIZ, 'tests/Fixtures/req393/serializado.json');
 const PAPEIS = ['superficie', 'superficie-2', 'superficie-3', 'selecao', 'tx-forte', 'tx', 'tx-medio', 'tx-2', 'tx-3', 'tx-4', 'borda-suave', 'borda-base', 'borda-forte', 'borda-hover', 'campo-bg', 'campo-borda', 'foco',
     'acao', 'acao-escuro', 'acao-texto', 'acao-claro', 'acao-suave', 'acao-borda', 'acao-realce', 'acao-foco', 'sobreposicao'];
 const PROVA = `html[data-c2f-appearance="prova"] { ${PAPEIS.map((p, i) => `--c2fc-${p}: rgb(${101 + i}, 7, 9);`).join(' ')} }`;
-const ESTILO_TEMAS = `${fs.readFileSync(path.join(RAIZ, 'tests/Fixtures/req373/marca.css'), 'utf8')}\n${PROVA}`;
+const ESTILO_TEMAS = `${CSS_TEMAS}\n${PROVA}`;
 const TIPOS = { '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 
 test.use({ actionTimeout: 10_000, trace: 'off', contextOptions: { reducedMotion: 'reduce' }, viewport: { width: 1440, height: 900 } });
@@ -132,7 +133,12 @@ async function voltar(page, classe = '') {
     return page.evaluate(() => { document.querySelectorAll('.CodeMirror').forEach((el) => el.CodeMirror.save()); return Object.fromEntries(['html', 'css', 'css_compiled', 'html_extra_head'].map((n) => [n, document.querySelector(`textarea[name="${n}"]`).value])); });
 }
 
-const COM_TEMA = ['classic', 'ficticio:marca'];
+/**
+ * Serializar, abrir oito estados e trocar de largura por tema custa caro. O Clássico e o fictício fazem a matriz inteira. Os outros temas
+ * do Core entram em todos os testes e, nos de contraste, em todos os estados, com a página Tailwind em pt-br e a Fomantic em en.
+ */
+const COMPLETOS = ['classic', FICTICIO];
+const temasDe = (idioma) => COM_TEMA.filter((t) => COMPLETOS.includes(t) || (framework === 'tailwindcss') === (idioma === 'pt-br'));
 
 /** O CSS que o editor aberto captura do Tailwind de navegador, com os próprios controles no documento. */
 const capturado = async (quadro) => {
@@ -152,12 +158,15 @@ if (process.env.REQ393_GRAVAR && ANTES) test('grava a serialização da versão 
 prova('serialização igual byte a byte à de antes, em qualquer tema e trocando de tema no meio da edição', async ({ page }) => {
     const esperado = JSON.parse(fs.readFileSync(GOLDEN, 'utf8'))[framework];
     if (framework === 'tailwindcss') expect(esperado.campos.css_compiled).toContain('uppercase');
-    for (const tema of [null, 'original', ...COM_TEMA, 'troca']) {
+    // Os demais temas do Core entram na troca, que passa por todos.
+    const daTroca = [...COM_TEMA, 'original'], medidos = cobertura('Editor, serialização');
+    for (const tema of [null, 'original', ...COMPLETOS, 'troca']) {
         const quadro = await reabrir(page, { tema: tema === 'troca' ? 'original' : tema });
         let i = 0;
-        const entre = tema === 'troca' ? () => aplicar(page, ['classic', 'ficticio:marca', 'original'][i++ % 3]) : undefined;
+        const entre = tema === 'troca' ? () => { const t = daTroca[i++ % daTroca.length]; medidos.anotar(t); return aplicar(page, t); } : undefined;
         expect(await percorrer(page, quadro, entre), `${tema}`).toEqual(esperado);
     }
+    medidos.cobrar();
     expect(JSON.stringify(esperado)).not.toMatch(/c2f-he-tema|c2f-appearance/);
 });
 
@@ -210,7 +219,7 @@ for (const idioma of ['pt-br', 'en']) prova(`controles seguem o tema e passam no
     for (const [nome, acao] of Object.entries(ESTADOS)) {
         const quadro = await reabrir(page, { idioma });
         await acao(quadro);
-        for (const tema of COM_TEMA) {
+        for (const tema of temasDe(idioma)) {
             await aplicar(page, tema);
             for (const [largura, altura] of [[1440, 900], [393, 852], [720, 450]]) { // 720 px: 1440 com zoom de 200%
                 await page.setViewportSize({ width: largura, height: altura });
@@ -240,7 +249,7 @@ for (const idioma of ['pt-br', 'en']) prova(`controles seguem o tema e passam no
 for (const idioma of ['pt-br', 'en']) prova(`moldura, abas, janelas e menus do painel: ${idioma}`, async ({ page }) => {
     await abrir(page, { idioma });
     const abas = ['visualizacao-pagina', 'modelos', 'assistente-ia', 'visualizacao-codigo', 'seo-compartilhamento', 'publisher-variables'];
-    for (const tema of COM_TEMA) {
+    for (const tema of temasDe(idioma)) {
         await aplicar(page, tema);
         for (const [largura, altura] of [[1440, 900], [393, 852], [720, 450]]) {
             await page.setViewportSize({ width: largura, height: altura });
@@ -296,6 +305,10 @@ prova('trocar de tema com o editor aberto não salva, não perde a seleção nem
     // O modal montado depois da troca já nasce com o tema.
     await quadro.locator('.conn2flow-embed-wrapper').dblclick();
     expect(await cor(quadro.locator('.c2f-he-embed-apply'))).toBe('rgb(21, 101, 168)');
+    for (const tema of DO_CORE) {
+        await aplicar(page, tema);
+        await expect.poll(async () => [await cor(barra), await cor(quadro.locator('.c2f-he-embed-apply'))], tema).toEqual([papel(tema, 'superficie'), papel(tema, 'acao')]);
+    }
     await quadro.locator('.c2f-he-embed-cancel').click();
     await aplicar(page, null);
     await expect.poll(() => cor(barra)).toBe('rgb(31, 41, 55)');
@@ -360,20 +373,24 @@ prova('teclado: desfazer, refazer, Esc, foco visível, cancelar e reabrir', asyn
     expect(await cor(quadro.locator('#html-editor-floating-toolbar'))).toBe('rgb(31, 41, 55)');
 });
 
-prova('hover dos botões de perigo e do painel lateral fica legível no Clássico', async ({ page }) => {
-    const quadro = await reabrir(page, { tema: 'classic' });
+prova('hover dos botões de perigo e do painel lateral fica legível nos temas do Core', async ({ page }) => {
+    const quadro = await reabrir(page, { tema: 'classic' }), medidos = cobertura('Editor, hover');
     await selecionar(quadro, '#titulo');
-    for (const botao of ['.he-tb-edit', '.he-tb-del', '.he-tb-deselect']) {
-        await quadro.locator(botao).hover();
-        const medida = await contrasteDoEditor(quadro);
-        expect([medida.semMedida, medida.falhas], botao).toEqual([0, []]);
-    }
-    await quadro.evaluate(() => htmlEditor.setViewOption('cssSidebar', true));
-    for (const botao of ['.c2f-he-panel-side', '.c2f-he-panel-close']) {
-        await quadro.locator(`#c2f-he-css-sidebar ${botao}`).hover();
-        const medida = await contrasteDoEditor(quadro);
-        expect([medida.semMedida, medida.falhas], botao).toEqual([0, []]);
-    }
+    const passar = async (botoes) => {
+        for (const botao of botoes) {
+            await quadro.locator(botao).hover();
+            for (const tema of DO_CORE) {
+                await aplicar(page, tema);
+                const medida = await contrasteDoEditor(quadro);
+                expect([medida.semMedida, medida.falhas], `${botao} ${tema}`).toEqual([0, []]);
+                medidos.anotar(tema);
+            }
+        }
+    };
+    await passar(['.he-tb-edit', '.he-tb-del', '.he-tb-deselect']);
+    await painelCss(quadro);
+    await passar(['.c2f-he-panel-side', '.c2f-he-panel-close'].map((b) => `#c2f-he-css-sidebar ${b}`));
+    medidos.cobrar();
 });
 
 prova('duas instâncias: cada editor segue só o painel que o contém', async ({ page }) => {
@@ -405,12 +422,12 @@ prova('seletor de arquivos: nasce com o tema, acompanha a troca e não entra no 
     const cores = async () => [await cor(fechar), await cor(fechar, 'color')];
     const noPainel = () => page.evaluate(() => ['superficie-3', 'tx-forte'].map((n) => { const el = document.body.appendChild(document.createElement('i')); el.style.color = `var(--c2fc-pg-t-${n})`; const v = getComputedStyle(el).color; el.remove(); return v; }));
     const vistas = new Set();
-    for (const tema of ['classic', 'ficticio:marca']) {
+    for (const tema of COM_TEMA) {
         await aplicar(page, tema);
         await expect.poll(cores, tema).toEqual(await noPainel());
         vistas.add(String(await cores()));
     }
-    expect(vistas.size).toBe(2);
+    expect(vistas.size).toBe(COM_TEMA.length);
     await aplicar(page, 'original');
     await expect.poll(cores).toEqual(['rgb(226, 232, 240)', 'rgb(15, 23, 42)']);
     await aplicar(page, 'classic');

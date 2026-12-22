@@ -11,6 +11,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { assentar, contraste } from '../Fixtures/req388/contraste.js';
+import { COM_TEMA, CSS_TEMAS, DO_CORE, papel } from './apoio/temas.js';
 
 const RAIZ = path.resolve(__dirname, '../..');
 const BASE = 'http://tela.invalid';
@@ -20,7 +21,6 @@ const TIPOS = { '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png
 const php = (...args) => execFileSync('php', ['-d', 'display_errors=stderr', ...args], { encoding: 'utf8', maxBuffer: 1e8 });
 const corpo = (idioma) => php('-r', 'require $argv[1]; echo manutencao_json($argv[2], null, manutencao_logo($argv[3]));', path.join(RAIZ, 'gestor/bibliotecas/manutencao.php'), idioma, path.join(RAIZ, 'gestor'));
 const TEXTOS = { 'pt-br': ['Estamos atualizando o sistema', 'Tentar novamente'], en: ['We are updating the system', 'Try again'] };
-const TEMAS = `${fs.readFileSync(path.join(RAIZ, 'gestor/resources/themes/classic/classic.css'), 'utf8')}\n${fs.readFileSync(path.join(RAIZ, 'tests/Fixtures/req373/marca.css'), 'utf8')}`;
 /** Projeto que redefine os tokens públicos com o recurso desligado: o aviso não pode mudar. */
 const PROJETO = ':root { --c2fc-superficie: rgb(9, 9, 9); --c2fc-tx-forte: rgb(8, 8, 8); --c2fc-tx-2: rgb(7, 7, 7); --c2fc-acao: rgb(6, 6, 6); --c2fc-raio-md: 1px; --c2fc-raio-lg: 1px; }';
 /** Página pública mínima: sem controles.css nem controles.js. */
@@ -30,6 +30,10 @@ const PUBLICA = '<!DOCTYPE html><html lang="pt-br"><head><meta charset="utf-8"><
 const ORIGINAL = { caixa: ['rgb(255, 255, 255)', 'rgb(27, 28, 29)', '10px'], titulo: 'rgb(27, 28, 29)', texto: 'rgb(91, 95, 102)', botao: ['rgb(33, 133, 208)', 'rgb(255, 255, 255)', '6px'], fundo: 'rgba(15, 23, 42, 0.6)' };
 const CLASSICO = { caixa: ['rgb(255, 255, 255)', 'rgb(44, 62, 80)', '8px'], titulo: 'rgb(44, 62, 80)', texto: 'rgb(95, 107, 108)', botao: ['rgb(21, 101, 168)', 'rgb(255, 255, 255)', '4px'], fundo: 'color(srgb 0.0823529 0.152941 0.25098 / 0.6)' };
 const MARCA = { caixa: ['rgb(255, 255, 255)', 'rgb(42, 20, 52)', '12px'], titulo: 'rgb(42, 20, 52)', texto: 'rgb(85, 66, 94)', botao: ['rgb(107, 42, 138)', 'rgb(255, 255, 255)', '8px'], fundo: 'color(srgb 0.0588235 0.0901961 0.164706 / 0.6)' };
+/** O que cada papel da folha tem de produzir no aviso. O Clássico e o fictício também estão escritos à mão, acima. */
+const canais = (cor) => cor.match(/\d+/g).map((v) => +(v / 255).toPrecision(6)).join(' ');
+const daFolha = (t) => ({ caixa: [papel(t, 'superficie'), papel(t, 'tx-forte'), papel(t, 'raio-lg', '12px')], titulo: papel(t, 'tx-forte'), texto: papel(t, 'tx-2'),
+    botao: [papel(t, 'acao'), papel(t, 'acao-sobre', '#ffffff'), papel(t, 'raio-md', '8px')], fundo: `color(srgb ${canais(papel(t, 'sobreposicao', '#0f172a'))} / 0.6)` });
 
 const telas = {};
 let tailwind;
@@ -65,7 +69,7 @@ async function abrir(page, { publica = false, idioma = 'pt-br', tema = null, css
     });
     await page.goto(`${BASE}/`);
     if (!publica) await expect(page.locator('html')).toHaveAttribute('data-galeria-pronta', '1');
-    await page.addStyleTag({ content: TEMAS + css });
+    await page.addStyleTag({ content: CSS_TEMAS + css });
     await page.evaluate((t) => {
         if (t) document.documentElement.setAttribute('data-c2f-appearance', t); else document.documentElement.removeAttribute('data-c2f-appearance');
         if (!document.getElementById('origem')) document.querySelector('[data-admin-main]').insertAdjacentHTML('afterbegin', '<button id="origem" type="button">a</button>');
@@ -96,13 +100,14 @@ for (const [nome, opcoes, esperado] of [
     ['página com atributo e sem controles.css', { publica: true, tema: 'classic' }, ORIGINAL],
     ['painel, Clássico', { tema: 'classic' }, CLASSICO],
     ['painel, tema de projeto', { tema: 'ficticio:marca' }, MARCA],
+    ...DO_CORE.map((tema) => [`painel, ${tema}, pelos papéis da folha`, { tema }, daFolha(tema)]),
 ]) test(`manutenção: ${nome}`, async ({ page }) => {
     await abrir(page, opcoes);
     await acionar(page);
     expect(await desenho(page)).toEqual(esperado);
 });
 
-for (const tema of ['classic', 'ficticio:marca']) for (const idioma of ['pt-br', 'en']) test(`manutenção em ${tema}, ${idioma}: leitura, contraste e medidas em 1440, 393 e zoom de 200%`, async ({ browser }) => {
+for (const tema of COM_TEMA) for (const idioma of ['pt-br', 'en']) test(`manutenção em ${tema}, ${idioma}: leitura, contraste e medidas em 1440, 393 e zoom de 200%`, async ({ browser }) => {
     for (const [nome, viewport, deviceScaleFactor] of [['1440', { width: 1440, height: 900 }, 1], ['393', { width: 393, height: 852 }, 1], ['zoom200', { width: 720, height: 450 }, 2]]) {
         const contexto = await browser.newContext({ viewport, deviceScaleFactor, reducedMotion: 'reduce' }), page = await contexto.newPage();
         await abrir(page, { tema, idioma });
@@ -127,7 +132,7 @@ for (const tema of ['classic', 'ficticio:marca']) for (const idioma of ['pt-br',
     }
 });
 
-for (const tema of [null, 'classic']) test(`manutenção (${tema ?? 'desligado'}): um aviso só, sem CSS, JS ou requisição a mais; teclado e fim`, async ({ page }) => {
+for (const tema of [null, ...DO_CORE]) test(`manutenção (${tema ?? 'desligado'}): um aviso só, sem CSS, JS ou requisição a mais; teclado e fim`, async ({ page }) => {
     const estado = await abrir(page, { tema });
     const contar = () => page.evaluate(() => [document.querySelectorAll('style, link[rel=stylesheet]').length, document.scripts.length]);
     const antes = await contar();
@@ -164,7 +169,7 @@ for (const [nome, opcoes] of [['desligado', {}], ['Clássico', { tema: 'classic'
 test('medidas de foco e nome do aviso (só registro; o contrato é da REQ-396)', async ({ page }) => {
     test.skip(!capturas, 'grava em C2F_AVISO_CAPTURAS');
     const saida = {};
-    for (const tema of [null, 'classic']) {
+    for (const tema of [null, ...DO_CORE]) {
         await page.unrouteAll();
         const estado = await abrir(page, { tema }), id = () => page.evaluate(() => document.activeElement.id || document.activeElement.tagName);
         await acionar(page);

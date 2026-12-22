@@ -9,6 +9,7 @@ import { expect, test } from '@playwright/test';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { COM_TEMA, DO_CORE } from './apoio/temas.js';
 import { abrir, BASE, diferentes, efetivas, hex, medirQuadros, PDF, pdfjsLocais, pixel, quadros, razao, REFERENCIA, SEM_ROLAGEM } from './req398-leitor-pdf.fixture.js';
 
 const capturas = process.env.C2F_PDF_CAPTURAS;
@@ -20,7 +21,7 @@ const ANTERIOR = '.c2f-pdfjs-prev';
 test.use({ trace: 'off', contextOptions: { reducedMotion: 'reduce' }, viewport: { width: 1440, height: 900 } });
 test.describe.configure({ timeout: 90_000 });
 
-for (const tema of ['classic', 'ficticio:marca', 'ficticio:escuro']) for (const semColorMix of [false, true]) {
+for (const tema of [...COM_TEMA, 'ficticio:escuro']) for (const semColorMix of [false, true]) {
     test(`cores efetivas e contraste, ${tema}, ${semColorMix ? 'sem' : 'com'} color-mix`, async ({ page }) => {
         await abrir(page, { tema, semColorMix });
         const linhas = [];
@@ -63,7 +64,7 @@ const veu = async (page) => {
     return { declarado: await page.locator('#veu').evaluate((el) => getComputedStyle(el).backgroundColor), token: await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--c2fc-pg-t-sobreposicao').trim()), efetivo: await pixel(page, caixa.x + 20, caixa.y + 20) };
 };
 
-for (const tema of [null, 'original', 'classic', 'ficticio:marca', 'ficticio:escuro']) {
+for (const tema of [null, 'original', ...COM_TEMA, 'ficticio:escuro']) {
     test(`véu (${tema ?? 'desligado'}): valor da base com color-mix e visível sem color-mix`, async ({ page }) => {
         await abrir(page, { tema, extra: VEU, antes: true });
         const base = await veu(page);
@@ -141,7 +142,7 @@ for (const [nome, opcoes] of INTOCADOS) for (const [largura, altura] of [[1440, 
 // O documento contra o leitor anterior: tamanho do quadro e cores chapadas, sem hash, serrilhado ou barra de rolagem.
 for (const [largura, altura] of [[1440, 900], [393, 852]]) test(`quadros do dublê com o tamanho e as cores da referência da base, ${largura}`, async ({ page }) => {
     await page.setViewportSize({ width: largura, height: altura });
-    for (const opcoes of [{}, { tema: 'classic' }, { tema: 'ficticio:escuro' }, { area: 'sem', controles: false }]) {
+    for (const opcoes of [{}, ...DO_CORE.map((tema) => ({ tema })), { tema: 'ficticio:escuro' }, { area: 'sem', controles: false }]) {
         await abrir(page, { ...opcoes, scroll: 'vertical', extra: SEM_ROLAGEM });
         expect(await medirQuadros(page), JSON.stringify(opcoes)).toEqual(REFERENCIA.telas[largura]);
     }
@@ -151,7 +152,7 @@ test('o tema não muda o documento: mesmos quadros entre temas e mesmos bytes, n
     await abrir(page, { scroll: 'vertical' });
     const base = await quadros(page);
     expect(new Set(base.map((q) => q[2])).size).toBe(3);
-    for (const tema of [null, 'original', 'classic', 'ficticio:marca', 'ficticio:escuro']) {
+    for (const tema of [null, 'original', ...COM_TEMA, 'ficticio:escuro']) {
         const pedidos = await abrir(page, { tema, scroll: 'vertical' });
         expect(await quadros(page), `${tema}`).toEqual(base);
         await page.emulateMedia({ media: 'print' });
@@ -219,7 +220,7 @@ for (const motor of MOTORES.length ? MOTORES : [null]) {
         await pronto();
         const base = await quadros(page);
         expect(new Set(base.map((q) => q[2])).size).toBe(3);
-        for (const opcoes of [{}, { tema: 'original' }, { tema: 'classic' }, { tema: 'ficticio:marca' }, { tema: 'ficticio:escuro' }, { tema: 'classic', semColorMix: true }, { area: 'sem', tema: 'classic', controles: false }]) {
+        for (const opcoes of [{}, { tema: 'original' }, ...COM_TEMA.map((tema) => ({ tema })), { tema: 'ficticio:escuro' }, { tema: 'classic', semColorMix: true }, { area: 'sem', tema: 'classic', controles: false }]) {
             const pedidos = await abrir(page, { ...opcoes, motor, scroll: 'vertical' });
             await pronto();
             expect(await quadros(page), JSON.stringify(opcoes)).toEqual(base);
