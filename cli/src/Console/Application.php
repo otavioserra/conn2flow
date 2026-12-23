@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Conn2Flow\Cli\Console;
 
+use Conn2Flow\Cli\Commands\AdminGrantCommand;
+use Conn2Flow\Cli\Commands\AdminInventoryCommand;
+use Conn2Flow\Cli\Commands\AdminModeCommand;
+use Conn2Flow\Cli\Commands\AdminResealCommand;
+use Conn2Flow\Cli\Commands\AdminRevokeCommand;
 use Conn2Flow\Cli\Commands\AiArchiveMemoryCommand;
 use Conn2Flow\Cli\Commands\AiMcpSetupCommand;
 use Conn2Flow\Cli\Commands\AiPruneMemoriesCommand;
@@ -170,6 +175,13 @@ final class Application
 
         // Auth
         $this->register(new AuthCookieCommand($this->rootPath));
+
+        // Administrative authorization (req-376)
+        $this->register(new AdminInventoryCommand($this->rootPath));
+        $this->register(new AdminGrantCommand($this->rootPath));
+        $this->register(new AdminRevokeCommand($this->rootPath));
+        $this->register(new AdminModeCommand($this->rootPath));
+        $this->register(new AdminResealCommand($this->rootPath));
 
         // Inspect
         $this->register(new PageInspectCommand($this->rootPath));

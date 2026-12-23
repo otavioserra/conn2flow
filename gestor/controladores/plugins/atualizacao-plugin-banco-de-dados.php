@@ -56,6 +56,7 @@ require_once $BASE_PATH_DB . 'bibliotecas/banco.php';
 require_once $BASE_PATH_DB . 'bibliotecas/gestor.php';
 // Direto: o processo pode já ter o gestor.php de uma versão anterior carregado (REQ-272).
 require_once $BASE_PATH_DB . 'bibliotecas/db-data.php';
+require_once $BASE_PATH_DB . 'controladores/atualizacoes/atualizacoes-sementes-administracao.php'; // REQ-376
 
 // Gestor
 global $_GESTOR;
@@ -861,7 +862,12 @@ function comparacaoDados(?PDO $connection = null): array {
         }
         if (!$registros) { log_unificado(tr('_compare_no_changes',['tabela'=>$tabela])); continue; }
         log_unificado(tr('_executing_table',['tabela'=>$tabela]));
-        $resultado = sincronizarTabela($pdo, $tabela, $registros, !empty($CLI_OPTS['log-diff']), !empty($CLI_OPTS['dry-run']));
+        // REQ-376: a semente não dá item de sistema a perfil que não administra.
+        $recusadas = sementes_administracao_recusadas($pdo, $tabela, $registros);
+        if ($recusadas) log_unificado('⚠️ ' . tr('_seed_refused', ['tabela'=>$tabela,'qtd'=>count($recusadas),'lista'=>sementes_administracao_lista($recusadas)]));
+        $aceitas = array_values(array_diff_key($registros, $recusadas));
+        $resultado = $aceitas ? sincronizarTabela($pdo, $tabela, $aceitas, !empty($CLI_OPTS['log-diff']), !empty($CLI_OPTS['dry-run'])) : ['inserted'=>0,'updated'=>0,'same'=>0];
+        $resultado['refused'] = count($recusadas);
         log_unificado(tr('_compare_summary', ['tabela'=>$tabela,'ins'=>$resultado['inserted'],'upd'=>$resultado['updated'],'same'=>$resultado['same']]));
         $resumo[$tabela]=$resultado;
     }
@@ -923,6 +929,7 @@ function relatorioFinal(array $resumo): void {
     foreach ($resumo as $tab=>$r) {
         $msg .= sprintf("📦 %s => +%d ~%d =%d" . PHP_EOL, $tab, $r['inserted'],$r['updated'],$r['same']);
     }
+    if ($recusadas = array_sum(array_column($resumo, 'refused'))) $msg .= '⚠️ ' . tr('_seed_refused_total', ['qtd' => $recusadas]) . PHP_EOL;
     $msg .= "Σ TOTAL => +$totalIns ~{$totalUpd} ={$totalSame}" . PHP_EOL;
     log_unificado($msg);
 }

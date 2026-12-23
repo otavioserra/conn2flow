@@ -72,6 +72,7 @@ require_once $BASE_PATH_DB . 'bibliotecas/gestor.php';
 require_once $BASE_PATH_DB . 'bibliotecas/db-data.php';
 require_once $BASE_PATH_DB . 'bibliotecas/hooks.php';
 require_once $BASE_PATH_DB . 'controladores/atualizacoes/atualizacoes-hooks.php';
+require_once $BASE_PATH_DB . 'controladores/atualizacoes/atualizacoes-sementes-administracao.php'; // REQ-376
 if (is_file($BASE_PATH_DB . 'controladores/atualizacoes/atualizacoes-recursos-retirada.php')) require_once $BASE_PATH_DB . 'controladores/atualizacoes/atualizacoes-recursos-retirada.php'; // req-199 / BATCH-207
 
 // Gestor 
@@ -1264,7 +1265,12 @@ function comparacaoDados(?PDO $connection = null): array {
         $registros = array_map(static fn(array $row): array => db_data_prepare_row($tabela, $row), $registros);
         if (!$registros) { log_unificado(tr('_compare_no_changes',['tabela'=>$tabela]), $LOG_FILE_DB); continue; }
         log_unificado(tr('_executing_table',['tabela'=>$tabela]), $LOG_FILE_DB);
-        $resultado = sincronizarTabela($pdo, $tabela, $registros, !empty($CLI_OPTS['log-diff']), !empty($CLI_OPTS['dry-run']));
+        // REQ-376: a semente não dá item de sistema a perfil que não administra. A retirada, abaixo, segue vendo a semente inteira.
+        $recusadas = sementes_administracao_recusadas($pdo, $tabela, $registros);
+        if ($recusadas) log_unificado('⚠️ ' . tr('_seed_refused', ['tabela'=>$tabela,'qtd'=>count($recusadas),'lista'=>sementes_administracao_lista($recusadas)]), $LOG_FILE_DB);
+        $aceitas = array_values(array_diff_key($registros, $recusadas));
+        $resultado = $aceitas ? sincronizarTabela($pdo, $tabela, $aceitas, !empty($CLI_OPTS['log-diff']), !empty($CLI_OPTS['dry-run'])) : ['inserted'=>0,'updated'=>0,'same'=>0];
+        $resultado['refused'] = count($recusadas);
         // req-199 / BATCH-207: o que o dono entregou antes e deixou de entregar sai do banco (editado online vira choque).
         if (function_exists('recursos_retirada_passada')) $resultado['retirada'] = recursos_retirada_passada($pdo, $tabela, $registros);
         log_unificado(tr('_compare_summary', ['tabela'=>$tabela,'ins'=>$resultado['inserted'],'upd'=>$resultado['updated'],'same'=>$resultado['same']]), $LOG_FILE_DB);
@@ -1337,6 +1343,7 @@ function relatorioFinal(array $resumo, array $hooks = []): void {
     foreach ($resumo as $tab=>$r) {
         $msg .= sprintf("📦 %s => +%d ~%d =%d (órfãos: %d)" . PHP_EOL, $tab, $r['inserted'],$r['updated'],$r['same'],$r['orphans'] ?? 0);
     }
+    if ($recusadas = array_sum(array_column($resumo, 'refused'))) $msg .= '⚠️ ' . tr('_seed_refused_total', ['qtd' => $recusadas]) . PHP_EOL;
     $msg .= tr('_hooks_summary', [
         'total' => $hooks['total'] ?? 0,
         'modulos' => $hooks['modulos'] ?? 0,

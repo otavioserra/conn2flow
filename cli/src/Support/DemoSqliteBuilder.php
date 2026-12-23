@@ -22,6 +22,7 @@ final class DemoSqliteBuilder
         require_once $root . '/bibliotecas/db-data.php';
         require_once $root . '/bibliotecas/demo-snapshot.php';
         require_once $root . '/bibliotecas/demo-pacote.php';
+        require_once $root . '/bibliotecas/administracao-vinculo.php';
 
         $data = $root . '/db/data';
         $metadata = db_data_json($data . '/schema-metadata.json');
@@ -44,6 +45,7 @@ final class DemoSqliteBuilder
         demo_registrar_origens_semente($pdo, array_intersect_key($metadata['tables'], array_fill_keys($tables, true)));
         \DemoPacote::registrarSemente($pdo);
         $this->provisionAdmin($pdo, $language, $date);
+        $this->provisionAdminLink($pdo, $timestamp->getTimestamp());
         $pdo->commit();
         $pdo->exec('VACUUM INTO ' . $pdo->quote($output));
 
@@ -133,6 +135,21 @@ final class DemoSqliteBuilder
         $layout = json_encode(['primeiro' => true, 'widgets' => $widgets], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
         $pdo->prepare("INSERT INTO dashboard_layouts (perfil, layout, id_usuarios, data_criacao, data_modificacao)
             VALUES ('administradores', ?, 1, ?, ?)")->execute([$layout, $date, $date]);
+    }
+
+    /** REQ-376: vínculo do administrador da Demo. Identificador e data saem da semente, para o arquivo ser sempre igual. */
+    private function provisionAdminLink(PDO $pdo, int $timestamp): void
+    {
+        $link = admin_vinculo_linha([
+            'uid' => substr(hash('sha256', 'demo-administracao|' . $timestamp), 0, 32),
+            'id_usuarios' => 1,
+            'instalacao_id' => ADMIN_DEMO_INSTALACAO,
+            'origem' => 'demo',
+            'motivo' => 'Administrador da demonstração',
+            'criado_em' => $timestamp,
+        ], ADMIN_DEMO_SEGREDO);
+        $columns = array_keys($link);
+        $pdo->prepare('INSERT INTO ' . ADMIN_TABELA . ' (' . implode(', ', $columns) . ') VALUES (:' . implode(', :', $columns) . ')')->execute($link);
     }
 
     private static function identifier(string $name): string

@@ -9,6 +9,8 @@
     "_compare_insert": "Inserindo :qtd registros ausentes em :tabela.",
     "_compare_update": "Atualizando :qtd registros divergentes em :tabela.",
     "_compare_summary": "Resumo comparação - :tabela => inserções=:ins, atualizações=:upd, sem_alteracao=:same",
+    "_seed_refused": "Semente recusada em :tabela: :qtd linha(s) dariam item de sistema a perfil não administrativo (:lista). O que já estava gravado não mudou.",
+    "_seed_refused_total": "Semente: :qtd linha(s) recusada(s) por dar item de sistema a perfil não administrativo.",
     "_final_report": "Relatório Final Atualização BD",
     "_hooks_sync_done": "Sincronização de hooks concluída: :qtd processados.",
     "_hooks_summary": "Hooks => total=:total (módulos=:modulos, plugins=:plugins, projeto=:projeto)",
