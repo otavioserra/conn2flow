@@ -8,6 +8,7 @@
  */
 $raiz = dirname(__DIR__, 2) . '/gestor/';
 $_GESTOR = ['linguagem-codigo' => 'pt-br'];
+$_BANCO = ['tipo' => 'sqlite'];
 $pdo = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 $consultas = [];
 
@@ -20,6 +21,8 @@ function banco_query($sql) {
     for ($i = 0; $i < $stmt->columnCount(); $i++) $colunas[] = $stmt->getColumnMeta($i)['name'];
     return new Req406Resultado($stmt->fetchAll(PDO::FETCH_NUM), $colunas);
 }
+function banco_query_destino($sql) { return 'local'; }
+function banco_fetch_assoc($r) { $l = banco_row_array($r); return $l === null ? null : array_combine($r->colunas, $l); }
 function banco_num_rows($r) { return count($r->linhas); }
 function banco_num_fields($r) { return count($r->colunas); }
 function banco_field_name($r, $i) { return $r->colunas[$i]; }
@@ -46,11 +49,13 @@ const AUTORIDADE_OPERACAO_PUBLICACAO = 'gerenciar-publicacao-api';
 extrair('bibliotecas/autoridade-administrativa.php', ['autoridade_itens_sensiveis']);
 extrair('bibliotecas/usuario.php', ['usuario_equipe_delegavel_sql', 'usuario_organizacao_id', 'usuario_hierarquia_bloqueado', 'usuario_equipe_assinatura_bloqueada', 'usuario_equipe_perfil_da_conta',
     'usuario_equipe_membros', 'usuario_equipe_cota', 'usuario_equipe_permissao_sql']);
+require_once $raiz . 'bibliotecas/administracao-vinculo.php';
 extrair('gestor.php', ['gestor_conta_ativa', 'gestor_perfil_registro', 'gestor_perfil_vigente', 'gestor_permissao_modulo', 'gestor_usuario', 'gestor_acesso']);
 extrair('bibliotecas/autenticacao.php', ['autenticacao_distribuido_verificar_permissao_modulo']);
 
 $pdo->exec("CREATE TABLE modulos (id_modulos INTEGER PRIMARY KEY, id TEXT, status TEXT, language TEXT);
 CREATE TABLE modulos_operacoes (id TEXT, operacao TEXT, modulo_id TEXT, language TEXT, status TEXT);
+CREATE TABLE api_rate_limits (route TEXT, subject TEXT, window_start INTEGER, request_count INTEGER, updated_at TEXT, UNIQUE (route, subject, window_start));
 CREATE TABLE hosts (id_hosts INTEGER, id_usuarios INTEGER);
 CREATE TABLE usuarios (id_usuarios INTEGER, id_usuarios_pai INTEGER, id_usuarios_perfis INTEGER, id_hosts INTEGER, id TEXT, usuario TEXT, nome TEXT, email TEXT, gestor TEXT, gestor_perfil TEXT, status TEXT, data_criacao TEXT);
 CREATE TABLE usuarios_perfis (id_usuarios_perfis INTEGER, id TEXT, nome TEXT, language TEXT, status TEXT, max_sub_users INTEGER DEFAULT -1, sub_users_active INTEGER DEFAULT 1);

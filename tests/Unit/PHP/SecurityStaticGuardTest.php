@@ -294,6 +294,7 @@ final class SecurityStaticGuardTest extends TestCase
                 'cli/src/Commands/AssetsPublishCommand.php' => 1,
                 'cli/src/Commands/AssetsVendorCommand.php' => 1,
                 'cli/src/Commands/AuthCookieCommand.php' => 1,
+                'cli/src/Commands/BaseAdminCommand.php' => 1,
                 'cli/src/Commands/CssAuditCommand.php' => 2,
                 'cli/src/Commands/DockerLogsCommand.php' => 1,
                 'cli/src/Commands/DockerPhpVersionCommand.php' => 1,

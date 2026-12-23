@@ -31,6 +31,7 @@ final class PluginInstaladorReq413IntegracaoTest extends TestCase
         $this->raiz = str_replace('\\', '/', (string)realpath(sys_get_temp_dir())) . '/c2f-req413-' . bin2hex(random_bytes(6));
         foreach (['vendor', 'modulos/admin-plugins', 'pacote', 'logs', 'plugins', 'db/migrations'] as $pasta) mkdir("$this->raiz/$pasta", 0700, true);
         foreach (['bibliotecas', 'controladores/plugins', 'controladores/atualizacoes/lang'] as $pasta) self::copiar(CONN2FLOW_GESTOR_ROOT . "/$pasta", "$this->raiz/$pasta");
+        copy(CONN2FLOW_GESTOR_ROOT . '/controladores/atualizacoes/atualizacoes-sementes-administracao.php', "$this->raiz/controladores/atualizacoes/atualizacoes-sementes-administracao.php");
         file_put_contents("$this->raiz/vendor/autoload.php", '<?php return require ' . var_export(CONN2FLOW_GESTOR_ROOT . '/vendor/autoload.php', true) . ';');
         file_put_contents("$this->raiz/modulos/admin-plugins/admin-plugins.php", '<?php'); // A biblioteca carrega o módulo; a tela real está em CatalogoAutoridadeReq413IntegracaoTest.
         file_put_contents("$this->raiz/.env", "AUTH_API_ALLOWED_PROFILES=\"1\"\n");

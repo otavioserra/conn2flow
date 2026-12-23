@@ -28,6 +28,9 @@ if (!function_exists('hook_apply_filters')) {
 }
 require_once CONN2FLOW_GESTOR_ROOT . '/bibliotecas/autoridade-administrativa.php';
 
+// REQ-376: o que o `config.php` faria com as chaves da administração.
+foreach (AMBIENTE_ENV_RESERVADAS as $chave) if (isset(($valores ??= autoridade_env())[$chave])) $_ENV[$chave] = $valores[$chave];
+
 banco_conectar();
 usleep((int)max(0, (($pedido['inicio'] ?? 0) - microtime(true)) * 1e6));
 
@@ -132,6 +135,37 @@ foreach ($pedido['passos'] as $passo) {
             'tela' => $tela(...array_slice($passo, 1)),
             // [titular, membro, perfil da equipe]
             'equipe-perfil' => usuario_equipe_membro_perfil($a, $b, $c)['ok'],
+            // REQ-376. [alvo, operador, motivo]
+            'conceder' => autoridade_vinculo_conceder($a, $c ?? 'motivo de teste', (int)$b)['code'],
+            // [alvo, operador, último, pausa dentro da trava]
+            'revogar' => autoridade_executar(static function () use ($a, $b, $c, $passo): array {
+                usleep((int)($passo[4] ?? 0));
+                return autoridade_vinculo_revogar($a, 'motivo de teste', (int)$b, (bool)$c);
+            })['code'],
+            // [alvo, sql da mudança]
+            'encerrar-da-conta' => autoridade_executar(static function () use ($a, $b): array {
+                banco_query($b);
+                return ['ok' => true, 'code' => 'OK', 'n' => autoridade_vinculo_encerrar_da_conta($a, 'conta mudou')];
+            }),
+            // [modo, escopo, simular]
+            'modo' => array_diff_key(autoridade_modo_gravar($a, 'motivo de teste', $b, (bool)$c), ['ok' => 1]),
+            'relacrar' => array_diff_key(autoridade_vinculo_relacrar($a), ['ok' => 1]),
+            // [conta ou identidade, módulo, operação, canal]
+            // A página aberta é a do próprio módulo.
+            'autorizar' => (static function () use ($a, $b, $c, $passo): bool {
+                $usuario = is_array($a) ? $a : ['id_usuarios' => $a];
+                $GLOBALS['_GESTOR'] = ['usuario-id' => $usuario['id_usuarios'], 'modulo' => $b] + $GLOBALS['_GESTOR'];
+                return admin_autorizar($usuario, $b, $c ?? false, $passo[4] ?? '');
+            })(),
+            'trava-nome' => autoridade_trava_nome(),
+            'canal' => (static function () use ($a, $b): string {
+                $GLOBALS['_GESTOR'] = ($b ?? []) + $GLOBALS['_GESTOR'];
+                return admin_canal($a);
+            })(),
+            'vinculo' => [admin_vinculo_ler($a), admin_vinculo_ativo($a)],
+            'situacao' => array_map(static fn($conta) => $conta['vinculo'], autoridade_vinculos_situacao()),
+            'segredo' => (static fn() => $GLOBALS['_CONFIG']['usuario-hash-password'] = $a)(),
+            'sql' => banco_query($a) !== false,
             'administradores' => autoridade_administradores(),
             'publicadores' => autoridade_publicadores(),
             'inventario' => array_column(array_map(static fn($p) => [$p['id'], implode(',', $p['avisos'])], autoridade_inventario()), 1, 0),
