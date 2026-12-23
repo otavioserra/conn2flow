@@ -267,18 +267,16 @@ final class Req369LogoIconeFaviconTest extends TestCase
         $php = self::ler('modulos/admin-environment/admin-environment.php');
         self::assertStringContainsString("'SITE_LOGO_ICON' => \$_ENV['SITE_LOGO_ICON'] ?? ''", $php);
         self::assertStringContainsString("'SITE_FAVICON' => \$_ENV['SITE_FAVICON'] ?? ''", $php);
-        self::assertStringContainsString("admin_environment_logo_icone_settings(\$_POST, (string)(\$_ENV['SITE_LOGO_ICON'] ?? ''))", $php);
-        self::assertStringContainsString("admin_environment_favicon_settings(\$_POST, (string)(\$_ENV['SITE_FAVICON'] ?? ''))", $php);
+        self::assertStringContainsString("admin_environment_logo_icone_settings(\$campos, (string)(\$atual['SITE_LOGO_ICON'] ?? ''))", $php);
+        self::assertStringContainsString("admin_environment_favicon_settings(\$campos, (string)(\$atual['SITE_FAVICON'] ?? ''))", $php);
         self::assertStringContainsString("'id' => 'site-logo-icon'", $php);
         self::assertStringContainsString("'nome' => 'site_logo_icon'", $php);
         self::assertStringContainsString("'id' => 'site-favicon'", $php);
         self::assertStringContainsString("'nome' => 'site_favicon'", $php);
 
         $js = self::ler('modulos/admin-environment/admin-environment.js');
-        self::assertStringContainsString("\$('#site-logo-icon ._gestor-widgetImage-file-caminho')", $js);
-        self::assertStringContainsString('extras.site_logo_icon =', $js);
-        self::assertStringContainsString("\$('#site-favicon ._gestor-widgetImage-file-caminho')", $js);
-        self::assertStringContainsString('extras.site_favicon =', $js);
+        self::assertStringContainsString("['site_logo_icon', '#site-logo-icon']", $js);
+        self::assertStringContainsString("['site_favicon', '#site-favicon']", $js);
     }
 
     public function testMarcadoresMostramPadraoOuArquivoConfigurado(): void
@@ -327,7 +325,8 @@ final class Req369LogoIconeFaviconTest extends TestCase
         $html = self::ler("modulos/admin-environment/resources/$idioma/pages/admin-environment/admin-environment.html");
         $vars = self::variaveis($idioma);
         preg_match_all('/<label\b[^>]*\bc2fc-chave\b[^>]*>\s*<input\b[^>]*>/s', $html, $m);
-        self::assertGreaterThanOrEqual(22, count($m[0]), $idioma);
+        // REQ-375: os cinco controles do OAuth antigo saíram da aba API.
+        self::assertGreaterThanOrEqual(18, count($m[0]), $idioma);
         foreach ($m[0] as $par) {
             self::assertMatchesRegularExpression('/^<label class="c2fc-chave" data-c2f-dica="@\[\[(env-switch-[\w-]+-tip)\]\]@">/', $par, $par);
             preg_match('/data-c2f-dica="@\[\[([\w-]+)\]\]@"/', $par, $dica);
@@ -366,7 +365,7 @@ final class Req369LogoIconeFaviconTest extends TestCase
         $pt = self::variaveis('pt-br');
         $en = self::variaveis('en');
         $novas = array_filter(array_keys($pt), static fn ($id) => preg_match('/^(env-switch-|site-logo-icon-|site-favicon-)/', $id));
-        self::assertGreaterThanOrEqual(33, count($novas));
+        self::assertGreaterThanOrEqual(29, count($novas));
         foreach ($novas as $id) {
             self::assertArrayHasKey($id, $en, $id);
             self::assertStringNotContainsString('"', $pt[$id], "pt-br:$id");

@@ -257,12 +257,12 @@ PHP);
         $perfil = self::fonte('modulos/perfil-usuario/perfil-usuario.php');
         self::assertStringContainsString("perfil_usuario_2fa_interceptar(\$id_usuarios, isset(\$_REQUEST['permanecer-logado']), 'password')", $perfil);
         self::assertSame(2, substr_count($perfil, "'metodo_login' => 'password',"), 'senha: lembrado e sessão');
-        self::assertStringContainsString("gestor_sessao_variavel('pending_2fa_origin', 'email_code');", $perfil);
+        self::assertStringContainsString("perfil_usuario_2fa_pendente_gravar(\$id_usuarios, false, 'verify', 'email', 'email_code');", $perfil);
         self::assertStringContainsString("perfil_usuario_2fa_interceptar(\$id_usuarios, true, 'oauth_'.\$provider)", $perfil);
         self::assertStringContainsString("perfil_usuario_finalizar_login(\$id_usuarios, true, 'oauth_'.\$provider);", $perfil);
-        self::assertStringContainsString("gestor_sessao_variavel('pending_2fa_origin', \$metodoLogin);", $perfil);
-        self::assertStringContainsString("\$metodoLogin = perfil_usuario_2fa_metodo_login(gestor_sessao_variavel('pending_2fa_origin'));\n\t\t\tperfil_usuario_2fa_limpar_sessao();", $perfil);
-        self::assertStringContainsString("gestor_sessao_variavel_del('pending_2fa_origin');", $perfil);
+        self::assertStringContainsString("perfil_usuario_2fa_pendente_gravar(\$id_usuarios, \$permanecerLogado, \$exigencia['modo'], \$tipo, \$metodoLogin);", $perfil);
+        self::assertStringContainsString("\$metodoLogin = perfil_usuario_2fa_metodo_login(\$pendente['origin']);\n\t\t\tperfil_usuario_2fa_limpar_sessao();", $perfil);
+        self::assertStringContainsString("IN ('pending_2fa','pending_2fa_tentativas')", $perfil);
         self::assertStringContainsString("'metodo_login' => 'signup',", $perfil);
         self::assertSame(2, substr_count($perfil, "'metodo_login' => \$metodoLogin,\n\t\t\t\t\t//'fingerprint'"), 'troca de senha herda o método');
 
@@ -277,6 +277,7 @@ PHP);
         self::assertSame('oauth_google+2fa', perfil_usuario_2fa_metodo_login('oauth_google'));
         self::assertSame('oauth_meta+2fa', perfil_usuario_2fa_metodo_login('oauth_meta+2fa'), 'sem sufixo duplo');
         self::assertSame('email_code', perfil_usuario_2fa_metodo_login('email_code'), 'código por e-mail é o fator único');
+        self::assertSame('email_code+2fa', perfil_usuario_2fa_metodo_login('email_code+2fa'), 'REQ-411: com segunda etapa');
         self::assertNull(perfil_usuario_2fa_metodo_login(null), 'desafio aberto antes da atualização');
     }
 

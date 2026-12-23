@@ -80,9 +80,31 @@ final class Req349FormsSequenciaTest extends TestCase
     {
         $php = (string)file_get_contents(CONN2FLOW_GESTOR_ROOT . '/modulos/perfil-usuario/perfil-usuario.php');
         self::assertMatchesRegularExpression("/!\\\$id_usuarios && \\\$email !== '' && !empty\\(\\\$perfil\\['email_verified'\\]\\) && empty\\(\\\$usuarios\\)/", $php);
-        self::assertStringContainsString("hook_apply_filters('perfil-usuario', 'oauth.usuario-novo', 0, \$perfil)", $php);
+        // REQ-374: o filtro recebe também a decisão da política, e só depois de ela permitir.
+        self::assertSame(1, substr_count($php, "hook_apply_filters('perfil-usuario', 'oauth.usuario-novo', 0, \$perfil, \$decisaoOauth)"));
+        self::assertSame(1, substr_count($php, "'oauth.usuario-novo'"));
+
         // A conta devolvida pelo filtro precisa estar ativa e ter o mesmo e-mail do provedor.
-        self::assertStringContainsString("(\$criado['status'] ?? '') === 'A' && strcasecmp((string)\$criado['email'], \$email) === 0", $php);
+        if (!defined('CONN2FLOW_DISABLE_MODULE_START')) define('CONN2FLOW_DISABLE_MODULE_START', true);
+        foreach (['bibliotecas/cadastro-publico.php', 'bibliotecas/usuario.php', 'modulos/perfil-usuario/perfil-usuario.php'] as $arquivo) {
+            require_once CONN2FLOW_GESTOR_ROOT . '/' . $arquivo;
+        }
+        $resolver = static function (array $conta, bool $permitido = true) use (&$chamadas, &$vinculos): int {
+            $chamadas = $vinculos = 0;
+            return perfil_usuario_oauth_novo_resolver('google', 'uid', 'novo@site.test', ['email_verified' => true], [
+                'decidir' => static fn() => ['permitido' => $permitido, 'motivo' => 'teste', 'finalidade' => 'oauth-novo'],
+                'auditar' => static function () {},
+                'hook' => static function () use (&$chamadas) { $chamadas++; return 42; },
+                'buscar_usuario' => static fn($id) => $conta + ['id_usuarios' => $id, 'status' => 'A', 'email' => 'NOVO@site.test', 'id_usuarios_perfis' => 3],
+                'buscar_perfil' => static fn() => ['perfil' => ['id_usuarios_perfis' => '3', 'id' => 'consumidores', 'status' => 'A', 'language' => 'pt-br'],
+                    'ok' => true, 'modulos' => ['dashboard'], 'operacoes' => [], 'apiPermitidos' => ['1']],
+                'vincular' => static function () use (&$vinculos) { $vinculos++; },
+            ], 'pt-br');
+        };
+        self::assertSame([42, 1, 1], [$resolver([]), $chamadas, $vinculos], 'ativa e com o mesmo e-mail, sem diferenciar maiúsculas');
+        self::assertSame([0, 0], [$resolver(['status' => 'I']), $vinculos]);
+        self::assertSame([0, 0], [$resolver(['email' => 'outro@site.test']), $vinculos]);
+        self::assertSame([0, 0, 0], [$resolver([], false), $chamadas, $vinculos], 'cadastro fechado: o filtro nem é chamado');
 
         $oauth = (string)file_get_contents(CONN2FLOW_GESTOR_ROOT . '/bibliotecas/oauth.php');
         self::assertStringContainsString("'email_verified' => \$verificado", $oauth);

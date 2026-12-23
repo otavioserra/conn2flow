@@ -30,6 +30,7 @@ $_POST = $_REQUEST + ['opcoes_extras' => ['virtual' => 'central', 'forjado' => '
 $eventosExtras = [];
 function gestor_incluir_biblioteca($id) {}
 function gestor_usuario() { return []; }
+function autoridade_linhas($sql) { return []; }
 function gestor_variaveis($opcoes) { return ''; }
 function interface_validacao_campos_obrigatorios($opcoes) {}
 function banco_escape_field($valor) { return $valor; }
@@ -37,6 +38,9 @@ function banco_escape_field($valor) { return $valor; }
 function gestor_idioma_registro() { return $GLOBALS['_GESTOR']['linguagem-codigo'] ?? 'pt-br'; }
 function gestor_idioma_registro_url($url) { return $url; }
 function banco_identificador($opcoes) { return $opcoes['id']; }
+// REQ-410: a conferência do perfil padrão lê o banco; aqui nenhum perfil é padrão.
+function banco_query($sql) { return []; }
+function banco_fetch_assoc($res) { return null; }
 function banco_update_campo(...$args) {}
 function banco_update_executar(...$args) {}
 function banco_campos_virgulas($campos) { return implode(',', $campos); }
@@ -100,6 +104,14 @@ if ($argv[2] === 'hooks') {
 }
 // The regular controller dispatch ends in a redirect. Call its add handler with the test session.
 $arquivo = file_get_contents($gestor . '/modulos/usuarios-perfis/usuarios-perfis.php');
+// REQ-405: aqui só interessam os hooks. A autoridade tem testes próprios com banco real (ContasPerfisReq405).
+$arquivo = str_replace("require_once __DIR__.'/../../bibliotecas/autoridade-administrativa.php';", '', $arquivo, $trocas);
+if ($trocas < 1) exit(7);
+function autoridade_executar($corpo) { return $corpo(); }
+function autoridade_perfil_mudar($operador, $perfil, $escrever) { return $escrever([1]); }
+function autoridade_auditar(...$args) {}
+function interface_modulo_variavel_valor($opcoes) { return 1; }
+function banco_delete($tabela, $extra) { return $GLOBALS['db']->exec("DELETE FROM $tabela $extra") !== false; }
 $arquivo = str_replace('__DIR__', var_export($gestor . '/modulos/usuarios-perfis', true), $arquivo);
 eval('?>' . str_replace('usuarios_perfis_start();', '', $arquivo));
 if ($argv[2] === 'hooks') {
@@ -112,6 +124,8 @@ if ($argv[2] === 'hooks') {
 } elseif (usuarios_perfis_opcoes_extra_render(null, 'virtual', 'adicionar') !== '') {
     exit(6);
 }
+// REQ-380: a edição traz a versão que a tela mostrou.
+$_REQUEST['perfil_versao'] = usuarios_perfis_versao('operadores');
 if ($edicao) usuarios_perfis_editar();
 else usuarios_perfis_adicionar();
 PHP;

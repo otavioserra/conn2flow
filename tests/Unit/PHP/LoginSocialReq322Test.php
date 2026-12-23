@@ -168,7 +168,7 @@ final class LoginSocialReq322Test extends TestCase
         }
         $controlador = self::fonte('modulos/admin-environment/admin-environment.php');
         self::assertStringContainsString("case 'testar-oauth': admin_environment_ajax_testar_oauth(); break;", $controlador);
-        self::assertStringContainsString('admin_environment_oauth_teste_reset($data, $_ENV)', $controlador);
+        self::assertStringContainsString('admin_environment_oauth_teste_reset($data, $env)', $controlador);
     }
 
     public function testSigninRendersSocialFirstWithOfficialLogosAndRequiresTheTest(): void

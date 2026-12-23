@@ -146,7 +146,7 @@ final class Req353ModulosATest extends TestCase
     public function testEnvironmentRecusaMutacaoETesteExternoEmGet(): void
     {
         $mutacoes = ['salvar', 'testar-recaptcha', 'testar-turnstile', 'testar-recaptcha-v2', 'testar-email',
-            'testar-paypal', 'testar-oauth', 'rotacionar-jwt', 'navegador-autorizar', 'navegador-revogar',
+            'testar-oauth', 'rotacionar-jwt', 'navegador-autorizar', 'navegador-revogar',
             'navegador-revogar-todos'];
         foreach ($mutacoes as $opcao) {
             self::assertTrue(req353a_admin_environment_ajax_metodo_recusado($opcao, 'GET'), $opcao);

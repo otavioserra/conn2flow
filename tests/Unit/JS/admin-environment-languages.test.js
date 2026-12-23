@@ -30,18 +30,15 @@ it('preserves checkbox values and posts the CSV including the disabled default',
   expect($('#language_widget_active').val()).toBe('true');
   expect($('.auth-api-profile').val()).toBe('42');
 
+  // happy-dom não aplica o `selected` de um select montado por innerHTML.
+  document.getElementById('language_default').value = 'pt-br';
   const ajax = vi.spyOn($, 'ajax').mockImplementation(() => {});
+  document.querySelectorAll('.language-active-option')[2].click();
   $('#btn-salvar').trigger('click');
-  expect(ajax).toHaveBeenCalledWith(expect.objectContaining({
-    type: 'POST',
-    data: expect.objectContaining({
-      ajaxOpcao: 'salvar',
-      languages: 'pt-br,en',
-      language_default: 'pt-br',
-      language_widget_active: 'true',
-      language_auto_detect: 'false'
-    })
-  }));
+  // REQ-407: só a lista mudou; o idioma padrão vai junto porque os dois são validados em conjunto.
+  expect(ajax.mock.calls[0][0]).toMatchObject({ type: 'POST', data: { ajaxOpcao: 'salvar', languages: 'pt-br,en,es', language_default: 'pt-br' } });
+  expect(ajax.mock.calls[0][0].data.alteracoes.sort()).toEqual(['language_default', 'languages']);
+  expect(ajax.mock.calls[0][0].data).not.toHaveProperty('language_widget_active');
 });
 
 it('adds active choices and transfers the lock and badge when the default changes', () => {

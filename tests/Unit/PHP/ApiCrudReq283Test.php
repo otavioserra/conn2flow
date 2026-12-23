@@ -370,7 +370,7 @@ PHP);
     {
         $r = $this->rodar(<<<'PHP'
 $pdo = $GLOBALS['pdo'];
-$pdo->exec("INSERT INTO usuarios_perfis VALUES (3, 'restrito');
+$pdo->exec("INSERT INTO usuarios_perfis VALUES (3, 'restrito', 'Restrito', 'A');
 INSERT INTO modulos_operacoes VALUES ('editar-categorias', 'editar', 'pt-br', 'admin-categorias', 'A');
 INSERT INTO modulos_operacoes VALUES ('excluir-categorias', 'excluir', 'pt-br', 'admin-categorias', 'A');
 INSERT INTO usuarios_perfis_modulos_operacoes (operacao, perfil) VALUES ('editar-categorias', 'restrito');");

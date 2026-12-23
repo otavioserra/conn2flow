@@ -66,6 +66,78 @@ final class UsuarioHierarquiaCenarios extends PHPUnit\Framework\Assert
         return $GLOBALS['pdo']->query($sql)->fetchAll(PDO::FETCH_COLUMN);
     }
 
+    /** REQ-406/V9: titular com módulos e operações administrativos, e perfil de equipe antigo que já os guarda. */
+    private function prepararSensiveis(): void
+    {
+        $this->sql("INSERT INTO modulos (id, nome, modulo_grupo_id, language, status) VALUES
+            ('usuarios', 'Usuários', 'g', 'pt-br', 'A'), ('admin-environment', 'Ambiente', 'g', 'pt-br', 'A'), ('admin-paginas', 'Páginas', 'g', 'pt-br', 'A'), ('host-manager', 'Hosts', 'g', 'pt-br', 'A')");
+        $this->sql("INSERT INTO modulos_operacoes (id, nome, modulo_id, language, status) VALUES
+            ('usuarios-exportar', 'Exportar', 'usuarios', 'pt-br', 'A'), ('gerenciar-segredos-ambiente', 'Segredos', 'agenda', 'pt-br', 'A'), (NULL, 'Sem id', 'usuarios', 'pt-br', 'A')");
+        foreach (['clinica', 'equipe-10-recepcao'] as $perfil) {
+            $this->sql("INSERT INTO usuarios_perfis_modulos (perfil, modulo) VALUES ('{$perfil}', 'usuarios'), ('{$perfil}', 'admin-environment'), ('{$perfil}', 'admin-paginas'), ('{$perfil}', 'host-manager')");
+            $this->sql("INSERT INTO usuarios_perfis_modulos_operacoes (perfil, operacao) VALUES ('{$perfil}', 'usuarios-exportar'), ('{$perfil}', 'gerenciar-segredos-ambiente')");
+        }
+        $this->sql("INSERT INTO usuarios_perfis_modulos_operacoes (perfil, operacao) VALUES ('equipe-10-recepcao', 'agenda-exportar')");
+    }
+
+    private function operacoesEfetivas(int $id_usuario, string $perfil): array
+    {
+        return $GLOBALS['pdo']->query("SELECT operacao FROM usuarios_perfis_modulos_operacoes WHERE perfil='{$perfil}'" . usuario_equipe_permissao_sql($id_usuario, 'operacao'))->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    public function testTitularNaoVeNemConcedeItemSensivelAEquipe(): void
+    {
+        $this->prepararSensiveis();
+        $disponiveis = usuario_equipe_permissoes_disponiveis(self::TITULAR);
+        $this->assertEqualsCanonicalizing(['agenda', 'pacientes', 'admin-paginas', 'host-manager'], array_keys($disponiveis['modulos']));
+        $this->assertSame(['agenda-exportar'], array_keys($disponiveis['operacoes']));
+
+        $antes = $this->valor("SELECT COUNT(*) FROM usuarios_perfis_modulos");
+        foreach ([[['agenda', 'usuarios'], []], [['agenda', 'admin-environment'], []], [['agenda'], ['gerenciar-segredos-ambiente']], [['agenda'], ['usuarios-exportar']]] as [$modulos, $operacoes]) {
+            foreach ([0, self::PERFIL_EQUIPE] as $id_perfil) {
+                $this->assertSame(['ok' => false, 'erro' => 'team-permission-denied'],
+                    usuario_equipe_perfil_salvar(self::TITULAR, ['id_perfil' => $id_perfil, 'nome' => 'Tentativa', 'modulos' => $modulos, 'operacoes' => $operacoes]));
+            }
+        }
+        $this->assertSame($antes, $this->valor("SELECT COUNT(*) FROM usuarios_perfis_modulos"), 'recusa inteira, nada gravado');
+        $this->assertTrue(usuario_equipe_perfil_salvar(self::TITULAR, ['nome' => 'Comum', 'modulos' => ['agenda', 'admin-paginas'], 'operacoes' => ['agenda-exportar']])['ok']);
+    }
+
+    public function testPerfilDeEquipeAntigoPerdeSoOItemSensivel(): void
+    {
+        $this->prepararSensiveis();
+        $filho = $this->filho(41);
+        $this->assertEqualsCanonicalizing(['agenda', 'perfil-usuario', 'admin-paginas', 'host-manager'], $this->modulosEfetivos($filho, 'equipe-10-recepcao'));
+        $this->assertSame(['agenda-exportar'], $this->operacoesEfetivas($filho, 'equipe-10-recepcao'));
+        $this->assertContains('usuarios', $this->modulosEfetivos(self::TITULAR, 'clinica'), 'a conta própria não muda');
+        $this->assertContains('usuarios-exportar', $this->operacoesEfetivas(self::TITULAR, 'clinica'));
+    }
+
+    public function testProjetoAcrescentaItemSensivelPeloFiltro(): void
+    {
+        $this->prepararSensiveis();
+        $filho = $this->filho(41);
+        $GLOBALS['filtros']['itens-sensiveis'] = static function (array $itens): array { $itens['modulos'][] = 'host-manager'; return $itens; };
+        $this->assertNotContains('host-manager', $this->modulosEfetivos($filho, 'equipe-10-recepcao'));
+        $this->assertArrayNotHasKey('host-manager', usuario_equipe_permissoes_disponiveis(self::TITULAR)['modulos']);
+        $GLOBALS['filtros']['itens-sensiveis'] = static fn() => null;
+        $this->assertNotContains('usuarios', $this->modulosEfetivos($filho, 'equipe-10-recepcao'), 'filtro inválido não libera');
+    }
+
+    public function testEquipeAcompanhaOPerfilAtualDoTitular(): void
+    {
+        $filho = $this->filho(41);
+        $this->assertContains('agenda', $this->modulosEfetivos($filho, 'equipe-10-recepcao'));
+        $this->sql("UPDATE usuarios SET id_usuarios_perfis=3 WHERE id_usuarios=" . self::TITULAR);
+        $this->assertSame([], $this->modulosEfetivos($filho, 'equipe-10-recepcao'), 'o perfil novo do titular não tem agenda');
+        $this->sql("UPDATE usuarios SET id_usuarios_perfis=2 WHERE id_usuarios=" . self::TITULAR);
+        $this->assertFalse(usuario_hierarquia_bloqueado($filho));
+        $this->sql("UPDATE usuarios_perfis SET status='I' WHERE id_usuarios_perfis=2");
+        $this->assertSame([], $this->modulosEfetivos($filho, 'equipe-10-recepcao'));
+        $this->assertTrue(usuario_hierarquia_bloqueado($filho), 'perfil do titular inativo fecha a equipe');
+        $this->assertFalse(usuario_equipe_habilitada(self::TITULAR));
+    }
+
     public function testOrganizacaoDeContaPropriaEOProprioUsuario(): void
     {
         $this->assertSame(self::TITULAR, usuario_organizacao_id(self::TITULAR));

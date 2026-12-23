@@ -23,8 +23,10 @@ final class ProjectUpdateDistTest extends TestCase
             $endereco = stream_socket_get_name($socket, false);
             fclose($socket);
             $log = $raiz . '/http.log';
+            // Sem opcache: no Windows os `php -S` do mesmo usuário dividem o cache, e um arquivo do Core compilado por
+            // outro servidor com outro `disable_functions` chama aqui a função interna errada (500 sem corpo).
             $processo = proc_open([
-                PHP_BINARY, '-d', 'disable_functions=exec,shell_exec,system,passthru,popen,proc_open',
+                PHP_BINARY, '-d', 'opcache.enable=0', '-d', 'disable_functions=exec,shell_exec,system,passthru,popen,proc_open',
                 '-S', $endereco, CONN2FLOW_ROOT . '/tests/Fixtures/project-update-dist-router.php',
             ], [0 => ['pipe', 'r'], 1 => ['file', $log, 'a'], 2 => ['file', $log, 'a']], $pipes, $raiz);
             self::assertIsResource($processo);
@@ -120,7 +122,7 @@ final class ProjectUpdateDistTest extends TestCase
     private function enviarProjeto(string $url, string $caminho, array $arquivos): array
     {
         [$codigo, $corpo] = $this->postarProjeto($url, $caminho, $arquivos, 'fixture-deploy');
-        self::assertSame(200, $codigo, $corpo);
+        self::assertSame(200, $codigo, $corpo . "\n" . @file_get_contents(dirname($caminho) . '/http.log'));
         $resposta = json_decode($corpo, true, 512, JSON_THROW_ON_ERROR);
         self::assertSame('success', $resposta['status']);
         return $resposta['data']['installation']['dist'];

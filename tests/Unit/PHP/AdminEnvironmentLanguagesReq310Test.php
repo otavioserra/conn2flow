@@ -140,16 +140,18 @@ final class AdminEnvironmentLanguagesReq310Test extends TestCase
             'save-success' => 'Configurações salvas.',
         ];
         $_SERVER['REQUEST_METHOD'] = 'POST';
+        $GLOBALS['_CONFIG']['usuario-hash-password'] = 'segredo-de-teste';
+        require_once dirname(__DIR__, 2) . '/Fixtures/AmbienteFormulario.php';
         try {
-            $_POST = $_REQUEST = ['languages' => 'en', 'language_default' => 'pt-br', 'site_name' => 'Ignored'];
+            $_POST = AmbienteFormulario::salvar(['languages' => 'en', 'language_default' => 'pt-br', 'site_name' => 'Ignored'], admin_environment_versoes());
             admin_environment_ajax_salvar();
             self::assertSame([
-                'status' => 'error', 'message' => 'O idioma padrão deve permanecer ativo.',
+                'status' => 'error', 'code' => 'language-default-required', 'message' => 'O idioma padrão deve permanecer ativo.',
             ], $_GESTOR['ajax-json']);
             self::assertSame($original, file_get_contents($path));
             self::assertFileDoesNotExist($path . '.lock');
 
-            $_POST = $_REQUEST = ['languages' => 'en', 'language_default' => 'en'];
+            $_POST = AmbienteFormulario::salvar(['languages' => 'en', 'language_default' => 'en'], admin_environment_versoes());
             admin_environment_ajax_salvar();
             self::assertSame('success', $_GESTOR['ajax-json']['status']);
             self::assertSame("LANGUAGES=en\nLANGUAGE_DEFAULT=en\nOTHER=example\n", file_get_contents($path));

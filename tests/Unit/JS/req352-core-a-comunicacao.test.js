@@ -152,3 +152,87 @@ describe('admin-comunicacao.js — REQ-361 A2: trocarAba preserva as classes do 
     expect(fila.classList.contains('border-sky-700')).toBe(false);
   });
 });
+
+describe('admin-comunicacao.js — REQ-407: senha, confirmação e reenvio sem prova', () => {
+  const CONFIG = { modo: 'hibrido', rate_limit: 30, max_tentativas: 4, retencao_dias: 90, mail_redirect_to: 'qa@site.example', versao: 'v1' };
+  const FALHOU = { ...ITEM, status: 'falhou' };
+  let pedidos;
+  let respostas;
+  let confirmar;
+
+  async function iniciar() {
+    document.body.innerHTML = html('pt-br').replace(/@\[\[([^\]]+)\]\]@/g, '$1').replace('#canais_json#', '[]').replace('#tabela_disponivel#', '1').replace(/#[a-z_]+#/g, '');
+    document.getElementById('admin-comunicacao-painel').dataset.config = JSON.stringify(CONFIG);
+    pedidos = [];
+    confirmar = vi.fn(() => Promise.resolve(true));
+    window.c2fControles = { dialogo: { confirmar } };
+    window.fetch = vi.fn((url, init) => {
+      const p = Object.fromEntries(new URLSearchParams(init.body));
+      if (p.ajaxOpcao === 'mensagens') return resposta({ status: 'Ok', data: { itens: [FALHOU], pagina: 1, paginas: 1, total: 1 } });
+      pedidos.push(p);
+      const corpo = respostas.shift();
+      return Promise.resolve({ status: corpo.code ? 403 : 200, ok: !corpo.code, json: () => Promise.resolve(corpo) });
+    });
+    vm.runInThisContext(readFileSync(resolve(raiz, JS), 'utf8'), { filename: 'admin-comunicacao.js' });
+    await vi.waitFor(() => expect(document.querySelector('button[data-acao="reenviar"]')).not.toBeNull());
+  }
+  const el = (id) => document.getElementById(id);
+  const enviar = (id) => el(id).dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  const ok = { status: 'Ok', message: 'feito', data: { config: { ...CONFIG, versao: 'v2' }, banner: '', estatisticas: null } };
+
+  afterEach(() => { delete window.c2fControles; });
+
+  it('o redirecionamento só vai quando mudou', async () => {
+    respostas = [ok];
+    await iniciar();
+    el('com-cfg-rate').value = '40';
+    enviar('com-form-config');
+    await vi.waitFor(() => expect(pedidos).toHaveLength(1));
+    expect(pedidos[0]).toMatchObject({ rate_limit: '40', versao: 'v1' });
+    expect(pedidos[0]).not.toHaveProperty('mail_redirect_to');
+  });
+
+  it('desligar confirma, pede a senha e repete com as duas; o campo da senha é esvaziado', async () => {
+    respostas = [{ status: 'Erro', code: 'REDIRECIONAMENTO_CONFIRMAR', message: 'Há 3', confirmacao: 'c.3', cancelado: 'Mantido' },
+      { status: 'Erro', code: 'REAUTH_REQUIRED', message: 'Senha' }, ok];
+    await iniciar();
+    el('com-cfg-redirect').value = '';
+    enviar('com-form-config');
+    await vi.waitFor(() => expect(el('com-reauth').hasAttribute('open')).toBe(true));
+    expect(confirmar).toHaveBeenCalledWith('Há 3', { perigo: true });
+    el('com-reauth-senha').value = 'Minha#1';
+    enviar('com-reauth-form');
+    await vi.waitFor(() => expect(pedidos).toHaveLength(3));
+    expect(pedidos[2]).toMatchObject({ mail_redirect_to: '', redirecionamento_confirmacao: 'c.3', reautenticacao_senha: 'Minha#1' });
+    expect(el('com-reauth-senha').value).toBe('');
+  });
+
+  it('cancelar a senha não repete o pedido e mantém o que foi digitado', async () => {
+    respostas = [{ status: 'Erro', code: 'REAUTH_REQUIRED', message: 'Senha' }];
+    await iniciar();
+    el('com-cfg-redirect').value = 'outra@site.example';
+    enviar('com-form-config');
+    await vi.waitFor(() => expect(el('com-reauth').hasAttribute('open')).toBe(true));
+    el('com-reauth-cancelar').click();
+    await vi.waitFor(() => expect(el('com-btn-salvar').disabled).toBe(false));
+    expect(pedidos).toHaveLength(1);
+    expect(el('com-cfg-redirect').value).toBe('outra@site.example');
+  });
+
+  it('reenviar sem prova pergunta outra vez e só vai com a confirmação', async () => {
+    const semProva = { status: 'Erro', code: 'REENVIO_SEM_PROVA', message: 'Pode chegar a uma pessoa real' };
+    respostas = [semProva, semProva, { status: 'Ok', message: 'feito', data: {} }];
+    await iniciar();
+    confirmar.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    document.querySelector('button[data-acao="reenviar"]').click();
+    await vi.waitFor(() => expect(confirmar).toHaveBeenCalledTimes(2));
+    await new Promise((r) => setTimeout(r, 10));
+    expect(pedidos).toHaveLength(1);
+    expect(pedidos[0]).not.toHaveProperty('confirmado');
+
+    document.querySelector('button[data-acao="reenviar"]').click();
+    await vi.waitFor(() => expect(pedidos).toHaveLength(3));
+    expect(confirmar).toHaveBeenLastCalledWith('Pode chegar a uma pessoa real', { perigo: true });
+    expect(pedidos[2]).toMatchObject({ id: '7', confirmado: 'true' });
+  });
+});

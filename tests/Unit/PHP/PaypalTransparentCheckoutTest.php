@@ -81,7 +81,7 @@ final class PaypalTransparentCheckoutTest extends TestCase
     {
         $info = paypal_info();
 
-        self::assertSame('3.1.0', $info['versao']);
+        self::assertSame('3.2.0', $info['versao']);
         self::assertArrayHasKey('Identity API v1', $info['apis']);
         self::assertContains('paypal_gerar_client_token', $info['funcoes']);
         self::assertContains('paypal_processar_pagamento_transparente', $info['funcoes']);

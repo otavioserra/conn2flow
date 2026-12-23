@@ -319,8 +319,8 @@ final class AdminEnvironmentSeoLogoAmbienteReq355Test extends TestCase
     public function testInterruptorDoRedirecionamentoGuardaOEnderecoAoDesligar(): void
     {
         self::assertSame([], admin_environment_mail_redirect_settings([]));
-        // Cliente sem o interruptor: regra da REQ-304 (vazio desliga).
-        self::assertSame(['MAIL_REDIRECT_TO' => ''], admin_environment_mail_redirect_settings(['mail_redirect_to' => ' ']));
+        // REQ-407: sem o interruptor, vazio não desliga.
+        self::assertSame(['error' => 'email-redirect-required'], admin_environment_mail_redirect_settings(['mail_redirect_to' => ' ']));
         self::assertSame(['error' => 'email-redirect-invalid'], admin_environment_mail_redirect_settings(['mail_redirect_to' => 'x@']));
         self::assertSame(['error' => 'email-redirect-required'], admin_environment_mail_redirect_settings(['mail_redirect_to' => '', 'mail_redirect_active' => 'true']));
         self::assertSame(['error' => 'email-redirect-invalid'], admin_environment_mail_redirect_settings(['mail_redirect_to' => 'qa@x.com', 'mail_redirect_active' => 'sim']));
@@ -440,11 +440,13 @@ final class AdminEnvironmentSeoLogoAmbienteReq355Test extends TestCase
         $_SERVER['REQUEST_METHOD'] = 'POST';
         try {
             // O que a tela envia com o .env sem EMAIL_SECURE: a opção "mantido" (valor vazio).
-            $_POST = $_REQUEST = [
+            $GLOBALS['_CONFIG']['usuario-hash-password'] = 'segredo-de-teste';
+            require_once dirname(__DIR__, 2) . '/Fixtures/AmbienteFormulario.php';
+            $_POST = AmbienteFormulario::salvar([
                 'site_name' => 'Site', 'email_host' => 'smtp.x.com', 'email_secure' => '',
                 'site_noindex' => 'false', 'site_noindex_domains' => '', 'site_logo' => '',
                 'mail_redirect_to' => '', 'mail_redirect_active' => 'false',
-            ];
+            ], admin_environment_versoes());
             admin_environment_ajax_salvar();
             self::assertSame('success', $_GESTOR['ajax-json']['status'] ?? null, json_encode($_GESTOR['ajax-json']));
             self::assertSame($original, file_get_contents($this->root . '/.env'));

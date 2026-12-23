@@ -255,8 +255,9 @@ final class SecurityStaticGuardTest extends TestCase
             'gestor_redirecionar com superglobal',
             '/gestor_redirecionar\(\s*\$_(?:REQUEST|GET|POST)/',
             [
-                // `redirect` interno do excluir/status; gestor_redirecionar() reduz a caminho local (C-AUTH-007).
-                'gestor/bibliotecas/interface.php' => 2,
+                // `redirect` interno do excluir/status, e a volta de `interface_acao_guardada()` quando a ação é recusada
+                // (REQ-405, mesmo padrão); gestor_redirecionar() reduz a caminho local (C-AUTH-007).
+                'gestor/bibliotecas/interface.php' => 3,
             ]
         );
     }
