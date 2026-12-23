@@ -1,6 +1,7 @@
 /**
  * REQ-424: 403 de CSRF em XMLHttpRequest e $.ajax, no navegador de verdade. O chamador vê uma única resposta, a final, e uma
- * gravação recuperada executa uma vez. A ordem dos ouvintes no próprio XHR é a de registro, o que um dublê já escondeu.
+ * gravação recuperada executa uma vez. No próprio XHR, o Chromium chama os ouvintes na ordem de registro e o
+ * Firefox chama antes os de captura: um dublê que só conhecia a segunda ordem já escondeu o defeito.
  *
  * `global.js` e jQuery são os do repositório. O servidor é fictício, para contar envios, renovações e gravações; o último teste
  * usa o Gestor real sobre SQLite. O Firefox entra se já estiver instalado.
@@ -25,10 +26,10 @@ const PAGINA = `<!doctype html><meta name="csrf-token" content="velho"><script s
 <script>
 const TIPOS = ['readystatechange', 'loadstart', 'progress', 'load', 'loadend', 'error', 'abort', 'timeout'];
 const anotar = (xhr, lista) => (e) => lista.push([e.type, xhr.readyState, xhr.status]);
-/** Faz um POST e devolve tudo o que cada forma de ouvir recebeu: antes de open(), por on<evento> e depois de open(). */
+/** Faz um POST e devolve tudo o que cada forma de ouvir recebeu: antes de open(), por on<evento> e depois de open(), em captura ou não. */
 window.pedir = async ({ url = '/grava', corpo = 'a=1', async = true, prepara, durante, espera = 0 } = {}) => {
-    const xhr = new XMLHttpRequest(), visto = { antes: [], on: [], depois: [] };
-    TIPOS.forEach((t) => { xhr.addEventListener(t, anotar(xhr, visto.antes)); xhr['on' + t] = anotar(xhr, visto.on); });
+    const xhr = new XMLHttpRequest(), visto = { captura: [], antes: [], on: [], depois: [] };
+    TIPOS.forEach((t) => { xhr.addEventListener(t, anotar(xhr, visto.captura), true); xhr.addEventListener(t, anotar(xhr, visto.antes)); xhr['on' + t] = anotar(xhr, visto.on); });
     const fim = new Promise((ok) => xhr.addEventListener('loadend', ok));
     xhr.open('POST', url, async);
     TIPOS.forEach((t) => xhr.addEventListener(t, anotar(xhr, visto.depois)));
@@ -44,7 +45,7 @@ window.pedir = async ({ url = '/grava', corpo = 'a=1', async = true, prepara, du
 
 /** `renova`: o que a rota de token responde. O token aceito é sempre o último emitido, salvo nas rotas que sempre recusam. */
 async function servidor({ renova = 'novo', atraso = 0 } = {}) {
-    const s = { token: 'atual', renovacoes: 0, posts: [], gravacoes: 0 };
+    const s = { token: 'atual', renovacoes: 0, posts: [], gravacoes: 0, presas: [] };
     const app = http.createServer((req, res) => {
         const partes = [];
         req.on('data', (d) => partes.push(d));
@@ -56,6 +57,7 @@ async function servidor({ renova = 'novo', atraso = 0 } = {}) {
             if (rota === '/global.js') return res.end(fs.readFileSync(GLOBAL));
             if (rota === '/_gestor-csrf-token/') {
                 s.renovacoes++;
+                if (renova === 'presa') return s.presas.push(() => json(200, { status: 'success', token: s.token }));
                 return setTimeout(() => {
                     if (renova === 'falha') return json(500, {});
                     if (renova === 'sempre-outro') s.token = `outro-${s.renovacoes}`;
@@ -91,7 +93,7 @@ for (const motor of [chromium, firefox]) {
 
         /** Uma resposta final em cada forma de ouvir, e nada do 403 intermediário. */
         const umaSo = (r, status, marcaNoCorpo = false) => {
-            for (const forma of ['antes', 'on', 'depois']) {
+            for (const forma of ['captura', 'antes', 'on', 'depois']) {
                 const vistos = r[forma];
                 expect(vistos.filter(([t]) => t === 'load' || t === 'loadend'), forma).toEqual([['load', 4, status], ['loadend', 4, status]]);
                 expect(vistos.filter(([t, e]) => t === 'readystatechange' && e === 4), forma).toEqual([['readystatechange', 4, status]]);
@@ -181,7 +183,7 @@ for (const motor of [chromium, firefox]) {
                 await abrir({ atraso });
                 const r = await page.evaluate((prazo) => pedir({ espera: 700, prepara: (x) => { if (prazo) x.timeout = prazo; },
                     durante: (x) => { if (!prazo) setTimeout(() => x.abort(), 150); } }), prazo);
-                for (const forma of ['antes', 'on', 'depois']) {
+                for (const forma of ['captura', 'antes', 'on', 'depois']) {
                     expect(r[forma].filter(([t]) => ['load', 'error', 'abort', 'timeout', 'loadend'].includes(t)), `${tipo} ${forma}`).toEqual([[tipo, 0, 0], ['loadend', 0, 0]]);
                 }
                 expect([r.status, s.posts.length, s.gravacoes], tipo).toEqual([0, 1, 0]);
@@ -190,6 +192,50 @@ for (const motor of [chromium, firefox]) {
             await abrir();
             const r = await page.evaluate(() => pedir({ url: '/devagar', prepara: (x) => { x.timeout = 500; } }));
             expect([conta(r.on, 'timeout'), conta(r.on, 'load'), conta(r.on, 'loadend'), s.posts.length]).toEqual([1, 0, 1, 2]);
+        });
+
+        test('renovação sem resposta: o 403 chega em 15 s, uma vez; a resposta tardia não reenvia e a tentativa seguinte renova', async () => {
+            s = await servidor({ renova: 'presa' }); page = await navegador.newPage();
+            await page.clock.install(); await page.goto(s.base);
+            await page.evaluate(() => {
+                window.fim = []; window.ajax = [];
+                pedir().then((r) => fim.push(r));
+                $.ajax({ type: 'POST', url: '/grava', success: () => ajax.push('success'), error: (x) => ajax.push(x.status) });
+                fetch('/grava', { method: 'POST' }).then((r) => ajax.push('fetch ' + r.status));
+            });
+            await expect.poll(() => [s.posts.length, s.presas.length]).toEqual([3, 1]);
+            await page.clock.fastForward(10_000);
+            expect(await page.evaluate(() => [fim.length, ajax.length])).toEqual([0, 0]);
+            await page.clock.fastForward(5_000);
+            await expect.poll(() => page.evaluate(() => [fim.length, [...ajax].sort()])).toEqual([1, [403, 'fetch 403']]);
+            s.presas[0]();
+            await page.clock.runFor(1_000);
+            umaSo(await page.evaluate(() => fim[0]), 403);
+            expect([s.posts.length, s.gravacoes, await page.evaluate(() => ajax.length)]).toEqual([3, 0, 2]);
+
+            const seguinte = page.evaluate(() => pedir());
+            await expect.poll(() => s.presas.length).toBe(2);
+            s.presas[1]();
+            umaSo(await seguinte, 200);
+            expect([s.posts.length, s.gravacoes]).toEqual([5, 1]);
+        });
+
+        test('exceção no open() ou no send() do reenvio: um erro só, e o objeto continua utilizável', async () => {
+            for (const metodo of ['open', 'send']) {
+                await abrir();
+                const r = await page.evaluate(async (metodo) => {
+                    let x, n = 0;
+                    const r = structuredClone(await pedir({ prepara: (y) => { x = y; y[metodo] = function (...a) { if (++n > (metodo === 'send' ? 1 : 0)) throw new Error('reenvio'); return XMLHttpRequest.prototype[metodo].apply(this, a); }; } }));
+                    delete x[metodo];
+                    r.depoisDoErro = await new Promise((ok) => { x.onload = () => ok(x.status); x.open('POST', '/grava'); x.send(); });
+                    return r;
+                }, metodo);
+                for (const forma of ['captura', 'antes', 'on', 'depois']) {
+                    expect(r[forma].filter(([t]) => ['load', 'error', 'abort', 'timeout', 'loadend'].includes(t)).map(([t, , st]) => [t, st]), `${metodo} ${forma}`).toEqual([['error', 0], ['loadend', 0]]);
+                }
+                expect([r.status, r.depoisDoErro, s.gravacoes], metodo).toEqual([0, 200, 1]);
+                await page.close(); await s.parar();
+            }
         });
 
         test('XHR síncrono não repete; a mesma instância serve de novo, inclusive durante a renovação', async () => {

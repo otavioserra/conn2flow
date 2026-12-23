@@ -433,6 +433,7 @@
 	var CSRF_ROTA = '_gestor-csrf-token/';
 	var CSRF_INTERVALO_MINIMO = 30000;
 	var CSRF_REPETICOES_MAXIMAS = 3;
+	var CSRF_RENOVACAO_PRAZO = 15000;
 	var IDIOMA_HEADER = 'X-Gestor-Language';
 
 	// Capturado antes do envelope abaixo: a renovação não pode passar pelo próprio interceptor.
@@ -564,6 +565,23 @@
 		});
 	}
 
+	// Renovação sem resposta no prazo conta como falha: quem espera recebe o 403 e a próxima tentativa começa
+	// outra. A resposta que chegar depois é ignorada.
+	function requisitarTokenCsrfComPrazo() {
+		var prazo;
+		var limite = new Promise(function (resolve, reject) {
+			prazo = setTimeout(function () {
+				reject(new Error('csrf-refresh-timeout'));
+			}, CSRF_RENOVACAO_PRAZO);
+		});
+		var parar = function () {
+			clearTimeout(prazo);
+		};
+		var requisicao = requisitarTokenCsrf();
+		requisicao.then(parar, parar);
+		return Promise.race([requisicao, limite]);
+	}
+
 	// Sessão de login encerrada de vez: leva ao login (o backend já guardou a tela de retorno). De
 	// dentro de um iframe, quem navega é a janela de cima — o iframe srcdoc não tem URL própria.
 	function recuperarSessaoExpirada(destino) {
@@ -589,7 +607,7 @@
 
 		if (!renovacaoCsrf) {
 			ultimaRenovacaoCsrf = Date.now();
-			renovacaoCsrf = requisitarTokenCsrf().then(function (resultado) {
+			renovacaoCsrf = requisitarTokenCsrfComPrazo().then(function (resultado) {
 				var corpo = resultado.corpo || {};
 				if (resultado.status === 200 && corpo.status === 'success' && corpo.token) {
 					aplicarNovoTokenCsrf(String(corpo.token));
@@ -824,7 +842,8 @@
 		var xhrAbortOriginal = XMLHttpRequest.prototype.abort;
 
 		XMLHttpRequest.prototype.open = function (method, url) {
-			// Objeto criado antes deste arquivo: o construtor abaixo não passou por ele.
+			// Objeto criado antes deste arquivo: o construtor abaixo não passou por ele, e no Chromium os ouvintes
+			// registrados antes deste ponto ainda veem o 403.
 			xhrObservar(this);
 			// Reaproveitado durante a renovação: a repetição da requisição anterior não vale mais.
 			if (!this.__c2fReabrindo) xhrEsquecerRepeticao(this);
@@ -853,9 +872,10 @@
 			return xhrFalhouPorCsrf(xhr);
 		};
 
-		// REQ-424: no próprio XHR os navegadores chamam os ouvintes na ordem de REGISTRO; a captura não passa na
-		// frente. Por isso este entra na criação do objeto, antes de qualquer `onload` do chamador ou do jQuery.
-		// No 403 de CSRF ele retém os eventos, renova o token e reenvia: o chamador só vê a resposta final.
+		// REQ-424: no próprio XHR o Chromium chama os ouvintes na ordem de REGISTRO, e o Firefox chama antes os de
+		// captura. Por isso este entra na criação do objeto, antes de qualquer `onload` do chamador ou do jQuery, e
+		// também em captura. No 403 de CSRF ele retém os eventos, renova o token e reenvia: o chamador só vê a
+		// resposta final.
 		var xhrInterceptar = function (evento) {
 			var xhr = this;
 			var tipo = evento.type;
@@ -879,7 +899,7 @@
 			if (xhr.__c2fOuvinteCsrf || typeof xhr.addEventListener !== 'function') return;
 			xhr.__c2fOuvinteCsrf = true;
 			['readystatechange', 'loadstart', 'progress', 'load', 'loadend'].forEach(function (tipo) {
-				xhr.addEventListener(tipo, xhrInterceptar);
+				xhr.addEventListener(tipo, xhrInterceptar, true);
 			});
 		};
 

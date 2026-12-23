@@ -33,7 +33,7 @@ class EventoFalso {
 }
 
 /**
- * Dublê de XHR com a ordem dos navegadores no próprio alvo: a de REGISTRO, sem prioridade para captura, e o
+ * Dublê de XHR com a ordem do Chromium no próprio alvo: a de REGISTRO, sem prioridade para captura (o Firefox dá), e o
  * `on<evento>` no lugar em que foi atribuído pela primeira vez. `stopImmediatePropagation()` interrompe o resto.
  * Um dublê que chamava a captura primeiro escondeu, da REQ-175 à REQ-424, que o chamador recebia o 403.
  * A prova no navegador é `tests/E2E/req424-csrf-xhr.spec.js`.
@@ -108,7 +108,7 @@ function criarDocumento(meta, campos = []) {
   };
 }
 
-function carregar({ rede, token = 'tok-velho', pai = null } = {}) {
+function carregar({ rede, token = 'tok-velho', pai = null, relogioFalso = null } = {}) {
   const relogio = { agora: 100000 };
   const meta = criarMeta(token);
   const campo = { value: token };
@@ -147,8 +147,8 @@ function carregar({ rede, token = 'tok-velho', pai = null } = {}) {
     ReadableStream,
     Request,
     Response,
-    setTimeout,
-    clearTimeout,
+    setTimeout: relogioFalso?.setTimeout ?? setTimeout,
+    clearTimeout: relogioFalso?.clearTimeout ?? clearTimeout,
     Date: { now: () => relogio.agora }
   }, { filename: 'global.js' });
 
@@ -366,6 +366,66 @@ describe('global.js - fila de renovação concorrente', () => {
     await promessa;
 
     expect(ctx.chamadasRota()).toHaveLength(1);
+  });
+});
+
+describe('global.js - REQ-424: renovação sem resposta', () => {
+  /** Temporizadores que só andam quando o teste manda. */
+  function criarRelogio() {
+    let agora = 0, n = 0;
+    const fila = new Map();
+    return {
+      fila,
+      setTimeout: (f, ms = 0) => { fila.set(++n, { f, em: agora + ms }); return n; },
+      clearTimeout: (id) => { fila.delete(id); },
+      async andar(ms) {
+        agora += ms;
+        await esperar(5);
+        for (const [id, { f, em }] of [...fila]) if (em <= agora && fila.delete(id)) f();
+        await esperar(5);
+      }
+    };
+  }
+
+  it('fetch e XHR recebem o 403 em 15 s, uma vez; a resposta tardia não reenvia e a próxima tentativa renova', async () => {
+    const relogioFalso = criarRelogio(), presas = [];
+    const ctx = carregar({
+      relogioFalso,
+      rede: (url, init) => {
+        if (url.startsWith(ROTA)) return new Promise((ok) => presas.push(ok));
+        return tokenEnviado(init) === 'tok-bom' ? json(200, {}) : csrf403();
+      }
+    });
+    const xhr = new ctx.XhrClasse();
+    xhr.onload = vi.fn();
+    xhr.open('POST', '/site/x/');
+    xhr.send();
+    xhr.responder(403, { code: 'CSRF_INVALID_OR_EXPIRED' });
+    const chegou = vi.fn();
+    ctx.windowFake.fetch('/site/y/', { method: 'POST' }).then((r) => chegou(r.status));
+
+    await relogioFalso.andar(14999);
+    expect(xhr.onload).not.toHaveBeenCalled();
+    expect(chegou).not.toHaveBeenCalled();
+    await relogioFalso.andar(1);
+    await relogioFalso.andar(0);
+    expect(xhr.onload).toHaveBeenCalledOnce();
+    expect(xhr.status).toBe(403);
+    expect(chegou.mock.calls).toEqual([[403]]);
+    expect(ctx.chamadasRota()).toHaveLength(1);
+
+    presas[0](tokenOk('tok-tardio'));
+    await relogioFalso.andar(100);
+    expect(xhr.envios).toHaveLength(1);
+    expect(xhr.onload).toHaveBeenCalledOnce();
+    expect(ctx.chamadasApp()).toHaveLength(1);
+    expect(ctx.meta.content).toBe('tok-velho');
+
+    const nova = ctx.windowFake.fetch('/site/y/', { method: 'POST' });
+    await vi.waitFor(() => expect(presas).toHaveLength(2));
+    presas[1](tokenOk('tok-bom'));
+    expect((await nova).status).toBe(200);
+    expect(relogioFalso.fila.size).toBe(0);
   });
 });
 
