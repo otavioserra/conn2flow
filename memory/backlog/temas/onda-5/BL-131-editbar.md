@@ -1,15 +1,15 @@
 ---
 id: "BL-131"
-title: "Editbar ? recursos e menus no Escuro"
+title: "Editbar — menus e painéis flutuantes no Escuro"
 status: "PROMOTED"
-date: "2026-12-22"
+date: "2026-12-23"
 target_repo: "conn2flow"
 author: "architect"
-summary_short: "Editbar ? recursos e menus no Escuro."
+summary_short: "Tematizar menus da Editbar e painéis flutuantes no Escuro com variáveis CSS escopadas, sem desmontar dashboard.toolbar.js."
 ---
 
-# BL-131 ? Editbar ? recursos e menus no Escuro
+# BL-131 — Editbar — menus e painéis flutuantes no Escuro
 
-Inventariar dashboard.toolbar.js antes de editar. Migrar marca??o est?tica reutiliz?vel, estados, menus, carregamento, dimens?es fixas e cores da interface para componentes e CSS de recursos do dashboard. Preservar eventos, geometria din?mica, edi??o, arraste e pr?via. N?o substituir cores que sejam dados do usu?rio.
+Tematizar os menus dropdown de `dashboard-site-toolbar` e os 4 painéis flutuantes + moldura `.c2f-pcp-frame` em `dashboard.toolbar.js` com variáveis CSS leves escopadas (`--c2f-tb-*`) no Escuro, sem desmontar `dashboard.toolbar.js` em componentes SQL e preservando compatibilidade com `REQ-372`.
 
-[REQ-416](../../../human-requests/temas/onda-5/req-416.md) / BATCH-426.
+Promovido para [REQ-416](../../../human-requests/temas/onda-5/req-416.md) / `BATCH-426`.

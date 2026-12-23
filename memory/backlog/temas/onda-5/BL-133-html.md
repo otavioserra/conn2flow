@@ -1,15 +1,15 @@
 ---
 id: "BL-133"
-title: "HTML administrativo e CSS de recursos"
+title: "Acabamentos visuais pontuais em HTML e CSS administrativo"
 status: "PROMOTED"
-date: "2026-12-22"
+date: "2026-12-23"
 target_repo: "conn2flow"
 author: "architect"
-summary_short: "HTML administrativo e CSS de recursos."
+summary_short: "Corrigir cartão de widget com imagem sem cor e legibilidade de marca no Escuro, sem refatoração em massa de HTML legado."
 ---
 
-# BL-133 ? HTML administrativo e CSS de recursos
+# BL-133 — Acabamentos visuais pontuais em HTML e CSS administrativo
 
-Classificar HTML do painel por fun??o. Levar atributos de apresenta??o fixos para CSS de recursos e mapear cores administrativas do CSS aos pap?is de tema. Manter paletas nos arquivos pr?prios. Excluir modelos editoriais, conte?do salvo, documentos e ativos de marca. N?o alterar HTML autoral em massa.
+Resolver cirurgicamente no Escuro o cartão de widget do Dashboard com imagem de fundo sem cor definida e a legibilidade de logotipo/marca sem fundo próprio, sem editar em massa as ~2.890 classes Tailwind que já funcionam via `[data-c2f-area-tema]`.
 
-[REQ-418](../../../human-requests/temas/onda-5/req-418.md) / BATCH-428.
+Promovido para [REQ-418](../../../human-requests/temas/onda-5/req-418.md) / `BATCH-428`.

@@ -1,49 +1,85 @@
 ---
 id: "ONDA-TEMAS-05"
-title: "Onda 5 ? Apar?ncia nos recursos e isolamento do conte?do"
-status: "proposed"
-date: "2026-12-22"
+title: "Onda 5 — Fechamento cirúrgico de temas, iframes, Editbar e contrato público"
+status: "implemented-pending-homologation"
+date: "2026-12-23"
 target_repo: "conn2flow"
 author: "architect"
-summary_short: "Onda 5 ? Apar?ncia nos recursos e isolamento do conte?do."
+summary_short: "Fechamento cirúrgico de temas (iframes SSR, Editbar escopada, contrato público e fixes visuais reais) com pipeline único."
 ---
 
-# ONDA-TEMAS-05 ? Onda 5 ? Apar?ncia nos recursos e isolamento do conte?do
+# ONDA-TEMAS-05 — Onda 5 — Fechamento cirúrgico de temas, iframes, Editbar e contrato público
 
-Projeto conn2flow em C:/Users/otavi/OneDrive/Documentos/GIT/conn2flow. Implementa??o em C:/Users/otavi/OneDrive/Documentos/GIT/conn2flow-req373. Dupla autonomo_monitorado ap?s envio do prompt pelo operador. Um retorno consolidado.
+Projeto `conn2flow` em `C:/Users/otavi/OneDrive/Documentos/GIT/conn2flow`. Implementação na worktree `C:/Users/otavi/OneDrive/Documentos/GIT/conn2flow-req373`. Topologia `dupla`, autonomia `autonomo_monitorado` após acionamento humano único. Um retorno consolidado ao final (salvo bloqueio real incontornável).
 
-## Parecer sobre a Onda 4
+## Contexto da Onda 4 e diretriz de enxugamento
 
-Integra??o confirmada em a34dc1d3b. Parecer favor?vel ? continuidade. BATCH-410 registra teste Linux em b43871bef com as mesmas tr?s falhas da base, duas em CliProjectEnvironmentTest e uma no Demo. REQ-394 desbloqueada pela 396. Onda 4 aguarda homologa??o humana. Das 113 rotas, 104 reais, cinco montadas e quatro fora. Dos 778 estados alcan?ados em 812, 444 tiveram o componente conferido. O contraste do foco ainda exige trabalho no Claro (2,04:1) e menu da amostra externa (1,32:1).
+A Onda 4 foi integrada em `a34dc1d3b` (com `b43871bef` corrigindo iframes transparentes no Escuro) e aguarda homologação humana. Restaram apenas **pendências visuais e contratuais pontuais**:
+1. Janelas administrativas abertas em modal com `?paginaIframe=sim` (*Escolha uma imagem*) permanecem claras no Escuro;
+2. Menus internos da Editbar (`dashboard-site-toolbar`) e seus 4 painéis flutuantes permanecem claros no Escuro;
+3. Cartão de widget no Dashboard com imagem de fundo e sem cor encobre a imagem com miolo branco no Escuro;
+4. Contraste de foco no tema Claro (`2,04:1` → meta `>= 3:1`), foco da lateral em tema externo (`1,32:1`) e promoção de `--c2fc-acao-sobre` a token público;
+5. Falha pré-existente de CI em Linux no `tests/E2E/demo-wasm.spec.js:225` (independente de temas, mas relevante antes de release).
 
-## Execu??o
+**Corte explícito de gordura (proibido "ferver o oceano"):**
+- **Proibida refatoração cosmética em massa de HTML, CSS, JS e PHP:** O remapeamento `[data-c2f-area-tema]` em `controles.css` já resolve as ~2.890 classes Tailwind administrativas nos 4 temas, e `Req388SentinelaCorTest` já bloqueia novas cores literais. Editar centenas de arquivos legados sem defeito visual real geraria bumps desnecessários em `*Data.json`, choques `DEC-136` e conflitos diretos com `REQ-372` e `Sistema (REQ-374 a 414)`. Limpeza legada sem defeito visual segue apenas como regra passiva (*boy-scout*) em futuras REQs funcionais.
+- **Proibido desmontar `dashboard.toolbar.js` em componentes SQL:** A Editbar roda em páginas públicas de projetos clientes sem `controles.css`. Usar variáveis CSS leves escopadas (`--c2f-tb-*`), preservando o isolamento e a compatibilidade de merge com a `REQ-372`.
+- **Proibido teatro de testes:** Sem produto cartesiano de rotas, sem servidor artificial de "iframe externo cross-origin simulado", sem repetir suítes de prévias autorais já provadas na `REQ-400` e sem *mutation testing* manual exaustivo por micro-lote.
 
-Diagn?stico separado antes de release, com commit e resultado independentes da fila visual. Se o diagn?stico ficar bloqueado, registrar o risco e prosseguir com temas. N?o liberar vers?o.
+## Fila e orquestração de modelos
 
-- [ ] [REQ-415](req-415.md) / BATCH-425 ? Demo WASM ? atualiza??o no Linux
+Coordenador (`c2f-persona-execution-architect`): **Opus 5.6**.
+Teto de **até 4 subagentes diretos simultâneos** no total (incluindo `c2f-persona-executor` e revisão independente `c2f-persona-reviewer`), **sem redelegação** e com **um único dono por arquivo**:
+- **Opus 5.6** para tarefas **médias e difíceis**: diagnóstico/correção do Service Worker no Linux (`REQ-415`), elegibilidade SSR de `paginaIframe` e proteção de layouts compartilhados (`REQ-419`), variáveis escopadas da Editbar (`REQ-416`), validador/contrato público e calibração de contraste de foco (`REQ-420`) e revisão técnica independente.
+- **Sonnet 5.6** para tarefas **mais simples**: auditoria e ajuste pontual de defeito visual real em JS/PHP (`REQ-417`) e HTML/CSS (`REQ-418`), atualização bilíngue de `ui-themes.md`, recibos `BATCH-425..430`, checklist e verificações mecânicas.
 
-Fila visual sequencial. N?o esperar nova autoriza??o entre lotes.
+Conferir disponibilidade real dos modelos no cliente antes de despachar, informar eventual divergência sem substituição silenciosa e registrar os modelos efetivos nos recibos. Só o coordenador integra, roda pipeline e opera Git. Cada despacho inclui projeto, raízes absolutas, branch, REQ, BATCH, topologia, autonomia, arquivos exclusivos, critérios de aceite e evidências.
 
-- [ ] [REQ-416](req-416.md) / BATCH-426 ? Editbar ? recursos e menus no Escuro
-- [ ] [REQ-417](req-417.md) / BATCH-427 ? Estilos administrativos em JavaScript e PHP
-- [ ] [REQ-418](req-418.md) / BATCH-428 ? HTML administrativo e CSS de recursos
-- [ ] [REQ-419](req-419.md) / BATCH-429 ? Janelas administrativas com iframe
-- [ ] [REQ-420](req-420.md) / BATCH-430 ? Contrato p?blico de temas e foco
+### Frente técnica independente (antes de release, commit separado da fila visual)
+- [x] [REQ-415](req-415.md) / `BATCH-425` — Demo WASM — atualização do Service Worker no Linux *(Opus 5.6; se ficar bloqueada ou exigir mudança arquitetural fora do escopo mínimo, registrar diagnóstico/risco e prosseguir normalmente com a fila visual)*.
 
-Opus 5.6 coordena. At? quatro subagentes diretos no total, incluindo revis?o independente, sem redelega??o. Opus 5.1 para tarefas complexas conforme indica??o final do operador, Opus 5.6 tamb?m permitido para trabalho complexo e revis?o. Sonnet 5.6 apenas para tarefas simples como invent?rio e documenta??o. Conferir disponibilidade, informar diverg?ncias e registrar modelos reais. Usar personas executor e reviewer. Um dono por arquivo. S? o coordenador integra e publica. Cada despacho inclui projeto, ra?zes absolutas, branch, REQ, BATCH, topologia, autonomia, limites, evid?ncias e pend?ncias.
+### Fila visual de temas (execução fluida sem aguardar nova autorização entre itens)
+- [x] [REQ-419](req-419.md) / `BATCH-429` — Janelas administrativas com iframe (`?paginaIframe=sim`) *(Opus 5.6)*
+- [x] [REQ-420](req-420.md) / `BATCH-430` — Contrato público de temas e contraste de foco *(Opus 5.6 + Sonnet 5.6 na doc)*
+- [x] [REQ-418](req-418.md) / `BATCH-428` — Acabamentos visuais pontuais em HTML/CSS (cartão com imagem sem cor e marca) *(Sonnet 5.6)*
+- [x] [REQ-417](req-417.md) / `BATCH-427` — Estilos dinâmicos pontuais em JS/PHP com quebra real no Escuro/Claro *(Sonnet 5.6)*
+- [x] [REQ-416](req-416.md) / `BATCH-426` — Editbar — menus e painéis flutuantes no Escuro via variáveis escopadas *(Opus 5.6)*
 
-## Regra de autoria
+*(Nota: o coordenador pode paralelizar subagentes desde que os arquivos tocados sejam estritamente disjuntos — atenção especial a `controles.css`, `dark.css`, `dashboard.toolbar.js` e `ui-themes.md`, que exigem dono único por etapa).*
 
-O invent?rio da Onda 4 registra 188 literais em JS (94 na Editbar), 36 em PHP, 2.333 em HTML e 863 em CSS. S?o ocorr?ncias para classificar. N?o h? meta de zerar cores de conte?do ou paletas. Conferir inclusive o acr?scimo de 38 em HTML e dois em CSS. A apresenta??o fixa do painel pertence aos recursos versionados. Consumir HTML, CSS e vari?veis pelo SQL, sem leitura direta da semente em runtime. Reutilizar componentes, manter hooks, autoria por idioma, prefer?ncias, layouts de projeto e valores din?micos. Versionar ativos, conferir hash, SQL, derivados e minificados. N?o mascarar a d?vida alterando a linha de base da sentinela sem justificar cada diferen?a.
+## Teto enxuto de validação e pipeline único
 
-## Teto de prova compartilhado
+1. **Durante os lotes (`REQ-416` a `REQ-420`):** Rodar apenas checks locais rápidos (PHPUnit, Vitest, `Req388SentinelaCorTest` e testes dirigidos do ponto alterado). **Não** rodar `./c2f manager:update-all` a cada micro-lote.
+2. **Consolidação única no Lab (`v3.1-conn2flow.local`):** Após concluir e revisar os lotes visuais, regenerar derivados uma única vez, renovar cirurgicamente `cli/demo-wasm.allowlist` (hashes LF apenas dos arquivos tocados) e executar **1 único pipeline completo** `./c2f manager:update-all --target=conn2flow-v31-local` em foreground, sequencial e com logs (repetindo apenas se a conferência visual final exigir correção).
+3. **Amostra visual focada:** Conferir em `pt-br` (`1440px` e `393px`), carregando já no tema Escuro e comparando o necessário em Claro/Original/flag desligada: (a) modal *Escolha uma imagem* (`admin-arquivos/?paginaIframe=sim` e `adicionar/`), (b) Editbar com menus e painéis abertos, (c) Dashboard com cartão de imagem sem cor, e (d) foco do teclado no Claro e na lateral de tema externo fictício. No fechamento, rodar uma bateria limpa (PHPUnit, Vitest, Playwright afetados e sentinela).
 
-Uma tela por tipo no conjunto da onda, pt-br, 1440 e 393 px. Lista, formul?rio, di?logo de imagem, editor e dashboard com Editbar. Revisor usa a mesma sele??o e evid?ncias. Abrir j? no tema, conferir identidade ap?s navega??o e interagir com o ponto alterado. Priorizar Escuro e comparar o necess?rio nos demais temas. Cobrir flag desligada, Original, Cl?ssico, Claro, Escuro e tema externo em testes dirigidos sem produto cartesiano visual. Durante ajustes executar s? testes afetados. No fim uma rodada completa em Linux limpo com derivados finais, PHPUnit, Vitest, navegador, sentinela, galeria e auditoria de documenta??o. Comparar falhas com base e repetir s? o que foi corrigido. A inspe??o geral posterior cabe ao operador.
+## Operação e governança Git
 
-## Opera??o
+- Ler `memory/human-requests/CURRENT.md`, checar `git status`, `git branch --show-current`, worktrees e locks antes de agir.
+- Trabalhar na worktree `C:/Users/otavi/OneDrive/Documentos/GIT/conn2flow-req373` em branch `feat/req-415-420-temas-onda-5` criada a partir de `origin/main` atualizada. Não resetar a `main` local da raiz principal (onde `REQ-372` está aberta) e não tocar nas REQs `390`, `401` ou `374` a `414`.
+- Antes de editar `dashboard.toolbar.js` na `REQ-416`, inspecionar o diff pontual da `REQ-372` nesse arquivo (sem absorver a branch alheia) para evitar colisão desnecessária.
+- Apenas Lab `v3.1-conn2flow.local` autorizado; sem cópia manual, sem conta 1, sem apagar dados compartilhados, sem rede externa nos ensaios e mantendo `ADMIN_APPEARANCE_ENABLED=false` por padrão.
+- Git cirúrgico listando caminhos explícitos (proibido `git add -A` ou `git add .`). Push e integração na `main` autorizados apenas para as entregas revisadas e verdes desta onda, sem `--force`, sem tag/release e sem deploy remoto. Somente o humano homologa.
 
-Ler CURRENT, preflight MDD, status, refer?ncias, concorr?ncia e locks. Usar a worktree preservada e branch feat/req-415-420-temas-onda-5 a partir de origin/main atualizada. N?o resetar a main local. Preservar relat?rio Playwright, diferen?as locais e evid?ncias. A frente REQ-372 tamb?m altera dashboard.toolbar.js. Conferir diferen?as antes de editar e integrar, sem trazer mudan?as alheias. N?o tocar nas REQs 390, 401 ou 402 a 414.
+## Prompt de acionamento
 
-Apenas Lab v3.1-conn2flow.local. Publicar cedo cada lote visual revisado via ./c2f manager:update-all --target=conn2flow-v31-local ap?s confirmar alvo, origem e locks. Um pipeline por vez, foreground e logs. Sem c?pia manual, credenciais, conta 1, grava??o de dados de teste compartilhados ou remo??es. Usar fixtures locais e bloquear rede externa dos ensaios. Manter ADMIN_APPEARANCE_ENABLED desligada por padr?o.
+```text
+Assuma a persona c2f-persona-execution-architect (Engenheiro-Arquiteto de Execução) no projeto conn2flow.
+Raiz de governança: C:/Users/otavi/OneDrive/Documentos/GIT/conn2flow
+Worktree de implementação: C:/Users/otavi/OneDrive/Documentos/GIT/conn2flow-req373
 
-Git seletivo por caminhos expl?citos. Push e integra??o na main apenas para a frente de temas revisada e validada contra a base atual, sem for?a. Para o Demo manter proposta separada para decis?o se exigir mudan?as fora dos temas. Sem projetos privados, release, tag, deploy remoto ou limpeza da worktree. Relatar SHAs, invent?rio antes/depois, amostra, SQL, desempenho, riscos, provas ausentes, revers?o e situa??o do Demo. S? o humano homologa.
+Orquestração e modelos obrigatórios:
+- Coordenação principal em Opus 5.6.
+- Até 4 subagentes diretos simultâneos no máximo (incluindo executores c2f-persona-executor e revisor independente c2f-persona-reviewer), sem redelegação e com dono único por arquivo.
+- Use Opus 5.6 para problemas médios e difíceis (REQ-415 Service Worker no Linux, REQ-419 SSR de paginaIframe e proteção de layout compartilhado, REQ-416 Editbar com variáveis escopadas, REQ-420 contrato público/validador CSS e foco, além da revisão técnica independente).
+- Use Sonnet 5.6 para problemas mais simples (REQ-417 e REQ-418 focadas apenas em defeitos visuais reais sem refatoração cosmética em massa, documentação bilíngue ui-themes.md, recibos BATCH-425..430, checklist e conferências mecânicas).
+
+Leia antes de iniciar:
+1. memory/human-requests/CURRENT.md
+2. memory/human-requests/temas/onda-5/guia.md
+3. memory/human-requests/temas/onda-5/req-415.md a req-420.md
+
+Escopo: REQ-415 a REQ-420 (BATCH-425 a BATCH-430) na branch feat/req-415-420-temas-onda-5 a partir de origin/main atualizada, topologia dupla, modo autonomo_monitorado.
+Siga estritamente os cortes de escopo do guia: zero refatoração cosmética em massa das ~2.890 classes HTML legadas, zero desmontagem de dashboard.toolbar.js em componentes SQL, zero teatro de testes (sem servidor fake de iframe externo nem produto cartesiano) e 1 único pipeline consolidado no Lab v3.1-conn2flow.local ao final da fila visual (mantendo a REQ-415 em commit independente).
+Renderize a Live Todo List, execute a onda completa com revisão independente e me entregue um único retorno executivo consolidado ao final.
+```

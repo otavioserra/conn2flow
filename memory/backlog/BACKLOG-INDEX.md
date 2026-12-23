@@ -25,12 +25,12 @@
 | [BL-127](temas/onda-4/BL-127-cobertura.md) | UI/Validação | PROMOTED | Cobertura real e detecção de redirecionamentos | REQ-397 / BATCH-407 | 2026-12-22 |
 | [BL-128](temas/onda-4/BL-128-pdf.md) | UI/Validação | PROMOTED | Leitor de PDF acessível e cores de reserva | REQ-398 / BATCH-408 | 2026-12-22 |
 | [BL-129](temas/onda-4/BL-129-validacao.md) | UI/Validação | PROMOTED | Identificador de campos na validação do navegador | REQ-401 / BATCH-411 | 2026-12-22 |
-| [BL-130](temas/onda-5/BL-130-demo.md) | Testes | PROMOTED | Demo WASM ? atualiza??o no Linux | REQ-415 / BATCH-425 | 2026-12-22 |
-| [BL-131](temas/onda-5/BL-131-editbar.md) | UI | PROMOTED | Editbar ? recursos e menus no Escuro | REQ-416 / BATCH-426 | 2026-12-22 |
-| [BL-132](temas/onda-5/BL-132-scripts.md) | UI | PROMOTED | Estilos administrativos em JavaScript e PHP | REQ-417 / BATCH-427 | 2026-12-22 |
-| [BL-133](temas/onda-5/BL-133-html.md) | UI | PROMOTED | HTML administrativo e CSS de recursos | REQ-418 / BATCH-428 | 2026-12-22 |
-| [BL-134](temas/onda-5/BL-134-iframe.md) | UI | PROMOTED | Janelas administrativas com iframe | REQ-419 / BATCH-429 | 2026-12-22 |
-| [BL-135](temas/onda-5/BL-135-contrato.md) | UI | PROMOTED | Contrato p?blico de temas e foco | REQ-420 / BATCH-430 | 2026-12-22 |
+| [BL-130](temas/onda-5/BL-130-demo.md) | Testes | PROMOTED | Demo WASM — atualização do Service Worker no Linux | REQ-415 / BATCH-425 | 2026-12-23 |
+| [BL-131](temas/onda-5/BL-131-editbar.md) | UI | PROMOTED | Editbar — menus e painéis flutuantes no Escuro (variáveis escopadas) | REQ-416 / BATCH-426 | 2026-12-23 |
+| [BL-132](temas/onda-5/BL-132-scripts.md) | UI | PROMOTED | Estilos dinâmicos pontuais em JavaScript e PHP | REQ-417 / BATCH-427 | 2026-12-23 |
+| [BL-133](temas/onda-5/BL-133-html.md) | UI | PROMOTED | Acabamentos visuais pontuais em HTML e CSS administrativo | REQ-418 / BATCH-428 | 2026-12-23 |
+| [BL-134](temas/onda-5/BL-134-iframe.md) | UI | PROMOTED | Janelas administrativas com iframe (`?paginaIframe=sim`) | REQ-419 / BATCH-429 | 2026-12-23 |
+| [BL-135](temas/onda-5/BL-135-contrato.md) | UI | PROMOTED | Contrato público de temas e contraste de foco | REQ-420 / BATCH-430 | 2026-12-23 |
 | [BL-001](archive/BL-001-instalador-integridade-download.md) | Architecture/Security | PROMOTED | Instalador: integridade e TLS no download do gestor (supply chain) | Promovido para [req-107.md](../human-requests/archive/req-107.md) (BATCH-107) | 2026-08-06 |
 | [BL-002](archive/BL-002-rng-sessao-tokens.md) | Security | PROMOTED | RNG fraco em IDs de sessão e tokens (md5/uniqid/rand) | Promovido para [req-107.md](../human-requests/archive/req-107.md) (BATCH-107) | 2026-08-06 |
 | [BL-003](archive/BL-003-path-traversal-arquivo-estatico.md) | Security | PROMOTED | Contenção de path traversal no servidor de arquivos estáticos | Promovido para [req-107.md](../human-requests/archive/req-107.md) (BATCH-107) | 2026-08-06 |

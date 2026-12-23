@@ -1,6 +1,6 @@
 # Current Human Request
 
-- [Temas ? Onda 4](temas/onda-4/guia.md) integrada em a34dc1d3b. REQ-394 desbloqueada pela 396. Homologa??o humana pendente. [Onda 5](temas/onda-5/guia.md) proposta, REQ-416 a 420 / BATCH-426 a 430. Diagn?stico independente REQ-415 / BATCH-425. REQ-390 e REQ-401 fora da fila.
+- [Temas — Onda 4](temas/onda-4/guia.md) integrada em `a34dc1d3b` (`REQ-394` desbloqueada pela `396`, homologação humana pendente). [Onda 5](temas/onda-5/guia.md) implementada, revisada e publicada só no Lab v3.1 em 23/12/2026, homologação humana pendente (`REQ-415` a `420` / `BATCH-425` a `430`). `REQ-390` e `REQ-401` fora da fila.
 
 - **Intakes Ativos / Planejados**:
   - Release `gestor-v3.3.0` (2026-12-16, sem REQ própria no Core; par da `conn2flow-site:REQ-268`/`BATCH-256`; aprovada pelo operador): preparada e publicada. Commit `c810390a`, tag em `c810390a`, CI run 49913179867 verde (4m01s), Latest em 2026-12-16T21:52:04Z, `gestor.zip` 19.735.351 B, SHA-256 `a144fca070859c2c9cee698f24dd2ed86bff1da49a2254ceb441f570def3bcb9`. Instalada em beta.conn2flow.com (38 s, copied=15 removed=0) e dev.snapphoton.com (9,6 s, copied=15 removed=0); produção (conn2flow.com 3.1.7, snapphoton.com 3.1.8) intocada.

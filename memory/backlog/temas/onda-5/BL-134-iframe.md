@@ -1,15 +1,15 @@
 ---
 id: "BL-134"
-title: "Janelas administrativas com iframe"
+title: "Janelas administrativas com iframe (?paginaIframe=sim)"
 status: "PROMOTED"
-date: "2026-12-22"
+date: "2026-12-23"
 target_repo: "conn2flow"
 author: "architect"
-summary_short: "Janelas administrativas com iframe."
+summary_short: "Aplicar aparência ativa por SSR nas páginas administrativas abertas com ?paginaIframe=sim e ajustar molduras pai."
 ---
 
-# BL-134 ? Janelas administrativas com iframe
+# BL-134 — Janelas administrativas com iframe (`?paginaIframe=sim`)
 
-Cobrir a janela Escolha uma imagem e demais janelas que reutilizam o mesmo mecanismo administrativo. Resolver apar?ncia inicial com a prefer?ncia efetiva e contrato do layout. Restringir ao documento administrativo de mesma origem que aderiu aos temas. N?o injetar CSS gen?rico no documento filho.
+Propagar elegibilidade SSR de temas em `gestor.php` / `aparencias.php` para requisições `paginaIframe` exclusivamente quando o layout original da página declarar `data-c2f-aparencias="1"` (protegendo `dashboard-site-toolbar` e widgets) e ajustar molduras pai do Core.
 
-[REQ-419](../../../human-requests/temas/onda-5/req-419.md) / BATCH-429.
+Promovido para [REQ-419](../../../human-requests/temas/onda-5/req-419.md) / `BATCH-429`.

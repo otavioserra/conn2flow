@@ -10,6 +10,7 @@
 | VALIDATION-136-173 | Validation Checklist — Archive (BATCH-136 a BATCH-173) | Validações arquivadas dos batches 136 a 173 do conn2flow. Para o checklist ativo, ver &#91;VALIDATION-CHECKLIST.md&#93;(../VA... | [source](<validation-136-173.md>) | archived |
 | VALIDATION-176-239 | Validation 176-239 | Lotes arquivados do VALIDATION-CHECKLIST. | [source](<validation-176-239.md>) | archived |
 | VALIDATION-CONCLUIDOS-280-348 | Validação — lotes concluídos (BATCH-280, 304, 345 e 348) | Seções movidas de &#91;VALIDATION-CHECKLIST.md&#93;(../VALIDATION-CHECKLIST.md) em 2026-12-22. | [source](<validation-concluidos-280-348.md>) | archived |
+| VALIDATION-TEMAS-E-ANTERIORES-ATE-406 | Validação — lotes até o BATCH-406 | Seções movidas de &#91;VALIDATION-CHECKLIST.md&#93;(../VALIDATION-CHECKLIST.md) em 2026-12-23, sem mudança de texto (só os li... | [source](<validation-temas-e-anteriores-ate-406.md>) | archived |
 
 ## Directories
 

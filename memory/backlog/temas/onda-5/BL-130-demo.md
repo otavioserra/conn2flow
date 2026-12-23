@@ -1,15 +1,15 @@
 ---
 id: "BL-130"
-title: "Demo WASM ? atualiza??o no Linux"
+title: "Demo WASM — atualização do Service Worker no Linux"
 status: "PROMOTED"
-date: "2026-12-22"
+date: "2026-12-23"
 target_repo: "conn2flow"
 author: "architect"
-summary_short: "Demo WASM ? atualiza??o no Linux."
+summary_short: "Diagnosticar e corrigir falha de atualização X-C2F-Demo-Version em demo-wasm.spec.js no Linux."
 ---
 
-# BL-130 ? Demo WASM ? atualiza??o no Linux
+# BL-130 — Demo WASM — atualização do Service Worker no Linux
 
-Reproduzir tests/E2E/demo-wasm.spec.js na base 230be6545 e na main atual em Linux limpo. A linha 225 l? X-C2F-Demo-Version ap?s atualiza??o. Registrar o valor esperado e observado, navega??o, resposta, cache, ciclo do service worker e vers?es do ambiente. Distinguir falha de teste, ambiente ou produto com evid?ncia.
+Reproduzir `tests/E2E/demo-wasm.spec.js` (linha 225, leitura de `X-C2F-Demo-Version` após `ServiceWorker.stopAllWorkers` e boot de nova release) em Linux limpo, isolar a corrida entre produto e teste e corrigir no menor escopo em commit separado da fila visual.
 
-[REQ-415](../../../human-requests/temas/onda-5/req-415.md) / BATCH-425.
+Promovido para [REQ-415](../../../human-requests/temas/onda-5/req-415.md) / `BATCH-425`.

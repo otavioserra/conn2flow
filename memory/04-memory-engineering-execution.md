@@ -26,6 +26,15 @@
 
 ## Tarefas recentes
 
+### REQ-415 a 420 / BATCH-425 a 430 — onda 5 de temas (2026-12-23)
+
+- Allowlist do Demo precisa de **toda** migration, em ordem de data (teste `Req415`); sem uma, o visitante fica preso na versão antiga.
+- Iframe que herda `color-scheme: dark` pisca em branco na reabertura: `color-scheme:light` no elemento.
+- Layout mínimo compartilhado não recebe marca: a elegibilidade vem do layout original. Regra de foco nova vai em `@layer base`.
+- `:has` com troca de `src` por DOM só reavalia no quadro seguinte; redimensionar o iframe da barra remonta o "•••".
+- E2E que salva página gera `robots.txt`/`sitemap.xml` em `gestor/assets` (`apoio/gestor-sqlite.js` agora limpa); spec que troca tema usa `apoio/temas.js`.
+- `resources:sync` sobe a versão sozinho: não somar à mão.
+
 ### REQ-396 a 400 / BATCH-406 a 410 — onda 4 de temas (2026-12-22)
 
 - Suíte com `reducedMotion` forçado escondeu o foco perdido durante a animação de saída: provar foco com o movimento padrão e ter casos reduzidos à parte.
