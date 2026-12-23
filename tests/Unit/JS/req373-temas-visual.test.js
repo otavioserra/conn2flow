@@ -210,7 +210,7 @@ describe('REQ-420: papéis públicos opcionais', () => {
   it('o texto sobre a ação tem reserva branca em todo consumidor', () => {
     const usos = ['gestor/assets/interface/controles.css', 'gestor/assets/global/global.js', 'gestor/assets/interface/html-editor.js', 'gestor/assets/interface/html-editor-visual-controls.js']
       .map((p) => [...semComentarios(ler(p)).matchAll(/var\(--c2fc-acao-sobre(,?\s*#fff)?\)/g)].map((m) => !!m[1]));
-    expect(usos.map((u) => u.length)).toEqual([9, 1, 3, 1]);
+    expect(usos.map((u) => u.length)).toEqual([9, 1, 9, 1]);
     expect(usos.flat()).not.toContain(false);
   });
 
