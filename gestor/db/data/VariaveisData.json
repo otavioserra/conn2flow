@@ -36453,7 +36453,7 @@
         "language": "pt-br",
         "modulo": "equipe",
         "id": "team-deactivate-confirm",
-        "valor": "Desativar o acesso deste membro? As sessões abertas dele serão encerradas.",
+        "valor": "Desativar o acesso deste membro? As sessões abertas, o acesso pelo aplicativo e as chaves de API dele serão encerrados e não voltam se você o reativar.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -37245,7 +37245,7 @@
         "language": "en",
         "modulo": "equipe",
         "id": "team-deactivate-confirm",
-        "valor": "Deactivate this member? Their open sessions will end.",
+        "valor": "Deactivate this member? Their open sessions, app access and API keys will end and will not come back if you activate them again.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -43328,6 +43328,42 @@
     {
         "language": "en",
         "modulo": "modulos",
+        "id": "form-icon-tailwind-label",
+        "valor": "Icon (Tailwind CSS \/ Lucide)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "modulos",
+        "id": "form-icon-tailwind-placeholder",
+        "valor": "e.g. credit-card",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "modulos",
+        "id": "form-icon-2-tailwind-label",
+        "valor": "Anchored Icon (Tailwind CSS \/ Lucide)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "modulos",
+        "id": "form-icon-2-tailwind-placeholder",
+        "valor": "e.g. layers",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "modulos",
         "id": "form-menu-label",
         "valor": "View in Main Menu",
         "tipo": "string",
@@ -46687,6 +46723,15 @@
         "modulo": "perfil-usuario",
         "id": "security-social-last-method",
         "valor": "Este é o único meio de entrar na sua conta que funciona hoje neste site. Antes de desvincular, cadastre outro aceito aqui, como senha ou outra conta social.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "security-social-link-reauth",
+        "valor": "A conta social não foi vinculada, porque a confirmação da sua senha venceu ou o acesso mudou. Clique em Vincular de novo e confirme a senha.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -50890,6 +50935,15 @@
         "modulo": "perfil-usuario",
         "id": "security-social-last-method",
         "valor": "This is the only way to sign in to your account that currently works on this site. Before unlinking, set up another accepted one, such as a password or another social account.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "security-social-link-reauth",
+        "valor": "The social account was not linked because your password confirmation expired or the session changed. Click Link again and confirm your password.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
