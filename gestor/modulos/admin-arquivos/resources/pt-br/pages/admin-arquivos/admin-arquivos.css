@@ -644,3 +644,6 @@ body.c2f-arquivos-iframe {
 :root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .c2f-pick-tray:not(.hidden) { background: var(--c2fc-superficie); }
 :root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :is(.view-medium, .view-small) .c2f-actions .c2f-select { background: var(--c2fc-acao); }
 :root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :is(.view-medium, .view-small) .c2f-actions .c2f-select:hover { background: var(--c2fc-acao-escuro); }
+
+/* REQ-417: no hover, o fundo do item selecionado é a cor de ação escura, que no Escuro é clara. */
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :is(.view-medium, .view-small) .c2f-actions .c2f-select:hover { color: var(--c2fc-acao-sobre, #fff); }

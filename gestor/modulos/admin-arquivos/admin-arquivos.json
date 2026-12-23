@@ -36,7 +36,7 @@
                     "type": "system",
                     "option": "listar-arquivos",
                     "root": true,
-                    "version": "1.33",
+                    "version": "1.35",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -61,9 +61,9 @@
                     ],
                     "checksum": {
                         "html": "427aaabf47f784b03db8bb046f7db6a1",
-                        "css": "dcc4caab22db81da51741d946aa6f760",
+                        "css": "2ea6e212c361cc695249f1eb49e0a8e3",
                         "css_precompiled": "",
-                        "combined": "dde9d40e1e25ce729ec4d01e26f2e140"
+                        "combined": "f3915ac2971791451ffc4a24a1ef1151"
                     },
                     "tailwind_sources_reason": "REQ-236: fontes dinâmicas declaradas pela migração do painel em Tailwind.",
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
@@ -734,7 +734,7 @@
                     "type": "system",
                     "option": "listar-arquivos",
                     "root": true,
-                    "version": "1.33",
+                    "version": "1.35",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -759,9 +759,9 @@
                     ],
                     "checksum": {
                         "html": "427aaabf47f784b03db8bb046f7db6a1",
-                        "css": "dcc4caab22db81da51741d946aa6f760",
+                        "css": "2ea6e212c361cc695249f1eb49e0a8e3",
                         "css_precompiled": "",
-                        "combined": "dde9d40e1e25ce729ec4d01e26f2e140"
+                        "combined": "f3915ac2971791451ffc4a24a1ef1151"
                     },
                     "tailwind_sources_reason": "REQ-236: fontes dinâmicas declaradas pela migração do painel em Tailwind.",
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
