@@ -14,7 +14,7 @@ summary_short: "Base herdada, fontes, miniatura, configuração da instalação,
 
 # BATCH-437: REQ-427
 
-Raiz de execução: worktree `C:/Users/otavi/OneDrive/Documentos/GIT/conn2flow-req373`, a partir de `5479b22a0`. [REQ-427](../human-requests/temas/req-427.md). Sem commit, sem deploy.
+Raiz de execução: worktree `C:/Users/otavi/OneDrive/Documentos/GIT/conn2flow-req373`, a partir de `5479b22a0`. [REQ-427](../human-requests/temas/req-427.md). Commits sobre `5479b22a0`: `d073d3af4` (motor), `351a2b411` (documentação) e `019d2fedc` (derivados); sem deploy até aqui.
 
 ## Mudança
 
@@ -45,11 +45,18 @@ Raiz de execução: worktree `C:/Users/otavi/OneDrive/Documentos/GIT/conn2flow-r
 
 ## Provas
 
-- PHPUnit completo no Windows, com `opcache.cache_id` próprio: 3276 testes, 38241 asserções, 26 pulados e 2 falhas (`MinifyDerivadosReq286Test` e `DemoWasmBundleTest`), ambas pelos derivados e pela allowlist ainda não gerados.
-- Vitest completo: 143 arquivos, 1853 passam, 2 pulados.
+- Depois dos derivados, suítes completas no Linux sobre a árvore do commit `019d2fedc`: PHPUnit com 3281 testes, 42786 asserções, 0 falhas e 12 pulados (precisam de MySQL/MariaDB de teste ou de outro checkout); Vitest com 1853 que passam e 2 pulados. `DemoWasmBundleTest` e `MinifyDerivadosReq286Test` passam.
+- `schema-metadata.json`: `themes` e `themes_languages` preservam `name`, `css` e `status`.
+- Histórico, antes dos derivados: PHPUnit completo no Windows, com `opcache.cache_id` próprio: 3276 testes, 38241 asserções, 26 pulados e 2 falhas (`MinifyDerivadosReq286Test` e `DemoWasmBundleTest`), ambas pelos derivados e pela allowlist ainda não gerados.
+- Histórico, antes dos derivados: Vitest completo, 143 arquivos, 1853 passam, 2 pulados.
 - Chromium, folha antiga contra nova com outra fonte no Tailwind: fonte idêntica em todos os elementos nos quatro temas; num tema com `--c2fc-fonte-painel` e `--c2fc-fonte-sans`, a fonte alcança corpo, menu, títulos e botões.
 - Chromium, folhas de antes contra as novas, com e sem a barra do site, HTML real do layout: fonte idêntica em todos os elementos no Original, Clássico, Claro, Escuro e num tema sem `--c2fc-fonte-painel`; num tema que a define, ela alcança `<body>`, casca e elemento preso ao `<body>` nos dois casos.
 - Sincronização com compilador, migration e atualizador reais sobre SQLite: `Req373ThemesSincronizacaoTest`.
+
+## Revisão independente
+
+- Aprovado, sem P1 nem P2 aberto.
+- Folha dos quatro temas do Core idêntica por MD5 à anterior.
 
 ## Sugestões não feitas
 
@@ -58,5 +65,5 @@ Raiz de execução: worktree `C:/Users/otavi/OneDrive/Documentos/GIT/conn2flow-r
 
 ## Pendente
 
-- Regenerar derivados: `schema-metadata.json` (sem ele a preservação de nome e situação não vale), `LayoutsData.json`, `PaginasData.json`, `admin-topbar.min.js`, `global.min.js`, `perfil-usuario.min.js`, `minify-manifest.json`, `asset-versions.json` e allowlist do Demo.
-- MySQL e MariaDB reais, bateria Linux, Playwright e Lab.
+- P3 aberta, em `gestor/assets/global/admin-topbar.js`: quem abre em modo de emergência, reaplica o tema já gravado e depois escolhe outro continua com `aparencia-emergencia=1` na URL; F5 volta ao Original. Nenhum dado se perde. Correção sugerida: `encerrarEmergencia()` decidir pela presença do parâmetro na URL, e não pela variável `emergencia`. Adiada para não invalidar derivados já testados.
+- MySQL e MariaDB reais, Playwright e Lab.
