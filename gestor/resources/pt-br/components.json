@@ -313,7 +313,13 @@
     {
         "name": "Layout Email Segundo Fator",
         "id": "layout-email-segundo-fator",
-        "version": "1.0"
+        "version": "1.1",
+        "checksum": {
+            "html": "e1463aef200df64e4ce2b2887bc9623d",
+            "css": "",
+            "css_precompiled": "",
+            "combined": "e1463aef200df64e4ce2b2887bc9623d"
+        }
     },
     {
         "name": "Configuração - Campos",

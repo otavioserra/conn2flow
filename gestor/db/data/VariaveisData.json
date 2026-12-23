@@ -3117,7 +3117,7 @@
         "language": "pt-br",
         "modulo": null,
         "id": "api-auth-2fa-code-invalid",
-        "valor": "Código de verificação inválido.",
+        "valor": "Código de verificação inválido ou já usado. Cada código do aplicativo vale uma vez: espere o próximo.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -6600,7 +6600,7 @@
         "language": "en",
         "modulo": null,
         "id": "api-auth-2fa-code-invalid",
-        "valor": "Invalid verification code.",
+        "valor": "Invalid or already used verification code. Each app code works once: wait for the next one.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -19451,6 +19451,15 @@
     {
         "language": "pt-br",
         "modulo": "admin-environment",
+        "id": "env-switch-auth-2fa-admin-required-tip",
+        "valor": "Ativar ou desativar a exigência de aplicativo autenticador para quem administra",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
         "id": "env-switch-usuario-recaptcha-active-tip",
         "valor": "Ativar ou desativar o Google reCAPTCHA v3 nos formulários",
         "tipo": "string",
@@ -20117,6 +20126,33 @@
     {
         "language": "pt-br",
         "modulo": "admin-environment",
+        "id": "critical-effect-admin-2fa-on",
+        "valor": "Quem administra passa a entrar sempre com senha e aplicativo autenticador. Login social, código por e-mail e segundo fator por e-mail deixam de bastar para essas contas. Administradores que ainda precisam configurar o aplicativo: #total#.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "critical-effect-admin-2fa-no-password",
+        "valor": "Administradores sem senha própria, que só usam login social ou código: #total#. Enquanto não tiverem senha, não conseguem entrar nem configurar o aplicativo. Defina a senha dessas contas antes de ligar.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "critical-effect-admin-2fa-off",
+        "valor": "Quem administra volta à regra geral do segundo fator. Se ela estiver desligada, só a senha basta para quem não configurou um segundo fator.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
         "id": "critical-effect-captcha",
         "valor": "O CAPTCHA protege os formulários e o login. Com chaves erradas, os envios são recusados; desligado, robôs passam com mais facilidade.",
         "tipo": "string",
@@ -20155,6 +20191,33 @@
         "modulo": "admin-environment",
         "id": "entry-refused",
         "valor": "Nada foi salvo. Uma regra deste site não permite esta mudança de acesso.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "admin-2fa-refused-method",
+        "valor": "Nada foi salvo. Exigir o aplicativo de quem administra depende da opção \"Permitir Aplicativo Autenticador (TOTP)\" ligada.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "admin-2fa-refused-nobody",
+        "valor": "Nada foi salvo. Antes de exigir o aplicativo, ao menos um administrador com vínculo administrativo precisa ter o aplicativo autenticador ativo, um código de recuperação disponível e senha local. Configure o aplicativo no seu perfil. O vínculo é concedido no servidor, com c2f admin:grant.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "admin-2fa-refused-operator",
+        "valor": "Nada foi salvo. Para ligar esta exigência, a sua sessão precisa ter sido aberta com senha e aplicativo autenticador. Configure o aplicativo no seu perfil, saia, entre de novo com ele e repita a mudança.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -20371,6 +20434,15 @@
         "modulo": "admin-environment",
         "id": "critical-label-auth-2fa-method-email",
         "valor": "Segundo fator por e-mail",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "critical-label-auth-2fa-admin-required",
+        "valor": "Exigir aplicativo autenticador de quem administra",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -23321,6 +23393,15 @@
     {
         "language": "en",
         "modulo": "admin-environment",
+        "id": "env-switch-auth-2fa-admin-required-tip",
+        "valor": "Enable or disable the authenticator app requirement for administrators",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
         "id": "env-switch-usuario-recaptcha-active-tip",
         "valor": "Enable or disable Google reCAPTCHA v3 on forms",
         "tipo": "string",
@@ -23987,6 +24068,33 @@
     {
         "language": "en",
         "modulo": "admin-environment",
+        "id": "critical-effect-admin-2fa-on",
+        "valor": "Administrators will always sign in with password and authenticator app. Social sign-in, e-mail code and second factor by e-mail are no longer enough for them. Administrators who still need to set up the app: #total#.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "critical-effect-admin-2fa-no-password",
+        "valor": "Administrators without a password of their own, who only use social sign-in or a code: #total#. Until they have a password, they cannot sign in or set up the app. Set their password before turning this on.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "critical-effect-admin-2fa-off",
+        "valor": "Administrators go back to the general second factor rule. If it is off, the password alone will be enough for anyone who has not set up a second factor.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
         "id": "critical-effect-captcha",
         "valor": "CAPTCHA protects forms and sign-in. With wrong keys, submissions are refused; turned off, bots get through more easily.",
         "tipo": "string",
@@ -24025,6 +24133,33 @@
         "modulo": "admin-environment",
         "id": "entry-refused",
         "valor": "Nothing was saved. A rule of this site does not allow this access change.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "admin-2fa-refused-method",
+        "valor": "Nothing was saved. Requiring the authenticator app from administrators needs the option \"Allow Authenticator App (TOTP)\" turned on.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "admin-2fa-refused-nobody",
+        "valor": "Nothing was saved. Before requiring the app, at least one administrator with an administrative link must have the authenticator app on, a recovery code left and a local password. Set up the app in your profile. The link is granted on the server with c2f admin:grant.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "admin-2fa-refused-operator",
+        "valor": "Nothing was saved. To turn this requirement on, your session must have been opened with password and authenticator app. Set up the app in your profile, sign out, sign in again with it and repeat the change.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -24241,6 +24376,15 @@
         "modulo": "admin-environment",
         "id": "critical-label-auth-2fa-method-email",
         "valor": "Second factor by e-mail",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "critical-label-auth-2fa-admin-required",
+        "valor": "Require an authenticator app from administrators",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -45002,6 +45146,15 @@
     {
         "language": "pt-br",
         "modulo": "perfil-usuario",
+        "id": "login-2fa-password-changed",
+        "valor": "A senha desta conta mudou depois que esta entrada começou. Entre de novo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
         "id": "login-2fa-verify-email-help",
         "valor": "Enviamos um código para o seu e-mail. Digite-o abaixo.",
         "tipo": "string",
@@ -48285,6 +48438,339 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "login-2fa-password-help",
+        "valor": "Para entrar numa conta que administra este site, confirme a senha. O código do aplicativo vem em seguida.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "login-2fa-current-email-help",
+        "valor": "Enviamos um código para o seu e-mail. Digite-o para continuar; depois você vai cadastrar um aplicativo autenticador.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "login-2fa-admin-setup-help",
+        "valor": "Contas que administram este site entram com senha e aplicativo autenticador. Cadastre o aplicativo agora.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "login-2fa-setup-invalid",
+        "valor": "O código não confere com o aplicativo recém-cadastrado. Digite o código que está na tela agora e confira se a hora do aparelho está certa.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "login-2fa-blocked",
+        "valor": "Muitas tentativas incorretas nesta conta. Aguarde 15 minutos e tente de novo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "login-2fa-recovery-used",
+        "valor": "Você entrou com um código de recuperação, que não vale mais. Se perdeu o aparelho, troque o aplicativo em Segurança.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "login-2fa-restart",
+        "valor": "Entrar de novo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-code-used",
+        "valor": "Este código já foi usado. Espere o próximo aparecer no aplicativo e digite-o.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-new-code-invalid",
+        "valor": "O código do aplicativo novo não confere. Digite o que está na tela agora.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-change-error",
+        "valor": "Não foi possível concluir a mudança. Nada foi alterado; recarregue a página e tente de novo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-changed-ok",
+        "valor": "Aplicativo trocado. Os outros acessos desta conta foram encerrados.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-codes-ok",
+        "valor": "Códigos novos gerados. Os anteriores não valem mais.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-required-note",
+        "valor": "Contas que administram este site precisam do aplicativo autenticador. Você pode trocá-lo, mas não desativá-lo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-codes",
+        "valor": "Gerar códigos de recuperação",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-codes-help",
+        "valor": "Para gerar códigos de recuperação novos, informe a senha e o código do aplicativo. Os antigos deixam de valer.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-change",
+        "valor": "Trocar aplicativo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-change-help",
+        "valor": "Leia o QR Code com o aplicativo novo ou digite a chave. Depois informe o código dele, um código do aplicativo antigo ou de recuperação, e a senha.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-new-code-label",
+        "valor": "Código do aplicativo novo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-old-code-label",
+        "valor": "Código do aplicativo antigo ou de recuperação",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-qr-label",
+        "valor": "QR Code para cadastrar a conta no aplicativo autenticador",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-pending-note",
+        "valor": "Esta conta administra o site e ainda falta confirmar a senha e o aplicativo autenticador. Até lá, só esta página fica disponível.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-pending-link",
+        "valor": "Concluir verificação",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "two-factor-pending",
+        "valor": "Conclua a verificação em duas etapas antes de fazer esta mudança. <a class=\"font-semibold underline\" href=\"#url#\">Concluir agora<\/a>",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "recovery-codes-copy",
+        "valor": "Copiar códigos",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "recovery-codes-copied",
+        "valor": "Códigos copiados.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "recovery-codes-continue",
+        "valor": "Já guardei, continuar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-2fa-codes-tip",
+        "valor": "Cria dez códigos novos e invalida os anteriores.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-2fa-codes-copy-tip",
+        "valor": "Copia os códigos de recuperação para a área de transferência.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-2fa-change-tip",
+        "valor": "Passa a verificação em duas etapas para outro aparelho.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "two-factor-mail-subject",
+        "valor": "Mudança na verificação em duas etapas da sua conta",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "two-factor-mail-ativado",
+        "valor": "A verificação em duas etapas foi ativada na sua conta.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "two-factor-mail-trocado",
+        "valor": "O aplicativo autenticador da sua conta foi trocado.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "two-factor-mail-desativado",
+        "valor": "A verificação em duas etapas foi desativada na sua conta.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "two-factor-mail-codigo-usado",
+        "valor": "Um código de recuperação foi usado para entrar na sua conta.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "two-factor-mail-codigos-refeitos",
+        "valor": "Os códigos de recuperação da sua conta foram gerados de novo. Os anteriores não valem mais.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "two-factor-mail-recuperado",
+        "valor": "A administração do servidor removeu o segundo fator da sua conta e encerrou os acessos abertos. Se a sua conta exigir o segundo fator, a próxima entrada pede o cadastro de um novo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "two-factor-mail-failed",
+        "valor": "O aviso por e-mail desta mudança não saiu.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "perfil-usuario",
         "id": "button-security",
@@ -48856,6 +49342,15 @@
         "modulo": "perfil-usuario",
         "id": "login-2fa-expired",
         "valor": "The time to finish the second step ran out. Please sign in again.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "login-2fa-password-changed",
+        "valor": "This account's password changed after this sign-in started. Please sign in again.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -52146,6 +52641,339 @@
         "descricao": null
     },
     {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "login-2fa-password-help",
+        "valor": "To sign in to an account that manages this site, confirm your password. The app code comes next.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "login-2fa-current-email-help",
+        "valor": "We sent a code to your email. Enter it to continue; next you will set up an authenticator app.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "login-2fa-admin-setup-help",
+        "valor": "Accounts that manage this site sign in with a password and an authenticator app. Set up the app now.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "login-2fa-setup-invalid",
+        "valor": "The code does not match the app you just set up. Enter the code shown right now and check that your device clock is correct.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "login-2fa-blocked",
+        "valor": "Too many incorrect attempts on this account. Wait 15 minutes and try again.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "login-2fa-recovery-used",
+        "valor": "You signed in with a recovery code, which no longer works. If you lost your device, change the app under Security.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "login-2fa-restart",
+        "valor": "Sign in again",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-code-used",
+        "valor": "This code was already used. Wait for the next one in the app and enter it.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-new-code-invalid",
+        "valor": "The code from the new app does not match. Enter the one shown right now.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-change-error",
+        "valor": "The change could not be completed. Nothing was changed; reload the page and try again.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-changed-ok",
+        "valor": "App changed. The other sessions of this account were ended.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-codes-ok",
+        "valor": "New codes generated. The previous ones no longer work.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-required-note",
+        "valor": "Accounts that manage this site need an authenticator app. You can change it, but not disable it.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-codes",
+        "valor": "Generate recovery codes",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-codes-help",
+        "valor": "To generate new recovery codes, enter your password and the app code. The old ones stop working.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-change",
+        "valor": "Change app",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-change-help",
+        "valor": "Scan the QR code with the new app or type the key. Then enter its code, a code from the old app or a recovery code, and your password.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-new-code-label",
+        "valor": "Code from the new app",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-old-code-label",
+        "valor": "Code from the old app or recovery code",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-qr-label",
+        "valor": "QR code to add the account to the authenticator app",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-pending-note",
+        "valor": "This account manages the site and still needs its password and authenticator app confirmed. Until then, only this page is available.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "security-2fa-pending-link",
+        "valor": "Finish verification",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "two-factor-pending",
+        "valor": "Finish two-step verification before making this change. <a class=\"font-semibold underline\" href=\"#url#\">Finish now<\/a>",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "recovery-codes-copy",
+        "valor": "Copy codes",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "recovery-codes-copied",
+        "valor": "Codes copied.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "recovery-codes-continue",
+        "valor": "I saved them, continue",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-2fa-codes-tip",
+        "valor": "Creates ten new codes and invalidates the previous ones.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-2fa-codes-copy-tip",
+        "valor": "Copies the recovery codes to the clipboard.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-2fa-change-tip",
+        "valor": "Moves two-step verification to another device.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "two-factor-mail-subject",
+        "valor": "Two-step verification change on your account",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "two-factor-mail-ativado",
+        "valor": "Two-step verification was turned on for your account.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "two-factor-mail-trocado",
+        "valor": "The authenticator app of your account was changed.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "two-factor-mail-desativado",
+        "valor": "Two-step verification was turned off for your account.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "two-factor-mail-codigo-usado",
+        "valor": "A recovery code was used to sign in to your account.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "two-factor-mail-codigos-refeitos",
+        "valor": "The recovery codes of your account were generated again. The previous ones no longer work.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "two-factor-mail-recuperado",
+        "valor": "The server administration removed the second factor from your account and closed its open sessions. If your account requires a second factor, the next sign-in asks you to set up a new one.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "two-factor-mail-failed",
+        "valor": "The email notice of this change could not be sent.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "pt-br",
         "modulo": "publisher",
         "id": "form-name-label",
@@ -54884,6 +55712,393 @@
     {
         "language": "pt-br",
         "modulo": "usuarios",
+        "id": "admin-link-title",
+        "valor": "Vínculo administrativo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-text",
+        "valor": "O perfil diz o que a conta pode fazer. O vínculo confirma que esta pessoa administra a instalação.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-state-active",
+        "valor": "Vínculo ativo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-state-ineffective",
+        "valor": "Vínculo sem efeito",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-state-none",
+        "valor": "Sem vínculo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-state-invalid",
+        "valor": "Vínculo inválido",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-state-unreadable",
+        "valor": "Não conferido",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-since",
+        "valor": "Desde",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-origin",
+        "valor": "Origem",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-origin-instalador",
+        "valor": "Instalação do sistema",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-origin-cli",
+        "valor": "Linha de comando no servidor",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-origin-painel",
+        "valor": "Concedido no painel",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-origin-demo",
+        "valor": "Demonstração",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-reason",
+        "valor": "Motivo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-reason-help",
+        "valor": "De 10 a 255 caracteres. Fica registrado com o seu usuário.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-note-invalid",
+        "valor": "O registro deste vínculo não confere com a assinatura do servidor e não vale. Conceda de novo ou revogue.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-note-ineffective",
+        "valor": "Este vínculo não vale agora: a conta está suspensa ou não tem perfil administrativo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-note-unreadable",
+        "valor": "Não foi possível conferir o vínculo agora. Recarregue a página.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-note-out-of-reach",
+        "valor": "Esta conta tem permissões administrativas que você não tem. Só quem as tem pode mudar o vínculo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-note-ineligible",
+        "valor": "Só uma conta ativa com perfil administrativo pode receber o vínculo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-grant",
+        "valor": "Conceder vínculo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-grant-title",
+        "valor": "Conceder o vínculo administrativo?",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-grant-text",
+        "valor": "Esta conta passa a ser reconhecida como administradora da instalação. O perfil e as permissões não mudam.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-revoke",
+        "valor": "Revogar vínculo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-revoke-title",
+        "valor": "Revogar o vínculo administrativo?",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-revoke-text",
+        "valor": "As sessões da conta e os tokens que publicam são encerrados na hora e não voltam. O perfil e os tokens de conteúdo não mudam.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-password",
+        "valor": "Sua senha atual",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-cancel",
+        "valor": "Cancelar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-granted",
+        "valor": "Vínculo administrativo concedido.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-revoked",
+        "valor": "Vínculo administrativo revogado. As sessões da conta e os tokens que publicam foram encerrados.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-error-metodo-invalido",
+        "valor": "Pedido inválido. Recarregue a página e tente de novo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-error-connection",
+        "valor": "Não foi possível concluir. Verifique a conexão, recarregue a página e confira a situação do vínculo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-error-forbidden",
+        "valor": "Nada foi alterado: só quem tem vínculo administrativo ativo e acesso a Usuários pode fazer isso.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-error-autoacao",
+        "valor": "Nada foi alterado: ninguém concede ou revoga o próprio vínculo. Peça a outra pessoa que administre a instalação.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-error-motivo-obrigatorio",
+        "valor": "Escreva o motivo, com 10 a 255 caracteres.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-error-conta-inelegivel",
+        "valor": "Nada foi alterado: só uma conta ativa com perfil administrativo pode receber o vínculo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-error-vinculo-existente",
+        "valor": "Esta conta já tem vínculo ativo. Recarregue a página.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-error-vinculo-inexistente",
+        "valor": "Esta conta já não tem vínculo. Recarregue a página.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-error-ultimo-administrador",
+        "valor": "Nada foi alterado: a instalação ficaria sem administrador com vínculo. Conceda o vínculo a outra conta antes.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-error-reauth-required",
+        "valor": "Digite a sua senha atual.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-error-reauth-invalid",
+        "valor": "Senha incorreta. Nada foi alterado.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-error-reauth-blocked",
+        "valor": "Muitas senhas incorretas. Por segurança, esta sessão foi encerrada. Entre de novo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
+        "id": "admin-link-error-reauth-unavailable",
+        "valor": "A sua conta não tem senha, e esta ação precisa de uma. Crie uma em “Esqueci minha senha”, na tela de entrada, e volte aqui.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "usuarios",
         "id": "status-suspend-tip",
         "valor": "Suspender: a conta não entra até ser reativada e nada dela é excluído. As sessões e os tokens de acesso são encerrados na hora e não voltam.",
         "tipo": "string",
@@ -55507,6 +56722,393 @@
         "modulo": "usuarios",
         "id": "account-origin-panel",
         "valor": "Origin: account created in the panel",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-title",
+        "valor": "Administrative link",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-text",
+        "valor": "The profile says what the account can do. The link confirms that this person administers the installation.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-state-active",
+        "valor": "Link active",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-state-ineffective",
+        "valor": "Link without effect",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-state-none",
+        "valor": "No link",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-state-invalid",
+        "valor": "Invalid link",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-state-unreadable",
+        "valor": "Not checked",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-since",
+        "valor": "Since",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-origin",
+        "valor": "Origin",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-origin-instalador",
+        "valor": "System installation",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-origin-cli",
+        "valor": "Command line on the server",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-origin-painel",
+        "valor": "Granted in the panel",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-origin-demo",
+        "valor": "Demo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-reason",
+        "valor": "Reason",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-reason-help",
+        "valor": "10 to 255 characters. It is recorded with your user.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-note-invalid",
+        "valor": "The record of this link does not match the server signature and is not valid. Grant it again or revoke it.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-note-ineffective",
+        "valor": "This link has no effect now: the account is suspended or has no administrative profile.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-note-unreadable",
+        "valor": "The link could not be checked right now. Reload the page.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-note-out-of-reach",
+        "valor": "This account has administrative permissions you do not have. Only someone who has them can change the link.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-note-ineligible",
+        "valor": "Only an active account with an administrative profile can receive the link.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-grant",
+        "valor": "Grant link",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-grant-title",
+        "valor": "Grant the administrative link?",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-grant-text",
+        "valor": "This account becomes recognized as an administrator of the installation. Its profile and permissions do not change.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-revoke",
+        "valor": "Revoke link",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-revoke-title",
+        "valor": "Revoke the administrative link?",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-revoke-text",
+        "valor": "The account sessions and the tokens that can publish end immediately and do not come back. The profile and content tokens do not change.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-password",
+        "valor": "Your current password",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-cancel",
+        "valor": "Cancel",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-granted",
+        "valor": "Administrative link granted.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-revoked",
+        "valor": "Administrative link revoked. The account sessions and the tokens that can publish were ended.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-error-metodo-invalido",
+        "valor": "Invalid request. Reload the page and try again.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-error-connection",
+        "valor": "The request could not be completed. Check your connection, reload the page and check the link status.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-error-forbidden",
+        "valor": "Nothing was changed: only someone with an active administrative link and access to Users can do this.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-error-autoacao",
+        "valor": "Nothing was changed: no one can grant or revoke their own link. Ask another administrator of the installation.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-error-motivo-obrigatorio",
+        "valor": "Enter the reason, with 10 to 255 characters.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-error-conta-inelegivel",
+        "valor": "Nothing was changed: only an active account with an administrative profile can receive the link.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-error-vinculo-existente",
+        "valor": "This account already has an active link. Reload the page.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-error-vinculo-inexistente",
+        "valor": "This account no longer has a link. Reload the page.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-error-ultimo-administrador",
+        "valor": "Nothing was changed: the installation would be left without a linked administrator. Grant the link to another account first.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-error-reauth-required",
+        "valor": "Enter your current password.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-error-reauth-invalid",
+        "valor": "Wrong password. Nothing was changed.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-error-reauth-blocked",
+        "valor": "Too many wrong passwords. For security, this session was ended. Sign in again.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "usuarios",
+        "id": "admin-link-error-reauth-unavailable",
+        "valor": "Your account has no password, and this action needs one. Create one through “Forgot password” on the sign-in screen and come back.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
