@@ -5,6 +5,8 @@ declare(strict_types=1);
 use Conn2Flow\Cli\Support\Memory\Indexer;
 use PHPUnit\Framework\TestCase;
 
+require_once CONN2FLOW_ROOT . '/cli/src/Support/Memory/IndexBusy.php';
+require_once CONN2FLOW_ROOT . '/cli/src/Support/Memory/ReceiptsIndex.php';
 require_once CONN2FLOW_ROOT . '/cli/src/Support/Memory/Indexer.php';
 
 final class MemoryIndexerReq083Test extends TestCase
