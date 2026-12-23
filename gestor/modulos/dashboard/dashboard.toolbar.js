@@ -1884,8 +1884,12 @@
 
 		Array.prototype.forEach.call(codePanel.querySelectorAll('[data-code-tab]'), function (botao) {
 			var on = botao.getAttribute('data-code-tab') === tab;
-			botao.style.background = on ? '#0f172a' : 'transparent';
-			botao.style.color = on ? '#f8fafc' : '#475569';
+			// No escuro, `!important`: o CSS do autor também pode pintar `button` à força.
+			var forca = painelCampo ? 'important' : '';
+			botao.style.setProperty('background', on ? 'var(--c2f-tb-ativo,#0f172a)' : 'transparent', forca);
+			botao.style.setProperty('color', on ? 'var(--c2f-tb-ativo-texto,#f8fafc)' : 'var(--c2f-tb-texto-2,#475569)', forca);
+			// Só o fundo mal separa a aba ativa do cabeçalho escuro; o traço interno não muda a geometria. Valor vazio retira.
+			if (forca) { botao.style.setProperty('box-shadow', on ? 'inset 0 -2px 0 var(--c2f-tb-ativo-texto)' : '', forca); }
 		});
 		Array.prototype.forEach.call(codePanel.querySelectorAll('[data-code-body]'), function (corpo) {
 			corpo.style.display = corpo.getAttribute('data-code-body') === tab ? 'block' : 'none';
@@ -1913,33 +1917,65 @@
 		st.setAttribute('data-c2f-tailwind-role', 'editor-ui'); // req-117: fora da captura.
 		st.textContent =
 			'#c2f-code-panel{position:fixed;inset:0;z-index:1000003;display:none;isolation:isolate;' +
-			'pointer-events:auto;font:14px system-ui,sans-serif !important;color:#0f172a !important;}' +
-			'#c2f-code-panel .c2f-code-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.55);}' +
+			'pointer-events:auto;font:14px system-ui,sans-serif !important;color:var(--c2f-tb-texto,#0f172a) !important;}' +
+			'#c2f-code-panel .c2f-code-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.55)' + (painelCampo ? ' !important' : '') + ';}' +
 			'#c2f-code-panel .c2f-code-box{position:relative;width:900px;max-width:96vw;height:78vh;' +
-			'min-width:360px;min-height:280px;margin:7vh auto;background:#fff !important;border-radius:10px;' +
+			'min-width:360px;min-height:280px;margin:7vh auto;background:var(--c2f-tb-fundo,#fff) !important;border-radius:10px;' +
 			'box-shadow:0 20px 50px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden;resize:both;}' +
-			'#c2f-code-panel .c2f-code-head{padding:10px 14px;border-bottom:1px solid #e5e7eb;display:flex;' +
+			'#c2f-code-panel .c2f-code-head{padding:10px 14px;border-bottom:1px solid var(--c2f-tb-borda,#e5e7eb);display:flex;' +
 			'align-items:center;gap:6px;flex:0 0 auto;}' +
 			'#c2f-code-panel .c2f-code-body{flex:1 1 auto;min-height:0;overflow:hidden;}' +
-			'#c2f-code-panel .c2f-code-foot{padding:6px 14px;border-top:1px solid #e5e7eb;font-size:11px;' +
-			'color:#94a3b8;flex:0 0 auto;}' +
-			'#c2f-code-panel .CodeMirror{height:100%;}';
+			'#c2f-code-panel .c2f-code-foot{padding:6px 14px;border-top:1px solid var(--c2f-tb-borda,#e5e7eb);font-size:11px;' +
+			'color:var(--c2f-tb-texto-2,#94a3b8);flex:0 0 auto;}' +
+			'#c2f-code-panel .CodeMirror{height:100%;}' +
+			(painelCampo ? codeEstilosEscuros() : '');
 		document.head.appendChild(st);
+	}
+
+	// Só no escuro. A página hospedeira pode repintar `div`, `span` e `button` à força, e o tema do CodeMirror, que já é
+	// escuro, tem numeração, linha ativa e seleção abaixo de 4,5:1 e deixa sem cor parte da sintaxe (seletor de classe, doctype).
+	// As regras ficam presas ao painel: o campo de código do modal do editor, que usa o mesmo tema, não muda.
+	function codeEstilosEscuros() {
+		var painel = '#c2f-code-panel ', corpo = painel + '.c2f-code-body ', cm = corpo + '.CodeMirror ';
+		var cor = function (nome) { return 'color:var(--c2f-tb-' + nome + ') !important;'; };
+		var fundo = function (nome) { return 'background:var(--c2f-tb-' + nome + ') !important;'; };
+		var mistura = function (a, parte, b) { return 'color-mix(in srgb,var(--c2f-tb-' + a + ') ' + parte + '%,var(--c2f-tb-' + b + '))'; };
+		var sintaxe = function (nomes) { return nomes.split(' ').map(function (n) { return cm + 'span.cm-' + n; }).join(','); };
+		return '#c2f-code-panel{background:transparent !important;color-scheme:dark;}' +
+			painel + ':is(.c2f-code-head,.c2f-code-body,.c2f-code-foot),' + corpo + ':is(div,pre,span){' +
+			'background:transparent !important;border-color:var(--c2f-tb-borda) !important;}' +
+			painel + '.c2f-code-foot{' + cor('texto-2') + '}' +
+			painel + '.c2f-code-head strong{background:transparent !important;' + cor('texto') + '}' +
+			painel + '[data-code-action="apply-html"]{' + fundo('ativo-texto') + cor('ok-sobre') + '}' +
+			painel + '[data-code-action="close"]{' + fundo('realce') + cor('texto') + '}' +
+			painel + 'button:focus-visible{outline:2px solid var(--c2f-tb-ativo-texto) !important;outline-offset:2px;}' +
+			corpo + 'textarea{' + fundo('campo') + cor('texto') + '}' +
+			corpo + '.CodeMirror,' + cm + '.CodeMirror-gutters{' + fundo('campo') + cor('texto') + '}' +
+			cm + ':is(pre,span){' + cor('texto') + '}' +
+			cm + '.CodeMirror-linenumber{' + cor('texto-2') + '}' +
+			cm + '.CodeMirror-cursor{border-color:var(--c2f-tb-texto) !important;}' +
+			cm + '.CodeMirror-activeline-background{' + fundo('fundo') + '}' +
+			// Seleção visível também na linha ativa; comentário e tag clareiam um pouco para manter 4,5:1 sobre ela.
+			cm + '.CodeMirror-selected{background:' + mistura('campo-borda', 55, 'campo') + ' !important;}' +
+			sintaxe('comment') + '{color:' + mistura('texto-2', 50, 'texto') + ' !important;}' +
+			sintaxe('string string-2 atom number') + '{' + cor('ok') + '}' +
+			sintaxe('attribute property def qualifier builtin variable-2 link') + '{' + cor('ativo-texto') + '}' +
+			sintaxe('tag keyword error') + '{color:' + mistura('erro', 60, 'texto') + ' !important;}';
 	}
 
 	function buildCodePanel() {
 		if (codePanel) { return codePanel; }
 
-		ensureCodePanelStyles();
-
 		codePanel = document.createElement('div');
 		codePanel.id = 'c2f-code-panel';
+		vestirPainel(codePanel);
+		ensureCodePanelStyles();
 
 		var abas = '';
 		var corpos = '';
 		CODE_TABS.forEach(function (tab) {
 			abas += '<button type="button" data-code-tab="' + tab.id + '" ' +
-				'style="border:0;background:transparent;color:#475569;padding:6px 12px;border-radius:6px;cursor:pointer;font:600 12px sans-serif;">' +
+				'style="border:0;background:transparent;color:var(--c2f-tb-texto-2,#475569);padding:6px 12px;border-radius:6px;cursor:pointer;font:600 12px sans-serif;">' +
 				esc(t(tab.rotulo[0], tab.rotulo[1])) + '</button>';
 			corpos += '<div data-code-body="' + tab.id + '" style="display:none;height:100%;">' +
 				'<textarea data-code-area="' + tab.id + '"></textarea></div>';
@@ -1953,10 +1989,10 @@
 			abas +
 			'<span style="margin-left:auto;"></span>' +
 			'<button type="button" data-code-action="apply-html" ' +
-			'style="border:0;background:#2563eb;color:#fff;border-radius:6px;padding:6px 12px;cursor:pointer;font:600 12px sans-serif;display:none;">' +
+			'style="border:0;background:var(--c2f-tb-ativo-texto,#2563eb);color:var(--c2f-tb-ok-sobre,#fff);border-radius:6px;padding:6px 12px;cursor:pointer;font:600 12px sans-serif;display:none;">' +
 			esc(t('Aplicar ao conteúdo', 'Apply to content')) + '</button>' +
 			'<button type="button" data-code-action="close" ' +
-			'style="border:0;background:#e2e8f0;border-radius:6px;padding:6px 10px;cursor:pointer;color:#0f172a;">✕</button>' +
+			'style="border:0;background:var(--c2f-tb-realce,#e2e8f0);border-radius:6px;padding:6px 10px;cursor:pointer;color:var(--c2f-tb-texto,#0f172a);">✕</button>' +
 			'</div>' +
 			'<div class="c2f-code-body">' + corpos + '</div>' +
 			'<div class="c2f-code-foot">' +
