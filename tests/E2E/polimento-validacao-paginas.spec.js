@@ -11,12 +11,13 @@ import { expect, test } from '@playwright/test';
 import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { entrar, NAVEGADOR, subirGestor } from './apoio/gestor-sqlite.js';
+import { DO_CORE, nomeDoTema } from './apoio/temas.js';
 
 test.use({ ...NAVEGADOR, trace: 'off', actionTimeout: 20_000, contextOptions: { reducedMotion: 'reduce' } });
 test.describe.configure({ timeout: 150_000 });
 
 let gestor;
-test.beforeAll(async () => { gestor = await subirGestor(); gestor.preferir(gestor.ligada, 901, 'dark'); });
+test.beforeAll(async () => { gestor = await subirGestor(); });
 test.afterAll(() => gestor?.parar());
 // O Gestor entrega o `.min.js`; aqui vale sempre o arquivo de autoria.
 const FONTE = process.env.C2F_POL_JS || 'gestor/assets/interface/interface-tailwind.js';
@@ -70,16 +71,17 @@ function conferirCaixa(m, onde) {
     }
 }
 
-for (const tema of ['original', 'escuro']) for (const largura of [1440, 393]) test(`adicionar, ${tema}, ${largura} px: com layout escolhido, nome e caminho vazios param no navegador`, async ({ page }) => {
-    const lado = tema === 'escuro' ? gestor.ligada : gestor.desligada;
+for (const tema of [null, ...DO_CORE]) for (const largura of [1440, 393]) test(`adicionar, ${nomeDoTema(tema)}, ${largura} px: com layout escolhido, nome e caminho vazios param no navegador`, async ({ page }) => {
+    const lado = tema ? gestor.ligada : gestor.desligada;
+    if (tema) gestor.preferir(lado, 901, tema);
     await page.setViewportSize({ width: largura, height: 900 });
     await entrar(page, lado, 901);
     const enviados = await gravacoes(page, lado.base);
     for (const [idioma, textos] of Object.entries(MENSAGENS)) {
-        const onde = `${tema}-${largura}-${idioma ? 'en' : 'pt-br'}`;
+        const onde = `${tema ?? 'desligado'}-${largura}-${idioma ? 'en' : 'pt-br'}`;
         await page.goto(`${lado.base}/${idioma}admin-paginas/adicionar/`);
         const nome = page.locator('[name="pagina-nome"]'), caminho = page.locator('[name="paginaCaminho"]'), itens = page.locator('[data-c2f-form-erros] li');
-        if (tema === 'escuro') await expect(page.locator('html')).toHaveAttribute('data-c2f-appearance', 'dark');
+        if (tema) await expect(page.locator('html')).toHaveAttribute('data-c2f-appearance', tema);
 
         await enviar(page);
         await expect(itens).toHaveCount(3);
