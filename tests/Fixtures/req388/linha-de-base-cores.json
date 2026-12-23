@@ -74,7 +74,7 @@
     "rgba(255,255,255,.5)": 1
    },
    "estado-fallback": {
-    "#fff": 4
+    "#fff": 9
    },
    "semantico": {
     "#075985": 2,
@@ -293,7 +293,7 @@
     "#f0f9ff": 2,
     "#f1f5f9": 1,
     "#f8fafc": 1,
-    "#fff": 1
+    "#fff": 2
    },
    "semantico": {
     "#d01919": 1,
@@ -402,7 +402,7 @@
     "#f0f9ff": 2,
     "#f1f5f9": 1,
     "#f8fafc": 1,
-    "#fff": 1
+    "#fff": 2
    },
    "semantico": {
     "#d01919": 1,
@@ -1832,6 +1832,21 @@
    }
   },
   "gestor/modulos/dashboard/resources/en/pages/dashboard-site-toolbar/dashboard-site-toolbar.html": {
+   "estado-token": {
+    "#082032": 1,
+    "#0f1728": 1,
+    "#12344c": 1,
+    "#151e30": 1,
+    "#24314a": 1,
+    "#31405b": 1,
+    "#3b1719": 1,
+    "#6ee7b7": 1,
+    "#7586a1": 1,
+    "#7dd3fc": 1,
+    "#a6b3c7": 1,
+    "#e2e8f0": 1,
+    "#fca5a5": 1
+   },
    "fora-do-contrato": {
     "#1d4ed8": 1,
     "#1e293b": 1,
@@ -2017,6 +2032,21 @@
    }
   },
   "gestor/modulos/dashboard/resources/pt-br/pages/dashboard-site-toolbar/dashboard-site-toolbar.html": {
+   "estado-token": {
+    "#082032": 1,
+    "#0f1728": 1,
+    "#12344c": 1,
+    "#151e30": 1,
+    "#24314a": 1,
+    "#31405b": 1,
+    "#3b1719": 1,
+    "#6ee7b7": 1,
+    "#7586a1": 1,
+    "#7dd3fc": 1,
+    "#a6b3c7": 1,
+    "#e2e8f0": 1,
+    "#fca5a5": 1
+   },
    "fora-do-contrato": {
     "#1d4ed8": 1,
     "#1e293b": 1,
