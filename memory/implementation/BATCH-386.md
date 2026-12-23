@@ -2,8 +2,8 @@
 id: "BATCH-386"
 req: "REQ-376"
 title: "Autorização administrativa: estudo dos modelos, matrizes e plano de migração"
-status: "study-ready-for-decision"
-date: "2026-12-21"
+status: "implemented-pending-homologation"
+date: "2026-12-23"
 author: "c2f-persona-executor"
 target_repo: "conn2flow"
 branch: "feat/req-374-sistema"
@@ -391,3 +391,107 @@ Nenhuma foi corrigida ou explorada. Gravidade estimada pela leitura.
 | V11 | **Baixa** | Renomear o administrador inicial muda o identificador; a atualização seguinte pode inserir de novo a conta-semente, ativa, com senha padrão pública e **sem perfil** | `usuarios.php:418-429`; `gestor/db/data/UsuariosData.json` | [I] Falta reproduzir |
 
 V1, V2, V3, V4, V6, V7 e V8 podem ser corrigidas antes da decisão entre A e B, sem mudar o modelo.
+
+# Implementação (Onda 5, REQ-422 / BATCH-432, 2026-12-23)
+
+O estudo acima fica como foi aprovado. Daqui em diante está o que foi construído do modelo B, sempre em modo `observacao`: nada é recusado a mais do que antes, e as recusas que haveria são contadas. **Ainda não foi publicado em nenhum ambiente.**
+
+## Fundação
+
+- **Biblioteca `administracao-vinculo.php`:** modo, classes de módulo (`S` governa a instalação, `C` é operação comum, `P` é pessoal), lacre HMAC, leitura do vínculo e a decisão `admin_autorizar()`.
+- **Tabela `usuarios_administracao`:** migration `20261223210000`, que pode rodar de novo sobre a tabela existente. No máximo um vínculo em vigor por conta e instalação; o histórico fica.
+- **Conceder, revogar e mudar o modo:** em `autoridade-administrativa.php`, com a trava, a transação e a proteção do último administrador que já existiam. O modo só liga com um administrador vinculado que consiga entrar. Voltar a `observacao` funciona sem o banco e limpa o escopo de prova.
+- **`.env`:** `ADMIN_AUTORIZACAO_MODO`, `ADMIN_AUTORIZACAO_CONTAS` e `INSTALACAO_ID` não podem ser gravadas pela tela Ambiente nem por gravador genérico. Valor desconhecido no modo vale como bloqueio e vai para o log.
+
+## Pontos de decisão
+
+`admin_autorizar()` só é chamada depois do "sim" das regras de hoje: transforma "sim" em "não", nunca o contrário, e só em bloqueio.
+
+| Ponto | O que muda em bloqueio |
+|---|---|
+| `gestor_permissao_modulo()` e `gestor_acesso()` | Módulo `S` exige vínculo. Perfil administrativo sem vínculo fica só com a área pessoal e o dashboard. Operador delegado pelo canal distribuído nunca abre `S` |
+| `autenticacao_distribuido_verificar_permissao_modulo()` | O canal distribuído nunca abre `S` |
+| `gestor_perfil_permissao_sql()` | Menus e listas escondem o que seria recusado. As consultas que decidem acesso não usam esse corte, para a recusa ser contada |
+| `gestor_usuario()['perfil_slug']` | Fica vazio no perfil administrativo sem vínculo, como já ficava no perfil inativo. `administradores` fica vazio também para sessão do canal distribuído, membro de equipe e conta de host, mesmo com vínculo na conta ou no titular |
+| `api_handle_modulo()` | Vale para todo token. A chave antiga, que não passava por RBAC nas rotas por gancho, recebe 403 em `S` sem vínculo |
+| `api_authenticate_privilegiado()` e tela de chaves | Publicar pela API e oferecer o escopo `deploy` exigem vínculo |
+| Pacote da Demo no dashboard | Exige `perfil_slug` de administrador e a decisão de um módulo `S` |
+| Exclusão da própria conta | O vínculo termina na mesma transação que inativa a conta, antes do gancho em que o projeto limpa os dados. Se essa transação falhar, nada mudou e o projeto não foi chamado |
+
+- **Canal real na API:** a credencial aceita fica em `$_GESTOR['api-identidade']`. Conta relida do banco deixou de ser tratada sempre como app: chave de API é `pat`, sessão do app é `app`, qualquer outro token é `distribuido`.
+- **Contagem:** é gravada uma vez, no fim da requisição, em `api_rate_limits` (`OBS:` o que haveria, `REC:` o que houve), com as chaves em ordem. Não entra na transação de quem pediu a decisão. Só o uso conta: a página do próprio módulo, uma ação (AJAX ou formulário), a API e o canal distribuído. Menu, atalhos e consultas de permissão não contam.
+- **Custo em observação:** no uso de um módulo, até três leituras por requisição: conta, vínculo e, em módulo `S`, a sessão. A lista de módulos `S`, com o filtro do projeto, é montada uma vez por requisição. Perguntas de exibição não leem nada novo.
+- **Situação da conta e do perfil:** vem de `gestor_conta_ativa()` e `gestor_perfil_vigente()` quando existem, com os filtros do projeto.
+
+## Evidências da fundação e dos pontos
+
+| Verificação, depois das correções da R1 e da R2 | Resultado |
+|---|---|
+| Matriz de observação contra o HEAD, SQLite e MariaDB 11.8: 586 pedidos em 4 situações (sem vínculo, com vínculo, sem a tabela, sem tabela e sem contagem), com a topbar, mais 10 autoexclusões | 0 diferenças nos dois bancos |
+| `AdministracaoVinculoReq376IntegracaoTest`, SQLite | 19 passaram |
+| REQ-376 e vizinhos 323, 380, 404, 405, 410, 413, central de segurança, plugins e redirecionamento, MariaDB 11.8 | 72 passaram |
+| Vizinhos no Windows (sessão, hierarquia, perfis, exclusão, API, módulos distribuídos, segurança, Demo, REQ-376) | 1048 executados: 972 passaram, 76 pulados, 0 falhas |
+| Vizinhos da R2 no Windows (297, 406, api-crud, topbar, MCP, 131, 354, guarda estática) | 240 executados: 236 passaram, 4 pulados, 0 falhas |
+| `DemoWasmBundleTest` | 2 falhas na última execução, antes da R1: falta `administracao-vinculo.php` e hashes em `cli/demo-wasm.allowlist`, derivado do fechamento |
+| Suíte completa, Lab e navegador | Não executados |
+
+`AdministracaoPontosProcesso.php` executa as funções reais do painel, do canal distribuído, da API e das telas. Os testes cobrem observação, bloqueio total, prova parcial e tabela ausente.
+
+**Limites conhecidos:**
+
+- Se o projeto falhar ao limpar os dados na exclusão da conta, ela volta ativa e sem o vínculo. Perde poder, nunca ganha: outro administrador concede de novo.
+- A régua de "quem consegue entrar" usa os métodos de entrada do Core e não consulta o filtro `entrada.decidir`. Administrador que entra por login próprio de um projeto não é contado, e `admin:mode bloqueio` recusaria ligar.
+- No escopo de prova, só as contas listadas e as equipes delas sofrem o bloqueio. É demonstração, não proteção.
+- A recusa de semente conhece os módulos `S` do Core. Não cobre os que um projeto acrescenta pelo filtro `itens-sensiveis`, porque os atualizadores não carregam os filtros.
+- O Site ainda compara `administradores` direto do banco em `usuarios-perfis.hooks.php:54` e `orchestrator-demo-import-runner.php:24`. Rever os dois antes de ligar o bloqueio fora do dev1.
+
+## Achados das revisões R1 e R2
+
+| Achado | Destino |
+|---|---|
+| R1.1: em bloqueio, o último administrador que consegue entrar podia sair, se sobrasse outro com vínculo e sem entrada | Corrigido. Toda mudança que passa por `autoridade_executar()` com a proteção do administrador confere quem entra, com a régua de ligar o modo: revogar, suspender, excluir, autoexcluir, trocar, editar e desativar perfil. Quem já estava em zero não é impedido |
+| R1.2: encerrar uma linha forjada a lacrava com o segredo do servidor | Corrigido. Só a linha que conferia recebe lacre novo; a outra é encerrada com lacre vazio |
+| R1: semente e módulos `S` de projeto | Limite registrado acima |
+| I1: autoexclusão dependia de uma segunda trava, depois da limpeza dos dados | Corrigido. Há uma trava só, antes do gancho, e o vínculo termina nela |
+| I2: a contagem media exibição de menu | Corrigido em um ponto central, `admin_uso()`, com `admin_consultar()` nos laços de topbar, blocos do layout, lista do MCP e consulta de permissões |
+| I3: `perfil_slug` seguia `administradores` em sessão distribuída, conta de host e membro de equipe | Corrigido, com o pacote da Demo exigindo decisão de classe `S` |
+| M1: operador delegado abria `S` em bloqueio | Corrigido |
+| M2: sessão ausente no banco passava por web | Corrigido: é leitura inválida e recusa. Sessão antiga sem método segue web |
+| M3: situação da conta e do perfil ignorava os filtros do projeto | Corrigido |
+| M4: lista de módulos `S` montada a cada pergunta | Corrigido, com o custo descrito acima |
+| Comparações diretas no Site | Limite registrado acima |
+
+## Revisão independente
+
+| Revisor | Resultado |
+|---|---|
+| R1 (Opus 5.6) | Aprovado com correções |
+| R2 (Opus 5.6) | Aprovado com correções e, na conferência final, aprovado |
+
+Conferência final da R2:
+
+| Ambiente | Resultado |
+|---|---|
+| MariaDB | 41 testes, 499 asserções, 0 falhas |
+| Windows | 464 testes, 61 pulados, 8 falhas de ambiente causadas por `MSYS_NO_PATHCONV`; as 8 passaram sem a variável |
+
+A suíte completa, o navegador e o Lab ainda não rodaram.
+
+## CLI, instalador, Demo e atualizadores
+
+- **Comandos:** `c2f admin:inventory`, `admin:grant`, `admin:revoke`, `admin:mode` e `admin:reseal`. Todos chamam `controladores/administracao/administracao-vinculos.php` no servidor da instalação, nesta máquina ou por SSH. O script só roda pela linha de comando e as regras continuam em `autoridade-administrativa.php`.
+- **Proteções dos comandos:** o inventário não grava. As ações que gravam só acontecem com `--confirmar`, e o domínio precisa ter `.env` próprio. Projeto com `local=false` exige também `--confirmar-remoto`. Saída: 0 feito, 1 recusado por regra, 2 uso errado, 3 indisponível.
+- **Instalador:** gera `INSTALACAO_ID`, grava o modo `observacao` e cria conta, perfil e vínculo na mesma transação. Se falhar, desfaz os três e interrompe a instalação. Instalar por cima não promove conta de outro perfil: avisa e indica os comandos. Pacote de Core anterior à REQ-376 segue como antes.
+- **Demo:** o arquivo nasce com o vínculo da conta 1, com segredo e identificador públicos que só valem na Demo.
+- **Atualizadores do Core e de plugins:** a linha nova de semente que daria módulo ou operação `S` a um perfil que não administra é recusada e vai para o log. O que já estava gravado não muda.
+
+Testes: `AdministracaoCliReq376Test`, `InstaladorVinculoReq376Test`, `DemoVinculoReq376Test` e `SementeAdministracaoReq376Test`. Nenhum comando foi executado contra um Lab nesta etapa.
+
+## Painel
+
+- **Onde:** bloco "Vínculo administrativo" em Usuários › Editar, com situação, data, origem e motivo. Some para a própria conta, para membro de equipe e para operador sem vínculo. A primeira concessão da instalação só existe pela linha de comando.
+- **Conceder e revogar:** exigem `POST`, CSRF, sessão web comum, operador com vínculo, motivo de 10 a 255 caracteres e a senha atual, pedida sempre. A autoridade confere tudo de novo sob a trava. Ninguém age sobre o próprio vínculo.
+- **Mudanças da conta:** suspender, excluir, reativar ou tirar do perfil administrativo encerra o vínculo na mesma transação. Nenhuma edição devolve o vínculo.
+- **Textos:** em pt-br e inglês, no manifesto do módulo.
+
+Testes: `UsuariosVinculoReq376IntegracaoTest` e `usuarios-vinculo-req376.test.js`. A tela não foi conferida no navegador nesta etapa.

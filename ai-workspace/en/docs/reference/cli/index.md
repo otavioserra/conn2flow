@@ -16,6 +16,7 @@ Run php cli/c2f.php help to list commands. Application::registerBuiltInCommands(
 
 ## Families
 
+- [admin (5)](admin.md)
 - [ai (4)](ai.md)
 - [assets (4)](assets.md)
 - [auth (1)](auth.md)
