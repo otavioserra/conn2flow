@@ -93,8 +93,8 @@ Escolha pelo uso, não pela cor parecida. Nomes como `slate-100` são cores do T
 | `--c2fc-acao-suave` | Fundo de ficha e destaque | `#e0f2fe` | `#e8f4fd` | `#e0f2fe` | `#143a55` |
 | `--c2fc-acao-borda` | Borda leve de ação | `#bae6fd` | `#a9cdea` | `#bae6fd` | `#1c4c6c` |
 | `--c2fc-acao-realce` | Contorno de ficha no hover | `#7dd3fc` | `#2185d0` | `#0ea5e9` | `#38bdf8` |
-| `--c2fc-acao-foco` | Borda do campo em foco | `#0ea5e9` | `#1678c2` | `#075985` | `#7dd3fc` |
-| `--c2fc-acao-anel` | Anel em volta do campo em foco | `rgba(14, 165, 233, .25)` | `rgba(33, 133, 208, .3)` | `rgba(3, 105, 161, .5)` | `rgba(56, 189, 248, .35)` |
+| `--c2fc-acao-foco` | Borda do campo em foco | `#0ea5e9` | `#1678c2` | `#0a3a58` | `#7dd3fc` |
+| `--c2fc-acao-anel` | Anel em volta do campo em foco | `rgba(14, 165, 233, .25)` | `rgba(33, 133, 208, .3)` | `rgba(3, 105, 161, .7)` | `rgba(56, 189, 248, .35)` |
 
 ### Sombra e raio
 
@@ -125,6 +125,15 @@ Escolha pelo uso, não pela cor parecida. Nomes como `slate-100` são cores do T
 | `--c2fc-lateral-versao-texto` | Texto do selo | `slate-300` | `#ffffff` | `#ffffff` | `#cbd5e1` |
 | `--c2fc-lateral-alca` | Alça de largura | `slate-700` | `#7d8a96` | `#6b7b92` | `#7586a1` |
 | `--c2fc-lateral-rolagem` | Barra de rolagem | `#334155` | `#7d8a96` | `#6b7b92` | `#7586a1` |
+
+### Papéis opcionais
+
+Um tema pode omitir estes dois; quem os omite continua como antes.
+
+| Token | Uso | Sem ele |
+| --- | --- | --- |
+| `--c2fc-acao-sobre` | Texto e ícone sobre `--c2fc-acao` e `--c2fc-acao-escuro`. Declare uma cor escura quando a ação for clara (4,5:1 sobre as duas). O Escuro usa `#082032` | Branco |
+| `--c2fc-lateral-foco` | Contorno de foco dentro do menu lateral. Declare quando a lateral for escura e o conteúdo, claro (3:1 sobre `--c2fc-lateral`, `-hover`, `-ativo` e `-controle`). No Firefox, onde o contorno é o automático do navegador, a cor não muda | Anel de foco do navegador. No Claro, os itens do menu (`data-menu-item`) usam `--c2fc-foco`; no Escuro, regra do tema contorna com `--c2fc-foco` |
 
 Erro, sucesso, aviso, informação e a paleta `.c2fc-cor-*` têm significado próprio e não seguem os tokens. O Escuro traz, na própria folha, versões escuras dessas cores; um tema de projeto com fundo escuro não as herda. A exceção na paleta são `.c2fc-cor-grey` e `.c2fc-cor-black`: são neutros e seguem os papéis de texto, borda e superfície. `--c2fc-pg-*` e `--c2fc-acao-painel*` são internos: um tema nunca os define.
 
@@ -167,6 +176,8 @@ html[data-c2f-appearance="meu-projeto:marca"] {
     --c2fc-acao-anel: rgba(107, 42, 138, .3);
     --c2fc-selecao: #f6effa;
     --c2fc-foco: #6b2a8a;
+    --c2fc-acao-sobre: #ffffff;
+    --c2fc-lateral-foco: #d3b5e2;
 }
 html[data-c2f-appearance="meu-projeto:marca"] .tema-meu-projeto--marca-selo { color: var(--c2fc-acao); }
 ```
@@ -217,9 +228,13 @@ npx playwright test tests/E2E/req389-area-tema.spec.js
 Estes três desenham a própria interface por JS e também seguem o tema ativo. Não há nada a configurar.
 
 - **Editor HTML:** os controles que ficam dentro da página em edição (barra flutuante, seletor de CSS, janelas) recebem os valores dos tokens no `style` dos contêineres do próprio editor. O `<html>`, o `<body>`, os estilos e os elementos do autor não recebem nada, e o HTML salvo não muda. A troca de tema vale com o editor aberto. Marcas de widget e de embed e a prévia mantêm as cores de sempre.
-- **Aviso de manutenção:** o aviso que aparece por cima do painel durante uma atualização segue o tema. Num iframe com `layout-iframe-tailwindcss`, fica com as cores do Original, porque esse layout não recebe o tema. O site público e a página de manutenção em tela cheia também não mudam.
+- **Aviso de manutenção:** o aviso que aparece por cima do painel durante uma atualização segue o tema. Numa janela do painel aberta com `?paginaIframe=sim`, segue o tema quando o layout que a tela teria fora do iframe o recebe; na barra do site e nos layouts sem tema, fica com as cores do Original. O site público e a página de manutenção em tela cheia também não mudam.
 - **Leitor de PDF:** a moldura (barra, botões e fundo) segue o tema só dentro de `data-c2f-area-tema`. Com `data-c2f-area-tema="nao"`, no próprio leitor ou em volta dele, ela mantém as cores de sempre. As páginas do PDF e a caixa de erro nunca mudam; o link da caixa segue o tema, menos no Escuro, em que fica no azul de sempre porque a caixa é clara. Com tema ativo, os botões ganham contorno, e o foco do teclado aparece neles e na área das páginas. Em qualquer lugar, com ou sem tema, botões e área das páginas têm nome para leitor de tela, e a troca de página é anunciada.
 - **Navegador sem `color-mix()`:** o fundo dos botões do leitor e o véu atrás do aviso de manutenção e das janelas do editor HTML usam uma cor fixa, em vez da mistura com a cor do tema. Nada fica transparente.
+
+## Estilos criados por JavaScript ou PHP
+
+Controle, aviso ou selo novo criado em JS ou PHP usa as classes `c2fc-*` ou os tokens `--c2fc-*`, sem cor literal. Código antigo que não mostra defeito visual fica como está e migra quando uma requisição funcional já tocar no trecho (regra do escoteiro).
 
 ## Migre uma tela
 

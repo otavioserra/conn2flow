@@ -93,8 +93,8 @@ Choose by use, not by the closest color. Names such as `slate-100` are Tailwind 
 | `--c2fc-acao-suave` | Chip and highlight background | `#e0f2fe` | `#e8f4fd` | `#e0f2fe` | `#143a55` |
 | `--c2fc-acao-borda` | Light action border | `#bae6fd` | `#a9cdea` | `#bae6fd` | `#1c4c6c` |
 | `--c2fc-acao-realce` | Chip outline on hover | `#7dd3fc` | `#2185d0` | `#0ea5e9` | `#38bdf8` |
-| `--c2fc-acao-foco` | Focused field border | `#0ea5e9` | `#1678c2` | `#075985` | `#7dd3fc` |
-| `--c2fc-acao-anel` | Ring around the focused field | `rgba(14, 165, 233, .25)` | `rgba(33, 133, 208, .3)` | `rgba(3, 105, 161, .5)` | `rgba(56, 189, 248, .35)` |
+| `--c2fc-acao-foco` | Focused field border | `#0ea5e9` | `#1678c2` | `#0a3a58` | `#7dd3fc` |
+| `--c2fc-acao-anel` | Ring around the focused field | `rgba(14, 165, 233, .25)` | `rgba(33, 133, 208, .3)` | `rgba(3, 105, 161, .7)` | `rgba(56, 189, 248, .35)` |
 
 ### Shadow and radius
 
@@ -125,6 +125,15 @@ Choose by use, not by the closest color. Names such as `slate-100` are Tailwind 
 | `--c2fc-lateral-versao-texto` | Badge text | `slate-300` | `#ffffff` | `#ffffff` | `#cbd5e1` |
 | `--c2fc-lateral-alca` | Width handle | `slate-700` | `#7d8a96` | `#6b7b92` | `#7586a1` |
 | `--c2fc-lateral-rolagem` | Scrollbar | `#334155` | `#7d8a96` | `#6b7b92` | `#7586a1` |
+
+### Optional roles
+
+A theme may leave these two out; a theme that does looks the same as before.
+
+| Token | Use | When omitted |
+| --- | --- | --- |
+| `--c2fc-acao-sobre` | Text and icons on `--c2fc-acao` and `--c2fc-acao-escuro`. Set a dark color when the action color is light (4.5:1 on both). Dark uses `#082032` | White |
+| `--c2fc-lateral-foco` | Focus outline inside the side menu. Set it when the menu is dark and the content is light (3:1 on `--c2fc-lateral`, `-hover`, `-ativo` and `-controle`). In Firefox, where the outline is the browser's automatic one, the color does not change | The browser focus ring. In Light, menu items (`data-menu-item`) use `--c2fc-foco`; in Dark, a theme rule draws the outline with `--c2fc-foco` |
 
 Error, success, warning, information and the `.c2fc-cor-*` palette carry their own meaning and do not follow the tokens. Dark brings dark versions of these colors in its own sheet; a project theme with a dark background does not inherit them. The exception in the palette is `.c2fc-cor-grey` and `.c2fc-cor-black`: they are neutral and follow the text, border and surface roles. `--c2fc-pg-*` and `--c2fc-acao-painel*` are internal: a theme never sets them.
 
@@ -167,6 +176,8 @@ html[data-c2f-appearance="my-project:brand"] {
     --c2fc-acao-anel: rgba(107, 42, 138, .3);
     --c2fc-selecao: #f6effa;
     --c2fc-foco: #6b2a8a;
+    --c2fc-acao-sobre: #ffffff;
+    --c2fc-lateral-foco: #d3b5e2;
 }
 html[data-c2f-appearance="my-project:brand"] .tema-my-project--brand-badge { color: var(--c2fc-acao); }
 ```
@@ -217,9 +228,13 @@ npx playwright test tests/E2E/req389-area-tema.spec.js
 These three draw their own interface with JS and also follow the active theme. There is nothing to configure.
 
 - **HTML editor:** the controls that sit inside the page being edited (floating toolbar, CSS picker, dialogs) receive the token values in the `style` of the editor's own containers. The `<html>`, the `<body>`, the styles and the author's elements receive nothing, and the saved HTML does not change. Switching themes works with the editor open. Widget and embed marks and the preview keep their usual colors.
-- **Maintenance notice:** the notice shown over the panel during an update follows the theme. In an iframe with `layout-iframe-tailwindcss` it keeps the Original colors, because that layout does not receive the theme. The public site and the full-page maintenance screen do not change either.
+- **Maintenance notice:** the notice shown over the panel during an update follows the theme. In a panel window opened with `?paginaIframe=sim`, it follows the theme when the layout the screen would use outside the iframe receives it; in the site toolbar and in layouts without a theme it keeps the Original colors. The public site and the full-page maintenance screen do not change either.
 - **PDF viewer:** the frame (toolbar, buttons and background) follows the theme only inside `data-c2f-area-tema`. With `data-c2f-area-tema="nao"`, on the viewer itself or around it, the frame keeps its usual colors. The PDF pages and the error box never change; the link in the box follows the theme, except in Dark, where it keeps the usual blue because the box is light. With a theme active, the buttons get an outline, and keyboard focus shows on them and on the page area. Everywhere, with or without a theme, the buttons and the page area have names for screen readers, and page changes are announced.
 - **Browser without `color-mix()`:** the viewer button background and the veil behind the maintenance notice and the HTML editor windows use a fixed color instead of the mix with the theme color. Nothing turns transparent.
+
+## Styles created by JavaScript or PHP
+
+A new control, notice or badge created in JS or PHP uses the `c2fc-*` classes or the `--c2fc-*` tokens, with no literal color. Older code with no visual defect stays as it is and migrates when a functional request already touches that part (boy-scout rule).
 
 ## Migrate a screen
 
