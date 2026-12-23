@@ -1,5 +1,17 @@
 # Validation Checklist
 
+## BATCH-444 — REQ-434 (Sistema, Onda 7) — aguarda homologação
+
+- [x] CLI, conta social, suspensão na Equipe e três polimentos; revisão R2 aprovou na segunda passada.
+- [x] Regressão Linux: PHPUnit 3799 (3658 passaram, 135 pulados, 5 falhas antigas de teste e 1 de teste corrigida em `367b54539`), MariaDB 277/277, Vitest 1537.
+- [x] Testes só de Windows: 12/12 e 46/46.
+- [x] Publicado no dev1 em 23/12; inventário de 53 para 0 módulos sem classe.
+- [ ] Tela Equipe e suspensão no dev1.
+- [ ] Vincular conta social com provedor real.
+- [ ] Homologação humana.
+
+[Recibo](../implementation/BATCH-444.md)
+
 ## BATCH-386 e 387 — REQ-376 e REQ-377 (Sistema, Onda 5) — aguarda homologação
 
 - [x] Vínculo administrativo em `observacao` (386) e segundo fator de quem administra (387), com revisão independente.
