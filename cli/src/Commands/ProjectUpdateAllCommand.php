@@ -159,7 +159,8 @@ final class ProjectUpdateAllCommand extends BaseProcessCommand
         $dbCmd = new ProjectSyncDbCommand($this->rootPath);
         // Neste ponto os Data.json enviados são do core. O projeto identifica o destino,
         // mas não pode virar dono desses recursos nem substituir seu manifesto de retirada.
-        $coreDbInput = new Input(['c2f', 'project:sync-db', $project, '--core-resources']);
+        // REQ-434: a etapa tem a própria guarda de destino e recebe a confirmação dada ao pipeline.
+        $coreDbInput = new Input(['c2f', 'project:sync-db', $project, '--core-resources', ...($confirmarRemoto ? ['--confirmar-remoto'] : [])]);
         $code = $dbCmd->execute($coreDbInput, $output);
         if ($code !== 0) return $code;
 

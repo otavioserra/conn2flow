@@ -90,6 +90,38 @@ final class AdministracaoCliReq376Test extends TestCase
         self::assertStringContainsString('ambiente do servidor web', $texto);
     }
 
+    /**
+     * REQ-434: o projeto declara `C` no manifesto; `S` declarado só conta quando o filtro em vigor o entrega. Só `C` exato vale,
+     * e módulo cadastrado sem manifesto continua na lista. O filtro passa pela tabela `hooks`, como numa instalação.
+     */
+    #[DataProvider('motores')]
+    public function testClasseDeclaradaNoManifestoSaiDaListaSemClasse(string $motor): void
+    {
+        $this->montar($motor);
+        $this->sql('DROP TABLE IF EXISTS hooks');
+        $this->sql('CREATE TABLE hooks (id_hooks INTEGER, modulo VARCHAR(80), plugin VARCHAR(80), namespace VARCHAR(80), evento VARCHAR(80), callback VARCHAR(80), tipo VARCHAR(10), prioridade INTEGER, projeto INTEGER, status CHAR(1), habilitado INTEGER)');
+        $this->sql("INSERT INTO hooks VALUES (1,NULL,NULL,'autoridade-administrativa','itens-sensiveis','itens_sensiveis_de_teste','filter',10,1,'A',1)");
+        $this->sql("INSERT INTO modulos (id, language, status) VALUES ('so-no-banco','pt-br','A'), ('com-c','pt-br','A')");
+        $classes = ['com-c' => '"C"', 'com-s-no-filtro' => '"S"', 'com-s-sem-filtro' => '"S"', 'com-p' => '"P"', 'minuscula' => '"c"', 'lista' => '["C"]', 'quebrado' => '"C",,',
+            'menus' => '"S"', 'dashboard' => '"S"', 'ftp' => '"S"', 'forms' => '"C"']; // no mapa do Core: C, P, S e C
+        mkdir(self::$raiz . '/project/hooks/controllers', 0700, true);
+        file_put_contents(self::$raiz . '/project/hooks/hooks.json', '{"controllers":{"autoridade-administrativa":"teste.php"}}');
+        file_put_contents(self::$raiz . '/project/hooks/controllers/teste.php', "<?php function itens_sensiveis_de_teste(\$itens) { \$itens['modulos'][] = 'com-s-no-filtro'; return \$itens; }");
+        try {
+            foreach ($classes as $id => $classe) {
+                mkdir(self::$raiz . '/modulos/' . $id);
+                file_put_contents(self::$raiz . "/modulos/$id/$id.json", '{"versao":"1.0.0","classe_administrativa":' . $classe . '}');
+            }
+            [$codigo, $dados, $bruto] = $this->cli('inventario');
+        } finally {
+            foreach (array_keys($classes) as $id) self::apagar(self::$raiz . '/modulos/' . $id);
+            self::apagar(self::$raiz . '/project');
+            $this->sql('DROP TABLE hooks');
+        }
+        self::assertSame(0, $codigo, $bruto);
+        self::assertSame(['com-p', 'com-s-sem-filtro', 'dashboard', 'lista', 'menus', 'minuscula', 'modulo-do-projeto', 'quebrado', 'so-no-banco'], $dados['modulos_sem_classe']);
+    }
+
     public function testDominioErradoNaoCaiEmOutraPasta(): void
     {
         $this->montar('sqlite');
@@ -269,7 +301,7 @@ final class AdministracaoCliReq376Test extends TestCase
     {
         $projeto = ['path' => self::$raiz, 'url' => 'https://' . self::DOMINIO . '/', 'deploy_mode' => 'ssh', 'ssh_user' => 'lab', 'ssh_host' => 'lab.invalid', 'ssh_target_path' => "/srv/ge'stor"];
         mkdir(self::$raiz . '/dev-environment/data', 0700, true);
-        file_put_contents(self::$raiz . '/dev-environment/data/environment.json', json_encode(['devProjects' => ['lab' => $projeto + ['local' => true], 'producao' => $projeto + ['local' => false]]]));
+        file_put_contents(self::$raiz . '/dev-environment/data/environment.json', json_encode(['devProjects' => ['lab' => $projeto + ['local' => true], 'producao' => $projeto + ['local' => false], 'texto' => $projeto + ['local' => 'true']]]));
         spl_autoload_register(static function (string $classe): void {
             $arquivo = CONN2FLOW_ROOT . '/cli/src/' . str_replace('\\', '/', substr($classe, strlen('Conn2Flow\\Cli\\'))) . '.php';
             if (str_starts_with($classe, 'Conn2Flow\\Cli\\') && is_file($arquivo)) require_once $arquivo;
@@ -293,7 +325,7 @@ final class AdministracaoCliReq376Test extends TestCase
 
         // Valores fora do formato e produção sem autorização nem chegam ao SSH.
         foreach ([['admin:grant', '--project=lab', '--usuario=1;id', self::MOTIVO], ['admin:mode', 'bloqueio;id', '--project=lab'], ['admin:mode', 'bloqueio', '--project=lab', '--somente=1$(id)'],
-            ['admin:inventory', '--project=lab', '--dominio=a;id'], ['admin:inventory', '--project=producao']] as $argumentos) self::assertSame(2, $rodar(0, ...$argumentos));
+            ['admin:inventory', '--project=lab', '--dominio=a;id'], ['admin:inventory', '--project=producao'], ['admin:inventory', '--project=texto']] as $argumentos) self::assertSame(2, $rodar(0, ...$argumentos));
         self::assertCount(1, $chamadas);
         // 255 é o SSH que não conectou: não pode parecer recusa por regra.
         self::assertSame([3, 1], [$rodar(255, 'admin:inventory', '--project=producao', '--confirmar-remoto'), $rodar(1, 'admin:inventory', '--project=lab')]);

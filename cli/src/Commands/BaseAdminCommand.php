@@ -96,8 +96,9 @@ abstract class BaseAdminCommand implements CommandInterface
             $domain = $domain ?: $resolved['host'];
             $ssh = $resolved['ssh'];
             $config = $resolved['config'];
-            if (!filter_var($config['local'] ?? false, FILTER_VALIDATE_BOOLEAN) && $this->flag($input, 'confirmar-remoto') === []) {
-                throw new InvalidArgumentException("Projeto '{$project}' está com local=false em environment.json. "
+            // REQ-434: só o booleano true vale; texto "true" ou 1 exigem a confirmação.
+            if (($config['local'] ?? false) !== true && $this->flag($input, 'confirmar-remoto') === []) {
+                throw new InvalidArgumentException("Projeto '{$project}' não está marcado como local=true (booleano) em environment.json. "
                     . 'Peça autorização ao operador e use --confirmar-remoto.');
             }
         } elseif ($gestor === '') {
@@ -193,7 +194,7 @@ abstract class BaseAdminCommand implements CommandInterface
             . "  --project=ID         Project from environment.json; deploy_mode=\"ssh\" runs inside the server.\n"
             . "  --gestor=PATH        Installation on this machine; requires --dominio.\n"
             . "  --dominio=HOST       Domain folder in autenticacoes/ (default: host of the project URL).\n"
-            . "  --confirmar-remoto   Required when the project has local=false.\n"
+            . "  --confirmar-remoto   Required unless the project is local=true (JSON boolean).\n"
             . "  --simular-remoto     Print the SSH command without running it.\n"
             . "  --json               One JSON line: {ok, code, ...}.\n\n"
             . "Exit codes: 0 done, 1 refused by a rule, 2 wrong usage, 3 unavailable.";

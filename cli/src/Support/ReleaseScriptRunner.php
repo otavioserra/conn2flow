@@ -8,15 +8,19 @@ use Conn2Flow\Cli\Contracts\InputInterface;
 use Conn2Flow\Cli\Contracts\OutputInterface;
 
 /**
- * REQ-423 — executa os scripts de release sem perder o modo pedido.
+ * REQ-423/REQ-434 — executa os scripts de release sem perder o último argumento pedido (modo ou tipo do plugin).
  *
  * Os scripts assumem `automatic` quando o 4º argumento falta ou chega vazio, e uma release automática
  * publicada não tem volta. Por isso os argumentos chegam íntegros ao script ou o comando recusa antes de
- * criar o subprocesso.
+ * criar o subprocesso. No plugin o risco é outro: `public` perdido vale `private` e publica o plugin errado.
  */
 final class ReleaseScriptRunner
 {
     private const MODES = ['automatic', 'manual'];
+
+    /** Trecho comum da ajuda dos comandos de release. */
+    public const HELP = "Refused before the script runs (exit 1): an invalid or empty last argument, extra arguments, any argument\n" .
+        "starting with '-', and messages the shell cut or changed. For a multi-line message use ./c2f in Git Bash.";
 
     /**
      * Decodifica os argumentos (`=0A` é o byte 0x0A) e executa o script. O MSYS refaz a leitura da linha de
@@ -24,8 +28,13 @@ final class ReleaseScriptRunner
      */
     private const DECODER = "b='\\x'; " . 'a=(); for x; do printf -v y %b "${x//=/"$b"}"; a+=("$y"); done; exec "$BASH" "${a[@]}"';
 
-    /** Motivo para não executar a release, ou null se os argumentos estão completos. */
-    public static function refusal(InputInterface $input, OutputInterface $output): ?string
+    /**
+     * Motivo para não executar a release, ou null se os argumentos estão completos.
+     *
+     * @param string $name Nome do 4º argumento nas mensagens.
+     * @param list<string> $values Valores aceitos no 4º argumento.
+     */
+    public static function refusal(InputInterface $input, OutputInterface $output, string $name = 'mode', array $values = self::MODES): ?string
     {
         foreach (array_slice($input->getRawArgv(), 1) as $token) {
             if (strlen($token) > 1 && $token[0] === '-') {
@@ -33,18 +42,19 @@ final class ReleaseScriptRunner
             }
         }
 
+        $choices = implode(' or ', $values);
         $arguments = $input->getArguments();
         if (count($arguments) > 4) {
             return 'Too many arguments (' . count($arguments) . ', expected at most 4): a message was probably split by the shell quoting.';
         }
         foreach ([1, 2] as $i) {
-            if (in_array(strtolower(trim($arguments[$i] ?? '')), self::MODES, true)) {
-                return "A message cannot be just '{$arguments[$i]}': an argument before the mode was probably lost by the shell.";
+            if (in_array(strtolower(trim($arguments[$i] ?? '')), $values, true)) {
+                return "A message cannot be just '{$arguments[$i]}': an argument before the {$name} was probably lost by the shell.";
             }
         }
-        $modeOmitted = !isset($arguments[3]);
-        if (!$modeOmitted && !in_array($arguments[3], self::MODES, true)) {
-            return "Invalid release mode '{$arguments[3]}'. Use automatic or manual.";
+        $omitted = !isset($arguments[3]);
+        if (!$omitted && !in_array($arguments[3], $values, true)) {
+            return "Invalid release {$name} '{$arguments[3]}'. Use {$choices}.";
         }
         // Só há shell a conferir quando os argumentos são os deste processo.
         if (PHP_OS_FAMILY !== 'Windows' || $input->getRawArgv() !== ($_SERVER['argv'] ?? null)) {
@@ -53,25 +63,27 @@ final class ReleaseScriptRunner
 
         [$own, $parent] = self::commandTails((string)$input->getCommandName());
         if ($own === null) {
-            if ($modeOmitted) {
-                return 'Could not verify that the omitted mode was not lost by the shell. Pass the mode explicitly: automatic or manual.';
+            if ($omitted) {
+                return "Could not verify that the omitted {$name} was not lost by the shell. Pass the {$name} explicitly: {$choices}.";
             }
-            $output->warning("Could not verify that the shell delivered the messages unchanged. The mode '{$arguments[3]}' is preserved.");
+            $output->warning("Could not verify that the shell delivered the messages unchanged. The {$name} '{$arguments[3]}' is preserved.");
             return null;
         }
 
-        return self::shellDamage($own, $parent, $modeOmitted)
+        return self::shellDamage($own, $parent, $omitted, $values)
             ? 'The shell cut or changed the arguments (line break, quote, %VARIABLE%, special character or empty argument). ' .
               'Run ./c2f in Git Bash, which keeps the messages intact; c2f.ps1 also keeps line breaks and %, but not double quotes.' .
-              ($modeOmitted ? ' If the messages are correct, pass the mode explicitly: automatic or manual.' : '')
+              ($omitted ? " If the messages are correct, pass the {$name} explicitly: {$choices}." : '')
             : null;
     }
 
     /**
      * Compara o que o PHP recebeu com o que foi pedido. `$own` e `$parent` são o texto depois do nome do comando
      * na linha do php.exe e, se o c2f.bat/c2f.cmd foi aberto por `cmd.exe /c`, na linha desse cmd.exe.
+     *
+     * @param list<string> $values Valores aceitos no 4º argumento.
      */
-    private static function shellDamage(string $own, ?string $parent, bool $modeOmitted): bool
+    private static function shellDamage(string $own, ?string $parent, bool $omitted, array $values): bool
     {
         // O PowerShell 5.1 não escapa aspas: elas abrem ou fecham coladas em texto, ou ficam abertas no fim.
         $quoted = false;
@@ -93,7 +105,7 @@ final class ReleaseScriptRunner
         }
         if ($parent === null) {
             // O PowerShell 5.1 descarta o argumento vazio e deixa só o espaço que o separava.
-            return $modeOmitted && str_ends_with($own, ' ');
+            return $omitted && str_ends_with($own, ' ');
         }
 
         // O cmd.exe corta na quebra de linha, expande %VAR% e interpreta & | < > ^ fora de aspas.
@@ -101,10 +113,10 @@ final class ReleaseScriptRunner
         if (!str_starts_with($parent, $own)) {
             return true;
         }
-        // Com o modo omitido, o resto só pode ser o fim do `cmd /c` ou outro comando, nunca uma parte da mensagem.
+        // Com o 4º argumento omitido, o resto só pode ser o fim do `cmd /c` ou outro comando, nunca uma parte da mensagem.
         $rest = substr($parent, strlen($own));
 
-        return $modeOmitted && preg_match('/[\r\n]|\b(?:automatic|manual)\b|^\s+"$|^[&|<>^]/i', $rest) === 1;
+        return $omitted && preg_match('/[\r\n]|\b(?:' . implode('|', $values) . ')\b|^\s+"$|^[&|<>^]/i', $rest) === 1;
     }
 
     /** @param list<string> $arguments */

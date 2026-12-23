@@ -64,12 +64,24 @@ Target:
   --project=ID         Project from environment.json; deploy_mode="ssh" runs inside the server.
   --gestor=PATH        Installation on this machine; requires --dominio.
   --dominio=HOST       Domain folder in autenticacoes/ (default: host of the project URL).
-  --confirmar-remoto   Required when the project has local=false.
+  --confirmar-remoto   Required unless the project is local=true (JSON boolean).
   --simular-remoto     Print the SSH command without running it.
   --json               One JSON line: {ok, code, ...}.
 
 Exit codes: 0 done, 1 refused by a rule, 2 wrong usage, 3 unavailable.
 ```
+
+### Class of project modules
+
+The inventory lists as "without a class" any module that is neither in the Core map nor declared by the project. Declare it at the root of the manifest `modulos/<id>/<id>.json`:
+
+```json
+{ "classe_administrativa": "C" }
+```
+
+- `C`: common operation, which a plan may deliver to a customer. The module leaves the list.
+- `S`: governs the installation. The key alone protects nothing: the module only leaves the list if the project also adds it through the `itens-sensiveis` filter (namespace `autoridade-administrativa`), which is what counts at runtime. Without the filter, the module is listed even if the Core map already gives it another class.
+- Any other value, including `P`, an unreadable manifest or a database module without a manifest: still without a class, treated as `C`.
 
 ## `admin:grant`
 
@@ -91,7 +103,7 @@ Target:
   --project=ID         Project from environment.json; deploy_mode="ssh" runs inside the server.
   --gestor=PATH        Installation on this machine; requires --dominio.
   --dominio=HOST       Domain folder in autenticacoes/ (default: host of the project URL).
-  --confirmar-remoto   Required when the project has local=false.
+  --confirmar-remoto   Required unless the project is local=true (JSON boolean).
   --simular-remoto     Print the SSH command without running it.
   --json               One JSON line: {ok, code, ...}.
 
@@ -119,7 +131,7 @@ Target:
   --project=ID         Project from environment.json; deploy_mode="ssh" runs inside the server.
   --gestor=PATH        Installation on this machine; requires --dominio.
   --dominio=HOST       Domain folder in autenticacoes/ (default: host of the project URL).
-  --confirmar-remoto   Required when the project has local=false.
+  --confirmar-remoto   Required unless the project is local=true (JSON boolean).
   --simular-remoto     Print the SSH command without running it.
   --json               One JSON line: {ok, code, ...}.
 
@@ -152,7 +164,7 @@ Target:
   --project=ID         Project from environment.json; deploy_mode="ssh" runs inside the server.
   --gestor=PATH        Installation on this machine; requires --dominio.
   --dominio=HOST       Domain folder in autenticacoes/ (default: host of the project URL).
-  --confirmar-remoto   Required when the project has local=false.
+  --confirmar-remoto   Required unless the project is local=true (JSON boolean).
   --simular-remoto     Print the SSH command without running it.
   --json               One JSON line: {ok, code, ...}.
 
@@ -177,7 +189,7 @@ Target:
   --project=ID         Project from environment.json; deploy_mode="ssh" runs inside the server.
   --gestor=PATH        Installation on this machine; requires --dominio.
   --dominio=HOST       Domain folder in autenticacoes/ (default: host of the project URL).
-  --confirmar-remoto   Required when the project has local=false.
+  --confirmar-remoto   Required unless the project is local=true (JSON boolean).
   --simular-remoto     Print the SSH command without running it.
   --json               One JSON line: {ok, code, ...}.
 
@@ -208,7 +220,7 @@ Target:
   --project=ID         Project from environment.json; deploy_mode="ssh" runs inside the server.
   --gestor=PATH        Installation on this machine; requires --dominio.
   --dominio=HOST       Domain folder in autenticacoes/ (default: host of the project URL).
-  --confirmar-remoto   Required when the project has local=false.
+  --confirmar-remoto   Required unless the project is local=true (JSON boolean).
   --simular-remoto     Print the SSH command without running it.
   --json               One JSON line: {ok, code, ...}.
 

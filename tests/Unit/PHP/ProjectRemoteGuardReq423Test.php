@@ -2,7 +2,11 @@
 
 declare(strict_types=1);
 
+use Conn2Flow\Cli\Commands\CssRebuildCommand;
 use Conn2Flow\Cli\Commands\ProjectSyncCoreCommand;
+use Conn2Flow\Cli\Commands\ProjectSyncDbCommand;
+use Conn2Flow\Cli\Commands\ProjectSyncFilesCommand;
+use Conn2Flow\Cli\Commands\ProjectSyncHooksCommand;
 use Conn2Flow\Cli\Commands\ProjectUpdateAllCommand;
 use Conn2Flow\Cli\Console\Input;
 use Conn2Flow\Cli\Contracts\OutputInterface;
@@ -10,8 +14,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * REQ-423 / BATCH-433 — `project:update-all` e `project:sync-core` recusam destino SSH não local sem
- * `--confirmar-remoto`, antes de qualquer efeito.
+ * REQ-423 e REQ-434 — `project:update-all` e as etapas avulsas `project:sync-core|files|db|hooks` recusam destino SSH
+ * não local sem `--confirmar-remoto`, antes de qualquer efeito.
  *
  * Os comandos rodam de verdade sobre uma raiz temporária. `ssh` e `bash` são executáveis falsos no início
  * do PATH que só registram a chamada: nada sai da máquina. O `bash` falso devolve 97, então chegar ao script
@@ -24,6 +28,7 @@ final class ProjectRemoteGuardReq423Test extends TestCase
         'url' => 'https://alvo.invalid/',
     ];
     private const CHEGOU_AO_SCRIPT = 97;
+    private const ETAPAS = [ProjectSyncCoreCommand::class, ProjectSyncFilesCommand::class, ProjectSyncDbCommand::class, ProjectSyncHooksCommand::class];
 
     private string $root;
 
@@ -45,7 +50,7 @@ final class ProjectRemoteGuardReq423Test extends TestCase
     protected function setUp(): void
     {
         $this->root = str_replace('\\', '/', sys_get_temp_dir()) . '/c2f_req423_' . uniqid();
-        foreach (['bin', 'travas', 'dev-environment/data', 'projeto', 'gestor/bibliotecas', 'ai-workspace/en/scripts/projects'] as $dir) {
+        foreach (['bin', 'travas', 'dev-environment/data', 'projeto', 'gestor/bibliotecas', 'ai-workspace/en/scripts/projects', 'ai-workspace/en/scripts/dev-environment'] as $dir) {
             mkdir($this->root . '/' . $dir, 0775, true);
         }
         foreach (['deploy-lock.php', 'manutencao.php'] as $lib) {
@@ -55,7 +60,9 @@ final class ProjectRemoteGuardReq423Test extends TestCase
                 '<?php require_once ' . var_export(CONN2FLOW_GESTOR_ROOT . '/bibliotecas/' . $lib, true) . ';'
             );
         }
-        file_put_contents($this->root . '/ai-workspace/en/scripts/projects/sync-core-to-project.sh', "exit 1\n");
+        foreach (['projects/sync-core-to-project.sh', 'projects/synchronize-project.sh', 'projects/update-resource-data.sh', 'dev-environment/updates-manager-database.sh'] as $script) {
+            file_put_contents($this->root . '/ai-workspace/en/scripts/' . $script, "exit 1\n");
+        }
         foreach (['ssh' => 0, 'bash' => self::CHEGOU_AO_SCRIPT] as $nome => $codigo) {
             $this->executavelFalso($nome, $codigo);
         }
@@ -148,7 +155,7 @@ final class ProjectRemoteGuardReq423Test extends TestCase
             'ssh sem path' => [self::SSH + ['local' => false], 'has no path_tests, target, or path'],
             'sem environment.json' => [null, 'environment.json not found'],
         ];
-        foreach ([ProjectUpdateAllCommand::class, ProjectSyncCoreCommand::class] as $comando) {
+        foreach ([ProjectUpdateAllCommand::class, ...self::ETAPAS] as $comando) {
             foreach ($casos as $nome => [$projeto, $mensagem]) {
                 yield substr((string)strrchr($comando, '\\'), 1) . ' / ' . $nome => [$comando, $projeto, $mensagem];
             }
@@ -188,10 +195,11 @@ final class ProjectRemoteGuardReq423Test extends TestCase
     /** @return iterable<string, array{class-string, list<string>}> */
     public static function comandosComESemFlag(): iterable
     {
-        yield 'update-all sem flag' => [ProjectUpdateAllCommand::class, []];
-        yield 'update-all com flag' => [ProjectUpdateAllCommand::class, ['--confirmar-remoto']];
-        yield 'sync-core sem flag' => [ProjectSyncCoreCommand::class, []];
-        yield 'sync-core com flag' => [ProjectSyncCoreCommand::class, ['--confirmar-remoto']];
+        foreach ([ProjectUpdateAllCommand::class, ...self::ETAPAS] as $comando) {
+            $nome = substr((string)strrchr($comando, '\\'), 1);
+            yield "{$nome} sem flag" => [$comando, []];
+            yield "{$nome} com flag" => [$comando, ['--confirmar-remoto']];
+        }
     }
 
     /**
@@ -226,7 +234,7 @@ final class ProjectRemoteGuardReq423Test extends TestCase
 
     /**
      * Destino aceito: o update-all passa pela manutenção (liga e desliga, por SSH quando for o caso) e a
-     * etapa 2 não é recusada de novo; o sync-core chega ao script.
+     * etapa 2 não é recusada de novo; as etapas avulsas chegam ao script.
      *
      * @param array<string, mixed> $projeto
      * @param list<string> $flags
@@ -234,15 +242,57 @@ final class ProjectRemoteGuardReq423Test extends TestCase
     #[DataProvider('autorizados')]
     public function testDestinoAutorizadoChegaAoScript(array $projeto, array $flags, int $chamadasSsh): void
     {
-        [$code, $text] = $this->executar(ProjectSyncCoreCommand::class, $projeto, $flags);
-        self::assertSame(self::CHEGOU_AO_SCRIPT, $code, $text);
-        self::assertSame([1, 0], [$this->chamadas('bash'), $this->chamadas('ssh')]);
+        foreach (self::ETAPAS as $n => $etapa) {
+            [$code, $text] = $this->executar($etapa, $projeto, $flags);
+            self::assertSame(self::CHEGOU_AO_SCRIPT, $code, $text);
+            self::assertSame([$n + 1, 0], [$this->chamadas('bash'), $this->chamadas('ssh')], $etapa);
+        }
 
         [$code, $text] = $this->executar(ProjectUpdateAllCommand::class, $projeto, $flags);
         self::assertSame(self::CHEGOU_AO_SCRIPT, $code, $text);
         self::assertStringContainsString('2/8', $text);
-        self::assertSame([2, $chamadasSsh], [$this->chamadas('bash'), $this->chamadas('ssh')]);
+        self::assertSame([count(self::ETAPAS) + 1, $chamadasSsh], [$this->chamadas('bash'), $this->chamadas('ssh')]);
         self::assertSame($projeto['deploy_mode'] === 'ssh' && $flags === [], str_contains($text, 'autorizado pelo pipeline'));
         self::assertStringContainsString('Manutenção desligada no destino', $text);
+    }
+
+    /**
+     * REQ-434: a confirmação dada ao pipeline vale para todas as etapas, inclusive a do banco com os dados do Core, que monta os
+     * próprios argumentos. O `bash` falso só falha na última etapa com script (6/8), e as anteriores precisam ter rodado.
+     */
+    #[DataProvider('autorizados')]
+    public function testPipelineAutorizadoNaoERecusadoEmNenhumaEtapa(array $projeto, array $flags): void
+    {
+        $marca = $this->root . '/chamou-bash';
+        if (PHP_OS_FAMILY === 'Windows') {
+            file_put_contents($this->root . '/bin/bash.bat', "@echo off\r\n>>\"" . str_replace('/', '\\', $marca) . "\" echo %*\r\n"
+                . "echo %* | findstr /c:\"--core-resources\" >nul && exit /b 0\r\necho %* | findstr /c:\"updates-manager-database\" >nul && exit /b 97\r\nexit /b 0\r\n");
+        } else {
+            file_put_contents($this->root . '/bin/bash', "#!/bin/sh\necho \"\$*\" >> '{$marca}'\ncase \"\$*\" in *--core-resources*) exit 0;; *updates-manager-database*) exit 97;; esac\nexit 0\n");
+        }
+        [$code, $text] = $this->executar(ProjectUpdateAllCommand::class, $projeto, $flags);
+
+        self::assertSame(self::CHEGOU_AO_SCRIPT, $code, $text);
+        self::assertStringContainsString('6/8', $text);
+        self::assertStringNotContainsString('--confirmar-remoto.', $text);
+        $scripts = array_map(static fn (string $linha): string => preg_match('/([a-z-]+)\.sh/', $linha, $m) ? $m[1] : $linha, (array)file($marca));
+        self::assertSame(['sync-core-to-project', 'synchronize-project', 'updates-manager-database', 'update-resource-data', 'synchronize-project', 'updates-manager-database'], $scripts);
+    }
+
+    /** REQ-434: `css:rebuild` reescreve CSS em massa; texto "true" ou 1 não dispensam a confirmação. */
+    public function testCssRebuildSoAceitaLocalBooleano(): void
+    {
+        $css = function (mixed $local): string {
+            [$code, $text] = $this->executar(CssRebuildCommand::class, self::SSH + ['path' => 'projeto', 'local' => $local], ['--project=alvo']);
+            self::assertSame(1, $code, $text);
+            self::assertSame([0, 0], [$this->chamadas('bash'), $this->chamadas('ssh')]);
+            return $text;
+        };
+        foreach (['true', 1, false] as $local) {
+            self::assertStringContainsString('não está marcado como local=true (booleano)', $css($local));
+        }
+        // Com o booleano, passa desta recusa e para na seguinte, a do disparo dentro da VM.
+        self::assertStringContainsString('local: true', $aceito = $css(true));
+        self::assertStringContainsString('usa deploy_mode "ssh"', $aceito);
     }
 }

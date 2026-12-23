@@ -28,7 +28,8 @@ final class InstallerReleaseCommand extends BaseProcessCommand
     public function getHelp(): string
     {
         return "Usage: c2f installer:release <type> <tagMsg> <commitMsg> [mode]\n\n" .
-               "Runs release-installer.sh with version bumps and changelog.";
+               "Runs release-installer.sh with version bumps and changelog.\n\n" .
+               ReleaseScriptRunner::HELP;
     }
 
     public function execute(InputInterface $input, OutputInterface $output): int

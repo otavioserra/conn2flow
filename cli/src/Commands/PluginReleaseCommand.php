@@ -6,6 +6,7 @@ namespace Conn2Flow\Cli\Commands;
 
 use Conn2Flow\Cli\Contracts\InputInterface;
 use Conn2Flow\Cli\Contracts\OutputInterface;
+use Conn2Flow\Cli\Support\ReleaseScriptRunner;
 
 final class PluginReleaseCommand extends BaseProcessCommand
 {
@@ -31,7 +32,8 @@ final class PluginReleaseCommand extends BaseProcessCommand
                "  type       Release type (patch, minor, major)\n" .
                "  tagMsg     Tag annotation message\n" .
                "  commitMsg  Release commit message\n" .
-               "  pluginType private (default) or public";
+               "  pluginType private (default) or public; any other value is refused\n\n" .
+               ReleaseScriptRunner::HELP;
     }
 
     public function execute(InputInterface $input, OutputInterface $output): int
@@ -46,6 +48,13 @@ final class PluginReleaseCommand extends BaseProcessCommand
             return 1;
         }
 
+        // REQ-434: a lista fechada também impede que o tipo monte outro caminho para o script.
+        $refusal = ReleaseScriptRunner::refusal($input, $output, 'plugin type', ['private', 'public']);
+        if ($refusal !== null) {
+            $output->error($refusal);
+            return 1;
+        }
+
         $output->title("Conn2Flow — Standard GIT Release on {$pluginType} Plugin");
         $script = $this->rootPath . "/dev-plugins/plugins/{$pluginType}/scripts/releases/release.sh";
 
@@ -54,14 +63,7 @@ final class PluginReleaseCommand extends BaseProcessCommand
             return 1;
         }
 
-        $cmd = sprintf(
-            'bash %s %s %s %s',
-            escapeshellarg($script),
-            escapeshellarg($type),
-            escapeshellarg($tagMsg),
-            escapeshellarg($commitMsg)
-        );
-
-        return $this->runShell($cmd, $output);
+        // O script do plugin não tem modo: o tipo só escolhe a pasta, e o 4º argumento dele é outro (plugin_path).
+        return ReleaseScriptRunner::run($script, [$type, $tagMsg, $commitMsg], $this->rootPath, $output);
     }
 }

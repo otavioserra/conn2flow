@@ -165,7 +165,7 @@ final class CssRegeneracaoTest extends TestCase
         $codigo = (string)file_get_contents($cli);
 
         self::assertStringContainsString("\$config['local']", $codigo);
-        self::assertStringContainsString('local=false', $codigo);
+        self::assertStringContainsString('local=true (booleano)', $codigo);
         self::assertStringContainsString('confirmar-remoto', $codigo);
     }
 

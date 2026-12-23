@@ -160,14 +160,31 @@ function admin_cli_perfis_s(): array
     return array_map(static fn(array $itens) => $itens + ['modulos' => [], 'operacoes' => []], $perfis);
 }
 
-/** Módulos cadastrados ou com código que não estão no mapa do Core nem na lista do projeto: valem como `C`. @return string[] */
+/**
+ * Módulos cadastrados ou com código sem classe: fora do mapa do Core, fora da lista `S` em vigor e sem `C` declarado. Valem como `C`.
+ *
+ * O projeto declara `"classe_administrativa": "C"` no manifesto do módulo. `S` declarado não basta: só conta se o filtro
+ * `itens-sensiveis` o entregar, porque é ele que protege. Qualquer outro valor também não conta.
+ *
+ * `S` declarado e sem efeito aparece mesmo que o Core já tenha classe para o módulo: o projeto acha que ele está protegido.
+ *
+ * @return string[]
+ */
 function admin_cli_sem_classe(string $raiz): array
 {
     $ids = array_column(autoridade_linhas("SELECT DISTINCT id FROM modulos WHERE status!='D'"), 'id');
+    $declarados = $pedemS = [];
     foreach (glob($raiz . 'modulos/*/*.json') ?: [] as $manifesto) {
-        if (basename($manifesto, '.json') === basename(dirname($manifesto))) $ids[] = basename($manifesto, '.json');
+        $id = basename($manifesto, '.json');
+        if ($id !== basename(dirname($manifesto))) continue;
+        $ids[] = $id;
+        $dados = json_decode((string)file_get_contents($manifesto), true);
+        $classe = is_array($dados) ? $dados['classe_administrativa'] ?? null : null;
+        if ($classe === 'C') $declarados[] = $id;
+        if ($classe === 'S') $pedemS[] = $id;
     }
-    $ids = array_diff(array_unique(array_map('strval', $ids)), array_keys(ADMIN_CLASSES), admin_modulos_s());
+    $ids = array_diff(array_map('strval', $ids), array_keys(ADMIN_CLASSES), admin_modulos_s(), $declarados);
+    $ids = array_unique(array_merge($ids, array_diff($pedemS, admin_modulos_s())));
     sort($ids);
 
     return $ids;

@@ -32,7 +32,8 @@ final class ManagerReleaseCommand extends BaseProcessCommand
                "  type       Release type (patch, minor, major)\n" .
                "  tagMsg     Tag annotation message\n" .
                "  commitMsg  Release commit message\n" .
-               "  mode       automatic (default) or manual";
+               "  mode       automatic (default) or manual\n\n" .
+               ReleaseScriptRunner::HELP;
     }
 
     public function execute(InputInterface $input, OutputInterface $output): int

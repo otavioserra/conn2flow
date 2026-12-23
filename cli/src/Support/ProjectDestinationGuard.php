@@ -9,7 +9,8 @@ use Conn2Flow\Cli\Contracts\OutputInterface;
 use Throwable;
 
 /**
- * REQ-423 — recusa de destino SSH não local em `project:update-all` e `project:sync-core`.
+ * REQ-423/REQ-434 — recusa de destino SSH não local em `project:update-all` e nas etapas avulsas `project:sync-core`,
+ * `project:sync-files`, `project:sync-db` e `project:sync-hooks`.
  *
  * Mesmo contrato do CoreTransportResolver (REQ-314): sem `--confirmar-remoto`, só `local: true` é aceito.
  * Aqui o booleano é estrito: texto "true", 1 ou ausência da chave não provam que o destino é local.

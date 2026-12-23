@@ -102,6 +102,31 @@ final class CoreTransportReq314Test extends TestCase
         }
     }
 
+    /** REQ-434: só o booleano `true` prova destino local, no alvo pedido, no `projectTarget` e no `devEnvironment`. */
+    public function testLocalSoValeComoBooleano(): void
+    {
+        $core = CoreTransportResolver::CORE_TARGET;
+        foreach (['true', 1, '1', null] as $local) {
+            $this->environment([
+                'devEnvironment' => ['source' => 'gestor', 'target' => $this->root, 'projectTarget' => 'alvo', 'local' => $local ?? false] + self::SSH,
+                'devProjects' => ['alvo' => ['path' => $this->root, 'local' => $local] + self::SSH],
+            ]);
+            foreach (['alvo', $core] as $id) {
+                try {
+                    $this->resolver()->resolve($id);
+                    self::fail("{$id} aceito com local=" . json_encode($local));
+                } catch (RuntimeException $e) {
+                    self::assertStringContainsString('--confirmar-remoto', $e->getMessage());
+                }
+            }
+            self::assertSame('none', $this->resolver()->resolve()['transport']);
+            self::assertSame('ssh', $this->resolver()->resolve('alvo', 'auto', true)['transport']);
+        }
+        // Sem a chave, o `devEnvironment` continua local.
+        $this->environment(['devEnvironment' => ['source' => 'gestor', 'target' => $this->root] + self::SSH]);
+        self::assertSame(['ssh', $core], array_values(array_intersect_key($this->resolver()->resolve(), ['transport' => 1, 'target' => 1])));
+    }
+
     public function testAlvoRemotoExplicitoExigeConfirmacao(): void
     {
         $this->environment(['devProjects' => ['prod' => ['path' => $this->root, 'local' => false] + self::API]]);

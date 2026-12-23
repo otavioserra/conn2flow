@@ -114,7 +114,10 @@ function admin_bloqueia(int $idUsuario, ?array $env = null): bool
 
 // ===== Classe
 
-/** Classe do módulo: `S`, `C` ou `P`. Sem classe declarada vale `C`. O projeto acrescenta `S` pelo filtro `itens-sensiveis`, nunca tira. */
+/**
+ * Classe do módulo: `S`, `C` ou `P`. Sem classe declarada vale `C`. O projeto acrescenta `S` pelo filtro `itens-sensiveis`, nunca tira.
+ * A chave `classe_administrativa` do manifesto não muda nada aqui: só tira o módulo `C` da lista "sem classe" de `admin:inventory`.
+ */
 function admin_modulo_classe(string $modulo): string
 {
     $classe = ADMIN_CLASSES[$modulo] ?? 'C';

@@ -59,15 +59,19 @@ By default, simulates and downloads differences into `temp/recover-files/<projec
 
 The commands below run a single stage of `project:update-all`. Use them to repeat a stage that failed or when you know exactly what changed; for an ordinary change, prefer the full pipeline, which runs everything in the right order and under the deploy lock.
 
+`project:sync-core`, `project:sync-files`, `project:sync-db` and `project:sync-hooks` have the same protection as the pipeline: a project with an SSH target that is not `local: true` is refused with exit code 1, before opening any connection, unless `--confirmar-remoto` is given with the operator's authorization. The text `"true"`, a number or a missing key count as remote. A project missing from `environment.json` is also refused without the flag; an identifier outside `[a-zA-Z0-9_-]`, even with it.
+
 ### `project:sync-core`
 
 Copies the updated Core files to the project target. Source: `cli/src/Commands/ProjectSyncCoreCommand.php`.
 
 ```text
-Usage: c2f project:sync-core <projectID> [--skip-css]
+Usage: c2f project:sync-core <projectID> [--skip-css] [--confirmar-remoto]
 
 Runs sync-core-to-project.sh --project <projectID> [--skip-css]
   --skip-css  Skip the Tailwind compilation of the Core resources before the copy (req-269).
+  --confirmar-remoto  Required for a deploy_mode=ssh project that is not local=true (JSON boolean) in
+                      environment.json; without it the command exits with 1 before running anything (req-423).
 ```
 
 ### `project:sync-db`
@@ -75,9 +79,11 @@ Runs sync-core-to-project.sh --project <projectID> [--skip-css]
 Runs the database updater on the project target. Source: `cli/src/Commands/ProjectSyncDbCommand.php`.
 
 ```text
-Usage: c2f project:sync-db <projectID> [--core-resources]
+Usage: c2f project:sync-db <projectID> [--core-resources] [--confirmar-remoto]
 
 Runs updates-manager-database.sh --project <projectID>. --core-resources keeps core ownership when synchronizing core seeds into the project target.
+  --confirmar-remoto  Required for a deploy_mode=ssh project that is not local=true (JSON boolean) in
+                      environment.json; without it the command exits with 1 before running anything (req-434).
 ```
 
 `--core-resources` is what the pipeline uses in the stage where the data being sent is still the core's: the project identifies the target but does not become the owner of those records.
@@ -87,9 +93,11 @@ Runs updates-manager-database.sh --project <projectID>. --core-resources keeps c
 Synchronizes the project files by checksum. Source: `cli/src/Commands/ProjectSyncFilesCommand.php`.
 
 ```text
-Usage: c2f project:sync-files <projectID> [--contents=Sim|Não]
+Usage: c2f project:sync-files <projectID> [--contents=Sim|Não] [--confirmar-remoto]
 
 Runs synchronize-project.sh
+  --confirmar-remoto  Required for a deploy_mode=ssh project that is not local=true (JSON boolean) in
+                      environment.json; without it the command exits with 1 before running anything (req-434).
 ```
 
 ### `project:sync-hooks`
@@ -97,9 +105,11 @@ Runs synchronize-project.sh
 Rebuilds only the project's hooks table, without the rest of the database sync. Use it after editing a `hooks.json`. Source: `cli/src/Commands/ProjectSyncHooksCommand.php`.
 
 ```text
-Usage: c2f project:sync-hooks <projectID>
+Usage: c2f project:sync-hooks <projectID> [--confirmar-remoto]
 
 Runs the project database transport in hooks-only mode.
+  --confirmar-remoto  Required for a deploy_mode=ssh project that is not local=true (JSON boolean) in
+                      environment.json; without it the command exits with 1 before running anything (req-434).
 ```
 
 ### `project:sync-resources`
@@ -120,7 +130,7 @@ The full pipeline for a project in the development or test environment: minifies
 ```text
 Usage: c2f project:update-all <projectID> [--contents=Sim|Não] [--confirmar-remoto] [--no-wait] [--lock-wait=<minutes>] [--no-maintenance] [--no-verify] [--skip-css]
 
-Executes the full 8-stage synchronization pipeline. A deploy_mode=ssh project marked local=true receives remote confirmation automatically; production remains explicit.
+Executes the full 8-stage synchronization pipeline. A deploy_mode=ssh project marked local=true receives remote confirmation automatically. Any other SSH target is refused before any effect (exit 1) unless --confirmar-remoto is given; only the JSON boolean true counts as local (req-423).
 req-197: checks migrations first (db:check-migrations) and runs under a deploy lock per target (SSH host+path or local folder, in GIT/.c2f-deploy-locks/). A second pipeline waits for the lock (default 30 min); --no-wait fails at once.
 req-213: ends with project:verify, which lists target files that differ from the source or exist only at the target.
 req-269: --skip-css skips the Tailwind compilation (stages 2 and 4) and the derived CSS rebuild (stage 7). For backend, database or test changes only: a change to HTML or CSS needs the full pipeline.
@@ -140,6 +150,6 @@ Runs update-system.sh [--project projectID]. The --insecure flag is restricted t
 
 ## Pipeline behavior
 
-`project:update-all` accepts a project id as argument or `--project` and runs the stages in this order: JavaScript minification, Core sync, database (with the core resources), project resources, files, final database validation, derived CSS rebuild and asset publishing. Before the database stage it removes obsolete project migrations on the target (`synchronize-project.sh --migrations-only`): rsync deletes nothing and the target folder also holds the core migrations, so the cleanup is per owner and only reports clashes. SSH projects marked `local=true` receive automatic remote confirmation; others require `--confirmar-remoto`. `project:deploy` calls a Bash upload script for `/_api/project/update`; `project:recover` downloads data via `/_api/project/recover`. See the [deploy guide](../../guides/deploy-a-project.md).
+`project:update-all` accepts a project id as argument or `--project` and runs the stages in this order: JavaScript minification, Core sync, database (with the core resources), project resources, files, final database validation, derived CSS rebuild and asset publishing. Before the database stage it removes obsolete project migrations on the target (`synchronize-project.sh --migrations-only`): rsync deletes nothing and the target folder also holds the core migrations, so the cleanup is per owner and only reports clashes. SSH projects marked `local: true` (boolean) receive automatic remote confirmation; others require `--confirmar-remoto`. `project:deploy` calls a Bash upload script for `/_api/project/update`; `project:recover` downloads data via `/_api/project/recover`. See the [deploy guide](../../guides/deploy-a-project.md).
 
 **Deploy lock.** Before the first stage the pipeline runs `db:check-migrations` for the project (a duplicated version or class stops everything before anything is sent). Then it takes the lock of the **target**: the SSH host and path, or the local folder. The lock lives in `GIT/.c2f-deploy-locks/`, a folder shared by every clone and worktree of the core, the same on Windows and WSL (`C2F_LOCK_DIR` overrides). A second pipeline for the same target waits for the lock, reporting every minute who holds it, up to `--lock-wait` minutes (default 30); `--no-wait` fails at once. The lock is released at the end, also when a stage fails. The system update and the API deploy use the environment lock (`temp/deploy.lock`); while it is alive they refuse (API: HTTP 409; CLI update: exit code 8).
