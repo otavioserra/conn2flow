@@ -1347,10 +1347,16 @@ function gestor_pagina_ultimas_operacoes(){
  * administrativo, não um iframe e não o próprio toolbar). O resultado é cacheado em
  * $_GESTOR para que o wrapper de conteúdo (gestor_pagina_layout) e a injeção do iframe
  * (gestor_dashboard_toolbar) usem exatamente o mesmo gate.
+ *
+ * REQ-372: a página ou o módulo desliga a barra com `$_GESTOR['site-toolbar-desabilitada'] = true`
+ * (ex.: pagamento embutido num quadro). A flag é lida ANTES do cache: vale mesmo se algo consultou o
+ * gate antes de o módulo defini-la. Parâmetro de URL, sozinho, não desliga nada.
  */
 function gestor_dashboard_toolbar_ativo(){
 	if (!empty($GLOBALS['_GESTOR']['distributed-context']) || !empty($GLOBALS['_GESTOR']['distributed-frame'])) return false;
 	global $_GESTOR;
+
+	if(($_GESTOR['site-toolbar-desabilitada'] ?? false) === true) return false;
 
 	if(isset($_GESTOR['dashboard-toolbar-ativo'])) return $_GESTOR['dashboard-toolbar-ativo'];
 
@@ -3738,8 +3744,9 @@ function gestor_roteador(){
 
 			// ===== Inclusão de variáveis de linguagem para o widget e detecção automática
 
-			$widgetActive = !empty($_CONFIG['language']['widget-active']) && !modulo_distribuido_layout_minimo();
-			$autoDetect = (isset($_CONFIG['language']['auto-detect']) && $_CONFIG['language']['auto-detect'] ? true : false);
+			$idiomaCliente = modulo_distribuido_idioma_cliente((array)($_CONFIG['language'] ?? Array()));
+			$widgetActive = $idiomaCliente['widget'];
+			$autoDetect = $idiomaCliente['auto-detect'];
 
 			if($widgetActive || $autoDetect){
 				gestor_incluir_biblioteca('variaveis');
@@ -3763,7 +3770,7 @@ function gestor_roteador(){
 				$_GESTOR['javascript-vars']['languages'] = Array(
 					'codigos' => $languages,
 					'widgetActive' => $widgetActive,
-					'autoDetect' => $autoDetect
+					'autoDetect' => $idiomaCliente['recarga']
 				);
 			}
 			

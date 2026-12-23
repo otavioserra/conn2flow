@@ -82,6 +82,10 @@
 		'#c2f-page-config-picker, #c2f-code-panel, .html-editor-container, .ui.dimmer.modals, ' +
 		'[data-c2f-viewport-positioned]';
 
+	// REQ-367: a lousa do painel só tem elementos no fluxo ou absolutos, nada fixed/sticky para deslocar. Arrastar e
+	// redimensionar nela mudam estilo a cada quadro, e cada mudança refazia a varredura da página inteira (~6 FPS).
+	var offsetIgnored = '#dashboard-widgets-grid';
+
 	// A folha fica fora do HTML editável. Seletores estruturais dispensam atributos no conteúdo,
 	// inclusive durante clonagem de elementos, histórico e extração do HTML para salvamento.
 	var offsetRootSelector = ':root:is(*,#c2f-site-toolbar#c2f-site-toolbar#c2f-site-toolbar)';
@@ -194,7 +198,7 @@
 			if (measuringOffset && target === document.body &&
 				mutation.type === 'attributes' && mutation.attributeName === 'class') { return false; }
 			if (target.nodeType !== 1) { target = target.parentElement; }
-			return target && !target.closest(editorUi);
+			return target && !target.closest(editorUi) && !target.closest(offsetIgnored);
 		})) { schedulePageOffset(); }
 	}
 

@@ -646,7 +646,7 @@ function gravarChoquesPendentes(string $basePath): void {
         if(!$ok) $falhas++;
         return $ok;
     });
-    if($n) logAtualizacao('Choques gravados em atualizacoes_choques: '.($n - $repetidos).($repetidos ? ' (mais '.$repetidos.' já pendente(s))' : ''), 'WARNING');
+    if($n) logAtualizacao('Choques gravados em atualizacoes_choques: '.($n - $repetidos).($repetidos ? ' (mais '.$repetidos.' já registrado(s))' : ''), 'WARNING');
     // REQ-286: falha de INSERT não some em silêncio; o pendente fica em installation/choques/ para nova tentativa.
     if($falhas) logAtualizacao('Choques NÃO gravados em atualizacoes_choques: '.$falhas.' (o pendente fica em installation/choques/)', 'ERROR');
     // REQ-286: choques que perderam o objeto (o disco já tem a versão entregue) saem da fila sozinhos.

@@ -15,7 +15,7 @@ global $_GESTOR;
 
 // Registro da versão da biblioteca no sistema global
 $_GESTOR['biblioteca-formulario']							=	Array(
-	'versao' => gestor_asset_version('interface', '1.4.5'),
+	'versao' => gestor_asset_version('interface', '1.4.6'),
 );
 
 /** Normaliza somente protocolos HTTP(S), barras finais e caixa de um domínio escalar. */
@@ -27,6 +27,109 @@ function formulario_domain_normalizar($value){
 function formulario_domain_valido($value){
 	return is_string($value) && strlen($value) <= 253
 		&& preg_match('/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/iD', $value) === 1;
+}
+
+/**
+ * Tipos de documento e CEP (REQ-367). As regras têm par em `interface/formulario.js`; os vetores de
+ * teste são os mesmos nos dois lados (`tests/Fixtures/req367-documentos.json`).
+ */
+function formulario_documento_tipos(){
+	return Array('cpf', 'cnpj', 'cpf_cnpj', 'cep', 'dni_nie', 'ein');
+}
+
+/** Só os caracteres úteis do documento, em maiúsculas (sem pontuação, espaços ou sinais). */
+function formulario_documento_limpar($tipo, $valor){
+	$padrao = in_array($tipo, Array('cnpj', 'cpf_cnpj', 'dni_nie'), true) ? '/[^A-Za-z0-9]+/' : '/[^0-9]+/';
+	return strtoupper(preg_replace($padrao, '', $valor));
+}
+
+/** `cpf_cnpj` vira `cnpj` com letra ou mais de 11 caracteres, senão `cpf`. Única regra para máscara e validação. */
+function formulario_documento_resolver_tipo($tipo, $limpo){
+	if($tipo !== 'cpf_cnpj') return $tipo;
+	return (strlen($limpo) > 11 || preg_match('/[A-Z]/', $limpo)) ? 'cnpj' : 'cpf';
+}
+
+/**
+ * Valor canônico (com a máscara do tipo), que é o que se grava. Normalizar de novo não muda o valor.
+ *
+ * @return string|null '' quando vazio; null quando o valor enviado não é texto (ex.: `campo[]`).
+ */
+function formulario_documento_normalizar($tipo, $valor){
+	if(!is_string($valor)) return null;
+	// Vazio é só espaço, controle ou caractere invisível, inclusive Unicode: mesma classe do JS.
+	if(preg_match('/^[\x{00}-\x{20}\x{7F}-\x{A0}\x{AD}\x{1680}\x{2000}-\x{200F}\x{2028}\x{2029}\x{202F}\x{205F}\x{2060}\x{3000}\x{FEFF}]*$/Du', $valor)) return '';
+	$limpo = formulario_documento_limpar($tipo, $valor);
+	// Preenchido só com lixo continua preenchido: a validação recusa, não vira campo vazio.
+	if($limpo === '') return $valor;
+
+	$tipo = formulario_documento_resolver_tipo($tipo, $limpo);
+	$separadores = Array(
+		'cpf' => Array(3 => '.', 6 => '.', 9 => '-'),
+		'cnpj' => Array(2 => '.', 5 => '.', 8 => '/', 12 => '-'),
+		'cep' => Array(5 => '-'),
+		'dni_nie' => Array(8 => '-'),
+		'ein' => Array(2 => '-'),
+	);
+
+	$formatado = '';
+	foreach(str_split($limpo) as $i => $caractere){
+		$formatado .= ($separadores[$tipo][$i] ?? '') . $caractere;
+	}
+	return $formatado;
+}
+
+/** Dígito verificador módulo 11 com pesos de 2 a `$pesoMaximo`, da direita para a esquerda. */
+function formulario_documento_digito($base, $pesoMaximo){
+	$soma = 0;
+	$peso = 2;
+	for($i = strlen($base) - 1; $i >= 0; $i--){
+		// ord - 48: o próprio algarismo nos dígitos e 17 a 42 nas letras do CNPJ alfanumérico.
+		$soma += (ord($base[$i]) - 48) * $peso;
+		$peso = ($peso === $pesoMaximo) ? 2 : $peso + 1;
+	}
+	$resto = $soma % 11;
+	return $resto < 2 ? 0 : 11 - $resto;
+}
+
+function formulario_documento_valido($tipo, $valor){
+	if(!is_string($valor)) return false;
+	$limpo = formulario_documento_limpar($tipo, $valor);
+
+	switch(formulario_documento_resolver_tipo($tipo, $limpo)){
+		case 'cpf':
+			if(!preg_match('/^\d{11}$/D', $limpo) || preg_match('/^(\d)\1+$/D', $limpo)) return false;
+			$base = substr($limpo, 0, 9);
+			$base .= formulario_documento_digito($base, 11);
+			$base .= formulario_documento_digito($base, 11);
+			return $base === $limpo;
+		case 'cnpj':
+			if(!preg_match('/^[A-Z0-9]{12}\d{2}$/D', $limpo) || preg_match('/^(\d)\1+$/D', $limpo)) return false;
+			$base = substr($limpo, 0, 12);
+			$base .= formulario_documento_digito($base, 9);
+			$base .= formulario_documento_digito($base, 9);
+			return $base === $limpo;
+		case 'cep':
+			return preg_match('/^\d{8}$/D', $limpo) === 1 && $limpo !== '00000000';
+		case 'dni_nie':
+			if(!preg_match('/^[0-9XYZ]\d{7}[A-Z]$/D', $limpo)) return false;
+			$numero = (int)(strtr($limpo[0], 'XYZ', '012') . substr($limpo, 1, 7));
+			return 'TRWAGMYFPDXBNJZSQVHLCKE'[$numero % 23] === $limpo[8];
+		case 'ein':
+			return preg_match('/^\d{9}$/D', $limpo) === 1 && !in_array(
+				substr($limpo, 0, 2),
+				// Prefixos que o IRS nunca atribuiu.
+				Array('00', '07', '08', '09', '17', '18', '19', '28', '29', '49', '69', '70', '78', '79', '89', '96', '97'),
+				true
+			);
+	}
+	return false;
+}
+
+/** Mensagem de documento inválido, com `#label#`, das variáveis do módulo `forms`. */
+function formulario_documento_mensagem($tipo){
+	$mensagem = (string)gestor_variaveis(Array('modulo' => 'forms', 'id' => 'field-invalid-'.str_replace('_', '-', $tipo)));
+	// Variável ainda não publicada: o rótulo do campo identifica o erro em vez de uma mensagem vazia.
+	return trim($mensagem) !== '' ? $mensagem : '#label#';
 }
 
 /**
@@ -480,6 +583,13 @@ function formulario_montar_js_vars($formIds, $formAjaxOpcao = null){
             ];
         }
         
+        // ===== Mensagens dos tipos de documento usados por este formulário
+        $promptsDoJson = $form_ui_prompts;
+        $tiposDoJson = array_column(array_filter($fieldsDoJson, 'is_array'), 'type');
+        foreach(array_intersect(formulario_documento_tipos(), $tiposDoJson) as $tipoDocumento){
+            $promptsDoJson[$tipoDocumento] = formulario_documento_mensagem($tipoDocumento);
+        }
+
         // ===== Montar as variáveis do formulário (indexadas pelo seu ID)
         $forms_js_vars[$fid] = [
             'formId' => $fid,
@@ -497,7 +607,7 @@ function formulario_montar_js_vars($formIds, $formAjaxOpcao = null){
             'turnstileMode' => $turnstileMode ?? 'managed',
             'framework' => $_GESTOR['pagina#framework_css'] ?? null,
             'fields' => $fieldsDoJson,
-            'prompts' => $form_ui_prompts,
+            'prompts' => $promptsDoJson,
             'redirects' => $redirectsDoJson,
             'ui' => [
                 'texts' => $form_ui_texts,
@@ -785,6 +895,22 @@ function formulario_processador($params = false){
                 return false;
             }
             $_POST[$field['name']] = $domainValue;
+        }
+
+        // Documentos e CEP: valida e grava o valor canônico, inclusive em POST que pule o frontend.
+        foreach($schema['fields'] as $field){
+            $tipoDocumento = $field['type'] ?? '';
+            if(!in_array($tipoDocumento, formulario_documento_tipos(), true)) continue;
+            $documento = formulario_documento_normalizar($tipoDocumento, $_POST[$field['name']] ?? '');
+            if($documento === null || ($documento !== '' && !formulario_documento_valido($tipoDocumento, $documento))){
+                formulario_acesso_falha(['tipo' => $formId, 'origem' => 'validacao', 'maximoCadastros' => $maxCadastros, 'maximoCadastrosSimples' => $maxCadastrosSimples]);
+                $_GESTOR['ajax-json'] = Array(
+                    'status' => 'error',
+                    'message' => modelo_var_troca(formulario_documento_mensagem($tipoDocumento), '#label#', ($field['label'] ?? $field['name'])),
+                );
+                return false;
+            }
+            $_POST[$field['name']] = $documento;
         }
 
         if(isset($schema['field_name']) && isset($_POST[$schema['field_name']])){

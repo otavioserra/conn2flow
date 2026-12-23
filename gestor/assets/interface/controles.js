@@ -1208,6 +1208,8 @@
                 }
                 rotulo.appendChild(el('span', { 'class': 'c2fc-chave-trilho', 'aria-hidden': 'true' }));
                 if (this.opcoes.rotulo) rotulo.appendChild(el('span', { text: this.opcoes.rotulo }));
+                // REQ-371: com rótulo visível, o nome é o texto visível e a dica vira descrição (aria-describedby).
+                if (rotulo.parentNode) descreverChave(rotulo);
             }
             if (this.opcoes.aoMudar) this.on('mudou', this.opcoes.aoMudar);
             input.addEventListener('change', function () { self.emitir('mudou', input.checked); });
@@ -2467,14 +2469,134 @@
     global.addEventListener('resize', aoRolarDica);
     global.addEventListener('c2f-toolbar-offset', aoRolarDica);
 
+    /**
+     * REQ-371 (Frente 1.5, WCAG 2.5.3): switch com rótulo visível (`label for`, label envolvente ou `aria-labelledby`; texto solto que não está associado ao input não conta)
+     * é nomeado pelo texto visível; a dica deixa de ser `aria-label` e vira descrição (`aria-describedby`) num
+     * <span hidden>, irmão do switch (fora do rótulo, para não entrar no nome). Sem rótulo visível
+     * o `aria-label` fica (todo switch tem nome acessível). O tooltip visual (`data-c2f-dica`) não muda.
+     */
+    var contadorDescChave = 0;
+    /** Id livre no documento (outra cópia do script ou HTML do PHP, `c2fc-chave-desc-pN`, nunca colidem). */
+    function novoIdDescChave() {
+        var id;
+        do { id = 'c2fc-chave-desc-' + (++contadorDescChave); } while (document.getElementById(id));
+        return id;
+    }
+    /** Computado só quando o nó está no documento; fora dele (nó solto) nada é tratado como oculto. */
+    function estiloDe(no) { return no.isConnected && global.getComputedStyle ? global.getComputedStyle(no) : null; }
+    function ocultoPorSi(no) {
+        if (no.hidden || no.getAttribute('aria-hidden') === 'true') return true;
+        var e = estiloDe(no);
+        return !!(e && e.display === 'none');
+    }
+    /** Texto renderizado do nó: ignora aria-hidden, a descrição, script/style e o que está com `hidden`/`display:none`. */
+    function textoRenderizado(no) {
+        var t = '';
+        for (var f = no.firstChild; f; f = f.nextSibling) {
+            if (f.nodeType === 3) t += f.nodeValue;
+            else if (f.nodeType === 1 && !f.hasAttribute('data-c2f-chave-desc') && !/^(SCRIPT|STYLE)$/.test(f.tagName) && !ocultoPorSi(f)) t += ' ' + textoRenderizado(f) + ' ';
+        }
+        return t.replace(/\s+/g, ' ').trim();
+    }
+    /**
+     * O rótulo está oculto em relação ao próprio switch? Só os nós entre o rótulo e o ancestral comum contam: uma aba
+     * ou modal fechado esconde rótulo e switch juntos e o rótulo segue valendo como visível.
+     */
+    function rotuloOcultoParaChave(rotulo, input) {
+        for (var a = rotulo; a && !a.contains(input); a = a.parentElement) { if (ocultoPorSi(a)) return true; }
+        var er = estiloDe(rotulo), ei = estiloDe(input);
+        return !!(er && ei && er.visibility !== 'visible' && ei.visibility === 'visible');
+    }
+    /** `label[for]` do documento indexados pelo valor de `for` — uma varredura para N switches (custo linear). */
+    function mapaRotulosPara(raiz) {
+        var m = Object.create(null); // `for="constructor"` não pode colidir com o protótipo
+        var doc = raiz && raiz.ownerDocument ? raiz.ownerDocument : document;
+        Array.prototype.forEach.call((raiz && raiz.isConnected === false ? raiz : doc).querySelectorAll('label[for]'), function (l) { (m[l.getAttribute('for')] = m[l.getAttribute('for')] || []).push(l); });
+        return m;
+    }
+    function rotulosDe(input, mapa) {
+        if (!mapa) return Array.prototype.slice.call(input.labels || []);
+        var r = [], env = input.closest('label');
+        if (env && (!env.hasAttribute('for') || env.getAttribute('for') === input.id)) r.push(env);
+        if (input.id && mapa[input.id]) mapa[input.id].forEach(function (l) { if (r.indexOf(l) < 0) r.push(l); });
+        return r;
+    }
+    function nomeVisivelChave(chave, input, mapa) {
+        var partes = [];
+        rotulosDe(input, mapa).forEach(function (r) {
+            if (rotuloOcultoParaChave(r, input)) return;
+            var t = textoRenderizado(r);
+            if (t) partes.push(t);
+        });
+        String(input.getAttribute('aria-labelledby') || '').split(/\s+/).forEach(function (id) {
+            var r = id && document.getElementById(id);
+            if (r && !rotuloOcultoParaChave(r, input)) { var t = textoRenderizado(r); if (t) partes.push(t); }
+        });
+        return partes.join(' ');
+    }
+    function tirarToken(valor, id) {
+        return String(valor || '').split(/\s+/).filter(function (x) { return x && x !== id; }).join(' ');
+    }
+    function descreverChave(chave, mapa) {
+        var input = chave && chave.querySelector && chave.querySelector('input[type="checkbox"]');
+        if (!input) return;
+        var desc = input.c2fChaveDesc || null;
+        if (!desc) {
+            // Cópia (linha clonada de <template>): o <span> veio junto, com o mesmo id; reaproveita com id novo.
+            var irmao = chave.nextElementSibling;
+            if (irmao && irmao.hasAttribute('data-c2f-chave-desc')) {
+                desc = irmao;
+                var antigo = desc.id;
+                desc.id = novoIdDescChave();
+                var restante = tirarToken(input.getAttribute('aria-describedby'), antigo);
+                input.setAttribute('aria-describedby', (restante ? restante + ' ' : '') + desc.id);
+            }
+        }
+        var visivel = nomeVisivelChave(chave, input, mapa);
+        var etiqueta = String(input.getAttribute('aria-label') || '').trim();
+        var dica = String(dicaTexto(input) || dicaTexto(chave) || (chave.parentElement ? dicaTexto(chave.parentElement) : '') || etiqueta || (desc ? desc.textContent : '')).trim();
+        var norm = function (x) { return String(x || '').replace(/\s+/g, ' ').trim().toLowerCase(); };
+        var deveDescrever = !!(visivel && dica && norm(dica) !== norm(visivel));
+        if (!deveDescrever) {
+            if (desc) {
+                input.setAttribute('aria-describedby', tirarToken(input.getAttribute('aria-describedby'), desc.id));
+                if (!input.getAttribute('aria-describedby')) input.removeAttribute('aria-describedby');
+                if (desc.parentNode) desc.parentNode.removeChild(desc);
+                input.c2fChaveDesc = null;
+            }
+            // Rótulo visível igual à dica: o nome já é o texto visível e não há o que descrever.
+            if (visivel && etiqueta && norm(etiqueta) === norm(dica)) input.removeAttribute('aria-label');
+            return;
+        }
+        if (etiqueta) input.removeAttribute('aria-label');
+        if (!desc) {
+            // `hidden`: some da tela e do texto solto; `aria-describedby` ainda resolve o alvo oculto.
+            desc = el('span', { 'class': 'c2fc-chave-descricao', 'data-c2f-chave-desc': '', id: novoIdDescChave() });
+            desc.hidden = true;
+            chave.parentNode.insertBefore(desc, chave.nextSibling);
+        }
+        input.c2fChaveDesc = desc;
+        // Switch que saiu do DOM e voltou (ou mudou de lugar) deixa o span para trás: reinsere ao lado dele.
+        // A inserção só ocorre quando o span não é o irmão seguinte, então reaplicar não realimenta o observador.
+        if (chave.nextElementSibling !== desc) chave.parentNode.insertBefore(desc, chave.nextSibling);
+        if (desc.textContent !== dica) desc.textContent = dica;
+        var atual = String(input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+        if (atual.indexOf(desc.id) < 0) { atual.push(desc.id); input.setAttribute('aria-describedby', atual.join(' ')); }
+    }
     /** REQ-366 (2.3.2/2.3.3): switch com dica e sem rótulo acessível herda a dica; seletor de cor ganha o padrão. */
-    function rotularDicas(raiz) {
-        Array.prototype.forEach.call(raiz.querySelectorAll('.c2fc-chave'), function (chave) {
-            var input = chave.querySelector('input');
-            if (!input || input.getAttribute('aria-label') || input.getAttribute('aria-labelledby')) return;
+    function rotularChave(chave, mapa) {
+        var input = chave.querySelector('input');
+        if (!input) return;
+        if (!input.getAttribute('aria-label') && !input.getAttribute('aria-labelledby') && !nomeVisivelChave(chave, input, mapa)) {
             var t = dicaTexto(input) || dicaTexto(chave);
             if (t && !String(chave.textContent || '').trim()) input.setAttribute('aria-label', t);
-        });
+        }
+        descreverChave(chave, mapa);
+    }
+    function rotularDicas(raiz) {
+        var chaves = raiz.querySelectorAll('.c2fc-chave');
+        var mapa = chaves.length > 8 ? mapaRotulosPara(raiz) : null;
+        Array.prototype.forEach.call(chaves, function (chave) { rotularChave(chave, mapa); });
         Array.prototype.forEach.call(raiz.querySelectorAll('input[type="color"]'), function (cor) {
             if (!corSemDica(cor) || dicaDonoDe(cor) !== cor) return;
             if (!cor.getAttribute('aria-label') && !cor.getAttribute('aria-labelledby') && !(cor.labels && cor.labels.length)) cor.setAttribute('aria-label', texto('selecionarCor'));
@@ -2483,7 +2605,7 @@
 
     var dicaApi = {
         calcular: calcularPosicaoDica, mostrar: dicaMostrar, esconder: dicaEsconder, reposicionar: dicaPosicionar,
-        balao: function () { return dicaMotor.balao; }, dono: function () { return dicaMotor.dono; }, rotular: rotularDicas
+        balao: function () { return dicaMotor.balao; }, dono: function () { return dicaMotor.dono; }, rotular: rotularDicas, descreverChave: descreverChave
     };
 
     // =========================================================================== modal <dialog> (REQ-357)
@@ -3305,6 +3427,47 @@
         }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-c2f-select'] });
     }
 
+    // REQ-371 (Frente 1.5): switch que entra depois da carga (modal, lista, AJAX, linha clonada) ou cuja dica muda em
+    // runtime também ganha nome visível + descrição. As escritas são idempotentes, então o observador não se realimenta.
+    // Limite conhecido: mudança de texto num rótulo externo (`label for`, fora do switch) não é percebida até a
+    // próxima reaplicação (`rotular`) ou mutação do próprio switch.
+    function observarChaves() {
+        if (observarChaves.ativo || !global.MutationObserver || !document.body) return;
+        observarChaves.ativo = true;
+        var temChave = function (no) { return no.matches('.c2fc-chave') || !!no.closest('.c2fc-chave') || !!no.querySelector('.c2fc-chave'); };
+        // Síncrono no callback (sem quadro agendado): só nós ligados a um switch entram, e as escritas de
+        // descreverChave são idempotentes, então as próprias mutações não realimentam o observador.
+        new global.MutationObserver(function (registros) {
+            var alvos = [];
+            var juntar = function (no) {
+                if (!no || no.nodeType !== 1 || no.hasAttribute('data-c2f-chave-desc') || !no.isConnected || !temChave(no) || no.closest('template')) return;
+                var c = no.closest('.c2fc-chave');
+                if (c) { if (alvos.indexOf(c) < 0) alvos.push(c); }
+                Array.prototype.forEach.call(no.querySelectorAll('.c2fc-chave'), function (x) { if (alvos.indexOf(x) < 0) alvos.push(x); });
+            };
+            registros.forEach(function (r) {
+                Array.prototype.forEach.call(r.removedNodes, function (no) {
+                    // Switch que saiu sozinho: leva o span de descrição órfão (irmão) junto.
+                    if (no.nodeType !== 1 || !no.matches('.c2fc-chave')) return;
+                    var i = no.querySelector('input'), d = i && i.c2fChaveDesc;
+                    if (d && d.parentNode && !no.isConnected) d.parentNode.removeChild(d);
+                });
+                if (r.type === 'attributes') juntar(r.target);
+                else if (r.type === 'characterData') juntar(r.target.parentElement);
+                else {
+                    Array.prototype.forEach.call(r.addedNodes, juntar);
+                    // Remoção de nó alheio não reprocessa o contêiner: só vale se o alvo está dentro de um switch.
+                    if (!r.addedNodes.length && r.target.nodeType === 1 && r.target.closest('.c2fc-chave')) juntar(r.target);
+                }
+            });
+            if (!alvos.length) return;
+            var mapa = alvos.length > 8 ? mapaRotulosPara(document) : null;
+            alvos.forEach(function (c) { if (c.isConnected) rotularChave(c, mapa); });
+        }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['data-c2f-dica', 'data-tooltip', 'aria-label', 'aria-labelledby'] });
+    }
+
+    global.c2fControles.observarChaves = observarChaves;
+
     // "Select duplo": clique em qualquer ponto de um <label> é repassado pelo navegador ao controle rotulado.
     // Com o <select> nativo dentro do rótulo (ou ligado por `for`), esse repasse abria o menu nativo por cima
     // do painel do controle. Aqui o clique no rótulo cujo controle é o nativo de um select montado é cancelado
@@ -3329,6 +3492,6 @@
     }
     blindarRotulos();
 
-    function preparar() { ponte(global.jQuery); adaptadorDialogo(global.jQuery); marcarDataChecked(document); iniciar(document); imagemSeletor(); observarSelects(); observarBarrasDinamicas(); }
+    function preparar() { ponte(global.jQuery); adaptadorDialogo(global.jQuery); marcarDataChecked(document); iniciar(document); imagemSeletor(); observarSelects(); observarBarrasDinamicas(); observarChaves(); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', preparar); else preparar();
 })(window);

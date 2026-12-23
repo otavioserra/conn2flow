@@ -194,3 +194,18 @@ A estratégia de testes de checkout é baseada em **dublês/mocks** das funçõe
 
 > [!CAUTION]
 > Em ambientes de produção, **sempre valide a assinatura do webhook** (`Stripe-Signature` header). Testes com `curl` direto devem ser restritos a ambientes de desenvolvimento/staging.
+
+## 9. Prova comportamental e revisão financeira (FEAT-020)
+
+Teste financeiro executa a função ou rota com entradas simuladas e afirma valores, estado final e efeitos colaterais. Busca de trechos no código-fonte (`strpos`, `substr_count`) não é cobertura. Use dublês do SDK; nada de cobrança, estorno ou webhook em conta real.
+
+| Caso | Entrada simulada | Afirmar |
+| --- | --- | --- |
+| Repetição de webhook | mesmo `gateway_event_id` entregue duas vezes, inclusive fora de ordem | um único efeito: um registro, uma mudança de estado, uma notificação |
+| Isolamento por instalação | duas instalações com mesma referência, valor, moeda e conta sandbox | chaves de idempotência distintas entre instalações e iguais na repetição da mesma instalação; a chave inclui a instalação canônica e a conta/gateway (FB-018, conn2flow-site BATCH-199 Rodada 3) |
+| Renovação × upgrade | evento de renovação da assinatura do plano X | plano continua X e só o período avança; troca de plano só por evento explícito de upgrade/downgrade |
+| Cancelamento | cancelar local e remotamente; webhook tardio depois | estado `cancelled` mantido; o webhook tardio não reativa nem cobra |
+| Cupom: consumo e estorno | cupom aplicado e pago; cupom cancelado antes do pagamento; estorno | uso contado uma vez, só no pagamento confirmado; cupom cancelado ou expirado não dá desconto; estorno trata o uso conforme a regra da requisição |
+| Moeda e arredondamento | BRL com meio centavo, JPY sem casas decimais, desconto percentual em vários itens | menor unidade correta por moeda, regra de arredondamento declarada e total igual ao valor enviado ao gateway |
+
+Lote que toca dinheiro só é commitado após a revisão financeira independente de `review-current-batch`, feita por outro agente ou pelo humano.

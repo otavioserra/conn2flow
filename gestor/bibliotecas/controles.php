@@ -123,14 +123,22 @@ function controles_chave(array $params){
 	$nome = (string)($params['name'] ?? '');
 	// Dica (balão UI 3.0) e aria-label: o chamador passa `dica`; sem ela vale o rótulo visível do próprio switch.
 	$dica = (string)($params['dica'] ?? ($params['rotulo'] ?? ''));
+	// REQ-371: com rótulo visível, o nome acessível é o texto visível; a dica diferente dele vira descrição
+	// (aria-describedby num <span hidden>, irmão do rótulo). Sem rótulo visível fica o aria-label.
+	$rotuloVisivel = isset($params['rotulo']) && $params['rotulo'] !== '';
+	$descrever = $rotuloVisivel && $dica !== '' && trim($dica) !== trim((string)$params['rotulo']);
+	static $contadorDescricao = 0;
+	$idDescricao = $descrever ? 'c2fc-chave-desc-p' . (++$contadorDescricao) : '';
 	$html = '<label class="c2fc-chave"' . ($dica !== '' ? ' data-c2f-dica="' . controles_esc($dica) . '"' : '') . '>';
 	if(!empty($params['oculto_quando_desligada'])) $html .= '<input type="hidden" name="' . controles_esc($nome) . '" value="0">';
-	$html .= '<input type="checkbox"' . ($dica !== '' ? ' aria-label="' . controles_esc($dica) . '"' : '') . ' name="' . controles_esc($nome) . '" value="' . controles_esc($params['valor'] ?? '1') . '"'
+	$html .= '<input type="checkbox"' . ($dica !== '' && !$descrever ? ' aria-label="' . controles_esc($dica) . '"' : '') . ($descrever ? ' aria-describedby="' . $idDescricao . '"' : '') . ' name="' . controles_esc($nome) . '" value="' . controles_esc($params['valor'] ?? '1') . '"'
 		. (!empty($params['id']) ? ' id="' . controles_esc($params['id']) . '"' : '')
 		. (!empty($params['marcado']) ? ' checked' : '') . (!empty($params['desabilitado']) ? ' disabled' : '') . '>'
 		. '<span class="c2fc-chave-trilho" aria-hidden="true"></span>';
 	if(isset($params['rotulo']) && $params['rotulo'] !== '') $html .= '<span class="c2fc-chave-rotulo">' . controles_esc($params['rotulo']) . '</span>';
-	return $html . '</label>';
+	$html .= '</label>';
+	if($descrever) $html .= '<span class="c2fc-chave-descricao" data-c2f-chave-desc id="' . $idDescricao . '" hidden>' . controles_esc($dica) . '</span>';
+	return $html;
 }
 
 /**

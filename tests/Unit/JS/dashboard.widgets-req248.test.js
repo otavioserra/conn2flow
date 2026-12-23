@@ -29,7 +29,11 @@ const place=c=>[c.style.gridColumn.replace(/\s+/g,' '),c.style.gridRow.replace(/
 const places=()=>Object.fromEntries(cards().map(c=>[c.dataset.widgetInstance,place(c)]));
 const w=(id,extra)=>Object.assign({id:'menus',name:'Menus',registro_id:'main',instance_id:id,width:4,height:1,height_px:220},extra);
 const edit=()=>document.getElementById('dashboard-edit-mode').click();
-function pointer(el,type,x,y){el.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:7,clientX:x,clientY:y}));}
+// REQ-367: o gesto escreve uma vez por quadro; aqui cada `pointermove` é seguido do seu quadro.
+let quadros=[];
+globalThis.requestAnimationFrame=cb=>quadros.push(cb);globalThis.cancelAnimationFrame=id=>{quadros[id-1]=null;};
+function quadro(){const fila=quadros;quadros=[];fila.forEach(cb=>cb&&cb(0));}
+function pointer(el,type,x,y){el.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:7,clientX:x,clientY:y}));if(type==='pointermove')quadro();}
 function handleOf(card){const h=card.querySelector('.dashboard-widget-drag-handle');h.setPointerCapture=()=>{};h.hasPointerCapture=()=>false;h.releasePointerCapture=()=>{};return h;}
 
 beforeEach(()=>{
@@ -77,7 +81,7 @@ describe('Dashboard widgets board (req-248)',()=>{
   // 7 colunas para a direita (7 × 110 px) e 5 linhas para baixo (5 × 20 px).
   pointer(handle,'pointermove',780,110);
   expect([ghost.style.gridColumn.replace(/\s+/g,' '),ghost.style.gridRow.replace(/\s+/g,' ')]).toEqual(['8 / span 4','6 / span 12']);
-  expect(a.style.transform).toBe('translate(770px,100px)');
+  expect(a.style.transform).toBe('translate3d(770px,100px,0)');
   pointer(handle,'pointerup',780,110);
   expect(grid().querySelector('.dashboard-board-ghost')).toBeNull();
   expect([a.style.transform,a.classList.contains('is-dragging'),grid().classList.contains('is-interacting')]).toEqual(['',false,false]);

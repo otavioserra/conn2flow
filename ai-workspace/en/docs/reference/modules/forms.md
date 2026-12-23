@@ -43,6 +43,19 @@ The controller handles `listar`, `visualizar`, `adicionar`, `editar`, `clonar`, 
 
 The widget requires an active record. It uses its own HTML or an active `forms` target template, inheriting the template's precompiled CSS when the form lacks it. It repeats the `<!-- item < -->` block per field and replaces `item#label`, `item#name`, `item#type`, `item#value`, `item#options`, `form_id`, `form_action`, and `force_recaptcha`. Blocks `type-select`, `type-textarea`, `type-radio`, `type-checkbox`, and `type-input` select field markup. Included templates are `forms-contato-basico`, `forms-newsletter-newsletter`, `forms-registro-usuario`, `forms-pesquisa-satisfacao`, and `forms-suporte-tecnico`. The JSON declares no module hooks or `hooks.api`.
 
+Field types: `text`, `email`, `tel`, `number`, `password`, `date`, `url`, `domain`, `hidden`, `textarea`, `select`, `radio`, `checkbox`, and the document types:
+
+| Type | Stored value | Validation (JS and PHP) |
+|---|---|---|
+| `cpf` | `000.000.000-00` | Two check digits; repeated sequences are rejected. |
+| `cnpj` | `00.000.000/0000-00` | Two check digits; the first 12 characters may be alphanumeric. |
+| `cpf_cnpj` | Mask of the document entered | Valid CPF or CNPJ. A letter, or 12 or more characters, means CNPJ. |
+| `cep` | `00000-000` | Eight digits, except `00000000`. |
+| `dni_nie` | `00000000-A` or `X0000000-A` | Control letter (modulo 23). |
+| `ein` | `00-0000000` | Nine digits with a prefix assigned by the IRS. |
+
+These types render as `type="text"` with their own mask and `inputmode`. The value may arrive with or without punctuation and is stored in the format shown. Error messages are the module's `field-invalid-*` variables.
+
 Submissions use `forms-submissions-process/` by default. The widget invokes `formulario_controlador`, which injects public configuration; widget JS requests it through `forms-render-editor-html` only when it is absent in the editor preview. `formulario_processador` checks `_formId`, honeypot, timestamp, access, CAPTCHA, fields, and limits; inserts into `forms_submissions`, records access, and attempts email as configured. Password field values are persisted as empty strings in submissions, although they remain in POST for the duration of the request.
 
 ## Confirmed limitations

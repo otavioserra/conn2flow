@@ -17,7 +17,7 @@ Consulte e utilize as **Tarefas de Automação do Sistema** definidas em `.vscod
 
 ## 1. Grupos Principais de Tarefas do Sistema
 
-* **📦 Docker (Gestão de Container)**:
+* **📦 Docker (Legado / Opcional, somente se configurado e `conn2flow-app` estiver ativo)**:
   - `📦 Docker - Container Status`: `docker ps`
   - `📦 Docker - Apache Logs > Real Time`: `docker logs conn2flow-app --tail 50 --follow`
   - `📦 Docker - PHP Logs > Real Time`: `docker exec conn2flow-app bash -c "tail -f /var/log/php_errors.log"`

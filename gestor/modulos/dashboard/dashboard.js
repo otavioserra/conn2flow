@@ -1032,9 +1032,9 @@ $(document).ready(function () {
 		function widgetsFirst() { return source === 'own' ? ownFirst : profileFirst; }
 		var editing = false;
 		try { editing = sessionStorage.getItem('dashboard_widgets_editing') === 'true'; } catch (_) {}
-		var target = null, selectedType = null, generation = 0, resize = null, returnFocus = null, pickerReset = false;
-		// REQ-361: objeto selecionado na moldura Transformer (instance_id) e gesto de rotação em curso.
-		var selected = null, rotate = null;
+		var target = null, selectedType = null, generation = 0, returnFocus = null, pickerReset = false;
+		// REQ-361: objeto selecionado na moldura Transformer (instance_id). REQ-367: gesto em curso (arrastar, redimensionar ou girar).
+		var selected = null, gesture = null;
 		var search = document.getElementById('dashboard-widget-search');
 		var resetSelection = document.getElementById('dashboard-widget-reset-selection');
 		var selection = document.getElementById('dashboard-widget-selection');
@@ -1122,6 +1122,73 @@ $(document).ready(function () {
 		function dropGuides(lines) { if (lines) { lines.x.remove(); lines.y.remove(); } }
 		function capture(el, id) { try { if (el.setPointerCapture) el.setPointerCapture(id); } catch (_) {} }
 		function release(el, id) { try { if (el.hasPointerCapture && el.hasPointerCapture(id)) el.releasePointerCapture(id); } catch (_) {} }
+		// ----- Quadro do gesto (REQ-367)
+		// Arrastar, redimensionar e girar passam por aqui. O `pointermove` só guarda a última posição; a conta e a escrita
+		// rodam uma vez por quadro. Nada de layout é lido no caminho: lousa e vizinhos vêm do `pointerdown`, e só uma
+		// rolagem ou mudança de largura no meio do gesto faz reler (`refreshGesture`).
+		function beginGesture(state, e, box) {
+			gesture = Object.assign(state, {pointer: e.pointerId, boxLeft: box.left || 0, boxTop: box.top || 0, boxWidth: box.width || 0, shiftX: 0, shiftY: 0, last: pointerOf(e), fresh: false, stale: false, queued: false, frame: 0});
+			state.card.style.willChange = 'transform';
+			grid.classList.add('is-interacting');
+			capture(state.handle, e.pointerId);
+			e.preventDefault();
+		}
+		function pointerOf(e) { return {x: e.clientX, y: e.clientY, alt: e.altKey, shift: e.shiftKey}; }
+		function queueGesture(g) {
+			if (g.queued) return;
+			g.queued = true;
+			g.frame = requestAnimationFrame(function () { if (gesture === g && g.queued) { g.queued = false; stepGesture(g); } });
+		}
+		function staleGesture() { if (gesture) { gesture.stale = true; queueGesture(gesture); } }
+		// A página rolou (o ponteiro ficou parado, a lousa andou) ou a lousa mudou de largura (passo e vizinhos mudaram).
+		function refreshGesture(g) {
+			var box = grid.getBoundingClientRect(), x = g.boxLeft - (box.left || 0), y = g.boxTop - (box.top || 0), width = box.width || 0;
+			g.stale = false;
+			if (x !== g.shiftX || y !== g.shiftY) { g.shiftX = x; g.shiftY = y; g.fresh = true; }
+			if (Math.abs(width - g.boxWidth) > 0.5) { g.resized(box, width / (g.boxWidth || 1)); g.boxWidth = width; g.widthChanged = true; g.fresh = true; }
+		}
+		function stepGesture(g) {
+			if (g.stale) refreshGesture(g);
+			if (!g.fresh) return;
+			g.fresh = false;
+			g.apply({x: g.last.x + g.shiftX, y: g.last.y + g.shiftY, alt: g.last.alt, shift: g.last.shift});
+		}
+		// Fim do gesto. Ao soltar, o movimento que ainda esperava o quadro é aplicado antes de gravar; no cancelamento, descartado.
+		function endGesture(cancel) {
+			var g = gesture; if (!g) return;
+			if (g.queued) { cancelAnimationFrame(g.frame); g.queued = false; if (!cancel) stepGesture(g); }
+			gesture = null;
+			grid.classList.remove('is-interacting');
+			release(g.handle, g.pointer);
+			g.end(cancel);
+			g.card.style.willChange = '';
+		}
+		// O atributo alimenta o selo (`::after`): reescrever o mesmo valor refaria o estilo do card à toa.
+		function setBadge(card, text) { if (card.getAttribute('data-geometry') !== text) card.setAttribute('data-geometry', text); }
+		// Célula de destino na sombra tracejada: só quando muda, porque cada escrita refaz o layout da grade.
+		function placeGhost(g, x, w, y, h) {
+			var place = (x + 1) + ' / span ' + w + '|' + (y + 1) + ' / span ' + h;
+			if (!g.ghost || place === g.place) return;
+			g.place = place; var parts = place.split('|'); g.ghost.style.gridColumn = parts[0]; g.ghost.style.gridRow = parts[1];
+		}
+		function createGhost(card) {
+			var ghost = document.createElement('div'); ghost.className = 'dashboard-board-ghost'; ghost.style.gridColumn = card.style.gridColumn; ghost.style.gridRow = card.style.gridRow; grid.appendChild(ghost);
+			return ghost;
+		}
+		grid.addEventListener('pointermove', function (e) {
+			if (!gesture || gesture.pointer !== e.pointerId) return;
+			gesture.last = pointerOf(e); gesture.fresh = true; queueGesture(gesture);
+		});
+		function finishGesture(e) { if (gesture && gesture.pointer === e.pointerId) endGesture(e.type === 'pointercancel'); }
+		grid.addEventListener('pointerup', finishGesture); grid.addEventListener('pointercancel', finishGesture);
+		// Captura perdida sem soltar (a alça saiu da tela) e janela sem foco (Alt+Tab): o `pointerup` pode não vir mais.
+		// Só a captura da alça conta: no toque, o navegador também solta a captura implícita do ícone dentro dela.
+		document.addEventListener('lostpointercapture', function (e) { if (gesture && gesture.pointer === e.pointerId && (e.target === gesture.handle || !gesture.handle.isConnected)) endGesture(true); });
+		if (typeof window !== 'undefined' && window.addEventListener) {
+			// Foco que foi para um iframe da própria página também dispara `blur`, mas o documento continua com o foco.
+			window.addEventListener('blur', function () { if (gesture && !document.hasFocus()) endGesture(true); });
+			window.addEventListener('scroll', staleGesture, {capture: true, passive: true});
+		}
 		// REQ-362 (CA-6b): durante o gesto o card segue o ponteiro em px no mesmo quadro (sem transição); a grade só
 		// assenta ao soltar, num FLIP curto do retângulo visual para o da célula. Sob reduced motion, instantâneo.
 		var SETTLE_MS = 160;
@@ -1247,20 +1314,8 @@ $(document).ready(function () {
 			save();
 		}
 		function setEditing(value) {
-			if (!value && resize) {
-				resize.card.style.width = ''; resize.card.style.transform = ''; if (resize.ghost) resize.ghost.remove();
-				geometry(resize.card, resize.widget);
-				resize.card.classList.remove('is-resizing'); resize.card.removeAttribute('data-geometry'); dropGuides(resize.guides);
-				release(resize.handle, resize.pointer);
-				resize = null;
-			}
+			if (!value) endGesture(true);
 			if (!value) flushSave();
-			if (!value && rotate) {
-				applyRotation(rotate.card, rotate.widget);
-				rotate.card.classList.remove('is-rotating'); rotate.card.removeAttribute('data-geometry');
-				release(rotate.handle, rotate.pointer);
-				rotate = null;
-			}
 			editing = value && editable();
 			grid.classList.toggle('is-editing', editing);
 			if (editButton) {
@@ -1278,6 +1333,7 @@ $(document).ready(function () {
 		}
 		if (editButton) editButton.addEventListener('click', function () { setEditing(!editing); });
 		function render() {
+			endGesture(true);
 			if (grid._dashboardSortable) { grid._dashboardSortable.destroy(); grid._dashboardSortable = null; }
 			Array.from(grid.children).forEach(function (old) { clearInterval(old._refreshTimer); });
 			grid.innerHTML = '';
@@ -1422,6 +1478,8 @@ $(document).ready(function () {
 		document.querySelectorAll('.dashboard-widgets-modal-close').forEach(function(b){b.addEventListener('click',close);});
 		if (modal) modal.addEventListener('click',function(e){if(e.target===modal)close();});
 		document.addEventListener('keydown',function(e){
+			// REQ-367: Esc no meio do gesto desfaz o gesto e não chega ao resto (a seleção fica).
+			if(e.key==='Escape' && gesture){endGesture(true);e.preventDefault();return;}
 			if(e.key==='Escape'){var picking=pickerModal && !pickerModal.classList.contains('hidden');if(picking){closePicker();return;}var popup=[modal,configModal,layoutsModal].some(function(m){return m && !m.classList.contains('hidden');});
 				// REQ-361: sem pop-up aberto, Esc primeiro desmarca o objeto selecionado na lousa.
 				// Revisão M6: com outro diálogo aberto (paleta Ctrl+K, <dialog open>, [aria-modal]) o Esc é dele.
@@ -1857,37 +1915,43 @@ $(document).ready(function () {
 			card.setAttribute('data-geometry', 'X ' + card.getAttribute('data-board-x') + ' · Y ' + card.getAttribute('data-board-y'));
 		});
 		// O selo do teclado some ao soltar a tecla ou sair do card.
-		function clearKeyBadge(e) { var card = e.target && e.target.closest ? e.target.closest('.dashboard-widget-card') : null; if (card && !drag && !resize && !rotate) card.removeAttribute('data-geometry'); }
+		function clearKeyBadge(e) { var card = e.target && e.target.closest ? e.target.closest('.dashboard-widget-card') : null; if (card && !gesture) card.removeAttribute('data-geometry'); }
 		grid.addEventListener('keyup', clearKeyBadge); grid.addEventListener('focusout', clearKeyBadge);
 		// Redimensionar: na grade, só o canto inferior direito; na lousa, as 8 alças da moldura. As horizontais mudam
 		// largura (e coluna, na esquerda); as verticais mudam a altura em px (e a linha, na de cima). A geometria é
 		// lida uma vez aqui; durante o gesto só se escreve.
 		grid.addEventListener('pointerdown',function(e){
-			var handle=e.target.closest('.dashboard-widget-resize-handle, .dashboard-widget-edge-handle');if(!editing || !handle || resize)return;
+			var handle=e.target.closest('.dashboard-widget-resize-handle, .dashboard-widget-edge-handle');if(!editing || !handle || gesture)return;
 			var corner=handle.dataset.corner||'se',onBoard=board();if(corner!=='se' && !onBoard)return;
 			var card=handle.closest('.dashboard-widget-card'),widget=findWidget(card.dataset.widgetInstance);if(!widget)return;
 			stopSettle(card);
 			var box=grid.getBoundingClientRect(),rect=card.getBoundingClientRect();
-			resize={handle:handle,card:card,widget:widget,pointer:e.pointerId,x:e.clientX,y:e.clientY,width:rect.width,height:rect.height,gridWidth:box.width,corner:corner,board:onBoard};
+			var r={handle:handle,card:card,widget:widget,x:e.clientX,y:e.clientY,width:rect.width,height:rect.height,gridWidth:box.width,corner:corner,board:onBoard,end:function(cancel){finish(r,cancel);}};
 			if(onBoard){
 				var cols=boardCols();
-				Object.assign(resize,{colsAvail:cols,step:((box.width||1)+GAP)/cols,left:(rect.left||0)-(box.left||0),top:(rect.top||0)-(box.top||0),startX:Number(card.getAttribute('data-board-x'))||0,startY:Number(card.getAttribute('data-board-y'))||0,lines:snapLines(neighbors(card,box),box.width||0,box.height||0),guides:guideLines()});
-				resize.startCols=Math.max(1,Math.min(widget.width,cols));
+				Object.assign(r,{colsAvail:cols,step:((box.width||1)+GAP)/cols,left:(rect.left||0)-(box.left||0),top:(rect.top||0)-(box.top||0),startX:Number(card.getAttribute('data-board-x'))||0,startY:Number(card.getAttribute('data-board-y'))||0,lines:snapLines(neighbors(card,box),box.width||0,box.height||0),guides:guideLines()});
+				r.startCols=Math.max(1,Math.min(widget.width,cols));
 				// REQ-362: a célula de destino vai numa sombra tracejada (como no arraste); o card não muda de célula no gesto.
-				var ghost=document.createElement('div');ghost.className='dashboard-board-ghost';ghost.style.gridColumn=card.style.gridColumn;ghost.style.gridRow=card.style.gridRow;grid.appendChild(ghost);resize.ghost=ghost;resize.place='';
+				r.ghost=createGhost(card);r.place='';
+				r.apply=function(m){resizeOnBoard(r,m);};
+				r.resized=function(now){r.step=((now.width||1)+GAP)/r.colsAvail;r.left=r.startX*r.step;r.width=r.startCols*r.step-GAP;r.lines=snapLines(neighbors(r.card,now),now.width||0,now.height||0);};
+			}else{
+				r.apply=function(m){resizeOnGrid(r,m);};
+				r.resized=function(now,ratio){r.gridWidth=now.width;r.width*=ratio;};
 			}
-			card.classList.add('is-resizing');grid.classList.add('is-interacting');capture(handle,e.pointerId);e.preventDefault();
+			card.classList.add('is-resizing');beginGesture(r,e,box);
 		});
-		grid.addEventListener('pointermove',function(e){
-			if(!resize || resize.pointer!==e.pointerId)return;
-			var r=resize,dx=e.clientX-r.x,dy=e.clientY-r.y;
-			if(!r.board){
-				resize.cols=Math.max(MIN_COLS,Math.min(GRID_COLS,Math.round(((resize.width+dx)/resize.gridWidth)*GRID_COLS)));resize.rows=Math.max(MIN_HEIGHT,Math.min(MAX_HEIGHT,Math.round((resize.height+dy)/STEP_HEIGHT)*STEP_HEIGHT));
-				geometry(r.card,{width:r.cols,height_px:r.rows});
-				r.card.setAttribute('data-geometry', r.cols + ' × ' + r.rows + ' px');
-				return;
-			}
-			var c=r.corner,cols=r.colsAvail,minCols=Math.min(MIN_COLS,cols),free=e.altKey,none={delta:0,line:null};
+		function resizeOnGrid(resize,m){
+			var dx=m.x-resize.x,dy=m.y-resize.y,badge;
+			resize.cols=Math.max(MIN_COLS,Math.min(GRID_COLS,Math.round(((resize.width+dx)/resize.gridWidth)*GRID_COLS)));resize.rows=Math.max(MIN_HEIGHT,Math.min(MAX_HEIGHT,Math.round((resize.height+dy)/STEP_HEIGHT)*STEP_HEIGHT));
+			badge=resize.cols + ' × ' + resize.rows + ' px';
+			if(resize.card.getAttribute('data-geometry')===badge)return;
+			geometry(resize.card,{width:resize.cols,height_px:resize.rows});
+			setBadge(resize.card, badge);
+		}
+		function resizeOnBoard(r,m){
+			var dx=m.x-r.x,dy=m.y-r.y;
+			var c=r.corner,cols=r.colsAvail,minCols=Math.min(MIN_COLS,cols),free=m.alt,none={delta:0,line:null};
 			var x=r.startX,y=r.startY,span=r.widget.width,height=r.widget.height_px,guideX=null,guideY=null,s;
 			// REQ-362 (CA-6b): bordas visuais em px, sem arredondar para a grade (o card segue o ponteiro no mesmo quadro).
 			var right0=r.left+r.width,bottom0=r.top+r.height,minW=minCols*r.step-GAP,vl=r.left,vt=r.top,vr=right0,vb=bottom0;
@@ -1901,20 +1965,17 @@ $(document).ready(function () {
 			r.cols=span;r.rows=rows;r.newX=x;r.newY=y;
 			// Só escrita: largura, altura e deslocamento do card; a célula de destino vai para a sombra quando muda.
 			r.card.style.width=(vr-vl)+'px';r.card.style.height=(vb-vt)+'px';
-			r.card.style.transform=(vl!==r.left||vt!==r.top)?'translate('+(vl-r.left)+'px,'+(vt-r.top)+'px)':'';
-			var place=(x+1)+' / span '+Math.max(1,Math.min(span,cols))+'|'+(y+1)+' / span '+boardRows({height_px:rows});
-			if(r.ghost && place!==r.place){r.place=place;var parts=place.split('|');r.ghost.style.gridColumn=parts[0];r.ghost.style.gridRow=parts[1];}
+			r.card.style.transform=(vl!==r.left||vt!==r.top)?'translate3d('+(vl-r.left)+'px,'+(vt-r.top)+'px,0)':'';
+			placeGhost(r,x,Math.max(1,Math.min(span,cols)),y,boardRows({height_px:rows}));
 			moveGuides(r.guides,guideX,guideY);
-			r.card.setAttribute('data-geometry', span + ' × ' + rows + ' px');
-		});
-		function finish(e){
-			if(!resize || resize.pointer!==e.pointerId)return;
-			var done=resize;resize=null;
+			setBadge(r.card, span + ' × ' + rows + ' px');
+		}
+		function finish(done,cancel){
 			// REQ-362: retângulo visual do fim do gesto (origem do assentamento), lido antes de limpar o estilo do gesto.
-			var first=done.board?done.card.getBoundingClientRect():null;
+			var first=done.board && !cancel?done.card.getBoundingClientRect():null;
 			done.card.style.width='';done.card.style.transform='';if(done.ghost)done.ghost.remove();
-			done.card.classList.remove('is-resizing');done.card.removeAttribute('data-geometry');dropGuides(done.guides);grid.classList.remove('is-interacting');release(done.handle,e.pointerId);
-			if(e.type==='pointercancel'||!done.cols){geometry(done.card,done.widget);layout();return;}
+			done.card.classList.remove('is-resizing');done.card.removeAttribute('data-geometry');dropGuides(done.guides);
+			if(cancel||!done.cols){geometry(done.card,done.widget);layout();return;}
 			done.widget.width=done.cols;done.widget.height_px=done.rows;
 			if(done.board && done.corner.indexOf('w')!==-1)done.widget.x=done.newX;
 			if(done.board && done.corner.indexOf('n')!==-1)done.widget.y=done.newY;
@@ -1922,55 +1983,54 @@ $(document).ready(function () {
 			commit(done.widget);
 			if(done.board)settleCard(done.card,first);
 		}
-		grid.addEventListener('pointerup',finish);grid.addEventListener('pointercancel',finish);
 		// REQ-361: rotação do objeto livre pela alça acima da moldura; o selo mostra o ângulo. Grava só no fim.
 		grid.addEventListener('pointerdown', function (e) {
-			var handle = e.target.closest('.dashboard-widget-rotate-handle'); if (!editing || !board() || !handle || rotate) return;
+			var handle = e.target.closest('.dashboard-widget-rotate-handle'); if (!editing || !board() || !handle || gesture) return;
 			var card = handle.closest('.dashboard-widget-card'), widget = findWidget(card.dataset.widgetInstance);
 			if (!widget || widget.id !== OBJECT_ID) return;
 			stopSettle(card);
 			var rect = card.getBoundingClientRect(), cx = (rect.left || 0) + (rect.width || 0) / 2, cy = (rect.top || 0) + (rect.height || 0) / 2;
-			rotate = {handle: handle, card: card, widget: widget, pointer: e.pointerId, cx: cx, cy: cy, start: Math.atan2(e.clientY - cy, e.clientX - cx), from: normalizeRotation(widget.rotation), value: null};
-			card.classList.add('is-rotating'); grid.classList.add('is-interacting'); capture(handle, e.pointerId);
-			e.preventDefault();
+			var start = Math.atan2(e.clientY - cy, e.clientX - cx), from = normalizeRotation(widget.rotation), value = null, turn = {handle: handle, card: card};
+			turn.apply = function (m) {
+				var angle = Math.atan2(m.y - cy, m.x - cx), next = snapRotation(from + (angle - start) * 180 / Math.PI, m.shift, m.alt);
+				if (next === value) return;
+				value = next;
+				card.style.setProperty('--widget-rotation', value + 'deg'); card.classList.add('is-rotated');
+				setBadge(card, value + '°');
+			};
+			// O centro do giro é o do início do gesto; o arranjo é refeito ao soltar.
+			turn.resized = function () {};
+			turn.end = function (cancel) {
+				card.classList.remove('is-rotating'); card.removeAttribute('data-geometry');
+				if (!cancel && value !== null) { if (value) widget.rotation = value; else delete widget.rotation; save(); }
+				applyRotation(card, widget);
+				if (turn.widthChanged) layout();
+			};
+			card.classList.add('is-rotating');
+			beginGesture(turn, e, grid.getBoundingClientRect());
 		});
-		grid.addEventListener('pointermove', function (e) {
-			if (!rotate || rotate.pointer !== e.pointerId) return;
-			var angle = Math.atan2(e.clientY - rotate.cy, e.clientX - rotate.cx);
-			rotate.value = snapRotation(rotate.from + (angle - rotate.start) * 180 / Math.PI, e.shiftKey, e.altKey);
-			rotate.card.style.setProperty('--widget-rotation', rotate.value + 'deg'); rotate.card.classList.add('is-rotated');
-			rotate.card.setAttribute('data-geometry', rotate.value + '°');
-		});
-		function endRotate(e) {
-			if (!rotate || rotate.pointer !== e.pointerId) return;
-			var done = rotate; rotate = null;
-			done.card.classList.remove('is-rotating'); done.card.removeAttribute('data-geometry'); grid.classList.remove('is-interacting'); release(done.handle, e.pointerId);
-			if (e.type !== 'pointercancel' && done.value !== null) { if (done.value) done.widget.rotation = done.value; else delete done.widget.rotation; save(); }
-			applyRotation(done.card, done.widget);
-		}
-		grid.addEventListener('pointerup', endRotate); grid.addEventListener('pointercancel', endRotate);
 		// REQ-248: arrastar pela alça solta o widget em qualquer célula; a sombra tracejada mostra onde ele cai.
 		// REQ-361: geometria lida uma vez no início; no gesto só `transform` no card, guias e sombra. Snap magnético
 		// (6 px, Alt desliga) nas bordas e centros dos vizinhos e da lousa; a posição encostada vira coluna e linha.
-		var drag = null;
 		grid.addEventListener('pointerdown', function (e) {
-			var handle = e.target.closest('.dashboard-widget-drag-handle'); if (!editing || !board() || !handle || drag) return;
+			var handle = e.target.closest('.dashboard-widget-drag-handle'); if (!editing || !board() || !handle || gesture) return;
 			var card = handle.closest('.dashboard-widget-card'), widget = findWidget(card.dataset.widgetInstance);
 			if (!widget) return;
 			stopSettle(card);
-			var box = grid.getBoundingClientRect(), rect = card.getBoundingClientRect(), ghost = document.createElement('div'), cols = boardCols();
-			ghost.className = 'dashboard-board-ghost'; ghost.style.gridColumn = card.style.gridColumn; ghost.style.gridRow = card.style.gridRow; grid.appendChild(ghost);
-			drag = {card: card, widget: widget, handle: handle, pointer: e.pointerId, ghost: ghost, startX: e.clientX, startY: e.clientY, x: Number(card.getAttribute('data-board-x')) || 0, y: Number(card.getAttribute('data-board-y')) || 0, moved: false,
+			var box = grid.getBoundingClientRect(), rect = card.getBoundingClientRect(), cols = boardCols(), cell = Number(card.getAttribute('data-board-x')) || 0;
+			var drag = {card: card, widget: widget, handle: handle, startX: e.clientX, startY: e.clientY, x: cell, y: Number(card.getAttribute('data-board-y')) || 0, moved: false, rows: boardRows(widget), place: '',
 				cols: cols, span: Math.max(1, Math.min(widget.width, cols)), step: ((box.width || 1) + GAP) / cols, left: (rect.left || 0) - (box.left || 0), top: (rect.top || 0) - (box.top || 0), width: rect.width || 0, height: rect.height || 0,
-				lines: snapLines(neighbors(card, box), box.width || 0, box.height || 0), guides: guideLines()};
-			card.classList.add('is-dragging'); grid.classList.add('is-interacting');
-			capture(handle, e.pointerId);
-			e.preventDefault();
+				lines: snapLines(neighbors(card, box), box.width || 0, box.height || 0)};
+			drag.ghost = createGhost(card); drag.guides = guideLines();
+			drag.apply = function (m) { moveDrag(drag, m); };
+			drag.resized = function (now) { drag.step = ((now.width || 1) + GAP) / drag.cols; drag.left = cell * drag.step; drag.width = drag.span * drag.step - GAP; drag.lines = snapLines(neighbors(card, now), now.width || 0, now.height || 0); };
+			drag.end = function (cancel) { drop(drag, cancel); };
+			card.classList.add('is-dragging');
+			beginGesture(drag, e, box);
 		});
-		grid.addEventListener('pointermove', function (e) {
-			if (!drag || drag.pointer !== e.pointerId) return;
-			var dx = e.clientX - drag.startX, dy = e.clientY - drag.startY, left = drag.left + dx, top = drag.top + dy, sx = {delta: 0, line: null}, sy = sx;
-			if (!e.altKey) {
+		function moveDrag(drag, m) {
+			var dx = m.x - drag.startX, dy = m.y - drag.startY, left = drag.left + dx, top = drag.top + dy, sx = {delta: 0, line: null}, sy = sx;
+			if (!m.alt) {
 				// Onde cada borda fica depois do arredondamento para coluna e linha (o mesmo cálculo do fim do gesto).
 				var offsetsX = [0, drag.width / 2, drag.width], offsetsY = [0, drag.height / 2, drag.height];
 				sx = snapAxis(offsetsX.map(function (o) { return left + o; }), drag.lines.x, SNAP, function (d, i) { return Math.max(0, Math.min(drag.cols - drag.span, Math.round((left + d) / drag.step))) * drag.step + offsetsX[i]; });
@@ -1978,31 +2038,27 @@ $(document).ready(function () {
 			}
 			left += sx.delta; top += sy.delta;
 			drag.moved = true;
-			drag.card.style.transform = 'translate(' + (dx + sx.delta) + 'px,' + (dy + sy.delta) + 'px)';
+			drag.card.style.transform = 'translate3d(' + (dx + sx.delta) + 'px,' + (dy + sy.delta) + 'px,0)';
 			drag.x = Math.max(0, Math.min(drag.cols - drag.span, Math.round(left / drag.step)));
 			drag.y = Math.max(0, Math.min(MAX_ROW, Math.round(top / ROW)));
-			drag.ghost.style.gridColumn = (drag.x + 1) + ' / span ' + drag.span; drag.ghost.style.gridRow = (drag.y + 1) + ' / span ' + boardRows(drag.widget);
+			placeGhost(drag, drag.x, drag.span, drag.y, drag.rows);
 			moveGuides(drag.guides, sx.line, sy.line);
-			drag.card.setAttribute('data-geometry', 'X ' + drag.x + ' · Y ' + drag.y);
-		});
-		function drop(e) {
-			if (!drag || drag.pointer !== e.pointerId) return;
-			var done = drag; drag = null;
+			setBadge(drag.card, 'X ' + drag.x + ' · Y ' + drag.y);
+		}
+		function drop(done, cancel) {
 			// REQ-362: o assentamento parte de onde o card estava sob o ponteiro (retângulo com o `transform` do gesto).
-			var first = done.moved && e.type !== 'pointercancel' ? done.card.getBoundingClientRect() : null;
-			done.ghost.remove(); dropGuides(done.guides); done.card.style.transform = ''; done.card.removeAttribute('data-geometry'); done.card.classList.remove('is-dragging'); grid.classList.remove('is-interacting');
-			release(done.handle, e.pointerId);
-			if (e.type === 'pointercancel' || !done.moved) { layout(); return; }
+			var first = done.moved && !cancel ? done.card.getBoundingClientRect() : null;
+			done.ghost.remove(); dropGuides(done.guides); done.card.style.transform = ''; done.card.removeAttribute('data-geometry'); done.card.classList.remove('is-dragging');
+			if (cancel || !done.moved) { layout(); return; }
 			done.widget.x = done.x; done.widget.y = done.y;
 			commit(done.widget);
 			settleCard(done.card, first);
 		}
-		grid.addEventListener('pointerup', drop); grid.addEventListener('pointercancel', drop);
 		// A lousa acompanha a largura: recolher o menu lateral ou estreitar a janela refaz o arranjo, sem gravar.
 		// REQ-361: gravação adiada das setas não se perde ao sair da página.
 		if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('pagehide', flushSave);
-		if (typeof ResizeObserver !== 'undefined') new ResizeObserver(function () { if (!drag && !resize && !rotate) layout(); }).observe(grid);
-		else if (typeof window !== 'undefined') window.addEventListener('resize', function () { if (!drag && !resize && !rotate) layout(); });
+		if (typeof ResizeObserver !== 'undefined') new ResizeObserver(function () { if (gesture) staleGesture(); else layout(); }).observe(grid);
+		else if (typeof window !== 'undefined') window.addEventListener('resize', function () { if (gesture) staleGesture(); else layout(); });
 		render();
 	}
 

@@ -1,19 +1,19 @@
 ---
 name: c2f-docker-environment
-description: "LEIA ANTES de interagir com containers Docker (conn2flow-app, mysql, redis, etc.). Se não ler: portas entram em conflito, dados locais não sincronizam ou comandos rodam no host com versões incompatíveis de PHP/MySQL."
+description: "Use este guia Docker legado e opcional somente em host com Docker explicitamente configurado e conn2flow-app ativo."
 user-invocable: false
 ---
 
-# Ambiente Docker Conn2Flow (`CONN2FLOW-DOCKER-ENVIRONMENT.md`)
+# Ambiente Docker do Conn2Flow (Legado / Opcional)
 
 # ⚡ Gatilho Obrigatório
-- **TRIGGER**: Subir, descer, reiniciar ou executar comandos dentro dos containers Docker do ambiente de desenvolvimento.
-- **SKIP APENAS SE**: Ambientes nativos locais sem contêineres ou tarefas documentais puras.
+- **TRIGGER**: Operar um ambiente Docker legado explicitamente configurado após confirmar que `conn2flow-app` está ativo.
+- **DISPENSA**: Ambientes SSH, somente API, nativos e Docker inativo.
 - **CONSEQUÊNCIA DE IGNORAR**: Falhas de conexão com o banco de dados, execução em versão incorreta de runtime (PHP 8.2 vs 8.5) ou perda de persistência nos volumes locais.
 
 ---
 
-Consulte e aplique as seguintes convenções para operar no ambiente de containerização local:
+O padrão do Core pela REQ-314 é SSH (HestiaCP / VM / WSL). Em hosts sem SSH ou Docker configurado e ativo, use a API remota (`/_api/system/update`) quando configurada ou compile localmente. O pipeline do Core funciona sem Docker. As receitas abaixo se aplicam ao runtime Docker legado.
 
 ## 1. Estrutura dos Containers
 

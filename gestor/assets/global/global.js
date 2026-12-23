@@ -1,7 +1,11 @@
 (function () {
 	'use strict';
 
+	// Chamada pelos seletores de idioma (widget, topbar e perfil) no momento da troca: guarda a escolha e
+	// devolve a URL da tradução, ou null quando a página não tem uma.
 	window.gestorUrlIdiomaPagina = function (idioma) {
+		idiomaEscolhaGuardar(idioma);
+
 		var urls = window.gestor && window.gestor.pageLanguageUrls;
 		if (!urls || !Object.prototype.hasOwnProperty.call(urls, idioma)) return null;
 
@@ -1096,6 +1100,93 @@
 		// Fontes e ícones mudam a altura dos itens depois do primeiro desenho.
 		if (typeof window.addEventListener === 'function') window.addEventListener('load', menuPosicionarAtual);
 	}
+
+	// ===== Idioma do visitante (REQ-371)
+	//
+	// O servidor resolve o idioma nesta ordem: prefixo da URL, cookie `gestor.languageCookie`, padrão do
+	// sistema (`gestor_config()` em gestor.php). Só um idioma ATIVO no cookie vale. O cookie é a
+	// preferência do visitante: a detecção só o cria quando ele não existe.
+
+	function idiomaCookieLer() {
+		var nome = window.gestor && window.gestor.languageCookie;
+		if (!nome) return '';
+		try {
+			var partes = String(document.cookie || '').split(';');
+			for (var i = 0; i < partes.length; i++) {
+				var parte = partes[i].replace(/^ +/, '');
+				if (parte.indexOf(nome + '=') === 0) return parte.substring(nome.length + 1);
+			}
+		} catch (error) {
+			// Cookies inacessíveis neste contexto.
+		}
+		return '';
+	}
+
+	// Grava e confirma por leitura: com cookies bloqueados, a gravação não falha, apenas não acontece.
+	function idiomaCookieGravar(idioma) {
+		var nome = window.gestor && window.gestor.languageCookie;
+		if (!nome) return false;
+		try {
+			var validade = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toUTCString();
+			var seguro = window.location.protocol === 'https:' ? '; Secure' : '';
+			document.cookie = nome + '=' + idioma + ';expires=' + validade + ';path=/;SameSite=Lax' + seguro;
+		} catch (error) {
+			return false;
+		}
+		return idiomaCookieLer() === idioma;
+	}
+
+	function idiomasAtivos() {
+		var codigos = window.gestor && window.gestor.languages && window.gestor.languages.codigos;
+		return Array.isArray(codigos) ? codigos.map(function (item) { return item.codigo; }) : [];
+	}
+
+	// A escolha manual vence a detecção. É necessária porque a URL do idioma padrão não tem prefixo: sem
+	// ela, o cookie da detecção devolveria a página ao idioma do navegador. Com a detecção desligada, só
+	// atualiza um cookie que já exista.
+	function idiomaEscolhaGuardar(idioma) {
+		var detecta = window.gestor && window.gestor.languages && window.gestor.languages.autoDetect;
+		if (!detecta && !idiomaCookieLer()) return;
+		if (idiomasAtivos().indexOf(idioma) !== -1) idiomaCookieGravar(idioma);
+	}
+
+	// Exato (pt-BR -> pt-br) e, na falta dele, o idioma base (es-MX -> es).
+	function idiomaDoNavegador(ativos) {
+		var idioma = String(navigator.language || navigator.userLanguage || '').toLowerCase();
+		if (ativos.indexOf(idioma) !== -1) return idioma;
+		var base = idioma.split('-')[0];
+		return ativos.indexOf(base) !== -1 ? base : '';
+	}
+
+	function idiomaNaUrl(ativos) {
+		var raiz = window.gestor.raizSemLang || '/';
+		var caminho = window.location.pathname;
+		if (caminho.indexOf(raiz) === 0) caminho = caminho.substring(raiz.length);
+		return ativos.indexOf(caminho.toLowerCase().split('/')[0]) !== -1;
+	}
+
+	// Trava final contra laço: uma recarga automática por aba. Sem sessionStorage não há como garantir o
+	// limite, então não recarrega. Não afeta a troca manual, que navega em vez de recarregar.
+	function idiomaRecargaLiberada() {
+		var chave = 'c2f-idioma-recarga:' + window.gestor.languageCookie;
+		try {
+			if (window.sessionStorage.getItem(chave)) return false;
+			window.sessionStorage.setItem(chave, '1');
+			return window.sessionStorage.getItem(chave) === '1';
+		} catch (error) {
+			return false;
+		}
+	}
+
+	window.gestorIdiomaDetectar = function () {
+		var ativos = idiomasAtivos();
+		if (idiomaNaUrl(ativos)) return;
+		if (ativos.indexOf(idiomaCookieLer()) !== -1) return;
+
+		var idioma = idiomaDoNavegador(ativos);
+		if (!idioma || idioma === window.gestor.language) return;
+		if (idiomaCookieGravar(idioma) && idiomaRecargaLiberada()) window.location.reload();
+	};
 })();
 
 $(document).ready(function () {
@@ -1383,43 +1474,6 @@ $(document).ready(function () {
 	}
 
 	if ('languages' in gestor) {
-		// ===== Funções Auxiliares de Cookie
-
-		function setCookie(cname, cvalue, exdays) {
-			var d = new Date();
-			d.setTime(d.getTime() + (exdays * 24 * 60 * 60 * 1000));
-			var expires = "expires=" + d.toUTCString();
-			var sameSite = "SameSite=Lax";
-			var secure = (location.protocol === 'https:') ? "; Secure" : "";
-			document.cookie = cname + "=" + cvalue + ";" + expires + ";path=/;" + sameSite + secure;
-		}
-
-		function getCookie(cname) {
-			var name = cname + "=";
-			var ca = document.cookie.split(';');
-			for (var i = 0; i < ca.length; i++) {
-				var c = ca[i];
-				while (c.charAt(0) == ' ') {
-					c = c.substring(1);
-				}
-				if (c.indexOf(name) === 0) {
-					return c.substring(name.length, c.length);
-				}
-			}
-			return "";
-		}
-
-		function areCookiesEnabled() {
-			// Tentar definir um cookie de teste
-			setCookie('testCookie', 'test', 1);
-			// Tentar lê-lo
-			var testValue = getCookie('testCookie');
-			// Remover o cookie de teste
-			document.cookie = 'testCookie=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-			// Retornar se conseguiu ler
-			return testValue === 'test';
-		}
-
 		// ===== Widget de Seleção de Linguagem (Via Iframe)
 
 		if (gestor.languages.widgetActive && Array.isArray(gestor.pageLanguages) && gestor.pageLanguages.length > 1 && (gestor.moduloId != 'dashboard' && gestor.moduloOpcao != 'dashboard-site-toolbar')) {
@@ -1499,103 +1553,7 @@ $(document).ready(function () {
 
 		// ===== Detecção Automática
 
-		if (gestor.languages.autoDetect) {
-			var cookieName = gestor.languageCookie;
-			var cookieDays = 30;
-			var savedLang = '';
-			let cookieEnabled = false;
-
-			// Pegar o cookie se existe
-			savedLang = getCookie(cookieName);
-
-			// Fallback para localStorage caso cookies não estejam disponíveis.
-			if (!savedLang) {
-				try {
-					if (!areCookiesEnabled()) {
-						savedLang = localStorage.getItem(cookieName);
-					} else { cookieEnabled = true; }
-				} catch (e) { }
-			} else { cookieEnabled = true; }
-
-			// Detectar linguagem do navegador
-			var browserLang = navigator.language || navigator.userLanguage;
-			browserLang = browserLang.toLowerCase();
-			var targetLang = browserLang;
-
-			// Se ainda não tem preferência salva (primeira visita ou navegador não suportado), tentar detectar. Ou se a preferência salva é diferente do navegador (mudança de linguagem do navegador).
-			if (!savedLang || savedLang != targetLang) {
-				// Linguagem padrão do sistema no servidor
-				var systemLang = gestor.languageSystem;
-
-				// Verificar se a linguagem do navegador é suportada
-				var isBrowserSupported = false;
-				var supportedBrowserLang = '';
-
-				// Verificação se a linguagem do navegador está na lista de linguagens suportadas
-				if (gestor.languages.codigos) {
-					for (var i = 0; i < gestor.languages.codigos.length; i++) {
-						if (gestor.languages.codigos[i].codigo == targetLang) {
-							isBrowserSupported = true;
-							supportedBrowserLang = targetLang;
-							break;
-						}
-					}
-
-					// Tentar matching parcial se não encontrou exato (ex: pt-BR -> pt)
-					if (!isBrowserSupported) {
-						var shortLang = targetLang.split('-')[0];
-						for (var i = 0; i < gestor.languages.codigos.length; i++) {
-							if (gestor.languages.codigos[i].codigo == shortLang) {
-								isBrowserSupported = true;
-								supportedBrowserLang = shortLang;
-								break;
-							}
-						}
-					}
-				}
-
-				// Se a linguagem do navegador é suportada, avaliar redirecionamento
-				if (isBrowserSupported) {
-					var rootUrl = gestor.raiz;
-					var pathname = window.location.pathname;
-					var relativePath = pathname;
-
-					if (pathname.indexOf(rootUrl) === 0) {
-						relativePath = pathname.substring(rootUrl.length);
-					}
-
-					// Verificação de segurança: se a URL já começa com a linguagem suportada, não redirecionar (usuário escolheu manualmente URL em outra linguagem).
-					if (relativePath.startsWith(supportedBrowserLang + '/')) {
-						return;
-					}
-
-					// Salvar cookie para enviar na próxima requisição para o servidor a linguagem do navegador.
-					if (cookieEnabled) {
-						setCookie(cookieName, supportedBrowserLang, cookieDays);
-					} else {
-						try { localStorage.setItem(cookieName, supportedBrowserLang); } catch (e) { }
-					}
-
-					// Reler página se diferente da linguagem do navegador salva para trocar a linguagem automaticamente.
-					if (supportedBrowserLang != systemLang) {
-						// Reload na nova linguagem
-						window.location.reload();
-					}
-				} else {
-					if (savedLang != systemLang) {
-						// Linguagem do navegador não suportada, salvar a linguagem padrão do sistema.
-						if (cookieEnabled) {
-							setCookie(cookieName, systemLang, cookieDays);
-						} else {
-							try { localStorage.setItem(cookieName, systemLang); } catch (e) { }
-						}
-
-						// Reler página se diferente da linguagem do navegador salva para trocar a linguagem automaticamente.
-						window.location.reload();
-					}
-				}
-			}
-		}
+		if (gestor.languages.autoDetect) window.gestorIdiomaDetectar();
 	}
 
 });

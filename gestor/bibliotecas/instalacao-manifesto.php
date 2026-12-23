@@ -666,26 +666,65 @@ function instalacao_choque_superado(string $base, array $choque, array $manifest
  * Filtro SQL (sem o `WHERE`) de um choque igual ainda pendente: mesmo caminho, camada, motivo e hashes, sem
  * resolução. Quem grava pula a linha quando ele existe, para a mesma situação não virar uma linha por
  * atualização. `$escapar` escapa um valor para SQL.
+ *
+ * REQ-371: o mesmo choque da MESMA entrega (execução, origem e versão) também casa com qualquer resolução. Um
+ * arquivo retido é reprocessado inteiro: sem isto, o choque que o operador já decidiu voltava como pendente.
+ * A versão separa as entregas sem execução (`db-sync` usa data e hora). Outra entrega continua entrando.
  */
 function instalacao_choque_pendente_filtro(array $linha, callable $escapar): string {
-    $w = [empty($linha['resolucao']) ? 'resolucao IS NULL' : "resolucao='" . $escapar((string)$linha['resolucao']) . "'"];
-    foreach (['caminho', 'camada', 'motivo', 'hash_disco', 'hash_novo'] as $k) {
+    $igual = function (string $k) use ($linha, $escapar): string {
         $v = $linha[$k] ?? null;
-        $w[] = $v === null ? $k . ' IS NULL' : $k . "='" . $escapar((string)$v) . "'";
+        return $v === null ? $k . ' IS NULL' : $k . "='" . $escapar((string)$v) . "'";
+    };
+    $resolucao = empty($linha['resolucao']) ? 'resolucao IS NULL' : $igual('resolucao');
+    return '(' . $resolucao . ' OR (' . implode(' AND ', array_map($igual, ['execucao', 'origem', 'versao'])) . ')) AND '
+        . implode(' AND ', array_map($igual, ['caminho', 'camada', 'motivo', 'hash_disco', 'hash_novo']));
+}
+
+/**
+ * REQ-371: deixa a conexão do processo e a tabela prontas para texto UTF-8 de 4 bytes (emoji no diff).
+ *
+ * O atualizador abre a conexão com o `banco.php` INSTALADO, antes de trocar os arquivos. Até a 3.2 ele pedia
+ * `utf8` (3 bytes), e o servidor recusa o emoji nessa conexão mesmo com a coluna já em utf8mb4 ("Incorrect
+ * string value", erro 1366): na 3.2 → 3.3, 12 choques no beta e 14 no dev ficaram fora da tabela. Por isso o
+ * ajuste é feito aqui, na biblioteca que vem do pacote novo, e não só no `banco.php`.
+ *
+ * A tabela ainda em utf8 (migração que não rodou) é convertida com o mesmo ALTER das migrações 20261020180000 e
+ * 20261215120000, que depois não têm o que fazer.
+ *
+ * @return bool false quando a conexão ou a tabela não ficou em utf8mb4 (ex.: usuário sem permissão de ALTER).
+ */
+function instalacao_choques_preparar_banco(): bool {
+    $conexao = $GLOBALS['_BANCO']['conexao'] ?? null;
+    if (!($conexao instanceof mysqli)) return true;
+    try {
+        if (!$conexao->set_charset('utf8mb4')) return false;
+        $r = $conexao->query("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
+            . " AND TABLE_NAME = 'atualizacoes_choques' AND CHARACTER_SET_NAME IS NOT NULL AND CHARACTER_SET_NAME <> 'utf8mb4'");
+        if (!$r) return false;
+        return (int)($r->fetch_row()[0] ?? 0) === 0
+            || (bool)$conexao->query('ALTER TABLE `atualizacoes_choques` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+    } catch (mysqli_sql_exception $e) {
+        error_log('Choques: conexão ou tabela sem utf8mb4: ' . $e->getMessage());
+        return false;
     }
-    return implode(' AND ', $w);
 }
 
 /**
  * Grava os choques pendentes com `$inserir(array $linha): bool` (colunas de `atualizacoes_choques`) e
  * renomeia cada arquivo para `.gravado.json`. Arquivo com falha continua pendente para a próxima vez.
+ * REQ-371: sem utf8mb4, o choque com emoji nem é enviado. Servidor fora do modo estrito aceitaria o INSERT e
+ * trocaria o caractere por `?`, e o original se perderia com o pendente já marcado como gravado.
  *
  * @return int Choques gravados.
  */
 function instalacao_choques_gravar_pendentes(string $base, callable $inserir): int {
     $dir = instalacao_caminho_base($base) . 'installation' . DIRECTORY_SEPARATOR . 'choques' . DIRECTORY_SEPARATOR;
     $total = 0;
-    foreach (glob($dir . '*.pendente.json') ?: [] as $f) {
+    $pendentes = glob($dir . '*.pendente.json') ?: [];
+    $utf8mb4 = !$pendentes || instalacao_choques_preparar_banco();
+    $retidos = 0;
+    foreach ($pendentes as $f) {
         $d = json_decode((string)@file_get_contents($f), true);
         if (!is_array($d)) continue;
         $ok = true;
@@ -697,9 +736,15 @@ function instalacao_choques_gravar_pendentes(string $base, callable $inserir): i
                 'hash_novo' => $c['hash_novo'] ?? null, 'copia' => $c['copia'] ?? null, 'diff' => $c['diff'] ?? null,
             ];
             if (!empty($c['resolucao'])) $linha['resolucao'] = (string)$c['resolucao'];
+            if (!$utf8mb4 && preg_match('/[\xF0-\xF4]/', implode('', $linha))) { $retidos++; $ok = false; continue; }
             if ($inserir($linha)) $total++; else $ok = false;
         }
         if ($ok) @rename($f, substr($f, 0, -strlen('.pendente.json')) . '.gravado.json');
+    }
+    if ($retidos) {
+        $msg = 'Choques com emoji não gravados: ' . $retidos . '. atualizacoes_choques não está em utf8mb4; o pendente fica em installation/choques/';
+        if (function_exists('logAtualizacao')) logAtualizacao($msg, 'ERROR');
+        else error_log($msg);
     }
     return $total;
 }

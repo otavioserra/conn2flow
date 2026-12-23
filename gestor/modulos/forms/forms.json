@@ -1,5 +1,5 @@
 {
-    "versao": "1.1.8",
+    "versao": "1.1.9",
     "bibliotecas": [
         "interface",
         "html",
@@ -779,6 +779,96 @@
                 {
                     "id": "field-placeholder-domain",
                     "value": "exemplo.com.br",
+                    "type": "string"
+                },
+                {
+                    "id": "field-type-cpf",
+                    "value": "CPF",
+                    "type": "string"
+                },
+                {
+                    "id": "field-placeholder-cpf",
+                    "value": "000.000.000-00",
+                    "type": "string"
+                },
+                {
+                    "id": "field-invalid-cpf",
+                    "value": "O campo #label# precisa de um CPF válido.",
+                    "type": "string"
+                },
+                {
+                    "id": "field-type-cnpj",
+                    "value": "CNPJ",
+                    "type": "string"
+                },
+                {
+                    "id": "field-placeholder-cnpj",
+                    "value": "00.000.000/0000-00",
+                    "type": "string"
+                },
+                {
+                    "id": "field-invalid-cnpj",
+                    "value": "O campo #label# precisa de um CNPJ válido.",
+                    "type": "string"
+                },
+                {
+                    "id": "field-type-cpf-cnpj",
+                    "value": "CPF ou CNPJ",
+                    "type": "string"
+                },
+                {
+                    "id": "field-placeholder-cpf-cnpj",
+                    "value": "000.000.000-00",
+                    "type": "string"
+                },
+                {
+                    "id": "field-invalid-cpf-cnpj",
+                    "value": "O campo #label# precisa de um CPF ou CNPJ válido.",
+                    "type": "string"
+                },
+                {
+                    "id": "field-type-cep",
+                    "value": "CEP",
+                    "type": "string"
+                },
+                {
+                    "id": "field-placeholder-cep",
+                    "value": "00000-000",
+                    "type": "string"
+                },
+                {
+                    "id": "field-invalid-cep",
+                    "value": "O campo #label# precisa de um CEP válido.",
+                    "type": "string"
+                },
+                {
+                    "id": "field-type-dni-nie",
+                    "value": "DNI / NIE (Espanha)",
+                    "type": "string"
+                },
+                {
+                    "id": "field-placeholder-dni-nie",
+                    "value": "00000000-A",
+                    "type": "string"
+                },
+                {
+                    "id": "field-invalid-dni-nie",
+                    "value": "O campo #label# precisa de um DNI ou NIE válido.",
+                    "type": "string"
+                },
+                {
+                    "id": "field-type-ein",
+                    "value": "EIN / Tax ID (EUA)",
+                    "type": "string"
+                },
+                {
+                    "id": "field-placeholder-ein",
+                    "value": "00-0000000",
+                    "type": "string"
+                },
+                {
+                    "id": "field-invalid-ein",
+                    "value": "O campo #label# precisa de um EIN válido.",
                     "type": "string"
                 },
                 {
@@ -1600,6 +1690,96 @@
                 {
                     "id": "field-placeholder-domain",
                     "value": "example.com",
+                    "type": "string"
+                },
+                {
+                    "id": "field-type-cpf",
+                    "value": "CPF (Brazil)",
+                    "type": "string"
+                },
+                {
+                    "id": "field-placeholder-cpf",
+                    "value": "000.000.000-00",
+                    "type": "string"
+                },
+                {
+                    "id": "field-invalid-cpf",
+                    "value": "The #label# field requires a valid CPF.",
+                    "type": "string"
+                },
+                {
+                    "id": "field-type-cnpj",
+                    "value": "CNPJ (Brazil)",
+                    "type": "string"
+                },
+                {
+                    "id": "field-placeholder-cnpj",
+                    "value": "00.000.000/0000-00",
+                    "type": "string"
+                },
+                {
+                    "id": "field-invalid-cnpj",
+                    "value": "The #label# field requires a valid CNPJ.",
+                    "type": "string"
+                },
+                {
+                    "id": "field-type-cpf-cnpj",
+                    "value": "CPF or CNPJ (Brazil)",
+                    "type": "string"
+                },
+                {
+                    "id": "field-placeholder-cpf-cnpj",
+                    "value": "000.000.000-00",
+                    "type": "string"
+                },
+                {
+                    "id": "field-invalid-cpf-cnpj",
+                    "value": "The #label# field requires a valid CPF or CNPJ.",
+                    "type": "string"
+                },
+                {
+                    "id": "field-type-cep",
+                    "value": "CEP (Brazil Postal Code)",
+                    "type": "string"
+                },
+                {
+                    "id": "field-placeholder-cep",
+                    "value": "00000-000",
+                    "type": "string"
+                },
+                {
+                    "id": "field-invalid-cep",
+                    "value": "The #label# field requires a valid CEP (Brazilian postal code).",
+                    "type": "string"
+                },
+                {
+                    "id": "field-type-dni-nie",
+                    "value": "DNI / NIE (Spain)",
+                    "type": "string"
+                },
+                {
+                    "id": "field-placeholder-dni-nie",
+                    "value": "00000000-A",
+                    "type": "string"
+                },
+                {
+                    "id": "field-invalid-dni-nie",
+                    "value": "The #label# field requires a valid DNI or NIE.",
+                    "type": "string"
+                },
+                {
+                    "id": "field-type-ein",
+                    "value": "EIN / Tax ID (USA)",
+                    "type": "string"
+                },
+                {
+                    "id": "field-placeholder-ein",
+                    "value": "00-0000000",
+                    "type": "string"
+                },
+                {
+                    "id": "field-invalid-ein",
+                    "value": "The #label# field requires a valid EIN.",
                     "type": "string"
                 },
                 {

@@ -28,7 +28,7 @@ final class UsuarioAvatarPreferenciasReq364Test extends TestCase
     protected function tearDown(): void
     {
         global $_GESTOR;
-        unset($_GESTOR['usuario-preferencias-cache'], $_GESTOR['usuario-id']);
+        unset($_GESTOR['usuario-preferencias-cache'], $_GESTOR['usuario-gravatar-cache'], $_GESTOR['usuario-id']);
         $iter = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($this->dir, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
         foreach ($iter as $f) { $f->isDir() ? rmdir($f->getPathname()) : unlink($f->getPathname()); }
         rmdir($this->dir);
@@ -60,7 +60,7 @@ final class UsuarioAvatarPreferenciasReq364Test extends TestCase
         $semArquivo = gestor_usuario_avatar_resolver(['avatar' => 'files/fotos/sumiu.png'] + $usuario, true, '//site.test/', $this->dir);
         self::assertSame('gravatar', $semArquivo['origem']);
         $hash = hash('sha256', 'fulano@exemplo.com');
-        self::assertSame('https://www.gravatar.com/avatar/' . $hash . '?s=160&d=404', $semArquivo['url']);
+        self::assertSame('https://www.gravatar.com/avatar/' . $hash . '?s=160&d=mp', $semArquivo['url']);
 
         $gravatar = gestor_usuario_avatar_resolver(['avatar' => null] + $usuario, true, '//site.test/', $this->dir);
         self::assertSame('gravatar', $gravatar['origem']);
@@ -146,6 +146,8 @@ final class UsuarioAvatarPreferenciasReq364Test extends TestCase
         global $_GESTOR;
         $usuario = ['id_usuarios' => 42, 'avatar' => null, 'email' => 'dono@exemplo.com'];
 
+        // REQ-371: o Gravatar só aparece depois de confirmado pelo servidor.
+        $_GESTOR['usuario-gravatar-cache'][42] = 'sim:' . hash('sha256', 'dono@exemplo.com') . ':' . (time() + 3600);
         $_GESTOR['usuario-preferencias-cache'][42] = [];
         self::assertSame('gravatar', gestor_usuario_avatar($usuario)['origem'], 'Gravatar ligado por padrão');
 
