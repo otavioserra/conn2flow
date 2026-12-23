@@ -11,6 +11,7 @@
 | REQ-388 | Galeria técnica interativa da UI 3.0 | Galeria técnica interativa da UI 3.0. | [source](<req-388.md>) | homologated-pending-human-check |
 | REQ-389 | Cobertura do Clássico e regressão do Original | Cobertura do Clássico e regressão do Original. | [source](<req-389.md>) | homologated-pending-human-check |
 | REQ-390 | Recuperação segura das quatro tabelas sem idioma | Recuperação segura das quatro tabelas sem idioma. | [source](<req-390.md>) | investigated-pending-human-decision |
+| REQ-427 | Motor de aparência: base herdada, fontes, limites e volta segura | Temas de projeto herdam as regras de um tema do Core, trocam a fonte do painel, têm limite de tamanho e sobrevivem ao deploy; volta de emergência ao Original. | [source](<req-427.md>) | in-progress |
 
 ## Directories
 

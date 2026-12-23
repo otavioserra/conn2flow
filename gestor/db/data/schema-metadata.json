@@ -301,7 +301,9 @@
                 "id"
             ],
             "preserve_on_user_modified": [
-                "css"
+                "name",
+                "css",
+                "status"
             ],
             "insert_only": false,
             "source": "global:tables_config.json",
@@ -320,7 +322,9 @@
                 "id"
             ],
             "preserve_on_user_modified": [
-                "css"
+                "name",
+                "css",
+                "status"
             ],
             "insert_only": false,
             "source": "global:tables_config.json",
