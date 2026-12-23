@@ -624,6 +624,16 @@
                         </label>
                     </div>
 
+                    <div class="space-y-1.5">
+                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-auth-2fa-admin-required-tip]]@">
+                            <input type="checkbox" id="auth_2fa_admin_required" aria-label="@[[env-switch-auth-2fa-admin-required-tip]]@" name="auth_2fa_admin_required"
+                                #auth-2fa-admin-required-checked#>
+                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                            <span class="c2fc-chave-rotulo">Exigir aplicativo autenticador de quem administra</span>
+                        </label>
+                        <small class="text-sm text-slate-600">Quem administra entra sempre com senha e aplicativo autenticador. Quem ainda não tem o aplicativo o configura na próxima entrada. Antes de ligar, configure o seu no próprio perfil e entre de novo com ele.</small>
+                    </div>
+
                     <!-- ===== Rotação de Chaves JWT ===== -->
                     <h4
                         class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">

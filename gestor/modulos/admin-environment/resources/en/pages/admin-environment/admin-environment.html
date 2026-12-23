@@ -617,6 +617,16 @@
                         </label>
                     </div>
 
+                    <div class="space-y-1.5">
+                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-auth-2fa-admin-required-tip]]@">
+                            <input type="checkbox" id="auth_2fa_admin_required" aria-label="@[[env-switch-auth-2fa-admin-required-tip]]@" name="auth_2fa_admin_required"
+                                #auth-2fa-admin-required-checked#>
+                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                            <span class="c2fc-chave-rotulo">Require an authenticator app from administrators</span>
+                        </label>
+                        <small class="text-sm text-slate-600">Administrators always sign in with password and authenticator app. Anyone without the app sets it up at the next sign-in. Before turning this on, set up your own in your profile and sign in again with it.</small>
+                    </div>
+
                     <!-- ===== JWT Keys ===== -->
                     <h4
                         class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">

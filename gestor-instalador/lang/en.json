@@ -40,6 +40,8 @@
     "success_page_title": "Installation Complete",
     "success_title": "Installation Completed Successfully!",
     "success_message": "Your Conn2Flow system has been installed and configured. You can now access the administration panel.",
+    "success_2fa_title": "The first access asks for an authenticator app",
+    "success_2fa_message": "Have the password you just created and an app such as Google Authenticator, Microsoft Authenticator or Aegis at hand. On your first access to the panel, you confirm the password, scan the QR code with the app and store the recovery codes. No e-mail is needed.",
     "success_button": "Access Manager",
     "progress_starting": "Starting installation, please wait...",
     "progress_details": "This may take a few minutes. Do not close this window.",

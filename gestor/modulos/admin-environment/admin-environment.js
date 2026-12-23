@@ -735,6 +735,7 @@ $(document).ready(function () {
     var CAMPOS_CHAVE = ['crawler_tokens_extra_ativo', 'site_restricted_access', 'usuario_recaptcha_active', 'usuario_recaptcha_v2_active',
         'email_active', 'language_widget_active', 'language_auto_detect', 'auth_method_password_active', 'auth_method_google_active',
         'auth_method_meta_active', 'auth_method_email_active', 'auth_2fa_required', 'auth_2fa_method_app', 'auth_2fa_method_email',
+        'auth_2fa_admin_required',
         'site_noindex', 'signup_public_enabled', 'mail_redirect_active'];
     // Campos que o servidor valida em conjunto: mudou um, vão os dois.
     var CAMPOS_JUNTOS = [['mail_redirect_to', 'mail_redirect_active'], ['site_primary_domain', 'site_parked_domains'],

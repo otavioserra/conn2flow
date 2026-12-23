@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.27",
+    "versao": "1.0.28",
     "bibliotecas": [
         "interface",
         "html"
@@ -1109,6 +1109,11 @@
                     "type": "string"
                 },
                 {
+                    "id": "env-switch-auth-2fa-admin-required-tip",
+                    "value": "Enable or disable the authenticator app requirement for administrators",
+                    "type": "string"
+                },
+                {
                     "id": "env-switch-usuario-recaptcha-active-tip",
                     "value": "Enable or disable Google reCAPTCHA v3 on forms",
                     "type": "string"
@@ -1479,6 +1484,21 @@
                     "type": "string"
                 },
                 {
+                    "id": "critical-effect-admin-2fa-on",
+                    "value": "Administrators will always sign in with password and authenticator app. Social sign-in, e-mail code and second factor by e-mail are no longer enough for them. Administrators who still need to set up the app: #total#.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-admin-2fa-no-password",
+                    "value": "Administrators without a password of their own, who only use social sign-in or a code: #total#. Until they have a password, they cannot sign in or set up the app. Set their password before turning this on.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-admin-2fa-off",
+                    "value": "Administrators go back to the general second factor rule. If it is off, the password alone will be enough for anyone who has not set up a second factor.",
+                    "type": "string"
+                },
+                {
                     "id": "critical-effect-captcha",
                     "value": "CAPTCHA protects forms and sign-in. With wrong keys, submissions are refused; turned off, bots get through more easily.",
                     "type": "string"
@@ -1501,6 +1521,21 @@
                 {
                     "id": "entry-refused",
                     "value": "Nothing was saved. A rule of this site does not allow this access change.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-2fa-refused-method",
+                    "value": "Nothing was saved. Requiring the authenticator app from administrators needs the option \"Allow Authenticator App (TOTP)\" turned on.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-2fa-refused-nobody",
+                    "value": "Nothing was saved. Before requiring the app, at least one administrator with an administrative link must have the authenticator app on, a recovery code left and a local password. Set up the app in your profile. The link is granted on the server with c2f admin:grant.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-2fa-refused-operator",
+                    "value": "Nothing was saved. To turn this requirement on, your session must have been opened with password and authenticator app. Set up the app in your profile, sign out, sign in again with it and repeat the change.",
                     "type": "string"
                 },
                 {
@@ -1621,6 +1656,11 @@
                 {
                     "id": "critical-label-auth-2fa-method-email",
                     "value": "Second factor by e-mail",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-auth-2fa-admin-required",
+                    "value": "Require an authenticator app from administrators",
                     "type": "string"
                 },
                 {
@@ -3308,6 +3348,11 @@
                     "type": "string"
                 },
                 {
+                    "id": "env-switch-auth-2fa-admin-required-tip",
+                    "value": "Ativar ou desativar a exigência de aplicativo autenticador para quem administra",
+                    "type": "string"
+                },
+                {
                     "id": "env-switch-usuario-recaptcha-active-tip",
                     "value": "Ativar ou desativar o Google reCAPTCHA v3 nos formulários",
                     "type": "string"
@@ -3678,6 +3723,21 @@
                     "type": "string"
                 },
                 {
+                    "id": "critical-effect-admin-2fa-on",
+                    "value": "Quem administra passa a entrar sempre com senha e aplicativo autenticador. Login social, código por e-mail e segundo fator por e-mail deixam de bastar para essas contas. Administradores que ainda precisam configurar o aplicativo: #total#.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-admin-2fa-no-password",
+                    "value": "Administradores sem senha própria, que só usam login social ou código: #total#. Enquanto não tiverem senha, não conseguem entrar nem configurar o aplicativo. Defina a senha dessas contas antes de ligar.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-admin-2fa-off",
+                    "value": "Quem administra volta à regra geral do segundo fator. Se ela estiver desligada, só a senha basta para quem não configurou um segundo fator.",
+                    "type": "string"
+                },
+                {
                     "id": "critical-effect-captcha",
                     "value": "O CAPTCHA protege os formulários e o login. Com chaves erradas, os envios são recusados; desligado, robôs passam com mais facilidade.",
                     "type": "string"
@@ -3700,6 +3760,21 @@
                 {
                     "id": "entry-refused",
                     "value": "Nada foi salvo. Uma regra deste site não permite esta mudança de acesso.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-2fa-refused-method",
+                    "value": "Nada foi salvo. Exigir o aplicativo de quem administra depende da opção \"Permitir Aplicativo Autenticador (TOTP)\" ligada.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-2fa-refused-nobody",
+                    "value": "Nada foi salvo. Antes de exigir o aplicativo, ao menos um administrador com vínculo administrativo precisa ter o aplicativo autenticador ativo, um código de recuperação disponível e senha local. Configure o aplicativo no seu perfil. O vínculo é concedido no servidor, com c2f admin:grant.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-2fa-refused-operator",
+                    "value": "Nada foi salvo. Para ligar esta exigência, a sua sessão precisa ter sido aberta com senha e aplicativo autenticador. Configure o aplicativo no seu perfil, saia, entre de novo com ele e repita a mudança.",
                     "type": "string"
                 },
                 {
@@ -3820,6 +3895,11 @@
                 {
                     "id": "critical-label-auth-2fa-method-email",
                     "value": "Segundo fator por e-mail",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-auth-2fa-admin-required",
+                    "value": "Exigir aplicativo autenticador de quem administra",
                     "type": "string"
                 },
                 {

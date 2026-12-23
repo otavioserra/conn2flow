@@ -585,7 +585,7 @@ class Installer
         return implode($eol, $linhas);
     }
 
-    private function configureEnvFile($domainDir)
+    private function configureEnvFile($domainDir, $exigir2fa = false)
     {
         $envPath = $domainDir . '/.env';
         
@@ -625,6 +625,11 @@ class Installer
             // REQ-376: identificador próprio desta instalação. A autorização administrativa nasce só observando.
             $envContent = $this->envSetLiteral($envContent, 'INSTALACAO_ID', bin2hex(random_bytes(16)));
             $envContent = $this->envSetLiteral($envContent, 'ADMIN_AUTORIZACAO_MODO', 'observacao');
+
+            // REQ-377: a chave só existe no modelo do Core que conhece a regra; no anterior, nada a ligar.
+            if (preg_match('/^AUTH_2FA_ADMIN_REQUIRED=/m', $envContent)) {
+                $envContent = $this->envSetLiteral($envContent, 'AUTH_2FA_ADMIN_REQUIRED', $exigir2fa ? 'true' : 'false');
+            }
 
             // Detecta se estamos numa subpasta e configura URL_RAIZ
             $urlRaiz = $this->detectUrlRaiz();
@@ -729,6 +734,9 @@ class Installer
                 mkdir($domainDir, 0755, true);
             }
             
+            // Antes da cópia, que troca o .env: depois dela não dá para saber o que já existia.
+            $exigir2fa = $this->decideAdminTwoFactor($domainDir . '/.env');
+
             // Copia o conteúdo da pasta exemplo/dominio para autenticacoes/{domain}
             $exampleDomainDir = $authExampleDir . '/dominio';
             if (is_dir($exampleDomainDir)) {
@@ -736,11 +744,43 @@ class Installer
             }
             
             // Configura o arquivo .env
-            $this->configureEnvFile($domainDir);
+            $this->configureEnvFile($domainDir, $exigir2fa);
             
             // Gera as chaves OpenSSL
             $this->generateSSLKeys($domainDir);
         }
+    }
+
+    /**
+     * REQ-377: exigir aplicativo autenticador de quem administra? Só instalação nova liga.
+     *
+     * Nova é a que começa sem contas: banco vazio ou instalação limpa. Por cima de dados existentes, fica o que já valia. Sem
+     * conseguir ler o banco, não liga.
+     *
+     * @param string $envPath `.env` do domínio antes de ser refeito.
+     */
+    private function decideAdminTwoFactor($envPath)
+    {
+        if (!empty($this->data['clean_install'])) return true;
+        if ($this->adminTwoFactorOn($envPath)) return true;
+        try {
+            $pdo = $this->getPdo();
+            $existe = $pdo->query("SHOW TABLES LIKE 'usuarios'")->fetch() !== false;
+
+            return !$existe || (int)$pdo->query('SELECT COUNT(*) AS total FROM usuarios')->fetch()['total'] === 0;
+        } catch (Throwable $e) {
+            $this->log('Não foi possível saber se a instalação é nova; o aplicativo autenticador não será exigido.', 'WARNING');
+            return false;
+        }
+    }
+
+    /** A exigência está ligada neste `.env`? Mesma leitura do Core: só vazio e `false` desligam. */
+    private function adminTwoFactorOn($envPath)
+    {
+        $conteudo = is_file($envPath) ? (string)file_get_contents($envPath) : '';
+        if (!preg_match('/^AUTH_2FA_ADMIN_REQUIRED=(.*)$/m', $conteudo, $m)) return false;
+
+        return !in_array(strtolower(trim($m[1], " \t\r\"'")), ['', 'false'], true);
     }
 
     /**
@@ -1013,11 +1053,27 @@ class Installer
         }
     }
 
+    /** Aviso da página de sucesso sobre o primeiro acesso com aplicativo autenticador. */
+    private function adminTwoFactorNotice()
+    {
+        return '<div class="ui info message">
+                <div class="header">
+                    <i class="mobile alternate icon"></i>
+                    ' . htmlspecialchars(__('success_2fa_title'), ENT_QUOTES, 'UTF-8') . '
+                </div>
+                <p>' . htmlspecialchars(__('success_2fa_message'), ENT_QUOTES, 'UTF-8') . '</p>
+            </div>
+
+            ';
+    }
+
     /**
      * Retorna o HTML da página de sucesso
      */
      private function getSuccessPageHtml($language = 'pt-br')
      {
+         // REQ-377: avisa antes do primeiro clique, que já vai pedir a senha e o aplicativo.
+         $exige2fa = $this->adminTwoFactorOn($this->getGestorPath() . '/autenticacoes/' . ($this->data['domain'] ?? '') . '/.env');
          if ($language === 'en') {
              return '
 <div class="ui main container">
@@ -1074,7 +1130,7 @@ class Installer
                 </div>
             </div>
             
-            <!-- Access Button -->
+            ' . ($exige2fa ? $this->adminTwoFactorNotice() : '') . '<!-- Access Button -->
             <div class="ui center aligned segment">
                 <a href="@[[pagina#url-raiz]]@dashboard" class="ui huge primary button">
                     <i class="sign in icon"></i>
@@ -1150,7 +1206,7 @@ class Installer
                 </div>
             </div>
             
-            <!-- Botão de Acesso -->
+            ' . ($exige2fa ? $this->adminTwoFactorNotice() : '') . '<!-- Botão de Acesso -->
             <div class="ui center aligned segment">
                 <a href="@[[pagina#url-raiz]]@dashboard" class="ui huge primary button">
                     <i class="sign in icon"></i>

@@ -80,6 +80,7 @@ function admin_environment_env_read(){
         'AUTH_2FA_REQUIRED' => $_ENV['AUTH_2FA_REQUIRED'] ?? 'false',
         'AUTH_2FA_METHOD_APP' => $_ENV['AUTH_2FA_METHOD_APP'] ?? 'true',
         'AUTH_2FA_METHOD_EMAIL' => $_ENV['AUTH_2FA_METHOD_EMAIL'] ?? 'true',
+        'AUTH_2FA_ADMIN_REQUIRED' => $_ENV['AUTH_2FA_ADMIN_REQUIRED'] ?? 'false',
         'AUTH_JWT_ROTATION_DAYS' => $_ENV['AUTH_JWT_ROTATION_DAYS'] ?? '30',
         'AUTH_JWT_GRACE_HOURS' => $_ENV['AUTH_JWT_GRACE_HOURS'] ?? '24',
         'AUTH_API_ALLOWED_PROFILES' => $_ENV['AUTH_API_ALLOWED_PROFILES'] ?? '1',
@@ -111,7 +112,7 @@ function admin_environment_secoes(): array
             'crawler_tokens_extra_ativo', 'crawler_tokens_extra'],
         'usuario' => ['signup_public_enabled', 'auth_method_password_active', 'auth_method_google_active', 'oauth_google_client_id',
             'oauth_google_client_secret', 'auth_method_meta_active', 'oauth_meta_app_id', 'oauth_meta_app_secret', 'auth_method_email_active',
-            'auth_2fa_required', 'auth_2fa_method_app', 'auth_2fa_method_email', 'auth_jwt_rotation_days', 'auth_jwt_grace_hours',
+            'auth_2fa_required', 'auth_2fa_method_app', 'auth_2fa_method_email', 'auth_2fa_admin_required', 'auth_jwt_rotation_days', 'auth_jwt_grace_hours',
             'captcha_provider', 'turnstile_site_key', 'turnstile_secret_key', 'turnstile_mode', 'usuario_recaptcha_active',
             'usuario_recaptcha_site', 'usuario_recaptcha_server', 'usuario_recaptcha_v2_active', 'usuario_recaptcha_v2_site',
             'usuario_recaptcha_v2_server'],
@@ -300,7 +301,7 @@ function admin_environment_formulario_recusar(string $code, array $secoes = [], 
     $_GESTOR['ajax-json'] = [
         'status' => 'error',
         'code' => $code,
-        'message' => str_replace('#secoes#', $nomes, $texto($ids[$code] ?? (str_starts_with($code, 'ENTRADA_') ? admin_environment_entrada_erro($code)[1] : 'form-stale'))),
+        'message' => str_replace('#secoes#', $nomes, $texto($ids[$code] ?? (preg_match('/^(ENTRADA|POLITICA)_/', $code) ? admin_environment_entrada_erro($code)[1] : 'form-stale'))),
         'sections' => $secoes,
     ];
 }
@@ -1040,6 +1041,14 @@ function admin_environment_critica_resumo(array $chaves, array $data, array $atu
         foreach (array_intersect(array_keys($doAssunto), $chaves) as $chave) {
             $mudancas[$chave] = [admin_environment_critica_efetivo($chave, $atual), (string)$data[$chave]];
             $linhas[] = admin_environment_critica_linha($chave, ...$mudancas[$chave]);
+            // REQ-377: a regra de quem administra tem efeito próprio, com quantos ainda vão configurar o aplicativo e quantos não têm senha.
+            if ($chave === ADMIN_ENV_2FA) {
+                $liga = two_factor_politica_admin($data);
+                $pendentes = $liga ? admin_environment_politica_pendentes() : ['aplicativo' => 0, 'senha' => 0];
+                $efeitos[$chave] = str_replace('#total#', (string)$pendentes['aplicativo'], $texto('critical-effect-admin-2fa-' . ($liga ? 'on' : 'off')));
+                if ($pendentes['senha'] > 0) $efeitos[$chave] .= ' ' . str_replace('#total#', (string)$pendentes['senha'], $texto('critical-effect-admin-2fa-no-password'));
+                continue;
+            }
             $efeitos[$assunto] = $texto('critical-effect-' . $assunto);
         }
     }
@@ -1694,6 +1703,7 @@ function admin_environment_raiz(){
         'auth_2fa_required' => $envData['AUTH_2FA_REQUIRED'] ?? 'false',
         'auth_2fa_method_app' => $envData['AUTH_2FA_METHOD_APP'] ?? 'true',
         'auth_2fa_method_email' => $envData['AUTH_2FA_METHOD_EMAIL'] ?? 'true',
+        'auth_2fa_admin_required' => two_factor_politica_admin($envData) ? 'true' : 'false',
         'auth_jwt_rotation_days' => $envData['AUTH_JWT_ROTATION_DAYS'] ?? '30',
         'auth_jwt_grace_hours' => $envData['AUTH_JWT_GRACE_HOURS'] ?? '24',
         'auth_api_allowed_profiles' => $envData['AUTH_API_ALLOWED_PROFILES'] ?? '1',
@@ -1964,6 +1974,7 @@ function admin_environment_raiz(){
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-2fa-required-checked#', $dados['auth_2fa_required'] === 'true' ? 'checked' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-2fa-method-app-checked#', $dados['auth_2fa_method_app'] === 'true' ? 'checked' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-2fa-method-email-checked#', $dados['auth_2fa_method_email'] === 'true' ? 'checked' : '');
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-2fa-admin-required-checked#', $dados['auth_2fa_admin_required'] === 'true' ? 'checked' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-jwt-rotation-days#', $dados['auth_jwt_rotation_days']);
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-jwt-grace-hours#', $dados['auth_jwt_grace_hours']);
 
@@ -2069,7 +2080,7 @@ function admin_environment_ajax_salvar(){
 
     $chavesLigaDesliga = ['crawler_tokens_extra_ativo', 'site_restricted_access', 'usuario_recaptcha_active', 'usuario_recaptcha_v2_active', 'email_active',
         'language_widget_active', 'language_auto_detect', 'auth_method_password_active', 'auth_method_google_active', 'auth_method_meta_active',
-        'auth_method_email_active', 'auth_2fa_required', 'auth_2fa_method_app', 'auth_2fa_method_email'];
+        'auth_method_email_active', 'auth_2fa_required', 'auth_2fa_method_app', 'auth_2fa_method_email', 'auth_2fa_admin_required'];
     foreach (array_intersect_key(admin_environment_opcoes() + array_fill_keys($chavesLigaDesliga, ['true', 'false']), $campos) as $campo => $opcoes) {
         if (!in_array($campos[$campo], $opcoes, true)) {
             admin_environment_formulario_recusar('OPCAO_INVALIDA');
