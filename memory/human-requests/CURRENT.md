@@ -1,5 +1,11 @@
 # Current Human Request
 
+**Sistema · REQ-421 / BATCH-431 · Onda 4 (REQ-379 a 383, BATCH-389 a 393) · implementada, revisada e publicada no dev1 em 23/12/2026, aguarda homologação humana** — central de segurança, contas e perfis com prévia, catálogo com vínculos, PayPal só por Gateways e Ambiente com busca. Sem commit. Relatório na governança: `conn2flow/memory/implementation/BATCH-431.md`.
+
+**Sistema · REQ-409 / BATCH-419 · Onda 3 · implementada, revisada e publicada só no dev1 em 22/12/2026, aguarda homologação humana.** REQs 410–414, BATCH-420 a 424. Requisição e consolidado na árvore de governança.
+
+**Sistema · REQ-402 / BATCH-412 · Onda 2 (REQs 403–408, BATCH-413 a 418) · publicada nos três Labs em 22/12/2026, aguarda homologação humana.** Requisição e consolidado na árvore de governança.
+
 - **Intakes Ativos / Planejados**:
   - Release `gestor-v3.3.0` (2026-12-16, sem REQ própria no Core; par da `conn2flow-site:REQ-268`/`BATCH-256`; aprovada pelo operador): preparada e publicada. Commit `c810390a`, tag em `c810390a`, CI run 49913179867 verde (4m01s), Latest em 2026-12-16T21:52:04Z, `gestor.zip` 19.735.351 B, SHA-256 `a144fca070859c2c9cee698f24dd2ed86bff1da49a2254ceb441f570def3bcb9`. Instalada em beta.conn2flow.com (38 s, copied=15 removed=0) e dev.snapphoton.com (9,6 s, copied=15 removed=0); produção (conn2flow.com 3.1.7, snapphoton.com 3.1.8) intocada.
   - [req-370.md](req-370.md) ([BATCH-380](../implementation/BATCH-380.md), `implemented-pending-homologation` em 2026-12-16 — commit `3513de57` na branch `feat/req-370-...`, revisão Opus liberada, 2 Labs; com a REQ-266 do Site `subscriptions/view` caiu de 107 para 14 POSTs `/db` e TTFB de 0,73 s para 0,21 s; par de `conn2flow-site:REQ-266` / `BATCH-254`, Core — Tríade `c2f-persona-executor` + revisão independente Opus 5.5 obrigatória antes de publicar / Autônomo Monitorado, SOMENTE Labs): **Performance do Canal Distribuído & Banco no Core** — cache por requisição em `banco_campos_nomes()` (invalidado em DDL, corta 33 `SHOW COLUMNS` repetidos), memo seguro de `SELECT`/`SHOW` idênticos em `banco_distribuido_query()` (invalidado em qualquer escrita), transporte real em lote retrocompatível (`banco_distribuido_lote()` + `queries[]` no endpoint `/db`), observabilidade `X-C2F-Dist-Db-Stats` / alerta anti-N+1 e auditoria fast-path do endpoint `/db`.
