@@ -13,6 +13,7 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 
 | Batch | Status | Escopo | Alvo de validação | Observações |
 | --- | --- | --- | --- | --- |
+| BATCH-437 | in-progress | REQ-427 · Motor de aparência: base herdada, fontes, limites e volta segura | Vitest completo sem falhas; PHPUnit completo só falha nos derivados a gerar; Lab pendente | [BATCH-437.md](BATCH-437.md) |
 | BATCH-433 | homologated-pending-human-check | REQ-423 · Rolagem lateral no perfil em 393 px (BL-119) | Bateria Linux e pipeline do v3.1 com código 0 | [BATCH-433.md](BATCH-433.md); commit `3f090e44c` |
 | BATCH-434 | homologated-pending-human-check | REQ-424 · 403 em widget-render e troca de idioma com várias abas (BL-120) | Bateria Linux e pipeline do v3.1 com código 0 | [BATCH-434.md](BATCH-434.md); commits `ca5a6f321` a `26f9f0a0b` |
 | BATCH-435 | homologated-pending-human-check | REQ-425 · Persistência de preferências em SQLite (BL-118) | Bateria Linux e pipeline do v3.1 com código 0 | [BATCH-435.md](BATCH-435.md); commit `7bbb7a854` |
@@ -22,7 +23,6 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 | BATCH-428 | homologated-pending-human-check | REQ-418 · cartão com imagem sem cor visível no Escuro | Original, Claro e Clássico idênticos | [BATCH-428.md](BATCH-428.md); commit `67e13f268` |
 | BATCH-427 | homologated-pending-human-check | REQ-417 · botão de selecionar arquivo legível em hover no Escuro | Contraste 1,67 para 9,97 | [BATCH-427.md](BATCH-427.md); commit `b0208522e` |
 | BATCH-426 | homologated-pending-human-check | REQ-416 · menus e painéis da Editbar no Escuro por `--c2f-tb-*` | Pior texto 7,77; 20 comparações idênticas; pipeline e bateria Linux | [BATCH-426.md](BATCH-426.md); commit `95f2b53de` |
-| BATCH-425 | homologated-pending-human-check | REQ-415 · cinco migrations que faltavam na allowlist do Demo WASM | Linux 8 de 8 e Windows 5 de 5; CI não executada | [BATCH-425.md](BATCH-425.md); commit `4efe8b7a1` |
 
 ### Histórico arquivado
 
@@ -30,6 +30,7 @@ Resumo de 1 linha por arquivo histórico; linhas completas nos arquivos.
 
 | Arquivo | Conteúdo |
 | --- | --- |
+| [archive/BATCH-INDEX-historico-temas-ate-BATCH-425.md](archive/BATCH-INDEX-historico-temas-ate-BATCH-425.md) | BATCH-425 (`homologated-pending-human-check`, linha completa), movido na abertura do BATCH-437 |
 | [archive/BATCH-INDEX-historico-pre-release-ate-BATCH-411.md](archive/BATCH-INDEX-historico-pre-release-ate-BATCH-411.md) | BATCH-382, 396 e 411 (pacote pré-release, `homologated-pending-human-check`, linhas completas), movidos na abertura da onda 6 |
 | [archive/BATCH-INDEX-historico-ate-BATCH-381.md](archive/BATCH-INDEX-historico-ate-BATCH-381.md) | BATCH-372 a 381 (linhas completas), movidos na consolidação pré-release; homologação conforme cada linha (377 e 381 `homologated`) |
 | [archive/BATCH-INDEX-historico-temas-ate-BATCH-410.md](archive/BATCH-INDEX-historico-temas-ate-BATCH-410.md) | BATCH-383 e 397 a 410, temas das ondas 1 a 4 (`homologated-pending-human-check`, linhas completas), movidos no fechamento da onda 5 |

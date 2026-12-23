@@ -6,6 +6,19 @@
 - [x] REQ-390 passou à frente do Sistema.
 - [ ] Conferência humana: [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md). As caixas de homologação dos lotes seguem abertas.
 
+## BATCH-437 — REQ-427
+
+- [x] `.env` desligado: HTML idêntico e nenhuma consulta, mesmo com configuração no banco.
+- [x] Quatro temas do Core com a fonte de antes em todos os elementos (Chromium).
+- [x] Fonte do `<body>` com e sem a barra do site: tema que a define a recebe; os demais ficam idênticos (Chromium).
+- [x] Nome, CSS, situação e versão do registro alterados no banco sobrevivem à publicação do projeto e do Core (SQLite, compilador e atualizador reais).
+- [x] Limite de 150 KB e endereço de emergência com teste; Vitest 1853 sem falhas; PHPUnit completo com 2 falhas, ambas por derivados ainda não gerados.
+- [ ] Derivados regenerados, bateria Linux, MySQL/MariaDB e Playwright.
+- [ ] Conferência das correções da revisão independente e do Lab v3.1.
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-437.md)
+
 ## BATCH-435 — REQ-425
 
 - [x] Causa reproduzida: o SQLite recusava `ON DUPLICATE KEY UPDATE`; tradução em `banco-sqlite.php`.

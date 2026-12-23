@@ -22,6 +22,12 @@ The panel has four themes, **Original**, **Classic**, **Light** and **Dark**, an
 
 The feature is turned on with `ADMIN_APPEARANCE_ENABLED=true` in the project `.env` and is off by default. `ADMIN_APPEARANCE_DEFAULT` sets the theme for people who have not chosen one yet.
 
+With the flag on, an optional row in `variaveis` (module `_sistema`, group `aparencias`, id `configuracao`) adjusts the installation without touching the `.env`. The value is JSON: `{"padrao": "dark", "ativa": null}`. `padrao` picks the theme for people who have not chosen one and comes before `ADMIN_APPEARANCE_DEFAULT`; `"ativa": false` turns themes off in the panel and in the site toolbar. It applies to signed-in users, one read per page; visitors cause no query. With `ADMIN_APPEARANCE_ENABLED=false` none of this is read: the configuration never turns the feature on.
+
+### If a theme makes the panel unreadable
+
+Sign in and add `?aparencia-emergencia=1` to the address. The page opens in Original for that request only, without changing your choice. To switch for good, open `/perfil-usuario/?aparencia-emergencia=1`, go to **Preferences** and use **Restore original**, or pick another theme in the account menu. Once saved, the parameter leaves the address; switching languages drops it too. Inner windows (iframes) of the page keep the chosen theme.
+
 ## Open the gallery
 
 The gallery shows the real Core components in any theme and language, side by side. It is a development tool in `tests/Fixtures/req388/`, outside the product package, and needs no database. From the repository root, with PHP 8.4 or later, Node and `npm ci` done:
@@ -128,14 +134,18 @@ Choose by use, not by the closest color. Names such as `slate-100` are Tailwind 
 
 ### Optional roles
 
-A theme may leave these two out; a theme that does looks the same as before.
+A theme may leave these out; a theme that does looks the same as before.
 
 | Token | Use | When omitted |
 | --- | --- | --- |
 | `--c2fc-acao-sobre` | Text and icons on `--c2fc-acao` and `--c2fc-acao-escuro`. Set a dark color when the action color is light (4.5:1 on both). Dark uses `#082032` | White |
 | `--c2fc-lateral-foco` | Focus outline inside the side menu. Set it when the menu is dark and the content is light (3:1 on `--c2fc-lateral`, `-hover`, `-ativo` and `-controle`). In Firefox, where the outline is the browser's automatic one, the color does not change | The browser focus ring. In Light, menu items (`data-menu-item`) use `--c2fc-foco`; in Dark, a theme rule draws the outline with `--c2fc-foco` |
+| `--c2fc-fonte-painel` | Font of the panel shell: side menu, top bar and content without its own font. It also covers the `<body>` (toasts, tooltips and dialogs), with and without the site toolbar | The system font list, even in a project that changes the Tailwind font |
+| `--c2fc-fonte-titulo` | Font of `.c2fc-titulo-pagina` and `.c2fc-titulo-secao` | `--c2fc-fonte-sans` |
 
-Error, success, warning, information and the `.c2fc-cor-*` palette carry their own meaning and do not follow the tokens. Dark brings dark versions of these colors in its own sheet; a project theme with a dark background does not inherit them. The exception in the palette is `.c2fc-cor-grey` and `.c2fc-cor-black`: they are neutral and follow the text, border and surface roles. `--c2fc-pg-*` and `--c2fc-acao-painel*` are internal: a theme never sets them.
+To change the font of the whole panel, set `--c2fc-fonte-painel` and `--c2fc-fonte-sans` to the same value: the second one belongs to the `c2fc-*` components.
+
+Error, success, warning, information and the `.c2fc-cor-*` palette carry their own meaning and do not follow the tokens. Dark brings dark versions of these colors in its own sheet; a project theme only receives them if it declares Dark as its base ([Inherit the rules of a Core theme](#inherit-the-rules-of-a-core-theme)). The exception in the palette is `.c2fc-cor-grey` and `.c2fc-cor-black`: they are neutral and follow the text, border and surface roles. `--c2fc-pg-*` and `--c2fc-acao-painel*` are internal: a theme never sets them.
 
 ## Write the Tailwind class
 
@@ -185,10 +195,30 @@ html[data-c2f-appearance="my-project:brand"] .tema-my-project--brand-badge { col
 - Every rule starts with `html[data-c2f-appearance="<owner>:<id>"]`. Your own classes and animations take the `tema-<owner>--<id>-` prefix; your own variables, `--tema-<owner>--<id>-`.
 - `!important`, `*` as a target, `@import` and external files are refused, and one refused snippet removes the whole theme from the picker.
 - Whatever you leave out comes from Original: change the whole `acao` family, with `selecao` and `foco`, or some blues remain. If you change a background, also set the text shown on it and check the contrast: 4.5:1 for text and 3:1 for control outlines.
+- Each theme has at most 150 KB, including the language adjustment. Above that it leaves the picker, with the reason in the log. Watch embedded fonts and images: the sheet goes into every panel page.
+- The theme thumbnail in the profile uses the colors the theme sets.
 - Name or adjustment per language: `resources/<language>/themes/`, with the same `owner` and `id`.
 - The theme reaches the panel through the normal project flow ([Update and publish a project](deploy-a-project.md)).
 
+- A record changed in the installation itself (`user_modified = 1`) keeps its name, CSS and status in later deploys; the new project CSS is stored in `css_updated`.
+
 The gallery lists the Core themes. Check a project theme in your local panel.
+
+### Inherit the rules of a Core theme
+
+A project theme can only have rules on its own classes, and Dark depends on many rules on the panel components. To receive them, declare the base in the token rule:
+
+```css
+html[data-c2f-appearance="my-project:night"] {
+    color-scheme: dark;
+    --tema-my-project--night-base: dark;
+    --c2fc-fundo: #101418;
+}
+```
+
+- The base is `original`, `classic`, `light` or `dark`. Without the declaration nothing is inherited.
+- You get the base rules on components, not the tokens: set every token you want different from Original.
+- A theme with base `dark`, or with a declared base and `color-scheme: dark`, applies to the screen only; print comes out light.
 
 ## Connect a screen to the theme with one attribute
 

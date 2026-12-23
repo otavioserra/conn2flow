@@ -22,6 +22,12 @@ O painel tem quatro temas, **Original**, **Clássico**, **Claro** e **Escuro**, 
 
 O recurso é ligado por `ADMIN_APPEARANCE_ENABLED=true` no `.env` do projeto e vem desligado. `ADMIN_APPEARANCE_DEFAULT` define o tema de quem ainda não escolheu.
 
+Com a flag ligada, uma linha opcional em `variaveis` (módulo `_sistema`, grupo `aparencias`, id `configuracao`) ajusta a instalação sem mexer no `.env`. O valor é um JSON: `{"padrao": "dark", "ativa": null}`. `padrao` escolhe o tema de quem ainda não escolheu e vem antes de `ADMIN_APPEARANCE_DEFAULT`; `"ativa": false` desliga os temas no painel e na barra do site. Vale para quem está autenticado, uma leitura por página; visitante não gera consulta. Com `ADMIN_APPEARANCE_ENABLED=false`, nada disso é lido: a configuração nunca liga o recurso.
+
+### Se um tema deixar o painel ilegível
+
+Entre no painel e acrescente `?aparencia-emergencia=1` ao endereço. A página abre no Original só naquela vez, sem mudar a sua escolha. Para trocar de vez, abra `/perfil-usuario/?aparencia-emergencia=1`, vá em **Personalizações** e use **Restaurar original**, ou escolha outro tema no menu da conta. Depois de gravar, o parâmetro sai do endereço; ao trocar de idioma, também. Janelas internas (iframe) da página continuam com o tema escolhido.
+
 ## Abra a galeria
 
 A galeria mostra os componentes reais do Core em qualquer tema e idioma, um ao lado do outro. É uma ferramenta de desenvolvimento em `tests/Fixtures/req388/`, fora do pacote do produto, e não precisa de banco. Na raiz do repositório, com PHP 8.4 ou mais novo, Node e `npm ci` feito:
@@ -128,14 +134,18 @@ Escolha pelo uso, não pela cor parecida. Nomes como `slate-100` são cores do T
 
 ### Papéis opcionais
 
-Um tema pode omitir estes dois; quem os omite continua como antes.
+Um tema pode omitir estes; quem os omite continua como antes.
 
 | Token | Uso | Sem ele |
 | --- | --- | --- |
 | `--c2fc-acao-sobre` | Texto e ícone sobre `--c2fc-acao` e `--c2fc-acao-escuro`. Declare uma cor escura quando a ação for clara (4,5:1 sobre as duas). O Escuro usa `#082032` | Branco |
 | `--c2fc-lateral-foco` | Contorno de foco dentro do menu lateral. Declare quando a lateral for escura e o conteúdo, claro (3:1 sobre `--c2fc-lateral`, `-hover`, `-ativo` e `-controle`). No Firefox, onde o contorno é o automático do navegador, a cor não muda | Anel de foco do navegador. No Claro, os itens do menu (`data-menu-item`) usam `--c2fc-foco`; no Escuro, regra do tema contorna com `--c2fc-foco` |
+| `--c2fc-fonte-painel` | Fonte da casca do painel: menu lateral, barra do topo e conteúdo sem fonte própria. Vale também para o `<body>` (avisos, balões e diálogos), com e sem a barra do site | A lista de fontes do sistema, mesmo em projeto que troca a fonte do Tailwind |
+| `--c2fc-fonte-titulo` | Fonte de `.c2fc-titulo-pagina` e `.c2fc-titulo-secao` | `--c2fc-fonte-sans` |
 
-Erro, sucesso, aviso, informação e a paleta `.c2fc-cor-*` têm significado próprio e não seguem os tokens. O Escuro traz, na própria folha, versões escuras dessas cores; um tema de projeto com fundo escuro não as herda. A exceção na paleta são `.c2fc-cor-grey` e `.c2fc-cor-black`: são neutros e seguem os papéis de texto, borda e superfície. `--c2fc-pg-*` e `--c2fc-acao-painel*` são internos: um tema nunca os define.
+Para trocar a fonte do painel inteiro, defina `--c2fc-fonte-painel` e `--c2fc-fonte-sans` com o mesmo valor: a segunda é a dos componentes `c2fc-*`.
+
+Erro, sucesso, aviso, informação e a paleta `.c2fc-cor-*` têm significado próprio e não seguem os tokens. O Escuro traz, na própria folha, versões escuras dessas cores; um tema de projeto só as recebe se declarar o Escuro como base ([Herde as regras de um tema do Core](#herde-as-regras-de-um-tema-do-core)). A exceção na paleta são `.c2fc-cor-grey` e `.c2fc-cor-black`: são neutros e seguem os papéis de texto, borda e superfície. `--c2fc-pg-*` e `--c2fc-acao-painel*` são internos: um tema nunca os define.
 
 ## Escreva a classe Tailwind
 
@@ -185,10 +195,30 @@ html[data-c2f-appearance="meu-projeto:marca"] .tema-meu-projeto--marca-selo { co
 - Toda regra começa por `html[data-c2f-appearance="<owner>:<id>"]`. Classe e animação próprias levam o prefixo `tema-<owner>--<id>-`; variável própria, `--tema-<owner>--<id>-`.
 - `!important`, `*` como alvo, `@import` e arquivo externo são recusados, e um trecho recusado tira o tema inteiro do seletor.
 - O que você não define vem do Original: troque a família `acao` inteira, com `selecao` e `foco`, ou sobram azuis. Se mudar um fundo, defina também os textos que aparecem sobre ele e confira o contraste: 4,5:1 para texto e 3:1 para contorno de controle.
+- Cada tema tem no máximo 150 KB, somando o ajuste do idioma. Acima disso ele sai do seletor, com o motivo no log. Cuidado com fonte e imagem embutidas: a folha vai em todas as páginas do painel.
+- A miniatura do tema no perfil usa as cores que ele define.
 - Nome ou ajuste por idioma: `resources/<idioma>/themes/`, com o mesmo `owner` e `id`.
 - O tema chega ao painel pelo fluxo normal do projeto ([Atualize e publique um projeto](deploy-a-project.md)).
 
+- Registro alterado na própria instalação (`user_modified = 1`) mantém nome, CSS e situação nas próximas publicações; o CSS novo do projeto fica guardado em `css_updated`.
+
 A galeria lista os temas do Core. O do projeto você confere no painel local.
+
+### Herde as regras de um tema do Core
+
+Um tema de projeto só pode ter regras sobre as próprias classes, e o Escuro depende de muitas regras sobre os componentes do painel. Para recebê-las, declare a base na regra dos tokens:
+
+```css
+html[data-c2f-appearance="meu-projeto:noite"] {
+    color-scheme: dark;
+    --tema-meu-projeto--noite-base: dark;
+    --c2fc-fundo: #101418;
+}
+```
+
+- A base é `original`, `classic`, `light` ou `dark`. Sem a declaração, nada é herdado.
+- Vêm as regras da base sobre componentes, e não os tokens: defina todos os que quiser diferentes do Original.
+- Tema com base `dark`, ou com base declarada e `color-scheme: dark`, vale só na tela; a impressão sai clara.
 
 ## Ligue uma tela ao tema com um atributo
 
