@@ -2,7 +2,7 @@
 id: "BATCH-425"
 req: "REQ-415"
 title: "Atualização do Demo WASM"
-status: "implemented-pending-homologation"
+status: "homologated-pending-human-check"
 date: "2026-12-23"
 author: "executor"
 target_repo: "conn2flow"
@@ -67,3 +67,5 @@ Executor Opus 5.6; revisor Opus 5.6.
 Commits comuns, pipeline e bateria Linux no [BATCH-426](BATCH-426.md#fechamento).
 - Bateria Linux: `demo-wasm` 1 de 1.
 - Lab: não se aplica. CI não executada.
+
+Homologado provisoriamente em 2026-12-23 por decisão do Engenheiro Chefe; conferência humana pendente em [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md).

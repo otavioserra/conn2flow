@@ -2,7 +2,7 @@
 id: "BATCH-429"
 req: "REQ-419"
 title: "Janelas administrativas com iframe"
-status: "implemented-pending-homologation"
+status: "homologated-pending-human-check"
 date: "2026-12-23"
 author: "executor"
 target_repo: "conn2flow"
@@ -64,3 +64,5 @@ Executor Opus 5.6, com complemento Sonnet 5.6; revisor Opus 5.6.
 
 Commits comuns, pipeline e bateria Linux no [BATCH-426](BATCH-426.md#fechamento).
 - Lab: janela de imagens sem defeito, em 1440 e 393 px. O modal de imagem do próprio Dashboard não foi aberto.
+
+Homologado provisoriamente em 2026-12-23 por decisão do Engenheiro Chefe; conferência humana pendente em [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md).

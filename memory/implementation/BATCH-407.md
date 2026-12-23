@@ -2,7 +2,7 @@
 id: "BATCH-407"
 req: "REQ-397"
 title: "Identidade das telas, bloqueio de rede e reconciliação da cobertura"
-status: "implemented-pending-homologation"
+status: "homologated-pending-human-check"
 date: "2026-12-22"
 author: "executor"
 target_repo: "conn2flow"
@@ -127,3 +127,5 @@ Lacunas da guarda, também em `rede.js`: processo que não é Node; `node:dgram`
 
 - Os brutos da Onda 3 não são versionados e parte está numa pasta temporária. O extrato necessário está em `dados.json`; `extrai.py` depende dos brutos.
 - O primeiro bloqueio do Node deixava passar conexões já abertas; o teste acusou e o corte passou a valer também na escrita.
+
+Homologado provisoriamente em 2026-12-23 por decisão do Engenheiro Chefe; conferência humana pendente em [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md).

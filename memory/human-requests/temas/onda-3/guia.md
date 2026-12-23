@@ -1,7 +1,7 @@
 ---
 id: "ONDA-TEMAS-03"
 title: "Temas • Provas de cobertura e superfícies compartilhadas"
-status: "integrated-pending-acceptance"
+status: "homologated-pending-human-check"
 date: "2026-12-21"
 author: "architect"
 target_repo: "conn2flow"

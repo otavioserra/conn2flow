@@ -1,7 +1,7 @@
 ---
 id: "consolidacao-pre-release-core-2026-12-23"
 title: "Consolidação pré-release do Core (REQ-367, 371, 372, 386 e 401)"
-status: "implemented-pending-homologation"
+status: "homologated-pending-human-check"
 date: "2026-12-23"
 author: "executor"
 target_repo: "conn2flow"
@@ -96,9 +96,9 @@ Rodada completa final em `5839982ea` no `ssh lab`, 353 s, **código 1** ([resumo
 
 ## Pendências humanas
 
-1. Homologar o pacote.
+1. Conferir na tela pelo roteiro [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md) (pacote `homologated-pending-human-check` em 2026-12-23; REQ-367/371 `homologated` em 2026-12-17).
 2. Autorizar a release, depois da homologação (push na `main` já feito).
-3. Decidir os pontos da REQ-390 ([BATCH-400](../implementation/BATCH-400.md)).
+3. REQ-390: passou à frente do Sistema por decisão de 2026-12-23; decisões no [BATCH-400](../implementation/BATCH-400.md).
 4. Publicar em `conn2flow.local` e `distribuido-conn2flow.local` só junto com a composição do Sistema.
 
 ## Reversão

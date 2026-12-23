@@ -2,7 +2,7 @@
 id: "BATCH-426"
 req: "REQ-416"
 title: "Menus e painéis flutuantes da Editbar no Escuro"
-status: "implemented-pending-homologation"
+status: "homologated-pending-human-check"
 date: "2026-12-23"
 author: "executor"
 target_repo: "conn2flow"
@@ -97,3 +97,5 @@ Este é o registro comum da fila (REQ-415 a 420).
 - Das 3 falhas: 1 é a guarda da lista de temas, corrigida em `8c436c46d` (depois, `req399-temas`, 416, 418 e 419: 27 passam e 1 pulado, no Windows); 2 são de `req398-leitor-pdf.spec.js:254`, iguais na base. CI não executada.
 - Lab, conta de ensaio 2, pt-br, 1440 e 393 px: sem 5xx; estado restaurado e provado por diff.
 - Lab deste lote: Editbar (menus, 4 painéis, moldura e reabertura) sem defeito. Salvar pela Editbar não foi exercitado no Lab; está provado localmente.
+
+Homologado provisoriamente em 2026-12-23 por decisão do Engenheiro Chefe; conferência humana pendente em [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md).

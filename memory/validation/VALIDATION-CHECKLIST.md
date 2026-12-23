@@ -1,5 +1,11 @@
 # Validation Checklist
 
+## Decisão de 2026-12-23 — homologação provisória
+
+- [x] Lotes de Temas e REQ-372/386 marcados `homologated-pending-human-check`; REQ-367/371 `homologated` (2026-12-17).
+- [x] REQ-390 passou à frente do Sistema.
+- [ ] Conferência humana: [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md). As caixas de homologação dos lotes seguem abertas.
+
 ## BATCH-411 e BATCH-400 — REQ-401, REQ-390 e consolidação pré-release
 
 - [x] 367/371/372 e 386 integrados sobre `a08043556`; revisão do Bloco 3 reprovou, correção feita e aprovada.

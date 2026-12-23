@@ -2,7 +2,7 @@
 id: "BATCH-406"
 req: "REQ-396"
 title: "Foco e nome acessível nos diálogos"
-status: "implemented-pending-homologation"
+status: "homologated-pending-human-check"
 date: "2026-12-22"
 author: "executor"
 target_repo: "conn2flow"
@@ -127,3 +127,5 @@ Reverter o commit do lote e rodar `./c2f assets:minify`. Os três arquivos JS de
 - `./c2f manager:update-all --target=conn2flow-v31-local`, sem `--skip-css`: código 0. Páginas, layouts, componentes, templates, variáveis e preferências sem diferença no banco.
 - Os quatro `.min.js` e o `controles.css` servidos no Lab têm o conteúdo da árvore.
 - Allowlist do Demo: 11 entradas renovadas. `DemoWasmBundleTest` acusa 1 falha enquanto `AlvosIaData.json`, `schema-metadata.json` e `contatos.json`, regravados pelo pipeline, não voltarem ao HEAD.
+
+Homologado provisoriamente em 2026-12-23 por decisão do Engenheiro Chefe; conferência humana pendente em [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md).

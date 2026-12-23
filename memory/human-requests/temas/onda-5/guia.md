@@ -1,7 +1,7 @@
 ---
 id: "ONDA-TEMAS-05"
 title: "Onda 5 — Fechamento cirúrgico de temas, iframes, Editbar e contrato público"
-status: "implemented-pending-homologation"
+status: "homologated-pending-human-check"
 date: "2026-12-23"
 target_repo: "conn2flow"
 author: "architect"

@@ -2,7 +2,7 @@
 id: "BATCH-427"
 req: "REQ-417"
 title: "Estilos dinâmicos em JavaScript e PHP"
-status: "implemented-pending-homologation"
+status: "homologated-pending-human-check"
 date: "2026-12-23"
 author: "executor"
 target_repo: "conn2flow"
@@ -73,3 +73,5 @@ Executor Sonnet 5.6.
 Commits comuns, pipeline e bateria Linux no [BATCH-426](BATCH-426.md#fechamento).
 - Pipeline publicado no Lab; `#fff` de reserva de `admin-arquivos.css` entrou na base da sentinela.
 - Lab: janela de imagens sem defeito. O contraste em hover foi medido só localmente.
+
+Homologado provisoriamente em 2026-12-23 por decisão do Engenheiro Chefe; conferência humana pendente em [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md).

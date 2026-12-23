@@ -2,7 +2,7 @@
 id: "BATCH-430"
 req: "REQ-420"
 title: "Contrato público de temas e contraste de foco"
-status: "implemented-pending-homologation"
+status: "homologated-pending-human-check"
 date: "2026-12-23"
 author: "executor"
 target_repo: "conn2flow"
@@ -73,3 +73,5 @@ Executor Opus 5.6; guia Sonnet 5.6.
 Commits comuns, pipeline e bateria Linux no [BATCH-426](BATCH-426.md#fechamento).
 - Pipeline: `light` publicado na versão 2; `#fff` de reserva de `controles.css` entrou na base da sentinela.
 - Lab: foco no Claro e no menu lateral sem defeito.
+
+Homologado provisoriamente em 2026-12-23 por decisão do Engenheiro Chefe; conferência humana pendente em [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md).

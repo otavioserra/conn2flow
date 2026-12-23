@@ -26,6 +26,8 @@
 
 ## Tarefas recentes
 
+- 2026-12-23 (decisão do Engenheiro Chefe): Temas fica `homologated-pending-human-check`; todo item novo para o humano entra em `memory/PENDENCIAS-HUMANAS-TEMAS.md`. REQ-390 é do Sistema.
+
 ### Consolidação pré-release do Core — REQ-367/371/372/386/401 (2026-12-23)
 
 - Merge automático pode manter duas funções iguais dentro de `if(!function_exists)`: só a primeira vale. Depois do merge, procure definições repetidas.

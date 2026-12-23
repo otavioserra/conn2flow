@@ -2,7 +2,7 @@
 id: "BATCH-399"
 req: "REQ-389"
 title: "Cobertura do Clássico e regressão do Original"
-status: "implemented-pending-homologation"
+status: "homologated-pending-human-check"
 date: "2026-12-21"
 author: "executor"
 target_repo: "conn2flow"
@@ -140,3 +140,5 @@ Matriz de 113 rotas administrativas do Core, em `raw/active/req389/cobertura.md`
 ## Estado do Lab
 
 `v3.1-conn2flow.local` recebeu o pipeline completo duas vezes; o código do Core lá é o de `78621da9e`. Nenhuma escrita manual, nenhum registro de teste criado.
+
+Homologado provisoriamente em 2026-12-23 por decisão do Engenheiro Chefe; conferência humana pendente em [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md).

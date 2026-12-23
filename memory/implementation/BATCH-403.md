@@ -2,7 +2,7 @@
 id: "BATCH-403"
 req: "REQ-393"
 title: "Clássico na interface do editor HTML"
-status: "implemented-pending-homologation"
+status: "homologated-pending-human-check"
 date: "2026-12-21"
 author: "executor"
 target_repo: "conn2flow"
@@ -97,3 +97,5 @@ Tamanho na Rodada 1 (bruto / gzip, bytes). A Rodada 2 acrescentou 345 bytes à f
 - **Vitest:** 131 arquivos, 1.541 testes. **PHPUnit** em clone limpo no Linux: 3.060 testes, 0 falhas, 10 pulados, todos por ambiente (3 a mais que na onda 2, por falta de `node_modules` no clone; esses 3 passaram no Windows). **Sentinela:** ok, base não renovada.
 - **Tamanho final** (bruto / gzip, bytes): `html-editor.min.js` 203.560 / 49.342 e `html-editor-visual-controls.min.js` 13.379 / 4.402. Substitui a medida da Rodada 1.
 - **Coleta no Lab:** em andamento, com resultado no [BATCH-402](BATCH-402.md). Homologação humana pendente.
+
+Homologado provisoriamente em 2026-12-23 por decisão do Engenheiro Chefe; conferência humana pendente em [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md).

@@ -2,7 +2,7 @@
 id: "BATCH-409"
 req: "REQ-399"
 title: "Tema Claro do painel"
-status: "implemented-pending-homologation"
+status: "homologated-pending-human-check"
 date: "2026-12-22"
 author: "executor"
 target_repo: "conn2flow"
@@ -107,3 +107,5 @@ Reverter o commit e sincronizar. Quem tiver escolhido o Claro volta ao Original 
 - Segunda: nenhuma tabela de dados mudou; só `hooks`, `manager_updates` e o `generated_at` do `schema-metadata.json`.
 - `AlvosIaData.json`, `schema-metadata.json` e `contatos.json` devolvidos ao HEAD (só `versao`, `generated_at` e `asset_version`). Allowlist: só `PaginasData.json`.
 - `DemoWasmBundleTest`, `MinifyDerivadosReq286Test` e `Req388SentinelaCorTest`: 15/15.
+
+Homologado provisoriamente em 2026-12-23 por decisão do Engenheiro Chefe; conferência humana pendente em [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md).

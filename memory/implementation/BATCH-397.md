@@ -2,7 +2,7 @@
 id: "BATCH-397"
 req: "REQ-387"
 title: "Inventário automatizado e reproduzível de aparência"
-status: "implemented-pending-homologation"
+status: "homologated-pending-human-check"
 date: "2026-12-21"
 author: "executor"
 target_repo: "conn2flow"
@@ -120,3 +120,5 @@ Nos arquivos migrados em `5b49d12a` não restam inequívocos em: layout administ
 1. Exceções ativas, a confirmar: `html-editor*.js` (adiado), simulação do publicador no editor e `quill-content.css` (autoral), Dashboard 3D e `interface-v2` (estrutural, fora do contrato), logos de login social (marca).
 2. Gerar a linha de base da sentinela (`--gravar-base`) só depois da REQ-388 decidir o que entra.
 3. Correlação por elemento para as classes alternadas por JS, se o ruído de 524 ambíguos atrapalhar a REQ-389.
+
+Homologado provisoriamente em 2026-12-23 por decisão do Engenheiro Chefe; conferência humana pendente em [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md).

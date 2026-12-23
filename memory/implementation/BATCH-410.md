@@ -2,7 +2,7 @@
 id: "BATCH-410"
 req: "REQ-400"
 title: "Tema Escuro do painel"
-status: "implemented-pending-homologation"
+status: "homologated-pending-human-check"
 date: "2026-12-22"
 author: "executor"
 target_repo: "conn2flow"
@@ -206,3 +206,5 @@ A prévia transparente mostra o que está atrás dela. Aberta já no Escuro, o n
 **Derivados a gerar pelo pipeline:** `ThemesData.json`, `dashboard.toolbar.min.js`, `global.min.js`, `asset-versions.json`, `minify-manifest.json` e a versão de asset em `dashboard.json`. Em `cli/demo-wasm.allowlist`: `gestor.php`, `bibliotecas/demo.php`, `modulos/dashboard/dashboard.toolbar.js` e `.min.js`, `modulos/dashboard/dashboard.json`, `assets/global/global.js` e `.min.js`, `assets/asset-versions.json` e `assets/minify-manifest.json`. Até lá, `DemoWasmBundleTest` reprova por conteúdo não aprovado.
 
 Capturas e scripts: `memory/raw/active/req400/editbar/` (`antes/` e `depois/`).
+
+Homologado provisoriamente em 2026-12-23 por decisão do Engenheiro Chefe; conferência humana pendente em [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md).

@@ -1,7 +1,7 @@
 ---
 id: "ONDA-TEMAS-04"
 title: "Temas • Acessibilidade, cobertura, Claro e Escuro"
-status: "implemented-pending-homologation"
+status: "homologated-pending-human-check"
 date: "2026-12-22"
 author: "architect"
 target_repo: "conn2flow"
@@ -16,11 +16,11 @@ Projeto conn2flow. Governança em C:/Users/otavi/OneDrive/Documentos/GIT/conn2fl
 
 | REQ | Batch | Estado | Commit |
 | --- | --- | --- | --- |
-| REQ-396 | BATCH-406 | implemented-pending-homologation | `0ab781e67` |
-| REQ-397 | BATCH-407 | implemented-pending-homologation | `f74850691` |
-| REQ-398 | BATCH-408 | implemented-pending-homologation | `1f99cac62`, `2f1112bde` (derivados) |
-| REQ-399 | BATCH-409 | implemented-pending-homologation | `579fa52e3` |
-| REQ-400 | BATCH-410 | implemented-pending-homologation | `424fe0f9a`, `65fae2ad8` (amostra E2E 399/400), `b43871bef` (iframes no Escuro) |
+| REQ-396 | BATCH-406 | homologated-pending-human-check | `0ab781e67` |
+| REQ-397 | BATCH-407 | homologated-pending-human-check | `f74850691` |
+| REQ-398 | BATCH-408 | homologated-pending-human-check | `1f99cac62`, `2f1112bde` (derivados) |
+| REQ-399 | BATCH-409 | homologated-pending-human-check | `579fa52e3` |
+| REQ-400 | BATCH-410 | homologated-pending-human-check | `424fe0f9a`, `65fae2ad8` (amostra E2E 399/400), `b43871bef` (iframes no Escuro) |
 
 Revisão independente aprovada nas cinco e na correção `b43871bef`; integradas na `main` em 2026-12-22, sem homologação humana. Rodada Linux final registrada no [BATCH-410](../../../implementation/BATCH-410.md).
 

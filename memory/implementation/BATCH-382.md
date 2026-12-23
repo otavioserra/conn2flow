@@ -2,7 +2,7 @@
 id: "BATCH-382"
 req: "REQ-372"
 title: "Editbar fora do iframe de pagamento embutido (flag explícita) e diagnóstico dos widgets do Dashboard em 393 px"
-status: "integrated-pending-homologation"
+status: "homologated-pending-human-check"
 date: "2026-12-17"
 author: "execution-architect"
 target_repo: "conn2flow"
@@ -155,3 +155,5 @@ Cópia limpa em LF no lab: `204a8e82` mais os 3 arquivos do lote (o mesmo conte�
 - [ ] Homologação humana.
 
 **Fechamento (2026-12-23):** `d153c723` está na branch de integração `feat/integracao-core-pre-release` (merge `3da456e28`), na `main` desde 2026-12-23 (`c8ba63c49`), sem release; faltam o quadro de pagamento (REQ-270), o iPhone e a homologação humana. Ver a [nota de consolidação](../reports/consolidacao-pre-release-core-2026-12-23.md).
+
+Homologado provisoriamente em 2026-12-23 por decisão do Engenheiro Chefe; conferência humana pendente em [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md).

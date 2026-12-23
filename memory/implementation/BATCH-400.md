@@ -65,3 +65,5 @@ Aprovada com ressalvas de texto, corrigidas na proposta. O revisor reexecutou os
 ## Modelos
 
 Executor Opus 5.6; revisor Opus 5.6.
+
+**Responsável (2026-12-23):** a REQ-390 passou à frente do Sistema por decisão do Engenheiro Chefe; segue aguardando decisão humana.

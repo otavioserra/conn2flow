@@ -2,7 +2,7 @@
 id: "BATCH-404"
 req: "REQ-394"
 title: "Avisos de sessão e manutenção"
-status: "implemented-pending-homologation"
+status: "homologated-pending-human-check"
 date: "2026-12-21"
 author: "executor"
 target_repo: "conn2flow"
@@ -102,3 +102,5 @@ O critério "provar foco e retorno" foi medido e **não é atendido pelo código
 ## Reversão
 
 Reverter o commit do lote e rodar `./c2f assets:minify`.
+
+Homologado provisoriamente em 2026-12-23 por decisão do Engenheiro Chefe; conferência humana pendente em [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md).

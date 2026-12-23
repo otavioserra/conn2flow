@@ -1,7 +1,7 @@
 ---
 id: "ONDA-TEMAS-02"
 title: "Temas • Integração do piloto e sequência de cobertura"
-status: "implemented-pending-homologation"
+status: "homologated-pending-human-check"
 date: "2026-12-21"
 author: "architect"
 target_repo: "conn2flow"

@@ -2,7 +2,7 @@
 id: "BATCH-428"
 req: "REQ-418"
 title: "Cartão com imagem de fundo sem cor no Escuro"
-status: "implemented-pending-homologation"
+status: "homologated-pending-human-check"
 date: "2026-12-23"
 author: "executor"
 target_repo: "conn2flow"
@@ -71,3 +71,5 @@ Executor Sonnet 5.6.
 
 Commits comuns, pipeline e bateria Linux no [BATCH-426](BATCH-426.md#fechamento).
 - Lab: cartão com imagem e sem cor conferido com a lousa montada no navegador, porque a conta de ensaio não tem permissão de widgets.
+
+Homologado provisoriamente em 2026-12-23 por decisão do Engenheiro Chefe; conferência humana pendente em [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md).

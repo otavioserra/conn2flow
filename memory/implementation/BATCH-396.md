@@ -2,7 +2,7 @@
 id: "BATCH-396"
 req: "REQ-386"
 title: "Resiliência do Cron e do Canal Distribuído"
-status: "integrated-pending-release"
+status: "homologated-pending-human-check"
 date: "2026-12-21"
 author: "c2f-persona-executor"
 target_repo: "conn2flow"
@@ -102,3 +102,5 @@ Um segundo tick, logo depois, não abriu nenhuma conexão com o Central. No Cent
 4. **Observação, anterior ao lote:** o PHP 8.5 registra `E_DEPRECATED` de `PDO::MYSQL_ATTR_MULTI_STATEMENTS` no log do cron distribuído (`modulo-distribuido-protocolo.php:13`).
 
 **Fechamento (2026-12-23):** `c4d90fbd` está na branch de integração `feat/integracao-core-pre-release` (merge `29f593fe0`), na `main` desde 2026-12-23 (`c8ba63c49`), sem release; a integração na `main` local citada acima não descreve a base `origin/main` deste pacote. Ver a [nota de consolidação](../reports/consolidacao-pre-release-core-2026-12-23.md).
+
+Homologado provisoriamente em 2026-12-23 por decisão do Engenheiro Chefe; conferência humana pendente em [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md).

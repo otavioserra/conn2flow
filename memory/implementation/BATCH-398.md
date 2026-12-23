@@ -2,7 +2,7 @@
 id: "BATCH-398"
 req: "REQ-388"
 title: "Galeria visual da UI 3.0, guia de temas e sentinela de cor"
-status: "implemented-pending-homologation"
+status: "homologated-pending-human-check"
 date: "2026-12-21"
 author: "executor"
 target_repo: "conn2flow"
@@ -73,3 +73,5 @@ npx playwright test tests/E2E/req388-galeria.spec.js           # sobe e encerra 
 - Rodar o teste muitas vezes seguidas (8 repetições) esgota as portas do Windows e dá `ERR_NO_BUFFER_SPACE`: o servidor do PHP abre uma conexão por arquivo. Espere cerca de dois minutos.
 - Redefinir um token oficial dentro de um módulo (`.x { --c2fc-acao: #f00 }`) não acusa na sentinela.
 - A chave da sentinela inclui a classificação: mudar só a classificação de uma cor também acusa.
+
+Homologado provisoriamente em 2026-12-23 por decisão do Engenheiro Chefe; conferência humana pendente em [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md).

@@ -2,7 +2,7 @@
 id: "BATCH-411"
 req: "REQ-401"
 title: "Identificador de campos na validação do navegador"
-status: "implemented-pending-homologation"
+status: "homologated-pending-human-check"
 date: "2026-12-23"
 author: "executor"
 target_repo: "conn2flow"
@@ -88,3 +88,5 @@ Reverter o commit do lote e regenerar os derivados. Não há migration nem mudan
 ## Modelos
 
 Executor Opus 5.6; revisor Opus 5.6.
+
+Homologado provisoriamente em 2026-12-23 por decisão do Engenheiro Chefe; conferência humana pendente em [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md).

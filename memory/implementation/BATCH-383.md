@@ -2,7 +2,7 @@
 id: "BATCH-383"
 req: "REQ-373"
 title: "Temas isolados Original e Clássico na UI 3.0 (piloto do recurso themes)"
-status: "implemented-pending-homologation"
+status: "homologated-pending-human-check"
 date: "2026-12-21"
 author: "execution-architect"
 target_repo: "conn2flow"
@@ -168,3 +168,5 @@ Sequência do Master: 367/371/372 primeiro, 374 se validada, 373 por último. Um
 - Worktree a remover depois da integração: desfazer antes as junctions `vendor`, `node_modules` e `dev-environment/data`.
 
 [ ] Homologação formal do lote por _____
+
+Homologado provisoriamente em 2026-12-23 por decisão do Engenheiro Chefe; conferência humana pendente em [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md).
