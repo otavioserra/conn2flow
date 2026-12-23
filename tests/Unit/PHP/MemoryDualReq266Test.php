@@ -103,10 +103,11 @@ final class MemoryDualReq266Test extends TestCase
         self::assertSame(str_repeat("old\n", 300), file_get_contents($legacy));
     }
 
-    public function testSyncRequiresAll49SkillsAcrossTheFiveKits(): void
+    public function testSyncRequiresAll50SkillsAcrossTheFiveKits(): void
     {
         $names = array_map('basename', glob(CONN2FLOW_ROOT . '/.gemini/skills/*', GLOB_ONLYDIR) ?: []);
-        self::assertCount(49, $names);
+        self::assertCount(50, $names);
+        self::assertContains('c2f-persona-execution-architect', $names);
         foreach (['.claude', '.cursor', '.gemini', '.github', '.codex'] as $kit) {
             foreach ($names as $name) {
                 $folder = $this->root . '/' . $kit . '/skills/' . $name;
@@ -119,7 +120,7 @@ final class MemoryDualReq266Test extends TestCase
         $output->expects(self::once())->method('table')->willReturnCallback(static function (array $headers, array $rows): void {
             self::assertCount(5, $rows);
             foreach ($rows as $row) {
-                self::assertSame(['49', '49/49', '49', '✔ Complete'], array_slice($row, 1));
+                self::assertSame(['50', '50/50', '50', '✔ Complete'], array_slice($row, 1));
             }
         });
         $command = new AiSyncCommand($this->root);

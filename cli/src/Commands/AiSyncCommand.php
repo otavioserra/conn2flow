@@ -39,6 +39,7 @@ final class AiSyncCommand implements CommandInterface
         'c2f-payment-gateways',
         'c2f-persona-architect',
         'c2f-persona-curator',
+        'c2f-persona-execution-architect',
         'c2f-persona-executor',
         'c2f-persona-optimizer',
         'c2f-persona-reviewer',
