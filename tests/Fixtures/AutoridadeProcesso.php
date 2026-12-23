@@ -157,6 +157,33 @@ foreach ($pedido['passos'] as $passo) {
                 $GLOBALS['_GESTOR'] = ['usuario-id' => $usuario['id_usuarios'], 'modulo' => $b] + $GLOBALS['_GESTOR'];
                 return admin_autorizar($usuario, $b, $c ?? false, $passo[4] ?? '');
             })(),
+            // REQ-377. [função, argumentos, `$_GESTOR` da requisição, `$_ENV`]: cada chamada é uma requisição nova.
+            'chamar' => (static function () use ($a, $b, $c, $passo) {
+                autoridade_entrada_bibliotecas();
+                foreach (['oauth2', 'autenticacao'] as $biblioteca) require_once CONN2FLOW_GESTOR_ROOT . "/bibliotecas/$biblioteca.php";
+                $dados = ['banco', 'gestor', 'comunicacao', 'interface', 'usuario', 'formato', 'log', 'ip', 'seguranca', 'html', 'modelo', 'formulario', '2fa', 'oauth2'];
+                unset($GLOBALS['_GESTOR']['distributed-context'], $GLOBALS['_GESTOR']['distributed-frame']);
+                $GLOBALS['_GESTOR'] = ($c ?? []) + $GLOBALS['_GESTOR'] + ['bibliotecas-path' => CONN2FLOW_GESTOR_ROOT . '/bibliotecas/', 'development-env' => false, 'url-raiz' => '/', 'url-full-http' => 'https://teste.invalid/',
+                    'variavel-global' => ['open' => '@[[', 'close' => ']]@', 'openText' => '[[', 'closeText' => ']]'],
+                    'bibliotecas-dados' => array_combine($dados, array_map(static fn($b) => ["$b.php"], $dados)), 'logs-path' => $GLOBALS['pedido']['pasta'] . '/'];
+                $_ENV = ($passo[4] ?? []) + $_ENV;
+                admin_esquecer();
+                return $a(...($b ?? []));
+            })(),
+            // [falha no envio]: SMTP simulado; cada mensagem vira uma linha de `correio.log`.
+            'smtp' => (static function () use ($a): bool {
+                require_once CONN2FLOW_GESTOR_ROOT . '/bibliotecas/comunicacao.php';
+                $GLOBALS['_CONFIG']['email'] = ['ativo' => true, 'server' => ['host' => 'smtp.invalid', 'user' => 'x', 'pass' => 'x', 'port' => 465, 'secure' => true], 'sender' => ['from' => 'de@example.invalid']];
+                $GLOBALS['_GESTOR']['comunicacao-mailer-factory'] = static fn() => new class((bool)$a, $GLOBALS['pedido']['pasta']) extends PHPMailer\PHPMailer\PHPMailer {
+                    public function __construct(private bool $falha, private string $pasta) { parent::__construct(true); }
+                    public function send()
+                    {
+                        if ($this->falha) throw new PHPMailer\PHPMailer\Exception('recusado');
+                        return file_put_contents($this->pasta . '/correio.log', json_encode([array_column($this->getToAddresses(), 0), $this->Subject, $this->Body]) . "\n", FILE_APPEND) > 0;
+                    }
+                };
+                return true;
+            })(),
             'trava-nome' => autoridade_trava_nome(),
             'canal' => (static function () use ($a, $b): string {
                 $GLOBALS['_GESTOR'] = ($b ?? []) + $GLOBALS['_GESTOR'];

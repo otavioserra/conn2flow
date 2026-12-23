@@ -26,6 +26,7 @@ final class InstaladorVinculoReq376Test extends TestCase
 
     private string $gestor = '';
     private ?Installer $instalador = null;
+    private array $dados = [];
 
     /** Uma pasta para a classe toda: o Phinx carrega a migration pelo caminho, e a classe dela só pode existir uma vez. */
     private static string $migrations = '';
@@ -123,6 +124,59 @@ final class InstaladorVinculoReq376Test extends TestCase
         self::assertSame([], $this->avisos());
     }
 
+    /** REQ-377: só instalação que começa sem contas passa a exigir o aplicativo; por cima, fica o que já valia. */
+    public function testSoInstalacaoNovaExigeOAplicativoDeQuemAdministra(): void
+    {
+        $this->montar('mariadb', '1');
+        mkdir($this->gestor . '/autenticacoes.exemplo/dominio', 0700, true);
+        file_put_contents($this->gestor . '/bibliotecas/autenticacao.php', '<?php require_once ' . var_export(CONN2FLOW_GESTOR_ROOT . '/bibliotecas/autenticacao.php', true) . ';');
+        $modelo = $this->gestor . '/autenticacoes.exemplo/dominio/.env';
+        copy(CONN2FLOW_GESTOR_ROOT . '/autenticacoes.exemplo/dominio/.env', $modelo);
+        $env = $this->gestor . '/autenticacoes/' . self::DOMINIO . '/.env';
+        $instalar = function (array $dados = []) use ($env): ?string {
+            $this->dados = $dados;
+            $this->instalar('setupAuthenticationFiles', $this->gestor);
+
+            return Dotenv\Dotenv::parse((string)file_get_contents($env))['AUTH_2FA_ADMIN_REQUIRED'] ?? null;
+        };
+        // Banco com contas.
+        self::assertSame('false', $instalar());
+        self::assertSame('false', $instalar(['clean_install' => '0']));
+        self::assertSame('true', $instalar(['clean_install' => '1']));
+        self::assertSame('true', $instalar(), 'por cima de quem já exigia, continua');
+        unlink($env);
+        self::assertSame('false', $instalar(['db_pass' => 'errada']), 'sem ler o banco, não liga');
+        // Banco sem contas ou sem tabelas.
+        $this->sql('DELETE FROM usuarios');
+        self::assertSame('true', $instalar());
+        unlink($env);
+        $this->sql('DROP TABLE usuarios');
+        self::assertSame('true', $instalar());
+
+        // Core anterior: o modelo não tem a chave e nada é prometido.
+        file_put_contents($modelo, preg_replace('/^AUTH_2FA_ADMIN_REQUIRED=.*\R/m', '', (string)file_get_contents($modelo)));
+        self::assertNull($instalar(['clean_install' => '1']));
+        self::assertStringNotContainsString(__('success_2fa_title'), $this->sucesso());
+    }
+
+    public function testPaginaDeSucessoAvisaSobreOPrimeiroAcesso(): void
+    {
+        $pasta = $this->gestor . '/autenticacoes/' . self::DOMINIO;
+        foreach (['pt-br', 'en'] as $idioma) {
+            Translator::getInstance()->load($idioma);
+            self::assertNotSame('success_2fa_message', __('success_2fa_message'));
+            $this->instalar('configureEnvFile', $pasta);
+            self::assertStringNotContainsString(__('success_2fa_title'), $this->sucesso($idioma));
+            $this->instalar('configureEnvFile', $pasta, true);
+            self::assertStringContainsString(htmlspecialchars(__('success_2fa_message'), ENT_QUOTES), $this->sucesso($idioma));
+        }
+    }
+
+    private function sucesso(string $idioma = 'pt-br'): string
+    {
+        return (string)(new ReflectionMethod(Installer::class, 'getSuccessPageHtml'))->invoke($this->instalador, $idioma);
+    }
+
     /** Banco com perfis e tabela de vínculos, sem a conta 1, e o `.env` que a etapa anterior gravaria. */
     private function preparar(): array
     {
@@ -138,11 +192,11 @@ final class InstaladorVinculoReq376Test extends TestCase
         return Dotenv\Dotenv::parse((string)file_get_contents($this->gestor . '/autenticacoes/' . self::DOMINIO . '/.env'));
     }
 
-    private function instalar(string $etapa, string ...$argumentos): void
+    private function instalar(string $etapa, string|bool ...$argumentos): void
     {
         $classe = new ReflectionClass(Installer::class);
         $this->instalador = $classe->newInstanceWithoutConstructor();
-        foreach (['data' => ['install_path' => $this->gestor, 'domain' => self::DOMINIO, 'db_host' => $this->banco['host'] ?? 'localhost', 'db_name' => $this->banco['nome'] ?? 'x',
+        foreach (['data' => $this->dados + ['install_path' => $this->gestor, 'domain' => self::DOMINIO, 'db_host' => $this->banco['host'] ?? 'localhost', 'db_name' => $this->banco['nome'] ?? 'x',
             'db_user' => $this->banco['usuario'] ?? 'x', 'db_pass' => $this->banco['senha'] ?? '', 'admin_name' => 'Pessoa Teste', 'admin_email' => 'pessoa@example.invalid', 'admin_pass' => 'senha-de-teste'],
             'baseDir' => $this->gestor, 'tempDir' => $this->gestor . '/temp', 'logFile' => $this->gestor . '/installer.log', 'webServer' => 'apache', 'avisos' => []] as $campo => $valor) {
             $classe->getProperty($campo)->setValue($this->instalador, $valor);

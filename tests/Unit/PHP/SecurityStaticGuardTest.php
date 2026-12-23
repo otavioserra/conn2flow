@@ -189,6 +189,7 @@ final class SecurityStaticGuardTest extends TestCase
             'cli/src/Commands/AssetsMinifyCommand.php',            // hash de conteúdo para cache
             'cli/src/Support/Docs/DocsBuilder.php',               // ids de âncora
             'cli/src/Support/GuardsDeployTarget.php',             // nome do arquivo de trava
+            'gestor/bibliotecas/autenticacao.php',                // nome do arquivo do limite de tentativas; só naquela função
             'gestor/bibliotecas/comunicacao-fila.php',            // SHA1(DATABASE()) do SQL: nome do GET_LOCK
             'gestor/bibliotecas/db-data.php',                     // checksum de sincronização
             'gestor/bibliotecas/dist-publicacao.php',             // integridade de cópia local
@@ -198,7 +199,6 @@ final class SecurityStaticGuardTest extends TestCase
             'gestor/config.php',                                  // sufixo do nome do cookie por host
             'gestor/controladores/agents/arquitetura/atualizacao-dados-recursos.php', // checksums de recursos
             'gestor/controladores/agents/arquitetura/recuperacao-dados-recursos.php', // comparação de arquivos
-            'gestor/controladores/api/api-auth.php',              // chave de throttle
             'gestor/controladores/plataforma-gateways/plataforma-gateways.php', // nome do arquivo de rate limit
             'gestor/modulos/admin-arquivos/admin-arquivos.php',   // caminho_hash gravado no banco
             'gestor/modulos/forms-search/forms-search.widget.php', // id de busca para log
@@ -207,6 +207,11 @@ final class SecurityStaticGuardTest extends TestCase
         $achados = [];
         foreach (self::fontes() as $rel => $codigo) {
             if (preg_match('/\b(?:md5|sha1)(?:_file)?\s*\(/i', $codigo)) $achados[] = $rel;
+            // Biblioteca de autenticação: a exceção é da função, não do arquivo.
+            if ($rel === 'gestor/bibliotecas/autenticacao.php') {
+                $fora = preg_replace('/^function autenticacao_limite_arquivo\(.*?^}/ms', '', str_replace("\r\n", "\n", $codigo), -1, $funcoes);
+                self::assertSame([1, 0], [$funcoes, preg_match_all('/\b(?:md5|sha1)(?:_file)?\s*\(/i', (string)$fora)], $rel . ': md5/sha1 fora de autenticacao_limite_arquivo()');
+            }
         }
         sort($permitidos);
 

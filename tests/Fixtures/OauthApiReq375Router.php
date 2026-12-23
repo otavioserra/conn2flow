@@ -68,6 +68,11 @@ function banco_row_array($r) { // Índice e nome, como o mysqli_fetch_array padr
     $linha = $r->linhas[$r->pos++] ?? null;
     return $linha === null ? null : $linha + array_combine($r->colunas, $linha);
 }
+function banco_fetch_assoc($r) {
+    $linha = $r->linhas[$r->pos++] ?? null;
+    return $linha === null ? null : array_combine($r->colunas, $linha);
+}
+function banco_query_destino($sql) { return 'local'; }
 function banco_linhas_afetadas() { return $GLOBALS['linhas_afetadas'] ?? null; }
 function banco_last_id() { return $GLOBALS['pdo']->lastInsertId(); }
 function banco_tabelas_lista() { return $GLOBALS['pdo']->query("SELECT name FROM sqlite_master WHERE type='table'")->fetchAll(PDO::FETCH_COLUMN); }
@@ -127,7 +132,8 @@ if ($_GESTOR['caminho'][0] === 'fixture') {
         case 'emitir': // Emissor que não se declara ou se declara legado, como fazia a página antiga.
             $saida = oauth2_gerar_token_client_credentials(['id_usuarios' => $usuario, 'grant_type' => 'client_credentials'] + $dados);
             break;
-        case 'distribuido':
+        case 'distribuido': // `gestor`: a sessão do navegador que pede o par (REQ-377).
+            $_GESTOR = ($dados['gestor'] ?? []) + $_GESTOR;
             $saida = autenticacao_distribuido_gerar_tokens($usuario);
             break;
         case 'pat':
@@ -139,6 +145,10 @@ if ($_GESTOR['caminho'][0] === 'fixture') {
                 if ($valor === null) unset($claims[$nome]); else $claims[$nome] = $valor;
             }
             $saida = ['token' => $assinar($claims)];
+            break;
+        case 'sessao-metodo': // Como a sessão do iframe nasce a partir do token do ticket (REQ-377).
+            extrair_funcoes($raiz . 'bibliotecas/modulo-distribuido-protocolo.php', ['modulo_distribuido_sessao_metodo']);
+            $saida = ['metodo' => modulo_distribuido_sessao_metodo($dados['token'])];
             break;
         case 'central-refresh': // Renovação do canal distribuído, já depois da verificação HMAC.
             define('SDD_NO_AUTORUN', true);

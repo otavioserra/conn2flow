@@ -165,6 +165,79 @@ final class AdministracaoCliReq376Test extends TestCase
         self::assertStringContainsString('ADMIN_AUTORIZACAO_MODO=observacao', $this->lerEnv());
     }
 
+    /** REQ-377: recuperar o segundo fator só pelo servidor, com simulação, sem mexer em senha, perfil, vínculo nem política. */
+    #[DataProvider('motores')]
+    public function testRecuperaOSegundoFatorDeQuemAdministra(string $motor): void
+    {
+        $this->montar($motor);
+        foreach (['usuarios ADD two_factor_recovery_codes TEXT', 'usuarios ADD two_factor_email_code VARCHAR(80)', 'usuarios ADD two_factor_ultimo_passo BIGINT', 'historico ADD alteracao_txt TEXT'] as $coluna) $this->sql("ALTER TABLE $coluna");
+        $this->sql('DROP TABLE IF EXISTS variaveis');
+        $this->sql('CREATE TABLE variaveis (id VARCHAR(80), language VARCHAR(10), modulo VARCHAR(80), valor TEXT)');
+        $this->sql("INSERT INTO variaveis VALUES ('two-factor-mail-recuperado','pt-br','perfil-usuario','Segundo fator retirado.')");
+        $this->cli('conceder', '--usuario=10', self::MOTIVO, '--confirmar');
+        $this->sql("UPDATE usuarios SET two_factor_enabled=1, two_factor_type='app', two_factor_secret='SEGREDOTOTP', two_factor_recovery_codes='[\"hash-a\",\"hash-b\"]', two_factor_ultimo_passo=5 WHERE id_usuarios IN (10,12)");
+        $this->sql("UPDATE usuarios SET senha='" . password_hash('Teste377!', PASSWORD_BCRYPT, ['cost' => 4]) . "' WHERE id_usuarios=10");
+        $this->sql('DELETE FROM usuarios_tokens');
+        foreach (['usuarios_tokens', 'oauth2_tokens'] as $tabela) $this->sql("INSERT INTO $tabela (id_usuarios) VALUES (10), (12)");
+        $this->sql("INSERT INTO usuarios_api_tokens (id_usuarios_api_tokens, id_usuarios, status, escopos, escopos_versao) VALUES (60,10,'A','[\"read\"]',2), (61,10,'R','[\"read\"]',2), (62,12,'A','[\"read\"]',2)");
+
+        [, $dados, $bruto] = $this->cli('inventario');
+        self::assertSame([['app', 2, true], ['nenhum', 0, false]], array_map(static fn($c) => [$c['fator'], $c['codigos'], $c['senha_local']], $dados['contas']));
+        self::assertFalse($dados['segundo_fator']['ligada']);
+        self::assertStringContainsString('segundo fator: app, 2 código(s)', $this->executar(['--dominio=' . self::DOMINIO, '--acao=inventario'])[2]);
+        foreach (['SEGREDOTOTP', 'hash-a'] as $proibido) self::assertStringNotContainsString($proibido, $bruto);
+
+        $antes = $this->retrato(false);
+        foreach ([
+            [2, 'CONFIRMACAO_NECESSARIA', ['--usuario=10', self::MOTIVO]],
+            [2, 'MOTIVO_OBRIGATORIO', ['--usuario=10', '--confirmar']],
+            [2, 'USO', ['--usuario=10', self::MOTIVO, '--confirmar', '--ultimo']],
+            [1, 'SEM_FATOR', ['--usuario=11', self::MOTIVO, '--confirmar']],
+            [1, 'CONTA_SEM_ADMINISTRACAO', ['--usuario=12', self::MOTIVO, '--confirmar']],
+            [1, 'REGISTRO_INEXISTENTE', ['--usuario=99', self::MOTIVO, '--confirmar']],
+        ] as [$codigo, $code, $argumentos]) {
+            [$obtido, $dados, $bruto] = $this->cli('recuperar-2fa', ...$argumentos);
+            self::assertSame([$codigo, $code], [$obtido, $dados['code'] ?? $bruto], implode(' ', $argumentos));
+        }
+        self::assertSame($antes, $this->retrato(false));
+
+        $conta = fn() => $this->linhas('SELECT * FROM usuarios WHERE id_usuarios=10')[0];
+        $era = $conta();
+        [$codigo, $dados, $bruto] = $this->cli('recuperar-2fa', '--usuario=10', '--motivo=perdeu o <celular>', '--confirmar');
+        self::assertSame([0, 1, 0, false], [$codigo, $dados['pats'], $dados['pats_revogados'], $dados['aviso_enviado']], $bruto);
+        self::assertStringContainsString('está desligada', implode(' ', $dados['avisos']));
+        $ficou = $conta();
+        self::assertSame([0, null, null, null, null], [(int)$ficou['two_factor_enabled'], $ficou['two_factor_secret'], $ficou['two_factor_type'], $ficou['two_factor_recovery_codes'], $ficou['two_factor_ultimo_passo']]);
+        foreach (['senha', 'id_usuarios_perfis', 'status', 'email'] as $campo) self::assertSame($era[$campo], $ficou[$campo]);
+        foreach (['usuarios_tokens', 'oauth2_tokens'] as $tabela) self::assertSame([12], array_map('intval', array_column($this->linhas("SELECT id_usuarios FROM $tabela"), 'id_usuarios')), $tabela);
+        self::assertSame(['A', 'R', 'A'], array_column($this->linhas('SELECT status FROM usuarios_api_tokens WHERE id_usuarios_api_tokens>59 ORDER BY id_usuarios_api_tokens'), 'status'));
+        self::assertSame('ativo', $this->cli('inventario')[1]['contas'][0]['vinculo']);
+        self::assertStringEndsWith('perdeu o &lt;celular&gt;', $this->linhas("SELECT alteracao_txt FROM historico WHERE alteracao='two-factor'")[0]['alteracao_txt']);
+
+        // Suspeita de invasão: as chaves de API caem junto, só as desta conta. Com a política ligada, o aviso muda.
+        $this->sql("UPDATE usuarios SET two_factor_enabled=1, two_factor_type='app' WHERE id_usuarios=10");
+        file_put_contents($this->arquivoEnv(), $this->lerEnv() . "AUTH_2FA_ADMIN_REQUIRED=true\n");
+        [$codigo, $dados] = $this->cli('recuperar-2fa', '--usuario=10', self::MOTIVO, '--confirmar', '--revogar-pats');
+        self::assertSame([0, 0, 1, true], [$codigo, $dados['pats'], $dados['pats_revogados'], $dados['segundo_fator']['ligada']]);
+        self::assertStringContainsString('terá de configurar o aplicativo', implode(' ', $dados['avisos']));
+        self::assertSame(['R', 'R', 'A'], array_column($this->linhas('SELECT status FROM usuarios_api_tokens WHERE id_usuarios_api_tokens>59 ORDER BY id_usuarios_api_tokens'), 'status'));
+
+        // Conta já sem fator: as chaves ativas ainda caem, sem mexer nas sessões nem mandar e-mail. Sem chave ativa, nada a fazer (abaixo).
+        $this->sql("UPDATE usuarios_api_tokens SET status='A' WHERE id_usuarios=10");
+        $this->sql("INSERT INTO usuarios_tokens (id_usuarios) VALUES (10)");
+        $chaves = count($this->linhas("SELECT * FROM usuarios_api_tokens WHERE id_usuarios=10"));
+        self::assertSame([1, 'SEM_FATOR'], [($r = $this->cli('recuperar-2fa', '--usuario=10', self::MOTIVO, '--confirmar'))[0], $r[1]['code']]);
+        [$codigo, $dados, $bruto] = $this->cli('recuperar-2fa', '--usuario=10', self::MOTIVO, '--confirmar', '--revogar-pats');
+        self::assertSame([0, 0, $chaves, false], [$codigo, $dados['pats'], $dados['pats_revogados'], $dados['aviso_enviado']], $bruto);
+        self::assertStringContainsString('Só as chaves de API', $dados['mensagem']);
+        self::assertSame([0, 1, 1], [count($this->linhas("SELECT * FROM usuarios_api_tokens WHERE id_usuarios=10 AND status='A'")), count($this->linhas('SELECT * FROM usuarios_tokens WHERE id_usuarios=10')),
+            count($this->linhas("SELECT * FROM usuarios_api_tokens WHERE id_usuarios=12 AND status='A'"))]);
+
+        // Pelo c2f, a opção atravessa e a conta segue sem fator.
+        self::assertSame([1, 'SEM_FATOR'], [($r = $this->rodarProcesso([PHP_BINARY, CONN2FLOW_ROOT . '/cli/c2f.php', 'admin:2fa-recover', '--usuario=10', self::MOTIVO, '--confirmar', '--revogar-pats',
+            '--gestor=' . self::$raiz, '--dominio=' . self::DOMINIO, '--json']))[0], $r[1]['code']]);
+    }
+
     public function testRelacraComOSegredoAnteriorPelaEntradaPadrao(): void
     {
         $this->montar('sqlite');

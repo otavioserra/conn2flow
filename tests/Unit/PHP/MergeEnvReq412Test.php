@@ -27,6 +27,7 @@ final class MergeEnvReq412Test extends TestCase
         if (!defined('ATUALIZACOES_SISTEMA_SEM_EXECUCAO')) define('ATUALIZACOES_SISTEMA_SEM_EXECUCAO', true);
         require_once CONN2FLOW_ROOT . '/gestor/vendor/autoload.php';
         require_once CONN2FLOW_ROOT . '/gestor/controladores/atualizacoes/atualizacoes-sistema.php';
+        require_once CONN2FLOW_ROOT . '/gestor/bibliotecas/administracao-vinculo.php';
         file_put_contents($this->modelo, "A=modelo\nNOVA=\"do modelo\"\nLANGUAGE_DEFAULT=LANG\n");
     }
 
@@ -75,6 +76,19 @@ final class MergeEnvReq412Test extends TestCase
         self::assertSame(['PAYPAL_DEFAULT', 'PAYPAL_CLIENT_ID', 'PAYPAL_SECRET', 'PAYPAL_MODE', 'PAYPAL_WEBHOOK_ID'], $resultado['deprecated'], 'só anotadas');
         self::assertStringStartsWith($antigo, (string)file_get_contents($this->env));
         self::assertStringNotContainsStringIgnoringCase('paypal', substr((string)file_get_contents($this->env), strlen($antigo)));
+    }
+
+    /** REQ-377: a atualização acrescenta a exigência desligada e não mexe na de quem já ligou. */
+    public function testAtualizacaoNaoLigaOSegundoFatorDosAdministradores(): void
+    {
+        copy(CONN2FLOW_ROOT . '/gestor/autenticacoes.exemplo/dominio/.env', $this->modelo);
+        file_put_contents($this->env, "SITE_NAME=Antiga\n");
+        self::assertContains('AUTH_2FA_ADMIN_REQUIRED', $this->mesclar()['added']);
+        self::assertFalse(two_factor_politica_admin(Dotenv\Dotenv::parse((string)file_get_contents($this->env))));
+
+        file_put_contents($this->env, "AUTH_2FA_ADMIN_REQUIRED=true\n");
+        self::assertNotContains('AUTH_2FA_ADMIN_REQUIRED', $this->mesclar()['added']);
+        self::assertSame('true', Dotenv\Dotenv::parse((string)file_get_contents($this->env))['AUTH_2FA_ADMIN_REQUIRED']);
     }
 
     /** Escrita que o Dotenv aceita e o atualizador não reconhecia: o valor do modelo passava a valer. */

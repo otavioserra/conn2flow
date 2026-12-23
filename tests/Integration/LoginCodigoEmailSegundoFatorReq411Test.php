@@ -392,12 +392,12 @@ final class LoginCodigoEmailSegundoFatorReq411Test extends TestCase
     public function testSenhaComSegundoFatorSegueIgualEPersisteSoNoFim(): void
     {
         $this->exigir('ana', 'app');
-        foreach ([[], ['permanecer-logado' => '1']] as $extras) {
+        foreach ([[], ['permanecer-logado' => '1']] as $vez => $extras) {
             $ana = $this->senha('ana', $extras);
             $this->continua($this->ultima);
             $this->semSessao($ana);
             self::assertStringNotContainsString('Código de e-mail confirmado', $ana->get('signin-2fa/')->html);
-            $resposta = $this->responder($ana, self::totp());
+            $resposta = $this->responder($ana, self::totp(self::SEGREDO, $vez)); // REQ-377: o mesmo código não vale duas vezes.
             $this->entrou($ana, $resposta, 'password+2fa');
             self::assertSame($extras !== [], $this->persistente($resposta));
         }
@@ -454,8 +454,9 @@ final class LoginCodigoEmailSegundoFatorReq411Test extends TestCase
 
     private function entrou(CadastroHttpVisitante $visitante, CadastroHttpResposta $resposta, string $metodo, string $usuario = 'ana'): void
     {
-        $this->ultimo = $resposta->local;
-        self::assertStringNotContainsString('signin', $resposta->local, $this->app->log('servidor'));
+        // REQ-377: a matrícula mostra os códigos de recuperação antes de seguir.
+        $this->ultimo = str_contains($resposta->html, 'data-2fa-codigos') ? $visitante->get('signin-2fa/')->local : $resposta->local;
+        self::assertStringNotContainsString('signin', $this->ultimo, $this->app->log('servidor'));
         $novos = $this->tokensNovos();
         self::assertCount(1, $novos);
         self::assertSame([$usuario === 'ana' ? 101 : 102, $metodo], [(int)$novos[0]['id_usuarios'], $novos[0]['metodo_login']]);
@@ -514,9 +515,9 @@ final class LoginCodigoEmailSegundoFatorReq411Test extends TestCase
         return $m[1];
     }
 
-    private static function totp(string $segredo = self::SEGREDO): string
+    private static function totp(string $segredo = self::SEGREDO, int $mais = 0): string
     {
-        return two_factor_hotp($segredo, (int)floor(time() / 30));
+        return two_factor_hotp($segredo, (int)floor(time() / 30) + $mais);
     }
 
     private static function errado(): string

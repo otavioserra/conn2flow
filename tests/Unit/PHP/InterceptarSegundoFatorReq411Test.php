@@ -11,15 +11,15 @@ final class InterceptarSegundoFatorReq411Test extends TestCase
     {
         $fonte = str_replace("\r\n", "\n", (string)file_get_contents(CONN2FLOW_GESTOR_ROOT . '/modulos/perfil-usuario/perfil-usuario.php'));
         $funcoes = '';
-        foreach (['perfil_usuario_2fa_interceptar', 'perfil_usuario_2fa_pendente_gravar', 'perfil_usuario_2fa_limpar_sessao', 'perfil_usuario_2fa_indisponivel'] as $nome) {
+        foreach (['perfil_usuario_2fa_interceptar', 'perfil_usuario_2fa_pendente_gravar', 'perfil_usuario_2fa_senha_marca', 'perfil_usuario_2fa_limpar_sessao', 'perfil_usuario_2fa_indisponivel'] as $nome) {
             self::assertSame(1, preg_match('/^function ' . $nome . '\(.*?^\}/ms', $fonte, $m), $nome);
             $funcoes .= $m[0] . "\n";
         }
-        $script = '$_ENV = ' . var_export($env, true) . '; $_GESTOR = ["modulo-id" => "perfil-usuario"]; $s = []; $ida = null; $envios = 0;'
+        $script = '$_ENV = ' . var_export($env, true) . '; $_GESTOR = ["modulo-id" => "perfil-usuario"]; $_CONFIG = ["usuario-hash-password" => "teste"]; $s = []; $ida = null; $envios = 0;'
             . 'function gestor_incluir_biblioteca($b) {} function gestor_variaveis($p) { return $p["id"]; } function interface_alerta($p) { $GLOBALS["alerta"] = $p["msg"]; }'
             . 'function gestor_sessao_variavel($k, $v = null) { if ($v !== null) $GLOBALS["s"][$k] = $v; } function gestor_sessao_variavel_del($k) { unset($GLOBALS["s"][$k]); }'
             . 'function gestor_sessao_id() { return 1; } function banco_delete($t, $w) { foreach (array_keys($GLOBALS["s"]) as $k) if (strpos($w, chr(39) . $k . chr(39))) unset($GLOBALS["s"][$k]); }'
-            . 'function gestor_redirecionar($l) { $GLOBALS["ida"] = $l; } function banco_select($p) { return ["email" => "ana@example.invalid"]; }'
+            . 'function gestor_redirecionar($l) { $GLOBALS["ida"] = $l; } function banco_select($p) { return ["email" => "ana@example.invalid"]; } function banco_select_name($c, $t, $e) { return [["senha" => "hash"]]; }'
             . 'function two_factor_email_send_code($i, $e) { $GLOBALS["envios"]++; } function two_factor_exigencia($i) { return ' . var_export($exigencia, true) . '; }'
             . $funcoes
             . '$r = perfil_usuario_2fa_interceptar(7, ' . var_export($permanecer, true) . ', ' . var_export($origem, true) . ');'
@@ -48,7 +48,9 @@ final class InterceptarSegundoFatorReq411Test extends TestCase
                 $d = self::decidir(self::exigencia($modo, $tipo), $origem);
                 self::assertSame([true, 'signin-2fa/', 0], [$d['r'], $d['ida'], $d['envios']], "$origem $modo");
                 self::assertEqualsWithDelta(time(), $d['pendente']['em'], 60, 'prazo da primeira etapa');
-                unset($d['pendente']['em']);
+                // REQ-377: só quem entrou pela senha leva a marca dela, nunca o hash.
+                self::assertSame($origem === 'password' ? hash_hmac('sha256', 'senha-2fa-7:hash', 'teste') : '', $d['pendente']['senha']);
+                unset($d['pendente']['em'], $d['pendente']['senha']);
                 self::assertSame(['user' => 7, 'keep' => 1, 'mode' => $modo, 'type' => $tipo, 'origin' => $gravada], $d['pendente']);
             }
             $falha = self::decidir(self::exigencia('indisponivel'), $origem);

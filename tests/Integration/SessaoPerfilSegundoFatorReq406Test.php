@@ -25,6 +25,7 @@ $_BANCO['conexao'] = new class($_BANCO['conexao']) {
     public function __call($nome, $args) { return $this->pdo->$nome(...$args); }
     public function query($sql) {
         $quebrar = getenv('C2F_CADASTRO_WORKSPACE') . '/quebrar';
+        if (is_file(dirname($quebrar) . '/consultas')) file_put_contents(dirname($quebrar) . '/consultas', $sql . "\n", FILE_APPEND);
         if (is_file($quebrar) && preg_match(file_get_contents($quebrar), $sql)) throw new PDOException('falha simulada');
         if (str_starts_with($sql, 'INSERT INTO api_rate_limits')) $sql = str_replace('ON DUPLICATE KEY UPDATE', 'ON CONFLICT DO UPDATE SET', $sql);
         return $this->pdo->query($sql);
@@ -87,6 +88,28 @@ PHP;
 
         self::assertSame('/signin', rtrim($pessoa->get('dashboard/')->local, '/'));
         self::assertSame($antes, $this->app->consultar('SELECT id_usuarios_tokens FROM usuarios_tokens'));
+    }
+
+    /** REQ-377: a sessão antiga só sai quando a nova foi gravada. */
+    public function testRenovacaoQueNaoGravaMantemASessao(): void
+    {
+        $pessoa = $this->entrar($this->app, 'pessoa3', '203.0.113.1', ['permanecer-logado' => '1']);
+        $this->sql($this->app, "UPDATE usuarios_tokens SET data_criacao=datetime('now','-10 days')");
+        $sessoes = fn() => $this->app->consultar('SELECT pubID FROM usuarios_tokens');
+        $antiga = $sessoes();
+        $cookies = $pessoa->cookies;
+        self::assertCount(1, $antiga);
+
+        $this->quebrar('/^INSERT\s+INTO\s+`?usuarios_tokens/i');
+        self::assertSame(200, $pessoa->get('dashboard/')->status);
+        self::assertSame($antiga, $sessoes());
+        self::assertSame($cookies, $pessoa->cookies, 'nenhum cookie de uma sessão que não existe');
+
+        $this->quebrar(null);
+        self::assertSame(200, $pessoa->get('dashboard/')->status);
+        self::assertCount(1, $sessoes());
+        self::assertNotSame($antiga, $sessoes(), 'renovada: a antiga saiu');
+        self::assertSame(200, $pessoa->get('dashboard/')->status, 'o cookie novo vale');
     }
 
     public function testInstalacoesNaoSeAfetam(): void
@@ -252,7 +275,7 @@ PHP;
         self::assertSame([401, 'two_factor_code_invalid', 4], [$status, $json['details']['code'], $json['details']['attempts_left']]);
         self::assertSame(0, $this->tokens());
 
-        [$status, $json] = $this->responder($detalhes['challenge'], self::totp());
+        [$status, $json] = $this->responder($detalhes['challenge'], $usado = self::totp());
         self::assertSame(200, $status, $this->app->log('servidor'));
         self::assertSame(['token', 'refresh_token', 'expires_in', 'token_type', 'user'], array_keys($json['data']), 'mesma resposta do login');
         self::assertSame(200, $this->api('GET', '_api/auth/me', null, $json['data']['token'])[0]);
@@ -260,6 +283,10 @@ PHP;
         [$status, $repetido] = $this->responder($detalhes['challenge'], self::totp());
         self::assertSame([401, 'two_factor_challenge_invalid'], [$status, $repetido['details']['code']], 'uso único');
         self::assertSame(2, $this->tokens());
+
+        // Código certo já usado: o cliente sabe que basta esperar o próximo, com o mesmo desafio.
+        [$status, $recusa] = $this->responder($this->login('pessoa3')[1]['details']['challenge'], $usado);
+        self::assertSame([401, 'two_factor_code_used', 4], [$status, $recusa['details']['code'], $recusa['details']['attempts_left']]);
 
         // A marca do segundo fator acompanha as renovações.
         $refresh = $json['data']['refresh_token'];
@@ -363,9 +390,8 @@ PHP;
     {
         $pasta = $this->app->workspace . '/limite/';
         $script = $this->app->workspace . '/limite.php';
-        file_put_contents($script, '<?php $f = str_replace("\r", "", file_get_contents(' . var_export(CONN2FLOW_GESTOR_ROOT . '/controladores/api/api-auth.php', true) . '));'
-            . 'preg_match("/function api_auth_login_throttle.*?\n}\n/s", $f, $m); eval($m[0]); $_GESTOR = ["logs-path" => $argv[1]];'
-            . 'while (microtime(true) < (float)$argv[2]) usleep(50); for ($i = 0; $i < 5; $i++) api_auth_login_throttle("2fa:1", true, false);');
+        file_put_contents($script, '<?php $_GESTOR = ["logs-path" => $argv[1]]; require ' . var_export(CONN2FLOW_GESTOR_ROOT . '/bibliotecas/autenticacao.php', true) . ';'
+            . 'while (microtime(true) < (float)$argv[2]) usleep(50); for ($i = 0; $i < 5; $i++) autenticacao_limite_tentativas("2fa:1", true, false);');
         for ($rodada = 0; $rodada < 5; $rodada++) {
             foreach (glob($pasta . 'api/*') ?: [] as $arquivo) unlink($arquivo);
             $inicio = (string)(microtime(true) + 0.6);
@@ -376,24 +402,22 @@ PHP;
         }
 
         // Sem conseguir contar, ou com o registro corrompido, recusa em vez de liberar.
-        $fonte = str_replace("\r", '', (string)file_get_contents(CONN2FLOW_GESTOR_ROOT . '/controladores/api/api-auth.php'));
-        preg_match('/function (api_auth_login_throttle)(.*?\n}\n)/s', $fonte, $m);
-        eval('function req406_limite' . $m[2]);
+        require_once CONN2FLOW_GESTOR_ROOT . '/bibliotecas/autenticacao.php';
         $antes = $GLOBALS['_GESTOR'];
         $GLOBALS['_GESTOR'] = ['logs-path' => $pasta];
         $arquivo = glob($pasta . 'api/*')[0];
         try {
             file_put_contents($arquivo, '{"falhas":[1');
-            self::assertNull(req406_limite('2fa:1', false, false), 'registro corrompido');
-            self::assertNull(req406_limite('2fa:1', true, false), 'nem a falha nova o renova');
+            self::assertNull(autenticacao_limite_tentativas('2fa:1', false, false), 'registro corrompido');
+            self::assertNull(autenticacao_limite_tentativas('2fa:1', true, false), 'nem a falha nova o renova');
             touch($arquivo, time() - 901);
             clearstatcache();
-            self::assertTrue(req406_limite('2fa:1', false, false), 'o corrompido vence com a janela');
-            self::assertTrue(req406_limite('2fa:1', true, false));
-            self::assertTrue(req406_limite('2fa:2', false, false), 'consulta sem registro');
+            self::assertTrue(autenticacao_limite_tentativas('2fa:1', false, false), 'o corrompido vence com a janela');
+            self::assertTrue(autenticacao_limite_tentativas('2fa:1', true, false));
+            self::assertTrue(autenticacao_limite_tentativas('2fa:2', false, false), 'consulta sem registro');
             file_put_contents($pasta . 'bloqueio', '');
             $GLOBALS['_GESTOR'] = ['logs-path' => $pasta . 'bloqueio/'];
-            self::assertNull(req406_limite('2fa:1', false, false), 'pasta indisponível');
+            self::assertNull(autenticacao_limite_tentativas('2fa:1', false, false), 'pasta indisponível');
 
             // Disco cheio: grava só o que cabe. A contagem nunca volta a zero.
             stream_wrapper_register('req406cheio', Req406DiscoCheio::class);
@@ -402,15 +426,15 @@ PHP;
             foreach ([0, 5] as $cabem) {
                 $antes9 = Req406DiscoCheio::$dados;
                 Req406DiscoCheio::$limite = strlen($antes9) + $cabem;
-                self::assertNull(req406_limite('2fa:1', true, false), "cabem mais $cabem bytes");
+                self::assertNull(autenticacao_limite_tentativas('2fa:1', true, false), "cabem mais $cabem bytes");
                 self::assertNotSame('', Req406DiscoCheio::$dados);
                 self::assertNotSame([], json_decode(Req406DiscoCheio::$dados, true)['falhas'] ?? ['corrompido']);
                 Req406DiscoCheio::$dados = $antes9;
             }
             Req406DiscoCheio::$limite = PHP_INT_MAX;
-            self::assertFalse(req406_limite('2fa:1', true, false), 'a décima falha é limite, não erro');
+            self::assertFalse(autenticacao_limite_tentativas('2fa:1', true, false), 'a décima falha é limite, não erro');
             Req406DiscoCheio::$dados = '';
-            self::assertNull(req406_limite('2fa:1', false, false), 'arquivo criado e nunca gravado');
+            self::assertNull(autenticacao_limite_tentativas('2fa:1', false, false), 'arquivo criado e nunca gravado');
         } finally {
             $GLOBALS['_GESTOR'] = $antes;
             if (in_array('req406cheio', stream_get_wrappers(), true)) stream_wrapper_unregister('req406cheio');
@@ -455,6 +479,8 @@ PHP;
             . 'function banco_query2($s) { $GLOBALS["n"] = $GLOBALS["pdo"]->exec($s); return true; }'
             . 'function banco_update($c, $t, $e) { return banco_query2("UPDATE $t SET $c $e"); } function banco_delete($t, $e) { return banco_query2("DELETE FROM $t $e"); }'
             . 'function banco_linhas_afetadas() { return $GLOBALS["n"]; } function gestor_incluir_biblioteca($b) {} function usuario_recovery_codes_disponivel() { return false; }'
+            . 'function banco_query($s) { return banco_query2($s); } function banco_escape_field($v) { return str_replace("\'", "\'\'", $v); }'
+            . 'function banco_campos_nomes($t) { return $GLOBALS["pdo"]->query("SELECT name AS Field FROM pragma_table_info(\'$t\')")->fetchAll(PDO::FETCH_ASSOC); }'
             . '$_CONFIG = ["usuario-hash-algo" => "sha512", "usuario-hash-password" => "somente-teste"]; require $pasta . "/bibliotecas/2fa.php";'
             . '$a = two_factor_desafio_ler($argv[2]); $b = two_factor_desafio_ler($argv[2]);'
             . 'echo json_encode([$a !== null, two_factor_desafio_responder($a, $argv[3])["ok"], two_factor_desafio_responder($b, $argv[3])["ok"]]);';
@@ -512,6 +538,69 @@ PHP;
         self::assertSame(2, $this->tokens(), 'a recusa não emite nem consome');
         $this->sql($this->app, "UPDATE usuarios SET two_factor_enabled=0 WHERE usuario='pessoa3'");
         self::assertSame(200, $renovar()[0], 'sem exigência, tudo como antes');
+    }
+
+    // ===== REQ-377: política dos administradores
+
+    public function testPoliticaLigadaComGenteDentroLevaAdministradorAoSegundoFatorSemLaco(): void
+    {
+        $admin = $this->entrar($this->app, 'pessoa3', '203.0.113.1');
+        $consumidor = $this->entrar($this->app, 'pessoa4', '203.0.113.2');
+        touch($consultas = $this->app->workspace . '/consultas');
+        $csrf = $admin->get('dashboard/')->csrf();
+        self::assertStringNotContainsString('two_factor', (string)file_get_contents($consultas), 'desligada, nenhuma consulta a mais');
+        self::assertStringNotContainsString('usuarios_administracao', (string)file_get_contents($consultas));
+        unlink($consultas);
+
+        $this->app->env(['AUTH_2FA_ADMIN_REQUIRED' => 'true']);
+        foreach (["'password'", 'NULL'] as $metodo) {
+            $this->sql($this->app, "UPDATE usuarios_tokens SET metodo_login=$metodo");
+            foreach (['dashboard/', 'admin-environment/', 'admin-paginas/'] as $rota) self::assertSame('/signin-2fa/', $admin->get($rota)->local, "$rota com método $metodo");
+            $destino = $admin->get('signin-2fa/');
+            self::assertSame([200, ''], [$destino->status, $destino->local], 'o destino abre: não há laço');
+            $ajax = $admin->ajax('dashboard/', 'widgets-layouts', [], $csrf);
+            self::assertSame([403, 'signin-2fa/', 'SEGUNDO_FATOR_PENDENTE'], [$ajax->status, $ajax->json()['redirect'], $ajax->json()['code']]);
+            self::assertStringEndsWith('/signin-2fa/', $ajax->cabecalho('X-Gestor-Auth-Redirect'));
+        }
+        self::assertSame(200, $consumidor->get('dashboard/')->status, 'consumidor segue como hoje');
+
+        $this->exigir('pessoa3', 'app');
+        self::assertSame('/signin-2fa/', $admin->get('dashboard/')->local, 'ter o aplicativo não prova esta sessão');
+        $this->sql($this->app, "UPDATE usuarios_tokens SET metodo_login='password+2fa' WHERE id_usuarios=103");
+        self::assertSame([200, ''], [($r = $admin->get('dashboard/'))->status, $r->local]);
+        $this->sql($this->app, "UPDATE usuarios SET two_factor_type='email' WHERE usuario='pessoa3'");
+        self::assertSame('/signin-2fa/', $admin->get('dashboard/')->local);
+        self::assertStringNotContainsString('signin-2fa', $admin->get('signout/')->local, 'sair continua possível');
+    }
+
+    public function testAppDeAdministradorSoComSenhaEAplicativo(): void
+    {
+        // O token de acesso que já existia para de valer na hora, sem esperar a hora de validade dele.
+        $antigo = array_map(fn($pessoa) => $this->login($pessoa)[1]['data']['token'], ['pessoa3', 'pessoa4']);
+        $usar = fn(string $token) => $this->api('GET', '_api/auth/me', null, $token)[0];
+        self::assertSame([200, 200], array_map($usar, $antigo));
+        $this->app->env(['AUTH_2FA_ADMIN_REQUIRED' => 'true']);
+        self::assertSame([401, 200], array_map($usar, $antigo), 'consumidor segue como hoje');
+        foreach ([null, 'email'] as $fator) {
+            if ($fator !== null) $this->exigir('pessoa3', $fator);
+            [$status, , $bruto] = $this->login('pessoa3');
+            self::assertSame(403, $status, $bruto);
+            self::assertStringContainsString('two_factor_setup_required', $bruto);
+        }
+        self::assertSame(200, $this->login('pessoa4')[0]);
+        $antes = $this->tokens();
+
+        $this->exigir('pessoa3', 'app');
+        $desafio = $this->login('pessoa3')[1]['details'];
+        [$status, $resposta, $bruto] = $this->responder($desafio['challenge'], self::totp());
+        self::assertSame([200, $antes + 2, 200], [$status, $this->tokens(), $usar($resposta['data']['token'])], $bruto);
+        $renovar = fn(array $sessao) => $this->api('POST', '_api/oauth/refresh', ['refresh_token' => $sessao['refresh_token']]);
+        [$status, $nova, $bruto] = $renovar($resposta['data']);
+        self::assertSame(200, $status, $bruto);
+        $emitidos = $this->tokens();
+        $this->sql($this->app, "UPDATE usuarios SET two_factor_type='email' WHERE usuario='pessoa3'");
+        self::assertSame(401, $renovar($nova['data'])[0], 'sem o aplicativo, a sessão do app não se renova');
+        self::assertSame($emitidos, $this->tokens(), 'a recusa não emite nem consome');
     }
 
     // ===== Apoio

@@ -70,8 +70,10 @@ $abrir = static function (int $conta, string $canal) use ($base): array {
         $GLOBALS['_GESTOR']['distributed-context'] = ['delegado' => true, 'modulo' => $GLOBALS['p']['modulo'], 'operacoes_permitidas' => ['editar'], 'operador_local' => ['email' => 'operador@example.invalid']];
         return gestor_usuario();
     }
-    $sessoes = ['web' => 'w', 'distribuido' => 'd', 'antiga' => 'n', 'apagada' => 'x'];
+    $sessoes = ['web' => 'w', 'distribuido' => 'd', 'iframe' => 'd', 'antiga' => 'n', 'apagada' => 'x'];
     if (isset($sessoes[$canal])) {
+        // `distribuido` é a sessão do painel distribuído fora do contexto dele; `iframe`, dentro.
+        if ($canal === 'iframe') $GLOBALS['_GESTOR']['distributed-context'] = ['modulo' => $GLOBALS['p']['modulo'] ?? 'dashboard'];
         $GLOBALS['_GESTOR']['usuario-id'] = $conta;
         $GLOBALS['_GESTOR']['usuario-token-id'] = $sessoes[$canal];
         // A página aberta é a do módulo pedido, salvo quando o caso diz outra.

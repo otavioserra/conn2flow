@@ -479,6 +479,21 @@ describe('global.js - silent refresh em XMLHttpRequest (e $.ajax, que delega ao 
     expect(xhr.aberturas).toHaveLength(1);
   });
 
+  it('403 do segundo fator pendente leva ao destino; outro 403 com o mesmo cabeçalho, não (REQ-377)', async () => {
+    for (const [code, destinos] of [['ACESSO_NEGADO', []], ['SEGUNDO_FATOR_PENDENTE', [['http://localhost/site/signin-2fa/']]]]) {
+      const ctx = carregar({ rede: () => tokenOk() });
+      const xhr = novoXhr(ctx);
+
+      xhr.open('POST', '/site/x/');
+      xhr.send();
+      xhr.responder(403, { error: 403, code }, { 'X-Gestor-Auth-Redirect': '/site/signin-2fa/' });
+      await vi.waitFor(() => expect(xhr.onload).toHaveBeenCalledOnce());
+
+      expect(ctx.assign.mock.calls).toEqual(destinos);
+      expect(ctx.chamadasRota()).toHaveLength(0);
+    }
+  });
+
   it('se a renovação falhar, entrega a resposta 403 original', async () => {
     const ctx = carregar({ rede: () => json(500, {}) });
     const xhr = novoXhr(ctx);

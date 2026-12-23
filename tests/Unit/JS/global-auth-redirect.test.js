@@ -84,4 +84,30 @@ describe('global.js - expiracao de autenticacao durante AJAX', () => {
 
     expect(contexto.assign).toHaveBeenCalledWith('http://localhost/conn2flow-site/signin/');
   });
+
+  // REQ-377: sessão de administrador sem o segundo fator. Os outros 403 continuam com quem chamou.
+  const PENDENTE = { error: 403, code: 'SEGUNDO_FATOR_PENDENTE', redirect: 'signin-2fa/' };
+  const DESTINO = '/conn2flow-site/signin-2fa/';
+  const casos403 = [
+    ['segundo fator pendente', PENDENTE, DESTINO, true],
+    ['403 comum, mesmo com destino', { error: 403, code: 'ACESSO_NEGADO' }, DESTINO, false],
+    ['403 de CSRF sem destino', { code: 'CSRF_INVALID_OR_EXPIRED' }, null, false],
+    ['código certo sem o cabeçalho', PENDENTE, null, false]
+  ];
+
+  it.each(casos403)('jQuery: %s', (_nome, corpo, destino, segue) => {
+    const contexto = carregarInterceptadores();
+    contexto.obterAjaxError()(null, { status: 403, responseJSON: corpo, getResponseHeader: vi.fn(() => destino) });
+    expect(contexto.assign.mock.calls).toEqual(segue ? [['http://localhost' + DESTINO]] : []);
+  });
+
+  it.each(casos403.flatMap((caso) => [['GET', ...caso], ['POST', ...caso]]))('fetch %s: %s', async (method, _nome, corpo, destino, segue) => {
+    const resposta = () => new Response(JSON.stringify(corpo), { status: 403, headers: destino ? { 'X-Gestor-Auth-Redirect': destino } : {} });
+    const contexto = carregarInterceptadores(vi.fn(async () => resposta()));
+    const recebida = await contexto.windowFake.fetch('/conn2flow-site/admin-paginas/', { method });
+    await new Promise((pronto) => setTimeout(pronto, 0));
+
+    expect(contexto.assign.mock.calls).toEqual(segue ? [['http://localhost' + DESTINO]] : []);
+    expect(await recebida.json()).toEqual(corpo);
+  });
 });

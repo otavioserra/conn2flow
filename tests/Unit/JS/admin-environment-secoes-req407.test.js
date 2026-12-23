@@ -13,7 +13,7 @@ let confirmar;
 async function iniciar(antesDoScript = () => {}) {
   document.body.innerHTML = `
     <div id="status-message"></div><div id="admin-environment-textos"></div>
-    <input id="site_name" value="Antes"><input type="checkbox" id="email_active">
+    <input id="site_name" value="Antes"><input type="checkbox" id="email_active"><input type="checkbox" id="auth_2fa_admin_required">
     <input id="email_host" value="smtp.a">
     <select id="html_sanitize"><option value="__atual__" selected>outro</option><option value="auto">A</option><option value="off">D</option></select>
     <select id="captcha_provider" data-current="__atual__"><option value="__atual__" selected>x</option><option value="none">n</option></select>
@@ -114,6 +114,17 @@ describe('Salvar por seção', () => {
     ajax.mock.calls.at(-1)[0].error({ status: 409, responseJSON: { code: 'REDIRECIONAMENTO_CONFIRMAR', message: 'fila', confirmacao: 'abc.1' } });
     await assentar();
     expect(ajax.mock.calls.at(-1)[0].data).toMatchObject({ mudanca_confirmacao: 'tok', redirecionamento_confirmacao: 'abc.1' });
+  });
+
+  // REQ-377
+  it('exigência do aplicativo para quem administra vai no pedido ao ligar e ao desligar', async () => {
+    await iniciar();
+    el('auth_2fa_admin_required').checked = true;
+    const ligar = await salvar();
+    expect(ligar.data).toMatchObject({ auth_2fa_admin_required: 'true', alteracoes: ['auth_2fa_admin_required'] });
+    ligar.success({ status: 'success', message: 'ok', versions: { usuario: 'u2' } });
+    el('auth_2fa_admin_required').checked = false;
+    expect((await salvar()).data).toMatchObject({ auth_2fa_admin_required: 'false', alteracoes: ['auth_2fa_admin_required'], versoes: { usuario: 'u2' } });
   });
 
   it('número que o navegador esvaziou não é declarado; apagado ou trocado por alguém, é', async () => {

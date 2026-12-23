@@ -77,7 +77,7 @@ final class CentralSegurancaPerfilReq379IntegracaoTest extends TestCase
         self::assertSame('success', $admin->ajax(self::ROTA, 'seguranca-2fa-ativar', ['reautenticacao_senha' => self::SENHA] + $ligar, $this->csrf)->json()['status']);
 
         // Desligar pede a senha sempre, mesmo com a confirmação de agora há pouco; e o código continua obrigatório.
-        $desligar = ['codigo' => self::totp($m[1])];
+        $desligar = ['codigo' => self::totp($m[1], 1)]; // REQ-377: o da ativação já foi usado.
         $this->recusado($admin, 'seguranca-2fa-desativar', $desligar, 'REAUTH_REQUIRED');
         $this->recusado($admin, 'seguranca-2fa-desativar', $desligar + ['senha' => 'errada'], 'REAUTH_INVALID');
         self::assertSame('error', $admin->ajax(self::ROTA, 'seguranca-2fa-desativar', ['senha' => self::SENHA, 'codigo' => 'xxxxxx'], $this->csrf)->json()['status']);
@@ -368,8 +368,8 @@ final class CentralSegurancaPerfilReq379IntegracaoTest extends TestCase
         $pdo->exec($sql);
     }
 
-    private static function totp(string $segredo): string
+    private static function totp(string $segredo, int $mais = 0): string
     {
-        return two_factor_hotp($segredo, (int)floor(time() / 30));
+        return two_factor_hotp($segredo, (int)floor(time() / 30) + $mais);
     }
 }

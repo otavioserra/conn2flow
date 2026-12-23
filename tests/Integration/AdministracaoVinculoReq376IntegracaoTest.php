@@ -291,6 +291,70 @@ final class AdministracaoVinculoReq376IntegracaoTest extends TestCase
         self::assertSame([$nao, $pessoal[0]], [$pedir()['vinculado em S'], $pedir()['telas do vinculado'][0]]);
     }
 
+    /**
+     * REQ-377, mesmo em observação: com a política ligada, a sessão sem senha e aplicativo não abre `S` nem `C`, e quem não prova o
+     * segundo fator (app e canal distribuído) não alcança `S`. Consumidor, editor, equipe e chave de API seguem como hoje.
+     */
+    #[DataProvider('motores')]
+    public function testSegundoFatorNosPontosDeDecisao(string $motor): void
+    {
+        $this->montarPontos($motor);
+        foreach (['two_factor_enabled INTEGER', 'two_factor_type VARCHAR(20)'] as $coluna) $this->sql("ALTER TABLE usuarios ADD $coluna");
+        $acesso = static fn(int $conta, string $modulo, string $canal = 'web', string $operacao = 'nao-cadastrada') => ['op' => 'acesso', 'conta' => $conta, 'modulo' => $modulo, 'canal' => $canal, 'operacoes' => [$operacao]];
+        $sim = [[true, true, true]];
+        $nao = [[false, false, false]];
+        $todas = [['admin-environment', 'admin-paginas', 'dashboard', 'perfil-usuario', 'usuarios', 'usuarios-perfis'], ['gerenciar-publicacao-api'], 'administradores'];
+        $semS = [['admin-paginas', 'dashboard', 'perfil-usuario'], [], ''];
+        $pessoal = [['perfil-usuario'], [], ''];
+        // [pedido, política desligada, só com a senha, com senha e aplicativo]
+        $casos = [
+            'S' => [$acesso(10, 'usuarios'), $sim, $nao, $sim],
+            'operação S' => [$acesso(10, 'admin-environment', 'web', 'publicar'), $sim, $nao, $sim],
+            'C' => [$acesso(10, 'admin-paginas'), $sim, $nao, $sim],
+            'painel' => [$acesso(10, 'dashboard'), $sim, $nao, $sim],
+            'área pessoal' => [$acesso(10, 'perfil-usuario'), $sim, [[true, true, false]], $sim],
+            'sessão sem método' => [$acesso(10, 'admin-paginas', 'antiga'), $sim, $nao, $nao],
+            'editor em C' => [$acesso(13, 'admin-paginas'), $sim, $sim, $sim],
+            'equipe em C' => [$acesso(15, 'admin-paginas'), $sim, $sim, $sim],
+            'recusa de hoje não vira permissão' => [$acesso(13, 'usuarios'), $nao, $nao, $nao],
+            'módulo distribuído em S' => [$acesso(10, 'usuarios', 'distribuido'), $sim, $nao, $nao],
+            'módulo distribuído em C' => [$acesso(10, 'admin-paginas', 'distribuido'), $sim, $nao, $nao],
+            'módulo distribuído em C, no iframe' => [$acesso(10, 'admin-paginas', 'iframe'), $sim, $nao, $nao],
+            'módulo distribuído em C, editor' => [$acesso(13, 'admin-paginas', 'iframe'), $sim, $sim, $sim],
+            'token distribuído em S' => [['op' => 'distribuido', 'conta' => 10, 'modulo' => 'usuarios'], true, false, false],
+            'token distribuído em C' => [['op' => 'distribuido', 'conta' => 10, 'modulo' => 'admin-paginas'], true, true, true],
+            'app em S' => [['op' => 'api-acesso', 'conta' => 10, 'modulo' => 'usuarios', 'canal' => 'app'], true, false, false],
+            'app em C' => [['op' => 'api-acesso', 'conta' => 10, 'modulo' => 'admin-paginas', 'canal' => 'app'], true, true, true],
+            'chave de API em S' => [['op' => 'api-acesso', 'conta' => 10, 'modulo' => 'usuarios', 'canal' => 'read'], true, true, true],
+            'telas' => [['op' => 'telas', 'conta' => 10], $todas, $pessoal, $todas],
+            'telas pelo módulo distribuído' => [['op' => 'telas', 'conta' => 10, 'canal' => 'iframe'], $todas, $pessoal, $pessoal],
+            'telas do editor' => [['op' => 'telas', 'conta' => 13], $editor = [['admin-paginas'], ['permissao-comum'], 'editores'], $editor, $editor],
+        ];
+        $pedir = function () use ($casos): array {
+            $r = array_combine(array_keys($casos), $this->pontos(array_column(array_values($casos), 0)));
+            foreach ($r as $nome => $valor) if (str_starts_with($nome, 'telas')) $r[$nome] = array_slice($valor, 0, 3);
+            return $r;
+        };
+        $coluna = static fn(int $i) => array_map(static fn($caso) => $caso[$i], $casos);
+        self::assertSame($coluna(1), $pedir());
+
+        $this->acrescentar("AUTH_2FA_ADMIN_REQUIRED=true\n");
+        self::assertSame($coluna(2), $pedir());
+        $rotas = array_column($this->linhas("SELECT DISTINCT route FROM api_rate_limits WHERE route LIKE 'REC:%' ORDER BY route"), 'route');
+        foreach (['REC:app:usuarios:canal', 'REC:distribuido:usuarios:canal', 'REC:web:admin-paginas:segundo-fator'] as $rota) self::assertContains($rota, $rotas);
+
+        $this->sql("UPDATE usuarios SET two_factor_enabled=1, two_factor_type='app'");
+        self::assertSame($nao, $pedir()['C'], 'ativar o aplicativo não promove a sessão aberta só com a senha');
+        $this->sql("UPDATE usuarios_tokens SET metodo_login='password+2fa' WHERE pubID='w'");
+        self::assertSame($coluna(3), $pedir());
+        // Par nascido de senha e aplicativo: abre C e segue sem S, só dentro do iframe.
+        $this->sql("UPDATE usuarios_tokens SET metodo_login='distributed+2fa' WHERE pubID='d'");
+        $agora = $pedir();
+        self::assertSame([$sim, $nao, $nao, $semS], [$agora['módulo distribuído em C, no iframe'], $agora['módulo distribuído em C'], $this->pontos([$acesso(10, 'usuarios', 'iframe')])[0], $agora['telas pelo módulo distribuído']]);
+        $this->sql("UPDATE usuarios SET two_factor_type='email'");
+        self::assertSame([$nao, $sim], [$pedir()['C'], $pedir()['editor em C']]);
+    }
+
     /** Rotas da API que respondem e encerram: módulo por gancho e publicação, com chave antiga, granular e sessão do app. */
     #[DataProvider('motores')]
     public function testApiRecusaSemVinculoEmBloqueio(string $motor): void

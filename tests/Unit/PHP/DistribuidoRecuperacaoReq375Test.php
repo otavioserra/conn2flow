@@ -123,4 +123,75 @@ final class DistribuidoRecuperacaoReq375Test extends TestCase
         $this->conectar($antigo, 0);
         self::assertSame('ativo', $this->resolver()['estado'], 'as recusas não consumiram o refresh');
     }
+
+    /**
+     * REQ-377: o par de administrador que nasceu só da senha para de valer quando a política liga: não renova, não abre o painel e não é
+     * usado. O que nasce de senha e aplicativo atravessa o fluxo inteiro. Consumidor e política desligada seguem como antes.
+     */
+    public function testParDeAdministradorSoValeComSenhaEAplicativo(): void
+    {
+        $c = self::$central;
+        $pdo = $c->pdo();
+        $pdo->exec("ALTER TABLE usuarios ADD two_factor_enabled INTEGER; ALTER TABLE usuarios ADD two_factor_type TEXT; CREATE TABLE usuarios_tokens (id_usuarios INTEGER, pubID TEXT, metodo_login TEXT);
+            INSERT INTO usuarios_tokens VALUES (1,'senha','password'),(1,'provada','password+2fa'),(1,'iframe','distributed+2fa'),(2,'comum','password')");
+        $emitir = static fn(int $usuario, string $sessao) => json_decode($c->http('POST', 'fixture/distribuido', null, ['usuario' => $usuario, 'gestor' => ['usuario-id' => $usuario, 'usuario-token-id' => $sessao]])[3], true);
+        $metodo = static fn(array $par) => $c->fixture('sessao-metodo', ['token' => $par['access_token']])['metodo'];
+        $marca = static fn(array $par) => array_map(static fn($t) => OauthApiReq375::claims($par[$t])['segundo_fator'] ?? null, ['access_token', 'refresh_token']);
+        try {
+            [$antigo, $consumidor] = [$emitir(1, 'senha'), $emitir(2, 'comum')];
+            self::assertSame([[null, null], 'distributed', 'iframe'], [$marca($antigo), $metodo($antigo), $this->ticket($antigo['access_token'])['estado']], $c->log());
+            self::assertSame([[null, null], 'distributed'], [$marca($consumidor), $metodo($consumidor)]);
+
+            $c->env(['AUTH_2FA_ADMIN_REQUIRED' => 'true']);
+            self::assertSame('login', $this->ticket($antigo['access_token'])['estado'], 'uso');
+            $this->conectar($antigo, 0);
+            self::assertSame('login', $this->resolver()['estado'], 'renovação');
+            $this->cliente->exec("DELETE FROM distributed_exchanges WHERE kind<>'panel-pause'"); // Outro navegador.
+            $novo = $emitir(2, 'comum');
+            self::assertSame([[null, null], 'distributed', 'distributed'], [$marca($novo), $metodo($novo), $metodo($consumidor)], 'consumidor grava o mesmo com a política ligada');
+            $this->conectar($consumidor, 0);
+            self::assertSame('ativo', $this->resolver()['estado'], 'consumidor');
+
+            $pdo->exec("UPDATE usuarios SET two_factor_enabled=1, two_factor_type='app' WHERE id_usuarios=1");
+            self::assertSame('login', $this->ticket($antigo['access_token'])['estado'], 'ter o aplicativo não prova o par antigo');
+            self::assertSame([false, false], [$emitir(1, 'senha'), $emitir(1, 'iframe')]);
+
+            $par = $emitir(1, 'provada');
+            self::assertSame([[true, true], 'distributed+2fa', 'iframe'], [$marca($par), $metodo($par), $this->ticket($par['access_token'])['estado']], $c->log());
+            $this->cliente->exec("DELETE FROM distributed_exchanges WHERE kind<>'panel-pause'");
+            $this->conectar($par, 0);
+            $sessao = $this->resolver();
+            self::assertSame('ativo', $sessao['estado'], $c->log());
+            self::assertSame(['distributed+2fa', 'iframe'], [$metodo(['access_token' => $sessao['token']]), $this->ticket($sessao['token'])['estado']], 'a marca acompanha a renovação');
+
+            $pdo->exec("UPDATE usuarios SET two_factor_type='email' WHERE id_usuarios=1");
+            self::assertSame('login', $this->ticket($sessao['token'])['estado'], 'deixou de usar o aplicativo');
+            $c->env(['AUTH_2FA_ADMIN_REQUIRED' => 'false']);
+            self::assertSame('distributed', $metodo(['access_token' => $sessao['token']]), 'desligada, nem o par marcado muda o que se grava');
+            self::assertSame('iframe', $this->ticket($antigo['access_token'])['estado'], 'desligada, tudo como antes');
+        } finally {
+            $c->env([]);
+        }
+    }
+
+    /** REQ-377: sessão do iframe sem a prova volta ao site do cliente, que pede a entrada; a tela de matrícula não abre dentro dele. */
+    public function testIframeSemSegundoFatorVoltaAoSiteDoCliente(): void
+    {
+        $rodar = static function (array $gestor, string $metodo = 'GET'): string {
+            $codigo = 'function gestor_redirecionar($url) { exit("IR " . $url); } $_SERVER["REQUEST_METHOD"] = $argv[2]; $_GET = [];'
+                . '$_CONFIG = ["modulo-distribuido" => ["confirmacao-origem" => false, "installations" => ["app" => ["url" => "https://cliente.invalid", "secret" => "x", "modules" => ["orders"]]]]];'
+                . '$_GESTOR = json_decode(base64_decode($argv[1]), true); require $argv[3]; modulo_distribuido_sem_segundo_fator(); echo "SEGUE";';
+            $processo = proc_open([PHP_BINARY, '-r', $codigo, '--', base64_encode(json_encode($gestor)), $metodo, CONN2FLOW_GESTOR_ROOT . '/bibliotecas/modulo-distribuido.php'],
+                [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $canos);
+            $saida = stream_get_contents($canos[1]) . stream_get_contents($canos[2]);
+            proc_close($processo);
+
+            return $saida;
+        };
+        $contexto = ['app_id' => 'app', 'modulo' => 'orders', 'route' => 'orders/'];
+        self::assertSame('SEGUE', $rodar([]), 'fora do iframe quem decide é o painel');
+        self::assertSame('IR https://cliente.invalid/_distributed/frame/orders/editar/', $rodar(['distributed-context' => $contexto, 'caminho' => ['orders', 'editar']]));
+        self::assertSame('IR https://cliente.invalid/_distributed/frame/orders/', $rodar(['distributed-frame' => ['tipo' => 'portal', 'portal' => 'conta/', 'route' => null] + $contexto, 'caminho' => ['conta']]));
+        self::assertStringContainsString('"code":"DISTRIBUTED_CONTEXT_EXPIRED"', $rodar(['distributed-context' => $contexto, 'caminho' => ['orders']], 'POST'));
+    }
 }
