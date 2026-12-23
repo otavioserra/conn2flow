@@ -26,6 +26,8 @@
 
 ## Tarefas recentes
 
+- 2026-12-23 (polimento, `feat/polimento-temas-homologacao-e-phpunit`, só local): `assets/asset-versions.json` é entregue pelo Core e pelo projeto; copiar um sobre o outro congelava o `?v=` do JS do Core. Agora cada canal mescla a própria camada em `layers` (`instalacao_assets_mesclar`; nos scripts, `project_transport_merge_asset_versions`). Exclusivos ficam intactos; dono entregue por mais de uma camada (`modulos`, `templates`) recebe token derivado de todas. Destino antigo só recupera os tokens do Core na primeira entrega do **Core**. Limites: rollback de um snapshot antigo devolve o arquivo inteiro; `synchronize-manager.sh` sem `--project` ainda copia o do Core por cima.
+- 2026-12-23: **cwRsync expande `*` da linha de comando** (`--exclude "*"` virou a lista da pasta atual e copiou o repositório para o destino temporário). Nada de curinga em argumento de rsync: usar arquivo exato ou `--exclude-from=-`.
 - 2026-12-23 (decisão do Engenheiro Chefe): Temas fica `homologated-pending-human-check`; todo item novo para o humano entra em `memory/PENDENCIAS-HUMANAS-TEMAS.md`. REQ-390 é do Sistema.
 
 ### Consolidação pré-release do Core — REQ-367/371/372/386/401 (2026-12-23)

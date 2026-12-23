@@ -34,6 +34,8 @@ Lab desta frente: `https://v3.1-conn2flow.local/` (lá a Aparência já está li
 - [ ] Em `admin-paginas`, `admin-templates` e `publisher-pages`, ao adicionar e ao editar: enviar com o nome vazio (e, em páginas e publicador, com o caminho vazio). O envio para, o foco vai ao campo, aparece a mensagem e nada é gravado. (REQ-401 / BATCH-411)
 - [ ] Nas mesmas telas, preencher certo e gravar: grava normalmente. Página antiga sem `/` no fim do caminho agora é barrada ao editar, com mensagem: ver se isso incomoda. (REQ-401)
 
+- [ ] `/publisher-pages/adicionar/`, publicador com prefixo: apagar o nome deixa o caminho vazio e o envio é barrado; digitar `/` continua valendo. Em `/publisher/`, prefixo vazio grava vazio, não `/`. (polimento)
+
 ### Editor HTML e prévias
 
 - [ ] `/admin-paginas/editar/` no Escuro: botões, painéis e a janela "Editar Elemento" seguem o tema; o conteúdo da página não muda de cor. Gravar e conferir a página publicada. (REQ-393 / BATCH-403)
@@ -51,6 +53,8 @@ Lab desta frente: `https://v3.1-conn2flow.local/` (lá a Aparência já está li
 
 - [ ] Uma página pública, logado, no Escuro: abrir os menus e os quatro painéis (adicionar, exibição, configurações, backups). Texto legível e sem retângulo branco cobrindo a página. (REQ-400, 416)
 - [ ] Alterar algo pela barra e **salvar**: grava. (REQ-416)
+- [ ] No Escuro, ao salvar: o aviso "Salvando página…" aparece escuro e legível; no Claro, igual a antes. (polimento)
+- [ ] No celular, "Código da página": o ✕ aparece no canto do painel e fecha. (polimento)
 
 ### Janela de imagens
 
@@ -73,6 +77,10 @@ Lab desta frente: `https://v3.1-conn2flow.local/` (lá a Aparência já está li
 ### Avatar
 
 - [ ] `/perfil-usuario/`: trocar a foto (galeria ou envio): muda no topo e na barra do site; sem foto e sem Gravatar aparece o ícone, sem erro no console. (REQ-371, 373)
+
+### Cache depois de atualizar
+
+- [ ] Depois de uma atualização do Core num site com projeto próprio: a mudança de JavaScript aparece com um recarregar comum, sem Ctrl+F5. (polimento)
 
 ## Só você consegue
 
