@@ -96,3 +96,49 @@ describe('caminho da página a partir do que foi digitado', () => {
     expect(digitar('pagina-nome', 'Minha Página')).toBe('minha-pagina/');
   });
 });
+
+/** C2F_POL_PUBPAGINAS e C2F_POL_PUBLICADOR apontam outras cópias dos scripts. Mesma regra nos formulários do Publicador. */
+describe('caminho no Publicador a partir do que foi digitado', () => {
+  const ler = (arquivo) => readFileSync(resolve(process.cwd(), arquivo), 'utf8');
+  const campo = (nome) => document.querySelector(`[name="${nome}"]`);
+  const antes = [window.jQuery, window.$];
+  const digitar = (nome, valor, destino) => {
+    campo(nome).value = valor;
+    window.jQuery(campo(nome)).trigger(window.jQuery.Event('keyup', { which: 65 }));
+    vi.advanceTimersByTime(1000);
+    return campo(destino).value;
+  };
+  const carregar = async (arquivo, gestor = {}) => {
+    // jQuery novo e documento sem ouvintes antigos a cada caso.
+    document.body.replaceWith(document.createElement('body'));
+    document.body.innerHTML = `<div id="gestor-listener"></div><div id="_gestor-interface-insert-dados"></div><input name="pagina-nome"><input name="paginaCaminho">
+      <input name="pagina-opcao"><input name="name"><input name="path_prefix">`;
+    window.gestor = gestor;
+    vm.runInThisContext(ler('gestor/assets/vendor/jquery/3.7.1/jquery.min.js'), { filename: 'jquery.js' });
+    for (const plugin of ['dropdown', 'tab', 'popup', 'checkbox', 'form', 'modal', 'sortable']) window.jQuery.fn[plugin] = function (acao) { return acao === 'get value' ? '' : this; };
+    vm.runInThisContext(ler(arquivo), { filename: arquivo });
+    await new Promise((ok) => { window.jQuery(ok); });
+    vi.useFakeTimers();
+  };
+  afterEach(() => { vi.useRealTimers(); [window.jQuery, window.$] = antes; });
+
+  const PAGINAS = process.env.C2F_POL_PUBPAGINAS || 'gestor/modulos/publisher-pages/publisher-pages.js';
+  it.each([
+    ['sem prefixo', {}, ''],
+    ['com prefixo do publicador', { publisherPathPrefix: 'noticias/' }, 'noticias/'],
+    ['com prefixos de usuário e publicador', { userSlugPrefix: 'joao/', publisherPathPrefix: 'noticias/' }, 'joao/noticias/'],
+  ])('página do publicador, %s: apagado fica vazio; "/" e texto seguem', async (_, gestor, prefixo) => {
+    await carregar(PAGINAS, gestor);
+    for (const nome of ['paginaCaminho', 'pagina-nome']) for (const valor of ['', '   ', '!!!']) expect(digitar(nome, valor, 'paginaCaminho'), `${nome}="${valor}"`).toBe('');
+    expect(digitar('paginaCaminho', '/', 'paginaCaminho')).toBe(prefixo || '/');
+    expect(digitar('pagina-nome', 'Minha Página', 'paginaCaminho')).toBe(`${prefixo}minha-pagina/`);
+    expect(digitar('paginaCaminho', `${prefixo}outra`, 'paginaCaminho')).toBe(`${prefixo}outra/`);
+  });
+
+  it('prefixo do publicador (opcional) apagado continua vazio, não vira "/"', async () => {
+    await carregar(process.env.C2F_POL_PUBLICADOR || 'gestor/modulos/publisher/publisher.js', { moduloCaminho: 'publisher' });
+    for (const nome of ['path_prefix', 'name']) for (const valor of ['', '   ', '!!!']) expect(digitar(nome, valor, 'path_prefix'), `${nome}="${valor}"`).toBe('');
+    expect(digitar('path_prefix', '/', 'path_prefix')).toBe('/');
+    expect(digitar('name', 'Notícias', 'path_prefix')).toBe('noticias/');
+  });
+});

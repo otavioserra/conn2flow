@@ -260,7 +260,8 @@ $(document).ready(function () {
 			if (cleanValue) parts.push(cleanValue);
 
 			var finalPath = parts.join('/');
-			$('input[name="paginaCaminho"]').val(formatar_url(finalPath));
+			// Sem nada digitado, os prefixos sozinhos não viram caminho. "/" digitado segue válido.
+			$('input[name="paginaCaminho"]').val(formatar_url(value).length > 0 ? formatar_url(finalPath) || '/' : '');
 		});
 
 		function normalizePrefix(prefix) {
@@ -292,8 +293,8 @@ $(document).ready(function () {
 			url = url.replace(/\-{2,}/g, '-'); // Remover a repetição de traços para um único traço.
 			url = url.replace(/\/{2,}/g, '/'); // Remover a repetição de barras para uma única barra.
 
-			// Sempre adicionar uma barra no final, ou retornar apenas "/" se estiver vazio
-			return url.length > 0 ? url + (url.substr(-1) !== '/' ? '/' : '') : '/';
+			// Sempre adicionar uma barra no final. Vazio continua vazio, para a validação barrar: "/" (página inicial) só quando digitado.
+			return url.length > 0 ? url + (url.substr(-1) !== '/' ? '/' : '') : '';
 		}
 
 		function formatar_caminho(modulo, opcao) {
