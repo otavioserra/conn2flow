@@ -14,6 +14,8 @@
 		if (traducao.hostname !== url.hostname) return null;
 
 		url.pathname = traducao.pathname;
+		// REQ-427: o endereço de emergência da aparência vale só para a página que o trouxe.
+		if (url.searchParams.has('aparencia-emergencia')) url.searchParams.delete('aparencia-emergencia');
 		return url.href;
 	};
 
@@ -1677,9 +1679,10 @@ $(document).ready(function () {
 						}
 
 						// Montar nova URL
-						var newUrl = rootUrl + lang + '/' + relativePath + window.location.search + window.location.hash;
+						var newUrl = new URL(rootUrl + lang + '/' + relativePath + window.location.search + window.location.hash, window.location.origin);
+						if (newUrl.searchParams.has('aparencia-emergencia')) newUrl.searchParams.delete('aparencia-emergencia');
 
-						window.location.href = newUrl;
+						window.location.href = newUrl.href;
 					}
 				}
 			});

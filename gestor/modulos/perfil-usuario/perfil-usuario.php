@@ -4971,7 +4971,8 @@ function perfil_usuario_preferencias_permitidas(){
  * REQ-373: bloco `<!-- pref-aparencia < --> … <!-- pref-aparencia > -->` da aba Personalizações. Fora
  * das condições de aparencia_pagina_estado() o bloco sai. Dentro dele, `#aparencia-atual#` e `#aparencia-padrao#`, e as células repetidas por tema
  * `pref-aparencia-opcao` (seletor) e `pref-aparencia-cartao` (miniatura), ambas opcionais, com `#aparencia-id#`,
- * `#aparencia-nome#`, `#aparencia-selecionada#` (`selected`), `#aparencia-marcada#` (`checked`).
+ * `#aparencia-nome#`, `#aparencia-selecionada#` (`selected`), `#aparencia-marcada#` (`checked`) e `#aparencia-miniatura#`
+ * (atributo `style` com as cores do tema de projeto; nada nos do Core).
  */
 function perfil_usuario_editar_aparencia($id_usuarios){
 	global $_GESTOR;
@@ -4992,6 +4993,7 @@ function perfil_usuario_editar_aparencia($id_usuarios){
 			$emUso = $opcao['id'] === $estado['atual'];
 			$itens[] = strtr($modelo, Array(
 				'#aparencia-id#' => htmlspecialchars($opcao['id'], ENT_QUOTES, 'UTF-8'),
+				'#aparencia-miniatura#' => ($miniatura = aparencia_miniatura_estilo($opcao['id'])) === '' ? '' : ' style="'.$miniatura.'"',
 				'#aparencia-nome#' => htmlspecialchars($opcao['nome'], ENT_QUOTES, 'UTF-8'),
 				'#aparencia-selecionada#' => $emUso ? 'selected' : '',
 				'#aparencia-marcada#' => $emUso ? 'checked' : '',

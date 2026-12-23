@@ -3,12 +3,14 @@
  * REQ-373: aparências do painel (recurso `themes`).
  *
  * Carregada sempre, junto de `usuario-preferencias` (require no fim de bibliotecas/gestor.php). Com a flag
- * `ADMIN_APPEARANCE_ENABLED` desligada (padrão) nada aqui consulta o banco nem altera o HTML.
+ * `ADMIN_APPEARANCE_ENABLED` desligada (padrão), nada aqui consulta o banco nem altera o HTML. Ligada, a configuração
+ * guardada no banco pode desligar o recurso ou escolher o tema padrão, nunca religar (REQ-427).
  *
  * - Catálogo: `themes` (base, sem idioma) + `themes_languages` (parcela do idioma da requisição), lidos do banco numa
  *   única consulta por requisição e idioma. Base e parcela só se juntam quando `owner` e `id` são iguais.
  * - Identificador público: `original` e `classic` para o Core; `<owner>:<id>` para temas de projeto.
- * - Resolução: preferência válida do usuário -> `ADMIN_APPEARANCE_DEFAULT` -> `original`. A leitura nunca regrava a escolha.
+ * - Resolução: preferência válida do usuário -> padrão guardado no banco -> `ADMIN_APPEARANCE_DEFAULT` -> `original`. A
+ *   leitura nunca regrava a escolha.
  * - Isolamento: o CSS só pode ter regras sob `html[data-c2f-appearance="<id público>"]` (`aparencia_css_recusa()`).
  *   Um trecho recusado tira o tema inteiro do catálogo.
  * - Página: só no layout que traz `data-c2f-aparencias="1"` na tag <html> (`aparencia_pagina_estado()`). Cópia antiga
@@ -25,11 +27,63 @@
  */
 
 if(!defined('USUARIO_APARENCIA_CHAVE')) define('USUARIO_APARENCIA_CHAVE', 'admin_appearance');
+// REQ-427: a folha de todos os temas vai em cada página do painel. Vale para o tema inteiro, base e parcela do idioma somadas.
+if(!defined('APARENCIA_CSS_LIMITE')) define('APARENCIA_CSS_LIMITE', 150 * 1024);
+// REQ-427: `?aparencia-emergencia=1` abre o painel no Original só naquela requisição (aparencia_emergencia()).
+if(!defined('APARENCIA_EMERGENCIA_PARAMETRO')) define('APARENCIA_EMERGENCIA_PARAMETRO', 'aparencia-emergencia');
+
+if(!function_exists('aparencia_config_obter')){
+	/**
+	 * REQ-427: configuração da instalação, um JSON em `variaveis` (módulo `_sistema`, grupo `aparencias`, id `configuracao`).
+	 * Nenhuma entrega cita essa linha e por isso ela sobrevive às atualizações. Uma leitura por requisição.
+	 *
+	 * @return array ['padrao' => id público|null, 'ativa' => bool|null]; null = não configurado, vale o .env.
+	 */
+	function aparencia_config_obter(){
+		global $_GESTOR;
+		if(isset($_GESTOR['aparencias-config'])) return $_GESTOR['aparencias-config'];
+		$valor = null;
+		if(function_exists('banco_sql')){
+			try {
+				$linhas = banco_sql("SELECT valor FROM variaveis WHERE modulo='_sistema' AND grupo='aparencias' AND id='configuracao'");
+				$valor = $linhas ? json_decode((string)$linhas[0]['valor'], true) : null;
+			} catch(\Throwable $e){}
+		}
+		return $_GESTOR['aparencias-config'] = Array(
+			'padrao' => is_string($valor['padrao'] ?? null) && $valor['padrao'] !== '' ? $valor['padrao'] : null,
+			'ativa' => is_bool($valor['ativa'] ?? null) ? $valor['ativa'] : null,
+		);
+	}
+}
+
+if(!function_exists('aparencia_config_painel')){
+	/** A configuração da instalação, só para usuário autenticado e fora do canal distribuído; no resto, vazia e sem consulta. */
+	function aparencia_config_painel(){
+		global $_GESTOR;
+		if((int)($_GESTOR['usuario-id'] ?? 0) <= 0 || !empty($_GESTOR['distributed-context']) || !empty($_GESTOR['distributed-frame'])){
+			return Array('padrao' => null, 'ativa' => null);
+		}
+		return aparencia_config_obter();
+	}
+}
 
 if(!function_exists('aparencia_ativa')){
-	/** Flag do .env. Desligada = painel como sempre foi, sem consulta extra. */
+	/**
+	 * O recurso está ligado? A flag do .env desligada vence tudo, sem consulta. Ligada, a configuração da instalação ainda
+	 * pode desligar, no painel e na barra do site. Desligado = painel como sempre foi.
+	 */
 	function aparencia_ativa(){
-		return filter_var($_ENV['ADMIN_APPEARANCE_ENABLED'] ?? false, FILTER_VALIDATE_BOOLEAN);
+		return filter_var($_ENV['ADMIN_APPEARANCE_ENABLED'] ?? false, FILTER_VALIDATE_BOOLEAN) && aparencia_config_painel()['ativa'] !== false;
+	}
+}
+
+if(!function_exists('aparencia_emergencia')){
+	/**
+	 * REQ-427: endereço de emergência, para voltar a enxergar o painel quando um tema o deixa ilegível. Vale só na
+	 * requisição que traz o parâmetro, não grava nada e só tem efeito para usuário autenticado (aparencia_estado()).
+	 */
+	function aparencia_emergencia(){
+		return ($_GET[APARENCIA_EMERGENCIA_PARAMETRO] ?? '') === '1';
 	}
 }
 
@@ -115,6 +169,7 @@ if(!function_exists('aparencia_css_recusa_texto')){
 		$prefixo = aparencia_prefixo($idPublico);
 		$textos = Array(
 			'tipo' => 'o CSS não é texto',
+			'tamanho' => 'o CSS passa do limite de '.(int)(APARENCIA_CSS_LIMITE / 1024).' KB por tema',
 			'codificacao' => 'o CSS não é UTF-8 válido ou tem caractere de controle',
 			'marcacao' => '"<" e variável do Gestor não são aceitos em nenhum lugar do CSS',
 			'comentario' => 'comentário aberto, colado entre dois nomes, ou "/*" ou "*/" dentro de string ou url()',
@@ -155,6 +210,7 @@ if(!function_exists('aparencia_css_recusa')){
 	function aparencia_css_recusa($css, $idPublico, &$limpo = null){
 		$limpo = null;
 		if(!is_string($css)) return 'tipo';
+		if(strlen($css) > APARENCIA_CSS_LIMITE) return 'tamanho';
 		if(preg_match('//u', $css) !== 1 || preg_match('/[\x00-\x08\x0b\x0e-\x1f\x7f]/', $css) === 1) return 'codificacao';
 		// Valem em qualquer lugar, inclusive em comentário e string: o alvo é o HTML e as variáveis do Gestor.
 		if(strpos($css, '<') !== false || strpos($css, '@[[') !== false) return 'marcacao';
@@ -344,6 +400,313 @@ if(!function_exists('aparencia_css_recusa')){
 	}
 }
 
+// =========================== Leitura das cores e do CSS (REQ-427)
+
+if(!function_exists('aparencia_controles_css')){
+	/** A biblioteca de controles, sem comentários: é onde moram os valores do Original. */
+	function aparencia_controles_css(){
+		global $_GESTOR;
+		static $folhas = Array();
+		$arquivo = ($_GESTOR['assets-path'] ?? ($_GESTOR['ROOT_PATH'] ?? '').'assets/').'interface/controles.css';
+		if(!isset($folhas[$arquivo])) $folhas[$arquivo] = preg_replace('~/\*.*?\*/~s', '', str_replace("\r\n", "\n", (string)@file_get_contents($arquivo)));
+		return $folhas[$arquivo];
+	}
+}
+
+if(!function_exists('aparencia_papeis_padrao')){
+	/** Cores do Original, em valor concreto, dos papéis que a miniatura mostra quando o tema não os define: [papel => cor]. */
+	function aparencia_papeis_padrao(){
+		preg_match('~\n:root \{(.*?)\n\}~s', aparencia_controles_css(), $m);
+		preg_match_all('~(--c2fc-[\w-]+):\s*([^;]+);~', $m[1] ?? '', $m);
+		$valores = array_combine($m[1], $m[2]);
+		$padroes = Array();
+		foreach(aparencia_miniatura_papeis() as $papel) $padroes[$papel] = (string)aparencia_cor_concreta($valores[$papel] ?? '');
+		return $padroes;
+	}
+}
+
+if(!function_exists('aparencia_miniatura_papeis')){
+	/** [variável `--mini-*` do cartão => papel público que lhe dá a cor]. */
+	function aparencia_miniatura_papeis(){
+		return Array('fundo' => '--c2fc-fundo', 'superficie' => '--c2fc-superficie', 'borda' => '--c2fc-borda-base', 'lateral' => '--c2fc-lateral',
+			'marca' => '--c2fc-lateral-controle', 'item' => '--c2fc-lateral-alca', 'ativo' => '--c2fc-lateral-ativo', 'ativo-texto' => '--c2fc-lateral-ativo-texto',
+			'texto' => '--c2fc-tx-4', 'acao' => '--c2fc-acao');
+	}
+}
+
+if(!function_exists('aparencia_cor_simples')){
+	/** Hex, `rgb()` ou `rgba()` com vírgulas: a cor já está em valor concreto e pode ir a um atributo `style`. */
+	function aparencia_cor_simples($valor){
+		$byte = '(?:25[0-5]|2[0-4]\d|1?\d?\d)';
+		$alfa = '(?:0|1|0?\.\d{1,4}|1\.0{1,4}|(?:100|\d{1,2})%)';
+		return preg_match('/^(?:#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|rgba?\( *'.$byte.' *, *'.$byte.' *, *'.$byte.' *(?:, *'.$alfa.' *)?\))$/iD', $valor) === 1;
+	}
+}
+
+if(!function_exists('aparencia_cor_concreta')){
+	/**
+	 * Cor em hex ou `rgba()`: resolve `var(--token, reserva)` com os tokens dados e converte `rgb()` com espaços e `oklch()`.
+	 * null quando o valor não é uma cor que se saiba converter.
+	 */
+	function aparencia_cor_concreta($valor, array $tokens = Array(), $nivel = 0){
+		$valor = trim((string)$valor);
+		if($nivel > 8) return null;
+		if(aparencia_cor_simples($valor)) return $valor;
+		if(preg_match('/^var\(\s*(--[\w-]+)\s*(?:,(.*))?\)$/isD', $valor, $m) === 1){
+			if(isset($tokens[$m[1]])) return aparencia_cor_concreta($tokens[$m[1]], $tokens, $nivel + 1);
+			return isset($m[2]) ? aparencia_cor_concreta($m[2], $tokens, $nivel + 1) : null;
+		}
+		$n = '([\d.]+)';
+		if(preg_match('/^(rgba?|oklch)\(\s*'.$n.'(%?)\s+'.$n.'\s+'.$n.'\s*(?:\/\s*'.$n.'(%?)\s*)?\)$/iD', $valor, $m) !== 1) return null;
+		$alfa = !isset($m[6]) ? 1.0 : min(1.0, (float)$m[6] / (($m[7] ?? '') === '%' ? 100 : 1));
+		if(strtolower($m[1]) !== 'oklch'){
+			if($m[3] === '%') return null;
+			$rgb = Array((float)$m[2], (float)$m[4], (float)$m[5]);
+		} else {
+			$l = (float)$m[2] / ($m[3] === '%' ? 100 : 1);
+			$a = (float)$m[4] * cos(deg2rad((float)$m[5]));
+			$b = (float)$m[4] * sin(deg2rad((float)$m[5]));
+			$x = ($l + 0.3963377774 * $a + 0.2158037573 * $b) ** 3;
+			$y = ($l - 0.1055613458 * $a - 0.0638541728 * $b) ** 3;
+			$z = ($l - 0.0894841775 * $a - 1.2914855480 * $b) ** 3;
+			$rgb = Array(
+				4.0767416621 * $x - 3.3077115913 * $y + 0.2309699292 * $z,
+				-1.2684380046 * $x + 2.6097574011 * $y - 0.3413193965 * $z,
+				-0.0041960863 * $x - 0.7034186147 * $y + 1.7076147010 * $z,
+			);
+			foreach($rgb as &$canal) $canal = 255 * ($canal <= 0.0031308 ? 12.92 * $canal : 1.055 * ($canal ** (1 / 2.4)) - 0.055);
+			unset($canal);
+		}
+		foreach($rgb as &$canal) $canal = (int)round(max(0, min(255, $canal)));
+		unset($canal);
+		if($alfa < 1) return 'rgba('.implode(', ', $rgb).', '.rtrim(rtrim(number_format($alfa, 4, '.', ''), '0'), '.').')';
+		return vsprintf('#%02x%02x%02x', $rgb);
+	}
+}
+
+if(!function_exists('aparencia_css_blocos')){
+	/**
+	 * Blocos de primeiro nível de um CSS que já passou por aparencia_css_recusa() (o `$limpo` dela, sem comentários).
+	 *
+	 * @return array [[prelúdio, conteúdo entre as chaves], ...]
+	 */
+	function aparencia_css_blocos($css){
+		$blocos = Array();
+		$nivel = 0; $inicio = 0; $corpo = 0; $preludio = '';
+		preg_match_all('/"(?:[^"\\\\]|\\\\.)*+"|\'(?:[^\'\\\\]|\\\\.)*+\'|\\\\.|[{}]/s', $css, $partes, PREG_OFFSET_CAPTURE);
+		foreach($partes[0] as $parte){
+			if($parte[0] === '{'){
+				if($nivel++ === 0){ $preludio = trim(substr($css, $inicio, $parte[1] - $inicio)); $corpo = $parte[1] + 1; }
+			} else if($parte[0] === '}' && --$nivel === 0){
+				$blocos[] = Array($preludio, trim(substr($css, $corpo, $parte[1] - $corpo)));
+				$inicio = $parte[1] + 1;
+			}
+		}
+		return $blocos;
+	}
+}
+
+if(!function_exists('aparencia_css_partir')){
+	/** Separa por um caractere (`,` ou `;`) fora de strings, parênteses e colchetes. Partes vazias não entram. */
+	function aparencia_css_partir($texto, $separador){
+		$partes = Array(''); $nivel = 0;
+		foreach(preg_split('/("(?:[^"\\\\]|\\\\.)*+"|\'(?:[^\'\\\\]|\\\\.)*+\'|\\\\.|[()\[\],;])/s', $texto, -1, PREG_SPLIT_DELIM_CAPTURE) as $trecho){
+			if($trecho === '(' || $trecho === '[') $nivel++;
+			else if($trecho === ')' || $trecho === ']') $nivel--;
+			else if($trecho === $separador && $nivel === 0){ $partes[] = ''; continue; }
+			$partes[count($partes) - 1] .= $trecho;
+		}
+		return array_values(array_filter(array_map('trim', $partes), 'strlen'));
+	}
+}
+
+if(!function_exists('aparencia_css_so_escopo')){
+	/** Todos os seletores da regra são só o `<html>` com a aparência do tema? */
+	function aparencia_css_so_escopo($preludio, $idPublico){
+		if($preludio === '' || $preludio[0] === '@') return false;
+		foreach(aparencia_css_partir($preludio, ',') as $seletor) if(!aparencia_css_seletor_no_escopo($seletor, $idPublico, true)) return false;
+		return true;
+	}
+}
+
+if(!function_exists('aparencia_bases')){
+	/** Temas do Core que servem de base (REQ-427). Qualquer outro valor vale `original`. */
+	function aparencia_bases(){
+		return Array('original', 'classic', 'light', 'dark');
+	}
+}
+
+if(!function_exists('aparencia_css_base')){
+	/** Base declarada por um tema de projeto (`--tema-<owner>--<id>-base`), ou null quando ele não declara. `$css` já validado. */
+	function aparencia_css_base($css, $idPublico){
+		if(strpos((string)$idPublico, ':') === false) return null;
+		$base = aparencia_css_tokens($css, $idPublico)['--'.aparencia_prefixo($idPublico).'base'] ?? null;
+		if($base === null) return null;
+		return in_array($base, aparencia_bases(), true) ? $base : 'original';
+	}
+}
+
+// =========================== Base herdada (REQ-427)
+//
+// Tema de projeto não pode ter regra sobre elemento do painel, e o Escuro depende de muitas. O tema declara a base e, ao emitir
+// a folha, o servidor estende a ele as regras do Core dessa base, com a mesma especificidade:
+//   html[data-c2f-appearance="dark"] X  ->  html:is([data-c2f-appearance="dark"], [data-c2f-appearance="marca:noite"]) X
+// Os papéis públicos e o color-scheme da base não são estendidos: o tema tem os seus, na folha dele, que vem depois.
+
+if(!function_exists('aparencia_css_estender')){
+	/**
+	 * @param string $css        CSS da base já validado (`$limpo`).
+	 * @param array  $publicos   Identificadores públicos que herdam as regras.
+	 * @param bool   $manterBase true: a regra vale para a base e para eles; false: só para eles.
+	 */
+	function aparencia_css_estender($css, $base, array $publicos, $manterBase = true, $impressao = false){
+		$atributos = Array();
+		foreach(array_merge($manterBase ? Array($base) : Array(), $publicos) as $id) $atributos[] = '[data-c2f-appearance="'.$id.'"]';
+		$novo = count($atributos) === 1 ? $atributos[0] : ':is('.implode(', ', $atributos).')';
+		$atributoBase = '/^((?::where\(\s*)?(?:html)?)\[\s*data-c2f-appearance\s*=\s*(["\'])'.preg_quote($base, '/').'\2\s*\]/i';
+		$saida = Array();
+		foreach(aparencia_css_blocos($css) as $bloco){
+			list($preludio, $corpo) = $bloco;
+			if(preg_match('/^@(?:media|supports|container)\b/i', $preludio) === 1){
+				$dentro = aparencia_css_estender($corpo, $base, $publicos, $manterBase, $impressao || preg_match('/^@media\s+print$/iD', $preludio) === 1);
+				if($dentro !== '') $saida[] = $preludio." {\n".$dentro."\n}";
+				continue;
+			}
+			if($preludio !== '' && $preludio[0] === '@'){ $saida[] = $preludio.' { '.$corpo.' }'; continue; }
+			// Na impressão os tokens do tema escuro não valem (aparencia_folha_montar()): lá a base vai inteira.
+			if(!$impressao && aparencia_css_so_escopo($preludio, $base)){
+				$proprias = Array(); $herdadas = Array();
+				foreach(aparencia_css_partir($corpo, ';') as $declaracao){
+					if(preg_match('/^(?:--c2fc-|color-scheme\s*:)/i', $declaracao) === 1) $proprias[] = $declaracao.';';
+					else $herdadas[] = $declaracao.';';
+				}
+				if($proprias && $manterBase) $saida[] = $preludio." {\n".implode("\n", $proprias)."\n}";
+				if(!$herdadas) continue;
+				$corpo = "\n".implode("\n", $herdadas)."\n";
+			} else {
+				$corpo = ' '.$corpo.' ';
+			}
+			$seletores = Array();
+			foreach(aparencia_css_partir($preludio, ',') as $seletor){
+				$seletores[] = preg_replace_callback($atributoBase, function($m) use ($novo){ return $m[1].$novo; }, $seletor);
+			}
+			$saida[] = implode(",\n", $seletores).' {'.$corpo.'}';
+		}
+		return implode("\n", $saida);
+	}
+}
+
+if(!function_exists('aparencia_controles_css_estender')){
+	/**
+	 * Regras que o controles.css escreve para uma base pelo identificador dela (hoje, a folha clara do conteúdo do autor no
+	 * Escuro), para os temas que a herdam. Na mesma camada `base`, onde perdem para o CSS do conteúdo.
+	 */
+	function aparencia_controles_css_estender($base, array $publicos){
+		preg_match_all('/html\[data-c2f-appearance="'.preg_quote($base, '/').'"\][^{}]*\{[^{}]*\}/', aparencia_controles_css(), $regras);
+		if(!$regras[0]) return '';
+		return "@layer base {\n@media screen {\n".aparencia_css_estender(implode("\n", $regras[0]), $base, $publicos, false)."\n}\n}";
+	}
+}
+
+if(!function_exists('aparencia_base_css')){
+	/** CSS validado de um tema do Core, mesmo inativo: um tema de projeto pode herdar dele. '' quando não há. */
+	function aparencia_base_css($base){
+		global $_GESTOR;
+		if(!in_array($base, aparencia_bases(), true)) return '';
+		if(isset($_GESTOR['aparencias-bases-cache'][$base])) return $_GESTOR['aparencias-bases-cache'][$base];
+		$css = '';
+		if(function_exists('banco_sql')){
+			try {
+				$linhas = banco_sql("SELECT css, project FROM themes WHERE owner='core' AND id='".banco_escape_field($base)."'");
+				if($linhas && (string)($linhas[0]['project'] ?? '') === '' && aparencia_css_recusa((string)$linhas[0]['css'], $base, $limpo) === null) $css = $limpo;
+			} catch(\Throwable $e){}
+		}
+		return $_GESTOR['aparencias-bases-cache'][$base] = $css;
+	}
+}
+
+if(!function_exists('aparencia_folha_montar')){
+	/**
+	 * CSS dos temas do catálogo, na ordem dele, com as bases estendidas aos temas que as declaram. Sem nenhum, é o CSS do
+	 * catálogo como está. Tema escuro vale só na tela, como o Escuro do Core: no papel a página sai clara.
+	 *
+	 * Com a barra do site no ar a casca do painel fica dentro de `#c2f-layout-root`, e a regra de fonte do layout não alcança
+	 * o <body>. Quem define `--c2fc-fonte-painel` leva a regra que o alcança; nos demais temas o <body> fica como está.
+	 *
+	 * @param array $temas O retorno de aparencia_catalogo().
+	 * @return array Trechos de CSS.
+	 */
+	function aparencia_folha_montar(array $temas){
+		$herdeiros = Array();
+		foreach($temas as $publico => $tema){
+			$base = aparencia_css_base($tema['css'], (string)$publico);
+			if(isset(aparencia_css_tokens($tema['css'], (string)$publico)['--c2fc-fonte-painel'])){
+				$tema['css'] = $temas[$publico]['css'] .= "\n".'html[data-c2f-appearance="'.$publico.'"] > body:has(#c2f-admin-shell) { font-family: var(--c2fc-fonte-painel); }';
+			}
+			if($base === null) continue;
+			$herdeiros[$base][] = (string)$publico;
+			if($base === 'dark' || preg_match('/(?<![\w-])color-scheme:\s*(?:only\s+)?dark\b/i', $tema['css']) === 1){
+				$temas[$publico]['css'] = "@media screen {\n".$tema['css']."\n}";
+			}
+		}
+		$css = Array();
+		foreach($temas as $publico => $tema){
+			$css[] = isset($herdeiros[$publico]) && $tema['css'] !== ''
+				? aparencia_css_estender($tema['css'], (string)$publico, $herdeiros[$publico]) : $tema['css'];
+			if((string)$publico !== 'original') continue;
+			// Junto do Original, o primeiro do catálogo: bem antes do CSS dos temas de projeto.
+			foreach($herdeiros as $base => $publicos){
+				$css[] = aparencia_controles_css_estender($base, $publicos);
+				if(!isset($temas[$base])) $css[] = aparencia_css_estender(aparencia_base_css($base), $base, $publicos, false);
+			}
+		}
+		return array_values(array_filter($css, 'strlen'));
+	}
+}
+
+if(!function_exists('aparencia_css_tokens')){
+	/**
+	 * Variáveis que o tema define nas regras só de escopo, na tela: [nome => valor]. `$css` já validado. A última regra vence,
+	 * mas `:where(html[...])` tem especificidade zero: só vale para a variável que nenhuma regra normal define.
+	 */
+	function aparencia_css_tokens($css, $idPublico){
+		$tokens = Array(Array(), Array());
+		$ler = function($css) use (&$ler, &$tokens, $idPublico){
+			foreach(aparencia_css_blocos($css) as $bloco){
+				if(preg_match('/^@media\s+screen$/iD', $bloco[0]) === 1) $ler($bloco[1]);
+				else if(aparencia_css_so_escopo($bloco[0], $idPublico)){
+					// Numa lista vale o seletor mais específico: basta um fora do `:where()`.
+					$normal = preg_match('/(?:^|,)\s*html\[/i', $bloco[0]);
+					foreach(aparencia_css_partir($bloco[1], ';') as $declaracao){
+						list($nome, $valor) = array_map('trim', explode(':', $declaracao, 2));
+						if(strncmp($nome, '--', 2) === 0) $tokens[$normal][$nome] = $valor;
+					}
+				}
+			}
+		};
+		$ler($css);
+		return $tokens[1] + $tokens[0];
+	}
+}
+
+if(!function_exists('aparencia_miniatura_estilo')){
+	/**
+	 * Variáveis `--mini-*` do cartão em Personalizações, com as cores do tema, prontas para um atributo `style`. '' nos temas
+	 * do Core, cujas cores estão no HTML do cartão, e fora do catálogo.
+	 */
+	function aparencia_miniatura_estilo($idPublico){
+		$css = aparencia_catalogo()[$idPublico]['css'] ?? '';
+		if(strpos((string)$idPublico, ':') === false || $css === '') return '';
+		$tokens = aparencia_css_tokens($css, $idPublico);
+		$estilo = '';
+		foreach(aparencia_miniatura_papeis() as $mini => $papel){
+			$cor = isset($tokens[$papel]) ? aparencia_cor_concreta($tokens[$papel], $tokens) : null;
+			$estilo .= '--mini-'.$mini.':'.($cor ?? aparencia_papeis_padrao()[$papel]).';';
+		}
+		return htmlspecialchars($estilo, ENT_QUOTES, 'UTF-8');
+	}
+}
+
 // =========================== Catálogo
 
 if(!function_exists('aparencia_catalogo_montar')){
@@ -385,6 +748,7 @@ if(!function_exists('aparencia_catalogo_montar')){
 			if($base !== null && !$base['valida']) continue;
 
 			$css = Array();
+			if(strlen($base['css'] ?? '') + strlen($parcela['css'] ?? '') > APARENCIA_CSS_LIMITE){ $recusados[$publico] = 'tamanho'; continue; }
 			foreach(Array($base, $parcela) as $parte){
 				if($parte === null || trim($parte['css']) === '') continue;
 				$motivo = aparencia_css_recusa($parte['css'], $publico, $limpo);
@@ -409,10 +773,16 @@ if(!function_exists('aparencia_catalogo_montar')){
 }
 
 if(!function_exists('aparencia_catalogo')){
-	/** Temas do contexto admin no idioma informado (padrão: o da requisição). Uma consulta por requisição e idioma. */
+	/** Temas do contexto admin no idioma informado (padrão: o da requisição); vazio com o recurso desligado. */
 	function aparencia_catalogo($idioma = null){
+		return aparencia_ativa() ? aparencia_catalogo_ler($idioma) : Array();
+	}
+}
+
+if(!function_exists('aparencia_catalogo_ler')){
+	/** Lê e monta o catálogo do idioma, sem olhar a flag. Uma consulta por requisição e idioma. */
+	function aparencia_catalogo_ler($idioma = null){
 		global $_GESTOR;
-		if(!aparencia_ativa()) return Array();
 		$idioma = (string)($idioma ?? ($_GESTOR['linguagem-codigo'] ?? 'pt-br'));
 		if(isset($_GESTOR['aparencias-cache'][$idioma])) return $_GESTOR['aparencias-cache'][$idioma];
 
@@ -443,10 +813,12 @@ if(!function_exists('aparencia_ids_permitidos')){
 }
 
 if(!function_exists('aparencia_padrao')){
-	/** Padrão do projeto (`ADMIN_APPEARANCE_DEFAULT`), se estiver no catálogo; senão, Original. */
+	/** Tema de quem não escolheu: o da configuração da instalação, depois `ADMIN_APPEARANCE_DEFAULT`, depois Original. Fora do catálogo não vale. */
 	function aparencia_padrao(){
-		$padrao = trim((string)($_ENV['ADMIN_APPEARANCE_DEFAULT'] ?? ''));
-		return isset(aparencia_catalogo()[$padrao]) ? $padrao : 'original';
+		if(aparencia_ativa()) foreach(Array(aparencia_config_painel()['padrao'], trim((string)($_ENV['ADMIN_APPEARANCE_DEFAULT'] ?? ''))) as $padrao){
+			if($padrao !== null && isset(aparencia_catalogo()[$padrao])) return $padrao;
+		}
+		return 'original';
 	}
 }
 
@@ -455,7 +827,8 @@ if(!function_exists('aparencia_estado')){
 	 * Escolha resolvida e opções, ou null com a flag desligada, sem usuário ou sem catálogo. Serve ao endpoint, que não
 	 * tem página; as telas usam aparencia_pagina_estado().
 	 *
-	 * @return array|null ['atual' => id público em uso, 'padrao' => id público, 'opcoes' => [['id', 'nome'], ...]]
+	 * @return array|null ['atual' => id público em uso, 'padrao' => id público, 'opcoes' => [['id', 'nome'], ...]]. Com o endereço
+	 *   de emergência, `atual` é o Original e `salva` traz a escolha que continua gravada.
 	 */
 	function aparencia_estado($usuarioId = null){
 		if(!aparencia_ativa()) return null;
@@ -467,11 +840,16 @@ if(!function_exists('aparencia_estado')){
 		$padrao = aparencia_padrao();
 		$opcoes = Array();
 		foreach($temas as $tema) $opcoes[] = Array('id' => $tema['id'], 'nome' => $tema['nome']);
-		return Array(
+		$estado = Array(
 			'atual' => $escolha !== null && isset($temas[$escolha]) ? $escolha : $padrao,
 			'padrao' => $padrao,
 			'opcoes' => $opcoes,
 		);
+		if(aparencia_emergencia()){
+			$estado['salva'] = $estado['atual'];
+			$estado['atual'] = 'original';
+		}
+		return $estado;
 	}
 }
 
@@ -494,7 +872,6 @@ if(!function_exists('aparencia_pagina_estado')){
 	 */
 	function aparencia_pagina_estado($usuarioId = null){
 		global $_GESTOR;
-		if(!aparencia_ativa()) return null;
 		if(!empty($_GESTOR['distributed-context']) || !empty($_GESTOR['distributed-frame'])) return null;
 		if(empty($_GESTOR['controles-incluidos']) || !aparencia_html_suportado($_GESTOR['pagina'] ?? '')) return null;
 		return aparencia_estado($usuarioId);
@@ -536,10 +913,15 @@ if(!function_exists('aparencia_iframe_layout')){
 if(!function_exists('aparencia_iframe_css')){
 	/**
 	 * Fundo e texto do documento em iframe, que não tem o <body> da casca do painel. Só com tema ativo e com especificidade
-	 * zero: o CSS da página que já pinta o <body> (como o do gerenciador de arquivos) vence.
+	 * zero: o CSS da página que já pinta o <body> (como o do gerenciador de arquivos) vence. A fonte só muda nos temas de
+	 * `$temas` (o catálogo) que definem `--c2fc-fonte-painel`, como na casca do painel.
 	 */
-	function aparencia_iframe_css(){
-		return ':where(:root[data-c2f-appearance]:not([data-c2f-appearance="original"]) > body) { background-color: var(--c2fc-fundo); color: var(--c2fc-tx); }';
+	function aparencia_iframe_css(array $temas = Array()){
+		$fontes = '';
+		foreach($temas as $publico => $tema){
+			if(strpos($tema['css'], '--c2fc-fonte-painel') !== false) $fontes .= "\n".':where(:root[data-c2f-appearance="'.$publico.'"] > body) { font-family: var(--c2fc-fonte-painel); }';
+		}
+		return ':where(:root[data-c2f-appearance]:not([data-c2f-appearance="original"]) > body) { background-color: var(--c2fc-fundo); color: var(--c2fc-tx); }'.$fontes;
 	}
 }
 
@@ -598,12 +980,14 @@ if(!function_exists('gestor_pagina_aparencia')){
 
 		$pagina = aparencia_html_aplicar($_GESTOR['pagina'], $estado['atual'], $aplicado);
 		if(!$aplicado) return;
+		// Endereço de emergência: a troca de tema na tela precisa saber qual escolha continua gravada.
+		if(isset($estado['salva'])) $pagina = preg_replace('/<html\b/i', '$0 data-c2f-aparencia-salva="'.$estado['salva'].'"', $pagina, 1);
 		$_GESTOR['pagina'] = $pagina;
 		$_GESTOR['aparencia-aplicada'] = $estado['atual'];
 
-		$css = array_filter(array_column(aparencia_catalogo(), 'css'), 'strlen');
+		$css = aparencia_folha_montar(aparencia_catalogo());
 		if(!$css) return;
-		if(!empty($_GESTOR['aparencia-iframe'])) array_unshift($css, aparencia_iframe_css());
+		if(!empty($_GESTOR['aparencia-iframe'])) array_unshift($css, aparencia_iframe_css(aparencia_catalogo()));
 		if(!isset($_GESTOR['css-fim']) || !is_array($_GESTOR['css-fim'])) $_GESTOR['css-fim'] = Array();
 		$_GESTOR['css-fim'][] = '<style data-c2f-css-role="appearance">'."\n".implode("\n", $css)."\n".'</style>';
 	}

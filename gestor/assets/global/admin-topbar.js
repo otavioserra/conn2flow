@@ -83,11 +83,13 @@
      * REQ-373: aparência do painel, uma lógica só para o menu da conta e para /perfil-usuario/#personalizacoes.
      * Os temas já estão na página: trocar é mudar `data-c2f-appearance` no <html>. No máximo uma gravação em voo;
      * das escolhas feitas nesse meio-tempo só a última é enviada. Em erro volta ao último valor confirmado.
-     * `assinar(fn)` recebe `({confirmada, desejada, previa, gravando}, aviso)`; `aviso` é `{tipo: 'salva'|'erro', origem}`.
+     * `assinar(fn)` recebe `({confirmada, desejada, previa, gravando, emergencia}, aviso)`; `aviso` é `{tipo: 'salva'|'erro', origem}`.
+     * REQ-427: aberta pelo endereço de emergência, a página mostra o Original (`emergencia`) e a escolha gravada vem em
+     * `data-c2f-aparencia-salva`. Ela só é regravada se a pessoa escolher outro tema; escolhê-la de novo apenas a mostra.
      */
     window.c2fAparencia = (function () {
         var CHAVE = 'admin_appearance';
-        var confirmada = null, desejada = null, previa = null;
+        var confirmada = null, desejada = null, previa = null, emergencia = null;
         var emVoo = null, fila = null, emitindo = false;
         var assinantes = [];
         var envios = {
@@ -98,11 +100,21 @@
                 return { url: window.location.href, campos: { ajax: 'sim', ajaxOpcao: 'preferencia-salvar', chave: CHAVE, valor: id } };
             }
         };
+        function estado() {
+            var original = emVoo ? null : emergencia;
+            return { confirmada: confirmada, desejada: desejada, previa: previa || original, gravando: !!emVoo, emergencia: original };
+        }
         function refletir(aviso) {
-            document.documentElement.setAttribute('data-c2f-appearance', previa || desejada);
-            assinantes.forEach(function (fn) {
-                fn({ confirmada: confirmada, desejada: desejada, previa: previa, gravando: !!emVoo }, aviso || null);
-            });
+            document.documentElement.setAttribute('data-c2f-appearance', estado().previa || desejada);
+            assinantes.forEach(function (fn) { fn(estado(), aviso || null); });
+        }
+        /** A escolha nova está gravada: recarregar a página não pode voltar ao Original. */
+        function encerrarEmergencia() {
+            if (emergencia === null) return;
+            emergencia = null;
+            var url = new URL(window.location.href);
+            url.searchParams.delete('aparencia-emergencia');
+            window.history.replaceState(window.history.state, '', url.href);
         }
         async function postar(pedido) {
             var envio = envios[pedido.origem](pedido.id);
@@ -128,6 +140,7 @@
             emVoo = null;
             if (gravou) {
                 confirmada = pedido.id;
+                encerrarEmergencia();
                 emitindo = true;
                 try { document.dispatchEvent(new CustomEvent('c2f:preferencia-atualizada', { detail: { chave: CHAVE, valor: confirmada, origem: pedido.origem } })); } finally { emitindo = false; }
             }
@@ -150,17 +163,25 @@
             var detalhe = event.detail || {};
             if (emitindo || confirmada === null || detalhe.chave !== CHAVE) return;
             confirmada = String(detalhe.valor);
+            encerrarEmergencia();
             if (!emVoo) { desejada = confirmada; previa = null; }
             refletir();
         });
         return {
-            iniciar: function (atual) { if (confirmada === null) confirmada = desejada = atual; },
+            iniciar: function (atual) {
+                if (confirmada === null) {
+                    var salva = document.documentElement.getAttribute('data-c2f-aparencia-salva');
+                    confirmada = desejada = salva || atual;
+                    if (salva && salva !== atual) emergencia = atual;
+                }
+                return estado();
+            },
             assinar: function (fn) { assinantes.push(fn); },
-            prever: function (id) { previa = id === desejada ? null : id; refletir(); },
+            prever: function (id) { previa = id === (emergencia || desejada) ? null : id; refletir(); },
             cancelarPrevia: cancelarPrevia,
             gravar: function (id, origem) {
                 previa = null;
-                if (id === desejada) { refletir(); return; }
+                if (id === desejada) { emergencia = null; refletir(); return; }
                 desejada = id;
                 fila = { id: id, origem: origem };
                 if (emVoo) refletir(); else enviarFila();
@@ -552,7 +573,8 @@
             bloco.hidden = false;
             window.c2fAparencia.iniciar(state.aparencia.atual);
             window.c2fAparencia.assinar(function (estado, aviso) {
-                if (select.value !== estado.desejada) select.value = estado.desejada;
+                var valor = estado.emergencia || estado.desejada;
+                if (select.value !== valor) select.value = valor;
                 if (!aviso || aviso.origem !== 'topbar') return;
                 if (aviso.tipo === 'salva') { status.textContent = bloco.dataset.msgSalva; return; }
                 // Com o menu fechado, o aviso sai na mensagem geral da topbar: dentro dele ninguém veria nem ouviria.
@@ -584,7 +606,9 @@
             var relative = window.location.pathname.slice(root.pathname.length);
             if (relative.indexOf(window.gestor.language + '/') === 0) relative = relative.slice(window.gestor.language.length + 1);
             var url = new URL(language.value + '/' + relative, root);
-            url.search = window.location.search; url.hash = window.location.hash;
+            url.search = window.location.search;
+            if (url.searchParams.has('aparencia-emergencia')) url.searchParams.delete('aparencia-emergencia');
+            url.hash = window.location.hash;
             window.location.assign(url.href);
         });
         render();

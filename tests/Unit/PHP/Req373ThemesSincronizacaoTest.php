@@ -250,6 +250,43 @@ PHP;
         self::assertStringContainsString('#abc', $this->catalogo('en')['classic']['css']);
     }
 
+    /** REQ-427: tema que está nos arquivos do projeto e foi alterado no banco (`user_modified = 1`) mantém nome, CSS e situação. */
+    public function testNomeESituacaoAlteradosNaInstalacaoSobrevivemADeployDoProjetoEDoCore(): void
+    {
+        $this->compilar('core');
+        $this->sincronizar('core');
+        $this->semearProjeto();
+        $this->temas('projeto', '', [['owner' => 'ficticio', 'id' => 'marca', 'name' => 'Brand', 'contexts' => 'admin'],
+            ['owner' => 'ficticio', 'id' => 'livre', 'name' => 'Free', 'contexts' => 'admin']], ['livre' => self::css('ficticio:livre', '#555')]);
+        $this->compilar('projeto');
+        $contrato = $this->dados('projeto', 'schema-metadata.json')['tables'];
+        foreach (['themes', 'themes_languages'] as $t) self::assertSame(['name', 'css', 'status'], $contrato[$t]['preserve_on_user_modified'], $t);
+        $this->sincronizar('projeto', 'site-ficticio');
+
+        $editado = self::css('ficticio:marca', '#abc');
+        $this->pdo()->prepare("UPDATE themes SET name='Nome da casa', css=?, status='I', versao=7, user_modified=1 WHERE id='marca'")->execute([$editado]);
+        $this->pdo()->exec("UPDATE themes_languages SET name='Nome local', status='D', versao=4, user_modified=1 WHERE id='marca'");
+        // `livre` mudou sem a marca de edição: a entrega continua mandando nele.
+        $this->pdo()->exec("UPDATE themes SET name='Outro', status='I' WHERE id='livre'");
+
+        $this->temas('projeto', '', [['owner' => 'ficticio', 'id' => 'marca', 'name' => 'Brand 2', 'contexts' => 'admin'],
+            ['owner' => 'ficticio', 'id' => 'livre', 'name' => 'Free 2', 'contexts' => 'admin']], ['marca' => self::css('ficticio:marca', '#777')]);
+        $this->temas('projeto', 'pt-br', [['owner' => 'ficticio', 'id' => 'marca', 'name' => 'Marca 2']]);
+        $this->compilar('projeto');
+        self::assertSame('A', $this->dados('projeto', 'ThemesData.json')[1]['status'], 'a entrega traz a situação');
+        // A entrega traz a versão do registro, menor que a gravada: sem proteção ela baixaria a do banco.
+        self::assertSame(2, $this->dados('projeto', 'ThemesData.json')[1]['versao']);
+        self::assertSame([1], array_values(array_unique(array_column($this->dados('projeto', 'ThemesLanguagesData.json'), 'versao'))));
+        foreach ([['projeto', 'site-ficticio'], ['core', ''], ['projeto', 'site-ficticio']] as [$pasta, $nome]) {
+            $this->sincronizar($pasta, $nome);
+            self::assertSame(['Nome da casa', $editado, 'I', 1, self::css('ficticio:marca', '#777'), 1, 7],
+                $this->pdo()->query("SELECT name, css, status, user_modified, css_updated, system_updated, versao FROM themes WHERE id='marca'")->fetch(PDO::FETCH_NUM), $pasta);
+            self::assertSame([['Nome local', 'D', 1, 4]], $this->pdo()->query("SELECT name, status, user_modified, versao FROM themes_languages WHERE id='marca'")->fetchAll(PDO::FETCH_NUM), $pasta);
+        }
+        self::assertSame(['Free 2', 'A'], $this->pdo()->query("SELECT name, status FROM themes WHERE id='livre'")->fetch(PDO::FETCH_NUM));
+        self::assertSame(['original', 'classic', 'ficticio:livre'], array_keys($this->catalogo('pt-br')), 'o tema desativado não volta');
+    }
+
     public function testProjetoNaoTomaLinhaDoCore(): void
     {
         $this->compilar('core');

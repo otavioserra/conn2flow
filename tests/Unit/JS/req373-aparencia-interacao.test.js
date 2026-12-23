@@ -31,9 +31,10 @@ function blocoPerfil(lang, atual) {
     .replaceAll('#aparencia-atual#', atual);
 }
 
-function montar({ lang = 'pt-br', atual = 'original', aparencia = true, perfil = true, atributo = true } = {}) {
+function montar({ lang = 'pt-br', atual = 'original', aparencia = true, perfil = true, atributo = true, salva = null } = {}) {
   window.gestor = { language: lang, raiz: '/', raizSemLang: '/', moduloOpcao: 'editar', csrfToken: 'token-x', languages: { codigos: [{ codigo: 'pt-br' }, { codigo: 'en' }] } };
   if (atributo) document.documentElement.setAttribute('data-c2f-appearance', atual);
+  if (salva) document.documentElement.setAttribute('data-c2f-aparencia-salva', salva);
   document.body.innerHTML = topbarHtml(lang) + '<main data-admin-main></main>' + (perfil ? `<div id="perfil-usuario-painel" data-perfil-aba-padrao="personalizacoes">
     <button type="button" data-perfil-aba="dados">d</button><button type="button" data-perfil-aba="personalizacoes">p</button>
     <section data-perfil-painel="dados"></section><section data-perfil-painel="personalizacoes" data-perfil-preferencias>${blocoPerfil(lang, atual)}</section></div>` : '');
@@ -84,6 +85,7 @@ afterEach(() => {
   ouvintes.forEach(([alvo, args]) => alvo.removeEventListener(...args));
   document.body.innerHTML = '';
   document.documentElement.removeAttribute('data-c2f-appearance');
+  document.documentElement.removeAttribute('data-c2f-aparencia-salva');
   delete window.c2fControles; delete window.c2fAvatar; delete window.c2fAparencia;
 });
 
@@ -425,5 +427,84 @@ describe('REQ-373 — os dois controles juntos', () => {
     document.dispatchEvent(new CustomEvent('c2f:preferencia-atualizada', { detail: { chave: 'admin_appearance', valor: 'classic', origem: 'perfil' } }));
     expect([tema(), seletor().value, radio('classic').checked]).toEqual(['classic', 'classic', true]);
     expect(window.fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe('REQ-427 — endereço de emergência', () => {
+  const abrir = () => {
+    window.history.replaceState({ x: 1 }, '', '/perfil-usuario/?a=b%20c&aparencia-emergencia=1#personalizacoes');
+    montar({ atual: 'original', salva: 'dark' });
+  };
+
+  it('abre no Original sem gravar; a escolha gravada aparece como em uso no perfil', async () => {
+    abrir();
+    await esperar();
+    expect(tema()).toBe('original');
+    expect(seletor().value).toBe('original');
+    const rotulo = (nome) => $('[data-perfil-aparencia]').getAttribute(`data-rotulo-${nome}`);
+    expect([situacao('dark'), situacao('original')]).toEqual([rotulo('em-uso'), rotulo('previa')]);
+    botao('cancelar').click();
+    window.dispatchEvent(new Event('pagehide'));
+    $('[data-perfil-aba="dados"]').click();
+    expect(tema()).toBe('original');
+    expect(window.fetch).not.toHaveBeenCalled();
+  });
+
+  it('escolher na Topbar o tema que já estava gravado só o mostra', async () => {
+    abrir();
+    escolherTopbar('dark');
+    await esperar();
+    expect(tema()).toBe('dark');
+    expect(seletor().value).toBe('dark');
+    expect(window.fetch).not.toHaveBeenCalled();
+  });
+
+  it('escolher outro tema grava uma vez; erro volta ao Original, e não ao tema com problema', async () => {
+    abrir();
+    escolherTopbar('light');
+    expect(tema()).toBe('light');
+    await responder(0, 500);
+    expect(tema()).toBe('original');
+    expect(seletor().value).toBe('original');
+    expect(window.location.search).toContain('aparencia-emergencia=1');
+    escolherTopbar('light');
+    await responder(1);
+    expect(tema()).toBe('light');
+    expect(seletor().value).toBe('light');
+    expect(pedidos.map((p) => p.corpo.get('aparencia'))).toEqual(['light', 'light']);
+    expect(window.location.href).toMatch(/\/perfil-usuario\/\?a=b(\+|%20)c#personalizacoes$/);
+  });
+
+  it('trocar de idioma não leva o parâmetro: Topbar, perfil sem Topbar e página com tradução', async () => {
+    const destinos = [];
+    const ir = vi.spyOn(window.location, 'assign').mockImplementation((url) => { destinos.push(new URL(url, 'http://localhost').search); });
+    abrir();
+    $('#topbar-language').value = 'en';
+    $('#topbar-language').dispatchEvent(new Event('change', { bubbles: true }));
+    expect(destinos).toHaveLength(1);
+    expect(destinos[0]).toMatch(/^\?a=b(\+|%20)c$/);
+    ir.mockRestore();
+
+    // As outras duas saídas ficam em funções internas: o trecho real roda com um endereço dado.
+    const perfil = /function trocarIdioma\(codigo\) \{[\s\S]*?\n\t\}/.exec(perfilJs)[0];
+    const pagina = /window\.gestorUrlIdiomaPagina = (function[\s\S]*?\n\t\});/.exec(ler('gestor/assets/global/global.js'))[1];
+    const href = 'http://localhost/perfil-usuario/?a=1&aparencia-emergencia=1';
+    const location = { ...Object.fromEntries(['origin', 'pathname', 'search'].map((k) => [k, new URL(href)[k]])), href, assign: (url) => destinos.push(url) };
+    const janela = { location, gestor: { raizSemLang: '/', language: 'pt-br', pageLanguageUrls: { en: '/en/profile/' } } };
+    new Function('window', 'gestor', 'document', `${perfil}; trocarIdioma('en');`)(janela, janela.gestor, { getElementById: () => null });
+    expect(destinos[1]).toBe('http://localhost/en/perfil-usuario/?a=1#personalizacoes');
+    const traduzir = new Function('window', 'idiomaEscolhaGuardar', `return ${pagina};`)(janela, () => {});
+    expect(traduzir('en')).toBe('http://localhost/en/profile/?a=1');
+  });
+
+  it.each(['restaurar', 'aplicar'])('no perfil, "%s" troca de vez a escolha gravada pelo Original', async (nome) => {
+    abrir();
+    botao(nome).click();
+    expect(pedidos).toHaveLength(1);
+    expect(pedidos[0].corpo.get('valor')).toBe('original');
+    await responder(0);
+    expect(tema()).toBe('original');
+    expect(situacao('original')).toBe($('[data-perfil-aparencia]').getAttribute('data-rotulo-em-uso'));
+    expect(botao('restaurar').getAttribute('aria-disabled')).toBe('true');
   });
 });

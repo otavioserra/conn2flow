@@ -1133,6 +1133,7 @@ $(document).ready(function(){
 		if (gestor.language && relativo.indexOf(gestor.language + '/') === 0) relativo = relativo.slice(gestor.language.length + 1);
 		var url = new URL(codigo + '/' + relativo, raiz);
 		url.search = window.location.search;
+		if (url.searchParams.has('aparencia-emergencia')) url.searchParams.delete('aparencia-emergencia');
 		url.hash = 'personalizacoes';
 		window.location.assign(url.href);
 	}
@@ -1226,7 +1227,7 @@ $(document).ready(function(){
 
 		restaurar.hidden = !radios.some(function (radio) { return radio.value === 'original'; });
 		bloco.hidden = false;
-		aparencia.iniciar(atual.confirmada);
+		atual = aparencia.iniciar(atual.confirmada);
 		aparencia.assinar(function (estado, aviso) {
 			atual = estado;
 			desenhar();

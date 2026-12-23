@@ -37,6 +37,7 @@ final class Req373AparenciaRuntimeTest extends TestCase
             }
         };
         $this->pdo->exec('CREATE TABLE usuarios_preferencias (id_usuarios_preferencias INTEGER PRIMARY KEY, id_usuarios INTEGER, chave TEXT, valor TEXT, data_modificacao TEXT, UNIQUE(id_usuarios, chave))');
+        $this->pdo->exec('CREATE TABLE variaveis (id_variaveis INTEGER PRIMARY KEY, modulo TEXT, grupo TEXT, id TEXT, valor TEXT)');
         $this->pdo->exec("CREATE TABLE themes (id_themes INTEGER PRIMARY KEY, owner TEXT, id TEXT, name TEXT, contexts TEXT DEFAULT 'admin', css TEXT, status TEXT DEFAULT 'A', project TEXT)");
         $this->pdo->exec("CREATE TABLE themes_languages (id_themes_languages INTEGER PRIMARY KEY, owner TEXT, language TEXT, id TEXT, name TEXT, css TEXT, status TEXT DEFAULT 'A', project TEXT)");
         $css = static fn (string $id, string $v): string => 'html[data-c2f-appearance="' . $id . '"] { --' . aparencia_prefixo($id) . 'x: ' . $v . '; } /* nota */';
@@ -70,7 +71,7 @@ final class Req373AparenciaRuntimeTest extends TestCase
     private function requisicao(int $usuario, string $idioma = 'pt-br', string $layout = 'layout-administrativo-tailwind', bool $marca = true): void
     {
         global $_GESTOR;
-        unset($_GESTOR['aparencias-cache'], $_GESTOR['aparencia-aplicada'], $_GESTOR['aparencia-apos-layout'], $_GESTOR['css-fim'], $_GESTOR['usuario-preferencias-cache'],
+        unset($_GESTOR['aparencias-cache'], $_GESTOR['aparencias-config'], $_GESTOR['aparencia-aplicada'], $_GESTOR['aparencia-apos-layout'], $_GESTOR['css-fim'], $_GESTOR['usuario-preferencias-cache'],
             $_GESTOR['usuario-preferencias-schema'], $_GESTOR['ajax-json'], $_GESTOR['distributed-context'], $_GESTOR['distributed-frame']);
         banco_campos_nomes_limpar_cache();
         http_response_code(200);
@@ -284,13 +285,14 @@ final class Req373AparenciaRuntimeTest extends TestCase
         $this->requisicao(7);
         // Ordem real da página: movimento reduzido lê as preferências, depois topbar e aparência.
         usuario_preferencia_obter('ui_reduzir_animacoes', '0');
-        self::assertCount(2, $this->pdo->consultas, 'SHOW COLUMNS + preferências: o custo de hoje, sem temas');
+        self::assertCount(3, $this->pdo->consultas, 'SHOW COLUMNS, preferências e a configuração da instalação (REQ-427)');
         for ($i = 0; $i < 30; $i++) {
             admin_topbar_largura_conteudo(7);
             aparencia_estado();
         }
         $this->pagina();
-        self::assertCount(3, $this->pdo->consultas, 'só o catálogo a mais');
+        self::assertCount(4, $this->pdo->consultas, 'só o catálogo a mais');
+        self::assertCount(1, preg_grep('/FROM variaveis/', $this->pdo->consultas));
         self::assertCount(1, preg_grep('/FROM themes/', $this->pdo->consultas));
 
         // Com a flag desligada a largura deixa de ter SELECT próprio.
@@ -300,7 +302,7 @@ final class Req373AparenciaRuntimeTest extends TestCase
         admin_topbar_largura_conteudo(7);
         $this->pagina();
         self::assertCount(2, $this->pdo->consultas);
-        self::assertSame([], preg_grep('/themes|admin_appearance/', $this->pdo->consultas));
+        self::assertSame([], preg_grep('/themes|admin_appearance|variaveis/', $this->pdo->consultas));
     }
 
     /** Folhas reais do Core: Claro e Escuro somam bytes à folha única, sem consulta a mais. */
@@ -322,7 +324,7 @@ final class Req373AparenciaRuntimeTest extends TestCase
         [$sem, $folhaSem] = $medir('classic');
         [$com, $folhaCom] = $medir('classic', 'light');
         [$quatro, $folhaQuatro] = $medir('classic', 'light', 'dark');
-        self::assertSame([3, 3, 3], [$sem, $com, $quatro], 'colunas, preferências e catálogo');
+        self::assertSame([4, 4, 4], [$sem, $com, $quatro], 'colunas, configuração, preferências e catálogo');
         self::assertSame([1, 1], [count($folhaCom), count($folhaQuatro)]);
         self::assertGreaterThan(strlen($folhaSem[0]), strlen($folhaCom[0]));
         self::assertGreaterThan(strlen($folhaCom[0]), strlen($folhaQuatro[0]));
@@ -484,7 +486,9 @@ final class Req373AparenciaRuntimeTest extends TestCase
                 self::assertFalse(dashboard_preferencias_salvar($chave, 'g'));
             }
             self::assertSame('error', $this->enviarAoDashboard('', 'g'));
-            self::assertSame([], $this->pdo->consultas, 'recusa antes do banco');
+            // Ligado, a lista de chaves aceitas depende da configuração da instalação: a única leitura.
+            self::assertSame([], preg_grep('/FROM variaveis/', $this->pdo->consultas, PREG_GREP_INVERT), 'recusa antes de ler ou gravar preferência');
+            self::assertCount($flag === 'true' ? 1 : 0, $this->pdo->consultas);
         }
         self::assertSame([], $this->preferencias());
     }

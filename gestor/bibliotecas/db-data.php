@@ -33,13 +33,14 @@ function db_data_order_rows(array $rows, array $columns): array {
  * A `versao` do banco sobe também pelas edições no painel; a do JSON conta só as compilações do recurso. Em
  * página `user_modified=1` o html/css do usuário é preservado, mas a `versao` do pacote entrava por cima
  * (página raiz: 19 → 9 com o mesmo conteúdo). Compara o que será MESMO gravado: chamar depois de aplicar a
- * preservação. Conteúdo diferente segue com a versão do pacote, como antes. Só vale para recurso com html.
+ * preservação. Conteúdo diferente segue com a versão do pacote, como antes. Só vale para
+ * recurso com html ou com css (REQ-427: `themes` e `themes_languages` só têm css).
  *
  * @param array $diff Diferenças que serão gravadas (alterado por referência).
  * @param array $existente Linha atual do banco.
  */
 function db_data_preservar_versao(array &$diff, array $existente): void {
-    if (!array_key_exists('versao', $diff) || !array_key_exists('html', $existente)) return;
+    if (!array_key_exists('versao', $diff) || (!array_key_exists('html', $existente) && !array_key_exists('css', $existente))) return;
     if ((int)$diff['versao'] >= (int)($existente['versao'] ?? 0)) return;
     foreach (['html', 'css', 'html_extra_head'] as $campo) {
         if (array_key_exists($campo, $diff) && (string)$diff[$campo] !== (string)($existente[$campo] ?? '')) return;

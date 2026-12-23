@@ -372,12 +372,13 @@
     html[data-c2f-appearance="dark"] [data-c2f-area-tema="nao"]:not([data-c2f-area-tema="nao"] *) { background-color: #fff; color: #1e293b; }
 } }
 
-/* REQ-352: tipografia semântica do painel. Classes de opt-in (o módulo as escolhe), fora de camada. */
-.c2fc-titulo-pagina { margin: 0; font-family: var(--c2fc-fonte-sans); font-size: var(--c2fc-titulo-pagina-tamanho, var(--c2fc-texto-xl)); line-height: var(--c2fc-linha-xl); font-weight: 700; color: var(--c2fc-tx-forte); }
+/* REQ-352: tipografia semântica do painel. Classes de opt-in (o módulo as escolhe), fora de camada.
+   `--c2fc-fonte-titulo` (REQ-427) é opcional: sem ela os títulos usam a fonte do painel. */
+.c2fc-titulo-pagina { margin: 0; font-family: var(--c2fc-fonte-titulo, var(--c2fc-fonte-sans)); font-size: var(--c2fc-titulo-pagina-tamanho, var(--c2fc-texto-xl)); line-height: var(--c2fc-linha-xl); font-weight: 700; color: var(--c2fc-tx-forte); }
 /* O layout administrativo estiliza `[data-admin-main] h1` (0,1,1: 24px/32px), que venceria a classe (0,1,0).
    Aqui a classe vale dentro do painel (0,2,0); o h1 sem a classe continua com o tamanho do layout. */
 [data-admin-main] .c2fc-titulo-pagina { font-size: var(--c2fc-titulo-pagina-tamanho, var(--c2fc-texto-xl)); line-height: var(--c2fc-linha-xl); }
-.c2fc-titulo-secao { margin: 0; font-family: var(--c2fc-fonte-sans); font-size: var(--c2fc-texto-lg); line-height: var(--c2fc-linha-lg); font-weight: 600; color: var(--c2fc-tx-forte); }
+.c2fc-titulo-secao { margin: 0; font-family: var(--c2fc-fonte-titulo, var(--c2fc-fonte-sans)); font-size: var(--c2fc-texto-lg); line-height: var(--c2fc-linha-lg); font-weight: 600; color: var(--c2fc-tx-forte); }
 .c2fc-subtitulo { margin: 0; font-family: var(--c2fc-fonte-sans); font-size: var(--c2fc-texto-md); line-height: var(--c2fc-linha-md); font-weight: 400; color: var(--c2fc-tx-2); }
 .c2fc-rotulo-campo { display: block; font-family: var(--c2fc-fonte-sans); font-size: var(--c2fc-texto-base); line-height: var(--c2fc-linha-base); font-weight: 500; color: var(--c2fc-tx-medio); }
 .c2fc-texto-ajuda { margin: 0; font-family: var(--c2fc-fonte-sans); font-size: var(--c2fc-texto-xs); line-height: var(--c2fc-linha-xs); color: var(--c2fc-tx-3); }

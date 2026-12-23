@@ -121,7 +121,7 @@ body.c2f-toolbar-ativa #c2f-admin-shell [data-admin-conteudo] {
 
 /* REQ-242: tipografia do menu lateral igual em todos os módulos, sem herdar fonte ou tamanho da página.
    O tema Tailwind de um projeto pode trocar a fonte padrão (o site público usa outra); o painel mantém a dele. */
-body:has(> #c2f-admin-shell), #c2f-admin-shell { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+body:has(> #c2f-admin-shell), #c2f-admin-shell { font-family: var(--c2fc-fonte-painel, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif); }
 [data-admin-sidebar] { font-size: .875rem; line-height: 1.25rem; }
 [data-admin-sidebar] [data-menu-item] { font-family: inherit; font-size: .875rem; line-height: 1.25rem; letter-spacing: normal; text-transform: none; }
 [data-admin-sidebar] [data-menu-grupo-titulo] { font-family: inherit; line-height: 1rem; }

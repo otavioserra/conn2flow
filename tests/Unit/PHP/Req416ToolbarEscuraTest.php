@@ -32,6 +32,7 @@ final class Req416ToolbarEscuraTest extends TestCase
         }
         $_GESTOR['usuario-id'] = 7;
         $_GESTOR['linguagem-codigo'] = 'pt-br';
+        $_GESTOR['aparencias-config'] = ['padrao' => null, 'ativa' => null];
         $_GESTOR['aparencias-cache'] = ['pt-br' => [$id => ['id' => $id, 'nome' => $id, 'css' => $css]]];
         $_GESTOR['usuario-preferencias-cache'] = [7 => [USUARIO_APARENCIA_CHAVE => $id]];
         return dashboard_site_toolbar_escura();
