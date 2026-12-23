@@ -2358,6 +2358,7 @@ function interface_formulario_validacao($params = false){
 		// campo - String - Obrigatório - Nome do campo do formulário onde a regra será aplicada.
 		// label - String - Obrigatório - Label do campo do formulário onde a regra será aplicada.
 		// identificador - String - Opcional - Identificador do campo caso seja necessário referenciar o nome diferente do campo.
+			// Use quando `campo` é a coluna do banco e o controle do formulário tem outro name ou id: o navegador procura primeiro `campo` e depois `identificador`.
 		// removerRegra - Array - Opcional - Conjunto de todas as regras que deseja remover das regras padrões.
 		
 	// Se regra = 'email-comparacao'

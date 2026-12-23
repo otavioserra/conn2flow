@@ -6,7 +6,7 @@
  * no primeiro alerta ou no modal de Área Restrita — que é uma trava de credenciais.
  *
  * **O contrato de dados é o MESMO.** Ele lê `gestor.interface.regrasValidacao` no formato do
- * validador do Fomantic (`{campo:{rules:[{type,prompt}]}}`) e responde aos mesmos eventos de
+ * validador do Fomantic (`{campo:{identifier,rules:[{type,prompt}]}}`) e responde aos mesmos eventos de
  * `#gestor-listener`. Por isso nenhuma função PHP que monta regra de validação precisou mudar —
  * `interface_formulario_validacao()` continua emitindo exatamente o que emitia.
  *
@@ -414,19 +414,91 @@
         return true;
     }
 
+    // Pelo getter do protótipo: um controle com name="elements" encobre `form.elements`.
+    var lerControles = Object.getOwnPropertyDescriptor(HTMLFormElement.prototype, 'elements').get;
+
+    function controlesDe(formulario) {
+        return Array.prototype.slice.call(lerControles.call(formulario));
+    }
+
+    /**
+     * REQ-401: acha, só entre os controles DESTE formulário, o campo de uma regra. A ordem é a de sempre
+     * (name e id iguais a `campo`), depois o `identificador` do PHP, por name e por id, e por fim o name
+     * de lista (`campo[]`). `campo` pode ser a coluna do banco, com outro nome no formulário
+     * (`nome` → `pagina-nome`); vindo primeiro, nenhuma regra que já achava o campo passa a olhar outro.
+     * A comparação é por igualdade, e não por seletor: nome com `[`, `"` ou número no início não quebra.
+     */
+    function campoDaRegra(formulario, campo, identificador) {
+        var controles = controlesDe(formulario).filter(function (el) {
+            return /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName);
+        });
+        var tentativas = [['name', campo], ['id', campo]];
+        if (identificador) tentativas.push(['name', identificador], ['id', identificador]);
+        tentativas.push(['name', campo + '[]']);
+        if (identificador) tentativas.push(['name', identificador + '[]']);
+
+        for (var i = 0; i < tentativas.length; i++) {
+            var achado = controles.filter(function (el) { return el.getAttribute(tentativas[i][0]) === tentativas[i][1]; })[0];
+            if (achado) return achado;
+        }
+        return null;
+    }
+
+    // Em radio e checkbox vale a opção marcada do grupo; o `value` do primeiro existe mesmo sem marcação.
+    function valorDoCampo(formulario, elemento) {
+        if (elemento.type !== 'radio' && elemento.type !== 'checkbox') return elemento.value;
+        var marcado = controlesDe(formulario).filter(function (el) {
+            return el.type === elemento.type && el.name === elemento.name && el.checked && !el.disabled;
+        })[0];
+        return marcado ? marcado.value : '';
+    }
+
+    /** Leva o teclado ao campo: abre a aba que o esconde e, no select do controles.js, foca o gatilho visível. */
+    function focarCampo(elemento) {
+        // O controles.js trata `invalid` abrindo a aba do campo (REQ-255).
+        elemento.dispatchEvent(new Event('invalid', { cancelable: true }));
+        var casca = elemento.parentElement;
+        var gatilho = casca && casca.classList.contains('c2fc-select') ? casca.querySelector('.c2fc-select-gatilho') : null;
+        (gatilho || elemento).focus();
+    }
+
+    var avisosCriados = 0;
+
+    // A caixa de erros fica no fim do formulário e o foco vai para o campo: o motivo aparece também nele.
+    function avisarNoCampo(elemento, mensagem) {
+        var bloco = elemento.closest('.c2fc-campo');
+        if (!bloco || !mensagem) return;
+        var id = 'c2f-erro-regra-' + (++avisosCriados);
+        bloco.insertAdjacentHTML('beforeend', '<p class="c2fc-campo-erro" data-c2f-erro-regra id="' + id + '">' + mensagem + '</p>');
+        elemento.setAttribute('aria-describedby', ((elemento.getAttribute('aria-describedby') || '') + ' ' + id).trim());
+    }
+
+    function limparAvisos(formulario) {
+        var ids = Array.prototype.map.call(formulario.querySelectorAll('[data-c2f-erro-regra]'), function (aviso) { aviso.remove(); return aviso.id; });
+        if (!ids.length) return;
+        controlesDe(formulario).forEach(function (el) {
+            var tokens = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+            var restam = tokens.filter(function (token) { return ids.indexOf(token) < 0; });
+            if (restam.length === tokens.length) return;
+            if (restam.length) el.setAttribute('aria-describedby', restam.join(' ')); else el.removeAttribute('aria-describedby');
+        });
+    }
+
     /**
      * Valida o formulário inteiro contra as regras declaradas.
      *
+     * @param {Array} [invalidos] recebe os controles reprovados.
      * @return {Array} lista de mensagens de erro, na ordem em que os campos aparecem nas regras.
      */
-    function validarFormulario(formulario, regras) {
+    function validarFormulario(formulario, regras, invalidos) {
         var erros = [];
+
+        limparAvisos(formulario);
 
         Object.keys(regras || {}).forEach(function (campo) {
             var definicao = regras[campo] || {};
             var lista = definicao.rules || [];
-            var elemento = formulario.querySelector('[name="' + campo + '"]')
-                || formulario.querySelector('#' + campo);
+            var elemento = campoDaRegra(formulario, campo, definicao.identifier);
 
             // Campo declarado mas ausente do DOM é o caso normal do perfil: cada bloco de alteração
             // só é renderizado sob a querystring correspondente.
@@ -434,15 +506,18 @@
             if (elemento.disabled) return;
 
             var invalido = false;
+            var valor = valorDoCampo(formulario, elemento);
 
             for (var i = 0; i < lista.length; i++) {
-                if (!regraValida(String(lista[i].type || ''), elemento.value, formulario)) {
+                if (!regraValida(String(lista[i].type || ''), valor, formulario)) {
                     erros.push(lista[i].prompt || '');
                     invalido = true;
+                    avisarNoCampo(elemento, lista[i].prompt);
                     break;
                 }
             }
 
+            if (invalido && invalidos) invalidos.push(elemento);
             elemento.setAttribute('aria-invalid', invalido ? 'true' : 'false');
             elemento.classList.toggle('border-red-500!', invalido);
         });
@@ -460,6 +535,8 @@
             return;
         }
 
+        // O foco vai para o campo: a caixa se anuncia sozinha ao leitor de tela.
+        caixa.setAttribute('role', 'alert');
         caixa.classList.add('c2fc-alerta', 'c2fc-alerta-erro');
         caixa.innerHTML = '<i data-lucide="circle-alert" class="size-5" aria-hidden="true"></i><ul class="space-y-1">'
             + erros.map(function (erro) { return '<li>' + erro + '</li>'; }).join('')
@@ -490,18 +567,32 @@
 
             if (!regras) return;
 
-            formulario.addEventListener('submit', function (evento) {
-                var erros = validarFormulario(formulario, regras);
+            var validar = function (evento) {
+                var invalidos = [];
+                var erros = validarFormulario(formulario, regras, invalidos);
 
                 if (erros.length) {
                     evento.preventDefault();
+                    // Reenvio do editor HTML barrado: sem isto o próximo envio pularia a conferência do CSS dele.
+                    if (formulario.dataset.c2fCssGerando === 'concluido') formulario.dataset.c2fCssGerando = '';
                     mostrarErros(formulario, erros);
+                    // Envio pedido de dentro de um <dialog> modal (pré-visualização do editor): o formulário está
+                    // inerte atrás dele, e o aviso precisa aparecer por cima.
+                    var dialogo = modalNativo();
+                    if (dialogo && !dialogo.contains(formulario)) { alerta({ msg: erros.join('<br>') }); return; }
+                    var primeiro = controlesDe(formulario).filter(function (el) { return invalidos.indexOf(el) >= 0; })[0];
+                    if (primeiro) focarCampo(primeiro);
                     return;
                 }
 
                 mostrarErros(formulario, []);
                 carregarAbrir();
-            });
+            };
+            // Pelo jQuery (que está sempre na página) o mesmo ouvinte vale para o envio nativo e para
+            // `$(form).trigger('submit')`, que termina em `form.submit()` sem disparar o evento nativo: é assim
+            // que o editor HTML reenvia o formulário depois de gerar o CSS.
+            if (window.jQuery) window.jQuery(formulario).on('submit', validar);
+            else formulario.addEventListener('submit', validar);
         });
     }
 

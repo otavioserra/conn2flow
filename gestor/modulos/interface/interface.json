@@ -310,7 +310,7 @@
                 },
                 {
                     "id": "validation-regex-necessary-chars",
-                    "value": "É necessário definir no campo <b>#label#<\/b> os seguintes caracteres : <b>#necessary-chars#<\/b>. Favor incluir os caracteres  e tentar novamente.",
+                    "value": "É necessário definir no campo <b>#label#<\/b> os seguintes caracteres : <b>#necessary-chars#<\/b>. Favor incluir os caracteres e tentar novamente.",
                     "type": "string"
                 },
                 {
