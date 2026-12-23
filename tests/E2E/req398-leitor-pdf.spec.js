@@ -255,8 +255,9 @@ for (const semColorMix of [false, true]) test(`hover visível sem depender do fu
     await abrir(page, { tema: 'ficticio:escuro', semColorMix });
     const botao = page.locator(PROXIMO);
     const caixa = await botao.boundingBox();
-    // Segundo pixel para dentro da borda esquerda: fundo em repouso, contorno no hover.
-    const amostra = () => pixel(page, Math.ceil(caixa.x) + 1, caixa.y + caixa.height / 2);
+    // Segundo pixel para dentro da borda esquerda: fundo em repouso, contorno no hover. A borda desenhada é o `x` da caixa
+    // arredondado (o Chromium ajusta a caixa ao pixel); o `x` é fracionário e muda com a fonte do sistema.
+    const amostra = () => pixel(page, Math.round(caixa.x) + 1, caixa.y + caixa.height / 2);
     const repouso = await amostra();
     await botao.hover();
     const hover = await amostra();
