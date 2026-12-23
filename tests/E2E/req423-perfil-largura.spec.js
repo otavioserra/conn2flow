@@ -31,6 +31,17 @@ const sobras = () => {
     return achados;
 };
 
+/**
+ * Três quadros: o sublinhado das abas (absoluto, opacidade 0 quando a barra esteve compacta) guarda a posição da largura
+ * anterior até o ResizeObserver de controles.js (quadro N) agendar o reposicionamento (quadro N+1). Medir antes disso
+ * lê um excesso que nunca chega a ficar na tela (no Linux, +50 px em personalizacoes a 768).
+ */
+const assentar = () => new Promise((ok) => {
+    let quadros = 3;
+    const proximo = () => (--quadros ? requestAnimationFrame(proximo) : ok());
+    requestAnimationFrame(proximo);
+});
+
 test('nenhuma rolagem lateral nem botão cortado, de 320 a 1280 px', async ({ browser }) => {
     const falhas = [];
     let medidas = 0;
@@ -53,6 +64,7 @@ test('nenhuma rolagem lateral nem botão cortado, de 320 a 1280 px', async ({ br
                 await expect(page.locator(`[data-perfil-painel="${aba}"]`)).toBeVisible();
                 for (const width of LARGURAS) {
                     await page.setViewportSize({ width, height: 852 });
+                    await page.evaluate(assentar);
                     medidas++;
                     for (const sobra of await page.evaluate(sobras)) falhas.push(`${tema} ${idioma} ${aba} ${width}: ${sobra}`);
                 }

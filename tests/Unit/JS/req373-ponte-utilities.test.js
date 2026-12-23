@@ -53,7 +53,7 @@ it('toda utility com papel de aparência tem no controles.css a regra que o Tail
   expect(folha.slice(i + INICIO.length, f)).toBe(corpo);
   const semEscape = corpo.replace(/\\/g, '');
   for (const c of lista) expect(semEscape, c).toContain(`.${c}`);
-});
+}, 30_000); // compila o Tailwind: os 5 s padrão estouram com a bateria em paralelo
 
 it('a ordem das camadas é a do Tailwind v4 e vem antes de qualquer regra', () => {
   const css = ler(FOLHA).replace(/\/\*[\s\S]*?\*\//g, '').trim();
