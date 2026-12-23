@@ -89,7 +89,7 @@ Despite the name, it copies nothing: it checks that each agent kit (`.claude/`, 
 ```text
 Usage: c2f ai:sync [options]
 
-Verifies the integrity and contracts of the 49 Core and MDD skills in .claude/, .cursor/, .gemini/, .github/ and .codex/.
+Verifies the integrity and contracts of the 50 Core and MDD skills in .claude/, .cursor/, .gemini/, .github/ and .codex/.
 
 Options:
   --verbose     Display details of each verified skill contract.

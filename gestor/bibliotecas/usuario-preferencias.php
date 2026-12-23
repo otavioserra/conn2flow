@@ -77,35 +77,22 @@ if(!function_exists('usuario_preferencia_normalizar')){
 
 if(!function_exists('usuario_preferencia_chave_reservada')){
 	/**
-	 * Chave que um endpoint não pode gravar com valor livre do cliente: as da allowlist que não são do dashboard, e as
-	 * fixas de `$reservadas`, que valem mesmo fora do catálogo (a da aparência, com a flag desligada). A coluna compara
-	 * sem diferenciar maiúscula, acento nem caractere invisível: por isso a chave fora do alfabeto simples também é
-	 * recusada, e não só o nome exato.
-	 *
-	 * Integração com a REQ-371, que traz uma função de mesmo nome: fica só esta, com a chave interna dela
-	 * (USUARIO_GRAVATAR_CHAVE) em `$reservadas`. As reservas somam. Manter as duas funções também perde a dela, porque
-	 * só a primeira é definida. Req373AparenciaRuntimeTest acusa os dois casos.
+	 * Chave que nenhum endpoint pode gravar com valor livre do cliente (quem aceita chave livre, o dashboard, confere
+	 * aqui): as da allowlist que não são do dashboard, e as fixas de `$reservadas`, que valem mesmo fora do catálogo:
+	 * a da Aparência (REQ-373), com a flag desligada, e a interna da verificação do Gravatar (REQ-371,
+	 * USUARIO_GRAVATAR_CHAVE, definida mais abaixo neste arquivo, na carga). A coluna compara sem diferenciar maiúscula,
+	 * acento nem caractere invisível: por isso a chave fora do alfabeto simples também é recusada, e não só o nome exato.
 	 */
 	function usuario_preferencia_chave_reservada($chave){
 		if(!is_string($chave) || preg_match('/^[A-Za-z0-9_.:-]+$/D', $chave) !== 1) return true;
 		$reservadas = Array(
 			'admin_appearance',
+			USUARIO_GRAVATAR_CHAVE,
 		);
 		foreach(array_merge($reservadas, array_keys(usuario_preferencias_catalogo())) as $reservada){
 			if(strncmp($reservada, 'dashboard_', 10) !== 0 && strcasecmp($chave, $reservada) === 0) return true;
 		}
 		return false;
-	}
-}
-
-if(!function_exists('usuario_preferencia_chave_reservada')){
-	/**
-	 * REQ-371: chave que nenhum endpoint pode gravar com valor do cliente. Quem aceita chave livre (dashboard)
-	 * confere aqui. A coluna compara sem diferenciar maiúscula, acento nem caractere invisível: por isso a
-	 * chave fora do alfabeto simples também é recusada, e não só o nome exato.
-	 */
-	function usuario_preferencia_chave_reservada($chave){
-		return !is_string($chave) || preg_match('/^[A-Za-z0-9_.:-]+$/D', $chave) !== 1 || strcasecmp($chave, USUARIO_GRAVATAR_CHAVE) === 0;
 	}
 }
 

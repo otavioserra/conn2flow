@@ -329,7 +329,9 @@ final class Req373LoginEAvatarTest extends TestCase
         self::preferir(902, 'admin_appearance', 'original');
 
         $estados = [
-            'gravatar' => static function (): void {},
+            // REQ-371: o Gravatar só aparece depois de confirmado pelo servidor.
+            'gravatar' => static fn() => self::preferir(902, 'avatar_gravatar_verificacao',
+                'sim:' . hash('sha256', self::CONTAS[902]) . ':' . (time() + 3600)),
             'nenhum' => static fn() => self::preferir(902, 'avatar_usar_gravatar', '0'),
             'arquivo' => static fn() => self::foto($n, ['ajaxOpcao' => 'avatar-galeria', 'caminho' => 'galeria/exemplo.png'], 'arquivo'),
         ];
