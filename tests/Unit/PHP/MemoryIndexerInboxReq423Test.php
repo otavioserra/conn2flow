@@ -158,8 +158,7 @@ final class MemoryIndexerInboxReq423Test extends TestCase
         file_put_contents($this->index, "# Review inbox\n");
         chmod($this->index, 0444);
         try {
-            $this->indexer()->index('memory/raw/inbox');
-            self::markTestSkipped('Here a read-only file can be replaced.');
+            $this->indexer()->index('memory/raw/inbox'); // Linux replaces a read-only file; Windows refuses.
         } catch (RuntimeException $error) {
             self::assertStringContainsString('Cannot replace', $error->getMessage());
         }
