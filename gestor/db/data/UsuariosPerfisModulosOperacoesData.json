@@ -17,6 +17,30 @@
     },
     {
         "perfil": "administradores",
+        "operacao": "gerenciar-convites-cadastro",
+        "status": "A",
+        "versao": 1,
+        "checksum": "4bc91550653646faede39767eb4b1f06",
+        "user_modified": 0
+    },
+    {
+        "perfil": "administradores",
+        "operacao": "gerenciar-publicacao-api",
+        "status": "A",
+        "versao": 1,
+        "checksum": "6ecb010fc07a6a3b371f63130558bb21",
+        "user_modified": 0
+    },
+    {
+        "perfil": "administradores",
+        "operacao": "gerenciar-segredos-ambiente",
+        "status": "A",
+        "versao": 1,
+        "checksum": "39c1e4938e208276c7834e35c73199c9",
+        "user_modified": 0
+    },
+    {
+        "perfil": "administradores",
         "operacao": "modificar-permissao-da-pagina",
         "status": "A",
         "versao": 3,
