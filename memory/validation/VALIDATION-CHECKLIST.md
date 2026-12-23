@@ -6,6 +6,53 @@
 - [x] REQ-390 passou à frente do Sistema.
 - [ ] Conferência humana: [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md). As caixas de homologação dos lotes seguem abertas.
 
+## BATCH-435 — REQ-425
+
+- [x] Causa reproduzida: o SQLite recusava `ON DUPLICATE KEY UPDATE`; tradução em `banco-sqlite.php`.
+- [x] Testes novos falham antes e passam depois; 86 arquivos PHPUnit ligados a banco, 1119 testes, 0 falhas e 15 pulados.
+- [x] `demo-wasm.spec.js` 2 de 2, em cópia com o hash novo na allowlist; testes novos passam no Lab com SQLite 3.37.2.
+- [x] MySQL 8.0.46 temporário: grava; `Req399PreferenciaBancoRealTest` passa.
+- [ ] MariaDB com a versão final da tradução (não passa por ela; execução anterior sem log).
+- [x] Revisão independente aprovada, ressalvas fechadas.
+- [x] Allowlist atualizada (`2aeae34d6`).
+- [x] Pipeline no v3.1: `8ada540ac` e 2ª publicação em `26f9f0a0b`, código 0.
+- [x] Bateria final em `26f9f0a0b`: PHPUnit 3253 (12 pulados), Playwright 397 (14 pulados), Vitest 1824 (2 pulados), 0 falhas. CI não executada.
+- Conferência no Lab: sem efeito visível no v3.1 (MySQL).
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-435.md)
+
+## BATCH-434 — REQ-424
+
+- [x] 403 em `widget-render` reproduzido e corrigido: 0 de 240 cartões em erro no Chromium nos cenários medidos (ambiente descartável).
+- [x] Troca de idioma entre abas reproduzida e corrigida; data trocada não se reproduziu.
+- [x] CSRF: token vencido, alheio ou vazio segue 403, sem alterar linha.
+- [x] Vitest completo: 1819 passam e 2 pulados.
+- [x] Revisão independente aprovada com ressalvas.
+- [x] Ajuste final da revisão, nos commits `893d40695` e `16857bf88`; revisão final aprovada.
+- [x] Allowlist, `asset-versions.json` e `demo-wasm.spec.js`.
+- [x] Pipeline no v3.1: `8ada540ac` e 2ª publicação em `26f9f0a0b`, código 0.
+- [x] Bateria final em `26f9f0a0b`: PHPUnit 3253 (12 pulados), Playwright 397 (14 pulados), Vitest 1824 (2 pulados), 0 falhas. CI não executada.
+- [x] 1ª conferência no Lab (`8ada540ac`): idioma e `fetch` aprovados; XHR/jQuery reprovado e corrigido.
+- [x] Reconferência em `26f9f0a0b`: aprovada com a conta de ensaio; telas de administrador ficam com o humano.
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-434.md)
+
+## BATCH-433 — REQ-423
+
+- [x] A 393 px, excesso de 37 px reproduzido e causa medida; 240 medidas sem falha depois (126 antes).
+- [x] 72 capturas a 768 e 1280 px idênticas antes e depois.
+- [x] Vitest relacionado 723 e 2 pulados; PHPUnit relacionado 581 OK; E2E relacionados 186 e 3 pulados.
+- [x] Revisão independente aprovada.
+- [x] Allowlist atualizada (`2aeae34d6`).
+- [x] Pipeline no v3.1: `8ada540ac` e 2ª publicação em `26f9f0a0b`, código 0.
+- [x] Bateria final em `26f9f0a0b`: PHPUnit 3253 (12 pulados), Playwright 397 (14 pulados), Vitest 1824 (2 pulados), 0 falhas. CI não executada.
+- [x] Conferência no Lab (`8ada540ac`): 190 medições, 0 rolagem e 0 botão cortado.
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-433.md)
+
 ## BATCH-411 e BATCH-400 — REQ-401, REQ-390 e consolidação pré-release
 
 - [x] 367/371/372 e 386 integrados sobre `a08043556`; revisão do Bloco 3 reprovou, correção feita e aprovada.
@@ -94,47 +141,15 @@
 
 [Relatório](../implementation/BATCH-425.md)
 
-## BATCH-410 — REQ-400
-
-- [x] Tema Escuro com contraste mínimo na folha: texto 5,40:1, campo 4,10:1 e foco 7,81:1.
-- [x] Revisão independente: reprovada na 1ª (texto do autor a 1,23:1) e aprovada na releitura; 305 E2E e 6 pulados, Vitest 1.652 e 2 pulados, PHPUnit de temas 169 sem falhas e 1 pulado, 12 de 12 mutações.
-- [x] Pipeline no Lab duas vezes com código 0; a segunda sem mudança de tabela.
-- [x] Falha intermitente da Busca apurada: POST perdido, causa provável (não provada) no Windows sob carga; produto sem defeito; 30 de 30.
-- [x] Fundo branco de iframes no Escuro corrigido (`b43871bef`), revisão aprovada e pipeline com código 0.
-- [x] Linux em `65fae2ad8`: as 3 falhas ocorrem iguais na base `230be6545`.
-- [ ] Rodada Linux final sobre `b43871bef` (ver BATCH-410).
-- [x] Causa da falha de `demo-wasm.spec.js:225` apurada e resolvida no [BATCH-425](../implementation/BATCH-425.md).
-- [ ] Painel no Lab, MariaDB e impressora real.
-- [ ] Homologação formal.
-
-[Relatório](../implementation/BATCH-410.md)
-
-## BATCH-409 — REQ-399
-
-- [x] 112 pares da folha do Claro sem contraste abaixo do limite; foco reforçado após a revisão.
-- [x] Recurso desligado e Original iguais à base em 16 de 16 comparações; 14 de 14 mutações.
-- [x] Preferência em MySQL 8 descartável; 2 rodadas do pipeline com código 0.
-- [ ] Gravar pela topbar e pelo perfil no painel do Lab; MariaDB.
-- [ ] Homologação formal.
-
-[Relatório](../implementation/BATCH-409.md)
-
-## BATCH-408 — REQ-398
-
-- [x] Nomes acessíveis, estado anunciado e cores de reserva sem `color-mix`.
-- [x] Público, desligado e Original iguais à base na tela e na impressão emulada.
-- [x] Revisão independente aprovada.
-- [ ] PDF.js 3.11.174 e tela real do produto.
-- [ ] Homologação formal.
-
-[Relatório](../implementation/BATCH-408.md)
-
 ## Histórico arquivado
 
 Itens em aberto continuam pendentes; o arquivamento não homologa.
 
 | Lote | Primeiro item | Em aberto | Link |
 | --- | --- | --- | --- |
+| BATCH-410 — REQ-400 | Tema Escuro com contraste mínimo na folha: texto 5,40:1, campo 4,10:1 e foco 7,81:1. | 3 | [ver](archive/validation-408-410.md#batch-410--req-400) |
+| BATCH-409 — REQ-399 | 112 pares da folha do Claro sem contraste abaixo do limite; foco reforçado após a revisão. | 2 | [ver](archive/validation-408-410.md#batch-409--req-399) |
+| BATCH-408 — REQ-398 | Nomes acessíveis, estado anunciado e cores de reserva sem `color-mix`. | 2 | [ver](archive/validation-408-410.md#batch-408--req-398) |
 | BATCH-407 — REQ-397 | Verificador de identidade de tela e guarda de rede com controles negativos; revisão indepe... | 2 | [ver](archive/validation-407.md#batch-407--req-397) |
 | BATCH-406 — REQ-396 | Nome, foco, Tab preso e retorno nos avisos e diálogos; exclusão começa em Cancelar. | 2 | [ver](archive/validation-temas-e-anteriores-ate-406.md#batch-406--req-396) |
 | BATCH-405 — REQ-395 | Moldura segue o tema só dentro de `data-c2f-area-tema`; `"nao"` protege no próprio... | 2 | [ver](archive/validation-temas-e-anteriores-ate-406.md#batch-405--req-395) |

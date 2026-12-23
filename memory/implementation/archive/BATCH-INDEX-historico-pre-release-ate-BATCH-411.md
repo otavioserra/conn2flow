@@ -1,0 +1,9 @@
+# Batch Index — pacote pré-release até BATCH-411
+
+Linhas movidas de [BATCH-INDEX.md](../BATCH-INDEX.md) em 2026-12-23. Homologados provisoriamente em 2026-12-23; conferência humana pendente em [PENDENCIAS-HUMANAS-TEMAS.md](../../PENDENCIAS-HUMANAS-TEMAS.md).
+
+| Batch | Status | Escopo | Alvo de validação | Observações |
+| --- | --- | --- | --- | --- |
+| BATCH-411 | homologated-pending-human-check | REQ-401 · validação do navegador acha o campo por `name`, `id` ou `identificador` e vale no reenvio do editor | Três módulos provados no Lab v3.1; servidor sem mudança | [BATCH-411.md](../BATCH-411.md); commit `3ff6dd3b2`; [consolidação](../../reports/consolidacao-pre-release-core-2026-12-23.md) |
+| BATCH-396 | homologated-pending-human-check | REQ-386 · cron resiliente: `wait_timeout` da sessão, contratação distribuída sem rede na trava, prazos `confirmar` < `abrir`, `cron_log` por acréscimo e trava ocupada × falha de banco | PHPUnit LF 2967/0 falhas; dois Labs, tick rastreado por `strace` | [BATCH-396.md](../BATCH-396.md); `c4d90fbd` na branch de integração `feat/integracao-core-pre-release`, na `main` desde 2026-12-23 (`c8ba63c49`), sem release |
+| BATCH-382 | homologated-pending-human-check | REQ-372 · flag `site-toolbar-desabilitada` retira a Editbar só do pagamento embutido (iframe não editável); widgets do `/dashboard/` em 393 px: encolhimento vem da emulação do Chrome 159, dashboard sem alteração | PHPUnit `Req372` 7/7, Vitest 1551/1551, falha de `MemoryDualReq266Test` resolvida em `5f822bf0c`; Labs `conn2flow.local` e `distribuido-conn2flow.local`; pendentes: Editbar no quadro após deploy da REQ-270, iPhone físico e homologação humana | [BATCH-382.md](../BATCH-382.md); commit `d153c723` na branch de integração, na `main` desde 2026-12-23 (`c8ba63c49`), sem release; par Site BATCH-258 |

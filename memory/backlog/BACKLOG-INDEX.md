@@ -13,9 +13,9 @@
 | [BL-107](temas/evolucao/BL-107-preferencias.md) | UI/Produto | BACKLOG | Densidade, movimento e acessibilidade independentes | Refinar após piloto | 2026-12-17 |
 | [BL-111](temas/evolucao/BL-111-inventario.md) | UI/Produto | PROMOTED | Inventário determinístico de aparência nos recursos | REQ-387 / BATCH-397 | 2026-12-21 |
 | [BL-117](temas/evolucao/BL-117-recuperacao.md) | Core | PROMOTED | Recuperação das sementes globais | REQ-390 / BATCH-400 | 2026-12-21 |
-| [BL-118](temas/evolucao/BL-118-sqlite.md) | Core | BACKLOG | Persistência de preferências em SQLite | Investigar separadamente | 2026-12-21 |
-| [BL-119](temas/evolucao/BL-119-perfil.md) | Core | BACKLOG | Rolagem lateral no perfil em 393 px | Investigar separadamente | 2026-12-21 |
-| [BL-120](temas/evolucao/BL-120-concorrencia.md) | Core | BACKLOG | Concorrência de sessão em widgets e idiomas | Investigar separadamente | 2026-12-21 |
+| [BL-118](temas/evolucao/BL-118-sqlite.md) | Core | PROMOTED | Persistência de preferências em SQLite | REQ-425 / BATCH-435 | 2026-12-23 |
+| [BL-119](temas/evolucao/BL-119-perfil.md) | Core | PROMOTED | Rolagem lateral no perfil em 393 px | REQ-423 / BATCH-433 | 2026-12-23 |
+| [BL-120](temas/evolucao/BL-120-concorrencia.md) | Core | PROMOTED | Concorrência de sessão em widgets e idiomas | REQ-424 / BATCH-434 | 2026-12-23 |
 | [BL-121](temas/evolucao/BL-121-autoria.md) | Core | BACKLOG | Temas de donos diferentes com mesmo identificador | Investigar separadamente | 2026-12-21 |
 | [BL-122](temas/onda-3/BL-122-cobertura.md) | UI/Validação | PROMOTED | Cobertura das 11 rotas e provas de interação | REQ-392 / BATCH-402 | 2026-12-21 |
 | [BL-123](temas/onda-3/BL-123-editor.md) | UI/Validação | PROMOTED | Clássico na interface do editor HTML | REQ-393 / BATCH-403 | 2026-12-21 |

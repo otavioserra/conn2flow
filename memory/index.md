@@ -10,6 +10,7 @@
 | 03-MEMORY-ENGINEERING-CHIEF | Engineering Memory - Chief | Sempre que concluir o planejamento de uma requisição ou for solicitado a orientar ou gerar a mensagem para o engenhei... | [source](<03-memory-engineering-chief.md>) | indexed |
 | 03-WRAPPED-WIDGETS-AND-PUBLISHER-HIGHLIGHTS | 03 Especificação Normativa: Arquitetura de Widgets Envelopados e Módulo Publisher Highlights | Dinamizar layouts e páginas HTML reduzindo a dependência de marcações de loops e variáveis complexas em arquivos físi... | [source](<03-wrapped-widgets-and-publisher-highlights.md>) | indexed |
 | 04-MEMORY-ENGINEERING-EXECUTION | Engineering Memory - Execution | `OPENSSL_CONF=&lt;dir do php&gt;\extras\ssl\openssl.cnf` antes do `composer test` dá verde; o `lab` (WSL/HestiaCP) segue co... | [source](<04-memory-engineering-execution.md>) | indexed |
+| PENDENCIAS-HUMANAS-TEMAS | Pendências humanas — frente de Temas | Roteiro único, por tela, da conferência humana final da frente de Temas e do pacote pré-release. | [source](<PENDENCIAS-HUMANAS-TEMAS.md>) | waiting-human-check |
 
 ## Directories
 

@@ -12,6 +12,8 @@ summary_short: "Roteiro único, por tela, da conferência humana final da frente
 
 Roteiro para o Engenheiro Chefe seguir no fim. Os lotes estão como homologados provisoriamente: nada aqui foi conferido por você. **Item novo desta frente entra neste arquivo.**
 
+> ⚠️ **Antes de conferir: abra o v3.1 em janela anônima.** A versão dos arquivos JS e CSS não muda nesse Lab (o `conn2flow-site` tem o próprio `assets/asset-versions.json` e o `sync-core-to-project.sh`, linhas 153 e 179, não o sobrescreve), e o navegador pode mostrar JS e CSS antigos.
+
 Lab desta frente: `https://v3.1-conn2flow.local/` (lá a Aparência já está ligada). Temas: **Original, Clássico, Claro e Escuro**. Onde o item diz "nos quatro temas", troque o tema e olhe a mesma tela. Largura normal e estreita (celular) quando fizer sentido.
 
 ## Conferir na tela
@@ -74,6 +76,21 @@ Lab desta frente: `https://v3.1-conn2flow.local/` (lá a Aparência já está li
 
 - [ ] `/perfil-usuario/`: trocar a foto (galeria ou envio): muda no topo e na barra do site; sem foto e sem Gravatar aparece o ícone, sem erro no console. (REQ-371, 373)
 
+### Perfil no celular
+
+- [ ] No Lab v3.1, abrir `/perfil-usuario/`, aba **Dados pessoais**, no celular (393 px de largura ou menor) e arrastar a tela para os lados. A tela não anda para o lado, a foto fica acima do texto e os botões aparecem inteiros; o rótulo longo ocupa duas linhas. (REQ-423)
+
+### Várias abas do painel
+
+- [ ] Logo depois de entrar, abrir de 3 a 6 abas do painel de uma vez. Nenhum cartão fica com erro. (REQ-424)
+- [ ] Repetir depois de mais de 3 horas sem usar o painel: nenhum cartão fica com erro. (REQ-424)
+
+### Idioma em duas abas
+
+- [ ] Abrir uma lista (por exemplo, categorias) em português numa aba e em inglês noutra. Voltar à primeira, mudar de página e buscar: ela continua em português. (REQ-424)
+- [ ] Trocar o idioma de propósito pelo menu do topo e recarregar: a escolha nova continua valendo. (REQ-424)
+- [ ] Com uma conta de administrador, conferir várias abas e idioma em **Usuários**, **Equipe**, **Categorias**, **Páginas** e nos cartões do **Dashboard**, que a conta de ensaio não alcança. (REQ-424)
+
 ## Só você consegue
 
 - [ ] iPhone físico: `/dashboard/` com os widgets preenchendo o cartão. (REQ-372 / BATCH-382)
@@ -87,9 +104,12 @@ Lab desta frente: `https://v3.1-conn2flow.local/` (lá a Aparência já está li
 
 ## Decisões
 
+- [ ] Número repetido: a frente Core CLI preparou outra REQ-423 / BATCH-433 (ainda não iniciada) às 12:41 de 23/12, depois da reserva desta frente. Sugestão: ela passar para REQ-426 / BATCH-436, porque a REQ-423 de Temas já está em commits e testes. Sem isso, os dois `BATCH-433.md` se chocam na união. (REQ-423)
 - [ ] Na release, a Aparência vem ligada por padrão (`ADMIN_APPEARANCE_ENABLED`) ou continua desligada? (REQ-373)
-- [ ] Quando fazer a release. A CI não foi executada nesta entrega, e um teste (`req373-ponte-utilities`) pode estourar o tempo em máquina lenta. (nota de consolidação, REQ-415)
-- [ ] Equipe: corrigir o botão que mostra `#acao#` e a tela que não segue o tema? Precisa de requisição. (BATCH-407)
+- [ ] Quando fazer a release. A CI não foi executada nesta entrega, e um teste (`req373-ponte-utilities`) já estourou o prazo de 5 s (agora 30 s). (nota de consolidação, REQ-415)
+- [ ] Com o texto do navegador a 150% numa tela de 320 px, o botão do usuário na barra do topo passa 16 px da borda (até 33 px no Linux). Já era assim antes da onda 6. Corrigir? Precisa de requisição. (REQ-423)
+- [ ] Um formulário comum pode gravar a página no idioma trocado por outra aba (`admin-paginas.php:141`; lido no código, não executado). Corrigir? Precisa de requisição. (REQ-424)
+- [ ] Corrigir a regra de versão dos arquivos JS e CSS, para um Lab com projeto não servir versões antigas? Precisa de requisição. (REQ-424)
 
 ## Depois da união dos ramos
 
@@ -99,6 +119,9 @@ A confirmar com você: o Lab unificado. A mensagem ditada parece dizer `conn2flo
 - [ ] Unir com o Sistema, publicar no Lab unificado e repetir: cadastro, preferências do perfil, menu do topo e Dashboard. (parecer da REQ-373)
 - [ ] No Lab unificado, abrir um módulo distribuído: carrega uma vez só. (REQ-371)
 - [ ] No Lab unificado, conferir em `/admin-cron/` que as tarefas agendadas seguem rodando. (REQ-386)
+- [ ] Na união: a simulação de merge já acusa conflito, anterior à onda 6, em `perfil-usuario.json`, `perfil-usuario.min.js` e nos dois `perfil-usuario.precompiled.css` (pt-br e en). Regenerar os derivados em vez de unir à mão.
+
+- [ ] ⚠️ **AO UNIR, TROCAR A CHAVE DA LISTA DE USUÁRIOS (o Git não avisa).** `gestor/modulos/usuarios/usuarios.php` (Sistema) precisa usar `interface_listar_sessao_chave()` em vez de montar a chave de sessão à mão, senão a lista de Usuários para com erro 503. Fazer a mesma troca em `tests/Fixtures/ContasPerfisReq380Processo.php`. Conferir: abrir **Usuários**, buscar e mudar de página em português e em inglês. (REQ-424)
 
 ## Passou para outra frente
 

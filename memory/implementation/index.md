@@ -118,6 +118,9 @@
 | BATCH-428 | Cartão com imagem de fundo sem cor no Escuro | No Escuro, o cartão com imagem e sem cor volta a mostrar a imagem como no Original; título de cartão de cor clara fica legível. | [source](<BATCH-428.md>) | homologated-pending-human-check |
 | BATCH-429 | Janelas administrativas com iframe | A janela ?paginaIframe=sim segue o tema quando o layout original aderiu; molduras deixam de piscar branco na reabertura. | [source](<BATCH-429.md>) | homologated-pending-human-check |
 | BATCH-430 | Contrato público de temas e contraste de foco | Papéis opcionais --c2fc-acao-sobre e --c2fc-lateral-foco e foco do campo no Claro acima de 3:1; tema sem os papéis fica como estava. | [source](<BATCH-430.md>) | homologated-pending-human-check |
+| BATCH-433 | Rolagem lateral no perfil em 393 px | Corrigir os 37 px de rolagem lateral e o botão cortado em /perfil-usuario/ a 393 px sem reestruturar as abas. | [source](<BATCH-433.md>) | homologated-pending-human-check |
+| BATCH-434 | 403 em widget-render e troca de idioma com várias abas | Reproduzir e corrigir em separado o 403 em widget-render e a troca de idioma com várias abas, preservando o CSRF. | [source](<BATCH-434.md>) | homologated-pending-human-check |
+| BATCH-435 | Persistência de preferências em SQLite | Reproduzir e corrigir a gravação de preferências em SQLite, mantendo compatibilidade com MySQL e Demo WASM. | [source](<BATCH-435.md>) | homologated-pending-human-check |
 | RELATORIO-REQ-297 | REQ-297: relatório ao Arquiteto-Chefe | A REQ-297 cresceu para módulo Equipe, perfis por conta, dados por organização e autoria clínica no Photon. | [source](<RELATORIO-REQ-297-ARQUITETO.md>) | ready-for-review |
 
 ## Directories
