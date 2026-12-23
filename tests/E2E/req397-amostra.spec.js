@@ -35,6 +35,9 @@ for (const tela of Object.keys(TELAS)) for (const idioma of ['pt-br', 'en']) for
         await page.addStyleTag({ content: CSS_TEMAS });
         await acao(page);
         await expect(page.locator(exige).filter({ visible: true }).first()).toBeVisible();
+        // O editor entrega a pré-visualização num iframe e a cobre até o `load`; sob carga, a cobertura ainda estava na tela na
+        // primeira medida (desligado) e já não estava na seguinte.
+        await expect(page.locator('.c2fc-cobertura.active').filter({ visible: true }), `${nome}: ainda carregando`).toHaveCount(0);
         const vistas = {};
         for (const tema of COLUNAS) {
             await aplicar(page, tema);
