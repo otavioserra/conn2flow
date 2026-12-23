@@ -12,7 +12,7 @@ summary_short: "Roteiro único, por tela, da conferência humana final da frente
 
 Roteiro para o Engenheiro Chefe seguir no fim. Os lotes estão como homologados provisoriamente: os itens marcados foram conferidos por você no v3.1 em 23/12/2026; os demais continuam abertos. **Item novo desta frente entra neste arquivo.**
 
-> ⚠️ **Antes de conferir: abra o v3.1 em janela anônima.** A versão dos arquivos JS e CSS não muda nesse Lab (o `conn2flow-site` tem o próprio `assets/asset-versions.json` e o `sync-core-to-project.sh`, linhas 153 e 179, não o sobrescreve), e o navegador pode mostrar JS e CSS antigos.
+> **Antes de conferir: basta recarregar a página.** Desde o deploy de 23/12/2026 (15:34), o v3.1 usa a versão nova dos arquivos JS e CSS do Core; não precisa de janela anônima nem de Ctrl+F5.
 
 Lab desta frente: `https://v3.1-conn2flow.local/` (lá a Aparência já está ligada). Temas: **Original, Clássico, Claro e Escuro**. Onde o item diz "nos quatro temas", troque o tema e olhe a mesma tela. Largura normal e estreita (celular) quando fizer sentido.
 
@@ -83,7 +83,7 @@ Lab desta frente: `https://v3.1-conn2flow.local/` (lá a Aparência já está li
 
 ### Cartão "Dados cadastrais"
 
-- [ ] `/perfil-usuario/`, aba **Dados pessoais**, no Escuro: os cantos de baixo do cartão "Dados cadastrais" fecham arredondados e a tabela não passa da borda. **Só depois do deploy da união com o polimento**; ainda não está no v3.1. (REQ-423)
+- [ ] `/perfil-usuario/`, aba **Dados pessoais**, no Escuro: os cantos de baixo do cartão "Dados cadastrais" fecham arredondados e a tabela não passa da borda. Já está no v3.1. (REQ-423)
 
 ### Perfil no celular
 
