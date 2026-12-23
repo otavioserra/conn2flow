@@ -515,6 +515,8 @@ $(document).ready(function () {
                 [data-c2f-he-tema] .c2f-he-panel-btn.c2f-he-panel-close:hover svg{color:#fff !important;}
                 #html-editor-tailwind-styler[data-c2f-he-tema] .he-helper-color:not(.he-helper-bordercolor){
                     border-color:var(--c2fc-pg-t-borda-forte);}
+                /* O âmbar da classe customizada é fixo: o "x" acompanha o texto dela, e não a cor de ação do tema. */
+                #html-editor-tailwind-styler[data-c2f-he-tema] .he-tw-tag-custom b{color:inherit;}
                 [data-c2f-he-tema] :is(.c2f-he-modal-cancel,.c2f-he-embed-cancel,.c2f-he-ip-close){
                     box-shadow:inset 0 0 0 1px var(--c2fc-pg-t-borda-forte);}
                 #c2f-he-embed-modal[data-c2f-he-tema] :is(select,textarea,input:not([type="checkbox"],[type="radio"])){
@@ -533,6 +535,63 @@ $(document).ready(function () {
                     -webkit-text-fill-color:var(--c2fc-pg-t-tx-4) !important;opacity:1 !important;}
                 [data-c2f-he-tema] :is(a,button,input,select,textarea):focus-visible{
                     outline:2px solid var(--c2fc-pg-t-acao) !important;outline-offset:1px !important;}
+
+                /* Campo de código: o tema do CodeMirror já é escuro e traz a numeração a 2,09:1. No esquema escuro o fundo é o do campo,
+                   e as cores que perdem contraste sobre ele vêm do tema; no claro o código continua sobre o fundo próprio. */
+                [data-c2f-he-tema] .CodeMirror .CodeMirror-linenumber{color:color-mix(in srgb,currentColor 60%,transparent);}
+                [data-c2f-he-tema][data-c2f-he-escuro] .CodeMirror,[data-c2f-he-tema][data-c2f-he-escuro] .CodeMirror .CodeMirror-gutters{background:var(--c2fc-pg-t-campo-bg);}
+                [data-c2f-he-tema][data-c2f-he-escuro] .CodeMirror .CodeMirror-activeline-background{background:var(--c2fc-pg-t-superficie);}
+                [data-c2f-he-tema][data-c2f-he-escuro] .CodeMirror div.CodeMirror-selected{background:color-mix(in srgb,var(--c2fc-pg-t-campo-borda) 45%,var(--c2fc-pg-t-campo-bg));}
+                [data-c2f-he-tema][data-c2f-he-escuro] .CodeMirror span.cm-comment{color:color-mix(in srgb,var(--c2fc-pg-t-tx-3) 50%,var(--c2fc-pg-t-tx-forte));}
+                [data-c2f-he-tema][data-c2f-he-escuro] .CodeMirror span:is(.cm-tag,.cm-keyword,.cm-def){color:var(--c2fc-pg-t-acao-escuro);}
+                [data-c2f-he-tema][data-c2f-he-escuro] .CodeMirror span:is(.cm-atom,.cm-number,.cm-link){color:var(--c2fc-pg-t-tx-medio);}
+                [data-c2f-he-tema][data-c2f-he-escuro] .CodeMirror span.cm-error{background:transparent;color:var(--c2fc-pg-t-tx-forte);text-decoration:underline wavy;}
+
+                /* Página pública com a Editbar escura (data-c2f-he-barra). O CSS do autor pode pintar div, span, label, button e
+                   campos à força: primeiro uma base de pouco peso, depois cada peça do painel com a cor dela. */
+                :where(.c2f-he-live-overlay,#html-editor-modal,#c2f-he-embed-modal,#c2f-he-imagepick-overlay)[data-c2f-he-tema][data-c2f-he-barra]{background:transparent !important;}
+                :where(.c2f-he-live-overlay,#html-editor-modal,#c2f-he-embed-modal,#c2f-he-imagepick-overlay,#c2f-he-css-sidebar,#html-editor-tailwind-styler)[data-c2f-he-tema][data-c2f-he-barra] :where(div,span,b,label):where(:not(.CodeMirror,.CodeMirror :is(div,span),.he-tw-tag-custom,.he-tw-tag-custom b,#c2f-he-embed-engine-warning,#c2f-he-embed-pdfjs-options)){background:transparent !important;color:inherit !important;-webkit-text-fill-color:inherit !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] [class*="-backdrop"]{background:var(--c2fc-pg-t-sobreposicao) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] :is(.c2f-he-live-box,.c2f-he-modal-box,.c2f-he-embed-box),#c2f-he-imagepick-overlay[data-c2f-he-tema][data-c2f-he-barra]>div:not(.c2f-he-ip-backdrop),#c2f-he-css-sidebar[data-c2f-he-tema][data-c2f-he-barra]{background:var(--c2fc-pg-t-superficie) !important;color:var(--c2fc-pg-t-tx-forte) !important;-webkit-text-fill-color:var(--c2fc-pg-t-tx-forte) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] .c2f-he-css-sidebar-head{background:var(--c2fc-pg-t-superficie-2) !important;color:var(--c2fc-pg-t-tx-medio) !important;-webkit-text-fill-color:var(--c2fc-pg-t-tx-medio) !important;}
+                #html-editor-floating-toolbar[data-c2f-he-tema][data-c2f-he-barra]{background:var(--c2fc-pg-t-superficie) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] :is(.c2f-he-panel-btn,.he-tb-btn):not(:hover){background:transparent !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] :is(.c2f-he-panel-btn:not(.c2f-he-panel-close),.he-tb-btn:not(.he-tb-del,.he-tb-deselect)):hover{background:var(--c2fc-pg-t-superficie-3) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] :is(.c2f-he-panel-close,.he-tb-del,.he-tb-deselect):hover{background:rgba(220,38,38,0.85) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] label{color:var(--c2fc-pg-t-tx-medio) !important;-webkit-text-fill-color:var(--c2fc-pg-t-tx-medio) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] :is(.he-helper-title,.he-css-block-title,.he-css-empty,.he-manual-field span,.c2f-he-css-sidebar-empty),[data-c2f-he-tema][data-c2f-he-barra] span[style*="-t-tx-3"]{color:var(--c2fc-pg-t-tx-3) !important;-webkit-text-fill-color:var(--c2fc-pg-t-tx-3) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] :is(input:not([type="checkbox"],[type="radio"]),select,textarea){background:var(--c2fc-pg-t-campo-bg) !important;color:var(--c2fc-pg-t-tx-forte) !important;-webkit-text-fill-color:var(--c2fc-pg-t-tx-forte) !important;border-color:var(--c2fc-pg-t-campo-borda) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] option{background:var(--c2fc-pg-t-campo-bg) !important;color:var(--c2fc-pg-t-tx-forte) !important;-webkit-text-fill-color:var(--c2fc-pg-t-tx-forte) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] .he-helper-section{background:var(--c2fc-pg-t-superficie-2) !important;color:var(--c2fc-pg-t-tx-forte) !important;-webkit-text-fill-color:var(--c2fc-pg-t-tx-forte) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] .he-helper-section:hover{background:var(--c2fc-pg-t-superficie-3) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] .he-helper-section.active{background:var(--c2fc-pg-t-selecao) !important;color:var(--c2fc-pg-t-acao-escuro) !important;-webkit-text-fill-color:var(--c2fc-pg-t-acao-escuro) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] .he-helper-btn{background:var(--c2fc-pg-t-superficie) !important;color:var(--c2fc-pg-t-tx-medio) !important;-webkit-text-fill-color:var(--c2fc-pg-t-tx-medio) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] .he-helper-btn:hover{background:var(--c2fc-pg-t-superficie-3) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] .he-helper-btn.active{background:var(--c2fc-pg-t-selecao) !important;color:var(--c2fc-pg-t-acao-escuro) !important;-webkit-text-fill-color:var(--c2fc-pg-t-acao-escuro) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] .he-tw-tag:not(.he-tw-tag-custom){background:var(--c2fc-pg-t-acao-claro) !important;color:var(--c2fc-pg-t-acao-escuro) !important;-webkit-text-fill-color:var(--c2fc-pg-t-acao-escuro) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] .he-tw-tag-custom{background:var(--c2fc-pg-t-superficie-3) !important;color:var(--c2fc-pg-t-tx-forte) !important;-webkit-text-fill-color:var(--c2fc-pg-t-tx-forte) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] .he-tw-tag-custom b{background:transparent !important;color:inherit !important;-webkit-text-fill-color:inherit !important;}
+                /* Aviso de cor fixa: o preenchimento segue a cor dele, e não a do painel, que é clara. */
+                [data-c2f-he-tema][data-c2f-he-barra] #c2f-he-embed-engine-warning{-webkit-text-fill-color:currentColor !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] #c2f-he-embed-pdfjs-options{background:var(--c2fc-pg-t-superficie-2) !important;color:var(--c2fc-pg-t-tx-forte) !important;-webkit-text-fill-color:var(--c2fc-pg-t-tx-forte) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] .he-tw-variant-label{color:var(--c2fc-pg-t-acao-escuro) !important;-webkit-text-fill-color:var(--c2fc-pg-t-acao-escuro) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] .he-class-suggest-item:hover{background:var(--c2fc-pg-t-selecao) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] :is(.c2f-he-modal-save,.c2f-he-embed-apply){background:var(--c2fc-pg-t-acao) !important;color:var(--c2fc-acao-sobre) !important;-webkit-text-fill-color:var(--c2fc-acao-sobre) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] :is(.c2f-he-modal-cancel,.c2f-he-embed-cancel,.c2f-he-ip-close,._html-editor-imagepick-btn){background:var(--c2fc-pg-t-superficie-3) !important;color:var(--c2fc-pg-t-tx-forte) !important;-webkit-text-fill-color:var(--c2fc-pg-t-tx-forte) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] :is(.c2f-he-live-btn.ghost,.c2f-tpl-relation button){box-shadow:inset 0 0 0 1px var(--c2fc-pg-t-borda-forte);}
+                [data-c2f-he-tema][data-c2f-he-barra] .c2f-he-live-btn.ghost:hover{background:var(--c2fc-pg-t-selecao) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] .CodeMirror,[data-c2f-he-tema][data-c2f-he-barra] .CodeMirror-gutters{background:var(--c2fc-pg-t-campo-bg) !important;color:var(--c2fc-pg-t-tx-forte) !important;-webkit-text-fill-color:var(--c2fc-pg-t-tx-forte) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] .CodeMirror :is(div,pre,span){background:transparent !important;color:var(--c2fc-pg-t-tx-forte) !important;-webkit-text-fill-color:var(--c2fc-pg-t-tx-forte) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] .CodeMirror .CodeMirror-linenumber{color:var(--c2fc-pg-t-tx-3) !important;-webkit-text-fill-color:var(--c2fc-pg-t-tx-3) !important;}
+                /* Comentário e tag um pouco mais claros: mantêm 4,5:1 também sobre a seleção. */
+                [data-c2f-he-tema][data-c2f-he-barra] .CodeMirror span.cm-comment{color:color-mix(in srgb,var(--c2fc-pg-t-tx-3) 50%,var(--c2fc-pg-t-tx-forte)) !important;-webkit-text-fill-color:color-mix(in srgb,var(--c2fc-pg-t-tx-3) 50%,var(--c2fc-pg-t-tx-forte)) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] .CodeMirror .CodeMirror-gutters{background:var(--c2fc-pg-t-campo-bg) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] .CodeMirror .CodeMirror-activeline-background{background:var(--c2fc-pg-t-superficie) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] .CodeMirror .CodeMirror-selected{background:color-mix(in srgb,var(--c2fc-pg-t-campo-borda) 55%,var(--c2fc-pg-t-campo-bg)) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] .CodeMirror .CodeMirror-cursor{border-color:var(--c2fc-pg-t-tx-forte) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] .CodeMirror span:is(.cm-string,.cm-string-2,.cm-atom,.cm-number){color:var(--c2f-tb-ok) !important;-webkit-text-fill-color:var(--c2f-tb-ok) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] .CodeMirror span:is(.cm-attribute,.cm-property,.cm-def,.cm-qualifier,.cm-variable-2,.cm-link){color:var(--c2fc-pg-t-acao-escuro) !important;-webkit-text-fill-color:var(--c2fc-pg-t-acao-escuro) !important;}
+                [data-c2f-he-tema][data-c2f-he-barra] .CodeMirror span:is(.cm-tag,.cm-keyword,.cm-error){color:color-mix(in srgb,var(--c2f-tb-erro) 60%,var(--c2fc-pg-t-tx-forte)) !important;-webkit-text-fill-color:color-mix(in srgb,var(--c2f-tb-erro) 60%,var(--c2fc-pg-t-tx-forte)) !important;}
             `;
             const style = document.createElement('style');
             style.id = 'html-editor-visual-styles';
@@ -565,12 +624,16 @@ $(document).ready(function () {
         // existem com tema ativo: no Original e com o recurso desligado vale a cor antiga, que é a
         // reserva de cada var(). Marcas dentro do conteúdo (widget, embed, destino do arraste e a
         // amostra da inserção) ficam de fora: a cor delas é o sinal do tipo.
+        //
+        // Na página pública não há painel em volta: com a Editbar escura, as mesmas variáveis recebem as
+        // cores `--c2f-tb-*` dela (coresDaBarra). Os contornos sobre o conteúdo continuam como eram.
         // ===================================================================
         controlesComTema() {
             return [this.hoverOverlay, this.selectionOverlay, this.breadcrumbHoverOverlay, this.breadcrumb, this.childrenBar,
                 this.toolbar, this.wrapMenu, this.styler, this.elementNavbar, this.cssSidebar,
                 document.getElementById('html-editor-modal'), document.getElementById('c2f-he-embed-modal'),
-                document.getElementById('c2f-he-imagepick-overlay')].filter((el) => !!el);
+                document.getElementById('c2f-he-imagepick-overlay'),
+                ...['c2f-tpl-panel', 'c2f-ai-panel', 'c2f-custom-panel'].map((id) => document.getElementById(id))].filter((el) => !!el);
         }
 
         /** <html> do painel que contém este iframe; null na página pública e em outra origem. */
@@ -580,19 +643,53 @@ $(document).ready(function () {
             } catch (e) { return null; }
         }
 
+        /** Página pública: as cores da Editbar escura (iframe de mesma origem) nos papéis do painel; null sem ela ou incompletas. */
+        coresDaBarra() {
+            let cores = null;
+            try {
+                const barra = document.getElementById('c2f-site-toolbar');
+                const janela = barra && barra.contentWindow;
+                const raiz = janela && janela.document.querySelector('#c2f-toolbar-root[data-c2f-tb-esquema="dark"]');
+                cores = raiz ? janela.getComputedStyle(raiz) : null;
+            } catch (e) { return null; }
+            if (!cores) return null;
+            const tb = {};
+            ['esquema', 'fundo', 'borda', 'texto', 'texto-2', 'realce', 'ativo', 'ativo-texto', 'campo', 'campo-borda', 'erro', 'ok', 'ok-sobre']
+                .forEach((nome) => { tb[nome] = cores.getPropertyValue('--c2f-tb-' + nome).trim(); });
+            if (Object.keys(tb).some((nome) => !tb[nome])) return null;
+            const papeis = {
+                'superficie': tb.fundo, 'superficie-2': tb.campo, 'superficie-3': tb.realce, 'selecao': tb.ativo,
+                'tx-forte': tb.texto, 'tx-medio': tb.texto, 'tx-3': tb['texto-2'], 'tx-4': tb['texto-2'],
+                'borda': tb.borda, 'borda-forte': tb['campo-borda'], 'campo-bg': tb.campo, 'campo-borda': tb['campo-borda'],
+                'acao': tb['ativo-texto'], 'acao-escuro': tb['ativo-texto'], 'acao-claro': tb.ativo, 'acao-borda': tb['campo-borda'],
+                'sobreposicao': 'color-mix(in srgb,' + tb.campo + ' 60%,transparent)'
+            };
+            return {
+                esquema: tb.esquema,
+                tokens: Object.keys(papeis).map((nome) => ['--c2fc-pg-t-' + nome, papeis[nome]])
+                    .concat([['--c2fc-acao-sobre', tb['ok-sobre']], ['--c2f-tb-ok', tb.ok], ['--c2f-tb-erro', tb.erro]])
+            };
+        }
+
         aplicarTemaDoPainel() {
             const raiz = this.raizDoPainel();
             const estilo = raiz ? window.parent.getComputedStyle(raiz) : null;
-            const tokens = ['superficie', 'superficie-2', 'superficie-3', 'selecao', 'tx-forte', 'tx-medio', 'tx-3', 'tx-4',
+            let tokens = ['superficie', 'superficie-2', 'superficie-3', 'selecao', 'tx-forte', 'tx-medio', 'tx-3', 'tx-4',
                 'borda', 'borda-forte', 'campo-bg', 'campo-borda', 'acao', 'acao-escuro', 'acao-claro', 'acao-borda', 'sobreposicao']
                 .map((nome) => ['--c2fc-pg-t-' + nome, estilo ? estilo.getPropertyValue('--c2fc-pg-t-' + nome).trim() : '']);
             // Só com o conjunto completo: tema pela metade misturaria cores claras e escuras.
-            const ativo = tokens.every((token) => token[1] !== '');
+            let ativo = tokens.every((token) => token[1] !== '');
             // REQ-400: texto sobre a cor de ação; opcional, porque só tema de ação clara o define (nos outros vale #fff).
             tokens.push(['--c2fc-acao-sobre', ativo ? estilo.getPropertyValue('--c2fc-acao-sobre').trim() : '']);
+            // Só a Editbar as define: entram vazias para saírem quando ela volta ao claro.
+            tokens.push(['--c2f-tb-ok', ''], ['--c2f-tb-erro', '']);
             // Os controles seguem também o esquema de cor do painel: light-dark() num token, campos nativos e rolagem.
-            const esquema = ativo ? estilo.getPropertyValue('color-scheme') : '';
+            let esquema = ativo ? estilo.getPropertyValue('color-scheme') : '';
+            const barra = ativo ? null : this.coresDaBarra();
+            if (barra) { ativo = true; tokens = barra.tokens; esquema = barra.esquema; }
+            const contornos = [this.hoverOverlay, this.selectionOverlay, this.breadcrumbHoverOverlay];
             this.controlesComTema().forEach((el) => {
+                if (barra && contornos.indexOf(el) !== -1) return; // ficam sobre o conteúdo do autor, que pode ser claro
                 if (esquema) el.style.setProperty('color-scheme', esquema);
                 else el.style.removeProperty('color-scheme');
                 tokens.forEach((token) => {
@@ -601,6 +698,8 @@ $(document).ready(function () {
                 });
                 if (ativo) el.setAttribute('data-c2f-he-tema', '');
                 else el.removeAttribute('data-c2f-he-tema');
+                el.toggleAttribute('data-c2f-he-barra', !!barra);
+                el.toggleAttribute('data-c2f-he-escuro', ativo && esquema.indexOf('dark') !== -1);
             });
         }
 
@@ -3191,34 +3290,34 @@ $(document).ready(function () {
         injectLivePanelStyles() {
             if (document.getElementById('c2f-he-live-panel-styles')) return;
             const css = `
-                .c2f-he-live-overlay{position:fixed;inset:0;z-index:1000003;display:none;font:14px system-ui,sans-serif !important;color:#0f172a !important;}
-                .c2f-he-live-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.55);}
-                .c2f-he-live-box{position:relative;width:720px;max-width:96vw;height:auto;max-height:88vh;min-width:360px;min-height:280px;margin:7vh auto;background:#fff !important;border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:auto;resize:both;}
+                .c2f-he-live-overlay{position:fixed;inset:0;z-index:1000003;display:none;font:14px system-ui,sans-serif !important;color:var(--c2fc-pg-t-tx-forte,#0f172a) !important;}
+                .c2f-he-live-backdrop{position:absolute;inset:0;background:var(--c2fc-pg-t-sobreposicao,rgba(15,23,42,.55));}
+                .c2f-he-live-box{position:relative;width:720px;max-width:96vw;height:auto;max-height:88vh;min-width:360px;min-height:280px;margin:7vh auto;background:var(--c2fc-pg-t-superficie,#fff) !important;border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:auto;resize:both;}
                 /* Altura inicial DEFINIDA nos painéis com resize-follow de CodeMirror (IA / Código
                    Customizado) — sem isto a caixa nasce com height:auto (dirigida pelo conteúdo) e o
                    ResizeObserver entra em loop de feedback ao ajustar o CodeMirror. O painel de
                    Modelos (sem observer) segue com altura automática. */
                 #c2f-ai-panel .c2f-he-live-box,#c2f-custom-panel .c2f-he-live-box{height:70vh;}
-                .c2f-he-live-box .CodeMirror{border:1px solid #cbd5e1;border-radius:8px;height:auto;min-height:120px;}
-                .c2f-he-live-head{padding:12px 16px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;font-weight:600 !important;color:#0f172a !important;}
+                .c2f-he-live-box .CodeMirror{border:1px solid var(--c2fc-pg-t-borda-forte,#cbd5e1);border-radius:8px;height:auto;min-height:120px;}
+                .c2f-he-live-head{padding:12px 16px;border-bottom:1px solid var(--c2fc-pg-t-borda,#e5e7eb);display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;font-weight:600 !important;color:var(--c2fc-pg-t-tx-forte,#0f172a) !important;}
                 .c2f-he-live-body{padding:14px 16px;overflow:auto;flex:1 1 auto;}
-                .c2f-he-live-foot{padding:10px 16px;border-top:1px solid #e5e7eb;display:flex;justify-content:flex-end;gap:8px;flex:0 0 auto;}
-                .c2f-he-live-overlay input,.c2f-he-live-overlay select,.c2f-he-live-overlay textarea{width:100%;box-sizing:border-box;border:1px solid #cbd5e1 !important;border-radius:8px;padding:9px 10px;font:14px sans-serif !important;color:#0f172a !important;background:#fff !important;-webkit-text-fill-color:#0f172a !important;margin:0;}
-                .c2f-he-live-overlay label{display:block;font-size:12px;color:#475569 !important;-webkit-text-fill-color:#475569 !important;margin:10px 0 4px;font-weight:600 !important;}
+                .c2f-he-live-foot{padding:10px 16px;border-top:1px solid var(--c2fc-pg-t-borda,#e5e7eb);display:flex;justify-content:flex-end;gap:8px;flex:0 0 auto;}
+                .c2f-he-live-overlay input,.c2f-he-live-overlay select,.c2f-he-live-overlay textarea{width:100%;box-sizing:border-box;border:1px solid var(--c2fc-pg-t-campo-borda,#cbd5e1) !important;border-radius:8px;padding:9px 10px;font:14px sans-serif !important;color:var(--c2fc-pg-t-tx-forte,#0f172a) !important;background:var(--c2fc-pg-t-campo-bg,#fff) !important;-webkit-text-fill-color:var(--c2fc-pg-t-tx-forte,#0f172a) !important;margin:0;}
+                .c2f-he-live-overlay label{display:block;font-size:12px;color:var(--c2fc-pg-t-tx-medio,#475569) !important;-webkit-text-fill-color:var(--c2fc-pg-t-tx-medio,#475569) !important;margin:10px 0 4px;font-weight:600 !important;}
                 .c2f-he-live-btn{padding:8px 16px;border:0;border-radius:8px;cursor:pointer;font:14px sans-serif !important;}
-                .c2f-he-live-btn.primary{background:#16a34a !important;color:#fff !important;-webkit-text-fill-color:#fff !important;}
-                .c2f-he-live-btn.ghost{background:#e2e8f0 !important;color:#0f172a !important;-webkit-text-fill-color:#0f172a !important;}
+                .c2f-he-live-btn.primary{background:var(--c2fc-pg-t-acao,#16a34a) !important;color:var(--c2fc-acao-sobre,#fff) !important;-webkit-text-fill-color:var(--c2fc-acao-sobre,#fff) !important;}
+                .c2f-he-live-btn.ghost{background:var(--c2fc-pg-t-superficie-3,#e2e8f0) !important;color:var(--c2fc-pg-t-tx-forte,#0f172a) !important;-webkit-text-fill-color:var(--c2fc-pg-t-tx-forte,#0f172a) !important;}
                 .c2f-tpl-relation{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;}
-                .c2f-tpl-relation button{flex:1 1 auto;padding:7px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc !important;color:#334155 !important;-webkit-text-fill-color:#334155 !important;cursor:pointer;font:13px sans-serif !important;}
-                .c2f-tpl-relation button.active{background:#2563eb !important;color:#fff !important;-webkit-text-fill-color:#fff !important;border-color:#2563eb;}
+                .c2f-tpl-relation button{flex:1 1 auto;padding:7px 8px;border:1px solid var(--c2fc-pg-t-borda-forte,#cbd5e1);border-radius:8px;background:var(--c2fc-pg-t-superficie-2,#f8fafc) !important;color:var(--c2fc-pg-t-tx-medio,#334155) !important;-webkit-text-fill-color:var(--c2fc-pg-t-tx-medio,#334155) !important;cursor:pointer;font:13px sans-serif !important;}
+                .c2f-tpl-relation button.active{background:var(--c2fc-pg-t-acao,#2563eb) !important;color:var(--c2fc-acao-sobre,#fff) !important;-webkit-text-fill-color:var(--c2fc-acao-sobre,#fff) !important;border-color:var(--c2fc-pg-t-acao,#2563eb);}
                 .c2f-tpl-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px;}
-                .c2f-tpl-card{border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;cursor:pointer;background:#fff !important;transition:box-shadow .1s,border-color .1s;}
-                .c2f-tpl-card:hover{border-color:#2563eb;box-shadow:0 4px 14px rgba(0,0,0,.12);}
-                .c2f-tpl-card img{width:100%;height:90px;object-fit:cover;display:block;background:#f1f5f9;}
-                .c2f-tpl-card .nm{padding:6px 8px;font-size:12px;color:#0f172a !important;-webkit-text-fill-color:#0f172a !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-                .c2f-ai-tabs{display:flex;gap:4px;border-bottom:1px solid #e5e7eb;margin-bottom:10px;}
-                .c2f-ai-tabs button{padding:8px 12px;border:0;background:transparent !important;color:#64748b !important;-webkit-text-fill-color:#64748b !important;cursor:pointer;border-bottom:2px solid transparent;font:13px sans-serif !important;}
-                .c2f-ai-tabs button.active{color:#0f172a !important;-webkit-text-fill-color:#0f172a !important;border-bottom-color:#2563eb;font-weight:600 !important;}
+                .c2f-tpl-card{border:1px solid var(--c2fc-pg-t-borda-forte,#e2e8f0);border-radius:8px;overflow:hidden;cursor:pointer;background:var(--c2fc-pg-t-superficie,#fff) !important;transition:box-shadow .1s,border-color .1s;}
+                .c2f-tpl-card:hover{border-color:var(--c2fc-pg-t-acao,#2563eb);box-shadow:0 4px 14px rgba(0,0,0,.12);}
+                .c2f-tpl-card img{width:100%;height:90px;object-fit:cover;display:block;background:var(--c2fc-pg-t-superficie-3,#f1f5f9);}
+                .c2f-tpl-card .nm{padding:6px 8px;font-size:12px;color:var(--c2fc-pg-t-tx-forte,#0f172a) !important;-webkit-text-fill-color:var(--c2fc-pg-t-tx-forte,#0f172a) !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+                .c2f-ai-tabs{display:flex;gap:4px;border-bottom:1px solid var(--c2fc-pg-t-borda,#e5e7eb);margin-bottom:10px;}
+                .c2f-ai-tabs button{padding:8px 12px;border:0;background:transparent !important;color:var(--c2fc-pg-t-tx-3,#64748b) !important;-webkit-text-fill-color:var(--c2fc-pg-t-tx-3,#64748b) !important;cursor:pointer;border-bottom:2px solid transparent;font:13px sans-serif !important;}
+                .c2f-ai-tabs button.active{color:var(--c2fc-pg-t-tx-forte,#0f172a) !important;-webkit-text-fill-color:var(--c2fc-pg-t-tx-forte,#0f172a) !important;border-bottom-color:var(--c2fc-pg-t-acao,#2563eb);font-weight:600 !important;}
                 .c2f-ai-tab-body{display:none;}
                 .c2f-ai-tab-body.active{display:block;}
             `;
@@ -3235,6 +3334,7 @@ $(document).ready(function () {
             if (!this.selectedElement) { c2fDialogo().alerta(this.t('Selecione um elemento na página primeiro.', 'Select an element on the page first.')); return; }
             this.injectLivePanelStyles();
             this.buildTemplatesPanel();
+            this.aplicarTemaDoPainel();
             this._tplRelation = this._tplRelation || 'after';
             document.getElementById('c2f-tpl-panel').style.display = 'block';
             this.loadTemplates(true);
@@ -3319,11 +3419,11 @@ $(document).ready(function () {
             this.liveAjaxJson(url, null, (json) => {
                 const cards = panel.querySelector('#modelos-cards');
                 if (!json || json.status !== 'Ok' || !json.data) {
-                    if (reset) cards.innerHTML = '<div style="color:#94a3b8;font-size:13px;grid-column:1/-1;">' + this.t('Nenhum modelo encontrado.', 'No templates found.') + '</div>';
+                    if (reset) cards.innerHTML = '<div style="color:var(--c2fc-pg-t-tx-3,#94a3b8);font-size:13px;grid-column:1/-1;">' + this.t('Nenhum modelo encontrado.', 'No templates found.') + '</div>';
                     return;
                 }
                 const modelos = json.data.modelos || [];
-                if (reset && !modelos.length) { cards.innerHTML = '<div style="color:#94a3b8;font-size:13px;grid-column:1/-1;">' + this.t('Nenhum modelo encontrado.', 'No templates found.') + '</div>'; }
+                if (reset && !modelos.length) { cards.innerHTML = '<div style="color:var(--c2fc-pg-t-tx-3,#94a3b8);font-size:13px;grid-column:1/-1;">' + this.t('Nenhum modelo encontrado.', 'No templates found.') + '</div>'; }
                 this.renderTemplateCards(modelos);
                 panel.querySelector('.c2f-tpl-more').style.display = json.data.tem_mais ? 'inline-block' : 'none';
             });
@@ -3384,6 +3484,7 @@ $(document).ready(function () {
             if (!this.selectedElement) { c2fDialogo().alerta(this.t('Selecione um elemento na página primeiro.', 'Select an element on the page first.')); return; }
             this.injectLivePanelStyles();
             this.buildAiPanel();
+            this.aplicarTemaDoPainel();
             const painel = document.getElementById('c2f-ai-panel');
             painel.style.display = 'block';
             this.initAiCodeMirror(); // BATCH-081 §1
@@ -3440,7 +3541,7 @@ $(document).ready(function () {
                 '<label>' + this.t('Modelo', 'Model') + '</label>' +
                 '<select id="c2f-ai-model"></select>' +
                 '</div>' +
-                '<div id="c2f-ai-status" style="margin-top:10px;font-size:13px;color:#64748b;"></div>' +
+                '<div id="c2f-ai-status" style="margin-top:10px;font-size:13px;color:var(--c2fc-pg-t-tx-3,#64748b);"></div>' +
                 '</div>' +
                 '<div class="c2f-he-live-foot">' +
                 '<button type="button" class="c2f-he-live-btn ghost c2f-ai-close">' + this.t('Cancelar', 'Cancel') + '</button>' +
@@ -3753,6 +3854,7 @@ $(document).ready(function () {
         openCustomCodePanel() {
             this.injectLivePanelStyles();
             this.buildCustomCodePanel();
+            this.aplicarTemaDoPainel();
             const painel = document.getElementById('c2f-custom-panel');
             painel.style.display = 'block';
             this.initCustomCodeMirror();
@@ -3779,7 +3881,7 @@ $(document).ready(function () {
                 '<div class="c2f-he-live-body">' +
                 '<label>' + this.t('HTML / CSS livre', 'Custom HTML / CSS') + '</label>' +
                 '<textarea id="c2f-custom-code" rows="12" placeholder="' + this.t('Ex.: <section class=&quot;...&quot;><h2>Título</h2><p>Texto</p></section>', 'E.g.: <section class=&quot;...&quot;><h2>Title</h2><p>Text</p></section>') + '"></textarea>' +
-                '<div id="c2f-custom-status" style="margin-top:10px;font-size:13px;color:#64748b;"></div>' +
+                '<div id="c2f-custom-status" style="margin-top:10px;font-size:13px;color:var(--c2fc-pg-t-tx-3,#64748b);"></div>' +
                 '</div>' +
                 '<div class="c2f-he-live-foot">' +
                 '<button type="button" class="c2f-he-live-btn ghost c2f-custom-close">' + this.t('Cancelar', 'Cancel') + '</button>' +
