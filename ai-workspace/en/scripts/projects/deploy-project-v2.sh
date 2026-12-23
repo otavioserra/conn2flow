@@ -98,11 +98,12 @@ upload_zip() {
     local max_time="${DEPLOY_UPLOAD_MAX_TIME:-1800}"
     log "Uploading and waiting for the server to process the deploy (up to ${max_time}s)..."
 
+    # REQ-375: the Authorization header goes through stdin (-H @-), so the token is not a process argument.
     # Use curl to upload multipart/form-data. No -L/--location-trusted: a redirect is reported, never
     # followed, so the Bearer token is not re-sent to another host.
     local curl_exit=0
-    response=$(curl "${C2F_API_TLS_OPTS[@]}" -sS --connect-timeout 30 --max-time "$max_time" -w "\n%{http_code}" \
-        -H "Authorization: Bearer $token" \
+    response=$(printf 'Authorization: Bearer %s\n' "$token" | curl "${C2F_API_TLS_OPTS[@]}" -sS --connect-timeout 30 --max-time "$max_time" -w "\n%{http_code}" \
+        -H @- \
         -H "X-Project-ID: $project_target" \
         -F "project_zip=@$zip_file" \
         "$api_url") || curl_exit=$?
@@ -139,6 +140,9 @@ upload_zip() {
     else
         log_error "Deploy failed (HTTP $http_code)"
         echo "$response_body"
+        if [ "$http_code" = "403" ]; then
+            log_error "$(c2f_token_403_message)"
+        fi
         return 1
     fi
 }
@@ -149,6 +153,9 @@ PROJECT_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
 # REQ-355 / BL-081: TLS options for the authenticated upload (always verified).
 # shellcheck source=../lib/api-tls.sh
 . "$SCRIPT_DIR/../lib/api-tls.sh"
+# REQ-375: credential kind (PAT x old OAuth), notices and 401/403 guidance
+# shellcheck source=../lib/api-token-kind.sh
+. "$SCRIPT_DIR/../lib/api-token-kind.sh"
 ENV_FILE="$PROJECT_ROOT/dev-environment/data/environment.json"
 TEMP_DIR="$PROJECT_ROOT/temp"
 
@@ -440,6 +447,9 @@ if [ $? -ne 0 ]; then
 fi
 
 log "Token obtained successfully"
+if ! c2f_token_is_pat "$ACCESS_TOKEN"; then
+    c2f_token_oauth_notice_once
+fi
 
 # Read project URL
 PROJECT_URL=$(jq -r ".devProjects.\"$PROJECT_TARGET\".url" "$ENV_FILE" 2>/dev/null)
@@ -465,7 +475,12 @@ if upload_zip "$ZIP_FILE" "$API_URL" "$ACCESS_TOKEN" "$PROJECT_TARGET"; then
     log "Temporary package removed: $(basename "$ZIP_FILE")"
 else
     # Check if it was an authentication error (401)
-    if [ "$UPLOAD_HTTP_CODE" -eq 401 ]; then
+    if [ "$UPLOAD_HTTP_CODE" -eq 401 ] && c2f_token_is_pat "$ACCESS_TOKEN"; then
+        # A PAT is never renewed: explain how to replace it.
+        log_error "$(c2f_token_pat_401_message)"
+        log_warning "Temporary package kept for analysis: $ZIP_FILE"
+        exit 1
+    elif [ "$UPLOAD_HTTP_CODE" -eq 401 ]; then
         log_warning "Token expired. Trying to renew..."
 
         # Path to renewal script
@@ -499,6 +514,9 @@ else
                     log "Temporary package removed: $(basename "$ZIP_FILE")"
                 else
                     log_error "Deploy failed even after token renewal"
+                    if [ "$UPLOAD_HTTP_CODE" = "401" ] || [ "$UPLOAD_HTTP_CODE" = "410" ]; then
+                        log_error "$(c2f_token_oauth_refused_message)"
+                    fi
                     # Keep temporary file for debug
                     log_warning "Temporary package kept for analysis: $ZIP_FILE"
                     exit 1
@@ -513,6 +531,9 @@ else
             exit 1
         fi
     else
+        if [ "$UPLOAD_HTTP_CODE" = "410" ]; then
+            log_error "$(c2f_token_oauth_refused_message)"
+        fi
         log_error "Deploy process failed (HTTP $UPLOAD_HTTP_CODE)"
         # Keep temporary file for debug
         log_warning "Temporary package kept for analysis: $ZIP_FILE"

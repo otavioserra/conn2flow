@@ -98,7 +98,7 @@ The connection itself (`$_BANCO['conexao']`) is not opened at boot: [banco.php](
 | `formularios-*` | `FORMULARIOS_*` | form limits and cleanup |
 | `email.ativo`, `email.server.*`, `email.sender.*` | `EMAIL_ACTIVE`, `EMAIL_HOST`, `EMAIL_USER`, `EMAIL_PASS`, `EMAIL_SECURE`, `EMAIL_PORT`, `EMAIL_FROM(_NAME)`, `EMAIL_REPLY_TO(_NAME)` | off, port 587 |
 | `language.widget-active` / `language.auto-detect` | `LANGUAGE_WIDGET_ACTIVE` / `LANGUAGE_AUTO_DETECT` | `false` |
-| `paypal.*`, `oauth2.*`, `modulo-distribuido.*` | `PAYPAL_*`, `OAUTH2_*`, `MODULO_DISTRIBUIDO_*` | — |
+| `oauth2.*`, `modulo-distribuido.*` | `OAUTH2_*`, `MODULO_DISTRIBUIDO_*` | — |
 
 > [!NOTE]
 > The internal defaults in `config.php` do not always match the example `.env`. `ACESSOS_TEMPO_BLOQUEIO_IP`, for instance, assumes `86400` when missing, while the example file ships `900`. When in doubt, the effective value is always the one in the domain's `.env`.

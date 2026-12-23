@@ -68,6 +68,9 @@ ENV_FILE="$PROJECT_ROOT/dev-environment/data/environment.json"
 # REQ-355 / BL-081: TLS options for the authenticated calls (always verified, no insecure mode).
 # shellcheck source=../lib/api-tls.sh
 . "$SCRIPT_DIR/../lib/api-tls.sh"
+# REQ-375: credential kind (PAT x old OAuth), notices and 401/403 guidance
+# shellcheck source=../lib/api-token-kind.sh
+. "$SCRIPT_DIR/../lib/api-token-kind.sh"
 
 # Default values
 PROJECT_TARGET_OVERRIDE=""
@@ -234,10 +237,10 @@ api_call() {
     API_CURL_ERROR=""
 
     # No -L/--location-trusted: a redirect is reported, never followed with the Bearer token.
-    response=$(curl -sS --connect-timeout 30 --max-time "${UPDATE_API_MAX_TIME:-1800}" -w "\n%{http_code}" \
+    response=$(printf 'Authorization: Bearer %s\n' "$token" | curl -sS --connect-timeout 30 --max-time "${UPDATE_API_MAX_TIME:-1800}" -w "\n%{http_code}" \
         "${C2F_API_TLS_OPTS[@]}" \
         -X POST \
-        -H "Authorization: Bearer $token" \
+        -H @- \
         -H "Content-Type: application/x-www-form-urlencoded" \
         -d "$data" \
         "$api_url" 2>"$curl_error_file") || API_CURL_EXIT=$?
@@ -264,6 +267,14 @@ print_api_failure() {
     else
         log_error "Response body: <empty>"
     fi
+    # REQ-375: guidance for credential errors in any step
+    if [ "${API_HTTP_CODE:-}" = "403" ]; then
+        log_error "$(c2f_token_403_message)"
+    elif [ "${API_HTTP_CODE:-}" = "401" ] && c2f_token_is_pat "$ACCESS_TOKEN"; then
+        log_error "$(c2f_token_pat_401_message)"
+    elif [ "${API_HTTP_CODE:-}" = "401" ] || [ "${API_HTTP_CODE:-}" = "410" ]; then
+        log_error "$(c2f_token_oauth_refused_message)"
+    fi
 }
 
 # Parse JSON field from response
@@ -274,6 +285,12 @@ json_field() {
 # Try to renew token
 try_renew_token() {
     local project_target="$1"
+
+    if c2f_token_is_pat "$ACCESS_TOKEN"; then
+        # A PAT is never renewed: explain how to replace it.
+        log_error "$(c2f_token_pat_401_message)"
+        return 1
+    fi
 
     log_warning "Token expired. Trying to renew..."
 
@@ -298,6 +315,7 @@ try_renew_token() {
         return 0
     else
         log_error "Token renewal failed"
+        log_error "$(c2f_token_oauth_refused_message)"
         return 1
     fi
 }
@@ -359,6 +377,9 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 log "Token obtained successfully"
+if ! c2f_token_is_pat "$ACCESS_TOKEN"; then
+    c2f_token_oauth_notice_once
+fi
 
 # API URL
 API_URL=$(normalize_url "$PROJECT_URL" "/_api/system/update")

@@ -64,21 +64,27 @@ download_recover() {
     fi
 
     # -o writes the (binary) body to file; -w prints only the HTTP code to stdout.
-    RECOVER_HTTP_CODE=$(curl -s -o "$zip_file" -w "%{http_code}" \
+    RECOVER_HTTP_CODE=$(printf 'Authorization: Bearer %s\n' "$token" | curl -s -o "$zip_file" -w "%{http_code}" \
         -X POST \
-        -H "Authorization: Bearer $token" \
+        -H @- \
         -H "X-Project-ID: $project_target" \
         -H "Content-Type: application/json" \
         -d "{\"recover_contents\":$recover_contents}" \
         "$api_url")
 
     log "HTTP Code: $RECOVER_HTTP_CODE"
+    if [ "$RECOVER_HTTP_CODE" = "403" ]; then
+        log_error "$(c2f_token_403_message)"
+    fi
     [ "$RECOVER_HTTP_CODE" -eq 200 ]
 }
 
 # Paths
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
+# REQ-375: credential kind (PAT x old OAuth), notices and 401/403 guidance
+# shellcheck source=../lib/api-token-kind.sh
+. "$SCRIPT_DIR/../lib/api-token-kind.sh"
 ENV_FILE="$PROJECT_ROOT/dev-environment/data/environment.json"
 TEMP_DIR="$PROJECT_ROOT/temp"
 EXTRACT_DIR="$TEMP_DIR/recover_extract"
@@ -183,12 +189,21 @@ ACCESS_TOKEN=$(get_oauth_token "$ENV_FILE" "$PROJECT_TARGET") || {
     exit 1
 }
 
+if ! c2f_token_is_pat "$ACCESS_TOKEN"; then
+    c2f_token_oauth_notice_once
+fi
+
 # API URL
 API_URL=$(normalize_url "$PROJECT_URL" "/_api/project/recover")
 
 # Download with token renewal on 401
 if ! download_recover "$ZIP_FILE" "$API_URL" "$ACCESS_TOKEN" "$PROJECT_TARGET" "$RECOVER_CONTENTS"; then
-    if [ "$RECOVER_HTTP_CODE" -eq 401 ]; then
+    if [ "$RECOVER_HTTP_CODE" -eq 401 ] && c2f_token_is_pat "$ACCESS_TOKEN"; then
+        # A PAT is never renewed: explain how to replace it.
+        log_error "$(c2f_token_pat_401_message)"
+        rm -f "$ZIP_FILE"
+        exit 1
+    elif [ "$RECOVER_HTTP_CODE" -eq 401 ]; then
         log_warning "Token expired. Trying to renew..."
         RENEW_SCRIPT="$PROJECT_ROOT/ai-workspace/en/scripts/api/renew-token.sh"
         if [ -f "$RENEW_SCRIPT" ]; then
@@ -198,6 +213,9 @@ if ! download_recover "$ZIP_FILE" "$API_URL" "$ACCESS_TOKEN" "$PROJECT_TARGET" "
                 log "Retrying recover with renewed token..."
                 if ! download_recover "$ZIP_FILE" "$API_URL" "$ACCESS_TOKEN" "$PROJECT_TARGET" "$RECOVER_CONTENTS"; then
                     log_error "Recover failed even after token renewal (HTTP $RECOVER_HTTP_CODE)"
+                    if [ "$RECOVER_HTTP_CODE" = "401" ] || [ "$RECOVER_HTTP_CODE" = "410" ]; then
+                        log_error "$(c2f_token_oauth_refused_message)"
+                    fi
                     [ -f "$ZIP_FILE" ] && cat "$ZIP_FILE" && rm -f "$ZIP_FILE"
                     exit 1
                 fi
@@ -210,6 +228,9 @@ if ! download_recover "$ZIP_FILE" "$API_URL" "$ACCESS_TOKEN" "$PROJECT_TARGET" "
             exit 1
         fi
     else
+        if [ "$RECOVER_HTTP_CODE" = "410" ]; then
+            log_error "$(c2f_token_oauth_refused_message)"
+        fi
         log_error "Recover request failed (HTTP $RECOVER_HTTP_CODE)"
         # On error the body is JSON, not a ZIP — show it for debugging.
         [ -f "$ZIP_FILE" ] && cat "$ZIP_FILE"

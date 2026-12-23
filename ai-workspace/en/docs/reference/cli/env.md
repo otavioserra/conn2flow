@@ -28,6 +28,13 @@ Usage:
 
 Besides `development` and `production`, the argument accepts `dev`, `true`, `1` and `on` or `prod`, `false`, `0` and `off`. If the variable is not in the file, it is appended at the end. Without `.env`, the command fails. In development mode, cookies may be sent without the `Secure` flag over HTTP; never leave a public server in that mode.
 
+Writing uses the same lock and safe replacement as the panel (a `.env.lock` file next to `.env`), keeps the rest of the file byte for byte and never prints other keys' values. The command fails without changing anything when:
+
+- on Linux, the account running it is neither the owner of `.env` nor root (run it as the owner, for example `sudo -u "#<uid>"`, or as root);
+- `.env` has invalid syntax (values with spaces need quotes);
+- the file, its folder or `.env.lock` cannot be written;
+- the Core dependencies are not installed (`composer install` in `gestor/`).
+
 ## `env:status`
 
 Shows the current mode and the settings that most change system behavior. Use it to check an environment's state before testing. Source: `cli/src/Commands/EnvStatusCommand.php`.

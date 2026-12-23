@@ -78,7 +78,7 @@ EXIT_CODE3=$?
 
 if [ $EXIT_CODE3 -eq 0 ] && [ -n "$OUTPUT3" ] && [ "$OUTPUT3" != "null" ]; then
     log_success "✅ Novo comportamento: IF verdadeiro corretamente quando tudo OK"
-    log "Token simulado: ${OUTPUT3:0:30}..."
+    log "Token simulado: ${#OUTPUT3} caracteres"
 else
     log_error "❌ Novo comportamento: IF falso quando deveria ser verdadeiro"
 fi
@@ -151,7 +151,7 @@ EXIT_CODE3=$?
 
 if [ $EXIT_CODE3 -eq 0 ] && [ -n "$OUTPUT3" ] && [ "$OUTPUT3" != "null" ]; then
     log_success "✅ Novo comportamento: IF verdadeiro corretamente quando tudo OK"
-    log "Token simulado: ${OUTPUT3:0:30}..."
+    log "Token simulado: ${#OUTPUT3} caracteres"
 else
     log_error "❌ Novo comportamento: IF falso quando deveria ser verdadeiro"
 fi

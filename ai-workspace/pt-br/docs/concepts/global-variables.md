@@ -98,7 +98,7 @@ O `config.php` lê as chaves do `.env`, aplica valores padrão quando necessári
 | `formularios-*` | `FORMULARIOS_*` | limites e limpeza de formulários |
 | `email.ativo`, `email.server.*`, `email.sender.*` | `EMAIL_ACTIVE`, `EMAIL_HOST`, `EMAIL_USER`, `EMAIL_PASS`, `EMAIL_SECURE`, `EMAIL_PORT`, `EMAIL_FROM(_NAME)`, `EMAIL_REPLY_TO(_NAME)` | desligado, porta 587 |
 | `language.widget-active` / `language.auto-detect` | `LANGUAGE_WIDGET_ACTIVE` / `LANGUAGE_AUTO_DETECT` | `false` |
-| `paypal.*`, `oauth2.*`, `modulo-distribuido.*` | `PAYPAL_*`, `OAUTH2_*`, `MODULO_DISTRIBUIDO_*` | — |
+| `oauth2.*`, `modulo-distribuido.*` | `OAUTH2_*`, `MODULO_DISTRIBUIDO_*` | — |
 
 > [!NOTE]
 > Os padrões internos do `config.php` nem sempre coincidem com o `.env` de exemplo. `ACESSOS_TEMPO_BLOQUEIO_IP`, por exemplo, assume `86400` se estiver ausente, enquanto o arquivo de exemplo traz `900`. Na dúvida, o valor efetivo é sempre o do `.env` do domínio.

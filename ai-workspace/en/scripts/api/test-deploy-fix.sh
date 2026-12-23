@@ -78,7 +78,7 @@ EXIT_CODE3=$?
 
 if [ $EXIT_CODE3 -eq 0 ] && [ -n "$OUTPUT3" ] && [ "$OUTPUT3" != "null" ]; then
     log_success "✅ New behavior: IF true correctly when everything OK"
-    log "Simulated token: ${OUTPUT3:0:30}..."
+    log "Simulated token: ${#OUTPUT3} characters"
 else
     log_error "❌ New behavior: IF false when it should be true"
 fi
