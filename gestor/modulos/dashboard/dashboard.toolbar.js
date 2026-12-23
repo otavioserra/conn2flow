@@ -889,14 +889,17 @@
 			// z-index máximo → cobre inclusive o iframe da toolbar; bloqueia todo clique/interação.
 			ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;cursor:progress;';
 			ov.innerHTML =
-				'<div style="display:flex;flex-direction:column;align-items:center;gap:16px;background:#fff;padding:28px 44px;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.35);font:600 15px system-ui,sans-serif;color:#0f172a;">' +
-				'<div style="width:44px;height:44px;border:4px solid #e2e8f0;border-top-color:#2563eb;border-radius:50%;animation:c2f-save-spin .8s linear infinite;"></div>' +
+				'<div style="display:flex;flex-direction:column;align-items:center;gap:16px;background:var(--c2f-tb-fundo,#fff);padding:28px 44px;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.35);font:600 15px system-ui,sans-serif;color:var(--c2f-tb-texto,#0f172a);">' +
+				'<div style="width:44px;height:44px;border:4px solid var(--c2f-tb-borda,#e2e8f0);border-top-color:var(--c2f-tb-ativo-texto,#2563eb);border-radius:50%;animation:c2f-save-spin .8s linear infinite;"></div>' +
 				'<span>' + t('Salvando página…', 'Saving page...') + '</span>' +
 				'</div>';
 			// Captura e impede qualquer interação por baixo enquanto salva.
 			['click', 'mousedown', 'mouseup', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) {
 				ov.addEventListener(ev, function (e) { e.stopPropagation(); e.preventDefault(); }, true);
 			});
+			vestirPainel(ov); // REQ-416: tons da barra só neste elemento.
+			// Só no escuro: a cor de `span` da página do autor não pode apagar o texto do aviso.
+			if (ov.style.getPropertyValue('--c2f-tb-texto')) { ov.querySelector('span').style.setProperty('color', 'var(--c2f-tb-texto)', 'important'); }
 			document.body.appendChild(ov);
 		}
 		ov.style.display = 'flex';
@@ -1928,6 +1931,11 @@
 			'#c2f-code-panel .c2f-code-foot{padding:6px 14px;border-top:1px solid var(--c2f-tb-borda,#e5e7eb);font-size:11px;' +
 			'color:var(--c2f-tb-texto-2,#94a3b8);flex:0 0 auto;}' +
 			'#c2f-code-panel .CodeMirror{height:100%;}' +
+			// Tela estreita: o cabeçalho quebra linha e o ✕ fica preso no canto, ao lado do título.
+			'@media (max-width:720px){#c2f-code-panel .c2f-code-box{min-width:0;}' +
+			'#c2f-code-panel .c2f-code-head{flex-wrap:wrap;position:relative;}' +
+			'#c2f-code-panel .c2f-code-head strong{flex:1 0 100%;line-height:29px;}' +
+			'#c2f-code-panel [data-code-action="close"]{position:absolute;top:10px;right:14px;}}' +
 			(painelCampo ? codeEstilosEscuros() : '');
 		document.head.appendChild(st);
 	}
