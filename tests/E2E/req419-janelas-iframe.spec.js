@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { assentar, contraste } from '../Fixtures/req388/contraste.js';
 import { entrar, NAVEGADOR, subirGestor } from './apoio/gestor-sqlite.js';
-import { papel } from './apoio/temas.js';
+import { COM_TEMA, papel } from './apoio/temas.js';
 
 test.use({ ...NAVEGADOR, trace: 'off', contextOptions: { reducedMotion: 'reduce' }, viewport: { width: 1440, height: 900 } });
 test.describe.configure({ timeout: 120_000 });
@@ -144,6 +144,16 @@ for (const tema of ['dark', 'original']) {
         await page.context().close();
     });
 }
+
+test('cada tema: a janela abre com o atributo e o fundo do próprio tema', async ({ browser }) => {
+    for (const tema of COM_TEMA) {
+        const page = await abrir(browser, gestor.ligada, ROTA, tema);
+        await assentar(page);
+        const { tema: marca, fundo } = await doDocumento(page);
+        expect.soft({ marca, fundo }, tema).toEqual({ marca: tema, fundo: papel(tema, 'superficie-2') });
+        await page.context().close();
+    }
+});
 
 // REQ-417: no Escuro a ação escura do hover é um azul claro, e o ícone branco sumia sobre ela.
 test('botão de escolher do gerenciador de arquivos, dark: ícone legível em repouso e no hover', async ({ browser }) => {

@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { assentar } from '../Fixtures/req388/contraste.js';
 import { entrar, NAVEGADOR, pedidosPerdidos, subirGestor } from './apoio/gestor-sqlite.js';
+import { DO_CORE } from './apoio/temas.js';
 
 test.use({ ...NAVEGADOR, trace: 'off' });
 test.describe.configure({ mode: 'serial', timeout: 180_000 });
@@ -177,7 +178,7 @@ async function medir(page) {
 
 test('lousa: imagem sem cor aparece no Escuro como no Original; os outros casos e os outros temas não mudam', async ({ browser }) => {
     const medidas = {};
-    for (const tema of ['original', 'light', 'classic', 'dark']) {
+    for (const tema of ['original', ...DO_CORE]) {
         const page = await abrir(browser, tema);
         medidas[tema] = await medir(page);
         if (process.env.REQ418_CAPTURAS) {

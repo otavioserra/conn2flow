@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { entrar, NAVEGADOR, subirGestor } from './apoio/gestor-sqlite.js';
-import { FICTICIO } from './apoio/temas.js';
+import { cssDoTema, DO_CORE, FICTICIO } from './apoio/temas.js';
 
 const RAIZ = path.resolve(__dirname, '../..');
 const FOTOS = process.env.C2F_REQ416_FOTOS;
@@ -276,6 +276,14 @@ test('tema escuro de projeto segue as cores escuras da barra; projeto claro, nã
             await page.context().close();
         }
     } finally { sql(gestor.ligada, "UPDATE themes SET css=? WHERE owner='ficticio'", [original]); }
+});
+
+test('cada tema do Core: as cores escuras da barra só com folha de color-scheme escuro', async ({ browser }) => {
+    for (const tema of DO_CORE) {
+        const page = await abrir(browser, { tema }), marca = /color-scheme:\s*dark/.test(cssDoTema(tema)) ? 'dark' : null;
+        expect.soft(await barra(page).locator('#c2f-toolbar-root').getAttribute('data-c2f-tb-esquema'), tema).toBe(marca);
+        await page.context().close();
+    }
 });
 
 test('visitante: a página pública não recebe nada da Editbar', async ({ browser }) => {
