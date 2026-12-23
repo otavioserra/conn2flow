@@ -111,7 +111,7 @@ $(document).ready(function () {
 		$(document.body).on('caminho-change', '#gestor-listener', function (e, value, p) {
 			if (!p) p = {};
 
-			if ('userSlugPrefix' in gestor && gestor.userSlugPrefix.length > 0) {
+			if (formatar_url(value).length > 0 && 'userSlugPrefix' in gestor && gestor.userSlugPrefix.length > 0) {
 				var prefix = gestor.userSlugPrefix.replace(/\/$/, '');
 				if (!value.startsWith(prefix + '/')) {
 					value = prefix + '/' + value;
@@ -130,8 +130,8 @@ $(document).ready(function () {
 			url = url.replace(/\-{2,}/g, '-'); // Remover a repetição de traços para um único traço.
 			url = url.replace(/\/{2,}/g, '/'); // Remover a repetição de barras para uma única barra.
 
-			// Sempre adicionar uma barra no final, ou retornar apenas "/" se estiver vazio
-			return url.length > 0 ? url + (url.substr(-1) !== '/' ? '/' : '') : '/';
+			// Sempre adicionar uma barra no final. Vazio continua vazio, para a validação barrar: "/" (página inicial) só quando digitado.
+			return url.length > 0 ? url + (url.substr(-1) !== '/' ? '/' : '') : '';
 		}
 
 		function formatar_caminho(modulo, opcao) {
