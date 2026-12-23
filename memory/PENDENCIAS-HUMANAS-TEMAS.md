@@ -10,7 +10,7 @@ summary_short: "Roteiro único, por tela, da conferência humana final da frente
 
 # Pendências humanas — Temas
 
-Roteiro para o Engenheiro Chefe seguir no fim. Os lotes estão como homologados provisoriamente: nada aqui foi conferido por você. **Item novo desta frente entra neste arquivo.**
+Roteiro para o Engenheiro Chefe seguir no fim. Os lotes estão como homologados provisoriamente: os itens marcados foram conferidos por você no v3.1 em 23/12/2026; os demais continuam abertos. **Item novo desta frente entra neste arquivo.**
 
 > ⚠️ **Antes de conferir: abra o v3.1 em janela anônima.** A versão dos arquivos JS e CSS não muda nesse Lab (o `conn2flow-site` tem o próprio `assets/asset-versions.json` e o `sync-core-to-project.sh`, linhas 153 e 179, não o sobrescreve), e o navegador pode mostrar JS e CSS antigos.
 
@@ -20,19 +20,19 @@ Lab desta frente: `https://v3.1-conn2flow.local/` (lá a Aparência já está li
 
 ### Trocar o tema
 
-- [ ] Menu do topo: escolher cada um dos quatro temas e recarregar. O tema escolhido continua. (REQ-373, 399, 400)
-- [ ] `/perfil-usuario/`, aba Personalizações: trocar o tema ali. A tela muda e o menu do topo mostra a mesma escolha. (REQ-373, 399)
-- [ ] Voltar ao **Original**: o painel fica como era antes dos temas. (REQ-373)
+- [x] Menu do topo: escolher cada um dos quatro temas e recarregar. O tema escolhido continua. (REQ-373, 399, 400)
+- [x] `/perfil-usuario/`, aba Personalizações: trocar o tema ali. A tela muda e o menu do topo mostra a mesma escolha. (REQ-373, 399)
+- [x] Voltar ao **Original**: o painel fica como era antes dos temas. (REQ-373)
 
 ### Lista e diálogos
 
-- [ ] `/admin-paginas/` nos quatro temas: tabela, busca, filtros, selos, botões e menu lateral legíveis. (REQ-389, 392, 420)
-- [ ] Na mesma lista, pedir para excluir um registro de teste: o foco começa em **Cancelar**, o Tab não sai do diálogo, o Esc fecha sem excluir e o foco volta ao botão. (REQ-396 / BATCH-406)
+- [x] `/admin-paginas/` nos quatro temas: tabela, busca, filtros, selos, botões e menu lateral legíveis. (REQ-389, 392, 420)
+- [x] Na mesma lista, pedir para excluir um registro de teste: o foco começa em **Cancelar**, o Tab não sai do diálogo, o Esc fecha sem excluir e o foco volta ao botão. (REQ-396 / BATCH-406)
 - [ ] Na mesma lista em tela estreita, selecionar registros: ver se o botão "Excluir selecionados" passa da borda (já visto nos três primeiros temas). (BATCH-399)
 
 ### Formulário e validação
 
-- [ ] `/admin-paginas/adicionar/` no Claro e no Escuro: campo em foco bem diferente do campo parado, no conteúdo e no menu lateral. (REQ-399, 420)
+- [x] `/admin-paginas/adicionar/` no Claro e no Escuro: campo em foco bem diferente do campo parado, no conteúdo e no menu lateral. (REQ-399, 420)
 - [ ] Em `admin-paginas`, `admin-templates` e `publisher-pages`, ao adicionar e ao editar: enviar com o nome vazio (e, em páginas e publicador, com o caminho vazio). O envio para, o foco vai ao campo, aparece a mensagem e nada é gravado. (REQ-401 / BATCH-411)
 - [ ] Nas mesmas telas, preencher certo e gravar: grava normalmente. Página antiga sem `/` no fim do caminho agora é barrada ao editar, com mensagem: ver se isso incomoda. (REQ-401)
 
@@ -43,11 +43,11 @@ Lab desta frente: `https://v3.1-conn2flow.local/` (lá a Aparência já está li
 
 ### Dashboard e Lousa
 
-- [ ] `/dashboard/` nos quatro temas: cartões e widgets legíveis; cartão com cor própria mantém a cor; cartão com imagem e sem cor mostra a imagem. (REQ-400, 418)
+- [x] `/dashboard/` nos quatro temas: cartões e widgets legíveis; cartão com cor própria mantém a cor; cartão com imagem e sem cor mostra a imagem. (REQ-400, 418)
 - [ ] No modo de edição do cartão com imagem, no Escuro: o contorno tracejado dá para ver? (calculado abaixo do ideal) (REQ-418)
-- [ ] Na Lousa, com a sua conta: arrastar, redimensionar e girar cartões; recarregar e ver se ficou gravado. (REQ-367 / BATCH-377)
+- [x] Na Lousa, com a sua conta: arrastar, redimensionar e girar cartões; recarregar e ver se ficou gravado. (REQ-367 / BATCH-377)
 - [ ] Lousa numa página com a barra de edição do site: arrastar continua fluido. (REQ-367, ganho medido só em bancada)
-- [ ] No Dashboard, abrir a janela de escolher imagem: segue o tema. (REQ-419)
+- [x] No Dashboard, abrir a janela de escolher imagem: segue o tema. (REQ-419)
 
 ### Barra de edição do site (Editbar)
 
@@ -56,7 +56,7 @@ Lab desta frente: `https://v3.1-conn2flow.local/` (lá a Aparência já está li
 
 ### Janela de imagens
 
-- [ ] No editor de páginas e no perfil, abrir o seletor de arquivos no Escuro: segue o tema; o botão de selecionar continua legível com o mouse em cima. (REQ-417, 419)
+- [x] No editor de páginas e no perfil, abrir o seletor de arquivos no Escuro: segue o tema; o botão de selecionar continua legível com o mouse em cima. (REQ-417, 419)
 
 ### Leitor de PDF e avisos
 
@@ -65,16 +65,21 @@ Lab desta frente: `https://v3.1-conn2flow.local/` (lá a Aparência já está li
 
 ### Telas sem prova no Lab
 
-- [ ] `/equipe/`, `/admin-plugins/editar/`, `/dashboard-pages/clonar/` e `/dashboard-pages/editar/` no Clássico e no Escuro: legíveis. (BATCH-402, 407)
+- [x] `/equipe/` no Clássico e no Escuro: legível. (BATCH-402, 407)
+- [ ] `/admin-plugins/editar/`, `/dashboard-pages/clonar/` e `/dashboard-pages/editar/` no Clássico e no Escuro: legíveis. (BATCH-402, 407)
 
 ### Forms
 
-- [ ] `/forms/`, editar um formulário de teste: os tipos CPF, CNPJ, CPF/CNPJ, CEP, DNI/NIE e EIN estão no seletor, salvam e continuam após recarregar (português e inglês). (REQ-367)
-- [ ] No formulário publicado: a máscara aparece ao digitar e ao colar; número inválido mostra o erro e não envia. (REQ-367)
+- [x] `/forms/`, editar um formulário de teste: os tipos CPF, CNPJ, CPF/CNPJ, CEP, DNI/NIE e EIN estão no seletor, salvam e continuam após recarregar (português e inglês). (REQ-367)
+- [x] No formulário publicado: a máscara aparece ao digitar e ao colar; número inválido mostra o erro e não envia. (REQ-367)
 
 ### Avatar
 
-- [ ] `/perfil-usuario/`: trocar a foto (galeria ou envio): muda no topo e na barra do site; sem foto e sem Gravatar aparece o ícone, sem erro no console. (REQ-371, 373)
+- [x] `/perfil-usuario/`: trocar a foto (galeria ou envio): muda no topo e na barra do site; sem foto e sem Gravatar aparece o ícone, sem erro no console. (REQ-371, 373)
+
+### Cartão "Dados cadastrais"
+
+- [ ] `/perfil-usuario/`, aba **Dados pessoais**, no Escuro: os cantos de baixo do cartão "Dados cadastrais" fecham arredondados e a tabela não passa da borda. **Só depois do deploy da união com o polimento**; ainda não está no v3.1. (REQ-423)
 
 ### Perfil no celular
 
@@ -104,12 +109,12 @@ Lab desta frente: `https://v3.1-conn2flow.local/` (lá a Aparência já está li
 
 ## Decisões
 
-- [ ] Número repetido: a frente Core CLI preparou outra REQ-423 / BATCH-433 (ainda não iniciada) às 12:41 de 23/12, depois da reserva desta frente. Sugestão: ela passar para REQ-426 / BATCH-436, porque a REQ-423 de Temas já está em commits e testes. Sem isso, os dois `BATCH-433.md` se chocam na união. (REQ-423)
+- [x] Número repetido, decidido: a REQ-423 / BATCH-433 da frente Core CLI, ainda não iniciada, será renumerada para REQ-426 / BATCH-436. A troca cabe àquela frente e ainda não foi feita. A REQ-423 de Temas, já em commits e testes, mantém o número.
 - [ ] Na release, a Aparência vem ligada por padrão (`ADMIN_APPEARANCE_ENABLED`) ou continua desligada? (REQ-373)
 - [ ] Quando fazer a release. A CI não foi executada nesta entrega, e um teste (`req373-ponte-utilities`) já estourou o prazo de 5 s (agora 30 s). (nota de consolidação, REQ-415)
 - [ ] Com o texto do navegador a 150% numa tela de 320 px, o botão do usuário na barra do topo passa 16 px da borda (até 33 px no Linux). Já era assim antes da onda 6. Corrigir? Precisa de requisição. (REQ-423)
 - [ ] Um formulário comum pode gravar a página no idioma trocado por outra aba (`admin-paginas.php:141`; lido no código, não executado). Corrigir? Precisa de requisição. (REQ-424)
-- [ ] Corrigir a regra de versão dos arquivos JS e CSS, para um Lab com projeto não servir versões antigas? Precisa de requisição. (REQ-424)
+- [ ] Versão dos arquivos JS e CSS: decidido corrigir, para um Lab com projeto não servir versões antigas. Em andamento na branch `feat/polimento-temas-homologacao-e-phpunit`; ainda não entrou. (REQ-424)
 
 ## Depois da união dos ramos
 
