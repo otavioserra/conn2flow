@@ -72,3 +72,61 @@
     </div>
     <!-- senha-botao > -->
 </div>
+<!-- admin-vinculo < -->
+<!-- REQ-376: vínculo administrativo. Campos sem `name`: não vão com o formulário de edição. -->
+<section class="mt-6 space-y-3 rounded-xl border border-slate-200 bg-white p-4" aria-labelledby="admin-vinculo-titulo" data-admin-vinculo data-alvo="#admin-vinculo-alvo#" data-registro="#admin-vinculo-registro#">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 id="admin-vinculo-titulo" class="text-base font-semibold text-slate-900">@[[admin-link-title]]@</h3>
+        <span class="c2fc-selo c2fc-selo-#admin-vinculo-selo#">#admin-vinculo-situacao#</span>
+    </div>
+    <p class="text-sm text-slate-600">@[[admin-link-text]]@</p>
+    <!-- admin-vinculo-dados < -->
+    <dl class="grid grid-cols-1 gap-3 text-sm md:grid-cols-2">
+        <div>
+            <dt class="font-medium text-slate-500">@[[admin-link-since]]@</dt>
+            <dd class="text-slate-800">#admin-vinculo-desde#</dd>
+        </div>
+        <div>
+            <dt class="font-medium text-slate-500">@[[admin-link-origin]]@</dt>
+            <dd class="text-slate-800">#admin-vinculo-origem#</dd>
+        </div>
+        <div class="min-w-0 md:col-span-2">
+            <dt class="font-medium text-slate-500">@[[admin-link-reason]]@</dt>
+            <dd class="break-words text-slate-800">#admin-vinculo-motivo#</dd>
+        </div>
+    </dl><!-- admin-vinculo-dados > -->
+    <!-- admin-vinculo-nota < -->
+    <p class="c2fc-nota">#admin-vinculo-nota#</p><!-- admin-vinculo-nota > -->
+    <div class="flex flex-wrap gap-2">
+        <!-- admin-vinculo-conceder < -->
+        <button type="button" class="c2fc-botao" aria-haspopup="dialog" data-admin-vinculo-acao="administracao-conceder" data-titulo="@[[admin-link-grant-title]]@"
+            data-texto="@[[admin-link-grant-text]]@" data-confirmar="@[[admin-link-grant]]@"><i data-lucide="shield-check" class="size-4"></i> @[[admin-link-grant]]@</button><!-- admin-vinculo-conceder > -->
+        <!-- admin-vinculo-revogar < -->
+        <button type="button" class="c2fc-botao c2fc-botao-perigo-suave" aria-haspopup="dialog" data-admin-vinculo-acao="administracao-revogar" data-titulo="@[[admin-link-revoke-title]]@"
+            data-texto="@[[admin-link-revoke-text]]@" data-confirmar="@[[admin-link-revoke]]@"><i data-lucide="shield-off" class="size-4"></i> @[[admin-link-revoke]]@</button><!-- admin-vinculo-revogar > -->
+    </div>
+</section>
+<!-- admin-vinculo-dialogo < -->
+<dialog class="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-slate-200 p-0 shadow-xl backdrop:bg-slate-900/50" data-admin-vinculo-dialogo
+    aria-labelledby="admin-vinculo-dialogo-titulo" aria-describedby="admin-vinculo-dialogo-texto"
+    data-erro-motivo="@[[admin-link-error-motivo-obrigatorio]]@" data-erro-senha="@[[admin-link-error-reauth-required]]@" data-erro-geral="@[[admin-link-error-connection]]@">
+    <div class="space-y-4 p-5">
+        <h4 id="admin-vinculo-dialogo-titulo" class="text-base font-semibold text-slate-900"></h4>
+        <p id="admin-vinculo-dialogo-texto" class="text-sm text-slate-600"></p>
+        <div class="c2fc-campo">
+            <label class="c2fc-campo-rotulo" for="admin-vinculo-motivo">@[[admin-link-reason]]@</label>
+            <input type="text" id="admin-vinculo-motivo" class="c2fc-campo-entrada" maxlength="255" autocomplete="off" aria-required="true" aria-describedby="admin-vinculo-motivo-ajuda admin-vinculo-mensagem">
+            <span id="admin-vinculo-motivo-ajuda" class="c2fc-campo-ajuda">@[[admin-link-reason-help]]@</span>
+        </div>
+        <div class="c2fc-campo">
+            <label class="c2fc-campo-rotulo" for="admin-vinculo-senha">@[[admin-link-password]]@</label>
+            <input type="password" id="admin-vinculo-senha" class="c2fc-campo-entrada" autocomplete="current-password" aria-required="true" aria-describedby="admin-vinculo-mensagem">
+        </div>
+        <p id="admin-vinculo-mensagem" class="hidden rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800" role="alert"></p>
+        <div class="flex flex-wrap justify-end gap-2">
+            <button type="button" class="c2fc-botao" data-admin-vinculo-cancelar>@[[admin-link-cancel]]@</button>
+            <button type="button" class="c2fc-botao c2fc-botao-primario" data-admin-vinculo-confirmar></button>
+        </div>
+    </div>
+</dialog><!-- admin-vinculo-dialogo > -->
+<!-- admin-vinculo > -->

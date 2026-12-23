@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.5",
+    "versao": "1.0.6",
     "bibliotecas": [
         "interface",
         "html",
@@ -536,6 +536,221 @@
                     "type": "string"
                 },
                 {
+                    "id": "admin-link-title",
+                    "value": "Vínculo administrativo",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-text",
+                    "value": "O perfil diz o que a conta pode fazer. O vínculo confirma que esta pessoa administra a instalação.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-state-active",
+                    "value": "Vínculo ativo",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-state-ineffective",
+                    "value": "Vínculo sem efeito",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-state-none",
+                    "value": "Sem vínculo",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-state-invalid",
+                    "value": "Vínculo inválido",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-state-unreadable",
+                    "value": "Não conferido",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-since",
+                    "value": "Desde",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-origin",
+                    "value": "Origem",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-origin-instalador",
+                    "value": "Instalação do sistema",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-origin-cli",
+                    "value": "Linha de comando no servidor",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-origin-painel",
+                    "value": "Concedido no painel",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-origin-demo",
+                    "value": "Demonstração",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-reason",
+                    "value": "Motivo",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-reason-help",
+                    "value": "De 10 a 255 caracteres. Fica registrado com o seu usuário.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-note-invalid",
+                    "value": "O registro deste vínculo não confere com a assinatura do servidor e não vale. Conceda de novo ou revogue.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-note-ineffective",
+                    "value": "Este vínculo não vale agora: a conta está suspensa ou não tem perfil administrativo.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-note-unreadable",
+                    "value": "Não foi possível conferir o vínculo agora. Recarregue a página.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-note-out-of-reach",
+                    "value": "Esta conta tem permissões administrativas que você não tem. Só quem as tem pode mudar o vínculo.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-note-ineligible",
+                    "value": "Só uma conta ativa com perfil administrativo pode receber o vínculo.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-grant",
+                    "value": "Conceder vínculo",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-grant-title",
+                    "value": "Conceder o vínculo administrativo?",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-grant-text",
+                    "value": "Esta conta passa a ser reconhecida como administradora da instalação. O perfil e as permissões não mudam.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-revoke",
+                    "value": "Revogar vínculo",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-revoke-title",
+                    "value": "Revogar o vínculo administrativo?",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-revoke-text",
+                    "value": "As sessões da conta e os tokens que publicam são encerrados na hora e não voltam. O perfil e os tokens de conteúdo não mudam.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-password",
+                    "value": "Sua senha atual",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-cancel",
+                    "value": "Cancelar",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-granted",
+                    "value": "Vínculo administrativo concedido.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-revoked",
+                    "value": "Vínculo administrativo revogado. As sessões da conta e os tokens que publicam foram encerrados.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-metodo-invalido",
+                    "value": "Pedido inválido. Recarregue a página e tente de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-connection",
+                    "value": "Não foi possível concluir. Verifique a conexão, recarregue a página e confira a situação do vínculo.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-forbidden",
+                    "value": "Nada foi alterado: só quem tem vínculo administrativo ativo e acesso a Usuários pode fazer isso.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-autoacao",
+                    "value": "Nada foi alterado: ninguém concede ou revoga o próprio vínculo. Peça a outra pessoa que administre a instalação.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-motivo-obrigatorio",
+                    "value": "Escreva o motivo, com 10 a 255 caracteres.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-conta-inelegivel",
+                    "value": "Nada foi alterado: só uma conta ativa com perfil administrativo pode receber o vínculo.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-vinculo-existente",
+                    "value": "Esta conta já tem vínculo ativo. Recarregue a página.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-vinculo-inexistente",
+                    "value": "Esta conta já não tem vínculo. Recarregue a página.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-ultimo-administrador",
+                    "value": "Nada foi alterado: a instalação ficaria sem administrador com vínculo. Conceda o vínculo a outra conta antes.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-reauth-required",
+                    "value": "Digite a sua senha atual.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-reauth-invalid",
+                    "value": "Senha incorreta. Nada foi alterado.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-reauth-blocked",
+                    "value": "Muitas senhas incorretas. Por segurança, esta sessão foi encerrada. Entre de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-reauth-unavailable",
+                    "value": "A sua conta não tem senha, e esta ação precisa de uma. Crie uma em “Esqueci minha senha”, na tela de entrada, e volte aqui.",
+                    "type": "string"
+                },
+                {
                     "id": "status-suspend-tip",
                     "value": "Suspender: a conta não entra até ser reativada e nada dela é excluído. As sessões e os tokens de acesso são encerrados na hora e não voltam.",
                     "type": "string"
@@ -1047,6 +1262,221 @@
                 {
                     "id": "account-origin-panel",
                     "value": "Origin: account created in the panel",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-title",
+                    "value": "Administrative link",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-text",
+                    "value": "The profile says what the account can do. The link confirms that this person administers the installation.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-state-active",
+                    "value": "Link active",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-state-ineffective",
+                    "value": "Link without effect",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-state-none",
+                    "value": "No link",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-state-invalid",
+                    "value": "Invalid link",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-state-unreadable",
+                    "value": "Not checked",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-since",
+                    "value": "Since",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-origin",
+                    "value": "Origin",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-origin-instalador",
+                    "value": "System installation",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-origin-cli",
+                    "value": "Command line on the server",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-origin-painel",
+                    "value": "Granted in the panel",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-origin-demo",
+                    "value": "Demo",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-reason",
+                    "value": "Reason",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-reason-help",
+                    "value": "10 to 255 characters. It is recorded with your user.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-note-invalid",
+                    "value": "The record of this link does not match the server signature and is not valid. Grant it again or revoke it.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-note-ineffective",
+                    "value": "This link has no effect now: the account is suspended or has no administrative profile.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-note-unreadable",
+                    "value": "The link could not be checked right now. Reload the page.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-note-out-of-reach",
+                    "value": "This account has administrative permissions you do not have. Only someone who has them can change the link.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-note-ineligible",
+                    "value": "Only an active account with an administrative profile can receive the link.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-grant",
+                    "value": "Grant link",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-grant-title",
+                    "value": "Grant the administrative link?",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-grant-text",
+                    "value": "This account becomes recognized as an administrator of the installation. Its profile and permissions do not change.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-revoke",
+                    "value": "Revoke link",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-revoke-title",
+                    "value": "Revoke the administrative link?",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-revoke-text",
+                    "value": "The account sessions and the tokens that can publish end immediately and do not come back. The profile and content tokens do not change.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-password",
+                    "value": "Your current password",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-cancel",
+                    "value": "Cancel",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-granted",
+                    "value": "Administrative link granted.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-revoked",
+                    "value": "Administrative link revoked. The account sessions and the tokens that can publish were ended.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-metodo-invalido",
+                    "value": "Invalid request. Reload the page and try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-connection",
+                    "value": "The request could not be completed. Check your connection, reload the page and check the link status.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-forbidden",
+                    "value": "Nothing was changed: only someone with an active administrative link and access to Users can do this.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-autoacao",
+                    "value": "Nothing was changed: no one can grant or revoke their own link. Ask another administrator of the installation.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-motivo-obrigatorio",
+                    "value": "Enter the reason, with 10 to 255 characters.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-conta-inelegivel",
+                    "value": "Nothing was changed: only an active account with an administrative profile can receive the link.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-vinculo-existente",
+                    "value": "This account already has an active link. Reload the page.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-vinculo-inexistente",
+                    "value": "This account no longer has a link. Reload the page.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-ultimo-administrador",
+                    "value": "Nothing was changed: the installation would be left without a linked administrator. Grant the link to another account first.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-reauth-required",
+                    "value": "Enter your current password.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-reauth-invalid",
+                    "value": "Wrong password. Nothing was changed.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-reauth-blocked",
+                    "value": "Too many wrong passwords. For security, this session was ended. Sign in again.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-link-error-reauth-unavailable",
+                    "value": "Your account has no password, and this action needs one. Create one through “Forgot password” on the sign-in screen and come back.",
                     "type": "string"
                 },
                 {

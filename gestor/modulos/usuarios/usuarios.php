@@ -56,10 +56,14 @@ function usuarios_mudar($alvo, $campos, $escrever){
  * REQ-380: encerra de vez as sessões e os tokens da conta. Chamar dentro da escrita de `usuarios_mudar()`.
  *
  * Vale também ao reativar: o que uma suspensão antiga deixou gravado não pode voltar a valer.
+ *
+ * REQ-376: o vínculo administrativo cai junto. `$motivo` fica no registro do encerramento.
  */
-function usuarios_acessos_encerrar($id_usuarios){
+function usuarios_acessos_encerrar($id_usuarios, $motivo){
 	global $_GESTOR;
 	
+	autoridade_vinculo_encerrar_da_conta((int)$id_usuarios, $motivo, (int)(gestor_usuario()['id_usuarios'] ?? 0));
+
 	$conta = "WHERE id_usuarios='".(int)$id_usuarios."'";
 	if(banco_delete('usuarios_tokens', $conta) === false || banco_delete('oauth2_tokens', $conta) === false) return false;
 	
@@ -67,6 +71,152 @@ function usuarios_acessos_encerrar($id_usuarios){
 	if(!gestor_schema_tabela_existe('usuarios_api_tokens')) return !empty($_GESTOR['schema-tabelas']);
 	
 	return banco_update("status='R', data_modificacao=NOW()", 'usuarios_api_tokens', $conta." AND status<>'R'") !== false;
+}
+
+// ==== Vínculo administrativo (REQ-376)
+
+/**
+ * Operador do painel que pode tratar do vínculo da conta: sessão web comum, com vínculo válido, sobre outra conta.
+ *
+ * @param array $conta Retorno de `autoridade_conta_alvo()`.
+ * @return array{0:int,1:string} Conta de quem pede e `OK` ou o código da recusa. Leitura que falha lança exceção.
+ */
+function usuarios_vinculo_operador($conta){
+	$usuario = gestor_usuario();
+	$operador = (int)($usuario['id_usuarios'] ?? 0);
+
+	return Array($operador, $operador <= 0 || admin_canal($usuario) !== 'web' ? 'FORBIDDEN' : autoridade_vinculo_operador($operador, $conta));
+}
+
+/**
+ * Bloco do vínculo em Usuários › Editar. Some para a própria conta, membro de equipe e operador sem vínculo.
+ *
+ * Só orienta a tela: quem decide é `usuarios_ajax_vinculo()`.
+ */
+function usuarios_vinculo_tela($pagina, $id_usuarios){
+	global $_GESTOR;
+	require_once __DIR__.'/../../bibliotecas/autoridade-administrativa.php';
+
+	$abre = '<!-- admin-vinculo < -->';
+	$fecha = '<!-- admin-vinculo > -->';
+	$bloco = modelo_tag_val($pagina, $abre, $fecha);
+	if($bloco === '') return $pagina;
+
+	$texto = static fn($id) => usuarios_html(gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'admin-link-'.$id)));
+
+	try {
+		$conta = autoridade_conta_alvo((int)$id_usuarios);
+		$dados = admin_conta((int)$id_usuarios);
+		$code = $conta === null || $dados === null || !empty($dados['id_usuarios_pai']) || !empty($dados['id_hosts']) ? 'CONTA_INELEGIVEL' : usuarios_vinculo_operador($conta)[1];
+		if($code !== 'OK' && $code !== 'TERCEIRO_PRIVILEGIADO') return modelo_tag_in($pagina, $abre, $fecha, '');
+
+		$situacao = admin_vinculo_ler((int)$id_usuarios);
+		$vinculo = $situacao === 'ativo' ? (autoridade_vinculo_vigentes((int)$id_usuarios, admin_instalacao_id())[0] ?? Array()) : Array();
+		$elegivel = admin_conta_propria($dados) && admin_conta_administrativa($dados);
+	} catch(Throwable $erro){
+		return modelo_tag_in($pagina, $abre, $fecha, '');
+	}
+
+	// Registro que não confere não vale, mas continua em vigor no banco: pode ser substituído ou encerrado.
+	$conceder = $code === 'OK' && $elegivel && in_array($situacao, Array('ausente', 'lacre-invalido'), true);
+	$revogar = $code === 'OK' && in_array($situacao, Array('ativo', 'lacre-invalido'), true);
+
+	// Lacre certo em conta suspensa ou sem perfil administrativo: o vínculo existe, mas não dá acesso a nada.
+	$semEfeito = $situacao === 'ativo' && !$elegivel;
+
+	$nota = '';
+	if($semEfeito) $nota = $texto('note-ineffective').($code !== 'OK' ? ' '.$texto('note-out-of-reach') : '');
+	elseif($situacao === 'lacre-invalido') $nota = $texto('note-invalid');
+	elseif($situacao === 'ilegivel') $nota = $texto('note-unreadable');
+	elseif($code !== 'OK') $nota = $texto('note-out-of-reach');
+	elseif($situacao === 'ausente' && !$elegivel) $nota = $texto('note-ineligible');
+
+	foreach(Array('dados' => !empty($vinculo), 'nota' => $nota !== '', 'conceder' => $conceder, 'revogar' => $revogar, 'dialogo' => $conceder || $revogar) as $celula => $fica){
+		if(!$fica) $bloco = modelo_tag_in($bloco, '<!-- admin-vinculo-'.$celula.' < -->', '<!-- admin-vinculo-'.$celula.' > -->', '');
+	}
+
+	$origem = (string)($vinculo['origem'] ?? '');
+	// O motivo é texto livre: entra por último, para não ser lido como marcador.
+	$bloco = modelo_var_troca_tudo($bloco, Array(
+		'#admin-vinculo-alvo#' => (int)$id_usuarios,
+		'#admin-vinculo-registro#' => usuarios_html($conta['id']),
+		'#admin-vinculo-selo#' => $semEfeito || $situacao === 'ausente' ? 'inativo' : ($situacao === 'ativo' ? 'ativo' : 'recusado'),
+		'#admin-vinculo-situacao#' => $texto('state-'.Array('ativo' => $semEfeito ? 'ineffective' : 'active', 'ausente' => 'none', 'lacre-invalido' => 'invalid', 'ilegivel' => 'unreadable')[$situacao]),
+		'#admin-vinculo-nota#' => $nota,
+		'#admin-vinculo-desde#' => $vinculo ? usuarios_html(interface_formatar_dado(Array('dado' => date('Y-m-d H:i:s', (int)$vinculo['criado_em']), 'formato' => 'dataHora'))) : '',
+		'#admin-vinculo-origem#' => in_array($origem, ADMIN_ORIGENS, true) ? $texto('origin-'.$origem) : usuarios_html($origem),
+		'#admin-vinculo-motivo#' => usuarios_html($vinculo['motivo'] ?? ''),
+	));
+
+	return modelo_tag_in($pagina, $abre, $fecha, $bloco);
+}
+
+/**
+ * Texto da recusa em linguagem de quem usa. Código sem texto próprio usa o da autoridade; falha interna, o texto geral de
+ * indisponibilidade.
+ */
+function usuarios_vinculo_mensagem($code){
+	global $_GESTOR;
+
+	if(in_array($code, Array('SEGREDO_AUSENTE', 'ENV_WRITE_FAILED'), true)) $code = 'AUTORIDADE_INDISPONIVEL';
+	$texto = (string)gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'admin-link-error-'.strtolower(str_replace('_', '-', $code))));
+
+	return $texto !== '' ? $texto : autoridade_mensagem($code);
+}
+
+/**
+ * Concede ou revoga o vínculo pelo painel. A primeira concessão da instalação só existe pela linha de comando.
+ *
+ * O CSRF é conferido pelo roteador. A senha é pedida sempre, mesmo com confirmação recente, e só depois da autoridade e do
+ * motivo, para uma recusa certa não gastar tentativa. A biblioteca confere tudo outra vez, sob a trava.
+ */
+function usuarios_ajax_vinculo($conceder){
+	global $_GESTOR;
+	require_once __DIR__.'/../../bibliotecas/autoridade-administrativa.php';
+
+	$recusar = static function($code, $http){
+		http_response_code($http);
+		$GLOBALS['_GESTOR']['ajax-json'] = Array('status' => 'error', 'code' => $code, 'message' => usuarios_vinculo_mensagem($code));
+	};
+
+	if(($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST'){
+		header('Allow: POST');
+		return $recusar('METODO_INVALIDO', 405);
+	}
+
+	$alvo = is_string($_POST['alvo'] ?? null) && preg_match('/^[1-9][0-9]{0,9}$/D', $_POST['alvo']) ? (int)$_POST['alvo'] : 0;
+	$motivo = is_string($_POST['motivo'] ?? null) ? trim($_POST['motivo']) : '';
+	$senha = is_string($_POST['reautenticacao_senha'] ?? null) ? $_POST['reautenticacao_senha'] : null;
+	$operador = 0;
+
+	try {
+		$conta = autoridade_conta_alvo($alvo);
+		// A tela mostrou uma pessoa: se o número já não é o dela, o pedido não vale para outra.
+		if($conta === null) $code = 'REGISTRO_INEXISTENTE';
+		elseif((string)$conta['id'] !== (string)($_GESTOR['modulo-registro-id'] ?? '')) $code = 'FORMULARIO_OBSOLETO';
+		else list($operador, $code) = usuarios_vinculo_operador($conta);
+	} catch(Throwable $erro){
+		$code = 'AUTORIDADE_INDISPONIVEL';
+	}
+	if($code === 'OK' && !admin_motivo_valido($motivo)) $code = 'MOTIVO_OBRIGATORIO';
+	if($code === 'OK'){
+		usuario_autorizacao_provisoria(Array('invalidar' => true));
+		$code = usuario_reautenticar($senha)['code'];
+	}
+	if($code !== 'OK'){
+		if($code !== 'REAUTH_REQUIRED') autoridade_auditar('vinculo-recusado', Array('operador' => $operador ?: (int)(gestor_usuario()['id_usuarios'] ?? 0), 'alvo' => $alvo, 'code' => $code));
+	} else {
+		$code = ($conceder ? autoridade_vinculo_conceder($alvo, $motivo, $operador) : autoridade_vinculo_revogar($alvo, $motivo, $operador))['code'];
+	}
+
+	if($code !== 'OK'){
+		return $recusar($code, str_starts_with($code, 'REAUTH_') || in_array($code, Array('FORBIDDEN', 'AUTOACAO', 'TERCEIRO_PRIVILEGIADO'), true) ? 403
+			: (str_starts_with($code, 'AUTORIDADE_') ? 503 : 422));
+	}
+
+	// A página recarrega com a situação nova, e o aviso aparece nela.
+	interface_alerta(Array('redirect' => true, 'msg' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => $conceder ? 'admin-link-granted' : 'admin-link-revoked'))));
+	$_GESTOR['ajax-json'] = Array('status' => 'success');
 }
 
 // ==== Filtros da listagem (REQ-380)
@@ -830,6 +980,14 @@ function usuarios_editar(){
 				
 				if(banco_delete("usuarios_tokens", "WHERE id_usuarios='".$id_usuarios."'") === false) return Array('ok' => false, 'code' => 'AUTORIDADE_INDISPONIVEL');
 				
+				// ===== REQ-376: fora de perfil administrativo, o vínculo acaba, com os acessos que ele sustentava. Editar nunca concede.
+
+				if(isset($mudou['perfil'])){
+					$atual = admin_conta($id_usuarios);
+					if(($atual === null || !admin_conta_administrativa($atual))
+						&& autoridade_vinculo_encerrar_da_conta($id_usuarios, 'conta saiu de perfil administrativo', (int)(gestor_usuario()['id_usuarios'] ?? 0)) > 0) autoridade_vinculo_acessos_encerrar($id_usuarios);
+				}
+
 				return Array('ok' => true);
 			});
 			
@@ -1058,6 +1216,10 @@ function usuarios_editar(){
 			$cel_nome = 'usuario-pai'; $cel[$cel_nome] = modelo_tag_val($_GESTOR['pagina'],'<!-- '.$cel_nome.' < -->','<!-- '.$cel_nome.' > -->'); $_GESTOR['pagina'] = modelo_tag_in($_GESTOR['pagina'],'<!-- '.$cel_nome.' < -->','<!-- '.$cel_nome.' > -->','<!-- '.$cel_nome.' -->');
 		}
 		
+		// ===== Vínculo administrativo
+
+		$_GESTOR['pagina'] = usuarios_vinculo_tela($_GESTOR['pagina'], $retorno_bd[$modulo['tabela']['id_numerico']]);
+
 		// ===== Popular os metaDados
 		
 		$status_atual = (isset($retorno_bd[$modulo['tabela']['status']]) ? $retorno_bd[$modulo['tabela']['status']] : '');
@@ -1228,7 +1390,7 @@ function usuarios_status(){
 			
 			// ===== Encerrar sessões e tokens. Só não mexe em conta ativa que recebeu "ativar" de novo.
 			
-			if(!($mudar_status === 'A' && $conta['status'] === 'A') && !usuarios_acessos_encerrar($id_usuarios)) return Array('ok' => false, 'code' => 'AUTORIDADE_INDISPONIVEL');
+			if(!($mudar_status === 'A' && $conta['status'] === 'A') && !usuarios_acessos_encerrar($id_usuarios, $mudar_status === 'A' ? 'conta reativada no painel' : 'conta suspensa no painel')) return Array('ok' => false, 'code' => 'AUTORIDADE_INDISPONIVEL');
 			
 			return Array('ok' => true);
 		});
@@ -1244,7 +1406,7 @@ function usuarios_excluir(){
 	
 	$_GESTOR['interface']['excluir']['finalizar']['guarda'] = function($escrever) use ($id_usuarios){
 		return usuarios_mudar($id_usuarios, Array('situacao'), function() use ($escrever, $id_usuarios){
-			if(!$escrever($id_usuarios) || !usuarios_acessos_encerrar($id_usuarios)) return Array('ok' => false, 'code' => 'AUTORIDADE_INDISPONIVEL');
+			if(!$escrever($id_usuarios) || !usuarios_acessos_encerrar($id_usuarios, 'conta excluída no painel')) return Array('ok' => false, 'code' => 'AUTORIDADE_INDISPONIVEL');
 			
 			return Array('ok' => true);
 		});
@@ -1390,6 +1552,8 @@ function usuarios_start(){
 		// A interface tem a própria opção `listar`, que responderia sem os filtros.
 		if($_GESTOR['ajax-opcao'] === 'listar') return usuarios_ajax_listar();
 		
+		if(in_array($_GESTOR['ajax-opcao'], Array('administracao-conceder', 'administracao-revogar'), true)) return usuarios_ajax_vinculo($_GESTOR['ajax-opcao'] === 'administracao-conceder');
+
 		interface_ajax_finalizar();
 	} else {
 		usuarios_interfaces_padroes();
