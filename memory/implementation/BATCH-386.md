@@ -394,7 +394,7 @@ V1, V2, V3, V4, V6, V7 e V8 podem ser corrigidas antes da decisão entre A e B, 
 
 # Implementação (Onda 5, REQ-422 / BATCH-432, 2026-12-23)
 
-O estudo acima fica como foi aprovado. Daqui em diante está o que foi construído do modelo B, sempre em modo `observacao`: nada é recusado a mais do que antes, e as recusas que haveria são contadas. **Ainda não foi publicado em nenhum ambiente.**
+O estudo acima fica como foi aprovado. Daqui em diante está o que foi construído do modelo B, sempre em modo `observacao`: nada é recusado a mais do que antes, e as recusas que haveria são contadas. **Publicado só em `dev1-conn2flow.local`, em 23/12/2026**; ver "Publicação e provas no dev1", no fim. As seções anteriores a ela registram o que cada etapa tinha executado até ali.
 
 ## Fundação
 
@@ -495,3 +495,33 @@ Testes: `AdministracaoCliReq376Test`, `InstaladorVinculoReq376Test`, `DemoVincul
 - **Textos:** em pt-br e inglês, no manifesto do módulo.
 
 Testes: `UsuariosVinculoReq376IntegracaoTest` e `usuarios-vinculo-req376.test.js`. A tela não foi conferida no navegador nesta etapa.
+
+## Publicação e provas no dev1
+
+Pipeline único da onda, em 23/12/2026 às 15:16. O consolidado é o BATCH-432, na árvore de governança.
+
+| Verificação | Resultado |
+|---|---|
+| Regressão integrada, `main` mais Sistema, no Linux | PHPUnit 3646: 3526 passaram, 109 pulados, 11 erros antigos de teste. MariaDB 265 e Vitest 1537, sem falha |
+| Correção vinda da regressão (`f96b8fc2b`) | A montagem da Demo não levava `administracao-vinculo.php`. Diff conferido pelo coordenador, sem parecer independente |
+| Migration `20261223210000` | Aplicada; tabela vazia antes das provas |
+| Prova com três contas sintéticas | 55 verificações, 0 falhas: recusa sem administrador, concessão, bloqueio parcial, volta para observação e revogação |
+| Administrador real | Idêntico no fim, sem vínculo |
+| Estado final | `observacao`, sem contas em bloqueio parcial; dois vínculos, ambos revogados |
+
+A primeira execução da prova acusou 5 falhas porque o roteiro esperava 403. Página web recusada responde 302, como antes desta requisição. O roteiro foi corrigido; o produto não mudou.
+
+**Limites:**
+
+- **Bloqueio total** só foi provado em banco isolado.
+- No dev1, o app já recebia 403 em `usuarios/` antes do bloqueio. A regra do canal do app está provada nos testes, não ali.
+- **O bloco de Usuários › Editar não foi visto no dev1**, porque só aparece para quem tem vínculo ativo. Foi visto em ambiente isolado, a 393 px. Não há captura a 1280 px.
+
+**Antes de ligar o bloqueio em outro ambiente:**
+
+- conceder o vínculo a cada administrador que fica. Sem ele, a chave de API da conta também deixa de publicar;
+- confirmar `admin-modos-ia` como módulo de sistema;
+- abrir requisição no Site para o Host Manager conceder o vínculo ao criar o cliente;
+- rever as duas comparações diretas do Site, em "Limites conhecidos";
+- classificar os 53 módulos do Site que o inventário do dev1 lista sem classe;
+- depois de restaurar um backup, rodar `admin:inventory`, porque ele devolve vínculos já revogados.

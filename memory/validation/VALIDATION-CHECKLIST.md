@@ -1,5 +1,16 @@
 # Validation Checklist
 
+## BATCH-386 e 387 — REQ-376 e REQ-377 (Sistema, Onda 5) — aguarda homologação
+
+- [x] Vínculo administrativo em `observacao` (386) e segundo fator de quem administra (387), com revisão independente.
+- [x] Regressão integrada: PHPUnit 3526 de 3646 (109 pulados que passam no MariaDB, 11 erros antigos de teste), MariaDB 265, Vitest 1537, E2E 16/16.
+- [x] Publicação no dev1 em 23/12: provas 55/55 e 34/34, com a política desligada.
+- [ ] Bloco do vínculo e Perfil › Segurança com fator ativo no dev1.
+- [ ] Bloqueio total, política ligada e acesso distribuído em instalação real.
+- [ ] Homologação humana.
+
+Recibos: [386](../implementation/BATCH-386.md) e [387](../implementation/BATCH-387.md).
+
 ## BATCH-389 a 393 — REQ-421 (Sistema, Onda 4) — aguarda homologação
 
 - [x] 389 central de segurança (R2), 390 contas e perfis (R4), 391 catálogo (R1), 392 PayPal por Gateways (R6), 393 Ambiente (R2): revisados e corrigidos.

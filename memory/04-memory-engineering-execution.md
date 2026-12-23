@@ -28,6 +28,15 @@
 
 > Mais novas primeiro. Histórico podado em `memory/raw/archive/original/04-memory-engineering-execution-2026-12-16.md` (íntegra) e `memory/raw/archive/compacted/04-memory-engineering-execution-2026-12-16.md` (síntese, 1 linha por tarefa removida); poda anterior em `*-2026-12-02.md` nas mesmas pastas.
 
+### REQ-376 e 377 / BATCH-386 e 387 — Sistema, Onda 5, Core (2026-12-23)
+
+- Decisão de acesso nova entra depois do "sim" das regras atuais e só transforma "sim" em "não"; assim o modo `observacao` não muda resposta.
+- Contar recusa em menu e lista infla o inventário: só o uso do módulo conta.
+- Biblioteca nova usada na semente da Demo precisa entrar também no filtro de `DemoWasmBundle.php`, além da allowlist.
+- Página web recusada responde 302; AJAX e API, 403.
+- Transação de entrada termina no INSERT da sessão; apagar a sessão anterior dentro dela causou deadlock no MariaDB.
+- Teste recortado que carrega `gestor_acesso()` agora precisa de `administracao-vinculo.php`, inclusive no Site.
+
 ### REQ-410 a 414 / BATCH-420 a 424 — Sistema, Onda 3, Core (2026-12-22)
 
 - Trava por conexão em trabalho longo (instalação de pacote) cai com `wait_timeout` de 10 s no MariaDB; estender o prazo da sessão antes.

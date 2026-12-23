@@ -13,7 +13,7 @@ autonomy: "autonomo_monitorado"
 
 # BATCH-387 — REQ-377: segundo fator para administradores
 
-Lote da Onda 5 (REQ-422 / BATCH-432). **Ainda não foi publicado em nenhum ambiente.** A política nasce desligada nas instalações existentes e continua desligada no dev1.
+Lote da Onda 5 (REQ-422 / BATCH-432). **Publicado só em `dev1-conn2flow.local`, em 23/12/2026.** A política nasce desligada nas instalações existentes e continua desligada no dev1.
 
 ## Muda para todas as contas
 
@@ -161,12 +161,16 @@ A numeração é a do pedido de correção e das provas dos revisores. Os relat�
 | As falhas dos vizinhos | `InterceptarSegundoFatorReq411Test` esperava o desafio sem a marca da senha; ajustado em Perfil e repetido, passou. `DemoWasmBundleTest` espera a `demo-wasm.allowlist` do fechamento |
 | Depois dos ajustes em `oauth2.php` e na renovação do cookie, no Windows com SQLite: REQ-327, REQ-406, OAuth, canal distribuído, segundo fator, e sessão persistente (convites da REQ-385) | 269 executados: 253 passaram, 16 pulados, nenhuma falha. MariaDB não repetido |
 | Abertura da sessão no iframe e no portal (`_distributed/embed` e `portal`) por HTTP | Não executada: a rota usa conexão MySQL própria e outra instalação. O método gravado, a sessão resultante e a volta ao site do cliente foram testados em separado |
-| Suíte completa, Lab e navegador | Não executados |
+| Suíte completa, `main` mais Sistema, no Linux | PHPUnit 3646: 3526 passaram, 109 pulados, 11 erros antigos de teste. MariaDB 265 e Vitest 1537, sem falha |
+| Prova no dev1, política desligada, contas sintéticas | 34 verificações, 0 falhas: ativação, entrada, código repetido, recuperação, troca de aparelho e `admin:2fa-recover` |
+| Navegador no dev1 | `signin-2fa/` e a opção em Ambiente, em pt-br e en, a 1280 e 393 px. Perfil › Segurança com fator ativo só foi visto em ambiente isolado, a 393 px |
 
 Os testes por HTTP estão em `SessaoPerfilSegundoFatorReq406Test`: política ligada com a pessoa já dentro, sessão sem método gravado, destino que abre sem laço, 403 em AJAX, saída, login, uso e renovação do token do app, e código repetido.
 
 ## Limites conhecidos
 
+- **Política ligada em instalação real não foi provada.** No dev1 ela fica desligada: `AUTH_2FA_ADMIN_REQUIRED` não está no `.env`, e a ausência vale como desligada.
+- **Botões novos sem dica**, achado da regressão, corrigidos em `f96b8fc2b`. O coordenador conferiu o diff, sem parecer independente.
 - **`two_factor_code_used` é um valor novo de `details.code`.** Status, texto e `attempts_left` são os mesmos de `two_factor_code_invalid`. O login em duas etapas do app ainda não saiu em versão publicada.
 - **Redefinir a senha não encerra as sessões do app** (`oauth2_tokens`). Já era assim. Registrado, sem mudança neste lote.
 - **Variável no ambiente do servidor web** (PHP-FPM, Apache, contêiner) prevalece sobre o `.env`, e a linha de comando não a enxerga.
@@ -181,6 +185,6 @@ Os testes por HTTP estão em `SessaoPerfilSegundoFatorReq406Test`: política lig
 
 ## Pendências de fechamento
 
-- `global.min.js`, `cli/demo-wasm.allowlist`, `schema-metadata.json`, dados de variáveis e demais derivados.
-- Publicação em `dev1-conn2flow.local` pelo pipeline consolidado da onda, com a política desligada.
+- Testar `_distributed/embed` e o portal reais antes de ligar a política onde houver site distribuído.
+- `global.js` também mudou na frente de Temas: gerar de novo o `global.min.js` na integração.
 - Homologação humana.
