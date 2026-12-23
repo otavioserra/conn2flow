@@ -13,6 +13,7 @@
  *   Um trecho recusado tira o tema inteiro do catálogo.
  * - Página: só no layout que traz `data-c2f-aparencias="1"` na tag <html> (`aparencia_pagina_estado()`). Cópia antiga
  *   do layout feita por um projeto não tem a marca e segue como sempre, sem atributo, folha nem seletor.
+ *   Em iframe vale a marca do layout que a página teria fora dele (`aparencia_iframe_layout()`).
  *
  * Contrato de CSS (todos os temas): sem `!important`, sem `*` como alvo, sem `<`, sem `/*` ou `*` + `/` em string ou url().
  * Temas de projeto (`owner` diferente de `core`) têm também uma lista de permissão, com o prefixo `tema-<owner>--<id>-`:
@@ -500,6 +501,48 @@ if(!function_exists('aparencia_pagina_estado')){
 	}
 }
 
+if(!function_exists('aparencia_iframe_layout')){
+	/**
+	 * REQ-419: página do painel aberta com `?paginaIframe=sim`. O roteador troca o layout dela pelo layout mínimo, que serve
+	 * também à barra do site e aos widgets e por isso não traz a marca. Aqui o HTML mínimo a recebe, só nesta resposta,
+	 * quando o layout que a página usaria fora do iframe a declara. A decisão vem do ID resolvido no servidor.
+	 *
+	 * Com a flag desligada, no canal distribuído, sem usuário ou sem catálogo, volta igual e sem consulta de layout.
+	 */
+	function aparencia_iframe_layout($layoutId, $html){
+		global $_GESTOR;
+		if(!aparencia_ativa() || !empty($_GESTOR['distributed-context']) || !empty($_GESTOR['distributed-frame'])) return $html;
+		if((string)$layoutId === '' || aparencia_html_suportado($html) || aparencia_estado() === null) return $html;
+
+		// gestor_layout() anota o framework do último layout lido: o que vale é o do layout mínimo.
+		$framework = $_GESTOR['layout#framework_css'] ?? null;
+		$original = gestor_layout(Array('id' => $layoutId, 'return_css' => true));
+		$_GESTOR['layout#framework_css'] = $framework;
+		if(!is_array($original) || !aparencia_html_suportado($original['html'] ?? '')) return $html;
+
+		// Página que só chega ao layout do painel pela troca de layout: a biblioteca de controles entra aqui, antes do CSS autoral.
+		if(empty($_GESTOR['controles-incluidos'])){
+			$cssAutoral = $_GESTOR['css'] ?? Array();
+			$_GESTOR['css'] = Array();
+			gestor_incluir_biblioteca('controles');
+			controles_incluir();
+			$_GESTOR['css'] = array_merge($_GESTOR['css'], $cssAutoral);
+		}
+		$_GESTOR['aparencia-iframe'] = true;
+		return preg_replace('/<html\b/i', '$0 data-c2f-aparencias="1"', (string)$html, 1);
+	}
+}
+
+if(!function_exists('aparencia_iframe_css')){
+	/**
+	 * Fundo e texto do documento em iframe, que não tem o <body> da casca do painel. Só com tema ativo e com especificidade
+	 * zero: o CSS da página que já pinta o <body> (como o do gerenciador de arquivos) vence.
+	 */
+	function aparencia_iframe_css(){
+		return ':where(:root[data-c2f-appearance]:not([data-c2f-appearance="original"]) > body) { background-color: var(--c2fc-fundo); color: var(--c2fc-tx); }';
+	}
+}
+
 if(!function_exists('aparencia_html_aplicar')){
 	/** Escreve `data-c2f-appearance` na tag <html>, no lugar do valor que o layout já trouxer. */
 	function aparencia_html_aplicar($html, $idPublico, &$aplicado = null){
@@ -560,6 +603,7 @@ if(!function_exists('gestor_pagina_aparencia')){
 
 		$css = array_filter(array_column(aparencia_catalogo(), 'css'), 'strlen');
 		if(!$css) return;
+		if(!empty($_GESTOR['aparencia-iframe'])) array_unshift($css, aparencia_iframe_css());
 		if(!isset($_GESTOR['css-fim']) || !is_array($_GESTOR['css-fim'])) $_GESTOR['css-fim'] = Array();
 		$_GESTOR['css-fim'][] = '<style data-c2f-css-role="appearance">'."\n".implode("\n", $css)."\n".'</style>';
 	}

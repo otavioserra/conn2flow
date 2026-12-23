@@ -3143,7 +3143,7 @@ $(document).ready(function () {
                     '<span style="font-weight:600;color:var(--c2fc-pg-t-tx-forte,#0f172a);">' + this.t('Selecionar imagem', 'Select image') + '</span>' +
                     '<button type="button" class="c2f-he-ip-close" style="border:0;background:var(--c2fc-pg-t-superficie-3,#e2e8f0);border-radius:6px;padding:6px 12px;cursor:pointer;color:var(--c2fc-pg-t-tx-forte,#0f172a);">' + this.t('Fechar', 'Close') + '</button>' +
                     '</div>' +
-                    '<iframe class="c2f-he-ip-frame" style="flex:1 1 auto;border:0;width:100%;padding: 5px 10px 10px;"></iframe>' +
+                    '<iframe class="c2f-he-ip-frame" style="color-scheme:light;flex:1 1 auto;border:0;width:100%;padding: 5px 10px 10px;"></iframe>' +
                     '</div>';
                 document.body.appendChild(ov);
                 this.aplicarTemaDoPainel();

@@ -3675,6 +3675,9 @@ function gestor_roteador(){
 							'id' => 'layout-iframes',
 							'return_css' => true,
 						));
+					} else if($layoutIframe === 'layout-iframe-tailwindcss'){
+						// REQ-419: a janela segue o tema quando o layout que a página teria fora dela aderiu.
+						$layouts['html'] = aparencia_iframe_layout($paginas[0]['layout_id'], $layouts['html'] ?? '');
 					}
 				} else {
 					$layoutPublico = gestor_roteador_layout_publico_projeto($paginas[0]);

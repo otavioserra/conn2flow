@@ -190,12 +190,12 @@
         "name": "Interface Iframe Modal Tailwind",
         "id": "interface-iframe-modal-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.9",
+        "version": "1.11",
         "checksum": {
-            "html": "23eae5e384d0d9928a21d3498645d2d0",
+            "html": "7ac053048144e8eb73ce5527674ae4e6",
             "css": "",
             "css_precompiled": "",
-            "combined": "23eae5e384d0d9928a21d3498645d2d0"
+            "combined": "7ac053048144e8eb73ce5527674ae4e6"
         }
     },
     {
