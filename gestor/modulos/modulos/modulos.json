@@ -993,6 +993,26 @@
                     "type": "string"
                 },
                 {
+                    "id": "form-icon-tailwind-label",
+                    "value": "Icon (Tailwind CSS / Lucide)",
+                    "type": "string"
+                },
+                {
+                    "id": "form-icon-tailwind-placeholder",
+                    "value": "e.g. credit-card",
+                    "type": "string"
+                },
+                {
+                    "id": "form-icon-2-tailwind-label",
+                    "value": "Anchored Icon (Tailwind CSS / Lucide)",
+                    "type": "string"
+                },
+                {
+                    "id": "form-icon-2-tailwind-placeholder",
+                    "value": "e.g. layers",
+                    "type": "string"
+                },
+                {
                     "id": "form-menu-label",
                     "value": "View in Main Menu",
                     "type": "string"

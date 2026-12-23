@@ -1200,7 +1200,7 @@ function usuarios_perfis_editar(){
 								}
 								
 								if($found){
-									if(!$historicoModulosOperacoesIncluidos[$m['id']]){
+									if(!isset($historicoModulosOperacoesIncluidos[$m['id']])){
 										$historicoModulosOperacoesIncluidos[$m['id']]['nome'] = $m['nome'];
 									}
 									
@@ -1222,7 +1222,7 @@ function usuarios_perfis_editar(){
 						if($modulos)
 						foreach($modulos as $m){
 							if($modulo_id == $m['id']){
-								if(!$historicoModulosIncluidos[$m['id']]){
+								if(!isset($historicoModulosIncluidos[$m['id']])){
 									$historicoModulosIncluidos[$m['id']]['nome'] = $m['nome'];
 								}
 							}
@@ -1248,7 +1248,7 @@ function usuarios_perfis_editar(){
 								}
 								
 								if($found){
-									if(!$historicoModulosOperacoesRemovidos[$m['id']]){
+									if(!isset($historicoModulosOperacoesRemovidos[$m['id']])){
 										$historicoModulosOperacoesRemovidos[$m['id']]['nome'] = $m['nome'];
 									}
 									
@@ -1270,7 +1270,7 @@ function usuarios_perfis_editar(){
 						if($modulos)
 						foreach($modulos as $m){
 							if($modulo_id == $m['id']){
-								if(!$historicoModulosRemovidos[$m['id']]){
+								if(!isset($historicoModulosRemovidos[$m['id']])){
 									$historicoModulosRemovidos[$m['id']]['nome'] = $m['nome'];
 								}
 							}
