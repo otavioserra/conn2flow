@@ -245,12 +245,12 @@
                 {
                     "name": "Perfil Usuário",
                     "id": "perfil-usuario",
-                    "version": "1.23",
+                    "version": "1.24",
                     "checksum": {
-                        "html": "00d0d8805df015a5b92ba57618ec2cdd",
+                        "html": "eeb067f64358b3a18468039d77dbb733",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "00d0d8805df015a5b92ba57618ec2cdd"
+                        "combined": "eeb067f64358b3a18468039d77dbb733"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "perfil-usuario/",
@@ -1725,6 +1725,11 @@
                 {
                     "id": "security-social-last-method",
                     "value": "Este é o único meio de entrar na sua conta que funciona hoje neste site. Antes de desvincular, cadastre outro aceito aqui, como senha ou outra conta social.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-social-link-reauth",
+                    "value": "A conta social não foi vinculada, porque a confirmação da sua senha venceu ou o acesso mudou. Clique em Vincular de novo e confirme a senha.",
                     "type": "string"
                 },
                 {
@@ -3224,12 +3229,12 @@
                 {
                     "name": "User Profile",
                     "id": "perfil-usuario",
-                    "version": "1.23",
+                    "version": "1.24",
                     "checksum": {
-                        "html": "00d0d8805df015a5b92ba57618ec2cdd",
+                        "html": "eeb067f64358b3a18468039d77dbb733",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "00d0d8805df015a5b92ba57618ec2cdd"
+                        "combined": "eeb067f64358b3a18468039d77dbb733"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "perfil-usuario/",
@@ -4802,6 +4807,11 @@
                 {
                     "id": "security-social-last-method",
                     "value": "This is the only way to sign in to your account that currently works on this site. Before unlinking, set up another accepted one, such as a password or another social account.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-social-link-reauth",
+                    "value": "The social account was not linked because your password confirmation expired or the session changed. Click Link again and confirm your password.",
                     "type": "string"
                 },
                 {

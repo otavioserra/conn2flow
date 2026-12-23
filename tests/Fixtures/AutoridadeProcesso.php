@@ -135,6 +135,12 @@ foreach ($pedido['passos'] as $passo) {
             'tela' => $tela(...array_slice($passo, 1)),
             // [titular, membro, perfil da equipe]
             'equipe-perfil' => usuario_equipe_membro_perfil($a, $b, $c)['ok'],
+            // REQ-434. [titular, membro, situação]. O SQLite não tem a trava de conexão da equipe; a da instalação é a real.
+            'equipe-situacao' => (static function () use ($a, $b, $c) {
+                if ($GLOBALS['_BANCO']['tipo'] === 'sqlite') foreach (['GET_LOCK' => 2, 'RELEASE_LOCK' => 1] as $funcao => $n) @$GLOBALS['_BANCO']['conexao']->sqliteCreateFunction($funcao, static fn() => 1, $n);
+                $retorno = usuario_equipe_membro_status($a, $b, $c);
+                return $retorno['erro'] ?? ($retorno['ok'] ? 'OK' : 'sem erro');
+            })(),
             // REQ-376. [alvo, operador, motivo]
             'conceder' => autoridade_vinculo_conceder($a, $c ?? 'motivo de teste', (int)$b)['code'],
             // [alvo, operador, último, pausa dentro da trava]

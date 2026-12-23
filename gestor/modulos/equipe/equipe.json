@@ -196,7 +196,7 @@
                 },
                 {
                     "id": "team-deactivate-confirm",
-                    "value": "Desativar o acesso deste membro? As sessões abertas dele serão encerradas.",
+                    "value": "Desativar o acesso deste membro? As sessões abertas, o acesso pelo aplicativo e as chaves de API dele serão encerrados e não voltam se você o reativar.",
                     "type": "string"
                 },
                 {
@@ -685,7 +685,7 @@
                 },
                 {
                     "id": "team-deactivate-confirm",
-                    "value": "Deactivate this member? Their open sessions will end.",
+                    "value": "Deactivate this member? Their open sessions, app access and API keys will end and will not come back if you activate them again.",
                     "type": "string"
                 },
                 {

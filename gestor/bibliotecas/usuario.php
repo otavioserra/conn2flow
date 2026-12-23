@@ -2455,7 +2455,35 @@ function usuario_equipe_membro_alterar(int $id_titular, int $id_membro, string $
 }
 
 /**
+ * REQ-380: encerra de vez as sessões e os tokens da conta: painel, aplicativo, canal distribuído e chaves de API.
+ *
+ * Vale também ao reativar: o que uma suspensão antiga deixou gravado não pode voltar a valer. O vínculo administrativo cai
+ * junto (REQ-376). Chamar sob `autoridade_executar()`: na recusa ou na exceção, quem chamou desfaz a mudança da conta.
+ *
+ * @param int $id_usuarios Conta.
+ * @param string $motivo Fica no registro do encerramento do vínculo.
+ * @param int $autor Conta de quem pediu.
+ *
+ * @return bool False quando algum acesso não pôde ser encerrado.
+ */
+function usuario_acessos_encerrar(int $id_usuarios, string $motivo, int $autor): bool {
+	global $_GESTOR;
+
+	autoridade_vinculo_encerrar_da_conta($id_usuarios, $motivo, $autor);
+
+	$conta = "WHERE id_usuarios='".$id_usuarios."'";
+	if(banco_delete('usuarios_tokens', $conta) === false || banco_delete('oauth2_tokens', $conta) === false) return false;
+
+	// Instalação antiga pode não ter a tabela. Lista de tabelas vazia é leitura que falhou: sem saber das chaves, nada é gravado.
+	if(!gestor_schema_tabela_existe('usuarios_api_tokens')) return !empty($_GESTOR['schema-tabelas']);
+
+	return banco_update("status='R', data_modificacao=NOW()", 'usuarios_api_tokens', $conta." AND status<>'R'") !== false;
+}
+
+/**
  * Ativa ou desativa um membro da equipe do titular.
+ *
+ * REQ-434: suspender encerra as sessões e os tokens do membro na mesma transação, e reativar não os devolve.
  *
  * O dono do membro entra no WHERE: o id viaja pelo formulário e, sem isso, um id adivinhado
  * alteraria a conta de outra organização.
@@ -2485,13 +2513,17 @@ function usuario_equipe_membro_status(int $id_titular, int $id_membro, string $s
 		));
 
 		if(!$membro) return Array('ok' => false, 'erro' => 'team-member-not-found');
-		if($membro['status'] === $status) return Array('ok' => true);
+		if($membro['status'] === $status && $status === 'A') return Array('ok' => true);
 
 		if($status === 'A' && !usuario_equipe_cota($id_titular)['disponivel']){
 			return Array('ok' => false, 'erro' => 'team-quota-reached');
 		}
 
-		if(banco_update("status='".$status."',versao=versao+1,data_modificacao=NOW()", 'usuarios', $filtro) === false){
+		if($membro['status'] !== $status && banco_update("status='".$status."',versao=versao+1,data_modificacao=NOW()", 'usuarios', $filtro) === false){
+			return Array('ok' => false, 'erro' => 'team-save-error');
+		}
+
+		if(!usuario_acessos_encerrar($id_membro, $status === 'A' ? 'membro reativado pela equipe' : 'membro suspenso pela equipe', $id_titular)){
 			return Array('ok' => false, 'erro' => 'team-save-error');
 		}
 

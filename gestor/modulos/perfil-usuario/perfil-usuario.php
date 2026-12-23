@@ -3246,27 +3246,36 @@ function perfil_usuario_oauth_callback(){
 		gestor_sessao_variavel_del('oauth_link_user');
 
 		// REQ-377: o vínculo começado antes de a política valer não termina em sessão limitada.
-		if(gestor_permissao_token() && admin_sessao_limitada(gestor_usuario())){
+		$conectado = gestor_permissao_token();
+		if($conectado && admin_sessao_limitada(gestor_usuario())){
 			interface_alerta(Array('redirect' => true, 'msg' => perfil_usuario_2fa_pendente_mensagem()));
 			gestor_redirecionar('signin-2fa/');
 			return;
 		}
 
-		if($id_usuarios){
-			$jaExiste = banco_select(Array(
-				'unico' => true,
-				'tabela' => 'usuarios_provedores',
-				'campos' => Array('id_usuarios_provedores'),
-				'extra' => "WHERE provider_name='".banco_escape_field($provider)."' AND provider_uid='".banco_escape_field($uid)."'",
-			));
+		// REQ-434: a confirmação da senha é conferida de novo aqui, onde o vínculo é gravado. Precisa estar no prazo e ser do
+		// mesmo acesso e da mesma conta que começaram o fluxo.
+		gestor_incluir_biblioteca('usuario');
+		if(!$conectado || $id_usuarios <= 0 || $id_usuarios !== (int)(gestor_usuario()['id_usuarios'] ?? 0)
+			|| !usuario_autorizacao_provisoria(Array('verificar' => true))){
+			interface_alerta(Array('redirect' => true, 'msg' => perfil_usuario_seguranca_var('security-social-link-reauth')));
+			gestor_redirecionar('perfil-usuario/?configurar-seguranca=sim');
+			return;
+		}
 
-			if(!$jaExiste){
-				banco_insert_name_campo('usuario_id', $id_usuarios);
-				banco_insert_name_campo('provider_name', $provider);
-				banco_insert_name_campo('provider_uid', $uid);
-				banco_insert_name_campo('created_at', date('Y-m-d H:i:s'));
-				banco_insert_name(banco_insert_name_campos(), 'usuarios_provedores');
-			}
+		$jaExiste = banco_select(Array(
+			'unico' => true,
+			'tabela' => 'usuarios_provedores',
+			'campos' => Array('id_usuarios_provedores'),
+			'extra' => "WHERE provider_name='".banco_escape_field($provider)."' AND provider_uid='".banco_escape_field($uid)."'",
+		));
+
+		if(!$jaExiste){
+			banco_insert_name_campo('usuario_id', $id_usuarios);
+			banco_insert_name_campo('provider_name', $provider);
+			banco_insert_name_campo('provider_uid', $uid);
+			banco_insert_name_campo('created_at', date('Y-m-d H:i:s'));
+			banco_insert_name(banco_insert_name_campos(), 'usuarios_provedores');
 		}
 
 		gestor_redirecionar('perfil-usuario/?configurar-seguranca=sim');
@@ -3286,8 +3295,9 @@ function perfil_usuario_oauth_callback(){
 
 	if($vinculo && !empty($vinculo['usuario_id'])){
 		$id_usuarios = (int)$vinculo['usuario_id'];
-	} else if($email !== ''){
+	} else if($email !== '' && !empty($perfil['email_verified'])){
 		// Sem vínculo: tenta casar pelo e-mail de um usuário existente e ativo.
+		// REQ-434: só com e-mail verificado pelo provedor. Sem isso, bastaria informar lá o e-mail de alguém para entrar na conta dele.
 		$usuarios = banco_select_name(
 			banco_campos_virgulas(Array('id_usuarios', 'status')),
 			"usuarios",
@@ -5669,6 +5679,9 @@ function perfil_usuario_ajax_seguranca_social_vincular(){
 		$_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => perfil_usuario_seguranca_var('security-social-use-primary'));
 		return;
 	}
+
+	// REQ-434: vincular dá outro meio de entrar na conta, então pede a senha como desvincular. Antes de gerar o endereço do provedor.
+	if(perfil_usuario_reautenticacao_recusar($_POST['reautenticacao_senha'] ?? null)) return;
 
 	$url = oauth_provedor_disponivel($provider) ? oauth_redirect_url($provider) : false;
 	if(!$url){

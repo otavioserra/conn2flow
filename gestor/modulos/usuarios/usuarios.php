@@ -52,25 +52,9 @@ function usuarios_mudar($alvo, $campos, $escrever){
 	return false;
 }
 
-/**
- * REQ-380: encerra de vez as sessões e os tokens da conta. Chamar dentro da escrita de `usuarios_mudar()`.
- *
- * Vale também ao reativar: o que uma suspensão antiga deixou gravado não pode voltar a valer.
- *
- * REQ-376: o vínculo administrativo cai junto. `$motivo` fica no registro do encerramento.
- */
+/** Encerra os acessos da conta em nome do operador do painel. Chamar dentro da escrita de `usuarios_mudar()`. */
 function usuarios_acessos_encerrar($id_usuarios, $motivo){
-	global $_GESTOR;
-	
-	autoridade_vinculo_encerrar_da_conta((int)$id_usuarios, $motivo, (int)(gestor_usuario()['id_usuarios'] ?? 0));
-
-	$conta = "WHERE id_usuarios='".(int)$id_usuarios."'";
-	if(banco_delete('usuarios_tokens', $conta) === false || banco_delete('oauth2_tokens', $conta) === false) return false;
-	
-	// Instalação antiga pode não ter a tabela. Lista de tabelas vazia é leitura que falhou: sem saber das chaves, nada é gravado.
-	if(!gestor_schema_tabela_existe('usuarios_api_tokens')) return !empty($_GESTOR['schema-tabelas']);
-	
-	return banco_update("status='R', data_modificacao=NOW()", 'usuarios_api_tokens', $conta." AND status<>'R'") !== false;
+	return usuario_acessos_encerrar((int)$id_usuarios, (string)$motivo, (int)(gestor_usuario()['id_usuarios'] ?? 0));
 }
 
 // ==== Vínculo administrativo (REQ-376)
