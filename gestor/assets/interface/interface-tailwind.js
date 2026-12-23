@@ -538,7 +538,9 @@
         // O foco vai para o campo: a caixa se anuncia sozinha ao leitor de tela.
         caixa.setAttribute('role', 'alert');
         caixa.classList.add('c2fc-alerta', 'c2fc-alerta-erro');
-        caixa.innerHTML = '<i data-lucide="circle-alert" class="size-5" aria-hidden="true"></i><ul class="space-y-1">'
+        // `c2fc-alerta-conteudo` põe a lista ao lado do ícone: sem ela o controles.css trata a caixa como texto solto (bloco).
+        // Sem o Lucide na página (telas de entrada) o ícone não é desenhado e não pode reservar espaço.
+        caixa.innerHTML = (window.lucide ? '<i data-lucide="circle-alert" class="c2fc-alerta-icone" aria-hidden="true"></i>' : '') + '<ul class="c2fc-alerta-conteudo space-y-1">'
             + erros.map(function (erro) { return '<li>' + erro + '</li>'; }).join('')
             + '</ul>';
         caixa.classList.remove('hidden');

@@ -362,6 +362,36 @@ project_transport_run_rsync() {
   MSYS_NO_PATHCONV=1 "${command[@]}"
 }
 
+# `assets/asset-versions.json` é entregue pelo Core E pelo projeto: copiar um por cima do outro perde os tokens
+# de cache do outro (JS novo com `?v=` antigo até um Ctrl+F5). Traz a cópia do destino, troca só a camada desta
+# entrega e devolve. Os rsyncs gerais excluem o arquivo; chamar DEPOIS deles, com os assets já no lugar (req-219).
+# Uso: project_transport_merge_asset_versions <core|projeto> <gestor de origem> <destino>
+PT_ASSET_VERSIONS="/assets/asset-versions.json"
+project_transport_merge_asset_versions() {
+  local layer="$1" source="${2%/}" dest="${3%/}" script temp rc=0 opt
+  local -a pull=()
+  [ -f "$source$PT_ASSET_VERSIONS" ] || return 0
+  script="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)/gestor/controladores/agents/arquitetura/atualizacao-versoes-assets.php"
+  temp=$(mktemp -d) || return 1
+  # /tmp do Git Bash e o do cwRsync são pastas diferentes: usa o caminho com drive.
+  if _pt_is_windows_posix && command -v cygpath >/dev/null 2>&1; then
+    temp=$(project_transport_local_path "$(cygpath -m "$temp")")
+  fi
+  mkdir -p "$temp/assets"
+  # A posse do servidor só vale na ida.
+  for opt in "${PT_RSYNC_OPTS[@]}"; do [[ "$opt" == --chown=* ]] || pull+=("$opt"); done
+  # Só o arquivo, sem filtro com curinga: o runtime do cwRsync expande `--exclude "*"` para os arquivos da pasta
+  # atual e a cópia vira o repositório inteiro. Arquivo ausente no destino não é erro; falha de transporte é.
+  { { ! project_transport_is_ssh && [ ! -f "$dest$PT_ASSET_VERSIONS" ]; } \
+      || project_transport_run_rsync rsync -t --relative --ignore-missing-args "${pull[@]}" "$dest/.$PT_ASSET_VERSIONS" "$temp/"; } \
+    && php "$script" --merge="$layer" --from="$source$PT_ASSET_VERSIONS" --into="$temp$PT_ASSET_VERSIONS" \
+    && project_transport_run_rsync rsync -avc "${PT_RSYNC_OPTS[@]}" "$temp$PT_ASSET_VERSIONS" "$dest/assets/" \
+    || rc=1
+  rm -rf "$temp"
+  [ "$rc" = 0 ] || pt_error "could not merge $PT_ASSET_VERSIONS ($layer) into $dest"
+  return "$rc"
+}
+
 # Falha cedo e com diagnóstico: sem isto o erro aparece como um rsync 255 mudo.
 project_transport_check() {
   project_transport_is_ssh || return 0

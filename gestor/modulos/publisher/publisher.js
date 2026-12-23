@@ -283,8 +283,8 @@ $(document).ready(function () {
             url = url.replace(/\-{2,}/g, '-'); // Remover a repetição de traços para um único traço.
             url = url.replace(/\/{2,}/g, '/'); // Remover a repetição de barras para uma única barra.
 
-            // Sempre adicionar uma barra no final, ou retornar apenas "/" se estiver vazio
-            return url.length > 0 ? url + (url.substr(-1) !== '/' ? '/' : '') : '/';
+            // Sempre adicionar uma barra no final. Vazio continua vazio (publicador sem prefixo): "/" só quando digitado.
+            return url.length > 0 ? url + (url.substr(-1) !== '/' ? '/' : '') : '';
         }
 
         // ===== Format slug ID

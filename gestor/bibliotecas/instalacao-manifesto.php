@@ -78,6 +78,50 @@ function instalacao_artefato_sistema(string $rel): bool {
     return false;
 }
 
+/**
+ * Tokens de cache dos assets: o único arquivo que TODA camada entrega e nenhuma pode sobrepor. O do projeto por
+ * cima do core escondia os tokens do core (JS novo com `?v=` antigo, só resolvido com Ctrl+F5). Cada entrega
+ * atualiza a própria camada dentro do arquivo instalado (ver `instalacao_assets_mesclar`).
+ */
+const INSTALACAO_ASSETS_VERSOES = 'assets/asset-versions.json';
+
+/**
+ * Mescla os tokens de uma camada no arquivo instalado. Função PURA e idempotente.
+ *
+ * - dono de uma camada só: o token dela, intacto;
+ * - dono entregue por mais de uma camada (`modulos`, `templates`): token derivado de todas, muda se qualquer uma muda;
+ * - `layers` guarda o que cada camada entregou; `system` (fallback geral) deriva delas;
+ * - arquivo antigo, sem `layers`: os donos ficam em `legado`, que só vale para o que nenhuma camada entrega.
+ */
+function instalacao_assets_mesclar(?array $atual, array $chegando, string $camada): array {
+    $token = function (array $d): string { return substr(hash('sha256', json_encode($d, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)), 0, 16); };
+    $camadas = is_array($atual['layers'] ?? null) ? array_filter($atual['layers'], 'is_array')
+        : (!empty($atual['owners']) && is_array($atual['owners']) ? ['legado' => $atual['owners']] : []);
+    $camadas[$camada] = (array)($chegando['layers'][$camada] ?? $chegando['owners'] ?? []);
+    ksort($camadas, SORT_STRING);
+    $porDono = [];
+    foreach ($camadas as $c => $donos) {
+        if ($c === 'legado') continue;
+        foreach ($donos as $dono => $t) $porDono[$dono][$c] = $t;
+    }
+    $donos = array_map(function (array $t) use ($token) { return count(array_unique($t)) === 1 ? reset($t) : $token($t); }, $porDono)
+        + ($camadas['legado'] ?? []);
+    ksort($donos, SORT_STRING);
+    return ['version' => $chegando['version'] ?? 1, 'system' => $token($camadas), 'owners' => $donos, 'layers' => $camadas];
+}
+
+/** Troca o arquivo de tokens do pacote pelo resultado da mescla com o instalado; devolve o sha256 dele (null: nada a mesclar). */
+function instalacao_assets_mesclar_pacote(string $base, string $pacoteRaiz, string $camada): ?string {
+    $rel = str_replace('/', DIRECTORY_SEPARATOR, INSTALACAO_ASSETS_VERSOES);
+    $novo = instalacao_caminho_base($pacoteRaiz) . $rel;
+    $chegando = is_file($novo) ? json_decode((string)file_get_contents($novo), true) : null;
+    if (!is_array($chegando)) return null;
+    $instalado = instalacao_caminho_base($base) . $rel;
+    $atual = is_file($instalado) ? json_decode((string)file_get_contents($instalado), true) : null;
+    $json = json_encode(instalacao_assets_mesclar(is_array($atual) ? $atual : null, $chegando, $camada), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
+    return @file_put_contents($novo, $json) === strlen($json) ? hash('sha256', $json) : null;
+}
+
 /** REQ-286: extensões de texto, em que diferença só de quebra de linha (CRLF x LF) não é edição. */
 const INSTALACAO_EXTENSOES_TEXTO = ['php', 'js', 'mjs', 'css', 'json', 'html', 'htm', 'md', 'txt', 'xml', 'svg', 'sh', 'yml', 'yaml', 'ini', 'sql', 'env', 'example', 'htaccess', 'conf', 'sample'];
 
@@ -258,6 +302,7 @@ function instalacao_recuperacao_inventario(string $base, array $camadas = [], ar
     foreach ($donos as $rel => $d) {
         $hashDisco = $disco[$rel] ?? null;
         if ($hashDisco === $d['hash_manifesto']) continue;
+        if ($rel === INSTALACAO_ASSETS_VERSOES && $hashDisco !== null) continue; // mescla de várias camadas, não edição
         $out[$rel] = ['camada' => $d['camada'], 'caminho' => $rel, 'estado' => $hashDisco === null ? 'ausente' : 'editado',
             'hash_disco' => $hashDisco, 'hash_manifesto' => $d['hash_manifesto']];
     }
@@ -365,6 +410,7 @@ function instalacao_planejar(string $base, string $camada, array $pacote, bool $
         // Configuração do cliente e caminhos já entregues pelo projeto ficam sob sua autoridade.
         $excluir = $projeto + ($manifestos['projeto']['recursos_proprios'] ?? [])
             + ['config-project.php' => true, 'db/.c2f-migrations-projeto.json' => true];
+        unset($excluir[INSTALACAO_ASSETS_VERSOES]); // mesclado, nunca disputado
         $pacote = array_diff_key($pacote, $excluir);
         if ($listaCompleta !== null) $listaCompleta = array_diff_key($listaCompleta, $excluir);
     }
@@ -393,6 +439,8 @@ function instalacao_planejar(string $base, string $camada, array $pacote, bool $
 
     foreach ($pacote as $rel => $hNovo) {
         if (instalacao_fora($rel)) continue;
+        // Tokens de assets: sempre escritos; `instalacao_aplicar` mescla com o instalado antes da cópia.
+        if ($rel === INSTALACAO_ASSETS_VERSOES) { $plano['escrever'][] = $rel; continue; }
         $hDisco = instalacao_hash_disco($base, $rel);
         $sup = $dono($superiores, $rel);
         $artefato = instalacao_artefato_sistema($rel);
@@ -448,7 +496,7 @@ function instalacao_planejar(string $base, string $camada, array $pacote, bool $
     $entrega = $listaCompleta ?? $pacote;
     if (($completo || $listaCompleta !== null) && $anterior !== null) {
         foreach ($anterior as $rel => $hAnterior) {
-            if (isset($entrega[$rel]) || instalacao_fora($rel)) continue;
+            if (isset($entrega[$rel]) || instalacao_fora($rel) || $rel === INSTALACAO_ASSETS_VERSOES) continue;
             if ($camada === 'projeto' && isset($manifestos['overlay']['arquivos'][$rel])
                 && !is_file(instalacao_caminho_base($base).'installation/originals/'.$rel)) continue;
             if ($dono($superiores, $rel) !== null) continue; // a camada de cima é a dona agora
@@ -494,6 +542,17 @@ function instalacao_aplicar(string $base, string $pacoteRaiz, string $camada, ar
     };
     $versaoPasta = preg_replace('/[^A-Za-z0-9._-]/', '_', $versao !== '' ? $versao : date('Ymd-His'));
     $rel = ['escritos' => 0, 'preservados' => 0, 'retirados' => 0, 'restaurados' => 0, 'choques' => []];
+
+    if (in_array(INSTALACAO_ASSETS_VERSOES, $plano['escrever'], true)) {
+        $hash = instalacao_assets_mesclar_pacote($base, $pacoteRaiz, $camada);
+        if ($hash !== null) $plano['manifesto'][INSTALACAO_ASSETS_VERSOES] = $hash;
+        else {
+            // Pacote ilegível: fica o arquivo instalado, em vez de apagar os tokens de todas as camadas.
+            $plano['escrever'] = array_values(array_diff($plano['escrever'], [INSTALACAO_ASSETS_VERSOES]));
+            if ($modo === 'preparar') @unlink($abs($pacoteRaiz, INSTALACAO_ASSETS_VERSOES));
+            error_log('[instalacao] ' . INSTALACAO_ASSETS_VERSOES . ' da camada ' . $camada . ' não pôde ser mesclado; o instalado foi mantido');
+        }
+    }
 
     foreach ($plano['originais'] as $r) $copiar($abs($base, $r), $abs($base . 'installation' . $ds . 'originals' . $ds, $r));
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use PHPUnit\Framework\TestCase;
 
+require_once CONN2FLOW_GESTOR_ROOT . '/bibliotecas/modelo.php';
 require_once CONN2FLOW_GESTOR_ROOT . '/bibliotecas/oauth.php';
 
 /**

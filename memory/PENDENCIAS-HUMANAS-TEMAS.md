@@ -36,6 +36,8 @@ Lab desta frente: `https://v3.1-conn2flow.local/` (lá a Aparência já está li
 - [ ] Em `admin-paginas`, `admin-templates` e `publisher-pages`, ao adicionar e ao editar: enviar com o nome vazio (e, em páginas e publicador, com o caminho vazio). O envio para, o foco vai ao campo, aparece a mensagem e nada é gravado. (REQ-401 / BATCH-411)
 - [ ] Nas mesmas telas, preencher certo e gravar: grava normalmente. Página antiga sem `/` no fim do caminho agora é barrada ao editar, com mensagem: ver se isso incomoda. (REQ-401)
 
+- [ ] `/publisher-pages/adicionar/`, publicador com prefixo: apagar o nome deixa o caminho vazio e o envio é barrado; digitar `/` continua valendo. Em `/publisher/`, prefixo vazio grava vazio, não `/`. (polimento)
+
 ### Editor HTML e prévias
 
 - [ ] `/admin-paginas/editar/` no Escuro: botões, painéis e a janela "Editar Elemento" seguem o tema; o conteúdo da página não muda de cor. Gravar e conferir a página publicada. (REQ-393 / BATCH-403)
@@ -53,6 +55,8 @@ Lab desta frente: `https://v3.1-conn2flow.local/` (lá a Aparência já está li
 
 - [ ] Uma página pública, logado, no Escuro: abrir os menus e os quatro painéis (adicionar, exibição, configurações, backups). Texto legível e sem retângulo branco cobrindo a página. (REQ-400, 416)
 - [ ] Alterar algo pela barra e **salvar**: grava. (REQ-416)
+- [ ] No Escuro, ao salvar: o aviso "Salvando página…" aparece escuro e legível; no Claro, igual a antes. (polimento)
+- [ ] No celular, "Código da página": o ✕ aparece no canto do painel e fecha. (polimento)
 
 ### Janela de imagens
 
@@ -96,6 +100,10 @@ Lab desta frente: `https://v3.1-conn2flow.local/` (lá a Aparência já está li
 - [ ] Trocar o idioma de propósito pelo menu do topo e recarregar: a escolha nova continua valendo. (REQ-424)
 - [ ] Com uma conta de administrador, conferir várias abas e idioma em **Usuários**, **Equipe**, **Categorias**, **Páginas** e nos cartões do **Dashboard**, que a conta de ensaio não alcança. (REQ-424)
 
+### Cache depois de atualizar
+
+- [ ] Depois de uma atualização do Core num site com projeto próprio: a mudança de JavaScript aparece com um recarregar comum, sem Ctrl+F5. (polimento)
+
 ## Só você consegue
 
 - [ ] iPhone físico: `/dashboard/` com os widgets preenchendo o cartão. (REQ-372 / BATCH-382)
@@ -114,7 +122,7 @@ Lab desta frente: `https://v3.1-conn2flow.local/` (lá a Aparência já está li
 - [ ] Quando fazer a release. A CI não foi executada nesta entrega, e um teste (`req373-ponte-utilities`) já estourou o prazo de 5 s (agora 30 s). (nota de consolidação, REQ-415)
 - [ ] Com o texto do navegador a 150% numa tela de 320 px, o botão do usuário na barra do topo passa 16 px da borda (até 33 px no Linux). Já era assim antes da onda 6. Corrigir? Precisa de requisição. (REQ-423)
 - [ ] Um formulário comum pode gravar a página no idioma trocado por outra aba (`admin-paginas.php:141`; lido no código, não executado). Corrigir? Precisa de requisição. (REQ-424)
-- [ ] Versão dos arquivos JS e CSS: decidido corrigir, para um Lab com projeto não servir versões antigas. Em andamento na branch `feat/polimento-temas-homologacao-e-phpunit`; ainda não entrou. (REQ-424)
+- [x] Versão dos arquivos JS e CSS: decidido corrigir e **entregue** na união com o polimento. O `assets/asset-versions.json` do Lab agora junta as versões do Core e as do projeto, sem uma apagar a outra. (REQ-424, polimento)
 
 ## Depois da união dos ramos
 

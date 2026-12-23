@@ -165,6 +165,7 @@ CMD=(
   --exclude "/logs/"
   --exclude "/temp/"
   --exclude "resources.map.php"
+  --exclude "$PT_ASSET_VERSIONS"
   "$CORE_SOURCE/"
   "$TARGET_PATH/"
 )
@@ -177,6 +178,9 @@ if [ "$CORE_ONLY" = true ]; then
   CMD+=(--exclude-from=- --exclude "/backups/" --exclude "/autenticacoes/" --exclude "/.env" --exclude "/.tailwind-build/")
 fi
 project_transport_run_rsync "${CMD[@]}" <<< "$OVERLAY_EXCLUDES"
+
+# Cache tokens: Core and project deliver the same file; only the Core layer changes here.
+project_transport_merge_asset_versions core "$CORE_SOURCE" "$TARGET_PATH"
 
 # `rsync -u` preserva arquivos locais mais novos, o que é desejável para dados
 # específicos da instalação, mas não para este contrato runtime: gestor.php e
