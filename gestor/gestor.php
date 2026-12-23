@@ -3950,6 +3950,10 @@ function gestor_config(){
 		}
 	}
 
+	// REQ-424: sem idioma na URL, o AJAX responde no idioma em que a aba foi desenhada, mesmo que outra aba tenha trocado o cookie. Não grava nada.
+	$idiomaAba = $_SERVER['HTTP_X_GESTOR_LANGUAGE'] ?? '';
+	if(isset($_REQUEST['ajax']) && !isset($_GESTOR['language-in-url']) && in_array($idiomaAba, $_GESTOR['languages'], true)) $_GESTOR['linguagem-codigo'] = $idiomaAba;
+
 	// =========================== Retornar arquivo estático caso exista e finalizar gestor
 
 	$_GESTOR['arquivo-estatico'] = false;

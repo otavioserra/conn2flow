@@ -60,9 +60,9 @@
         "minificado": 405
     },
     "gestor/assets/global/global.js": {
-        "sha1": "62a6dedc0b5d28b0dc6bb0d4911ac41280492c31",
-        "origem": 60869,
-        "minificado": 25729
+        "sha1": "15b97b519c2abfff8f060032b69598cccf5f7bb0",
+        "origem": 63721,
+        "minificado": 26607
     },
     "gestor/assets/interface-v2/interface-v2.js": {
         "sha1": "f8a9f59b5b068adfac5cd77e41e878c31ede1b49",

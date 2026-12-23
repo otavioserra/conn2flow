@@ -78,10 +78,28 @@
 		return ['POST', 'PUT', 'PATCH', 'DELETE'].indexOf(String(method || 'GET').toUpperCase()) !== -1;
 	}
 
+	// REQ-424: idioma em que esta página foi desenhada (dentro do editor, o da página hospedeira), para as
+	// chamadas AJAX da própria origem. Um GET comum fica de fora: o cabeçalho extra o sujeitaria a preflight
+	// se fosse redirecionado para outra origem.
+	function idiomaDaRequisicao(input, method) {
+		try {
+			if (!mesmaOrigem(input) || !(metodoMutavel(method) || /[?&]ajax=/.test(enderecoDe(input)))) return '';
+			if (window.gestor && window.gestor.language) return String(window.gestor.language);
+			if (window.parent && window.parent !== window && window.parent.gestor) return String(window.parent.gestor.language || '');
+		} catch (error) {
+			// Pai de outra origem.
+		}
+		return '';
+	}
+
+	// Endereço de um alvo de `fetch`: string, `Request` (tem `url`) ou objeto `URL` (não tem: vale o texto).
+	function enderecoDe(input) {
+		return input && typeof input.url === 'string' ? input.url : String(input);
+	}
+
 	function mesmaOrigem(input) {
 		try {
-			var alvo = typeof input === 'string' ? input : input.url;
-			return new URL(alvo, window.location.href).origin === window.location.origin;
+			return new URL(enderecoDe(input), window.location.href).origin === window.location.origin;
 		} catch (error) {
 			return false;
 		}
@@ -404,12 +422,18 @@
 	// Uma aba parada perde o token quando a sessão vence: o cookie de sessão expira em
 	// `SESSION_LIFETIME` e a linha no banco é varrida. A próxima ação mutável voltava 403 e o
 	// usuário via um erro técnico. Agora o 403 marcado com `CSRF_INVALID_OR_EXPIRED` busca um token
-	// novo em `_gestor-csrf-token/` e repete a requisição uma única vez. Um 403 SEM essa marca
+	// novo em `_gestor-csrf-token/` e repete a requisição. Um 403 SEM essa marca
 	// (ACL, perfil, site restrito) segue direto para quem chamou: nunca entra em retry.
+	//
+	// REQ-424: abas reabertas juntas sem cookie de sessão criam uma sessão cada, e o cookie ainda muda entre
+	// a renovação e a repetição. Por isso há até 2 repetições extras, só com a mesma marca e só se o token
+	// renovado for OUTRO. O servidor recusa por CSRF antes de executar: repetir não duplica a ação.
 	var CSRF_ERRO_CODIGO = 'CSRF_INVALID_OR_EXPIRED';
 	var CSRF_ERRO_HEADER = 'X-Gestor-Csrf-Error';
 	var CSRF_ROTA = '_gestor-csrf-token/';
 	var CSRF_INTERVALO_MINIMO = 30000;
+	var CSRF_REPETICOES_MAXIMAS = 3;
+	var IDIOMA_HEADER = 'X-Gestor-Language';
 
 	// Capturado antes do envelope abaixo: a renovação não pode passar pelo próprio interceptor.
 	var fetchNativo = window.fetch ? window.fetch.bind(window) : null;
@@ -731,6 +755,13 @@
 			init = init || {};
 			var token = csrfToken();
 			var protegida = mesmaOrigem(input) && metodoMutavel(init.method);
+			var idioma = idiomaDaRequisicao(input, init.method || (input && input.method));
+			if (idioma) {
+				// Os cabeçalhos de `init` substituem os de um `Request`: parte dos dele quando não há outros.
+				var comIdioma = new Headers(init.headers || (typeof input === 'object' && input.headers) || {});
+				if (!comIdioma.has(IDIOMA_HEADER)) comIdioma.set(IDIOMA_HEADER, idioma);
+				init = Object.assign({}, init, { headers: comIdioma });
+			}
 			if (token && protegida) {
 				var headers = new Headers(init.headers || {});
 				headers.set(CSRF_HEADER, token);
@@ -748,25 +779,36 @@
 				}
 			}
 
-			return fetchOriginal(input, init).then(function (response) {
+			var repetirSeCsrf = function (response, tokenUsado, repeticoes) {
 				if (reenvio === null || response.status !== 403) return tratarRespostaFetch(response);
 
 				return respostaFalhouPorCsrf(response).then(function (falhaCsrf) {
-					if (!falhaCsrf) return response;
+					if (!falhaCsrf || repeticoes >= CSRF_REPETICOES_MAXIMAS) return response;
 
-					return tokenParaNovaTentativa(token).then(function (novoToken) {
+					return tokenParaNovaTentativa(tokenUsado).then(function (novoToken) {
+						// Já repetiu e a sessão devolve o mesmo token: o 403 é definitivo.
+						if (repeticoes > 0 && novoToken === tokenUsado) return response;
+
 						var novoInit = Object.assign({}, init);
 						var novosHeaders = new Headers(init.headers || {});
 						novosHeaders.set(CSRF_HEADER, novoToken);
 						novoInit.headers = novosHeaders;
 						novoInit.body = atualizarTokenNoCorpo(init.body, novoToken);
-						// Direto no fetch nativo: a repetição acontece uma única vez, sem laço.
-						return fetchOriginal(reenvio, novoInit).then(tratarRespostaFetch);
+						var alvo = reenvio;
+						if (typeof Request !== 'undefined' && reenvio instanceof Request) reenvio = reenvio.clone();
+						// Direto no fetch nativo, com teto de repetições: sem laço.
+						return fetchOriginal(alvo, novoInit).then(function (novaResposta) {
+							return repetirSeCsrf(novaResposta, novoToken, repeticoes + 1);
+						});
 					}, function () {
-						// Renovação impossível: quem chamou recebe o 403 original, como antes.
+						// Renovação impossível: quem chamou recebe o 403 recebido, como antes.
 						return response;
 					});
 				});
+			};
+
+			return fetchOriginal(input, init).then(function (response) {
+				return repetirSeCsrf(response, token, 0);
 			});
 		};
 	}
@@ -787,8 +829,8 @@
 			// req-175: o necessário para reabrir o MESMO objeto no retry.
 			this.__c2fValores = [];
 			this.__c2fAbertura = Array.prototype.slice.call(arguments);
-			// Objeto reaproveitado pelo chamador para outra requisição volta a ter direito a um retry.
-			if (!this.__c2fReabrindo) this.__c2fCsrfRepetido = false;
+			// Objeto reaproveitado pelo chamador para outra requisição volta a ter direito às repetições.
+			if (!this.__c2fReabrindo) this.__c2fCsrfRepeticoes = 0;
 			this.__c2fReabrindo = false;
 			return xhrOpenOriginal.apply(this, arguments);
 		};
@@ -800,7 +842,7 @@
 		};
 
 		var xhrDeveRepetirPorCsrf = function (xhr) {
-			if (xhr.__c2fCsrfRepetido || !xhr.__c2fAbertura) return false;
+			if (xhr.__c2fCsrfRepeticoes >= CSRF_REPETICOES_MAXIMAS || !xhr.__c2fAbertura) return false;
 			// XHR síncrono não pode esperar a renovação.
 			if (xhr.__c2fAbertura.length > 2 && xhr.__c2fAbertura[2] === false) return false;
 			if (!metodoMutavel(xhr.__c2fMetodo) || !mesmaOrigem(String(xhr.__c2fUrl || ''))) return false;
@@ -810,6 +852,8 @@
 		// Entrega ao chamador a resposta 403 original que o interceptor segurou.
 		var xhrLiberarFalha = function (xhr) {
 			xhr.__c2fCsrfSegurando = false;
+			// Os eventos refeitos abaixo não podem reabrir a repetição.
+			xhr.__c2fCsrfRepeticoes = CSRF_REPETICOES_MAXIMAS;
 			['readystatechange', 'load', 'loadend'].forEach(function (tipo) {
 				try {
 					xhr.dispatchEvent(new Event(tipo));
@@ -824,6 +868,8 @@
 		var xhrRepetirComNovoToken = function (xhr) {
 			tokenParaNovaTentativa(xhr.__c2fTokenUsado).then(function (novoToken) {
 				setTimeout(function () {
+					// Já repetiu e a sessão devolve o mesmo token: o 403 é definitivo.
+					if (xhr.__c2fCsrfRepeticoes > 1 && novoToken === xhr.__c2fTokenUsado) return xhrLiberarFalha(xhr);
 					var valores = xhr.__c2fValores || [];
 					xhr.__c2fCsrfSegurando = false;
 					xhr.__c2fReabrindo = true;
@@ -845,6 +891,10 @@
 			var xhr = this;
 			try {
 				xhr.__c2fCorpo = arguments[0];
+				var idioma = idiomaDaRequisicao(String(xhr.__c2fUrl || ''), xhr.__c2fMetodo);
+				if (idioma && !(xhr.__c2fCabecalhos && xhr.__c2fCabecalhos[IDIOMA_HEADER.toLowerCase()])) {
+					xhrSetRequestHeaderOriginal.call(xhr, IDIOMA_HEADER, idioma);
+				}
 				var jaInformado = xhr.__c2fCabecalhos && xhr.__c2fCabecalhos[CSRF_HEADER.toLowerCase()];
 				var token = csrfToken();
 				if (token && !jaInformado && metodoMutavel(xhr.__c2fMetodo) && mesmaOrigem(String(xhr.__c2fUrl || ''))) {
@@ -867,7 +917,7 @@
 						if (xhr.readyState !== 4) return;
 						if (!xhr.__c2fCsrfSegurando && evento.type === 'readystatechange' && xhrDeveRepetirPorCsrf(xhr)) {
 							xhr.__c2fCsrfSegurando = true;
-							xhr.__c2fCsrfRepetido = true;
+							xhr.__c2fCsrfRepeticoes++;
 							xhrRepetirComNovoToken(xhr);
 						}
 						if (xhr.__c2fCsrfSegurando && evento && typeof evento.stopImmediatePropagation === 'function') {

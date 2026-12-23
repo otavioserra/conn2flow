@@ -5335,6 +5335,34 @@ function interface_listar_coluna_segura($coluna){
 	return $coluna !== '' && $coluna !== INTERFACE_COLUNA_ACOES && preg_match('/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?$/', $coluna) === 1;
 }
 
+/**
+ * Chave de sessão da configuração da listagem, por idioma (REQ-424).
+ *
+ * A configuração guarda rótulos já traduzidos e o WHERE do idioma. Com uma chave só, a última aba aberta
+ * impunha o idioma dela à listagem AJAX das outras.
+ *
+ * @param string|null $idioma Idioma da configuração; null usa o da requisição; '' devolve a chave anterior à REQ-424.
+ * @return string
+ */
+function interface_listar_sessao_chave($idioma = null){
+	global $_GESTOR;
+	if($idioma === null) $idioma = (string)($_GESTOR['linguagem-codigo'] ?? '');
+	return $_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-interface-'.($_GESTOR['usuario-id'] ?? '').($idioma !== '' ? '-'.$idioma : '');
+}
+
+/**
+ * Configuração da listagem para o AJAX. Sem a do idioma da requisição, usa a chave antiga (tela aberta antes
+ * da atualização) e depois a de outro idioma ativo, em vez de ficar sem configuração.
+ */
+function interface_listar_sessao_ler(){
+	global $_GESTOR;
+	foreach(array_merge(Array(null, ''), array_values($_GESTOR['languages'] ?? Array())) as $idioma){
+		$interface = gestor_sessao_variavel(interface_listar_sessao_chave($idioma));
+		if(is_array($interface) && isset($interface['banco'])) return $interface;
+	}
+	return '';
+}
+
 function interface_listar_where($banco){
 	$where = trim((string)($banco['where'] ?? ''));
 	return "WHERE ".$banco['status']."!='D'".($where !== '' ? ' AND ('.$where.')' : '');
@@ -5352,7 +5380,7 @@ function interface_listar_ajax($params = false){
 	
 	// ===== Dados da Sessão
 	
-	$interface = gestor_sessao_variavel($_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-'.'interface'.'-'.($_GESTOR['usuario-id'] ?? ''));
+	$interface = interface_listar_sessao_ler();
 	
 	$banco = $interface['banco'];
 	$tabela = $interface['tabela'];
@@ -5494,7 +5522,7 @@ function interface_listar_ajax($params = false){
 	
 	// ===== Salvar Sessão
 	
-	gestor_sessao_variavel($_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-'.'interface'.'-'.($_GESTOR['usuario-id'] ?? ''),$interface);
+	gestor_sessao_variavel(interface_listar_sessao_chave(),$interface);
 	
 	return $jsonObj;
 }
@@ -5506,15 +5534,15 @@ function interface_listar_tabela($params = false){
 	
 	// ===== Dados da Sessão
 	
-	if(!existe(gestor_sessao_variavel($_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-'.'interface'.'-'.($_GESTOR['usuario-id'] ?? '')))){
-		gestor_sessao_variavel($_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-'.'interface'.'-'.($_GESTOR['usuario-id'] ?? ''),Array(
+	if(!existe(gestor_sessao_variavel(interface_listar_sessao_chave()))){
+		gestor_sessao_variavel(interface_listar_sessao_chave(),Array(
 			'totalRegistros' => 0,
 			'registrosPorPagina' => 25,
 			'registroInicial' => 0,
 		));
 	}
 	
-	$interface = gestor_sessao_variavel($_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-'.'interface'.'-'.($_GESTOR['usuario-id'] ?? ''));
+	$interface = gestor_sessao_variavel(interface_listar_sessao_chave());
 	
 	// ===== Total no Banco
 	
@@ -5799,7 +5827,7 @@ function interface_listar_tabela($params = false){
 	
 	// ===== Salvar Sessão
 	
-	gestor_sessao_variavel($_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-'.'interface'.'-'.($_GESTOR['usuario-id'] ?? ''),$interface);
+	gestor_sessao_variavel(interface_listar_sessao_chave(),$interface);
 	
 	return $lista_tabela;
 }

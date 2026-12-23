@@ -163,17 +163,84 @@ function seguranca_sessao_invalidar($tokenPubId = null){
 /**
  * Obtém o token CSRF da sessão, gerando-o na primeira chamada.
  *
+ * REQ-424: abas abertas juntas na mesma sessão liam "sem token" ao mesmo tempo, cada uma gravava o seu e
+ * só um valia: as outras recebiam 403. A criação agora é serializada por sessão e relê antes de gerar.
+ *
  * @return string
  */
 function gestor_csrf_token(){
     $token = gestor_sessao_variavel('csrf_token');
+    if(existe($token)) return $token;
 
-    if(!existe($token)){
-        $token = seguranca_token_aleatorio(32);
-        gestor_sessao_variavel('csrf_token', $token);
+    $trava = seguranca_csrf_criacao_travar();
+    try {
+        $token = gestor_sessao_variavel('csrf_token');
+
+        if(!existe($token)){
+            $token = $trava !== '' ? seguranca_csrf_token_linha_duplicada() : '';
+            if($token === '') $token = seguranca_token_aleatorio(32);
+            gestor_sessao_variavel('csrf_token', $token);
+        }
+    } finally {
+        if($trava !== '') seguranca_csrf_criacao_destravar($trava);
     }
 
     return $token;
+}
+
+/**
+ * Trava a criação do token desta sessão (REQ-424).
+ *
+ * O nome leva o banco porque `GET_LOCK` é global no servidor, e um hash para caber nos 64 caracteres. Sem
+ * trava (SQLite, erro ou espera de 5 s esgotada) a criação segue como antes da REQ-424.
+ *
+ * @return string Nome da trava obtida, ou ''.
+ */
+function seguranca_csrf_criacao_travar(){
+    global $_GESTOR;
+    global $_BANCO;
+
+    $sessao = (string)($_GESTOR['session-id'] ?? '');
+    if($sessao === '' || ($_BANCO['tipo'] ?? '') !== 'mysqli') return '';
+
+    $nome = 'c2f-csrf-'.substr(hash('sha256', ($_BANCO['nome'] ?? '').'|'.$sessao), 0, 40);
+    try {
+        $resultado = banco_sql("SELECT GET_LOCK('".$nome."',5)");
+    } catch(\Throwable $e) {
+        return '';
+    }
+
+    return !empty($resultado[0]) && (int)reset($resultado[0]) === 1 ? $nome : '';
+}
+
+/** Solta a trava de `seguranca_csrf_criacao_travar()`; se falhar, o MySQL a solta no fim da conexão. */
+function seguranca_csrf_criacao_destravar($nome){
+    try {
+        banco_sql("SELECT RELEASE_LOCK('".$nome."')");
+    } catch(\Throwable $e) {
+        error_log('CSRF: token creation lock not released');
+    }
+}
+
+/**
+ * Token já criado para ESTE cookie de sessão em outra linha de `sessoes` (REQ-424).
+ *
+ * Primeiras requisições simultâneas podem inserir linhas repetidas para o mesmo cookie, e a de menor id
+ * pode aparecer depois de a outra já ter recebido o token. Adotá-lo mantém um só token por cookie.
+ *
+ * @return string
+ */
+function seguranca_csrf_token_linha_duplicada(){
+    global $_GESTOR;
+
+    $linhas = banco_sql(
+        "SELECT v.valor FROM sessoes s INNER JOIN sessoes_variaveis v ON v.id_sessoes=s.id_sessoes"
+        ." WHERE s.id='".banco_escape_field($_GESTOR['session-id'])."' AND v.variavel='csrf_token'"
+        ." ORDER BY v.id_sessoes_variaveis LIMIT 1"
+    );
+    $token = !empty($linhas[0]) ? json_decode((string)reset($linhas[0]), true) : '';
+
+    return is_string($token) ? $token : '';
 }
 
 /**

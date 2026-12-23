@@ -140,6 +140,8 @@ function carregar({ rede, token = 'tok-velho', pai = null } = {}) {
     URL,
     URLSearchParams,
     FormData,
+    ReadableStream,
+    Request,
     Response,
     setTimeout,
     Date: { now: () => relogio.agora }
@@ -213,14 +215,65 @@ describe('global.js - silent refresh em fetch', () => {
     expect(ctx.chamadasApp()).toHaveLength(1);
   });
 
-  it('repete no máximo uma vez: um segundo 403 de CSRF é devolvido a quem chamou', async () => {
+  // REQ-424: até 2 repetições extras, e só com token diferente do que acabou de falhar.
+  it('se a sessão devolve o mesmo token depois da repetição, o segundo 403 de CSRF é definitivo', async () => {
     const ctx = carregar({ rede: (url) => (url.startsWith(ROTA) ? tokenOk() : csrf403()) });
 
     const resposta = await ctx.windowFake.fetch('/site/x/', { method: 'POST' });
 
     expect(resposta.status).toBe(403);
     expect(ctx.chamadasApp()).toHaveLength(2);
+    expect(ctx.chamadasRota()).toHaveLength(2);
+  });
+
+  it('REQ-424: cookie trocado entre a renovação e a repetição — repete com o token seguinte', async () => {
+    let n = 0;
+    const usados = [];
+    const ctx = carregar({
+      rede: (url, init) => {
+        if (url.startsWith(ROTA)) return tokenOk('tok-' + (++n));
+        usados.push(new Headers(init.headers).get('X-CSRF-Token'));
+        return usados.length < 3 ? csrf403() : json(200, {});
+      }
+    });
+
+    const resposta = await ctx.windowFake.fetch('/site/x/', { method: 'POST', body: '_csrf_token=tok-velho' });
+
+    expect(resposta.status).toBe(200);
+    expect(usados).toEqual(['tok-velho', 'tok-1', 'tok-2']);
+    expect(ctx.chamadasApp()[2][1].body).toBe('_csrf_token=tok-2');
+  });
+
+  it('REQ-424: tokens sempre novos param no teto de 2 repetições extras', async () => {
+    let n = 0;
+    const ctx = carregar({ rede: (url) => (url.startsWith(ROTA) ? tokenOk('tok-' + (++n)) : csrf403()) });
+
+    const resposta = await ctx.windowFake.fetch(new Request('http://localhost/site/x/', { method: 'POST', body: 'a=1' }), { method: 'POST' });
+
+    expect(resposta.status).toBe(403);
+    expect(ctx.chamadasApp()).toHaveLength(4);
+    expect(ctx.chamadasRota()).toHaveLength(3);
+  });
+
+  it('REQ-424: 403 sem a marca depois de uma repetição não repete de novo', async () => {
+    let n = 0;
+    const ctx = carregar({
+      rede: (url) => (url.startsWith(ROTA) ? tokenOk('tok-' + (++n)) : (n ? json(403, { message: 'Sem permissão' }) : csrf403()))
+    });
+
+    expect((await ctx.windowFake.fetch('/site/x/', { method: 'POST' })).status).toBe(403);
+    expect(ctx.chamadasApp()).toHaveLength(2);
     expect(ctx.chamadasRota()).toHaveLength(1);
+  });
+
+  it('REQ-424: corpo em stream continua sem repetição', async () => {
+    const ctx = carregar({ rede: (url) => (url.startsWith(ROTA) ? tokenOk() : csrf403()) });
+
+    const resposta = await ctx.windowFake.fetch('/site/x/', { method: 'POST', body: new ReadableStream(), duplex: 'half' });
+
+    expect(resposta.status).toBe(403);
+    expect(ctx.chamadasApp()).toHaveLength(1);
+    expect(ctx.chamadasRota()).toHaveLength(0);
   });
 
   it('GET não entra em retry (CSRF só protege métodos mutáveis)', async () => {
@@ -494,7 +547,7 @@ describe('global.js - silent refresh em XMLHttpRequest (e $.ajax, que delega ao 
     expect(xhr.aberturas).toHaveLength(1);
   });
 
-  it('segundo 403 de CSRF após o retry é entregue sem novo laço', async () => {
+  it('segundo 403 de CSRF após o retry com o mesmo token é entregue sem novo laço', async () => {
     const ctx = carregar({ rede: () => tokenOk() });
     const xhr = novoXhr(ctx);
 
@@ -506,7 +559,30 @@ describe('global.js - silent refresh em XMLHttpRequest (e $.ajax, que delega ao 
     await vi.waitFor(() => expect(xhr.onload).toHaveBeenCalledOnce());
 
     expect(xhr.aberturas).toHaveLength(2);
-    expect(ctx.chamadasRota()).toHaveLength(1);
+    expect(ctx.chamadasRota()).toHaveLength(2);
+  });
+
+  it('REQ-424: repete com cada token novo até passar, e para no teto de 2 repetições extras', async () => {
+    for (const passa of [true, false]) {
+      let n = 0;
+      const ctx = carregar({ rede: () => tokenOk('tok-' + (++n)) });
+      const xhr = novoXhr(ctx);
+
+      xhr.open('POST', '/site/x/');
+      xhr.send();
+      for (let envio = 1; envio <= (passa ? 2 : 3); envio++) {
+        xhr.responder(403, { code: 'CSRF_INVALID_OR_EXPIRED' });
+        await vi.waitFor(() => expect(xhr.envios).toHaveLength(envio + 1));
+        expect(xhr.onload).not.toHaveBeenCalled();
+      }
+      xhr.responder(passa ? 200 : 403, passa ? {} : { code: 'CSRF_INVALID_OR_EXPIRED' });
+      await vi.waitFor(() => expect(xhr.onload).toHaveBeenCalledOnce());
+
+      expect(xhr.status).toBe(passa ? 200 : 403);
+      expect(xhr.envios).toHaveLength(passa ? 3 : 4);
+      expect(xhr.envios.map((e) => e.cabecalhos.find(([nome]) => nome === 'X-CSRF-Token')[1]))
+        .toEqual(['tok-velho', 'tok-1', 'tok-2', 'tok-3'].slice(0, passa ? 3 : 4));
+    }
   });
 
   it('XHR síncrono não entra em retry', async () => {
@@ -519,5 +595,85 @@ describe('global.js - silent refresh em XMLHttpRequest (e $.ajax, que delega ao 
     await vi.waitFor(() => expect(xhr.onload).toHaveBeenCalledOnce());
 
     expect(ctx.chamadasRota()).toHaveLength(0);
+  });
+});
+
+describe('global.js - REQ-424: idioma da aba nas chamadas AJAX', () => {
+  const doFetch = async (ctx, url, init) => {
+    await ctx.windowFake.fetch(url, init);
+    return new Headers(ctx.chamadasApp().at(-1)[1]?.headers).get('X-Gestor-Language');
+  };
+  const doXhr = (ctx, metodo, url, valor) => {
+    const xhr = new ctx.XhrClasse();
+    xhr.open(metodo, url);
+    if (valor) xhr.setRequestHeader('X-Gestor-Language', valor);
+    xhr.send();
+    return xhr.envios[0].cabecalhos.filter(([nome]) => nome === 'X-Gestor-Language').map(([, v]) => v);
+  };
+  const comIdioma = (opcoes = {}) => {
+    const ctx = carregar({ rede: () => json(200, {}), ...opcoes });
+    ctx.windowFake.gestor.language = 'pt-br';
+    return ctx;
+  };
+
+  it('vai nos métodos mutáveis e em GET com ajax=, só para a própria origem', async () => {
+    const ctx = comIdioma();
+    expect(await doFetch(ctx, '/site/x/', { method: 'POST' })).toBe('pt-br');
+    expect(await doFetch(ctx, '/site/x/?ajax=sim')).toBe('pt-br');
+    expect(await doFetch(ctx, '/site/x/')).toBeNull();
+    expect(await doFetch(ctx, 'https://outra.example/x/', { method: 'POST' })).toBeNull();
+    expect(doXhr(ctx, 'POST', '/site/x/')).toEqual(['pt-br']);
+    expect(doXhr(ctx, 'GET', '/site/x/?a=1&ajax=sim')).toEqual(['pt-br']);
+    expect(doXhr(ctx, 'GET', '/site/x/')).toEqual([]);
+    expect(doXhr(ctx, 'POST', 'https://outra.example/x/')).toEqual([]);
+  });
+
+  it('alvo como URL ou Request: token e idioma só saem para a própria origem', async () => {
+    const ctx = comIdioma();
+    const externo = 'https://outra.example/x/?ajax=sim';
+    const interno = 'http://localhost/site/x/?ajax=sim';
+    const enviados = async (alvo, init) => {
+      await ctx.windowFake.fetch(alvo, init);
+      const h = new Headers(ctx.chamadasApp().at(-1)[1]?.headers);
+      return [h.get('X-CSRF-Token'), h.get('X-Gestor-Language')];
+    };
+    const POST = { method: 'POST' };
+
+    for (const alvo of [externo, new URL(externo), new Request(externo)]) {
+      expect(await enviados(alvo)).toEqual([null, null]);
+      expect(await enviados(alvo, POST)).toEqual([null, null]);
+    }
+    for (const alvo of [interno, new URL(interno), new Request(interno)]) {
+      expect(await enviados(alvo)).toEqual([null, 'pt-br']);
+      expect(await enviados(alvo, POST)).toEqual(['tok-velho', 'pt-br']);
+    }
+    expect(await enviados('http://[', POST)).toEqual([null, null]);
+  });
+
+  it('XHR aberto com objeto URL segue o mesmo critério', () => {
+    const ctx = comIdioma();
+    const nomes = (metodo, url) => {
+      const xhr = new ctx.XhrClasse();
+      xhr.open(metodo, new URL(url));
+      xhr.send();
+      return xhr.envios[0].cabecalhos.map(([nome]) => nome).sort();
+    };
+    expect(nomes('POST', 'https://outra.example/x/')).toEqual([]);
+    expect(nomes('GET', 'https://outra.example/x/?ajax=sim')).toEqual([]);
+    expect(nomes('POST', 'http://localhost/site/x/')).toEqual(['X-CSRF-Token', 'X-Gestor-Language']);
+  });
+
+  it('não troca o valor informado por quem chamou e preserva os outros cabeçalhos', async () => {
+    const ctx = comIdioma();
+    expect(await doFetch(ctx, '/site/x/', { method: 'POST', headers: { 'X-Gestor-Language': 'en' } })).toBe('en');
+    expect(doXhr(ctx, 'POST', '/site/x/', 'en')).toEqual(['en']);
+    await ctx.windowFake.fetch('/site/x/', { method: 'POST', headers: { 'X-Outro': '1' } });
+    expect(new Headers(ctx.chamadasApp().at(-1)[1].headers).get('X-Outro')).toBe('1');
+  });
+
+  it('sem idioma na página usa o da hospedeira; sem nenhum, não envia', async () => {
+    const pai = { gestor: { raiz: '/site/', language: 'en' }, document: criarDocumento(criarMeta('x')) };
+    expect(await doFetch(carregar({ rede: () => json(200, {}), pai }), '/site/x/', { method: 'POST' })).toBe('en');
+    expect(await doFetch(carregar({ rede: () => json(200, {}) }), '/site/x/', { method: 'POST' })).toBeNull();
   });
 });
