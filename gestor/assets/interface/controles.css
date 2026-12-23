@@ -905,6 +905,10 @@ input[type="checkbox"]:not(:disabled) + label, input[type="radio"]:not(:disabled
 .c2fc-botao { white-space: nowrap; }
 .c2fc-botao-compacto { flex: none; padding: 6px 12px; font-size: 12px; gap: 6px; }
 .c2fc-botao-compacto svg { width: 14px; height: 14px; }
+/* REQ-423: no perfil, o rótulo longo quebra dentro do cartão em vez de empurrar a página para o lado. */
+[data-perfil-avatar] > .flex > .min-w-0 { flex-basis: 16rem; }
+[data-perfil-avatar] .c2fc-botao, [data-perfil-excluir] > .c2fc-botao { max-width: 100%; white-space: normal; }
+[data-perfil-avatar] .c2fc-botao > svg, [data-perfil-excluir] > .c2fc-botao > svg { flex-shrink: 0; }
 /* REQ-243: grade de modelos do editor (aba Modelos). Colunas pela largura do cartão, não pelo breakpoint:
    a grade fica igual em qualquer página, qualquer que seja a ordem das folhas, e o cartão não passa de 240 px. */
 .c2fc-modelos-grade { grid-template-columns: repeat(auto-fill, minmax(180px, 240px)); gap: 12px; align-items: start; }
