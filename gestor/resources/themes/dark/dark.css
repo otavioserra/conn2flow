@@ -191,11 +191,18 @@ html[data-c2f-appearance="dark"] .conn2flow-pdfjs-error { --c2f-pdfjs-link: #1d4
 html[data-c2f-appearance="dark"] [data-admin-topbar] :is(.c2fc-topbar-logo-largo:has(> img:not([src*="images/logo-principal.png"])), .c2fc-topbar-logo-icone:not([src*="images/LogomarcaIcone.png"])) { border-radius: 8px; background: #e2e8f0; }
 html[data-c2f-appearance="dark"] [data-admin-topbar] .c2fc-topbar-logo-largo:has(> img:not([src*="images/logo-principal.png"])) { padding: 0 8px; }
 
-/* Lousa: texto, ícone e forma têm a cor que o usuário escolheu sobre branco. Sem fundo próprio no card, o miolo fica branco. */
-html[data-c2f-appearance="dark"] .dashboard-widget-card:is([data-object-type="text"], [data-object-type="icon"], [data-object-type="shape"]):not([style*="background-color"]) .dashboard-widget-card-body { color-scheme: light; background: #fff; --c2fc-tx-4: #5b697f; }
+/* Lousa: texto, ícone e forma têm a cor que o usuário escolheu sobre branco. Sem fundo próprio no card (cor ou imagem), o miolo fica branco. */
+html[data-c2f-appearance="dark"] .dashboard-widget-card:is([data-object-type="text"], [data-object-type="icon"], [data-object-type="shape"]):not([style*="background-color"], .has-bg-image) .dashboard-widget-card-body { color-scheme: light; background: #fff; --c2fc-tx-4: #5b697f; }
 /* Widget: documento claro e transparente. Com o esquema dele o navegador não pinta fundo opaco e a cor que o usuário deu ao card aparece; sem cor, branco. */
 html[data-c2f-appearance="dark"] .dashboard-widget-card-body:has(> .dashboard-widget-frame) { color-scheme: light; }
-html[data-c2f-appearance="dark"] .dashboard-widget-card:not([style*="background-color"]) .dashboard-widget-card-body:has(> .dashboard-widget-frame) { background: #fff; }
+html[data-c2f-appearance="dark"] .dashboard-widget-card:not([style*="background-color"], .has-bg-image) .dashboard-widget-card-body:has(> .dashboard-widget-frame) { background: #fff; }
+/* Imagem sem cor: o card inteiro fica como no Original. As cores claras, com o fundo branco sob a imagem, estão no bloco do fim. */
+html[data-c2f-appearance="dark"] .dashboard-widget-card.has-bg-image:not([style*="background-color"]) { color-scheme: light; color: #1e293b; }
+/* Cor clara escolhida pelo usuário: o cabeçalho escreve escuro sobre ela. O tom é `light` também sem cor, por isso o `background-color`. */
+html[data-c2f-appearance="dark"] .dashboard-widget-card[data-widget-tone="light"][style*="background-color"] > .dashboard-widget-card-header { color-scheme: light; color: #0f172a; border-bottom-color: rgb(15 23 42 / 0.18); }
+html[data-c2f-appearance="dark"] .dashboard-widget-card[data-widget-tone="light"][style*="background-color"] > .dashboard-widget-card-header .c2fc-botao-fantasma { color: #0f172a; }
+html[data-c2f-appearance="dark"] .dashboard-widget-card[data-widget-tone="light"][style*="background-color"] > .dashboard-widget-card-header .c2fc-botao-fantasma:hover { background: rgb(15 23 42 / 0.1); }
+html[data-c2f-appearance="dark"] .dashboard-widget-card[data-widget-tone="light"][style*="background-color"] > .dashboard-widget-card-header :focus-visible { outline-color: #0f172a; }
 /* Prévia de modelo: documento claro e transparente. Trocado o tema com a tela aberta, o navegador não refaz o fundo do iframe. */
 html[data-c2f-appearance="dark"] :is(#iframe-widget-preview, #iframe-forms-preview, #iframe-forms-search-preview, #iframe-galleries-preview, #iframe-menus-preview, #iframe-publisher-highlights-preview) { background: #fff; }
 html[data-c2f-appearance="dark"] .dashboard-edit-thumb { background: var(--c2fc-tx); }
@@ -217,6 +224,7 @@ html[data-c2f-appearance="dark"] [data-admin-main]:not(:has([data-c2f-area-tema]
 }
 /* Os controles c2fc dentro dela e do conteúdo do autor também ficam claros. O fundo e o texto do autor estão em controles.css. */
 html[data-c2f-appearance="dark"] [data-c2f-area-tema="nao"],
+html[data-c2f-appearance="dark"] .dashboard-widget-card.has-bg-image:not([style*="background-color"]),
 html[data-c2f-appearance="dark"] [data-admin-main]:not(:has([data-c2f-area-tema], [data-c2f-listar], .interfaceFormPadrao, [data-c2f-historico], #dashboard-widgets-grid)) {
     --c2fc-fundo: #f1f5f9; --c2fc-superficie: #fff; --c2fc-superficie-2: #f8fafc; --c2fc-superficie-3: #f1f5f9; --c2fc-selecao: #f0f9ff;
     --c2fc-tx-forte: #0f172a; --c2fc-tx: #1e293b; --c2fc-tx-medio: #334155; --c2fc-tx-2: #475569; --c2fc-tx-3: #546278; --c2fc-tx-4: #5b697f;
