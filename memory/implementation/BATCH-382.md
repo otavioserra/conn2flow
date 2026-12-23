@@ -2,7 +2,7 @@
 id: "BATCH-382"
 req: "REQ-372"
 title: "Editbar fora do iframe de pagamento embutido (flag explícita) e diagnóstico dos widgets do Dashboard em 393 px"
-status: "in-progress"
+status: "integrated-pending-homologation"
 date: "2026-12-17"
 author: "execution-architect"
 target_repo: "conn2flow"
@@ -137,14 +137,14 @@ Cópia limpa em LF no lab: `204a8e82` mais os 3 arquivos do lote (o mesmo conte�
 ## Revisão
 
 - Parte A: aprovada a decisão de não alterar o dashboard.
-- Parte B: filtro na carga inicial reprovado; correção aplicada. **Nova revisão da correção: pendente.**
+- Parte B: filtro na carga inicial reprovado; correção aplicada. Nova revisão da correção: feita em 2026-12-23, na revisão do Bloco 3 da consolidação.
 
 ## Pendências
 
-- [ ] Nova revisão independente da Parte B.
+- [x] Nova revisão independente da Parte B (2026-12-23, revisão do Bloco 3, que cobriu a flag).
 - [x] Suíte completa (PHPUnit e Vitest), com a falha pré-existente abaixo.
 - [x] Deploy no Central e no distribuído.
-- [ ] **Para o Arquiteto Master — falha pré-existente de `MemoryDualReq266Test`, NÃO corrigida neste lote.** O commit `9c97dc8f` (REQ-116) criou a skill `c2f-persona-execution-architect` e não a incluiu em `REQUIRED_SKILLS` (`cli/src/Commands/AiSyncCommand.php`); há 50 skills e o teste e a lista seguem em 49. Correção proposta, para um lote próprio e com as duas partes juntas: 1 linha em `REQUIRED_SKILLS` e 49 → 50 no teste. Medida só em cópia no lab: 5 testes, 58 asserções, 0 falhas. Nada disso foi aplicado na árvore.
+- [x] **Falha pré-existente de `MemoryDualReq266Test`: resolvida em `5f822bf0c` (50 skills), fora deste lote.** Registro de 17/12: O commit `9c97dc8f` (REQ-116) criou a skill `c2f-persona-execution-architect` e não a incluiu em `REQUIRED_SKILLS` (`cli/src/Commands/AiSyncCommand.php`); há 50 skills e o teste e a lista seguem em 49. Correção proposta, para um lote próprio e com as duas partes juntas: 1 linha em `REQUIRED_SKILLS` e 49 → 50 no teste. Medida só em cópia no lab: 5 testes, 58 asserções, 0 falhas. Nada disso foi aplicado na árvore.
 - [ ] Deploy do Core com a REQ-372 em `snapphoton.local`, adiado (ele só tem o Core 3.3.0 de release).
 - [ ] **Alcance da publicação:** este lote só vai a Labs (`conn2flow.local`, `distribuido-conn2flow.local` e, adiado, `snapphoton.local`). Chega a dev e produção apenas por versão publicada do Core, nunca por cópia ou deploy avulso. Em 17/12 beta e dev foram publicados pelos lotes do Site e do lumix, mas nada deste lote (REQ-372) foi para lá. O `snapphoton.local` recebeu só o Core 3.3.0 de release (BATCH-340), sem a REQ-372; o adiamento do deploy deste lote nele continua.
 - [x] Lab, com administrador logado: Editbar presente em página normal (Central).
@@ -153,3 +153,5 @@ Cópia limpa em LF no lab: `204a8e82` mais os 3 arquivos do lote (o mesmo conte�
 - [x] Commit local `d153c723`.
 - [ ] Índices e memória de execução.
 - [ ] Homologação humana.
+
+**Fechamento (2026-12-23):** `d153c723` está na branch de integração `feat/integracao-core-pre-release` (merge `3da456e28`), sem push; faltam o quadro de pagamento (REQ-270), o iPhone e a homologação humana. Ver a [nota de consolidação](../reports/consolidacao-pre-release-core-2026-12-23.md).

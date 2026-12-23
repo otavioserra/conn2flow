@@ -2,7 +2,7 @@
 id: "BATCH-396"
 req: "REQ-386"
 title: "Resiliência do Cron e do Canal Distribuído"
-status: "merged-pending-release"
+status: "integrated-pending-release"
 date: "2026-12-21"
 author: "c2f-persona-executor"
 target_repo: "conn2flow"
@@ -100,3 +100,5 @@ Um segundo tick, logo depois, não abriu nenhuma conexão com o Central. No Cent
 2. **Integração:** com a REQ-372 o código se mescla sem conflito, e só a `cli/demo-wasm.allowlist` conflita. Com ela ou com a REQ-374, recalcule os hashes LF das bibliotecas tocadas depois do merge e rode `DemoWasmBundleTest`; `modulo-distribuido-protocolo.php` muda nas duas frentes (REQ-372 e REQ-386).
 3. **Depois da release:** atualizar Central e sites distribuídos. A `conn2flow-site:REQ-276` Parte B (`scheduling_expirar()`) segue fora deste lote.
 4. **Observação, anterior ao lote:** o PHP 8.5 registra `E_DEPRECATED` de `PDO::MYSQL_ATTR_MULTI_STATEMENTS` no log do cron distribuído (`modulo-distribuido-protocolo.php:13`).
+
+**Fechamento (2026-12-23):** `c4d90fbd` está na branch de integração `feat/integracao-core-pre-release` (merge `29f593fe0`), sem push; a integração na `main` local citada acima não descreve a base `origin/main` deste pacote. Ver a [nota de consolidação](../reports/consolidacao-pre-release-core-2026-12-23.md).

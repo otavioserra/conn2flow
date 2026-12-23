@@ -10,9 +10,10 @@
 | REQ-387 | Inventário reproduzível de aparência | Inventário reproduzível de aparência. | [source](<req-387.md>) | implemented-pending-homologation |
 | REQ-388 | Galeria técnica interativa da UI 3.0 | Galeria técnica interativa da UI 3.0. | [source](<req-388.md>) | implemented-pending-homologation |
 | REQ-389 | Cobertura do Clássico e regressão do Original | Cobertura do Clássico e regressão do Original. | [source](<req-389.md>) | implemented-pending-homologation |
-| REQ-390 | Recuperação segura das quatro tabelas sem idioma | Recuperação segura das quatro tabelas sem idioma. | [source](<req-390.md>) | proposed |
+| REQ-390 | Recuperação segura das quatro tabelas sem idioma | Recuperação segura das quatro tabelas sem idioma. | [source](<req-390.md>) | investigated-pending-human-decision |
 
 ## Directories
 
 - [onda-3](<onda-3/index.md>)
 - [onda-4](<onda-4/index.md>)
+- [onda-5](<onda-5/index.md>)

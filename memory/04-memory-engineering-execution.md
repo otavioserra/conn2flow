@@ -26,6 +26,19 @@
 
 ## Tarefas recentes
 
+### Consolidação pré-release do Core — REQ-367/371/372/386/401 (2026-12-23)
+
+- Merge automático pode manter duas funções iguais dentro de `if(!function_exists)`: só a primeira vale. Depois do merge, procure definições repetidas.
+- `git diff --name-only` esconde sujeira só-CRLF; use `git status --porcelain`.
+- `asset_version` usa bytes crus: CRLF ou LF em `browser-contract.css` muda o valor.
+- A primeira geração de derivados não é ponto fixo: rode duas.
+- Antes de publicar em Lab compartilhado, inventarie os hashes; publicar uma frente reverte o código não commitado de outra.
+- E2E que mede pixel arredonda o `x` da caixa (`Math.round`), que é fracionário e muda com a fonte do sistema.
+- `memory:index` apaga o "Catálogo de Pastas Temáticas" de `memory/index.md`: confira o diff e restaure o arquivo.
+- Teste que compila Tailwind com limite de 5 s (`req373-ponte-utilities`) estoura na bateria fatiada por disputa de CPU; rode o Vitest sozinho para confirmar.
+- Antes de comparar estilos na pré-visualização, espere a cobertura de carregamento sair; compare desligado com desligado.
+- O PHP do WSL Ubuntu não tem `pdo_sqlite`: a bateria roda no `ssh lab` com `raw/active/integracao-pre-release/bateria/bateria.sh`.
+
 ### REQ-415 a 420 / BATCH-425 a 430 — onda 5 de temas (2026-12-23)
 
 - Allowlist do Demo precisa de **toda** migration, em ordem de data (teste `Req415`); sem uma, o visitante fica preso na versão antiga.

@@ -1,5 +1,17 @@
 # Validation Checklist
 
+## BATCH-411 e BATCH-400 — REQ-401, REQ-390 e consolidação pré-release
+
+- [x] 367/371/372 e 386 integrados sobre `a08043556`; revisão do Bloco 3 reprovou, correção feita e aprovada.
+- [x] REQ-401: três módulos provados no Lab v3.1; validação do servidor sem mudança.
+- [x] REQ-390: investigação e proposta, sem mudança de produto; revisão independente aprovada.
+- [x] Pipeline único no v3.1 em `b6fb233b1` com código 0.
+- [ ] `conn2flow.local` e `distribuido-conn2flow.local`: não publicados.
+- [ ] Bateria Linux completa em `5839982ea` com código 0: PHPUnit 3214 sem falha (12 pulados); Playwright 376 sem falha (5 pulados); Vitest 1813 com 1 falha na rodada completa (limite de 5 s por disputa de CPU, código 1) e 0 falhas sozinho (2 pulados). CI não executada.
+- [ ] Homologação formal, decisões da REQ-390 e push na `main`.
+
+[BATCH-411](../implementation/BATCH-411.md) · [BATCH-400](../implementation/BATCH-400.md) · [nota](../reports/consolidacao-pre-release-core-2026-12-23.md)
+
 ## BATCH-430 — REQ-420
 
 - [x] Foco do campo no Claro de 2,04 para 3,22; lateral do tema fictício de 1,32 para 10,56.
@@ -111,21 +123,13 @@
 
 [Relatório](../implementation/BATCH-408.md)
 
-## BATCH-407 — REQ-397
-
-- [x] Verificador de identidade de tela e guarda de rede com controles negativos; revisão independente aprovada.
-- [x] Rotas reconciliadas: 104 com execução real, 5 só em montagem, 4 fora de escopo.
-- [ ] Quatro rotas sem execução no Lab; verificador contra o Lab.
-- [ ] Homologação formal.
-
-[Relatório](../implementation/BATCH-407.md)
-
 ## Histórico arquivado
 
 Itens em aberto continuam pendentes; o arquivamento não homologa.
 
 | Lote | Primeiro item | Em aberto | Link |
 | --- | --- | --- | --- |
+| BATCH-407 — REQ-397 | Verificador de identidade de tela e guarda de rede com controles negativos; revisão indepe... | 2 | [ver](archive/validation-407.md#batch-407--req-397) |
 | BATCH-406 — REQ-396 | Nome, foco, Tab preso e retorno nos avisos e diálogos; exclusão começa em Cancelar. | 2 | [ver](archive/validation-temas-e-anteriores-ate-406.md#batch-406--req-396) |
 | BATCH-405 — REQ-395 | Moldura segue o tema só dentro de `data-c2f-area-tema`; `"nao"` protege no próprio... | 2 | [ver](archive/validation-temas-e-anteriores-ate-406.md#batch-405--req-395) |
 | BATCH-404 — REQ-394 | Aviso de manutenção no Clássico e em tema de projeto; título 10,98:1, texto 5,52:1 e... | 2 | [ver](archive/validation-temas-e-anteriores-ate-406.md#batch-404--req-394) |

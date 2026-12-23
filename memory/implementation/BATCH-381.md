@@ -67,3 +67,5 @@ Com rótulo visível e dica diferente, o nome acessível é o texto visível e a
 ## Para homologação
 
 Homologação humana: **[ ] em aberto**. Release `gestor-v3.3.1`, push na `main`, tag e publicação em beta, dev ou produção: fora do escopo, só com autorização do Engenheiro Chefe (DEC-136).
+
+**Fechamento (2026-12-23):** os commits do lote estão na branch de integração `feat/integracao-core-pre-release` (merge `3da456e28`), sem push; a reserva da chave do Gravatar foi recomposta em `d716aa988`; homologação pendente. Ver a [nota de consolidação](../reports/consolidacao-pre-release-core-2026-12-23.md).

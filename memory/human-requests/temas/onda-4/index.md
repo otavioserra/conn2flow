@@ -8,4 +8,4 @@
 | REQ-398 | Leitor de PDF acessível e cores de reserva | Leitor de PDF acessível e cores de reserva. Bloco 3 da onda 4. | [source](<req-398.md>) | implemented-pending-homologation |
 | REQ-399 | Tema Claro na família Atual | Tema Claro na família Atual. Bloco 4 da onda 4. | [source](<req-399.md>) | implemented-pending-homologation |
 | REQ-400 | Tema Escuro e regressão consolidada das quatro aparências | Tema Escuro e regressão consolidada das quatro aparências. Bloco 5 da onda 4. | [source](<req-400.md>) | implemented-pending-homologation |
-| REQ-401 | Identificador de campos na validação do navegador | Identificador de campos na validação do navegador. Acionamento separado. | [source](<req-401.md>) | proposed |
+| REQ-401 | Identificador de campos na validação do navegador | Identificador de campos na validação do navegador. Acionamento separado. | [source](<req-401.md>) | implemented-pending-homologation |
