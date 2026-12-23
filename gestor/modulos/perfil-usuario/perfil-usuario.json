@@ -1,5 +1,5 @@
 {
-    "versao": "1.7.15",
+    "versao": "1.7.16",
     "bibliotecas": [
         "interface",
         "html",
@@ -865,6 +865,11 @@
                 {
                     "id": "login-2fa-expired",
                     "value": "O tempo para concluir a segunda etapa acabou. Entre de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-password-changed",
+                    "value": "A senha desta conta mudou depois que esta entrada começou. Entre de novo.",
                     "type": "string"
                 },
                 {
@@ -2706,6 +2711,186 @@
                     "id": "signup-invite-connected-dashboard",
                     "value": "Ir para o painel",
                     "type": "string"
+                },
+                {
+                    "id": "login-2fa-password-help",
+                    "value": "Para entrar numa conta que administra este site, confirme a senha. O código do aplicativo vem em seguida.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-current-email-help",
+                    "value": "Enviamos um código para o seu e-mail. Digite-o para continuar; depois você vai cadastrar um aplicativo autenticador.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-admin-setup-help",
+                    "value": "Contas que administram este site entram com senha e aplicativo autenticador. Cadastre o aplicativo agora.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-setup-invalid",
+                    "value": "O código não confere com o aplicativo recém-cadastrado. Digite o código que está na tela agora e confira se a hora do aparelho está certa.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-blocked",
+                    "value": "Muitas tentativas incorretas nesta conta. Aguarde 15 minutos e tente de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-recovery-used",
+                    "value": "Você entrou com um código de recuperação, que não vale mais. Se perdeu o aparelho, troque o aplicativo em Segurança.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-restart",
+                    "value": "Entrar de novo",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-code-used",
+                    "value": "Este código já foi usado. Espere o próximo aparecer no aplicativo e digite-o.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-new-code-invalid",
+                    "value": "O código do aplicativo novo não confere. Digite o que está na tela agora.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-change-error",
+                    "value": "Não foi possível concluir a mudança. Nada foi alterado; recarregue a página e tente de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-changed-ok",
+                    "value": "Aplicativo trocado. Os outros acessos desta conta foram encerrados.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-codes-ok",
+                    "value": "Códigos novos gerados. Os anteriores não valem mais.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-required-note",
+                    "value": "Contas que administram este site precisam do aplicativo autenticador. Você pode trocá-lo, mas não desativá-lo.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-codes",
+                    "value": "Gerar códigos de recuperação",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-codes-help",
+                    "value": "Para gerar códigos de recuperação novos, informe a senha e o código do aplicativo. Os antigos deixam de valer.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-change",
+                    "value": "Trocar aplicativo",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-change-help",
+                    "value": "Leia o QR Code com o aplicativo novo ou digite a chave. Depois informe o código dele, um código do aplicativo antigo ou de recuperação, e a senha.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-new-code-label",
+                    "value": "Código do aplicativo novo",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-old-code-label",
+                    "value": "Código do aplicativo antigo ou de recuperação",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-qr-label",
+                    "value": "QR Code para cadastrar a conta no aplicativo autenticador",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-pending-note",
+                    "value": "Esta conta administra o site e ainda falta confirmar a senha e o aplicativo autenticador. Até lá, só esta página fica disponível.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-pending-link",
+                    "value": "Concluir verificação",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-pending",
+                    "value": "Conclua a verificação em duas etapas antes de fazer esta mudança. <a class=\"font-semibold underline\" href=\"#url#\">Concluir agora</a>",
+                    "type": "string"
+                },
+                {
+                    "id": "recovery-codes-copy",
+                    "value": "Copiar códigos",
+                    "type": "string"
+                },
+                {
+                    "id": "recovery-codes-copied",
+                    "value": "Códigos copiados.",
+                    "type": "string"
+                },
+                {
+                    "id": "recovery-codes-continue",
+                    "value": "Já guardei, continuar",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-2fa-codes-tip",
+                    "value": "Cria dez códigos novos e invalida os anteriores.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-2fa-change-tip",
+                    "value": "Passa a verificação em duas etapas para outro aparelho.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-subject",
+                    "value": "Mudança na verificação em duas etapas da sua conta",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-ativado",
+                    "value": "A verificação em duas etapas foi ativada na sua conta.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-trocado",
+                    "value": "O aplicativo autenticador da sua conta foi trocado.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-desativado",
+                    "value": "A verificação em duas etapas foi desativada na sua conta.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-codigo-usado",
+                    "value": "Um código de recuperação foi usado para entrar na sua conta.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-codigos-refeitos",
+                    "value": "Os códigos de recuperação da sua conta foram gerados de novo. Os anteriores não valem mais.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-recuperado",
+                    "value": "A administração do servidor removeu o segundo fator da sua conta e encerrou os acessos abertos. Se a sua conta exigir o segundo fator, a próxima entrada pede o cadastro de um novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-failed",
+                    "value": "O aviso por e-mail desta mudança não saiu.",
+                    "type": "string"
                 }
             ],
             "components": [
@@ -3752,6 +3937,11 @@
                 {
                     "id": "login-2fa-expired",
                     "value": "The time to finish the second step ran out. Please sign in again.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-password-changed",
+                    "value": "This account's password changed after this sign-in started. Please sign in again.",
                     "type": "string"
                 },
                 {
@@ -5592,6 +5782,186 @@
                 {
                     "id": "signup-invite-connected-dashboard",
                     "value": "Go to the dashboard",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-password-help",
+                    "value": "To sign in to an account that manages this site, confirm your password. The app code comes next.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-current-email-help",
+                    "value": "We sent a code to your email. Enter it to continue; next you will set up an authenticator app.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-admin-setup-help",
+                    "value": "Accounts that manage this site sign in with a password and an authenticator app. Set up the app now.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-setup-invalid",
+                    "value": "The code does not match the app you just set up. Enter the code shown right now and check that your device clock is correct.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-blocked",
+                    "value": "Too many incorrect attempts on this account. Wait 15 minutes and try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-recovery-used",
+                    "value": "You signed in with a recovery code, which no longer works. If you lost your device, change the app under Security.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-restart",
+                    "value": "Sign in again",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-code-used",
+                    "value": "This code was already used. Wait for the next one in the app and enter it.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-new-code-invalid",
+                    "value": "The code from the new app does not match. Enter the one shown right now.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-change-error",
+                    "value": "The change could not be completed. Nothing was changed; reload the page and try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-changed-ok",
+                    "value": "App changed. The other sessions of this account were ended.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-codes-ok",
+                    "value": "New codes generated. The previous ones no longer work.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-required-note",
+                    "value": "Accounts that manage this site need an authenticator app. You can change it, but not disable it.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-codes",
+                    "value": "Generate recovery codes",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-codes-help",
+                    "value": "To generate new recovery codes, enter your password and the app code. The old ones stop working.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-change",
+                    "value": "Change app",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-change-help",
+                    "value": "Scan the QR code with the new app or type the key. Then enter its code, a code from the old app or a recovery code, and your password.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-new-code-label",
+                    "value": "Code from the new app",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-old-code-label",
+                    "value": "Code from the old app or recovery code",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-qr-label",
+                    "value": "QR code to add the account to the authenticator app",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-pending-note",
+                    "value": "This account manages the site and still needs its password and authenticator app confirmed. Until then, only this page is available.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-pending-link",
+                    "value": "Finish verification",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-pending",
+                    "value": "Finish two-step verification before making this change. <a class=\"font-semibold underline\" href=\"#url#\">Finish now</a>",
+                    "type": "string"
+                },
+                {
+                    "id": "recovery-codes-copy",
+                    "value": "Copy codes",
+                    "type": "string"
+                },
+                {
+                    "id": "recovery-codes-copied",
+                    "value": "Codes copied.",
+                    "type": "string"
+                },
+                {
+                    "id": "recovery-codes-continue",
+                    "value": "I saved them, continue",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-2fa-codes-tip",
+                    "value": "Creates ten new codes and invalidates the previous ones.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-2fa-change-tip",
+                    "value": "Moves two-step verification to another device.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-subject",
+                    "value": "Two-step verification change on your account",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-ativado",
+                    "value": "Two-step verification was turned on for your account.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-trocado",
+                    "value": "The authenticator app of your account was changed.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-desativado",
+                    "value": "Two-step verification was turned off for your account.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-codigo-usado",
+                    "value": "A recovery code was used to sign in to your account.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-codigos-refeitos",
+                    "value": "The recovery codes of your account were generated again. The previous ones no longer work.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-recuperado",
+                    "value": "The server administration removed the second factor from your account and closed its open sessions. If your account requires a second factor, the next sign-in asks you to set up a new one.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-failed",
+                    "value": "The email notice of this change could not be sent.",
                     "type": "string"
                 }
             ]

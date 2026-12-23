@@ -311,6 +311,11 @@
         }
     },
     {
+        "name": "Layout Email Segundo Fator",
+        "id": "layout-email-segundo-fator",
+        "version": "1.0"
+    },
+    {
         "name": "Configuração - Campos",
         "id": "configuracao-campos",
         "version": "1.5",

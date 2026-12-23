@@ -390,7 +390,15 @@ function perfil_usuario_editar(){
 	$mudarCampos = Array('nome','email','usuario','senha');
 	$mudarCampo = false;
 	$mudarCampoBanco = false;
-	
+
+	// ===== REQ-377: em sessão limitada a página abre, mas nada é gravado.
+
+	if(isset($_GESTOR['atualizar-banco']) && admin_sessao_limitada($usuarioLogado)){
+		unset($_GESTOR['atualizar-banco']);
+		http_response_code(403);
+		interface_alerta(Array('msg' => perfil_usuario_2fa_pendente_mensagem()));
+	}
+
 	// ===== Gravar Atualizações no Banco
 	
 	if(isset($_GESTOR['atualizar-banco'])){
@@ -1306,7 +1314,8 @@ function perfil_usuario_2fa_bloco($bloco){
 function perfil_usuario_2fa_campo_codigo($recuperacao = false){
 	global $_GESTOR;
 	$campo = perfil_usuario_2fa_bloco('campo-codigo');
-	if($recuperacao) $campo = str_replace('maxlength="6"', 'maxlength="9"', $campo);
+	// REQ-377: o código de recuperação tem letras; o teclado numérico do celular não deixaria digitá-lo.
+	if($recuperacao) $campo = str_replace(Array('maxlength="6"', 'inputmode="numeric"'), Array('maxlength="9"', 'inputmode="text"'), $campo);
 	return ($_GESTOR['distributed-frame']['tipo'] ?? '') === 'login'
 		? str_replace(' autofocus', '', $campo)
 		: $campo;
@@ -1391,8 +1400,31 @@ function perfil_usuario_editar_seguranca(){
 
 	// ===== Bloco 2FA
 
-	if($ativo){
+	// REQ-377: administrador alcançado pela política não desativa o fator nem usa o e-mail.
+	$obrigatorio = two_factor_exigencia($id_usuarios)['admin'];
+
+	if($obrigatorio){
+		$metodoApp = true;
+		$metodoEmail = false;
+	}
+	$trocando = $ativo && $tipo !== 'email' && $metodoApp && ($_REQUEST['configurar-seguranca'] ?? '') === 'trocar';
+
+	if(admin_sessao_limitada($usuario) && ($ativo || !$configurando)){
+		$bloco2fa = modelo_var_troca(perfil_usuario_bloco($componente,'2fa-pendente'),'#url-verificar#',$_GESTOR['url-raiz'].'signin-2fa/');
+	} else if($trocando){
+		$secret = perfil_usuario_2fa_segredo_sessao($id_usuarios, true);
+		$qrCodeNecessario = true;
+		$bloco2fa = perfil_usuario_bloco($componente,'2fa-trocar');
+		$bloco2fa = modelo_var_troca($bloco2fa,'#otpauth#',htmlspecialchars(two_factor_get_qr_code($email,$secret), ENT_QUOTES));
+		$bloco2fa = modelo_var_troca($bloco2fa,'#secret#',htmlspecialchars($secret));
+		$bloco2fa = modelo_var_troca($bloco2fa,'#url-voltar#',$_GESTOR['url-raiz'].'perfil-usuario/?aba=seguranca');
+	} else if($ativo){
 		$bloco2fa = modelo_var_troca(perfil_usuario_bloco($componente,'2fa-ativo'),'#tipo#',htmlspecialchars(strtoupper((string)$tipo)));
+		$bloco2fa = $obrigatorio ? perfil_usuario_bloco_remover($bloco2fa,'2fa-desativar') : perfil_usuario_bloco_manter($bloco2fa,'2fa-desativar');
+		$bloco2fa = $obrigatorio ? perfil_usuario_bloco_manter($bloco2fa,'2fa-obrigatorio') : perfil_usuario_bloco_remover($bloco2fa,'2fa-obrigatorio');
+		foreach(Array('2fa-codigos', '2fa-codigos-botao') as $parte) $bloco2fa = $tipo === 'email' ? perfil_usuario_bloco_remover($bloco2fa,$parte) : perfil_usuario_bloco_manter($bloco2fa,$parte);
+		$bloco2fa = $tipo === 'email' || !$metodoApp ? perfil_usuario_bloco_remover($bloco2fa,'2fa-trocar-link') : perfil_usuario_bloco_manter($bloco2fa,'2fa-trocar-link');
+		$bloco2fa = modelo_var_troca($bloco2fa,'#url-trocar#',$_GESTOR['url-raiz'].'perfil-usuario/?configurar-seguranca=trocar#seguranca');
 	} else if(!$metodoApp && !$metodoEmail){
 		$bloco2fa = perfil_usuario_bloco($componente,'2fa-sem-metodo');
 	} else if(!$configurando){
@@ -2469,7 +2501,7 @@ function perfil_usuario_signin(){
 
 							// ===== Interceptador 2FA (req-030): se o 2FA se aplicar, interrompe o login até a verificação do segundo fator.
 
-							if(perfil_usuario_2fa_interceptar($id_usuarios, isset($_REQUEST['permanecer-logado']), 'password')){
+							if(perfil_usuario_2fa_interceptar($id_usuarios, isset($_REQUEST['permanecer-logado']), 'password', $senha_hash)){
 								return;
 							}
 
@@ -2487,6 +2519,8 @@ function perfil_usuario_signin(){
 									'sessao' => true,
 								));
 							}
+
+							perfil_usuario_sessao_assumir($id_usuarios);
 
 							// ===== Registrar marcadores de Session Hijacking (req-030)
 
@@ -2694,15 +2728,49 @@ function perfil_usuario_signin(){
  * `em` é a hora em que a primeira etapa foi provada. `segredo` só aparece durante a configuração do aplicativo: nasce
  * com o desafio e vai para a conta junto com a ativação, nunca antes.
  */
-function perfil_usuario_2fa_pendente_gravar($id_usuarios, $permanecerLogado, $mode, $type, $origin){
+function perfil_usuario_2fa_pendente_gravar($id_usuarios, $permanecerLogado, $mode, $type, $origin, $senha = ''){
 	gestor_sessao_variavel('pending_2fa', Array(
 		'user' => (int)$id_usuarios,
 		'keep' => $permanecerLogado ? 1 : 0,
 		'mode' => (string)$mode,
 		'type' => (string)$type,
 		'origin' => (string)$origin,
+		'senha' => (string)$senha,
 		'em' => time(),
 	));
+}
+
+/**
+ * REQ-377: marca da senha em vigor, guardada no desafio quando a senha é provada. Trocar a senha a muda.
+ *
+ * @param string|null $hash Hash da senha provada; `null` lê o da conta.
+ * @return string Vazia sem conta ativa ou sem senha.
+ */
+function perfil_usuario_2fa_senha_marca($id_usuarios, $hash = null, $travar = false): string {
+	global $_BANCO, $_CONFIG;
+
+	if($hash === null){
+		// Na transação, a leitura travada enxerga a troca de senha que acabou de ser confirmada e segura a próxima.
+		$linhas = banco_select_name('senha', 'usuarios', "WHERE id_usuarios='".(int)$id_usuarios."' AND status='A'".($travar && ($_BANCO['tipo'] ?? '') !== 'sqlite' ? ' FOR UPDATE' : ''));
+		$hash = $linhas[0]['senha'] ?? '';
+	}
+
+	return (string)$hash === '' ? '' : hash_hmac('sha256', 'senha-2fa-'.(int)$id_usuarios.':'.$hash, (string)$_CONFIG['usuario-hash-password']);
+}
+
+/** A senha provada neste desafio ainda é a da conta? Quem começou por outro meio e não a provou não depende dela. */
+function perfil_usuario_2fa_senha_vale($pendente, $travar = false): bool {
+	$marca = (string)($pendente['senha'] ?? '');
+	if($marca === '') return $pendente['origin'] !== 'password';
+
+	return hash_equals(perfil_usuario_2fa_senha_marca($pendente['user'], null, $travar), $marca);
+}
+
+/** A senha mudou depois de provada: o desafio termina e a entrada recomeça. */
+function perfil_usuario_2fa_senha_mudou($pendente){
+	perfil_usuario_2fa_limpar_sessao();
+	interface_alerta(Array('redirect' => true, 'msg' => perfil_usuario_seguranca_var('login-2fa-password-changed')));
+	gestor_redirecionar($pendente['origin'] === 'session' ? 'signin-2fa/' : 'signin/');
 }
 
 /** Quanto vale a primeira etapa já provada, em segundos. Dá tempo de instalar o aplicativo durante a configuração. */
@@ -2727,24 +2795,127 @@ function perfil_usuario_2fa_limpar_sessao(){
 }
 
 /**
- * REQ-411: liga o segundo fator numa conta que ainda não tem um, no login ou no perfil.
+ * REQ-411: liga o segundo fator por e-mail numa conta que ainda não tem um. O aplicativo é ligado por `two_factor_app_ligar()`.
  *
- * O segredo do aplicativo só chega à conta aqui, depois do código certo. A condição no banco impede que uma configuração
- * em paralelo troque um fator já ativo.
+ * A condição no banco impede que uma configuração em paralelo troque um fator já ativo.
  *
- * @param string $metodo `app` ou `email`.
- * @param string $segredo Segredo conferido; vazio para e-mail.
  * @param array|null $hashes Hashes dos códigos de recuperação; `null` não mexe neles.
  * @return bool `false` se a conta já tinha fator ou nada foi gravado.
  */
-function perfil_usuario_2fa_matricular($id_usuarios, $metodo, $segredo, $hashes = null){
+function perfil_usuario_2fa_matricular_email($id_usuarios, $hashes = null){
 	banco_update_campo('two_factor_enabled', '1');
-	banco_update_campo('two_factor_type', $metodo);
-	banco_update_campo('two_factor_secret', $metodo === 'app' ? $segredo : '');
+	banco_update_campo('two_factor_type', 'email');
+	banco_update_campo('two_factor_secret', '');
 	if($hashes !== null) banco_update_campo('two_factor_recovery_codes', json_encode($hashes));
 	banco_update_executar('usuarios', "WHERE id_usuarios='".(int)$id_usuarios."' AND (two_factor_enabled IS NULL OR two_factor_enabled=0)");
 
 	return banco_linhas_afetadas() === 1;
+}
+
+/**
+ * REQ-377: muda o segundo fator e encerra os acessos abertos da conta na mesma transação. Se uma parte falha, nada muda.
+ *
+ * @param callable $mudar `fn(): array{ok:bool,code?:string}`. Não pode redirecionar nem usar a rede.
+ * @param string|null $manter `pubID` da sessão que continua; vazio encerra todas.
+ * @param string|null $marca Marca da senha conferida neste pedido: se a senha mudou depois disso, nada é gravado.
+ */
+function perfil_usuario_2fa_mudar($id_usuarios, callable $mudar, $manter = null, $marca = null): array {
+	global $_GESTOR;
+
+	require_once $_GESTOR['bibliotecas-path'].'autoridade-administrativa.php';
+	return autoridade_executar(function() use ($id_usuarios, $mudar, $manter, $marca){
+		if($marca !== null && !hash_equals(perfil_usuario_2fa_senha_marca($id_usuarios, null, true), $marca)) return Array('ok' => false, 'code' => 'SENHA_MUDOU');
+		$retorno = $mudar();
+		if(!$retorno['ok']) return $retorno;
+
+		return two_factor_encerrar_acessos($id_usuarios, $manter) ? $retorno : Array('ok' => false, 'code' => 'ACESSOS_INDISPONIVEIS');
+	}, Array());
+}
+
+/**
+ * REQ-377: confere um código sob o limite da conta, que soma navegador e app. O erro conta; no limite nada é conferido.
+ *
+ * `AUTH_2FA_MAX_ATTEMPTS=0` continua desligando o limite no navegador, menos para administrador alcançado pela política.
+ *
+ * @param callable $conferir `fn(): array{ok:bool,msg?:string,recuperacao?:bool}`; `msg` é o id da variável do texto.
+ * @return array{ok:bool,msg:string,recuperacao:bool,bloqueado:bool}
+ */
+function perfil_usuario_2fa_sob_limite($id_usuarios, callable $conferir): array {
+	gestor_incluir_biblioteca('2fa');
+
+	$padrao = Array('ok' => false, 'msg' => 'security-2fa-code-invalid', 'recuperacao' => false, 'bloqueado' => false);
+	if(perfil_usuario_2fa_tentativas_max() === 0){
+		$exigencia = two_factor_exigencia($id_usuarios);
+		if(!$exigencia['admin'] && $exigencia['modo'] !== 'indisponivel') return $conferir() + $padrao;
+	}
+	$limite = two_factor_limite_reservar($id_usuarios);
+	if($limite !== true) return Array('msg' => $limite === false ? 'login-2fa-blocked' : 'login-2fa-unavailable', 'bloqueado' => true) + $padrao;
+
+	$retorno = $conferir() + $padrao;
+	if($retorno['ok']) two_factor_limite_devolver($id_usuarios);
+
+	return $retorno;
+}
+
+/**
+ * REQ-377: confere o segundo fator que a conta tem agora. O código do aplicativo e o de recuperação valem uma vez.
+ *
+ * O de recuperação só é tentado depois que o fator normal falha: tentar antes gastaria um a cada digitação errada.
+ *
+ * @param bool $recuperacao Aceita código de recuperação.
+ * @return array Ver `perfil_usuario_2fa_sob_limite()`.
+ */
+function perfil_usuario_2fa_conferir($id_usuarios, $codigo, $recuperacao = true): array {
+	$id_usuarios = (int)$id_usuarios;
+	$codigo = is_string($codigo) && strlen($codigo) <= 64 ? trim($codigo) : '';
+
+	return perfil_usuario_2fa_sob_limite($id_usuarios, function() use ($id_usuarios, $codigo, $recuperacao){
+		$conta = banco_select(Array('unico' => true, 'tabela' => 'usuarios', 'campos' => Array('two_factor_enabled', 'two_factor_type', 'two_factor_secret'), 'extra' => "WHERE id_usuarios='".$id_usuarios."'"));
+		if($codigo === '' || !$conta || empty($conta['two_factor_enabled'])) return Array('ok' => false);
+
+		$email = $conta['two_factor_type'] === 'email';
+		if($email ? two_factor_email_validate($id_usuarios, $codigo) : two_factor_totp_aceitar($id_usuarios, $codigo)) return Array('ok' => true);
+		if($recuperacao && two_factor_recuperacao_consumir($id_usuarios, $codigo)) return Array('ok' => true, 'recuperacao' => true);
+
+		// Código certo recusado é código já usado: a pessoa precisa saber que basta esperar o próximo.
+		return Array('ok' => false, 'msg' => !$email && two_factor_validate_code($conta['two_factor_secret'], $codigo) ? 'security-2fa-code-used' : 'security-2fa-code-invalid');
+	});
+}
+
+/** REQ-377: avisa o titular e devolve o complemento da mensagem: vazio, ou o texto de que o e-mail não saiu. */
+function perfil_usuario_2fa_avisar($id_usuarios, $evento){
+	return two_factor_notificar($id_usuarios, $evento) ? '' : ' '.perfil_usuario_seguranca_var('two-factor-mail-failed');
+}
+
+/** REQ-377: entrou com código de recuperação. O aviso aparece na próxima tela. */
+function perfil_usuario_2fa_recuperacao_usada($id_usuarios){
+	interface_alerta(Array('redirect' => true, 'msg' => perfil_usuario_seguranca_var('login-2fa-recovery-used').perfil_usuario_2fa_avisar($id_usuarios, 'codigo-usado')));
+}
+
+/** REQ-377: dez códigos de recuperação novos, ou nenhum se a migração deles está pendente. */
+function perfil_usuario_2fa_codigos_novos(){
+	gestor_incluir_biblioteca('usuario');
+
+	return usuario_recovery_codes_disponivel() ? usuario_recovery_codes_gerar(10) : Array();
+}
+
+/** REQ-377: segredo em configuração, cifrado para a sessão e preso à conta. */
+function perfil_usuario_2fa_segredo_cifrar($segredo, $id_usuarios){
+	global $_CONFIG;
+
+	gestor_incluir_biblioteca('modulo-distribuido');
+	return (string)modulo_distribuido_cifrar(Array('segredo' => (string)$segredo), $_CONFIG['usuario-hash-password'], 'segredo-2fa-'.(int)$id_usuarios);
+}
+
+/** Vazio quando não há segredo, foi gravado por versão anterior ou é de outra conta: a tela mostra um novo. */
+function perfil_usuario_2fa_segredo_abrir($cifrado, $id_usuarios){
+	global $_CONFIG;
+
+	if(!is_string($cifrado) || $cifrado === '') return '';
+	gestor_incluir_biblioteca('modulo-distribuido');
+	$dados = modulo_distribuido_decifrar($cifrado, $_CONFIG['usuario-hash-password'], 'segredo-2fa-'.(int)$id_usuarios);
+
+	return is_array($dados) ? (string)($dados['segredo'] ?? '') : '';
 }
 
 /** REQ-411: sem conseguir ler a exigência da conta, o login não segue. */
@@ -2791,10 +2962,11 @@ function perfil_usuario_2fa_tentativa_registrar($tentativas, $max){
  *
  * @param string $chaveSessao Variável de sessão do contador.
  * @param int $id_usuarios Usuário do desafio.
+ * @param int|null $max Limite deste desafio; `null` usa o da instalação, em que `0` desliga.
  * @return bool true quando as tentativas se esgotaram.
  */
-function perfil_usuario_2fa_falha_registrar($chaveSessao, $id_usuarios){
-	$registro = perfil_usuario_2fa_tentativa_registrar(gestor_sessao_variavel($chaveSessao), perfil_usuario_2fa_tentativas_max());
+function perfil_usuario_2fa_falha_registrar($chaveSessao, $id_usuarios, $max = null){
+	$registro = perfil_usuario_2fa_tentativa_registrar(gestor_sessao_variavel($chaveSessao), $max ?? perfil_usuario_2fa_tentativas_max());
 
 	if(!$registro['esgotado']){
 		gestor_sessao_variavel($chaveSessao, $registro['tentativas']);
@@ -2817,7 +2989,8 @@ function perfil_usuario_destino_inicial($id_usuarios){
 	return gestor_perfil_pagina_inicial($usuario['id_usuarios_perfis'] ?? 0);
 }
 
-function perfil_usuario_finalizar_login($id_usuarios, $permanecerLogado, $metodoLogin = null){
+/** Cria a sessão do navegador. Não redireciona: `perfil_usuario_login_seguir()` leva ao destino. */
+function perfil_usuario_sessao_abrir($id_usuarios, $permanecerLogado, $metodoLogin = null){
 	$id_usuarios = (int)$id_usuarios;
 
 	if($permanecerLogado){
@@ -2825,19 +2998,92 @@ function perfil_usuario_finalizar_login($id_usuarios, $permanecerLogado, $metodo
 	} else {
 		usuario_gerar_token_autorizacao(Array('id_usuarios' => $id_usuarios, 'metodo_login' => $metodoLogin, 'sessao' => true));
 	}
+	perfil_usuario_sessao_assumir($id_usuarios);
 
 	// ===== Registrar marcadores de Session Hijacking (req-030)
 
 	gestor_incluir_biblioteca('seguranca');
 	seguranca_sessao_registrar();
 	hook_do_action('perfil-usuario', 'login.sucesso', $id_usuarios);
-	hook_do_action('perfil-usuario', 'login.distribuido', $id_usuarios);
+}
+
+/**
+ * REQ-377: a sessão recém-gerada passa a ser a desta requisição. Sem isso, o que roda depois do login (retorno distribuído)
+ * consultaria a sessão anterior deste navegador, já apagada.
+ */
+function perfil_usuario_sessao_assumir($id_usuarios){
+	global $_GESTOR;
+
+	if(empty($_GESTOR['usuario-token-gerado'])) return;
+	if((int)($_GESTOR['usuario-id'] ?? 0) !== (int)$id_usuarios) unset($_GESTOR['usuario']);
+	$_GESTOR['usuario-id'] = (int)$id_usuarios;
+	$_GESTOR['usuario-token-id'] = $_GESTOR['usuario-token-gerado'];
+	$_GESTOR['permissao-token-resultado'] = true;
+	admin_esquecer();
+}
+
+/** REQ-377: entrega ao navegador a sessão criada com `adiar`, já confirmada no banco. */
+function perfil_usuario_sessao_entregar($id_usuarios){
+	global $_GESTOR;
+
+	foreach($_GESTOR['usuario-token-cookies'] ?? Array() as $cookie) gestor_cookie_emitir(...$cookie);
+	unset($_GESTOR['usuario-token-cookies']);
+	if(isset($_GESTOR['session-id'])) usuario_autorizacao_provisoria(Array('invalidar' => true));
+	perfil_usuario_sessao_assumir($id_usuarios);
+}
+
+function perfil_usuario_login_seguir($id_usuarios){
+	hook_do_action('perfil-usuario', 'login.distribuido', (int)$id_usuarios);
 
 	if(existe(gestor_sessao_variavel('redirecionar-local'))){
 		gestor_redirecionar();
 	} else {
 		gestor_redirecionar(perfil_usuario_destino_inicial($id_usuarios));
 	}
+}
+
+function perfil_usuario_finalizar_login($id_usuarios, $permanecerLogado, $metodoLogin = null){
+	perfil_usuario_sessao_abrir($id_usuarios, $permanecerLogado, $metodoLogin);
+	perfil_usuario_login_seguir($id_usuarios);
+}
+
+/** REQ-377: `pubID` da sessão aberta neste navegador, se for desta conta; senão, vazio. */
+function perfil_usuario_sessao_desta_conta($id_usuarios){
+	global $_GESTOR;
+
+	return gestor_permissao_token() && (int)($_GESTOR['usuario-id'] ?? 0) === (int)$id_usuarios ? (string)($_GESTOR['usuario-token-id'] ?? '') : '';
+}
+
+/** A sessão continua aberta depois de fechar o navegador? */
+function perfil_usuario_sessao_persistente($pubID){
+	$sessao = banco_select(Array('unico' => true, 'tabela' => 'usuarios_tokens', 'campos' => Array('expiration'), 'extra' => "WHERE pubID='".banco_escape_field((string)$pubID)."'"));
+
+	return $sessao && (int)$sessao['expiration'] > 0;
+}
+
+/**
+ * REQ-377: troca o identificador da sessão atual, depois de uma mudança de fator. Duração e método continuam os mesmos.
+ *
+ * @param string|null $metodo Método novo; `null` conserva o gravado.
+ */
+function perfil_usuario_sessao_trocar($id_usuarios, $metodo = null){
+	global $_GESTOR;
+
+	$pubID = (string)($_GESTOR['usuario-token-id'] ?? '');
+	if($pubID === '') return;
+	gestor_incluir_biblioteca('usuario');
+
+	$dados = Array('id_usuarios' => (int)$id_usuarios, 'metodo_login' => $metodo ?? usuario_token_metodo_login($pubID), 'adiar' => true);
+	if(!perfil_usuario_sessao_persistente($pubID)) $dados['sessao'] = true;
+	if(!usuario_gerar_token_autorizacao($dados)) return;
+	$apagou = banco_delete('usuarios_tokens', "WHERE pubID='".banco_escape_field($pubID)."' AND id_usuarios='".(int)$id_usuarios."'");
+	if($apagou === false || banco_linhas_afetadas() !== 1){
+		// A sessão foi encerrada enquanto isso (senha redefinida, por exemplo): a nova não pode sobreviver a ela. Se o banco recusou a
+		// exclusão, o navegador segue com a que já tem.
+		banco_delete('usuarios_tokens', "WHERE pubID='".banco_escape_field($_GESTOR['usuario-token-gerado'])."'");
+		return;
+	}
+	perfil_usuario_sessao_entregar($id_usuarios);
 }
 
 /**
@@ -2866,8 +3112,13 @@ function perfil_usuario_2fa_metodo_login($origem){
  * REQ-411: com `email_code`, o primeiro fator foi o código de e-mail. A exigência é a mesma, mas outro código para a
  * mesma caixa não acrescenta prova: o login só termina ali quando o e-mail é o fator da própria conta, ou o único
  * método que a instalação aceita.
+ *
+ * REQ-377: para administrador alcançado pela política, só senha e aplicativo abrem a sessão. Aqui o desafio é aberto em
+ * qualquer origem; `signin-2fa/` pede o que faltar.
+ *
+ * @param string|null $senhaHash Hash da senha que acabou de ser conferida, quando a origem é `password`.
  */
-function perfil_usuario_2fa_interceptar($id_usuarios, $permanecerLogado, $metodoLogin = 'password'){
+function perfil_usuario_2fa_interceptar($id_usuarios, $permanecerLogado, $metodoLogin = 'password', $senhaHash = null){
 	gestor_incluir_biblioteca('2fa');
 
 	$id_usuarios = (int)$id_usuarios;
@@ -2882,19 +3133,21 @@ function perfil_usuario_2fa_interceptar($id_usuarios, $permanecerLogado, $metodo
 	}
 
 	$tipo = $exigencia['tipo'];
+	$admin = !empty($exigencia['admin']);
 
 	if($metodoLogin === 'email_code'){
 		$soEmail = (($_ENV['AUTH_2FA_METHOD_APP'] ?? 'true') !== 'true') && (($_ENV['AUTH_2FA_METHOD_EMAIL'] ?? 'true') === 'true');
-		if($exigencia['modo'] === 'verify' ? $tipo === 'email' : $soEmail) return false;
+		if(!$admin && ($exigencia['modo'] === 'verify' ? $tipo === 'email' : $soEmail)) return false;
 
 		$metodoLogin = 'email_code+2fa';
 	}
 
 	// REQ-326: o método do primeiro fator acompanha o desafio até a sessão ser criada.
-	perfil_usuario_2fa_pendente_gravar($id_usuarios, $permanecerLogado, $exigencia['modo'], $tipo, $metodoLogin);
+	perfil_usuario_2fa_pendente_gravar($id_usuarios, $permanecerLogado, $exigencia['modo'], $tipo, $metodoLogin,
+		$metodoLogin === 'password' ? perfil_usuario_2fa_senha_marca($id_usuarios, $senhaHash) : '');
 
-	// Método e-mail: dispara o código imediatamente.
-	if($tipo === 'email'){
+	// Método e-mail: dispara o código imediatamente. O administrador que ainda deve a senha o recebe depois dela.
+	if($tipo === 'email' || ($admin && $metodoLogin === 'password' && $exigencia['fator_atual'] === 'email')){
 		$dados = banco_select(Array('unico' => true, 'tabela' => 'usuarios', 'campos' => Array('email'), 'extra' => "WHERE id_usuarios='".$id_usuarios."'"));
 		if($dados && !empty($dados['email'])) two_factor_email_send_code($id_usuarios, $dados['email']);
 	}
@@ -2992,6 +3245,13 @@ function perfil_usuario_oauth_callback(){
 		gestor_sessao_variavel_del('oauth_action');
 		gestor_sessao_variavel_del('oauth_link_user');
 
+		// REQ-377: o vínculo começado antes de a política valer não termina em sessão limitada.
+		if(gestor_permissao_token() && admin_sessao_limitada(gestor_usuario())){
+			interface_alerta(Array('redirect' => true, 'msg' => perfil_usuario_2fa_pendente_mensagem()));
+			gestor_redirecionar('signin-2fa/');
+			return;
+		}
+
 		if($id_usuarios){
 			$jaExiste = banco_select(Array(
 				'unico' => true,
@@ -3078,13 +3338,19 @@ function perfil_usuario_signin_2fa(){
 
 	$pendente = perfil_usuario_2fa_pendente();
 	if(!$pendente){
+		// REQ-377: códigos de recuperação já mostrados, falta seguir; ou sessão limitada que chega sem desafio.
+		if(perfil_usuario_2fa_continuar()) return;
+		$pendente = perfil_usuario_2fa_abrir_da_sessao();
+	}
+	if(!$pendente){
 		gestor_redirecionar('signin/');
 		return;
 	}
 
 	if(isset($_REQUEST['cancelar'])){
 		perfil_usuario_2fa_limpar_sessao();
-		gestor_redirecionar('signin/');
+		// Quem veio de uma sessão limitada sai dela: voltar ao login a deixaria aberta.
+		gestor_redirecionar($pendente['origin'] === 'session' ? 'signout/' : 'signin/');
 		return;
 	}
 
@@ -3107,7 +3373,12 @@ function perfil_usuario_signin_2fa(){
 	if(!$primeiraEtapa && (int)$pendente['em'] + perfil_usuario_2fa_prazo() < time()){
 		perfil_usuario_2fa_limpar_sessao();
 		interface_alerta(Array('redirect' => true, 'msg' => perfil_usuario_seguranca_var('login-2fa-expired')));
-		gestor_redirecionar('signin/');
+		gestor_redirecionar($pendente['origin'] === 'session' ? 'signin-2fa/' : 'signin/');
+		return;
+	}
+
+	if(!perfil_usuario_2fa_senha_vale($pendente)){
+		perfil_usuario_2fa_senha_mudou($pendente);
 		return;
 	}
 
@@ -3116,6 +3387,10 @@ function perfil_usuario_signin_2fa(){
 		$exigencia = two_factor_exigencia($id_usuarios);
 		if($exigencia['modo'] === 'indisponivel'){
 			perfil_usuario_2fa_indisponivel();
+			return;
+		}
+		if($exigencia['admin'] || $pendente['origin'] === 'session'){
+			perfil_usuario_signin_2fa_admin($pendente, $exigencia);
 			return;
 		}
 		if($exigencia['modo'] === 'verify'){
@@ -3131,8 +3406,11 @@ function perfil_usuario_signin_2fa(){
 
 	// ===== POST: validar e concluir
 	if(isset($_REQUEST['_gestor-2fa'])){
-		$codigo = isset($_REQUEST['codigo']) ? $_REQUEST['codigo'] : '';
+		$codigo = isset($_REQUEST['codigo']) && is_string($_REQUEST['codigo']) ? $_REQUEST['codigo'] : '';
 		$valido = false;
+		$conferencia = Array('msg' => 'security-2fa-code-invalid', 'recuperacao' => false, 'bloqueado' => false);
+		$mudar = null;
+		$codigos = Array();
 
 		if($primeiraEtapa){
 			gestor_incluir_biblioteca('autenticacao');
@@ -3143,7 +3421,8 @@ function perfil_usuario_signin_2fa(){
 			if(!$valido){
 				$exigencia = two_factor_exigencia($id_usuarios);
 				$valido = $exigencia['modo'] === 'verify' && $exigencia['tipo'] === 'email'
-					&& perfil_usuario_recovery_code_consumir($id_usuarios,$codigo);
+					&& two_factor_recuperacao_consumir($id_usuarios, $codigo);
+				$conferencia['recuperacao'] = $valido;
 			}
 
 			if($valido){
@@ -3153,49 +3432,36 @@ function perfil_usuario_signin_2fa(){
 				autenticacao_acesso_falha(['tipo' => 'login']);
 			}
 		} elseif($mode === 'setup'){
-			$metodo = isset($_REQUEST['metodo']) ? strtolower($_REQUEST['metodo']) : 'app';
-
-			if($metodo === 'email'){
-				$valido = $metodoEmail && two_factor_email_validate($id_usuarios, $codigo);
+			$codigos = perfil_usuario_2fa_codigos_novos();
+			$hashes = array_map('usuario_recovery_code_hash', $codigos);
+			if(($_REQUEST['metodo'] ?? 'app') === 'email'){
+				if($metodoEmail) $conferencia = perfil_usuario_2fa_sob_limite($id_usuarios, fn() => Array('ok' => two_factor_email_validate($id_usuarios, $codigo)));
+				$valido = !empty($conferencia['ok']);
+				$mudar = fn() => Array('ok' => perfil_usuario_2fa_matricular_email($id_usuarios, $codigos ? $hashes : null), 'code' => 'FATOR_MUDOU');
 			} else {
-				$metodo = 'app';
 				// Sem segredo no desafio (aberto antes desta regra), a tela seguinte mostra um novo.
-				$secret = (string)($pendente['segredo'] ?? '');
-				$valido = $metodoApp && ($secret !== '') && two_factor_validate_code($secret, $codigo);
+				$secret = perfil_usuario_2fa_segredo_abrir($pendente['segredo'] ?? '', $id_usuarios);
+				$valido = $metodoApp && two_factor_validate_code($secret, $codigo);
+				$mudar = fn() => Array('ok' => two_factor_app_ligar($id_usuarios, $secret, $codigo, $hashes), 'code' => 'FATOR_MUDOU');
 			}
-
-			if($valido) $valido = perfil_usuario_2fa_matricular($id_usuarios, $metodo, $secret ?? '');
 		} else {
-			if($tipo === 'email'){
-				$valido = two_factor_email_validate($id_usuarios, $codigo);
-			} else {
-				$d = banco_select(Array('unico' => true, 'tabela' => 'usuarios', 'campos' => Array('two_factor_secret'), 'extra' => "WHERE id_usuarios='".$id_usuarios."'"));
-				$secret = ($d && isset($d['two_factor_secret'])) ? $d['two_factor_secret'] : '';
-				$valido = ($secret !== '') && two_factor_validate_code($secret, $codigo);
-			}
-
-			// ===== Código de recuperação (req-119)
-			//
-			// Só é tentado quando o segundo fator normal já falhou: é o caminho de resgate de quem
-			// perdeu o aplicativo autenticador, e cada código vale UMA vez. Tentar antes gastaria um
-			// código a cada digitação errada do TOTP.
-
-			if(!$valido){
-				$valido = perfil_usuario_recovery_code_consumir($id_usuarios,$codigo);
-			}
+			$conferencia = perfil_usuario_2fa_conferir($id_usuarios, $codigo);
+			$valido = $conferencia['ok'];
 		}
 
 		if($valido){
-			$metodoLogin = perfil_usuario_2fa_metodo_login($pendente['origin']);
-			perfil_usuario_2fa_limpar_sessao();
-			perfil_usuario_finalizar_login($id_usuarios, $permanecer, $metodoLogin);
+			// REQ-377: o fator novo encerra as sessões abertas antes dele, e o titular é avisado.
+			if(!perfil_usuario_2fa_entrar($pendente, perfil_usuario_2fa_metodo_login($pendente['origin']), $mudar)) return;
+			if($conferencia['recuperacao']) perfil_usuario_2fa_recuperacao_usada($id_usuarios);
+			if($mudar) perfil_usuario_2fa_matriculado($id_usuarios, 'ativado', $codigos);
+			else perfil_usuario_login_seguir($id_usuarios);
 			return;
 		}
 
-		interface_alerta(Array('redirect' => true, 'msg' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'security-2fa-code-invalid'))));
+		interface_alerta(Array('redirect' => true, 'msg' => perfil_usuario_seguranca_var($conferencia['msg'])));
 
 		// REQ-353 C-AUTH-005: esgotadas as tentativas, o desafio termina e o login recomeça.
-		if(perfil_usuario_2fa_falha_registrar('pending_2fa_tentativas', $id_usuarios)){
+		if($conferencia['bloqueado'] || perfil_usuario_2fa_falha_registrar('pending_2fa_tentativas', $id_usuarios)){
 			perfil_usuario_2fa_limpar_sessao();
 			gestor_redirecionar('signin/');
 			return;
@@ -3233,19 +3499,7 @@ function perfil_usuario_signin_2fa(){
 		if($metodoApp){
 			$qrCodeNecessario = true;
 			// Um segredo por desafio: o que alguém viu e abandonou não serve para a configuração seguinte.
-			if(empty($pendente['segredo'])){
-				$pendente['segredo'] = two_factor_generate_secret();
-				gestor_sessao_variavel('pending_2fa', $pendente);
-			}
-			$secret = $pendente['segredo'];
-			$dados = banco_select(Array('unico' => true, 'tabela' => 'usuarios', 'campos' => Array('email'), 'extra' => "WHERE id_usuarios='".$id_usuarios."'"));
-			$emailUsuario = ($dados && isset($dados['email'])) ? $dados['email'] : '';
-
-			$qr = perfil_usuario_2fa_bloco('qr');
-			$qr = modelo_var_troca($qr,'#otpauth#',htmlspecialchars(two_factor_get_qr_code($emailUsuario,$secret), ENT_QUOTES));
-			$qr = modelo_var_troca($qr,'#secret#',htmlspecialchars($secret));
-
-			$html .= $qr;
+			$html .= perfil_usuario_2fa_qr($pendente);
 		}
 
 		if($metodoEmail){
@@ -3268,14 +3522,354 @@ function perfil_usuario_signin_2fa(){
 		$html .= perfil_usuario_2fa_bloco('recovery-aviso');
 	}
 
+	perfil_usuario_2fa_tela($html, $qrCodeNecessario);
+}
+
+/** QR Code e chave do segredo deste desafio. O segredo nasce na primeira vez e fica cifrado na sessão. */
+function perfil_usuario_2fa_qr($pendente){
+	$id_usuarios = (int)$pendente['user'];
+	$segredo = perfil_usuario_2fa_segredo_abrir($pendente['segredo'] ?? '', $id_usuarios);
+	if($segredo === ''){
+		$segredo = two_factor_generate_secret();
+		$pendente['segredo'] = perfil_usuario_2fa_segredo_cifrar($segredo, $id_usuarios);
+		gestor_sessao_variavel('pending_2fa', $pendente);
+	}
+	$conta = banco_select(Array('unico' => true, 'tabela' => 'usuarios', 'campos' => Array('email'), 'extra' => "WHERE id_usuarios='".$id_usuarios."'"));
+
+	$qr = modelo_var_troca(perfil_usuario_2fa_bloco('qr'),'#otpauth#',htmlspecialchars(two_factor_get_qr_code($conta['email'] ?? '',$segredo), ENT_QUOTES));
+
+	return modelo_var_troca($qr,'#secret#',htmlspecialchars($segredo));
+}
+
+/**
+ * Entrega a tela de `signin-2fa/`.
+ *
+ * @param bool $qr A tela desenha o QR Code, no navegador.
+ * @param bool $acoes Mantém os botões Verificar e Cancelar.
+ */
+function perfil_usuario_2fa_tela($html, $qr = false, $acoes = true){
+	global $_GESTOR;
+
+	header('Cache-Control: no-store');
+	$_GESTOR['pagina'] = $acoes ? perfil_usuario_bloco_manter($_GESTOR['pagina'], 'acoes') : perfil_usuario_bloco_remover($_GESTOR['pagina'], 'acoes');
 	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#conteudo-2fa#', $html);
 
-	// QR Code renderizado no cliente, só na tela que de fato o desenha.
-	if($qrCodeNecessario){
+	if($qr){
 		gestor_pagina_javascript_incluir('<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>');
 	}
 
 	gestor_pagina_javascript_incluir();
+}
+
+// ===== Entrada de quem administra (REQ-377): senha e aplicativo, sempre os dois
+
+/** Abre o desafio a partir da sessão limitada deste navegador (instalador, sessão antiga, conta promovida). */
+function perfil_usuario_2fa_abrir_da_sessao(){
+	global $_GESTOR;
+
+	if(!gestor_permissao_token() || !admin_sessao_limitada(gestor_usuario())) return null;
+	perfil_usuario_2fa_pendente_gravar($_GESTOR['usuario-id'], perfil_usuario_sessao_persistente($_GESTOR['usuario-token-id']), 'setup', '', 'session');
+
+	return perfil_usuario_2fa_pendente();
+}
+
+/** Depois dos códigos de recuperação: segue para o destino do login, uma vez. */
+function perfil_usuario_2fa_continuar(){
+	$id_usuarios = (int)gestor_sessao_variavel('login_2fa_continuar');
+	if($id_usuarios <= 0) return false;
+	gestor_sessao_variavel_del('login_2fa_continuar');
+	if(perfil_usuario_sessao_desta_conta($id_usuarios) === '') return false;
+	perfil_usuario_login_seguir($id_usuarios);
+
+	return true;
+}
+
+/**
+ * Senha da conta no meio da entrada. Com sessão aberta, vale o limite dela; sem sessão, o da conta, porque aqui o
+ * primeiro fator já foi provado e ninguém tranca a conta alheia.
+ *
+ * @return string `OK` ou um código de `usuario_reautenticar()`.
+ */
+function perfil_usuario_2fa_senha_conferir($id_usuarios, $senha){
+	gestor_incluir_biblioteca(Array('usuario', 'usuario-exclusao'));
+	$senha = is_string($senha) ? $senha : '';
+
+	if(perfil_usuario_sessao_desta_conta($id_usuarios) !== ''){
+		usuario_autorizacao_provisoria(Array('invalidar' => true));
+
+		return usuario_reautenticar($senha)['code'];
+	}
+
+	$conta = banco_select(Array('unico' => true, 'tabela' => 'usuarios', 'campos' => Array('id_usuarios', 'senha'), 'extra' => "WHERE id_usuarios='".(int)$id_usuarios."' AND status='A'"));
+	if($conta && !usuario_exclusao_tem_senha($conta)) return 'REAUTH_UNAVAILABLE';
+	if(!$conta || $senha === '') return 'REAUTH_REQUIRED';
+
+	// O login grava e confere a senha já escapada; aqui precisa ser igual.
+	$conferencia = perfil_usuario_2fa_sob_limite($id_usuarios, fn() => Array('ok' => password_verify(banco_escape_field($senha), (string)$conta['senha'])));
+
+	return $conferencia['ok'] ? 'OK' : ($conferencia['bloqueado'] ? 'LIMITE' : 'REAUTH_INVALID');
+}
+
+/**
+ * Entrada e matrícula de administrador alcançado pela política, uma etapa por tela: senha (se não abriu a entrada), código do
+ * e-mail quando ele é o fator atual, e o aplicativo.
+ *
+ * O desafio guarda o que já foi provado: `senha` prova a senha; `email_code+2fa` ou `fator`, o e-mail.
+ * A etapa é recalculada a cada pedido, pelo fator que a conta tem agora. Só daqui sai `password+2fa`.
+ */
+function perfil_usuario_signin_2fa_admin($pendente, $exigencia){
+	$id_usuarios = (int)$pendente['user'];
+	$daSessao = $pendente['origin'] === 'session';
+	$recomeco = $daSessao ? 'signin-2fa/' : 'signin/';
+
+	if($daSessao && (perfil_usuario_sessao_desta_conta($id_usuarios) === '' || !$exigencia['admin'])){
+		// A sessão que abriu o desafio acabou, ou a política deixou de alcançar a conta.
+		perfil_usuario_2fa_limpar_sessao();
+		if($exigencia['admin']) gestor_redirecionar('signin/');
+		perfil_usuario_login_seguir($id_usuarios);
+		return;
+	}
+
+	$porEmail = $exigencia['fator_atual'] === 'email';
+	if(empty($pendente['senha'])) $etapa = 'senha';
+	else if($exigencia['fator_atual'] === 'app') $etapa = 'aplicativo';
+	else if($porEmail && $pendente['origin'] !== 'email_code+2fa' && empty($pendente['fator'])) $etapa = 'email';
+	else $etapa = 'matricula';
+
+	$enviarEmail = function() use ($id_usuarios){
+		$conta = banco_select(Array('unico' => true, 'tabela' => 'usuarios', 'campos' => Array('email'), 'extra' => "WHERE id_usuarios='".$id_usuarios."'"));
+
+		return $conta && !empty($conta['email']) && two_factor_email_send_code($id_usuarios, $conta['email']);
+	};
+
+	if(isset($_REQUEST['_gestor-2fa'])){
+		$codigo = isset($_POST['codigo']) && is_string($_POST['codigo']) ? $_POST['codigo'] : '';
+		$bloqueado = false;
+		$msg = '';
+
+		if($etapa === 'senha'){
+			// Lida antes da conferência: se a senha mudar no meio, a marca já nasce vencida.
+			$marca = perfil_usuario_2fa_senha_marca($id_usuarios);
+			$resultado = perfil_usuario_2fa_senha_conferir($id_usuarios, $_POST['senha'] ?? null);
+			if($resultado === 'REAUTH_BLOCKED'){
+				// A sessão acabou de ser encerrada no servidor: o motivo só pode aparecer nesta resposta.
+				http_response_code(403);
+				$aviso = modelo_var_troca(perfil_usuario_2fa_bloco('encerrado'),'#texto#',perfil_usuario_reautenticacao_mensagem($resultado));
+				perfil_usuario_2fa_tela($aviso, false, false);
+				return;
+			}
+			if($resultado === 'OK'){
+				$pendente['senha'] = $marca;
+				$pendente['em'] = time();
+				gestor_sessao_variavel('pending_2fa', $pendente);
+				if($porEmail && $pendente['origin'] !== 'email_code+2fa') $enviarEmail();
+				gestor_redirecionar('signin-2fa/');
+				return;
+			}
+			$bloqueado = $resultado === 'LIMITE';
+			$msg = $bloqueado ? perfil_usuario_seguranca_var('login-2fa-blocked') : perfil_usuario_reautenticacao_mensagem($resultado);
+			// Faltou digitar, ou a conta não tem senha: não é tentativa.
+			if($resultado === 'REAUTH_REQUIRED' || $resultado === 'REAUTH_UNAVAILABLE'){
+				interface_alerta(Array('redirect' => true, 'msg' => $msg));
+				gestor_redirecionar('signin-2fa/');
+				return;
+			}
+		} else if($etapa === 'matricula'){
+			$segredo = perfil_usuario_2fa_segredo_abrir($pendente['segredo'] ?? '', $id_usuarios);
+			if(two_factor_validate_code($segredo, $codigo)){
+				perfil_usuario_2fa_admin_matricular($pendente, $exigencia, $segredo, $codigo);
+				return;
+			}
+			$msg = perfil_usuario_seguranca_var('login-2fa-setup-invalid');
+		} else {
+			$conferencia = perfil_usuario_2fa_conferir($id_usuarios, $codigo);
+			if($conferencia['ok']){
+				if($etapa === 'email'){
+					if($conferencia['recuperacao']) perfil_usuario_2fa_recuperacao_usada($id_usuarios);
+					$pendente['fator'] = 1;
+					gestor_sessao_variavel('pending_2fa', $pendente);
+					gestor_redirecionar('signin-2fa/');
+					return;
+				}
+				if(!perfil_usuario_2fa_entrar($pendente, 'password+2fa')) return;
+				if($conferencia['recuperacao']){
+					perfil_usuario_2fa_recuperacao_usada($id_usuarios);
+					// Sem o aparelho, o próximo passo é trocar o aplicativo.
+					hook_do_action('perfil-usuario', 'login.distribuido', $id_usuarios);
+					gestor_sessao_variavel_del('redirecionar-local');
+					gestor_redirecionar('perfil-usuario/', 'aba=seguranca');
+				}
+				perfil_usuario_login_seguir($id_usuarios);
+				return;
+			}
+			$bloqueado = $conferencia['bloqueado'];
+			$msg = perfil_usuario_seguranca_var($conferencia['msg']);
+		}
+
+		interface_alerta(Array('redirect' => true, 'msg' => $msg));
+		if($bloqueado || perfil_usuario_2fa_falha_registrar('pending_2fa_tentativas', $id_usuarios, two_factor_desafio_tentativas())){
+			perfil_usuario_2fa_limpar_sessao();
+			gestor_redirecionar($recomeco);
+			return;
+		}
+		gestor_redirecionar('signin-2fa/');
+		return;
+	}
+
+	// ===== Tela da etapa
+	$ajuda = Array('senha' => 'login-2fa-password-help', 'aplicativo' => 'login-2fa-verify-app-help', 'email' => 'login-2fa-current-email-help', 'matricula' => 'login-2fa-admin-setup-help');
+	$html = '';
+
+	if($etapa === 'email' && isset($_REQUEST['enviar-email'])){
+		$html .= $enviarEmail() ? perfil_usuario_2fa_bloco('email-enviado') : perfil_usuario_2fa_ajuda(perfil_usuario_seguranca_var('security-2fa-email-error'));
+	}
+	$html .= perfil_usuario_2fa_ajuda(perfil_usuario_seguranca_var($ajuda[$etapa]));
+	if($etapa === 'matricula') $html .= perfil_usuario_2fa_qr($pendente);
+	if($etapa === 'email') $html .= perfil_usuario_2fa_reenviar_email('signin-2fa/');
+
+	if($etapa === 'senha'){
+		$html .= perfil_usuario_2fa_bloco('campo-senha');
+	} else {
+		$recuperacao = $etapa !== 'matricula' && usuario_recovery_codes_disponivel();
+		$html .= perfil_usuario_2fa_campo_codigo($recuperacao);
+		if($recuperacao) $html .= perfil_usuario_2fa_bloco('recovery-aviso');
+	}
+
+	perfil_usuario_2fa_tela($html, $etapa === 'matricula');
+}
+
+/** Código do erro da última instrução no MariaDB/MySQL; 0 sem erro. `banco_query()` devolve só `false`. */
+function perfil_usuario_banco_erro(): int {
+	global $_BANCO;
+
+	return ($_BANCO['tipo'] ?? '') === 'mysqli' && isset($_BANCO['conexao']) ? mysqli_errno($_BANCO['conexao']) : 0;
+}
+
+/**
+ * REQ-377: transação curta. Quem serializa é a linha da conta, travada pela leitura da senha: entradas de
+ * contas diferentes não se esperam, nem esperam mudanças administrativas. No SQLite a trava é a do próprio banco.
+ */
+function perfil_usuario_2fa_conta_transacao(callable $corpo): array {
+	global $_BANCO;
+
+	$retorno = Array('ok' => false, 'code' => 'INDISPONIVEL');
+	if(banco_query(($_BANCO['tipo'] ?? '') === 'sqlite' ? 'BEGIN IMMEDIATE' : 'START TRANSACTION') === false) return $retorno;
+	try {
+		$resultado = $corpo();
+		if(!$resultado['ok']) $retorno = $resultado;
+		else if(banco_query('COMMIT') !== false) return $resultado;
+		else $retorno['erro'] = perfil_usuario_banco_erro();
+	} catch(Throwable $e){
+		error_log('2FA: a transação falhou ('.get_class($e).')');
+	}
+	banco_query('ROLLBACK');
+
+	return $retorno;
+}
+
+/**
+ * REQ-377: última parte da entrada, numa transação só: a senha provada ainda vale, o fator novo é gravado (na matrícula) e a sessão
+ * nasce. Assim uma redefinição de senha simultânea ou impede a entrada, ou encerra a sessão que ela criou.
+ *
+ * `usuarios_tokens` não tem índice em `pubID` nem em `id_usuarios`: um DELETE ali percorre a tabela e espera as sessões que outras
+ * entradas acabaram de gravar. Por isso nenhum vem depois do INSERT: a sessão anterior deste navegador sai após o COMMIT.
+ *
+ * @param callable|null $mudar Ver `perfil_usuario_2fa_mudar()`. Com ele, os outros acessos da conta são encerrados. Só a mudança de
+ *                             fator usa a trava da instalação.
+ * @return bool `false` quando recusou, já com o redirecionamento. Falha ao gravar não conta como tentativa.
+ */
+function perfil_usuario_2fa_entrar($pendente, $metodo, ?callable $mudar = null): bool {
+	global $_GESTOR;
+
+	$id_usuarios = (int)$pendente['user'];
+	$anterior = perfil_usuario_sessao_desta_conta($id_usuarios);
+	gestor_incluir_biblioteca(Array('usuario', 'seguranca'));
+	require_once $_GESTOR['bibliotecas-path'].'autoridade-administrativa.php';
+
+	$gravar = function() use ($pendente, $metodo, $mudar, $id_usuarios){
+		if(!perfil_usuario_2fa_senha_vale($pendente, true)) return Array('ok' => false, 'code' => 'SENHA_MUDOU');
+		if($mudar){
+			$retorno = $mudar();
+			if(!$retorno['ok']) return $retorno;
+			if(!two_factor_encerrar_acessos($id_usuarios)) return Array('ok' => false, 'code' => 'ACESSOS_INDISPONIVEIS');
+		}
+		$dados = Array('id_usuarios' => $id_usuarios, 'metodo_login' => $metodo, 'adiar' => true);
+		if(empty($pendente['keep'])) $dados['sessao'] = true;
+
+		return usuario_gerar_token_autorizacao($dados) ? Array('ok' => true) : Array('ok' => false, 'code' => 'SESSAO_RECUSADA');
+	};
+	$corpo = function() use ($gravar){
+		$retorno = $gravar();
+		// Antes do ROLLBACK, que limpa o erro. Leitura recusada pelo banco não é senha trocada.
+		if(!$retorno['ok'] && ($erro = perfil_usuario_banco_erro())) return Array('ok' => false, 'code' => 'INDISPONIVEL', 'erro' => $erro);
+
+		return $retorno;
+	};
+	$executar = fn() => $mudar ? autoridade_executar($corpo, Array()) : perfil_usuario_2fa_conta_transacao($corpo);
+	$resultado = $executar();
+	// Deadlock: o banco desfez tudo. Uma segunda vez basta, e o código já conferido fora daqui não é gasto de novo.
+	if(!$resultado['ok'] && ($resultado['erro'] ?? 0) === 1213) $resultado = $executar();
+
+	if(!$resultado['ok']){
+		if($resultado['code'] === 'SENHA_MUDOU'){
+			perfil_usuario_2fa_senha_mudou($pendente);
+			return false;
+		}
+		interface_alerta(Array('redirect' => true, 'msg' => perfil_usuario_seguranca_var('security-2fa-change-error')));
+		gestor_redirecionar('signin-2fa/');
+		return false;
+	}
+
+	// Na mudança de fator, os acessos anteriores já saíram.
+	if($anterior !== '' && !$mudar) banco_delete('usuarios_tokens', "WHERE pubID='".banco_escape_field($anterior)."' AND id_usuarios='".$id_usuarios."'");
+	perfil_usuario_2fa_limpar_sessao();
+	perfil_usuario_sessao_entregar($id_usuarios);
+	seguranca_sessao_registrar();
+	hook_do_action('perfil-usuario', 'login.sucesso', $id_usuarios);
+
+	return true;
+}
+
+/** Última etapa da matrícula: liga o aplicativo, encerra os outros acessos, entra e mostra os códigos de recuperação. */
+function perfil_usuario_2fa_admin_matricular($pendente, $exigencia, $segredo, $codigo){
+	$id_usuarios = (int)$pendente['user'];
+	$codigos = perfil_usuario_2fa_codigos_novos();
+
+	$entrou = perfil_usuario_2fa_entrar($pendente, 'password+2fa', function() use ($id_usuarios, $exigencia, $segredo, $codigo, $codigos){
+		$anterior = null;
+		if($exigencia['fator_atual'] !== ''){
+			$conta = banco_select(Array('unico' => true, 'tabela' => 'usuarios', 'campos' => Array('two_factor_type', 'two_factor_secret'), 'extra' => "WHERE id_usuarios='".$id_usuarios."'"));
+			// Outra janela já ligou um aplicativo: o que foi provado aqui não autoriza trocá-lo.
+			if(($conta['two_factor_type'] ?? '') !== 'email') return Array('ok' => false, 'code' => 'FATOR_MUDOU');
+			$anterior = Array('tipo' => $conta['two_factor_type'], 'segredo' => $conta['two_factor_secret']);
+		}
+
+		return two_factor_app_ligar($id_usuarios, $segredo, $codigo, array_map('usuario_recovery_code_hash', $codigos), $anterior)
+			? Array('ok' => true) : Array('ok' => false, 'code' => 'FATOR_MUDOU');
+	});
+	if($entrou) perfil_usuario_2fa_matriculado($id_usuarios, $exigencia['fator_atual'] === '' ? 'ativado' : 'trocado', $codigos);
+}
+
+/** Matrícula concluída e sessão aberta: avisa o titular e mostra os códigos de recuperação, ou segue para o destino se não há códigos. */
+function perfil_usuario_2fa_matriculado($id_usuarios, $evento, array $codigos){
+	$aviso = perfil_usuario_2fa_avisar($id_usuarios, $evento);
+	$html = perfil_usuario_2fa_bloco('codigos');
+	// Sem a tela dos códigos (recursos ainda não sincronizados), a pessoa entra e gera outros em Segurança.
+	if(!$codigos || $html === ''){
+		if($aviso !== '') interface_alerta(Array('redirect' => true, 'msg' => perfil_usuario_seguranca_var('security-2fa-enabled-ok').$aviso));
+		perfil_usuario_login_seguir($id_usuarios);
+		return;
+	}
+
+	// Os códigos existem em claro só nesta resposta. Recarregar ou continuar segue para o destino.
+	gestor_sessao_variavel('login_2fa_continuar', $id_usuarios);
+	$modelo = perfil_usuario_bloco($html,'codigo-item');
+	$itens = '';
+	foreach($codigos as $item) $itens .= modelo_var_troca($modelo,'#codigo#',htmlspecialchars($item));
+	$html = modelo_tag_in($html,'<!-- codigo-item < -->','<!-- codigo-item > -->',$itens);
+	$html = modelo_var_troca($html,'#resultado#',perfil_usuario_seguranca_var('security-2fa-enabled-ok').$aviso);
+
+	perfil_usuario_2fa_tela($html, false, false);
 }
 
 // ==== REQ-385: cadastro por convite de grupo
@@ -4808,12 +5402,12 @@ function perfil_usuario_ajax_seguranca_2fa_email_enviar(){
  */
 function perfil_usuario_2fa_segredo_sessao($id_usuarios, $criar = false){
 	$guardado = gestor_sessao_variavel('perfil_2fa_configuracao');
-	if(is_array($guardado) && (int)($guardado['user'] ?? 0) === (int)$id_usuarios && !empty($guardado['segredo'])) return (string)$guardado['segredo'];
-	if(!$criar) return '';
+	$segredo = is_array($guardado) && (int)($guardado['user'] ?? 0) === (int)$id_usuarios ? perfil_usuario_2fa_segredo_abrir($guardado['segredo'] ?? '', $id_usuarios) : '';
+	if($segredo !== '' || !$criar) return $segredo;
 
 	gestor_incluir_biblioteca('2fa');
 	$segredo = two_factor_generate_secret();
-	gestor_sessao_variavel('perfil_2fa_configuracao', Array('user' => (int)$id_usuarios, 'segredo' => $segredo));
+	gestor_sessao_variavel('perfil_2fa_configuracao', Array('user' => (int)$id_usuarios, 'segredo' => perfil_usuario_2fa_segredo_cifrar($segredo, $id_usuarios)));
 
 	return $segredo;
 }
@@ -4857,114 +5451,207 @@ function perfil_usuario_reautenticacao_mensagem($codigo){
 		(string)perfil_usuario_seguranca_var('reauth-error-'.($variaveis[$codigo] ?? 'required')));
 }
 
-function perfil_usuario_ajax_seguranca_2fa_ativar(){
+/**
+ * REQ-377: recusa de sessão limitada. Só a matrícula, as revogações e a leitura da página passam; o que falta aqui é recusado,
+ * inclusive ação nova.
+ */
+function perfil_usuario_sessao_limitada_recusar($opcao){
 	global $_GESTOR;
 
-	gestor_incluir_biblioteca('2fa');
+	if(in_array($opcao, Array('seguranca-2fa-email-enviar', 'seguranca-2fa-ativar', 'sessoes-revogar', 'sessoes-revogar-outras', 'api-token-revogar'), true)
+		|| !admin_sessao_limitada(gestor_usuario())) return false;
 
-	$usuario = gestor_usuario();
-	$id_usuarios = isset($usuario['id_usuarios']) ? (int)$usuario['id_usuarios'] : 0;
-	$metodo = isset($_REQUEST['metodo']) ? strtolower($_REQUEST['metodo']) : 'app';
-	$codigo = isset($_REQUEST['codigo']) ? $_REQUEST['codigo'] : '';
+	http_response_code(403);
+	$_GESTOR['ajax-json'] = Array('status' => 'error', 'code' => 'SEGUNDO_FATOR_PENDENTE', 'message' => perfil_usuario_2fa_pendente_mensagem());
 
-	if(!$id_usuarios){
-		$_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => perfil_usuario_seguranca_var('security-2fa-code-invalid'));
-		return;
-	}
+	return true;
+}
 
-	// Antes de conferir o código: o de e-mail é de uso único.
-	if(perfil_usuario_reautenticacao_recusar($_POST['reautenticacao_senha'] ?? null)) return;
+/** Texto da recusa, com o caminho para concluir a verificação. */
+function perfil_usuario_2fa_pendente_mensagem(){
+	global $_GESTOR;
 
-	$valido = false;
-	if($metodo === 'email'){
-		$valido = two_factor_email_validate($id_usuarios, $codigo);
-	} else {
-		$metodo = 'app';
-		$secret = perfil_usuario_2fa_segredo_sessao($id_usuarios);
-		$valido = ($secret !== '') && two_factor_validate_code($secret, $codigo);
-	}
+	return str_replace('#url#', perfil_usuario_html($_GESTOR['url-raiz'].'signin-2fa/'), (string)perfil_usuario_seguranca_var('two-factor-pending'));
+}
 
-	if(!$valido){
-		$_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => perfil_usuario_seguranca_var('security-2fa-code-invalid'));
-		return;
-	}
+/** Resposta de erro das ações de segundo fator. */
+function perfil_usuario_2fa_ajax_erro($variavel, $codigo = '', $http = 200){
+	global $_GESTOR;
 
-	// ===== Códigos de recuperação (req-119)
-	//
-	// Gerados NA ATIVAÇÃO e devolvidos em texto puro uma única vez. É a única janela em que isso
-	// acontece: o banco guarda apenas hashes, e sem esses códigos a perda do aplicativo autenticador
-	// significa perda irreversível da conta.
+	if($http !== 200) http_response_code($http);
+	$_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => perfil_usuario_seguranca_var($variavel)) + ($codigo === '' ? Array() : Array('code' => $codigo));
+}
 
-	gestor_incluir_biblioteca('usuario');
+/** Resposta com os códigos de recuperação novos. Eles só existem em claro aqui. */
+function perfil_usuario_2fa_ajax_codigos($mensagem, $codigos){
+	global $_GESTOR;
 
-	// Sem a coluna (migração ainda não aplicada nesta instalação), o 2FA é ativado do mesmo jeito e
-	// apenas não há códigos de recuperação — perder o 2FA inteiro por uma coluna seria muito pior.
-	$recoveryCodes = usuario_recovery_codes_disponivel() ? usuario_recovery_codes_gerar(10) : Array();
-
-	// Só liga onde não havia fator: trocar um que já está ativo passa por desativá-lo, com senha e código.
-	if(!perfil_usuario_2fa_matricular($id_usuarios, $metodo, $secret ?? '', $recoveryCodes ? array_map('usuario_recovery_code_hash',$recoveryCodes) : null)){
-		$_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => perfil_usuario_seguranca_var('security-2fa-code-invalid'));
-		return;
-	}
-	gestor_sessao_variavel_del('perfil_2fa_configuracao');
-
+	header('Cache-Control: no-store');
 	$_GESTOR['ajax-json'] = Array(
 		'status' => 'success',
-		'message' => perfil_usuario_seguranca_var('security-2fa-enabled-ok'),
-		'recovery_codes' => $recoveryCodes,
+		'message' => $mensagem,
+		'recovery_codes' => $codigos,
 		'recovery_title' => perfil_usuario_seguranca_var('recovery-codes-title'),
 		'recovery_help' => perfil_usuario_seguranca_var('recovery-codes-help'),
 	);
 }
 
+/** Fator da conta da sessão, lido agora: `id`, `tipo` (`app`, `email` ou vazio), `segredo` e `admin`. */
+function perfil_usuario_2fa_da_sessao(){
+	gestor_incluir_biblioteca('2fa');
+
+	$id_usuarios = (int)(gestor_usuario()['id_usuarios'] ?? 0);
+	$exigencia = two_factor_exigencia($id_usuarios);
+	$conta = $id_usuarios > 0 && $exigencia['modo'] !== 'indisponivel'
+		? banco_select(Array('unico' => true, 'tabela' => 'usuarios', 'campos' => Array('two_factor_type', 'two_factor_secret', 'senha'), 'extra' => "WHERE id_usuarios='".$id_usuarios."'")) : null;
+
+	return $conta ? Array('id' => $id_usuarios, 'admin' => $exigencia['admin'], 'tipo' => $exigencia['fator_atual'],
+		'marca' => perfil_usuario_2fa_senha_marca($id_usuarios, (string)$conta['senha']), 'anterior' => Array('tipo' => $conta['two_factor_type'], 'segredo' => $conta['two_factor_secret'])) : null;
+}
+
+function perfil_usuario_ajax_seguranca_2fa_ativar(){
+	global $_GESTOR;
+
+	$conta = perfil_usuario_2fa_da_sessao();
+	$metodo = ($_REQUEST['metodo'] ?? 'app') === 'email' ? 'email' : 'app';
+	$codigo = isset($_REQUEST['codigo']) && is_string($_REQUEST['codigo']) ? $_REQUEST['codigo'] : '';
+
+	if(!$conta){ perfil_usuario_2fa_ajax_erro('login-2fa-unavailable'); return; }
+	$id_usuarios = $conta['id'];
+
+	// REQ-377: para quem administra, só o aplicativo serve.
+	if($conta['admin'] && $metodo === 'email'){ perfil_usuario_2fa_ajax_erro('security-2fa-required-note', 'FATOR_OBRIGATORIO', 409); return; }
+
+	// Antes de conferir o código: o de e-mail é de uso único. A sessão de quem administra sai daqui como senha e aplicativo,
+	// então a senha é exigida neste pedido.
+	if(perfil_usuario_reautenticacao_recusar($_POST['reautenticacao_senha'] ?? null, $conta['admin'])) return;
+
+	if($metodo === 'email'){
+		$conferencia = perfil_usuario_2fa_sob_limite($id_usuarios, fn() => Array('ok' => two_factor_email_validate($id_usuarios, $codigo)));
+	} else {
+		$segredo = perfil_usuario_2fa_segredo_sessao($id_usuarios);
+		$conferencia = Array('ok' => two_factor_validate_code($segredo, $codigo), 'msg' => 'security-2fa-code-invalid');
+	}
+	if(!$conferencia['ok']){ perfil_usuario_2fa_ajax_erro($conferencia['msg']); return; }
+
+	// Sem a coluna (migração ainda não aplicada nesta instalação), o 2FA é ativado do mesmo jeito e
+	// apenas não há códigos de recuperação — perder o 2FA inteiro por uma coluna seria muito pior.
+	$codigos = perfil_usuario_2fa_codigos_novos();
+	$hashes = array_map('usuario_recovery_code_hash', $codigos);
+
+	// Só liga onde não havia fator: trocar o que já está ativo tem ação própria.
+	$resultado = perfil_usuario_2fa_mudar($id_usuarios, fn() => Array('ok' => $metodo === 'email'
+		? perfil_usuario_2fa_matricular_email($id_usuarios, $codigos ? $hashes : null)
+		: two_factor_app_ligar($id_usuarios, $segredo, $codigo, $hashes), 'code' => 'FATOR_MUDOU'), $_GESTOR['usuario-token-id'] ?? null, $conta['marca']);
+	if(!$resultado['ok']){ perfil_usuario_2fa_ajax_erro('security-2fa-change-error', $resultado['code']); return; }
+
+	gestor_sessao_variavel_del('perfil_2fa_configuracao');
+	perfil_usuario_sessao_trocar($id_usuarios, $conta['admin'] ? 'password+2fa' : null);
+	perfil_usuario_2fa_ajax_codigos(perfil_usuario_seguranca_var('security-2fa-enabled-ok').perfil_usuario_2fa_avisar($id_usuarios, 'ativado'), $codigos);
+}
+
 function perfil_usuario_ajax_seguranca_2fa_desativar(){
 	global $_GESTOR;
 
-	gestor_incluir_biblioteca('2fa');
+	$conta = perfil_usuario_2fa_da_sessao();
+	if(!$conta){ perfil_usuario_2fa_ajax_erro('login-2fa-unavailable'); return; }
+	$id_usuarios = $conta['id'];
 
-	$usuario = gestor_usuario();
-	$id_usuarios = isset($usuario['id_usuarios']) ? (int)$usuario['id_usuarios'] : 0;
-	$codigo = isset($_REQUEST['codigo']) ? $_REQUEST['codigo'] : '';
-
-	if(!$id_usuarios){
-		$_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => perfil_usuario_seguranca_var('security-2fa-disable-invalid'));
-		return;
-	}
+	// REQ-377: quem administra troca o aplicativo, não fica sem ele.
+	if($conta['admin']){ perfil_usuario_2fa_ajax_erro('security-2fa-required-note', 'FATOR_OBRIGATORIO', 409); return; }
 
 	// O formulário já traz a senha: aqui ela é exigida sempre, mesmo com confirmação recente.
 	if(perfil_usuario_reautenticacao_recusar($_POST['reautenticacao_senha'] ?? $_POST['senha'] ?? null, true)) return;
 
-	$dados = banco_select(Array(
-		'unico' => true,
-		'tabela' => 'usuarios',
-		'campos' => Array('two_factor_type', 'two_factor_secret'),
-		'extra' => "WHERE id_usuarios='".$id_usuarios."'",
-	));
+	$conferencia = perfil_usuario_2fa_conferir($id_usuarios, $_POST['codigo'] ?? '', false);
+	if(!$conferencia['ok']){ perfil_usuario_2fa_ajax_erro($conferencia['msg']); return; }
 
-	if(!$dados){
-		$_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => perfil_usuario_seguranca_var('security-2fa-disable-invalid'));
-		return;
-	}
+	$resultado = perfil_usuario_2fa_mudar($id_usuarios, function() use ($id_usuarios){
+		banco_update_campo('two_factor_enabled', '0');
+		banco_update_campo('two_factor_secret', '');
+		banco_update_campo('two_factor_type', '');
+		banco_update_executar('usuarios', "WHERE id_usuarios='".$id_usuarios."' AND two_factor_enabled=1");
 
-	$tipo = isset($dados['two_factor_type']) ? $dados['two_factor_type'] : '';
-	if($tipo === 'email'){
-		$codigoOk = two_factor_email_validate($id_usuarios, $codigo);
-	} else {
-		$secret = isset($dados['two_factor_secret']) ? $dados['two_factor_secret'] : '';
-		$codigoOk = ($secret !== '') && two_factor_validate_code($secret, $codigo);
-	}
+		return Array('ok' => banco_linhas_afetadas() === 1, 'code' => 'FATOR_MUDOU');
+	}, $_GESTOR['usuario-token-id'] ?? null, $conta['marca']);
+	if(!$resultado['ok']){ perfil_usuario_2fa_ajax_erro('security-2fa-change-error', $resultado['code']); return; }
 
-	if(!$codigoOk){
-		$_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => perfil_usuario_seguranca_var('security-2fa-code-invalid'));
-		return;
-	}
+	perfil_usuario_sessao_trocar($id_usuarios);
+	$aviso = perfil_usuario_2fa_avisar($id_usuarios, 'desativado');
+	$mensagem = perfil_usuario_seguranca_var('security-2fa-disabled-ok').$aviso;
+	// A tela recarrega em seguida: a falha do aviso precisa aparecer depois disso.
+	if($aviso !== '') gestor_sessao_variavel('alerta', Array('msg' => $mensagem));
 
-	banco_update_campo('two_factor_enabled', '0');
-	banco_update_campo('two_factor_secret', '');
-	banco_update_campo('two_factor_type', '');
-	banco_update_executar('usuarios', "WHERE id_usuarios='".$id_usuarios."'");
+	$_GESTOR['ajax-json'] = Array('status' => 'success', 'message' => $mensagem);
+}
 
-	$_GESTOR['ajax-json'] = Array('status' => 'success', 'message' => perfil_usuario_seguranca_var('security-2fa-disabled-ok'));
+/**
+ * REQ-377: confere o código antigo ou de recuperação e põe o aplicativo novo no lugar, numa transação só. Se a troca não vinga, o
+ * código de recuperação gasto volta a valer.
+ *
+ * @param array $conta Retorno de `perfil_usuario_2fa_da_sessao()`.
+ * @param array $hashes Hashes dos códigos de recuperação novos.
+ * @return array{ok:bool,code?:string,msg?:string} `msg` é o id da variável do texto.
+ */
+function perfil_usuario_2fa_app_trocar($conta, $segredo, $codigoNovo, $codigoAtual, array $hashes, $manter = null): array {
+	return perfil_usuario_2fa_mudar($conta['id'], function() use ($conta, $segredo, $codigoNovo, $codigoAtual, $hashes){
+		$conferencia = perfil_usuario_2fa_conferir($conta['id'], $codigoAtual);
+		if(!$conferencia['ok']) return Array('ok' => false, 'code' => 'CODIGO_ATUAL', 'msg' => $conferencia['msg']);
+
+		return Array('ok' => two_factor_app_ligar($conta['id'], $segredo, $codigoNovo, $hashes, $conta['anterior']), 'code' => 'FATOR_MUDOU');
+	}, $manter, $conta['marca'] ?? null);
+}
+
+/**
+ * REQ-377: aplicativo novo no lugar do atual. Exige a senha neste pedido, o código do aparelho antigo ou um de recuperação, e o
+ * código do novo.
+ */
+function perfil_usuario_ajax_seguranca_2fa_trocar(){
+	global $_GESTOR;
+
+	$conta = perfil_usuario_2fa_da_sessao();
+	if(!$conta){ perfil_usuario_2fa_ajax_erro('login-2fa-unavailable'); return; }
+	if($conta['tipo'] !== 'app'){ perfil_usuario_2fa_ajax_erro('security-2fa-change-error', 'SEM_APLICATIVO', 409); return; }
+	$id_usuarios = $conta['id'];
+
+	if(perfil_usuario_reautenticacao_recusar($_POST['reautenticacao_senha'] ?? $_POST['senha'] ?? null, true)) return;
+
+	// O código novo vem primeiro: errar nele não pode gastar o código antigo nem um de recuperação.
+	$segredo = perfil_usuario_2fa_segredo_sessao($id_usuarios);
+	$novo = isset($_POST['codigo_novo']) && is_string($_POST['codigo_novo']) ? $_POST['codigo_novo'] : '';
+	if(!two_factor_validate_code($segredo, $novo)){ perfil_usuario_2fa_ajax_erro('security-2fa-new-code-invalid', 'CODIGO_NOVO'); return; }
+
+	$codigos = perfil_usuario_2fa_codigos_novos();
+	$resultado = perfil_usuario_2fa_app_trocar($conta, $segredo, $novo, $_POST['codigo'] ?? '', array_map('usuario_recovery_code_hash', $codigos), $_GESTOR['usuario-token-id'] ?? null);
+	if(!$resultado['ok']){ perfil_usuario_2fa_ajax_erro($resultado['msg'] ?? 'security-2fa-change-error', $resultado['code']); return; }
+
+	gestor_sessao_variavel_del('perfil_2fa_configuracao');
+	perfil_usuario_sessao_trocar($id_usuarios);
+	perfil_usuario_2fa_ajax_codigos(perfil_usuario_seguranca_var('security-2fa-changed-ok').perfil_usuario_2fa_avisar($id_usuarios, 'trocado'), $codigos);
+}
+
+/** REQ-377: dez códigos de recuperação novos no lugar dos antigos. Exige a senha neste pedido e o código do aplicativo. */
+function perfil_usuario_ajax_seguranca_2fa_codigos(){
+	$conta = perfil_usuario_2fa_da_sessao();
+	if(!$conta){ perfil_usuario_2fa_ajax_erro('login-2fa-unavailable'); return; }
+	if($conta['tipo'] !== 'app'){ perfil_usuario_2fa_ajax_erro('security-2fa-change-error', 'SEM_APLICATIVO', 409); return; }
+	$id_usuarios = $conta['id'];
+
+	if(perfil_usuario_reautenticacao_recusar($_POST['reautenticacao_senha'] ?? $_POST['senha'] ?? null, true)) return;
+
+	$conferencia = perfil_usuario_2fa_conferir($id_usuarios, $_POST['codigo'] ?? '', false);
+	if(!$conferencia['ok']){ perfil_usuario_2fa_ajax_erro($conferencia['msg']); return; }
+
+	$codigos = perfil_usuario_2fa_codigos_novos();
+	$resultado = perfil_usuario_2fa_conta_transacao(function() use ($conta, $id_usuarios, $codigos){
+		if(!hash_equals(perfil_usuario_2fa_senha_marca($id_usuarios, null, true), $conta['marca'])) return Array('ok' => false, 'code' => 'SENHA_MUDOU');
+
+		return Array('ok' => $codigos && banco_query("UPDATE usuarios SET two_factor_recovery_codes='".banco_escape_field(json_encode(array_map('usuario_recovery_code_hash', $codigos)))."'"
+			." WHERE id_usuarios='".$id_usuarios."' AND two_factor_enabled=1 AND two_factor_secret='".banco_escape_field((string)$conta['anterior']['segredo'])."'") !== false && banco_linhas_afetadas() === 1, 'code' => 'FATOR_MUDOU');
+	});
+	if(!$resultado['ok']){ perfil_usuario_2fa_ajax_erro('security-2fa-change-error', $resultado['code']); return; }
+
+	perfil_usuario_2fa_ajax_codigos(perfil_usuario_seguranca_var('security-2fa-codes-ok').perfil_usuario_2fa_avisar($id_usuarios, 'codigos-refeitos'), $codigos);
 }
 
 function perfil_usuario_ajax_seguranca_social_vincular(){
@@ -5049,50 +5736,6 @@ function perfil_usuario_ajax_seguranca_social_desvincular(){
 	}
 
 	$_GESTOR['ajax-json'] = Array('status' => 'success', 'message' => perfil_usuario_seguranca_var('security-social-unlinked-ok'));
-}
-
-// ==== Códigos de recuperação do 2FA (req-119) ====
-
-/**
- * Tenta consumir um código de recuperação do usuário.
- *
- * A lista é regravada SEM o código usado antes de o login prosseguir: um código de uso único que
- * sobrevive ao uso não é código de recuperação, é uma segunda senha permanente.
- *
- * @param int $id_usuarios Usuário em processo de login.
- * @param string $codigo Código digitado.
- *
- * @return bool True quando o código era válido e foi consumido.
- */
-function perfil_usuario_recovery_code_consumir($id_usuarios,$codigo){
-	gestor_incluir_biblioteca('usuario');
-
-	$id_usuarios = (int)$id_usuarios;
-
-	if($id_usuarios <= 0 || trim((string)$codigo) === '') return false;
-	if(!usuario_recovery_codes_disponivel()) return false;
-
-	$dados = banco_select(Array(
-		'unico' => true,
-		'tabela' => 'usuarios',
-		'campos' => Array('two_factor_recovery_codes'),
-		'extra' => "WHERE id_usuarios='".$id_usuarios."'",
-	));
-
-	if(!$dados || empty($dados['two_factor_recovery_codes'])) return false;
-
-	$hashes = json_decode((string)$dados['two_factor_recovery_codes'],true);
-
-	if(!is_array($hashes)) return false;
-
-	$resultado = usuario_recovery_code_consumir($codigo,$hashes);
-
-	if(!$resultado['valido']) return false;
-
-	banco_update_campo('two_factor_recovery_codes',json_encode(array_values($resultado['restantes'])));
-	banco_update_executar('usuarios',"WHERE id_usuarios='".$id_usuarios."'");
-
-	return true;
 }
 
 // ==== Chaves de API pessoais (req-119) ====
@@ -5228,6 +5871,13 @@ function perfil_usuario_ajax_api_token_gerar(){
 
 	if(!$escopos){
 		$_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => perfil_usuario_seguranca_var('api-tokens-scopes-required'));
+		return;
+	}
+
+	// REQ-377: chave que vale sem o segundo fator só nasce de sessão com senha e aplicativo, em qualquer canal.
+	if(!admin_credencial_permitida($id_usuarios)){
+		http_response_code(403);
+		$_GESTOR['ajax-json'] = Array('status' => 'error', 'code' => 'SEGUNDO_FATOR_PENDENTE', 'message' => perfil_usuario_2fa_pendente_mensagem());
 		return;
 	}
 
@@ -5656,11 +6306,19 @@ function perfil_usuario_start(){
 			return;
 		}
 
+		// REQ-377: sessão de administrador sem senha e aplicativo provados.
+		if(perfil_usuario_sessao_limitada_recusar((string)$_GESTOR['ajax-opcao'])){
+			interface_ajax_finalizar();
+			return;
+		}
+
 		switch($_GESTOR['ajax-opcao']){
 			//case 'opcao': perfil_usuario_ajax_opcao(); break;
 			case 'seguranca-2fa-email-enviar': perfil_usuario_ajax_seguranca_2fa_email_enviar(); break;
 			case 'seguranca-2fa-ativar': perfil_usuario_ajax_seguranca_2fa_ativar(); break;
 			case 'seguranca-2fa-desativar': perfil_usuario_ajax_seguranca_2fa_desativar(); break;
+			case 'seguranca-2fa-trocar': perfil_usuario_ajax_seguranca_2fa_trocar(); break;
+			case 'seguranca-2fa-codigos': perfil_usuario_ajax_seguranca_2fa_codigos(); break;
 			case 'seguranca-social-vincular': perfil_usuario_ajax_seguranca_social_vincular(); break;
 			case 'seguranca-social-desvincular': perfil_usuario_ajax_seguranca_social_desvincular(); break;
 			case 'sessoes-revogar': perfil_usuario_ajax_sessoes_revogar(); break;

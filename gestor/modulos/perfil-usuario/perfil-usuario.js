@@ -801,6 +801,36 @@ $(document).ready(function(){
 			}, alvo).then(function (json) { if (json) window.location.reload(); });
 		});
 
+		// REQ-377: aplicativo novo e códigos novos. As duas respostas trazem os códigos em claro uma única vez.
+		aoClicar('#btn-2fa-trocar', function () {
+			enviar({
+				ajaxOpcao: 'seguranca-2fa-trocar',
+				senha: valorDe('seg-2fa-senha'),
+				codigo: valorDe('seg-2fa-codigo-atual'),
+				codigo_novo: valorDe('seg-2fa-codigo-novo')
+			}, alvo).then(function (json) {
+				if (!json) return;
+				// O QR Code da tela é o do aplicativo que acabou de entrar em uso: o formulário não serve mais.
+				var cartao = document.getElementById('seg-2fa');
+				if (cartao) cartao.classList.add('hidden');
+				mensagem(alvo, 'sucesso', json.message || '');
+				mostrarRecoveryCodes(json);
+			});
+		});
+
+		aoClicar('#btn-2fa-codigos', function () {
+			enviar({
+				ajaxOpcao: 'seguranca-2fa-codigos',
+				senha: valorDe('seg-2fa-senha'),
+				codigo: valorDe('seg-2fa-codigo')
+			}, alvo).then(function (json) {
+				if (!json) return;
+				['seg-2fa-senha', 'seg-2fa-codigo'].forEach(function (id) { document.getElementById(id).value = ''; });
+				mensagem(alvo, 'sucesso', json.message || '');
+				mostrarRecoveryCodes(json);
+			});
+		});
+
 		aoClicar('.btn-social-vincular', function (botao) {
 			enviar({
 				ajaxOpcao: 'seguranca-social-vincular',
@@ -1059,11 +1089,18 @@ $(document).ready(function(){
 		var destino = document.getElementById('seg-seguranca');
 		if (!destino) return false;
 
+		var anterior = document.getElementById('seg-recovery-codes');
+		if (anterior) anterior.remove();
+
 		var caixa = document.createElement('div');
 		caixa.id = 'seg-recovery-codes';
+		caixa.tabIndex = -1;
+		caixa.setAttribute('role', 'region');
+		caixa.setAttribute('aria-labelledby', 'seg-recovery-codes-titulo');
 		caixa.className = 'rounded-xl border border-amber-300 bg-amber-50 p-4';
 
 		var titulo = document.createElement('h4');
+		titulo.id = 'seg-recovery-codes-titulo';
 		titulo.className = 'mb-2 text-sm font-semibold text-amber-900';
 		titulo.textContent = json.recovery_title || texto('recovery-codes-title', 'Códigos de recuperação');
 
@@ -1088,8 +1125,26 @@ $(document).ready(function(){
 		caixa.appendChild(lista);
 
 		destino.insertBefore(caixa, destino.firstChild);
+		caixa.focus();
 
 		return true;
+	}
+
+	/** REQ-377: botão "Copiar códigos" da tela de matrícula do login. */
+	function iniciarCopiaDosCodigos() {
+		var tela = document.querySelector('[data-2fa-codigos]');
+		var botao = tela && tela.querySelector('[data-2fa-codigos-copiar]');
+		if (!botao) return;
+
+		// Sem Clipboard API (contexto não seguro), a pessoa copia da lista.
+		if (!navigator.clipboard || !navigator.clipboard.writeText) { botao.remove(); return; }
+		botao.addEventListener('click', function () {
+			var codigos = Array.prototype.map.call(tela.querySelectorAll('[data-2fa-codigos-lista] li'), function (item) { return item.textContent.trim(); });
+			navigator.clipboard.writeText(codigos.join('\n')).then(function () {
+				var aviso = tela.querySelector('[data-2fa-codigos-aviso]');
+				aviso.textContent = aviso.getAttribute('data-texto');
+			});
+		});
 	}
 
 	// ===================================================================================
@@ -1351,6 +1406,8 @@ $(document).ready(function(){
 	}
 
 	function iniciar() {
+		iniciarCopiaDosCodigos();
+
 		var painel = document.getElementById('perfil-usuario-painel');
 		if (!painel) return;
 

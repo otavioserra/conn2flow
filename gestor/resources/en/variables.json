@@ -1788,7 +1788,7 @@
     },
     {
         "id": "api-auth-2fa-code-invalid",
-        "value": "Invalid verification code.",
+        "value": "Invalid or already used verification code. Each app code works once: wait for the next one.",
         "type": "string"
     },
     {
