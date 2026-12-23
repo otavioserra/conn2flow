@@ -5,6 +5,18 @@
     },
     {
         "perfil": "administradores",
+        "operacao": "gerenciar-convites-cadastro"
+    },
+    {
+        "perfil": "administradores",
+        "operacao": "gerenciar-segredos-ambiente"
+    },
+    {
+        "perfil": "administradores",
+        "operacao": "gerenciar-publicacao-api"
+    },
+    {
+        "perfil": "administradores",
         "operacao": "modificar-permissao-da-pagina"
     },
     {

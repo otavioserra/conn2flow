@@ -179,11 +179,14 @@
                 window.location.href = (window.gestor && window.gestor.raiz ? window.gestor.raiz : '/') + 'signin/';
                 throw new Error('unauthorized');
             }
-            if (!resposta.ok) throw new Error('HTTP ' + resposta.status);
-            return resposta.json();
+            if (resposta.ok) return resposta.json();
+            // A recusa traz a explicação no corpo.
+            return resposta.json().catch(function () { throw new Error('HTTP ' + resposta.status); });
         }).then(function (json) {
             if (!json || json.status !== 'Ok') {
-                throw new Error((json && json.message) || rotulos.msgGenericError);
+                var recusa = new Error((json && json.message) || rotulos.msgGenericError);
+                recusa.corpo = json || {};
+                throw recusa;
             }
             return json;
         });
@@ -323,15 +326,24 @@
     }
 
     function reenviar(id) {
-        return confirmarAcao(rotulos.msgConfirmResend, false).then(function (confirmado) {
-            if (!confirmado) return;
-            return chamar('reenviar', { id: id }).then(function (json) {
+        function enviar(dados) {
+            return chamar('reenviar', dados).then(function (json) {
                 mostrarMensagem(json.message, false);
                 fecharModal();
                 return carregar();
             }).catch(function (erro) {
-                mostrarMensagem(erro.message, true);
+                // REQ-407: falha antiga que pode ser um teste e iria a uma pessoa real.
+                if (dados.confirmado || !erro.corpo || erro.corpo.code !== 'REENVIO_SEM_PROVA') {
+                    mostrarMensagem(erro.message, true);
+                    return;
+                }
+                return confirmarAcao(erro.message, true).then(function (confirmado) {
+                    if (confirmado) return enviar({ id: id, confirmado: 'true' });
+                });
             });
+        }
+        return confirmarAcao(rotulos.msgConfirmResend, false).then(function (confirmado) {
+            if (confirmado) return enviar({ id: id });
         });
     }
 
@@ -391,24 +403,73 @@
         el.cfgAmbiente.textContent = config.ambiente || '';
     }
 
-    function salvarConfig(evento) {
-        evento.preventDefault();
+    /**
+     * REQ-407: a versão recusa a tela aberta antes de outra gravação, e o servidor pede confirmação antes de mudar o
+     * redirecionamento com e-mails na fila. Nas recusas nada é gravado e os campos ficam como estão.
+     */
+    function salvarConfig(evento, extra) {
+        if (evento) evento.preventDefault();
         el.btnSalvar.disabled = true;
-        chamar('salvar', {
+        var redirecionar = el.cfgRedirect.value.trim();
+        return chamar('salvar', Object.assign({
+            versao: estado.config.versao,
             modo: el.cfgModo.value,
             rate_limit: el.cfgRate.value,
             max_tentativas: el.cfgTentativas.value,
-            retencao_dias: el.cfgRetencao.value,
-            mail_redirect_to: el.cfgRedirect.value.trim()
-        }).then(function (json) {
+            retencao_dias: el.cfgRetencao.value
+        }, redirecionar !== (estado.config.mail_redirect_to || '') ? { mail_redirect_to: redirecionar } : {}, extra)).then(function (json) {
             preencherConfig(json.data.config);
             aplicarBanner(json.data.banner, json.data.config);
             aplicarEstatisticas(json.data.estatisticas);
             mostrarMensagem(json.message, false);
         }).catch(function (erro) {
-            mostrarMensagem(erro.message, true);
+            var corpo = erro.corpo || {};
+            if (corpo.code === 'REAUTH_INVALID' || (corpo.code === 'REAUTH_REQUIRED' && !(extra && extra.reautenticacao_senha))) {
+                return pedirSenha(corpo.code === 'REAUTH_INVALID' ? erro.message : '').then(function (senha) {
+                    if (senha !== null) return salvarConfig(null, Object.assign({}, extra, { reautenticacao_senha: senha }));
+                    mostrarMensagem(rotulos.msgReauthCancelled, true);
+                });
+            }
+            if (corpo.code !== 'REDIRECIONAMENTO_CONFIRMAR') {
+                mostrarMensagem(erro.message, true);
+                return;
+            }
+            return confirmarAcao(erro.message, true).then(function (confirmado) {
+                if (confirmado) return salvarConfig(null, Object.assign({}, extra, { redirecionamento_confirmacao: corpo.confirmacao }));
+                mostrarMensagem(corpo.cancelado, true);
+            });
         }).then(function () {
             el.btnSalvar.disabled = false;
+        });
+    }
+
+    /** Resolve com a senha digitada ou `null` (cancelou ou Esc). O campo é sempre esvaziado. */
+    function pedirSenha(erro) {
+        return new Promise(function (resolver) {
+            var janela = document.getElementById('com-reauth');
+            var campo = document.getElementById('com-reauth-senha');
+            var aviso = document.getElementById('com-reauth-erro');
+            var form = document.getElementById('com-reauth-form');
+            var senha = null;
+            function enviar(evento) {
+                evento.preventDefault();
+                senha = campo.value;
+                janela.close();
+            }
+            function cancelar() { janela.close(); }
+            form.addEventListener('submit', enviar);
+            document.getElementById('com-reauth-cancelar').addEventListener('click', cancelar);
+            janela.addEventListener('close', function () {
+                form.removeEventListener('submit', enviar);
+                document.getElementById('com-reauth-cancelar').removeEventListener('click', cancelar);
+                campo.value = '';
+                resolver(senha);
+            }, { once: true });
+            campo.value = '';
+            aviso.textContent = erro;
+            aviso.hidden = !erro;
+            janela.showModal();
+            campo.focus();
         });
     }
 

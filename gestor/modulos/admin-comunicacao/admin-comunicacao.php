@@ -13,6 +13,11 @@
 
 global $_GESTOR;
 
+require_once __DIR__ . '/../../bibliotecas/ambiente-env.php';
+require_once __DIR__ . '/../../bibliotecas/ambiente-segredos.php';
+require_once __DIR__ . '/../../bibliotecas/autoridade-administrativa.php';
+require_once __DIR__ . '/../../bibliotecas/ambiente-entrada.php';
+
 $_GESTOR['modulo-id']							=	'admin-comunicacao';
 $_GESTOR['modulo#'.$_GESTOR['modulo-id']]		=	json_decode(file_get_contents(__DIR__ . '/admin-comunicacao.json'), true);
 
@@ -39,11 +44,27 @@ function admin_comunicacao_config_painel(){
 		'rate_limit' => $config['rate_limit'],
 		'max_tentativas' => $config['max_tentativas'],
 		'retencao_dias' => $config['retencao_dias'],
+		// REQ-378: endereço que depende de outra variável do `.env` vem vazio de status().
 		'mail_redirect_to' => $redirect['configurado'],
 		'redirect_ativo' => $redirect['ativo'],
 		'redirect_bloqueado' => $redirect['bloqueado'],
+		'redirect_recusado' => !empty($redirect['recusado']),
 		'ambiente' => $redirect['ambiente'],
+		'versao' => admin_comunicacao_versao(),
 	);
+}
+
+/**
+ * REQ-407: versão das chaves desta tela, para recusar o formulário aberto antes de outra gravação.
+ *
+ * @param array|null $env Valores lidos sob a trava; `null` lê o arquivo. Sem como calcular, '' (que nunca confere).
+ */
+function admin_comunicacao_versao($env = null){
+	try {
+		return autoridade_formulario_versao(Array('COMUNICACAO_MODO', 'COMUNICACAO_RATE_LIMIT', 'COMUNICACAO_MAX_TENTATIVAS', 'COMUNICACAO_RETENCAO_DIAS', 'MAIL_REDIRECT_TO'), $env);
+	} catch (AutoridadeIndisponivelException $e) {
+		return '';
+	}
 }
 
 /** Canais registrados (nativos + hook), para o filtro. */
@@ -55,40 +76,22 @@ function admin_comunicacao_canais(){
 	return $canais;
 }
 
+/** Texto do aviso de redirecionamento; vazio quando desligado. */
+function admin_comunicacao_banner($config){
+	if($config['redirect_ativo']) return str_replace('#destino#', $config['mail_redirect_to'], admin_comunicacao_var('banner-redirect-active'));
+	if($config['redirect_bloqueado']) return admin_comunicacao_var('banner-redirect-blocked');
+	return $config['redirect_recusado'] ? admin_comunicacao_var('msg-redirect-invalid') : '';
+}
+
 /**
- * Grava chaves no `.env` da instalação, preservando o restante do arquivo.
+ * Grava no `.env` pelo escritor único do Core e atualiza `$_ENV`/`$_CONFIG` da requisição corrente.
  *
- * Mesmo formato do admin-environment: a chave existente é reescrita na própria linha; a nova
- * vai para o fim do arquivo. Também atualiza `$_ENV`/`$_CONFIG` da requisição corrente.
+ * @param callable|null $sobTrava Ver `ambiente_env_gravar()`.
  */
-function admin_comunicacao_env_gravar($dados){
-	global $_GESTOR, $_CONFIG;
+function admin_comunicacao_env_gravar($dados, $sobTrava = null){
+	global $_CONFIG;
 
-	$envPath = $_GESTOR['AUTH_PATH_SERVER'] . '.env';
-	if(!file_exists($envPath) || !is_writable($envPath)) return false;
-
-	$linhas = explode("\n", (string)file_get_contents($envPath));
-	$pendentes = $dados;
-
-	foreach($linhas as $i => $linha){
-		$limpa = trim($linha);
-		if($limpa === '' || strpos($limpa, '#') === 0) continue;
-		foreach($pendentes as $chave => $valor){
-			if(strpos($limpa, $chave.'=') === 0){
-				$linhas[$i] = $chave.'='.admin_comunicacao_env_valor($valor).(substr($linha, -1) === "\r" ? "\r" : '');
-				unset($pendentes[$chave]);
-				break;
-			}
-		}
-	}
-
-	if($pendentes){
-		$linhas[] = '';
-		$linhas[] = '# ===== Comunicação (admin-comunicacao / req-304)';
-		foreach($pendentes as $chave => $valor) $linhas[] = $chave.'='.admin_comunicacao_env_valor($valor);
-	}
-
-	if(file_put_contents($envPath, implode("\n", $linhas)) === false) return false;
+	if(!ambiente_env_gravar($dados, $sobTrava)) return false;
 
 	foreach($dados as $chave => $valor) $_ENV[$chave] = (string)$valor;
 
@@ -101,27 +104,29 @@ function admin_comunicacao_env_gravar($dados){
 	return true;
 }
 
-/** Valor para o `.env`: aspas quando há espaço ou caractere especial. */
-function admin_comunicacao_env_valor($valor){
-	$valor = (string)$valor;
-	if(preg_match('/[\s\'"\\\\#]/', $valor)) return '"'.str_replace('"', '\\"', $valor).'"';
-	return $valor;
+/** REQ-378: o histórico pode guardar um endereço que trazia segredo do `.env` (redirecionamento com `${CHAVE}`). */
+function admin_comunicacao_redigir($texto){
+	return ambiente_segredos_redigir((string)$texto, ambiente_segredos_valores($_ENV));
 }
 
 /** Linha da fila no formato do painel (sem payload). */
 function admin_comunicacao_item($linha){
+	// REQ-407: um e-mail de teste que espera na fila vai para a caixa de agora, não para a que valia no registro.
+	if((string)$linha['canal'] === 'email' && in_array((string)$linha['status'], Array('pendente', 'enviando'), true) && (string)($linha['destinatario_original'] ?? '') !== ''){
+		$linha['destinatario'] = comunicacao_redirecionamento_caixa() ?: admin_comunicacao_var('label-test-held');
+	}
 	return Array(
 		'id' => (int)$linha['id_comunicacao_mensagens'],
 		'canal' => (string)$linha['canal'],
 		'status' => (string)$linha['status'],
 		'prioridade' => (int)$linha['prioridade'],
-		'destinatario' => (string)($linha['destinatario'] ?? ''),
-		'destinatario_original' => (string)($linha['destinatario_original'] ?? ''),
-		'assunto' => (string)($linha['assunto'] ?? ''),
+		'destinatario' => admin_comunicacao_redigir($linha['destinatario'] ?? ''),
+		'destinatario_original' => admin_comunicacao_redigir($linha['destinatario_original'] ?? ''),
+		'assunto' => admin_comunicacao_redigir($linha['assunto'] ?? ''),
 		'tentativas' => (int)$linha['tentativas'],
 		'max_tentativas' => (int)$linha['max_tentativas'],
 		'proxima_tentativa_em' => (string)($linha['proxima_tentativa_em'] ?? ''),
-		'erro_ultimo' => mb_substr((string)($linha['erro_ultimo'] ?? ''), 0, 300),
+		'erro_ultimo' => mb_substr(admin_comunicacao_redigir($linha['erro_ultimo'] ?? ''), 0, 300),
 		'enviado_em' => (string)($linha['enviado_em'] ?? ''),
 		'data_criacao' => (string)($linha['data_criacao'] ?? ''),
 	);
@@ -158,13 +163,11 @@ function admin_comunicacao_painel(){
 		return htmlspecialchars(json_encode($valor, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8');
 	};
 
-	$banner = '';
+	$banner = admin_comunicacao_banner($config);
 	$bannerClasse = 'hidden';
 	if($config['redirect_ativo']){
-		$banner = str_replace('#destino#', $config['mail_redirect_to'], admin_comunicacao_var('banner-redirect-active'));
 		$bannerClasse = 'border-amber-300 bg-amber-50 text-amber-900';
-	} else if($config['redirect_bloqueado']){
-		$banner = admin_comunicacao_var('banner-redirect-blocked');
+	} else if($config['redirect_bloqueado'] || $config['redirect_recusado']){
 		$bannerClasse = 'border-rose-300 bg-rose-50 text-rose-900';
 	}
 
@@ -262,7 +265,7 @@ function admin_comunicacao_ajax_detalhe(){
 	}
 
 	$item = admin_comunicacao_item($linha);
-	$item['erro_ultimo'] = (string)($linha['erro_ultimo'] ?? '');
+	$item['erro_ultimo'] = admin_comunicacao_redigir($linha['erro_ultimo'] ?? '');
 	$item['remetente'] = $remetente;
 	$item['anexos'] = $anexos;
 	$item['html'] = $html;
@@ -284,7 +287,12 @@ function admin_comunicacao_ajax_reenviar(){
 	if(admin_comunicacao_conteudo_restrito(gestor_usuario())){ admin_comunicacao_negado(); return; }
 	if(!comunicacao_fila_disponivel()){ admin_comunicacao_erro('msg-table-missing'); return; }
 
-	$r = comunicacao_fila_reenviar(admin_comunicacao_id());
+	$r = comunicacao_fila_reenviar(admin_comunicacao_id(), ($_POST['confirmado'] ?? '') === 'true');
+	if(($r['erro'] ?? '') === 'sem_prova'){
+		admin_comunicacao_erro('msg-resend-unproven');
+		$GLOBALS['_GESTOR']['ajax-json']['code'] = 'REENVIO_SEM_PROVA';
+		return;
+	}
 	if(empty($r['id']) && empty($r['aceito'])){ admin_comunicacao_erro('msg-resend-invalid'); return; }
 
 	$mensagem = $r['status'] === 'enviado'
@@ -301,13 +309,19 @@ function admin_comunicacao_ajax_salvar(){
 	$rate = filter_var($_POST['rate_limit'] ?? null, FILTER_VALIDATE_INT, Array('options' => Array('min_range' => 1, 'max_range' => 1000)));
 	$tentativas = filter_var($_POST['max_tentativas'] ?? null, FILTER_VALIDATE_INT, Array('options' => Array('min_range' => 1, 'max_range' => 10)));
 	$retencao = filter_var($_POST['retencao_dias'] ?? null, FILTER_VALIDATE_INT, Array('options' => Array('min_range' => 0, 'max_range' => 3650)));
-	$redirect = trim((string)($_POST['mail_redirect_to'] ?? ''));
+	// REQ-407: campo ausente mantém. Vazio só desliga depois da confirmação, que diz o que acontece com a fila; também
+	// quando o valor gravado depende de outra variável do `.env`, como no Ambiente.
+	$referencia = ambiente_env_interpola('MAIL_REDIRECT_TO');
+	$mudar = isset($_POST['mail_redirect_to']) && is_string($_POST['mail_redirect_to']);
+	$atual = (string)comunicacao_redirecionamento_status()['configurado'];
+	$redirect = $mudar ? trim($_POST['mail_redirect_to']) : $atual;
+	$mudar = $mudar && ($redirect !== $atual || $referencia);
 
 	if(!in_array($modo, Array('hibrido', 'sempre_fila'), true) || $rate === false || $tentativas === false || $retencao === false){
 		admin_comunicacao_erro('msg-config-invalid');
 		return;
 	}
-	if($redirect !== '' && filter_var($redirect, FILTER_VALIDATE_EMAIL) === false){
+	if($mudar && $redirect !== '' && !ambiente_env_email_valido($redirect)){
 		admin_comunicacao_erro('msg-redirect-invalid');
 		return;
 	}
@@ -317,32 +331,80 @@ function admin_comunicacao_ajax_salvar(){
 		'COMUNICACAO_RATE_LIMIT' => (string)$rate,
 		'COMUNICACAO_MAX_TENTATIVAS' => (string)$tentativas,
 		'COMUNICACAO_RETENCAO_DIAS' => (string)$retencao,
-		'MAIL_REDIRECT_TO' => $redirect,
 	);
 
 	// REQ-354 (RBAC): MAIL_REDIRECT_TO desvia TODOS os e-mails (inclusive redefinição de senha de
 	// administradores). Perfil delegado salva o restante, mas não altera o redirecionamento.
-	if(admin_comunicacao_conteudo_restrito(gestor_usuario())){
-		if(strcasecmp($redirect, (string)admin_comunicacao_config_painel()['mail_redirect_to']) !== 0){
-			admin_comunicacao_negado();
+	// REQ-407: e a mesma operação e a mesma senha recente que o Ambiente pede para esta chave.
+	$operador = (int)(gestor_usuario()['id_usuarios'] ?? 0);
+	if($mudar){
+		try{
+			$permitido = !admin_comunicacao_conteudo_restrito(gestor_usuario()) && autoridade_operacao_concedida($operador, 'gerenciar-segredos-ambiente', 'admin-environment');
+		}catch(AutoridadeIndisponivelException $e){
+			if(!headers_sent()) http_response_code(503);
+			admin_comunicacao_erro('msg-authority-unavailable');
 			return;
 		}
-		unset($gravar['MAIL_REDIRECT_TO']);
+		if(!$permitido){ admin_comunicacao_negado(); return; }
+		$gravar['MAIL_REDIRECT_TO'] = $redirect;
 	}
 
-	$ok = admin_comunicacao_env_gravar($gravar);
+	$versao = isset($_POST['versao']) && is_string($_POST['versao']) ? $_POST['versao'] : '';
+	$confirmacao = isset($_POST['redirecionamento_confirmacao']) && is_string($_POST['redirecionamento_confirmacao']) ? $_POST['redirecionamento_confirmacao'] : '';
+	$obsoleto = false;
+	$entrada = 'OK';
+	$avaliacao = null;
+	$conferir = function($env) use ($gravar, $versao, $confirmacao, &$obsoleto, &$entrada, &$avaliacao){
+		$vigente = admin_comunicacao_versao($env);
+		if($vigente === '' || !hash_equals($vigente, $versao)){ $obsoleto = true; return null; }
+		// REQ-412: redirecionado, o código de acesso não chega a quem quer entrar. A mesma proteção do Ambiente.
+		$entrada = admin_environment_entrada_avaliar($gravar, (array)$env + $_ENV);
+		if($entrada !== 'OK') return null;
+		$avaliacao = comunicacao_redirecionamento_avaliar($gravar, $confirmacao);
+		return $avaliacao['ok'] ? $gravar + $avaliacao['gravar'] : null;
+	};
+	// A senha vem depois da confirmação e antes da trava; com o arquivo travado, tudo é conferido outra vez.
+	if($mudar && $conferir(null) !== null){
+		$senha = $_POST['reautenticacao_senha'] ?? null;
+		$reautenticacao = usuario_reautenticar(is_string($senha) ? $senha : null);
+		if(!$reautenticacao['ok']){
+			list($http, $variavel) = ambiente_segredos_erro($reautenticacao['code']);
+			http_response_code($http);
+			$_GESTOR['ajax-json'] = Array('status' => 'Erro', 'code' => $reautenticacao['code'],
+				'message' => gestor_variaveis(Array('modulo' => 'admin-environment', 'id' => $variavel)));
+			return;
+		}
+	}
+	$ok = !$obsoleto && $entrada === 'OK' && (!$avaliacao || $avaliacao['ok']) && admin_comunicacao_env_gravar($gravar, $conferir);
 
+	if($obsoleto){
+		admin_comunicacao_erro('msg-config-stale');
+		$_GESTOR['ajax-json']['code'] = 'FORMULARIO_OBSOLETO';
+		return;
+	}
+	if($entrada !== 'OK'){
+		list($http, $variavel) = admin_environment_entrada_erro($entrada);
+		http_response_code($http);
+		$_GESTOR['ajax-json'] = Array('status' => 'Erro', 'code' => $entrada,
+			'message' => gestor_variaveis(Array('modulo' => 'admin-environment', 'id' => $variavel)));
+		return;
+	}
+	if($avaliacao && !$avaliacao['ok']){
+		$_GESTOR['ajax-json'] = Array('status' => 'Erro', 'code' => $avaliacao['code'], 'message' => comunicacao_redirecionamento_texto($avaliacao))
+			+ (isset($avaliacao['confirmacao']) ? Array('confirmacao' => $avaliacao['confirmacao'], 'cancelado' => admin_comunicacao_var('msg-config-kept')) : Array());
+		return;
+	}
 	if(!$ok){ admin_comunicacao_erro('msg-config-save-error'); return; }
+	comunicacao_redirecionamento_auditar($avaliacao, $operador);
+	if($mudar) ambiente_segredos_auditar(Array('mudou' => Array('MAIL_REDIRECT_TO')), $operador);
 
 	$config = admin_comunicacao_config_painel();
 	$_GESTOR['ajax-json'] = Array(
 		'status' => 'Ok',
-		'message' => admin_comunicacao_var('msg-config-saved'),
+		'message' => admin_comunicacao_var('msg-config-saved').($referencia && !$mudar ? ' '.admin_comunicacao_var('msg-redirect-reference-kept') : ''),
 		'data' => Array(
 			'config' => $config,
-			'banner' => $config['redirect_ativo']
-				? str_replace('#destino#', $config['mail_redirect_to'], admin_comunicacao_var('banner-redirect-active'))
-				: ($config['redirect_bloqueado'] ? admin_comunicacao_var('banner-redirect-blocked') : ''),
+			'banner' => admin_comunicacao_banner($config),
 			'estatisticas' => comunicacao_fila_disponivel() ? comunicacao_fila_estatisticas() : null,
 		),
 	);

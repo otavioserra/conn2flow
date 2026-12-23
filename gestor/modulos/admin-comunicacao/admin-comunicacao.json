@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.5",
+    "versao": "1.0.7",
     "bibliotecas": [
         "interface",
         "html"
@@ -28,7 +28,7 @@
                     "type": "system",
                     "option": "painel",
                     "root": true,
-                    "version": "1.10",
+                    "version": "1.11",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -55,10 +55,10 @@
                     ],
                     "tailwind_dependencies_reason": "REQ-304: componentes globais montados dinamicamente na página administrativa.",
                     "checksum": {
-                        "html": "088978184d68afe0bf45055ca5e73cbd",
+                        "html": "976ce408acc63479b528d7a14398c9fe",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "088978184d68afe0bf45055ca5e73cbd"
+                        "combined": "976ce408acc63479b528d7a14398c9fe"
                     }
                 }
             ],
@@ -401,7 +401,7 @@
                 },
                 {
                     "id": "settings-redirect-help",
-                    "value": "Fora de produção, todos os e-mails vão só para este endereço, com o assunto \"[TESTE → destinatário original]\". Em produção o valor é ignorado. É o mesmo campo do Admin Environment.",
+                    "value": "Fora de produção, todos os e-mails vão só para este endereço, com o assunto \"[TESTE → destinatário original]\". Em produção o valor é ignorado. É o mesmo campo do Admin Environment. Um e-mail registrado com o redirecionamento ligado nunca vai ao destinatário real, nem depois de desligar ou reenviar.",
                     "type": "string"
                 },
                 {
@@ -465,6 +465,11 @@
                     "type": "string"
                 },
                 {
+                    "id": "msg-authority-unavailable",
+                    "value": "Não foi possível verificar sua permissão agora. Nada foi salvo. Tente de novo em instantes.",
+                    "type": "string"
+                },
+                {
                     "id": "msg-cancel-invalid",
                     "value": "Só é possível cancelar mensagens que ainda estão na fila.",
                     "type": "string"
@@ -517,6 +522,71 @@
                 {
                     "id": "msg-config-saved",
                     "value": "Configurações salvas.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-config-stale",
+                    "value": "Nada foi salvo. Estas configurações mudaram depois que esta página foi aberta, em outra janela ou por outra pessoa. Seus valores continuam na tela: copie o que precisar, recarregue a página e faça a alteração de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-config-kept",
+                    "value": "Nada foi salvo. O redirecionamento de teste continua como estava.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-redirect-reference-kept",
+                    "value": "O redirecionamento de teste depende de outra variável do .env e ficou como estava. Para trocá-lo, informe um endereço; para desligá-lo, use Admin Environment.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-resend-unproven",
+                    "value": "Este e-mail é antigo e não há registro de que seja de teste. O redirecionamento está desligado: reenviar pode entregá-lo a uma pessoa real. Reenviar mesmo assim?",
+                    "type": "string"
+                },
+                {
+                    "id": "label-test-held",
+                    "value": "Retido: sem caixa de teste",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-title",
+                    "value": "Confirme sua senha",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-reason",
+                    "value": "Você está mudando para onde vão os e-mails do site. Nada foi salvo ainda.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-label",
+                    "value": "Sua senha",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-ok",
+                    "value": "Confirmar",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-ok-tip",
+                    "value": "Confirma a senha e salva",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-cancel",
+                    "value": "Cancelar",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-cancel-tip",
+                    "value": "Fecha sem alterar nada",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-cancelled",
+                    "value": "Confirmação cancelada. Nada foi salvo.",
                     "type": "string"
                 },
                 {
@@ -602,7 +672,7 @@
                     "type": "system",
                     "option": "painel",
                     "root": true,
-                    "version": "1.10",
+                    "version": "1.11",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -629,10 +699,10 @@
                     ],
                     "tailwind_dependencies_reason": "REQ-304: global components mounted dynamically on the admin page.",
                     "checksum": {
-                        "html": "088978184d68afe0bf45055ca5e73cbd",
+                        "html": "976ce408acc63479b528d7a14398c9fe",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "088978184d68afe0bf45055ca5e73cbd"
+                        "combined": "976ce408acc63479b528d7a14398c9fe"
                     }
                 }
             ],
@@ -975,7 +1045,7 @@
                 },
                 {
                     "id": "settings-redirect-help",
-                    "value": "Outside production, every e-mail goes only to this address, with the subject \"[TESTE → original recipient]\". In production the value is ignored. It is the same field as in Admin Environment.",
+                    "value": "Outside production, every e-mail goes only to this address, with the subject \"[TESTE → original recipient]\". In production the value is ignored. It is the same field as in Admin Environment. An e-mail recorded while the redirect is on never goes to its real recipient, not even after it is turned off or resent.",
                     "type": "string"
                 },
                 {
@@ -1039,6 +1109,11 @@
                     "type": "string"
                 },
                 {
+                    "id": "msg-authority-unavailable",
+                    "value": "Your permission could not be verified right now. Nothing was saved. Try again in a moment.",
+                    "type": "string"
+                },
+                {
                     "id": "msg-cancel-invalid",
                     "value": "Only messages still in the queue can be cancelled.",
                     "type": "string"
@@ -1091,6 +1166,71 @@
                 {
                     "id": "msg-config-saved",
                     "value": "Settings saved.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-config-stale",
+                    "value": "Nothing was saved. These settings changed after this page was opened, in another window or by someone else. Your values are still on the screen: copy what you need, reload the page and make the change again.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-config-kept",
+                    "value": "Nothing was saved. The test redirect stays as it was.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-redirect-reference-kept",
+                    "value": "The test redirect depends on another .env variable and stayed as it was. To change it, enter an address; to turn it off, use Admin Environment.",
+                    "type": "string"
+                },
+                {
+                    "id": "msg-resend-unproven",
+                    "value": "This is an old e-mail with no record of being a test. The redirect is off: resending may deliver it to a real person. Resend anyway?",
+                    "type": "string"
+                },
+                {
+                    "id": "label-test-held",
+                    "value": "Held: no test inbox",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-title",
+                    "value": "Confirm your password",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-reason",
+                    "value": "You are changing where the site e-mails go. Nothing has been saved yet.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-label",
+                    "value": "Your password",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-ok",
+                    "value": "Confirm",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-ok-tip",
+                    "value": "Confirm the password and save",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-cancel",
+                    "value": "Cancel",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-cancel-tip",
+                    "value": "Close without changing anything",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-cancelled",
+                    "value": "Confirmation cancelled. Nothing was saved.",
                     "type": "string"
                 },
                 {
@@ -1166,5 +1306,5 @@
             ]
         }
     },
-    "asset_version": "96568f4a3f520cc6"
+    "asset_version": "214b27561bc49079"
 }

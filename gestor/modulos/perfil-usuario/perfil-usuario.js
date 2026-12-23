@@ -1,3 +1,96 @@
+// REQ-385: cadastro por convite. Roda na leitura do script, antes de qualquer outra ação desta página:
+// o segredo do fragmento sai da URL antes de qualquer pedido e não vai para DOM, armazenamento ou console.
+(function(){
+	if(!window.gestor || window.gestor.moduloOpcao !== 'cadastro-convite') return;
+
+	var estado = 'invalido';
+	var falhaDeRede = false;
+	var houveTentativa = false;
+
+	function caminhoLimpo(){
+		return window.location.pathname + window.location.search;
+	}
+
+	// '' quando não há convite no endereço.
+	function retirar(){
+		// O servidor limpa a URL já no começo do <head> e entrega o segredo uma única vez.
+		if(typeof window.c2fConviteFragmento === 'function'){
+			var entregue = window.c2fConviteFragmento();
+			if(entregue) return entregue;
+		}
+		// Sem o script do servidor (ou com um link colado depois): lê o fragmento e limpa a URL na hora.
+		var fragmento = window.location.hash;
+		if(fragmento.indexOf('#c=') !== 0) return '';
+		window.history.replaceState(null, '', caminhoLimpo());
+		return fragmento.slice(3);
+	}
+
+	function desenhar(){
+		var orientacao = document.querySelector('[data-convite-orientacao]');
+		if(!orientacao) return;
+		Array.prototype.forEach.call(orientacao.querySelectorAll('[data-convite-estado]'), function(bloco){
+			bloco.hidden = bloco.getAttribute('data-convite-estado') !== estado;
+		});
+		var rede = orientacao.querySelector('[data-convite-rede]');
+		if(rede) rede.hidden = !falhaDeRede;
+		if(estado === 'invalido' && houveTentativa){
+			var titulo = orientacao.querySelector('[data-convite-estado="invalido"] h2');
+			if(titulo) titulo.focus();
+		}
+	}
+
+	function trocar(segredo){
+		estado = 'trocando';
+		falhaDeRede = false;
+		houveTentativa = true;
+		desenhar();
+
+		if(window.gestor.csrfToken) pedir(segredo);
+		// Com o formulário na tela, o CSRF está no campo oculto dele: espera o documento.
+		else $(document).ready(function(){ pedir(segredo); });
+	}
+
+	// O `global.js` envia o CSRF e repete uma vez se ele tiver vencido.
+	function pedir(segredo){
+		var cabecalhos = { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+		var campo = document.querySelector('#_gestor-form-signup input[name="_csrf_token"]');
+		if(campo) cabecalhos['X-CSRF-Token'] = campo.value;
+
+		window.fetch(caminhoLimpo(), {
+			method: 'POST',
+			credentials: 'same-origin',
+			cache: 'no-store',
+			referrerPolicy: 'no-referrer',
+			headers: cabecalhos,
+			body: new URLSearchParams({ ajax: 'sim', ajaxOpcao: 'convite-trocar', convite: segredo })
+		}).then(function(resposta){
+			return resposta.json();
+		}).then(function(resposta){
+			if(resposta && resposta.status === 'Ok'){
+				window.location.replace(caminhoLimpo());
+				return;
+			}
+			estado = 'invalido';
+			desenhar();
+		}).catch(function(){
+			estado = 'invalido';
+			falhaDeRede = true;
+			desenhar();
+		});
+	}
+
+	function receber(){
+		var segredo = retirar();
+		if(segredo) trocar(segredo);
+	}
+
+	receber();
+	// Um link novo colado na mesma aba só muda o fragmento: a página não recarrega sozinha.
+	window.addEventListener('hashchange', receber);
+
+	$(document).ready(desenhar);
+})();
+
 $(document).ready(function(){
 	var captchaFormSelector = '#_gestor-form-logar, #_gestor-form-autenticar, #_gestor-form-signup, #_gestor-form-forgot-password';
 	var captchaActions = {
@@ -538,11 +631,17 @@ $(document).ready(function(){
 	 *
 	 * O token CSRF não é anexado aqui de propósito: `global.js` envelopa `window.fetch` e o injeta
 	 * em toda requisição mutável de mesma origem. Duplicar isso criaria duas fontes de verdade.
+	 *
+	 * REQ-379: quando o servidor pede a senha, o MESMO pedido é repetido com ela. Quem decide é o servidor.
+	 * Lista vai como `chave[]`, que é o formato que o PHP monta de volta em array.
 	 */
-	function enviar(dados, alvoMensagem) {
+	function enviar(dados, alvoMensagem, falha) {
 		var corpo = new URLSearchParams();
 		corpo.set('ajax', 'sim');
-		Object.keys(dados).forEach(function (chave) { corpo.set(chave, dados[chave]); });
+		Object.keys(dados).forEach(function (chave) {
+			if (Array.isArray(dados[chave])) dados[chave].forEach(function (valor) { corpo.append(chave + '[]', valor); });
+			else corpo.set(chave, dados[chave]);
+		});
 
 		carregando(true);
 
@@ -564,15 +663,91 @@ $(document).ready(function(){
 			if (!json) return null;
 
 			if (json.status !== 'success') {
+				if (json.code === 'REAUTH_INVALID' || (json.code === 'REAUTH_REQUIRED' && dados.reautenticacao_senha === undefined)) {
+					return pedirSenha(json.code === 'REAUTH_INVALID' ? json.message : '').then(function (senha) {
+						if (senha !== null) return enviar(Object.assign({}, dados, { reautenticacao_senha: senha }), alvoMensagem, falha);
+						mensagem(alvoMensagem, 'erro', texto('reauth-cancelled', json.message || ''));
+						return null;
+					});
+				}
+
 				mensagem(alvoMensagem, 'erro', json.message || '');
+				if (json.code === 'REAUTH_BLOCKED') avisarESair(json.message || '');
 				return null;
 			}
 
 			return json;
 		}).catch(function () {
 			carregando(false);
-			mensagem(alvoMensagem, 'erro', texto('sessions-revoke-error', 'Erro.'));
+			mensagem(alvoMensagem, 'erro', falha || texto('sessions-revoke-error', 'Erro.'));
 			return null;
+		});
+	}
+
+	function irPara(caminho) {
+		window.location.href = ((window.gestor && gestor.raiz) ? gestor.raiz : '/') + caminho;
+	}
+
+	/** O servidor já encerrou a sessão: a pessoa lê o motivo antes de ir para o login. */
+	function avisarESair(motivo) {
+		var alerta = window.c2fControles && window.c2fControles.dialogo && window.c2fControles.dialogo.alerta;
+		Promise.resolve(alerta ? alerta(motivo) : null).then(function () { irPara('signin/'); });
+	}
+
+	/** REQ-379: resolve com a senha digitada, ou `null` (cancelou ou Esc). O campo é sempre esvaziado. */
+	function pedirSenha(erro) {
+		var dialogo = document.querySelector('dialog[data-perfil-reautenticar]');
+
+		// Página personalizada sem o diálogo: a área restrita confirma a mesma senha e volta para cá.
+		if (!dialogo) {
+			irPara('restrict-area/?redirect=' + encodeURIComponent('perfil-usuario/'));
+			return Promise.resolve(null);
+		}
+
+		return new Promise(function (resolver) {
+			var entrada = dialogo.querySelector('[data-perfil-reautenticar-senha]');
+			var confirmarBtn = dialogo.querySelector('[data-perfil-reautenticar-confirmar]');
+			var cancelarBtn = dialogo.querySelector('[data-perfil-reautenticar-cancelar]');
+			var anterior = document.activeElement;
+			var aberto = true;
+
+			function fechar(senha) {
+				if (!aberto) return;
+				aberto = false;
+				entrada.value = '';
+				entrada.removeEventListener('keydown', tecla);
+				confirmarBtn.removeEventListener('click', aprovar);
+				cancelarBtn.removeEventListener('click', negar);
+				dialogo.removeEventListener('close', negar);
+				if (typeof dialogo.close === 'function') { if (dialogo.open) dialogo.close(); } else dialogo.removeAttribute('open');
+				if (anterior && anterior.focus) anterior.focus();
+				resolver(senha);
+			}
+			function aprovar() {
+				if (entrada.value === '') { entrada.focus(); return; }
+				fechar(entrada.value);
+			}
+			function negar() { fechar(null); }
+			// O diálogo está dentro do formulário do Gestor: Enter não pode enviá-lo.
+			function tecla(evento) {
+				if (evento.key !== 'Enter') return;
+				evento.preventDefault();
+				aprovar();
+			}
+
+			entrada.value = '';
+			entrada.addEventListener('keydown', tecla);
+			confirmarBtn.addEventListener('click', aprovar);
+			cancelarBtn.addEventListener('click', negar);
+			dialogo.addEventListener('close', negar);
+
+			var aviso = dialogo.querySelector('[data-perfil-reautenticar-mensagem]');
+			if (aviso) { aviso.textContent = ''; aviso.classList.add('hidden'); }
+			// Reabertura logo após fechar: ler o layout assenta o estado fechado e o foco não se perde (REQ-378).
+			dialogo.getClientRects();
+			if (typeof dialogo.showModal === 'function') dialogo.showModal(); else dialogo.setAttribute('open', '');
+			if (erro) mensagem('[data-perfil-reautenticar-mensagem]', 'erro', erro);
+			entrada.focus();
 		});
 	}
 
@@ -715,7 +890,28 @@ $(document).ready(function(){
 			if (el) el.addEventListener('click', acao);
 		}
 
+		// O segredo só fica na tela no ato da criação: nova chave ou saída da página o apaga.
+		function esquecerToken() {
+			if (valorToken) valorToken.textContent = '';
+			if (caixaToken) caixaToken.classList.add('hidden');
+		}
+		window.addEventListener('pagehide', esquecerToken);
+
+		var prazo = document.getElementById('api-token-expiracao');
+		var validade = document.getElementById('api-token-validade');
+
+		function mostrarValidade() {
+			if (!prazo || !validade) return;
+			var dias = parseInt(prazo.value, 10) || 0;
+			validade.textContent = dias > 0
+				? texto('api-tokens-valid-until', '#data#').replace('#data#', new Date(Date.now() + dias * 86400000).toLocaleDateString(document.documentElement.lang || undefined))
+				: texto('api-tokens-valid-forever', '');
+		}
+		if (prazo) prazo.addEventListener('change', mostrarValidade);
+		mostrarValidade();
+
 		aoClicar('btn-api-token-novo', function () {
+			esquecerToken();
 			if (formulario) formulario.classList.remove('hidden');
 			var nome = document.getElementById('api-token-nome');
 			if (nome) nome.focus();
@@ -782,45 +978,25 @@ $(document).ready(function(){
 				return;
 			}
 
-			var dados = {
+			enviar({
 				ajaxOpcao: 'api-token-gerar',
 				nome: nome,
-				expiracao: valorDe('api-token-expiracao') || '0'
-			};
-
-			// URLSearchParams não serializa array: cada escopo vai como `escopos[]`, que é o formato
-			// que o PHP monta de volta em array.
-			var corpo = new URLSearchParams();
-			corpo.set('ajax', 'sim');
-			Object.keys(dados).forEach(function (chave) { corpo.set(chave, dados[chave]); });
-			escopos.forEach(function (escopo) { corpo.append('escopos[]', escopo); });
-
-			carregando(true);
-
-			window.fetch(window.location.href, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-				body: corpo.toString(),
-				credentials: 'same-origin'
-			}).then(function (resposta) {
-				return resposta.status === 401 ? null : resposta.json();
-			}).then(function (json) {
-				carregando(false);
-
-				if (!json || json.status !== 'success') {
-					mensagem(alvo, 'erro', (json && json.message) || texto('api-tokens-create-error', 'Erro.'));
-					return;
-				}
+				expiracao: valorDe('api-token-expiracao') || '0',
+				escopos: escopos
+			}, alvo, texto('api-tokens-create-error', 'Erro.')).then(function (json) {
+				if (!json) return;
 
 				// Esta é a ÚNICA vez que o token existe em claro: o banco só tem o hash.
 				if (valorToken) valorToken.textContent = json.token;
+				var validadeFinal = document.getElementById('api-token-novo-validade');
+				if (validadeFinal) validadeFinal.textContent = json.validade || '';
 				if (caixaToken) caixaToken.classList.remove('hidden');
 				if (formulario) formulario.classList.add('hidden');
 
 				mensagem(alvo, 'sucesso', json.message || '');
-			}).catch(function () {
-				carregando(false);
-				mensagem(alvo, 'erro', texto('api-tokens-create-error', 'Erro.'));
+
+				var copiar = document.getElementById('btn-api-token-copiar');
+				if (copiar) copiar.focus();
 			});
 		});
 

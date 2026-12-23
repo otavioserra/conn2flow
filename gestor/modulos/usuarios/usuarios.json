@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.4",
+    "versao": "1.0.5",
     "bibliotecas": [
         "interface",
         "html",
@@ -44,11 +44,12 @@
                     "type": "system",
                     "option": "listar",
                     "root": true,
-                    "version": "1.2",
+                    "version": "1.4",
                     "checksum": {
-                        "html": "",
+                        "html": "85454eb34862e857f681124102e799ee",
                         "css": "",
-                        "combined": ""
+                        "css_precompiled": "",
+                        "combined": "85454eb34862e857f681124102e799ee"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -148,12 +149,12 @@
                     "path": "usuarios/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.7",
+                    "version": "1.9",
                     "checksum": {
-                        "html": "eabde793860d4ebf7a7d62cd67b0560a",
+                        "html": "c395456611c5edd988a4e554612cb232",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "eabde793860d4ebf7a7d62cd67b0560a"
+                        "combined": "c395456611c5edd988a4e554612cb232"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -423,6 +424,126 @@
                     "id": "list-user-parent-label",
                     "value": "Usuário Pai",
                     "type": "string"
+                },
+                {
+                    "id": "filter-origin-label",
+                    "value": "Origem",
+                    "type": "string"
+                },
+                {
+                    "id": "filter-profile-label",
+                    "value": "Perfil",
+                    "type": "string"
+                },
+                {
+                    "id": "filter-confirmation-label",
+                    "value": "E-mail",
+                    "type": "string"
+                },
+                {
+                    "id": "filter-state-label",
+                    "value": "Situação e atividade",
+                    "type": "string"
+                },
+                {
+                    "id": "filter-access-label",
+                    "value": "Acesso administrativo",
+                    "type": "string"
+                },
+                {
+                    "id": "filter-all",
+                    "value": "Todos",
+                    "type": "string"
+                },
+                {
+                    "id": "filter-apply",
+                    "value": "Filtrar",
+                    "type": "string"
+                },
+                {
+                    "id": "filter-clear",
+                    "value": "Limpar filtros",
+                    "type": "string"
+                },
+                {
+                    "id": "origin-panel",
+                    "value": "Criada no painel",
+                    "type": "string"
+                },
+                {
+                    "id": "origin-signup",
+                    "value": "Cadastro no site",
+                    "type": "string"
+                },
+                {
+                    "id": "origin-team",
+                    "value": "Membro de equipe",
+                    "type": "string"
+                },
+                {
+                    "id": "origin-unknown",
+                    "value": "Origem desconhecida",
+                    "type": "string"
+                },
+                {
+                    "id": "confirmation-yes",
+                    "value": "Confirmado",
+                    "type": "string"
+                },
+                {
+                    "id": "confirmation-no",
+                    "value": "Sem confirmação registrada",
+                    "type": "string"
+                },
+                {
+                    "id": "state-active",
+                    "value": "Ativas",
+                    "type": "string"
+                },
+                {
+                    "id": "state-suspended",
+                    "value": "Suspensas",
+                    "type": "string"
+                },
+                {
+                    "id": "state-online",
+                    "value": "Ativas com sessão aberta",
+                    "type": "string"
+                },
+                {
+                    "id": "state-offline",
+                    "value": "Ativas sem sessão aberta",
+                    "type": "string"
+                },
+                {
+                    "id": "access-administrator",
+                    "value": "Administram a instalação",
+                    "type": "string"
+                },
+                {
+                    "id": "access-privileged",
+                    "value": "Qualquer permissão administrativa",
+                    "type": "string"
+                },
+                {
+                    "id": "access-common",
+                    "value": "Sem permissão administrativa",
+                    "type": "string"
+                },
+                {
+                    "id": "account-origin-panel",
+                    "value": "Origem: conta criada no painel",
+                    "type": "string"
+                },
+                {
+                    "id": "status-suspend-tip",
+                    "value": "Suspender: a conta não entra até ser reativada e nada dela é excluído. As sessões e os tokens de acesso são encerrados na hora e não voltam.",
+                    "type": "string"
+                },
+                {
+                    "id": "status-reactivate-tip",
+                    "value": "Reativar: a conta volta a poder entrar. Sessões e tokens encerrados não são restaurados; é preciso entrar de novo e criar tokens novos.",
+                    "type": "string"
                 }
             ]
         },
@@ -437,11 +558,12 @@
                     "type": "system",
                     "option": "listar",
                     "root": true,
-                    "version": "1.2",
+                    "version": "1.4",
                     "checksum": {
-                        "html": "",
+                        "html": "85454eb34862e857f681124102e799ee",
                         "css": "",
-                        "combined": ""
+                        "css_precompiled": "",
+                        "combined": "85454eb34862e857f681124102e799ee"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -541,12 +663,12 @@
                     "path": "usuarios/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.8",
+                    "version": "1.10",
                     "checksum": {
-                        "html": "a867a1a2aefb169aa4d4b0cca66f7eff",
+                        "html": "01ee76db05586ca2fec747d346a560c0",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "a867a1a2aefb169aa4d4b0cca66f7eff"
+                        "combined": "01ee76db05586ca2fec747d346a560c0"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -815,6 +937,126 @@
                 {
                     "id": "list-user-parent-label",
                     "value": "Parent User",
+                    "type": "string"
+                },
+                {
+                    "id": "filter-origin-label",
+                    "value": "Origin",
+                    "type": "string"
+                },
+                {
+                    "id": "filter-profile-label",
+                    "value": "Profile",
+                    "type": "string"
+                },
+                {
+                    "id": "filter-confirmation-label",
+                    "value": "Email",
+                    "type": "string"
+                },
+                {
+                    "id": "filter-state-label",
+                    "value": "Status and activity",
+                    "type": "string"
+                },
+                {
+                    "id": "filter-access-label",
+                    "value": "Administrative access",
+                    "type": "string"
+                },
+                {
+                    "id": "filter-all",
+                    "value": "All",
+                    "type": "string"
+                },
+                {
+                    "id": "filter-apply",
+                    "value": "Filter",
+                    "type": "string"
+                },
+                {
+                    "id": "filter-clear",
+                    "value": "Clear filters",
+                    "type": "string"
+                },
+                {
+                    "id": "origin-panel",
+                    "value": "Created in the panel",
+                    "type": "string"
+                },
+                {
+                    "id": "origin-signup",
+                    "value": "Site sign-up",
+                    "type": "string"
+                },
+                {
+                    "id": "origin-team",
+                    "value": "Team member",
+                    "type": "string"
+                },
+                {
+                    "id": "origin-unknown",
+                    "value": "Unknown origin",
+                    "type": "string"
+                },
+                {
+                    "id": "confirmation-yes",
+                    "value": "Confirmed",
+                    "type": "string"
+                },
+                {
+                    "id": "confirmation-no",
+                    "value": "No confirmation on record",
+                    "type": "string"
+                },
+                {
+                    "id": "state-active",
+                    "value": "Active",
+                    "type": "string"
+                },
+                {
+                    "id": "state-suspended",
+                    "value": "Suspended",
+                    "type": "string"
+                },
+                {
+                    "id": "state-online",
+                    "value": "Active with an open session",
+                    "type": "string"
+                },
+                {
+                    "id": "state-offline",
+                    "value": "Active without an open session",
+                    "type": "string"
+                },
+                {
+                    "id": "access-administrator",
+                    "value": "Administer the installation",
+                    "type": "string"
+                },
+                {
+                    "id": "access-privileged",
+                    "value": "Any administrative permission",
+                    "type": "string"
+                },
+                {
+                    "id": "access-common",
+                    "value": "No administrative permission",
+                    "type": "string"
+                },
+                {
+                    "id": "account-origin-panel",
+                    "value": "Origin: account created in the panel",
+                    "type": "string"
+                },
+                {
+                    "id": "status-suspend-tip",
+                    "value": "Suspend: the account cannot sign in until it is reactivated, and nothing in it is deleted. Sessions and access tokens end immediately and do not come back.",
+                    "type": "string"
+                },
+                {
+                    "id": "status-reactivate-tip",
+                    "value": "Reactivate: the account can sign in again. Ended sessions and tokens are not restored; a new sign-in and new tokens are needed.",
                     "type": "string"
                 }
             ]

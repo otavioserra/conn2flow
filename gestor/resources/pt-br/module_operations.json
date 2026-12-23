@@ -7,6 +7,27 @@
         "status": "A"
     },
     {
+        "modulo_id": "admin-environment",
+        "nome": "Gerenciar Convites de Cadastro",
+        "id": "gerenciar-convites-cadastro",
+        "operacao": "gerenciar-convites-cadastro",
+        "status": "A"
+    },
+    {
+        "modulo_id": "admin-environment",
+        "nome": "Gerenciar Segredos do Ambiente",
+        "id": "gerenciar-segredos-ambiente",
+        "operacao": "gerenciar-segredos-ambiente",
+        "status": "A"
+    },
+    {
+        "modulo_id": "admin-environment",
+        "nome": "Gerenciar Publicação pela API",
+        "id": "gerenciar-publicacao-api",
+        "operacao": "gerenciar-publicacao-api",
+        "status": "A"
+    },
+    {
         "modulo_id": "admin-paginas",
         "nome": "Modificar Permissão da Página",
         "id": "modificar-permissao-da-pagina",

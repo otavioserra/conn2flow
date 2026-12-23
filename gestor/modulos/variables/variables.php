@@ -27,11 +27,21 @@ function variables_raiz(){
 		
 		gestor_incluir_biblioteca('configuracao');
 		
-		configuracao_administracao_salvar(Array(
-			'modulo' => $id,
-			'linguagemCodigo' => $_GESTOR['linguagem-codigo'],
-			'tabela' => $modulo['tabela'],
-		));
+		// ===== REQ-413: os textos de um módulo sensível, em qualquer idioma, só mudam por quem tem o módulo.
+		
+		require_once __DIR__.'/../../bibliotecas/autoridade-administrativa.php';
+		autoridade_catalogo_tela('modulos', $id, function() use ($id, $modulo){
+			global $_GESTOR;
+			
+			// A recusa do formulário incompleto tem aviso próprio e não grava nada. Escrita que falha desfaz as demais.
+			$salvo = configuracao_administracao_salvar(Array(
+				'modulo' => $id,
+				'linguagemCodigo' => $_GESTOR['linguagem-codigo'],
+				'tabela' => $modulo['tabela'],
+			));
+			
+			return $salvo['motivo'] !== 'gravacao';
+		}, false, true);
 		
 		// ===== Reler URL.
 		
@@ -83,6 +93,9 @@ function variables_raiz(){
 			'linguagemCodigo' => $_GESTOR['linguagem-codigo'],
 			'marcador' => '<!-- configuracao-administracao -->',
 		));
+		
+		require_once __DIR__.'/../../bibliotecas/autoridade-administrativa.php';
+		$_GESTOR['pagina'] = autoridade_textos_aviso($id).$_GESTOR['pagina'];
 	} else {
 		gestor_redirecionar_raiz();
 	}

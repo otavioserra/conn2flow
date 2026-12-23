@@ -97,97 +97,48 @@ function perfil_usuario_area_restrita(){
 	$_GESTOR['tailwind-page-bundle'] = true;
 
 	if(isset($_REQUEST['_gestor-restrict-area-atualizar'])){
-		$usuario = gestor_usuario();
-		
-		// ===== Pegar a senha do banco de dados e comparar com a senha enviada.
-		
-		$senha = banco_escape_field($_REQUEST['senha']);
 		$querystring = (isset($_REQUEST['_gestor-restrict-area-querystring']) ? banco_escape_field($_REQUEST['_gestor-restrict-area-querystring']) : '');
 		
 		$redirect = gestor_querystring_variavel($querystring,'redirect');
 		$querystring = gestor_querystring_remover_variavel($querystring,'redirect');
 		
-		$usuarios = banco_select_name
-		(
-			banco_campos_virgulas(Array(
-				'id_usuarios',
-				'senha',
-				'status',
-			))
-			,
-			"usuarios",
-			"WHERE id_usuarios='".$usuario['id_usuarios']."'"
-			." AND status='A'"
-		);
+		// REQ-379: a mesma conferência das ações em AJAX, que conta a tentativa antes de olhar a senha. A confirmação
+		// anterior sai antes: aqui a senha enviada é sempre conferida e o prazo recomeça.
 		
-		$user_invalid = true;
+		gestor_incluir_biblioteca('usuario');
+		usuario_autorizacao_provisoria(Array('invalidar' => true));
+		$resultado = usuario_reautenticar(is_string($_REQUEST['senha'] ?? null) ? $_REQUEST['senha'] : null);
 		
-		// ===== Rotinas de validação de usuário
+		if($resultado['ok']) gestor_redirecionar($redirect,$querystring);
 		
-		if($usuarios){
-			$senha_hash = $usuarios[0]['senha'];
-			
-			if(password_verify($senha, $senha_hash)){
-				$user_invalid = false;
-				usuario_autorizacao_provisoria(Array('validar' => true));
-				
-				banco_update
-				(
-					"senha_incorreta_tentativas=NULL",
-					"usuarios_tokens",
-					"WHERE pubID='".$_GESTOR['usuario-token-id']."'"
-				);
-				
-				gestor_redirecionar($redirect,$querystring);
-			}
-		}
-		
-		if($user_invalid){
-			$usuarios_tokens = banco_select_name
-			(
-				banco_campos_virgulas(Array(
-					'senha_incorreta_tentativas',
-				))
-				,
-				"usuarios_tokens",
-				"WHERE pubID='".$_GESTOR['usuario-token-id']."'"
-			);
-			
-			if(!$usuarios_tokens[0]['senha_incorreta_tentativas']){
-				$tentativas = 1;
-			} else {
-				$tentativas = (int)$usuarios_tokens[0]['senha_incorreta_tentativas'] + 1;
-			}
-			
-			$maximoSenhasInvalidas = $_CONFIG['usuario-maximo-senhas-invalidas'];
-			
+		if($resultado['code'] === 'REAUTH_BLOCKED'){
 			sleep(3);
 			
-			if($tentativas < $maximoSenhasInvalidas){
-				$msg = modelo_var_troca_tudo(gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'alert-password-invalid')),"#tentativas#",($maximoSenhasInvalidas - $tentativas));
-				
-				interface_alerta(Array(
-					'redirect' => true,
-					'msg' => $msg
-				));
-				
-				banco_update
-				(
-					"senha_incorreta_tentativas='".$tentativas."'",
-					"usuarios_tokens",
-					"WHERE pubID='".$_GESTOR['usuario-token-id']."'"
-				);
-				
-				gestor_redirecionar('restrict-area/?redirect='.urlencode($redirect).(existe($querystring) ? '&'.$querystring:''));
-			} else {
-				interface_alerta(Array(
-					'redirect' => true,
-					'msg' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'alert-password-invalid-finish'))
-				));
-				
-				perfil_usuario_signout();
-			}
+			interface_alerta(Array(
+				'redirect' => true,
+				'msg' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'alert-password-invalid-finish'))
+			));
+			
+			perfil_usuario_signout();
 		}
+		
+		if($resultado['code'] === 'REAUTH_INVALID'){
+			sleep(3);
+			
+			$usuarios_tokens = banco_select_name('senha_incorreta_tentativas', 'usuarios_tokens',
+				"WHERE pubID='".banco_escape_field($_GESTOR['usuario-token-id'])."'");
+			$restantes = max(0, (int)$_CONFIG['usuario-maximo-senhas-invalidas'] - (int)($usuarios_tokens[0]['senha_incorreta_tentativas'] ?? 0));
+			$msg = modelo_var_troca_tudo(gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'alert-password-invalid')),"#tentativas#",$restantes);
+		} else {
+			$msg = perfil_usuario_reautenticacao_mensagem($resultado['code']);
+		}
+		
+		interface_alerta(Array(
+			'redirect' => true,
+			'msg' => $msg
+		));
+		
+		gestor_redirecionar('restrict-area/?redirect='.urlencode($redirect).(existe($querystring) ? '&'.$querystring:''));
 	}
 	
 	// ===== Inclusão Módulo JS
@@ -836,6 +787,9 @@ function perfil_usuario_editar(){
 			'api-tokens-create-error' => perfil_usuario_seguranca_var('api-tokens-create-error'),
 			'api-tokens-revoke-confirm' => perfil_usuario_seguranca_var('api-tokens-revoke-confirm'),
 			'api-tokens-revoke-error' => perfil_usuario_seguranca_var('api-tokens-revoke-error'),
+			'api-tokens-valid-until' => perfil_usuario_seguranca_var('api-tokens-valid-until'),
+			'api-tokens-valid-forever' => perfil_usuario_seguranca_var('api-tokens-valid-forever'),
+			'reauth-cancelled' => perfil_usuario_seguranca_var('reauth-cancelled'),
 			'api-tokens-copied' => perfil_usuario_seguranca_var('api-tokens-copied'),
 			'api-tokens-status-revogado' => perfil_usuario_seguranca_var('api-tokens-status-revogado'),
 			'recovery-codes-title' => perfil_usuario_seguranca_var('recovery-codes-title'),
@@ -1218,8 +1172,9 @@ function perfil_usuario_privacidade_aplicar($pagina, $id_usuarios){
 	gestor_incluir_biblioteca('usuario-exclusao');
 
 	$usuario = usuario_exclusao_usuario((int)$id_usuarios);
-	$ultimoAdmin = usuario_exclusao_ultimo_admin((int)$id_usuarios);
-	$pagina = $ultimoAdmin
+	$impedimento = usuario_exclusao_impedimento((int)$id_usuarios);
+	if($impedimento === 'last-publisher') $pagina = str_replace('@[[privacy-last-admin]]@', perfil_usuario_html(perfil_usuario_seguranca_var('privacy-error-last-publisher')), $pagina);
+	$pagina = $impedimento !== ''
 		? perfil_usuario_bloco_remover(perfil_usuario_bloco_manter($pagina,'excluir-bloqueado'),'excluir-acao')
 		: perfil_usuario_bloco_remover(perfil_usuario_bloco_manter($pagina,'excluir-acao'),'excluir-bloqueado');
 
@@ -1266,7 +1221,7 @@ function perfil_usuario_ajax_excluir_conta(){
 
 	$resultado = usuario_exclusao_executar($id_usuarios, 'self_service');
 	if(!$resultado['ok']){
-		$erro($resultado['motivo'] === 'last-admin' ? 'last-admin' : ($resultado['motivo'] === 'receipt' ? 'generic' : 'project'));
+		$erro(Array('last-admin' => 'last-admin', 'last-publisher' => 'last-publisher', 'receipt' => 'generic')[$resultado['motivo']] ?? 'project');
 		return;
 	}
 
@@ -1343,10 +1298,15 @@ function perfil_usuario_2fa_bloco($bloco){
 	return perfil_usuario_bloco(perfil_usuario_componente('perfil-usuario-2fa-campos'),$bloco);
 }
 
-/** Campo de código das telas de 2FA. */
-function perfil_usuario_2fa_campo_codigo(){
+/**
+ * Campo de código das telas de 2FA.
+ *
+ * @param bool $recuperacao REQ-411: a etapa aceita código de recuperação (`XXXX-XXXX`), que não cabe em 6 caracteres.
+ */
+function perfil_usuario_2fa_campo_codigo($recuperacao = false){
 	global $_GESTOR;
 	$campo = perfil_usuario_2fa_bloco('campo-codigo');
+	if($recuperacao) $campo = str_replace('maxlength="6"', 'maxlength="9"', $campo);
 	return ($_GESTOR['distributed-frame']['tipo'] ?? '') === 'login'
 		? str_replace(' autofocus', '', $campo)
 		: $campo;
@@ -1412,7 +1372,7 @@ function perfil_usuario_editar_seguranca(){
 	$dados2fa = banco_select(Array(
 		'unico' => true,
 		'tabela' => 'usuarios',
-		'campos' => Array('two_factor_enabled', 'two_factor_type', 'two_factor_secret'),
+		'campos' => Array('two_factor_enabled', 'two_factor_type'),
 		'extra' => "WHERE id_usuarios='".$id_usuarios."'",
 	));
 
@@ -1442,14 +1402,8 @@ function perfil_usuario_editar_seguranca(){
 			$_GESTOR['url-raiz'].'perfil-usuario/?configurar-seguranca=sim#seguranca'
 		);
 	} else {
-		// Persistir um secret (enabled=0) para o método app, reutilizado entre recargas.
-		$secret = ($dados2fa && !empty($dados2fa['two_factor_secret'])) ? $dados2fa['two_factor_secret'] : '';
-
-		if($metodoApp && $secret === ''){
-			$secret = two_factor_generate_secret();
-			banco_update_campo('two_factor_secret', $secret);
-			banco_update_executar('usuarios', "WHERE id_usuarios='".$id_usuarios."'");
-		}
+		// REQ-411: o segredo é desta sessão e só vai para a conta na ativação. O que estiver guardado de antes não é reaproveitado.
+		$secret = $metodoApp ? perfil_usuario_2fa_segredo_sessao($id_usuarios, true) : '';
 
 		$bloco2fa = perfil_usuario_bloco($componente,'2fa-configurar');
 		$bloco2fa = modelo_var_troca($bloco2fa,'#opcoes#',perfil_usuario_2fa_opcoes('perfil-usuario-seguranca','2fa-metodo-opcao',$metodoApp,$metodoEmail));
@@ -1511,6 +1465,7 @@ function perfil_usuario_editar_seguranca(){
 	$html = perfil_usuario_bloco($componente,'conteiner');
 	$html = modelo_var_troca($html,'#bloco-2fa#',$bloco2fa);
 	$html = modelo_var_troca($html,'#bloco-social#',$blocoSocial);
+	$html = modelo_var_troca($html,'#bloco-resumo#',perfil_usuario_resumo_seguranca($componente));
 
 	$_GESTOR['pagina'] = modelo_tag_in($_GESTOR['pagina'], '<!-- '.$bloco.' < -->', '<!-- '.$bloco.' > -->', $html);
 
@@ -1521,11 +1476,200 @@ function perfil_usuario_editar_seguranca(){
 	}
 }
 
+// ===== Resumo de segurança (REQ-414): só leitura, só da conta da sessão.
+
+/** Linhas de um SELECT do resumo. `null` = a consulta falhou, que não é o mesmo que não haver linha. */
+function perfil_usuario_resumo_ler($sql){
+	$resultado = banco_query($sql);
+	if(!$resultado) return null;
+
+	$linhas = Array();
+	while($linha = banco_row_array($resultado)) $linhas[] = $linha;
+
+	return $linhas;
+}
+
+/** Meios de entrada que a instalação aceita agora (REQ-414; a REQ-379 decide por eles). */
+function perfil_usuario_meios_instalacao(): array {
+	gestor_incluir_biblioteca('oauth');
+
+	$meios = Array();
+	if(($_ENV['AUTH_METHOD_PASSWORD_ACTIVE'] ?? 'true') === 'true') $meios[] = 'password';
+	// Com o envio desligado ou sem servidor, o código nunca chega.
+	if(($_ENV['AUTH_METHOD_EMAIL_ACTIVE'] ?? 'false') === 'true' && filter_var($_ENV['EMAIL_ACTIVE'] ?? false, FILTER_VALIDATE_BOOLEAN)
+		&& trim((string)($_ENV['EMAIL_HOST'] ?? '')) !== '') $meios[] = 'email_code';
+	foreach(Array('google','meta') as $provedor){
+		if(oauth_provedor_disponivel($provedor)) $meios[] = 'oauth_'.$provedor;
+	}
+
+	return $meios;
+}
+
+/** Meios de entrada cadastrados na conta. `null` quando não puderam ser lidos. */
+function perfil_usuario_meios_conta($id_usuarios): ?array {
+	gestor_incluir_biblioteca('usuario-exclusao');
+
+	$conta = perfil_usuario_resumo_ler("SELECT senha, email FROM usuarios WHERE id_usuarios='".(int)$id_usuarios."'");
+	$vinculos = perfil_usuario_resumo_ler("SELECT provider_name FROM usuarios_provedores WHERE usuario_id='".(int)$id_usuarios."'");
+	if(!$conta || $vinculos === null) return null;
+
+	$meios = Array();
+	if(usuario_exclusao_tem_senha(Array('senha' => $conta[0][0]))) $meios[] = 'password';
+	if((string)$conta[0][1] !== '') $meios[] = 'email_code';
+	foreach($vinculos as $vinculo) $meios[] = 'oauth_'.$vinculo[0];
+
+	return $meios;
+}
+
+/**
+ * Situação da conta. Cada chave vale `null` quando a fonte dela não pôde ser conferida: a tela nunca presume.
+ *
+ * Nenhum segredo, hash, código ou identificador sai daqui.
+ *
+ * @param int $id_usuarios Conta, sempre a da sessão no servidor.
+ * @param string $tokenAtual `pubID` do login desta requisição.
+ * @return array{meios:?array,fator:?array,recuperacao:?int,atual:?array,sessoes:?int,chaves:?int}
+ */
+function perfil_usuario_resumo_dados($id_usuarios, $tokenAtual){
+	global $_CONFIG;
+
+	$dados = Array('meios' => null, 'fator' => null, 'recuperacao' => null, 'atual' => null, 'sessoes' => null, 'chaves' => null);
+	$id_usuarios = (int)$id_usuarios;
+	if($id_usuarios <= 0) return $dados;
+
+	gestor_incluir_biblioteca('usuario');
+	$onde = " WHERE id_usuarios='".$id_usuarios."'";
+
+	$dados['meios'] = perfil_usuario_meios_conta($id_usuarios);
+
+	$fator = perfil_usuario_resumo_ler("SELECT two_factor_enabled, two_factor_type FROM usuarios".$onde);
+	if($fator){
+		$dados['fator'] = Array('ativo' => !empty($fator[0][0]), 'tipo' => ($fator[0][1] === 'email' ? 'email' : 'app'));
+	}
+
+	if(usuario_recovery_codes_disponivel()){
+		$codigos = perfil_usuario_resumo_ler("SELECT two_factor_recovery_codes FROM usuarios".$onde);
+		if($codigos){
+			$gravado = (string)$codigos[0][0];
+			$hashes = ($gravado === '') ? Array() : json_decode($gravado, true);
+			if(is_array($hashes)) $dados['recuperacao'] = count($hashes);
+		}
+	}
+
+	$campos = 'pubID, user_agent, expiration, data_criacao'.(usuario_tokens_tem_metodo_login() ? ', metodo_login' : '');
+	$logins = perfil_usuario_resumo_ler("SELECT ".$campos." FROM usuarios_tokens".$onde);
+	if($logins !== null){
+		$ativas = 0;
+		foreach($logins as $login){
+			$sessao = usuario_sessao_formatar(Array(
+				'pubID' => $login[0],
+				'user_agent' => $login[1],
+				'expiration' => $login[2],
+				'data_criacao' => $login[3],
+				'metodo_login' => $login[4] ?? null,
+			), $tokenAtual);
+
+			// Mesma validade que o porteiro aplica; linha vencida e ainda não limpa não conta.
+			$ativa = $sessao['sessao']
+				? strtotime($sessao['data_criacao']) + (int)$_CONFIG['session-garbagetime'] >= time()
+				: $sessao['expiration'] > time();
+
+			if($sessao['atual']) $dados['atual'] = $sessao;
+			if($ativa || $sessao['atual']) $ativas++;
+		}
+		$dados['sessoes'] = $ativas;
+	}
+
+	if(usuario_api_tokens_disponivel()){
+		$chaves = perfil_usuario_resumo_ler("SELECT status, expiracao FROM usuarios_api_tokens".$onde);
+		if($chaves !== null){
+			$dados['chaves'] = 0;
+			foreach($chaves as $chave){
+				if(usuario_api_token_situacao(Array('status' => $chave[0], 'expiracao' => $chave[1])) === 'ativo') $dados['chaves']++;
+			}
+		}
+	}
+
+	return $dados;
+}
+
+/** Cartão do topo da aba Segurança. Cada linha leva ao controle que já existe. */
+function perfil_usuario_resumo_seguranca($componente){
+	global $_GESTOR;
+
+	$usuario = gestor_usuario();
+	$dados = perfil_usuario_resumo_dados($usuario['id_usuarios'] ?? 0, $_GESTOR['usuario-token-id'] ?? null);
+
+	$texto = fn($id) => (string)perfil_usuario_seguranca_var($id);
+	$indisponivel = $texto('resumo-indisponivel');
+	$perfil = $_GESTOR['url-raiz'].'perfil-usuario/';
+
+	$rotulos = fn(array $metodos) => $metodos
+		? implode(', ', array_map(fn($metodo) => perfil_usuario_sessao_metodo_rotulo($metodo) ?: ucfirst(substr($metodo, 6)), $metodos))
+		: $texto('resumo-nenhum');
+
+	$fator = $dados['fator'];
+	if($fator === null){
+		$estado = $indisponivel;
+	} else if(!$fator['ativo']){
+		$estado = $texto('resumo-2fa-desativado');
+	} else {
+		$estado = $texto('resumo-2fa-'.$fator['tipo']).' · '.($dados['recuperacao'] === null
+			? $texto('resumo-recuperacao-indisponivel')
+			: ($dados['recuperacao'] > 0
+				? str_replace('#n#', (string)$dados['recuperacao'], $texto('resumo-recuperacao'))
+				: $texto('resumo-recuperacao-zero')));
+	}
+
+	$atual = $indisponivel;
+	if($dados['atual'] !== null){
+		$desconhecido = $texto('sessions-unknown');
+		$atual = str_replace(
+			Array('#browser#','#system#'),
+			Array($dados['atual']['navegador'] ?: $desconhecido, $dados['atual']['sistema'] ?: $desconhecido),
+			$texto('sessions-device-title')
+		);
+		$metodo = perfil_usuario_sessao_metodo_rotulo($dados['atual']['metodo_base']);
+		if($metodo !== '') $atual .= ' · '.$metodo.($dados['atual']['metodo_2fa'] ? ' + '.$texto('sessions-method-2fa') : '');
+	}
+
+	// A aba de chaves só existe para quem pode emiti-las ou ainda tem uma ativa; sem ela não há para onde levar.
+	gestor_incluir_biblioteca('usuario');
+	$abaChaves = usuario_api_tokens_disponivel()
+		&& ((int)$dados['chaves'] > 0 || (perfil_usuario_api_tokens_habilitado($usuario) && usuario_api_escopos_versionados_disponivel()));
+
+	// rótulo, valor, endereço do controle, texto do link
+	$linhas = Array(
+		Array('resumo-meios-instalacao', $rotulos(perfil_usuario_meios_instalacao()), '', ''),
+		Array('resumo-meios-conta', $dados['meios'] === null ? $indisponivel : $rotulos($dados['meios']), '#seg-contas', 'resumo-link-contas'),
+		Array('resumo-2fa', $estado, '#seg-2fa', 'resumo-link-2fa'),
+		Array('resumo-sessao-atual', $atual, '', ''),
+		Array('resumo-sessoes', $dados['sessoes'] === null ? $indisponivel : (string)$dados['sessoes'], $perfil.'?aba=sessoes', 'resumo-link-sessoes'),
+		Array('resumo-chaves', $dados['chaves'] === null ? $indisponivel : (string)$dados['chaves'], $abaChaves ? $perfil.'?aba=api-tokens' : '', 'resumo-link-chaves'),
+	);
+	$html = perfil_usuario_bloco($componente,'resumo');
+	$modelo = perfil_usuario_bloco($componente,'resumo-linha');
+
+	foreach($linhas as $linha){
+		list($rotulo, $valor, $url, $link) = $linha;
+		$item = ($url === '') ? perfil_usuario_bloco_remover($modelo,'resumo-link') : perfil_usuario_bloco_manter($modelo,'resumo-link');
+		$item = modelo_var_troca($item,'#rotulo#',htmlspecialchars($texto($rotulo)));
+		$item = modelo_var_troca($item,'#valor#',htmlspecialchars($valor));
+		if($url !== ''){
+			$item = modelo_var_troca($item,'#url#',htmlspecialchars($url, ENT_QUOTES));
+			$item = modelo_var_troca($item,'#link#',htmlspecialchars($texto($link)));
+		}
+		$html = modelo_var_in($html,'<!-- linha -->',$item);
+	}
+
+	return modelo_var_troca($html,'<!-- linha -->','');
+}
+
 /**
  * Renderiza a seção "Chaves de API" no bloco `api-tokens-campos` da página de perfil (req-119).
  *
- * A aba só existe para perfis autorizados a usar a API: emitir token para quem não pode consumi-la
- * entregaria uma credencial inútil e daria a impressão de que a política foi contornada.
+ * A emissão só existe para perfis autorizados (`AUTH_API_ALLOWED_PROFILES`). Quem perdeu a autorização e ainda tem chave
+ * ativa continua vendo a lista e podendo revogar: a API segue aceitando a chave (REQ-379).
  */
 function perfil_usuario_editar_api_tokens(){
 	global $_GESTOR;
@@ -1537,11 +1681,14 @@ function perfil_usuario_editar_api_tokens(){
 	$usuario = gestor_usuario();
 	$id_usuarios = isset($usuario['id_usuarios']) ? (int)$usuario['id_usuarios'] : 0;
 
-	// O gate de schema entra junto do de permissão: enquanto a migração não tiver rodado nesta
-	// instalação, a aba inteira não existe — em vez de erro na primeira consulta (BATCH-122).
-	// REQ-356: inclui a coluna `escopos_versao`; sem ela a emissão granular seria recusada (falha
-	// fechada em usuario_api_token_gerar) e a tela ofereceria escopos que não podem ser gravados.
-	if(!$id_usuarios || !perfil_usuario_api_tokens_habilitado($usuario) || !usuario_api_tokens_disponivel() || !usuario_api_escopos_versionados_disponivel()){
+	// Sem a tabela (migração pendente), a aba inteira não existe — em vez de erro na primeira consulta (BATCH-122).
+	// REQ-356: sem a coluna `escopos_versao` a emissão granular seria recusada (falha fechada em
+	// usuario_api_token_gerar) e a tela ofereceria escopos que não podem ser gravados.
+	$tokens = $id_usuarios ? usuario_api_tokens_listar($id_usuarios) : Array();
+	$autorizado = $id_usuarios && perfil_usuario_api_tokens_habilitado($usuario);
+	$emite = $autorizado && usuario_api_tokens_disponivel() && usuario_api_escopos_versionados_disponivel();
+
+	if(!$emite && !in_array('ativo', array_column($tokens,'situacao'), true)){
 		$_GESTOR['pagina'] = modelo_tag_in($_GESTOR['pagina'], '<!-- '.$bloco.' < -->', '<!-- '.$bloco.' > -->', '');
 		$_GESTOR['perfil-api-tokens-visivel'] = false;
 		return;
@@ -1550,10 +1697,13 @@ function perfil_usuario_editar_api_tokens(){
 	$_GESTOR['perfil-api-tokens-visivel'] = true;
 
 	$componente = perfil_usuario_componente('perfil-usuario-api-tokens');
-	$tokens = usuario_api_tokens_listar($id_usuarios);
 	$nunca = perfil_usuario_seguranca_var('api-tokens-never-used');
 
 	$html = perfil_usuario_bloco($componente,'conteiner');
+
+	foreach(Array('emissao-botao' => $emite, 'emissao' => $emite, 'sem-emissao' => !$autorizado) as $parte => $mostrar){
+		$html = $mostrar ? perfil_usuario_bloco_manter($html,$parte) : perfil_usuario_bloco_remover($html,$parte);
+	}
 
 	// ===== Escopos oferecidos na criação
 
@@ -1577,6 +1727,7 @@ function perfil_usuario_editar_api_tokens(){
 
 	$modeloChip = perfil_usuario_bloco($componente,'escopo-chip');
 	$modeloLegado = perfil_usuario_bloco($componente,'escopo-legado');
+	$modeloAviso = perfil_usuario_bloco($componente,'aviso');
 
 	// ===== Listagem
 
@@ -1602,14 +1753,23 @@ function perfil_usuario_editar_api_tokens(){
 				? perfil_usuario_bloco_manter($linha,'revogar')
 				: perfil_usuario_bloco_remover($linha,'revogar');
 
-			$linha = modelo_var_troca($linha,'#nome#',htmlspecialchars((string)$token['nome']));
+			// REQ-379: o que a chave pode agora. A legada mostra os escopos gravados, que são os que o motor dos módulos
+			// padrão aplica (`api_crud_escopo_permite`), e o aviso diz o que as outras rotas ainda aceitam dela.
+			$vigentes = perfil_usuario_api_escopos_vigentes($token,$usuario);
+			$aviso = $ativo ? perfil_usuario_api_aviso($token,$vigentes) : '';
+			$mostrados = empty($token['legado']) ? $vigentes : usuario_api_escopos_normalizar($token['escopos']);
+
 			$linha = modelo_var_troca($linha,'#prefixo#',htmlspecialchars((string)$token['token_prefix']));
 			$linha = modelo_var_troca($linha,'#criacao#',htmlspecialchars(interface_formatar_dado(Array('dado' => $token['data_criacao'],'formato' => 'dataHora'))));
 			$linha = modelo_var_troca($linha,'#ultimo-uso#',htmlspecialchars(!empty($token['ultimo_uso']) ? interface_formatar_dado(Array('dado' => $token['ultimo_uso'],'formato' => 'dataHora')) : $nunca));
+			$linha = modelo_var_troca($linha,'#expiracao#',htmlspecialchars(!empty($token['expiracao']) ? interface_formatar_dado(Array('dado' => $token['expiracao'],'formato' => 'dataHora')) : (string)perfil_usuario_seguranca_var('api-tokens-expiration-never')));
 			$linha = modelo_var_troca($linha,'#cor-situacao#',$cor);
 			$linha = modelo_var_troca($linha,'#situacao#',perfil_usuario_seguranca_var('api-tokens-status-'.$token['situacao']));
-			$linha = modelo_var_troca($linha,'#escopos#',perfil_usuario_api_escopos_chips($token,$modeloChip,$modeloLegado));
+			$linha = modelo_var_troca($linha,'#escopos#',perfil_usuario_api_escopos_chips($token,$mostrados,$modeloChip,$modeloLegado));
+			$linha = modelo_var_troca($linha,'#aviso#',$aviso === '' ? '' : modelo_var_troca($modeloAviso,'#texto#',htmlspecialchars(str_replace('#escopos#',implode(', ',array_map('perfil_usuario_api_escopo_rotulo',$vigentes)),(string)perfil_usuario_seguranca_var($aviso)))));
 			$linha = modelo_var_troca_tudo($linha,'#id#',(string)(int)$token['id_usuarios_api_tokens']);
+			// Por último: o nome é texto livre e pode conter um dos marcadores acima.
+			$linha = modelo_var_troca_tudo($linha,'#nome#',htmlspecialchars((string)$token['nome']));
 
 			$html = modelo_var_in($html,'<!-- linha -->',$linha);
 		}
@@ -1842,596 +2002,323 @@ function perfil_usuario_signup_plano_aceito($plano, $permitidos){
 	return in_array($plano, array_map('strval', $permitidos), true);
 }
 
-/** Origem `esquema://host[:porta]` de uma URL http(s) sem credenciais; '' se inválida. */
-function perfil_usuario_oauth_redirect_origem($url){
-	$p = parse_url($url);
-	if(!is_array($p) || !isset($p['scheme'], $p['host']) || isset($p['user']) || isset($p['pass'])) return '';
-	$esquema = strtolower($p['scheme']);
-	if($esquema !== 'http' && $esquema !== 'https') return '';
-	$host = strtolower(rtrim($p['host'], '.'));
-	if($host === '' || !preg_match('/\A(\[[0-9a-f:.]+\]|[a-z0-9.-]+)\z/', $host)) return '';
-	$porta = isset($p['port']) ? (int)$p['port'] : null;
-	if($porta === ($esquema === 'https' ? 443 : 80)) $porta = null;
-	return $esquema . '://' . $host . ($porta !== null ? ':' . $porta : '');
-}
-
 /**
- * REQ-354 C-AUTH-004: o `url_redirect` do OAuth recebe access/refresh token na query, então só
- * aceita destinos confiáveis. Lista em OAUTH_REDIRECT_ALLOWLIST (vírgulas): origens exatas
- * (`https://app.exemplo.com`, `http://localhost:*` para qualquer porta) ou esquemas de app
- * (`meuapp://`). Sem a variável vale o padrão: loopback http em qualquer porta (fluxo CLI).
- * A mesma origem da requisição é sempre aceita. CR/LF, espaços e esquemas perigosos são recusados.
+ * Elementos de um HTML com as posições em bytes, sem reescrevê-lo. Função PURA.
  *
- * @param string $url URL de redirecionamento pedida pelo cliente.
- * @param string|array|null $origemAtual Origem(ns) confiável(is) (padrão: origem do navegador e origem pública do OAuth).
- * @param string|null $allowlist Lista bruta (padrão: $_ENV['OAUTH_REDIRECT_ALLOWLIST']).
+ * Aqui a página ainda traz marcadores de célula, `@[[variáveis]]@` e trechos do editor; o DOM reescreveria tudo
+ * isso. Cada item: `nome` (`!--` em comentário, `/x` em fechamento sem par), `atributos`, `inicio`, `corpo`
+ * (fim da abertura), `corpo-fim`, `fim` (`null` se não fecha) e `pai` (índice ou `null`).
+ *
+ * @return array|null `null` quando o PCRE falha: quem chama não mexe na página.
  */
-function perfil_usuario_oauth_redirect_permitido($url, $origemAtual = null, $allowlist = null){
-	if(!is_string($url) || $url === '' || strlen($url) > 2048) return false;
-	if(preg_match('/[\x00-\x20\x7f\\\\]/', $url)) return false;
-	if(!preg_match('/\A([a-z][a-z0-9+.-]*):/i', $url, $m)) return false;
-	$esquema = strtolower($m[1]);
-	if(in_array($esquema, ['javascript', 'data', 'vbscript', 'file', 'blob', 'about'], true)) return false;
+function perfil_usuario_html_elementos($html){
+	$atributos = '((?:=\s*+(?:"[^"]*+"|\'[^\']*+\'|[^\s>"\'][^\s>]*+)?+|[^>=]++)*+)';
+	$achou = preg_match_all('~<!--(?:[^-]++|-(?!->))*+-->'
+		.'|<(script|style|textarea|title)\b'.$atributos.'>(?:[^<]++|<(?!/\1\b))*+</\1\s*+>'
+		.'|<(/?)([a-z][a-z0-9:-]*+)'.$atributos.'>~i', $html, $marcas, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+	if($achou === false) return null;
 
-	$origemUrl = perfil_usuario_oauth_redirect_origem($url);
-	if($esquema === 'http' || $esquema === 'https'){
-		if($origemUrl === '') return false;
-		if($origemAtual === null){
-			// Atrás de proxy TLS não confiável o servidor vê `http`; a origem pública do OAuth
-			// (`https://` do mesmo host do parque) também é a origem legítima da instalação.
-			gestor_incluir_biblioteca('oauth');
-			$origemAtual = Array(
-				function_exists('oauth_browser_origin') ? oauth_browser_origin() : '',
-				function_exists('oauth_redirect_origin') ? oauth_redirect_origin() : '',
-			);
+	$vazios = Array('area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr');
+	$elementos = Array(); $abertos = Array();
+
+	foreach($marcas as $m){
+		$inicio = $m[0][1];
+		$corpo = $inicio + strlen($m[0][0]);
+		$elemento = Array('nome' => '!--', 'atributos' => '', 'inicio' => $inicio, 'corpo' => $corpo, 'corpo-fim' => $corpo, 'fim' => $corpo,
+			'pai' => $abertos ? end($abertos) : null);
+
+		if(($m[1][0] ?? '') !== ''){
+			$elemento['nome'] = strtolower($m[1][0]);
+			$elemento['atributos'] = $m[2][0];
+		} else if(isset($m[4])){
+			$nome = strtolower($m[4][0]);
+			$elemento['nome'] = $m[3][0].$nome;
+			$elemento['atributos'] = $m[5][0];
+
+			if($m[3][0] !== ''){
+				for($p = count($abertos) - 1; $p >= 0 && $elementos[$abertos[$p]]['nome'] !== $nome; $p--);
+				if($p >= 0){
+					// Fecha o par; o que ficou aberto dentro dele segue sem `fim`.
+					$elementos[$abertos[$p]]['corpo-fim'] = $inicio;
+					$elementos[$abertos[$p]]['fim'] = $corpo;
+					array_splice($abertos, $p);
+					continue;
+				}
+			} else if(!in_array($nome, $vazios, true)){
+				$elemento['corpo-fim'] = $elemento['fim'] = null;
+				$abertos[] = count($elementos);
+			}
 		}
-		foreach((array)$origemAtual as $origemConfiavel){
-			if(!is_string($origemConfiavel) || $origemConfiavel === '') continue;
-			if($origemUrl === perfil_usuario_oauth_redirect_origem($origemConfiavel . '/')) return true;
-		}
+
+		$elementos[] = $elemento;
 	}
 
-	if($allowlist === null) $allowlist = (string)($_ENV['OAUTH_REDIRECT_ALLOWLIST'] ?? '');
-	$entradas = array_values(array_filter(array_map('trim', explode(',', (string)$allowlist)), 'strlen'));
-	if(!$entradas) $entradas = ['http://127.0.0.1:*', 'http://localhost:*'];
+	return $elementos;
+}
 
-	foreach($entradas as $entrada){
-		$entrada = strtolower($entrada);
-		// Esquema de app: `meuapp://` ou `meuapp:`.
-		if(preg_match('/\A([a-z][a-z0-9+.-]*):(?:\/\/)?\z/', $entrada, $e)){
-			if($e[1] !== 'http' && $e[1] !== 'https' && $e[1] === $esquema) return true;
-			continue;
-		}
-		if($origemUrl === '') continue;
-		// Origem com porta curinga: `http://localhost:*`.
-		if(preg_match('/\A(https?:\/\/[^\/:]+):\*\z/', $entrada, $e)){
-			if($origemUrl === $e[1] || strpos($origemUrl, $e[1] . ':') === 0) return true;
-			continue;
-		}
-		if($origemUrl === perfil_usuario_oauth_redirect_origem(rtrim($entrada, '/') . '/')) return true;
+/** Valor de um atributo, com qualquer aspa e em qualquer ordem; '' se ausente. Função PURA. */
+function perfil_usuario_html_atributo($atributos, $nome){
+	if(!preg_match_all('~([^\s=>"\'/]++)\s*+=\s*+(?:"([^"]*+)"|\'([^\']*+)\'|([^\s>"\'][^\s>]*+))~', $atributos, $pares, PREG_SET_ORDER)) return '';
+	foreach($pares as $par) if(strcasecmp($par[1], $nome) === 0) return html_entity_decode((string)end($par), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+	return '';
+}
+
+/** O endereço é o da página `signup/`, com ou sem raiz, idioma, query e fragmento? Função PURA. */
+function perfil_usuario_signup_url($url){
+	// `@[[pagina#url-raiz]]@` tem `#`: sai antes de separar query e fragmento.
+	$url = (string)preg_replace('~@?\[\[[^\]]*+\]\]@?~', '/', trim((string)$url));
+
+	return preg_match('~(?:^|/)signup/*$~i', substr($url, 0, strcspn($url, '?#'))) === 1;
+}
+
+/** Algo entre as posições que não pode sumir junto com o link: campo, marcador de célula ou fechamento sem par. */
+function perfil_usuario_html_intocavel($html, $elementos, $inicio, $fim){
+	foreach($elementos as $e){
+		if($e['inicio'] < $inicio || $e['inicio'] >= $fim) continue;
+		if($e['nome'][0] === '/' || in_array($e['nome'], Array('form', 'input', 'select', 'textarea', 'button'), true)) return true;
+		if($e['nome'] === '!--' && strpbrk(substr($html, $e['inicio'] + 4, $e['fim'] - $e['inicio'] - 7), '<>[]#:') !== false) return true;
 	}
 
 	return false;
 }
 
-function perfil_usuario_oauth_entregar_tokens($tokens, $url_redirect = ''){
-	// REQ-354 C-AUTH-004: destino fora da allowlist nunca recebe os tokens; a resposta vira JSON.
-	if($url_redirect && !perfil_usuario_oauth_redirect_permitido($url_redirect)) $url_redirect = '';
-	if($url_redirect){
-		$query_params = http_build_query($tokens);
-		$redirect_url = $url_redirect . (strpos($url_redirect, '?') !== false ? '&' : '?') . $query_params;
-		header('Location: ' . $redirect_url);
-		exit;
-	}
-
-	header('Content-Type: application/json');
-	echo json_encode($tokens);
-	exit;
+/** Quantidade de formulários, campos e botões (aberturas e fechamentos); `false` se o PCRE falhar. */
+function perfil_usuario_html_controles($html){
+	return preg_match_all('~</?(?:form|input|select|textarea|button)\b~i', $html);
 }
 
-function perfil_usuario_oauth_limpar_sessao(){
-	gestor_sessao_variavel_del('pending_oauth_tokens');
-	gestor_sessao_variavel_del('pending_oauth_user');
-	gestor_sessao_variavel_del('pending_oauth_mode');
-	gestor_sessao_variavel_del('pending_oauth_type');
-	gestor_sessao_variavel_del('pending_oauth_url_redirect');
-	gestor_sessao_variavel_del('pending_oauth_grant_type');
-	gestor_sessao_variavel_del('pending_oauth_scope');
-	gestor_sessao_variavel_del('pending_oauth_tentativas');
+/**
+ * Elemento que um script pode procurar: `id`, `name`, `data-*`, evento `on*`, classe `js-`, `c2f-` ou `g-`, ou
+ * qualquer classe em elemento vazio (à espera de conteúdo). Classe em elemento com texto é só estilo. Função PURA.
+ */
+function perfil_usuario_html_gancho($html, $e){
+	$nomes = preg_replace('~=\s*+(?:"[^"]*+"|\'[^\']*+\'|[^\s>]++)~', ' ', $e['atributos']);
+	if($nomes === null || preg_match('~(?<![^\s/])(?:id|name|data-[^\s/]++|on[a-z]++)(?![^\s/=])~i', $nomes)) return true;
+
+	$classe = trim(perfil_usuario_html_atributo($e['atributos'], 'class'));
+	if($classe === '') return false;
+
+	return preg_match('~(?<!\S)(?:js|c2f|g)[-_]~i', $classe) === 1
+		|| trim(strip_tags(substr($html, $e['corpo'], max(0, (int)$e['corpo-fim'] - $e['corpo'])))) === '';
 }
 
-function perfil_usuario_oauth_gerar_tokens($id_usuarios, $grant_type, $scope, $url_redirect){
-	gestor_incluir_biblioteca('oauth2');
+/** Corta os trechos `[início, fim]`, deixando `$troca` no lugar do primeiro. Trecho dentro de outro sai com ele. Função PURA. */
+function perfil_usuario_html_cortar($html, $trechos, $troca = ''){
+	usort($trechos, static fn($a, $b) => $a[0] <=> $b[0] ?: $b[1] <=> $a[1]);
+	$saida = ''; $cursor = 0;
+	foreach($trechos as $trecho){
+		if($trecho[0] < $cursor) continue;
+		$saida .= substr($html, $cursor, $trecho[0] - $cursor).$troca;
+		$troca = '';
+		$cursor = $trecho[1];
+	}
 
-	return oauth2_gerar_token_client_credentials(Array(
-		'id_usuarios' => (int)$id_usuarios,
-		'grant_type' => $grant_type,
-		'scope' => $scope,
-		'url_redirect' => $url_redirect
-	));
+	return $saida.substr($html, $cursor);
 }
 
-function perfil_usuario_oauth_2fa_interceptar($id_usuarios, $tokens, $url_redirect = ''){
-	global $_GESTOR;
+/**
+ * REQ-374: remove o link "Faça seu cadastro" quando o cadastro público está fechado. Função PURA.
+ *
+ * O `<p>`, `<div>` ou `<li>` em volta sai junto só quando é a própria chamada: texto curto e nada além do link e
+ * de ênfase. Com outro link, imagem, campo, comentário, gancho de script ou texto longo, sai apenas o `<a>`. Nunca passa do elemento do link, e
+ * na dúvida (PCRE falhou ou algum formulário, campo ou botão mudaria) a página volta como veio: um link a mais é
+ * inofensivo, porque `signup/` recusa o cadastro; um login sem formulário tranca todo mundo.
+ */
+function perfil_usuario_signup_links_remover($html){
+	$html = (string)$html;
+	if(stripos($html, 'signup') === false) return $html;
 
-	gestor_incluir_biblioteca('2fa');
+	$elementos = perfil_usuario_html_elementos($html);
+	if($elementos === null) return $html;
 
-	$id_usuarios = (int)$id_usuarios;
-	$requerGlobal = (($_ENV['AUTH_API_2FA_REQUIRED'] ?? 'false') === 'true');
-	$metodoApp = (($_ENV['AUTH_API_2FA_METHOD_APP'] ?? 'true') === 'true');
-	$metodoEmail = (($_ENV['AUTH_API_2FA_METHOD_EMAIL'] ?? 'true') === 'true');
-
-	$dados = banco_select(Array(
-		'unico' => true,
-		'tabela' => 'usuarios',
-		'campos' => Array('two_factor_enabled', 'two_factor_type', 'email'),
-		'extra' => "WHERE id_usuarios='".$id_usuarios."'",
-	));
-
-	$habilitado = $dados && !empty($dados['two_factor_enabled']);
-	$tipo = ($habilitado && isset($dados['two_factor_type'])) ? $dados['two_factor_type'] : '';
-
-	if(!$habilitado && !$requerGlobal){
-		return false;
+	$links = Array();
+	foreach($elementos as $i => $e){
+		if($e['nome'] === 'a' && $e['fim'] !== null && perfil_usuario_signup_url(perfil_usuario_html_atributo($e['atributos'], 'href'))
+			&& !perfil_usuario_html_intocavel($html, $elementos, $e['corpo'], $e['corpo-fim'])) $links[$i] = $e;
 	}
 
-	if($tipo === 'app' && !$metodoApp){
-		$tipo = '';
-	}
-	if($tipo === 'email' && !$metodoEmail){
-		$tipo = '';
-	}
-	if($tipo === ''){
-		if($metodoEmail && $dados && !empty($dados['email'])){
-			$tipo = 'email';
-		} elseif($metodoApp){
-			$tipo = 'app';
+	$enfase = Array('span', 'strong', 'b', 'em', 'i', 'small', 'u');
+	$trechos = Array();
+	foreach($links as $link){
+		$trecho = Array($link['inicio'], $link['fim']);
+
+		for($p = $link['pai']; $p !== null && in_array($elementos[$p]['nome'], $enfase, true); $p = $elementos[$p]['pai']);
+		$bloco = $p !== null ? $elementos[$p] : null;
+
+		if($bloco && $bloco['fim'] !== null && in_array($bloco['nome'], Array('p', 'div', 'li'), true)
+			&& !perfil_usuario_html_intocavel($html, $elementos, $bloco['corpo'], $bloco['corpo-fim'])){
+			$texto = ''; $cursor = $bloco['corpo']; $chamada = true;
+			foreach($elementos as $i => $e){
+				if($e['inicio'] < $cursor || $e['inicio'] >= $bloco['corpo-fim']) continue;
+				if(isset($links[$i])){
+					$texto .= substr($html, $cursor, $e['inicio'] - $cursor);
+					$cursor = $e['fim'];
+				} else if($e['fim'] === null || !in_array($e['nome'], array_merge($enfase, Array('br', 'wbr')), true) || perfil_usuario_html_gancho($html, $e)){
+					$chamada = false;
+					break;
+				}
+			}
+			$texto = trim(strip_tags($texto.substr($html, $cursor, max(0, $bloco['corpo-fim'] - $cursor))));
+			// `#marcador#` ainda vira conteúdo depois; `@[[variável]]@` é só o rótulo.
+			if($chamada && strlen($texto) <= 160 && strpos($texto, '#') === false) $trecho = Array($bloco['inicio'], $bloco['fim']);
 		}
+
+		$trechos[] = $trecho;
 	}
 
-	if($tipo === ''){
-		interface_alerta(Array(
-			'redirect' => true,
-			'msg' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'alert-user-without-permission'))
-		));
-		gestor_redirecionar('oauth-authenticate/');
-		return true;
-	}
+	$limpo = perfil_usuario_html_cortar($html, $trechos);
+	$controles = perfil_usuario_html_controles($html);
 
-	gestor_sessao_variavel('pending_oauth_tokens', $tokens);
-	gestor_sessao_variavel('pending_oauth_user', $id_usuarios);
-	gestor_sessao_variavel('pending_oauth_mode', 'verify');
-	gestor_sessao_variavel('pending_oauth_type', $tipo);
-	gestor_sessao_variavel('pending_oauth_url_redirect', $url_redirect);
-
-	if($tipo === 'email' && $dados && !empty($dados['email'])){
-		two_factor_email_send_code($id_usuarios, $dados['email']);
-	}
-
-	gestor_redirecionar('oauth-authenticate-2fa/');
-	return true;
+	return $controles !== false && $controles === perfil_usuario_html_controles($limpo) ? $limpo : $html;
 }
 
-function perfil_usuario_oauth_authenticate(){
+/**
+ * REQ-374: troca o formulário de cadastro inteiro (também a tag `<form>`) pelo aviso de fechado. Função PURA.
+ * Sem formulário reconhecível, o aviso vai no início da página.
+ */
+function perfil_usuario_signup_formulario_trocar($html, $aviso){
+	$trechos = Array();
+	foreach(perfil_usuario_html_elementos($html) ?? Array() as $e){
+		if($e['nome'] !== 'form') continue;
+		if(perfil_usuario_html_atributo($e['atributos'], 'id') !== '_gestor-form-signup'
+			&& !perfil_usuario_signup_url(perfil_usuario_html_atributo($e['atributos'], 'action'))) continue;
+		$trechos[] = Array($e['inicio'], $e['fim'] ?? $e['corpo']);
+	}
+
+	return $trechos ? perfil_usuario_html_cortar($html, $trechos, $aviso) : $aviso.$html;
+}
+
+/**
+ * REQ-374: perfil inicial do cadastro público, validado. Devolve 0 (recusa) quando a configuração
+ * é ambígua (mais de um padrão no idioma), inativa ou privilegiada. O fallback de `usuario-perfil-id-padrao`
+ * só vale quando NÃO há perfil padrão no idioma e passa pela mesma validação.
+ *
+ * @return int id_usuarios_perfis ou 0.
+ */
+function perfil_usuario_signup_perfil_padrao(){
 	global $_GESTOR;
 	global $_CONFIG;
-	
-	// ===== Verificar a permissão do acesso.
-	
-	gestor_incluir_biblioteca('autenticacao');
-	
-	$acesso = autenticacao_acesso_verificar(['tipo' => 'oauth2']);
-	$apiSenhaAtiva = (($_ENV['AUTH_API_METHOD_PASSWORD_ACTIVE'] ?? 'true') === 'true');
-	$apiEmailAtivo = (($_ENV['AUTH_API_METHOD_EMAIL_ACTIVE'] ?? 'false') === 'true');
-	
-	// ===== Tratar a função autenticate.
 
-	if(isset($_REQUEST['_gestor-autenticate']) && $acesso['permitido']){
-		$loginMetodo = isset($_REQUEST['login_method']) ? strtolower($_REQUEST['login_method']) : 'password';
-		$loginMetodo = ($loginMetodo === 'email' && $apiEmailAtivo) ? 'email' : 'password';
-
-		// ===== Validação de campos obrigatórios
-		
-		$camposObrigatorios = Array(
-			Array(
-				'regra' => 'texto-obrigatorio',
-				'campo' => 'usuario',
-				'label' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'form-user-label')),
-			),
-		);
-
-		if($loginMetodo === 'password'){
-			$camposObrigatorios[] = Array(
-				'regra' => 'texto-obrigatorio',
-				'campo' => 'senha',
-				'label' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'form-password-label')),
-			);
-		}
-
-		interface_validacao_campos_obrigatorios(Array('campos' => $camposObrigatorios));
-		
-		// ===== Google reCAPTCHA v3
-		
-		$captchaResultado = perfil_usuario_captcha_avaliar($acesso, 'logar');
-		$recaptchaValido = $captchaResultado['status'] === 'valid';
-		$captchaV2Exigido = $captchaResultado['status'] === 'require_v2';
-		
-		$user_invalid = !$captchaV2Exigido;
-		
-		if($recaptchaValido){
-			// ===== Verificar se os dados enviados batem com algum usuário dentro do sistema
-			
-			$usuario = banco_escape_field($_REQUEST['usuario']);
-			$grant_type = isset($_REQUEST['grant_type']) ? $_REQUEST['grant_type'] : '';
-			$scope = isset($_REQUEST['scope']) ? $_REQUEST['scope'] : 'read';
-			$url_redirect = isset($_REQUEST['url_redirect']) && is_string($_REQUEST['url_redirect']) ? $_REQUEST['url_redirect'] : '';
-			// REQ-354 C-AUTH-004: redirect fora da allowlist é descartado (resposta JSON).
-			if($url_redirect !== '' && !perfil_usuario_oauth_redirect_permitido($url_redirect)) $url_redirect = '';
-			$user_inactive = false;
-			$user_without_permission = false;
-			$metodo_indisponivel = false;
-
-			if($loginMetodo === 'email' && $apiEmailAtivo){
-				$usuarios = banco_select_name
-				(
-					banco_campos_virgulas(Array(
-						'id_usuarios',
-						'id_usuarios_perfis',
-						'email',
-						'status',
-					))
-					,
-					"usuarios",
-					"WHERE (usuario='".$usuario."' OR email='".$usuario."')"
-					." AND status!='D'"
-				);
-
-				if($usuarios){
-					if(!gestor_acesso('acesso-api', 'admin-environment',$usuarios[0]) || !perfil_usuario_api_perfil_permitido($usuarios[0]['id_usuarios_perfis'])){
-						$user_without_permission = true;
-					} elseif($usuarios[0]['status'] !== 'A' || usuario_hierarquia_bloqueado((int)$usuarios[0]['id_usuarios'])){
-						$user_inactive = true;
-					} elseif(!empty($usuarios[0]['email'])){
-						$id_usuarios = (int)$usuarios[0]['id_usuarios'];
-						$user_invalid = false;
-
-						autenticacao_acesso_confirmar(['tipo' => 'oauth2']);
-
-						gestor_incluir_biblioteca('2fa');
-						two_factor_email_send_code($id_usuarios, $usuarios[0]['email']);
-
-						perfil_usuario_oauth_limpar_sessao();
-						gestor_sessao_variavel('pending_oauth_user', $id_usuarios);
-						gestor_sessao_variavel('pending_oauth_mode', 'email-login');
-						gestor_sessao_variavel('pending_oauth_type', 'email');
-						gestor_sessao_variavel('pending_oauth_grant_type', $grant_type);
-						gestor_sessao_variavel('pending_oauth_scope', $scope);
-						gestor_sessao_variavel('pending_oauth_url_redirect', $url_redirect);
-
-						gestor_redirecionar('oauth-authenticate-2fa/');
-						return;
-					}
-				}
-			} elseif($loginMetodo === 'password' && $apiSenhaAtiva){
-				$senha = banco_escape_field($_REQUEST['senha']);
-
-				$usuarios = banco_select_name
-				(
-					banco_campos_virgulas(Array(
-						'id_usuarios',
-						'id_usuarios_perfis',
-						'senha',
-						'status',
-					))
-					,
-					"usuarios",
-					"WHERE usuario='".$usuario."'"
-					." AND status!='D'"
-				);
-
-				if($usuarios){
-					if(!gestor_acesso('acesso-api', 'admin-environment',$usuarios[0]) || !perfil_usuario_api_perfil_permitido($usuarios[0]['id_usuarios_perfis'])){
-						$user_without_permission = true;
-					} else {
-						$senha_hash = $usuarios[0]['senha'];
-
-						if(password_verify($senha, $senha_hash)){
-							$status = $usuarios[0]['status'];
-							$id_usuarios = $usuarios[0]['id_usuarios'];
-
-							if($status == 'A' && !usuario_hierarquia_bloqueado((int)$id_usuarios)){
-								$user_invalid = false;
-
-								autenticacao_acesso_confirmar(['tipo' => 'oauth2']);
-
-								$tokens = perfil_usuario_oauth_gerar_tokens($id_usuarios, $grant_type, $scope, $url_redirect);
-
-								if($tokens && perfil_usuario_oauth_2fa_interceptar($id_usuarios, $tokens, $url_redirect)){
-									return;
-								}
-							} else {
-								$user_inactive = true;
-							}
-						}
-					}
-				}
-			} else {
-				$metodo_indisponivel = true;
-			}
-		} elseif(!$captchaV2Exigido) {
-			// ===== Se o recaptcha for inválido, alertar o usuário.
-			
-			sleep(3);
-			
-			$botaoTxt = gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'alert-recaptcha-invalid-btn'));
-			
-			$alerta = gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'alert-recaptcha-invalid'));
-			
-			$alerta = modelo_var_troca_tudo($alerta,"#url#",'<a href="'.$_GESTOR['url-raiz'] . $_GESTOR['pagina#contato-url'].'">'.$botaoTxt.'</a>');
-			
-			interface_alerta(Array(
-				'redirect' => true,
-				'msg' => $alerta
-			));
-			
-			gestor_redirecionar('oauth-authenticate/');
-		}
-	
-		// ===== Se o usuário for inválido, redirecionar oauth-authenticate.
-		
-		if(!$captchaV2Exigido && $user_invalid){
-			autenticacao_acesso_falha(['tipo' => 'oauth2']);
-			
-			sleep(3);
-			
-			if(isset($metodo_indisponivel) && $metodo_indisponivel){
-				interface_alerta(Array(
-					'redirect' => true,
-					'msg' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'alert-user-without-permission'))
-				));
-			} elseif($user_without_permission){
-				interface_alerta(Array(
-					'redirect' => true,
-					'msg' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'alert-user-without-permission'))
-				));
-			} elseif($user_inactive){
-				interface_alerta(Array(
-					'redirect' => true,
-					'msg' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'alert-user-inactive'))
-				));
-			} else {
-				interface_alerta(Array(
-					'redirect' => true,
-					'msg' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'alert-user-or-password-invalid'))
-				));
-			}
-			
-			gestor_redirecionar('oauth-authenticate/');
-		}
-
-		// ===== Se o usuário for válido e gerou o token corretamente, redirecionar para o local pretendido se houver, senão retornar JSON.
-
-		if(!$captchaV2Exigido && isset($tokens) && $tokens){
-			perfil_usuario_oauth_entregar_tokens($tokens, $url_redirect);
-		} elseif(!$captchaV2Exigido) {
-			// ===== Erro de autenticação
-			
-			$error_response = Array(
-				'error' => 'invalid_grant',
-				'error_description' => 'The provided authorization grant is invalid, expired, revoked, or was issued to another client.'
-			);
-			
-			if(!empty($url_redirect) && perfil_usuario_oauth_redirect_permitido($url_redirect)){
-				$query_params = http_build_query($error_response);
-				$redirect_url = $url_redirect . (strpos($url_redirect, '?') !== false ? '&' : '?') . $query_params;
-				header('Location: ' . $redirect_url);
-				exit;
-			} else {
-				header('Content-Type: application/json');
-				http_response_code(400);
-				echo json_encode($error_response);
-				exit;
-			}
-		}
-	}
-	
-	// ===== Se não é POST, exibir formulário (GET)
-	
-	// ===== Mostrar formulário de autenticação OAuth
-	
-	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], "#titulo#", "Autenticação OAuth 2.0");
-	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], "#form-action#", $_GESTOR['url-raiz'] . 'oauth-authenticate/');
-	
-	// ===== Query string para manter parâmetros
-	
-	$queryString = gestor_querystring();
-	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], "#querystring#", $queryString);
-
-	// ===== Mostrar ou ocultar mensagem de bloqueio caso o IP esteja bloqueado.
-	
-	gestor_incluir_biblioteca('pagina');
-	// req-169: o bloqueio passa a dizer ATE QUANDO. Sem isso, o cliente legitimo que errou a senha
-	// fica sem saber se volta em minutos ou no dia seguinte, e abre chamado no suporte.
-	// req-106 §9: registrado como marcador FINAL, e nao trocado aqui. A mensagem pode vir do
-	// componente do nucleo ou da variavel `login-blocked-message` — e a variavel so entra na
-	// pagina depois deste ponto, entao a troca imediata nao alcancava as telas de projeto.
-	// Fica FORA do if: e o ramo `else` que mantem a mensagem de bloqueio na pagina (no ramo de cima,
-	// `pagina_celula(...,true)` REMOVE a celula porque o acesso esta liberado).
-	$_GESTOR['pagina-marcadores-finais']['#bloqueio_liberacao#'] =
-		!empty($acesso['tempo_bloqueio']) ? date('d/m/Y H:i', (int)$acesso['tempo_bloqueio']) : '';
-
-	if($acesso['permitido']){	
-		$cel_nome = 'bloqueado-mensagem'; $cel[$cel_nome] = pagina_celula($cel_nome,false,true);
-	} else {
-		$cel_nome = 'formulario'; $cel[$cel_nome] = pagina_celula($cel_nome,false,true);
-	}
-
-	// ===== Incluir o provedor ativo nas telas de autenticação.
-	perfil_usuario_captcha_assets($acesso, !empty($captchaV2Exigido));
-	
-	// ===== Inclusão Módulo JS
-	
-	// req-120: o runtime da interface é escolhido pelo framework da requisição — as telas públicas
-	// migradas rodam em Tailwind puro e o `interface.js` legado quebraria nelas (depende do Fomantic).
-	interface_assets_incluir();
-	gestor_pagina_javascript_incluir();
-	
-	// ===== Incluir componentes
-	
-	interface_componentes_incluir(Array(
-		'componente' => Array(
-			'modal-carregamento',
-			'modal-alerta',
-		)
-	));
-
-	// ===== Renderização dinâmica dos métodos de autenticação da API
-
-	if(!$apiSenhaAtiva && !$apiEmailAtivo){
-		$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#login-method-switch#', '');
-		$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#login-method-default#', 'password');
-		$_GESTOR['pagina'] = modelo_tag_in($_GESTOR['pagina'], '<!-- login-senha < -->', '<!-- login-senha > -->', '');
-	} else {
-		$loginMethodDefault = $apiSenhaAtiva ? 'password' : 'email';
-		$loginMethodSwitch = '';
-
-		if($apiSenhaAtiva && $apiEmailAtivo){
-			$labelSenha = ($_GESTOR['linguagem-codigo'] === 'en') ? 'Use Password' : 'Usar Senha';
-			$labelEmail = ($_GESTOR['linguagem-codigo'] === 'en') ? 'Use Email Code' : 'Usar Código por E-mail';
-			$loginMethodSwitch = perfil_usuario_login_method_switch($labelSenha,$labelEmail);
-		}
-
-		if(!$apiSenhaAtiva){
-			$_GESTOR['pagina'] = modelo_tag_in($_GESTOR['pagina'], '<!-- login-senha < -->', '<!-- login-senha > -->', '');
-		}
-
-		$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#login-method-switch#', $loginMethodSwitch);
-		$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#login-method-default#', $loginMethodDefault);
-	}
-	
-	// ===== Validação do formulário
-	
-	$formulario['validacao'] = Array(
-		Array(
-			'regra' => 'texto-obrigatorio',
-			'campo' => 'usuario',
-			'label' => 'Usuário',
-		),
+	$resolvido = cadastro_publico_perfil_resolver(
+		(string)($_GESTOR['linguagem-codigo'] ?? ''),
+		(int)($_CONFIG['usuario-perfil-id-padrao'] ?? 0),
+		null,
+		perfil_usuario_api_perfis_permitidos()
 	);
 
-	if($apiSenhaAtiva && !$apiEmailAtivo){
-		$formulario['validacao'][] = Array(
-			'regra' => 'texto-obrigatorio',
-			'campo' => 'senha',
-			'label' => 'Senha',
-		);
-	}
-	
-	interface_formulario_validacao($formulario);
+	return $resolvido['valido'] ? (int)$resolvido['perfil']['id_usuarios_perfis'] : 0;
 }
 
-function perfil_usuario_oauth_authenticate_2fa(){
+/**
+ * REQ-374 R1-2: conclusão única do fluxo `oauth.usuario-novo`.
+ *
+ * A política/canal é consultada UMA VEZ antes do hook criador. O responsável pela escrita realiza
+ * sua guarda final e consome o token de uso único antes do INSERT. Após o hook retornar `$novo > 0`,
+ * o núcleo NÃO consulta o canal consumido novamente: valida a conta criada (ativa, e-mail igual,
+ * perfil não privilegiado) e grava o vínculo em `usuarios_provedores`.
+ *
+ * @param string $provider Provedor OAuth (`google`, `meta`).
+ * @param string $uid Identificador único no provedor.
+ * @param string $email E-mail verificado do provedor.
+ * @param array $perfil Dados do perfil OAuth.
+ * @param array|null $deps Injeção para testes: `decidir`, `auditar`, `hook`, `buscar_usuario`, `buscar_perfil`, `vincular`.
+ * @return int id_usuarios vinculado ou 0.
+ */
+function perfil_usuario_oauth_novo_resolver($provider, $uid, $email, $perfil, $deps = null, $idioma = null){
 	global $_GESTOR;
 
-	gestor_incluir_biblioteca('2fa');
+	$decidir = (is_array($deps) && isset($deps['decidir']) && is_callable($deps['decidir']))
+		? $deps['decidir']
+		: static fn($fin, $ctx) => cadastro_publico_decidir($fin, $ctx);
+	$auditar = (is_array($deps) && isset($deps['auditar']) && is_callable($deps['auditar']))
+		? $deps['auditar']
+		: static fn($dec, $canal) => cadastro_publico_auditar($dec, $canal);
 
-	$id_usuarios = (int)gestor_sessao_variavel('pending_oauth_user');
-	if(!$id_usuarios){
-		gestor_redirecionar('oauth-authenticate/');
-		return;
+	$decisaoOauth = $decidir('oauth-novo', Array('canal' => 'oauth', 'provedor' => $provider));
+	if(empty($decisaoOauth['permitido'])){
+		$auditar($decisaoOauth, 'oauth');
+		return 0;
 	}
 
-	$mode = gestor_sessao_variavel('pending_oauth_mode');
-	if(!existe($mode)) $mode = 'verify';
-
-	$tipo = gestor_sessao_variavel('pending_oauth_type');
-	if(!existe($tipo)) $tipo = 'email';
-
-	$url_redirect = gestor_sessao_variavel('pending_oauth_url_redirect');
-
-	if(isset($_REQUEST['_gestor-oauth-2fa'])){
-		$codigo = isset($_REQUEST['codigo']) ? $_REQUEST['codigo'] : '';
-		$valido = false;
-
-		if($tipo === 'email'){
-			$valido = two_factor_email_validate($id_usuarios, $codigo);
-		} else {
-			$d = banco_select(Array(
-				'unico' => true,
-				'tabela' => 'usuarios',
-				'campos' => Array('two_factor_secret'),
-				'extra' => "WHERE id_usuarios='".$id_usuarios."'",
-			));
-			$secret = ($d && isset($d['two_factor_secret'])) ? $d['two_factor_secret'] : '';
-			$valido = ($secret !== '') && two_factor_validate_code($secret, $codigo);
-		}
-
-		if($valido){
-			if($mode === 'email-login'){
-				$grant_type = gestor_sessao_variavel('pending_oauth_grant_type');
-				$scope = gestor_sessao_variavel('pending_oauth_scope');
-				if(!existe($scope)) $scope = 'read';
-
-				$tokens = perfil_usuario_oauth_gerar_tokens($id_usuarios, $grant_type, $scope, $url_redirect);
-
-				perfil_usuario_oauth_limpar_sessao();
-
-				if($tokens && perfil_usuario_oauth_2fa_interceptar($id_usuarios, $tokens, $url_redirect)){
-					return;
-				}
-
-				if($tokens){
-					perfil_usuario_oauth_entregar_tokens($tokens, $url_redirect);
-					return;
-				}
-			} else {
-				$tokens = gestor_sessao_variavel('pending_oauth_tokens');
-				perfil_usuario_oauth_limpar_sessao();
-
-				if($tokens){
-					perfil_usuario_oauth_entregar_tokens($tokens, $url_redirect);
-					return;
-				}
-			}
-		}
-
-		interface_alerta(Array('redirect' => true, 'msg' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'security-2fa-code-invalid'))));
-
-		// REQ-353 C-AUTH-005: esgotadas as tentativas, o desafio termina e a autenticação recomeça.
-		if(perfil_usuario_2fa_falha_registrar('pending_oauth_tentativas', $id_usuarios)){
-			perfil_usuario_oauth_limpar_sessao();
-			gestor_redirecionar('oauth-authenticate/');
-			return;
-		}
-
-		gestor_redirecionar('oauth-authenticate-2fa/');
-		return;
-	}
-
-	$html = '';
-
-	if(isset($_REQUEST['enviar-email']) && $tipo === 'email'){
-		$d = banco_select(Array('unico' => true, 'tabela' => 'usuarios', 'campos' => Array('email'), 'extra' => "WHERE id_usuarios='".$id_usuarios."'"));
-		if($d && !empty($d['email'])){ two_factor_email_send_code($id_usuarios, $d['email']); }
-		$html .= perfil_usuario_2fa_bloco('email-enviado');
-	}
-
-	if($mode === 'email-login'){
-		$html .= perfil_usuario_2fa_ajuda(perfil_usuario_seguranca_var('oauth-2fa-email-help'));
+	if(is_array($deps) && isset($deps['hook']) && is_callable($deps['hook'])){
+		$novo = (int)$deps['hook']($perfil, $decisaoOauth);
 	} else {
-		$chave = ($tipo === 'email') ? 'login-2fa-verify-email-help' : 'login-2fa-verify-app-help';
-		$html .= perfil_usuario_2fa_ajuda(perfil_usuario_seguranca_var($chave));
+		gestor_incluir_biblioteca('hooks');
+		$novo = (int)hook_apply_filters('perfil-usuario', 'oauth.usuario-novo', 0, $perfil, $decisaoOauth);
 	}
 
-	if($tipo === 'email'){
-		$html .= perfil_usuario_2fa_reenviar_email('oauth-authenticate-2fa/');
+	if($novo <= 0) return 0;
+
+	if(is_array($deps) && isset($deps['buscar_usuario']) && is_callable($deps['buscar_usuario'])){
+		$criado = $deps['buscar_usuario']($novo);
+	} else {
+		$criado = banco_select(Array(
+			'unico' => true,
+			'tabela' => 'usuarios',
+			'campos' => Array('id_usuarios', 'status', 'email', 'id_usuarios_perfis'),
+			'extra' => "WHERE id_usuarios='".$novo."'",
+		));
 	}
 
-	$html .= perfil_usuario_2fa_campo_codigo();
+	if(!is_array($criado) || ($criado['status'] ?? '') !== 'A' || strcasecmp((string)($criado['email'] ?? ''), (string)$email) !== 0){
+		return 0;
+	}
 
-	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#conteudo-2fa#', $html);
+	// REQ-374 R3-2: aplica elegibilidade compartilhada (ativo, idioma, permissões conclusivas e não privilegiado)
+	// sem reconsultar o canal de uso único já consumido.
+	if(is_array($deps) && isset($deps['buscar_perfil']) && is_callable($deps['buscar_perfil'])){
+		$perfilInfo = $deps['buscar_perfil']((int)($criado['id_usuarios_perfis'] ?? 0));
+	} else {
+		$perfilRow = banco_select(Array(
+			'unico' => true,
+			'tabela' => 'usuarios_perfis',
+			'campos' => Array('id_usuarios_perfis', 'id', 'status', 'language'),
+			'extra' => "WHERE id_usuarios_perfis='".(int)($criado['id_usuarios_perfis'] ?? 0)."'",
+		));
+		$perms = is_array($perfilRow)
+			? cadastro_publico_perfil_permissoes_banco((string)($perfilRow['id'] ?? ''))
+			: Array('ok' => false, 'modulos' => Array(), 'operacoes' => Array());
+		$perfilInfo = Array(
+			'perfil' => $perfilRow,
+			'ok' => $perms['ok'],
+			'modulos' => $perms['modulos'],
+			'operacoes' => $perms['operacoes'],
+			'apiPermitidos' => perfil_usuario_api_perfis_permitidos(),
+		);
+	}
 
-	gestor_pagina_javascript_incluir();
+	$perfilRow = is_array($perfilInfo) ? ($perfilInfo['perfil'] ?? null) : null;
+	$perfilSlug = is_array($perfilRow) ? trim((string)($perfilRow['id'] ?? '')) : '';
+	if($perfilSlug === '' || !cadastro_publico_permissoes_validas($perfilInfo)){
+		$auditar(Array('finalidade' => 'oauth-novo', 'motivo' => 'permissoes-indisponiveis'), 'oauth');
+		return 0;
+	}
+
+	$idiomaEfetivo = $idioma !== null ? (string)$idioma : (string)($_GESTOR['linguagem-codigo'] ?? '');
+	if(!cadastro_publico_perfil_elegivel(
+		$perfilRow,
+		$idiomaEfetivo,
+		false,
+		$perfilInfo['modulos'],
+		$perfilInfo['operacoes'],
+		$perfilInfo['apiPermitidos'] ?? null
+	)){
+		$auditar(Array('finalidade' => 'oauth-novo', 'motivo' => 'perfil-inelegivel'), 'oauth');
+		return 0;
+	}
+
+	if(is_array($deps) && isset($deps['vincular']) && is_callable($deps['vincular'])){
+		$deps['vincular']($novo, $provider, $uid);
+	} else {
+		banco_insert_name_campo('usuario_id', $novo);
+		banco_insert_name_campo('provider_name', $provider);
+		banco_insert_name_campo('provider_uid', $uid);
+		banco_insert_name_campo('created_at', date('Y-m-d H:i:s'));
+		banco_insert_name(banco_insert_name_campos(), 'usuarios_provedores');
+	}
+
+	return $novo;
 }
 
 function perfil_usuario_signin(){
@@ -2524,16 +2411,11 @@ function perfil_usuario_signin(){
 					if($emailUsuario !== ''){
 						$user_invalid = false;
 
-						autenticacao_acesso_confirmar(['tipo' => 'login']);
-
+						// REQ-411: pedir o código não prova nada; o acesso só é confirmado com o código certo.
 						gestor_incluir_biblioteca('2fa');
 						two_factor_email_send_code($id_usuarios, $emailUsuario);
 
-						gestor_sessao_variavel('pending_2fa_user', $id_usuarios);
-						gestor_sessao_variavel('pending_2fa_keep', 0);
-						gestor_sessao_variavel('pending_2fa_mode', 'verify');
-						gestor_sessao_variavel('pending_2fa_type', 'email');
-						gestor_sessao_variavel('pending_2fa_origin', 'email_code');
+						perfil_usuario_2fa_pendente_gravar($id_usuarios, false, 'verify', 'email', 'email_code');
 
 						gestor_redirecionar('signin-2fa/');
 						return;
@@ -2763,6 +2645,11 @@ function perfil_usuario_signin(){
 
 	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#login-social#', perfil_usuario_login_social($provedores, $senhaAtiva || $emailAtivo, $popupSocial));
 
+	// REQ-374: cadastro público fechado esconde "Faça seu cadastro" (login, iframe e idiomas).
+	if(!cadastro_publico_permitido('nativo', Array('canal' => 'signin-link'))){
+		$_GESTOR['pagina'] = perfil_usuario_signup_links_remover($_GESTOR['pagina']);
+	}
+
 	// REQ-325: no iframe distribuído, "Faça seu cadastro" abre o cadastro do Central numa nova aba.
 	if(!empty($_GESTOR['distributed-frame'])){
 		$_GESTOR['pagina'] = perfil_usuario_signup_nova_aba($_GESTOR['pagina'], modulo_distribuido_popup_raiz($_GESTOR['url-raiz']));
@@ -2792,15 +2679,81 @@ function perfil_usuario_signin(){
 // ===== Helpers de Login com 2FA e Social (req-030) =====
 
 /**
+ * Grava o desafio pendente do login.
+ *
+ * REQ-411: uma variável só, para a conta e a etapa mudarem juntas. Em variáveis separadas, dois pedidos simultâneos
+ * na mesma sessão podiam combinar a conta de um com a etapa já vencida do outro.
+ *
+ * @param int $id_usuarios Conta do desafio.
+ * @param bool $permanecerLogado Escolha da pessoa, aplicada só na conclusão.
+ * @param string $mode `verify` ou `setup`.
+ * @param string $type `app`, `email` ou vazio.
+ * @param string $origin Método do primeiro fator. `email_code` indica que a primeira etapa ainda não foi provada;
+ *                       depois do código certo passa a `email_code+2fa`.
+ *
+ * `em` é a hora em que a primeira etapa foi provada. `segredo` só aparece durante a configuração do aplicativo: nasce
+ * com o desafio e vai para a conta junto com a ativação, nunca antes.
+ */
+function perfil_usuario_2fa_pendente_gravar($id_usuarios, $permanecerLogado, $mode, $type, $origin){
+	gestor_sessao_variavel('pending_2fa', Array(
+		'user' => (int)$id_usuarios,
+		'keep' => $permanecerLogado ? 1 : 0,
+		'mode' => (string)$mode,
+		'type' => (string)$type,
+		'origin' => (string)$origin,
+		'em' => time(),
+	));
+}
+
+/** Quanto vale a primeira etapa já provada, em segundos. Dá tempo de instalar o aplicativo durante a configuração. */
+function perfil_usuario_2fa_prazo(){
+	return 900;
+}
+
+/** Lê o desafio pendente do login, ou null. */
+function perfil_usuario_2fa_pendente(){
+	$pendente = gestor_sessao_variavel('pending_2fa');
+
+	return is_array($pendente) && !empty($pendente['user']) ? $pendente : null;
+}
+
+/**
  * Limpa o estado de 2FA pendente da sessão.
+ *
+ * Apaga por nome: dois pedidos simultâneos podem ter criado duas linhas, e `gestor_sessao_variavel_del()` tira uma só.
  */
 function perfil_usuario_2fa_limpar_sessao(){
-	gestor_sessao_variavel_del('pending_2fa_user');
-	gestor_sessao_variavel_del('pending_2fa_keep');
-	gestor_sessao_variavel_del('pending_2fa_mode');
-	gestor_sessao_variavel_del('pending_2fa_type');
-	gestor_sessao_variavel_del('pending_2fa_origin');
-	gestor_sessao_variavel_del('pending_2fa_tentativas');
+	banco_delete('sessoes_variaveis', "WHERE id_sessoes='".gestor_sessao_id()."' AND variavel IN ('pending_2fa','pending_2fa_tentativas')");
+}
+
+/**
+ * REQ-411: liga o segundo fator numa conta que ainda não tem um, no login ou no perfil.
+ *
+ * O segredo do aplicativo só chega à conta aqui, depois do código certo. A condição no banco impede que uma configuração
+ * em paralelo troque um fator já ativo.
+ *
+ * @param string $metodo `app` ou `email`.
+ * @param string $segredo Segredo conferido; vazio para e-mail.
+ * @param array|null $hashes Hashes dos códigos de recuperação; `null` não mexe neles.
+ * @return bool `false` se a conta já tinha fator ou nada foi gravado.
+ */
+function perfil_usuario_2fa_matricular($id_usuarios, $metodo, $segredo, $hashes = null){
+	banco_update_campo('two_factor_enabled', '1');
+	banco_update_campo('two_factor_type', $metodo);
+	banco_update_campo('two_factor_secret', $metodo === 'app' ? $segredo : '');
+	if($hashes !== null) banco_update_campo('two_factor_recovery_codes', json_encode($hashes));
+	banco_update_executar('usuarios', "WHERE id_usuarios='".(int)$id_usuarios."' AND (two_factor_enabled IS NULL OR two_factor_enabled=0)");
+
+	return banco_linhas_afetadas() === 1;
+}
+
+/** REQ-411: sem conseguir ler a exigência da conta, o login não segue. */
+function perfil_usuario_2fa_indisponivel(){
+	global $_GESTOR;
+
+	perfil_usuario_2fa_limpar_sessao();
+	interface_alerta(Array('redirect' => true, 'msg' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'login-2fa-unavailable'))));
+	gestor_redirecionar('signin/');
 }
 
 /**
@@ -2890,10 +2843,10 @@ function perfil_usuario_finalizar_login($id_usuarios, $permanecerLogado, $metodo
 /**
  * Método de login gravado depois do desafio 2FA (REQ-326).
  *
- * O código por e-mail é o próprio fator único, então fica sem o sufixo. Os demais métodos ganham
- * `+2fa`. Sem origem na sessão (desafio aberto antes da atualização), não há o que gravar.
+ * O código por e-mail que conclui sozinho é o próprio fator único, então fica sem o sufixo. Quando houve
+ * segunda etapa, a origem já chega como `email_code+2fa` (REQ-411). Os demais métodos ganham `+2fa`.
  *
- * @param mixed $origem Valor de `pending_2fa_origin`.
+ * @param mixed $origem Campo `origin` do desafio pendente.
  * @return string|null
  */
 function perfil_usuario_2fa_metodo_login($origem){
@@ -2909,45 +2862,41 @@ function perfil_usuario_2fa_metodo_login($origem){
  * Interceptador 2FA pós-credenciais. Retorna true (e redireciona) quando o 2FA
  * se aplica ao usuário (já habilitado, ou obrigatório globalmente). Caso contrário
  * retorna false e o login segue normalmente.
+ *
+ * REQ-411: com `email_code`, o primeiro fator foi o código de e-mail. A exigência é a mesma, mas outro código para a
+ * mesma caixa não acrescenta prova: o login só termina ali quando o e-mail é o fator da própria conta, ou o único
+ * método que a instalação aceita.
  */
 function perfil_usuario_2fa_interceptar($id_usuarios, $permanecerLogado, $metodoLogin = 'password'){
-	global $_GESTOR;
-
 	gestor_incluir_biblioteca('2fa');
 
 	$id_usuarios = (int)$id_usuarios;
-	$requerGlobal = (($_ENV['AUTH_2FA_REQUIRED'] ?? 'false') === 'true');
-
-	$dados = banco_select(Array(
-		'unico' => true,
-		'tabela' => 'usuarios',
-		'campos' => Array('two_factor_enabled', 'two_factor_type', 'email'),
-		'extra' => "WHERE id_usuarios='".$id_usuarios."'",
-	));
-
-	$habilitado = $dados && !empty($dados['two_factor_enabled']);
-	$tipo = ($dados && isset($dados['two_factor_type'])) ? $dados['two_factor_type'] : '';
+	$exigencia = two_factor_exigencia($id_usuarios);
 
 	// 2FA não se aplica: login normal.
-	if(!$habilitado && !$requerGlobal){
-		return false;
+	if(!$exigencia['exigido']) return false;
+
+	if($exigencia['modo'] === 'indisponivel'){
+		perfil_usuario_2fa_indisponivel();
+		return true;
 	}
 
-	gestor_sessao_variavel('pending_2fa_user', $id_usuarios);
-	gestor_sessao_variavel('pending_2fa_keep', $permanecerLogado ? 1 : 0);
+	$tipo = $exigencia['tipo'];
+
+	if($metodoLogin === 'email_code'){
+		$soEmail = (($_ENV['AUTH_2FA_METHOD_APP'] ?? 'true') !== 'true') && (($_ENV['AUTH_2FA_METHOD_EMAIL'] ?? 'true') === 'true');
+		if($exigencia['modo'] === 'verify' ? $tipo === 'email' : $soEmail) return false;
+
+		$metodoLogin = 'email_code+2fa';
+	}
+
 	// REQ-326: o método do primeiro fator acompanha o desafio até a sessão ser criada.
-	gestor_sessao_variavel('pending_2fa_origin', $metodoLogin);
+	perfil_usuario_2fa_pendente_gravar($id_usuarios, $permanecerLogado, $exigencia['modo'], $tipo, $metodoLogin);
 
-	if($habilitado){
-		gestor_sessao_variavel('pending_2fa_mode', 'verify');
-		gestor_sessao_variavel('pending_2fa_type', $tipo);
-
-		// Método e-mail: dispara o código imediatamente.
-		if($tipo === 'email' && $dados && !empty($dados['email'])){
-			two_factor_email_send_code($id_usuarios, $dados['email']);
-		}
-	} else {
-		gestor_sessao_variavel('pending_2fa_mode', 'setup');
+	// Método e-mail: dispara o código imediatamente.
+	if($tipo === 'email'){
+		$dados = banco_select(Array('unico' => true, 'tabela' => 'usuarios', 'campos' => Array('email'), 'extra' => "WHERE id_usuarios='".$id_usuarios."'"));
+		if($dados && !empty($dados['email'])) two_factor_email_send_code($id_usuarios, $dados['email']);
 	}
 
 	gestor_redirecionar('signin-2fa/');
@@ -3098,27 +3047,11 @@ function perfil_usuario_oauth_callback(){
 	// REQ-349: sem conta para este e-mail, quem iniciou o fluxo pode criá-la (ex.: funil de
 	// contratação). O núcleo não cria usuário sozinho: o filtro devolve o id_usuarios criado ou 0.
 	// Só e-mail verificado pelo provedor e sem cadastro algum (nem inativo) chega ao filtro.
+	// REQ-374: o filtro só é chamado com o cadastro público aberto ou canal autorizado validado no
+	// servidor. A guarda final na escrita cabe ao hook criador (que pode consumir marca de uso único);
+	// o núcleo valida o resultado criado e conclui o vínculo em passo único.
 	if(!$id_usuarios && $email !== '' && !empty($perfil['email_verified']) && empty($usuarios)){
-		gestor_incluir_biblioteca('hooks');
-		$novo = (int)hook_apply_filters('perfil-usuario', 'oauth.usuario-novo', 0, $perfil);
-
-		if($novo > 0){
-			$criado = banco_select(Array(
-				'unico' => true,
-				'tabela' => 'usuarios',
-				'campos' => Array('id_usuarios', 'status', 'email'),
-				'extra' => "WHERE id_usuarios='".$novo."'",
-			));
-
-			if($criado && ($criado['status'] ?? '') === 'A' && strcasecmp((string)$criado['email'], $email) === 0){
-				$id_usuarios = $novo;
-				banco_insert_name_campo('usuario_id', $id_usuarios);
-				banco_insert_name_campo('provider_name', $provider);
-				banco_insert_name_campo('provider_uid', $uid);
-				banco_insert_name_campo('created_at', date('Y-m-d H:i:s'));
-				banco_insert_name(banco_insert_name_campos(), 'usuarios_provedores');
-			}
-		}
+		$id_usuarios = perfil_usuario_oauth_novo_resolver($provider, $uid, $email, $perfil);
 	}
 
 	if(!$id_usuarios){
@@ -3143,44 +3076,96 @@ function perfil_usuario_signin_2fa(){
 
 	gestor_incluir_biblioteca('2fa');
 
-	$id_usuarios = (int)gestor_sessao_variavel('pending_2fa_user');
-	if(!$id_usuarios){
+	$pendente = perfil_usuario_2fa_pendente();
+	if(!$pendente){
 		gestor_redirecionar('signin/');
 		return;
 	}
 
-	$mode = gestor_sessao_variavel('pending_2fa_mode');
-	if(!existe($mode)) $mode = 'verify';
-	$permanecer = !empty(gestor_sessao_variavel('pending_2fa_keep'));
+	if(isset($_REQUEST['cancelar'])){
+		perfil_usuario_2fa_limpar_sessao();
+		gestor_redirecionar('signin/');
+		return;
+	}
+
+	// Desafio aberto antes desta regra não traz a hora: o prazo começa agora.
+	if(empty($pendente['em'])){
+		$pendente['em'] = time();
+		gestor_sessao_variavel('pending_2fa', $pendente);
+	}
+
+	$id_usuarios = (int)$pendente['user'];
+	$mode = $pendente['mode'];
+	$tipo = $pendente['type'];
+	$permanecer = !empty($pendente['keep']);
+
+	// REQ-411: `email_code` é a primeira etapa, ainda sem prova; `email_code+2fa`, a segunda.
+	$primeiraEtapa = $pendente['origin'] === 'email_code';
+	$emailConferido = $pendente['origin'] === 'email_code+2fa';
+
+	// REQ-411: a primeira etapa provada não vale para sempre. O código de e-mail ainda não conferido tem prazo próprio.
+	if(!$primeiraEtapa && (int)$pendente['em'] + perfil_usuario_2fa_prazo() < time()){
+		perfil_usuario_2fa_limpar_sessao();
+		interface_alerta(Array('redirect' => true, 'msg' => perfil_usuario_seguranca_var('login-2fa-expired')));
+		gestor_redirecionar('signin/');
+		return;
+	}
+
+	// Na segunda etapa vale o fator que a conta tem agora: ligado ou trocado em outra janela, o desafio acompanha.
+	if(!$primeiraEtapa){
+		$exigencia = two_factor_exigencia($id_usuarios);
+		if($exigencia['modo'] === 'indisponivel'){
+			perfil_usuario_2fa_indisponivel();
+			return;
+		}
+		if($exigencia['modo'] === 'verify'){
+			$mode = 'verify';
+			$tipo = $exigencia['tipo'];
+		}
+	}
 
 	$metodoApp = (($_ENV['AUTH_2FA_METHOD_APP'] ?? 'true') === 'true');
-	$metodoEmail = (($_ENV['AUTH_2FA_METHOD_EMAIL'] ?? 'true') === 'true');
+	// O e-mail já conferido na primeira etapa não serve de novo como segundo fator a configurar.
+	$metodoEmail = !$emailConferido && (($_ENV['AUTH_2FA_METHOD_EMAIL'] ?? 'true') === 'true');
+	$usaEmail = $mode === 'setup' ? $metodoEmail : $tipo === 'email';
 
 	// ===== POST: validar e concluir
 	if(isset($_REQUEST['_gestor-2fa'])){
 		$codigo = isset($_REQUEST['codigo']) ? $_REQUEST['codigo'] : '';
 		$valido = false;
 
-		if($mode === 'setup'){
-			$metodo = isset($_REQUEST['metodo']) ? strtolower($_REQUEST['metodo']) : 'app';
+		if($primeiraEtapa){
+			gestor_incluir_biblioteca('autenticacao');
+			$valido = two_factor_email_validate($id_usuarios, $codigo);
 
-			if($metodo === 'email'){
-				$valido = two_factor_email_validate($id_usuarios, $codigo);
-			} else {
-				$metodo = 'app';
-				$d = banco_select(Array('unico' => true, 'tabela' => 'usuarios', 'campos' => Array('two_factor_secret'), 'extra' => "WHERE id_usuarios='".$id_usuarios."'"));
-				$secret = ($d && isset($d['two_factor_secret'])) ? $d['two_factor_secret'] : '';
-				$valido = ($secret !== '') && two_factor_validate_code($secret, $codigo);
+			// O código de recuperação substitui o segundo fator, nunca o primeiro. Só continua aceito aqui quando o
+			// e-mail é o fator da própria conta: é o resgate de quem perdeu a caixa de correio.
+			if(!$valido){
+				$exigencia = two_factor_exigencia($id_usuarios);
+				$valido = $exigencia['modo'] === 'verify' && $exigencia['tipo'] === 'email'
+					&& perfil_usuario_recovery_code_consumir($id_usuarios,$codigo);
 			}
 
 			if($valido){
-				banco_update_campo('two_factor_enabled', '1');
-				banco_update_campo('two_factor_type', $metodo);
-				banco_update_executar('usuarios', "WHERE id_usuarios='".$id_usuarios."'");
+				autenticacao_acesso_confirmar(['tipo' => 'login']);
+				if(perfil_usuario_2fa_interceptar($id_usuarios, $permanecer, 'email_code')) return;
+			} else {
+				autenticacao_acesso_falha(['tipo' => 'login']);
 			}
-		} else {
-			$tipo = gestor_sessao_variavel('pending_2fa_type');
+		} elseif($mode === 'setup'){
+			$metodo = isset($_REQUEST['metodo']) ? strtolower($_REQUEST['metodo']) : 'app';
 
+			if($metodo === 'email'){
+				$valido = $metodoEmail && two_factor_email_validate($id_usuarios, $codigo);
+			} else {
+				$metodo = 'app';
+				// Sem segredo no desafio (aberto antes desta regra), a tela seguinte mostra um novo.
+				$secret = (string)($pendente['segredo'] ?? '');
+				$valido = $metodoApp && ($secret !== '') && two_factor_validate_code($secret, $codigo);
+			}
+
+			if($valido) $valido = perfil_usuario_2fa_matricular($id_usuarios, $metodo, $secret ?? '');
+		} else {
 			if($tipo === 'email'){
 				$valido = two_factor_email_validate($id_usuarios, $codigo);
 			} else {
@@ -3201,7 +3186,7 @@ function perfil_usuario_signin_2fa(){
 		}
 
 		if($valido){
-			$metodoLogin = perfil_usuario_2fa_metodo_login(gestor_sessao_variavel('pending_2fa_origin'));
+			$metodoLogin = perfil_usuario_2fa_metodo_login($pendente['origin']);
 			perfil_usuario_2fa_limpar_sessao();
 			perfil_usuario_finalizar_login($id_usuarios, $permanecer, $metodoLogin);
 			return;
@@ -3224,13 +3209,17 @@ function perfil_usuario_signin_2fa(){
 	$html = '';
 
 	// Disparo/reenvio de código por e-mail (sem usuário logado, via link GET).
-	if(isset($_REQUEST['enviar-email'])){
+	if(isset($_REQUEST['enviar-email']) && $usaEmail){
 		$d = banco_select(Array('unico' => true, 'tabela' => 'usuarios', 'campos' => Array('email'), 'extra' => "WHERE id_usuarios='".$id_usuarios."'"));
 		if($d && !empty($d['email'])){ two_factor_email_send_code($id_usuarios, $d['email']); }
 		$html .= perfil_usuario_2fa_bloco('email-enviado');
 	}
 
 	$qrCodeNecessario = false;
+
+	if($emailConferido){
+		$html .= perfil_usuario_2fa_ajuda(perfil_usuario_seguranca_var('login-2fa-email-confirmed'));
+	}
 
 	if($mode === 'setup'){
 		$html .= perfil_usuario_2fa_ajuda(perfil_usuario_seguranca_var('login-2fa-setup-help'));
@@ -3243,13 +3232,13 @@ function perfil_usuario_signin_2fa(){
 
 		if($metodoApp){
 			$qrCodeNecessario = true;
-			$dados = banco_select(Array('unico' => true, 'tabela' => 'usuarios', 'campos' => Array('two_factor_secret', 'email'), 'extra' => "WHERE id_usuarios='".$id_usuarios."'"));
-			$secret = ($dados && !empty($dados['two_factor_secret'])) ? $dados['two_factor_secret'] : '';
-			if($secret === ''){
-				$secret = two_factor_generate_secret();
-				banco_update_campo('two_factor_secret', $secret);
-				banco_update_executar('usuarios', "WHERE id_usuarios='".$id_usuarios."'");
+			// Um segredo por desafio: o que alguém viu e abandonou não serve para a configuração seguinte.
+			if(empty($pendente['segredo'])){
+				$pendente['segredo'] = two_factor_generate_secret();
+				gestor_sessao_variavel('pending_2fa', $pendente);
 			}
+			$secret = $pendente['segredo'];
+			$dados = banco_select(Array('unico' => true, 'tabela' => 'usuarios', 'campos' => Array('email'), 'extra' => "WHERE id_usuarios='".$id_usuarios."'"));
 			$emailUsuario = ($dados && isset($dados['email'])) ? $dados['email'] : '';
 
 			$qr = perfil_usuario_2fa_bloco('qr');
@@ -3263,7 +3252,6 @@ function perfil_usuario_signin_2fa(){
 			$html .= modelo_var_troca(perfil_usuario_2fa_bloco('email-bloco'),'#botao#',perfil_usuario_2fa_reenviar_email('signin-2fa/'));
 		}
 	} else {
-		$tipo = gestor_sessao_variavel('pending_2fa_type');
 		$chave = ($tipo === 'email') ? 'login-2fa-verify-email-help' : 'login-2fa-verify-app-help';
 		$html .= perfil_usuario_2fa_ajuda(perfil_usuario_seguranca_var($chave));
 		if($tipo === 'email'){
@@ -3271,11 +3259,12 @@ function perfil_usuario_signin_2fa(){
 		}
 	}
 
-	$html .= perfil_usuario_2fa_campo_codigo();
+	$aceitaRecuperacao = !$primeiraEtapa && $mode !== 'setup' && usuario_recovery_codes_disponivel();
+	$html .= perfil_usuario_2fa_campo_codigo($aceitaRecuperacao);
 
 	// req-119: o mesmo campo aceita um código de recuperação; o backend só o tenta depois de o
 	// segundo fator normal falhar, então basta dizer isso ao usuário.
-	if($mode !== 'setup' && usuario_recovery_codes_disponivel()){
+	if($aceitaRecuperacao){
 		$html .= perfil_usuario_2fa_bloco('recovery-aviso');
 	}
 
@@ -3289,20 +3278,256 @@ function perfil_usuario_signin_2fa(){
 	gestor_pagina_javascript_incluir();
 }
 
+// ==== REQ-385: cadastro por convite de grupo
+
+/** Proteções da rota do convite: segredo fora da URL já no início do `<head>`, sem cache, sem referer e fora de buscadores. */
+function perfil_usuario_convite_cabecalhos(){
+	global $_GESTOR;
+
+	$_GESTOR['pagina-head-inicio'] = cadastro_convite_script_fragmento();
+
+	if(headers_sent()) return;
+
+	header('Cache-Control: no-store');
+	header('Referrer-Policy: no-referrer');
+	header('X-Robots-Tag: noindex, nofollow');
+}
+
+/**
+ * Página do convite sem autorização vigente: a mesma orientação para link inválido, revogado, trocado ou
+ * vencido. É também a tela que troca o segredo do fragmento, então nada de terceiros roda nela.
+ *
+ * @param string $motivo Motivo para a auditoria do envio recusado (slug). '' na visita comum.
+ * @param bool $conectado Já há uma conta conectada: mostra o aviso dela no lugar da orientação.
+ */
+function perfil_usuario_convite_recusar($motivo = '', $conectado = false){
+	global $_GESTOR;
+
+	if($motivo !== ''){
+		http_response_code(403);
+		cadastro_convite_auditar('recusado', Array('motivo' => $motivo));
+	}
+
+	// Analytics do projeto e recursos externos ficam bloqueados enquanto o segredo pode estar na página.
+	if(!headers_sent()) header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'self'", false);
+
+	gestor_incluir_biblioteca(Array('pagina', 'seguranca'));
+
+	// Página sem a célula do aviso (recursos ainda não sincronizados): fica a orientação comum, também sem formulário.
+	$conectado = $conectado && strpos($_GESTOR['pagina'], '<!-- convite-conectado < -->') !== false;
+	foreach(Array('formulario-container', 'bloqueado-mensagem', 'formulario', $conectado ? 'convite-orientacao' : 'convite-conectado') as $cel_nome) pagina_celula($cel_nome,false,true);
+
+	// O `global.js` envia este token no cabeçalho do POST de troca e o renova se vencer.
+	$_GESTOR['javascript-vars']['csrfToken'] = gestor_csrf_token();
+
+	interface_assets_incluir();
+	gestor_pagina_javascript_incluir();
+
+	interface_componentes_incluir(Array(
+		'componente' => Array(
+			'modal-carregamento',
+			'modal-alerta',
+		)
+	));
+}
+
+/**
+ * Grava a conta sob a trava do convite. As conferências refeitas aqui valem também para o clique duplo e
+ * para duas pessoas com o mesmo nome: os cadastros pelo mesmo convite entram um de cada vez.
+ *
+ * @param array $convite Contexto do convite.
+ * @param array $campos Campos de `banco_insert_name()`.
+ * @param int $id_usuarios_perfis Perfil já resolvido, reconferido antes da escrita.
+ * @return array Resultado de `cadastro_convite_concluir()`.
+ */
+function perfil_usuario_convite_inserir($convite, $campos, $id_usuarios_perfis){
+	global $_GESTOR;
+
+	$tabela = $_GESTOR['modulo#'.$_GESTOR['modulo-id']]['tabela'];
+
+	return cadastro_convite_concluir($convite, function() use ($campos, $id_usuarios_perfis, $tabela){
+		if(interface_verificar_campos(Array('campo' => 'email', 'valor' => banco_escape_field($_REQUEST['email'])))) return 'email-repetido';
+		if(perfil_usuario_signup_perfil_padrao() !== $id_usuarios_perfis) return 'perfil-invalido';
+
+		foreach($campos as $indice => $campo){
+			if($campo[0] !== $tabela['id']) continue;
+			$campos[$indice][1] = banco_identificador(Array(
+				'id' => banco_escape_field($_REQUEST['nome']),
+				'tabela' => Array('nome' => $tabela['nome'], 'campo' => $tabela['id'], 'id_nome' => $tabela['id_numerico']),
+			));
+		}
+
+		return banco_insert_name($campos, $tabela['nome']) === false ? 0 : (int)banco_last_id();
+	});
+}
+
+/**
+ * Rota `signup-invite/`. Só o contexto de sessão criado pela troca do link autoriza, com o cadastro público
+ * aberto ou fechado. Perfil, plano, canal e finalidade vindos do navegador são ignorados.
+ */
+function perfil_usuario_cadastro_convite(){
+	perfil_usuario_convite_cabecalhos();
+
+	$envio = !in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', Array('GET', 'HEAD'), true);
+	if(!$envio) gestor_cookie_verificacao(true);
+
+	// Quem já está logado não troca de conta sem perceber: precisa sair antes.
+	if(gestor_permissao_token()){
+		perfil_usuario_convite_recusar($envio ? 'ja-conectado' : '', true);
+		return;
+	}
+
+	$contexto = gestor_sessao_variavel(CADASTRO_CONVITE_SESSAO);
+
+	if(!cadastro_convite_contexto_valido($contexto)){
+		perfil_usuario_convite_recusar($envio ? 'sem-convite-em-vigor' : '');
+		return;
+	}
+
+	// Formulário aberto antes de uma troca de link nesta mesma sessão.
+	if($envio && ($_POST['convite_geracao'] ?? null) !== (string)$contexto['geracao']){
+		perfil_usuario_convite_recusar('geracao-divergente');
+		return;
+	}
+
+	perfil_usuario_signup_executar($contexto);
+}
+
+/** Aviso de cadastro fechado para a página sem a célula própria, com os mesmos textos dela e sem classe (nenhum CSS garantido ali). */
+function perfil_usuario_signup_fechado_aviso($marca){
+	global $_GESTOR;
+
+	$texto = static fn($id) => htmlspecialchars((string)gestor_variaveis(Array('modulo' => 'perfil-usuario', 'id' => $id)), ENT_QUOTES, 'UTF-8');
+
+	return '<div '.$marca.'><p><strong>'.$texto('signup-closed-title').'</strong></p><p>'.$texto('signup-closed-message').'</p>'
+		.'<p>'.$texto('signup-login-label').' <a href="'.htmlspecialchars((string)$_GESTOR['url-raiz'], ENT_QUOTES, 'UTF-8').'signin/">'.$texto('signup-login-button').'</a></p></div>';
+}
+
+/**
+ * REQ-374: página do cadastro público fechado. Sem formulário, sem hooks de cadastro, sem escrita.
+ * Envio direto (POST) responde 403; a visita comum mostra a mensagem informativa.
+ *
+ * @param array $decisao Resultado de `cadastro_publico_decidir()` (finalidade e motivo, sem dados pessoais).
+ */
+function perfil_usuario_signup_fechado($decisao){
+	global $_GESTOR;
+
+	$ehEnvio = (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' || isset($_REQUEST['_gestor-signup']));
+	if($ehEnvio){
+		http_response_code(403);
+	}
+
+	if(empty($_GESTOR['signup-fechado-auditado'])){
+		cadastro_publico_auditar($decisao, 'signup');
+		$_GESTOR['signup-fechado-auditado'] = true;
+	}
+
+	// REQ-374: redirecionamento informativo opcional do projeto somente em visita GET (nunca em envio, sem criar conta).
+	if(!$ehEnvio){
+		gestor_incluir_biblioteca('hooks');
+		$redirectInfo = hook_apply_filters('cadastro-publico', 'fechado.redirecionar', '', $decisao);
+		if(is_string($redirectInfo)){
+			$redirectInfo = trim($redirectInfo);
+			if($redirectInfo !== '' && strpos($redirectInfo, '://') === false && strpos($redirectInfo, '//') !== 0 && !preg_match('/[\r\n]/', $redirectInfo)){
+				gestor_redirecionar(ltrim($redirectInfo, '/'));
+				return;
+			}
+		}
+	}
+
+	gestor_incluir_biblioteca('pagina');
+
+	// Página personalizada ou anterior a este recurso não tem a célula do aviso: ele entra no lugar do formulário.
+	$celulas = Array('formulario-container', 'bloqueado-mensagem', 'formulario');
+	$celula = modelo_tag_val($_GESTOR['pagina'],'<!-- cadastro-fechado < -->','<!-- cadastro-fechado > -->');
+	$marca = '';
+	if($celula === ''){
+		$marca = 'data-cadastro-fechado';
+		$_GESTOR['pagina'] = perfil_usuario_signup_formulario_trocar($_GESTOR['pagina'], perfil_usuario_signup_fechado_aviso($marca));
+	}
+	foreach($celulas as $cel_nome){
+		// Uma célula que envolve o formulário agora contém o aviso.
+		if($marca !== '' && strpos(modelo_tag_val($_GESTOR['pagina'],'<!-- '.$cel_nome.' < -->','<!-- '.$cel_nome.' > -->'), $marca) !== false) continue;
+		pagina_celula($cel_nome,false,true);
+	}
+	if($marca === ''){
+		// Com a célula do aviso mas sem `formulario-container`, sobraria a tag `<form>`.
+		$_GESTOR['pagina'] = perfil_usuario_signup_formulario_trocar($_GESTOR['pagina'], '');
+		if(strpos($_GESTOR['pagina'], '<!-- cadastro-fechado < -->') === false) $_GESTOR['pagina'] = $celula.$_GESTOR['pagina'];
+	}
+	$_GESTOR['pagina'] = modelo_tag_in($_GESTOR['pagina'],'<!-- plano-cont < -->','<!-- plano-cont > -->','');
+
+	interface_assets_incluir();
+	gestor_pagina_javascript_incluir();
+
+	interface_componentes_incluir(Array(
+		'componente' => Array(
+			'modal-carregamento',
+			'modal-alerta',
+		)
+	));
+}
+
 function perfil_usuario_signup(){
 	global $_GESTOR;
-	global $_CONFIG;
+
+	// ===== REQ-374: cadastro público fechado por padrão. A decisão vem ANTES de hooks, banco, sessão,
+	// e-mail ou provisionamento; fechado, nenhum efeito colateral do cadastro é executado.
+
+	$cadastroDecisao = cadastro_publico_decidir('nativo', Array('canal' => 'signup'));
+
+	if(!$cadastroDecisao['permitido']){
+		perfil_usuario_signup_fechado($cadastroDecisao);
+		return;
+	}
 
 	// ===== Hook start
 
 	hook_do_action($_GESTOR['modulo-id'], 'signup.start');
 
+	perfil_usuario_signup_executar();
+}
+
+/**
+ * Escritor único do cadastro: o nativo (`signup/`) e o convite de grupo (`signup-invite/`, REQ-385).
+ *
+ * Quem chama já autorizou o canal. No convite ficam de fora o `plano` e todos os hooks `signup.*`, porque os
+ * projetos vendem planos e provisionam hospedagem neles.
+ *
+ * @param array|null $convite Contexto validado por `cadastro-convite.php`; `null` no cadastro nativo.
+ */
+function perfil_usuario_signup_executar($convite = null){
+	global $_GESTOR;
+	global $_CONFIG;
+
+	$rota = $convite ? CADASTRO_CONVITE_ROTA : 'signup/';
+	$tipoAcesso = $convite ? 'signup-convite' : 'signup';
+
 	// ===== Verificar a permissão do acesso.
 
 	gestor_incluir_biblioteca('autenticacao');
 
-	$acesso = autenticacao_acesso_verificar(['tipo' => 'signup']);
+	$acesso = autenticacao_acesso_verificar(['tipo' => $tipoAcesso]);
 	
+	if(isset($_REQUEST['_gestor-signup']) && $acesso['permitido'] && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST'){
+		// REQ-374: o cadastro nativo aceita somente POST; GET com o marcador nunca cria conta.
+		http_response_code(405);
+		header('Allow: POST');
+		$acesso['permitido'] = false;
+	}
+
+	if(isset($_REQUEST['_gestor-signup']) && $acesso['permitido']){
+		// REQ-374: proteção CSRF obrigatória no envio do cadastro público aberto.
+		gestor_incluir_biblioteca('seguranca');
+		if(!gestor_csrf_validar(seguranca_csrf_token_requisicao())){
+			cadastro_publico_auditar(Array('finalidade' => $convite ? 'convite' : 'nativo', 'motivo' => 'csrf-invalido'), 'signup');
+			http_response_code(403);
+			// No convite o formulário volta com um token novo, em vez do aviso de limite de cadastros.
+			if($convite) unset($_REQUEST['_gestor-signup']);
+			else $acesso['permitido'] = false;
+		}
+	}
+
 	if(isset($_REQUEST['_gestor-signup']) && $acesso['permitido']){
 		$modulo = $_GESTOR['modulo#'.$_GESTOR['modulo-id']];
 		
@@ -3357,7 +3582,9 @@ function perfil_usuario_signup(){
 				'valor' => banco_escape_field($_REQUEST['email']),
 			));
 			
-			if($exiteEmail){
+			$emailRepetido = function() use ($rota){
+				global $_GESTOR;
+
 				$alerta = gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'alert-there-is-a-field'));
 				$alerta = modelo_var_troca_tudo($alerta,"#label#",gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'form-email-label')));
 				$alerta = modelo_var_troca($alerta,"#value#",perfil_usuario_html($_REQUEST['email'] ?? ''));
@@ -3367,25 +3594,25 @@ function perfil_usuario_signup(){
 					'msg' => $alerta
 				));
 				
-				gestor_redirecionar('signup/',gestor_querystring_before_submit());
+				gestor_redirecionar($rota,gestor_querystring_before_submit());
+			};
+			
+			if($exiteEmail) $emailRepetido();
+			
+			// ===== Iniciar o usuário com o perfil de usuário padrão (validado: ativo, único, não privilegiado).
+			
+			$id_usuarios_perfis = perfil_usuario_signup_perfil_padrao();
+			
+			if(!$id_usuarios_perfis && $convite){
+				perfil_usuario_convite_recusar('perfil-invalido');
+				return;
 			}
-			
-			// ===== Iniciar o usuário com o perfil de usuário padrão.
-			
-			$usuarios_perfis = banco_select(Array(
-				'unico' => true,
-				'tabela' => 'usuarios_perfis',
-				'campos' => Array(
-					'id_usuarios_perfis',
-				),
-				'extra' => 
-					"WHERE padrao IS NOT NULL AND language='".$_GESTOR['linguagem-codigo']."'"
-			));
-			
-			if($usuarios_perfis['id_usuarios_perfis']){
-				$id_usuarios_perfis = $usuarios_perfis['id_usuarios_perfis'];
-			} else {
-				$id_usuarios_perfis = $_CONFIG['usuario-perfil-id-padrao'];
+
+			if(!$id_usuarios_perfis){
+				cadastro_publico_auditar(Array('finalidade' => 'nativo', 'motivo' => 'perfil-invalido'), 'signup');
+				http_response_code(403);
+				perfil_usuario_signup_fechado(Array('finalidade' => 'nativo', 'motivo' => 'perfil-invalido'));
+				return;
 			}
 			
 			// ===== Se o plano foi informado, buscar o perfil de usuário correspondente ao plano.
@@ -3393,19 +3620,38 @@ function perfil_usuario_signup(){
 			// REQ-353 C-AUTH-001: o `plano` só escolhe perfil que o operador declarou na lista permitida
 			// (`SIGNUP_PLANOS_PERMITIDOS` ou filtro `signup.planos-permitidos`). Sem lista, vale só o padrão.
 
-			if(!empty($_REQUEST['plano']) && perfil_usuario_signup_plano_aceito($_REQUEST['plano'], perfil_usuario_signup_planos_permitidos())){
-				$perfil_plano = banco_select(Array(
-					'unico' => true,
-					'tabela' => 'usuarios_perfis',
-					'campos' => Array(
-						'id_usuarios_perfis',
-					),
-					'extra' =>
-						"WHERE id='".banco_escape_field($_REQUEST['plano'])."' AND status='A' AND language='".$_GESTOR['linguagem-codigo']."'"
-				));
+			$planoValidado = null;
+			if(!$convite && !empty($_REQUEST['plano']) && perfil_usuario_signup_plano_aceito($_REQUEST['plano'], perfil_usuario_signup_planos_permitidos())){
+				$perfis_plano = banco_select_name(
+					banco_campos_virgulas(Array('id_usuarios_perfis', 'id', 'status', 'language')),
+					'usuarios_perfis',
+					"WHERE id='".banco_escape_field($_REQUEST['plano'])."' AND status='A' AND language='".banco_escape_field($_GESTOR['linguagem-codigo'])."'"
+				);
 
-				if($perfil_plano && $perfil_plano['id_usuarios_perfis'] && !perfil_usuario_api_perfil_permitido($perfil_plano['id_usuarios_perfis'])){
-					$id_usuarios_perfis = $perfil_plano['id_usuarios_perfis'];
+				if(is_array($perfis_plano) && count($perfis_plano) > 1){
+					cadastro_publico_auditar(Array('finalidade' => 'nativo', 'motivo' => 'plano-ambiguo'), 'signup');
+					http_response_code(403);
+					perfil_usuario_signup_fechado(Array('finalidade' => 'nativo', 'motivo' => 'plano-ambiguo'));
+					return;
+				}
+
+				if(is_array($perfis_plano) && count($perfis_plano) === 1){
+					$perfil_plano = $perfis_plano[0];
+					$resolvidoPlano = cadastro_publico_perfil_resolver(
+						(string)$_GESTOR['linguagem-codigo'],
+						0,
+						(string)$_REQUEST['plano'],
+						perfil_usuario_api_perfis_permitidos()
+					);
+					$naoPrivilegiado = !empty($perfil_plano['id_usuarios_perfis']) && !perfil_usuario_api_perfil_permitido($perfil_plano['id_usuarios_perfis']);
+					if(!$naoPrivilegiado || !$resolvidoPlano['valido']){
+						cadastro_publico_auditar(Array('finalidade' => 'nativo', 'motivo' => $resolvidoPlano['motivo'] ?: 'plano-invalido'), 'signup');
+						http_response_code(403);
+						perfil_usuario_signup_fechado(Array('finalidade' => 'nativo', 'motivo' => $resolvidoPlano['motivo'] ?: 'plano-invalido'));
+						return;
+					}
+					$id_usuarios_perfis = (int)$resolvidoPlano['perfil']['id_usuarios_perfis'];
+					$planoValidado = (string)$resolvidoPlano['perfil']['id'];
 				}
 			}
 			
@@ -3432,7 +3678,7 @@ function perfil_usuario_signup(){
 					} else if($i==count($nomes) - 1){
 						$ultimo_nome = $nomes[$i];
 					} else {
-						$nome_do_meio .= (isset($nome_do_meio) ? ' ':'') . $nomes[$i];
+						$nome_do_meio = (isset($nome_do_meio) ? $nome_do_meio.' ' : '') . $nomes[$i];
 					}
 				}
 			} else if(count($nomes) > 1){
@@ -3464,23 +3710,45 @@ function perfil_usuario_signup(){
 			$campo_nome = $modulo['tabela']['data_criacao']; $campo_valor = 'NOW()'; 		$campos[] = Array($campo_nome,$campo_valor,true);
 			$campo_nome = $modulo['tabela']['data_modificacao']; $campo_valor = 'NOW()'; 	$campos[] = Array($campo_nome,$campo_valor,true);
 		
-			banco_insert_name
+			// REQ-374: política verificada de novo imediatamente antes da escrita.
+			if(!$convite && !cadastro_publico_permitido('nativo', Array('canal' => 'signup'))){
+				cadastro_publico_auditar(Array('finalidade' => 'nativo', 'motivo' => 'cadastro-fechado-escrita'), 'signup');
+				http_response_code(403);
+				perfil_usuario_signup_fechado(Array('finalidade' => 'nativo', 'motivo' => 'cadastro-fechado'));
+				return;
+			}
+
+			// REQ-385: no convite, a conta e a contagem são gravadas sob a trava do convite em vigor.
+			if($convite){
+				$conclusao = perfil_usuario_convite_inserir($convite, $campos, (int)$id_usuarios_perfis);
+
+				if(!$conclusao['ok']){
+					if(($conclusao['motivo'] ?? '') === 'email-repetido') $emailRepetido();
+					perfil_usuario_convite_recusar(($conclusao['motivo'] ?? '') === 'perfil-invalido' ? 'perfil-invalido' : strtolower(str_replace('_', '-', $conclusao['code'])));
+					return;
+				}
+
+				gestor_sessao_variavel_del(CADASTRO_CONVITE_SESSAO);
+				cadastro_convite_auditar('concluido', Array('geracao' => $convite['geracao']));
+			}
+
+			if(!$convite) banco_insert_name
 			(
 				$campos,
 				$modulo['tabela']['nome']
 			);
 			
-			$id_usuarios = banco_last_id();
+			$id_usuarios = $convite ? $conclusao['id_usuarios'] : banco_last_id();
 			
 			// ===== Hook: signup.banco — permite integração de módulos externos no cadastro de novos usuários.
 			
 			gestor_incluir_biblioteca('hooks');
 			
-			hook_do_action('perfil-usuario', 'signup.banco', $id_usuarios, [
+			if(!$convite) hook_do_action('perfil-usuario', 'signup.banco', $id_usuarios, [
 				'nome'   => $nome,
 				'email'  => banco_escape_field($_REQUEST['email']),
 				'id'     => $id,
-				'plano'  => $_REQUEST['plano'] ?? null,
+				'plano'  => $planoValidado,
 				'domain' => $_REQUEST['domain'] ?? null,
 			]);
 			
@@ -3517,16 +3785,18 @@ function perfil_usuario_signup(){
 			
 			// ===== Incluir acesso do tipo signup para evitar SPAM de cadastros.
 			
-			autenticacao_acesso_cadastrar(['tipo' => 'signup']);
+			// REQ-385: no convite, `antispam` faz o CAPTCHA configurado ser exigido após os primeiros cadastros do IP.
+			
+			autenticacao_acesso_cadastrar($convite ? ['tipo' => $tipoAcesso, 'antispam' => true] : ['tipo' => $tipoAcesso]);
 			
 			// ===== Enviar o email confirmando o cadastro junto com a URL de confirmação do email.
 			
 			// ===== Hook: signup.email — permite módulos filtrarem o envio do email automático de cadastro.
 			
-			$enviar_email_signup = hook_apply_filters('perfil-usuario', 'signup.email', true, $id_usuarios, [
+			$enviar_email_signup = $convite ? true : hook_apply_filters('perfil-usuario', 'signup.email', true, $id_usuarios, [
 				'nome'   => $_REQUEST['nome'],
 				'email'  => $_REQUEST['email'],
-				'plano'  => $_REQUEST['plano'] ?? null,
+				'plano'  => $planoValidado,
 				'domain' => $_REQUEST['domain'] ?? null,
 				'tokenPubId' => $tokenPubId,
 			]);
@@ -3580,7 +3850,10 @@ function perfil_usuario_signup(){
 			
 		} elseif(!$captchaV2Exigido) {
 			// ===== Se o recaptcha for inválido, alertar o usuário.
-			autenticacao_acesso_falha(['tipo' => 'signup']);
+			// REQ-385: `autenticacao_acesso_falha()` bloqueia com 10 no contador, que no convite também soma cadastros
+			// concluídos da mesma rede; ali a falha entra no teto do próprio convite.
+			if($convite) autenticacao_acesso_cadastrar(['tipo' => $tipoAcesso, 'antispam' => true]);
+			else autenticacao_acesso_falha(['tipo' => $tipoAcesso]);
 			
 			sleep(3);
 			
@@ -3595,9 +3868,12 @@ function perfil_usuario_signup(){
 				'msg' => $alerta
 			));
 			
-			gestor_redirecionar('signup/',gestor_querystring_before_submit());
+			gestor_redirecionar($rota,gestor_querystring_before_submit());
 		}
 		
+		// REQ-385: destino do login comum, sem o funil do projeto (filtro e destino guardado na sessão).
+		if($convite && !$captchaV2Exigido) gestor_redirecionar(perfil_usuario_destino_inicial($id_usuarios));
+
 		if(!$captchaV2Exigido){
 		// ===== Hook: signup.redirect — permite módulos redirecionarem o usuário após cadastro.
 		
@@ -3616,7 +3892,7 @@ function perfil_usuario_signup(){
 
 	// ===== Hook pos_banco
 
-	hook_do_action($_GESTOR['modulo-id'], 'signup.pos_banco');
+	if(!$convite) hook_do_action($_GESTOR['modulo-id'], 'signup.pos_banco');
 	
 	// ===== Verifica se o cookie está ativo no navegador do usuário.
 	// req-109: fluxo de autenticação exige sessão por cookie — mantém o round-trip de verificação.
@@ -3641,6 +3917,17 @@ function perfil_usuario_signup(){
 	} else {
 		$cel_nome = 'formulario'; $cel[$cel_nome] = pagina_celula($cel_nome,false,true);
 	}
+	$cel_nome = 'cadastro-fechado'; $cel[$cel_nome] = pagina_celula($cel_nome,false,true);
+	$cel_nome = 'convite-orientacao'; $cel[$cel_nome] = pagina_celula($cel_nome,false,true);
+	$cel_nome = 'convite-conectado'; $cel[$cel_nome] = pagina_celula($cel_nome,false,true);
+	gestor_incluir_biblioteca('seguranca');
+	$signupCsrf = gestor_csrf_token();
+	$_GESTOR['pagina'] = str_replace(
+		'<input id="_gestor-signup" name="_gestor-signup" type="hidden" value="1">',
+		'<input id="_gestor-signup" name="_gestor-signup" type="hidden" value="1"><input type="hidden" name="_csrf_token" value="'.htmlspecialchars($signupCsrf, ENT_QUOTES, 'UTF-8').'">'
+			.($convite ? '<input type="hidden" name="convite_geracao" value="'.(int)$convite['geracao'].'">' : ''),
+		$_GESTOR['pagina']
+	);
 	
 	// ===== Incluir o provedor ativo nas telas de autenticação.
 	perfil_usuario_captcha_assets($acesso, !empty($captchaV2Exigido));
@@ -3721,7 +4008,7 @@ function perfil_usuario_signup(){
 
 	// ===== Hook end
 
-	hook_do_action($_GESTOR['modulo-id'], 'signup.end');
+	if(!$convite) hook_do_action($_GESTOR['modulo-id'], 'signup.end');
 }
 
 function perfil_usuario_forgot_password(){
@@ -4513,6 +4800,63 @@ function perfil_usuario_ajax_seguranca_2fa_email_enviar(){
 	);
 }
 
+/**
+ * REQ-411: segredo do aplicativo em configuração no perfil. Fica na sessão, preso à conta, e continua o mesmo entre recargas.
+ *
+ * @param bool $criar Gera um quando ainda não há.
+ * @return string Vazio quando não há.
+ */
+function perfil_usuario_2fa_segredo_sessao($id_usuarios, $criar = false){
+	$guardado = gestor_sessao_variavel('perfil_2fa_configuracao');
+	if(is_array($guardado) && (int)($guardado['user'] ?? 0) === (int)$id_usuarios && !empty($guardado['segredo'])) return (string)$guardado['segredo'];
+	if(!$criar) return '';
+
+	gestor_incluir_biblioteca('2fa');
+	$segredo = two_factor_generate_secret();
+	gestor_sessao_variavel('perfil_2fa_configuracao', Array('user' => (int)$id_usuarios, 'segredo' => $segredo));
+
+	return $segredo;
+}
+
+/**
+ * REQ-379: recusa a ação sensível do titular sem senha confirmada há pouco, e já deixa a resposta pronta.
+ *
+ * A conferência, o prazo e o limite de erros são os de `usuario_reautenticar()`. Conta sem senha local não tem outro
+ * meio de confirmar: a resposta leva à redefinição de senha, que cria a primeira.
+ *
+ * @param mixed $senha Senha enviada no pedido.
+ * @param bool $sempre Ignora a confirmação recente e exige a senha neste pedido.
+ * @return bool True quando recusou.
+ */
+function perfil_usuario_reautenticacao_recusar($senha, $sempre = false){
+	global $_GESTOR;
+
+	gestor_incluir_biblioteca('usuario');
+	if($sempre) usuario_autorizacao_provisoria(Array('invalidar' => true));
+
+	$resultado = usuario_reautenticar(is_string($senha) ? $senha : null);
+	if($resultado['ok']) return false;
+
+	http_response_code(403);
+	$_GESTOR['ajax-json'] = Array(
+		'status' => 'error',
+		'code' => $resultado['code'],
+		'message' => perfil_usuario_reautenticacao_mensagem($resultado['code']),
+	);
+
+	return true;
+}
+
+/** Texto da recusa de `usuario_reautenticar()`, com o caminho para criar a senha quando a conta não tem uma. */
+function perfil_usuario_reautenticacao_mensagem($codigo){
+	global $_GESTOR;
+
+	$variaveis = Array('REAUTH_INVALID' => 'invalid', 'REAUTH_BLOCKED' => 'blocked', 'REAUTH_UNAVAILABLE' => 'unavailable');
+
+	return str_replace('#url#', perfil_usuario_html($_GESTOR['url-raiz'].'forgot-password/'),
+		(string)perfil_usuario_seguranca_var('reauth-error-'.($variaveis[$codigo] ?? 'required')));
+}
+
 function perfil_usuario_ajax_seguranca_2fa_ativar(){
 	global $_GESTOR;
 
@@ -4528,18 +4872,15 @@ function perfil_usuario_ajax_seguranca_2fa_ativar(){
 		return;
 	}
 
+	// Antes de conferir o código: o de e-mail é de uso único.
+	if(perfil_usuario_reautenticacao_recusar($_POST['reautenticacao_senha'] ?? null)) return;
+
 	$valido = false;
 	if($metodo === 'email'){
 		$valido = two_factor_email_validate($id_usuarios, $codigo);
 	} else {
 		$metodo = 'app';
-		$dados = banco_select(Array(
-			'unico' => true,
-			'tabela' => 'usuarios',
-			'campos' => Array('two_factor_secret'),
-			'extra' => "WHERE id_usuarios='".$id_usuarios."'",
-		));
-		$secret = ($dados && isset($dados['two_factor_secret'])) ? $dados['two_factor_secret'] : '';
+		$secret = perfil_usuario_2fa_segredo_sessao($id_usuarios);
 		$valido = ($secret !== '') && two_factor_validate_code($secret, $codigo);
 	}
 
@@ -4560,14 +4901,12 @@ function perfil_usuario_ajax_seguranca_2fa_ativar(){
 	// apenas não há códigos de recuperação — perder o 2FA inteiro por uma coluna seria muito pior.
 	$recoveryCodes = usuario_recovery_codes_disponivel() ? usuario_recovery_codes_gerar(10) : Array();
 
-	banco_update_campo('two_factor_enabled', '1');
-	banco_update_campo('two_factor_type', $metodo);
-
-	if($recoveryCodes){
-		banco_update_campo('two_factor_recovery_codes', json_encode(array_map('usuario_recovery_code_hash',$recoveryCodes)));
+	// Só liga onde não havia fator: trocar um que já está ativo passa por desativá-lo, com senha e código.
+	if(!perfil_usuario_2fa_matricular($id_usuarios, $metodo, $secret ?? '', $recoveryCodes ? array_map('usuario_recovery_code_hash',$recoveryCodes) : null)){
+		$_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => perfil_usuario_seguranca_var('security-2fa-code-invalid'));
+		return;
 	}
-
-	banco_update_executar('usuarios', "WHERE id_usuarios='".$id_usuarios."'");
+	gestor_sessao_variavel_del('perfil_2fa_configuracao');
 
 	$_GESTOR['ajax-json'] = Array(
 		'status' => 'success',
@@ -4585,7 +4924,6 @@ function perfil_usuario_ajax_seguranca_2fa_desativar(){
 
 	$usuario = gestor_usuario();
 	$id_usuarios = isset($usuario['id_usuarios']) ? (int)$usuario['id_usuarios'] : 0;
-	$senha = isset($_REQUEST['senha']) ? $_REQUEST['senha'] : '';
 	$codigo = isset($_REQUEST['codigo']) ? $_REQUEST['codigo'] : '';
 
 	if(!$id_usuarios){
@@ -4593,10 +4931,13 @@ function perfil_usuario_ajax_seguranca_2fa_desativar(){
 		return;
 	}
 
+	// O formulário já traz a senha: aqui ela é exigida sempre, mesmo com confirmação recente.
+	if(perfil_usuario_reautenticacao_recusar($_POST['reautenticacao_senha'] ?? $_POST['senha'] ?? null, true)) return;
+
 	$dados = banco_select(Array(
 		'unico' => true,
 		'tabela' => 'usuarios',
-		'campos' => Array('senha', 'two_factor_type', 'two_factor_secret'),
+		'campos' => Array('two_factor_type', 'two_factor_secret'),
 		'extra' => "WHERE id_usuarios='".$id_usuarios."'",
 	));
 
@@ -4604,8 +4945,6 @@ function perfil_usuario_ajax_seguranca_2fa_desativar(){
 		$_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => perfil_usuario_seguranca_var('security-2fa-disable-invalid'));
 		return;
 	}
-
-	$senhaOk = isset($dados['senha']) && $dados['senha'] !== '' && password_verify($senha, $dados['senha']);
 
 	$tipo = isset($dados['two_factor_type']) ? $dados['two_factor_type'] : '';
 	if($tipo === 'email'){
@@ -4615,8 +4954,8 @@ function perfil_usuario_ajax_seguranca_2fa_desativar(){
 		$codigoOk = ($secret !== '') && two_factor_validate_code($secret, $codigo);
 	}
 
-	if(!$senhaOk || !$codigoOk){
-		$_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => perfil_usuario_seguranca_var('security-2fa-disable-invalid'));
+	if(!$codigoOk){
+		$_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => perfil_usuario_seguranca_var('security-2fa-code-invalid'));
 		return;
 	}
 
@@ -4658,19 +4997,56 @@ function perfil_usuario_ajax_seguranca_social_vincular(){
 	$_GESTOR['ajax-json'] = Array('status' => 'success', 'redirect' => $url);
 }
 
+/**
+ * REQ-379: remove o vínculo social da conta, desde que sobre outro meio de entrada que a conta tenha e a instalação
+ * aceite agora.
+ *
+ * A contagem e a remoção correm sob a trava da instalação. Sem ela, duas remoções simultâneas veriam cada uma o vínculo
+ * da outra e a conta ficaria sem entrada.
+ *
+ * @return array{ok:bool,code?:string} `ULTIMO_MEIO` ou um código de indisponibilidade.
+ */
+function perfil_usuario_social_remover($id_usuarios, $provider): array {
+	global $_GESTOR;
+
+	$id_usuarios = (int)$id_usuarios;
+	$meio = 'oauth_'.$provider;
+
+	require_once $_GESTOR['bibliotecas-path'].'autoridade-administrativa.php';
+	return autoridade_executar(function() use ($id_usuarios, $provider, $meio){
+		$daConta = perfil_usuario_meios_conta($id_usuarios);
+		if($daConta === null) return Array('ok' => false, 'code' => 'MEIOS_INDISPONIVEIS');
+		if(!in_array($meio, $daConta, true)) return Array('ok' => true);
+		if(!array_diff(array_intersect($daConta, perfil_usuario_meios_instalacao()), Array($meio))) return Array('ok' => false, 'code' => 'ULTIMO_MEIO');
+
+		return banco_delete('usuarios_provedores', "WHERE usuario_id='".$id_usuarios."' AND provider_name='".banco_escape_field($provider)."'") === false
+			? Array('ok' => false, 'code' => 'MEIOS_INDISPONIVEIS')
+			: Array('ok' => true);
+	}, Array());
+}
+
 function perfil_usuario_ajax_seguranca_social_desvincular(){
 	global $_GESTOR;
 
 	$usuario = gestor_usuario();
 	$id_usuarios = isset($usuario['id_usuarios']) ? (int)$usuario['id_usuarios'] : 0;
-	$provider = isset($_REQUEST['provider']) ? strtolower($_REQUEST['provider']) : '';
+	$provider = is_string($_REQUEST['provider'] ?? null) ? strtolower($_REQUEST['provider']) : '';
 
 	if(!$id_usuarios || ($provider !== 'google' && $provider !== 'meta')){
-		$_GESTOR['ajax-json'] = Array('status' => 'error');
+		$_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => perfil_usuario_seguranca_var('security-social-not-configured'));
 		return;
 	}
 
-	banco_delete('usuarios_provedores', "WHERE usuario_id='".$id_usuarios."' AND provider_name='".banco_escape_field($provider)."'");
+	if(perfil_usuario_reautenticacao_recusar($_POST['reautenticacao_senha'] ?? null)) return;
+
+	$resultado = perfil_usuario_social_remover($id_usuarios, $provider);
+	if(!$resultado['ok']){
+		$ultimo = $resultado['code'] === 'ULTIMO_MEIO';
+		http_response_code($ultimo ? 409 : 503);
+		$_GESTOR['ajax-json'] = Array('status' => 'error', 'code' => $resultado['code'],
+			'message' => perfil_usuario_seguranca_var($ultimo ? 'security-social-last-method' : 'security-social-unlink-error'));
+		return;
+	}
 
 	$_GESTOR['ajax-json'] = Array('status' => 'success', 'message' => perfil_usuario_seguranca_var('security-social-unlinked-ok'));
 }
@@ -4731,7 +5107,7 @@ function perfil_usuario_recovery_code_consumir($id_usuarios,$codigo){
 function perfil_usuario_api_tokens_habilitado($usuario){
 	$perfil = isset($usuario['id_usuarios_perfis']) ? $usuario['id_usuarios_perfis'] : null;
 
-	return ($perfil !== null) && perfil_usuario_api_perfil_permitido($perfil);
+	return ($perfil !== null) && perfil_usuario_api_perfil_permitido($perfil) && usuario_api_conta_ativa($usuario['id_usuarios'] ?? 0);
 }
 
 /**
@@ -4757,21 +5133,63 @@ function perfil_usuario_api_escopo_slug($escopo){
 	return preg_replace('/[^a-z0-9]+/', '-', strtolower((string)$escopo));
 }
 
+/** Nome do escopo na tela. */
+function perfil_usuario_api_escopo_rotulo($escopo){
+	return (string)perfil_usuario_seguranca_var('api-tokens-scope-'.perfil_usuario_api_escopo_slug($escopo));
+}
+
 /**
- * Etiquetas de escopo da linha de um token. Legado vira uma etiqueta única "sem restrição" com o
+ * REQ-379: escopos que a chave usa hoje, pelas mesmas funções que a API consulta. Na legada é o teto das rotas por hook e
+ * de publicação; nos módulos padrão valem só os gravados. `deploy` some quando o perfil não
+ * publica ou a chave é anterior à concessão.
+ *
+ * @param array $token   Item de `usuario_api_tokens_listar()`.
+ * @param array $usuario Usuário logado, dono da chave.
+ * @return array
+ */
+function perfil_usuario_api_escopos_vigentes($token,$usuario){
+	$auth = Array(
+		'id_usuarios' => $usuario['id_usuarios'] ?? 0,
+		'id_usuarios_perfis' => $usuario['id_usuarios_perfis'] ?? null,
+		'api_token' => true,
+		'api_token_id' => (int)($token['id_usuarios_api_tokens'] ?? 0),
+		'escopos_versao' => empty($token['legado']) ? USUARIO_API_ESCOPOS_VERSAO : null,
+		'scope' => implode(' ', array_filter((array)($token['escopos'] ?? Array()), 'is_string')),
+	);
+	$escopos = usuario_api_escopos_efetivos($auth);
+
+	return usuario_api_rota_privilegiada_autorizada($auth, usuario_api_perfis_privilegiados())
+		? $escopos
+		: array_values(array_diff($escopos, Array('deploy')));
+}
+
+/**
+ * REQ-379: aviso de uma chave ativa. Ampla é a que publica, ou a que grava pela API e também exclui por IA.
+ *
+ * @return string Id da variável, ou vazio.
+ */
+function perfil_usuario_api_aviso($token,$vigentes){
+	if(!empty($token['legado'])) return 'api-tokens-warning-legacy';
+
+	return in_array('deploy', $vigentes, true) || !array_diff(Array('write','mcp:delete'), $vigentes) ? 'api-tokens-warning-broad' : '';
+}
+
+/**
+ * Etiquetas de escopo da linha de um token. Legado ganha antes a etiqueta "chave antiga" com o
  * convite para trocar por um token com escopos (BL-074 fatia 1, item 4).
  *
  * @param array  $token        Item de `usuario_api_tokens_listar()`.
+ * @param array  $escopos      Escopos a mostrar.
  * @param string $modeloChip   Bloco `escopo-chip` (`#rotulo#`, `#valor#`).
  * @param string $modeloLegado Bloco `escopo-legado`.
  * @return string HTML.
  */
-function perfil_usuario_api_escopos_chips($token,$modeloChip,$modeloLegado){
-	if(!empty($token['legado'])) return $modeloLegado;
+function perfil_usuario_api_escopos_chips($token,$escopos,$modeloChip,$modeloLegado){
+	if(!$escopos && empty($token['legado'])) return htmlspecialchars((string)perfil_usuario_seguranca_var('api-tokens-scope-none'));
 
-	$html = '';
-	foreach(usuario_api_escopos_normalizar($token['escopos'] ?? Array()) as $escopo){
-		$chip = modelo_var_troca($modeloChip,'#rotulo#',htmlspecialchars((string)perfil_usuario_seguranca_var('api-tokens-scope-'.perfil_usuario_api_escopo_slug($escopo))));
+	$html = empty($token['legado']) ? '' : $modeloLegado;
+	foreach($escopos as $escopo){
+		$chip = modelo_var_troca($modeloChip,'#rotulo#',htmlspecialchars(perfil_usuario_api_escopo_rotulo($escopo)));
 		$chip = modelo_var_troca($chip,'#valor#',htmlspecialchars($escopo, ENT_QUOTES));
 		$html .= $chip;
 	}
@@ -4811,6 +5229,8 @@ function perfil_usuario_ajax_api_token_gerar(){
 		return;
 	}
 
+	if(perfil_usuario_reautenticacao_recusar($_POST['reautenticacao_senha'] ?? null)) return;
+
 	$resultado = usuario_api_token_gerar($id_usuarios,$nome,$escopos,($dias > 0 ? $dias : null));
 
 	if(!$resultado){
@@ -4818,13 +5238,19 @@ function perfil_usuario_ajax_api_token_gerar(){
 		return;
 	}
 
+	$validade = empty($resultado['expiracao'])
+		? perfil_usuario_seguranca_var('api-tokens-valid-forever')
+		: str_replace('#data#', interface_formatar_dado(Array('dado' => $resultado['expiracao'],'formato' => 'dataHora')), (string)perfil_usuario_seguranca_var('api-tokens-valid-until'));
+
 	// O token em texto puro trafega UMA única vez, aqui. Não há endpoint que o recupere.
+	header('Cache-Control: no-store');
 	$_GESTOR['ajax-json'] = Array(
 		'status' => 'success',
 		'message' => perfil_usuario_seguranca_var('api-tokens-created-ok'),
 		'token' => $resultado['token'],
 		'prefixo' => $resultado['prefixo'],
 		'escopos' => $resultado['escopos'] ?? $escopos,
+		'validade' => $validade,
 	);
 }
 
@@ -5254,13 +5680,18 @@ function perfil_usuario_start(){
 		interface_iniciar();
 		
 		switch($_GESTOR['opcao']){
-			case 'oauth-authenticate': perfil_usuario_oauth_authenticate(); break;
-			case 'oauth-authenticate-2fa': perfil_usuario_oauth_authenticate_2fa(); break;
+			// REQ-375: segunda guarda, para página gravada com outro caminho. O caminho original responde em gestor.php.
+			case 'oauth-authenticate':
+			case 'oauth-authenticate-2fa':
+				require_once $_GESTOR['bibliotecas-path'].'oauth-canais.php';
+				oauth_encerrado_responder((string)$_GESTOR['linguagem-codigo']);
+			break;
 			case 'signin': perfil_usuario_signin(); break;
 			case 'signin-2fa': perfil_usuario_signin_2fa(); break;
 			case 'social-login': perfil_usuario_social_login(); break;
 			case 'oauth-callback': perfil_usuario_oauth_callback(); break;
 			case 'signup': perfil_usuario_signup(); break;
+			case 'cadastro-convite': perfil_usuario_cadastro_convite(); break;
 			case 'editar': perfil_usuario_editar(); break;
 			case 'forgot-password': perfil_usuario_forgot_password(); break;
 			case 'forgot-password-confirmation': perfil_usuario_forgot_password_confirmation(); break;
@@ -5271,6 +5702,12 @@ function perfil_usuario_start(){
 			case 'validar-usuario': perfil_usuario_validar_usuario(); break;
 			case 'confirmacao-email': perfil_usuario_confirmacao_email(); break;
 			case 'exclusao-de-dados': perfil_usuario_exclusao_de_dados(); break;
+		}
+
+		// REQ-374: cadastro público fechado oculta links de cadastro em todas as telas de autenticação/recuperação.
+		if(in_array($_GESTOR['opcao'], Array('signin', 'forgot-password', 'forgot-password-confirmation', 'redefine-password', 'redefine-password-confirmation'), true)
+			&& !cadastro_publico_permitido('nativo', Array('canal' => 'signin-link'))){
+			$_GESTOR['pagina'] = perfil_usuario_signup_links_remover($_GESTOR['pagina']);
 		}
 		
 		interface_finalizar();

@@ -6,6 +6,7 @@
     data-msg-generic-error="@[[api-error-generic]]@"
     data-msg-confirm-cancel="@[[msg-confirm-cancel]]@"
     data-msg-confirm-resend="@[[msg-confirm-resend]]@"
+    data-msg-reauth-cancelled="@[[reauth-cancelled]]@"
     data-msg-page="@[[pagination-page]]@"
     data-msg-redirected-from="@[[label-redirected-from]]@"
     data-msg-attempts="@[[label-attempts]]@"
@@ -222,6 +223,23 @@
                 <button type="button" id="com-det-cancelar" class="c2fc-botao hidden" data-c2f-dica="@[[com-detail-cancel-tip]]@" aria-label="@[[action-cancel]]@">@[[action-cancel]]@</button>
                 <button type="button" id="com-det-reenviar" class="c2fc-botao c2fc-botao-primario hidden" data-c2f-dica="@[[com-detail-resend-tip]]@" aria-label="@[[action-resend]]@">@[[action-resend]]@</button>
             </div>
+        </div>
+    </dialog>
+
+    <!-- REQ-407: senha para mudar o redirecionamento de e-mails -->
+    <dialog id="com-reauth" class="c2fc-modal" data-c2f-dialogo="tiny" data-c2f-sem-fechar-fora aria-labelledby="com-reauth-titulo" aria-describedby="com-reauth-motivo">
+        <h2 id="com-reauth-titulo" class="header">@[[reauth-title]]@</h2>
+        <form id="com-reauth-form" class="content space-y-3">
+            <p id="com-reauth-motivo" class="text-sm text-slate-700">@[[reauth-reason]]@</p>
+            <p id="com-reauth-erro" class="c2fc-nota c2fc-nota-erro" role="alert" hidden></p>
+            <div class="c2fc-campo">
+                <label for="com-reauth-senha" class="c2fc-campo-rotulo">@[[reauth-label]]@</label>
+                <input type="password" id="com-reauth-senha" class="c2fc-campo-entrada" autocomplete="current-password" required>
+            </div>
+        </form>
+        <div class="actions">
+            <button type="button" id="com-reauth-cancelar" class="c2fc-botao" aria-label="@[[reauth-cancel]]@" data-c2f-dica="@[[reauth-cancel-tip]]@">@[[reauth-cancel]]@</button>
+            <button type="submit" form="com-reauth-form" id="com-reauth-confirmar" class="c2fc-botao c2fc-botao-primario" aria-label="@[[reauth-ok]]@" data-c2f-dica="@[[reauth-ok-tip]]@">@[[reauth-ok]]@</button>
         </div>
     </dialog>
 </div>

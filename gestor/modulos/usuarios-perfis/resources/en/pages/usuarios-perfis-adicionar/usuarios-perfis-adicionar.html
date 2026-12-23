@@ -6,9 +6,17 @@
             <label class="c2fc-campo-rotulo" for="nome">#form-name-label#</label>
             <input type="text" id="nome" name="nome" class="c2fc-campo-entrada" placeholder="#form-name-placeholder#">
         </div>
-        <div class="c2fc-campo">
+        <div class="c2fc-campo" data-perfil-padrao data-titulo="@[[default-profile-confirm-title]]@" data-este="@[[default-profile-this]]@" data-confirmar="#padrao-confirmar#" data-manter="#padrao-manter#">
             <span class="c2fc-campo-rotulo">@[[form-default-label]]@</span>
-            <label class="c2fc-chave mt-1" data-c2f-dica="@[[sw-padrao-tip]]@"><input type="checkbox" aria-label="@[[sw-padrao-tip]]@" name="padrao" data-checked=""><span class="c2fc-chave-trilho" aria-hidden="true"></span></label>
+            <label class="c2fc-chave mt-1" data-c2f-dica="@[[sw-padrao-tip]]@"><input type="checkbox" aria-label="@[[sw-padrao-tip]]@" name="padrao" aria-describedby="perfil-padrao-situacao" data-checked="#padrao-checked#"><span class="c2fc-chave-trilho" aria-hidden="true"></span></label>
+            <input type="hidden" name="padrao_versao" value="#padrao-versao#">
+            <input type="hidden" name="padrao_confirmado" value="">
+            <div id="perfil-padrao-situacao" class="space-y-1">
+                <!-- padrao-idioma < -->
+                <p class="mt-1 text-sm text-slate-500">#padrao-situacao#</p>
+                <!-- padrao-idioma > -->
+                <p class="mt-1 text-sm text-slate-500">@[[default-profile-help]]@</p>
+            </div>
         </div>
     </div>
     <div>

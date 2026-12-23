@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.7",
+    "versao": "1.0.9",
     "bibliotecas": [
         "interface",
         "html",
@@ -85,12 +85,12 @@
                 {
                     "name": "Usuários Perfis - Adicionar",
                     "id": "usuarios-perfis-adicionar",
-                    "version": "1.22",
+                    "version": "1.24",
                     "checksum": {
-                        "html": "8d0b058078ef427d4e35f23e4a7365d7",
+                        "html": "0d264a80edeec16c74d6e137b103b14b",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "8d0b058078ef427d4e35f23e4a7365d7"
+                        "combined": "0d264a80edeec16c74d6e137b103b14b"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "usuarios-perfis/adicionar/",
@@ -139,12 +139,12 @@
                 {
                     "name": "Usuários Perfis - Editar",
                     "id": "usuarios-perfis-editar",
-                    "version": "1.22",
+                    "version": "1.24",
                     "checksum": {
-                        "html": "a23852f46f5e80f223819ef957a712f5",
+                        "html": "3101e4ad98d86bf23e574e4d20de9deb",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "a23852f46f5e80f223819ef957a712f5"
+                        "combined": "3101e4ad98d86bf23e574e4d20de9deb"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "usuarios-perfis/editar/",
@@ -344,7 +344,7 @@
                 },
                 {
                     "id": "sw-padrao-tip",
-                    "value": "Ativar ou desativar este perfil como o perfil padrão",
+                    "value": "Usar este perfil como padrão neste idioma",
                     "type": "string"
                 },
                 {
@@ -355,6 +355,131 @@
                 {
                     "id": "sw-sub-users-tip",
                     "value": "Ativar ou desativar a criação de sub-usuários por este perfil",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-help",
+                    "value": "Quem se cadastra no site recebe o perfil padrão do idioma em que se cadastrou.",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-current",
+                    "value": "Padrão atual em #idioma#: #perfis#.",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-none",
+                    "value": "Nenhum perfil padrão em #idioma#. Abra um perfil básico ativo desse idioma e ative esta chave.",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-ambiguous",
+                    "value": "Mais de um perfil padrão em #idioma#: #perfis#. Ative esta chave no perfil certo para ficar só com ele.",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-unavailable",
+                    "value": "Não foi possível ler o perfil padrão em #idioma#.",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-unusable",
+                    "value": "Ele não está sendo usado em novos cadastros, porque está inativo ou tem permissões administrativas.",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-nobody",
+                    "value": "nenhum perfil",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-this",
+                    "value": "este perfil",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-confirm-title",
+                    "value": "Trocar o perfil padrão",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-confirm",
+                    "value": "Em #idioma#, sai #atual# e entra {perfil}. Novos cadastros passam a receber o novo perfil. Contas que já existem e os outros idiomas não mudam. A troca vale quando você salvar.",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-keep",
+                    "value": "Este é o perfil padrão em #idioma#. Para trocar, abra o perfil que vai ficar no lugar e ative esta chave nele.",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-refused-stale",
+                    "value": "Nada foi alterado: o perfil padrão mudou depois que a página foi aberta. Confira o padrão atual e tente de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-refused-ineligible",
+                    "value": "Nada foi alterado: o padrão precisa ser um perfil básico, ativo, deste idioma e sem permissões administrativas.",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-refused-unconfirmed",
+                    "value": "Nada foi alterado: confirme a troca do perfil padrão e salve de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-refused-only",
+                    "value": "Nada foi alterado: #idioma# ficaria sem perfil padrão. Escolha outro perfil padrão nesse idioma antes.",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-refused-privileged",
+                    "value": "Nada foi alterado: este é o perfil padrão em #idioma#, e com permissões administrativas ele deixaria de valer para novos cadastros. Escolha outro perfil padrão nesse idioma antes.",
+                    "type": "string"
+                },
+                {
+                    "id": "preview-title",
+                    "value": "Conferir a mudança de permissões",
+                    "type": "string"
+                },
+                {
+                    "id": "preview-save",
+                    "value": "Salvar",
+                    "type": "string"
+                },
+                {
+                    "id": "preview-modules-added",
+                    "value": "Módulos que entram:",
+                    "type": "string"
+                },
+                {
+                    "id": "preview-modules-removed",
+                    "value": "Módulos que saem:",
+                    "type": "string"
+                },
+                {
+                    "id": "preview-operations-added",
+                    "value": "Operações que entram:",
+                    "type": "string"
+                },
+                {
+                    "id": "preview-operations-removed",
+                    "value": "Operações que saem:",
+                    "type": "string"
+                },
+                {
+                    "id": "preview-accounts",
+                    "value": "Contas atingidas: #total# (ativas: #ativas#, suspensas: #suspensas#).",
+                    "type": "string"
+                },
+                {
+                    "id": "preview-accounts-team",
+                    "value": "Membros de equipe incluídos nesse total: #equipe#.",
+                    "type": "string"
+                },
+                {
+                    "id": "preview-unavailable",
+                    "value": "Não foi possível calcular a prévia da mudança, e nada foi salvo. Tente de novo.",
                     "type": "string"
                 }
             ]
@@ -420,12 +545,12 @@
                 {
                     "name": "User Profiles - Add",
                     "id": "usuarios-perfis-adicionar",
-                    "version": "1.22",
+                    "version": "1.24",
                     "checksum": {
-                        "html": "8d0b058078ef427d4e35f23e4a7365d7",
+                        "html": "0d264a80edeec16c74d6e137b103b14b",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "8d0b058078ef427d4e35f23e4a7365d7"
+                        "combined": "0d264a80edeec16c74d6e137b103b14b"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "usuarios-perfis/adicionar/",
@@ -474,12 +599,12 @@
                 {
                     "name": "User Profiles - Edit",
                     "id": "usuarios-perfis-editar",
-                    "version": "1.22",
+                    "version": "1.24",
                     "checksum": {
-                        "html": "a23852f46f5e80f223819ef957a712f5",
+                        "html": "3101e4ad98d86bf23e574e4d20de9deb",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "a23852f46f5e80f223819ef957a712f5"
+                        "combined": "3101e4ad98d86bf23e574e4d20de9deb"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "usuarios-perfis/editar/",
@@ -679,7 +804,7 @@
                 },
                 {
                     "id": "sw-padrao-tip",
-                    "value": "Enable or disable this profile as the default profile",
+                    "value": "Use this profile as the default in this language",
                     "type": "string"
                 },
                 {
@@ -691,9 +816,134 @@
                     "id": "sw-sub-users-tip",
                     "value": "Enable or disable the creation of sub-users by this profile",
                     "type": "string"
+                },
+                {
+                    "id": "default-profile-help",
+                    "value": "People who sign up on the site get the default profile of the language they signed up in.",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-current",
+                    "value": "Current default in #idioma#: #perfis#.",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-none",
+                    "value": "No default profile in #idioma#. Open an active basic profile in that language and turn this switch on.",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-ambiguous",
+                    "value": "More than one default profile in #idioma#: #perfis#. Turn this switch on in the right profile to keep only that one.",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-unavailable",
+                    "value": "The default profile in #idioma# could not be read.",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-unusable",
+                    "value": "It is not being used for new sign-ups because it is inactive or has administrative permissions.",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-nobody",
+                    "value": "no profile",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-this",
+                    "value": "this profile",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-confirm-title",
+                    "value": "Change the default profile",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-confirm",
+                    "value": "In #idioma#, {perfil} replaces #atual#. New sign-ups will get the new profile. Existing accounts and other languages do not change. The change takes effect when you save.",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-keep",
+                    "value": "This is the default profile in #idioma#. To change it, open the profile that will replace it and turn this switch on there.",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-refused-stale",
+                    "value": "Nothing was changed: the default profile changed after the page was opened. Check the current default and try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-refused-ineligible",
+                    "value": "Nothing was changed: the default must be a basic, active profile in this language, without administrative permissions.",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-refused-unconfirmed",
+                    "value": "Nothing was changed: confirm the default profile change and save again.",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-refused-only",
+                    "value": "Nothing was changed: #idioma# would be left without a default profile. Choose another default profile in that language first.",
+                    "type": "string"
+                },
+                {
+                    "id": "default-profile-refused-privileged",
+                    "value": "Nothing was changed: this is the default profile in #idioma#, and with administrative permissions it would stop working for new sign-ups. Choose another default profile in that language first.",
+                    "type": "string"
+                },
+                {
+                    "id": "preview-title",
+                    "value": "Review the permission changes",
+                    "type": "string"
+                },
+                {
+                    "id": "preview-save",
+                    "value": "Save",
+                    "type": "string"
+                },
+                {
+                    "id": "preview-modules-added",
+                    "value": "Modules added:",
+                    "type": "string"
+                },
+                {
+                    "id": "preview-modules-removed",
+                    "value": "Modules removed:",
+                    "type": "string"
+                },
+                {
+                    "id": "preview-operations-added",
+                    "value": "Operations added:",
+                    "type": "string"
+                },
+                {
+                    "id": "preview-operations-removed",
+                    "value": "Operations removed:",
+                    "type": "string"
+                },
+                {
+                    "id": "preview-accounts",
+                    "value": "Accounts affected: #total# (active: #ativas#, suspended: #suspensas#).",
+                    "type": "string"
+                },
+                {
+                    "id": "preview-accounts-team",
+                    "value": "Team members included in this total: #equipe#.",
+                    "type": "string"
+                },
+                {
+                    "id": "preview-unavailable",
+                    "value": "The change preview could not be calculated, and nothing was saved. Try again.",
+                    "type": "string"
                 }
             ]
         }
     },
-    "asset_version": "24e42341fc1cf477"
+    "asset_version": "1740023834e28682"
 }

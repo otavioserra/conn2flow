@@ -4,6 +4,7 @@ global $_GESTOR;
 
 $_GESTOR['modulo-id']							=	'modulos-operacoes';
 $_GESTOR['modulo#'.$_GESTOR['modulo-id']] = json_decode(file_get_contents(__DIR__ . '/modulos-operacoes.json'), true);
+require_once __DIR__.'/../modulos/catalogo-vinculos.php';
 
 function modulos_operacoes_adicionar(){
 	global $_GESTOR;
@@ -76,11 +77,17 @@ function modulos_operacoes_adicionar(){
 		$campo_nome = $modulo['tabela']['data_criacao']; $campo_valor = 'NOW()'; 		$campos[] = Array($campo_nome,$campo_valor,true);
 		$campo_nome = $modulo['tabela']['data_modificacao']; $campo_valor = 'NOW()'; 	$campos[] = Array($campo_nome,$campo_valor,true);
 	
-		banco_insert_name
-		(
-			$campos,
-			$modulo['tabela']['nome']
-		);
+		// ===== REQ-405: item sensível novo só nasce por quem tem todos os que estão em uso.
+		
+		require_once __DIR__.'/../../bibliotecas/autoridade-administrativa.php';
+		$escrever = function() use ($campos, $modulo){
+			return banco_insert_name
+			(
+				$campos,
+				$modulo['tabela']['nome']
+			) !== false;
+		};
+		if(!autoridade_catalogo_tela('operacoes', $id, $escrever, false)) gestor_redirecionar($_GESTOR['modulo-id'].'/adicionar/');
 		
 		gestor_redirecionar($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.$id);
 	}
@@ -166,6 +173,7 @@ function modulos_operacoes_editar(){
 			$modulo['tabela']['nome'],
 			"WHERE ".$modulo['tabela']['id']."='".$id."'"
 			." AND ".$modulo['tabela']['status']."!='D'"
+			." AND language='".gestor_idioma_registro()."'"
 		)){
 			interface_alerta(Array(
 				'redirect' => true,
@@ -206,14 +214,20 @@ function modulos_operacoes_editar(){
 					'campo' => $modulo['tabela']['id'],
 					'id_nome' => $modulo['tabela']['id_numerico'],
 					'id_valor' => interface_modulo_variavel_valor(Array('variavel' => $modulo['tabela']['id_numerico'])),
-					'where' => "language='".gestor_idioma_registro()."'",
+					// REQ-381: o identificador é um só em todos os idiomas; o registro inteiro fica fora da conferência.
+					// `sem_status`: o excluído ocupa o identificador. Sem isso o gerador apaga a linha `D` antes da confirmação (DEC-136).
+					'sem_status' => true,
+					'where' => $modulo['tabela']['id']."!='".$id."'",
 				),
 			));
 			
+			if($id_novo === $id){ unset($alterar_id, $id_novo); }
+		}
+		
+		if(isset($alterar_id)){
 			$alteracoes_name = 'id'; $alteracoes[] = Array('campo' => 'field-id', 'valor_antes' => $id,'valor_depois' => $id_novo);
 			
 			$campo_nome = $modulo['tabela']['id']; $editar['dados'][] = $campo_nome."='" . $id_novo . "'";
-			$_GESTOR['modulo-registro-id'] = $id_novo;
 		}
 		
 		// ===== Atualização dos demais campos.
@@ -232,6 +246,7 @@ function modulos_operacoes_editar(){
 					'campo' => 'operacao',
 					'id_nome' => $modulo['tabela']['id_numerico'],
 					'id_valor' => interface_modulo_variavel_valor(Array('variavel' => $modulo['tabela']['id_numerico'])),
+					'sem_status' => true, // REQ-381: como no identificador, nenhuma linha `D` é apagada.
 					'where' => 'modulo_id="'.banco_escape_field($_REQUEST["modulo"]).'"',
 				),
 			));
@@ -242,32 +257,65 @@ function modulos_operacoes_editar(){
 		
 		// ===== Se houve alterações, modificar no banco de dados junto com campos padrões de atualização
 		
-		if(isset($editar['dados'])){
-			$campo_nome = $modulo['tabela']['versao']; $editar['dados'][] = $campo_nome." = ".$campo_nome." + 1";
-			$campo_nome = $modulo['tabela']['data_modificacao']; $editar['dados'][] = $campo_nome."=NOW()";
-			
-			$editar['sql'] = banco_campos_virgulas($editar['dados']);
-			
-			if($editar['sql']){
-				banco_update
-				(
-					$editar['sql'],
-					$editar['tabela'],
-					$editar['extra']
-				);
+		// ===== REQ-405: o que define a permissão só muda por quem a tem.
+		
+		$define = isset($alterar_id) || isset($operacao) || banco_select_campos_antes('modulo_id') != ($_REQUEST['modulo'] ?? NULL);
+		$rotulo = banco_select_campos_antes('nome') != ($_REQUEST['nome'] ?? NULL); // REQ-413
+		
+		// ===== REQ-381: mover ou renomear mostra antes o que é atingido. Sem a confirmação nada é gravado.
+		
+		$mudancas = Array();
+		if(banco_select_campos_antes('modulo_id') != ($_REQUEST['modulo'] ?? NULL)) $mudancas['mover'] = (string)($_REQUEST['modulo'] ?? '');
+		if($rotulo) $mudancas['renomear'] = Array('nome' => (string)($_REQUEST['nome'] ?? ''));
+		if(isset($id_novo)) $mudancas['id_novo'] = $id_novo;
+		if(isset($operacao) && $operacao !== banco_select_campos_antes('operacao')) $mudancas['chave'] = $operacao;
+		
+		$recusaCerta = ($define || $rotulo) && catalogo_recusa_certa('operacoes', $id, $define);
+		if($mudancas && !$recusaCerta){
+			$impacto = catalogo_previa('operacoes', $id, gestor_idioma_registro(), $mudancas);
+			if($impacto !== null){
+				$token = catalogo_previa_token('operacoes', $id, gestor_idioma_registro(), $mudancas, $impacto);
+				if(!catalogo_previa_confirmada($token, $_POST['confirmacao_impacto'] ?? null)) $previa = catalogo_previa_html($impacto, $token, catalogo_url($_GESTOR['modulo-id'], 'editar/', Array('id' => $id)));
 			}
-			$editar = false;
-			
-			// ===== Incluir no histórico as alterações.
-			
-			interface_historico_incluir(Array(
-				'alteracoes' => $alteracoes,
-			));
 		}
 		
-		// ===== Reler URL.
-		
-		gestor_redirecionar(gestor_idioma_registro_url($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.(isset($id_novo) ? $id_novo : $id)));
+		if(!isset($previa)){
+			if(isset($editar['dados'])){
+				// ===== REQ-381: o nome é do idioma do registro; identificador, módulo e chave valem para a operação.
+				
+				$textos = array_values(preg_grep('/^nome=/', $editar['dados']));
+				$comuns = array_values(array_diff($editar['dados'], $textos));
+				$marcas = Array(
+					$modulo['tabela']['versao']." = ".$modulo['tabela']['versao']." + 1",
+					$modulo['tabela']['data_modificacao']."=NOW()",
+				);
+				$gravacoes = Array();
+				if($textos) $gravacoes[] = Array(banco_campos_virgulas(array_merge($textos, $comuns ? Array() : $marcas)), $editar['extra']." AND language='".gestor_idioma_registro()."'");
+				if($comuns) $gravacoes[] = Array(banco_campos_virgulas(array_merge($comuns, $marcas)), $editar['extra']);
+				
+				$escrever = function() use ($gravacoes, $editar, $alteracoes){
+					foreach($gravacoes as $gravacao){
+						if(banco_update($gravacao[0], $editar['tabela'], $gravacao[1]) === false) return false;
+					}
+					
+					// ===== Incluir no histórico as alterações.
+					
+					interface_historico_incluir(Array(
+						'alteracoes' => $alteracoes,
+					));
+					
+					return true;
+				};
+				
+				if(!autoridade_catalogo_tela('operacoes', $id, $escrever, $define, $rotulo)) gestor_redirecionar(gestor_idioma_registro_url($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.$id));
+				$editar = false;
+				if(isset($id_novo)) $_GESTOR['modulo-registro-id'] = $id_novo;
+			}
+			
+			// ===== Reler URL.
+			
+			gestor_redirecionar(gestor_idioma_registro_url($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.(isset($id_novo) ? $id_novo : $id)));
+		}
 	}
 	
 	// ===== Inclusão Módulo JS
@@ -283,9 +331,19 @@ function modulos_operacoes_editar(){
 		$modulo['tabela']['nome'],
 		"WHERE ".$modulo['tabela']['id']."='".$id."'"
 		." AND ".$modulo['tabela']['status']."!='D'"
+		." AND language='".gestor_idioma_registro()."'"
 	);
 	
 	if($_GESTOR['banco-resultado']){
+		// ===== REQ-381: na prévia o formulário volta com o que foi enviado, ainda sem gravar.
+		
+		$idEscolhido = isset($previa) && !isset($_REQUEST['_gestor-nao-alterar-id']);
+		if(isset($previa)){
+			foreach(Array('nome' => 'nome', 'operacao' => 'operacao', 'modulo_id' => 'modulo') as $coluna => $campo){
+				if(isset($_REQUEST[$campo]) && is_string($_REQUEST[$campo])) $retorno_bd[$coluna] = catalogo_html($_REQUEST[$campo]);
+			}
+		}
+
 		$nome = (isset($retorno_bd['nome']) ? $retorno_bd['nome'] : '');
 		$campo = (isset($retorno_bd['campo']) ? $retorno_bd['campo'] : '');
 		$operacao = (isset($retorno_bd['operacao']) ? $retorno_bd['operacao'] : '');
@@ -293,6 +351,16 @@ function modulos_operacoes_editar(){
 
 		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',$nome);
 		$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'],'#operacao#',$operacao);
+		
+		// ===== REQ-413: razão da proteção e perfis afetados, antes de gravar.
+		
+		require_once __DIR__.'/../../bibliotecas/autoridade-administrativa.php';
+		$_GESTOR['pagina'] = autoridade_catalogo_pagina($_GESTOR['pagina'], autoridade_catalogo_aviso('operacoes', $id));
+		
+		// ===== REQ-381: prévia pendente antes do formulário; vínculos depois.
+		
+		$_GESTOR['pagina'] = ($previa ?? catalogo_desativacao_html('operacoes', $_GESTOR['modulo-id'], $id)).$_GESTOR['pagina']
+			.catalogo_vinculos_html('operacoes', $id, gestor_idioma_registro());
 		
 		// ===== Popular os metaDados
 		
@@ -372,6 +440,28 @@ function modulos_operacoes_editar(){
 			),
 		)
 	);
+	
+	if(!empty($idEscolhido)) $_GESTOR['interface']['editar']['finalizar']['removerNaoAlterarId'] = true;
+}
+
+/** REQ-405: situação e exclusão pela listagem e pelos botões passam pela autoridade de quem muda o catálogo. */
+function modulos_operacoes_acao($define = true){
+	global $_GESTOR;
+	
+	$id = $_GESTOR['modulo-registro-id'];
+	$situacao = $_GESTOR['opcao'] === 'status' ? (string)($_GESTOR['modulo-registro-status'] ?? '') : null;
+	$_GESTOR['interface'][$_GESTOR['opcao']]['finalizar']['guarda'] = function($escrever) use ($id, $define, $situacao){
+		require_once __DIR__.'/../../bibliotecas/autoridade-administrativa.php';
+		
+		// REQ-381: a prévia só para quem a guarda aceitaria; a recusa continua sendo a dela.
+		if($situacao !== null && $situacao !== 'A' && !catalogo_recusa_certa('operacoes', $id, $define)){
+			if($situacao !== 'I') return catalogo_situacao_recusar();
+
+			catalogo_desativacao_conferir('operacoes', 'modulos-operacoes', $id);
+		}
+		
+		return autoridade_catalogo_tela('operacoes', $id, $escrever, $define);
+	};
 }
 
 function modulos_operacoes_interfaces_padroes(){
@@ -513,6 +603,8 @@ function modulos_operacoes_start(){
 		switch($_GESTOR['opcao']){
 			case 'adicionar': modulos_operacoes_adicionar(); break;
 			case 'editar': modulos_operacoes_editar(); break;
+			case 'status': modulos_operacoes_acao($_GESTOR['modulo-registro-status'] !== 'A'); break;
+			case 'excluir': modulos_operacoes_acao(); break;
 		}
 		
 		interface_finalizar();

@@ -1,5 +1,5 @@
 {
-    "versao": "1.4.5",
+    "versao": "1.4.6",
     "resources": {
         "pt-br": {
             "variables": [
@@ -456,6 +456,131 @@
                 {
                     "id": "alert-csrf-action-invalid",
                     "value": "Ação recusada: o link não tem o token de segurança da sua sessão. Use os botões do painel.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-forbidden",
+                    "value": "Você não tem permissão para fazer esta alteração.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-terceiro-privilegiado",
+                    "value": "Nada foi alterado: esta conta ou perfil tem permissões administrativas que você não tem.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-concessao-acima",
+                    "value": "Nada foi alterado: você só pode conceder permissões administrativas que o seu perfil já tem.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-perfil-invalido",
+                    "value": "Nada foi alterado: escolha um perfil ativo da lista.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-registro-inexistente",
+                    "value": "Este registro não existe mais. Volte à lista.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-formulario-obsoleto",
+                    "value": "Este cadastro mudou depois que a página foi aberta. Recarregue e tente de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-nao-publicador",
+                    "value": "Nada foi alterado: esta mudança dá ou retira a publicação pela API, e só quem publica pode fazer isso.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-sem-publicador",
+                    "value": "Nada foi alterado: esta mudança daria a publicação pela API, e hoje nenhuma conta publica. O acesso é liberado no arquivo de configuração do servidor.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-operacao-so-servidor",
+                    "value": "Nada foi alterado: hoje nenhum perfil em uso tem a permissão de gerenciar a publicação pela API. Ela só pode ser devolvida no servidor, por quem administra a instalação.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-catalogo-protegido",
+                    "value": "Nada foi alterado: este módulo ou operação define permissões que você não tem. Se for uma permissão comum, conceda-a antes ao seu perfil.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-catalogo-sensivel",
+                    "value": "Nada foi alterado: só quem tem todas as permissões administrativas em uso pode criar, reativar ou tornar administrativo um módulo ou uma operação.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-aviso-protegido",
+                    "value": "Este item define permissões administrativas que o seu perfil não tem. Nome, identificador, módulo e situação só mudam por quem tem essas permissões.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-aviso-operacao-em-uso",
+                    "value": "Esta operação está em uso por outro perfil e o seu perfil não tem essa permissão. O nome pode mudar; identificador, módulo e situação, só por quem a tem.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-aviso-menu-livre",
+                    "value": "O título também é protegido. Grupo, ícones e presença no menu continuam livres.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-aviso-textos",
+                    "value": "Os textos deste módulo só mudam por quem tem acesso a ele.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-aviso-referencias",
+                    "value": "Perfis que usam este item: #perfis#. Se o identificador mudar, eles perdem esta permissão.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-aviso-pacote",
+                    "value": "O seu perfil não tem todas as permissões administrativas em uso. Um pacote com migrações, contas, permissões ou itens administrativos é recusado antes de mudar qualquer coisa.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-pacote-protegido",
+                    "value": "Nada foi instalado: o pacote muda itens que o seu perfil não alcança. Peça a instalação a quem tem todas as permissões administrativas.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-pacote-padrao",
+                    "value": "Nada foi instalado: o pacote deixaria o perfil padrão fora do cadastro, por permissão administrativa ou por mudar o próprio perfil. Escolha outro perfil padrão em Perfis de usuários e tente de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-pacote-invalido",
+                    "value": "Nada foi instalado: um arquivo de dados do pacote está incompleto ou não é JSON válido.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-padrao-publica",
+                    "value": "Este é o perfil padrão do cadastro, e um perfil que publica pela API não pode receber novos cadastros. Escolha outro perfil padrão em Perfis de usuários antes de incluí-lo.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-ultimo-administrador",
+                    "value": "Nada foi alterado: a instalação ficaria sem administrador. Promova outra conta antes.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-ultimo-publicador",
+                    "value": "Nada foi alterado: a instalação ficaria sem ninguém que publique pela API. Autorize outra conta antes.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-autoridade-ocupada",
+                    "value": "Outra alteração administrativa está em andamento. Tente de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-autoridade-indisponivel",
+                    "value": "Não foi possível conferir as permissões, e nada foi alterado. Tente de novo.",
                     "type": "string"
                 },
                 {
@@ -923,6 +1048,131 @@
                 {
                     "id": "alert-csrf-action-invalid",
                     "value": "Action refused: the link lacks your session security token. Use the panel buttons.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-forbidden",
+                    "value": "You are not allowed to make this change.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-terceiro-privilegiado",
+                    "value": "Nothing was changed: this account or profile has administrative permissions you do not have.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-concessao-acima",
+                    "value": "Nothing was changed: you can only grant administrative permissions your own profile already has.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-perfil-invalido",
+                    "value": "Nothing was changed: choose an active profile from the list.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-registro-inexistente",
+                    "value": "This record no longer exists. Go back to the list.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-formulario-obsoleto",
+                    "value": "This record changed after the page was opened. Reload and try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-nao-publicador",
+                    "value": "Nothing was changed: this change grants or removes API publishing, and only someone who can publish may do it.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-sem-publicador",
+                    "value": "Nothing was changed: this change would grant API publishing, and no account can publish today. Access is enabled in the server configuration file.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-operacao-so-servidor",
+                    "value": "Nothing was changed: no profile in use has the permission to manage API publishing. It can only be restored on the server, by whoever runs the installation.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-catalogo-protegido",
+                    "value": "Nothing was changed: this module or operation defines permissions you do not have. If it is a regular permission, grant it to your profile first.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-catalogo-sensivel",
+                    "value": "Nothing was changed: only someone who has every administrative permission in use can create, reactivate or make administrative a module or operation.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-aviso-protegido",
+                    "value": "This item defines administrative permissions your profile does not have. Its name, identifier, module and status can only be changed by someone who has them.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-aviso-operacao-em-uso",
+                    "value": "Another profile uses this operation and your profile does not have that permission. You can change the name; the identifier, module and status can only be changed by someone who has it.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-aviso-menu-livre",
+                    "value": "The title is protected too. Group, icons and menu visibility can still be changed.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-aviso-textos",
+                    "value": "The texts of this module can only be changed by someone who has access to it.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-aviso-referencias",
+                    "value": "Profiles using this item: #perfis#. If the identifier changes, they lose this permission.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-aviso-pacote",
+                    "value": "Your profile does not have every administrative permission in use. A package with migrations, accounts, permissions or administrative items is refused before anything changes.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-pacote-protegido",
+                    "value": "Nothing was installed: the package changes items your profile does not reach. Ask someone who has every administrative permission to install it.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-pacote-padrao",
+                    "value": "Nothing was installed: the package would make the default profile unusable for sign-up, through an administrative permission or a change to the profile itself. Choose another default in User Profiles and try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-pacote-invalido",
+                    "value": "Nothing was installed: a data file in the package is incomplete or is not valid JSON.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-padrao-publica",
+                    "value": "This is the default sign-up profile, and a profile that publishes through the API cannot receive new sign-ups. Choose another default in User Profiles before adding it.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-ultimo-administrador",
+                    "value": "Nothing was changed: the installation would be left without an administrator. Promote another account first.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-ultimo-publicador",
+                    "value": "Nothing was changed: the installation would be left with no one able to publish through the API. Authorize another account first.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-autoridade-ocupada",
+                    "value": "Another administrative change is in progress. Try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "authority-autoridade-indisponivel",
+                    "value": "Permissions could not be checked, and nothing was changed. Try again.",
                     "type": "string"
                 },
                 {

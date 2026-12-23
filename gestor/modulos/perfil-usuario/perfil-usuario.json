@@ -1,5 +1,5 @@
 {
-    "versao": "1.7.9",
+    "versao": "1.7.15",
     "bibliotecas": [
         "interface",
         "html",
@@ -126,17 +126,17 @@
                 {
                     "name": "Verificação em Duas Etapas",
                     "id": "signin-2fa",
-                    "version": "1.10",
+                    "version": "1.12",
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "signin-2fa/",
                     "type": "system",
                     "option": "signin-2fa",
                     "without_permission": true,
                     "checksum": {
-                        "html": "aee63c273794ddebd07d97b272b379ab",
+                        "html": "8f26b60041af6529b33e68c91aadad27",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "aee63c273794ddebd07d97b272b379ab"
+                        "combined": "8f26b60041af6529b33e68c91aadad27"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_sources": [
@@ -245,12 +245,12 @@
                 {
                     "name": "Perfil Usuário",
                     "id": "perfil-usuario",
-                    "version": "1.21",
+                    "version": "1.23",
                     "checksum": {
-                        "html": "466d9e69bb1dd91ef6eba0ecc928b026",
+                        "html": "00d0d8805df015a5b92ba57618ec2cdd",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "466d9e69bb1dd91ef6eba0ecc928b026"
+                        "combined": "00d0d8805df015a5b92ba57618ec2cdd"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "perfil-usuario/",
@@ -314,7 +314,7 @@
                 {
                     "name": "Área Restrita",
                     "id": "Area-restrita",
-                    "version": "1.11",
+                    "version": "1.12",
                     "checksum": {
                         "html": "03ef5fe6bc0b62536cc4997ad3b67230",
                         "css": "",
@@ -479,12 +479,12 @@
                 {
                     "name": "Cadastrar no Sistema",
                     "id": "cadastrar-no-sistema",
-                    "version": "1.10",
+                    "version": "1.12",
                     "checksum": {
-                        "html": "b3bcd3ea28227ab7267767e0cf2754d4",
+                        "html": "3ea4232b63d236871a4ad463d7985cc3",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "b3bcd3ea28227ab7267767e0cf2754d4"
+                        "combined": "3ea4232b63d236871a4ad463d7985cc3"
                     },
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "signup/",
@@ -498,6 +498,29 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: o modulo monta blocos em runtime e as classes utilitarias vivem nas VARIAVEIS do sistema (perfil-usuario.json) e no runtime de abas/forca-de-senha (perfil-usuario.js) — sem escanear os tres, o precompiled sai sem as utilities desses paineis (req-124 F6)."
+                },
+                {
+                    "name": "Cadastro por Convite",
+                    "id": "cadastro-convite",
+                    "layout": "layout-pagina-sem-permissao-tailwind",
+                    "path": "signup-invite/",
+                    "type": "system",
+                    "option": "cadastro-convite",
+                    "without_permission": true,
+                    "framework_css": "tailwindcss",
+                    "tailwind_sources": [
+                        "../../../../perfil-usuario.php",
+                        "../../../../perfil-usuario.json",
+                        "../../../../perfil-usuario.js"
+                    ],
+                    "tailwind_sources_reason": "REQ-118/120: o modulo monta blocos em runtime e as classes utilitarias vivem nas VARIAVEIS do sistema (perfil-usuario.json) e no runtime de abas/forca-de-senha (perfil-usuario.js) — sem escanear os tres, o precompiled sai sem as utilities desses paineis (req-124 F6).",
+                    "version": "1.1",
+                    "checksum": {
+                        "html": "5793281de2edfbad44aa8217d0436e7a",
+                        "css": "",
+                        "css_precompiled": "",
+                        "combined": "5793281de2edfbad44aa8217d0436e7a"
+                    }
                 },
                 {
                     "name": "Confirmação de Email",
@@ -790,6 +813,11 @@
                     "type": "string"
                 },
                 {
+                    "id": "privacy-error-last-publisher",
+                    "value": "Você é a única conta que pode publicar pela API. Autorize outra conta antes de excluir a sua.",
+                    "type": "string"
+                },
+                {
                     "id": "privacy-error-project",
                     "value": "A exclusão não pode ser feita agora. Fale com o suporte.",
                     "type": "string"
@@ -822,6 +850,21 @@
                 {
                     "id": "login-2fa-verify-app-help",
                     "value": "Digite o código gerado pelo seu aplicativo autenticador.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-email-confirmed",
+                    "value": "Código de e-mail confirmado. Falta a segunda etapa para entrar.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-unavailable",
+                    "value": "Não foi possível conferir a segurança da conta agora. Tente entrar de novo em alguns minutos.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-expired",
+                    "value": "O tempo para concluir a segunda etapa acabou. Entre de novo.",
                     "type": "string"
                 },
                 {
@@ -1535,6 +1578,211 @@
                     "type": "string"
                 },
                 {
+                    "id": "resumo-titulo",
+                    "value": "Resumo de segurança",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-indisponivel",
+                    "value": "Não foi possível conferir",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-nenhum",
+                    "value": "Nenhum",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-meios-instalacao",
+                    "value": "Meios de entrada da instalação",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-meios-conta",
+                    "value": "Cadastrados na sua conta",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-2fa",
+                    "value": "Segundo fator",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-2fa-app",
+                    "value": "Ativado (aplicativo)",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-2fa-email",
+                    "value": "Ativado (e-mail)",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-2fa-desativado",
+                    "value": "Desativado",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-recuperacao",
+                    "value": "códigos de recuperação restantes: #n#",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-recuperacao-zero",
+                    "value": "sem códigos de recuperação restantes",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-recuperacao-indisponivel",
+                    "value": "códigos de recuperação: não foi possível conferir",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-sessao-atual",
+                    "value": "Sessão atual",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-sessoes",
+                    "value": "Sessões ativas",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-chaves",
+                    "value": "Chaves de API ativas",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-link-contas",
+                    "value": "Ver contas conectadas",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-link-2fa",
+                    "value": "Ver segundo fator",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-link-sessoes",
+                    "value": "Ver sessões",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-link-chaves",
+                    "value": "Ver chaves de API",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-col-expires",
+                    "value": "Expira em",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-expiration-help",
+                    "value": "Prefira o menor prazo que atenda ao uso.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scopes-suggestion",
+                    "value": "Sugestão: comece só com Leitura e acrescente apenas o que a integração precisar.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scope-none",
+                    "value": "Nenhum: o seu perfil não pode usar os escopos desta chave.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-valid-until",
+                    "value": "Válida até #data#.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-valid-forever",
+                    "value": "Sem expiração: vale até você revogar.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-warning-legacy",
+                    "value": "Chave antiga. Nos módulos padrão valem só os escopos mostrados; em outras rotas da API ela ainda pode usar: #escopos#. Gere outra com escopos e revogue esta.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-warning-broad",
+                    "value": "Acesso amplo. Se a integração usa menos, gere outra com menos escopos.",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-revoke-others-help",
+                    "value": "Encerra o acesso em todos os outros navegadores e aparelhos, inclusive os lembrados: neles será preciso entrar de novo. Este dispositivo continua conectado. As chaves de API e o acesso pelo aplicativo móvel não são encerrados.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-social-last-method",
+                    "value": "Este é o único meio de entrar na sua conta que funciona hoje neste site. Antes de desvincular, cadastre outro aceito aqui, como senha ou outra conta social.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-social-unlink-error",
+                    "value": "Não foi possível desvincular agora. Nada foi alterado; tente de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-title",
+                    "value": "Confirme a sua senha",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-text",
+                    "value": "Esta ação muda a segurança da sua conta. A confirmação vale por pouco tempo e só neste acesso.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-confirm",
+                    "value": "Confirmar",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-forgot",
+                    "value": "Não sei a senha ou nunca criei uma",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-cancelled",
+                    "value": "A senha não foi confirmada. Nada foi alterado.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-error-required",
+                    "value": "Confirme a sua senha para continuar.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-error-invalid",
+                    "value": "Senha incorreta.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-error-blocked",
+                    "value": "Muitas senhas incorretas. Por segurança, esta sessão foi encerrada. Entre de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-error-unavailable",
+                    "value": "A sua conta não tem senha, e esta ação precisa de uma. <a class=\"font-semibold underline\" href=\"#url#\">Crie uma pela redefinição de senha</a> e volte aqui. Se o e-mail não chegar, peça ajuda ao administrador.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-reauth-confirm-tip",
+                    "value": "Confere a senha e conclui a ação.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-reauth-cancel-tip",
+                    "value": "Fecha sem alterar nada.",
+                    "type": "string"
+                },
+                {
                     "id": "profile-tab-api-tokens",
                     "value": "Chaves de API",
                     "type": "string"
@@ -1791,12 +2039,12 @@
                 },
                 {
                     "id": "api-tokens-legacy",
-                    "value": "Sem restrição (legado)",
+                    "value": "Chave antiga",
                     "type": "string"
                 },
                 {
                     "id": "api-tokens-legacy-help",
-                    "value": "Chave criada antes dos escopos granulares: vale leitura, escrita e publicação, mas não o assistente de IA. Recomendamos gerar uma nova chave com escopos e revogar esta.",
+                    "value": "Chave criada antes dos escopos granulares. Não serve para o assistente de IA. Recomendamos gerar uma nova chave com escopos e revogar esta.",
                     "type": "string"
                 },
                 {
@@ -1827,6 +2075,16 @@
                 {
                     "id": "login-email-code-button",
                     "value": "Enviar código de acesso",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-closed-title",
+                    "value": "Cadastro público indisponível",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-closed-message",
+                    "value": "O cadastro de novas contas está fechado nesta instalação. Se você já tem uma conta, entre normalmente; para criar uma, fale com o administrador.",
                     "type": "string"
                 },
                 {
@@ -2398,6 +2656,56 @@
                     "id": "sw-widgets-primeiro-tip",
                     "value": "Ativar ou desativar a abertura do Dashboard direto na aba Widgets",
                     "type": "string"
+                },
+                {
+                    "id": "signup-invite-title",
+                    "value": "Cadastro por convite",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-loading",
+                    "value": "Verificando o convite…",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-invalid-title",
+                    "value": "Convite não válido",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-invalid-message",
+                    "value": "Este convite não vale mais ou o link está incompleto. Peça um novo convite a quem o enviou. Se você já tem cadastro, entre na sua conta.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-retry",
+                    "value": "Não foi possível verificar o convite agora. Abra o link original novamente em instantes.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-noscript",
+                    "value": "Para usar o convite, ative o JavaScript neste navegador e abra o link original novamente.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-connected-title",
+                    "value": "Já há uma conta conectada",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-connected-message",
+                    "value": "Para criar outra conta com este convite, saia da conta atual e abra o link do convite novamente.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-connected-signout",
+                    "value": "Sair da conta",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-connected-dashboard",
+                    "value": "Ir para o painel",
+                    "type": "string"
                 }
             ],
             "components": [
@@ -2410,12 +2718,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.8",
+                    "version": "1.12",
                     "checksum": {
-                        "html": "ef92a15f280802372fe7b5d1058a7010",
+                        "html": "a3988e0ea76cda5affeafd77ccc7d34b",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "ef92a15f280802372fe7b5d1058a7010"
+                        "combined": "a3988e0ea76cda5affeafd77ccc7d34b"
                     }
                 },
                 {
@@ -2427,12 +2735,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.7",
+                    "version": "1.9",
                     "checksum": {
-                        "html": "96d340e69bc66122879a469e9ce7fe36",
+                        "html": "86ed3cd36af0409b995d7a9b109eaede",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "96d340e69bc66122879a469e9ce7fe36"
+                        "combined": "86ed3cd36af0409b995d7a9b109eaede"
                     }
                 },
                 {
@@ -2444,12 +2752,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.10",
+                    "version": "1.13",
                     "checksum": {
-                        "html": "7b3f9fecada4dfb364c72ab55e22ef39",
+                        "html": "3f990f1d0b99009c6b7712f1571bad54",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "7b3f9fecada4dfb364c72ab55e22ef39"
+                        "combined": "3f990f1d0b99009c6b7712f1571bad54"
                     }
                 },
                 {
@@ -2607,17 +2915,17 @@
                 {
                     "name": "Two-Step Verification",
                     "id": "signin-2fa",
-                    "version": "1.10",
+                    "version": "1.12",
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "signin-2fa/",
                     "type": "system",
                     "option": "signin-2fa",
                     "without_permission": true,
                     "checksum": {
-                        "html": "aee63c273794ddebd07d97b272b379ab",
+                        "html": "8f26b60041af6529b33e68c91aadad27",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "aee63c273794ddebd07d97b272b379ab"
+                        "combined": "8f26b60041af6529b33e68c91aadad27"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_sources": [
@@ -2726,12 +3034,12 @@
                 {
                     "name": "User Profile",
                     "id": "perfil-usuario",
-                    "version": "1.21",
+                    "version": "1.23",
                     "checksum": {
-                        "html": "466d9e69bb1dd91ef6eba0ecc928b026",
+                        "html": "00d0d8805df015a5b92ba57618ec2cdd",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "466d9e69bb1dd91ef6eba0ecc928b026"
+                        "combined": "00d0d8805df015a5b92ba57618ec2cdd"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "perfil-usuario/",
@@ -2795,7 +3103,7 @@
                 {
                     "name": "Restricted Area",
                     "id": "Area-restrita",
-                    "version": "1.11",
+                    "version": "1.12",
                     "checksum": {
                         "html": "03ef5fe6bc0b62536cc4997ad3b67230",
                         "css": "",
@@ -2960,12 +3268,12 @@
                 {
                     "name": "Register in System",
                     "id": "cadastrar-no-sistema",
-                    "version": "1.11",
+                    "version": "1.13",
                     "checksum": {
-                        "html": "b3bcd3ea28227ab7267767e0cf2754d4",
+                        "html": "3ea4232b63d236871a4ad463d7985cc3",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "b3bcd3ea28227ab7267767e0cf2754d4"
+                        "combined": "3ea4232b63d236871a4ad463d7985cc3"
                     },
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "signup/",
@@ -2979,6 +3287,29 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: o modulo monta blocos em runtime e as classes utilitarias vivem nas VARIAVEIS do sistema (perfil-usuario.json) e no runtime de abas/forca-de-senha (perfil-usuario.js) — sem escanear os tres, o precompiled sai sem as utilities desses paineis (req-124 F6)."
+                },
+                {
+                    "name": "Sign Up by Invitation",
+                    "id": "cadastro-convite",
+                    "layout": "layout-pagina-sem-permissao-tailwind",
+                    "path": "signup-invite/",
+                    "type": "system",
+                    "option": "cadastro-convite",
+                    "without_permission": true,
+                    "framework_css": "tailwindcss",
+                    "tailwind_sources": [
+                        "../../../../perfil-usuario.php",
+                        "../../../../perfil-usuario.json",
+                        "../../../../perfil-usuario.js"
+                    ],
+                    "tailwind_sources_reason": "REQ-118/120: o modulo monta blocos em runtime e as classes utilitarias vivem nas VARIAVEIS do sistema (perfil-usuario.json) e no runtime de abas/forca-de-senha (perfil-usuario.js) — sem escanear os tres, o precompiled sai sem as utilities desses paineis (req-124 F6).",
+                    "version": "1.1",
+                    "checksum": {
+                        "html": "5793281de2edfbad44aa8217d0436e7a",
+                        "css": "",
+                        "css_precompiled": "",
+                        "combined": "5793281de2edfbad44aa8217d0436e7a"
+                    }
                 },
                 {
                     "name": "Email Confirmation",
@@ -3014,12 +3345,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.8",
+                    "version": "1.12",
                     "checksum": {
-                        "html": "ef92a15f280802372fe7b5d1058a7010",
+                        "html": "a3988e0ea76cda5affeafd77ccc7d34b",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "ef92a15f280802372fe7b5d1058a7010"
+                        "combined": "a3988e0ea76cda5affeafd77ccc7d34b"
                     }
                 },
                 {
@@ -3031,12 +3362,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.7",
+                    "version": "1.9",
                     "checksum": {
-                        "html": "96d340e69bc66122879a469e9ce7fe36",
+                        "html": "86ed3cd36af0409b995d7a9b109eaede",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "96d340e69bc66122879a469e9ce7fe36"
+                        "combined": "86ed3cd36af0409b995d7a9b109eaede"
                     }
                 },
                 {
@@ -3048,12 +3379,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.10",
+                    "version": "1.13",
                     "checksum": {
-                        "html": "7b3f9fecada4dfb364c72ab55e22ef39",
+                        "html": "3f990f1d0b99009c6b7712f1571bad54",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "7b3f9fecada4dfb364c72ab55e22ef39"
+                        "combined": "3f990f1d0b99009c6b7712f1571bad54"
                     }
                 },
                 {
@@ -3369,6 +3700,11 @@
                     "type": "string"
                 },
                 {
+                    "id": "privacy-error-last-publisher",
+                    "value": "You are the only account that can publish through the API. Authorize another account before deleting yours.",
+                    "type": "string"
+                },
+                {
                     "id": "privacy-error-project",
                     "value": "The deletion cannot be done right now. Please contact support.",
                     "type": "string"
@@ -3401,6 +3737,21 @@
                 {
                     "id": "login-2fa-verify-app-help",
                     "value": "Enter the code generated by your authenticator app.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-email-confirmed",
+                    "value": "Email code confirmed. One more step to sign in.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-unavailable",
+                    "value": "We could not check the account security right now. Please try signing in again in a few minutes.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-expired",
+                    "value": "The time to finish the second step ran out. Please sign in again.",
                     "type": "string"
                 },
                 {
@@ -4114,6 +4465,211 @@
                     "type": "string"
                 },
                 {
+                    "id": "resumo-titulo",
+                    "value": "Security summary",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-indisponivel",
+                    "value": "Could not be checked",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-nenhum",
+                    "value": "None",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-meios-instalacao",
+                    "value": "Sign-in methods of this installation",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-meios-conta",
+                    "value": "Set up on your account",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-2fa",
+                    "value": "Second factor",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-2fa-app",
+                    "value": "Enabled (app)",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-2fa-email",
+                    "value": "Enabled (email)",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-2fa-desativado",
+                    "value": "Disabled",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-recuperacao",
+                    "value": "recovery codes left: #n#",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-recuperacao-zero",
+                    "value": "no recovery codes left",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-recuperacao-indisponivel",
+                    "value": "recovery codes: could not be checked",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-sessao-atual",
+                    "value": "Current session",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-sessoes",
+                    "value": "Active sessions",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-chaves",
+                    "value": "Active API keys",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-link-contas",
+                    "value": "View connected accounts",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-link-2fa",
+                    "value": "View second factor",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-link-sessoes",
+                    "value": "View sessions",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-link-chaves",
+                    "value": "View API keys",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-col-expires",
+                    "value": "Expires at",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-expiration-help",
+                    "value": "Prefer the shortest period that covers the use.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scopes-suggestion",
+                    "value": "Suggestion: start with Read only and add just what the integration needs.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scope-none",
+                    "value": "None: your profile cannot use the scopes of this key.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-valid-until",
+                    "value": "Valid until #data#.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-valid-forever",
+                    "value": "Never expires: valid until you revoke it.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-warning-legacy",
+                    "value": "Old key. In standard modules only the scopes shown apply; on other API routes it can still use: #escopos#. Create a new one with scopes and revoke this one.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-warning-broad",
+                    "value": "Broad access. If the integration needs less, create another key with fewer scopes.",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-revoke-others-help",
+                    "value": "Ends access on every other browser and device, including remembered ones: they will have to sign in again. This device stays connected. API keys and mobile app access are not ended.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-social-last-method",
+                    "value": "This is the only way to sign in to your account that currently works on this site. Before unlinking, set up another accepted one, such as a password or another social account.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-social-unlink-error",
+                    "value": "Could not unlink right now. Nothing was changed; try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-title",
+                    "value": "Confirm your password",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-text",
+                    "value": "This action changes your account security. The confirmation lasts a short time and only for this session.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-confirm",
+                    "value": "Confirm",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-forgot",
+                    "value": "I do not know my password or never created one",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-cancelled",
+                    "value": "The password was not confirmed. Nothing was changed.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-error-required",
+                    "value": "Confirm your password to continue.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-error-invalid",
+                    "value": "Wrong password.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-error-blocked",
+                    "value": "Too many wrong passwords. For security, this session was ended. Sign in again.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-error-unavailable",
+                    "value": "Your account has no password, and this action needs one. <a class=\"font-semibold underline\" href=\"#url#\">Create one through password reset</a> and come back. If the email does not arrive, ask the administrator for help.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-reauth-confirm-tip",
+                    "value": "Checks the password and completes the action.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-reauth-cancel-tip",
+                    "value": "Closes without changing anything.",
+                    "type": "string"
+                },
+                {
                     "id": "profile-tab-api-tokens",
                     "value": "API Keys",
                     "type": "string"
@@ -4370,12 +4926,12 @@
                 },
                 {
                     "id": "api-tokens-legacy",
-                    "value": "Unrestricted (legacy)",
+                    "value": "Old key",
                     "type": "string"
                 },
                 {
                     "id": "api-tokens-legacy-help",
-                    "value": "Key created before granular scopes: it grants read, write and deploy, but not the AI assistant. We recommend creating a new key with scopes and revoking this one.",
+                    "value": "Key created before granular scopes. It does not work with the AI assistant. We recommend creating a new key with scopes and revoking this one.",
                     "type": "string"
                 },
                 {
@@ -4406,6 +4962,16 @@
                 {
                     "id": "login-email-code-button",
                     "value": "Send access code",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-closed-title",
+                    "value": "Public sign-up unavailable",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-closed-message",
+                    "value": "New account registration is closed on this installation. If you already have an account, sign in as usual; to get one, contact the administrator.",
                     "type": "string"
                 },
                 {
@@ -4977,11 +5543,61 @@
                     "id": "sw-widgets-primeiro-tip",
                     "value": "Enable or disable opening the Dashboard directly on the Widgets tab",
                     "type": "string"
+                },
+                {
+                    "id": "signup-invite-title",
+                    "value": "Sign up by invitation",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-loading",
+                    "value": "Checking your invitation…",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-invalid-title",
+                    "value": "Invitation not valid",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-invalid-message",
+                    "value": "This invitation is no longer valid or the link is incomplete. Ask whoever sent it for a new one. If you already have an account, sign in.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-retry",
+                    "value": "The invitation could not be checked right now. Open the original link again in a moment.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-noscript",
+                    "value": "To use the invitation, turn on JavaScript in this browser and open the original link again.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-connected-title",
+                    "value": "An account is already signed in",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-connected-message",
+                    "value": "To create another account with this invitation, sign out of the current one and open the invitation link again.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-connected-signout",
+                    "value": "Sign out",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-connected-dashboard",
+                    "value": "Go to the dashboard",
+                    "type": "string"
                 }
             ]
         }
     },
-    "asset_version": "f82f78298790d284",
+    "asset_version": "d6d2415e0f3dd6b3",
     "hooks": {
         "controllers": {
             "perfil-usuario": "perfil-usuario.hooks.php"

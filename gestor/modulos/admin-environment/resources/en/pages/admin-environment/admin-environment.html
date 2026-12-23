@@ -6,41 +6,44 @@
             <h1 class="flex items-center gap-2 text-2xl font-semibold text-slate-900"><i data-lucide="settings" class="size-6 shrink-0"></i> Admin Environment</h1>
             <p>Manage environment settings through the .env file</p>
 
+            <!-- ===== Busca de campo (REQ-383) ===== -->
+            <div class="c2fc-campo" id="admin-environment-busca-bloco">
+                <label for="admin-environment-busca" class="c2fc-campo-rotulo">@[[search-label]]@</label>
+                <input type="search" id="admin-environment-busca" class="c2fc-campo-entrada" autocomplete="off" spellcheck="false"
+                    aria-describedby="admin-environment-busca-status">
+                <p id="admin-environment-busca-status" class="c2fc-campo-ajuda" role="status" aria-live="polite"></p>
+                <ul id="admin-environment-busca-resultados" class="space-y-1" hidden></ul>
+            </div>
+
             <div class="admin-environment-tabs c2fc-abas-lista c2fc-anexa" role="tablist" data-c2f-abas>
                 <button type="button"
                     class="admin-environment-tab c2fc-aba"
                     role="tab" aria-selected="true" data-tab="site"
-                    data-tooltip="General site settings like name and identity" data-position="bottom center">
+                    data-tooltip="General site settings like name and identity" data-position="top center">
                     <i data-lucide="globe" class="size-4 shrink-0"></i> Site Settings
                 </button>
                 <button type="button"
                     class="admin-environment-tab c2fc-aba"
                     role="tab" aria-selected="false" data-tab="usuario"
-                    data-tooltip="User security settings including reCAPTCHA protection" data-position="bottom center">
+                    data-tooltip="User security settings including reCAPTCHA protection" data-position="top center">
                     <i data-lucide="user" class="size-4 shrink-0"></i> User Settings
                 </button>
                 <button type="button"
                     class="admin-environment-tab c2fc-aba"
                     role="tab" aria-selected="false" data-tab="email"
-                    data-tooltip="SMTP email configuration for sending system emails" data-position="bottom center">
+                    data-tooltip="SMTP email configuration for sending system emails" data-position="top center">
                     <i data-lucide="mail" class="size-4 shrink-0"></i> Email Settings
                 </button>
                 <button type="button"
                     class="admin-environment-tab c2fc-aba"
                     role="tab" aria-selected="false" data-tab="linguagem"
-                    data-tooltip="Language preferences and automatic detection settings" data-position="bottom center">
+                    data-tooltip="Language preferences and automatic detection settings" data-position="top center">
                     <i data-lucide="languages" class="size-4 shrink-0"></i> Language Settings
                 </button>
                 <button type="button"
                     class="admin-environment-tab c2fc-aba"
-                    role="tab" aria-selected="false" data-tab="paypal"
-                    data-tooltip="PayPal REST API credentials and integration settings" data-position="bottom center">
-                    <i data-lucide="credit-card" class="size-4 shrink-0"></i> PayPal
-                </button>
-                <button type="button"
-                    class="admin-environment-tab c2fc-aba"
-                    role="tab" aria-selected="false" data-tab="api" data-tooltip="Security for API key generation"
-                    data-position="bottom center">
+                    role="tab" aria-selected="false" data-tab="api" data-tooltip="@[[api-tab-tip]]@"
+                    data-position="top center">
                     <i data-lucide="key-round" class="size-4 shrink-0"></i> API
                 </button>
             </div>
@@ -250,7 +253,7 @@
                                 class="c2fc-campo-entrada resize-y">#site-noindex-domains-extra#</textarea>
                             <p class="c2fc-campo-ajuda">@[[site-noindex-extra-help]]@</p>
                         </div>
-                        <!-- Tailwind scanner palette: `hidden` comes from the #mail-redirect-shortcut-class# marker, set in PHP. -->
+                        <!-- Tailwind scanner palette: `hidden` comes from the shortcut class marker, set in PHP. -->
                         <template data-tailwind-palette><span class="hidden"></span></template>
                     </section>
 
@@ -330,6 +333,64 @@
 
                 <form class="space-y-4" id="form-usuario" autocomplete="off">
 
+                    <!-- ===== Cadastro público (REQ-374) ===== -->
+                    <section id="signup-public" class="space-y-3" aria-labelledby="signup-public-title" data-current="#signup-public-current#" data-confirm-reopen="@[[signup-public-confirm-reopen]]@" data-state-open="@[[signup-public-state-open]]@" data-state-closed="@[[signup-public-state-closed]]@" data-origin-env="@[[signup-public-origin-env]]@" data-preview-open="@[[signup-public-preview-open]]@" data-preview-closed="@[[signup-public-preview-closed]]@">
+                        <h4 id="signup-public-title" class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">
+                            <i data-lucide="user-plus" class="size-4 shrink-0"></i> @[[signup-public-title]]@</h4>
+                        <p id="signup-public-desc" class="text-sm text-slate-600">@[[signup-public-desc]]@</p>
+                        <div class="space-y-1.5">
+                            <label class="c2fc-chave" data-c2f-dica="@[[env-switch-signup-public-enabled-tip]]@">
+                                <input type="checkbox" id="signup_public_enabled" aria-labelledby="signup-public-switch-label" aria-describedby="signup-public-desc" aria-label="@[[env-switch-signup-public-enabled-tip]]@" name="signup_public_enabled" #signup-public-checked#>
+                                <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                                <span class="c2fc-chave-rotulo" id="signup-public-switch-label">@[[signup-public-switch]]@</span>
+                            </label>
+                        </div>
+                        <dl class="grid gap-x-4 gap-y-1 text-sm text-slate-700 sm:grid-cols-[max-content_1fr]">
+                            <dt class="font-medium">@[[signup-public-label-state]]@</dt><dd id="signup-public-state" aria-live="polite">#signup-public-state#</dd>
+                            <dt class="font-medium">@[[signup-public-label-origin]]@</dt><dd id="signup-public-origin" aria-live="polite">#signup-public-origin#</dd>
+                            <dt class="font-medium">@[[signup-public-label-language]]@</dt><dd>#signup-public-language#</dd>
+                            <dt class="font-medium">@[[signup-public-label-profile]]@</dt><dd>#signup-public-profile#</dd>
+                            <dt class="font-medium">@[[signup-public-label-permissions]]@</dt><dd>#signup-public-permissions#</dd>
+                            <dt class="font-medium">@[[signup-public-label-preview]]@</dt><dd id="signup-public-preview" aria-live="polite">#signup-public-preview#</dd>
+                        </dl>
+                    </section>
+
+                    <!-- signup-invite < -->
+                    <!-- ===== Convite por link (REQ-385) ===== -->
+                    <section id="signup-invite" class="space-y-3" aria-labelledby="signup-invite-title" data-state="#signup-invite-state#" data-generation="#signup-invite-generation#" data-public-open="#signup-invite-public-open#" data-profile-valid="#signup-invite-profile-valid#" data-generate="@[[signup-invite-generate]]@" data-replace="@[[signup-invite-replace]]@" data-revoke="@[[signup-invite-revoke]]@" data-confirm-generate="@[[signup-invite-confirm-generate]]@" data-confirm-replace="@[[signup-invite-confirm-replace]]@" data-revoke-title="@[[signup-invite-revoke-title]]@" data-revoke-confirm="@[[signup-invite-revoke-confirm]]@" data-public-open-note="@[[signup-invite-public-open-note]]@" data-preview-expires="@[[signup-invite-preview-expires]]@" data-preview-profile="@[[signup-invite-preview-profile]]@" data-preview-forward="@[[signup-invite-preview-forward]]@" data-preview-replace="@[[signup-invite-preview-replace]]@" data-cancel="@[[signup-invite-cancel]]@" data-copied="@[[signup-invite-copied]]@" data-copy-failed="@[[signup-invite-copy-failed]]@" data-generated="@[[signup-invite-generated]]@" data-revoked="@[[signup-invite-revoked]]@" data-error-network="@[[signup-invite-error-network]]@" data-error-profile="@[[signup-invite-error-profile]]@">
+                        <h4 id="signup-invite-title" class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">
+                            <i data-lucide="link" class="size-4 shrink-0"></i> @[[signup-invite-title]]@</h4>
+                        <p class="text-sm text-slate-600">@[[signup-invite-desc]]@</p>
+                        <dl class="grid gap-x-4 gap-y-1 text-sm text-slate-700 sm:grid-cols-[max-content_1fr]">
+                            <dt class="font-medium">@[[signup-invite-label-state]]@</dt><dd id="signup-invite-state" class="break-words" aria-live="polite">#signup-invite-state-text#</dd>
+                            <dt class="font-medium">@[[signup-invite-label-expires]]@</dt><dd id="signup-invite-expires" class="break-words" aria-live="polite">#signup-invite-expires#</dd>
+                            <dt class="font-medium">@[[signup-invite-label-author]]@</dt><dd id="signup-invite-author" class="break-words">#signup-invite-author#</dd>
+                            <dt class="font-medium">@[[signup-invite-label-completed]]@</dt><dd id="signup-invite-completed" class="break-words">#signup-invite-completed#</dd>
+                            <dt class="font-medium">@[[signup-invite-label-profile]]@</dt><dd id="signup-invite-profile" class="break-words">#signup-invite-profile#</dd>
+                        </dl>
+                        <p id="signup-invite-public-note" class="c2fc-nota c2fc-nota-alerta" role="status" hidden>@[[signup-invite-public-open-note]]@</p>
+                        <p id="signup-invite-profile-note" class="c2fc-nota c2fc-nota-alerta" hidden>@[[signup-invite-profile-invalid-note]]@</p>
+                        <div class="c2fc-campo">
+                            <label for="signup_invite_prazo" class="c2fc-campo-rotulo">@[[signup-invite-deadline-label]]@</label>
+                            <select data-c2f-select="1" id="signup_invite_prazo" class="c2fc-campo-selecao">#signup-invite-deadline-options#</select>
+                        </div>
+                        <div class="flex flex-wrap gap-3">
+                            <button type="button" id="signup-invite-generate" data-c2f-dica="@[[tip-invite-generate]]@" aria-label="@[[signup-invite-generate]]@" class="c2fc-botao c2fc-botao-primario">@[[signup-invite-generate]]@</button>
+                            <button type="button" id="signup-invite-revoke" data-c2f-dica="@[[tip-invite-revoke]]@" aria-label="@[[signup-invite-revoke]]@" class="c2fc-botao c2fc-botao-perigo-suave" hidden>@[[signup-invite-revoke]]@</button>
+                        </div>
+                        <div id="signup-invite-result" class="c2fc-campo" hidden>
+                            <label for="signup-invite-url" class="c2fc-campo-rotulo">@[[signup-invite-url-label]]@</label>
+                            <div class="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+                                <input type="text" id="signup-invite-url" class="c2fc-campo-entrada min-w-0 flex-1" readonly autocomplete="off" spellcheck="false" aria-describedby="signup-invite-url-once">
+                                <button type="button" id="signup-invite-copy" data-c2f-dica="@[[tip-invite-copy]]@" aria-label="@[[signup-invite-copy]]@" class="c2fc-botao shrink-0">@[[signup-invite-copy]]@</button>
+                            </div>
+                            <p id="signup-invite-url-once" class="c2fc-campo-ajuda">@[[signup-invite-url-once]]@</p>
+                            <p id="signup-invite-copy-status" class="text-sm text-slate-700" role="status" aria-live="polite"></p>
+                        </div>
+                        <p id="signup-invite-message" tabindex="-1" role="status" aria-live="polite" hidden></p>
+                    </section>
+                    <!-- signup-invite > -->
+
                     <!-- ===== Login Methods (req-030) ===== -->
                     <h4
                         class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">
@@ -390,11 +451,19 @@
                                 placeholder="Ex: 1234567890-abc.apps.googleusercontent.com"
                                 class="c2fc-campo-entrada">
                         </div>
-                        <div class="c2fc-campo">
-                            <label for="oauth_google_client_secret" class="c2fc-campo-rotulo">Google Client Secret</label>
-                            <input type="password" id="oauth_google_client_secret" name="oauth_google_client_secret"
-                                value="#oauth-google-client-secret#" placeholder="Enter the Client Secret"
-                                class="c2fc-campo-entrada">
+                        <div class="c2fc-campo" data-segredo="OAUTH_GOOGLE_CLIENT_SECRET" data-estado="#segredo-oauth-google-client-secret-estado#">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label for="oauth_google_client_secret" class="c2fc-campo-rotulo">Google Client Secret</label>
+                                <span class="c2fc-rotulo" data-segredo-selo id="oauth_google_client_secret-selo">#segredo-oauth-google-client-secret-texto#</span>
+                            </div>
+                            <div class="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+                                <input type="password" id="oauth_google_client_secret" name="oauth_google_client_secret" value="" autocomplete="new-password" spellcheck="false"
+                                    class="c2fc-campo-entrada min-w-0 flex-1" aria-describedby="oauth_google_client_secret-selo oauth_google_client_secret-ajuda oauth_google_client_secret-nota oauth_google_client_secret-erro">
+                                <button type="button" class="c2fc-botao shrink-0 justify-center" data-segredo-limpar data-c2f-dica="@[[tip-secrets-clear]]@" aria-label="@[[secrets-clear-button]]@" hidden>@[[secrets-clear-button]]@</button>
+                            </div>
+                            <p id="oauth_google_client_secret-ajuda" class="c2fc-campo-ajuda">@[[secrets-field-help]]@</p>
+                            <p id="oauth_google_client_secret-nota" class="c2fc-campo-ajuda empty:hidden" role="status"></p>
+                            <p id="oauth_google_client_secret-erro" class="c2fc-campo-erro empty:hidden" role="alert"></p>
                         </div>
                         <div class="c2fc-campo">
                             <label for="oauth_google_redirect_uri" class="c2fc-campo-rotulo">Redirect URI (Google)</label>
@@ -451,11 +520,19 @@
                                 value="#oauth-meta-app-id#" placeholder="Enter the App ID"
                                 class="c2fc-campo-entrada">
                         </div>
-                        <div class="c2fc-campo">
-                            <label for="oauth_meta_app_secret" class="c2fc-campo-rotulo">Meta App Secret</label>
-                            <input type="password" id="oauth_meta_app_secret" name="oauth_meta_app_secret"
-                                value="#oauth-meta-app-secret#" placeholder="Enter the App Secret"
-                                class="c2fc-campo-entrada">
+                        <div class="c2fc-campo" data-segredo="OAUTH_META_APP_SECRET" data-estado="#segredo-oauth-meta-app-secret-estado#">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label for="oauth_meta_app_secret" class="c2fc-campo-rotulo">Meta App Secret</label>
+                                <span class="c2fc-rotulo" data-segredo-selo id="oauth_meta_app_secret-selo">#segredo-oauth-meta-app-secret-texto#</span>
+                            </div>
+                            <div class="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+                                <input type="password" id="oauth_meta_app_secret" name="oauth_meta_app_secret" value="" autocomplete="new-password" spellcheck="false"
+                                    class="c2fc-campo-entrada min-w-0 flex-1" aria-describedby="oauth_meta_app_secret-selo oauth_meta_app_secret-ajuda oauth_meta_app_secret-nota oauth_meta_app_secret-erro">
+                                <button type="button" class="c2fc-botao shrink-0 justify-center" data-segredo-limpar data-c2f-dica="@[[tip-secrets-clear]]@" aria-label="@[[secrets-clear-button]]@" hidden>@[[secrets-clear-button]]@</button>
+                            </div>
+                            <p id="oauth_meta_app_secret-ajuda" class="c2fc-campo-ajuda">@[[secrets-field-help]]@</p>
+                            <p id="oauth_meta_app_secret-nota" class="c2fc-campo-ajuda empty:hidden" role="status"></p>
+                            <p id="oauth_meta_app_secret-erro" class="c2fc-campo-erro empty:hidden" role="alert"></p>
                         </div>
                         <div class="c2fc-campo">
                             <label for="oauth_meta_redirect_uri" class="c2fc-campo-rotulo">Redirect URI (Meta)</label>
@@ -578,16 +655,25 @@
                             <option value="cloudflare-turnstile">@[[captcha-provider-turnstile]]@</option>
                         </select>
                     </div>
-                    <div id="turnstile-section" class="hidden">
+                    <div id="turnstile-section" class="hidden space-y-4">
                         <div class="c2fc-campo"><label for="turnstile_site_key"
                                 class="c2fc-campo-rotulo">@[[turnstile-site-label]]@</label><input
                                 type="text" id="turnstile_site_key" value="#turnstile-site-key#"
                                 class="c2fc-campo-entrada">
                         </div>
-                        <div class="c2fc-campo"><label for="turnstile_secret_key"
-                                class="c2fc-campo-rotulo">@[[turnstile-secret-label]]@</label><input
-                                type="password" id="turnstile_secret_key" value="#turnstile-secret-key#"
-                                class="c2fc-campo-entrada">
+                        <div class="c2fc-campo" data-segredo="TURNSTILE_SECRET_KEY" data-estado="#segredo-turnstile-secret-key-estado#">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label for="turnstile_secret_key" class="c2fc-campo-rotulo">@[[turnstile-secret-label]]@</label>
+                                <span class="c2fc-rotulo" data-segredo-selo id="turnstile_secret_key-selo">#segredo-turnstile-secret-key-texto#</span>
+                            </div>
+                            <div class="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+                                <input type="password" id="turnstile_secret_key" name="turnstile_secret_key" value="" autocomplete="new-password" spellcheck="false"
+                                    class="c2fc-campo-entrada min-w-0 flex-1" aria-describedby="turnstile_secret_key-selo turnstile_secret_key-ajuda turnstile_secret_key-nota turnstile_secret_key-erro">
+                                <button type="button" class="c2fc-botao shrink-0 justify-center" data-segredo-limpar data-c2f-dica="@[[tip-secrets-clear]]@" aria-label="@[[secrets-clear-button]]@" hidden>@[[secrets-clear-button]]@</button>
+                            </div>
+                            <p id="turnstile_secret_key-ajuda" class="c2fc-campo-ajuda">@[[secrets-field-help]]@</p>
+                            <p id="turnstile_secret_key-nota" class="c2fc-campo-ajuda empty:hidden" role="status"></p>
+                            <p id="turnstile_secret_key-erro" class="c2fc-campo-erro empty:hidden" role="alert"></p>
                         </div>
                         <div class="c2fc-campo"><label for="turnstile_mode"
                                 class="c2fc-campo-rotulo">@[[turnstile-mode-label]]@</label><select data-c2f-select="1"
@@ -603,7 +689,7 @@
                             id="btn-testar-turnstile" data-c2f-dica="@[[tip-test-turnstile]]@" data-c2f-dica-pos="top left" aria-label="@[[turnstile-test-label]]@">@[[turnstile-test-label]]@</button>
                         <div id="turnstile-test-widget"></div>
                     </div>
-                    <div id="google-recaptcha-section" class="hidden">
+                    <div id="google-recaptcha-section" class="hidden space-y-4">
                         <!-- ===== reCAPTCHA Protection ===== -->
                         <h4
                             class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">
@@ -626,12 +712,19 @@
                                 class="c2fc-campo-entrada">
                         </div>
 
-                        <div class="c2fc-campo">
-                            <label for="usuario_recaptcha_server" class="c2fc-campo-rotulo">reCAPTCHA Server Key</label>
-                            <input type="password" id="usuario_recaptcha_server" name="usuario_recaptcha_server"
-                                value="#usuario-recaptcha-server#"
-                                placeholder="Ex: 6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe"
-                                class="c2fc-campo-entrada">
+                        <div class="c2fc-campo" data-segredo="USUARIO_RECAPTCHA_SERVER" data-estado="#segredo-usuario-recaptcha-server-estado#">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label for="usuario_recaptcha_server" class="c2fc-campo-rotulo">reCAPTCHA Server Key</label>
+                                <span class="c2fc-rotulo" data-segredo-selo id="usuario_recaptcha_server-selo">#segredo-usuario-recaptcha-server-texto#</span>
+                            </div>
+                            <div class="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+                                <input type="password" id="usuario_recaptcha_server" name="usuario_recaptcha_server" value="" autocomplete="new-password" spellcheck="false"
+                                    class="c2fc-campo-entrada min-w-0 flex-1" aria-describedby="usuario_recaptcha_server-selo usuario_recaptcha_server-ajuda usuario_recaptcha_server-nota usuario_recaptcha_server-erro">
+                                <button type="button" class="c2fc-botao shrink-0 justify-center" data-segredo-limpar data-c2f-dica="@[[tip-secrets-clear]]@" aria-label="@[[secrets-clear-button]]@" hidden>@[[secrets-clear-button]]@</button>
+                            </div>
+                            <p id="usuario_recaptcha_server-ajuda" class="c2fc-campo-ajuda">@[[secrets-field-help]]@</p>
+                            <p id="usuario_recaptcha_server-nota" class="c2fc-campo-ajuda empty:hidden" role="status"></p>
+                            <p id="usuario_recaptcha_server-erro" class="c2fc-campo-erro empty:hidden" role="alert"></p>
                         </div>
 
                         <div class="space-y-1.5">
@@ -643,7 +736,7 @@
                         </div>
 
                         <!-- reCAPTCHA V2 Section - Visible only when V3 is active -->
-                        <div id="recaptcha-v2-section" class="#recaptcha-v2-section-class#">
+                        <div id="recaptcha-v2-section" class="space-y-4 #recaptcha-v2-section-class#">
                             <div class="my-4 border-t border-slate-200"></div>
                             <h4 class="flex items-center gap-2 text-base font-semibold text-slate-900"><i data-lucide="shield-check" class="size-4 shrink-0"></i>
                                 reCAPTCHA V2 (Checkbox)</h4>
@@ -665,12 +758,19 @@
                                     class="c2fc-campo-entrada">
                             </div>
 
-                            <div class="c2fc-campo">
-                                <label for="usuario_recaptcha_v2_server" class="c2fc-campo-rotulo">reCAPTCHA V2 Server Key</label>
-                                <input type="password" id="usuario_recaptcha_v2_server"
-                                    name="usuario_recaptcha_v2_server" value="#usuario-recaptcha-v2-server#"
-                                    placeholder="Ex: 6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe"
-                                    class="c2fc-campo-entrada">
+                            <div class="c2fc-campo" data-segredo="USUARIO_RECAPTCHA_V2_SERVER" data-estado="#segredo-usuario-recaptcha-v2-server-estado#">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <label for="usuario_recaptcha_v2_server" class="c2fc-campo-rotulo">reCAPTCHA V2 Server Key</label>
+                                    <span class="c2fc-rotulo" data-segredo-selo id="usuario_recaptcha_v2_server-selo">#segredo-usuario-recaptcha-v2-server-texto#</span>
+                                </div>
+                                <div class="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+                                    <input type="password" id="usuario_recaptcha_v2_server" name="usuario_recaptcha_v2_server" value="" autocomplete="new-password" spellcheck="false"
+                                        class="c2fc-campo-entrada min-w-0 flex-1" aria-describedby="usuario_recaptcha_v2_server-selo usuario_recaptcha_v2_server-ajuda usuario_recaptcha_v2_server-nota usuario_recaptcha_v2_server-erro">
+                                    <button type="button" class="c2fc-botao shrink-0 justify-center" data-segredo-limpar data-c2f-dica="@[[tip-secrets-clear]]@" aria-label="@[[secrets-clear-button]]@" hidden>@[[secrets-clear-button]]@</button>
+                                </div>
+                                <p id="usuario_recaptcha_v2_server-ajuda" class="c2fc-campo-ajuda">@[[secrets-field-help]]@</p>
+                                <p id="usuario_recaptcha_v2_server-nota" class="c2fc-campo-ajuda empty:hidden" role="status"></p>
+                                <p id="usuario_recaptcha_v2_server-erro" class="c2fc-campo-erro empty:hidden" role="alert"></p>
                             </div>
 
                             <div class="space-y-1.5">
@@ -719,11 +819,19 @@
                             class="c2fc-campo-entrada">
                     </div>
 
-                    <div class="c2fc-campo">
-                        <label for="email_pass" class="c2fc-campo-rotulo">SMTP Password</label>
-                        <input type="password" id="email_pass" name="email_pass" value="#email-pass#"
-                            placeholder="Enter password"
-                            class="c2fc-campo-entrada">
+                    <div class="c2fc-campo" data-segredo="EMAIL_PASS" data-estado="#segredo-email-pass-estado#">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label for="email_pass" class="c2fc-campo-rotulo">SMTP Password</label>
+                            <span class="c2fc-rotulo" data-segredo-selo id="email_pass-selo">#segredo-email-pass-texto#</span>
+                        </div>
+                        <div class="flex flex-col gap-2 sm:flex-row sm:items-stretch">
+                            <input type="password" id="email_pass" name="email_pass" value="" autocomplete="new-password" spellcheck="false"
+                                class="c2fc-campo-entrada min-w-0 flex-1" aria-describedby="email_pass-selo email_pass-ajuda email_pass-nota email_pass-erro">
+                            <button type="button" class="c2fc-botao shrink-0 justify-center" data-segredo-limpar data-c2f-dica="@[[tip-secrets-clear]]@" aria-label="@[[secrets-clear-button]]@" hidden>@[[secrets-clear-button]]@</button>
+                        </div>
+                        <p id="email_pass-ajuda" class="c2fc-campo-ajuda">@[[secrets-field-help]]@</p>
+                        <p id="email_pass-nota" class="c2fc-campo-ajuda empty:hidden" role="status"></p>
+                        <p id="email_pass-erro" class="c2fc-campo-erro empty:hidden" role="alert"></p>
                     </div>
 
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -781,7 +889,7 @@
                             <span class="c2fc-chave-trilho" aria-hidden="true"></span>
                             <span class="c2fc-chave-rotulo">@[[email-redirect-toggle]]@</span>
                         </label>
-                        <label for="mail_redirect_to" class="text-sm font-medium">@[[email-redirect-label]]@</label>
+                        <label for="mail_redirect_to" class="block text-sm font-medium">@[[email-redirect-label]]@</label>
                         <input type="email" id="mail_redirect_to" name="mail_redirect_to" value="#mail-redirect-to#"
                             placeholder="@[[email-redirect-placeholder]]@" autocomplete="off"
                             class="c2fc-campo-entrada">
@@ -860,150 +968,31 @@
                 </form>
             </div>
 
-            <!-- Tab: PayPal Settings -->
-            <div class="admin-environment-panel hidden c2fc-painel-aba space-y-6"
-                role="tabpanel" data-tab="paypal">
-                <h3 class="flex items-center gap-2 text-lg font-semibold text-slate-900"><i data-lucide="credit-card" class="size-5 shrink-0"></i> PayPal Integration</h3>
-                <p class="text-sm text-slate-600">Configure your PayPal REST API credentials and integration mode. Use
-                    <strong>Standard</strong> to use credentials from this panel, or <strong>Gateway</strong> to use
-                    credentials managed by the Payment Gateways module.</p>
-
-                <form class="space-y-4" id="form-paypal" autocomplete="off">
-                    <div class="c2fc-campo">
-                        <label for="paypal_default" class="c2fc-campo-rotulo">Integration Mode</label>
-                        <select data-c2f-select="1"
-                            class="c2fc-campo-selecao"
-                            id="paypal_default" name="paypal_default">
-                            <option value="padrao" #paypal-default-padrao-selected#>Standard (credentials from .env)
-                            </option>
-                            <option value="gateway" #paypal-default-gateway-selected#>Gateway (credentials from
-                                database)</option>
-                        </select>
-                    </div>
-
-                    <div class="my-4 border-t border-slate-200"></div>
-
-                    <div id="paypal-padrao-section">
-                        <h4 class="flex items-center gap-2 text-base font-semibold text-slate-900"><i data-lucide="key-round" class="size-4 shrink-0"></i> API Credentials</h4>
-                        <p class="text-xs text-slate-600">Enter your PayPal REST API credentials. You can find them at
-                            <a href="https://developer.paypal.com/dashboard/applications" target="_blank">PayPal
-                                Developer Dashboard</a>.</p>
-
-                        <div class="c2fc-campo">
-                            <label for="paypal_mode" class="c2fc-campo-rotulo">Environment</label>
-                            <select data-c2f-select="1"
-                                class="c2fc-campo-selecao"
-                                id="paypal_mode" name="paypal_mode">
-                                <option value="sandbox" #paypal-mode-sandbox-selected#>Sandbox (Testing)</option>
-                                <option value="live" #paypal-mode-live-selected#>Live (Production)</option>
-                            </select>
-                        </div>
-
-                        <div class="c2fc-campo">
-                            <label for="paypal_client_id" class="c2fc-campo-rotulo">Client ID</label>
-                            <input type="text" id="paypal_client_id" name="paypal_client_id" value="#paypal-client-id#"
-                                placeholder="Ex: AaBbCcDdEeFf..."
-                                class="c2fc-campo-entrada">
-                        </div>
-
-                        <div class="c2fc-campo">
-                            <label for="paypal_secret" class="c2fc-campo-rotulo">Secret</label>
-                            <input type="password" id="paypal_secret" name="paypal_secret" value="#paypal-secret#"
-                                placeholder="Ex: EeFfGgHhIiJj..."
-                                class="c2fc-campo-entrada">
-                        </div>
-
-                        <div class="c2fc-campo">
-                            <label for="paypal_webhook_id" class="c2fc-campo-rotulo">Webhook ID</label>
-                            <input type="text" id="paypal_webhook_id" name="paypal_webhook_id"
-                                value="#paypal-webhook-id#" placeholder="Ex: 5GP028458E..."
-                                class="c2fc-campo-entrada">
-                        </div>
-                    </div>
-
-                    <div class="my-4 border-t border-slate-200"></div>
-
-                    <div class="space-y-1.5">
-                        <button type="button"
-                            class="c2fc-botao"
-                            id="btn-testar-paypal" data-c2f-dica="@[[tip-test-paypal]]@" data-c2f-dica-pos="top left" aria-label="Test Connection">
-                            <i data-lucide="credit-card" class="size-4 shrink-0"></i> Test Connection
-                        </button>
-                    </div>
-                </form>
-            </div>
-
             <!-- Tab: API -->
             <div class="admin-environment-panel hidden c2fc-painel-aba space-y-6"
                 role="tabpanel" data-tab="api">
                 <h3 class="flex items-center gap-2 text-lg font-semibold text-slate-900"><i data-lucide="key-round" class="size-5 shrink-0"></i> API</h3>
-                <p class="text-sm text-slate-600">Configure who can generate API keys, which authentication methods are
-                    accepted, and when two-factor verification is required.</p>
+                <p class="text-sm text-slate-600">@[[api-tab-help]]@</p>
 
                 <form class="space-y-4" id="form-api" autocomplete="off">
                     <h4
                         class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">
-                        <i data-lucide="users" class="size-4 shrink-0"></i> Authorized Profiles</h4>
-                    <div class="grid justify-items-start gap-2">
+                        <i data-lucide="users" class="size-4 shrink-0"></i> @[[api-profiles-title]]@</h4>
+                    <div id="auth-api-profiles" class="grid justify-items-start gap-2">
                         #auth-api-profiles#
                     </div>
-
-                    <h4
-                        class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">
-                        <i data-lucide="log-in" class="size-4 shrink-0"></i> Authentication Methods</h4>
-                    <div class="space-y-1.5">
-                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-auth-api-method-password-active-tip]]@">
-                            <input type="checkbox" id="auth_api_method_password_active" aria-label="@[[env-switch-auth-api-method-password-active-tip]]@"
-                                name="auth_api_method_password_active" #auth-api-method-password-active-checked#>
-                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
-                            <span class="c2fc-chave-rotulo">Allow password authentication</span>
-                        </label>
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-auth-api-method-email-active-tip]]@">
-                            <input type="checkbox" id="auth_api_method_email_active" aria-label="@[[env-switch-auth-api-method-email-active-tip]]@" name="auth_api_method_email_active"
-                                #auth-api-method-email-active-checked#>
-                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
-                            <span class="c2fc-chave-rotulo">Allow email code authentication</span>
-                        </label>
-                    </div>
-
-                    <h4
-                        class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">
-                        <i data-lucide="lock" class="size-4 shrink-0"></i> 2FA for API Keys</h4>
-                    <div class="space-y-1.5">
-                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-auth-api-2fa-required-tip]]@">
-                            <input type="checkbox" id="auth_api_2fa_required" aria-label="@[[env-switch-auth-api-2fa-required-tip]]@" name="auth_api_2fa_required"
-                                #auth-api-2fa-required-checked#>
-                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
-                            <span class="c2fc-chave-rotulo">Require 2FA before issuing API
-                                tokens</span>
-                        </label>
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-auth-api-2fa-method-app-tip]]@">
-                            <input type="checkbox" id="auth_api_2fa_method_app" aria-label="@[[env-switch-auth-api-2fa-method-app-tip]]@" name="auth_api_2fa_method_app"
-                                #auth-api-2fa-method-app-checked#>
-                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
-                            <span class="c2fc-chave-rotulo">Allow Authenticator App (TOTP)</span>
-                        </label>
-                    </div>
-
-                    <div class="space-y-1.5">
-                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-auth-api-2fa-method-email-tip]]@">
-                            <input type="checkbox" id="auth_api_2fa_method_email" aria-label="@[[env-switch-auth-api-2fa-method-email-tip]]@" name="auth_api_2fa_method_email"
-                                #auth-api-2fa-method-email-checked#>
-                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
-                            <span class="c2fc-chave-rotulo">Allow Email code</span>
-                        </label>
-                    </div>
+                    <p class="c2fc-campo-ajuda">@[[api-profiles-help]]@</p>
                 </form>
             </div>
 
             <!-- Action Buttons -->
             <div class="my-4 border-t border-slate-200"></div>
+
+            <!-- ===== Alterações ainda não salvas (REQ-383): só os nomes dos campos ===== -->
+            <div id="admin-environment-pendentes" class="c2fc-nota c2fc-nota-alerta" hidden>
+                <p id="admin-environment-pendentes-titulo" class="font-medium" role="status" aria-live="polite"></p>
+                <ul id="admin-environment-pendentes-lista" class="space-y-1"></ul>
+            </div>
 
             <div class="flex flex-wrap gap-2">
                 <button type="button"
@@ -1022,4 +1011,22 @@
             <div id="status-message" class="c2fc-nota hidden" role="status" aria-live="polite"></div>
         </div>
     </div>
+
+    <!-- ===== Confirmação de senha (REQ-385 e REQ-378): fora das abas e do cartão do convite ===== -->
+    <dialog id="signup-invite-reauth" class="c2fc-modal" aria-describedby="signup-invite-reauth-reason" data-c2f-dialogo="tiny" data-c2f-sem-fechar-fora aria-labelledby="signup-invite-reauth-title">
+        <h2 id="signup-invite-reauth-title" class="header">@[[signup-invite-reauth-title]]@</h2>
+        <div class="content space-y-3">
+            <p id="signup-invite-reauth-reason" class="text-sm text-slate-700" hidden></p>
+            <p id="signup-invite-reauth-error" class="c2fc-nota c2fc-nota-erro" role="alert" hidden></p>
+            <div class="c2fc-campo">
+                <label for="signup-invite-password" class="c2fc-campo-rotulo">@[[signup-invite-reauth-label]]@</label>
+                <input type="password" id="signup-invite-password" class="c2fc-campo-entrada" autocomplete="current-password">
+            </div>
+        </div>
+        <div class="actions">
+            <button type="button" class="c2fc-botao" data-convite-cancelar data-c2f-dica="@[[tip-reauth-cancel]]@" aria-label="@[[signup-invite-cancel]]@">@[[signup-invite-cancel]]@</button>
+            <button type="button" class="c2fc-botao c2fc-botao-primario" data-convite-confirmar data-c2f-dica="@[[tip-reauth-confirm]]@" aria-label="@[[signup-invite-reauth-ok]]@">@[[signup-invite-reauth-ok]]@</button>
+        </div>
+    </dialog>
+    <div id="admin-environment-textos" hidden data-search-results="@[[search-results]]@" data-search-empty="@[[search-empty]]@" data-search-results-cut="@[[search-results-cut]]@" data-pending-title="@[[pending-title]]@" data-api-authority-reauth-reason="@[[api-authority-reauth-reason]]@" data-secrets-state-configured="@[[secrets-state-configured]]@" data-secrets-state-missing="@[[secrets-state-missing]]@" data-secrets-state-pending-clear="@[[secrets-state-pending-clear]]@" data-secrets-clear-button="@[[secrets-clear-button]]@" data-secrets-clear-undo="@[[secrets-clear-undo]]@" data-secrets-clear-title="@[[secrets-clear-title]]@" data-secrets-clear-confirm="@[[secrets-clear-confirm]]@" data-secrets-clear-ok="@[[secrets-clear-ok]]@" data-secrets-cancel="@[[secrets-cancel]]@" data-secrets-autofill-ignored="@[[secrets-autofill-ignored]]@" data-secrets-reauth-reason-change="@[[secrets-reauth-reason-change]]@" data-secrets-reauth-reason-smtp="@[[secrets-reauth-reason-smtp]]@" data-secrets-reauth-reason-jwt="@[[secrets-reauth-reason-jwt]]@" data-secrets-reauth-cancelled="@[[secrets-reauth-cancelled]]@" data-secrets-test-missing="@[[secrets-test-missing]]@" data-secrets-test-pending-clear="@[[secrets-test-pending-clear]]@" data-captcha-test-missing-site="@[[captcha-test-missing-site]]@" data-captcha-test-load-error="@[[captcha-test-load-error]]@" data-captcha-test-timeout="@[[captcha-test-timeout]]@" data-captcha-test-invalid-site-key="@[[captcha-test-invalid-site-key]]@" data-captcha-test-error="@[[captcha-test-error]]@" data-captcha-test-expired="@[[captcha-test-expired]]@" data-request-error-network="@[[request-error-network]]@" data-request-error-unknown="@[[request-error-unknown]]@"></div>
 </div>

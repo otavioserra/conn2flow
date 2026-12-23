@@ -340,6 +340,16 @@
                     "type": "string"
                 },
                 {
+                    "id": "team-publication-denied",
+                    "value": "Este membro ou perfil pode publicar pela API. Peça a mudança a um administrador que também publica.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-last-publisher",
+                    "value": "Este membro é o último que pode publicar pela API. Autorize outra conta antes.",
+                    "type": "string"
+                },
+                {
                     "id": "team-save-error",
                     "value": "Não foi possível salvar. Tente de novo.",
                     "type": "string"
@@ -816,6 +826,16 @@
                 {
                     "id": "team-busy",
                     "value": "Another team change is in progress. Try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-publication-denied",
+                    "value": "This member or profile can publish through the API. Ask an administrator who can also publish to make this change.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-last-publisher",
+                    "value": "This member is the last one who can publish through the API. Authorize another account first.",
                     "type": "string"
                 },
                 {

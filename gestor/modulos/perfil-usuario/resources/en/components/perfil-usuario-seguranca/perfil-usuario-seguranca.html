@@ -1,15 +1,32 @@
 <!-- conteiner < -->
 <div id="seg-seguranca" class="space-y-6">
-    <div id="seg-msg" class="hidden rounded-lg border px-4 py-3 text-sm"></div>
-    <div class="@[[classe-cartao]]@">
+    <div id="seg-msg" role="alert" class="hidden rounded-lg border px-4 py-3 text-sm"></div>
+    #bloco-resumo#
+    <div id="seg-2fa" tabindex="-1" class="@[[classe-cartao]]@">
         <h3 class="@[[classe-titulo]]@"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg> @[[security-2fa-title]]@</h3>
         #bloco-2fa#
     </div>
-    <div class="@[[classe-cartao]]@">
+    <div id="seg-contas" tabindex="-1" class="@[[classe-cartao]]@">
         <h3 class="@[[classe-titulo]]@"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></svg> @[[security-social-title]]@</h3>
         #bloco-social#
     </div>
 </div><!-- conteiner > -->
+<!-- resumo < -->
+<section id="seg-resumo" class="@[[classe-cartao]]@" aria-labelledby="seg-resumo-titulo">
+    <h3 id="seg-resumo-titulo" class="@[[classe-titulo]]@">@[[resumo-titulo]]@</h3>
+    <dl class="divide-y divide-slate-100">
+        <!-- linha -->
+    </dl>
+</section><!-- resumo > -->
+<!-- resumo-linha < -->
+<div class="flex flex-wrap items-center justify-between gap-2 py-2">
+    <dt class="text-sm font-medium text-slate-800">#rotulo#</dt>
+    <dd class="flex min-w-0 flex-wrap items-center gap-2 text-xs text-slate-600">
+        <span>#valor#</span>
+        <!-- resumo-link < -->
+        <a class="@[[classe-botao-mini]]@" href="#url#">#link#</a><!-- resumo-link > -->
+    </dd>
+</div><!-- resumo-linha > -->
 <!-- 2fa-ativo < -->
 <p class="@[[classe-etiqueta]]@ bg-emerald-50 text-emerald-700">@[[security-2fa-active]]@ #tipo#</p>
 <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -79,7 +96,7 @@
     <span class="@[[classe-etiqueta]]@ bg-emerald-50 text-emerald-700">@[[security-social-linked]]@</span>
     <span class="text-xs break-all text-slate-500">#uid#</span>
     <button type="button" class="@[[classe-botao-mini]]@ btn-social-desvincular"
-        data-provider="#provedor#" data-c2f-dica="@[[pu-social-unlink-tip]]@" aria-label="@[[security-social-unlink]]@">@[[security-social-unlink]]@</button>
+        data-provider="#provedor#" data-c2f-dica="@[[pu-social-unlink-tip]]@" aria-label="@[[security-social-unlink]]@ #provedor-nome#">@[[security-social-unlink]]@</button>
 </span><!-- social-vinculado > -->
 <!-- social-desvinculado < -->
 <button type="button" class="@[[classe-botao-mini]]@ btn-social-vincular"

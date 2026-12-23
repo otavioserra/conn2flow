@@ -1767,6 +1767,56 @@
         "type": "string"
     },
     {
+        "id": "api-credencial-invalida",
+        "value": "Credencial inválida, expirada ou encerrada. Gere uma chave de API (PAT) em Meu Perfil e envie-a no cabeçalho Authorization: Bearer.",
+        "type": "string"
+    },
+    {
+        "id": "api-auth-2fa-required",
+        "value": "Digite o código de verificação para concluir a entrada.",
+        "type": "string"
+    },
+    {
+        "id": "api-auth-2fa-setup-required",
+        "value": "Esta instalação exige verificação em duas etapas. Entre pelo navegador para configurá-la e depois volte ao aplicativo.",
+        "type": "string"
+    },
+    {
+        "id": "api-auth-2fa-fields-required",
+        "value": "Informe o desafio e o código de verificação.",
+        "type": "string"
+    },
+    {
+        "id": "api-auth-2fa-code-invalid",
+        "value": "Código de verificação inválido.",
+        "type": "string"
+    },
+    {
+        "id": "api-auth-2fa-challenge-invalid",
+        "value": "A verificação expirou ou já foi usada. Entre novamente.",
+        "type": "string"
+    },
+    {
+        "id": "api-auth-2fa-throttled",
+        "value": "Muitas tentativas de verificação. Aguarde alguns minutos e entre novamente.",
+        "type": "string"
+    },
+    {
+        "id": "api-auth-2fa-unavailable",
+        "value": "Não foi possível iniciar a verificação em duas etapas. Tente novamente mais tarde.",
+        "type": "string"
+    },
+    {
+        "id": "api-auth-session-unavailable",
+        "value": "Não foi possível iniciar a sessão agora. Tente novamente em instantes.",
+        "type": "string"
+    },
+    {
+        "id": "api-oauth-encerrado",
+        "value": "Este endereço foi encerrado. Gere uma chave de API em Meu Perfil e envie-a no cabeçalho Authorization: Bearer.",
+        "type": "string"
+    },
+    {
         "id": "api-identificador-invalido",
         "value": "Identificador de módulo ou operação inválido.",
         "type": "string"
