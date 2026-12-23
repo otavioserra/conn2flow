@@ -3748,6 +3748,39 @@ function interface_excluir_iniciar($params = false){
 	}
 }
 
+/**
+ * Executa a escrita de excluir/status, passando pela guarda do módulo quando houver (REQ-405).
+ *
+ * A guarda recebe a escrita, decide e avisa o usuário. Com a recusa, nada depois da escrita roda (hook, callback) e a
+ * página volta para onde a ação partiu.
+ *
+ * @param callable $escrever `fn(int|int[]|null $numerico = null): bool`. A guarda passa a chave numérica que conferiu, e a escrita vale
+ *                           só para ela; sem o argumento, vale o identificador textual.
+ * @param callable|null $guarda `fn(callable $escrever): bool`. Sem guarda, vale o comportamento de sempre.
+ * @return bool False quando a ação foi recusada.
+ */
+function interface_acao_guardada($escrever, $guarda){
+	if($guarda === null){
+		$escrever();
+		return true;
+	}
+	if(call_user_func($guarda, $escrever) === true) return true;
+
+	if(isset($_REQUEST['redirect'])){
+		gestor_redirecionar($_REQUEST['redirect']);
+	} else {
+		gestor_redirecionar_raiz();
+	}
+	return false;
+}
+
+/** Condição da linha a gravar: a chave numérica conferida pela guarda ou, sem ela, o identificador textual. */
+function interface_acao_registro_sql($banco, $id, $numerico){
+	if($numerico === null) return $banco['id']."='".$id."'";
+	
+	return $banco['id_numerico'].' IN ('.implode(',', array_map('intval', (array)$numerico) ?: Array(0)).')';
+}
+
 /** Restringe uma ação da listagem ao idioma da rota antes de executar qualquer alteração. */
 function interface_acao_where_idioma($banco, $idioma){
 	global $_GESTOR;
@@ -3792,6 +3825,7 @@ function interface_excluir_finalizar($params = false){
 		// where - String - Opcional - Conjunto de condicionais da clausúla WHERE do SQL da consulta ao banco de dados.
 	// historico - Bool - Opcional - Desativar inclusão no histórico na deleção.
 	// callbackFunction - String - Opcional - Nome da função callback que será disparada depois da deleção.
+	// guarda - Callable - Opcional - Recebe a escrita (`fn($numerico = null): bool`) e decide se ela acontece. Só `true` conclui a exclusão.
 	
 	// ===== 
 	
@@ -3831,7 +3865,7 @@ function interface_excluir_finalizar($params = false){
 	// ===== Alterar o status do registro para 'D' - Deletado
 	
 	$campo_tabela = $banco['nome'];
-	$campo_tabela_extra = "WHERE ".$banco['id']."='".$id."'".(isset($banco['where']) ? " AND ".$banco['where'] : "" )." AND ".$banco['status']."!='D'";
+	$campo_tabela_extra = (isset($banco['where']) ? " AND ".$banco['where'] : "" )." AND ".$banco['status']."!='D'";
 	
 	$campo_nome = $banco['status']; $editar[$campo_tabela][] = $campo_nome."='D'";
 	
@@ -3840,29 +3874,29 @@ function interface_excluir_finalizar($params = false){
 	
 	$editar_sql[$campo_tabela] = banco_campos_virgulas($editar[$campo_tabela]);
 	
-	// ===== Incluir no histórico as alterações.
+	// ===== Incluir no histórico as alterações e executar a deleção.
 	
-	if(!isset($historico)){
-		interface_historico_incluir(Array(
-			'alteracoes' => Array(
-				Array(
-					'alteracao' => 'historic-delete',
-				)
-			),
-			'deletar' => true,
-		));
-	}
-	
-	// Executar deleção
-	
-	if($editar_sql[$campo_tabela]){
-		banco_update
+	$escrever = function($numerico = null) use ($editar_sql, $campo_tabela, $campo_tabela_extra, $banco, $id, &$historico){
+		if(!isset($historico)){
+			interface_historico_incluir(Array(
+				'alteracoes' => Array(
+					Array(
+						'alteracao' => 'historic-delete',
+					)
+				),
+				'deletar' => true,
+			));
+		}
+		
+		return banco_update
 		(
 			$editar_sql[$campo_tabela],
 			$campo_tabela,
-			$campo_tabela_extra
-		);
-	}
+			"WHERE ".interface_acao_registro_sql($banco, $id, $numerico).$campo_tabela_extra
+		) !== false;
+	};
+	
+	if(!interface_acao_guardada($escrever, $guarda ?? null)) return;
 	$editar = false;$editar_sql = false;
 
 	// ===== Hook: notificar que um registro do módulo foi excluído no banco de dados.
@@ -3949,6 +3983,7 @@ function interface_status_finalizar($params = false){
 		// where - String - Opcional - Conjunto de condicionais da clausúla WHERE do SQL da consulta ao banco de dados.
 	// historico - Bool - Opcional - Desativar inclusão no histórico na mudança de status.
 	// callbackFunction - String - Opcional - Nome da função callback que será disparada depois da mudança de status.
+	// guarda - Callable - Opcional - Recebe a escrita (`fn($numerico = null): bool`) e decide se ela acontece. Só `true` conclui a mudança.
 	
 	// ===== 
 	
@@ -3969,7 +4004,7 @@ function interface_status_finalizar($params = false){
 	// ===== Alterar o status do registro conforme o 'mudar_status'.
 	
 	$campo_tabela = $banco['nome'];
-	$campo_tabela_extra = "WHERE ".$banco['id']."='".$id."'".(isset($banco['where']) ? " AND ".$banco['where'] : "" )." AND ".$banco['status']."!='D'";
+	$campo_tabela_extra = (isset($banco['where']) ? " AND ".$banco['where'] : "" )." AND ".$banco['status']."!='D'";
 	
 	$campo_nome = $banco['status']; $editar[$campo_tabela][] = $campo_nome."='" . $mudar_status . "'";
 	
@@ -3978,42 +4013,34 @@ function interface_status_finalizar($params = false){
 	
 	$editar_sql[$campo_tabela] = banco_campos_virgulas($editar[$campo_tabela]);
 	
-	if($editar_sql[$campo_tabela]){
-		banco_update
+	$escrever = function($numerico = null) use ($editar_sql, $campo_tabela, $campo_tabela_extra, $banco, $id, $mudar_status, &$historico){
+		$gravou = banco_update
 		(
 			$editar_sql[$campo_tabela],
 			$campo_tabela,
-			$campo_tabela_extra
-		);
-	}
+			"WHERE ".interface_acao_registro_sql($banco, $id, $numerico).$campo_tabela_extra
+		) !== false;
+		
+		// ===== Incluir no histórico as alterações.
+		
+		if(!isset($historico)){
+			interface_historico_incluir(Array(
+				'alteracoes' => Array(
+					Array(
+						'campo' => 'field-status',
+						'alteracao' => 'historic-change-status',
+						'valor_antes' => ($mudar_status == 'A' ? 'field-status-inactive' : 'field-status-active'),
+						'valor_depois' => ($mudar_status == 'A' ? 'field-status-active' : 'field-status-inactive'),
+					)
+				),
+			));
+		}
+		
+		return $gravou;
+	};
+	
+	if(!interface_acao_guardada($escrever, $guarda ?? null)) return;
 	$editar = false;$editar_sql = false;
-	
-	// ===== Incluir no histórico as alterações.
-	
-	if(!isset($historico)){
-		if($mudar_status == 'A'){
-			$valor_depois = 'field-status-active';
-		} else {
-			$valor_depois = 'field-status-inactive';
-		}
-		
-		if($mudar_status == 'A'){
-			$valor_antes = 'field-status-inactive';
-		} else {
-			$valor_antes = 'field-status-active';
-		}
-		
-		interface_historico_incluir(Array(
-			'alteracoes' => Array(
-				Array(
-					'campo' => 'field-status',
-					'alteracao' => 'historic-change-status',
-					'valor_antes' => $valor_antes,
-					'valor_depois' => $valor_depois,
-				)
-			),
-		));
-	}
 	
 	// ===== Hook: notificar que um registro do módulo foi excluído no banco de dados
 

@@ -28,6 +28,10 @@ if(!function_exists('recursos_url')){
 // REQ-355 (BL-068/BL-046): bloqueio de indexação e logo do painel, usados pelo roteador e pelos estáticos.
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'site-noindex.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'site-logo.php';
+// REQ-374: política do cadastro público (fechado por padrão), consultada por perfil-usuario e projetos.
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'cadastro-publico.php';
+// REQ-385: convite temporário de cadastro para grupos.
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'cadastro-convite.php';
 
 $_GESTOR['biblioteca-gestor']							=	Array(
 	'versao' => '1.0.0',
@@ -1176,9 +1180,9 @@ function gestor_site_acesso_restrito_rota_isenta($caminho = ''){
 		'signin-2fa',
 		'signout',
 		'signup',
+		// REQ-385: quem recebeu convite ainda não tem conta; a rota só cria com convite em vigor.
+		'signup-invite',
 		'social-login',
-		'oauth-authenticate',
-		'oauth-authenticate-2fa',
 		'oauth-callback',
 		'validate-user',
 		'forgot-password',
@@ -3317,6 +3321,7 @@ function gestor_csrf_rotas_identidade(){
 		'signin',
 		'signin-2fa',
 		'signup',
+		'signup-invite',
 		'forgot-password',
 		'reset-password',
 		'validate-user',

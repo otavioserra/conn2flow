@@ -1334,6 +1334,7 @@ function autenticacao_distribuido_gerar_tokens($id_usuarios){
 		'id_usuarios' => (int)$id_usuarios,
 		'grant_type'  => 'client_credentials',
 		'scope'       => 'distributed',
+		'oauth_canal' => OAUTH_CANAL_DISTRIBUIDO,
 	));
 }
 
@@ -1373,7 +1374,7 @@ function autenticacao_distribuido_verificar_permissao_modulo($id_usuarios, $modu
 	// ===== Dados do usuário necessários à decisão (mesmos campos de gestor_usuario()).
 
 	$usuarios = banco_select_name(
-		banco_campos_virgulas(Array('id_hosts','id_usuarios_perfis','gestor_perfil')),
+		banco_campos_virgulas(Array('id_usuarios','id_hosts','id_usuarios_perfis','gestor_perfil')),
 		"usuarios",
 		"WHERE id_usuarios='".(int)$id_usuarios."'"
 	);
@@ -1421,11 +1422,8 @@ function autenticacao_distribuido_verificar_permissao_modulo($id_usuarios, $modu
 			'extra'=>"WHERE id_usuarios='".(int)$hosts['id_usuarios']."'"));
 		if(!$usuarioPai){ return false; }
 
-		$usuarios_perfis = banco_select(Array('unico'=>true,'tabela'=>'usuarios_perfis','campos'=>Array('id'),
-			'extra'=>"WHERE id_usuarios_perfis='".(int)$usuarioPai['id_usuarios_perfis']."'"));
-		if(!$usuarios_perfis){ return false; }
-
-		$perfilHerdado = $identificador($usuarios_perfis['id']);
+		// REQ-406: perfil inativo ou removido não concede, como em gestor_permissao_modulo().
+		$perfilHerdado = $identificador(gestor_perfil_vigente($usuarioPai['id_usuarios_perfis']));
 		if($perfilHerdado === null) return false;
 		$perm = banco_select_name(
 			banco_campos_virgulas(Array('id_usuarios_perfis_modulos')),
@@ -1437,11 +1435,8 @@ function autenticacao_distribuido_verificar_permissao_modulo($id_usuarios, $modu
 
 	// ===== Usuário sem host: perfil direto.
 
-	$usuarios_perfis = banco_select(Array('unico'=>true,'tabela'=>'usuarios_perfis','campos'=>Array('id'),
-		'extra'=>"WHERE id_usuarios_perfis='".(int)$usuario['id_usuarios_perfis']."'"));
-	if(!$usuarios_perfis){ return false; }
-
-	$perfilDireto = $identificador($usuarios_perfis['id']);
+	// REQ-406: perfil inativo ou removido não concede, como em gestor_permissao_modulo().
+	$perfilDireto = $identificador(gestor_perfil_vigente($usuario['id_usuarios_perfis']));
 	if($perfilDireto === null) return false;
 	$perm = banco_select_name(
 		banco_campos_virgulas(Array('id_usuarios_perfis_modulos')),

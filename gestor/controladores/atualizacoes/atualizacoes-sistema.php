@@ -727,7 +727,7 @@ function copiarRecursivo(string $src, string $dst): void {
 // Merge .env Avançado (adiciona novas variáveis e registra deprecadas)
 // ----------------------------
 function parseEnvLines(array $lines): array {
-    $map=[]; foreach($lines as $idx=>$l){ if(preg_match('/^([A-Z0-9_]+)=(.*)$/i',$l,$m)) $map[$m[1]]=['value'=>$m[2],'index'=>$idx]; } return $map; }
+    $map=[]; foreach($lines as $idx=>$l){ if(preg_match('/^\s*(?:export\s+)?(["\']?)([A-Z0-9_]+)\1\s*=(.*)$/i',$l,$m)) $map[$m[2]]=['value'=>$m[3],'index'=>$idx]; } return $map; }
 
 function mergeEnv(string $envAtualPath, string $envTemplatePath, array &$context, bool $dryRun): void {
     if(!file_exists($envAtualPath) || !file_exists($envTemplatePath)) { logAtualizacao('Merge .env ignorado (arquivos ausentes)','WARNING'); return; }
@@ -740,16 +740,27 @@ function mergeEnv(string $envAtualPath, string $envTemplatePath, array &$context
     file_put_contents($envTemplatePath, $templateContent);
     logAtualizacao('Template .env atualizado: LANGUAGE_DEFAULT=LANG -> LANGUAGE_DEFAULT=pt-br','DEBUG');
 
-    $curLines = file($envAtualPath, FILE_IGNORE_NEW_LINES);
-    $tplLines = file($envTemplatePath, FILE_IGNORE_NEW_LINES);
-    $curMap = parseEnvLines($curLines); $tplMap=parseEnvLines($tplLines);
+    $tplMap=parseEnvLines(file($envTemplatePath, FILE_IGNORE_NEW_LINES));
     $added=[]; $deprecated=[];
-    foreach($tplMap as $k=>$v){ if(!isset($curMap[$k])) $added[$k]=$v['value']; }
-    foreach($curMap as $k=>$v){ if(!isset($tplMap[$k])) $deprecated[]=$k; }
-    if(!$dryRun && $added){
+    // REQ-412: o que falta é calculado com o arquivo travado. A chave que o painel gravou nesse meio tempo fica como ele gravou.
+    $novo=static function(string $conteudo) use ($tplMap,&$added,&$deprecated): string {
+        $curMap=parseEnvLines(preg_split('/\r\n|\r|\n/',preg_replace('/^\xEF\xBB\xBF/','',$conteudo)));
+        $added=array_map(static fn($v)=>$v['value'],array_diff_key($tplMap,$curMap));
+        $deprecated=array_map('strval',array_keys(array_diff_key($curMap,$tplMap)));
+        if(!$added) return $conteudo;
         $append="\n# added-by-update ".date('Y-m-d')."\n";
         foreach($added as $k=>$val){ $append.=$k.'='.$val."\n"; }
-        file_put_contents($envAtualPath,$append,FILE_APPEND);
+        return $conteudo.$append;
+    };
+    if($dryRun) $novo((string)file_get_contents($envAtualPath));
+    else {
+        require_once __DIR__.'/../../bibliotecas/ambiente-env.php';
+        // Biblioteca mantida de uma versão anterior pelo operador: sem o escritor com trava, melhor não escrever.
+        if(!function_exists('ambiente_env_transformar') || !ambiente_env_transformar($envAtualPath,$novo)){
+            $novo((string)@file_get_contents($envAtualPath));
+            logAtualizacao('Merge .env: arquivo não gravado; continuam faltando as chaves '.implode(',', array_keys($added)),'ERROR');
+            $added=[];
+        }
     }
     $context['env_merge']['added']=array_keys($added);
     $context['env_merge']['deprecated']=$deprecated; // apenas log

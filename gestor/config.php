@@ -225,17 +225,6 @@ $_CONFIG = [
     'site-restricted-bypass-salt'       => $_ENV['SITE_RESTRICTED_BYPASS_SALT'] ?? '',
     'site-restricted-bypass-days'       => (int)($_ENV['SITE_RESTRICTED_BYPASS_DAYS'] ?? 30),
 
-    // Configurações do PayPal
-    'paypal'  => [
-        'default'                       => $_ENV['PAYPAL_DEFAULT'] ?? 'padrao',
-        'mode'                          => $_ENV['PAYPAL_MODE'] ?? 'sandbox',
-        'webhook_id'                    => $_ENV['PAYPAL_WEBHOOK_ID'] ?? '',
-        ($_ENV['PAYPAL_MODE'] ?? 'sandbox') => [
-            'client_id'                 => $_ENV['PAYPAL_CLIENT_ID'] ?? '',
-            'client_secret'             => $_ENV['PAYPAL_SECRET'] ?? '',
-        ],
-    ],
-
     // Configurações OAuth 2.0
     'oauth-trusted-proxy-ips' => array_values(array_filter(
         array_map('trim', explode(',', $_ENV['OAUTH_TRUSTED_PROXY_IPS'] ?? '')),
@@ -299,10 +288,16 @@ $_CONFIG = [
     'acessos-tempo-desbloqueio-ip'      => (int)($_ENV['ACESSOS_TEMPO_DESBLOQUEIO_IP'] ?? 2592000),
     'acessos-maximo-cadastros'          => [
         'signup' => (int)($_ENV['ACESSOS_MAXIMO_CADASTROS_SIGNUP'] ?? 1),
+        // REQ-385: o grupo convidado costuma sair pelo mesmo IP. Trocas = só links recusados.
+        'signup-convite' => (int)($_ENV['ACESSOS_MAXIMO_CADASTROS_SIGNUP_CONVITE'] ?? 50),
+        'signup-convite-troca' => (int)($_ENV['ACESSOS_MAXIMO_CADASTROS_SIGNUP_CONVITE_TROCA'] ?? 30),
         'formulario-contato' => (int)($_ENV['ACESSOS_MAXIMO_CADASTROS_FORMULARIO_CONTATO'] ?? 10),
     ],
     'acessos-maximo-cadastros-simples'  => [
         'signup' => (int)($_ENV['ACESSOS_MAXIMO_CADASTROS_SIMPLES_SIGNUP'] ?? 1),
+        // REQ-385: a partir daqui o CAPTCHA configurado passa a ser exigido.
+        'signup-convite' => (int)($_ENV['ACESSOS_MAXIMO_CADASTROS_SIMPLES_SIGNUP_CONVITE'] ?? 3),
+        'signup-convite-troca' => (int)($_ENV['ACESSOS_MAXIMO_CADASTROS_SIGNUP_CONVITE_TROCA'] ?? 30),
         'formulario-contato' => (int)($_ENV['ACESSOS_MAXIMO_CADASTROS_SIMPLES_FORMULARIO_CONTATO'] ?? 3),
     ],
     // Controle de Formulários

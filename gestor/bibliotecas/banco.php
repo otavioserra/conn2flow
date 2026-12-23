@@ -955,13 +955,15 @@ function banco_update_executar($tabela,$extra = ''){
 	$editar_sql = banco_campos_virgulas($campos);
 	
 	if($editar_sql){
-		banco_update
+		return banco_update
 		(
 			$editar_sql,
 			$tabela,
 			$extra
 		);
 	}
+
+	return true;
 }
 
 /**

@@ -294,6 +294,33 @@ function descobrirPK(string $tabela, array $row): string {
 
 /** Insere registros ausentes e atualiza divergentes */
 /**
+ * REQ-410: o perfil padrão de cada idioma é escolha da instalação. O plugin só o define no idioma que ainda não tem perfil, e só um.
+ * Nos demais a coluna sai da linha: a existente mantém o que tem e a nova nasce sem a marca. Perfil excluído volta sem ela.
+ */
+function perfisPadraoDaInstalacao(array $registros, array $dbRows): array {
+    $definidos = $chaves = $excluidos = [];
+    foreach ($dbRows as $linha) {
+        $definidos[strtolower((string)($linha['language'] ?? 'pt-br'))] = true;
+        $chaves[(string)$linha['id_usuarios_perfis']] = true;
+        if (($linha['status'] ?? '') === 'D') $excluidos[$linha['id_usuarios_perfis']] = $excluidos[strtolower(($linha['language'] ?? 'pt-br') . '|' . $linha['id'])] = true;
+    }
+    foreach ($registros as &$registro) {
+        $idioma = strtolower((string)($registro['language'] ?? $registro['linguagem_codigo'] ?? 'pt-br'));
+        if (isset($excluidos[(string)($registro['id_usuarios_perfis'] ?? '')]) || isset($excluidos[$idioma . '|' . strtolower((string)($registro['id'] ?? ''))])) {
+            $registro['padrao'] = null;
+            continue;
+        }
+        if (!array_key_exists('padrao', $registro)) continue;
+        if (isset($definidos[$idioma]) || isset($chaves[(string)($registro['id_usuarios_perfis'] ?? '')])) unset($registro['padrao']);
+        elseif (empty($registro['padrao'])) $registro['padrao'] = null; // Qualquer valor não nulo conta como padrão.
+        else $definidos[$idioma] = true;
+    }
+    unset($registro);
+
+    return $registros;
+}
+
+/**
  * Sincroniza uma tabela com registros vindos de arquivos JSON.
  * v1.10.16: parâmetro $simulate para permitir dry-run exibindo diffs sem persistir.
  */
@@ -419,6 +446,7 @@ function sincronizarTabela(PDO $pdo, string $tabela, array $registros, bool $log
 
     // Carregar linhas existentes
     $dbRows = $pdo->query("SELECT * FROM `$tabela`")->fetchAll(PDO::FETCH_ASSOC);
+    if ($tabela === 'usuarios_perfis') $registros = perfisPadraoDaInstalacao($registros, $dbRows);
 
     // Preparar modo órfãos
     $orphansMode = $GLOBALS['CLI_OPTS']['orphans-mode'] ?? 'export'; // export|log|ignore
@@ -1015,7 +1043,15 @@ function main() {
             $resumo = [];
         } else {
             log_unificado('INICIANDO_SINCRONIZACAO_DADOS');
-            $resumo = comparacaoDados();
+            // REQ-413: tudo ou nada. Sem isto, uma falha no meio deixa parte do catálogo e das permissões do pacote.
+            $pdo->beginTransaction();
+            try {
+                $resumo = comparacaoDados($pdo);
+                $pdo->commit();
+            } catch (Throwable $e) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                throw $e;
+            }
         }
         // Registrar manager_updates
         try {
@@ -1054,6 +1090,9 @@ function parseArgs(array $argv): array {
 $isMainScript = (realpath($_SERVER['SCRIPT_FILENAME'] ?? __FILE__) === __FILE__);
 
 if (defined('SDD_NO_AUTORUN')) return;
+
+// REQ-413: aberto direto pela web, não há operador nem conferência de autoridade.
+if ($isMainScript && PHP_SAPI !== 'cli') { http_response_code(403); exit; }
 
 if (!$isMainScript) {
     // Executado via require/include - usar $GLOBALS['CLI_OPTS']

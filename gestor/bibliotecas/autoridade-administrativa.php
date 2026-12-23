@@ -1,0 +1,1386 @@
+<?php
+/**
+ * REQ-404: autoridade administrativa da instalação.
+ *
+ * Reúne as decisões que não cabem na permissão de módulo: quem pode conceder ou retirar a publicação pela API, quais
+ * módulos e operações não se delegam, e quem são hoje os administradores e publicadores efetivos.
+ *
+ * - Não há tabela nem lista própria: tudo sai de contas, perfis, permissões e `AUTH_API_ALLOWED_PROFILES`.
+ * - Leitura que falha é recusa. As consultas usam `banco_query()` para distinguir erro de resultado vazio.
+ * - Extensão pelos filtros `publicacao.decidir`, `itens-sensiveis` e `mudanca.decidir` (namespace `autoridade-administrativa`).
+ * - Toda mudança que possa tirar o último administrador ou publicador passa por `autoridade_executar()`.
+ * - Contas e perfis mudam por `autoridade_conta_mudar()` e `autoridade_perfil_mudar()` (REQ-405).
+ * - Módulos, operações e os textos deles mudam por `autoridade_catalogo_mudar()`; pacote de plugin instalado pela web
+ *   passa por `autoridade_pacote_conferir()` (REQ-413).
+ */
+
+require_once __DIR__ . '/ambiente-env.php';
+require_once __DIR__ . '/usuario.php';
+
+const AUTORIDADE_MODULO_AMBIENTE = 'admin-environment';
+const AUTORIDADE_OPERACAO_PUBLICACAO = 'gerenciar-publicacao-api';
+
+/** Módulo que o operador precisa ter, no momento da gravação, para mudar cada tipo de registro. */
+const AUTORIDADE_MODULOS_MUDANCA = ['conta' => 'usuarios', 'perfil' => 'usuarios-perfis'];
+
+/** Lista de perfis que publicam e limite dos PATs anteriores a cada concessão. */
+const AUTORIDADE_ENV_LISTA = 'AUTH_API_ALLOWED_PROFILES';
+const AUTORIDADE_ENV_CORTES = 'AUTH_API_PROFILES_PAT_CUTOFF';
+
+/** Segundos de espera pela trava da instalação. */
+const AUTORIDADE_TRAVA_ESPERA = 10;
+
+/** A autoridade não pôde ser conferida. Quem recebe esta exceção recusa a ação. */
+final class AutoridadeIndisponivelException extends RuntimeException
+{
+}
+
+// ===== Leitura
+
+/** @return array<int,array<string,mixed>> Linhas da consulta. Erro de leitura lança exceção. */
+function autoridade_linhas(string $sql): array
+{
+    global $_BANCO;
+
+    // A autoridade é a desta instalação: nunca pelo canal distribuído.
+    if (!empty($_BANCO['distribuido'])) throw new AutoridadeIndisponivelException('contexto distribuído');
+    $res = banco_query($sql);
+    if ($res === false) throw new AutoridadeIndisponivelException('leitura falhou');
+    $linhas = [];
+    while (is_array($linha = banco_fetch_assoc($res))) $linhas[] = $linha;
+
+    return $linhas;
+}
+
+/** Trecho `IN (...)` com os valores escapados; lista vazia nunca casa. */
+function autoridade_sql_in(array $valores): string
+{
+    if (!$valores) return 'IN (NULL)';
+
+    return "IN ('" . implode("','", array_map(static fn($valor) => banco_escape_field((string)$valor), $valores)) . "')";
+}
+
+/** Valores do `.env` em disco. `$_ENV` é do início da requisição e pode já estar velho. */
+function autoridade_env(): array
+{
+    global $_GESTOR;
+
+    $arquivo = (string)($_GESTOR['AUTH_PATH_SERVER'] ?? '') . '.env';
+    if ($arquivo === '.env' || !file_exists($arquivo)) return $_ENV;
+    $conteudo = @file_get_contents($arquivo);
+    if ($conteudo === false) throw new AutoridadeIndisponivelException('.env ilegível');
+    try {
+        return ambiente_env_valores($conteudo);
+    } catch (\Dotenv\Exception\InvalidFileException $e) {
+        throw new AutoridadeIndisponivelException('.env inválido');
+    }
+}
+
+/** @return string[] Ids de perfis da lista de publicação. */
+function autoridade_lista_publicacao(?array $env = null): array
+{
+    return usuario_api_perfis_privilegiados(($env ?? autoridade_env())[AUTORIDADE_ENV_LISTA] ?? '1');
+}
+
+/** @return string[] Só os ids que podem existir em `usuarios_perfis`. */
+function autoridade_ids_validos(array $ids): array
+{
+    return array_values(array_unique(array_filter(array_map('strval', $ids), static fn($id) => preg_match('/^[1-9][0-9]{0,9}$/D', $id) === 1)));
+}
+
+/** Conta ativa com perfil ativo, ou `null`. */
+function autoridade_conta(int $idUsuario): ?array
+{
+    if ($idUsuario <= 0) return null;
+
+    return autoridade_linhas("SELECT u.id_usuarios AS id_usuarios, u.id_usuarios_pai AS id_usuarios_pai, p.id_usuarios_perfis AS id_usuarios_perfis,"
+        . " p.id AS perfil, p.id_usuarios_dono AS id_usuarios_dono FROM usuarios u JOIN usuarios_perfis p ON p.id_usuarios_perfis=u.id_usuarios_perfis"
+        . " WHERE u.id_usuarios='" . $idUsuario . "' AND u.status='A' AND p.status='A'")[0] ?? null;
+}
+
+// ===== Itens sensíveis
+
+/**
+ * Módulos e operações que governam a instalação: não se delegam à equipe nem se concedem acima da autoridade atual.
+ *
+ * A lista é por nome, sem o prefixo `admin-`: planos de hospedagem entregam telas `admin-*` a clientes.
+ *
+ * @return array{modulos:string[],operacoes:string[]}
+ */
+function autoridade_itens_sensiveis(bool $soCore = false): array
+{
+    $core = [
+        'modulos' => [
+            'usuarios', 'usuarios-perfis', 'usuarios-planos', 'usuarios-hospedeiro-perfis-admin',
+            'modulos', 'modulos-grupos', 'modulos-operacoes', 'variables',
+            'admin-environment', 'admin-atualizacoes', 'admin-plugins', 'admin-hosts', 'admin-cron', 'admin-comunicacao', 'admin-ia',
+        ],
+        'operacoes' => [
+            'acesso-administrador-a-api', 'gerenciar-convites-cadastro', 'gerenciar-segredos-ambiente', AUTORIDADE_OPERACAO_PUBLICACAO,
+        ],
+    ];
+    if ($soCore || !function_exists('hook_apply_filters')) return $core;
+
+    $filtrada = hook_apply_filters('autoridade-administrativa', 'itens-sensiveis', $core);
+    foreach (['modulos', 'operacoes'] as $tipo) {
+        if (!is_array($filtrada) || !is_array($filtrada[$tipo] ?? null) || array_filter($filtrada[$tipo], static fn($id) => !is_string($id) || $id === '')) return $core;
+    }
+
+    return ['modulos' => array_values(array_unique($filtrada['modulos'])), 'operacoes' => array_values(array_unique($filtrada['operacoes']))];
+}
+
+function autoridade_modulo_sensivel(string $modulo): bool
+{
+    return in_array($modulo, autoridade_itens_sensiveis()['modulos'], true);
+}
+
+/** Toda operação de um módulo sensível também é sensível. */
+function autoridade_operacao_sensivel(string $operacao, string $modulo = ''): bool
+{
+    return in_array($operacao, autoridade_itens_sensiveis()['operacoes'], true) || ($modulo !== '' && autoridade_modulo_sensivel($modulo));
+}
+
+/**
+ * Itens sensíveis que a conta tem hoje. Conta ou perfil inativo e membro de equipe não têm nenhum.
+ *
+ * @return array{modulos:string[],operacoes:string[]}
+ */
+function autoridade_sensiveis_do_usuario(int $idUsuario): array
+{
+    $conta = autoridade_conta($idUsuario);
+    if ($conta === null || !empty($conta['id_usuarios_pai'])) return ['modulos' => [], 'operacoes' => []];
+
+    return autoridade_sensiveis_do_perfil((string)$conta['perfil']);
+}
+
+/**
+ * Itens sensíveis gravados para um perfil, mesmo inativo: reativá-lo devolve todos.
+ *
+ * @param string $perfil Identificador textual, o mesmo em todos os idiomas.
+ * @return array{modulos:string[],operacoes:string[]}
+ */
+function autoridade_sensiveis_do_perfil(string $perfil): array
+{
+    if ($perfil === '') return ['modulos' => [], 'operacoes' => []];
+
+    return autoridade_sensiveis_concedidos("='" . banco_escape_field($perfil) . "'");
+}
+
+/**
+ * Itens sensíveis concedidos aos perfis da condição SQL. Só conta o módulo que existe na instalação, cadastrado ou com
+ * código: a semente cita módulos que o Core não distribui, e comparar por eles separaria perfis iguais. O cadastro
+ * sozinho não basta, porque quem tem a tela de módulos pode renomear um e fazê-lo sumir da comparação. O que o projeto
+ * acrescentou pelo filtro conta sempre.
+ *
+ * @return array{modulos:string[],operacoes:string[]}
+ */
+function autoridade_sensiveis_concedidos(string $condicao): array
+{
+    $porPerfil = autoridade_sensiveis_por_perfil($condicao);
+
+    return [
+        'modulos' => array_values(array_unique(array_merge([], ...array_column($porPerfil, 'modulos')))),
+        'operacoes' => array_values(array_unique(array_merge([], ...array_column($porPerfil, 'operacoes')))),
+    ];
+}
+
+/** A mesma leitura, separada por perfil: duas consultas, quantos perfis forem. @return array<string,array{modulos:string[],operacoes:string[]}> */
+function autoridade_sensiveis_por_perfil(string $condicao): array
+{
+    $sensiveis = autoridade_itens_sensiveis();
+    $core = autoridade_itens_sensiveis(true)['modulos'];
+    $porPerfil = [];
+    foreach (autoridade_linhas('SELECT DISTINCT p.perfil AS perfil, p.modulo AS modulo, m.id AS cadastrado FROM usuarios_perfis_modulos p LEFT JOIN modulos m ON m.id=p.modulo'
+        . ' WHERE p.perfil ' . $condicao . ' AND p.modulo ' . autoridade_sql_in($sensiveis['modulos'])) as $linha) {
+        if ($linha['cadastrado'] === null && in_array($linha['modulo'], $core, true) && !is_dir(__DIR__ . '/../modulos/' . basename($linha['modulo']))) continue;
+        $porPerfil[(string)$linha['perfil']]['modulos'][] = $linha['modulo'];
+    }
+    foreach (autoridade_linhas('SELECT DISTINCT perfil, operacao FROM usuarios_perfis_modulos_operacoes WHERE perfil ' . $condicao
+        . ' AND (operacao ' . autoridade_sql_in($sensiveis['operacoes'])
+        . ' OR operacao IN (SELECT id FROM modulos_operacoes WHERE modulo_id ' . autoridade_sql_in($sensiveis['modulos']) . '))') as $linha) {
+        $porPerfil[(string)$linha['perfil']]['operacoes'][] = $linha['operacao'];
+    }
+
+    return array_map(static fn(array $itens) => $itens + ['modulos' => [], 'operacoes' => []], $porPerfil);
+}
+
+/** Itens sensíveis que algum perfil ativo com conta própria ativa tem hoje. Membro de equipe não alcança nenhum. */
+function autoridade_sensiveis_em_uso(): array
+{
+    return autoridade_sensiveis_concedidos(autoridade_perfis_em_uso_sql());
+}
+
+/** Condição SQL dos perfis ativos com conta própria ativa. */
+function autoridade_perfis_em_uso_sql(): string
+{
+    return "IN (SELECT p.id FROM usuarios_perfis p JOIN usuarios u ON u.id_usuarios_perfis=p.id_usuarios_perfis"
+        . " WHERE p.status='A' AND u.status='A' AND (u.id_usuarios_pai IS NULL OR u.id_usuarios_pai=0))";
+}
+
+/** A conta tem todos os itens sensíveis em uso? A operação de publicação não pesa. */
+function autoridade_cobre_em_uso(int $idUsuario): bool
+{
+    return !array_diff(autoridade_itens_fora(autoridade_sensiveis_em_uso(), autoridade_sensiveis_do_usuario($idUsuario)), [AUTORIDADE_OPERACAO_PUBLICACAO]);
+}
+
+/** `$tem` inclui todos os itens da lista do Core que estão em uso? Os do projeto e as operações acrescentadas não pesam. */
+function autoridade_cobre_core(array $tem): bool
+{
+    $core = autoridade_itens_sensiveis(true);
+    $emUso = autoridade_sensiveis_em_uso();
+
+    return !autoridade_itens_fora(['modulos' => array_intersect($emUso['modulos'], $core['modulos']), 'operacoes' => array_intersect($emUso['operacoes'], $core['operacoes'])], $tem);
+}
+
+/**
+ * Itens sensíveis cadastrados que ninguém tem e que o operador pode devolver a um perfil: sem isto, desmarcar e remarcar
+ * não funcionaria. Só para quem já tem todos os que estão em uso; ter as telas de contas e perfis não basta. A operação de
+ * publicação não entra: quando ninguém a tem, só o servidor devolve.
+ */
+function autoridade_sensiveis_sem_dono(int $operador): array
+{
+    if (!autoridade_cobre_em_uso($operador)) return ['modulos' => [], 'operacoes' => []];
+    $emUso = autoridade_sensiveis_em_uso();
+
+    $sensiveis = autoridade_itens_sensiveis();
+    $modulos = array_column(autoridade_linhas('SELECT DISTINCT id FROM modulos WHERE id ' . autoridade_sql_in($sensiveis['modulos'])), 'id');
+    $operacoes = array_column(autoridade_linhas('SELECT DISTINCT id FROM modulos_operacoes WHERE id ' . autoridade_sql_in($sensiveis['operacoes'])
+        . ' OR modulo_id ' . autoridade_sql_in($sensiveis['modulos'])), 'id');
+
+    return ['modulos' => array_values(array_diff($modulos, $emUso['modulos'])),
+        'operacoes' => array_values(array_diff($operacoes, $emUso['operacoes'], [AUTORIDADE_OPERACAO_PUBLICACAO]))];
+}
+
+/**
+ * Itens sensíveis do pedido que o usuário não tem e por isso não pode conceder. Vazio = pode.
+ *
+ * @return string[]
+ */
+function autoridade_concessao_acima(int $idUsuario, array $modulos, array $operacoes = []): array
+{
+    $modulos = array_map('strval', $modulos);
+    $operacoes = array_map('strval', $operacoes);
+    if ($modulos === [] && $operacoes === []) return [];
+
+    $sensiveis = autoridade_itens_sensiveis();
+    $deModulo = array_column(autoridade_linhas('SELECT DISTINCT id FROM modulos_operacoes WHERE modulo_id ' . autoridade_sql_in($sensiveis['modulos'])
+        . ' AND id ' . autoridade_sql_in($operacoes)), 'id');
+    $tem = autoridade_sensiveis_do_usuario($idUsuario);
+
+    return array_values(array_unique(array_merge(
+        array_diff(array_intersect($modulos, $sensiveis['modulos']), $tem['modulos']),
+        array_diff(array_intersect($operacoes, array_merge($sensiveis['operacoes'], $deModulo)), $tem['operacoes'])
+    )));
+}
+
+// ===== Administradores e publicadores efetivos
+
+/**
+ * Perfis do sistema, ativos, que hoje administram contas, permissões e ambiente em algum idioma da instalação.
+ *
+ * @param bool $continuidade Bastam contas e permissões, mesmo com os módulos pausados. É só o primeiro filtro da continuidade: ver `autoridade_administradores()`.
+ * @return string[] Ids numéricos.
+ */
+function autoridade_perfis_administrativos(bool $continuidade = false): array
+{
+    global $_GESTOR;
+
+    $exigidos = array_merge(['usuarios', 'usuarios-perfis'], $continuidade ? [] : [AUTORIDADE_MODULO_AMBIENTE]);
+    $ativos = [];
+    foreach (autoridade_linhas("SELECT DISTINCT id, language FROM modulos WHERE status='A' AND id " . autoridade_sql_in($exigidos)) as $linha) {
+        $ativos[(string)$linha['language']][] = $linha['id'];
+    }
+    $comOperacao = array_column(autoridade_linhas("SELECT DISTINCT language FROM modulos_operacoes WHERE status='A' AND modulo_id='" . AUTORIDADE_MODULO_AMBIENTE
+        . "' AND id='" . AUTORIDADE_OPERACAO_PUBLICACAO . "'"), 'language');
+
+    // Idioma em que a operação ainda não foi semeada: vale só a permissão dos módulos.
+    $idiomas = (array)($_GESTOR['languages'] ?? []) ?: array_keys($ativos);
+    $possivel = $semOperacao = $continuidade;
+    foreach ($idiomas as $idioma) {
+        if (count($ativos[(string)$idioma] ?? []) !== count($exigidos)) continue;
+        $possivel = true;
+        $semOperacao = $semOperacao || !in_array($idioma, $comOperacao, true);
+    }
+    if (!$possivel) return [];
+
+    $sql = "SELECT p.id_usuarios_perfis AS id_usuarios_perfis FROM usuarios_perfis p WHERE p.status='A' AND p.id_usuarios_dono IS NULL";
+    foreach ($exigidos as $modulo) $sql .= " AND p.id IN (SELECT perfil FROM usuarios_perfis_modulos WHERE modulo='" . $modulo . "')";
+    if (!$semOperacao) $sql .= " AND p.id IN (SELECT perfil FROM usuarios_perfis_modulos_operacoes WHERE operacao='" . AUTORIDADE_OPERACAO_PUBLICACAO . "')";
+
+    return array_map('strval', array_column(autoridade_linhas($sql), 'id_usuarios_perfis'));
+}
+
+/**
+ * Contas que hoje alcançam algum item sensível ou podem publicar. Mesma regra de `autoridade_sensiveis_do_usuario()`:
+ * conta ou perfil inativo e membro de equipe não têm itens.
+ *
+ * @return int[]
+ */
+function autoridade_contas_privilegiadas(): array
+{
+    $perfis = array_map('strval', array_keys(autoridade_sensiveis_por_perfil(autoridade_perfis_em_uso_sql())));
+    $contas = array_column(autoridade_linhas("SELECT u.id_usuarios AS id_usuarios FROM usuarios u JOIN usuarios_perfis p ON p.id_usuarios_perfis=u.id_usuarios_perfis"
+        . " WHERE u.status='A' AND p.status='A' AND (u.id_usuarios_pai IS NULL OR u.id_usuarios_pai=0) AND p.id " . autoridade_sql_in($perfis)), 'id_usuarios');
+
+    return array_values(array_unique(array_map('intval', array_merge($contas, autoridade_publicadores()))));
+}
+
+/** Contas próprias e ativas com perfil administrativo. Membro de equipe não conta. @return array<int,string> Conta => perfil. */
+function autoridade_contas_administrativas(bool $continuidade): array
+{
+    $perfis = autoridade_perfis_administrativos($continuidade);
+    if (!$perfis) return [];
+
+    return array_column(autoridade_linhas("SELECT u.id_usuarios AS id_usuarios, p.id AS perfil FROM usuarios u JOIN usuarios_perfis p ON p.id_usuarios_perfis=u.id_usuarios_perfis"
+        . " WHERE u.status='A' AND (u.id_usuarios_pai IS NULL OR u.id_usuarios_pai=0) AND u.id_usuarios_perfis " . autoridade_sql_in($perfis)), 'perfil', 'id_usuarios');
+}
+
+/**
+ * Administradores efetivos.
+ *
+ * Quando ninguém atende à definição completa (perfil renomeado antes de receber a operação nova, módulo Ambiente
+ * desativado), vale a continuidade: entre quem administra contas e permissões, só as contas cujos itens sensíveis não
+ * estão contidos nos de outra. Assim um operador comum não passa por administrador. A operação de publicação não pesa.
+ *
+ * @param bool|null $continuidade Regra a usar; `null` escolhe.
+ * @return int[]
+ */
+function autoridade_administradores(?bool $continuidade = null): array
+{
+    if ($continuidade === null) return autoridade_administradores(false) ?: autoridade_administradores(true);
+    $contas = autoridade_contas_administrativas($continuidade);
+    if (!$continuidade) return array_keys($contas);
+
+    $itens = [];
+    foreach (array_unique($contas) as $perfil) {
+        $itens[$perfil] = autoridade_sensiveis_do_perfil($perfil);
+        $itens[$perfil]['operacoes'] = array_diff($itens[$perfil]['operacoes'], [AUTORIDADE_OPERACAO_PUBLICACAO]);
+    }
+    $contido = static fn(array $a, array $b) => !autoridade_itens_fora($a, $b) && autoridade_itens_fora($b, $a);
+    $maximos = array_filter($itens, static fn(array $meus) => !array_filter($itens, static fn(array $outros) => $contido($meus, $outros)));
+
+    return array_keys(array_filter($contas, static fn(string $perfil) => isset($maximos[$perfil])));
+}
+
+/**
+ * Contas que podem publicar pela API agora: conta e perfil ativos, perfil na lista e equipe não bloqueada.
+ *
+ * @param string[]|null $lista Ids de perfis; `null` lê a lista em vigor.
+ * @return int[]
+ */
+function autoridade_publicadores(?array $lista = null): array
+{
+    $perfis = autoridade_ids_validos($lista ?? autoridade_lista_publicacao());
+    if (!$perfis) return [];
+
+    $contas = [];
+    foreach (autoridade_linhas("SELECT u.id_usuarios AS id_usuarios, u.id_usuarios_pai AS id_usuarios_pai FROM usuarios u JOIN usuarios_perfis p"
+        . " ON p.id_usuarios_perfis=u.id_usuarios_perfis WHERE u.status='A' AND p.status='A' AND p.id_usuarios_perfis " . autoridade_sql_in($perfis)) as $linha) {
+        $id = (int)$linha['id_usuarios'];
+        if (empty($linha['id_usuarios_pai']) || !usuario_hierarquia_bloqueado($id)) $contas[] = $id;
+    }
+
+    return $contas;
+}
+
+/** O operador publica hoje? Só quem publica dá, retira ou assume a publicação de outra conta. `OK` ou o código da recusa. */
+function autoridade_publica(int $idUsuario): string
+{
+    $publicadores = autoridade_publicadores();
+    if (!$publicadores) return 'SEM_PUBLICADOR';
+
+    return in_array($idUsuario, $publicadores, true) ? 'OK' : 'NAO_PUBLICADOR';
+}
+
+/** O perfil está na lista de publicação? Mover uma conta para ele é conceder publicação. */
+function autoridade_perfil_publica(int $idPerfil): bool
+{
+    return $idPerfil > 0 && in_array((string)$idPerfil, autoridade_lista_publicacao(), true);
+}
+
+// ===== Decisão de publicação
+
+/**
+ * O usuário tem a operação? Exige conta própria ativa, perfil, módulo e operação ativos no idioma do painel e as duas
+ * concessões. `gestor_acesso()` não serve: para ele, operação não cadastrada vale o acesso ao módulo.
+ */
+function autoridade_operacao_concedida(int $idUsuario, string $operacao, string $modulo): bool
+{
+    global $_GESTOR;
+
+    if (!empty($_GESTOR['distributed-context'])) return false;
+    $conta = autoridade_conta($idUsuario);
+    if ($conta === null || !empty($conta['id_usuarios_pai'])) return false;
+
+    $idioma = banco_escape_field((string)($_GESTOR['linguagem-codigo'] ?? ''));
+    $perfil = banco_escape_field((string)$conta['perfil']);
+    $modulo = banco_escape_field($modulo);
+    $operacao = banco_escape_field($operacao);
+    $existe = static fn(string $sql) => autoridade_linhas($sql . ' LIMIT 1') !== [];
+
+    return $existe("SELECT id FROM modulos WHERE id='" . $modulo . "' AND language='" . $idioma . "' AND status='A'")
+        && $existe("SELECT id FROM modulos_operacoes WHERE id='" . $operacao . "' AND modulo_id='" . $modulo . "' AND language='" . $idioma . "' AND status='A'")
+        && $existe("SELECT modulo FROM usuarios_perfis_modulos WHERE perfil='" . $perfil . "' AND modulo='" . $modulo . "'")
+        && $existe("SELECT operacao FROM usuarios_perfis_modulos_operacoes WHERE perfil='" . $perfil . "' AND operacao='" . $operacao . "'");
+}
+
+/**
+ * Decisão única: este usuário pode conceder ou retirar a publicação pela API?
+ *
+ * Só quem publica concede ou retira; ninguém acrescenta o próprio perfil. A segunda regra vale mesmo com o filtro.
+ *
+ * @param string[] $incluir Perfis que a mudança acrescenta à lista (a diferença real, não o que o formulário diz).
+ * @param string[] $retirar Perfis que a mudança retira.
+ * @param string[]|null $lista Lista em vigor; `null` lê do `.env`.
+ * @return array{ok:bool,code:string}
+ */
+function autoridade_publicacao_decidir(int $idUsuario, array $incluir = [], array $retirar = [], ?array $lista = null): array
+{
+    $resposta = static fn(string $code) => ['ok' => $code === 'OK', 'code' => $code];
+    try {
+        $lista = array_map('strval', $lista ?? autoridade_lista_publicacao());
+        $novos = array_diff(array_map('strval', $incluir), $lista);
+        $conta = autoridade_conta($idUsuario);
+
+        if ($conta === null || !autoridade_operacao_concedida($idUsuario, AUTORIDADE_OPERACAO_PUBLICACAO, AUTORIDADE_MODULO_AMBIENTE)) $code = 'FORBIDDEN';
+        elseif (!($publicadores = autoridade_publicadores($lista))) $code = 'SEM_PUBLICADOR';
+        elseif (!in_array($idUsuario, $publicadores, true)) $code = 'NAO_PUBLICADOR';
+        else $code = 'OK';
+
+        // O mesmo perfil em outro idioma é o mesmo acesso.
+        $proprio = $conta === null ? [] : array_map('strval', array_column(autoridade_linhas("SELECT id_usuarios_perfis FROM usuarios_perfis WHERE id='"
+            . banco_escape_field((string)$conta['perfil']) . "' AND id_usuarios_dono IS NULL"), 'id_usuarios_perfis'));
+        $propria = $conta !== null && !in_array((string)$conta['id_usuarios_perfis'], $lista, true)
+            && array_intersect($novos, array_merge($proprio, [(string)$conta['id_usuarios_perfis']])) !== [];
+    } catch (AutoridadeIndisponivelException $e) {
+        return $resposta('AUTORIDADE_INDISPONIVEL');
+    }
+
+    $decisao = $resposta($code);
+    if (function_exists('hook_apply_filters')) {
+        $decisao = hook_apply_filters('autoridade-administrativa', 'publicacao.decidir', $decisao,
+            ['usuario' => $idUsuario, 'incluir' => array_values($novos), 'retirar' => array_values($retirar), 'lista' => $lista]);
+        if (!is_array($decisao) || !is_bool($decisao['ok'] ?? null) || !is_string($decisao['code'] ?? null)) $decisao = $resposta('FORBIDDEN');
+    }
+    // Sem a operação própria, a recusa é essa; o motivo não muda para quem nem poderia decidir.
+    if ($propria && $decisao['code'] !== 'FORBIDDEN') return $resposta('AUTOCONCESSAO');
+
+    return ['ok' => $decisao['ok'], 'code' => $decisao['ok'] ? 'OK' : ($decisao['code'] !== 'OK' ? $decisao['code'] : 'FORBIDDEN')];
+}
+
+// ===== Execução sob trava
+
+/** Nome da trava desta instalação no servidor de banco (até 64 caracteres). */
+function autoridade_trava_nome(): string
+{
+    global $_BANCO;
+
+    return 'c2f-autoridade-' . substr(hash('sha256', (string)($_BANCO['nome'] ?? '')), 0, 32);
+}
+
+/**
+ * Segura a trava da instalação sem abrir transação, para trabalho longo ou com outra conexão. `autoridade_executar()` funciona
+ * por dentro. No SQLite não há trava separada da transação: não segura nada.
+ *
+ * @return bool `false` se outra mudança não terminou a tempo.
+ */
+function autoridade_trava_segurar(bool $soltar = false): bool
+{
+    static $nome = '';
+
+    if ($soltar) {
+        if ($nome !== '') banco_query("SELECT RELEASE_LOCK('" . $nome . "')");
+        $nome = '';
+        return true;
+    }
+    if ($nome !== '' || ($GLOBALS['_BANCO']['tipo'] ?? '') === 'sqlite') return true;
+    // A trava cai com a conexão, e o MariaDB de produção derruba em 10 s a que fica parada (req-279).
+    banco_query('SET SESSION wait_timeout = GREATEST(@@SESSION.wait_timeout, 28800)');
+    $obtida = autoridade_linhas("SELECT GET_LOCK('" . autoridade_trava_nome() . "'," . AUTORIDADE_TRAVA_ESPERA . ') AS adquirida');
+    if ((string)($obtida[0]['adquirida'] ?? '') !== '1') return false;
+    $nome = autoridade_trava_nome();
+
+    return true;
+}
+
+function autoridade_trava_soltar(): void
+{
+    autoridade_trava_segurar(true);
+}
+
+/**
+ * Contagens usadas na reconferência.
+ *
+ * @param int[]|null $vigentes Na primeira contagem, `null`: recebe os administradores pela continuidade, ou vazio se vale a
+ *                             definição completa. Na segunda, um deles precisa continuar administrando: quem não estava
+ *                             entre eles não substitui o último.
+ * @return array<string,int>
+ */
+function autoridade_contar(array $preservar, ?array &$vigentes): array
+{
+    $total = [];
+    if (in_array('administrador', $preservar, true)) {
+        $completa = autoridade_administradores(false);
+        $vigentes ??= $completa ? [] : autoridade_administradores(true);
+        $total['administrador'] = count($vigentes ? array_intersect($vigentes, array_keys(autoridade_contas_administrativas(true))) : $completa);
+    }
+    if (in_array('publicador', $preservar, true)) $total['publicador'] = count(autoridade_publicadores());
+
+    return $total;
+}
+
+/**
+ * Executa `$corpo` sob a trava da instalação e em transação, e desfaz tudo se a mudança deixar a instalação sem
+ * administrador ou sem publicador. Quem já estava em zero não é bloqueado.
+ *
+ * O corpo decide a autoridade do operador, escreve e devolve `ok`. Não pode redirecionar, encerrar o PHP nem usar
+ * a rede. Chamada aninhada participa da mesma trava e transação.
+ *
+ * @param callable $corpo `fn(): array{ok:bool,code?:string}`
+ * @param string[] $preservar `administrador`, `publicador`.
+ * @param bool $simular Faz tudo, inclusive a reconferência final, e desfaz: serve à prévia. Só vale na chamada externa.
+ * @return array O retorno do corpo, ou `ok=false` com o código da recusa.
+ */
+function autoridade_executar(callable $corpo, array $preservar = ['administrador', 'publicador'], bool $simular = false): array
+{
+    global $_BANCO;
+    static $aberta = false;
+    static $exigidos = [];
+
+    $recusa = static fn(string $code) => ['ok' => false, 'code' => $code];
+    if ($aberta) {
+        // A contagem inicial é da chamada externa: o que ela não contou não pode ser preservado aqui dentro. A transação também é dela.
+        if ($simular || array_diff($preservar, $exigidos)) return $recusa('AUTORIDADE_INDISPONIVEL');
+        $retorno = $corpo();
+        return is_array($retorno) && isset($retorno['ok']) ? $retorno : $recusa('AUTORIDADE_INDISPONIVEL');
+    }
+    if (!empty($_BANCO['distribuido'])) return $recusa('AUTORIDADE_INDISPONIVEL');
+
+    $sqlite = ($_BANCO['tipo'] ?? '') === 'sqlite';
+    $trava = '';
+    $transacao = false;
+    try {
+        if ($sqlite) {
+            // `BEGIN IMMEDIATE` já é a trava de escrita do banco inteiro; espera pelo `busy_timeout`.
+            if (banco_query('BEGIN IMMEDIATE') === false) return $recusa('AUTORIDADE_OCUPADA');
+        } else {
+            // `START TRANSACTION` confirmaria em silêncio uma transação alheia. O MySQL não tem esta variável e devolve vazio.
+            $emCurso = autoridade_linhas("SHOW VARIABLES LIKE 'in_transaction'");
+            if (in_array(strtoupper((string)($emCurso[0]['Value'] ?? '')), ['1', 'ON'], true)) return $recusa('AUTORIDADE_INDISPONIVEL');
+            $nome = autoridade_trava_nome();
+            $obtida = autoridade_linhas("SELECT GET_LOCK('" . $nome . "'," . AUTORIDADE_TRAVA_ESPERA . ') AS adquirida');
+            if ((string)($obtida[0]['adquirida'] ?? '') !== '1') return $recusa('AUTORIDADE_OCUPADA');
+            $trava = $nome;
+            // Depois da trava: o instantâneo da transação já enxerga o que o processo anterior confirmou.
+            if (banco_query('START TRANSACTION') === false) return $recusa('AUTORIDADE_INDISPONIVEL');
+        }
+        $transacao = $aberta = true;
+        $exigidos = $preservar;
+
+        $vigentes = null;
+        $antes = autoridade_contar($preservar, $vigentes);
+        $retorno = $corpo();
+        if (!is_array($retorno) || ($retorno['ok'] ?? null) !== true) {
+            return is_array($retorno) && isset($retorno['code']) ? ['ok' => false] + $retorno : $recusa('AUTORIDADE_INDISPONIVEL');
+        }
+        foreach (autoridade_contar($preservar, $vigentes) as $tipo => $depois) {
+            if ($antes[$tipo] > 0 && $depois === 0) return $recusa($tipo === 'administrador' ? 'ULTIMO_ADMINISTRADOR' : 'ULTIMO_PUBLICADOR');
+        }
+        if ($simular) return $retorno;
+        if (banco_query('COMMIT') === false) return $recusa('AUTORIDADE_INDISPONIVEL');
+        $transacao = false;
+
+        return $retorno;
+    } catch (Throwable $erro) {
+        error_log('AUTORIDADE-ADMINISTRATIVA: ação desfeita (' . get_class($erro) . ')');
+        return $recusa('AUTORIDADE_INDISPONIVEL');
+    } finally {
+        if ($transacao) banco_query('ROLLBACK');
+        if ($trava !== '') banco_query("SELECT RELEASE_LOCK('" . $trava . "')");
+        $aberta = false;
+        $exigidos = [];
+    }
+}
+
+// ===== Mudança de contas e perfis
+
+/** Itens sensíveis de `$itens` que não estão em `$tem`. @return string[] */
+function autoridade_itens_fora(array $itens, array $tem): array
+{
+    return array_values(array_merge(array_diff($itens['modulos'], $tem['modulos']), array_diff($itens['operacoes'], $tem['operacoes'])));
+}
+
+/** Conta não excluída, em qualquer situação, com o identificador do perfil. */
+function autoridade_conta_alvo(int $idUsuario): ?array
+{
+    if ($idUsuario <= 0) return null;
+
+    return autoridade_linhas('SELECT u.id_usuarios AS id_usuarios, u.id AS id, u.id_usuarios_pai AS id_usuarios_pai, u.id_usuarios_perfis AS id_usuarios_perfis,'
+        . ' u.status AS status, u.usuario AS usuario, u.email AS email, p.id AS perfil FROM usuarios u'
+        . " LEFT JOIN usuarios_perfis p ON p.id_usuarios_perfis=u.id_usuarios_perfis WHERE u.id_usuarios='" . $idUsuario . "' AND u.status!='D'")[0] ?? null;
+}
+
+/** O que a conta alcança pelo perfil gravado, mesmo inativa. Membro de equipe não alcança item sensível. */
+function autoridade_alcance_da_conta(array $conta): array
+{
+    return autoridade_sensiveis_do_perfil(empty($conta['id_usuarios_pai']) ? (string)($conta['perfil'] ?? '') : '');
+}
+
+/** Trocar senha, login ou e-mail de quem publica equivale a receber a publicação. Devolve `OK` ou o código da recusa. */
+function autoridade_credencial_conferir(int $operador, int $idPerfil): string
+{
+    return autoridade_perfil_publica($idPerfil) ? autoridade_publica($operador) : 'OK';
+}
+
+/**
+ * Passa a decisão do Core pelo filtro `mudanca.decidir`. O projeto pode endurecer qualquer mudança, e só pode liberar
+ * a que atinge terceiros: elevação própria não é liberável.
+ *
+ * @param array $contexto `tipo`, `usuario`, `alvo`, `campos`, `itens` (os que excedem o operador) e `propria`.
+ */
+function autoridade_mudanca_filtrar(string $code, array $contexto): string
+{
+    if (!function_exists('hook_apply_filters')) return $code;
+    $decisao = hook_apply_filters('autoridade-administrativa', 'mudanca.decidir', ['ok' => $code === 'OK', 'code' => $code], $contexto);
+    if (!is_array($decisao) || !is_bool($decisao['ok'] ?? null) || !is_string($decisao['code'] ?? null)) return 'FORBIDDEN';
+    if (!$decisao['ok']) return $decisao['code'] !== 'OK' ? $decisao['code'] : 'FORBIDDEN';
+
+    return $contexto['propria'] ? $code : 'OK';
+}
+
+/**
+ * Compara quem publicava antes da escrita com quem publica depois. Dar ou retirar a publicação de outra conta exige
+ * publicar; desistir da própria é livre.
+ *
+ * @param int[] $antes
+ * @param string $podePublicar Código de `autoridade_publica()` lido antes da escrita.
+ * @param array $contexto Contexto do filtro `mudanca.decidir`.
+ */
+function autoridade_publicacao_conferir(int $operador, array $antes, string $podePublicar, array $contexto, bool $retirarLivre = false): string
+{
+    $depois = autoridade_publicadores();
+    $ganhou = array_diff($depois, $antes);
+    $perdeu = $retirarLivre ? [] : array_diff($antes, $depois, [$operador]);
+
+    if ((!$ganhou && !$perdeu) || $podePublicar === 'OK') return 'OK';
+
+    return autoridade_mudanca_filtrar($podePublicar, ['itens' => ['publicacao'], 'propria' => in_array($operador, $ganhou, true)] + $contexto);
+}
+
+/**
+ * Cria ou altera uma conta com a autoridade do operador, ou não altera nada.
+ *
+ * Ter o módulo permite administrar contas comuns. Para mudar credencial, situação ou perfil de outra conta, o operador
+ * precisa ter tudo o que ela alcança; e nenhuma conta, nem a própria, passa a alcançar o que ele não tem.
+ *
+ * @param int $operador Conta de quem pede.
+ * @param int $alvo Conta alterada; 0 cria.
+ * @param string[] $campos O que muda de fato: `credencial`, `perfil`, `situacao`. Vazio para nome e demais cadastros.
+ * @param callable $escrever `fn(?array $contaAtual): array{ok:bool,code?:string,id_usuarios?:int}`; na criação devolve o id.
+ * @return array Retorno de `$escrever`, ou `ok=false` com `code`.
+ */
+function autoridade_conta_mudar(int $operador, int $alvo, array $campos, callable $escrever): array
+{
+    return autoridade_executar(static function () use ($operador, $alvo, $campos, $escrever): array {
+        $recusa = static fn(string $code) => ['ok' => false, 'code' => $code];
+        $tem = autoridade_sensiveis_do_usuario($operador);
+        if (!in_array(AUTORIDADE_MODULOS_MUDANCA['conta'], $tem['modulos'], true)) return $recusa('FORBIDDEN');
+
+        $conta = $alvo > 0 ? autoridade_conta_alvo($alvo) : null;
+        if ($alvo > 0 && $conta === null) return $recusa('REGISTRO_INEXISTENTE');
+        $contexto = ['tipo' => 'conta', 'usuario' => $operador, 'alvo' => $alvo, 'campos' => $campos, 'itens' => [], 'propria' => $alvo === $operador];
+        if ($campos && $conta !== null && $alvo !== $operador) {
+            $contexto['itens'] = autoridade_itens_fora(autoridade_alcance_da_conta($conta), $tem);
+        }
+        $code = $contexto['itens'] ? 'TERCEIRO_PRIVILEGIADO' : 'OK';
+        if ($code === 'OK' && $conta !== null && $alvo !== $operador && in_array('credencial', $campos, true)) {
+            $code = autoridade_credencial_conferir($operador, (int)$conta['id_usuarios_perfis']);
+        }
+        $code = autoridade_mudanca_filtrar($code, $contexto);
+        if ($code !== 'OK') return $recusa($code);
+
+        $publicadores = autoridade_publicadores();
+        $podePublicar = autoridade_publica($operador);
+        $retorno = $escrever($conta);
+        if (($retorno['ok'] ?? null) !== true) return $retorno;
+
+        if ($campos || $alvo <= 0) {
+            $depois = autoridade_conta_alvo($alvo > 0 ? $alvo : (int)($retorno['id_usuarios'] ?? 0));
+            if ($depois === null && $alvo <= 0) return $recusa('AUTORIDADE_INDISPONIVEL');
+            $alcance = $depois === null ? ['modulos' => [], 'operacoes' => []] : autoridade_alcance_da_conta($depois);
+            // O que já excedia antes foi decidido acima; aqui só conta o que a escrita acrescentou.
+            $contexto['itens'] = array_values(array_diff(autoridade_itens_fora($alcance, $tem), $contexto['itens']));
+            if ($contexto['itens']) $code = autoridade_mudanca_filtrar('CONCESSAO_ACIMA', $contexto);
+            if ($code !== 'OK') return $recusa($code);
+        }
+        $code = autoridade_publicacao_conferir($operador, $publicadores, $podePublicar, $contexto);
+        if ($code === 'OK' && $conta !== null && in_array('perfil', $campos, true)) {
+            $code = autoridade_pat_limitar_conta($alvo, (int)$conta['id_usuarios_perfis'], (int)($depois['id_usuarios_perfis'] ?? 0));
+        }
+
+        return $code === 'OK' ? $retorno : $recusa($code);
+    });
+}
+
+/**
+ * Cria ou altera um perfil e as permissões dele com a autoridade do operador, ou não altera nada.
+ *
+ * Exceção: quem tem o conjunto do Core pode retirar de um perfil que não o tem os itens sensíveis que lhe faltam. Sem isto,
+ * uma instalação antiga ou um plugin deixaria um perfil comum fora do alcance do administrador.
+ *
+ * As permissões são do identificador textual, comum a todos os idiomas. Por isso o resultado é relido depois da
+ * escrita: criar ou renomear para um identificador que já tem permissões também é concessão.
+ *
+ * @param string $perfil Identificador atual; vazio cria.
+ * @param callable $escrever `fn(int[] $ids): array{ok:bool,code?:string,perfil?:string}`; recebe as linhas do perfil em
+ *                           todos os idiomas, que são as que pode gravar, e devolve o identificador final.
+ * @param int $linha Linha que a tela abriu. Se ela já não tem esse identificador, o formulário está velho. 0 não confere.
+ * @return array Retorno de `$escrever`, ou `ok=false` com `code`.
+ */
+function autoridade_perfil_mudar(int $operador, string $perfil, callable $escrever, int $linha = 0): array
+{
+    return autoridade_executar(static function () use ($operador, $perfil, $escrever, $linha): array {
+        $recusa = static fn(string $code) => ['ok' => false, 'code' => $code];
+        $tem = autoridade_sensiveis_do_usuario($operador);
+        if (!in_array(AUTORIDADE_MODULOS_MUDANCA['perfil'], $tem['modulos'], true)) return $recusa('FORBIDDEN');
+        $ids = $perfil === '' ? [] : array_map('intval', array_column(autoridade_linhas("SELECT id_usuarios_perfis FROM usuarios_perfis WHERE id='"
+            . banco_escape_field($perfil) . "' AND status!='D'"), 'id_usuarios_perfis'));
+        if ($perfil !== '' && !$ids) return $recusa('REGISTRO_INEXISTENTE');
+        if ($linha > 0 && !in_array($linha, $ids, true)) return $recusa('FORMULARIO_OBSOLETO');
+        $alcance = autoridade_sensiveis_do_perfil($perfil);
+        $podeRetirar = autoridade_cobre_core($tem) && !autoridade_cobre_core($alcance);
+        // O que ninguém tem o administrador pode devolver; a leitura é de antes da escrita.
+        $tem = array_merge_recursive($tem, autoridade_sensiveis_sem_dono($operador));
+        $publicacaoTemDono = in_array(AUTORIDADE_OPERACAO_PUBLICACAO, autoridade_sensiveis_em_uso()['operacoes'], true);
+
+        $proprio = (string)(autoridade_conta($operador)['perfil'] ?? '');
+        $contexto = ['tipo' => 'perfil', 'usuario' => $operador, 'alvo' => $perfil, 'campos' => [], 'propria' => $perfil === $proprio,
+            'itens' => autoridade_itens_fora($alcance, $tem)];
+        $soRetirar = $contexto['itens'] && $podeRetirar;
+        $code = autoridade_mudanca_filtrar($contexto['itens'] && !$soRetirar ? 'TERCEIRO_PRIVILEGIADO' : 'OK', $contexto);
+        if ($code !== 'OK') return $recusa($code);
+
+        $publicadores = autoridade_publicadores();
+        $podePublicar = autoridade_publica($operador);
+        $retorno = $escrever($ids);
+        if (($retorno['ok'] ?? null) !== true) return $retorno;
+
+        $final = (string)($retorno['perfil'] ?? $perfil);
+        if ($soRetirar && autoridade_itens_fora(autoridade_sensiveis_do_perfil($final), $tem)) return $recusa('TERCEIRO_PRIVILEGIADO');
+        $contexto['itens'] = array_values(array_diff(autoridade_itens_fora(autoridade_sensiveis_do_perfil($final), $tem), $contexto['itens']));
+        $contexto['alvo'] = $final;
+        $contexto['propria'] = $contexto['propria'] || $final === $proprio;
+        $soServidor = !$publicacaoTemDono && in_array(AUTORIDADE_OPERACAO_PUBLICACAO, $contexto['itens'], true);
+        if ($contexto['itens']) $code = autoridade_mudanca_filtrar($soServidor ? 'OPERACAO_SO_SERVIDOR' : 'CONCESSAO_ACIMA', $contexto);
+        if ($code === 'OK') $code = autoridade_publicacao_conferir($operador, $publicadores, $podePublicar, $contexto);
+
+        return $code === 'OK' ? $retorno : $recusa($code);
+    });
+}
+
+/**
+ * Muda no catálogo o que define uma permissão: identificador, módulo ou situação de uma operação, ou identificador de um
+ * módulo sensível. Sem isto, bastaria renomear o item para ele sumir da comparação com quem o tem.
+ *
+ * Exige ter o item. O item sensível que ninguém tem segue `autoridade_sensiveis_sem_dono()`; os demais, livres.
+ *
+ * Fazer surgir um item sensível, por criação, mudança ou reativação, exige ter todos os que estão em uso: quem criasse e
+ * concedesse a si um item que o administrador não tem ficaria fora do alcance dele. O conjunto é relido depois da escrita.
+ *
+ * @param string $tipo `modulos` ou `operacoes`.
+ * @param string $id Identificador atual, já escapado, como a escrita o usa.
+ * @param callable $escrever `fn(): bool`.
+ * @param bool $define A escrita muda o que define uma permissão existente. `false` na criação, na reativação e nos demais campos.
+ * @param bool $rotulo A escrita muda o nome exibido: no módulo, também o título, que o menu mostra antes do nome. Só importa sem `$define`: o nome de item sensível exige ter o item, em qualquer idioma.
+ * @return array `ok` ou `ok=false` com `code`.
+ */
+function autoridade_catalogo_mudar(int $operador, string $tipo, string $id, callable $escrever, bool $define = true, bool $rotulo = false): array
+{
+    return autoridade_executar(static function () use ($operador, $tipo, $id, $escrever, $define, $rotulo): array {
+        if ($define || $rotulo) {
+            $code = autoridade_catalogo_decidir($operador, $tipo, $id, $define);
+            if ($code !== 'OK') return ['ok' => false, 'code' => $code];
+        }
+
+        $antes = autoridade_catalogo_sensivel();
+        $cobre = autoridade_cobre_em_uso($operador);
+        if (!$escrever()) return ['ok' => false, 'code' => 'AUTORIDADE_INDISPONIVEL'];
+        $novos = array_values(array_diff(autoridade_catalogo_sensivel(), $antes));
+        if (!$novos) return ['ok' => true];
+        $code = autoridade_mudanca_filtrar($cobre ? 'OK' : 'CATALOGO_SENSIVEL', ['tipo' => 'catalogo', 'usuario' => $operador, 'alvo' => $id, 'campos' => [$tipo], 'itens' => $novos, 'propria' => true]);
+
+        return $code === 'OK' ? ['ok' => true] : ['ok' => false, 'code' => $code];
+    });
+}
+
+/** Tabela do catálogo e coluna da concessão. @return array{0:string,1:string} */
+function autoridade_catalogo_tabela(string $tipo): array
+{
+    return $tipo === 'modulos' ? ['modulos', 'modulo'] : ['modulos_operacoes', 'operacao'];
+}
+
+/**
+ * Itens de um tipo que o operador tem, que estão em uso e que ninguém tem e ele pode devolver.
+ *
+ * @return array{tem:string[],uso:string[],livres:string[]}
+ */
+function autoridade_catalogo_alcance(int $operador, string $tipo): array
+{
+    [$tabela, $coluna] = autoridade_catalogo_tabela($tipo);
+    $concedidos = static fn(string $condicao) => array_column(autoridade_linhas("SELECT DISTINCT $coluna AS item FROM usuarios_perfis_$tabela WHERE perfil " . $condicao), 'item');
+    $conta = autoridade_conta($operador);
+
+    return [
+        'tem' => $conta === null || !empty($conta['id_usuarios_pai']) ? [] : $concedidos("='" . banco_escape_field((string)$conta['perfil']) . "'"),
+        'uso' => $concedidos(autoridade_perfis_em_uso_sql()),
+        'livres' => autoridade_sensiveis_sem_dono($operador)[$tipo],
+    ];
+}
+
+/**
+ * O alcance permite mudar este item? Com `$define`, protege o sensível e a operação em uso; sem, só o sensível.
+ *
+ * @param array $alcance Retorno de `autoridade_catalogo_alcance()`.
+ */
+function autoridade_catalogo_item(array $alcance, string $tipo, string $item, string $modulo, bool $define): bool
+{
+    $sensivel = $tipo === 'modulos' ? autoridade_modulo_sensivel($item) : autoridade_operacao_sensivel($item, $modulo);
+    if (in_array($item, $alcance['tem'], true) || (!$sensivel && !$define)) return true;
+    $usado = in_array($item, $alcance['uso'], true) && ($sensivel || $tipo === 'operacoes');
+
+    return !$usado && (!$sensivel || in_array($item, $alcance['livres'], true));
+}
+
+/**
+ * Decide a mudança de um item existente, em todos os idiomas dele. Só lê: a tela a usa para explicar antes de gravar.
+ *
+ * @param string $id Identificador já escapado.
+ * @return string `OK` ou o código da recusa.
+ */
+function autoridade_catalogo_decidir(int $operador, string $tipo, string $id, bool $define): string
+{
+    $alcance = autoridade_catalogo_alcance($operador, $tipo);
+    // Os identificadores como estão no banco: a comparação do MariaDB ignora maiúsculas, e a do PHP não.
+    foreach (autoridade_linhas('SELECT DISTINCT id' . ($tipo === 'modulos' ? '' : ', modulo_id') . ' FROM ' . autoridade_catalogo_tabela($tipo)[0] . " WHERE id='$id' AND status!='D'") as $linha) {
+        $item = (string)$linha['id'];
+        $code = autoridade_catalogo_item($alcance, $tipo, $item, (string)($linha['modulo_id'] ?? ''), $define) ? 'OK' : 'CATALOGO_PROTEGIDO';
+        $code = autoridade_mudanca_filtrar($code, ['tipo' => 'catalogo', 'usuario' => $operador, 'alvo' => $item, 'campos' => [$tipo], 'itens' => $code === 'OK' ? [] : [$item], 'propria' => true]);
+        if ($code !== 'OK') return $code;
+    }
+
+    return 'OK';
+}
+
+/**
+ * Itens sensíveis do catálogo, por idioma e em qualquer situação, como `tipo|id|idioma`; os que estão valendo aparecem também com `|A`,
+ * para que restaurar e reativar contem como item novo. Módulo pausado continua valendo.
+ *
+ * @return string[]
+ */
+function autoridade_catalogo_sensivel(): array
+{
+    $sensiveis = autoridade_itens_sensiveis();
+    $consultas = [
+        'modulos' => "SELECT DISTINCT id, language, CASE WHEN status='D' THEN 'D' ELSE 'A' END AS situacao FROM modulos WHERE id " . autoridade_sql_in($sensiveis['modulos']),
+        'operacoes' => 'SELECT DISTINCT id, language, status AS situacao FROM modulos_operacoes WHERE id ' . autoridade_sql_in($sensiveis['operacoes']) . ' OR modulo_id ' . autoridade_sql_in($sensiveis['modulos']),
+    ];
+    $itens = [];
+    foreach ($consultas as $tipo => $sql) foreach (autoridade_linhas($sql) as $linha) {
+        $item = $tipo . '|' . $linha['id'] . '|' . $linha['language'];
+        $itens[] = $item;
+        if ($linha['situacao'] === 'A') $itens[] = $item . '|A';
+    }
+
+    return array_values(array_unique($itens));
+}
+
+/** `autoridade_catalogo_mudar()` para as telas de módulos e operações: audita e deixa o aviso da recusa. */
+function autoridade_catalogo_tela(string $tipo, string $id, callable $escrever, bool $define = true, bool $rotulo = false): bool
+{
+    $operador = (int)(gestor_usuario()['id_usuarios'] ?? 0);
+    $resultado = autoridade_catalogo_mudar($operador, $tipo, $id, $escrever, $define, $rotulo);
+    $campos = ['operador' => $operador, 'alvo' => $id, 'tipo' => $tipo];
+    autoridade_auditar($resultado['ok'] ? 'catalogo-alterado' : 'catalogo-recusado', $resultado['ok'] ? $campos : $campos + ['motivo' => strtolower($resultado['code'])]);
+    if (!$resultado['ok']) interface_alerta(['redirect' => true, 'msg' => autoridade_mensagem($resultado['code'])]);
+
+    return $resultado['ok'];
+}
+
+/**
+ * Aviso da tela de edição: por que o item é protegido e quem depende dele. Vazio quando não há o que dizer.
+ *
+ * @param string $id Identificador já escapado.
+ * @param string $livre Variável do módulo `interface` com o que continua livre nesta tela.
+ * @return array{html:string,rotulo:bool} `rotulo` diz se o operador pode mudar o nome exibido.
+ */
+function autoridade_catalogo_aviso(string $tipo, string $id, string $livre = ''): array
+{
+    $texto = static fn(string $id) => (string)gestor_variaveis(['modulo' => 'interface', 'id' => 'authority-aviso-' . $id]);
+    $operador = (int)(gestor_usuario()['id_usuarios'] ?? 0);
+    try {
+        $code = autoridade_catalogo_decidir($operador, $tipo, $id, true);
+        $rotulo = $code === 'OK' || autoridade_catalogo_decidir($operador, $tipo, $id, false) === 'OK';
+        $perfis = autoridade_catalogo_referencias($tipo, $id);
+    } catch (AutoridadeIndisponivelException $e) {
+        [$code, $rotulo, $perfis] = ['AUTORIDADE_INDISPONIVEL', false, []];
+    }
+
+    $linhas = [];
+    if ($code !== 'OK') $linhas[] = $code === 'CATALOGO_PROTEGIDO' ? $texto($rotulo ? 'operacao-em-uso' : 'protegido') : autoridade_mensagem($code);
+    if ($code !== 'OK' && $livre !== '') $linhas[] = $texto($livre);
+    if ($perfis) {
+        $nomes = implode(', ', array_slice($perfis, 0, 10)) . (count($perfis) > 10 ? ' (+' . (count($perfis) - 10) . ')' : '');
+        $linhas[] = str_replace('#perfis#', $nomes, $texto('referencias'));
+    }
+
+    return ['html' => autoridade_aviso_html('autoridade-catalogo-aviso', $linhas), 'rotulo' => $rotulo];
+}
+
+/** Põe o aviso no início da página e deixa o nome e o título só para leitura quando o operador não pode mudá-lo. A recusa é a da gravação. */
+function autoridade_catalogo_pagina(string $pagina, array $aviso): string
+{
+    if (!$aviso['rotulo']) $pagina = preg_replace('/name="(nome|titulo)"/', '$0 readonly aria-describedby="autoridade-catalogo-aviso"', $pagina);
+
+    return $aviso['html'] === '' ? $pagina : '<div class="space-y-6">' . $aviso['html'] . $pagina . '</div>';
+}
+
+/** Aviso das telas de textos quando o operador não tem o módulo sensível. */
+function autoridade_textos_aviso(string $modulo): string
+{
+    try {
+        $code = autoridade_catalogo_decidir((int)(gestor_usuario()['id_usuarios'] ?? 0), 'modulos', $modulo, false);
+    } catch (AutoridadeIndisponivelException $e) {
+        $code = 'AUTORIDADE_INDISPONIVEL';
+    }
+    $texto = $code === 'CATALOGO_PROTEGIDO' ? (string)gestor_variaveis(['modulo' => 'interface', 'id' => 'authority-aviso-textos']) : autoridade_mensagem($code);
+
+    return $code === 'OK' ? '' : autoridade_aviso_html('autoridade-catalogo-aviso', [$texto]);
+}
+
+/** Aviso da tela de instalação para quem não tem todos os itens sensíveis em uso. */
+function autoridade_pacote_aviso(): string
+{
+    $operador = (int)(gestor_usuario()['id_usuarios'] ?? 0);
+    try {
+        if (autoridade_conta($operador) !== null && autoridade_cobre_em_uso($operador)) return '';
+    } catch (AutoridadeIndisponivelException $e) {
+        // Sem conferir, o aviso vale.
+    }
+
+    return autoridade_aviso_html('autoridade-pacote-aviso', [(string)gestor_variaveis(['modulo' => 'interface', 'id' => 'authority-aviso-pacote'])]);
+}
+
+/** Bloco de aviso com a classe da biblioteca de controles. Escapa os textos. */
+function autoridade_aviso_html(string $id, array $linhas): string
+{
+    $linhas = array_filter($linhas, static fn($linha) => trim($linha) !== '');
+    if (!$linhas) return '';
+
+    return '<div id="' . $id . '" class="c2fc-alerta c2fc-alerta-info" role="note"><div>'
+        . implode('', array_map(static fn($linha) => '<p>' . htmlspecialchars($linha, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>', $linhas)) . '</div></div>';
+}
+
+/**
+ * Nomes dos perfis que têm o item, no idioma do painel quando existe. Perfil de equipe aparece só pelo identificador.
+ *
+ * @return string[]
+ */
+function autoridade_catalogo_referencias(string $tipo, string $id): array
+{
+    global $_GESTOR;
+
+    [$tabela, $coluna] = autoridade_catalogo_tabela($tipo);
+    $nomes = [];
+    foreach (autoridade_linhas("SELECT id, nome, language, id_usuarios_dono FROM usuarios_perfis WHERE status!='D' AND id IN (SELECT perfil FROM usuarios_perfis_$tabela WHERE $coluna='$id') ORDER BY nome") as $perfil) {
+        $nome = empty($perfil['id_usuarios_dono']) ? (string)$perfil['nome'] : (string)$perfil['id'];
+        if (!isset($nomes[$perfil['id']]) || $perfil['language'] === ($_GESTOR['linguagem-codigo'] ?? '')) $nomes[$perfil['id']] = $nome;
+    }
+
+    return array_values($nomes);
+}
+
+// ===== Pacote de plugin
+
+/** Colunas do catálogo que definem o item. Nome e título são tratados à parte; grupo, ícones e ordem são organização. */
+const AUTORIDADE_PACOTE_DEFINE = [
+    'modulos' => ['id', 'status', 'plugin', 'host', 'hooks'],
+    'modulos_operacoes' => ['id', 'modulo_id', 'operacao', 'status', 'plugin'],
+];
+
+/**
+ * Um pacote pode gravar isto em nome do operador? Só lê, e decide antes de qualquer arquivo ou linha mudar.
+ *
+ * Vale para a instalação pedida pela web. Linha igual à que já está gravada não conta, para que repetir a atualização
+ * não exija mais do que a primeira. Regras:
+ * - item do catálogo: as mesmas de `autoridade_catalogo_mudar()`, inclusive para o item sensível novo;
+ * - texto de módulo sensível: exige ter o módulo;
+ * - concessão a perfil: o operador só passa adiante o item sensível que tem;
+ * - conta, perfil existente, sessão, token, plugin e migração, que alcançam qualquer tabela: só quem tem todos os itens
+ *   sensíveis em uso. Vale também para linha que aponta a chave numérica de outro registro;
+ * - perfil padrão que o cadastro aceita: ninguém o torna inelegível por pacote (`PACOTE_PADRAO`).
+ *
+ * @param array<string,array<int,array>> $tabelas Linhas do pacote por tabela, como o sincronizador as lê.
+ * @param bool $migracoes O pacote traz migrações.
+ * @return array{ok:bool,code:string,itens:string[]} `itens` traz `tabela: identificador`.
+ */
+function autoridade_pacote_conferir(int $operador, string $plugin, array $tabelas, bool $migracoes = false): array
+{
+    try {
+        if (autoridade_conta($operador) === null) return ['ok' => false, 'code' => 'FORBIDDEN', 'itens' => []];
+        $total = autoridade_cobre_em_uso($operador);
+        $itens = $total ? autoridade_pacote_itens($operador, $plugin, $tabelas, true) : array_merge(
+            $migracoes ? ['db/migrations'] : [], autoridade_pacote_itens($operador, $plugin, $tabelas, false));
+        $code = $itens ? 'PACOTE_PROTEGIDO' : (($itens = autoridade_pacote_padroes($tabelas)) ? 'PACOTE_PADRAO' : 'OK');
+    } catch (AutoridadeIndisponivelException $e) {
+        return ['ok' => false, 'code' => 'AUTORIDADE_INDISPONIVEL', 'itens' => []];
+    }
+    $code = autoridade_mudanca_filtrar($code, ['tipo' => 'pacote', 'usuario' => $operador, 'alvo' => $plugin,
+        'campos' => array_keys($tabelas), 'itens' => $itens, 'propria' => true]);
+
+    return ['ok' => $code === 'OK', 'code' => $code, 'itens' => $itens];
+}
+
+/**
+ * Linhas do pacote que tirariam do cadastro um perfil padrão hoje aceito (REQ-410): concessão que ele não pode ter, ou o próprio
+ * perfil inativado ou trocado. O padrão que já não era aceito não impede nada.
+ *
+ * @return string[]
+ */
+function autoridade_pacote_padroes(array $tabelas): array
+{
+    require_once __DIR__ . '/cadastro-publico.php';
+    $tabelas = array_change_key_case($tabelas);
+    $concessoes = ['usuarios_perfis_modulos' => 'modulo', 'usuarios_perfis_modulos_operacoes' => 'operacao'];
+    if (!array_intersect_key($tabelas, $concessoes + ['usuarios_perfis' => ''])) return [];
+    $lista = autoridade_lista_publicacao();
+    $aceitos = cadastro_publico_perfis_padrao_aceitos($lista);
+    if ($aceitos === false) throw new AutoridadeIndisponivelException('perfil padrão ilegível');
+
+    $texto = static fn($valor) => is_scalar($valor) ? trim((string)$valor) : '';
+    $fora = [];
+    foreach ($aceitos as $idioma => $idPerfil) {
+        $perfil = autoridade_linhas('SELECT id_usuarios_perfis, id, status, language FROM usuarios_perfis WHERE id_usuarios_perfis=' . (int)$idPerfil)[0];
+        // Quem compara é o banco, com a colação dele.
+        $mesmo = static fn(string $id) => $id === (string)$perfil['id'] || autoridade_linhas("SELECT id FROM usuarios_perfis WHERE id='" . banco_escape_field($id) . "' AND id_usuarios_perfis=" . (int)$idPerfil) !== [];
+        foreach ($concessoes as $tabela => $coluna) foreach ($tabelas[$tabela] ?? [] as $linha) {
+            if (!is_array($linha)) continue;
+            $item = $texto($linha[$coluna] ?? '');
+            if (cadastro_publico_perfil_elegivel($perfil, $idioma, false, $coluna === 'modulo' ? [$item] : [], $coluna === 'operacao' ? [$item] : [], $lista)) continue;
+            if ($mesmo($texto($linha['perfil'] ?? ''))) $fora[] = $tabela . ': ' . $texto($linha['perfil'] ?? '') . '/' . $item;
+        }
+        foreach ($tabelas['usuarios_perfis'] ?? [] as $linha) {
+            if (!is_array($linha)) continue;
+            $novo = ['id' => $texto($linha['id'] ?? $perfil['id']), 'language' => $texto($linha['language'] ?? $linha['linguagem_codigo'] ?? $perfil['language'])];
+            $igual = $mesmo($novo['id']) && strcasecmp($novo['language'], (string)$idioma) === 0;
+            $porChave = $texto($linha['id_usuarios_perfis'] ?? '') === (string)$idPerfil;
+            if (($igual || $porChave) && (!$igual || $texto($linha['status'] ?? 'A') !== 'A')) $fora[] = 'usuarios_perfis: ' . $novo['id'];
+        }
+    }
+
+    return array_values(array_unique($fora));
+}
+
+/**
+ * Itens do pacote que excedem o operador, como `tabela: identificador`.
+ *
+ * @param bool $total O operador tem todos os itens sensíveis em uso.
+ * @return string[]
+ */
+function autoridade_pacote_itens(int $operador, string $plugin, array $tabelas, bool $total): array
+{
+    $alcance = ['modulos' => autoridade_catalogo_alcance($operador, 'modulos'), 'operacoes' => autoridade_catalogo_alcance($operador, 'operacoes')];
+    $texto = static fn($valor) => is_scalar($valor) ? trim((string)$valor) : '';
+    // Fora deste formato, o banco pode considerar iguais identificadores que o PHP vê como diferentes.
+    $simples = static fn(string $id) => preg_match('/^[A-Za-z0-9_.-]+$/D', $id) === 1;
+    $fora = [];
+    $conceder = $criados = ['modulos' => [], 'operacoes' => []];
+
+    foreach ($tabelas as $tabela => $linhas) {
+        $tabela = strtolower((string)$tabela);
+        $chave = 'id_' . $tabela;
+        foreach ($linhas as $linha) {
+            if (!is_array($linha)) continue;
+            $id = $texto($linha['id'] ?? '');
+            $idioma = $texto($linha['language'] ?? $linha['linguagem_codigo'] ?? '');
+            $excede = static function (string $quem) use (&$fora, $tabela): void {
+                $fora[] = $tabela . ': ' . ($quem !== '' ? $quem : '?');
+            };
+            // A linha com chave numérica grava sobre o registro dessa chave, seja qual for o identificador.
+            $alvo = !isset($linha[$chave]) || !in_array($tabela, ['modulos', 'modulos_operacoes', 'variaveis', 'usuarios_perfis', 'usuarios_perfis_modulos', 'usuarios_perfis_modulos_operacoes'], true) ? null
+                : (autoridade_linhas("SELECT * FROM $tabela WHERE $chave='" . banco_escape_field($texto($linha[$chave])) . "'")[0] ?? null);
+
+            if (isset(AUTORIDADE_PACOTE_DEFINE[$tabela])) {
+                $tipo = $tabela === 'modulos' ? 'modulos' : 'operacoes';
+                $linha['plugin'] = $plugin;
+                $atuais = array_merge($alvo ? [$alvo] : [], $id === '' ? [] : autoridade_linhas("SELECT * FROM $tabela WHERE id='" . banco_escape_field($id) . "' AND language='" . banco_escape_field($idioma) . "'"));
+                $difere = static fn(array $atual, array $colunas) => array_filter($colunas, static fn($coluna) => array_key_exists($coluna, $linha) && $texto($linha[$coluna]) !== $texto($atual[$coluna] ?? '')) !== [];
+                if ($atuais && !array_filter($atuais, static fn($atual) => $difere($atual, [...AUTORIDADE_PACOTE_DEFINE[$tabela], 'nome', 'titulo']))) continue;
+
+                $novo = strtolower($id);
+                $modulo = strtolower($texto($linha['modulo_id'] ?? ''));
+                $sensivel = static fn(string $item, string $do) => $tipo === 'modulos' ? autoridade_modulo_sensivel($item) : autoridade_operacao_sensivel($item, $do);
+                $excluido = $texto($linha['status'] ?? '') === 'A' && array_filter($atuais, static fn($atual) => $tipo === 'modulos' ? $atual['status'] === 'D' : $atual['status'] !== 'A') !== [];
+                $eraSensivel = array_filter($atuais, static fn($atual) => $sensivel((string)$atual['id'], (string)($atual['modulo_id'] ?? ''))) !== [];
+                $pode = $total || ($simples($id . $modulo) && (!$sensivel($novo, $modulo) || ($eraSensivel && !$excluido)));
+                foreach ($atuais as $atual) {
+                    // Quem tem todos os sensíveis em uso pode conceder a si a operação comum; exigir isso antes só atrasaria a atualização.
+                    $pode = $pode && autoridade_catalogo_item($alcance[$tipo], $tipo, (string)$atual['id'], (string)($atual['modulo_id'] ?? ''), !$total && $difere($atual, AUTORIDADE_PACOTE_DEFINE[$tabela]));
+                }
+                if (!$pode) $excede($id);
+                elseif ($total && !in_array($novo, $alcance[$tipo]['uso'], true) && $novo !== AUTORIDADE_OPERACAO_PUBLICACAO) $criados[$tipo][] = $novo;
+            } elseif ($tabela === 'variaveis') {
+                $modulo = $texto($linha['modulo'] ?? '');
+                $valor = is_scalar($linha['valor'] ?? null) ? (string)$linha['valor'] : '';
+                $igual = !$alvo && in_array($valor, array_column(autoridade_linhas("SELECT valor FROM variaveis WHERE id='" . banco_escape_field($id) . "' AND modulo='" . banco_escape_field($modulo)
+                    . "' AND language='" . banco_escape_field($idioma) . "'"), 'valor'), true);
+                $donos = array_filter([strtolower($modulo), strtolower((string)($alvo['modulo'] ?? ''))]);
+                if ($igual || !array_filter($donos, static fn($dono) => !autoridade_catalogo_item($alcance['modulos'], 'modulos', $dono, '', false))) {
+                    if ($igual || $total || $modulo === '' || $simples($modulo)) continue;
+                }
+                $excede($modulo . '/' . $id);
+            } elseif ($tabela === 'usuarios_perfis_modulos' || $tabela === 'usuarios_perfis_modulos_operacoes') {
+                [$tipo, $coluna] = $tabela === 'usuarios_perfis_modulos' ? ['modulos', 'modulo'] : ['operacoes', 'operacao'];
+                [$perfil, $item] = [$texto($linha['perfil'] ?? ''), $texto($linha[$coluna] ?? '')];
+                if (autoridade_linhas("SELECT perfil FROM $tabela WHERE perfil='" . banco_escape_field($perfil) . "' AND $coluna='" . banco_escape_field($item) . "'") && !$alvo) continue;
+                if (!$total && ($alvo || !$simples($perfil . $item))) $excede($perfil . '/' . $item);
+                else $conceder[$tipo][] = strtolower($item);
+            } elseif ($tabela === 'usuarios_perfis') {
+                $atuais = autoridade_linhas("SELECT * FROM usuarios_perfis WHERE id='" . banco_escape_field($id) . "' AND language='" . banco_escape_field($idioma) . "'");
+                $linha['plugin'] = $plugin;
+                unset($linha['padrao']); // REQ-410: não vale sobre idioma que já tem perfil.
+                $igual = $atuais && !array_filter($linha, static fn($valor, $coluna) => array_key_exists($coluna, $atuais[0]) && $texto($valor) !== $texto($atuais[0][$coluna]), ARRAY_FILTER_USE_BOTH);
+                // Perfil novo não tem permissão; com chave numérica ou identificador que já as tenha, teria.
+                $novo = !$atuais && !isset($linha[$chave]) && $simples($id) && array_filter(autoridade_sensiveis_do_perfil($id)) === [];
+                if (!$total && !$igual && !$novo) $excede($id);
+            } elseif (!$total && (str_starts_with($tabela, 'usuarios') || in_array($tabela, ['tokens', 'oauth2_tokens', 'sessoes', 'sessoes_variaveis', 'plugins'], true))) {
+                $excede($id);
+            }
+        }
+    }
+
+    foreach (array_diff(autoridade_concessao_acima($operador, $conceder['modulos'], $conceder['operacoes']),
+        $alcance['modulos']['livres'], $alcance['operacoes']['livres'], $criados['modulos'], $criados['operacoes']) as $item) {
+        $fora[] = 'usuarios_perfis_modulos: ' . $item;
+    }
+
+    return array_values(array_unique($fora));
+}
+
+/**
+ * Mudança do titular na própria equipe. A equipe não alcança itens sensíveis; aqui se protegem a publicação e o último
+ * publicador. Retirar a publicação de um membro é livre, porque é desligar alguém da própria equipe.
+ *
+ * @param callable $escrever `fn(): array{ok:bool,...}`; usa `autoridade_credencial_conferir()` antes de trocar credencial.
+ */
+function autoridade_equipe_mudar(int $titular, callable $escrever): array
+{
+    return autoridade_executar(static function () use ($titular, $escrever): array {
+        $publicadores = autoridade_publicadores();
+        $podePublicar = autoridade_publica($titular);
+        $retorno = $escrever();
+        if (($retorno['ok'] ?? null) !== true) return $retorno + ['code' => 'RECUSADO'];
+        $code = autoridade_publicacao_conferir($titular, $publicadores, $podePublicar,
+            ['tipo' => 'equipe', 'usuario' => $titular, 'alvo' => 0, 'campos' => []], true);
+
+        return $code === 'OK' ? $retorno : ['ok' => false, 'code' => $code];
+    }, ['publicador']);
+}
+
+/**
+ * Texto da recusa, no idioma do painel (módulo `interface`). Código desconhecido, inclusive de filtro, usa o texto geral.
+ */
+function autoridade_mensagem(string $code): string
+{
+    $id = 'authority-' . strtolower(str_replace('_', '-', $code));
+    $texto = (string)gestor_variaveis(['modulo' => 'interface', 'id' => $id]);
+
+    return $texto !== '' ? $texto : (string)gestor_variaveis(['modulo' => 'interface', 'id' => 'authority-forbidden']);
+}
+
+// ===== Gravação da lista
+
+/**
+ * Versão opaca de um grupo de chaves do `.env`, para recusar formulário aberto antes de outra gravação. É um HMAC: não
+ * permite conferir palpites de um valor secreto.
+ *
+ * @param string[] $chaves
+ * @param array|null $env Valores já lidos sob a trava; `null` lê o arquivo.
+ */
+function autoridade_formulario_versao(array $chaves, ?array $env = null): string
+{
+    global $_CONFIG;
+
+    $segredo = (string)($_CONFIG['usuario-hash-password'] ?? '');
+    if ($segredo === '') throw new AutoridadeIndisponivelException('segredo do servidor ausente');
+    $env ??= autoridade_env();
+    sort($chaves);
+    $valores = [];
+    foreach ($chaves as $chave) $valores[$chave] = isset($env[$chave]) ? base64_encode((string)$env[$chave]) : null;
+
+    return hash_hmac('sha256', 'formulario-ambiente|' . json_encode($valores), $segredo);
+}
+
+/**
+ * Limite dos PATs já emitidos para os perfis que passam a publicar. Quem já tinha limite fica com o maior.
+ *
+ * @param string[] $incluidos
+ */
+function autoridade_cortes_novos(string $atual, array $incluidos): string
+{
+    $cortes = usuario_api_perfis_cortes($atual);
+    if ($cortes === null) throw new AutoridadeIndisponivelException('limite de PAT ilegível');
+    if (!usuario_api_tokens_disponivel()) return $atual;
+    $ultimo = (int)(autoridade_linhas('SELECT MAX(id_usuarios_api_tokens) AS ultimo FROM usuarios_api_tokens')[0]['ultimo'] ?? 0);
+    if ($ultimo > 0) foreach ($incluidos as $perfil) $cortes[$perfil] = max($cortes[$perfil] ?? 0, $ultimo);
+
+    return implode(',', array_map(static fn($perfil, $id) => $perfil . ':' . $id, array_keys($cortes), $cortes));
+}
+
+/**
+ * Conta que passa a um perfil que publica não leva a publicação para os PATs que já tinha: grava o limite dela
+ * (`u<conta>:<último PAT>`) na mesma chave. Entre perfis que publicam, acompanha o limite do perfil anterior.
+ *
+ * Chamar sob a trava, por último: o `.env` não volta atrás. Um limite que sobre só restringe.
+ *
+ * @return string `OK` ou o código da recusa.
+ */
+function autoridade_pat_limitar_conta(int $idUsuario, int $perfilAntes, int $perfilDepois): string
+{
+    if ($perfilAntes === $perfilDepois || !autoridade_perfil_publica($perfilDepois) || !usuario_api_tokens_disponivel()) return 'OK';
+    $ultimo = (int)(autoridade_linhas("SELECT MAX(id_usuarios_api_tokens) AS ultimo FROM usuarios_api_tokens WHERE id_usuarios='" . $idUsuario . "'")[0]['ultimo'] ?? 0);
+    if ($ultimo === 0) return 'OK';
+
+    $publicava = autoridade_perfil_publica($perfilAntes);
+    $gravou = ambiente_env_gravar([], static function (array $env) use ($idUsuario, $perfilAntes, $publicava, $ultimo): ?array {
+        $cortes = usuario_api_perfis_cortes((string)($env[AUTORIDADE_ENV_CORTES] ?? ''));
+        if ($cortes === null) return null;
+        $limite = $publicava ? ($cortes[$perfilAntes] ?? 0) : $ultimo;
+        if ($limite === 0) return [];
+        $cortes['u' . $idUsuario] = max($cortes['u' . $idUsuario] ?? 0, $limite);
+
+        return [AUTORIDADE_ENV_CORTES => implode(',', array_map(static fn($chave, $id) => $chave . ':' . $id, array_keys($cortes), $cortes))];
+    });
+
+    return $gravou ? 'OK' : 'AUTORIDADE_INDISPONIVEL';
+}
+
+/**
+ * Grava a nova lista junto com o restante do formulário, ou nada.
+ *
+ * Decisão, versão e último publicador são conferidos com a trava da instalação e a do `.env` em mãos, sobre os valores
+ * em disco. Reautenticação e CSRF são de quem chama.
+ *
+ * @param callable $calcular `fn(string[] $listaEmDisco): string[]|null` devolve a lista nova; `null` recusa.
+ * @param string $versao Versão recebida do formulário.
+ * @param array $data Demais chaves do mesmo salvamento.
+ * @return array{ok:bool,code:string,data?:array,incluidos?:string[],retirados?:string[]}
+ */
+function autoridade_publicacao_gravar(int $operador, callable $calcular, string $versao, array $data = []): array
+{
+    $feito = null;
+    $resultado = autoridade_executar(static function () use ($operador, $calcular, $versao, $data, &$feito): array {
+        $retorno = ['ok' => false, 'code' => 'ENV_WRITE_FAILED'];
+        $gravou = ambiente_env_gravar($data, static function (array $env) use ($operador, $calcular, $versao, $data, &$retorno): ?array {
+            $recusar = static function (string $code) use (&$retorno) {
+                $retorno = ['ok' => false, 'code' => $code];
+                return null;
+            };
+            if (!hash_equals(autoridade_formulario_versao([AUTORIDADE_ENV_LISTA], $env), $versao)) return $recusar('FORMULARIO_OBSOLETO');
+
+            $lista = autoridade_lista_publicacao($env);
+            $nova = $calcular($lista);
+            if ($nova === null) return $recusar('FORMULARIO_OBSOLETO');
+            $incluidos = array_values(array_diff($nova, $lista));
+            $retirados = array_values(array_diff($lista, $nova));
+            $decisao = autoridade_publicacao_decidir($operador, $incluidos, $retirados, $lista);
+            if (!$decisao['ok']) return $recusar($decisao['code']);
+            if (!autoridade_publicadores($nova)) return $recusar('ULTIMO_PUBLICADOR');
+
+            if ($incluidos) {
+                // REQ-410: perfil que publica não serve ao cadastro. O padrão que já não era aceito não impede nada.
+                require_once __DIR__ . '/cadastro-publico.php';
+                [$antes, $depois] = [cadastro_publico_perfis_padrao_aceitos($lista), cadastro_publico_perfis_padrao_aceitos($nova)];
+                if ($antes === false || $depois === false) return $recusar('AUTORIDADE_INDISPONIVEL');
+                if (array_diff_key($antes, $depois)) return $recusar('PADRAO_PUBLICA');
+            }
+
+            $final = [AUTORIDADE_ENV_LISTA => implode(',', $nova)] + $data;
+            if ($incluidos) {
+                $cortes = autoridade_cortes_novos((string)($env[AUTORIDADE_ENV_CORTES] ?? ''), $incluidos);
+                if ($cortes !== '') $final[AUTORIDADE_ENV_CORTES] = $cortes;
+            }
+            $retorno = ['ok' => true, 'code' => 'OK', 'data' => $final, 'incluidos' => $incluidos, 'retirados' => $retirados];
+
+            return $final;
+        });
+        // Autorizado, mas o arquivo não foi trocado.
+        if (!$gravou && $retorno['ok']) return ['ok' => false, 'code' => 'ENV_WRITE_FAILED'];
+        if ($retorno['ok']) $feito = $retorno;
+
+        return $retorno;
+        // O `.env` não volta atrás: a preservação do publicador é conferida acima, antes de gravar.
+    }, []);
+
+    // Arquivo trocado é mudança feita, mesmo que a conexão com o banco caia ao soltar a trava.
+    return $feito ?? $resultado;
+}
+
+// ===== Inventário e auditoria
+
+/**
+ * Situação dos perfis que publicam ou administram, para revisão humana. Não corrige nada.
+ *
+ * Avisos: `inexistente`, `inativo`, `sem-conta`, `nao-administrativo` (publica sem administrar) e
+ * `administrativo-fora` (administra, tem conta ativa e não publica).
+ *
+ * @return array<int,array{id:string,nome:string,language:string,publica:bool,administrativo:bool,contas:int,avisos:string[]}>
+ */
+function autoridade_inventario(): array
+{
+    $lista = autoridade_ids_validos(autoridade_lista_publicacao());
+    $administrativos = autoridade_perfis_administrativos();
+    if (!autoridade_administradores(false)) {
+        $administrativos = array_map('strval', array_column(autoridade_linhas('SELECT DISTINCT id_usuarios_perfis FROM usuarios WHERE id_usuarios '
+            . autoridade_sql_in(array_map('strval', autoridade_administradores(true)))), 'id_usuarios_perfis'));
+    }
+    $ids = array_values(array_unique(array_merge($lista, $administrativos)));
+    $perfis = array_column(autoridade_linhas('SELECT id_usuarios_perfis, id, nome, language, status FROM usuarios_perfis WHERE id_usuarios_perfis '
+        . autoridade_sql_in($ids)), null, 'id_usuarios_perfis');
+    $contas = array_column(autoridade_linhas("SELECT id_usuarios_perfis, COUNT(*) AS total FROM usuarios WHERE status='A' AND id_usuarios_perfis "
+        . autoridade_sql_in($ids) . ' GROUP BY id_usuarios_perfis'), 'total', 'id_usuarios_perfis');
+
+    $saida = [];
+    foreach ($ids as $id) {
+        $perfil = $perfis[$id] ?? null;
+        $publica = in_array($id, $lista, true);
+        $administrativo = in_array($id, $administrativos, true);
+        $total = (int)($contas[$id] ?? 0);
+        $avisos = [];
+        if ($perfil === null || $perfil['status'] === 'D') $avisos[] = 'inexistente';
+        elseif ($perfil['status'] !== 'A') $avisos[] = 'inativo';
+        elseif ($publica) {
+            if (!$administrativo) $avisos[] = 'nao-administrativo';
+            if ($total === 0) $avisos[] = 'sem-conta';
+        } elseif ($total > 0) $avisos[] = 'administrativo-fora';
+        $saida[] = [
+            'id' => (string)$id, 'nome' => (string)(($perfil['nome'] ?? '') ?: ($perfil['id'] ?? '')), 'language' => (string)($perfil['language'] ?? ''),
+            'publica' => $publica, 'administrativo' => $administrativo, 'contas' => $total, 'avisos' => $avisos,
+        ];
+    }
+
+    return $saida;
+}
+
+/** Registra ação, operador e ids. Nunca nome, e-mail, valor do `.env` ou token. */
+function autoridade_auditar(string $acao, array $campos): void
+{
+    if (!function_exists('log_disco') && function_exists('gestor_incluir_biblioteca')) gestor_incluir_biblioteca('log');
+    if (!function_exists('log_disco')) return;
+
+    $linha = 'autoridade-administrativa ' . preg_replace('/[^a-z-]/', '', $acao);
+    foreach ($campos as $nome => $valor) {
+        $valor = is_array($valor) ? implode(',', $valor) : (string)$valor;
+        $linha .= ' ' . preg_replace('/[^a-z-]/', '', (string)$nome) . '=' . (preg_replace('/[^A-Za-z0-9_,-]/', '', $valor) ?: '-');
+    }
+    log_disco($linha, 'autoridade-administrativa');
+}
