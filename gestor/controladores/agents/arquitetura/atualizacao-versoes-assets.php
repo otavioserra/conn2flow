@@ -162,6 +162,19 @@ function asset_versions_update(string $gestorRoot, bool $check = false, bool $qu
     return $stats;
 }
 
+/**
+ * Mescla os tokens de uma camada (`core`, `projeto`...) na cópia do manifesto que está no destino.
+ * Usado pelos scripts de sincronização; na API e na atualização por release quem mescla é `instalacao_aplicar`.
+ */
+function asset_versions_merge(string $layer, string $from, string $into): bool
+{
+    require_once dirname(__DIR__, 3) . '/bibliotecas/instalacao-manifesto.php';
+    $incoming = json_decode((string)@file_get_contents($from), true);
+    if (!is_array($incoming)) throw new RuntimeException("Versao de assets invalida: {$from}");
+    $current = is_file($into) ? json_decode((string)file_get_contents($into), true) : null;
+    return asset_version_write_json($into, instalacao_assets_mesclar(is_array($current) ? $current : null, $incoming, $layer), false);
+}
+
 if (!defined('ASSET_VERSIONS_NO_AUTORUN') && realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
     $args = [];
     foreach (array_slice($argv ?? [], 1) as $argument) {
@@ -170,6 +183,10 @@ if (!defined('ASSET_VERSIONS_NO_AUTORUN') && realpath($_SERVER['SCRIPT_FILENAME'
     }
     $defaultRoot = realpath(__DIR__ . '/../../..') ?: (__DIR__ . '/../../..');
     try {
+        if (isset($args['merge'])) {
+            asset_versions_merge((string)$args['merge'], (string)($args['from'] ?? ''), (string)($args['into'] ?? ''));
+            exit(0);
+        }
         asset_versions_update((string)($args['root'] ?? $defaultRoot), isset($args['check']), isset($args['quiet']));
         exit(0);
     } catch (Throwable $error) {

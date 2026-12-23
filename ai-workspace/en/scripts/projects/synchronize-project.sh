@@ -157,7 +157,9 @@ else
     exit 1
   fi
 
-  TARGET_PATH="${TARGET_PATH%/}"
+  # Same as sync-core (REQ-314): cwRsync reads "C:/x" as a remote host.
+  TARGET_PATH=$(project_transport_local_path "${TARGET_PATH%/}")
+  _pt_detect_rsync_runtime
   DESTINO="$TARGET_PATH"
 fi
 
@@ -197,7 +199,7 @@ elif [ ! -d "$DESTINO" ]; then
 fi
 
 # Build rsync command (do NOT delete files by default)
-RSYNC_EXCLUDES=(--exclude '.git/')
+RSYNC_EXCLUDES=(--exclude '.git/' --exclude "$PT_ASSET_VERSIONS")
 if should_exclude_contents; then
   RSYNC_EXCLUDES+=(--exclude 'contents/')
 fi
@@ -228,6 +230,9 @@ run_project_rsync() {
 }
 
 run_project_rsync "$ORIGEM" "$DESTINO" "${RSYNC_EXCLUDES[@]}"
+
+# Cache tokens: the project file must not replace the Core tokens already in the target.
+project_transport_merge_asset_versions projeto "$ORIGEM" "$DESTINO"
 
 # req-206: project data files are compared by content, never by date. The core step leaves its own
 # copies of the same file names in the target; with `rsync -u`, a newer core file stayed there and
