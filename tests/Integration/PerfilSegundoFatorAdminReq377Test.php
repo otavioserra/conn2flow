@@ -75,6 +75,7 @@ final class PerfilSegundoFatorAdminReq377Test extends TestCase
         self::assertStringContainsString('no-store', $final->cabecalho('Cache-Control'));
         $codigos = self::codigosDaTela($final->html);
         self::assertCount(10, array_unique($codigos));
+        self::botaoComDica($final->html, 'data-2fa-codigos-copiar', 'Copia os códigos de recuperação para a área de transferência.', 'Copiar códigos');
         self::assertStringContainsString(self::SEM_AVISO, $final->html);
         self::assertStringNotContainsString('name="_gestor-2fa"', $final->html);
 
@@ -515,13 +516,14 @@ final class PerfilSegundoFatorAdminReq377Test extends TestCase
 
         $pagina = $ana->get(self::PERFIL)->html;
         self::assertStringNotContainsString('btn-2fa-desativar', $pagina);
-        self::assertStringContainsString('btn-2fa-codigos', $pagina);
+        self::botaoComDica($pagina, 'id="btn-2fa-codigos"', 'Cria dez códigos novos e invalida os anteriores.', 'Gerar códigos de recuperação');
         self::assertStringNotContainsString('<!-- 2fa-', $pagina);
         $resposta = $this->acao($ana, 'seguranca-2fa-desativar', ['senha' => self::SENHA, 'codigo' => self::totp(self::SEGREDO, 1)]);
         self::assertSame([409, 'FATOR_OBRIGATORIO'], [$resposta->status, $resposta->json()['code']]);
         self::assertSame(1, (int)$this->conta('ana')['two_factor_enabled']);
 
         $ingles = $ana->get('en/' . self::PERFIL . '?configurar-seguranca=trocar')->html;
+        self::botaoComDica($ingles, 'id="btn-2fa-trocar"', 'Moves two-step verification to another device.', 'Change app');
         foreach (['Code from the new app', 'Change app'] as $texto) self::assertStringContainsString($texto, $ingles);
 
         // Senha redefinida entre a conferência e a gravação: os códigos em vigor continuam.
@@ -865,6 +867,13 @@ PHP);
         self::assertStringContainsString('>' . $m[1] . '</code>', $html, 'chave digitável');
 
         return $m[1];
+    }
+
+    /** No HTML entregue: dica, nome acessível e texto preenchidos, sem marcador sobrando. */
+    private static function botaoComDica(string $html, string $marca, string $dica, string $nome): void
+    {
+        self::assertSame(1, preg_match('~<button\b[^>]*' . preg_quote($marca, '~') . '[^>]*>[^<]*</button>~', $html, $m), $marca);
+        self::assertStringContainsString('data-c2f-dica="' . $dica . '" aria-label="' . $nome . '">' . $nome . '<', html_entity_decode($m[0], ENT_QUOTES));
     }
 
     private static function codigosDaTela(string $html): array

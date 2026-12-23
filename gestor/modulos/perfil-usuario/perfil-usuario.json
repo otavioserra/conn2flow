@@ -126,17 +126,17 @@
                 {
                     "name": "Verificação em Duas Etapas",
                     "id": "signin-2fa",
-                    "version": "1.12",
+                    "version": "1.13",
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "signin-2fa/",
                     "type": "system",
                     "option": "signin-2fa",
                     "without_permission": true,
                     "checksum": {
-                        "html": "8f26b60041af6529b33e68c91aadad27",
+                        "html": "af64276ba5c07856a54d40672628a071",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "8f26b60041af6529b33e68c91aadad27"
+                        "combined": "af64276ba5c07856a54d40672628a071"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_sources": [
@@ -2848,6 +2848,11 @@
                     "type": "string"
                 },
                 {
+                    "id": "pu-2fa-codes-copy-tip",
+                    "value": "Copia os códigos de recuperação para a área de transferência.",
+                    "type": "string"
+                },
+                {
                     "id": "pu-2fa-change-tip",
                     "value": "Passa a verificação em duas etapas para outro aparelho.",
                     "type": "string"
@@ -2903,12 +2908,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.12",
+                    "version": "1.14",
                     "checksum": {
-                        "html": "a3988e0ea76cda5affeafd77ccc7d34b",
+                        "html": "d16aaadbc6a28e18812becaf09ce6d92",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "a3988e0ea76cda5affeafd77ccc7d34b"
+                        "combined": "d16aaadbc6a28e18812becaf09ce6d92"
                     }
                 },
                 {
@@ -2954,12 +2959,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.4",
+                    "version": "1.6",
                     "checksum": {
-                        "html": "e6e1838b3bd68f1cac00d6e60190a4b9",
+                        "html": "64ac5a08226b6b8452ac9d7b09d7d0f6",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "e6e1838b3bd68f1cac00d6e60190a4b9"
+                        "combined": "64ac5a08226b6b8452ac9d7b09d7d0f6"
                     }
                 },
                 {
@@ -3100,17 +3105,17 @@
                 {
                     "name": "Two-Step Verification",
                     "id": "signin-2fa",
-                    "version": "1.12",
+                    "version": "1.13",
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "signin-2fa/",
                     "type": "system",
                     "option": "signin-2fa",
                     "without_permission": true,
                     "checksum": {
-                        "html": "8f26b60041af6529b33e68c91aadad27",
+                        "html": "af64276ba5c07856a54d40672628a071",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "8f26b60041af6529b33e68c91aadad27"
+                        "combined": "af64276ba5c07856a54d40672628a071"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_sources": [
@@ -3530,12 +3535,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.12",
+                    "version": "1.14",
                     "checksum": {
-                        "html": "a3988e0ea76cda5affeafd77ccc7d34b",
+                        "html": "d16aaadbc6a28e18812becaf09ce6d92",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "a3988e0ea76cda5affeafd77ccc7d34b"
+                        "combined": "d16aaadbc6a28e18812becaf09ce6d92"
                     }
                 },
                 {
@@ -3581,12 +3586,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.4",
+                    "version": "1.6",
                     "checksum": {
-                        "html": "e6e1838b3bd68f1cac00d6e60190a4b9",
+                        "html": "64ac5a08226b6b8452ac9d7b09d7d0f6",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "e6e1838b3bd68f1cac00d6e60190a4b9"
+                        "combined": "64ac5a08226b6b8452ac9d7b09d7d0f6"
                     }
                 },
                 {
@@ -5920,6 +5925,11 @@
                     "type": "string"
                 },
                 {
+                    "id": "pu-2fa-codes-copy-tip",
+                    "value": "Copies the recovery codes to the clipboard.",
+                    "type": "string"
+                },
+                {
                     "id": "pu-2fa-change-tip",
                     "value": "Moves two-step verification to another device.",
                     "type": "string"
@@ -5967,7 +5977,7 @@
             ]
         }
     },
-    "asset_version": "d6d2415e0f3dd6b3",
+    "asset_version": "6beaccbf88c0d5cf",
     "hooks": {
         "controllers": {
             "perfil-usuario": "perfil-usuario.hooks.php"
