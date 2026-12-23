@@ -203,6 +203,18 @@ for (const tema of ['classic', 'ficticio:escuro']) for (const idioma of ['pt-br'
     });
 }
 
+/**
+ * O leitor não avisa quando termina de desenhar: o fim é o do próprio PDF.js, a promessa de cada `page.render()`. Aqui só se
+ * observa. Contar pixels não basta (o quadro passa de 1000 no meio do desenho).
+ */
+const marcarFimDoDesenho = () => {
+    let lib;
+    const prontos = window.__desenhados = new WeakSet();
+    const pagina = (p) => ({ getViewport: (o) => p.getViewport(o), render: (o) => { const t = p.render(o); t.promise.then(() => prontos.add(o.canvasContext.canvas), () => {}); return t; } });
+    const documento = (d) => ({ numPages: d.numPages, getPage: (n) => d.getPage(n).then(pagina) });
+    Object.defineProperty(window, 'pdfjsLib', { configurable: true, get: () => lib, set: (real) => { lib = { GlobalWorkerOptions: real.GlobalWorkerOptions, getDocument: (src) => ({ promise: real.getDocument(src).promise.then(documento) }) }; } });
+};
+
 /** Sem `C2F_PDFJS_DIRS` fica um item vazio, para os testes do motor real aparecerem como pulados. */
 const MOTORES = pdfjsLocais();
 const SEM_MOTOR = 'PDF.js real: defina C2F_PDFJS_DIRS';
@@ -214,7 +226,9 @@ for (const motor of MOTORES.length ? MOTORES : [null]) {
         const erros = [];
         page.on('pageerror', (e) => erros.push(e.message));
         const pintados = () => page.evaluate(() => [...document.querySelectorAll('.conn2flow-pdfjs canvas')].map((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 250 || d[i + 1] < 250 || d[i + 2] < 250) n++; return n; }));
-        const pronto = () => expect.poll(async () => { const p = await pintados(); return p.length === 3 && p.every((n) => n > 1000); }).toBe(true);
+        await page.addInitScript(marcarFimDoDesenho);
+        const desenhados = () => page.evaluate(() => [...document.querySelectorAll('.conn2flow-pdfjs canvas')].every((c) => window.__desenhados.has(c)));
+        const pronto = () => expect.poll(async () => { const p = await pintados(); return p.length === 3 && p.every((n) => n > 1000) && await desenhados(); }).toBe(true);
         // Referência desta execução: o leitor atual sem tema. A comparação é entre temas, não contra o leitor anterior.
         await abrir(page, { motor, scroll: 'vertical' });
         await pronto();
