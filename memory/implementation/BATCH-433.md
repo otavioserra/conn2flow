@@ -63,6 +63,14 @@ Evidências em `memory/raw/active/req423/`.
 - **Windows:** spec corrigido, 0 falhas; com a folha antiga, 126.
 - **Achado fora do perfil:** com texto a 150% e janela de 320, o botão do usuário na barra superior do painel passa 16 px (até 33 px numa medida do Linux). Existe também sem a REQ-423; não corrigido.
 
+## Complemento: cantos do cartão "Dados cadastrais"
+
+- **Visto:** com zoom (tema Escuro, 1440, 768 e 393), as células retas do `<dl>` cobriam o arco da borda nos dois cantos de baixo, e a borda aparecia interrompida. Não havia falta de respiro (rótulos e título a 17 px da borda), fundo sobrando na lateral nem problema nos cantos de cima. Acontece em todas as aparências.
+- **Mudança:** `overflow-hidden` no cartão, em `perfil-usuario.html` pt-br e en. A classe já estava no precompilado. O cartão só tem título e texto, sem foco, dica nem menu.
+- **Provas:** o E2E ganhou a verificação dos dois cantos por `elementFromPoint`: antes, 120 falhas; depois, 240 medidas e 0 falhas. 30 capturas antes/depois (cinco aparências, pt-br e en, 393/768/1440) diferem apenas nos cantos de baixo; excesso lateral 0. PHPUnit que cita o perfil: OK.
+- **Outros cartões:** nenhum outro bloco arredondado do perfil, nas quatro abas medidas, tem filho pintado chegando ao canto sem recorte.
+- **Pendente:** derivados e publicação com a coordenação. Capturas em `memory/raw/active/req423/dl/`.
+
 ## Resíduos
 
 - Publicação no Lab v3.1, allowlist do Demo WASM (hash LF novo de `controles.css`: `ade44bdbb7c413a41c2fb974c3a98711754750eea7eb03822fdca1f2f0338054`), versões de assets, índices, checklist, pendências humanas e commit ficam com a coordenação. Não existe `controles.min.css`.

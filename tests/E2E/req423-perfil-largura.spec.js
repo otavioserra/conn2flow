@@ -28,6 +28,13 @@ const sobras = () => {
         if (fora > 0.5) achados.push(`${nome} fora do cartão +${Math.round(fora)}`);
         if (botao.scrollWidth > botao.clientWidth + 1) achados.push(`${nome} rótulo cortado +${botao.scrollWidth - botao.clientWidth}`);
     }
+    // As células de "Dados cadastrais" são retas: sem recorte no cartão, cobrem o arco da borda nos cantos de baixo.
+    const dados = document.querySelector('#perfil-painel-dados dl');
+    if (dados?.checkVisibility()) {
+        dados.scrollIntoView({ block: 'center' });
+        const r = dados.getBoundingClientRect();
+        for (const x of [r.left + 0.5, r.right - 0.5]) if (dados.contains(document.elementFromPoint(x, r.bottom - 0.5))) achados.push('Dados cadastrais passam do canto arredondado');
+    }
     return achados;
 };
 
