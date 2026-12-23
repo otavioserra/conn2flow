@@ -9,6 +9,7 @@ use Conn2Flow\Cli\Commands\AdminInventoryCommand;
 use Conn2Flow\Cli\Commands\AdminModeCommand;
 use Conn2Flow\Cli\Commands\AdminResealCommand;
 use Conn2Flow\Cli\Commands\AdminRevokeCommand;
+use Conn2Flow\Cli\Commands\AdminTwoFactorRecoverCommand;
 use Conn2Flow\Cli\Commands\AiArchiveMemoryCommand;
 use Conn2Flow\Cli\Commands\AiMcpSetupCommand;
 use Conn2Flow\Cli\Commands\AiPruneMemoriesCommand;
@@ -182,6 +183,7 @@ final class Application
         $this->register(new AdminRevokeCommand($this->rootPath));
         $this->register(new AdminModeCommand($this->rootPath));
         $this->register(new AdminResealCommand($this->rootPath));
+        $this->register(new AdminTwoFactorRecoverCommand($this->rootPath));
 
         // Inspect
         $this->register(new PageInspectCommand($this->rootPath));

@@ -11,6 +11,7 @@
  *   revogar     --usuario=N --motivo=TEXTO --confirmar [--ultimo]
  *   modo        [--modo=observacao|bloqueio] [--motivo=TEXTO] [--somente=N,N] [--confirmar]
  *   relacrar    --confirmar (segredo anterior na entrada padrão)
+ *   recuperar-2fa --usuario=N --motivo=TEXTO --confirmar [--revogar-pats]
  *
  * `--motivo-b64` é o motivo em base64, para atravessar shell e SSH sem perda.
  *
@@ -32,8 +33,9 @@ const ADMIN_CLI_OPCOES = [
     'revogar' => ['usuario', 'motivo', 'motivo-b64', 'confirmar', 'ultimo'],
     'modo' => ['modo', 'motivo', 'motivo-b64', 'somente', 'confirmar'],
     'relacrar' => ['confirmar'],
+    'recuperar-2fa' => ['usuario', 'motivo', 'motivo-b64', 'confirmar', 'revogar-pats'],
 ];
-const ADMIN_CLI_CHAVES = ['confirmar', 'ultimo', 'com-nomes', 'json'];
+const ADMIN_CLI_CHAVES = ['confirmar', 'ultimo', 'com-nomes', 'json', 'revogar-pats'];
 
 const ADMIN_CLI_USO_ERRADO = ['USO', 'DOMINIO_INVALIDO', 'CONFIRMACAO_NECESSARIA', 'MOTIVO_OBRIGATORIO', 'MODO_INVALIDO'];
 const ADMIN_CLI_INDISPONIVEL = ['AUTORIDADE_OCUPADA', 'AUTORIDADE_INDISPONIVEL', 'ENV_WRITE_FAILED', 'SEGREDO_AUSENTE', 'SO_SERVIDOR'];
@@ -47,6 +49,8 @@ const ADMIN_CLI_MENSAGENS = [
     'REGISTRO_INEXISTENTE' => 'Esta conta não existe.',
     'CONTA_INEXISTENTE' => 'O escopo tem de listar ao menos uma conta, e todas precisam existir.',
     'CONTA_INELEGIVEL' => 'A conta precisa ser própria, ativa e ter perfil administrativo. O vínculo não muda o perfil.',
+    'CONTA_SEM_ADMINISTRACAO' => 'A conta não administra esta instalação. A recuperação é só para administradores.',
+    'SEM_FATOR' => 'A conta não tem segundo fator ativo. Nada a recuperar. Com --revogar-pats, as chaves de API ativas ainda podem ser revogadas.',
     'VINCULO_EXISTENTE' => 'A conta já tem vínculo válido.',
     'VINCULO_INEXISTENTE' => 'A conta não tem vínculo em vigor.',
     'ULTIMO_ADMINISTRADOR' => 'É o último administrador com vínculo. Conceda a outra conta antes.',
@@ -244,6 +248,14 @@ function admin_cli_utilizaveis(array $env): ?array
     return $contas === null ? null : array_map('intval', array_keys(admin_environment_entrada_quem($contas, $env)));
 }
 
+/** Política do segundo fator para administradores, em disco (REQ-377). */
+function admin_cli_politica(array $env): array
+{
+    $ligada = two_factor_politica_admin($env);
+
+    return ['ligada' => $ligada, 'descricao' => ADMIN_ENV_2FA . ($ligada ? ' ligada' : ' desligada')];
+}
+
 /** Modo em disco, com o texto que nunca deixa um bloqueio parcial passar por proteção. */
 function admin_cli_modo(array $env): array
 {
@@ -274,10 +286,16 @@ function admin_cli_inventario(array $opcoes, string $raiz): never
     $modo = admin_cli_modo($env);
     $temTabela = gestor_schema_tabela_existe(ADMIN_TABELA);
     $contas = [];
-    foreach (autoridade_vinculos_situacao() as $id => $conta) {
+    require_once $raiz . 'bibliotecas/ambiente-entrada.php';
+    $situacoes = autoridade_vinculos_situacao();
+    // `null` em tudo quando uma conta não pôde ser lida: o inventário não inventa a situação das outras.
+    $fatores = admin_environment_entrada_contas(array_keys($situacoes));
+    foreach ($situacoes as $id => $conta) {
         $ativo = $conta['vinculo'] === 'ativo';
         $contas[] = ['conta' => $id, 'perfil' => $conta['perfil'], 'vinculo' => $conta['vinculo'], 'em_bloqueio' => $ativo ? 'mantem' : 'perde',
-            'agora' => !admin_bloqueia($id, $env) ? 'como-hoje' : ($ativo ? 'acessa' : 'bloqueada')];
+            'agora' => !admin_bloqueia($id, $env) ? 'como-hoje' : ($ativo ? 'acessa' : 'bloqueada'),
+            'fator' => $fatores === null ? null : ($fatores[$id]['fator'] ?: 'nenhum'), 'codigos' => $fatores[$id]['codigos'] ?? null,
+            'senha_local' => $fatores[$id]['senha'] ?? null];
     }
 
     $perfisS = admin_cli_perfis_s();
@@ -292,24 +310,31 @@ function admin_cli_inventario(array $opcoes, string $raiz): never
         if (isset($perfisS[(string)$linha['perfil']])) $membros[] = ['conta' => (int)$linha['id_usuarios'], 'titular' => (int)$linha['id_usuarios_pai']] + $perfisS[(string)$linha['perfil']];
     }
 
-    $dados = ['code' => 'OK', 'modo' => $modo, 'instalacao_id' => admin_instalacao_id($env), 'tabela' => $temTabela,
+    $politica = admin_cli_politica($env);
+    $dados = ['code' => 'OK', 'modo' => $modo, 'segundo_fator' => $politica, 'instalacao_id' => admin_instalacao_id($env), 'tabela' => $temTabela,
         'contas' => $contas, 'utilizaveis' => $temTabela ? admin_cli_utilizaveis($env) : null, 'perfis' => $perfis, 'membros' => $membros, 'pats' => admin_cli_pats($env),
         'modulos_sem_classe' => admin_cli_sem_classe($raiz), 'dias' => (int)$dias, 'recusas' => admin_cli_recusas((int)$dias),
         'vinculos_a_rever' => $temTabela ? admin_cli_vinculos_a_rever($env) : [], 'avisos' => admin_cli_avisos($modo)];
     if (!$temTabela) $dados['avisos'][] = 'A tabela de vínculos ainda não existe: atualize o banco antes de conceder.';
     if ($dados['instalacao_id'] === '') $dados['avisos'][] = ADMIN_ENV_INSTALACAO . ' ausente ou inválido no .env: a primeira concessão o cria.';
+    $semApp = $fatores === null ? [] : array_keys(array_filter($fatores, static fn($f) => $f['fator'] !== 'app'));
+    $semSenha = $fatores === null ? [] : array_keys(array_filter($fatores, static fn($f) => !$f['senha']));
+    if ($fatores === null) $dados['avisos'][] = 'O segundo fator das contas não pôde ser lido.';
+    if ($semApp) $dados['avisos'][] = 'Sem aplicativo de autenticação: contas ' . implode(', ', $semApp) . '. Com a política ligada, só configuram o aplicativo ao entrar.';
+    if ($semSenha) $dados['avisos'][] = 'Sem senha local: contas ' . implode(', ', $semSenha) . '. Com a política ligada, precisam criar a senha pela recuperação de acesso.';
     if (admin_segredo() === '') $dados['avisos'][] = 'Falta o segredo do servidor (USUARIO_HASH_PASSWORD): nenhum vínculo vale.';
     if (isset($opcoes['com-nomes'])) $dados['nomes'] = admin_cli_nomes(array_merge(array_column($contas, 'conta'), array_column($membros, 'conta')));
 
     $nome = static fn(int $id) => 'conta ' . $id . (isset($dados['nomes'][$id]) ? ' (' . $dados['nomes'][$id] . ')' : '');
     $itens = static fn(array $s) => implode(', ', array_merge($s['modulos'], $s['operacoes']));
-    $linhas = ['Modo: ' . $modo['descricao'], 'Instalação: ' . ($dados['instalacao_id'] ?: 'sem identificador'), ''];
+    $linhas = ['Modo: ' . $modo['descricao'], 'Segundo fator dos administradores: ' . $politica['descricao'], 'Instalação: ' . ($dados['instalacao_id'] ?: 'sem identificador'), ''];
     $secao = static function (string $titulo, array $registros, callable $formato) use (&$linhas): void {
         $linhas[] = $titulo . ': ' . count($registros);
         foreach ($registros as $registro) $linhas[] = '  ' . $formato($registro);
     };
     $secao('Contas com perfil administrativo', $contas, static fn($c) => $nome($c['conta']) . ' | ' . $c['perfil'] . ' | vínculo ' . $c['vinculo'] . ' | agora: ' . $c['agora']
-        . ' | em bloqueio total: ' . ($c['em_bloqueio'] === 'mantem' ? 'mantém' : 'perde'));
+        . ' | em bloqueio total: ' . ($c['em_bloqueio'] === 'mantem' ? 'mantém' : 'perde') . ' | segundo fator: '
+        . ($c['fator'] === null ? 'não conferido' : $c['fator'] . ', ' . $c['codigos'] . ' código(s)' . ($c['senha_local'] ? '' : ', sem senha local')));
     $linhas[] = 'Administradores vinculados que conseguem entrar: ' . ($dados['utilizaveis'] === null ? 'não conferido' : (implode(', ', $dados['utilizaveis']) ?: 'nenhum; o bloqueio não liga'));
     $secao('Perfis com itens de sistema', $perfis, static fn($p) => $p['perfil'] . ' | contas ativas ' . $p['contas'] . ' | ' . $itens($p));
     $secao('Membros de equipe com itens de sistema', $membros, static fn($m) => $nome($m['conta']) . ' | titular ' . $m['titular'] . ' | ' . $itens($m));
@@ -346,6 +371,40 @@ function admin_cli_vinculo(string $acao, array $opcoes): never
     }
     if ($retorno['ok']) $dados['mensagem'] = $acao === 'conceder' ? 'Vínculo concedido.' : 'Vínculo revogado; sessões e chaves de publicação da conta encerradas.';
     admin_cli_responder($dados, $linhas);
+}
+
+/** REQ-377: retira o segundo fator de quem perdeu o aplicativo e os códigos. Sem `--confirmar`, só mostra a conta. */
+function admin_cli_recuperar_2fa(array $opcoes): never
+{
+    $usuario = (string)($opcoes['usuario'] ?? '');
+    if (!preg_match('/^[1-9][0-9]{0,9}$/D', $usuario)) admin_cli_uso('Informe --usuario com o número da conta.');
+    $id = (int)$usuario;
+    $motivo = (string)($opcoes['motivo'] ?? '');
+    if (!admin_motivo_valido($motivo)) admin_cli_responder(['code' => 'MOTIVO_OBRIGATORIO', 'conta' => $id]);
+
+    $env = autoridade_env();
+    $politica = admin_cli_politica($env);
+    $conta = autoridade_conta_alvo($id);
+    $antes = autoridade_segundo_fator_ler($id);
+    $atual = ['conta' => $id, 'perfil' => $conta['perfil'] ?? null, 'situacao' => $conta['status'] ?? 'inexistente', 'vinculo' => admin_vinculo_ler($id, $env),
+        'fator' => $antes['fator'], 'codigos' => $antes['codigos'], 'pats' => $antes['pats'], 'segundo_fator' => $politica];
+    $linhas = ['Conta ' . $id . ' | perfil ' . ($atual['perfil'] ?? '-') . ' | situação ' . $atual['situacao'] . ' | vínculo ' . $atual['vinculo']
+        . ' | segundo fator: ' . $atual['fator'] . ', ' . $atual['codigos'] . ' código(s) | chaves de API ativas: ' . $atual['pats']];
+    if (!isset($opcoes['confirmar'])) admin_cli_responder(['code' => 'CONFIRMACAO_NECESSARIA'] + $atual, $linhas);
+
+    $retorno = autoridade_segundo_fator_recuperar($id, $motivo, isset($opcoes['revogar-pats']));
+    if (!$retorno['ok']) admin_cli_responder(['code' => $retorno['code'], 'conta' => $id], $linhas);
+    if (!empty($retorno['so_pats'])) {
+        admin_cli_responder(['code' => 'OK', 'conta' => $id, 'pats' => 0, 'pats_revogados' => $retorno['pats_revogados'], 'aviso_enviado' => false, 'segundo_fator' => $politica,
+            'mensagem' => 'A conta já estava sem segundo fator. Só as chaves de API foram revogadas; as sessões não mudaram.',
+            'avisos' => ['Nenhum e-mail foi enviado. Avise a pessoa por outro meio.']], $linhas);
+    }
+    $avisos = [$politica['ligada'] ? 'Na próxima entrada a conta terá de configurar o aplicativo de novo, com a senha dela.'
+        : ADMIN_ENV_2FA . ' está desligada: a conta fica só com a senha até configurar o aplicativo.'];
+    if ($retorno['pats']) $avisos[] = $retorno['pats'] . ' chave(s) de API da conta continuam valendo. Se houver suspeita de invasão, revogue-as no perfil ou rode este comando de novo com --revogar-pats.';
+    if (!$retorno['aviso']) $avisos[] = 'O e-mail de aviso não foi enviado. Avise a pessoa por outro meio.';
+    admin_cli_responder(['code' => 'OK', 'conta' => $id, 'pats' => $retorno['pats'], 'pats_revogados' => $retorno['pats_revogados'], 'aviso_enviado' => $retorno['aviso'],
+        'segundo_fator' => $politica, 'mensagem' => 'Segundo fator retirado; sessões e acessos do app da conta encerrados. Senha, perfil e vínculo não mudaram.', 'avisos' => $avisos], $linhas);
 }
 
 function admin_cli_modo_acao(array $opcoes): never
@@ -410,6 +469,7 @@ try {
         'conceder', 'revogar' => admin_cli_vinculo($adminCli['acao'], $adminCliOpcoes),
         'modo' => admin_cli_modo_acao($adminCliOpcoes),
         'relacrar' => admin_cli_relacrar($adminCliOpcoes),
+        'recuperar-2fa' => admin_cli_recuperar_2fa($adminCliOpcoes),
     };
 } catch (Throwable $erro) {
     // Só a classe: a mensagem de um erro de banco ou de `.env` pode trazer dado da instalação.
