@@ -5,13 +5,13 @@ status: "implemented-pending-homologation"
 date: "2026-12-23"
 author: "executor"
 target_repo: "conn2flow"
-summary_short: "Pacote integrado numa branch local, publicado só no Lab v3.1; aguarda homologação e autorização de push."
+summary_short: "Pacote na main desde 2026-12-23 (c8ba63c49), publicado só no Lab v3.1; sem release, aguarda homologação."
 summary_medium: "REQ-367, 371, 372, 386 e 401 sobre origin/main a08043556; REQ-390 só investigada.\nDois Labs ficaram de fora para não reverter código não commitado do Sistema."
 ---
 
 # Consolidação pré-release do Core
 
-Branch `feat/integracao-core-pre-release`, worktree `conn2flow-req373`, base `origin/main` `a08043556`. Tudo local, sem push, tag ou release.
+Branch `feat/integracao-core-pre-release`, worktree `conn2flow-req373`, base `origin/main` `a08043556`. Push na `main` em 2026-12-23 (`c8ba63c49`, fast-forward), autorizado pelo Engenheiro Chefe antes da homologação; sem tag nem release.
 
 ## Escopo
 
@@ -97,10 +97,10 @@ Rodada completa final em `5839982ea` no `ssh lab`, 353 s, **código 1** ([resumo
 ## Pendências humanas
 
 1. Homologar o pacote.
-2. Autorizar o push na `main`.
+2. Autorizar a release, depois da homologação (push na `main` já feito).
 3. Decidir os pontos da REQ-390 ([BATCH-400](../implementation/BATCH-400.md)).
-4. Depois do push, publicar em `conn2flow.local` e `distribuido-conn2flow.local` só junto com a composição do Sistema.
+4. Publicar em `conn2flow.local` e `distribuido-conn2flow.local` só junto com a composição do Sistema.
 
 ## Reversão
 
-Antes do push, basta não integrar a branch. Depois, reverter os commits (merges com `git revert -m 1`) e regenerar os derivados. No Lab v3.1, republicar a partir da `main`; registros inseridos não são apagados pela atualização (DEC-136).
+Reverter os commits (merges com `git revert -m 1`) e regenerar os derivados. No Lab v3.1, republicar a partir da `main`; registros inseridos não são apagados pela atualização (DEC-136).

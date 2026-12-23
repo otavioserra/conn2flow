@@ -20,7 +20,7 @@ summary_medium: "O filtro de permissão ficou fora da carga inicial de propósit
 
 - **REQ:** [req-372.md](../human-requests/req-372.md). **Raiz:** `C:\Users\otavi\OneDrive\Documentos\GIT\conn2flow`, sem worktree.
 - **Destinos:** somente Labs locais. Publicado em 2026-12-17 em `conn2flow.local` e `distribuido-conn2flow.local`. `snapphoton.local` não recebeu este lote.
-- **Commit:** `d153c723` (local, sem push).
+- **Commit:** `d153c723` (na `main` desde 2026-12-23).
 - **Preflight (`mdd req preflight`):** código 1, aceito pelo operador como exceção. O apontamento é sobre rotas que pertencem ao `conn2flow-site`, não ao Core.
 - **Evidências:** `memory/raw/active/req372/`.
 
@@ -154,4 +154,4 @@ Cópia limpa em LF no lab: `204a8e82` mais os 3 arquivos do lote (o mesmo conte�
 - [ ] Índices e memória de execução.
 - [ ] Homologação humana.
 
-**Fechamento (2026-12-23):** `d153c723` está na branch de integração `feat/integracao-core-pre-release` (merge `3da456e28`), sem push; faltam o quadro de pagamento (REQ-270), o iPhone e a homologação humana. Ver a [nota de consolidação](../reports/consolidacao-pre-release-core-2026-12-23.md).
+**Fechamento (2026-12-23):** `d153c723` está na branch de integração `feat/integracao-core-pre-release` (merge `3da456e28`), na `main` desde 2026-12-23 (`c8ba63c49`), sem release; faltam o quadro de pagamento (REQ-270), o iPhone e a homologação humana. Ver a [nota de consolidação](../reports/consolidacao-pre-release-core-2026-12-23.md).

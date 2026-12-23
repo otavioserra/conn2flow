@@ -1,6 +1,6 @@
 # Current Human Request
 
-- **Pacote pré-release do Core (2026-12-23)** — REQ-367, 371, 372, 386 e 401 na branch `feat/integracao-core-pre-release` sobre `a08043556`, só local (sem push), publicada só no Lab v3.1; aguarda homologação e autorização de push. REQ-390 investigada, aguarda decisão humana. [Nota de consolidação](../reports/consolidacao-pre-release-core-2026-12-23.md).
+- **Pacote pré-release do Core (2026-12-23)** — REQ-367, 371, 372, 386 e 401 na branch `feat/integracao-core-pre-release` na `main` desde `c8ba63c49` (2026-12-23), sem release, publicadas só no Lab v3.1; aguarda homologação. REQ-390 investigada, aguarda decisão humana. [Nota de consolidação](../reports/consolidacao-pre-release-core-2026-12-23.md).
 - [Temas — Onda 4](temas/onda-4/guia.md) integrada em `a34dc1d3b` (`REQ-394` desbloqueada pela `396`, homologação humana pendente). [Onda 5](temas/onda-5/guia.md) implementada, revisada e publicada só no Lab v3.1 em 23/12/2026, homologação humana pendente (`REQ-415` a `420` / `BATCH-425` a `430`). `REQ-390` investigada e `REQ-401` implementada no pacote pré-release acima.
 
 - **Intakes Ativos / Planejados**:

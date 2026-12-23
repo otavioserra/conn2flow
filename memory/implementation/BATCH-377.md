@@ -80,4 +80,4 @@ Campo `domain` transforma `https://exemplo.com` em `https:exemplo.com` ao digita
 
 Homologação humana: **[ ] em aberto**. Sem push na `main`, tag, release ou publicação em beta, dev ou produção (DEC-136).
 
-**Fechamento (2026-12-23):** os commits do lote estão na branch de integração `feat/integracao-core-pre-release` (merge `3da456e28`), sem push; CA-4 segue parcial e a homologação, pendente. Ver a [nota de consolidação](../reports/consolidacao-pre-release-core-2026-12-23.md).
+**Fechamento (2026-12-23):** os commits do lote estão na branch de integração `feat/integracao-core-pre-release` (merge `3da456e28`), na `main` desde 2026-12-23 (`c8ba63c49`), sem release; CA-4 segue parcial e a homologação, pendente. Ver a [nota de consolidação](../reports/consolidacao-pre-release-core-2026-12-23.md).
