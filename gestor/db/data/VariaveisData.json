@@ -36246,7 +36246,7 @@
         "language": "pt-br",
         "modulo": "interface",
         "id": "validation-regex-necessary-chars",
-        "valor": "É necessário definir no campo <b>#label#<\/b> os seguintes caracteres : <b>#necessary-chars#<\/b>. Favor incluir os caracteres  e tentar novamente.",
+        "valor": "É necessário definir no campo <b>#label#<\/b> os seguintes caracteres : <b>#necessary-chars#<\/b>. Favor incluir os caracteres e tentar novamente.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
