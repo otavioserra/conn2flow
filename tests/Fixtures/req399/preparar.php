@@ -9,7 +9,7 @@ declare(strict_types=1);
  *   php preparar.php preferir <banco> <conta> <valor|-> [chave]          grava a preferência (o tema, sem chave); `-` apaga
  *   php preparar.php ler <banco> <conta>                                 a preferência gravada, ou vazio
  *
- * usuario_preferencia_salvar() usa ON DUPLICATE KEY, que o SQLite recusa: por isso a gravação é feita aqui.
+ * `preferir` grava direto no banco para montar o ponto de partida, sem passar pela tela nem pelas permissões.
  */
 if (PHP_SAPI !== 'cli') exit(1);
 $raiz = str_replace('\\', '/', dirname(__DIR__, 3));

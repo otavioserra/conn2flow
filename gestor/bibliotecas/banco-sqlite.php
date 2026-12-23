@@ -93,5 +93,38 @@ function banco_sqlite_dialeto(string $sql): string
                 FROM pragma_table_info('$table')$where ORDER BY cid";
     }
 
-    return $sql;
+    return stripos($sql, 'DUPLICATE') === false ? $sql : banco_sqlite_upsert($sql);
+}
+
+/**
+ * Traduz `INSERT INTO tabela (...) VALUES ... ON DUPLICATE KEY UPDATE ...` para o upsert do SQLite (3.35 ou mais novo).
+ * Sem alvo no ON CONFLICT, vale para qualquer chave primária ou única da tabela, como no MySQL. Literais não mudam.
+ * Diferença: o SQLite calcula todas as atribuições com os valores antigos; o MySQL, em ordem (em `n=n+1, m=n`, `m` recebe
+ * o `n` já somado só no MySQL). Nenhum uso atual depende disso.
+ * O que não for reconhecido por inteiro volta intacto e o SQLite recusa, em vez de gravar algo diferente do pedido.
+ */
+function banco_sqlite_upsert(string $sql): string
+{
+    if (!preg_match('~^\s*INSERT\s+INTO\s+[\w\x60"]+\s*(?:\([^()\']*\)\s*)?VALUES\b~i', $sql)) return $sql;
+
+    $clausulas = 0;
+    $seguro = true;
+    $traduzido = preg_replace_callback(
+        '~\'(?:[^\']++|\'\')*+\'|"(?:[^"]++|"")*+"|\bVALUES\s*\(\s*(\x60?)(\w+)\1\s*\)|\x60[^\x60]*+\x60'
+            . '|\bON\s+DUPLICATE\s+KEY\s+UPDATE\b|\bVALUES\b|[\'"\x60;#]|--|/\*~i',
+        static function (array $token) use (&$clausulas, &$seguro): string {
+            $texto = $token[0];
+            if (isset($token[2])) return $clausulas > 0 ? 'excluded."' . $token[2] . '"' : $texto;
+            if (strncasecmp($texto, 'ON', 2) === 0) {
+                $clausulas++;
+                return 'ON CONFLICT DO UPDATE SET';
+            }
+            // Aspa sem par, comentário, fim de instrução ou VALUES() que não seja de uma coluna.
+            if (strlen($texto) === 1 || $texto === '--' || $texto === '/*'
+                || ($clausulas > 0 && strcasecmp($texto, 'VALUES') === 0)) $seguro = false;
+            return $texto;
+        },
+        $sql
+    );
+    return $traduzido !== null && $seguro && $clausulas === 1 ? $traduzido : $sql;
 }

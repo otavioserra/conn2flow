@@ -32,7 +32,6 @@ final class Req373AparenciaRuntimeTest extends TestCase
             public function query(string $sql, ?int $modo = null, mixed ...$args): PDOStatement|false
             {
                 $this->consultas[] = $sql;
-                $sql = str_replace('ON DUPLICATE KEY UPDATE valor=VALUES(valor)', 'ON CONFLICT(id_usuarios, chave) DO UPDATE SET valor=excluded.valor', $sql);
                 $sql = str_replace('NOW()', 'CURRENT_TIMESTAMP', $sql);
                 return parent::query($sql, $modo, ...$args);
             }

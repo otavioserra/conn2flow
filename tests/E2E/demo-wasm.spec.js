@@ -296,3 +296,82 @@ test('executa o Gestor no Chromium, persiste edições e uploads e atualiza offl
         rmSync(directory, { recursive: true, force: true });
     }
 });
+
+/**
+ * REQ-425: o que a topbar grava (largura e favorito) fica no SQLite do visitante e volta depois que o service worker morre.
+ * Aparência não existe no Demo: request.php não liga ADMIN_APPEARANCE_ENABLED e o pacote não leva os temas. Recusa sem gravar.
+ */
+test('grava preferências e favoritos no SQLite do visitante', async ({ browser }) => {
+    test.setTimeout(140000);
+    const directory = mkdtempSync(join(tmpdir(), 'c2f-wasm-prefs-'));
+    const host = await listen((request, response) => {
+        const file = new URL(request.url, 'http://localhost').pathname.slice(1) || 'index.html';
+        if (!/^(?:index\.html|manifest\.json|demo-[a-z-]+\.js|[a-z0-9-]+\.(?:pack|wasm))$/.test(file)) return response.writeHead(404).end();
+        const mime = file.endsWith('.js') ? 'text/javascript' : file.endsWith('.wasm') ? 'application/wasm'
+            : file.endsWith('.html') ? 'text/html; charset=utf-8' : file.endsWith('.json') ? 'application/json' : 'application/octet-stream';
+        try {
+            return response.writeHead(200, { 'Content-Type': mime }).end(readFileSync(join(directory, file)));
+        } catch {
+            return response.writeHead(404).end();
+        }
+    });
+    const context = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+    try {
+        execFileSync('php', ['cli/c2f.php', 'demo:build-wasm', '--output=' + directory], {
+            env: { ...process.env, DEMO_CDN_BASE_URL: '', DEMO_CENTRAL_ENDPOINT: '', DEMO_CENTRAL_MODULES: '', DEMO_CENTRAL_PUBLIC_KEY: '', DEMO_ACTION_URL: '/dashboard/' },
+        });
+        let page = await context.newPage();
+        const topbar = (option, fields) => page.evaluate(async ([option, fields]) => {
+            const response = await fetch('/dashboard/', {
+                method: 'POST', headers: { 'X-CSRF-Token': document.querySelector('#c2f-demo-toolbar').dataset.token },
+                body: new URLSearchParams({ ajax: 'sim', ajaxOpcao: 'admin-topbar-' + option, ...fields }),
+            });
+            const text = await response.text();
+            return [response.status, response.ok ? JSON.parse(text).data : text];
+        }, [option, fields]);
+        const saved = async () => {
+            const bytes = await page.evaluate(async () => {
+                const frame = document.querySelector('#c2f-demo-toolbar');
+                const response = await fetch('/_api/demo/export-snapshot', { method: 'POST', headers: {
+                    'X-CSRF-Token': frame.dataset.token, 'X-Demo-Generation': frame.dataset.generation,
+                } });
+                return Array.from(new Uint8Array(await response.arrayBuffer()));
+            });
+            const file = join(directory, 'visitor-prefs.sqlite');
+            writeFileSync(file, gunzipSync(Buffer.from(bytes)));
+            return JSON.parse(execFileSync('php', ['-r', `$p = new PDO("sqlite:" . $argv[1]);
+                echo json_encode([$p->query("SELECT chave, valor FROM usuarios_preferencias WHERE chave LIKE 'admin%' ORDER BY chave")->fetchAll(PDO::FETCH_NUM),
+                    $p->query("SELECT pagina_id, ordem FROM usuarios_topbar_favoritos ORDER BY ordem")->fetchAll(PDO::FETCH_NUM)]);`, file], { encoding: 'utf8' }));
+        };
+
+        await page.goto(host.url + '/index.html');
+        await page.waitForURL('**/dashboard/');
+        await expect(page.locator('#c2f-demo-toolbar')).toBeVisible();
+        for (const largura of ['expanded', 'full']) expect(await topbar('largura', { largura })).toEqual([200, { larguraConteudo: largura }]);
+        for (let i = 0; i < 2; i++) {
+            const [status, data] = await topbar('adicionar', { paginaId: 'admin-paginas' });
+            expect(status, String(data)).toBe(200);
+            expect(data.favoritos.map(({ id }) => id)).toEqual(['admin-paginas']);
+        }
+        expect((await topbar('aparencia', { aparencia: 'dark' }))[0]).toBe(503);
+        const expected = [[['admin_content_width', 'full']], [['admin-paginas', 1]]];
+        expect(await saved()).toEqual(expected);
+
+        const session = await context.newCDPSession(page);
+        await session.send('ServiceWorker.enable');
+        await session.send('ServiceWorker.stopAllWorkers');
+        await session.detach();
+        const replacement = await context.newPage();
+        await page.close();
+        page = replacement;
+        await page.goto(host.url + '/dashboard/');
+        await expect(page.locator('#c2f-demo-toolbar')).toBeVisible();
+        const state = JSON.parse(await page.locator('[data-topbar-state]').first().getAttribute('data-topbar-state'));
+        expect([state.larguraConteudo, state.favoritos.map(({ id }) => id)]).toEqual(['full', ['admin-paginas']]);
+        expect(await saved()).toEqual(expected);
+    } finally {
+        await context.close();
+        await new Promise((resolve) => host.server.close(resolve));
+        rmSync(directory, { recursive: true, force: true });
+    }
+});

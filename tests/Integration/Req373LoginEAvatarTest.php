@@ -6,9 +6,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * REQ-373 R3: login convencional e avatar com a troca de aparência, por HTTP, no Gestor real sobre SQLite temporário.
  * As contas são fictícias e entram pelo formulário de /signin/; nenhum cookie é montado pelo teste.
- *
- * Limite: usuario_preferencia_salvar() grava com ON DUPLICATE KEY, que o SQLite recusa. Os endpoints são chamados de verdade
- * até o SQL e a resposta tem de bater com o banco; o valor das etapas seguintes é posto por preferir(), direto no banco.
+ * Os endpoints de preferência gravam de verdade (REQ-425); as etapas seguintes partem do valor posto por preferir(), direto no banco.
  */
 final class Req373LoginEAvatarTest extends TestCase
 {
@@ -243,10 +241,8 @@ final class Req373LoginEAvatarTest extends TestCase
             self::assertSame(403, self::pedir($a, $rota, http_build_query(['ajax' => 'sim', $campo => 'classic'] + $campos))['codigo']);
             self::assertSame(400, self::enviar($a, $rota, [$campo => 'nao-existe'] + $campos)['codigo']);
             self::assertSame($antes, self::guardada(901));
-            $codigo = self::enviar($a, $rota, [$campo => 'classic'] + $campos)['codigo'];
-            // 500 só no SQLite desta fixture, que recusa ON DUPLICATE KEY; em MySQL só 200 (Req399PreferenciaBancoRealTest).
-            self::assertContains($codigo, [200, 500]);
-            self::assertSame($codigo === 200 ? ['classic'] : $antes, self::guardada(901));
+            self::assertSame(200, self::enviar($a, $rota, [$campo => 'classic'] + $campos)['codigo']);
+            self::assertSame(['classic'], self::guardada(901));
             self::assertSame([], self::guardada(902));
         }
 
@@ -286,8 +282,10 @@ final class Req373LoginEAvatarTest extends TestCase
         // O endpoint aceita os dois e recusa o que não está no catálogo.
         foreach ([['dashboard/', ['ajaxOpcao' => 'admin-topbar-aparencia'], 'aparencia'], ['perfil-usuario/', ['ajaxOpcao' => 'preferencia-salvar', 'chave' => 'admin_appearance'], 'valor']] as [$rota, $campos, $campo]) {
             self::assertSame(400, self::enviar($a, $rota, [$campo => 'lighter'] + $campos)['codigo']);
-            // 500 só no SQLite desta fixture, que recusa ON DUPLICATE KEY; em MySQL só 200 (Req399PreferenciaBancoRealTest).
-            foreach (['light', 'dark'] as $tema) self::assertContains(self::enviar($a, $rota, [$campo => $tema] + $campos)['codigo'], [200, 500]);
+            foreach (['light', 'dark'] as $tema) {
+                self::assertSame(200, self::enviar($a, $rota, [$campo => $tema] + $campos)['codigo']);
+                self::assertSame([$tema], self::guardada(901));
+            }
         }
 
         self::preferir(902, 'admin_appearance', 'classic');

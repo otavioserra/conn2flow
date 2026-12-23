@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-399: temas do Core e preferência de aparência em MySQL ou MariaDB, com migrations, compilador, sincronizador e
- * gravador reais. O gravador usa ON DUPLICATE KEY, que o SQLite das demais fixtures recusa.
+ * gravador reais. Aqui o ON DUPLICATE KEY do gravador roda sem tradução; em SQLite ele passa por banco_sqlite_upsert() (REQ-425).
  *
  * Roda com CONN2FLOW_RUN_DB_TESTS=1 e CONN2FLOW_DB_* (ou as variáveis DB_* do `.env` de teste). O nome do banco precisa
  * terminar em `_test`: o teste esvazia `themes` e `themes_languages` e apaga as preferências das contas fictícias.
