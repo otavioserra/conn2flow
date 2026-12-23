@@ -150,6 +150,58 @@ function cron_callback_preparar($tarefa){
 }
 
 /**
+ * REQ-386: eleva o `wait_timeout` da sessão do cron.
+ *
+ * Uma tarefa que espera a rede deixa a conexão parada. Com o limite curto do servidor (10 s no modelo
+ * do HestiaCP) o MySQL a encerrava, e com ela a trava GET_LOCK: "MySQL server has gone away" em tudo o
+ * que vinha depois. Eleva só a sessão e nunca reduz o valor do servidor. SQLite/Demo: não faz nada.
+ *
+ * @param int $segundos
+ * @return bool true quando a sessão foi ajustada.
+ */
+function cron_banco_sessao_longa($segundos = 28800){
+	global $_BANCO;
+
+	if(($_BANCO['tipo'] ?? '') !== 'mysqli' || !empty($_BANCO['distribuido'])) return false;
+
+	$segundos = max(60, (int)$segundos);
+	// A conexão PDO do canal distribuído é outra; ela lê este valor ao ser aberta.
+	$_BANCO['sessao-wait-timeout'] = $segundos;
+
+	return banco_query('SET SESSION wait_timeout = GREATEST(@@SESSION.wait_timeout, '.$segundos.')') !== false;
+}
+
+/**
+ * REQ-386: acrescenta uma linha ao log da engine, sem reler o arquivo.
+ *
+ * Vários ticks gravam no mesmo arquivo; ler tudo e regravar apagava trechos escritos nesse meio-tempo.
+ *
+ * @param string $arquivo
+ * @param string $linha
+ * @return bool
+ */
+function cron_log_gravar($arquivo, $linha){
+	return file_put_contents($arquivo, $linha."\n", FILE_APPEND | LOCK_EX) !== false;
+}
+
+/**
+ * REQ-386: renova o estado da conta distribuída no fim do tick, fora de qualquer trava de tarefa.
+ *
+ * Só consulta o Central quando alguma tarefa deste processo usou um estado vencido.
+ *
+ * @return bool|null null: nada a renovar; false: o Central não respondeu (o estado anterior continua valendo).
+ */
+function cron_distribuido_renovar(){
+	if(!function_exists('modulo_distribuido_conta_renovar')) return null;
+	try {
+		return modulo_distribuido_conta_renovar();
+	} catch (Throwable $e) {
+		error_log('CRON: renovacao do estado distribuido falhou: '.get_class($e));
+		return false;
+	}
+}
+
+/**
  * Executa uma tarefa e devolve o resultado normalizado.
  *
  * A saída impressa pelo callback é capturada e vira o log da execução. Exceções e erros são
@@ -158,10 +210,30 @@ function cron_callback_preparar($tarefa){
  * Contrato opcional do callback: devolver ['status' => 'sucesso|erro|aviso', 'log' => '...']
  * para sinalizar um aviso sem lançar exceção. Um retorno `false` também vira erro.
  *
+ * REQ-386: a tarefa roda sob a trava, então o estado da conta distribuída vem do último valor conhecido,
+ * mesmo vencido, sem rede. A renovação fica para cron_distribuido_renovar(). Sem nenhum estado conhecido,
+ * o Central é consultado normalmente.
+ *
  * @param array $tarefa Linha de cron_tarefas.
  * @return array{status: string, duracao: int, log: string}
  */
 function cron_tarefa_executar($tarefa){
+	$anterior = $GLOBALS['_MODULO_DISTRIBUIDO_CONTA_SEM_REDE'] ?? false;
+	$GLOBALS['_MODULO_DISTRIBUIDO_CONTA_SEM_REDE'] = true;
+	try {
+		return cron_tarefa_executar_callback($tarefa);
+	} finally {
+		$GLOBALS['_MODULO_DISTRIBUIDO_CONTA_SEM_REDE'] = $anterior;
+	}
+}
+
+/**
+ * Corpo de cron_tarefa_executar(): contratação, callback e captura da saída.
+ *
+ * @param array $tarefa Linha de cron_tarefas.
+ * @return array{status: string, duracao: int, log: string}
+ */
+function cron_tarefa_executar_callback($tarefa){
 	$inicio = microtime(true);
 
 	// req-215: tarefa de cópia de execução de módulo que esta instalação não contratou não roda, e
@@ -228,7 +300,7 @@ function cron_tarefa_executar($tarefa){
  * @param int $duracaoMs
  * @param string $log
  * @param int|null $disparo Timestamp (relógio do PHP) do início da execução; null = agora.
- * @return void
+ * @return bool false quando o UPDATE falhou (REQ-386).
  */
 function cron_tarefa_registrar($id, $status, $duracaoMs, $log, $disparo = null){
 	$log = (string)$log;
@@ -245,7 +317,7 @@ function cron_tarefa_registrar($id, $status, $duracaoMs, $log, $disparo = null){
 	banco_update_campo('ultimo_status', $status);
 	banco_update_campo('ultimo_log', $log);
 	banco_update_campo('data_modificacao', 'NOW()', true, false);
-	banco_update_executar('cron_tarefas', "WHERE id='".banco_escape_field($id)."'");
+	return banco_update_executar('cron_tarefas', "WHERE id='".banco_escape_field($id)."'") !== false;
 }
 
 /**
@@ -616,17 +688,21 @@ function cron_trava_diretorio(){
 /**
  * Tenta adquirir a trava exclusiva da tarefa, sem esperar.
  *
- * MySQL/MariaDB: GET_LOCK(nome, 0); só '1' é trava adquirida — 0, NULL ou erro pulam a tarefa
+ * MySQL/MariaDB: GET_LOCK(nome, 0); só '1' é trava adquirida. '0' é trava ocupada; NULL ou consulta sem
+ * resposta é falha do banco (REQ-386: `$motivo` separa os casos). Nenhum deles executa a tarefa
  * (o servidor libera a trava sozinho se o processo morrer). SQLite/demo/distribuído: arquivo com
  * flock(LOCK_EX|LOCK_NB), liberado pelo sistema operacional quando o processo termina.
  *
  * @param string $tarefaId
  * @param string|null $driver 'mysql', 'arquivo' ou null (detecta).
  * @param string|null $diretorio Pasta do arquivo de trava; padrão cron_trava_diretorio().
- * @return array|null Trava adquirida, ou null quando não foi possível (outra execução em curso).
+ * @param string|null $motivo Saída, quando não adquirida: 'ocupada', 'banco' ou 'arquivo'.
+ * @return array|null Trava adquirida, ou null quando não foi possível (ver $motivo).
  */
-function cron_trava_adquirir($tarefaId, $driver = null, $diretorio = null){
+function cron_trava_adquirir($tarefaId, $driver = null, $diretorio = null, &$motivo = null){
 	global $_BANCO;
+
+	$motivo = null;
 
 	if($driver === null){
 		$driver = (isset($_BANCO['tipo']) && $_BANCO['tipo'] === 'mysqli' && empty($_BANCO['distribuido'])) ? 'mysql' : 'arquivo';
@@ -635,12 +711,17 @@ function cron_trava_adquirir($tarefaId, $driver = null, $diretorio = null){
 	if($driver === 'mysql'){
 		$banco = @banco_sql("SELECT DATABASE() AS banco");
 		$banco = (is_array($banco) && isset($banco[0])) ? (string)reset($banco[0]) : '';
-		if($banco === '') return null;
+		if($banco === ''){
+			$motivo = 'banco';
+			return null;
+		}
 
 		$nome = cron_trava_nome($banco, $tarefaId);
 		$linhas = @banco_sql("SELECT GET_LOCK('".banco_escape_field($nome)."', 0) AS adquirida");
 		$valor = (is_array($linhas) && isset($linhas[0])) ? reset($linhas[0]) : null;
+		$motivo = ((string)$valor === '0') ? 'ocupada' : 'banco';
 		if((string)$valor !== '1') return null;
+		$motivo = null;
 
 		$trava = Array('driver' => 'mysql', 'id' => (string)$tarefaId, 'nome' => $nome, 'liberada' => false);
 		cron_trava_registrar_liberacao($trava);
@@ -650,8 +731,12 @@ function cron_trava_adquirir($tarefaId, $driver = null, $diretorio = null){
 	$diretorio = ($diretorio === null || $diretorio === '') ? cron_trava_diretorio() : rtrim((string)$diretorio, '/\\');
 	$caminho = $diretorio.DIRECTORY_SEPARATOR.'c2f-cron-'.cron_trava_nome(isset($GLOBALS['_GESTOR']['ROOT_PATH']) ? $GLOBALS['_GESTOR']['ROOT_PATH'] : __DIR__, $tarefaId).'.lock';
 	$recurso = @fopen($caminho, 'c');
-	if(!$recurso) return null;
+	if(!$recurso){
+		$motivo = 'arquivo';
+		return null;
+	}
 	if(!flock($recurso, LOCK_EX | LOCK_NB)){
+		$motivo = 'ocupada';
 		fclose($recurso);
 		return null;
 	}
@@ -714,12 +799,25 @@ function cron_trava_registrar_liberacao($trava){
  *
  * @param array $tarefa
  * @param array $opcoes driver/diretorio da trava (testes) e verificar.
+ * REQ-386: sem trava por falha do banco ou do arquivo, devolve um resultado 'erro' com
+ * 'executada' => false. Com 'registrar', 'registrada' diz se o UPDATE do resultado foi aceito.
+ *
  * @return array|null|false Resultado (com 'inicio'), null se a trava está ocupada, false se a
  *                          verificação sob a trava dispensou a execução.
  */
 function cron_tarefa_executar_com_trava($tarefa, $opcoes = Array()){
-	$trava = cron_trava_adquirir($tarefa['id'], $opcoes['driver'] ?? null, $opcoes['diretorio'] ?? null);
-	if($trava === null) return null;
+	$motivo = null;
+	$trava = cron_trava_adquirir($tarefa['id'], $opcoes['driver'] ?? null, $opcoes['diretorio'] ?? null, $motivo);
+	if($trava === null){
+		if($motivo === 'ocupada') return null;
+		return Array(
+			'status' => 'erro',
+			'duracao' => 0,
+			'log' => ($motivo === 'arquivo') ? 'Arquivo de trava indisponivel; tarefa nao executada.' : 'Banco de dados indisponivel ao obter a trava; tarefa nao executada.',
+			'inicio' => time(),
+			'executada' => false,
+		);
+	}
 
 	try {
 		if(isset($opcoes['verificar']) && is_callable($opcoes['verificar']) && !call_user_func($opcoes['verificar'], $tarefa)){
@@ -729,7 +827,7 @@ function cron_tarefa_executar_com_trava($tarefa, $opcoes = Array()){
 		$resultado = cron_tarefa_executar($tarefa);
 		$resultado['inicio'] = $inicio;
 		if(!empty($opcoes['registrar'])){
-			cron_tarefa_registrar($tarefa['id'], $resultado['status'], $resultado['duracao'], $resultado['log'], $inicio);
+			$resultado['registrada'] = cron_tarefa_registrar($tarefa['id'], $resultado['status'], $resultado['duracao'], $resultado['log'], $inicio);
 		}
 		return $resultado;
 	} finally {

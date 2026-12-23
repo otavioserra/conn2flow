@@ -427,6 +427,10 @@ function admin_cron_ajax_disparar(){
 		$_GESTOR['ajax-json'] = Array('status' => 'Erro', 'message' => admin_cron_var('msg-run-busy'));
 		return;
 	}
+	if(!$execucao['ok']){
+		$_GESTOR['ajax-json'] = Array('status' => 'Erro', 'message' => admin_cron_var('api-error-generic'));
+		return;
+	}
 	$resultado = $execucao['resultado'];
 
 	$tarefas = admin_cron_tarefas();
