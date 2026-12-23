@@ -378,7 +378,7 @@ function mcp_ferramenta_listar_modulos(array $args, array $auth): array {
         if (count($modulos) >= MCP_MODULOS_MAXIMO) { $truncado = true; break; }
         $id = (string)($linha['id'] ?? '');
         if (!mcp_modulo_id_valido($id) || mcp_modulo_exige_central($id)) continue;
-        if (!gestor_acesso(false, $id, $auth)) continue;
+        if (!admin_consultar(static fn() => gestor_acesso(false, $id, $auth))) continue;
         $plugin = isset($linha['plugin']) && $linha['plugin'] !== '' ? (string)$linha['plugin'] : null;
         $modulos[] = [
             'id' => $id,
@@ -405,7 +405,7 @@ function mcp_ferramenta_descrever_modulo(array $args, array $auth): array {
     $operacoes = [];
     foreach ($mapa as $operacao => $escopo) {
         if ($operacao === 'excluir' && $cfg['exclusao'] !== 'logica') continue;
-        if (usuario_api_escopo_permite($auth, $escopo) && gestor_acesso($operacao, $modulo, $auth)) $operacoes[] = $operacao;
+        if (usuario_api_escopo_permite($auth, $escopo) && admin_consultar(static fn() => gestor_acesso($operacao, $modulo, $auth))) $operacoes[] = $operacao;
     }
 
     return mcp_ferramenta_ok([

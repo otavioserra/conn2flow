@@ -12,10 +12,13 @@
  * - Contas e perfis mudam por `autoridade_conta_mudar()` e `autoridade_perfil_mudar()` (REQ-405).
  * - Módulos, operações e os textos deles mudam por `autoridade_catalogo_mudar()`; pacote de plugin instalado pela web
  *   passa por `autoridade_pacote_conferir()` (REQ-413).
+ * - O vínculo administrativo por pessoa e o modo de autorização mudam por `autoridade_vinculo_*()` e
+ *   `autoridade_modo_gravar()` (REQ-376). Em bloqueio, conta sem vínculo não conta como administradora nem publicadora.
  */
 
 require_once __DIR__ . '/ambiente-env.php';
 require_once __DIR__ . '/usuario.php';
+require_once __DIR__ . '/administracao-vinculo.php';
 
 const AUTORIDADE_MODULO_AMBIENTE = 'admin-environment';
 const AUTORIDADE_OPERACAO_PUBLICACAO = 'gerenciar-publicacao-api';
@@ -29,11 +32,6 @@ const AUTORIDADE_ENV_CORTES = 'AUTH_API_PROFILES_PAT_CUTOFF';
 
 /** Segundos de espera pela trava da instalação. */
 const AUTORIDADE_TRAVA_ESPERA = 10;
-
-/** A autoridade não pôde ser conferida. Quem recebe esta exceção recusa a ação. */
-final class AutoridadeIndisponivelException extends RuntimeException
-{
-}
 
 // ===== Leitura
 
@@ -117,7 +115,7 @@ function autoridade_itens_sensiveis(bool $soCore = false): array
         ],
         'operacoes' => [
             'acesso-administrador-a-api', 'gerenciar-convites-cadastro', 'gerenciar-segredos-ambiente', AUTORIDADE_OPERACAO_PUBLICACAO,
-        ],
+        ], // Mudou aqui, muda também em `ADMIN_OPERACOES_S` e `ADMIN_CLASSES`.
     ];
     if ($soCore || !function_exists('hook_apply_filters')) return $core;
 
@@ -141,14 +139,15 @@ function autoridade_operacao_sensivel(string $operacao, string $modulo = ''): bo
 }
 
 /**
- * Itens sensíveis que a conta tem hoje. Conta ou perfil inativo e membro de equipe não têm nenhum.
+ * Itens sensíveis que a conta tem hoje. Conta ou perfil inativo e membro de equipe não têm nenhum; em bloqueio, conta sem
+ * vínculo também não.
  *
  * @return array{modulos:string[],operacoes:string[]}
  */
 function autoridade_sensiveis_do_usuario(int $idUsuario): array
 {
     $conta = autoridade_conta($idUsuario);
-    if ($conta === null || !empty($conta['id_usuarios_pai'])) return ['modulos' => [], 'operacoes' => []];
+    if ($conta === null || !empty($conta['id_usuarios_pai']) || !autoridade_com_vinculo([$idUsuario])) return ['modulos' => [], 'operacoes' => []];
 
     return autoridade_sensiveis_do_perfil((string)$conta['perfil']);
 }
@@ -325,14 +324,41 @@ function autoridade_contas_privilegiadas(): array
     return array_values(array_unique(array_map('intval', array_merge($contas, autoridade_publicadores()))));
 }
 
-/** Contas próprias e ativas com perfil administrativo. Membro de equipe não conta. @return array<int,string> Conta => perfil. */
+/**
+ * Retira as contas que o bloqueio deixa sem poder: as que estão sujeitas a ele e não têm vínculo válido. Em observação
+ * devolve a mesma lista, sem ler o banco. O modo é o do disco; vínculo ilegível lança exceção.
+ *
+ * @param int[] $contas
+ * @return int[]
+ */
+function autoridade_com_vinculo(array $contas): array
+{
+    $env = $contas ? autoridade_env() : [];
+    if (admin_modo($env) !== 'bloqueio') return $contas;
+
+    return array_values(array_filter($contas, static function (int $id) use ($env): bool {
+        if (!admin_bloqueia($id, $env)) return true;
+        $situacao = admin_vinculo_ler($id, $env);
+        if ($situacao === 'ilegivel') throw new AutoridadeIndisponivelException('vínculo ilegível');
+
+        return $situacao === 'ativo';
+    }));
+}
+
+/**
+ * Contas próprias e ativas com perfil administrativo. Membro de equipe não conta; em bloqueio, quem não tem vínculo também não.
+ *
+ * @return array<int,string> Conta => perfil.
+ */
 function autoridade_contas_administrativas(bool $continuidade): array
 {
     $perfis = autoridade_perfis_administrativos($continuidade);
     if (!$perfis) return [];
 
-    return array_column(autoridade_linhas("SELECT u.id_usuarios AS id_usuarios, p.id AS perfil FROM usuarios u JOIN usuarios_perfis p ON p.id_usuarios_perfis=u.id_usuarios_perfis"
+    $contas = array_column(autoridade_linhas("SELECT u.id_usuarios AS id_usuarios, p.id AS perfil FROM usuarios u JOIN usuarios_perfis p ON p.id_usuarios_perfis=u.id_usuarios_perfis"
         . " WHERE u.status='A' AND (u.id_usuarios_pai IS NULL OR u.id_usuarios_pai=0) AND u.id_usuarios_perfis " . autoridade_sql_in($perfis)), 'perfil', 'id_usuarios');
+
+    return array_intersect_key($contas, array_flip(autoridade_com_vinculo(array_keys($contas))));
 }
 
 /**
@@ -363,7 +389,7 @@ function autoridade_administradores(?bool $continuidade = null): array
 }
 
 /**
- * Contas que podem publicar pela API agora: conta e perfil ativos, perfil na lista e equipe não bloqueada.
+ * Contas que podem publicar pela API agora: conta e perfil ativos, perfil na lista e equipe não bloqueada. Em bloqueio, só com vínculo.
  *
  * @param string[]|null $lista Ids de perfis; `null` lê a lista em vigor.
  * @return int[]
@@ -380,7 +406,7 @@ function autoridade_publicadores(?array $lista = null): array
         if (empty($linha['id_usuarios_pai']) || !usuario_hierarquia_bloqueado($id)) $contas[] = $id;
     }
 
-    return $contas;
+    return autoridade_com_vinculo($contas);
 }
 
 /** O operador publica hoje? Só quem publica dá, retira ou assume a publicação de outra conta. `OK` ou o código da recusa. */
@@ -522,7 +548,10 @@ function autoridade_contar(array $preservar, ?array &$vigentes): array
     if (in_array('administrador', $preservar, true)) {
         $completa = autoridade_administradores(false);
         $vigentes ??= $completa ? [] : autoridade_administradores(true);
-        $total['administrador'] = count($vigentes ? array_intersect($vigentes, array_keys(autoridade_contas_administrativas(true))) : $completa);
+        $administram = $vigentes ? array_intersect($vigentes, array_keys(autoridade_contas_administrativas(true))) : $completa;
+        $total['administrador'] = count($administram);
+        // REQ-376: em bloqueio, sobrar um administrador que não consegue entrar é o mesmo que não sobrar nenhum.
+        if (admin_modo(autoridade_env()) === 'bloqueio') $total['administrador-que-entra'] = count(autoridade_contas_que_entram($administram));
     }
     if (in_array('publicador', $preservar, true)) $total['publicador'] = count(autoridade_publicadores());
 
@@ -543,7 +572,7 @@ function autoridade_contar(array $preservar, ?array &$vigentes): array
  */
 function autoridade_executar(callable $corpo, array $preservar = ['administrador', 'publicador'], bool $simular = false): array
 {
-    global $_BANCO;
+    global $_BANCO, $_GESTOR;
     static $aberta = false;
     static $exigidos = [];
 
@@ -576,6 +605,8 @@ function autoridade_executar(callable $corpo, array $preservar = ['administrador
         }
         $transacao = $aberta = true;
         $exigidos = $preservar;
+        // Daqui até soltar a trava, vínculo e conta são lidos sempre do banco, e não há escrita de medição.
+        $_GESTOR['autoridade-em-curso'] = true;
 
         $vigentes = null;
         $antes = autoridade_contar($preservar, $vigentes);
@@ -584,7 +615,7 @@ function autoridade_executar(callable $corpo, array $preservar = ['administrador
             return is_array($retorno) && isset($retorno['code']) ? ['ok' => false] + $retorno : $recusa('AUTORIDADE_INDISPONIVEL');
         }
         foreach (autoridade_contar($preservar, $vigentes) as $tipo => $depois) {
-            if ($antes[$tipo] > 0 && $depois === 0) return $recusa($tipo === 'administrador' ? 'ULTIMO_ADMINISTRADOR' : 'ULTIMO_PUBLICADOR');
+            if (($antes[$tipo] ?? 0) > 0 && $depois === 0) return $recusa($tipo === 'publicador' ? 'ULTIMO_PUBLICADOR' : 'ULTIMO_ADMINISTRADOR');
         }
         if ($simular) return $retorno;
         if (banco_query('COMMIT') === false) return $recusa('AUTORIDADE_INDISPONIVEL');
@@ -599,6 +630,8 @@ function autoridade_executar(callable $corpo, array $preservar = ['administrador
         if ($trava !== '') banco_query("SELECT RELEASE_LOCK('" . $trava . "')");
         $aberta = false;
         $exigidos = [];
+        unset($_GESTOR['autoridade-em-curso']);
+        admin_esquecer();
     }
 }
 
@@ -1195,6 +1228,348 @@ function autoridade_mensagem(string $code): string
     $texto = (string)gestor_variaveis(['modulo' => 'interface', 'id' => $id]);
 
     return $texto !== '' ? $texto : (string)gestor_variaveis(['modulo' => 'interface', 'id' => 'authority-forbidden']);
+}
+
+// ===== Vínculo administrativo e modo (REQ-376)
+
+/**
+ * O operador pode dar ou retirar o vínculo desta conta? `0` é o servidor, só pela linha de comando: é o único jeito da primeira
+ * concessão. Pelo painel, o operador já tem vínculo, tem a tela de usuários e alcança tudo o que a conta alcança.
+ *
+ * @return string `OK` ou o código da recusa.
+ */
+function autoridade_vinculo_operador(int $operador, array $conta): string
+{
+    if ($operador <= 0) return $operador === 0 && PHP_SAPI === 'cli' ? 'OK' : 'FORBIDDEN';
+    if ($operador === (int)$conta['id_usuarios']) return 'AUTOACAO';
+    $tem = autoridade_sensiveis_do_usuario($operador);
+    if (!admin_vinculo_ativo($operador, autoridade_env()) || !in_array(AUTORIDADE_MODULOS_MUDANCA['conta'], $tem['modulos'], true)) return 'FORBIDDEN';
+
+    return autoridade_itens_fora(autoridade_alcance_da_conta($conta), $tem) ? 'TERCEIRO_PRIVILEGIADO' : 'OK';
+}
+
+/** Vínculos em vigor de uma conta, sem conferir o lacre. `$instalacao` vazio traz os de qualquer instalação. */
+function autoridade_vinculo_vigentes(int $idUsuario, string $instalacao = ''): array
+{
+    return autoridade_linhas('SELECT * FROM ' . ADMIN_TABELA . " WHERE id_usuarios='" . $idUsuario . "' AND vigente=1"
+        . ($instalacao !== '' ? " AND instalacao_id='" . banco_escape_field($instalacao) . "'" : ''));
+}
+
+/** Escreve colunas de uma linha de vínculo e confere se o banco devolve o mesmo conteúdo e o mesmo lacre. */
+function autoridade_vinculo_escrever(array $linha, bool $nova): void
+{
+    $sql = [];
+    foreach ($linha as $coluna => $valor) {
+        if ($coluna === 'id_usuarios_administracao') continue;
+        $sql[$coluna] = $valor === null ? 'NULL' : "'" . banco_escape_field((string)$valor) . "'";
+    }
+    $uid = "uid='" . banco_escape_field((string)$linha['uid']) . "'";
+    $feito = banco_query($nova ? 'INSERT INTO ' . ADMIN_TABELA . ' (' . implode(', ', array_keys($sql)) . ') VALUES (' . implode(', ', $sql) . ')'
+        : 'UPDATE ' . ADMIN_TABELA . ' SET ' . implode(', ', array_map(static fn($coluna, $valor) => $coluna . '=' . $valor, array_keys($sql), $sql)) . ' WHERE ' . $uid);
+    $lida = $feito === false ? null : autoridade_linhas('SELECT * FROM ' . ADMIN_TABELA . ' WHERE ' . $uid)[0] ?? null;
+    if ($lida === null || admin_lacre_calcular($lida, admin_segredo()) !== admin_lacre_calcular($linha, admin_segredo()) || (string)$lida['lacre'] !== $linha['lacre']) {
+        throw new AutoridadeIndisponivelException('vínculo não gravado');
+    }
+}
+
+/**
+ * Encerra uma linha. Só ganha lacre novo a que conferia: a forjada ou adulterada fica sem lacre, para o histórico não a mostrar como
+ * autêntica nem ela voltar a valer se alguém desfizer o encerramento no banco.
+ */
+function autoridade_vinculo_encerrar(array $linha, int $autor, string $motivo): void
+{
+    $conferia = admin_lacre_confere($linha, admin_segredo());
+    $linha = ['estado' => 'revogado', 'vigente' => null, 'encerrado_em' => time(), 'id_usuarios_encerrou' => $autor ?: null,
+        'motivo_encerramento' => trim($motivo), 'versao' => ADMIN_LACRE_VERSAO] + $linha;
+    $linha['lacre'] = $conferia ? admin_lacre_calcular($linha, admin_segredo()) : '';
+    autoridade_vinculo_escrever($linha, false);
+}
+
+/**
+ * Concede o vínculo administrativo a uma conta que já tem perfil administrativo. Não muda perfil nem permissão.
+ *
+ * Na primeira concessão de uma instalação antiga, pela linha de comando, cria `INSTALACAO_ID` no `.env`.
+ *
+ * @param int $operador Conta de quem concede pelo painel; `0` é o servidor. Senha e CSRF são de quem chama.
+ * @return array{ok:bool,code:string,uid?:string,instalacao_criada?:bool} Recusas: `CONTA_INELEGIVEL`, `VINCULO_EXISTENTE`,
+ *         `MOTIVO_OBRIGATORIO`, `AUTOACAO`, `FORBIDDEN`, `TERCEIRO_PRIVILEGIADO`, `SEGREDO_AUSENTE`, `ENV_WRITE_FAILED`, `REGISTRO_INEXISTENTE`.
+ */
+function autoridade_vinculo_conceder(int $alvo, string $motivo, int $operador = 0): array
+{
+    $criar = '';
+    $retorno = autoridade_executar(static function () use ($alvo, $motivo, $operador, &$criar): array {
+        $recusa = static fn(string $code) => ['ok' => false, 'code' => $code];
+        $conta = autoridade_conta_alvo($alvo);
+        if ($conta === null) return $recusa('REGISTRO_INEXISTENTE');
+        $code = autoridade_vinculo_operador($operador, $conta);
+        if ($code !== 'OK') return $recusa($code);
+        if (!admin_motivo_valido($motivo)) return $recusa('MOTIVO_OBRIGATORIO');
+        if (admin_segredo() === '') return $recusa('SEGREDO_AUSENTE');
+        $atual = admin_conta($alvo);
+        if (!admin_conta_propria($atual) || !admin_conta_administrativa($atual)) return $recusa('CONTA_INELEGIVEL');
+
+        $instalacao = admin_instalacao_id(autoridade_env());
+        if ($instalacao === '') $instalacao = $criar = bin2hex(random_bytes(16));
+        foreach (autoridade_vinculo_vigentes($alvo, $instalacao) as $linha) {
+            if ($linha['estado'] === 'ativo' && admin_lacre_confere($linha, admin_segredo())) return $recusa('VINCULO_EXISTENTE');
+            autoridade_vinculo_encerrar($linha, $operador, 'lacre inválido; substituído por nova concessão');
+        }
+        $nova = admin_vinculo_linha(['id_usuarios' => $alvo, 'instalacao_id' => $instalacao, 'origem' => $operador > 0 ? 'painel' : 'cli',
+            'id_usuarios_autor' => $operador, 'motivo' => $motivo], admin_segredo());
+        autoridade_vinculo_escrever($nova, true);
+
+        // Por último: o `.env` não volta atrás. Se a confirmação do banco falhar, o identificador que sobra não dá acesso a ninguém.
+        if ($criar !== '' && !ambiente_env_gravar([ADMIN_ENV_INSTALACAO => $criar], null, true)) return $recusa('ENV_WRITE_FAILED');
+
+        return ['ok' => true, 'code' => 'OK', 'uid' => $nova['uid'], 'instalacao_criada' => $criar !== ''];
+    });
+    if ($retorno['ok'] && $criar !== '') $_ENV[ADMIN_ENV_INSTALACAO] = $criar;
+    autoridade_auditar($retorno['ok'] ? 'vinculo-concedido' : 'vinculo-nao-concedido', ['operador' => $operador, 'alvo' => $alvo, 'uid' => $retorno['uid'] ?? '', 'code' => $retorno['code']]);
+
+    return $retorno;
+}
+
+/**
+ * Revoga o vínculo e, na mesma transação, as sessões da conta e os PATs que publicam. Nunca deixa a instalação sem administrador
+ * vinculado, nos dois modos.
+ *
+ * @param bool $ultimo Aceita retirar o último, só pelo servidor e em observação: desfaz uma prova.
+ * @return array{ok:bool,code:string,uid?:string} Recusas: `VINCULO_INEXISTENTE`, `ULTIMO_ADMINISTRADOR`, `ULTIMO_PUBLICADOR` e as da concessão.
+ */
+function autoridade_vinculo_revogar(int $alvo, string $motivo, int $operador = 0, bool $ultimo = false): array
+{
+    $retorno = autoridade_executar(static function () use ($alvo, $motivo, $operador, $ultimo): array {
+        $recusa = static fn(string $code) => ['ok' => false, 'code' => $code];
+        $vigentes = $alvo > 0 ? autoridade_vinculo_vigentes($alvo) : [];
+        // Vínculo órfão, de conta que não existe mais, só o servidor encerra.
+        $conta = autoridade_conta_alvo($alvo) ?? ($operador === 0 && $vigentes ? ['id_usuarios' => $alvo] : null);
+        if ($conta === null) return $recusa('REGISTRO_INEXISTENTE');
+        $code = autoridade_vinculo_operador($operador, $conta);
+        if ($code !== 'OK') return $recusa($code);
+        if (!admin_motivo_valido($motivo)) return $recusa('MOTIVO_OBRIGATORIO');
+        if (!$vigentes) return $recusa('VINCULO_INEXISTENTE');
+
+        $bloqueio = admin_modo(autoridade_env()) === 'bloqueio';
+        // Com vínculo e, em bloqueio, também os que conseguem entrar. Conferidos à parte: o que já estava em zero não impede.
+        $restam = static fn() => [$vinculados = autoridade_administradores_vinculados(), $bloqueio ? autoridade_contas_que_entram($vinculados) : []];
+        $antes = $ultimo && $operador === 0 && !$bloqueio ? [[], []] : $restam();
+        foreach ($vigentes as $linha) autoridade_vinculo_encerrar($linha, $operador, $motivo);
+        if (array_filter($antes)) {
+            $depois = $restam();
+            foreach ($antes as $i => $contas) if ($contas && !$depois[$i]) return $recusa('ULTIMO_ADMINISTRADOR');
+        }
+        autoridade_vinculo_acessos_encerrar($alvo);
+
+        return ['ok' => true, 'code' => 'OK', 'uid' => (string)$vigentes[0]['uid']];
+    });
+    autoridade_auditar($retorno['ok'] ? 'vinculo-revogado' : 'vinculo-nao-revogado', ['operador' => $operador, 'alvo' => $alvo, 'uid' => $retorno['uid'] ?? '', 'code' => $retorno['code']]);
+
+    return $retorno;
+}
+
+/**
+ * Encerra o vínculo porque a conta mudou: inativada, excluída, reativada ou fora de perfil administrativo. Chamar dentro da escrita
+ * de `autoridade_conta_mudar()` ou `autoridade_executar()`, que confere o último administrador; sessões e tokens são de quem chama.
+ * Antes da migration, não há o que encerrar.
+ *
+ * @return int Vínculos encerrados. Falha lança `AutoridadeIndisponivelException`, e a transação desfaz tudo.
+ */
+function autoridade_vinculo_encerrar_da_conta(int $alvo, string $motivo, int $autor = 0): int
+{
+    global $_GESTOR;
+
+    if (empty($_GESTOR['autoridade-em-curso'])) throw new AutoridadeIndisponivelException('fora da transação');
+    if (!gestor_schema_tabela_existe(ADMIN_TABELA)) {
+        // Lista de tabelas vazia é leitura que falhou.
+        if (empty($_GESTOR['schema-tabelas'])) throw new AutoridadeIndisponivelException('tabelas ilegíveis');
+        return 0;
+    }
+    $vigentes = autoridade_vinculo_vigentes($alvo);
+    foreach ($vigentes as $linha) autoridade_vinculo_encerrar($linha, $autor, $motivo);
+
+    return count($vigentes);
+}
+
+/** Sessões do painel, do app e do canal distribuído, e os PATs que publicam. Falha lança exceção. */
+function autoridade_vinculo_acessos_encerrar(int $idUsuario): void
+{
+    global $_GESTOR;
+
+    $feito = static function (string $sql): void {
+        if (banco_query($sql) === false) throw new AutoridadeIndisponivelException('acesso não encerrado');
+    };
+    $feito("DELETE FROM usuarios_tokens WHERE id_usuarios='" . $idUsuario . "'");
+    $feito("DELETE FROM oauth2_tokens WHERE id_usuarios='" . $idUsuario . "'");
+    if (!usuario_api_tokens_disponivel()) {
+        if (empty($_GESTOR['schema-tabelas'])) throw new AutoridadeIndisponivelException('tabelas ilegíveis');
+        return;
+    }
+    // `SELECT *`: sem a coluna `escopos_versao` (migração antiga pendente) todo PAT é legado, e o legado publica.
+    foreach (autoridade_linhas("SELECT * FROM usuarios_api_tokens WHERE id_usuarios='" . $idUsuario . "' AND status<>'R'") as $pat) {
+        $escopos = json_decode((string)($pat['escopos'] ?? '[]'), true);
+        $efetivos = usuario_api_escopos_efetivos(['id_usuarios' => $idUsuario, 'api_token' => true, 'escopos_versao' => (int)($pat['escopos_versao'] ?? 0),
+            'scope' => is_array($escopos) ? implode(' ', array_filter($escopos, 'is_string')) : '']);
+        if (in_array('deploy', $efetivos, true)) {
+            $feito("UPDATE usuarios_api_tokens SET status='R', data_modificacao=NOW() WHERE id_usuarios_api_tokens='" . (int)$pat['id_usuarios_api_tokens'] . "'");
+        }
+    }
+}
+
+/**
+ * Contas da lista que conseguem entrar com a configuração em vigor, pela régua de `autoridade_modo_gravar()`. Leitura que falha lança exceção.
+ *
+ * @param int[] $contas
+ * @return int[]
+ */
+function autoridade_contas_que_entram(array $contas): array
+{
+    if (!$contas) return [];
+    autoridade_entrada_bibliotecas();
+    $lidas = admin_environment_entrada_contas($contas);
+    if ($lidas === null) throw new AutoridadeIndisponivelException('segundo fator ilegível');
+
+    return array_keys(admin_environment_entrada_quem($lidas, autoridade_env()));
+}
+
+/** O que as funções de `ambiente-entrada.php` usam. */
+function autoridade_entrada_bibliotecas(): void
+{
+    foreach (['oauth', '2fa', 'comunicacao', 'ambiente-entrada'] as $biblioteca) require_once __DIR__ . '/' . $biblioteca . '.php';
+}
+
+/** Administradores efetivos com vínculo válido, em qualquer modo. @return int[] */
+function autoridade_administradores_vinculados(): array
+{
+    $env = autoridade_env();
+
+    return array_values(array_filter(autoridade_administradores(false), static function (int $id) use ($env): bool {
+        $situacao = admin_vinculo_ler($id, $env);
+        if ($situacao === 'ilegivel') throw new AutoridadeIndisponivelException('vínculo ilegível');
+
+        return $situacao === 'ativo' && admin_conta_propria(admin_conta($id));
+    }));
+}
+
+/**
+ * Contas próprias e ativas com perfil administrativo e a situação do vínculo de cada uma, em qualquer modo. As que não estão
+ * `ativo` são as que perdem acesso em bloqueio total.
+ *
+ * @return array<int,array{perfil:string,vinculo:string}>
+ */
+function autoridade_vinculos_situacao(): array
+{
+    $env = autoridade_env();
+    $contas = [];
+    foreach (autoridade_linhas("SELECT u.id_usuarios AS id_usuarios, p.id AS perfil FROM usuarios u JOIN usuarios_perfis p ON p.id_usuarios_perfis=u.id_usuarios_perfis"
+        . " WHERE u.status='A' AND p.status='A' AND (u.id_usuarios_pai IS NULL OR u.id_usuarios_pai=0) AND (u.id_hosts IS NULL OR u.id_hosts=0) AND (p.id='" . ADMIN_PERFIL
+        . "' OR p.id IN (SELECT perfil FROM usuarios_perfis_modulos WHERE modulo " . admin_modulos_s_sql() . ')) ORDER BY u.id_usuarios') as $linha) {
+        $contas[(int)$linha['id_usuarios']] = ['perfil' => (string)$linha['perfil'], 'vinculo' => admin_vinculo_ler((int)$linha['id_usuarios'], $env)];
+    }
+
+    return $contas;
+}
+
+/**
+ * Muda o modo de autorização no `.env`. Só pela linha de comando.
+ *
+ * Voltar para `observacao` nunca é recusado por regra nem depende do banco, e limpa o escopo de prova. Ligar `bloqueio` exige, sob a
+ * trava, um administrador vinculado que consiga entrar com a configuração em vigor.
+ *
+ * @param int[]|null $somente Escopo de prova: só estas contas sofrem o bloqueio, que passa a ser parcial. `null` vale para todas.
+ * @param bool $simular Confere tudo e não grava.
+ * @return array{ok:bool,code:string,modo?:string,parcial?:bool,contas?:int[],perdem?:int[],utilizaveis?:int[]} `perdem` são as contas de perfil
+ *         administrativo que ficam sem acesso. Recusas: `SO_SERVIDOR`, `MODO_INVALIDO`, `MOTIVO_OBRIGATORIO`, `CONTA_INEXISTENTE`,
+ *         `SEM_ADMINISTRADOR_UTILIZAVEL`, `ENV_WRITE_FAILED`, `AUTORIDADE_OCUPADA`, `AUTORIDADE_INDISPONIVEL`.
+ */
+function autoridade_modo_gravar(string $modo, string $motivo = '', ?array $somente = null, bool $simular = false): array
+{
+    $recusa = static fn(string $code) => ['ok' => false, 'code' => $code];
+    if (PHP_SAPI !== 'cli') return $recusa('SO_SERVIDOR');
+    if (!in_array($modo, ['observacao', 'bloqueio'], true) || ($modo === 'observacao' && $somente !== null)) return $recusa('MODO_INVALIDO');
+
+    // Chave ausente continua ausente: escopo vazio não precisa ser escrito.
+    $chaves = static fn(array $env, string $contas) => [ADMIN_ENV_MODO => $modo] + ($contas !== '' || isset($env[ADMIN_ENV_CONTAS]) ? [ADMIN_ENV_CONTAS => $contas] : []);
+    if ($modo === 'observacao') {
+        $gravou = $simular || ambiente_env_gravar([], static fn(array $env) => $chaves($env, ''), true);
+        $retorno = $gravou ? ['ok' => true, 'code' => 'OK', 'modo' => $modo, 'parcial' => false, 'contas' => [], 'perdem' => []] : $recusa('ENV_WRITE_FAILED');
+    } elseif (!admin_motivo_valido($motivo)) {
+        return $recusa('MOTIVO_OBRIGATORIO');
+    } else {
+        $feito = null;
+        $retorno = autoridade_executar(static function () use ($modo, $somente, $simular, $chaves, $recusa, &$feito): array {
+            $contas = [];
+            foreach ($somente ?? [] as $id) {
+                $id = is_int($id) || (is_string($id) && ctype_digit($id)) ? (int)$id : 0;
+                if (autoridade_conta_alvo($id) === null) return $recusa('CONTA_INEXISTENTE');
+                $contas[$id] = $id;
+            }
+            // Lista vazia não é "todas": quem pediu escopo não pode ligar o bloqueio total por engano.
+            if ($somente !== null && !$contas) return $recusa('CONTA_INEXISTENTE');
+            $contas = array_values($contas);
+
+            autoridade_entrada_bibliotecas();
+            $vinculados = admin_environment_entrada_contas(autoridade_administradores_vinculados());
+            if ($vinculados === null) return $recusa('AUTORIDADE_INDISPONIVEL');
+            $semVinculo = array_keys(array_filter(autoridade_vinculos_situacao(), static fn(array $conta) => $conta['vinculo'] !== 'ativo'));
+
+            $retorno = $recusa('ENV_WRITE_FAILED');
+            $gravou = ambiente_env_gravar([], static function (array $env) use ($modo, $contas, $vinculados, $semVinculo, $simular, $chaves, $recusa, &$retorno): ?array {
+                $entram = array_keys(admin_environment_entrada_quem($vinculados, $env));
+                if (!$entram) {
+                    $retorno = $recusa('SEM_ADMINISTRADOR_UTILIZAVEL');
+                    return null;
+                }
+                $retorno = ['ok' => true, 'code' => 'OK', 'modo' => $modo, 'parcial' => $contas !== [], 'contas' => $contas,
+                    'perdem' => $contas ? array_values(array_intersect($semVinculo, $contas)) : $semVinculo, 'utilizaveis' => $entram];
+
+                return $simular ? null : $chaves($env, implode(',', $contas));
+            }, true);
+            if (!$gravou && $retorno['ok'] && !$simular) return $recusa('ENV_WRITE_FAILED');
+            if ($retorno['ok']) $feito = $retorno;
+
+            return $retorno;
+        }, []);
+        // Arquivo trocado é mudança feita, mesmo que a conexão com o banco caia ao soltar a trava.
+        $retorno = $feito ?? $retorno;
+    }
+    if ($simular) return $retorno;
+    if ($retorno['ok']) {
+        $_ENV[ADMIN_ENV_MODO] = $modo;
+        $_ENV[ADMIN_ENV_CONTAS] = implode(',', $retorno['contas']);
+    }
+    autoridade_auditar($retorno['ok'] ? 'modo-alterado' : 'modo-nao-alterado', ['modo' => $modo, 'contas' => $retorno['contas'] ?? [], 'code' => $retorno['code']]);
+
+    return $retorno;
+}
+
+/**
+ * Refaz os lacres depois da troca de `USUARIO_HASH_PASSWORD`. Só pela linha de comando, e só relacra a linha que conferia com o
+ * segredo anterior: a que já não valia continua sem valer.
+ *
+ * @return array{ok:bool,code:string,relacrados?:int,recusados?:int}
+ */
+function autoridade_vinculo_relacrar(string $segredoAnterior): array
+{
+    if (PHP_SAPI !== 'cli') return ['ok' => false, 'code' => 'SO_SERVIDOR'];
+    $retorno = autoridade_executar(static function () use ($segredoAnterior): array {
+        if (admin_segredo() === '' || $segredoAnterior === '') return ['ok' => false, 'code' => 'SEGREDO_AUSENTE'];
+        $feitos = $recusados = 0;
+        foreach (autoridade_linhas('SELECT * FROM ' . ADMIN_TABELA) as $linha) {
+            if (admin_lacre_confere($linha, admin_segredo())) continue;
+            if (!admin_lacre_confere($linha, $segredoAnterior)) {
+                $recusados++;
+                continue;
+            }
+            $linha['lacre'] = admin_lacre_calcular($linha, admin_segredo());
+            autoridade_vinculo_escrever($linha, false);
+            $feitos++;
+        }
+
+        return ['ok' => true, 'code' => 'OK', 'relacrados' => $feitos, 'recusados' => $recusados];
+    }, []);
+    autoridade_auditar('vinculo-relacrado', ['total' => $retorno['relacrados'] ?? 0, 'code' => $retorno['code']]);
+
+    return $retorno;
 }
 
 // ===== Gravação da lista

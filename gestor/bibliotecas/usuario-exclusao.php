@@ -64,6 +64,8 @@ function usuario_exclusao_db(){
 			require_once __DIR__ . '/autoridade-administrativa.php';
 			return autoridade_executar($corpo);
 		},
+		// REQ-376: só dentro de `sob_trava`. Falha lança exceção, e a transação desfaz tudo.
+		'encerrar_vinculo' => fn($id_usuarios) => autoridade_vinculo_encerrar_da_conta((int)$id_usuarios, 'conta excluída pelo titular'),
 		'unico' => function($id_usuarios){
 			require_once __DIR__ . '/autoridade-administrativa.php';
 			if(autoridade_administradores() === Array((int)$id_usuarios)) return 'last-admin';
@@ -248,7 +250,9 @@ function usuario_exclusao_executar(int $id_usuarios, string $origem, array $extr
 		. ($referencia !== null ? "'" . $e($referencia) . "'" : 'NULL') . ", '" . $agora . "', '" . $agora . "')");
 	$devolver = null;
 	if($statusInicial === 'em_andamento'){
-		// Recibo e inativação juntos: a partir daqui a conta não conta mais como administradora nem publica.
+		// Recibo, inativação e fim do vínculo administrativo juntos: a partir daqui a conta não conta mais como administradora nem publica.
+		// Nada depois do gancho do projeto depende da trava: os dados dele não podem sumir com a conta mantida. Se o projeto falhar, a
+		// conta volta ativa e sem o vínculo, que outro administrador concede de novo (REQ-376).
 		$reserva = $db['sob_trava'](function() use ($db, $e, $inserir, $id_usuarios, $agora, $referencia, &$codigo){
 			$aberto = $db['consultar']("SELECT id_usuarios_exclusoes, confirmation_code FROM " . USUARIO_EXCLUSAO_TABELA . " WHERE id_usuarios='" . $id_usuarios
 				. "' AND status='em_andamento' AND " . ($referencia !== null ? "referencia_hash='" . $e($referencia) . "'" : 'referencia_hash IS NULL')
@@ -257,7 +261,9 @@ function usuario_exclusao_executar(int $id_usuarios, string $origem, array $extr
 			$id_recibo = $aberto ? (int)$aberto[0]['id_usuarios_exclusoes'] : $inserir();
 			if(!$id_recibo) return ['ok' => false, 'code' => 'RECIBO'];
 			$inativou = $db['executar']("UPDATE usuarios SET status='I', data_modificacao='" . $agora . "' WHERE id_usuarios='" . $id_usuarios . "' AND status<>'D'");
-			return $inativou === false ? ['ok' => false, 'code' => 'RECIBO'] : ['ok' => true, 'id_recibo' => $id_recibo];
+			if($inativou === false) return ['ok' => false, 'code' => 'RECIBO'];
+			if(isset($db['encerrar_vinculo'])) $db['encerrar_vinculo']($id_usuarios);
+			return ['ok' => true, 'id_recibo' => $id_recibo];
 		});
 		if(empty($reserva['ok'])){
 			$motivos = ['ULTIMO_ADMINISTRADOR' => 'last-admin', 'ULTIMO_PUBLICADOR' => 'last-publisher'];

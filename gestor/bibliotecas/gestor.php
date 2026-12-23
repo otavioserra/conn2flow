@@ -17,6 +17,7 @@
 global $_GESTOR;
 
 require_once __DIR__ . '/db-data.php';
+require_once __DIR__ . '/administracao-vinculo.php';
 
 // req-028: todos os geradores de tag <script>/<link> resolvem a URL por `recursos_url()`.
 // O `config.php` já carrega a biblioteca no fluxo normal; o guard cobre as entradas que
@@ -4601,15 +4602,19 @@ function gestor_html_script_e_javascript($tagCompleta){
  *
  * @param array $usuario Linha do usuário, com `id_usuarios`.
  * @param string $coluna 'modulo' ou 'operacao'.
+ * @param bool $listagem Monta menu ou lista: tira também o que o bloqueio administrativo recusa (REQ-376). Quem decide um acesso
+ *                       passa `false` e termina em `admin_autorizar()`, que conta a recusa.
  *
  * @return string Trecho de SQL.
  */
-function gestor_perfil_permissao_sql($usuario, $coluna = 'modulo'){
+function gestor_perfil_permissao_sql($usuario, $coluna = 'modulo', $listagem = true){
 	if(isset($GLOBALS['_GESTOR']['bibliotecas-dados']['usuario'])) gestor_incluir_biblioteca('usuario');
 
-	if(!function_exists('usuario_equipe_permissao_sql')) return '';
+	$administracao = $listagem ? admin_menu_sql((array)$usuario, $coluna) : '';
 
-	return usuario_equipe_permissao_sql((int)($usuario['id_usuarios'] ?? 0), $coluna);
+	if(!function_exists('usuario_equipe_permissao_sql')) return $administracao;
+
+	return usuario_equipe_permissao_sql((int)($usuario['id_usuarios'] ?? 0), $coluna).$administracao;
 }
 
 /**

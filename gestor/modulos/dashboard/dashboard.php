@@ -2974,7 +2974,7 @@ function dashboard_pagina_inicial(){
 
 	// ===== Cards do Dashboard com drag-and-drop
 	
-	if (!demo_ativo() && dashboard_widgets_perfil_atual() === 'administradores') {
+	if (dashboard_demo_pacote_pode()) {
 		require_once __DIR__ . '/../../bibliotecas/demo-pacote.php';
 		$dialogo = demo_pacote_dialogo('import', $_GESTOR['url-raiz'].'dashboard/');
 		$rotulo = htmlspecialchars(gestor_variaveis(['id' => 'demo-import', 'modulo' => 'dashboard']), ENT_QUOTES, 'UTF-8');
@@ -3918,13 +3918,19 @@ function dashboard_start(){
 	}
 }
 
+/** Importar o pacote da Demo muda a instalação inteira: exige o mesmo que um módulo de sistema (REQ-376). */
+function dashboard_demo_pacote_pode(): bool
+{
+	$usuario = gestor_usuario();
+	return !demo_ativo() && ($usuario['perfil_slug'] ?? '') === 'administradores' && admin_autorizar($usuario, 'admin-atualizacoes');
+}
+
 function dashboard_ajax_demo_pacote(bool $importar): void
 {
 	global $_GESTOR, $_BANCO;
 	$erro = ['status' => 'error', 'message' => gestor_variaveis(['id' => 'demo-package-error', 'modulo' => 'dashboard'])];
 	$_GESTOR['ajax-json'] = $erro;
-	if (demo_ativo() || dashboard_widgets_perfil_atual() !== 'administradores'
-		|| ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') return;
+	if (!dashboard_demo_pacote_pode() || ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') return;
 	if (!gestor_csrf_validar(seguranca_csrf_token_requisicao())) return;
 	require_once __DIR__ . '/../../bibliotecas/demo-pacote.php';
 	$arquivo = $_FILES['package'] ?? [];

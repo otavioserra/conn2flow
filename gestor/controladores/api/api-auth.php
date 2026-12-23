@@ -61,6 +61,7 @@ function api_auth_usuario() {
     }
 
     $_GESTOR['api-auth-usuario'] = $usuarios;
+    $_GESTOR['api-identidade'] = $token_usuario; // REQ-376: canal real da requisição.
 
     return $usuarios;
 }
@@ -382,6 +383,7 @@ function api_auth_login_concluir($usuarios, $segundo_fator = false) {
     }
 
     $_GESTOR['api-auth-usuario'] = $usuarios;
+    $_GESTOR['api-identidade'] = Array('id_usuarios' => $usuarios['id_usuarios'], 'oauth_canal' => OAUTH_CANAL_MOBILE);
     $perfil = api_auth_resolver_perfil($usuarios);
 
     api_response_success(Array(

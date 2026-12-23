@@ -239,6 +239,9 @@ function api_authenticate($require_auth = false) {
         api_response_error(api_mensagem('api-credencial-invalida'), 401);
     }
 
+    // REQ-376: de que canal é a requisição, para quem recebe só a conta (`admin_canal()`).
+    $_GESTOR['api-identidade'] = $token_validacao;
+
     return $token_validacao;
 }
 
@@ -258,7 +261,7 @@ function api_authenticate_privilegiado() {
 
     gestor_incluir_biblioteca('usuario');
 
-    if (!usuario_api_rota_privilegiada_autorizada($auth, usuario_api_perfis_privilegiados())) {
+    if (!usuario_api_rota_privilegiada_autorizada($auth, usuario_api_perfis_privilegiados(), null, true)) {
         api_response_error('Acesso negado: esta rota exige um token de administrador da instalação.', 403);
     }
 
@@ -1785,6 +1788,10 @@ function api_handle_modulo($modulo_id, $action) {
     // REQ-356: PAT granular só alcança módulo ao qual o perfil do dono tem acesso, também nas rotas
     // atendidas por hook (que não checavam RBAC). Tokens legados mantêm o comportamento anterior.
     if (usuario_api_token_granular($usuario) && !gestor_acesso(false, $modulo_id, $usuario)) {
+        api_response_error(api_mensagem('api-crud-perfil-sem-modulo', ['modulo' => $modulo_id]), 403);
+    }
+    // REQ-376: vale para todo token, inclusive o legado nas rotas por hook. Em observação só conta.
+    if (!admin_autorizar($usuario, $modulo_id)) {
         api_response_error(api_mensagem('api-crud-perfil-sem-modulo', ['modulo' => $modulo_id]), 403);
     }
 

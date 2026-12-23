@@ -13,6 +13,8 @@
 
 global $_GESTOR;
 
+require_once __DIR__ . '/administracao-vinculo.php';
+
 // Registro da versão da biblioteca no sistema global
 $_GESTOR['biblioteca-usuario']							=	Array(
 	'versao' => '1.3.0',
@@ -958,14 +960,15 @@ function usuario_api_perfis_cortes($valor = null){
  * atualizam o sistema (`/_api/project/*`, `/_api/system/*`). Função PURA quando `$cortes` é informado.
  *
  * Exige PAT e perfil em `AUTH_API_ALLOWED_PROFILES` (REQ-375): os tokens do app e do canal distribuído
- * servem ao próprio canal, não para publicar código.
+ * servem ao próprio canal, não para publicar código. Em bloqueio (REQ-376), exige também o vínculo administrativo do dono.
  *
  * @param mixed $auth Retorno de `oauth2_validar_token()` / `usuario_api_token_validar()`.
  * @param array $perfisPermitidos Lista de `usuario_api_perfis_privilegiados()`.
  * @param mixed $cortes Valor bruto de `AUTH_API_PROFILES_PAT_CUTOFF`; `null` lê de `$_ENV` (REQ-404).
+ * @param bool $contar Uso real, não exibição: soma a recusa por falta de vínculo, também a que só haveria em bloqueio.
  * @return bool
  */
-function usuario_api_rota_privilegiada_autorizada($auth, $perfisPermitidos, $cortes = null){
+function usuario_api_rota_privilegiada_autorizada($auth, $perfisPermitidos, $cortes = null, $contar = false){
 	if(!is_array($auth) || !is_array($perfisPermitidos)) return false;
 	if(empty($auth['id_usuarios']) || !isset($auth['id_usuarios_perfis'])) return false;
 
@@ -978,7 +981,9 @@ function usuario_api_rota_privilegiada_autorizada($auth, $perfisPermitidos, $cor
 	if($cortes === null) return false;
 	$corte = max($cortes[(int)$auth['id_usuarios_perfis']] ?? 0, $cortes['u'.(int)$auth['id_usuarios']] ?? 0);
 
-	return $corte === 0 || (int)($auth['api_token_id'] ?? 0) > $corte;
+	if($corte !== 0 && (int)($auth['api_token_id'] ?? 0) <= $corte) return false;
+
+	return admin_publicar((int)$auth['id_usuarios'], $contar);
 }
 
 /**

@@ -873,7 +873,7 @@ function gestor_pagina_variaveis(){
 
 	// REQ-298: atalhos fixos do layout marcados com o módulo somem para quem não pode abri-lo.
 	$_GESTOR['pagina'] = gestor_pagina_blocos_por_modulo($_GESTOR['pagina'], function($modulo){
-		return isset($GLOBALS['_GESTOR']['usuario-id']) && gestor_permissao_modulo(false, $modulo);
+		return isset($GLOBALS['_GESTOR']['usuario-id']) && admin_consultar(fn() => gestor_permissao_modulo(false, $modulo));
 	});
 
 	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'pagina#url-raiz'.$close,$_GESTOR['url-raiz']);
@@ -1984,7 +1984,7 @@ function gestor_permissao_modulo($alertar = true, $modulo_forcado = false){
 	global $_GESTOR;
 	
 	$modulo = $modulo_forcado ?: ($_GESTOR['modulo'] ?? '');
-	if(($_GESTOR['distributed-context']['delegado'] ?? false) === true) return modulo_distribuido_acesso_delegado($modulo);
+	if(($_GESTOR['distributed-context']['delegado'] ?? false) === true) return modulo_distribuido_acesso_delegado($modulo) && admin_autorizar(gestor_usuario(), (string)$modulo, false, 'distribuido');
 	$usuario = gestor_usuario();
 	if(!modulo_distribuido_contexto_ativo($modulo) && !modulo_distribuido_permitido_acesso_direto_central($modulo, $usuario['perfil_slug'] ?? null)) return false;
 	
@@ -2029,7 +2029,7 @@ function gestor_permissao_modulo($alertar = true, $modulo_forcado = false){
 				
 				// ===== Caso tenha permissão retornar true.
 				
-				if($usuarios_gestores_perfis_modulos){
+				if($usuarios_gestores_perfis_modulos && admin_autorizar($usuario, (string)$modulo)){ // REQ-376
 					return true;
 				}
 			} else {
@@ -2076,7 +2076,7 @@ function gestor_permissao_modulo($alertar = true, $modulo_forcado = false){
 				
 				// ===== Caso tenha permissão retornar true.
 				
-				if($perfil !== null && $usuarios_perfis_modulos){
+				if($perfil !== null && $usuarios_perfis_modulos && admin_autorizar($usuario, (string)$modulo)){
 					return true;
 				}
 			}
@@ -2095,12 +2095,12 @@ function gestor_permissao_modulo($alertar = true, $modulo_forcado = false){
 				,
 				"usuarios_perfis_modulos",
 				"WHERE perfil='".$perfil."'"
-				." AND modulo='".$modulo."'".gestor_perfil_permissao_sql($usuario)
+				." AND modulo='".$modulo."'".gestor_perfil_permissao_sql($usuario,'modulo',false)
 			);
 			
 			// ===== Caso tenha permissão retornar true.
 			
-			if($perfil !== null && $usuarios_perfis_modulos){
+			if($perfil !== null && $usuarios_perfis_modulos && admin_autorizar($usuario, (string)$modulo)){
 				return true;
 			}
 		}
@@ -2402,7 +2402,8 @@ function gestor_usuario(){
 			$_GESTOR['usuario'] = $usuarios[0];
 			$_GESTOR['usuario']['perfil_nome'] = gestor_perfil_registro($usuarios[0]['id_usuarios_perfis'])['nome'] ?? '';
 			// REQ-406: o identificador autoriza (acesso direto ao Central, delegação, layout), então some com o perfil inativo.
-			$_GESTOR['usuario']['perfil_slug'] = gestor_perfil_vigente($usuarios[0]['id_usuarios_perfis']) ?? '';
+			// REQ-376: em bloqueio, some também o do perfil administrativo sem vínculo.
+			$_GESTOR['usuario']['perfil_slug'] = admin_perfil_slug((int)$usuarios[0]['id_usuarios'], gestor_perfil_vigente($usuarios[0]['id_usuarios_perfis']) ?? '');
 			gestor_usuario_avatar_atualizar($temAvatar ? ($usuarios[0]['avatar'] ?? null) : null);
 		}
 		
@@ -2442,7 +2443,8 @@ function gestor_usuario_perfil(){
 function gestor_acesso($operacao = false,$modulo = false,$usuario = false){
 	global $_GESTOR;
 	if(($_GESTOR['distributed-context']['delegado'] ?? false) === true){
-		return modulo_distribuido_acesso_delegado($modulo ?: ($_GESTOR['modulo'] ?? ''), $operacao);
+		$modulo = $modulo ?: ($_GESTOR['modulo'] ?? '');
+		return modulo_distribuido_acesso_delegado($modulo, $operacao) && admin_autorizar(gestor_usuario(), (string)$modulo, $operacao, 'distribuido');
 	}
 	
 	// ===== Parâmetros
@@ -2494,7 +2496,7 @@ function gestor_acesso($operacao = false,$modulo = false,$usuario = false){
 			,
 			"usuarios_perfis_modulos",
 			"WHERE modulo='".$modulo."'"
-			." AND perfil='".$perfil."'".gestor_perfil_permissao_sql($usuario)
+			." AND perfil='".$perfil."'".gestor_perfil_permissao_sql($usuario,'modulo',false)
 		);
 
 		$modulo_acesso = ($usuarios_perfis_modulos ? true : false);
@@ -2502,7 +2504,7 @@ function gestor_acesso($operacao = false,$modulo = false,$usuario = false){
 		// ===== Sem operação informada, o acesso ao módulo é suficiente.
 
 		if(!$operacao){
-			return $modulo_acesso;
+			return $modulo_acesso && admin_autorizar($usuario, (string)$modulo); // REQ-376
 		}
 
 		$modulos_operacoes = banco_select_name
@@ -2521,7 +2523,7 @@ function gestor_acesso($operacao = false,$modulo = false,$usuario = false){
 		// ===== Operação não cadastrada: fallback para permissão de módulo.
 
 		if(!$modulos_operacoes){
-			return $modulo_acesso;
+			return $modulo_acesso && admin_autorizar($usuario, (string)$modulo, $operacao);
 		}
 		
 		if($modulos_operacoes){
@@ -2535,11 +2537,11 @@ function gestor_acesso($operacao = false,$modulo = false,$usuario = false){
 				,
 				"usuarios_perfis_modulos_operacoes",
 				"WHERE operacao='".$operacao_id."'"
-				." AND perfil='".$perfil."'".gestor_perfil_permissao_sql($usuario,'operacao')
+				." AND perfil='".$perfil."'".gestor_perfil_permissao_sql($usuario,'operacao',false)
 			);
 			
 			if($usuarios_perfis_modulos_operacoes){
-				return true;
+				return admin_autorizar($usuario, (string)$modulo, $operacao);
 			}
 		}
 	}

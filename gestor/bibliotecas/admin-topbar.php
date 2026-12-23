@@ -18,12 +18,12 @@ function admin_topbar_catalogo(){
     $permissoes = [];
     foreach((array)$paginas as $pagina){
         $modulo = $pagina['modulo'];
-        if(!isset($permissoes[$modulo])) $permissoes[$modulo] = gestor_permissao_modulo(false, $modulo);
+        if(!isset($permissoes[$modulo])) $permissoes[$modulo] = admin_consultar(fn() => gestor_permissao_modulo(false, $modulo));
         if(!$permissoes[$modulo] || !admin_topbar_caminho_seguro($pagina['caminho'])) continue;
         // Favoritos são navegação, nunca gatilhos de alteração ou telas com identificador dinâmico.
         if(!in_array($pagina['opcao'], ['', null, 'listar', 'adicionar', 'inicio'], true)
             && !($modulo === 'perfil-usuario' && $pagina['caminho'] === 'perfil-usuario/')) continue;
-        if($pagina['opcao'] === 'adicionar' && !gestor_acesso('adicionar', $modulo)) continue;
+        if($pagina['opcao'] === 'adicionar' && !admin_consultar(fn() => gestor_acesso('adicionar', $modulo))) continue;
         $icone = (string)($pagina['icone_tailwind'] ?? '');
         $catalogo[$pagina['id']] = [
             'id' => $pagina['id'], 'nome' => $pagina['nome'],

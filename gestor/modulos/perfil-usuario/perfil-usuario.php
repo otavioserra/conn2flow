@@ -5112,14 +5112,16 @@ function perfil_usuario_api_tokens_habilitado($usuario){
 
 /**
  * REQ-356: escopos que a tela oferece ao usuário (catálogo central, sem `deploy` para perfil fora de
- * `usuario_api_perfis_privilegiados()`, C-AUTH-003). Função PURA quanto ao banco.
+ * `usuario_api_perfis_privilegiados()`, C-AUTH-003). Só lê o banco em bloqueio, quando `deploy` pede o vínculo
+ * administrativo (REQ-376).
  *
- * @param array $usuario Linha do usuário logado (`id_usuarios_perfis`).
+ * @param array $usuario Linha do usuário logado (`id_usuarios`, `id_usuarios_perfis`).
  * @return array
  */
 function perfil_usuario_api_escopos_oferecidos($usuario){
 	$perfil = is_array($usuario) && isset($usuario['id_usuarios_perfis']) ? (string)$usuario['id_usuarios_perfis'] : '';
-	$privilegiado = $perfil !== '' && in_array($perfil, array_map('strval', usuario_api_perfis_privilegiados()), true);
+	$privilegiado = $perfil !== '' && in_array($perfil, array_map('strval', usuario_api_perfis_privilegiados()), true)
+		&& admin_publicar((int)($usuario['id_usuarios'] ?? 0));
 
 	return array_values(array_filter(usuario_api_escopos_catalogo(), function($escopo) use ($privilegiado){
 		return $escopo !== 'deploy' || $privilegiado;

@@ -1410,7 +1410,7 @@ function autenticacao_distribuido_verificar_permissao_modulo($id_usuarios, $modu
 				." AND modulo='".$modulo_escapado."'"
 				." AND id_hosts='".$id_hosts."'"
 			);
-			return (bool)$perm;
+			return $perm && admin_autorizar($usuario, $modulo, false, 'distribuido'); // REQ-376
 		}
 
 		// Sem perfil de gestor: perfil herdado do usuário-pai do host.
@@ -1430,7 +1430,7 @@ function autenticacao_distribuido_verificar_permissao_modulo($id_usuarios, $modu
 			"usuarios_perfis_modulos",
 			"WHERE perfil='".$perfilHerdado."' AND modulo='".$modulo_escapado."'"
 		);
-		return (bool)$perm;
+		return $perm && admin_autorizar($usuario, $modulo, false, 'distribuido');
 	}
 
 	// ===== Usuário sem host: perfil direto.
@@ -1441,9 +1441,9 @@ function autenticacao_distribuido_verificar_permissao_modulo($id_usuarios, $modu
 	$perm = banco_select_name(
 		banco_campos_virgulas(Array('id_usuarios_perfis_modulos')),
 		"usuarios_perfis_modulos",
-		"WHERE perfil='".$perfilDireto."' AND modulo='".$modulo_escapado."'".gestor_perfil_permissao_sql($usuario)
+		"WHERE perfil='".$perfilDireto."' AND modulo='".$modulo_escapado."'".gestor_perfil_permissao_sql($usuario, 'modulo', false)
 	);
-	return (bool)$perm;
+	return $perm && admin_autorizar($usuario, $modulo, false, 'distribuido');
 }
 
 /**

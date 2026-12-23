@@ -408,10 +408,10 @@ function catalogo_permissoes_usuario(array $usuario, string $origem, string $idi
 	$linhas = Array();
 	$todas = catalogo_operacoes_todas($idioma);
 	foreach(autoridade_linhas("SELECT id, nome FROM modulos WHERE status='A' AND language='".banco_escape_field($idioma)."' ORDER BY nome, id") as $modulo){
-		if(!gestor_acesso(false, $modulo['id'], $usuario)) continue;
+		if(!admin_consultar(static fn() => gestor_acesso(false, $modulo['id'], $usuario))) continue;
 		$linhas[] = Array(catalogo_texto('permissoes-item-modulo', Array('nome' => $modulo['nome'])), $origem, catalogo_texto('permissoes-vale'));
 		foreach($todas as $id => $o){
-			if($o['modulo'] !== (string)$modulo['id'] || !gestor_acesso((string)$id, $modulo['id'], $usuario)) continue;
+			if($o['modulo'] !== (string)$modulo['id'] || !admin_consultar(static fn() => gestor_acesso((string)$id, $modulo['id'], $usuario))) continue;
 			$linhas[] = Array(catalogo_texto('permissoes-item-operacao', Array('nome' => $o['nome'], 'modulo' => $modulo['nome'])), $origem,
 				catalogo_texto($o['ativa'] ? 'permissoes-vale' : 'permissoes-vale-pelo-modulo'));
 		}

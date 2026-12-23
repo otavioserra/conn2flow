@@ -135,15 +135,43 @@ function admin_environment_entrada_decidir(array $administradores, array $antes,
     // Primeiro fator, para qualquer conta.
     if (admin_environment_entrada_possivel($antes, 'app') && !admin_environment_entrada_possivel($depois, 'app')) return 'ENTRADA_SEM_METODO';
 
-    $passam = static function (array $env) use ($administradores): array {
-        if (!admin_environment_ligado($env, 'SITE_RESTRICTED_ACCESS')) return $administradores;
-        $perfis = gestor_site_acesso_restrito_perfis((string)($env['SITE_RESTRICTED_PROFILES'] ?? ''));
-        return array_filter($administradores, static fn($conta) => gestor_site_acesso_restrito_perfil_autorizado($conta['perfil'], $perfis));
-    };
-    $entram = static fn(array $env) => array_filter($passam($env), static fn($conta) => admin_environment_entrada_possivel($env, $conta['fator']));
-    if ($entram($depois) || !$entram($antes)) return 'OK';
+    if (admin_environment_entrada_quem($administradores, $depois) || !admin_environment_entrada_quem($administradores, $antes)) return 'OK';
 
-    return $passam($depois) ? 'ENTRADA_SEM_METODO' : 'ENTRADA_RESTRITA';
+    return admin_environment_entrada_sem_restricao($administradores, $depois) ? 'ENTRADA_SEM_METODO' : 'ENTRADA_RESTRITA';
+}
+
+/** Contas da lista que o acesso restrito ao site deixa passar. Função PURA. */
+function admin_environment_entrada_sem_restricao(array $administradores, array $env): array
+{
+    if (!admin_environment_ligado($env, 'SITE_RESTRICTED_ACCESS')) return $administradores;
+    $perfis = gestor_site_acesso_restrito_perfis((string)($env['SITE_RESTRICTED_PROFILES'] ?? ''));
+
+    return array_filter($administradores, static fn($conta) => gestor_site_acesso_restrito_perfil_autorizado($conta['perfil'], $perfis));
+}
+
+/** Contas da lista que conseguem entrar com esta configuração. Mantém as chaves. Função PURA. @return array<int,array{perfil:string,fator:string}> */
+function admin_environment_entrada_quem(array $administradores, array $env): array
+{
+    return array_filter(admin_environment_entrada_sem_restricao($administradores, $env),
+        static fn($conta) => admin_environment_entrada_possivel($env, $conta['fator']));
+}
+
+/**
+ * Perfil e segundo fator de cada administrador, para as decisões acima. `null` quando um deles não pôde ser lido.
+ *
+ * @param int[] $ids
+ * @return array<int,array{perfil:string,fator:string}>|null
+ */
+function admin_environment_entrada_contas(array $ids): ?array
+{
+    $contas = [];
+    foreach ($ids as $id) {
+        $exigencia = two_factor_exigencia($id);
+        if ($exigencia['modo'] === 'indisponivel') return null;
+        $contas[$id] = ['perfil' => (string)(autoridade_conta((int)$id)['id_usuarios_perfis'] ?? ''), 'fator' => $exigencia['modo'] === 'verify' ? $exigencia['tipo'] : ''];
+    }
+
+    return $contas;
 }
 
 /**
@@ -163,16 +191,12 @@ function admin_environment_entrada_avaliar(array $gravar, array $antes): string
         $mudou)) return 'OK';
 
     gestor_incluir_biblioteca(['oauth', '2fa', 'comunicacao']);
-    $administradores = [];
     try {
-        foreach (autoridade_administradores() as $id) {
-            $exigencia = two_factor_exigencia($id);
-            if ($exigencia['modo'] === 'indisponivel') return 'AUTORIDADE_INDISPONIVEL';
-            $administradores[$id] = ['perfil' => (string)(autoridade_conta((int)$id)['id_usuarios_perfis'] ?? ''), 'fator' => $exigencia['modo'] === 'verify' ? $exigencia['tipo'] : ''];
-        }
+        $administradores = admin_environment_entrada_contas(autoridade_administradores());
     } catch (AutoridadeIndisponivelException $e) {
-        return 'AUTORIDADE_INDISPONIVEL';
+        $administradores = null;
     }
+    if ($administradores === null) return 'AUTORIDADE_INDISPONIVEL';
     $code = admin_environment_entrada_decidir($administradores, $antes, $depois);
     if (!function_exists('hook_apply_filters')) return $code;
     // Só as chaves que mudam: o `.env` inteiro levaria segredos ao filtro.
