@@ -821,8 +821,13 @@
 		var xhrOpenOriginal = XMLHttpRequest.prototype.open;
 		var xhrSetRequestHeaderOriginal = XMLHttpRequest.prototype.setRequestHeader;
 		var xhrSendOriginal = XMLHttpRequest.prototype.send;
+		var xhrAbortOriginal = XMLHttpRequest.prototype.abort;
 
 		XMLHttpRequest.prototype.open = function (method, url) {
+			// Objeto criado antes deste arquivo: o construtor abaixo não passou por ele.
+			xhrObservar(this);
+			// Reaproveitado durante a renovação: a repetição da requisição anterior não vale mais.
+			if (!this.__c2fReabrindo) xhrEsquecerRepeticao(this);
 			this.__c2fMetodo = method;
 			this.__c2fUrl = url;
 			this.__c2fCabecalhos = {};
@@ -831,7 +836,6 @@
 			this.__c2fAbertura = Array.prototype.slice.call(arguments);
 			// Objeto reaproveitado pelo chamador para outra requisição volta a ter direito às repetições.
 			if (!this.__c2fReabrindo) this.__c2fCsrfRepeticoes = 0;
-			this.__c2fReabrindo = false;
 			return xhrOpenOriginal.apply(this, arguments);
 		};
 
@@ -842,49 +846,129 @@
 		};
 
 		var xhrDeveRepetirPorCsrf = function (xhr) {
-			if (xhr.__c2fCsrfRepeticoes >= CSRF_REPETICOES_MAXIMAS || !xhr.__c2fAbertura) return false;
+			if (xhr.status !== 403 || xhr.__c2fCsrfRepeticoes >= CSRF_REPETICOES_MAXIMAS || !xhr.__c2fAbertura) return false;
 			// XHR síncrono não pode esperar a renovação.
-			if (xhr.__c2fAbertura.length > 2 && xhr.__c2fAbertura[2] === false) return false;
+			if (xhr.__c2fAbertura.length > 2 && !xhr.__c2fAbertura[2]) return false;
 			if (!metodoMutavel(xhr.__c2fMetodo) || !mesmaOrigem(String(xhr.__c2fUrl || ''))) return false;
 			return xhrFalhouPorCsrf(xhr);
 		};
 
-		// Entrega ao chamador a resposta 403 original que o interceptor segurou.
+		// REQ-424: no próprio XHR os navegadores chamam os ouvintes na ordem de REGISTRO; a captura não passa na
+		// frente. Por isso este entra na criação do objeto, antes de qualquer `onload` do chamador ou do jQuery.
+		// No 403 de CSRF ele retém os eventos, renova o token e reenvia: o chamador só vê a resposta final.
+		var xhrInterceptar = function (evento) {
+			var xhr = this;
+			var tipo = evento.type;
+			var estado = xhr.readyState;
+			var reter = xhr.__c2fReabrindo || xhr.__c2fCsrfSegurando;
+
+			if (!reter && (tipo === 'progress' || (tipo === 'readystatechange' && estado > 1)) && xhrDeveRepetirPorCsrf(xhr)) {
+				reter = true;
+				// Só a resposta completa decide a repetição: até lá a conexão ainda pode cair.
+				if (tipo === 'readystatechange' && estado === 4) {
+					xhr.__c2fCsrfSegurando = true;
+					xhr.__c2fCsrfRepeticoes++;
+				}
+			}
+			if (!reter) return;
+			evento.stopImmediatePropagation();
+			if (tipo === 'loadend' && xhr.__c2fCsrfSegurando) xhrRepetirComNovoToken(xhr);
+		};
+
+		var xhrObservar = function (xhr) {
+			if (xhr.__c2fOuvinteCsrf || typeof xhr.addEventListener !== 'function') return;
+			xhr.__c2fOuvinteCsrf = true;
+			['readystatechange', 'loadstart', 'progress', 'load', 'loadend'].forEach(function (tipo) {
+				xhr.addEventListener(tipo, xhrInterceptar);
+			});
+		};
+
+		// Desiste da repetição pendente; a renovação em curso, comum a todas, continua.
+		var xhrEsquecerRepeticao = function (xhr) {
+			xhr.__c2fCsrfSegurando = false;
+			xhr.__c2fCsrfVez = (xhr.__c2fCsrfVez || 0) + 1;
+			if (xhr.__c2fCsrfPrazo) clearTimeout(xhr.__c2fCsrfPrazo);
+		};
+
+		var xhrDespachar = function (xhr, tipos) {
+			var vez = xhr.__c2fCsrfVez;
+			tipos.forEach(function (tipo) {
+				// Um ouvinte pode ter reaproveitado o objeto: o resto era da requisição anterior.
+				if (xhr.__c2fCsrfVez !== vez) return;
+				var Classe = tipo !== 'readystatechange' && typeof ProgressEvent === 'function' ? ProgressEvent : Event;
+				xhr.dispatchEvent(new Classe(tipo));
+			});
+		};
+
+		// Entrega ao chamador a resposta 403 que o interceptor segurou.
 		var xhrLiberarFalha = function (xhr) {
 			xhr.__c2fCsrfSegurando = false;
 			// Os eventos refeitos abaixo não podem reabrir a repetição.
 			xhr.__c2fCsrfRepeticoes = CSRF_REPETICOES_MAXIMAS;
-			['readystatechange', 'load', 'loadend'].forEach(function (tipo) {
-				try {
-					xhr.dispatchEvent(new Event(tipo));
-				} catch (error) {
-					// Sem dispatchEvent: nada mais a entregar.
-				}
+			xhrDespachar(xhr, ['readystatechange', 'load', 'loadend']);
+		};
+
+		// Encerra sem resposta uma requisição que só esperava a renovação.
+		var xhrEncerrar = function (xhr, tipo) {
+			xhrEsquecerRepeticao(xhr);
+			xhrAbortOriginal.call(xhr);
+			xhrDespachar(xhr, [tipo, 'loadend']);
+		};
+
+		var xhrReenviar = function (xhr, novoToken) {
+			var valores = xhr.__c2fValores || [];
+			xhr.__c2fCsrfSegurando = false;
+			// Enquanto ligado, `readystatechange` 1 e `loadstart` do reenvio não chegam ao chamador.
+			xhr.__c2fReabrindo = true;
+			try {
+				xhr.open.apply(xhr, xhr.__c2fAbertura);
+				valores.forEach(function (par) {
+					if (par[0].toLowerCase() !== CSRF_HEADER.toLowerCase()) xhr.setRequestHeader(par[0], par[1]);
+				});
+				xhr.setRequestHeader(CSRF_HEADER, novoToken);
+				xhr.send(atualizarTokenNoCorpo(xhr.__c2fCorpo, novoToken));
+				xhr.__c2fReabrindo = false;
+			} catch (error) {
+				xhr.__c2fReabrindo = false;
+				xhrEncerrar(xhr, 'error');
+			}
+		};
+
+		// Sempre numa tarefa nova (setTimeout): uma microtask poderia reabrir o objeto antes de o navegador
+		// terminar a resposta original.
+		var xhrRepetirComNovoToken = function (xhr) {
+			var vez = xhr.__c2fCsrfVez;
+			var continuar = function (acao) {
+				setTimeout(function () {
+					if (xhr.__c2fCsrfVez !== vez) return;
+					clearTimeout(xhr.__c2fCsrfPrazo);
+					acao();
+				}, 0);
+			};
+
+			// O `timeout` do objeto vale para cada envio; a espera pela renovação também não passa dele.
+			if (xhr.timeout > 0) {
+				xhr.__c2fCsrfPrazo = setTimeout(function () {
+					if (xhr.__c2fCsrfVez === vez) xhrEncerrar(xhr, 'timeout');
+				}, xhr.timeout);
+			}
+
+			tokenParaNovaTentativa(xhr.__c2fTokenUsado).then(function (novoToken) {
+				continuar(function () {
+					// Já repetiu e a sessão devolve o mesmo token: o 403 é definitivo.
+					if (xhr.__c2fCsrfRepeticoes > 1 && novoToken === xhr.__c2fTokenUsado) return xhrLiberarFalha(xhr);
+					xhrReenviar(xhr, novoToken);
+				});
+			}, function () {
+				continuar(function () {
+					xhrLiberarFalha(xhr);
+				});
 			});
 		};
 
-		// Sempre numa tarefa nova (setTimeout): uma microtask poderia reabrir o objeto entre o
-		// `readystatechange` e o `load` da resposta original, ainda em despacho.
-		var xhrRepetirComNovoToken = function (xhr) {
-			tokenParaNovaTentativa(xhr.__c2fTokenUsado).then(function (novoToken) {
-				setTimeout(function () {
-					// Já repetiu e a sessão devolve o mesmo token: o 403 é definitivo.
-					if (xhr.__c2fCsrfRepeticoes > 1 && novoToken === xhr.__c2fTokenUsado) return xhrLiberarFalha(xhr);
-					var valores = xhr.__c2fValores || [];
-					xhr.__c2fCsrfSegurando = false;
-					xhr.__c2fReabrindo = true;
-					xhr.open.apply(xhr, xhr.__c2fAbertura);
-					valores.forEach(function (par) {
-						if (par[0].toLowerCase() !== CSRF_HEADER.toLowerCase()) xhr.setRequestHeader(par[0], par[1]);
-					});
-					xhr.setRequestHeader(CSRF_HEADER, novoToken);
-					xhr.send(atualizarTokenNoCorpo(xhr.__c2fCorpo, novoToken));
-				}, 0);
-			}, function () {
-				setTimeout(function () {
-					xhrLiberarFalha(xhr);
-				}, 0);
-			});
+		XMLHttpRequest.prototype.abort = function () {
+			if (this.__c2fCsrfSegurando) return xhrEncerrar(this, 'abort');
+			return xhrAbortOriginal.apply(this, arguments);
 		};
 
 		XMLHttpRequest.prototype.send = function () {
@@ -907,27 +991,6 @@
 					if (par[0].toLowerCase() === CSRF_HEADER.toLowerCase()) xhr.__c2fTokenUsado = String(par[1]);
 				});
 
-				// req-175: ouvintes de CAPTURA no próprio XHR disparam antes dos ouvintes comuns e do
-				// `onload`/`onreadystatechange` (ordem at-target do DOM). No 403 de CSRF eles seguram
-				// o evento, renovam o token e reenviam o mesmo objeto: quem chamou — inclusive o
-				// jQuery — só enxerga a resposta da repetição.
-				if (!xhr.__c2fOuvinteCsrf && typeof xhr.addEventListener === 'function') {
-					xhr.__c2fOuvinteCsrf = true;
-					var interceptar = function (evento) {
-						if (xhr.readyState !== 4) return;
-						if (!xhr.__c2fCsrfSegurando && evento.type === 'readystatechange' && xhrDeveRepetirPorCsrf(xhr)) {
-							xhr.__c2fCsrfSegurando = true;
-							xhr.__c2fCsrfRepeticoes++;
-							xhrRepetirComNovoToken(xhr);
-						}
-						if (xhr.__c2fCsrfSegurando && evento && typeof evento.stopImmediatePropagation === 'function') {
-							evento.stopImmediatePropagation();
-						}
-					};
-					xhr.addEventListener('readystatechange', interceptar, true);
-					xhr.addEventListener('load', interceptar, true);
-					xhr.addEventListener('loadend', interceptar, true);
-				}
 				if (!xhr.__c2fOuvinte401) {
 					xhr.__c2fOuvinte401 = true;
 					xhr.addEventListener('load', function () {
@@ -949,6 +1012,16 @@
 			}
 			return xhrSendOriginal.apply(this, arguments);
 		};
+
+		if (typeof Proxy === 'function' && typeof Reflect === 'object') {
+			window.XMLHttpRequest = new Proxy(XMLHttpRequest, {
+				construct: function (Classe, argumentos, novo) {
+					var xhr = Reflect.construct(Classe, argumentos, novo);
+					xhrObservar(xhr);
+					return xhr;
+				}
+			});
+		}
 
 		XMLHttpRequest.prototype.__c2fCsrf = true;
 	}

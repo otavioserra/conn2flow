@@ -204,7 +204,7 @@ describe('global.js - CSRF em XMLHttpRequest', () => {
     send() { }
     addEventListener(evento, callback) { (this.ouvintes[evento] = this.ouvintes[evento] || []).push(callback); }
     getResponseHeader(nome) { return this.respostaCabecalhos[nome] || null; }
-    disparar(evento) { (this.ouvintes[evento] || []).forEach((callback) => callback()); }
+    disparar(evento) { (this.ouvintes[evento] || []).forEach((callback) => callback.call(this, { type: evento })); }
   }
 
   function cabecalhosCsrf(xhr) {

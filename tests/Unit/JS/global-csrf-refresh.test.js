@@ -33,8 +33,10 @@ class EventoFalso {
 }
 
 /**
- * Dublê de XHR com a ordem de despacho do DOM no alvo: ouvintes de CAPTURA primeiro, depois os
- * comuns e o `on<evento>`. `stopImmediatePropagation()` interrompe o resto.
+ * Dublê de XHR com a ordem dos navegadores no próprio alvo: a de REGISTRO, sem prioridade para captura, e o
+ * `on<evento>` no lugar em que foi atribuído pela primeira vez. `stopImmediatePropagation()` interrompe o resto.
+ * Um dublê que chamava a captura primeiro escondeu, da REQ-175 à REQ-424, que o chamador recebia o 403.
+ * A prova no navegador é `tests/E2E/req424-csrf-xhr.spec.js`.
  */
 class XhrFalso {
   constructor() {
@@ -57,23 +59,14 @@ class XhrFalso {
   setRequestHeader(nome, valor) { this.cabecalhos.push([nome, valor]); }
   send(corpo) { this.envios.push({ corpo, cabecalhos: this.cabecalhos.slice() }); }
   getResponseHeader(nome) { return this.cabResp[nome] ?? null; }
-  addEventListener(tipo, callback, opcoes) {
-    const captura = opcoes === true || !!(opcoes && opcoes.capture);
-    this.ouvintes.push({ tipo, callback, captura });
-  }
+  addEventListener(tipo, callback) { this.ouvintes.push({ tipo, chamar: () => callback }); }
   dispatchEvent(evento) {
     let parar = false;
     evento.stopImmediatePropagation = () => { parar = true; };
-    const lista = [
-      ...this.ouvintes.filter((o) => o.tipo === evento.type && o.captura),
-      ...this.ouvintes.filter((o) => o.tipo === evento.type && !o.captura)
-    ];
-    for (const o of lista) {
-      o.callback.call(this, evento);
+    for (const { chamar } of this.ouvintes.filter((o) => o.tipo === evento.type)) {
+      chamar()?.call(this, evento);
       if (parar) return;
     }
-    const propriedade = this['on' + evento.type];
-    if (typeof propriedade === 'function') propriedade.call(this, evento);
   }
   responder(status, corpo, cabecalhos = {}) {
     this.readyState = 4;
@@ -82,6 +75,17 @@ class XhrFalso {
     this.cabResp = cabecalhos;
     ['readystatechange', 'load', 'loadend'].forEach((tipo) => this.dispatchEvent(new EventoFalso(tipo)));
   }
+}
+
+for (const tipo of ['readystatechange', 'load', 'loadend']) {
+  const campo = '_on' + tipo;
+  Object.defineProperty(XhrFalso.prototype, 'on' + tipo, {
+    get() { return this[campo] ?? null; },
+    set(callback) {
+      if (!(campo in this)) this.ouvintes.push({ tipo, chamar: () => this[campo] });
+      this[campo] = callback;
+    }
+  });
 }
 
 function criarMeta(valor) {
@@ -144,13 +148,14 @@ function carregar({ rede, token = 'tok-velho', pai = null } = {}) {
     Request,
     Response,
     setTimeout,
+    clearTimeout,
     Date: { now: () => relogio.agora }
   }, { filename: 'global.js' });
 
   const chamadasRota = () => fetchImpl.mock.calls.filter(([u]) => String(typeof u === 'string' ? u : u.url).startsWith(ROTA));
   const chamadasApp = () => fetchImpl.mock.calls.filter(([u]) => !String(typeof u === 'string' ? u : u.url).startsWith(ROTA));
 
-  return { windowFake, documentFake, meta, campo, assign, fetchImpl, relogio, XhrClasse, chamadasRota, chamadasApp };
+  return { windowFake, documentFake, meta, campo, assign, fetchImpl, relogio, XhrClasse: windowFake.XMLHttpRequest || XhrClasse, chamadasRota, chamadasApp };
 }
 
 const esperar = (ms = 50) => new Promise((r) => setTimeout(r, ms));
