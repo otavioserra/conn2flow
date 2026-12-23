@@ -37,8 +37,6 @@ const CONHECIDAS = [
     { falha: 'controle 1.00 input.c2fc-paleta-busca', familia: 'Busca', temas: ['classic', 'light', 'ficticio:marca'], motivo: 'campo da busca de telas sem contorno próprio, como no Original: quem o limita é a caixa do diálogo' },
     { falha: 'ilha fundo rgb(15, 23, 42) div.c2fc-dica-balao', familia: COM_BALAO, temas: ['classic', 'light', 'ficticio:marca'], motivo: 'balão de dica, invertido em todo tema' },
     { falha: 'ilha texto rgb(248, 250, 252) div.c2fc-dica-balao', familia: COM_BALAO, temas: ['classic', 'light', 'ficticio:marca'], motivo: 'texto do mesmo balão' },
-    { falha: 'foco 1.32 #gestor-menu-filtro', familia: 'Shell e topbar', temas: ['ficticio:marca'], motivo: 'o menu usa --c2fc-foco, e o do tema fictício não contrasta com a lateral escura dele' },
-    { falha: 'foco 1.32 [data-admin-sidebar]', familia: 'Shell e topbar', temas: ['ficticio:marca'], motivo: 'idem, nos itens do menu' },
     // Cores de informação, fixas de propósito: não são papel do tema.
     { falha: 'ilha borda rgb(186, 230, 253) p.c2fc-nota', familia: 'Abas', temas: ['classic'], motivo: 'nota informativa' },
     { falha: 'ilha fundo rgb(240, 249, 255) p.c2fc-nota', familia: 'Abas', temas: ['classic', 'ficticio:marca'], motivo: 'idem' },

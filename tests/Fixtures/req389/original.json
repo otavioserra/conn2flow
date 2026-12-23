@@ -43,6 +43,14 @@
    ".c2fc-botao-editar:hover { border-color: #115e59; background: #115e59; }",
    ".c2fc-botao-sucesso { border-color: #047857; background: #047857; }",
    ".c2fc-botao-sucesso:hover { background: #065f46; }",
+   ":where([data-c2f-area-tema], [data-c2f-area-tema] *, [data-c2f-listar] *, .interfaceFormPadrao *, [data-admin-main]:has(> .interfaceFormPadrao) > div *, [data-c2f-historico] *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *).bg-sky-600.text-white { --color-white: var(--c2fc-acao-sobre, #fff); }",
+   ":where([data-c2f-area-tema], [data-c2f-area-tema] *, [data-c2f-listar] *, .interfaceFormPadrao *, [data-admin-main]:has(> .interfaceFormPadrao) > div *, [data-c2f-historico] *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *).bg-sky-700.text-white { --color-white: var(--c2fc-acao-sobre, #fff); }",
+   ".bg-\\[var\\(--c2fc-pg-acao\\,var\\(--color-sky-600\\)\\)\\].text-white:not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *) { --color-white: var(--c2fc-acao-sobre, #fff); }",
+   ".dashboard-widget-card.is-rotating .dashboard-widget-rotate-handle { color: var(--c2fc-acao-sobre, #fff); }",
+   ":is(.view-medium, .view-small) .c2f-actions .c2f-select { color: var(--c2fc-acao-sobre, #fff); }",
+   "[aria-checked=\"true\"] .dashboard-edit-thumb { background: var(--c2fc-acao-sobre, #fff); }",
+   "input:checked + .dashboard-edit-track .dashboard-edit-thumb { background: var(--c2fc-acao-sobre, #fff); }",
+   ":where([data-admin-sidebar]) :is(a, button, input, [tabindex]):focus-visible { outline-color: var(--c2fc-lateral-foco, -webkit-focus-ring-color); }",
    ".c2fc-cor-grey { --c2fc-forte: var(--c2fc-tx-2); --c2fc-claro: var(--c2fc-superficie-3); --c2fc-borda: var(--c2fc-borda-forte); --c2fc-texto: var(--c2fc-tx-medio); border-color: var(--c2fc-borda-forte); color: var(--c2fc-tx-medio); }",
    ".c2fc-cor-black { --c2fc-forte: var(--c2fc-tx-2); --c2fc-claro: var(--c2fc-superficie-3); --c2fc-borda: var(--c2fc-borda-forte); --c2fc-texto: var(--c2fc-tx-medio); border-color: var(--c2fc-borda-forte); color: var(--c2fc-tx-medio); }",
    ".c2fc-select-busca { border-bottom-color: var(--c2fc-campo-borda); }",
@@ -58,7 +66,8 @@
    ".c2f-sub { color: var(--c2fc-tx-3); }",
    ".c2f-pick-tray:not(.hidden) { background: var(--c2fc-superficie); }",
    ":is(.view-medium, .view-small) .c2f-actions .c2f-select { background: var(--c2fc-acao); }",
-   ":is(.view-medium, .view-small) .c2f-actions .c2f-select:hover { background: var(--c2fc-acao-escuro); }"
+   ":is(.view-medium, .view-small) .c2f-actions .c2f-select:hover { background: var(--c2fc-acao-escuro); }",
+   ":is(.view-medium, .view-small) .c2f-actions .c2f-select:hover { color: var(--c2fc-acao-sobre, #fff); }"
   ],
   "gestor/modulos/dashboard/resources/{idioma}/components/dashboard-cards-tailwind/dashboard-cards-tailwind.css": [
    ":is(.dashboard-widget-card, #dashboard-density-selector) { --color-white: var(--c2fc-superficie); --color-slate-100: var(--c2fc-superficie-3); --color-slate-200: var(--c2fc-borda-base); --color-slate-600: var(--c2fc-tx-2); --color-slate-900: var(--c2fc-tx-forte); --color-sky-700: var(--c2fc-acao-escuro); --radius-xl: var(--c2fc-raio-lg); }",

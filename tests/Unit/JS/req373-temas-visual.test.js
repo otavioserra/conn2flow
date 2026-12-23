@@ -22,6 +22,9 @@ const temaEscuro = declaracoes(escuro.slice(escuro.indexOf('html[data-c2f-appear
 // Temas fictícios do aceite: base e variação pt-br, como no painel em português.
 const ficticio = (id) => semComentarios(ler(`tests/Fixtures/req373/${id}.css`) + ler(`tests/Fixtures/req373/${id}.pt-br.css`));
 
+/** Papéis públicos que um tema pode omitir (REQ-420): não estão em :root, e todo consumidor traz a reserva de antes. */
+const OPCIONAIS = ['--c2fc-acao-sobre', '--c2fc-lateral-foco'];
+
 const recursos = (l) => [
   `gestor/resources/${l}/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html`,
   `gestor/resources/${l}/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.css`,
@@ -98,8 +101,7 @@ describe('REQ-373: folhas dos temas', () => {
   });
 
   it.each([['Clássico', tema], ['Claro', temaClaro], ['Escuro', temaEscuro]])('o %s só usa papéis públicos existentes e define todos', (nome, tema) => {
-    // `--c2fc-acao-sobre` não está em :root: é reserva interna, lida com #fff ao lado (REQ-400).
-    for (const k of Object.keys(tema).filter((n) => nome !== 'Escuro' || n !== '--c2fc-acao-sobre')) {
+    for (const k of Object.keys(tema).filter((n) => !OPCIONAIS.includes(n))) {
       expect(padrao, k).toHaveProperty(k);
       expect(k).not.toMatch(/^--c2fc-(pg-|acao-painel)/);
     }
@@ -132,14 +134,17 @@ describe.each([['Clássico', tema], ['Claro', temaClaro], ['Escuro', temaEscuro]
   it('controles e campos ≥ 3:1', () => pares(3, [
     ['campo-borda', 'superficie', 'superficie-2', 'fundo', 'campo-bg'], ['borda-forte', 'superficie', 'superficie-2', 'fundo'],
     ['borda-hover', 'superficie', 'fundo'], ['foco', 'superficie', 'fundo', 'superficie-3'], ['acao-foco', 'campo-bg'],
+    ...(tema['--c2fc-lateral-foco'] ? [['lateral-foco', 'lateral', 'lateral-hover', 'lateral-ativo', 'lateral-controle']] : []),
     ['lateral-alca', 'lateral', 'fundo'], ['lateral-rolagem', 'lateral'],
   ]));
 
   it.runIf(['Claro', 'Escuro'].includes(_))('campo em foco distinto do repouso, na borda e no halo', () => {
-    expect(razao('acao-foco', 'campo-borda')).toBeGreaterThanOrEqual(2);
+    // REQ-420: o Claro cumpre 3:1 nas duas medidas; o Escuro ficou como foi homologado.
+    const minimo = _ === 'Claro' ? 3 : 2;
+    expect(razao('acao-foco', 'campo-borda')).toBeGreaterThanOrEqual(minimo);
     const [r, g, b, a] = tema['--c2fc-acao-anel'].match(/[\d.]+/g).map(Number);
     const halo = (fundo) => '#' + [r, g, b].map((v, i) => Math.round(v * a + parseInt(cor(fundo).slice(1 + 2 * i, 3 + 2 * i), 16) * (1 - a)).toString(16).padStart(2, '0')).join('');
-    for (const f of ['superficie', 'fundo']) expect(razao(halo(f), f), f).toBeGreaterThanOrEqual(2);
+    for (const f of ['superficie', 'fundo']) expect(razao(halo(f), f), f).toBeGreaterThanOrEqual(minimo);
     expect(razao('acao-foco', halo('superficie'))).toBeGreaterThanOrEqual(3);
   });
 });
@@ -152,7 +157,7 @@ describe('REQ-399: Claro', () => {
 
   it('item ativo e foco do menu têm forma, não só cor', () => {
     expect(claro).toMatch(/\[data-menu-item\]\[aria-current="page"\] \{ box-shadow: inset 4px 0 0 var\(--c2fc-acao\)/);
-    expect(claro).toMatch(/\[data-menu-item\]:focus-visible \{ outline: 2px solid var\(--c2fc-foco\)/);
+    expect(claro).toMatch(/\[data-menu-item\]:focus-visible \{ outline: 2px solid var\(--c2fc-lateral-foco, var\(--c2fc-foco\)\)/);
     expect(claro).toMatch(/\[data-admin-sidebar\] \{ box-shadow: inset -1px 0 0 var\(--c2fc-lateral-borda\)/);
   });
 
@@ -180,18 +185,9 @@ describe('REQ-400: Escuro', () => {
     expect(controles).toMatch(/@layer base \{ @media screen \{\s*html\[data-c2f-appearance="dark"\] \[data-c2f-area-tema="nao"\]:not\(\[data-c2f-area-tema="nao"\] \*\) \{ background-color: #fff; color: #1e293b; \}\s*\} \}/);
   });
 
-  it('o texto sobre a ação tem reserva branca em todo consumidor e fica fora do contrato público', () => {
-    expect(padrao).not.toHaveProperty('--c2fc-acao-sobre');
-    const usos = ['gestor/assets/interface/controles.css', 'gestor/assets/global/global.js', 'gestor/assets/interface/html-editor.js', 'gestor/assets/interface/html-editor-visual-controls.js']
-      .map((p) => [...semComentarios(ler(p)).matchAll(/var\(--c2fc-acao-sobre(,?\s*#fff)?\)/g)].map((m) => !!m[1]));
-    expect(usos.map((u) => u.length)).toEqual([4, 1, 3, 1]);
-    expect(usos.flat()).not.toContain(false);
-    for (const l of ['pt-br', 'en']) expect(ler(`ai-workspace/${l}/docs/guides/ui-themes.md`)).not.toContain('--c2fc-acao-sobre');
-  });
-
   it('a tela sem adesão e o conteúdo do autor recebem de volta todos os papéis de cor que o tema troca, menos os da lateral', () => {
     const [caixa, ilha] = [...escuro.matchAll(/\[data-admin-main\]:not\(:has\([^{]*\{([^}]*)\}/g)].map((m) => m[1]);
-    expect(escuro).toMatch(/\[data-c2f-area-tema="nao"\],\s*html\[data-c2f-appearance="dark"\] \[data-admin-main\]:not\(:has\([^{]*\{\s*--c2fc-fundo/);
+    expect(escuro).toMatch(/\[data-c2f-area-tema="nao"\],\s*(?:html\[data-c2f-appearance="dark"\] [^,{]+,\s*)*html\[data-c2f-appearance="dark"\] \[data-admin-main\]:not\(:has\([^{]*\{\s*--c2fc-fundo/);
     const cores = Object.keys(temaEscuro).filter((k) => !/^--c2fc-(lateral|raio|sombra|disponivel|sobreposicao|acao-anel)/.test(k));
     expect(cores.filter((k) => !declaracoes(ilha)[k])).toEqual([]);
     expect(caixa).toContain('color-scheme: light');
@@ -205,9 +201,36 @@ describe('REQ-400: Escuro', () => {
   });
 });
 
+describe('REQ-420: papéis públicos opcionais', () => {
+  it('ficam fora de :root, e só o tema que os declara muda', () => {
+    for (const papel of OPCIONAIS) expect(padrao).not.toHaveProperty(papel);
+    for (const folha of [original, classico, claro]) expect(folha).not.toMatch(/--c2fc-(acao-sobre|lateral-foco)\s*:/);
+  });
+
+  it('o texto sobre a ação tem reserva branca em todo consumidor', () => {
+    const usos = ['gestor/assets/interface/controles.css', 'gestor/assets/global/global.js', 'gestor/assets/interface/html-editor.js', 'gestor/assets/interface/html-editor-visual-controls.js']
+      .map((p) => [...semComentarios(ler(p)).matchAll(/var\(--c2fc-acao-sobre(,?\s*#fff)?\)/g)].map((m) => !!m[1]));
+    expect(usos.map((u) => u.length)).toEqual([9, 1, 3, 1]);
+    expect(usos.flat()).not.toContain(false);
+  });
+
+  it('o foco da lateral só vale com tema ativo, dentro do menu, na camada base, e sem o papel devolve o anel do navegador', () => {
+    const regras = [...controles.matchAll(/([^{}]+)\{([^{}]*--c2fc-lateral-foco[^{}]*)\}/g)].map((m) => [m[1].trim(), m[2].trim()]);
+    expect(regras).toEqual([[':root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :where([data-admin-sidebar]) :is(a, button, input, [tabindex]):focus-visible',
+      'outline-color: var(--c2fc-lateral-foco, -webkit-focus-ring-color);']]);
+    // Fora da camada venceria o contorno que o layout do projeto escolhe.
+    expect(controles).toMatch(/@layer base \{\s*:root:where\([^{}]+\{ outline-color: var\(--c2fc-lateral-foco[^{}]*\}\s*\}/);
+  });
+
+  it.each(['pt-br', 'en'])('o guia lista os dois como opcionais (%s)', (l) => {
+    const guia = ler(`ai-workspace/${l}/docs/guides/ui-themes.md`);
+    for (const papel of OPCIONAIS) expect(guia).toMatch(new RegExp(`^\\| \`${papel}\` \\|`, 'm'));
+  });
+});
+
 describe('REQ-373: tema fictício do aceite', () => {
   it('a versão entregue usa só papéis públicos existentes; a negativa herda do Original o que reprova', () => {
-    for (const id of ['marca', 'marca-negativa']) for (const k of Object.keys(declaracoes(ficticio(id)))) expect(padrao, `${id} ${k}`).toHaveProperty(k);
+    for (const id of ['marca', 'marca-negativa']) for (const k of Object.keys(declaracoes(ficticio(id))).filter((n) => !OPCIONAIS.includes(n))) expect(padrao, `${id} ${k}`).toHaveProperty(k);
     const negativa = declaracoes(ficticio('marca-negativa'));
     // Os papéis das 26 ocorrências herdadas; se a negativa os definir, deixa de provar que o medidor reprova.
     for (const k of ['--c2fc-acao', '--c2fc-tx-3', '--c2fc-tx-4', '--c2fc-campo-borda']) {

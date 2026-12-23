@@ -24,6 +24,7 @@ html[data-c2f-appearance="ficticio:marca"] {
     --c2fc-acao-claro: #faf5fc;
     --c2fc-acao-suave: #f3e8f9;
     --c2fc-acao-borda: #d3b5e2;
+    --c2fc-acao-sobre: #ffffff;
     --c2fc-acao-realce: #b07acb;
     --c2fc-acao-foco: #6b2a8a;
     --c2fc-acao-anel: rgba(107, 42, 138, .3);
@@ -42,6 +43,7 @@ html[data-c2f-appearance="ficticio:marca"] {
     --c2fc-lateral-versao-texto: #ffffff;
     --c2fc-lateral-alca: #9478a4;
     --c2fc-lateral-rolagem: #b89ac8;
+    --c2fc-lateral-foco: #e9d5ff;
     --tema-ficticio--marca-origem: global;
 }
 html[data-c2f-appearance="ficticio:marca"] .tema-ficticio--marca-selo { color: rgb(1, 2, 3); }

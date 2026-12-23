@@ -336,6 +336,18 @@
 :root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .c2fc-botao-editar:hover { border-color: #115e59; background: #115e59; }
 :root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .c2fc-botao-sucesso { border-color: #047857; background: #047857; }
 :root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .c2fc-botao-sucesso:hover { background: #065f46; }
+/* REQ-420: papéis públicos opcionais. Ficam fora de :root de propósito: quem não os declara mantém o que já via.
+   `--c2fc-acao-sobre` é texto e ícone sobre `--c2fc-acao` (reserva branca). O azul literal só conta onde ele já vira a ação do tema. */
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :where([data-c2f-area-tema], [data-c2f-area-tema] *, [data-c2f-listar] *, .interfaceFormPadrao *, [data-admin-main]:has(> .interfaceFormPadrao) > div *, [data-c2f-historico] *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *).bg-sky-600.text-white,
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :where([data-c2f-area-tema], [data-c2f-area-tema] *, [data-c2f-listar] *, .interfaceFormPadrao *, [data-admin-main]:has(> .interfaceFormPadrao) > div *, [data-c2f-historico] *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *).bg-sky-700.text-white,
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .bg-\[var\(--c2fc-pg-acao\,var\(--color-sky-600\)\)\].text-white:not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *) { --color-white: var(--c2fc-acao-sobre, #fff); }
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .dashboard-widget-card.is-rotating .dashboard-widget-rotate-handle,
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :is(.view-medium, .view-small) .c2f-actions .c2f-select { color: var(--c2fc-acao-sobre, #fff); }
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) [aria-checked="true"] .dashboard-edit-thumb,
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) input:checked + .dashboard-edit-track .dashboard-edit-thumb { background: var(--c2fc-acao-sobre, #fff); }
+/* `--c2fc-lateral-foco` é o contorno de foco dentro do menu lateral. Sem ele fica o anel do navegador, como antes.
+   Na camada `base`, perde para o contorno que o layout do projeto escolher (`focus-visible:outline-*`). */
+@layer base { :root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :where([data-admin-sidebar]) :is(a, button, input, [tabindex]):focus-visible { outline-color: var(--c2fc-lateral-foco, -webkit-focus-ring-color); } }
 /* REQ-373: item ativo do menu. O PHP e o global.js escrevem estas classes; a regra vale mesmo no layout de projeto
    cujo CSS compilado ainda não as conhece. */
 .bg-\[var\(--c2fc-lateral-ativo\)\] { background-color: var(--c2fc-lateral-ativo); }
@@ -470,6 +482,7 @@ input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), label
 .c2fc-botao.loading > * { visibility: hidden; }
 .c2fc-botao.loading::after { content: ""; position: absolute; top: 50%; left: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border: 2px solid rgba(100,116,139,.35); border-top-color: #334155; border-radius: 50%; animation: c2fc-giro .8s linear infinite; }
 .c2fc-botao-primario.loading::after, .c2fc-botao-perigo.loading::after, .c2fc-botao-sucesso.loading::after { border-color: rgba(255,255,255,.45); border-top-color: #fff; }
+.c2fc-botao-primario.loading::after { border-top-color: var(--c2fc-acao-sobre, #fff); }
 .c2fc-botao-sucesso { border-color: #059669; background: #059669; color: #fff; }
 .c2fc-botao-sucesso:hover { background: #047857; }
 .c2fc-botao-pequeno { padding: 5px 10px; font-size: 13px; }
@@ -649,7 +662,7 @@ a.c2fc-rotulo:hover { border-color: var(--c2fc-acao-realce); background: var(--c
 .c2fc-chave-trilho { position: relative; width: 40px; height: 22px; flex: none; border-radius: 999px; background: var(--c2fc-borda-forte); transition: background-color var(--c2fc-dur-base) var(--c2fc-curva-padrao); }
 .c2fc-chave-trilho::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transform-origin: left center; transition: transform var(--c2fc-dur-base) var(--c2fc-curva-mola); }
 .c2fc-chave input:checked + .c2fc-chave-trilho { background: var(--c2fc-acao); }
-.c2fc-chave input:checked + .c2fc-chave-trilho::after { transform: translateX(18px); }
+.c2fc-chave input:checked + .c2fc-chave-trilho::after { background: var(--c2fc-acao-sobre, #fff); transform: translateX(18px); }
 .c2fc-chave input:focus-visible + .c2fc-chave-trilho { outline: 2px solid var(--c2fc-acao); outline-offset: 2px; }
 .c2fc-chave input:disabled + .c2fc-chave-trilho { opacity: .5; }
 

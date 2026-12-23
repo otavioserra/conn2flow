@@ -17,6 +17,7 @@ final class Req373AparenciaCssTest extends TestCase
         yield 'vazio' => [''];
         $p = '.tema-ficticio--marca-';
         yield 'papéis, variável própria e color-scheme' => ["$h { --c2fc-fundo: #123; --tema-ficticio--marca-x: 1px; color-scheme: light; }"];
+        yield 'papéis públicos opcionais (REQ-420)' => ["$h { --c2fc-acao: #fc3; --c2fc-acao-sobre: #111; --c2fc-lateral-foco: #fff; }"];
         yield 'token e regra privada' => ["$h { --c2fc-fundo: #123; } $h {$p}selo::after { content: \"} .x{\"; }"];
         yield 'lista toda no escopo' => ["$h {$p}a, $h {$p}b:is(.c, .d), :where($h) .e > {$p}e, :where([data-c2f-appearance='ficticio:marca']) :hover{$p}f, $h {$p}g:nth-child(2n + 1) { color: red }"];
         yield 'aspas simples e espaços' => ["html[ data-c2f-appearance = 'ficticio:marca' ] body > {$p}a{color:red}"];

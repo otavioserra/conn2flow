@@ -36,8 +36,9 @@ html[data-c2f-appearance="light"] {
     --c2fc-acao-suave: #e0f2fe;
     --c2fc-acao-borda: #bae6fd;
     --c2fc-acao-realce: #0ea5e9;
-    --c2fc-acao-foco: #075985;
-    --c2fc-acao-anel: rgba(3, 105, 161, .5);
+    /* Campo em foco (REQ-420): a borda dá 3:1 contra a de repouso e contra o halo; o halo, contra a superfície e o fundo. */
+    --c2fc-acao-foco: #0a3a58;
+    --c2fc-acao-anel: rgba(3, 105, 161, .7);
 
     --c2fc-lateral: #e8eef5;
     --c2fc-lateral-texto: #1e293b;
@@ -59,7 +60,7 @@ html[data-c2f-appearance="light"] {
    interna: fechado no celular, o menu não deixa risco na borda da tela. */
 html[data-c2f-appearance="light"] [data-admin-sidebar] { box-shadow: inset -1px 0 0 var(--c2fc-lateral-borda); }
 html[data-c2f-appearance="light"] [data-admin-sidebar] [data-menu-item][aria-current="page"] { box-shadow: inset 4px 0 0 var(--c2fc-acao), 0 1px 2px rgba(15, 23, 42, .12); }
-html[data-c2f-appearance="light"] [data-admin-sidebar] [data-menu-item]:focus-visible { outline: 2px solid var(--c2fc-foco); outline-offset: -2px; }
+html[data-c2f-appearance="light"] [data-admin-sidebar] [data-menu-item]:focus-visible { outline: 2px solid var(--c2fc-lateral-foco, var(--c2fc-foco)); outline-offset: -2px; }
 /* Campos sem controle c2fc: o placeholder padrão do Tailwind (metade da cor do texto) fica abaixo de 4,5:1. */
 html[data-c2f-appearance="light"] :is(#c2f-admin-shell, dialog) ::placeholder { color: var(--c2fc-tx-4); opacity: 1; }
 /* O "×" do aviso de atualização fica no azul da ação. */
