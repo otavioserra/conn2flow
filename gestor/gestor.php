@@ -1893,14 +1893,15 @@ function gestor_permissao_token_processar(){
 							if($time_criacao + $_CONFIG['cookie-renewtime'] < time()){
 								gestor_incluir_biblioteca('usuario');
 								
-								usuario_gerar_token_autorizacao(Array(
+								$renovado = usuario_gerar_token_autorizacao(Array(
 									'id_usuarios' => $id_usuarios,
 									'metodo_login' => function_exists('usuario_token_metodo_login') ? usuario_token_metodo_login($tokenPubId) : null, // REQ-326
 								));
 								
 								$id_usuarios_tokens = $usuarios_tokens[0]['id_usuarios_tokens'];
 								
-								banco_delete
+								// REQ-377: sem a sessão nova gravada, o navegador continua com esta.
+								if($renovado) banco_delete
 								(
 									"usuarios_tokens",
 									"WHERE id_usuarios_tokens='".$id_usuarios_tokens."'"
@@ -2185,6 +2186,22 @@ function gestor_permissao(){
 	
 	// REQ-406: sair exige só a sessão conferida acima; quem decide é o roteador, pela página gravada.
 	if(!empty($_GESTOR['permissao-so-sessao'])) return;
+
+	// REQ-377: com a política dos administradores ligada, a sessão sem senha e aplicativo só abre a área pessoal. O destino é público e
+	// do próprio `perfil-usuario`, então não volta para cá.
+	if(($_GESTOR['modulo'] ?? '') !== 'perfil-usuario' && two_factor_politica_admin() && admin_sessao_limitada(Array('id_usuarios' => $_GESTOR['usuario-id'] ?? 0))){
+		if(function_exists('modulo_distribuido_sem_segundo_fator')) modulo_distribuido_sem_segundo_fator();
+		if($_GESTOR['ajax']){
+			gestor_roteador_erro(Array(
+				'codigo' => 403,
+				'ajax' => $_GESTOR['ajax'],
+				'redirect' => 'signin-2fa/',
+				'code' => 'SEGUNDO_FATOR_PENDENTE',
+			));
+		}
+		gestor_sessao_variavel("redirecionar-local",rtrim((string)($_GESTOR['caminho-total'] ?? ''),'/').'/');
+		gestor_redirecionar('signin-2fa/');
+	}
 
 	// REQ-131 (site): a recusa manda para `dashboard/`. Se a recusa é do próprio painel, o 302 volta para
 	// cá e o navegador entra em laço; nesse caso a resposta é 403 em tela própria, com saída por `signout/`.
@@ -2629,6 +2646,8 @@ function gestor_roteador_erro($params = false){
 	// ajax - Bool - Opcional - Indicar se é uma conexão AJAX ou normal.
 	// redirect - String - Opcional - Redirecionar para um local específico.
 	// querystring - Bool - Opcional - Incluir a querystring no redirecionamento.
+	// auth_required - Bool - Opcional - AJAX: devolve `code` AUTH_REQUIRED e o cabeçalho com o destino.
+	// code - String - Opcional - AJAX: outro `code` no lugar de AUTH_REQUIRED, com o mesmo cabeçalho.
 	
 	// ===== 
 	
@@ -2647,8 +2666,8 @@ function gestor_roteador_erro($params = false){
 					'redirect' => $redirect,
 				);
 
-				if(!empty($auth_required)){
-					$resposta['code'] = 'AUTH_REQUIRED';
+				if(!empty($auth_required) || !empty($code)){
+					$resposta['code'] = $code ?? 'AUTH_REQUIRED';
 					$redirectSeguro = str_replace(Array("\r","\n"),'',(string)$redirect);
 					header('X-Gestor-Auth-Redirect: '.rtrim($_GESTOR['url-raiz'],'/').'/'.ltrim($redirectSeguro,'/'));
 				}

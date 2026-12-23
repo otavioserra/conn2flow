@@ -19,6 +19,9 @@ const ADMIN_ENV_MODO = 'ADMIN_AUTORIZACAO_MODO';
 const ADMIN_ENV_CONTAS = 'ADMIN_AUTORIZACAO_CONTAS';
 const ADMIN_ENV_INSTALACAO = 'INSTALACAO_ID';
 
+/** REQ-377: política do segundo fator de quem administra. O instalador e a tela Ambiente a ligam; atualização, nunca. */
+const ADMIN_ENV_2FA = 'AUTH_2FA_ADMIN_REQUIRED';
+
 const ADMIN_PERFIL = 'administradores';
 const ADMIN_TABELA = 'usuarios_administracao';
 const ADMIN_LACRE_VERSAO = 1;
@@ -353,16 +356,148 @@ function admin_canal(array $usuario): string
     if (!empty($_GESTOR['distributed-context'])) return 'distribuido';
     // Conta lida do banco numa requisição da API não traz as marcas do token: vale a identidade que a API validou.
     if (isset($_GESTOR['api-identidade'])) return admin_canal(array_intersect_key($_GESTOR['api-identidade'], ['api_token' => 1]) + ['oauth_canal' => $_GESTOR['api-identidade']['oauth_canal'] ?? '']);
-    $sessao = (string)($_GESTOR['usuario-token-id'] ?? '');
-    if ($sessao === '') return 'web';
-    $metodo = admin_lembrar('sessao-' . $sessao, static function () use ($sessao): string {
+
+    return preg_replace('/\+2fa$/D', '', admin_sessao_metodo()) === 'distributed' ? 'distribuido' : 'web';
+}
+
+/** Método de login gravado na sessão desta requisição. Vazio sem sessão ou em sessão antiga; sessão que não está no banco lança exceção. */
+function admin_sessao_metodo(): string
+{
+    $sessao = (string)($GLOBALS['_GESTOR']['usuario-token-id'] ?? '');
+    if ($sessao === '') return '';
+
+    return admin_lembrar('sessao-' . $sessao, static function () use ($sessao): string {
         $linha = admin_linhas("SELECT metodo_login FROM usuarios_tokens WHERE pubID='" . banco_escape_field($sessao) . "'")[0] ?? null;
         if ($linha === null) throw new AutoridadeIndisponivelException('sessão ausente');
 
         return (string)($linha['metodo_login'] ?? '');
     });
+}
 
-    return preg_replace('/\+2fa$/D', '', $metodo) === 'distributed' ? 'distribuido' : 'web';
+// ===== Segundo fator de quem administra (REQ-377)
+
+/**
+ * A política `AUTH_2FA_ADMIN_REQUIRED` está ligada? Ausente, vazia ou `false` é desligada; valor desconhecido é ligada, para um
+ * erro de digitação não a desligar, e fica no log do servidor.
+ *
+ * @param array|null $env Valores do `.env`; `null` usa os desta requisição.
+ */
+function two_factor_politica_admin(?array $env = null): bool
+{
+    static $avisou = false;
+
+    $valor = strtolower(trim((string)(($env ?? $_ENV)[ADMIN_ENV_2FA] ?? '')));
+    if ($valor === '' || $valor === 'false') return false;
+    if ($valor !== 'true' && !$avisou) {
+        $avisou = true;
+        error_log('ADMINISTRACAO: ' . ADMIN_ENV_2FA . ' tem valor desconhecido e está valendo como true.');
+    }
+
+    return true;
+}
+
+/**
+ * A sessão do navegador desta requisição é desta pessoa, foi aberta com senha e aplicativo, e a conta ainda usa o aplicativo? Não
+ * depende da política.
+ *
+ * Só `password+2fa` serve: login social, código por e-mail, sessão sem método e a do canal distribuído não provam a senha aqui.
+ *
+ * @throws AutoridadeIndisponivelException A sessão não pôde ser lida.
+ */
+function admin_sessao_provada(int $idUsuario): bool
+{
+    require_once __DIR__ . '/2fa.php';
+
+    return $idUsuario > 0 && $idUsuario === (int)($GLOBALS['_GESTOR']['usuario-id'] ?? 0) && admin_sessao_metodo() === 'password+2fa'
+        && two_factor_exigencia($idUsuario)['fator_atual'] === 'app';
+}
+
+/**
+ * Esta requisição pode criar para a conta uma credencial que vale fora da sessão (chave de API, par do canal distribuído)? Com a política
+ * ligada, a de quem ela alcança só nasce em sessão provada. Desligada, não lê o banco; sem conseguir ler, com ela ligada, não pode.
+ */
+function admin_credencial_permitida(int $idUsuario): bool
+{
+    if (!two_factor_politica_admin()) return true;
+    require_once __DIR__ . '/2fa.php';
+    try {
+        return two_factor_admin_alvo($idUsuario) === false || admin_sessao_provada($idUsuario);
+    } catch (Throwable $e) {
+        return false;
+    }
+}
+
+/**
+ * A sessão é de administrador alcançado pela política e ainda não foi provada? Ela só chega à matrícula do segundo fator, à área
+ * pessoal e à saída.
+ *
+ * É calculada a cada requisição, não gravada: alcança também a sessão antiga, a conta promovida depois e a política ligada com
+ * gente dentro. Vale só para o navegador e para a própria pessoa da sessão; chave de API, app e operador delegado de outra instalação
+ * têm regra própria em quem autoriza. Com a política desligada não lê o banco. Sem conseguir ler, com ela ligada, é limitada.
+ *
+ * A sessão do painel distribuído só é plena se o par de tokens dela nasceu de senha e aplicativo (`distributed+2fa`) e dentro do iframe:
+ * o mesmo cookie reenviado fora dele não vale.
+ *
+ * @param array $usuario Retorno de `gestor_usuario()` ou identidade da API.
+ */
+function admin_sessao_limitada(array $usuario): bool
+{
+    if (!two_factor_politica_admin()) return false;
+    $id = (int)($usuario['id_usuarios'] ?? 0);
+    $gestor = $GLOBALS['_GESTOR'];
+    if ($id <= 0 || $id !== (int)($gestor['usuario-id'] ?? 0)) return false;
+    if (!empty($usuario['api_token']) || isset($usuario['oauth_canal']) || isset($gestor['api-identidade']) || !empty($gestor['distributed-context']['delegado'])) return false;
+    require_once __DIR__ . '/2fa.php';
+    $iframe = !empty($gestor['distributed-context']) || ($gestor['distributed-frame']['tipo'] ?? '') === 'portal';
+    try {
+        return admin_lembrar('limitada-' . $id . '-' . ($gestor['usuario-token-id'] ?? '') . ($iframe ? '-iframe' : ''), static function () use ($id, $iframe): bool {
+            $plena = in_array(admin_sessao_metodo(), $iframe ? ['password+2fa', 'distributed+2fa'] : ['password+2fa'], true);
+            $exigencia = two_factor_exigencia($id);
+            if ($exigencia['modo'] === 'indisponivel') throw new AutoridadeIndisponivelException('segundo fator ilegível');
+
+            return $exigencia['admin'] && !($exigencia['fator_atual'] === 'app' && $plena);
+        });
+    } catch (Throwable $e) {
+        return true;
+    }
+}
+
+/**
+ * O canal desta requisição não prova senha e aplicativo e, com a política ligada, não alcança a classe `S`? Só o navegador prova, e a
+ * chave de API vale como credencial de integração. Canal ilegível conta como sem prova.
+ *
+ * @param string $canal Vazio deduz por `admin_canal()`; volta preenchido.
+ */
+function admin_canal_sem_prova(array $usuario, string &$canal = ''): bool
+{
+    if (!two_factor_politica_admin()) return false;
+    try {
+        if ($canal === '') $canal = admin_canal($usuario);
+    } catch (Throwable $e) {
+        return true;
+    }
+
+    return !in_array($canal, ['web', 'pat'], true);
+}
+
+/**
+ * Recusa do segundo fator, que vale também em `observacao` (REQ-377). Vazio = permite; política desligada responde sem ler nada.
+ *
+ * @return array{0:string,1:string} Motivo e canal.
+ */
+function admin_segundo_fator_recusa(array $usuario, string $modulo, bool $comOperacao, string $canal = ''): array
+{
+    if (!two_factor_politica_admin()) return ['', $canal];
+    // A sessão sem prova só chega à área pessoal, sem as operações dela.
+    if (in_array($canal, ['', 'web'], true) && ($modulo !== 'perfil-usuario' || $comOperacao) && admin_sessao_limitada($usuario)) {
+        try {
+            return ['segundo-fator', $canal ?: admin_canal($usuario)];
+        } catch (Throwable $e) {
+            return ['segundo-fator', 'web'];
+        }
+    }
+
+    return admin_modulo_classe($modulo) === 'S' && admin_canal_sem_prova($usuario, $canal) ? ['canal', $canal] : ['', $canal];
 }
 
 /**
@@ -401,7 +536,8 @@ function admin_motivo_recusa(array $usuario, string $modulo, bool $comOperacao, 
 }
 
 /**
- * Última palavra sobre um acesso que as regras de hoje já permitiram. Só transforma "sim" em "não", e só em `bloqueio`.
+ * Última palavra sobre um acesso que as regras de hoje já permitiram. Só transforma "sim" em "não": pelo vínculo, só em `bloqueio`;
+ * pelo segundo fator, sempre que a política estiver ligada.
  *
  * Chamar apenas depois do "sim": aqui não se confere perfil, módulo nem operação. Pergunta que só monta tela não é contada, e em
  * `observacao` nem lê o banco (`admin_uso()`).
@@ -416,9 +552,16 @@ function admin_autorizar(array $usuario, string $modulo, $operacao = false, stri
     if ($modulo === '') return true;
     $id = (int)($usuario['id_usuarios'] ?? 0);
     $uso = admin_uso($usuario, $modulo, $canal);
+    $comOperacao = $operacao !== false && (string)$operacao !== '';
+    [$motivo, $canalUsado] = admin_segundo_fator_recusa($usuario, $modulo, $comOperacao, $canal);
+    if ($motivo !== '') {
+        if ($uso) admin_recusa_contar(true, $canalUsado, $modulo, $motivo, $id);
+
+        return false;
+    }
     if (!$uso && admin_modo() === 'observacao') return true;
     try {
-        [$motivo, $canalUsado] = admin_motivo_recusa($usuario, $modulo, $operacao !== false && (string)$operacao !== '', $canal);
+        [$motivo, $canalUsado] = admin_motivo_recusa($usuario, $modulo, $comOperacao, $canal);
     } catch (Throwable $e) {
         [$motivo, $canalUsado] = ['ilegivel', $canal];
     }
@@ -482,7 +625,8 @@ function admin_motivo_da_classe(array $usuario, string $classe): string
 }
 
 /**
- * Condição SQL que tira das listagens de permissão o que o bloqueio recusa. Vazia em `observacao`, sem ler o banco.
+ * Condição SQL que tira das listagens de permissão o que o bloqueio e o segundo fator recusam. Vazia em `observacao` com a política do
+ * segundo fator desligada, sem ler o banco.
  *
  * É só para menus e listas. A consulta que decide um acesso usa `admin_autorizar()`: por aqui a recusa não seria contada.
  *
@@ -490,27 +634,31 @@ function admin_motivo_da_classe(array $usuario, string $classe): string
  */
 function admin_menu_sql(array $usuario, string $coluna = 'modulo'): string
 {
-    if (!admin_bloqueia_pessoa((int)($usuario['id_usuarios'] ?? 0))) return '';
+    if (admin_sessao_limitada($usuario)) return $coluna === 'operacao' ? ' AND 1=0' : " AND modulo='perfil-usuario'";
+    $semS = $coluna === 'operacao' ? ' AND operacao NOT IN (SELECT id FROM modulos_operacoes WHERE id IS NOT NULL AND modulo_id ' . admin_modulos_s_sql() . ')'
+        : ' AND modulo NOT ' . admin_modulos_s_sql();
+    $cortaS = admin_canal_sem_prova($usuario);
+    if (!admin_bloqueia_pessoa((int)($usuario['id_usuarios'] ?? 0))) return $cortaS ? $semS : '';
     $em = static fn(array $modulos) => "IN ('" . implode("','", $modulos) . "')";
     if (admin_motivo_da_classe($usuario, 'C') !== '') {
         return $coluna === 'operacao' ? " AND operacao IN (SELECT id FROM modulos_operacoes WHERE modulo_id='perfil-usuario')"
             : ' AND modulo ' . $em(array_keys(ADMIN_CLASSES, 'P', true));
     }
-    if (admin_motivo_da_classe($usuario, 'S') === '') return '';
 
-    return $coluna === 'operacao' ? ' AND operacao NOT IN (SELECT id FROM modulos_operacoes WHERE id IS NOT NULL AND modulo_id ' . admin_modulos_s_sql() . ')'
-        : ' AND modulo NOT ' . admin_modulos_s_sql();
+    return $cortaS || admin_motivo_da_classe($usuario, 'S') !== '' ? $semS : '';
 }
 
 /**
  * Identificador do perfil para quem compara com `administradores` em vez de pedir um módulo. Em bloqueio, perfil administrativo sem
  * vínculo fica vazio, como um perfil inativo. `administradores` vale por governar a instalação: fica vazio também onde `S` é recusado
- * (sessão do canal distribuído, membro de equipe e conta de host).
+ * (sessão do canal distribuído, membro de equipe e conta de host). Com a política do segundo fator ligada, some também na sessão
+ * limitada e, para `administradores`, nos canais que não provam senha e aplicativo.
  */
 function admin_perfil_slug(int $idUsuario, string $perfil): string
 {
-    if ($perfil === '' || !admin_bloqueia_pessoa($idUsuario)) return $perfil;
     $conta = ['id_usuarios' => $idUsuario];
+    if ($perfil === '' || admin_sessao_limitada($conta) || ($perfil === ADMIN_PERFIL && admin_canal_sem_prova($conta))) return '';
+    if (!admin_bloqueia_pessoa($idUsuario)) return $perfil;
 
     return admin_motivo_da_classe($conta, 'C') !== '' || ($perfil === ADMIN_PERFIL && admin_motivo_da_classe($conta, 'S') !== '') ? '' : $perfil;
 }

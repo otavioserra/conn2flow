@@ -398,9 +398,17 @@ function oauth2_validar_token($params = false){
         return false;
     }
 
+    // ===== REQ-377: o token do app ou do canal distribuído de administrador só vale se nasceu de senha e aplicativo
+
+    $comprovado = ($validacao['segundo_fator'] ?? false) === true;
+
+    if(oauth2_segundo_fator_admin_pendente((int)$usuarios[0]['id_usuarios'], $comprovado)){
+        return false;
+    }
+
     // ===== Retornar dados do usuário
 
-    return Array(
+    return ($oauth_canal === OAUTH_CANAL_DISTRIBUIDO && $comprovado ? Array('segundo_fator' => true) : Array()) + Array(
         'id_usuarios' => $usuarios[0]['id_usuarios'],
         'nome' => $usuarios[0]['nome'],
         'email' => $usuarios[0]['email'],
@@ -470,9 +478,28 @@ function oauth2_limpar_tokens_expirados(){
 }
 
 /**
- * Diz se falta o segundo fator para emitir ou renovar a sessão do app (REQ-406).
+ * REQ-377: a política dos administradores alcança a conta e este par não nasceu de senha e aplicativo, ou a conta deixou de usar o
+ * aplicativo? Vale no uso e na renovação. Com a política desligada não lê o banco; sem conseguir ler, com ela ligada, falta.
  *
- * O canal distribuído fica de fora: o par dele só nasce depois do login web completo, que já cobra o segundo fator.
+ * @param bool $comprovado O par traz a marca do segundo fator.
+ */
+function oauth2_segundo_fator_admin_pendente($id_usuarios, $comprovado): bool {
+    require_once __DIR__ . '/administracao-vinculo.php';
+
+    if(!two_factor_politica_admin()) return false;
+
+    require_once __DIR__ . '/2fa.php';
+
+    $exigencia = two_factor_exigencia($id_usuarios);
+
+    return $exigencia['modo'] === 'indisponivel' || ($exigencia['admin'] && !($comprovado && $exigencia['fator_atual'] === 'app'));
+}
+
+/**
+ * Diz se falta o segundo fator para emitir ou renovar o par (REQ-406).
+ *
+ * O canal distribuído só é cobrado de quem a política dos administradores alcança (REQ-377): o par dele nasce depois do login web
+ * completo, que já cobra o segundo fator dos demais.
  *
  * @param int $id_usuarios Conta.
  * @param string $oauth_canal Canal do par.
@@ -480,6 +507,10 @@ function oauth2_limpar_tokens_expirados(){
  * @return bool
  */
 function oauth2_segundo_fator_pendente($id_usuarios, $oauth_canal, $comprovado){
+    if(oauth2_segundo_fator_admin_pendente($id_usuarios, $comprovado)){
+        return true;
+    }
+
     if($oauth_canal !== OAUTH_CANAL_MOBILE || $comprovado){
         return false;
     }

@@ -234,7 +234,30 @@
 		response.clone().json().then(manutencaoAvisar, function () { manutencaoAvisar({}); });
 	}
 
+	// REQ-377: o 403 só leva a outra página quando é a sessão de administrador sem o segundo fator. Os demais
+	// (ACL, perfil, CSRF) continuam com quem chamou.
+	function segundoFatorPendente(corpo) {
+		return !!corpo && corpo.code === 'SEGUNDO_FATOR_PENDENTE';
+	}
+
+	function seguirSegundoFatorFetch(response) {
+		var destino = response && response.status === 403 && response.headers.get('X-Gestor-Auth-Redirect');
+		if (destino && typeof response.clone === 'function') {
+			response.clone().json().then(function (corpo) {
+				if (segundoFatorPendente(corpo)) redirecionarParaLogin(destino);
+			}, function () {
+				// Corpo sem JSON: não é a marca do segundo fator.
+			});
+		}
+		return response;
+	}
+
 	function tratarFalhaAutenticacaoXhr(xhr, url) {
+		if (xhr && xhr.status === 403) {
+			var pendente = xhr.getResponseHeader('X-Gestor-Auth-Redirect');
+			if (pendente && segundoFatorPendente(xhr.responseJSON || (xhr.responseType === 'json' ? xhr.response : corpoJson(xhr.responseText)))) redirecionarParaLogin(pendente);
+			return;
+		}
 		if (!xhr || xhr.status !== 401) return;
 		var destino = xhr.getResponseHeader('X-Gestor-Auth-Redirect');
 		var resposta = xhr.responseJSON;
@@ -563,7 +586,10 @@
 
 	// Cobre os fluxos modernos que usam fetch diretamente.
 	if (window.fetch) {
-		var fetchOriginal = window.fetch.bind(window);
+		var fetchDoNavegador = window.fetch.bind(window);
+		var fetchOriginal = function (alvo, opcoes) {
+			return fetchDoNavegador(alvo, opcoes).then(seguirSegundoFatorFetch);
+		};
 		var tratarRespostaFetch = function (response) {
 			tratarManutencaoFetch(response);
 			if (response.status === 401) {
@@ -728,6 +754,7 @@
 				if (!xhr.__c2fOuvinte401) {
 					xhr.__c2fOuvinte401 = true;
 					xhr.addEventListener('load', function () {
+						if (xhr.status === 403) tratarFalhaAutenticacaoXhr(xhr);
 						if (xhr.status !== 401) return;
 						var destino = '';
 						var marca = '';

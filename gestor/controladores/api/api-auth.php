@@ -107,87 +107,14 @@ function api_auth_language() {
 }
 
 /**
- * Controle de força bruta do login: máximo de tentativas falhas por usuário+IP
- * numa janela deslizante. Complementa o rate limit genérico por IP da API.
- *
- * @param string $usuario Login informado.
- * @param bool   $registrar_falha Quando true, registra uma falha; quando false, apenas consulta.
- * @param bool   $por_ip Quando false, a contagem é da conta em qualquer IP (códigos do segundo fator, REQ-406).
- *
- * A leitura e a gravação acontecem sob a mesma trava de arquivo, para falhas simultâneas contarem todas. O registro é
- * escrito por cima do anterior e só depois cortado: com o disco cheio ele fica como estava ou ilegível, nunca zerado.
- * Registro ilegível, ou criado e nunca gravado, volta a valer quando a janela passa.
- *
- * @return bool|null True dentro do limite, false no limite, null quando não foi possível contar: quem chama recusa.
- */
-function api_auth_login_throttle($usuario, $registrar_falha = false, $por_ip = true) {
-    global $_GESTOR;
-
-    $max_falhas = 10;
-    $janela = 900; // 15 minutos
-
-    $ip = $por_ip && isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
-    $chave = md5('login_throttle_' . strtolower((string) $usuario) . '_' . $ip);
-
-    $api_logs_path = $_GESTOR['logs-path'] . 'api/';
-    if (!is_dir($api_logs_path) && !@mkdir($api_logs_path, 0755, true) && !is_dir($api_logs_path)) {
-        error_log('API-AUTH: limite de tentativas sem pasta de registro: ' . $api_logs_path);
-        return null;
-    }
-    $cache_file = $api_logs_path . 'login_throttle_' . $chave . '.cache';
-
-    // Quem só consulta não cria arquivo.
-    if (!$registrar_falha && !file_exists($cache_file)) {
-        return true;
-    }
-
-    $arquivo = @fopen($cache_file, 'c+b');
-    if (!$arquivo || !flock($arquivo, LOCK_EX)) {
-        if ($arquivo) fclose($arquivo);
-        error_log('API-AUTH: limite de tentativas não abriu o registro em ' . $api_logs_path);
-        return null;
-    }
-
-    try {
-        $agora = time();
-        $gravado = stream_get_contents($arquivo);
-        $dados = is_string($gravado) ? json_decode($gravado, true) : null;
-        $falhas = $dados['falhas'] ?? null;
-        $novo = $gravado === '' && $registrar_falha;
-
-        if (!is_array($falhas) && !$novo && ($agora - (int) (fstat($arquivo)['mtime'] ?? $agora)) < $janela) {
-            error_log('API-AUTH: limite de tentativas com registro ilegível em ' . $api_logs_path);
-            return null;
-        }
-
-        $falhas = array_values(array_filter(is_array($falhas) ? $falhas : Array(), function ($timestamp) use ($agora, $janela) {
-            return ($agora - (int) $timestamp) < $janela;
-        }));
-
-        if ($registrar_falha) {
-            $falhas[] = $agora;
-            $conteudo = json_encode(Array('falhas' => $falhas));
-            if (!rewind($arquivo) || @fwrite($arquivo, $conteudo) !== strlen($conteudo) || !fflush($arquivo) || !ftruncate($arquivo, strlen($conteudo))) {
-                error_log('API-AUTH: limite de tentativas não gravou o registro em ' . $api_logs_path);
-                return null;
-            }
-        }
-
-        return count($falhas) < $max_falhas;
-    } finally {
-        flock($arquivo, LOCK_UN);
-        fclose($arquivo);
-    }
-}
-
-/**
  * Consulta ou registra no limite de tentativas e, sem conseguir contar, responde 503 e encerra: não é culpa de quem
  * tenta entrar, e o log do servidor diz qual pasta conferir (REQ-406).
  *
  * @return bool True se ainda está dentro do limite.
  */
 function api_auth_login_limite($usuario, $registrar_falha = false, $por_ip = true) {
-    $dentro = api_auth_login_throttle($usuario, $registrar_falha, $por_ip);
+    gestor_incluir_biblioteca('autenticacao');
+    $dentro = autenticacao_limite_tentativas($usuario, $registrar_falha, $por_ip);
 
     if ($dentro === null) {
         api_response_error(api_mensagem('api-auth-session-unavailable'), 503, Array('code' => 'session_unavailable'));
@@ -472,21 +399,27 @@ function api_auth_login_2fa() {
         api_response_error(api_mensagem('api-auth-2fa-challenge-invalid'), 401, Array('code' => 'two_factor_challenge_invalid'));
     }
 
-    $chave_limite = '2fa:' . $aberto['id_usuarios'];
+    // REQ-377: a tentativa é contada antes da conferência, para pedidos simultâneos não passarem juntos pelo limite.
+    $cabe = two_factor_limite_reservar($aberto['id_usuarios']);
 
-    if (!api_auth_login_limite($chave_limite, false, false)) {
+    if ($cabe === null) {
+        api_response_error(api_mensagem('api-auth-session-unavailable'), 503, Array('code' => 'session_unavailable'));
+    }
+
+    if (!$cabe) {
         api_response_error(api_mensagem('api-auth-2fa-throttled'), 429, Array('code' => 'two_factor_throttled'));
     }
 
     $resposta = two_factor_desafio_responder($aberto, $codigo);
 
     if (!$resposta['ok']) {
-        api_auth_login_limite($chave_limite, true, false);
         api_response_error(api_mensagem('api-auth-2fa-code-invalid'), 401, Array(
-            'code' => 'two_factor_code_invalid',
+            'code' => two_factor_codigo_repetido($aberto['id_usuarios'], $codigo) ? 'two_factor_code_used' : 'two_factor_code_invalid',
             'attempts_left' => $resposta['restantes'],
         ));
     }
+
+    two_factor_limite_devolver($aberto['id_usuarios']);
 
     $usuario = banco_select(Array(
         'unico' => true,

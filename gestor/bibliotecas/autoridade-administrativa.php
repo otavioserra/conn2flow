@@ -1415,6 +1415,85 @@ function autoridade_vinculo_acessos_encerrar(int $idUsuario): void
     }
 }
 
+/** Situação do segundo fator de uma conta, sem segredo: tipo, códigos restantes e chaves de API ativas. Leitura que falha lança exceção. */
+function autoridade_segundo_fator_ler(int $idUsuario): array
+{
+    global $_GESTOR;
+
+    // `SELECT *`: colunas de migração pendente podem faltar.
+    $linha = autoridade_linhas("SELECT * FROM usuarios WHERE id_usuarios='" . $idUsuario . "'")[0] ?? [];
+    $codigos = json_decode((string)($linha['two_factor_recovery_codes'] ?? ''), true);
+    if ($temPats = usuario_api_tokens_disponivel()) {
+        $pats = (int)(autoridade_linhas("SELECT COUNT(*) AS total FROM usuarios_api_tokens WHERE id_usuarios='" . $idUsuario . "' AND status='A'")[0]['total'] ?? 0);
+    } elseif (empty($_GESTOR['schema-tabelas'])) {
+        throw new AutoridadeIndisponivelException('tabelas ilegíveis');
+    }
+
+    return ['fator' => empty($linha['two_factor_enabled']) ? 'nenhum' : (($linha['two_factor_type'] ?? '') === 'email' ? 'email' : 'app'),
+        'codigos' => is_array($codigos) ? count($codigos) : 0, 'pats' => $temPats ? $pats : 0, 'colunas' => array_keys($linha)];
+}
+
+/**
+ * REQ-377: retira o segundo fator de um administrador que perdeu o aplicativo e os códigos, e encerra as sessões e os pares do app.
+ *
+ * Só no servidor da instalação: nenhuma tela nem API chama. Senha, perfil, vínculo e política ficam como estão; com a política ligada,
+ * a próxima entrada obriga a configurar o aplicativo de novo. As chaves de API são credencial de integração e só caem a pedido.
+ *
+ * Conta já sem fator: com `$revogarPats` ainda revoga as chaves de API ativas, sem mexer nas sessões (`so_pats`); sem chave a revogar, ou
+ * sem pedir isso, é `SEM_FATOR`.
+ *
+ * @return array{ok:bool,code:string,pats?:int,pats_revogados?:int,so_pats?:bool,aviso?:bool} `aviso`: o e-mail à pessoa saiu.
+ */
+function autoridade_segundo_fator_recuperar(int $alvo, string $motivo, bool $revogarPats = false): array
+{
+    require_once __DIR__ . '/2fa.php';
+    require_once __DIR__ . '/usuario.php';
+
+    $retorno = autoridade_executar(static function () use ($alvo, $motivo, $revogarPats): array {
+        $recusa = static fn(string $code) => ['ok' => false, 'code' => $code];
+        if (autoridade_conta_alvo($alvo) === null) return $recusa('REGISTRO_INEXISTENTE');
+        if (!admin_motivo_valido($motivo)) return $recusa('MOTIVO_OBRIGATORIO');
+        $administra = two_factor_admin_alvo($alvo);
+        if ($administra === null) return $recusa('AUTORIDADE_INDISPONIVEL');
+        if (!$administra) return $recusa('CONTA_SEM_ADMINISTRACAO');
+        $antes = autoridade_segundo_fator_ler($alvo);
+        $onde = " WHERE id_usuarios='" . $alvo . "'";
+        $revogar = static fn(): bool => !$revogarPats || !$antes['pats'] || banco_query("UPDATE usuarios_api_tokens SET status='R', data_modificacao=NOW()" . $onde . " AND status='A'") !== false;
+        $feito = ['ok' => true, 'code' => 'OK', 'pats' => $revogarPats ? 0 : $antes['pats'], 'pats_revogados' => $revogarPats ? $antes['pats'] : 0];
+        if ($antes['fator'] === 'nenhum') {
+            if (!$revogarPats || !$antes['pats']) return $recusa('SEM_FATOR');
+
+            return $revogar() ? $feito + ['so_pats' => true] : $recusa('AUTORIDADE_INDISPONIVEL');
+        }
+
+        $zerar = ['two_factor_enabled' => '0', 'two_factor_secret' => 'NULL', 'two_factor_type' => 'NULL', 'two_factor_recovery_codes' => 'NULL',
+            'two_factor_email_code' => 'NULL', 'two_factor_ultimo_passo' => 'NULL'];
+        $campos = [];
+        foreach (array_intersect_key($zerar, array_flip($antes['colunas'])) as $campo => $valor) $campos[] = $campo . '=' . $valor;
+        $gravou = banco_query('UPDATE usuarios SET ' . implode(', ', $campos) . $onde) !== false && two_factor_encerrar_acessos($alvo) && $revogar();
+
+        return $gravou ? $feito : $recusa('AUTORIDADE_INDISPONIVEL');
+    }, []);
+    $soPats = !empty($retorno['so_pats']);
+    autoridade_auditar($soPats ? 'chaves-revogadas' : ($retorno['ok'] ? 'segundo-fator-recuperado' : 'segundo-fator-nao-recuperado'), ['operador' => 0, 'alvo' => $alvo,
+        'pats' => $retorno['pats_revogados'] ?? 0, 'code' => $retorno['code']]);
+    if (!$retorno['ok']) return $retorno;
+    if ($soPats) {
+        try {
+            two_factor_historico($alvo, (string)gestor_variaveis(['modulo' => 'perfil-usuario', 'id' => 'api-tokens-revoked-ok']), $motivo);
+        } catch (Throwable $e) {
+            error_log('ADMINISTRACAO: o motivo da revogação das chaves não foi para o histórico (' . get_class($e) . ')');
+        }
+
+        return $retorno + ['aviso' => false];
+    }
+
+    // Depois de confirmado: o aviso sai pela rede e o limite é um arquivo.
+    two_factor_limite_limpar($alvo);
+
+    return $retorno + ['aviso' => two_factor_notificar($alvo, 'recuperado', $motivo)];
+}
+
 /**
  * Contas da lista que conseguem entrar com a configuração em vigor, pela régua de `autoridade_modo_gravar()`. Leitura que falha lança exceção.
  *

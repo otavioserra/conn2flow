@@ -165,7 +165,13 @@ function usuario_gerar_jwt($params = false){
  * @param string $params['metodo_login'] Método do login (`password`, `email_code`, `oauth_google`,
  *                                       `oauth_meta`, sufixo `+2fa`) (opcional, REQ-326).
  *
- * @return bool True se token criado com sucesso, false caso contrário.
+ * @param bool $params['adiar'] Só grava a sessão: para quem está numa transação e ainda pode desfazê-la. Os cookies ficam em
+ *                               `$_GESTOR['usuario-token-cookies']` (argumentos de `gestor_cookie_emitir()`); depois do COMMIT, quem
+ *                               chamou os envia e invalida a autorização provisória (opcional, REQ-377).
+ *
+ * O identificador (`pubID`) da sessão criada fica em `$_GESTOR['usuario-token-gerado']`, ausente quando nada foi gravado.
+ *
+ * @return bool True se a sessão foi gravada. Em false, nenhum cookie é enviado.
  */
 function usuario_gerar_token_autorizacao($params = false){
 	global $_GESTOR;
@@ -174,6 +180,8 @@ function usuario_gerar_token_autorizacao($params = false){
 	// Extrai parâmetros
 	if($params)foreach($params as $var => $val)$$var = $val;
 	
+	unset($_GESTOR['usuario-token-gerado'], $_GESTOR['usuario-token-cookies']);
+
 	// Valida parâmetro obrigatório
 	if(isset($id_usuarios)){
 		// REQ-297: última barreira de todas as vias de login web (senha, 2FA, social e distribuído).
@@ -208,16 +216,6 @@ function usuario_gerar_token_autorizacao($params = false){
 			'pubID' => $tokenPubId,
 		));
 		
-		// ===== Define cookie seguro no navegador de autenticação
-		gestor_cookie_emitir($_CONFIG['cookie-authname'], $token, [
-			'expires' => $expiration,
-			'path' => '/',
-			'domain' => $_SERVER['SERVER_NAME'],
-			'secure' => gestor_cookie_is_secure(), // Apenas HTTPS
-			'httponly' => true, // Não acessível via JavaScript
-			'samesite' => 'Lax', // Proteção CSRF
-		]);
-
 		// ===== Pegar o perfil do usuário para definir cookie de perfil
 		$usuarios_perfis = banco_select_name
 		(
@@ -230,18 +228,6 @@ function usuario_gerar_token_autorizacao($params = false){
 		);
 
 		$perfil_usuario = $usuarios_perfis[0]['up.id'] ?? null;
-		
-		if(isset($perfil_usuario)){
-			// ===== Define cookie seguro no navegador do perfil do usuário
-			gestor_cookie_emitir($_CONFIG['cookie-authprofile'], hash('sha256', $perfil_usuario), [
-				'expires' => $expiration,
-				'path' => '/',
-				'domain' => $_SERVER['SERVER_NAME'],
-				'secure' => gestor_cookie_is_secure(), // Apenas HTTPS
-				'httponly' => true, // Não acessível via JavaScript
-				'samesite' => 'Lax', // Proteção CSRF
-			]);
-		}
 		
 		// ===== Obtém IP do usuário para auditoria
 
@@ -267,11 +253,29 @@ function usuario_gerar_token_autorizacao($params = false){
 			$campos[] = Array('metodo_login',$metodo_login,null);
 		}
 
-		banco_insert_name
-		(
-			$campos,
-			"usuarios_tokens"
+		// REQ-377: sem a linha no banco, o cookie só derrubaria a sessão que o navegador já tem.
+		if(banco_insert_name($campos, "usuarios_tokens") === false) return false;
+
+		// ===== Cookies seguros do navegador: autenticação e perfil do usuário
+		$opcoes = Array(
+			'expires' => $expiration,
+			'path' => '/',
+			'domain' => $_SERVER['SERVER_NAME'],
+			'secure' => gestor_cookie_is_secure(), // Apenas HTTPS
+			'httponly' => true, // Não acessível via JavaScript
+			'samesite' => 'Lax', // Proteção CSRF
 		);
+		$cookies = Array(Array($_CONFIG['cookie-authname'], $token, $opcoes));
+		if(isset($perfil_usuario)) $cookies[] = Array($_CONFIG['cookie-authprofile'], hash('sha256', $perfil_usuario), $opcoes);
+
+		// REQ-377: identificador da sessão criada, para quem precisa usá-la ainda nesta requisição.
+		$_GESTOR['usuario-token-gerado'] = $tokenPubId;
+
+		if(!empty($adiar)){
+			$_GESTOR['usuario-token-cookies'] = $cookies;
+			return true;
+		}
+		foreach($cookies as $cookie) gestor_cookie_emitir(...$cookie);
 
 		// REQ-385: o login mudou; a confirmação de senha feita antes não acompanha a conta nova.
 		if(isset($_GESTOR['session-id'])) usuario_autorizacao_provisoria(Array('invalidar' => true));
@@ -1352,6 +1356,9 @@ function usuario_api_token_gerar($id_usuario,$nome,$escopos = Array(),$dias_expi
 	$nome = trim((string)$nome);
 
 	if($id_usuario <= 0 || $nome === '') return false;
+
+	// REQ-377: administrador alcançado pela política só cria chave em sessão com senha e aplicativo, nunca pelo painel distribuído.
+	if(!admin_credencial_permitida($id_usuario)) return false;
 
 	// REQ-356: só escopos do catálogo, com as implicações; sem nenhum, o token não teria uso.
 	$escopos = usuario_api_escopos_normalizar((array)$escopos);
