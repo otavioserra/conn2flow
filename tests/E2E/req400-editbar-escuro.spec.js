@@ -130,7 +130,7 @@ test('barra do Demo: o fundo do iframe não aparece em página escura', async ({
     expect(await mudaram(page, comBarra, await page.screenshot({ clip })), 'pixels da página cobertos pela barra').toBeLessThan(ARREDONDAMENTO);
 });
 
-test('painéis da edição pela barra: campos nativos iguais no Original e no Escuro', async ({ browser }) => {
+test('painéis da edição pela barra: trocar o tema da página não altera os campos nativos', async ({ browser }) => {
     const page = await abrirPagina(browser, gestor.ligada, 1440, { tema: 'dark' });
     await barra(page).locator('#c2f-page-dropdown').hover();
     await barra(page).locator('#c2f-toolbar-edit').click();
@@ -145,11 +145,11 @@ test('painéis da edição pela barra: campos nativos iguais no Original e no Es
         expect(fotos.dark.cor, painel).toEqual(fotos.original.cor);
         expect(await mudaram(page, fotos.dark.png, fotos.original.png), `${painel}: mesma imagem`).toBe(0);
     }
-    // Backups não tem campo nativo: vale o esquema do painel, que define barra de rolagem e seleção.
+    // Backups não tem campo nativo: vale o esquema do painel, que define barra de rolagem e seleção. Aberta no Escuro, a barra o leva aos painéis (REQ-416); a troca ao vivo não os muda.
     await barra(page).locator('#c2f-backups-btn').click();
     await expect(page.locator('#c2f-backup-panel')).toBeVisible();
     await aplicar(page, 'dark');
-    expect(await page.locator('#c2f-backup-panel').evaluate((el) => getComputedStyle(el).colorScheme)).toBe('light');
+    expect(await page.locator('#c2f-backup-panel').evaluate((el) => getComputedStyle(el).colorScheme)).toBe('dark');
     await page.context().close();
 });
 

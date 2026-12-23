@@ -1706,6 +1706,13 @@ function dashboard_site_toolbar(){
 	// page_id da página hospedeira — o frontend usa nos endpoints site-toolbar-render/save.
 	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#page_id#',htmlspecialchars($page_id, ENT_QUOTES, 'UTF-8'));
 
+	// ===== REQ-416: tema escuro do editor. A marca liga as cores `--c2f-tb-*` do template (menus) e, por elas, os
+	//       painéis de dashboard.toolbar.js. Com o recurso desligado ou tema claro, a barra sai igual.
+
+	if(dashboard_site_toolbar_escura()){
+		$_GESTOR['pagina'] = str_replace('<div id="c2f-toolbar-root"', '<div id="c2f-toolbar-root" data-c2f-tb-esquema="dark"', $_GESTOR['pagina']);
+	}
+
 	// ===== Menu de módulos do painel.
 
 	dashboard_site_toolbar_menu();
@@ -1725,6 +1732,32 @@ function dashboard_site_toolbar(){
 	//       `dashboard/iframe-toolbar.js` → físico `dashboard.iframe-toolbar.js`).
 
 	gestor_pagina_javascript_incluir(Array('tipo' => 'iframe-toolbar', 'modulo_id' => $_GESTOR['modulo-id'], 'versao' => $modulo['versao']));
+}
+
+/**
+ * REQ-416: a aparência em uso pelo editor é escura? Vale o último `color-scheme` da regra de escopo do tema, do Core ou de
+ * projeto, e só `dark` ou `only dark`. Regra condicional não conta; `@media screen` puro, como no Escuro do Core, conta.
+ * Com a flag desligada não há consulta.
+ */
+function dashboard_site_toolbar_escura(){
+	$estado = aparencia_estado();
+	if($estado === null) return false;
+
+	// Sem comentários, e com as chaves de dentro das strings trocadas: as que sobram são só as dos blocos.
+	$css = preg_replace_callback('~/\*.*?\*/|"(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\'~s', static function($m){
+		return $m[0][0] === '/' ? '' : strtr($m[0], '{}', '()');
+	}, (string)(aparencia_catalogo()[$estado['atual']]['css'] ?? ''));
+	$css = preg_replace('/@(?!media\s+screen\s*\{|layer\b)[^{};]*(\{(?:[^{}]++|(?1))*+\})/i', '', $css);
+
+	$esquema = '';
+	preg_match_all('/([^{};]+)\{([^{}]*)\}/', $css, $regras, PREG_SET_ORDER);
+	foreach($regras as $regra){
+		if(!preg_match_all('/(?:^|;)\s*color-scheme\s*:([^;]*)/i', $regra[2], $valores)) continue;
+		foreach(explode(',', $regra[1]) as $seletor){
+			if(aparencia_css_seletor_no_escopo($seletor, $estado['atual'], true)) $esquema = trim(end($valores[1]));
+		}
+	}
+	return preg_match('/^(?:only\s+)?dark$/iD', $esquema) === 1;
 }
 
 /**

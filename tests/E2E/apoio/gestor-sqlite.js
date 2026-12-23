@@ -2,6 +2,7 @@
  * REQ-399: sobe o Gestor real (config, sessão, roteador, páginas) sobre SQLite temporário, com a flag de temas ligada num
  * endereço e desligada no outro. Nada é simulado no HTML: ele sai de gestor.php. O encerramento apaga tudo o que foi criado,
  * inclusive as duas pastas de `gestor/autenticacoes/`, que o Git ignora.
+ * `robots.txt` e `sitemap.xml` que o salvamento de uma página grava em `gestor/assets/` voltam ao que eram.
  */
 import { execFileSync, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -26,7 +27,21 @@ export async function subirGestor({ folhas = {} } = {}) {
     const hosts = { ligada: `req373-${randomBytes(6).toString('hex')}.invalid`, desligada: `req373-${randomBytes(6).toString('hex')}.invalid` };
     const ambiente = { ...process.env };
     let servidor, saiu = null;
-    const apagar = () => { for (const pasta of [...Object.values(hosts).map((h) => path.join(RAIZ, 'gestor/autenticacoes', h)), dir]) fs.rmSync(pasta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); };
+    // Conteúdo anterior dos derivados; resíduo de outra execução conta como inexistente.
+    const derivados = ['robots.txt', 'sitemap.xml'].map((nome) => {
+        const arquivo = path.join(RAIZ, 'gestor/assets', nome), antes = fs.existsSync(arquivo) ? fs.readFileSync(arquivo) : null;
+        return { arquivo, antes: antes && /req373-[0-9a-f]{12}\.invalid/.test(antes) ? null : antes };
+    });
+    // Só mexe no que leva o endereço fictício desta execução.
+    const restaurar = () => {
+        for (const { arquivo, antes } of derivados) {
+            if (!fs.existsSync(arquivo)) continue;
+            const agora = fs.readFileSync(arquivo, 'utf8');
+            if (!Object.values(hosts).some((h) => agora.includes(h))) continue;
+            if (antes) fs.writeFileSync(arquivo, antes); else fs.rmSync(arquivo);
+        }
+    };
+    const apagar = () => { restaurar(); for (const pasta of [...Object.values(hosts).map((h) => path.join(RAIZ, 'gestor/autenticacoes', h)), dir]) fs.rmSync(pasta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); };
     // Teste que cai antes de chamar parar() não deixa servidor nem pasta para trás.
     const noFim = () => { servidor?.kill(); try { apagar(); } catch { /* o servidor ainda segura o arquivo */ } };
     process.once('exit', noFim);

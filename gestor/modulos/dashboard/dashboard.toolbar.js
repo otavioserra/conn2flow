@@ -1115,6 +1115,32 @@
 		else { enterDevicePreview(w); }
 	}
 
+	// ===== Aparência dos painéis (REQ-416)
+	//
+	// Os painéis nascem na página do site, que não tem as cores do painel administrativo. Com o tema escuro do editor, o
+	// servidor marca a raiz da barra (#c2f-toolbar-root) e a folha dela define `--c2f-tb-*`. Aqui os valores passam só para o
+	// elemento do painel: nada vai para o <html>, o conteúdo ou o CSS do autor. Sem a marca vale a reserva, a cor de sempre.
+
+	var PAINEL_CORES = ['esquema', 'fundo', 'borda', 'texto', 'texto-2', 'realce', 'ativo', 'ativo-texto', 'campo', 'campo-borda',
+		'erro', 'erro-fundo', 'ok', 'ok-sobre'];
+	// Só no escuro: o CSS da página hospedeira pode dar ao campo um fundo claro, e o texto claro sumiria nele.
+	var painelCampo = '';
+
+	function vestirPainel(painel) {
+		var barra = document.getElementById(TOOLBAR_ID), raiz = null, janela = null;
+		try {
+			janela = barra && barra.contentWindow;
+			raiz = janela && janela.document.querySelector('#c2f-toolbar-root[data-c2f-tb-esquema="dark"]');
+		} catch (e) { raiz = null; }
+		if (!raiz) { return; }
+		var cores = janela.getComputedStyle(raiz);
+		PAINEL_CORES.forEach(function (nome) {
+			var valor = cores.getPropertyValue('--c2f-tb-' + nome).trim();
+			if (valor) { painel.style.setProperty('--c2f-tb-' + nome, valor); }
+		});
+		painelCampo = 'background:var(--c2f-tb-campo);color:var(--c2f-tb-texto);';
+	}
+
 	// ===== Painel "+" (adicionar elemento ou widget) — BATCH-081 §5/§6: duas colunas
 	//       (Elementos | Widgets), com Widgets em subcolunas (Grupos | Itens), busca autocomplete
 	//       e paginação "Carregar mais". Reusa os endpoints da lib html-editor via dashboard.
@@ -1163,14 +1189,14 @@
 	// Carrega os GRUPOS (categorias) de widget na subcoluna esquerda. Seleciona o 1º por padrão.
 	function loadWidgetCategories() {
 		var groups = addPanel.querySelector('.c2f-add-widget-groups');
-		groups.innerHTML = '<div style="color:#94a3b8;font-size:12px;padding:4px 8px;">' + t('Carregando…', 'Loading...') + '</div>';
+		groups.innerHTML = '<div style="color:var(--c2f-tb-texto-2,#94a3b8);font-size:12px;padding:4px 8px;">' + t('Carregando…', 'Loading...') + '</div>';
 		ajaxJson(dashboardAjaxUrl() + '?ajax=1&ajaxOpcao=site-toolbar-widget-types', function (json) {
 			var cats = (json && json.data) ? json.data : [];
-			if (!cats.length) { groups.innerHTML = '<div style="color:#94a3b8;font-size:12px;padding:4px 8px;">' + t('Nenhum widget', 'No widgets') + '</div>'; return; }
+			if (!cats.length) { groups.innerHTML = '<div style="color:var(--c2f-tb-texto-2,#94a3b8);font-size:12px;padding:4px 8px;">' + t('Nenhum widget', 'No widgets') + '</div>'; return; }
 			var h = '';
 			cats.forEach(function (cat, idx) {
 				h += '<div class="c2f-add-widget-group" data-module="' + esc(cat.id) + '" ' +
-					'style="padding:6px 8px;border-radius:6px;cursor:pointer;font-weight:600;' + (idx === 0 ? 'background:#e0e7ff;' : '') + '">' + esc(cat.name) + '</div>';
+					'style="padding:6px 8px;border-radius:6px;cursor:pointer;font-weight:600;' + (idx === 0 ? 'background:var(--c2f-tb-ativo,#e0e7ff);' : '') + '">' + esc(cat.name) + '</div>';
 			});
 			groups.innerHTML = h;
 			// Seleciona o primeiro grupo e carrega seus itens.
@@ -1184,7 +1210,7 @@
 		if (!addPanel) { return; }
 		var groups = addPanel.querySelectorAll('.c2f-add-widget-group');
 		Array.prototype.forEach.call(groups, function (g) {
-			g.style.background = (g.getAttribute('data-module') === addActiveGroup && addActiveGroup) ? '#e0e7ff' : '';
+			g.style.background = (g.getAttribute('data-module') === addActiveGroup && addActiveGroup) ? 'var(--c2f-tb-ativo,#e0e7ff)' : '';
 		});
 	}
 
@@ -1201,12 +1227,12 @@
 		highlightActiveGroup();
 
 		if (!busca && !module) {
-			itemsBox.innerHTML = '<div style="color:#94a3b8;font-size:12px;padding:4px 8px;">' + t('Selecione um grupo ou busque um widget.', 'Select a group or search for a widget.') + '</div>';
+			itemsBox.innerHTML = '<div style="color:var(--c2f-tb-texto-2,#94a3b8);font-size:12px;padding:4px 8px;">' + t('Selecione um grupo ou busque um widget.', 'Select a group or search for a widget.') + '</div>';
 			moreBtn.style.display = 'none';
 			return;
 		}
 
-		if (reset) { addWidgetPage = 1; itemsBox.innerHTML = '<div class="c2f-add-loading" style="color:#94a3b8;font-size:12px;padding:4px 8px;">' + t('Carregando…', 'Loading...') + '</div>'; }
+		if (reset) { addWidgetPage = 1; itemsBox.innerHTML = '<div class="c2f-add-loading" style="color:var(--c2f-tb-texto-2,#94a3b8);font-size:12px;padding:4px 8px;">' + t('Carregando…', 'Loading...') + '</div>'; }
 		else { addWidgetPage++; }
 
 		var url = dashboardAjaxUrl() + '?ajax=1&ajaxOpcao=site-toolbar-widgets-list' +
@@ -1221,7 +1247,7 @@
 			if (loading) { loading.remove(); }
 			if (reset) { itemsBox.innerHTML = ''; }
 			if (reset && !items.length) {
-				itemsBox.innerHTML = '<div style="color:#94a3b8;font-size:12px;padding:4px 8px;">' + t('Nenhum widget encontrado.', 'No widgets found.') + '</div>';
+				itemsBox.innerHTML = '<div style="color:var(--c2f-tb-texto-2,#94a3b8);font-size:12px;padding:4px 8px;">' + t('Nenhum widget encontrado.', 'No widgets found.') + '</div>';
 				moreBtn.style.display = 'none';
 				return;
 			}
@@ -1240,38 +1266,41 @@
 		if (addPanel) { return addPanel; }
 		addPanel = document.createElement('div');
 		addPanel.id = 'c2f-add-panel';
-		// Painéis claros sobre qualquer página: sem `color-scheme`, numa página escura os campos nativos sairiam com texto e caixas do esquema escuro (REQ-400).
-		addPanel.style.cssText = 'position:fixed;z-index:2147483645;width:560px;max-width:94vw;max-height:72vh;overflow:auto;background:#fff;color-scheme:light;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px;display:none;font:14px system-ui,sans-serif;color:#0f172a;';
-		var titulo = function (t) { return '<div style="font:600 11px sans-serif;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin:2px 0 6px;">' + t + '</div>'; };
+		// O esquema é sempre explícito (claro, ou o de `vestirPainel`): herdado de uma página escura, os campos nativos sairiam com cores do outro esquema (REQ-400).
+		addPanel.style.cssText = 'position:fixed;z-index:2147483645;width:560px;max-width:94vw;max-height:72vh;overflow:auto;background:var(--c2f-tb-fundo,#fff);color-scheme:var(--c2f-tb-esquema,light);border:1px solid var(--c2f-tb-borda,#cbd5e1);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px;display:none;font:14px system-ui,sans-serif;color:var(--c2f-tb-texto,#0f172a);';
+		vestirPainel(addPanel);
+		var titulo = function (t) { return '<div style="font:600 11px sans-serif;color:var(--c2f-tb-texto-2,#64748b);text-transform:uppercase;letter-spacing:.5px;margin:2px 0 6px;">' + t + '</div>'; };
 
 		var elementosHtml = titulo(t('Elementos HTML', 'HTML Elements'));
 		ELEMENTOS.forEach(function (e) {
 			elementosHtml += '<div class="c2f-add-el" data-el="' + e.type + '" style="padding:6px 8px;border-radius:6px;cursor:pointer;">' + t(e.label, e.labelEn) + '</div>';
 		});
 		// BATCH-081 §5: opção de código customizado (CodeMirror livre → insertCustomHtml).
-		elementosHtml += '<div style="border-top:1px solid #e2e8f0;margin:6px 0;"></div>';
-		elementosHtml += '<div class="c2f-add-el" data-el="__custom__" style="padding:6px 8px;border-radius:6px;cursor:pointer;font-weight:600;color:#4338ca;">' + t('Código Customizado', 'Custom Code') + '</div>';
+		elementosHtml += '<div style="border-top:1px solid var(--c2f-tb-borda,#e2e8f0);margin:6px 0;"></div>';
+		elementosHtml += '<div class="c2f-add-el" data-el="__custom__" style="padding:6px 8px;border-radius:6px;cursor:pointer;font-weight:600;color:var(--c2f-tb-ativo-texto,#4338ca);">' + t('Código Customizado', 'Custom Code') + '</div>';
 
 		var h =
 			'<div class="c2f-add-cols" style="display:flex;gap:12px;align-items:flex-start;">' +
 			'<div class="c2f-add-col-el" style="flex:0 0 160px;min-width:150px;">' + elementosHtml + '</div>' +
-			'<div class="c2f-add-col-widgets" style="flex:1 1 auto;min-width:0;border-left:1px solid #e2e8f0;padding-left:12px;">' +
+			'<div class="c2f-add-col-widgets" style="flex:1 1 auto;min-width:0;border-left:1px solid var(--c2f-tb-borda,#e2e8f0);padding-left:12px;">' +
 			titulo('Widgets') +
 			'<input type="text" class="c2f-add-widget-search" placeholder="' + t('Buscar widgets...', 'Search widgets...') + '" autocomplete="off" ' +
-			'style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;font:13px sans-serif;color:#0f172a;margin-bottom:8px;">' +
+			'style="width:100%;box-sizing:border-box;border:1px solid var(--c2f-tb-campo-borda,#cbd5e1);border-radius:6px;padding:6px 8px;font:13px sans-serif;color:var(--c2f-tb-texto,#0f172a);margin-bottom:8px;' + painelCampo + '">' +
 			'<div style="display:flex;gap:10px;align-items:flex-start;">' +
 			'<div class="c2f-add-widget-groups" style="flex:0 0 42%;max-height:44vh;overflow:auto;"></div>' +
-			'<div style="flex:1 1 auto;min-width:0;border-left:1px solid #eef2f7;padding-left:10px;">' +
+			'<div style="flex:1 1 auto;min-width:0;border-left:1px solid var(--c2f-tb-borda,#eef2f7);padding-left:10px;">' +
 			'<div class="c2f-add-widget-items" style="max-height:40vh;overflow:auto;"></div>' +
-			'<button type="button" class="c2f-add-widget-more" style="display:none;width:100%;margin-top:8px;padding:6px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;color:#334155;cursor:pointer;font:12px sans-serif;">' + t('Carregar mais', 'Load more') + '</button>' +
+			'<button type="button" class="c2f-add-widget-more" style="display:none;width:100%;margin-top:8px;padding:6px;border:1px solid var(--c2f-tb-borda,#cbd5e1);border-radius:6px;background:var(--c2f-tb-realce,#f8fafc);color:var(--c2f-tb-texto,#334155);cursor:pointer;font:12px sans-serif;">' + t('Carregar mais', 'Load more') + '</button>' +
 			'</div>' +
 			'</div>' +
 			'</div>' +
 			'</div>';
+		// No escuro, a dica do campo de busca: o atributo `style` não alcança `::placeholder`. A regra vive dentro do painel.
+		if (painelCampo) { h += '<style data-c2f-tailwind-role="editor-ui">#c2f-add-panel ::placeholder{color:var(--c2f-tb-texto-2);opacity:1;}</style>'; }
 		addPanel.innerHTML = h;
 		document.body.appendChild(addPanel);
 
-		addPanel.addEventListener('mouseover', function (e) { var it = e.target.closest && e.target.closest('.c2f-add-el,.c2f-add-widget-group,.c2f-add-widget-item'); if (it && !(it.classList.contains('c2f-add-widget-group') && it.getAttribute('data-module') === addActiveGroup)) { it.style.background = '#f1f5f9'; } });
+		addPanel.addEventListener('mouseover', function (e) { var it = e.target.closest && e.target.closest('.c2f-add-el,.c2f-add-widget-group,.c2f-add-widget-item'); if (it && !(it.classList.contains('c2f-add-widget-group') && it.getAttribute('data-module') === addActiveGroup)) { it.style.background = 'var(--c2f-tb-realce,#f1f5f9)'; } });
 		addPanel.addEventListener('mouseout', function (e) { var it = e.target.closest && e.target.closest('.c2f-add-el,.c2f-add-widget-group,.c2f-add-widget-item'); if (it && !(it.classList.contains('c2f-add-widget-group') && it.getAttribute('data-module') === addActiveGroup)) { it.style.background = ''; } });
 
 		addPanel.addEventListener('click', function (e) {
@@ -1351,8 +1380,9 @@
 		if (viewOptionsPanel) { return viewOptionsPanel; }
 		viewOptionsPanel = document.createElement('div');
 		viewOptionsPanel.id = 'c2f-view-options-panel';
-		viewOptionsPanel.style.cssText = 'position:fixed;z-index:2147483645;width:300px;max-width:94vw;background:#fff;color-scheme:light;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px;display:none;font:14px system-ui,sans-serif;color:#0f172a;';
-		var h = '<div style="font:600 11px sans-serif;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin:2px 0 6px;">' +
+		viewOptionsPanel.style.cssText = 'position:fixed;z-index:2147483645;width:300px;max-width:94vw;background:var(--c2f-tb-fundo,#fff);color-scheme:var(--c2f-tb-esquema,light);border:1px solid var(--c2f-tb-borda,#cbd5e1);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px;display:none;font:14px system-ui,sans-serif;color:var(--c2f-tb-texto,#0f172a);';
+		vestirPainel(viewOptionsPanel);
+		var h = '<div style="font:600 11px sans-serif;color:var(--c2f-tb-texto-2,#64748b);text-transform:uppercase;letter-spacing:.5px;margin:2px 0 6px;">' +
 			t('Opções de Exibição', 'Display Options') + '</div>';
 		VIEW_OPTIONS.forEach(function (o) {
 			h += '<label class="c2f-view-option" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer;">' +
@@ -1362,7 +1392,7 @@
 		viewOptionsPanel.innerHTML = h;
 		document.body.appendChild(viewOptionsPanel);
 
-		viewOptionsPanel.addEventListener('mouseover', function (e) { var it = e.target.closest && e.target.closest('.c2f-view-option'); if (it) { it.style.background = '#f1f5f9'; } });
+		viewOptionsPanel.addEventListener('mouseover', function (e) { var it = e.target.closest && e.target.closest('.c2f-view-option'); if (it) { it.style.background = 'var(--c2f-tb-realce,#f1f5f9)'; } });
 		viewOptionsPanel.addEventListener('mouseout', function (e) { var it = e.target.closest && e.target.closest('.c2f-view-option'); if (it) { it.style.background = ''; } });
 		viewOptionsPanel.addEventListener('change', function (e) {
 			var campo = e.target.closest && e.target.closest('[data-view-option]');
@@ -1416,7 +1446,8 @@
 		// req-112: `pointer-events:auto` e `isolation:isolate` são explícitos porque o painel é
 		// injetado na página EDITADA — que pode ter regras próprias de `pointer-events` herdadas, e
 		// cujo motor de edição escuta o documento inteiro.
-		pageConfigPanel.style.cssText = 'position:fixed;z-index:2147483646;isolation:isolate;pointer-events:auto;width:380px;max-width:94vw;max-height:80vh;overflow:auto;background:#fff;color-scheme:light;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:12px;display:none;font:14px system-ui,sans-serif;color:#0f172a;';
+		pageConfigPanel.style.cssText = 'position:fixed;z-index:2147483646;isolation:isolate;pointer-events:auto;width:380px;max-width:94vw;max-height:80vh;overflow:auto;background:var(--c2f-tb-fundo,#fff);color-scheme:var(--c2f-tb-esquema,light);border:1px solid var(--c2f-tb-borda,#cbd5e1);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:12px;display:none;font:14px system-ui,sans-serif;color:var(--c2f-tb-texto,#0f172a);';
+		vestirPainel(pageConfigPanel);
 		document.body.appendChild(pageConfigPanel);
 
 		// req-112: reforço contra vazamento de evento para a página editada. A correção PRINCIPAL é o
@@ -1447,13 +1478,13 @@
 
 	function pageConfigCampo(id, rotulo, valor, multilinha, dica) {
 		var campo = multilinha
-			? '<textarea id="' + id + '" rows="3" style="width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font:inherit;resize:vertical;">' + esc(valor) + '</textarea>'
-			: '<input type="text" id="' + id + '" value="' + esc(valor) + '" style="width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font:inherit;">';
+			? '<textarea id="' + id + '" rows="3" style="width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid var(--c2f-tb-campo-borda,#cbd5e1);border-radius:6px;font:inherit;resize:vertical;' + painelCampo + '">' + esc(valor) + '</textarea>'
+			: '<input type="text" id="' + id + '" value="' + esc(valor) + '" style="width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid var(--c2f-tb-campo-borda,#cbd5e1);border-radius:6px;font:inherit;' + painelCampo + '">';
 
 		return '<div style="margin-bottom:10px;">' +
-			'<label for="' + id + '" style="display:block;font:600 12px sans-serif;color:#475569;margin-bottom:4px;">' + esc(rotulo) + '</label>' +
+			'<label for="' + id + '" style="display:block;font:600 12px sans-serif;color:var(--c2f-tb-texto-2,#475569);margin-bottom:4px;">' + esc(rotulo) + '</label>' +
 			campo +
-			(dica ? '<div style="font-size:11px;color:#94a3b8;margin-top:3px;">' + esc(dica) + '</div>' : '') +
+			(dica ? '<div style="font-size:11px;color:var(--c2f-tb-texto-2,#94a3b8);margin-top:3px;">' + esc(dica) + '</div>' : '') +
 			'</div>';
 	}
 
@@ -1464,10 +1495,10 @@
 
 		if (pageConfigImagem) {
 			alvo.innerHTML = '<img src="' + esc(getRaiz() + String(pageConfigImagem).replace(/^\/+/, '')) + '" alt="" ' +
-				'style="max-width:100%;max-height:120px;border-radius:6px;border:1px solid #e2e8f0;display:block;margin-bottom:6px;">' +
-				'<div style="font-size:11px;color:#64748b;word-break:break-all;">' + esc(pageConfigImagem) + '</div>';
+				'style="max-width:100%;max-height:120px;border-radius:6px;border:1px solid var(--c2f-tb-borda,#e2e8f0);display:block;margin-bottom:6px;">' +
+				'<div style="font-size:11px;color:var(--c2f-tb-texto-2,#64748b);word-break:break-all;">' + esc(pageConfigImagem) + '</div>';
 		} else {
-			alvo.innerHTML = '<div style="font-size:12px;color:#94a3b8;padding:8px 0;">' +
+			alvo.innerHTML = '<div style="font-size:12px;color:var(--c2f-tb-texto-2,#94a3b8);padding:8px 0;">' +
 				t('Nenhuma imagem escolhida — o compartilhamento usa o padrão do site.',
 					'No image selected — sharing falls back to the site default.') + '</div>';
 		}
@@ -1484,14 +1515,15 @@
 			pageConfigPickerOverlay.id = 'c2f-page-config-picker';
 			// req-112: acima do painel (2147483646) e com pointer-events explícito.
 			pageConfigPickerOverlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;isolation:isolate;pointer-events:auto;display:none;';
+			vestirPainel(pageConfigPickerOverlay);
 			pageConfigPickerOverlay.innerHTML =
 				'<div class="c2f-pcp-backdrop" style="position:absolute;inset:0;background:rgba(15,23,42,.6);"></div>' +
-				'<div style="position:relative;width:920px;max-width:96vw;height:80vh;margin:7vh auto;background:#fff;border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden;">' +
-				'<div style="padding:10px 14px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;">' +
-				'<span style="font-weight:600;color:#0f172a;">' + t('Selecionar imagem', 'Select image') + '</span>' +
-				'<button type="button" class="c2f-pcp-close" style="border:0;background:#e2e8f0;border-radius:6px;padding:6px 12px;cursor:pointer;color:#0f172a;">' + t('Fechar', 'Close') + '</button>' +
+				'<div style="position:relative;width:920px;max-width:96vw;height:80vh;margin:7vh auto;background:var(--c2f-tb-fundo,#fff);border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden;">' +
+				'<div style="padding:10px 14px;border-bottom:1px solid var(--c2f-tb-borda,#e5e7eb);display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;">' +
+				'<span style="font-weight:600;color:var(--c2f-tb-texto,#0f172a);">' + t('Selecionar imagem', 'Select image') + '</span>' +
+				'<button type="button" class="c2f-pcp-close" style="border:0;background:var(--c2f-tb-realce,#e2e8f0);border-radius:6px;padding:6px 12px;cursor:pointer;color:var(--c2f-tb-texto,#0f172a);">' + t('Fechar', 'Close') + '</button>' +
 				'</div>' +
-				'<iframe class="c2f-pcp-frame" style="flex:1 1 auto;border:0;width:100%;"></iframe>' +
+				'<iframe class="c2f-pcp-frame" style="flex:1 1 auto;border:0;width:100%;color-scheme:light;"></iframe>' +
 				'</div>';
 			document.body.appendChild(pageConfigPickerOverlay);
 			['mousedown', 'mouseup', 'click', 'mousemove', 'mouseover', 'mouseout', 'dblclick']
@@ -1530,7 +1562,7 @@
 		var metaKeywords = pageConfigPanel.querySelector('#c2f-pc-meta-keywords');
 		var status = pageConfigPanel.querySelector('.c2f-page-config-status');
 
-		if (status) { status.textContent = t('Salvando…', 'Saving...'); status.style.color = '#64748b'; }
+		if (status) { status.textContent = t('Salvando…', 'Saving...'); status.style.color = 'var(--c2f-tb-texto-2,#64748b)'; }
 
 		var corpo = new URLSearchParams();
 		corpo.set('page_id', pageConfigPageId);
@@ -1549,13 +1581,13 @@
 			if (!status) { return; }
 			if (json && json.status === 'Ok') {
 				status.textContent = t('Salvo.', 'Saved.');
-				status.style.color = '#16a34a';
+				status.style.color = 'var(--c2f-tb-ok,#16a34a)';
 			} else {
 				status.textContent = (json && json.message) ? json.message : t('Falha ao salvar.', 'Failed to save.');
-				status.style.color = '#dc2626';
+				status.style.color = 'var(--c2f-tb-erro,#dc2626)';
 			}
 		}).catch(function () {
-			if (status) { status.textContent = t('Falha ao salvar.', 'Failed to save.'); status.style.color = '#dc2626'; }
+			if (status) { status.textContent = t('Falha ao salvar.', 'Failed to save.'); status.style.color = 'var(--c2f-tb-erro,#dc2626)'; }
 		});
 	}
 
@@ -1567,11 +1599,11 @@
 		pageConfigPanel.style.left = px + 'px';
 		pageConfigPanel.style.top = ((parseInt(y, 10) || 40) + 4) + 'px';
 		pageConfigPanel.style.display = 'block';
-		pageConfigPanel.innerHTML = '<div style="color:#94a3b8;font-size:12px;padding:4px 8px;">' + t('Carregando…', 'Loading...') + '</div>';
+		pageConfigPanel.innerHTML = '<div style="color:var(--c2f-tb-texto-2,#94a3b8);font-size:12px;padding:4px 8px;">' + t('Carregando…', 'Loading...') + '</div>';
 
 		ajaxJson(dashboardAjaxUrl() + '?ajax=1&ajaxOpcao=site-toolbar-page-config&page_id=' + encodeURIComponent(pageConfigPageId), function (json) {
 			if (!json || json.status !== 'Ok' || !json.data) {
-				pageConfigPanel.innerHTML = '<div style="color:#dc2626;font-size:12px;padding:4px 8px;">' +
+				pageConfigPanel.innerHTML = '<div style="color:var(--c2f-tb-erro,#dc2626);font-size:12px;padding:4px 8px;">' +
 					esc((json && json.message) ? json.message : t('Falha ao carregar.', 'Failed to load.')) + '</div>';
 				return;
 			}
@@ -1580,9 +1612,9 @@
 			pageConfigImagem = d.imagem_destaque || '';
 
 			pageConfigPanel.innerHTML =
-				'<div style="font:600 11px sans-serif;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin:2px 0 8px;">' +
+				'<div style="font:600 11px sans-serif;color:var(--c2f-tb-texto-2,#64748b);text-transform:uppercase;letter-spacing:.5px;margin:2px 0 8px;">' +
 				t('Configurações da Página', 'Page Settings') + '</div>' +
-				'<div style="font-size:12px;color:#94a3b8;margin-bottom:10px;word-break:break-all;">' + esc(d.caminho || '') + '</div>' +
+				'<div style="font-size:12px;color:var(--c2f-tb-texto-2,#94a3b8);margin-bottom:10px;word-break:break-all;">' + esc(d.caminho || '') + '</div>' +
 				pageConfigCampo('c2f-pc-og-titulo', t('Título social', 'Social title'), d.og_titulo || '', false,
 					t('Vazio usa o nome da página: ', 'Empty uses the page name: ') + (d.nome || '')) +
 				pageConfigCampo('c2f-pc-og-descricao', t('Descrição social', 'Social description'), d.og_descricao || '', true,
@@ -1593,17 +1625,17 @@
 				pageConfigCampo('c2f-pc-meta-keywords', t('Palavras-chave', 'Keywords'), d.meta_keywords || '', false,
 					t('Separadas por vírgula.', 'Comma separated.')) +
 				'<div style="margin-bottom:10px;">' +
-				'<label style="display:block;font:600 12px sans-serif;color:#475569;margin-bottom:4px;">' +
+				'<label style="display:block;font:600 12px sans-serif;color:var(--c2f-tb-texto-2,#475569);margin-bottom:4px;">' +
 				t('Imagem de destaque', 'Featured image') + '</label>' +
 				'<div class="c2f-page-config-image"></div>' +
 				'<div style="display:flex;gap:6px;margin-top:6px;">' +
-				'<button type="button" data-page-config-action="pick" style="border:0;background:#e2e8f0;border-radius:6px;padding:6px 12px;cursor:pointer;color:#0f172a;font:inherit;">' +
+				'<button type="button" data-page-config-action="pick" style="border:0;background:var(--c2f-tb-realce,#e2e8f0);border-radius:6px;padding:6px 12px;cursor:pointer;color:var(--c2f-tb-texto,#0f172a);font:inherit;">' +
 				t('Escolher…', 'Choose...') + '</button>' +
-				'<button type="button" data-page-config-action="clear" style="border:0;background:#fee2e2;border-radius:6px;padding:6px 12px;cursor:pointer;color:#b91c1c;font:inherit;display:none;">' +
+				'<button type="button" data-page-config-action="clear" style="border:0;background:var(--c2f-tb-erro-fundo,#fee2e2);border-radius:6px;padding:6px 12px;cursor:pointer;color:var(--c2f-tb-erro,#b91c1c);font:inherit;display:none;">' +
 				t('Remover', 'Remove') + '</button>' +
 				'</div></div>' +
 				'<div style="display:flex;align-items:center;gap:10px;margin-top:12px;">' +
-				'<button type="button" data-page-config-action="save" style="border:0;background:#16a34a;color:#fff;border-radius:6px;padding:7px 16px;cursor:pointer;font:inherit;">' +
+				'<button type="button" data-page-config-action="save" style="border:0;background:var(--c2f-tb-ok,#16a34a);color:var(--c2f-tb-ok-sobre,#fff);border-radius:6px;padding:7px 16px;cursor:pointer;font:inherit;">' +
 				t('Salvar', 'Save') + '</button>' +
 				'<span class="c2f-page-config-status" style="font-size:12px;"></span>' +
 				'</div>';
@@ -1658,9 +1690,10 @@
 		if (backupPanel) { return backupPanel; }
 		backupPanel = document.createElement('div');
 		backupPanel.id = 'c2f-backup-panel';
-		backupPanel.style.cssText = 'position:fixed;z-index:2147483645;min-width:440px;max-width:600px;max-height:70vh;overflow:auto;background:#fff;color-scheme:light;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:8px;display:none;font:14px system-ui,sans-serif;color:#0f172a;';
+		backupPanel.style.cssText = 'position:fixed;z-index:2147483645;min-width:440px;max-width:600px;max-height:70vh;overflow:auto;background:var(--c2f-tb-fundo,#fff);color-scheme:var(--c2f-tb-esquema,light);border:1px solid var(--c2f-tb-borda,#cbd5e1);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:8px;display:none;font:14px system-ui,sans-serif;color:var(--c2f-tb-texto,#0f172a);';
+		vestirPainel(backupPanel);
 		document.body.appendChild(backupPanel);
-		backupPanel.addEventListener('mouseover', function (e) { var it = e.target.closest && e.target.closest('.c2f-backup-item'); if (it) { it.style.background = '#f1f5f9'; } });
+		backupPanel.addEventListener('mouseover', function (e) { var it = e.target.closest && e.target.closest('.c2f-backup-item'); if (it) { it.style.background = 'var(--c2f-tb-realce,#f1f5f9)'; } });
 		backupPanel.addEventListener('mouseout', function (e) { var it = e.target.closest && e.target.closest('.c2f-backup-item'); if (it) { it.style.background = ''; } });
 		backupPanel.addEventListener('click', function (e) {
 			var it = e.target.closest('.c2f-backup-item');
@@ -1672,9 +1705,9 @@
 	// Monta uma coluna do painel de backups (Página ou Layout).
 	function backupColumn(titulo, backups, type) {
 		var h = '<div style="flex:1 1 0;min-width:200px;">' +
-			'<div style="font:600 11px sans-serif;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin:4px 0;padding-bottom:4px;border-bottom:1px solid #e2e8f0;">' + esc(titulo) + '</div>';
+			'<div style="font:600 11px sans-serif;color:var(--c2f-tb-texto-2,#64748b);text-transform:uppercase;letter-spacing:.5px;margin:4px 0;padding-bottom:4px;border-bottom:1px solid var(--c2f-tb-borda,#e2e8f0);">' + esc(titulo) + '</div>';
 		if (!backups || !backups.length) {
-			h += '<div style="color:#94a3b8;font-size:12px;padding:4px 8px;">' + t('Nenhum backup', 'No backups') + '</div>';
+			h += '<div style="color:var(--c2f-tb-texto-2,#94a3b8);font-size:12px;padding:4px 8px;">' + t('Nenhum backup', 'No backups') + '</div>';
 		} else {
 			backups.forEach(function (b) {
 				h += '<div class="c2f-backup-item" data-id="' + esc(b.id) + '" data-type="' + esc(type) +
@@ -1691,7 +1724,7 @@
 		backupPanel.style.left = px + 'px';
 		backupPanel.style.top = ((parseInt(y, 10) || 40) + 4) + 'px';
 		backupPanel.style.display = 'block';
-		backupPanel.innerHTML = '<div style="color:#94a3b8;font-size:12px;padding:4px 8px;">' + t('Carregando…', 'Loading...') + '</div>';
+		backupPanel.innerHTML = '<div style="color:var(--c2f-tb-texto-2,#94a3b8);font-size:12px;padding:4px 8px;">' + t('Carregando…', 'Loading...') + '</div>';
 		ajaxJson(dashboardAjaxUrl() + '?ajax=1&ajaxOpcao=site-toolbar-backups&page_id=' + encodeURIComponent(pageId || ''), function (json) {
 			var data = (json && json.data) ? json.data : {};
 			var pageB = data.page_backups || [];

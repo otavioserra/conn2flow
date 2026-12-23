@@ -59,6 +59,30 @@
     /* REQ-369: caixas dos dropdowns nunca maiores que a viewport (8 px de margem em cada borda); o
        deslocamento horizontal é calculado em dashboard.iframe-toolbar.js (clamping). */
     .c2f-dropdown-menu { max-width: calc(100vw - 16px); box-sizing: border-box; }
+    /* REQ-416: menus no tema escuro do editor. O servidor marca a raiz; sem a marca nada aqui vale. Só as caixas dos
+       menus escurecem: o documento segue claro e transparente, senão o navegador pinta um fundo opaco no iframe.
+       dashboard.toolbar.js lê estes valores para os painéis flutuantes: é a única lista de cores do escuro na Editbar. */
+    #c2f-toolbar-root[data-c2f-tb-esquema="dark"] {
+        --c2f-tb-esquema: dark; --c2f-tb-fundo: #151e30; --c2f-tb-borda: #31405b; --c2f-tb-realce: #24314a;
+        --c2f-tb-texto: #e2e8f0; --c2f-tb-texto-2: #a6b3c7; --c2f-tb-ativo: #12344c; --c2f-tb-ativo-texto: #7dd3fc;
+        --c2f-tb-campo: #0f1728; --c2f-tb-campo-borda: #7586a1;
+        --c2f-tb-erro: #fca5a5; --c2f-tb-erro-fundo: #3b1719; --c2f-tb-ok: #6ee7b7; --c2f-tb-ok-sobre: #082032;
+    }
+    [data-c2f-tb-esquema="dark"] :is(.c2f-dropdown-menu, .c2f-tb-mais-menu, #c2f-toolbar-menu > ul) {
+        color-scheme: dark; background: var(--c2f-tb-fundo); border-color: var(--c2f-tb-borda); color: var(--c2f-tb-texto);
+    }
+    [data-c2f-tb-esquema="dark"] :is(.c2f-dropdown-menu > div, .c2f-tb-mais-grupo, .c2f-group-header > div, #c2f-toolbar-menu > ul > li) {
+        border-color: var(--c2f-tb-borda); color: var(--c2f-tb-texto-2);
+    }
+    [data-c2f-tb-esquema="dark"] :is(.c2f-dropdown-menu > div.border-b, #c2f-toolbar-menu li > a) { color: var(--c2f-tb-texto); }
+    [data-c2f-tb-esquema="dark"] :is(.c2f-dropdown-menu, #c2f-toolbar-menu > ul) :is(a, button):hover,
+    [data-c2f-tb-esquema="dark"] .c2f-tb-mais-item:is(:hover, :focus-visible) { background: var(--c2f-tb-realce); }
+    [data-c2f-tb-esquema="dark"] .c2f-tb-mais-item[aria-checked="true"] { background: var(--c2f-tb-ativo); color: var(--c2f-tb-ativo-texto); }
+    [data-c2f-tb-esquema="dark"] :is(.c2f-dropdown-menu, .c2f-tb-mais-menu, #c2f-toolbar-menu > ul) :focus-visible { outline-color: var(--c2f-tb-ativo-texto); }
+    [data-c2f-tb-esquema="dark"] .c2f-tb-mais-item:focus-visible { outline: 2px solid var(--c2f-tb-ativo-texto); outline-offset: -2px; }
+    [data-c2f-tb-esquema="dark"] #c2f-modules-filter { background: var(--c2f-tb-campo); border-color: var(--c2f-tb-campo-borda); color: var(--c2f-tb-texto); }
+    [data-c2f-tb-esquema="dark"] #c2f-modules-filter:focus { border-color: var(--c2f-tb-ativo-texto); }
+    [data-c2f-tb-esquema="dark"] #c2f-modules-filter::placeholder { color: var(--c2f-tb-texto-2); opacity: 1; }
 </style>
 <div id="c2f-toolbar-root" data-page-id="#page_id#" class="w-full font-sans select-none text-slate-100 text-sm">
     <!-- Barra principal (30px) -->
