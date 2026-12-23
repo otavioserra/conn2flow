@@ -88,6 +88,7 @@ curl -s -X POST https://seu-dominio/_api/auth/login-2fa \
 |---|---|---|
 | 400 | `two_factor_fields_required` | enviar `challenge` e `code` como texto |
 | 401 | `two_factor_code_invalid` | tentar de novo; `attempts_left` traz o que resta |
+| 401 | `two_factor_code_used` | o código do aplicativo está certo, mas já foi usado: esperar o próximo e tentar de novo, com o mesmo desafio; `attempts_left` traz o que resta |
 | 401 | `two_factor_challenge_invalid` | desafio vencido, usado, substituído ou esgotado: refazer o `login` |
 | 403 | `two_factor_setup_required` | a instalação exige e a conta não configurou: entrar pelo navegador |
 | 429 | `two_factor_throttled` | 10 códigos errados em 15 minutos na conta: aguardar |

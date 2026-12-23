@@ -9,6 +9,7 @@ sources:
   - cli/src/Commands/AdminRevokeCommand.php
   - cli/src/Commands/AdminModeCommand.php
   - cli/src/Commands/AdminResealCommand.php
+  - cli/src/Commands/AdminTwoFactorRecoverCommand.php
   - gestor/controladores/administracao/administracao-vinculos.php
 verified_at: 77d07623
 ---
@@ -47,7 +48,7 @@ Exit codes: `0` done, `1` refused by a rule, `2` wrong usage, `3` unavailable. W
 
 ## `admin:inventory`
 
-Read-only. Lists accounts with an administrative profile and the link of each one, team members and profiles with system items, PATs with the publishing scope (including old ones), modules without a class, observed refusals and links to review. Accounts are shown by number, never by e-mail. Code: `cli/src/Commands/AdminInventoryCommand.php`.
+Read-only. Lists accounts with an administrative profile and the link of each one, team members and profiles with system items, PATs with the publishing scope (including old ones), modules without a class, observed refusals and links to review. For each account it also shows the second factor (`app`, `email` or none), how many recovery codes are left and whether there is a local password, next to the state of `AUTH_2FA_ADMIN_REQUIRED`. Accounts are shown by number, never by e-mail. Code: `cli/src/Commands/AdminInventoryCommand.php`.
 
 ```text
 Read-only inventory of administrators, links, publishing tokens and observed refusals.
@@ -171,6 +172,37 @@ Reads the previous secret from standard input, never from an argument. Only link
 with it are resealed. Change the secret in observacao mode, reseal, then turn bloqueio back on.
 
   --confirmar          Write.
+
+Target:
+  --project=ID         Project from environment.json; deploy_mode="ssh" runs inside the server.
+  --gestor=PATH        Installation on this machine; requires --dominio.
+  --dominio=HOST       Domain folder in autenticacoes/ (default: host of the project URL).
+  --confirmar-remoto   Required when the project has local=false.
+  --simular-remoto     Print the SSH command without running it.
+  --json               One JSON line: {ok, code, ...}.
+
+Exit codes: 0 done, 1 refused by a rule, 2 wrong usage, 3 unavailable.
+```
+
+## `admin:2fa-recover`
+
+For an administrator who lost the authenticator app and the recovery codes. Confirm the identity through another channel before running it. It removes the second factor and ends the sessions and the app access of the account; password, profile, link and policy do not change. The person is notified by e-mail and the reason goes to the account history. With `AUTH_2FA_ADMIN_REQUIRED` on, the next sign-in requires setting up the app again; with it off, the account is left with the password only, and the command says so. API tokens keep working unless `--revogar-pats` is given, which can also be used later: on an account that no longer has a second factor, it only revokes the tokens and sends no e-mail. Code: `cli/src/Commands/AdminTwoFactorRecoverCommand.php`.
+
+```text
+Remove the second factor of an administrator who lost the app and the recovery codes.
+
+Usage: c2f admin:2fa-recover --project=ID --usuario=N --motivo="TEXT" --confirmar [--revogar-pats] [--json]
+
+For an administrator who lost the authenticator app and the recovery codes. Confirm who is asking
+by another channel first. Removes the second factor and ends the sessions and app access of the
+account. Password, profile, link and policy stay as they are.
+API tokens keep working unless --revogar-pats is given; it also works afterwards, when the
+account no longer has a second factor, and then changes only the tokens.
+
+  --usuario=N          Account number (see admin:inventory).
+  --motivo=TEXT        10 to 255 characters, one line; stored in the account history.
+  --confirmar          Write. Without it, only shows the account.
+  --revogar-pats       Also revoke every active API token of the account.
 
 Target:
   --project=ID         Project from environment.json; deploy_mode="ssh" runs inside the server.
