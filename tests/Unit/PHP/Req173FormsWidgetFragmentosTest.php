@@ -35,6 +35,7 @@ final class Req173FormsWidgetFragmentosTest extends TestCase
 
     public static function setUpBeforeClass(): void
     {
+        require_once CONN2FLOW_GESTOR_ROOT . DIRECTORY_SEPARATOR . 'bibliotecas' . DIRECTORY_SEPARATOR . 'modelo.php';
         require_once CONN2FLOW_GESTOR_ROOT . DIRECTORY_SEPARATOR . 'modulos'
             . DIRECTORY_SEPARATOR . 'forms' . DIRECTORY_SEPARATOR . 'forms.widget.php';
 
