@@ -6,6 +6,13 @@
 - [x] REQ-390 passou à frente do Sistema.
 - [ ] Conferência humana: [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md). As caixas de homologação dos lotes seguem abertas.
 
+## BATCH-448 — REQ-438
+
+- [x] Testes falham no código anterior e passam no corrigido.
+- [x] Revisão independente aprovada na segunda passada.
+- [x] Conferida no dev1.
+- [ ] Homologação humana.
+
 ## BATCH-447 — REQ-437
 
 - [x] Todas as pontas de entrada contidas; nenhum arquivo ou registro perdido.
@@ -13,6 +20,7 @@
 - [x] Regressão no Linux, MariaDB, Vitest e telas sem falha aberta.
 - [x] Revisão independente aprovada na segunda passada.
 - [x] Publicação no dev1 com backup restaurado antes; dados, rotas e telas conferidos.
+- [x] Onda 9 unida, regressão completa no Linux e segunda publicação no dev1.
 - [ ] Homologação humana.
 
 ## BATCH-440 — REQ-430

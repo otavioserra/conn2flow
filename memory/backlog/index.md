@@ -72,6 +72,7 @@
 | BL-093 | Iframe Distribuído — Loading UI 3.0 na Área de Conteúdo Durante Troca de Tela (Sem Travar Menu Lateral nem Topbar) | Exibe um loading UI 3.0 limpo restrito à área útil do iframe distribuído sempre que o usuário navega/clica para trocar de tela dentro do iframe (eliminando a tela branca), mantendo menu lateral e topbar livres para troca de módulo. | [source](<BL-093-iframe-distribuido-loading-navegacao-area-conteudo.md>) | PROMOTED |
 | BL-154 | AlvosIaData.json sobe de versão a cada geração | O gerador de dados sobe a versão dos alvos de IA mesmo sem mudança de conteúdo. | [source](<BL-154-versao-alvos-ia-sobe-a-cada-geracao.md>) | PROMOTED |
 | BL-171 | Sobras da integração Sistema + Temas | Achados menores da REQ-437 que não afetam o dev1: travas de update, fuso, limpeza de texto e índices. | [source](<BL-171-sobras-da-integracao-sistema-temas.md>) | DRAFT |
+| BL-172 | Sobras da REQ-438 e da união com a Onda 9 | Layout em inglês vazio, tema perdido em queda do banco, textos em espanhol que faltam e testes de tela instáveis. | [source](<BL-172-sobras-da-req-438-e-onda-9.md>) | DRAFT |
 
 ## Directories
 

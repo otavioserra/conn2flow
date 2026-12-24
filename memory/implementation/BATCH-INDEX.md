@@ -13,7 +13,8 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 
 | Batch | Status | Escopo | Alvo de validação | Observações |
 | --- | --- | --- | --- | --- |
-| BATCH-447 | implemented-pending-homologation | REQ-437 · Integração final Sistema + Temas, Ondas 1 a 8 | Regressão no Linux sem falhas, preservação nas sete pontas e revisão aprovada; publicado no dev1, homologação pendente | [BATCH-447.md](BATCH-447.md); commits locais |
+| BATCH-448 | implemented-pending-homologation | REQ-438 · Escape de SQL nas variáveis, marcador em dado de usuário e aviso do 2FA | Aprovado na segunda passada da revisão; publicado no dev1, homologação pendente | [BATCH-448.md](BATCH-448.md); commit local `bfae7b29e` |
+| BATCH-447 | implemented-pending-homologation | REQ-437 · Integração final Sistema + Temas, Ondas 1 a 9 | Regressão no Linux sem falhas, preservação nas sete pontas e revisão aprovada; publicado no dev1, homologação pendente | [BATCH-447.md](BATCH-447.md); commits locais |
 | BATCH-440 | homologated-pending-human-check | REQ-430 · Temas de site público, aba Temas e guia (BL-155, BL-156) | Suítes finais; publicado no Lab v3.1 em 24/12 (dois deploys) | [BATCH-440.md](BATCH-440.md); commits locais sem push |
 | BATCH-446 | homologated-pending-human-check | REQ-436 · Teto de peso, logo no Escuro e versão dos alvos de IA (BL-153, BL-154) | Suítes finais; publicado no Lab v3.1 em 24/12 (dois deploys) | [BATCH-446.md](BATCH-446.md); commits locais sem push |
 | BATCH-438 | homologated-pending-human-check | REQ-428 · Fontes instaladas no servidor e aparência no acesso público (BL-098) | Suítes completas sem falha; publicado no Lab v3.1 em 24/12 | [BATCH-438.md](BATCH-438.md); commits `231ccd889` a `c87aea16d`, sem push |

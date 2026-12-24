@@ -9,14 +9,14 @@ target_repo: "conn2flow"
 branch: "feat/req-437-integracao-sistema-temas"
 topology: "dupla"
 autonomy: "autonomo_monitorado"
-summary_short: "Sistema e Temas (Ondas 1 a 8) unidos no Core e no Site, com regressão no Linux sem falhas e revisão aprovada; publicado só no dev1."
+summary_short: "Sistema, Temas (Ondas 1 a 9) e REQ-438 unidos no Core e no Site, com regressão no Linux sem falhas e revisão aprovada; publicado só no dev1."
 ---
 
 # BATCH-447: integração final Sistema + Temas
 
 ## 1. Resultado
 
-**As etapas 1 a 7 estão concluídas. Sistema e Temas (Ondas 1 a 8) estão unidos no Core e no Site, só em commits locais, e publicados só no dev1.** A regressão no Linux terminou sem falhas e o revisor independente aprovou. Nada foi publicado em outros Labs, enviado ao GitHub ou levado à produção.
+**Sistema, Temas (Ondas 1 a 9) e a REQ-438 estão unidos no Core e no Site, só em commits locais, e publicados só no dev1.** As seções 3 a 9 tratam da primeira etapa (Ondas 1 a 8); a seção 10, da REQ-438 e da Onda 9. A regressão no Linux terminou sem falhas e o revisor independente aprovou. Nada foi publicado em outros Labs, enviado ao GitHub ou levado à produção.
 
 | | Core | Site |
 | --- | --- | --- |
@@ -31,12 +31,14 @@ O par do Site é o BATCH-278, no repositório dele. A matriz de skills tem dois 
 
 **Aguardam você**
 
-1. **REQ-438 (rascunho).** Uma consulta das variáveis globais não escapa o texto que recebe, com risco de injeção de SQL. O defeito é anterior à integração. Recomendo corrigir já, antes da Onda 9 e de qualquer release. A mesma requisição corrige o aviso ausente no 2FA.
-2. **Onda 9 de Temas.** Fechada em `940a9ff7b` no Core e `d0a2adba2` no Site, ainda fora. Recomendo unir depois da sua conferência no dev1, com a renumeração combinada (REQ-436/BATCH-446).
+1. **Homologação no dev1,** pelo roteiro único `memory/HOMOLOGACAO-DEV1.md` do repositório do Site (branch `feat/req-290-integracao-sistema-temas`).
+2. **Levar a REQ-438 à produção antes do resto,** como versão de segurança. Os defeitos são anteriores à integração. Recomendo que sim.
 
 **Resolvidas em 2026-12-24**
 
-- **dev1:** autorizado e publicado (seção 9).
+- **dev1:** autorizado e publicado duas vezes (seções 9 e 10).
+- **REQ-438:** implementada e aprovada na segunda passada da revisão (`bfae7b29e`, [BATCH-448](BATCH-448.md)).
+- **Onda 9 de Temas:** unida, com a REQ-431/BATCH-441 renumerada para REQ-436/BATCH-446.
 - **`--target` escrito** em `manager:update-all`, `manager:sync-files` e `db:update` para destino remoto: feito em `221790298` e `1c8626072`.
 - **Confirmação à pessoa** no `deploy_vps.py` e na extensão do VS Code: encaminhada em BL-070 (lumix) e FEAT-046 (conn2flow-ai-workspace). Até lá, os dois são recusados em destino remoto com este Core.
 
@@ -94,22 +96,13 @@ O par do Site é o BATCH-278, no repositório dele. A matriz de skills tem dois 
 ## 7. Próximas etapas
 
 1. **dev1: publicado em 2026-12-24** (seção 9). Falta a homologação.
-2. **União da Onda 9.** Simulei: 13 conflitos no Core e 173 no Site, quase todos de arquivos gerados. De autoria, `admin-environment.php`, `.js` e `.json` no Core, e `themes.json` no Site. **A renumeração combinada (REQ-436/BATCH-446) ainda não foi feita:** os commits dela usam REQ-431/BATCH-441.
+2. **União da Onda 9: feita** (seção 10).
 3. **`v3.1`, `conn2flow.local` e `distribuido`,** depois da Onda 9. O cadastro do v3.1 aponta para a árvore do Site do Sistema e precisa ser ajustado antes.
 4. **Push, release e produção** só depois da homologação. Antes de produção, cada instalação que cobra por PayPal precisa ter a conta em Gateways.
 
 ## 8. Roteiro de homologação
 
-Em `https://dev1-conn2flow.local/`. Use uma conta de teste.
-
-- [ ] **Entrada e 2FA:** entrar com senha e código. Repetir o mesmo código em menos de 30 segundos deve ser recusado. O aviso na tela depende da REQ-438.
-- [ ] **Passkey:** ligar no Ambiente, cadastrar, conferir a hora e o resumo de segurança, sair, entrar com ela, revogar e desligar.
-- [ ] **Usuários:** abrir a lista em português e em inglês, filtrar e abrir o vínculo administrativo. A data "Desde" deve bater com a hora local.
-- [ ] **Perfil no celular (393 px):** aba Segurança, com o campo do nome da chave largo.
-- [ ] **Aparência:** ligar a flag, alternar Original, Claro e Escuro no painel e na tela de entrada, e abrir Perfil, Usuários e Ambiente no Escuro.
-- [ ] **Theme Builder:** abrir como administrador, editar uma cor, ver a prévia e publicar. Um perfil comum não pode abri-lo.
-- [ ] **Ambiente:** buscar um campo, alterar sem salvar e ver o aviso. Não existe mais aba PayPal.
-- [ ] **Cliente distribuído:** abrir um módulo no Central e conferir a execução no site do cliente.
+Substituído pelo roteiro único do Site, `memory/HOMOLOGACAO-DEV1.md`.
 
 ## 9. Publicação no dev1 (2026-12-24)
 
@@ -123,5 +116,44 @@ Core `d1d2a7ddf` e Site `39bba02fe`, só em `dev1-conn2flow.local`. Os commits d
 - **Pacote:** 11 arquivos ignorados pelo git foram incluídos a partir da árvore do Site, com bytes iguais aos que o dev1 já tinha.
 - **Outros quatro sites:** código igual; durante a publicação só mudaram tarefas de cron e sessões. O v3.1 teve mudanças em temas antes dela, de outra frente.
 - **Defeitos anteriores encontrados:** consulta sem escape e aviso ausente no 2FA, na REQ-438. O cron do Lab repete "Permission denied" em `/tmp/c2f-host-manager-update-worker.lock`, que pertence ao usuário `admin` desde 18/12.
+
+## 10. REQ-438 e Onda 9 (2026-12-24)
+
+| | Core | Site |
+| --- | --- | --- |
+| Pontas da Onda 9 | `3db7df968` | `d5aa9ab49` |
+| União | `3ea4ea9de` | `b8d811191` |
+| Renumeração | `ea9903266` | `593e5f23b` |
+| Ajustes | `7dc3cb2a9` | `b0325fb0f` |
+| Derivados, publicado no dev1 | `dc013cb0d` | `6ee9c5760` |
+
+- **Pontas:** as indicadas antes (`940a9ff7b` e `d0a2adba2`) tinham um defeito de CSS já corrigido nas finais. O Engenheiro Chefe confirmou a troca.
+- **Aba Temas no Ambiente:** virou a quinta seção do salvamento protegido do Sistema. Só juntar os textos faria uma configuração de tema ir para o `.env`.
+- **Disputa no banco:** salvar o tema padrão podia deixar o tema gravado com a publicação falhando. Reproduzido em MariaDB e corrigido.
+- **Espanhol:** 8 telas de perfil e acesso atualizadas, com 153 textos novos. O idioma segue desligado.
+
+**Regressão no Linux, PHP 8.5.14: nenhuma falha**
+
+| Suíte | Total | Passam | Pulados |
+| --- | --- | --- | --- |
+| PHPUnit Core | 4387 | 4232 | 155 |
+| PHPUnit Site | 2240 | 2215 | 25 |
+| MariaDB Core | 310 | 310 | 0 |
+| MariaDB Site | 304 | 304 | 0 |
+| Vitest Core | 2020 | 2018 | 2 |
+| Vitest Site | 1078 | 1078 | 0 |
+
+- **Telas (E2E) no Windows:** Core com 498 passando, 7 pulados e 1 falha. Site com três rodadas de 72, cada uma com 1 falha diferente. Nenhuma se repetiu, mas não houve rodada inteira verde no Site. Duas não têm causa provada (leitor de PDF e editor de CSS).
+- **Preservação:** nenhum arquivo perdido nas pontas; só os renomeados.
+- **Revisão independente da união:** aprovada, sem achado que bloqueie.
+
+**dev1, segunda publicação**
+
+- **Backup:** `/root/req437-dev1/pre-20261224-180642`, restaurado e comparado sem diferença. O anterior foi mantido.
+- **Banco:** 280 migrations, 34 choques antes e depois, nenhuma linha perdida e 1 `hook` novo, de Temas. `.env` igual ao backup.
+- **Provado na tela:** 64 rotas iguais; 57 capturas sem erro; 32 medições no Escuro sem falha de contraste; colunas da Pro e dos Cursos certas em 5 larguras; editor de CSS aberto 20 vezes seguidas; REQ-438 conferida.
+- **Avisos antigos no log:** três `Undefined` ao trocar o nome no perfil, de código de 2022. O dado grava certo. No [BL-172](../backlog/BL-172-sobras-da-req-438-e-onda-9.md).
+- **Outros quatro sites:** arquivos iguais; no banco, só tarefas de cron e uma sessão.
+- **Não provado no dev1:** salvar, clonar, exportar ou importar tema; ler uma página no modo Escaneado; chave de acesso em aparelho real.
 
 [ ] Homologado por: _____
