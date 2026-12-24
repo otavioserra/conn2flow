@@ -1765,7 +1765,8 @@ function admin_environment_temas_pagina(string $pagina, array $estado): string
 {
     global $_GESTOR;
 
-    $html = static fn($valor) => htmlspecialchars((string)$valor, ENT_QUOTES, 'UTF-8');
+    // REQ-438: o nome do tema é texto livre; o `[` sai como entidade para o dado não montar marcador de variável.
+    $html = static fn($valor) => str_replace('[', '&#91;', htmlspecialchars((string)$valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
     $oculta = static fn(bool $mostrar) => $mostrar ? '' : 'hidden';
     $marcadores = ['#temas-acesso-nota-classe#' => $oculta(!$estado['painel']['ligado'])];
     foreach (['painel', 'acesso', 'site'] as $parte) {

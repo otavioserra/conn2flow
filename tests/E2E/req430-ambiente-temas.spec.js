@@ -39,7 +39,7 @@ const conferir = async (page) => {
     const colunas = new Set(await cartoes.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().left)))).size;
     const alturas = [...new Set(await page.locator('#form-temas [data-aparencia-miniatura]').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height))))];
     // O resto da página não é desta aba: some só para medir o contraste.
-    await page.addStyleTag({ content: 'body.so-a-aba *:not(:has(#form-temas), #form-temas, #form-temas *) { visibility: hidden !important; }' });
+    await page.addStyleTag({ content: 'body.so-a-aba *:not(:has(#form-temas), #form-temas, #form-temas *) { visibility: hidden !important; transition: none !important; }' });
     await page.evaluate(() => document.body.classList.add('so-a-aba'));
     const { falhas } = await page.evaluate(medir);
     await page.evaluate(() => document.body.classList.remove('so-a-aba'));

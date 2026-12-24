@@ -23,7 +23,8 @@ final class Req430AmbienteTemasTest extends TestCase
     {
         global $_GESTOR, $_BANCO;
         ini_set('error_log', PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null');
-        eval('function hook_apply_filters($ns, $evento, $valor, ...$args){ return $ns.$evento === "aparenciaspadrao.recusar" && $args[0]["id"] === "ficticio:marca" ? "Contraste baixo." : $valor; }');
+        // `ao-conferir-tema` roda no meio do Salvar, com o `.env` travado e antes de o banco ser gravado.
+        eval('function hook_apply_filters($ns, $evento, $valor, ...$args){ ($GLOBALS["ao-conferir-tema"] ?? static fn() => null)(); return $ns.$evento === "aparenciaspadrao.recusar" && $args[0]["id"] === "ficticio:marca" ? "Contraste baixo." : $valor; }');
         $_GESTOR['ajax'] = true;
         $_GESTOR['ajax-opcao'] = 'test-bootstrap';
         $_GESTOR['bibliotecas-dados']['interface'] = ['interface.php'];
@@ -32,7 +33,9 @@ final class Req430AmbienteTemasTest extends TestCase
         require_once CONN2FLOW_GESTOR_ROOT . '/vendor/autoload.php';
         foreach (['banco-sqlite', 'modelo', 'demo-sqlite-migrations'] as $b) require_once CONN2FLOW_GESTOR_ROOT . "/bibliotecas/$b.php";
         require_once CONN2FLOW_GESTOR_ROOT . '/modulos/admin-environment/admin-environment.php';
+        require_once dirname(__DIR__, 2) . '/Fixtures/AmbienteFormulario.php';
         $_GESTOR['modulo-id'] = 'admin-environment';
+        $GLOBALS['_CONFIG']['usuario-hash-password'] = 'segredo-de-teste';
 
         $this->dir = str_replace('\\', '/', sys_get_temp_dir()) . '/c2f-req430-' . bin2hex(random_bytes(5));
         mkdir($this->dir . '/db/migrations', 0777, true);
@@ -94,9 +97,11 @@ final class Req430AmbienteTemasTest extends TestCase
         return (string)file_get_contents($this->dir . '/.env');
     }
 
-    private function salvar(array $post): array
+    /** O pedido como a tela o faz: só o que mudou, com as versões que ela mostrou (por padrão, as atuais). */
+    private function salvar(array $post, ?array $versoes = null): array
     {
-        $_POST = $_REQUEST = $post;
+        aparencia_cache_limpar();
+        $_POST = $_REQUEST = AmbienteFormulario::salvar($post, $versoes ?? admin_environment_versoes());
         $GLOBALS['_GESTOR']['ajax-json'] = [];
         admin_environment_ajax_salvar();
         return $GLOBALS['_GESTOR']['ajax-json'];
@@ -134,7 +139,8 @@ final class Req430AmbienteTemasTest extends TestCase
         $this->temasDoSite();
         $this->config(['desconhecida' => 'fica']);
         $r = $this->salvar(['admin_appearance_enabled' => 'true', 'access_appearance_enabled' => 'true', 'site_theme_enabled' => 'true', 'theme_admin_default' => 'dark', 'theme_site_default' => 'ficticio:vitrine']);
-        self::assertSame(['status' => 'success', 'message' => self::texto('save-success')], $r);
+        self::assertSame(['success', self::texto('save-success')], [$r['status'], $r['message']]);
+        self::assertSame(admin_environment_versoes()['temas'], $r['versions']['temas'], 'a tela recebe a versão nova da aba');
         self::assertSame(self::ENV . "ADMIN_APPEARANCE_ENABLED=true\nACCESS_APPEARANCE_ENABLED=true\nSITE_THEME_ENABLED=true\n", str_replace(["\r\n", '"'], ["\n", ''], $this->env()));
         self::assertSame(['desconhecida' => 'fica', 'padrao' => 'dark', 'padrao_site' => 'ficticio:vitrine'], $this->gravada());
         self::assertSame('ficticio:vitrine', admin_environment_temas_estado()['site']['padrao']);
@@ -161,8 +167,6 @@ final class Req430AmbienteTemasTest extends TestCase
         $this->temasDoSite();
         foreach ([
             [['admin_appearance_enabled' => '1'], 'themes-invalid'],
-            [['site_theme_enabled' => ['true']], 'themes-invalid'],
-            [['theme_admin_default' => ['dark']], 'themes-invalid'],
             [['theme_admin_default' => ''], 'themes-default-invalid'],
             [['theme_admin_default' => 'ficticio:vitrine'], 'themes-default-invalid'],
             [['theme_site_default' => 'dark'], 'themes-default-invalid'],
@@ -172,12 +176,36 @@ final class Req430AmbienteTemasTest extends TestCase
             self::assertSame(['error', $erro, self::texto($erro)], [$r['status'], $r['code'] ?? null, $r['message']], json_encode($campos));
             self::assertSame([self::ENV, null], [$this->env(), $this->gravada()], json_encode($campos));
         }
+        // Lista no lugar de texto nem chega à aba.
+        foreach (['site_theme_enabled' => ['true'], 'theme_admin_default' => ['dark']] as $campo => $valor) {
+            self::assertSame('FORMULARIO_INVALIDO', $this->salvar(['site_name' => 'Novo', $campo => $valor])['code']);
+            self::assertSame([self::ENV, null], [$this->env(), $this->gravada()], $campo);
+        }
+    }
+
+    /** A versão da aba cobre o `.env` e o banco: quem abriu a tela antes não desfaz a escolha de outra pessoa. */
+    public function testTelaAntigaERecusadaQuandoOTemaMudouNoBancoOuNoEnv(): void
+    {
+        $antiga = admin_environment_versoes();
+        self::assertSame('success', $this->salvar(['theme_admin_default' => 'dark'])['status']);
+        $r = $this->salvar(['theme_admin_default' => 'light'], $antiga);
+        self::assertSame(['FORMULARIO_OBSOLETO', ['temas']], [$r['code'], $r['sections']]);
+        self::assertStringContainsString(self::texto('form-section-temas'), $r['message']);
+        self::assertSame(['padrao' => 'dark'], $this->gravada());
+        // Outra aba, com a mesma tela antiga, continua salvando.
+        self::assertSame('success', $this->salvar(['site_name' => 'Novo'], $antiga)['status']);
+
+        $antiga = admin_environment_versoes();
+        self::assertSame('success', $this->salvar(['site_theme_enabled' => 'true'])['status']);
+        self::assertSame('FORMULARIO_OBSOLETO', $this->salvar(['theme_admin_default' => 'light'], $antiga)['code']);
+        self::assertSame(['padrao' => 'dark'], $this->gravada());
+        self::assertStringNotContainsString('THEME_ADMIN_DEFAULT', $this->env(), 'a escolha vai ao banco, nunca ao .env');
     }
 
     public function testRecusaDoProjetoVoltaComOMotivoESemGravarOEnv(): void
     {
         $r = $this->salvar(['site_name' => 'Novo', 'theme_admin_default' => 'ficticio:marca']);
-        self::assertSame(['status' => 'error', 'message' => self::texto('themes-default-refused') . ' Contraste baixo.'], $r);
+        self::assertSame(['status' => 'error', 'code' => 'themes-default-refused', 'message' => self::texto('themes-default-refused') . ' Contraste baixo.'], $r);
         self::assertSame([self::ENV, null], [$this->env(), $this->gravada()]);
     }
 
@@ -187,33 +215,43 @@ final class Req430AmbienteTemasTest extends TestCase
         ob_start();
         $r = $this->salvar(['admin_appearance_enabled' => 'true', 'theme_admin_default' => 'dark']);
         ob_end_clean();
-        self::assertSame(['status' => 'error', 'message' => self::texto('themes-db-error')], $r);
+        self::assertSame(['status' => 'error', 'code' => 'themes-db-error', 'message' => self::texto('themes-db-error')], $r);
         self::assertSame(self::ENV, $this->env());
     }
 
     public function testEnvQueFalhaDesfazOBancoOuDizQueFicouPelaMetade(): void
     {
         $this->temasDoSite();
-        unlink($this->dir . '/.env');
+        // Uma pasta no lugar do arquivo: a troca do `.env` falha com o banco já gravado.
+        $arquivo = $this->dir . '/.env';
+        $falhar = function (array $campos) use ($arquivo): array {
+            $chamado = 0;
+            $GLOBALS['ao-conferir-tema'] = static function () use ($arquivo, &$chamado): void {
+                if ($chamado++ === 0) { unlink($arquivo); mkdir($arquivo); }
+            };
+            $r = $this->salvar($campos);
+            unset($GLOBALS['ao-conferir-tema']);
+            self::assertGreaterThan(0, $chamado, 'o banco foi alcançado');
+            rmdir($arquivo);
+            file_put_contents($arquivo, self::ENV);
+            return $r;
+        };
+        $erro = ['status' => 'error', 'message' => self::texto('save-error'), 'code' => 'ENV_WRITE_FAILED'];
         $this->config(['padrao' => 'light', 'outra' => 1]);
-        $r = $this->salvar(['admin_appearance_enabled' => 'true', 'theme_admin_default' => 'dark', 'theme_site_default' => 'ficticio:festa']);
-        self::assertSame(['status' => 'error', 'message' => self::texto('save-error')], $r);
+        self::assertSame($erro, $falhar(['admin_appearance_enabled' => 'true', 'theme_admin_default' => 'dark', 'theme_site_default' => 'ficticio:festa']));
         self::assertSame(['padrao' => 'light', 'outra' => 1], $this->gravada());
 
         // O anterior já não existe, ou hoje seria recusado pelo filtro: volta do mesmo jeito.
         foreach (['ficticio:sumiu', 'ficticio:marca'] as $anterior) {
             $this->config(['padrao' => $anterior]);
-            $r = $this->salvar(['theme_admin_default' => 'dark']);
-            self::assertSame(['status' => 'error', 'message' => self::texto('save-error')], $r);
+            self::assertSame($erro, $falhar(['admin_appearance_enabled' => 'true', 'theme_admin_default' => 'dark']));
             self::assertSame(['padrao' => $anterior], $this->gravada());
         }
 
         // Outra pessoa gravou entre o banco e o .env: a escolha dela fica, e a resposta manda conferir.
-        $r = admin_environment_temas_gravar(['padrao' => 'dark'], function (): bool {
-            $this->config(['padrao' => 'classic']);
-            return false;
-        });
-        self::assertSame([false, 'themes-partial-error'], [$r['ok'], $r['mensagem']]);
+        $this->config(['padrao' => 'light']);
+        $this->pdo->exec("CREATE TRIGGER outra AFTER UPDATE ON variaveis WHEN NEW.valor LIKE '%dark%' BEGIN UPDATE variaveis SET valor='{\"padrao\":\"classic\"}'; END");
+        self::assertSame(array_replace($erro, ['message' => self::texto('themes-partial-error')]), $falhar(['admin_appearance_enabled' => 'true', 'theme_admin_default' => 'dark']));
         self::assertSame(['padrao' => 'classic'], $this->gravada());
     }
 
@@ -329,6 +367,22 @@ final class Req430AmbienteTemasTest extends TestCase
         self::assertStringContainsString('--mini-fundo:#0b1120;', $estilo('dark'));
         self::assertStringContainsString('--mini-acao:#0284c7;', $estilo('original'));
         self::assertSame(2, $x->query("//*[@data-tema-situacao][not(contains(concat(' ', @class, ' '), ' hidden '))]")->length);
+    }
+
+    /** REQ-438: nome de tema é texto livre e a página ainda passa pela troca de variáveis. */
+    public function testNomeDeTemaNaoMontaMarcadorDeVariavel(): void
+    {
+        global $_GESTOR;
+        $nome = '@[[usuario#email]]@ @[ [x]';
+        $this->temasDoSite();
+        $this->pdo->prepare('UPDATE themes SET name = ? WHERE id = ?')->execute([$nome, 'vitrine']);
+        aparencia_cache_limpar();
+        $modelo = '<!-- temas-site-cartao < --><i v="#tema-id#">#tema-nome#</i><!-- temas-site-cartao > -->'
+            . '<!-- temas-painel-cartao < --><!-- temas-painel-cartao > -->';
+        $saida = admin_environment_temas_pagina($modelo, admin_environment_temas_estado());
+        self::assertStringNotContainsString('[', $saida);
+        self::assertStringContainsString('<i v="ficticio:vitrine">@&#91;&#91;usuario#email]]@ @&#91; &#91;x]</i>', $saida);
+        self::assertStringContainsString($nome, html_entity_decode($saida, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
     }
 
     public function testPaginaAntigaSemAAbaSaiIgual(): void

@@ -371,6 +371,27 @@ final class Req430SiteTemaTest extends TestCase
         self::assertSame(['{"outra":' . (1000 - APARENCIA_CONFIG_TENTATIVAS) . '}'], $this->gravado());
     }
 
+    /** Transação de outro: repetir gravaria fora dela, se o banco a tiver desfeito. A mesma disputa, fora dela, termina bem. */
+    public function testDentroDaTransacaoDaAutoridadeNaoRepete(): void
+    {
+        global $_GESTOR;
+        foreach (['{"padrao":"original"}', null] as $inicial) {
+            foreach ([true, false] as $dentro) {
+                $this->configurar($inicial === null ? null : json_decode($inicial, true));
+                $escritas = 0;
+                $this->pdo->noMeio = static function (string $sql) use (&$escritas): void {
+                    if (preg_match('/^(?:INSERT|UPDATE)/', $sql) && ++$escritas === 1) throw new PDOException('Deadlock found');
+                };
+                $_GESTOR['autoridade-em-curso'] = $dentro;
+                self::assertSame($dentro ? 'banco' : null, aparencia_config_salvar(['padrao_site' => 'meu-projeto:marca'])['erro']);
+                self::assertSame($dentro ? 1 : 2, $escritas);
+                $this->pdo->noMeio = null;
+                if ($dentro) self::assertSame($inicial === null ? [] : [$inicial], $this->gravado());
+            }
+        }
+        unset($_GESTOR['autoridade-em-curso']);
+    }
+
     /** No MySQL um UPDATE que não muda nada devolve 0 linhas, o mesmo sinal de uma disputa perdida: ele nem é enviado. */
     public function testGravarOMesmoValorTemSucessoSemEscrever(): void
     {

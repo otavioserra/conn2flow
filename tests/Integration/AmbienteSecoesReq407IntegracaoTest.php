@@ -383,7 +383,8 @@ PHP;
         $painel = $this->admin->get(self::ROTA);
         self::assertSame(200, $painel->status, $painel->local . $this->app->log('servidor'));
         $this->csrf = $painel->csrf();
-        self::assertCount(4, $this->versoes());
+        // Site, usuário, e-mail, linguagem e, desde a REQ-430, temas.
+        self::assertCount(5, $this->versoes());
     }
 
     private function versoes(): array

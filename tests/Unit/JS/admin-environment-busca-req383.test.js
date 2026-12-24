@@ -98,6 +98,21 @@ describe('Busca de configuração', () => {
 });
 
 describe('Alterações não salvas e origem', () => {
+  it('aba Temas: a busca leva a ela, e a mudança pendente aparece pelo nome e some ao desfazer', async () => {
+    await iniciar();
+    buscar(textos['themes-site-switch']);
+    tecla(el('admin-environment-busca'), 'Enter');
+    expect(abaAtiva()).toBe('temas');
+    expect(document.activeElement).toBe(el('site_theme_enabled'));
+    el('site_theme_enabled').click();
+    document.querySelector('input[name="theme_admin_default"]').click();
+    await assentar();
+    expect(pendentes().sort()).toEqual([`${textos['themes-panel-default-title']} (${textos['themes-tab']})`, `${textos['themes-site-switch']} (${textos['themes-tab']})`].sort());
+    el('site_theme_enabled').click();
+    await assentar();
+    expect(pendentes()).toHaveLength(1);
+  });
+
   it('lista pelos nomes antes de salvar, sem o valor do segredo em lugar nenhum, e some ao desfazer', async () => {
     await iniciar();
     expect(pendentes()).toEqual([]);

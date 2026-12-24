@@ -6308,9 +6308,9 @@ function perfil_usuario_editar_aparencia($id_usuarios){
 		foreach($estado['opcoes'] as $opcao){
 			$emUso = $opcao['id'] === $estado['atual'];
 			$itens[] = strtr($modelo, Array(
-				'#aparencia-id#' => htmlspecialchars($opcao['id'], ENT_QUOTES, 'UTF-8'),
+				'#aparencia-id#' => perfil_usuario_html($opcao['id']),
 				'#aparencia-miniatura#' => ($miniatura = aparencia_miniatura_estilo($opcao['id'])) === '' ? '' : ' style="'.$miniatura.'"',
-				'#aparencia-nome#' => htmlspecialchars($opcao['nome'], ENT_QUOTES, 'UTF-8'),
+				'#aparencia-nome#' => perfil_usuario_html($opcao['nome']),
 				'#aparencia-selecionada#' => $emUso ? 'selected' : '',
 				'#aparencia-marcada#' => $emUso ? 'checked' : '',
 			));
@@ -6318,8 +6318,8 @@ function perfil_usuario_editar_aparencia($id_usuarios){
 		$_GESTOR['pagina'] = modelo_tag_in($_GESTOR['pagina'], '<!-- '.$celula.' < -->', '<!-- '.$celula.' > -->', implode('', $itens));
 	}
 	$_GESTOR['pagina'] = str_replace(Array('<!-- '.$bloco.' < -->', '<!-- '.$bloco.' > -->'), '', $_GESTOR['pagina']);
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#aparencia-atual#', htmlspecialchars($estado['atual'], ENT_QUOTES, 'UTF-8'));
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#aparencia-padrao#', htmlspecialchars($estado['padrao'], ENT_QUOTES, 'UTF-8'));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#aparencia-atual#', perfil_usuario_html($estado['atual']));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#aparencia-padrao#', perfil_usuario_html($estado['padrao']));
 }
 
 /** Aba Personalizações: valores atuais, blocos por permissão e idiomas ativos. */

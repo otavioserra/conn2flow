@@ -132,6 +132,20 @@ PHP;
         $this->recusado('PADRAO_PUBLICA', 409, ['auth_api_profiles_add' => '4'], null, 'perfil padrão do cadastro');
     }
 
+    /** REQ-430: o tema padrão é gravado no banco dentro da transação da publicação. Recusada depois disso, ele volta junto. */
+    public function testTemaPadraoNoMesmoPedidoSegueODestinoDaPublicacao(): void
+    {
+        $tema = fn() => $this->escrita()->query("SELECT valor FROM variaveis WHERE modulo = '_sistema' AND grupo = 'aparencias' AND id = 'configuracao'")->fetchColumn();
+        $this->iniciar('1', 1, true);
+        $this->recusado('PADRAO_PUBLICA', 409, ['auth_api_profiles_add' => '4', 'theme_admin_default' => 'dark']);
+        self::assertFalse($tema());
+
+        $this->escrita()->exec('UPDATE usuarios_perfis SET padrao = NULL');
+        self::assertSame('success', $this->salvar(['auth_api_profiles_add' => '4', 'theme_admin_default' => 'dark'], true)->json()['status']);
+        self::assertSame('{"padrao":"dark"}', $tema());
+        self::assertSame('1,2,4', $this->env()['AUTH_API_ALLOWED_PROFILES']);
+    }
+
     public function testFormularioObsoletoNaoGravaNada(): void
     {
         $this->iniciar('1', 1);

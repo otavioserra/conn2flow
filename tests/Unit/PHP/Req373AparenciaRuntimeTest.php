@@ -420,6 +420,16 @@ final class Req373AparenciaRuntimeTest extends TestCase
         self::assertSame($h . 'a<s data-atual="classic" data-padrao="original"><o v="original" >Original</o><o v="classic" selected>Clássico</o>'
             . '<o v="ficticio:marca" >&lt;b&gt;Marca&lt;/b&gt;</o></s><i >Original</i><i checked>Clássico</i><i >&lt;b&gt;Marca&lt;/b&gt;</i>b', $_GESTOR['pagina']);
 
+        // REQ-438: o nome é texto livre e a página ainda passa pela troca de variáveis.
+        $this->pdo->exec("UPDATE themes SET name='@[[usuario#email]]@ @[' WHERE id='marca'");
+        aparencia_cache_limpar();
+        $_GESTOR['pagina'] = $h . $modelo;
+        perfil_usuario_editar_aparencia(7);
+        self::assertStringNotContainsString('[', $_GESTOR['pagina']);
+        self::assertSame(2, substr_count($_GESTOR['pagina'], '>@&#91;&#91;usuario#email]]@ @&#91;<'));
+        $this->pdo->exec("UPDATE themes SET name='<b>Marca</b>' WHERE id='marca'");
+        aparencia_cache_limpar();
+
         // Ordem real: o módulo monta a página, o layout entra depois e o bloco é resolvido em gestor_pagina_aparencia().
         $_GESTOR['pagina'] = str_replace('x</body>', $modelo . '</body>', '<html data-c2f-aparencias="1"><body>x</body></html>');
         $_GESTOR['aparencia-apos-layout'][] = static function () { perfil_usuario_editar_aparencia(7); };

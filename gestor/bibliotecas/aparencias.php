@@ -123,13 +123,17 @@ if(!function_exists('aparencia_config_trocar')){
 	 * de novo e repete, até APARENCIA_CONFIG_TENTATIVAS. A comparação é pelos bytes (HEX), porque a de texto do MySQL ignora
 	 * maiúsculas e espaços no fim. `$mudar(stdClass $gravado)` altera o objeto; devolver false desiste, sem gravar.
 	 *
+	 * Dentro da transação de autoridade_executar() a tentativa é uma só. Num deadlock o banco desfaz a transação inteira, e repetir
+	 * gravaria fora dela, sem volta. Quem abriu a transação recebe false e responde o erro.
+	 *
 	 * @return bool false = falha do banco, disputa que não terminou ou desistência.
 	 */
 	function aparencia_config_trocar(callable $mudar){
 		$onde = " WHERE modulo='_sistema' AND grupo='aparencias' AND id='configuracao'";
 		$enviado = null;
+		$tentativas = empty($GLOBALS['_GESTOR']['autoridade-em-curso']) ? APARENCIA_CONFIG_TENTATIVAS : 1;
 		try {
-			for($tentativa = 0; $tentativa < APARENCIA_CONFIG_TENTATIVAS; $tentativa++){
+			for($tentativa = 0; $tentativa < $tentativas; $tentativa++){
 				if($tentativa > 0) usleep(random_int(2000, 10000 * $tentativa));
 				// Leitura que falhou não pode virar linha nova por cima da que existe.
 				$leitura = banco_query('SELECT valor, HEX(valor) AS marca, user_modified FROM variaveis'.$onde);

@@ -103,6 +103,14 @@ foreach ($pedido['passos'] as $passo) {
                 return array_values(array_unique(array_merge(array_diff($lista, $c), $b)));
             }, $passo[4] ?? $versao(), ['SITE_NAME' => 'Mudou'])['code'],
             'mudar' => $mudar($a, (int)$b)['code'],
+            // REQ-430. [configuração, conclui]: grava o tema na transação; `conclui` falso é a publicação que falha depois.
+            'tema' => (static function () use ($a, $b): string {
+                require_once CONN2FLOW_GESTOR_ROOT . '/bibliotecas/aparencias.php';
+                return autoridade_executar(static function () use ($a, $b): array {
+                    $r = aparencia_config_salvar($a);
+                    return ['ok' => $r['ok'] && $b, 'code' => $r['ok'] ? 'GRAVOU' : 'erro:' . $r['erro']];
+                })['code'];
+            })(),
             // [sql]: segura a trava até a tela do outro processo ler o registro e parar nela.
             'mudar-durante' => autoridade_executar(static function () use ($a, $esperar): array {
                 if (banco_query($a) === false) return ['ok' => false, 'code' => 'ESCRITA'];
