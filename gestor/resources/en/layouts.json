@@ -159,12 +159,12 @@
         "name": "Public Page Layout Tailwind",
         "id": "layout-pagina-sem-permissao-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.6",
+        "version": "1.7",
         "checksum": {
-            "html": "5776935dd34e2b9234f33d28ef2bc839",
+            "html": "845e0d41ae1150af6959958b73b5f226",
             "css": "deb00b61e70192c06a8ed89803eb711c",
             "css_precompiled": "",
-            "combined": "d0f0520d2d4dee6f1f8a52ae495aa3d3"
+            "combined": "2db83b78dafe93074a798c3dbecea4ca"
         }
     }
 ]

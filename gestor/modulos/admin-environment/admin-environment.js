@@ -525,7 +525,50 @@ $(document).ready(function () {
         if (favicon.length) extras.site_favicon = $.trim(favicon.val() || '');
         if ($('#app_env').length) extras.app_env = $('#app_env').val();
         if ($('#mail_redirect_active').length) extras.mail_redirect_active = $('#mail_redirect_active').is(':checked') ? 'true' : 'false';
-        return extras;
+        return Object.assign(extras, temasMudancas());
+    }
+
+    // REQ-430: aba Temas. Só vai ao servidor o que mudou desde a carga ou o último salvamento.
+    var $temasChaves = $('#form-temas input[type="checkbox"]');
+    var $temasGrupos = $('#form-temas [data-tema-grupo]');
+
+    function temasMudancas() {
+        var mudancas = {};
+        $temasChaves.each(function () {
+            var valor = this.checked ? 'true' : 'false';
+            if (valor !== this.getAttribute('data-tema-inicial')) mudancas[this.name] = valor;
+        });
+        $temasGrupos.each(function () {
+            var marcado = this.querySelector('input[type="radio"]:checked');
+            if (marcado && marcado.value !== this.getAttribute('data-tema-inicial')) mudancas[this.getAttribute('data-tema-grupo')] = marcado.value;
+        });
+        return mudancas;
+    }
+
+    // As notas acompanham os interruptores antes mesmo de salvar.
+    function temasNotas() {
+        var painel = $('#admin_appearance_enabled').is(':checked');
+        $('#temas-acesso-nota, #temas-painel-desligado').toggleClass('hidden', painel);
+        $('#temas-site-desligado').toggleClass('hidden', $('#site_theme_enabled').is(':checked'));
+    }
+    $temasChaves.on('change', temasNotas);
+
+    function temasGravados(data) {
+        $temasChaves.each(function () {
+            if (data[this.name] === undefined) return;
+            this.setAttribute('data-tema-inicial', data[this.name]);
+            // Ligar pelo painel desfaz o desligamento gravado no banco.
+            if (data[this.name] === 'true') $({ admin_appearance_enabled: '#temas-painel-banco', site_theme_enabled: '#temas-site-banco' }[this.name]).addClass('hidden');
+        });
+        $temasGrupos.each(function () {
+            var valor = data[this.getAttribute('data-tema-grupo')];
+            if (valor === undefined) return;
+            this.setAttribute('data-tema-inicial', valor);
+            $({ theme_admin_default: '#temas-painel-obsoleto', theme_site_default: '#temas-site-obsoleto' }[this.getAttribute('data-tema-grupo')]).addClass('hidden');
+            this.querySelectorAll('[data-tema-cartao]').forEach(function (cartao) {
+                cartao.querySelector('[data-tema-situacao]').classList.toggle('hidden', cartao.querySelector('input').value !== valor);
+            });
+        });
     }
 
     // REQ-355 (BL-060): atalho seguro do card de redirecionamento. Só marca a escolha; quem grava é o
@@ -557,6 +600,7 @@ $(document).ready(function () {
                             $('#oauth-meta-deletion-url').val(dados.oauthUrls.deletionUrl);
                             $('#oauth-meta-deletion-callback').val(dados.oauthUrls.deletionCallback);
                         }
+                        temasGravados(data);
                         showMessage('success', dados.message);
                         break;
                     case 'error':

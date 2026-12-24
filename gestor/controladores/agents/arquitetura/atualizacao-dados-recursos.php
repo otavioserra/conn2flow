@@ -54,6 +54,8 @@ require_once $SYSTEM_PATH . 'gestor/bibliotecas/db-data.php';
 // unica compartilhada com a engine gestor/cron.php e com o painel admin-cron; suas funcoes de
 // execucao dependem de banco, mas nenhuma delas e chamada nesta compilacao.
 require_once $SYSTEM_PATH . 'gestor/bibliotecas/cron.php';
+// REQ-431: só pelo limite de tamanho por tema (APARENCIA_CSS_LIMITE); nenhuma função dela é chamada aqui.
+require_once $SYSTEM_PATH . 'gestor/bibliotecas/aparencias.php';
 // Biblioteca de logs (pode ser adaptada futuramente). Se não existir função, definimos fallback simples.
 // Carregar biblioteca de log original
 $LOG_LIB_PATH = $SYSTEM_PATH . 'gestor/bibliotecas/log.php';
@@ -892,7 +894,8 @@ function coletarRecursos(array $existentes, array $map): array {
                         } elseif ($tipo==='ai_prompts_targets') {
                             $key = $lang.'|'.$id; if(isset($idxPromptsAlvosIa[$key])) { $orphans['alvos_ia'][]=$item+['_motivo'=>'duplicidade id','language'=>$lang]; continue; }
                             $idxPromptsAlvosIa[$key]=true;
-                            $alvoData = [ 'nome'=>$item['name'] ?? $id,'id'=>$id,'language'=>$lang,'status'=>$item['status'] ?? 'A','versao'=>$versao ];
+                            $alvoData = [ 'nome'=>$item['name'] ?? $id,'id'=>$id,'language'=>$lang,'status'=>$item['status'] ?? 'A' ];
+                            $alvoData['versao'] = versaoAlvoIa($alvoData, $existentes['alvos_ia'][$key] ?? null);
                             if (isset($item['data_criacao'])) $alvoData['data_criacao'] = $item['data_criacao'];
                             if (isset($item['data_modificacao'])) $alvoData['data_modificacao'] = $item['data_modificacao'];
                             $alvos_ia[] = $alvoData;
@@ -1050,6 +1053,7 @@ function coletarRecursos(array $existentes, array $map): array {
     foreach ($dynamicTablesData as $tabela => $linhas) {
         $dynamicTablesData[$tabela] = ordenarRegistrosPorChaveNatural($linhas, $dynamicTableNaturalKeys[$tabela] ?? []);
     }
+    avisarTemasGrandes($dynamicTablesData['themes'] ?? [], $dynamicTablesData['themes_languages'] ?? []);
 
     log_disco_local(__t('_collected_summary', [
         'layouts'=>count($layouts), 'pages'=>count($paginas), 'components'=>count($componentes), 'templates'=>count($templates), 'variables'=>count($variaveis), 'prompts_ia'=>count($prompts_ia), 'alvos_ia'=>count($alvos_ia), 'modos_ia'=>count($modos_ia), 'forms'=>count($forms)
@@ -1302,6 +1306,46 @@ function sementesDinamicasExistem(array $cfg, array $languages): bool {
         if ($path !== null && is_file($path)) return true;
     }
     return false;
+}
+
+/**
+ * BL-154: `alvos_ia` não tem coluna de checksum, então a versão compara o próprio conteúdo com o já gravado.
+ */
+function versaoAlvoIa(array $alvo, ?array $gravado): int {
+    if ($gravado === null) return 1;
+    $versao = (int)($gravado['versao'] ?? 1);
+    foreach (['nome', 'status'] as $campo) if (($gravado[$campo] ?? null) !== $alvo[$campo]) return $versao + 1;
+    return $versao;
+}
+
+/**
+ * REQ-431: o motor recusa o tema cuja base e parcela do idioma somadas passam do limite. Aqui sai só o aviso: a compilação
+ * segue. Recebe as linhas já coletadas, venham dos recursos globais ou de um módulo.
+ *
+ * @return string[] Avisos emitidos.
+ */
+function avisarTemasGrandes(array $bases, array $parcelas): array {
+    $tamanho = static fn(array $linha): int => strlen((string)($linha['css'] ?? ''));
+    $temas = [];
+    foreach ($bases as $linha) $temas[aparencia_id_publico($linha['owner'] ?? '', $linha['id'] ?? '')] = ['base' => $tamanho($linha), 'idiomas' => []];
+    foreach ($parcelas as $linha) {
+        $publico = aparencia_id_publico($linha['owner'] ?? '', $linha['id'] ?? '');
+        $temas[$publico]['idiomas'][(string)($linha['language'] ?? '')] = $tamanho($linha);
+    }
+    $kb = static fn(int $bytes): string => number_format($bytes / 1024, 1, ',', '.') . ' KB';
+    $avisos = [];
+    foreach ($temas as $publico => $tema) {
+        $base = $tema['base'] ?? 0;
+        $casos = $base > APARENCIA_CSS_LIMITE ? ['' => 0] : array_filter($tema['idiomas'], static fn(int $n): bool => $base + $n > APARENCIA_CSS_LIMITE);
+        foreach ($casos as $idioma => $parcela) {
+            $avisos[] = $msg = "THEMES_CSS_GRANDE tema=$publico" . ($idioma === '' ? '' : " idioma=$idioma") . ' tamanho=' . $kb($base + $parcela)
+                . ($idioma === '' ? '' : ' (base ' . $kb($base) . ' + idioma ' . $kb($parcela) . ')') . ' limite=' . $kb(APARENCIA_CSS_LIMITE)
+                . ' — acima do limite o tema é recusado e não aparece no catálogo; reduza o CSS.';
+            log_disco_local($msg, $GLOBALS['LOG_FILE'] ?? 'atualizacao-dados-recursos');
+            cliProgress('⚠️  ' . $msg, true);
+        }
+    }
+    return $avisos;
 }
 
 /**

@@ -159,12 +159,12 @@
         "name": "Layout Página Sem Permissão Tailwind",
         "id": "layout-pagina-sem-permissao-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.6",
+        "version": "1.7",
         "checksum": {
-            "html": "6e69e963c7faf62894fb350014bf2730",
+            "html": "7825c35e0105853dcece372e36815314",
             "css": "deb00b61e70192c06a8ed89803eb711c",
             "css_precompiled": "",
-            "combined": "e92608027447e9ecb88f3cb17ee0526e"
+            "combined": "c3d23df39c2780740a0f066892a972ea"
         }
     }
 ]

@@ -1,6 +1,6 @@
 ---
 title: "Panel themes and the UI 3.0 gallery"
-description: "How to use the appearance tokens, create a project theme, migrate a screen and check the result in the gallery."
+description: "How to use the appearance tokens, create a project theme, migrate a screen, check the result in the gallery and bring themes to the public site."
 section: guides
 order: 85
 sources:
@@ -16,12 +16,16 @@ sources:
   - gestor/assets/interface/html-editor.js
   - gestor/assets/global/global.js
   - gestor/assets/interface/pdf-viewer.js
+  - gestor/gestor.php
+  - gestor/modulos/admin-environment/admin-environment.php
 verified_at: 3cc0f37b6
 ---
 
 # Panel themes and the UI 3.0 gallery
 
 The panel has four themes, **Original**, **Classic**, **Light** and **Dark**, and a project can bring its own. Original and Light use the same family of blue; in Light the side menu is light too and outlines are stronger. Classic resembles the old panel. Dark has a dark background and light text, in the same family of blue; when printed, the page comes out light. A theme changes the value of the `--c2fc-*` CSS variables. A screen that uses these variables follows any theme; a screen with fixed colors does not.
+
+Public pages have a theme of their own, separate from the panel: see [Site themes](#site-themes). Both defaults, and where each feature is on, are chosen in the **Themes** tab of `/admin-environment/`.
 
 The feature is turned on with `ADMIN_APPEARANCE_ENABLED=true` in the project `.env` and is off by default. `ADMIN_APPEARANCE_DEFAULT` sets the theme for people who have not chosen one yet.
 
@@ -39,6 +43,7 @@ With `ACCESS_APPEARANCE_ENABLED=true` in the `.env`, in addition to `ADMIN_APPEA
 - The choice stays in the browser for one year, in the `_C2FCAP_…` cookie, with `original`, `light` or `dark` and nothing else. People who have not chosen see Original.
 - The visitor's choice and the account preference never mix: signing out does not carry the account theme to the sign-in screen, and signing in does not change the account.
 - `"ativa": false` in the installation configuration also removes the picker. Project themes are not part of it.
+- In Dark, the project logo gets a light background and the default Core logo does not. The server decides and marks the image with `data-c2f-logo="@[[pagina#logo-origem]]@"`; a copy of the layout without that attribute decides by the address. A Core logo from an old version left in the installation is treated as the project's.
 - The response carries `Vary: Cookie` and, if the page set no other, `Cache-Control: private, no-cache`. If you run your own cache in front of the site, keep these screens out of it.
 
 ## Accessibility preferences
@@ -217,7 +222,7 @@ html[data-c2f-appearance="my-project:brand"] .tema-my-project--brand-badge { col
 - Every rule starts with `html[data-c2f-appearance="<owner>:<id>"]`. Your own classes and animations take the `tema-<owner>--<id>-` prefix; your own variables, `--tema-<owner>--<id>-`.
 - `!important`, `*` as a target, `@import` and external files are refused, and one refused snippet removes the whole theme from the picker. The exception is a [font installed on the server](#use-a-font-installed-on-the-server).
 - Whatever you leave out comes from Original: change the whole `acao` family, with `selecao` and `foco`, or some blues remain. If you change a background, also set the text shown on it and check the contrast: 4.5:1 for text and 3:1 for control outlines.
-- Each theme has at most 150 KB, including the language adjustment. Above that it leaves the picker, with the reason in the log. Watch embedded fonts and images: the sheet goes into every panel page.
+- Each theme has at most 150 KB, including the language adjustment. Above that it leaves the picker, with the reason in the log. Watch embedded fonts and images: the sheet goes into every panel page. The sum of all of them is capped too: see [Weight limits](#weight-limits).
 - The theme thumbnail in the profile uses the colors the theme sets.
 - Name or adjustment per language: `resources/<language>/themes/`, with the same `owner` and `id`.
 - The theme reaches the panel through the normal project flow ([Update and publish a project](deploy-a-project.md)).
@@ -346,3 +351,210 @@ git diff --stat tests/Fixtures/req388/linha-de-base-cores.json
 ```
 
 Only renew it when the list of new colors is empty or explained in the review.
+
+## Site themes
+
+A site theme changes the public pages. It is separate from the panel theme, and both can be on the same page: a signed-in administrator sees the site in the site theme and the site toolbar in the panel theme, and neither changes the other.
+
+| | Panel | Public site |
+| --- | --- | --- |
+| Theme context (`contexts`) | `admin` | `site` |
+| CSS variables | `--c2fc-*` | `--c2fs-*` |
+| Attribute on `<html>` | `data-c2f-appearance` | `data-c2f-site-theme` |
+| Opt-in | layout with `data-c2f-aparencias="1"` | layout with `data-c2f-site-tema="1"` |
+| Flag in `.env` | `ADMIN_APPEARANCE_ENABLED` | `SITE_THEME_ENABLED` |
+| Who chooses | each user, over an installation default | only the installation default |
+
+A theme belongs to one context only. With `"contexts": "admin,site"` it is refused in both, with an entry in the log.
+
+### Opt a layout in
+
+```html
+<html lang="en" data-c2f-site-tema="1">
+```
+
+Without this mark the layout does not change. With it, the feature on and a theme in use, the server puts `data-c2f-site-theme="<id>"` on `<html>` and only that theme's CSS, in a `<style data-c2f-css-role="site-theme">` after all the page CSS. With no theme set, or with one that is not valid, the page comes out as the project made it: no attribute and no sheet.
+
+Opting in alone changes no color. Your own rules do, by reading `var(--c2fs-…)`.
+
+### Site variables
+
+| Group | `--c2fs-*` variables | Type |
+| --- | --- | --- |
+| Brand | `primaria`, `primaria-hover`, `primaria-sobre`, `secundaria`, `secundaria-hover`, `secundaria-sobre`, `acento` | color |
+| Surfaces | `fundo`, `secao-alt`, `superficie`, `superficie-elevada`, `borda`, `borda-forte` | color |
+| Header and footer | `header-bg`, `header-tx`, `footer-bg`, `footer-tx` | color |
+| Text | `tx-titulo`, `tx-corpo`, `tx-suave`, `link` | color |
+| Typography | `fonte-titulo`, `fonte-corpo` | font |
+| Geometry | `raio-botao`, `raio-card`, `raio-input` | length |
+| Geometry | `largura-max` | width |
+| Geometry | `sombra-card`, `sombra-elevada` | shadow |
+
+The full name takes the prefix: `--c2fs-primaria`, `--c2fs-tx-titulo`. The names keep their Portuguese words in every language. Those ending in `-sobre` are the color of text on top of that background. The list is closed; `aparencia_site_tokens()` returns it in PHP.
+
+The Core sets no values for them. So always write the current value as fallback, `var(--c2fs-x, <current value>)`: without a theme, or with a theme that does not set that variable, the result is today's.
+
+### Create a site theme
+
+As in the panel, it takes two files in the project. `resources/themes/themes.json`:
+
+```json
+[{ "owner": "my-project", "id": "night", "name": "Night", "contexts": "site", "status": "A" }]
+```
+
+`resources/themes/night/night.css`:
+
+```css
+html[data-c2f-site-theme="my-project:night"] {
+    color-scheme: dark;
+    --c2fs-fundo: #0b1120;
+    --c2fs-secao-alt: #111a2b;
+    --c2fs-superficie: #151e30;
+    --c2fs-borda: #31405b;
+    --c2fs-borda-forte: #7586a1;
+    --c2fs-tx-titulo: #f1f5f9;
+    --c2fs-tx-corpo: #e2e8f0;
+    --c2fs-tx-suave: #a6b3c7;
+    --c2fs-primaria: #38bdf8;
+    --c2fs-primaria-hover: #7dd3fc;
+    --c2fs-primaria-sobre: #082032;
+    --c2fs-raio-card: 16px;
+}
+html[data-c2f-site-theme="my-project:night"] .tema-my-project--night-highlight { border-top: 4px solid var(--c2fs-primaria); }
+```
+
+This example is refused, and one refused piece takes the whole theme out:
+
+```css
+/* refused: panel variable in a site theme */
+html[data-c2f-site-theme="my-project:night"] { --c2fc-acao: #38bdf8; }
+/* refused: rule without the theme scope */
+.hero { background: #000; }
+/* refused: the target is a project class, without the theme prefix */
+html[data-c2f-site-theme="my-project:night"] .hero { background: #000; }
+/* refused: ordinary property in the scope-only rule */
+html[data-c2f-site-theme="my-project:night"] { background: #000; }
+/* refused: variable outside the list */
+html[data-c2f-site-theme="my-project:night"] { --c2fs-highlight: #000; }
+/* refused: !important and external address */
+html[data-c2f-site-theme="my-project:night"] .tema-my-project--night-badge { background: url("https://example.test/a.png") !important; }
+```
+
+- Every rule starts with `html[data-c2f-site-theme="<owner>:<id>"]`.
+- A variable the theme does not set keeps the page fallback. A dark theme has to set every background and text the page uses, `-hover` included, or light text ends up on a light background.
+- The scope-only rule takes the `--c2fs-*` variables of the table, your own (`--tema-<owner>--<id>-*`) and `color-scheme`.
+- In the other rules, the target element needs a `tema-<owner>--<id>-*` class. The theme does not style project classes: the project connects them to the theme, with `var()`.
+- The panel theme prohibitions apply too: `!important`, `*` as target, `@import`, external files and `<`. An installed font follows [the same rules](#use-a-font-installed-on-the-server), with `--c2fs-fonte-titulo` and `--c2fs-fonte-corpo`.
+- A site theme does not mention other `--c2f…` variables, such as the panel ones, and a panel theme does not mention `--c2fs-*`.
+- There is no base inheritance (`original`, `dark`) and no Original theme: "no theme" is the project look.
+- The Core does not measure contrast. Check 4.5:1 between each text and the background it appears on.
+- Name or adjustment per language goes in `resources/<language>/themes/`; the theme needs its base row in `themes.json`. It is published by the project's normal flow.
+
+### Use the variables on pages
+
+The examples assume that the value to the right of each variable is what the project already uses.
+
+```html
+<!-- Hero -->
+<section class="bg-[var(--c2fs-secao-alt,#f8fafc)] py-16">
+    <div class="mx-auto max-w-[var(--c2fs-largura-max,72rem)] px-4">
+        <h1 class="text-[color:var(--c2fs-tx-titulo,#0f172a)] [font-family:var(--c2fs-fonte-titulo,inherit)]">Title</h1>
+        <p class="text-[color:var(--c2fs-tx-corpo,#334155)]">Supporting text.</p>
+        <a href="#contact" class="inline-block rounded-[var(--c2fs-raio-botao,8px)] bg-[var(--c2fs-primaria,#0369a1)] px-5 py-3 text-[color:var(--c2fs-primaria-sobre,#ffffff)] hover:bg-[var(--c2fs-primaria-hover,#075985)]">Contact us</a>
+    </div>
+</section>
+
+<!-- Card -->
+<article class="rounded-[var(--c2fs-raio-card,12px)] border border-[var(--c2fs-borda,#e2e8f0)] bg-[var(--c2fs-superficie,#ffffff)] p-6 shadow-[var(--c2fs-sombra-card,0_1px_3px_rgba(0,0,0,.1))]">
+    <h3 class="text-[color:var(--c2fs-tx-titulo,#0f172a)]">Card</h3>
+    <p class="text-[color:var(--c2fs-tx-suave,#64748b)]">Detail.</p>
+</article>
+
+<!-- Form -->
+<label class="text-[color:var(--c2fs-tx-corpo,#334155)]" for="email">Email</label>
+<input id="email" type="email" class="rounded-[var(--c2fs-raio-input,8px)] border border-[var(--c2fs-borda-forte,#cbd5e1)] bg-[var(--c2fs-superficie,#ffffff)] text-[color:var(--c2fs-tx-corpo,#334155)]">
+
+<!-- Footer -->
+<footer class="bg-[var(--c2fs-footer-bg,#0f172a)] text-[color:var(--c2fs-footer-tx,#cbd5e1)]">…</footer>
+```
+
+Hand-written CSS works the same way: `.hero { background: var(--c2fs-secao-alt, #f8fafc); }`. In a Tailwind arbitrary class, a space inside the value becomes `_`.
+
+### Turn it on and choose the theme
+
+In the project `.env`:
+
+```ini
+SITE_THEME_ENABLED=true
+# optional: theme while nothing is chosen in the panel
+SITE_THEME_DEFAULT=my-project:night
+```
+
+`SITE_THEME_ENABLED` comes as `false` and does not depend on `ADMIN_APPEARANCE_ENABLED`. Off, the HTML is the usual one and no query is made. On, a page of an opted-in layout reads the installation configuration and the theme in use. The distributed channel is left out.
+
+In the **Themes** tab of `/admin-environment/`, the administrator turns **Themes on the public site** on or off, which writes `SITE_THEME_ENABLED` to the `.env`, and picks the **Default site theme**. **Project look (no theme)** is always an option. The choice goes into the same configuration row as the panel (`variaveis`, `_sistema`/`aparencias`/`configuracao`), in the keys `padrao_site` and `ativa_site`. `"ativa_site": false` turns it off; the database never turns back on what the `.env` turns off.
+
+When the default that was set, for the panel or the site, is turned off or was refused, the tab says so, shows the one in use and leaves no theme selected. The old default takes over again by itself if it becomes available; to avoid that, choose a theme (it can be the one already in use) and save.
+
+Each page takes the first theme that is valid, in this order:
+
+1. the one of an administrator preview;
+2. the page's own (`$_GESTOR['pagina#tema-site']`), a reserved hook that the Core does not fill today;
+3. the default saved by the Themes tab (empty means no theme, and the search stops here);
+4. `SITE_THEME_DEFAULT`;
+5. none.
+
+If a theme makes the site unreadable, choose **Project look (no theme)** in the Themes tab or turn the flag off.
+
+### Weight limits
+
+- Each theme, panel or site, has at most 150 KB, including the language adjustment. Above that it is refused, and the resource build warns with the id, the size and the limit.
+- The sheet of panel themes is capped at 600 KB in total. Above that, project themes leave from the end of the catalog, with an entry in the log; Original, the theme in use, the default and inherited bases stay.
+- On the site only one theme is sent per page.
+
+### Preview a public page
+
+A module can show a real public page in an iframe, with a theme not yet published as the default:
+
+```php
+$url = aparencia_site_previa_url('about/', 'my-project:night'); // '' instead of the theme = the page as it is
+```
+
+The function returns `''` when it cannot issue the address. The caller checks the user's permission first. To open it in another language, put it in front of the path (`en/about/`); without it, the language of the current request applies. The address is valid for 15 minutes, only for that user and session, on that path and language, in a same-origin iframe and on a page without access restriction. The browser has to send the `Sec-Fetch-*` headers, which requires HTTPS (or `localhost`). In the preview the site toolbar is gone, `<html>` carries `data-c2f-site-previa="1"` and the response has `no-store`, `noindex` and `frame-ancestors 'self'`. A second CSP (`connect-src 'none'; form-action 'none'; worker-src 'none'`) makes the browser block whatever the page tries to send; for that reason, content it loads with `fetch` does not show in the preview. Nothing is saved, and it works with `SITE_THEME_ENABLED` off. An expired address, or someone else's, shows the normal page.
+
+### Refuse a theme as default
+
+Before saving a default theme, panel or site, the Core asks the filter `aparencias` / `padrao.recusar`. A project can refuse, for instance, a theme without contrast. In [`project/hooks/hooks.json`](../concepts/hooks.md):
+
+```json
+{
+    "controllers": { "aparencias": "aparencias.hooks.php" },
+    "filters": { "aparencias": { "padrao.recusar": "my_project_refuse_theme" } }
+}
+```
+
+`project/hooks/controllers/aparencias.hooks.php`:
+
+```php
+<?php
+function my_project_refuse_theme($refusal, array $data){
+    // $data: 'contexto' (admin|site), 'id', 'tema' (['id', 'nome', 'css'])
+    if($data['contexto'] === 'site' && strpos($data['tema']['css'], '--c2fs-tx-corpo') === false){
+        return 'The theme has to set the text color.';
+    }
+    return $refusal;
+}
+```
+
+Returning a text refuses: nothing is saved and the Themes tab shows it. Themes coming from `SITE_THEME_DEFAULT` and `ADMIN_APPEARANCE_DEFAULT` do not go through the filter. Original and "no theme" do not go through the filter. An error inside the function goes to the log and does not refuse.
+
+### Adopt gradually in an existing project
+
+1. Pick one layout and add `data-c2f-site-tema="1"`. With the flag off nothing changes.
+2. Replace fixed colors, fonts, radii, width and shadows with `var(--c2fs-x, <current value>)`, one block at a time: header and footer first, then sections, cards and forms.
+3. Check the page with the flag off: it must be identical.
+4. Create a theme that repeats the current values, turn the flag on and check again: the look does not change.
+5. Create the different theme and see what did not follow. What is left is a fixed color.
+6. Check contrast, focus and hover at 1440 and 393 px before choosing the theme as default.
+
+A layout without the mark and a page that does not use the variables stay as they are.

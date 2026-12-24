@@ -13,6 +13,9 @@
 
 if(!function_exists('gestor_site_logo_normalizar')){
 
+/** REQ-431: SHA-256 de `assets/images/logo-principal.png` do Core (o teste confere com o arquivo). */
+if(!defined('GESTOR_SITE_LOGO_CORE_SHA256')) define('GESTOR_SITE_LOGO_CORE_SHA256', '983c61e80c81bfcdc60ae4a5b8572a1e4280c6726e47b0929b54f606041ce954');
+
 /** Extensões aceitas como logo. */
 function gestor_site_logo_extensoes(){
 	return Array('png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'avif');
@@ -126,6 +129,40 @@ function gestor_site_imagem_url($valor, $chave, $extensoes, $padrao, $urlRaiz = 
  */
 function gestor_site_logo_url($valor = null, $urlRaiz = '/', $conteudos = null){
 	return gestor_site_imagem_url($valor, 'SITE_LOGO', gestor_site_logo_extensoes(), 'images/logo-principal.png', $urlRaiz, $conteudos);
+}
+
+/**
+ * REQ-431 (BL-153): origem do logo em uso, para o CSS não decidir pelo endereço.
+ *
+ * `padrao` é o arquivo do Core servido no caminho padrão. Logo configurado, ou arquivo do projeto
+ * colocado nesse mesmo caminho (hash diferente do Core), é `projeto`.
+ *
+ * @param string|null $assets Pasta física dos assets (null = `$_GESTOR['assets-path']`).
+ * @return string `padrao` ou `projeto`.
+ */
+function gestor_site_logo_origem($valor = null, $urlRaiz = '/', $conteudos = null, $assets = null){
+	$url = strtok(gestor_site_logo_url($valor, $urlRaiz, $conteudos), '?');
+	if($url !== rtrim((string)$urlRaiz, '/').'/images/logo-principal.png') return 'projeto';
+
+	if($assets === null){
+		global $_GESTOR;
+		$assets = (string)($_GESTOR['assets-path'] ?? '');
+	}
+	$arquivo = rtrim((string)$assets, '/\\').'/images/logo-principal.png';
+
+	return $assets !== '' && is_file($arquivo) && hash_file('sha256', $arquivo) !== GESTOR_SITE_LOGO_CORE_SHA256 ? 'projeto' : 'padrao';
+}
+
+/**
+ * REQ-431: troca o marcador da origem do logo; sem ele na página, nada é lido do disco.
+ *
+ * @param string $marcador Variável global completa de `pagina#logo-origem`.
+ */
+function gestor_site_logo_marcar($html, $marcador, $urlRaiz = '/'){
+	$html = (string)$html;
+	if($marcador === '' || strpos($html, $marcador) === false) return $html;
+
+	return str_replace($marcador, gestor_site_logo_origem(null, $urlRaiz), $html);
 }
 
 /** REQ-369: URL do Logo Ícone (`SITE_LOGO_ICON`), com `images/LogomarcaIcone.png` como reserva. */

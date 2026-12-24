@@ -27,24 +27,40 @@
  *
  * REQ-428: o `src` de `@font-face` aceita também fonte instalada no próprio servidor, em `/dist/fonts/themes/<slug>/<arquivo>.woff2`
  * (aparencia_css_fonte_local()). Nenhuma outra `url()` com endereço é aceita, em lugar nenhum.
+ *
+ * REQ-430: tema das páginas públicas (`contexts` = `site`), independente do painel: flag `SITE_THEME_ENABLED`, atributo
+ * `data-c2f-site-theme` e variáveis `--c2fs-*` (aparencia_site_tokens()). Ver "Tema do site", no fim do arquivo. Um tema é do
+ * painel ou do site; com os dois contextos é recusado nos dois.
+ *
+ * Ponto de extensão: filtro `aparencias` / `padrao.recusar`, consultado por aparencia_config_salvar() antes de aceitar um tema
+ * padrão. Recebe a recusa acumulada (vazia) e ['contexto' => admin|site, 'id' => id público, 'tema' => item do catálogo];
+ * devolver um texto recusa o padrão, e o texto volta em `detalhe`. O Original e o "sem tema" do site não passam por ele: são
+ * o caminho de volta. Erro dentro do callback vai para o log e não recusa.
+ *
+ * REQ-431: a soma do CSS dos temas emitidos no painel tem teto (aparencia_catalogo_pagina()).
  */
 
 if(!defined('USUARIO_APARENCIA_CHAVE')) define('USUARIO_APARENCIA_CHAVE', 'admin_appearance');
 // REQ-427: a folha de todos os temas vai em cada página do painel. Vale para o tema inteiro, base e parcela do idioma somadas.
 if(!defined('APARENCIA_CSS_LIMITE')) define('APARENCIA_CSS_LIMITE', 150 * 1024);
+// REQ-431: teto da folha inteira do painel, com as bases já estendidas aos temas que as herdam.
+if(!defined('APARENCIA_CSS_LIMITE_TOTAL')) define('APARENCIA_CSS_LIMITE_TOTAL', 600 * 1024);
 // REQ-427: `?aparencia-emergencia=1` abre o painel no Original só naquela requisição (aparencia_emergencia()).
 if(!defined('APARENCIA_EMERGENCIA_PARAMETRO')) define('APARENCIA_EMERGENCIA_PARAMETRO', 'aparencia-emergencia');
+// REQ-430: voltas de aparencia_config_trocar() quando outra requisição grava a configuração ao mesmo tempo.
+if(!defined('APARENCIA_CONFIG_TENTATIVAS')) define('APARENCIA_CONFIG_TENTATIVAS', 8);
 
-if(!function_exists('aparencia_config_obter')){
+if(!function_exists('aparencia_config_ler')){
 	/**
 	 * REQ-427: configuração da instalação, um JSON em `variaveis` (módulo `_sistema`, grupo `aparencias`, id `configuracao`).
 	 * Nenhuma entrega cita essa linha e por isso ela sobrevive às atualizações. Uma leitura por requisição.
 	 *
-	 * @return array ['padrao' => id público|null, 'ativa' => bool|null]; null = não configurado, vale o .env.
+	 * @return array ['padrao' => id público|null, 'ativa' => bool|null, 'padrao_site' => id público|''|null, 'ativa_site' => bool|null];
+	 *   null = não configurado, vale o .env; `padrao_site` vazio = site sem tema.
 	 */
-	function aparencia_config_obter(){
+	function aparencia_config_ler(){
 		global $_GESTOR;
-		if(isset($_GESTOR['aparencias-config'])) return $_GESTOR['aparencias-config'];
+		if(isset($_GESTOR['aparencias-config'])) return $_GESTOR['aparencias-config'] + Array('padrao' => null, 'ativa' => null, 'padrao_site' => null, 'ativa_site' => null);
 		$valor = null;
 		if(function_exists('banco_sql')){
 			try {
@@ -55,7 +71,165 @@ if(!function_exists('aparencia_config_obter')){
 		return $_GESTOR['aparencias-config'] = Array(
 			'padrao' => is_string($valor['padrao'] ?? null) && $valor['padrao'] !== '' ? $valor['padrao'] : null,
 			'ativa' => is_bool($valor['ativa'] ?? null) ? $valor['ativa'] : null,
+			'padrao_site' => is_string($valor['padrao_site'] ?? null) ? $valor['padrao_site'] : null,
+			'ativa_site' => is_bool($valor['ativa_site'] ?? null) ? $valor['ativa_site'] : null,
 		);
+	}
+}
+
+if(!function_exists('aparencia_config_obter')){
+	/**
+	 * A mesma configuração no formato de antes do tema do site: `padrao` e `ativa` sempre, `padrao_site` e `ativa_site` só quando
+	 * configurados. Código que ainda grava este retorno de volta não perde as chaves do site.
+	 */
+	function aparencia_config_obter(){
+		return array_filter(aparencia_config_ler(), function($valor, $chave){ return $valor !== null || $chave === 'padrao' || $chave === 'ativa'; }, ARRAY_FILTER_USE_BOTH);
+	}
+}
+
+if(!function_exists('aparencia_cache_limpar')){
+	/** Para quem muda temas ou configuração na própria requisição: as leituras seguintes já veem o que foi gravado. */
+	function aparencia_cache_limpar(){
+		global $_GESTOR;
+		unset($_GESTOR['aparencias-cache'], $_GESTOR['aparencias-bases-cache'], $_GESTOR['aparencias-config'], $_GESTOR['aparencias-pagina-cache'],
+			$_GESTOR['aparencias-site-cache'], $_GESTOR['aparencias-site-temas']);
+	}
+}
+
+if(!function_exists('aparencia_env_ligada')){
+	/** O .env permite o recurso neste contexto (`admin` ou `site`)? É a trava de cima: nada gravado no banco a contorna. */
+	function aparencia_env_ligada($contexto = 'admin'){
+		return filter_var($_ENV[$contexto === 'site' ? 'SITE_THEME_ENABLED' : 'ADMIN_APPEARANCE_ENABLED'] ?? false, FILTER_VALIDATE_BOOLEAN);
+	}
+}
+
+if(!function_exists('aparencia_padrao_recusado')){
+	/** Texto com que uma extensão recusa o tema como padrão, ou '' (filtro `aparencias` / `padrao.recusar`, ver o topo do arquivo). */
+	function aparencia_padrao_recusado($contexto, array $tema){
+		if(!function_exists('hook_apply_filters')) return '';
+		try {
+			$recusa = hook_apply_filters('aparencias', 'padrao.recusar', '', Array('contexto' => $contexto, 'id' => $tema['id'], 'tema' => $tema));
+		} catch(\Throwable $e){
+			error_log('APARENCIAS: erro em padrao.recusar: '.$e->getMessage());
+			return '';
+		}
+		return is_string($recusa) ? trim($recusa) : '';
+	}
+}
+
+if(!function_exists('aparencia_config_trocar')){
+	/**
+	 * Lê a linha da configuração, aplica `$mudar` e grava só se ela ainda for a que foi lida; se outra requisição gravou no meio, lê
+	 * de novo e repete, até APARENCIA_CONFIG_TENTATIVAS. A comparação é pelos bytes (HEX), porque a de texto do MySQL ignora
+	 * maiúsculas e espaços no fim. `$mudar(stdClass $gravado)` altera o objeto; devolver false desiste, sem gravar.
+	 *
+	 * @return bool false = falha do banco, disputa que não terminou ou desistência.
+	 */
+	function aparencia_config_trocar(callable $mudar){
+		$onde = " WHERE modulo='_sistema' AND grupo='aparencias' AND id='configuracao'";
+		$enviado = null;
+		try {
+			for($tentativa = 0; $tentativa < APARENCIA_CONFIG_TENTATIVAS; $tentativa++){
+				if($tentativa > 0) usleep(random_int(2000, 10000 * $tentativa));
+				// Leitura que falhou não pode virar linha nova por cima da que existe.
+				$leitura = banco_query('SELECT valor, HEX(valor) AS marca, user_modified FROM variaveis'.$onde);
+				if(!is_object($leitura)) return false;
+				$linha = banco_num_rows($leitura) > 0 ? banco_row_array($leitura) : null;
+				// A escrita anterior não confirmou, mas valeu.
+				if($enviado !== null && $linha !== null && $linha['valor'] === $enviado) return true;
+
+				$gravado = $linha !== null ? json_decode((string)$linha['valor']) : null;
+				if(!is_object($gravado)) $gravado = new \stdClass();
+				if($mudar($gravado) === false) return false;
+				$novo = json_encode($gravado);
+				if(!is_string($novo)) return false;
+				// Nada a mudar: no MySQL o UPDATE devolveria 0 linhas, como numa disputa perdida.
+				if($linha !== null && $linha['valor'] === $novo && (int)$linha['user_modified'] === 1) return true;
+
+				$valor = "'".banco_escape_field($novo)."'";
+				$enviado = $novo;
+				// Não há chave única nesta tabela: a condição vai no próprio INSERT. Disputa entre dois deles termina em 0 linhas ou em
+				// deadlock (false), e a volta seguinte encontra a linha.
+				$ok = banco_query($linha !== null
+					? 'UPDATE variaveis SET valor='.$valor.', user_modified=1'.$onde.($linha['marca'] === null ? ' AND valor IS NULL' : " AND HEX(valor)='".$linha['marca']."'")
+					: "INSERT INTO variaveis (modulo, grupo, id, valor, tipo, user_modified) SELECT '_sistema', 'aparencias', 'configuracao', ".$valor.", 'json', 1"
+						.' FROM (SELECT 1 AS um) AS um WHERE NOT EXISTS (SELECT 1 FROM variaveis'.$onde.')');
+				if($ok !== false && (int)banco_linhas_afetadas() > 0) return true;
+			}
+		} catch(\Throwable $e){}
+		return false;
+	}
+}
+
+if(!function_exists('aparencia_config_salvar')){
+	/**
+	 * REQ-430: grava só as chaves informadas (`padrao`, `ativa`, `padrao_site`, `ativa_site`) e mantém as outras, inclusive as que
+	 * não conhece. `null` devolve a chave ao .env. Funciona com o recurso desligado; quem chama já conferiu a permissão e o CSRF.
+	 *
+	 * @return array ['ok' => bool, 'erro' => null|estado (chave ou tipo inválido)|inexistente (fora do catálogo do contexto)|env (ligar o
+	 *   que o .env desliga)|recusado (filtro `padrao.recusar`)|banco (falha ou disputa que não terminou), 'detalhe' => chave com
+	 *   problema, texto da recusa ou null]
+	 */
+	function aparencia_config_salvar(array $config){
+		global $_GESTOR;
+		unset($_GESTOR['aparencias-config-desfazer']);   // recusada ou não, só a última tentativa pode ser desfeita
+		$resposta = function($erro, $detalhe = null){ return Array('ok' => $erro === null, 'erro' => $erro, 'detalhe' => $detalhe); };
+		$contextos = Array('padrao' => 'admin', 'ativa' => 'admin', 'padrao_site' => 'site', 'ativa_site' => 'site');
+		foreach($config as $chave => $valor){
+			$contexto = $contextos[$chave] ?? null;
+			if($contexto === null) return $resposta('estado', (string)$chave);
+			if($valor === null) continue;
+			if(strncmp($chave, 'ativa', 5) === 0){
+				if(!is_bool($valor)) return $resposta('estado', $chave);
+				if($valor && !aparencia_env_ligada($contexto)) return $resposta('env', $chave);
+				continue;
+			}
+			if(!is_string($valor)) return $resposta('estado', $chave);
+			if($contexto === 'site' && $valor === '') continue;
+			$tema = ($contexto === 'site' ? aparencia_site_catalogo_ler() : aparencia_catalogo_ler())[$valor] ?? null;
+			if($tema === null) return $resposta('inexistente', $chave);
+			if($contexto === 'admin' && $valor === 'original') continue;
+			if(($recusa = aparencia_padrao_recusado($contexto, $tema)) !== '') return $resposta('recusado', $recusa);
+		}
+		if(!$config) return $resposta(null);
+
+		$antes = Array();
+		$ok = aparencia_config_trocar(function($gravado) use ($config, &$antes){
+			$antes = array_intersect_key((array)$gravado, $config);
+			foreach($config as $chave => $valor) $gravado->{$chave} = $valor;
+		});
+		aparencia_cache_limpar();
+		if($ok) $_GESTOR['aparencias-config-desfazer'] = Array('antes' => $antes, 'depois' => $config);
+		return $resposta($ok ? null : 'banco');
+	}
+}
+
+if(!function_exists('aparencia_config_desfazer')){
+	/**
+	 * Desfaz a última aparencia_config_salvar() bem-sucedida desta requisição, para quem não conseguiu concluir o resto da operação.
+	 * As chaves gravadas voltam ao que eram, sem passar pelo catálogo nem pelo filtro: não aceita valor de fora. Linha que não
+	 * existia, ou que não tinha um objeto JSON, termina em `{}`, que vale o mesmo que não configurada. Se alguma das chaves já não
+	 * tem o que foi gravado aqui, outra pessoa escolheu depois, e nada muda. As demais chaves ficam como estão.
+	 *
+	 * @return bool A configuração voltou ao que era?
+	 */
+	function aparencia_config_desfazer(){
+		global $_GESTOR;
+		$troca = $_GESTOR['aparencias-config-desfazer'] ?? null;
+		unset($_GESTOR['aparencias-config-desfazer']);
+		if($troca === null) return false;
+		$ok = aparencia_config_trocar(function($gravado) use ($troca){
+			foreach($troca['depois'] as $chave => $valor){
+				if(!property_exists($gravado, $chave) || $gravado->{$chave} !== $valor) return false;
+			}
+			foreach($troca['depois'] as $chave => $valor){
+				if(array_key_exists($chave, $troca['antes'])) $gravado->{$chave} = $troca['antes'][$chave];
+				else unset($gravado->{$chave});
+			}
+			return true;
+		});
+		aparencia_cache_limpar();
+		return $ok;
 	}
 }
 
@@ -76,7 +250,7 @@ if(!function_exists('aparencia_ativa')){
 	 * pode desligar, no painel e na barra do site. Desligado = painel como sempre foi.
 	 */
 	function aparencia_ativa(){
-		return filter_var($_ENV['ADMIN_APPEARANCE_ENABLED'] ?? false, FILTER_VALIDATE_BOOLEAN) && aparencia_config_painel()['ativa'] !== false;
+		return aparencia_env_ligada() && aparencia_config_painel()['ativa'] !== false;
 	}
 }
 
@@ -121,13 +295,20 @@ if(!function_exists('aparencia_prefixo')){
 	}
 }
 
+if(!function_exists('aparencia_atributo')){
+	/** Atributo do <html> que liga um tema do contexto. */
+	function aparencia_atributo($contextoTema = 'admin'){
+		return $contextoTema === 'site' ? 'data-c2f-site-theme' : 'data-c2f-appearance';
+	}
+}
+
 // =========================== Validação do CSS
 
 if(!function_exists('aparencia_css_seletor_no_escopo')){
-	/** O seletor (sem comentários) começa pelo <html> com a aparência do próprio tema? */
-	function aparencia_css_seletor_no_escopo($seletor, $idPublico, $soEscopo = false){
+	/** O seletor (sem comentários) começa pelo <html> com a aparência (ou, no contexto `site`, o tema do site) do próprio tema? */
+	function aparencia_css_seletor_no_escopo($seletor, $idPublico, $soEscopo = false, $contextoTema = 'admin'){
 		$id = preg_quote($idPublico, '/');
-		$atributo = '\[\s*data-c2f-appearance\s*=\s*(?:"'.$id.'"|\''.$id.'\')\s*\]';
+		$atributo = '\[\s*'.aparencia_atributo($contextoTema).'\s*=\s*(?:"'.$id.'"|\''.$id.'\')\s*\]';
 		return preg_match('/^(?:html'.$atributo.'|:where\(\s*(?:html)?'.$atributo.'\s*\))'.($soEscopo ? '$/iD' : '(?![\w\\\\-])/i'), trim($seletor)) === 1;
 	}
 }
@@ -196,7 +377,7 @@ if(!function_exists('aparencia_css_enderecos')){
 
 if(!function_exists('aparencia_css_recusa_texto')){
 	/** Explicação do motivo devolvido por aparencia_css_recusa(), para o log. */
-	function aparencia_css_recusa_texto($motivo, $idPublico){
+	function aparencia_css_recusa_texto($motivo, $idPublico, $contextoTema = 'admin'){
 		$prefixo = aparencia_prefixo($idPublico);
 		$textos = Array(
 			'tipo' => 'o CSS não é texto',
@@ -211,9 +392,11 @@ if(!function_exists('aparencia_css_recusa_texto')){
 			'propriedade' => 'propriedade não aceita',
 			'declaracao' => 'declaração malformada',
 			'important' => '!important não é aceito',
-			'escopo' => 'há seletor fora de html[data-c2f-appearance="'.$idPublico.'"]',
+			'escopo' => 'há seletor fora de html['.aparencia_atributo($contextoTema).'="'.$idPublico.'"]',
+			'contexto' => 'o tema precisa ter um só contexto, admin ou site',
+			'cruzado' => $contextoTema === 'site' ? 'tema do site só cita, das variáveis do sistema, as --c2fs-* de aparencia_site_tokens()' : 'tema do painel não cita as variáveis do site, --c2fs-*',
 			'universal' => 'o seletor "*" não pode ser o alvo de uma regra',
-			'papel' => 'a regra só de escopo aceita apenas os papéis públicos --c2fc-*, variáveis --'.$prefixo.'* e color-scheme',
+			'papel' => 'a regra só de escopo aceita apenas '.($contextoTema === 'site' ? 'as variáveis --c2fs-* de aparencia_site_tokens()' : 'os papéis públicos --c2fc-*').', variáveis --'.$prefixo.'* e color-scheme',
 			'alvo' => 'o elemento-alvo de cada seletor precisa de uma classe .'.$prefixo.'* fora de :not(), :is() e :has()',
 			'keyframes' => '@keyframes precisa de nome com o prefixo '.$prefixo.' e só passos dentro',
 			'font-face' => 'a família de @font-face precisa do prefixo '.$prefixo,
@@ -237,8 +420,10 @@ if(!function_exists('aparencia_css_recusa')){
 	 *
 	 * O CSS emitido é `$limpo`, sem comentários nem indentação, porque gestor_html_higienizar() roda depois e tira
 	 * comentários do <style> por expressão regular, sem reconhecer strings: precisa não encontrar nada a tirar.
+	 *
+	 * REQ-430: `$contextoTema` = `site` troca o escopo e os papéis pelos do site. Ali a lista de permissão vale para qualquer dono.
 	 */
-	function aparencia_css_recusa($css, $idPublico, &$limpo = null){
+	function aparencia_css_recusa($css, $idPublico, &$limpo = null, $contextoTema = 'admin'){
 		$limpo = null;
 		if(!is_string($css)) return 'tipo';
 		if(strlen($css) > APARENCIA_CSS_LIMITE) return 'tamanho';
@@ -247,7 +432,10 @@ if(!function_exists('aparencia_css_recusa')){
 		if(strpos($css, '<') !== false || strpos($css, '@[[') !== false) return 'marcacao';
 
 		$prefixo = aparencia_prefixo($idPublico);
-		$externo = strpos($idPublico, ':') !== false;
+		$site = $contextoTema === 'site';
+		$externo = $site || strpos($idPublico, ':') !== false;
+		$papeis = $site ? aparencia_site_tokens() : Array();
+		$cruzadas = $site ? '/--c2f(?!s-)/i' : '/--c2fs-/i';   // variáveis do outro contexto: nem definir nem ler
 		$soEscopo = false;    // a regra atual é de tema de projeto e só tem o escopo como seletor
 		$saida = '';          // o CSS sem os comentários
 		$emitido = 0;
@@ -260,15 +448,18 @@ if(!function_exists('aparencia_css_recusa')){
 		$mascara = '';        // o mesmo trecho com as strings vazias
 		$seletores = Array(); // partes já separadas por vírgula
 
-		$declaracao = function() use (&$texto, &$mascara, &$contexto, &$soEscopo, $prefixo){
+		$declaracao = function() use (&$texto, &$mascara, &$contexto, &$soEscopo, $prefixo, $site, $papeis, $cruzadas){
 			if(trim($mascara) === '') return null;
 			if(preg_match('/^\s*(--[\w-]+|-?[a-z][a-z-]*)\s*:/i', $mascara, $m) !== 1) return 'declaracao';
 			$nome = strtolower($m[1]);
 			if($nome === 'behavior' || $nome === '-moz-binding') return 'propriedade';
 			if(strpos($mascara, '@') !== false || strpos($mascara, '\\') !== false) return 'declaracao';
 			if(strpos($mascara, '!') !== false) return 'important';
+			if(preg_match($cruzadas, $mascara) === 1) return 'cruzado';
+			// Nome de variável diferencia maiúsculas: no site vale o texto exato da lista.
+			if($site && strncmp($nome, '--c2fs-', 7) === 0 && !isset($papeis[$m[1]])) return 'papel';
 			if($contexto === 'regra' && $soEscopo && $nome !== 'color-scheme' && strncmp($nome, '--'.$prefixo, strlen($prefixo) + 2) !== 0
-				&& preg_match('/^--c2fc-(?!pg-|acao-painel)[a-z0-9]/', $nome) !== 1) return 'papel';
+				&& !($site ? isset($papeis[$m[1]]) : preg_match('/^--c2fc-(?!pg-|acao-painel)[a-z0-9]/', $nome) === 1)) return 'papel';
 			if($contexto === 'fonte' && $nome === 'font-family'){
 				$familia = trim(substr($texto, strpos($texto, ':') + 1), " \t\r\n\f\"'");
 				if(strncmp($familia, $prefixo, strlen($prefixo)) !== 0) return 'font-face';
@@ -386,6 +577,7 @@ if(!function_exists('aparencia_css_recusa')){
 			if($emDeclaracao) return 'aninhamento';
 			$pilha[] = $contexto;
 			$preludio = trim($mascara);
+			if(preg_match($cruzadas, $preludio) === 1) return 'cruzado';
 			if($contexto === 'keyframes'){
 				if(preg_match('/^(?:from|to|\d+(?:\.\d+)?%)(?:\s*,\s*(?:from|to|\d+(?:\.\d+)?%))*$/iD', $preludio) !== 1) return 'keyframes';
 				$contexto = 'keyframe';
@@ -407,8 +599,8 @@ if(!function_exists('aparencia_css_recusa')){
 				$seletores[] = Array($texto, $mascara);
 				$soEscopo = false;
 				foreach($seletores as $par){
-					if(!aparencia_css_seletor_no_escopo($par[0], $idPublico)) return 'escopo';
-					if($externo && aparencia_css_seletor_no_escopo($par[0], $idPublico, true)){ $soEscopo = true; continue; }
+					if(!aparencia_css_seletor_no_escopo($par[0], $idPublico, false, $contextoTema)) return 'escopo';
+					if($externo && aparencia_css_seletor_no_escopo($par[0], $idPublico, true, $contextoTema)){ $soEscopo = true; continue; }
 					list($alvo, $argumentos) = aparencia_css_seletor_alvo($par[1]);
 					if(strpos($alvo.$argumentos, '*') !== false) return 'universal';
 					if($externo && preg_match('/\.'.preg_quote($prefixo, '/').'[\w\x80-\xff-]/', $alvo) !== 1) return 'alvo';
@@ -555,9 +747,9 @@ if(!function_exists('aparencia_css_partir')){
 
 if(!function_exists('aparencia_css_so_escopo')){
 	/** Todos os seletores da regra são só o `<html>` com a aparência do tema? */
-	function aparencia_css_so_escopo($preludio, $idPublico){
+	function aparencia_css_so_escopo($preludio, $idPublico, $contextoTema = 'admin'){
 		if($preludio === '' || $preludio[0] === '@') return false;
-		foreach(aparencia_css_partir($preludio, ',') as $seletor) if(!aparencia_css_seletor_no_escopo($seletor, $idPublico, true)) return false;
+		foreach(aparencia_css_partir($preludio, ',') as $seletor) if(!aparencia_css_seletor_no_escopo($seletor, $idPublico, true, $contextoTema)) return false;
 		return true;
 	}
 }
@@ -702,12 +894,12 @@ if(!function_exists('aparencia_css_tokens')){
 	 * Variáveis que o tema define nas regras só de escopo, na tela: [nome => valor]. `$css` já validado. A última regra vence,
 	 * mas `:where(html[...])` tem especificidade zero: só vale para a variável que nenhuma regra normal define.
 	 */
-	function aparencia_css_tokens($css, $idPublico){
+	function aparencia_css_tokens($css, $idPublico, $contextoTema = 'admin'){
 		$tokens = Array(Array(), Array());
-		$ler = function($css) use (&$ler, &$tokens, $idPublico){
+		$ler = function($css) use (&$ler, &$tokens, $idPublico, $contextoTema){
 			foreach(aparencia_css_blocos($css) as $bloco){
 				if(preg_match('/^@media\s+screen$/iD', $bloco[0]) === 1) $ler($bloco[1]);
-				else if(aparencia_css_so_escopo($bloco[0], $idPublico)){
+				else if(aparencia_css_so_escopo($bloco[0], $idPublico, $contextoTema)){
 					// Numa lista vale o seletor mais específico: basta um fora do `:where()`.
 					$normal = preg_match('/(?:^|,)\s*html\[/i', $bloco[0]);
 					foreach(aparencia_css_partir($bloco[1], ';') as $declaracao){
@@ -744,16 +936,18 @@ if(!function_exists('aparencia_miniatura_estilo')){
 
 if(!function_exists('aparencia_catalogo_montar')){
 	/**
-	 * Função pura: linhas do banco -> temas utilizáveis no contexto admin, com o Original primeiro.
+	 * Função pura: linhas do banco -> temas utilizáveis no contexto. No `admin` o Original vem primeiro; no `site` não há Original
+	 * e só vale tema com linha base, onde o contexto está escrito.
 	 *
 	 * Linha do Core marcada com `project` foi tomada por um projeto: não vale, nem como base nem como parcela. Base
 	 * inativa, tomada ou de outro contexto também impede que a parcela de idioma apareça como tema exclusivo.
 	 *
 	 * @param array      $linhas    `origem` (base|idioma), owner, id, name, contexts, status, project, css.
 	 * @param array|null $recusados Preenchido com [id público => motivo] dos temas fora do escopo.
-	 * @return array [id público => ['id', 'nome', 'css']]; vazio quando o Original não está disponível.
+	 * @param string     $contextoTema `admin` ou `site`.
+	 * @return array [id público => ['id', 'nome', 'css']]; no `admin`, vazio quando o Original não está disponível.
 	 */
-	function aparencia_catalogo_montar(array $linhas, &$recusados = null){
+	function aparencia_catalogo_montar(array $linhas, &$recusados = null, $contextoTema = 'admin'){
 		$recusados = Array();
 		$bases = Array();
 		$parcelas = Array();
@@ -767,7 +961,9 @@ if(!function_exists('aparencia_catalogo_montar')){
 			$item = Array('nome' => trim((string)($linha['name'] ?? '')), 'css' => (string)($linha['css'] ?? ''));
 			if(($linha['origem'] ?? '') === 'base'){
 				$contextos = array_map('trim', explode(',', (string)($linha['contexts'] ?? '')));
-				$bases[$publico] = $item + Array('valida' => $ativa && in_array('admin', $contextos, true));
+				$ambos = in_array('admin', $contextos, true) && in_array('site', $contextos, true);
+				if($ativa && $ambos) $recusados[$publico] = 'contexto';
+				$bases[$publico] = $item + Array('valida' => $ativa && !$ambos && in_array($contextoTema, $contextos, true));
 			} else if($ativa){
 				$parcelas[$publico] = $item;
 			}
@@ -778,29 +974,30 @@ if(!function_exists('aparencia_catalogo_montar')){
 			$publico = (string)$publico;
 			$base = $bases[$publico] ?? null;
 			$parcela = $parcelas[$publico] ?? null;
-			if($base !== null && !$base['valida']) continue;
+			if($base === null ? $contextoTema === 'site' : !$base['valida']) continue;
 
 			$css = Array();
 			if(strlen($base['css'] ?? '') + strlen($parcela['css'] ?? '') > APARENCIA_CSS_LIMITE){ $recusados[$publico] = 'tamanho'; continue; }
 			foreach(Array($base, $parcela) as $parte){
 				if($parte === null || trim($parte['css']) === '') continue;
-				$motivo = aparencia_css_recusa($parte['css'], $publico, $limpo);
+				$motivo = aparencia_css_recusa($parte['css'], $publico, $limpo, $contextoTema);
 				if($motivo !== null){ $recusados[$publico] = $motivo; continue 2; }
 				if($limpo !== '') $css[] = $limpo;
 			}
 			$nome = ($parcela['nome'] ?? '') !== '' ? $parcela['nome'] : ($base['nome'] ?? '');
 			// Exclusivo de um idioma precisa se bastar; e tema sem regra nenhuma só faz sentido como Original.
-			if($nome === '' || (!$css && $publico !== 'original')) continue;
+			if($nome === '' || (!$css && ($publico !== 'original' || $contextoTema === 'site'))) continue;
 			$temas[$publico] = Array('id' => $publico, 'nome' => $nome, 'css' => implode("\n", $css));
 		}
 
+		uksort($temas, function($a, $b){
+			return ((strpos($a, ':') !== false) <=> (strpos($b, ':') !== false)) ?: strcmp($a, $b);
+		});
+		if($contextoTema === 'site') return $temas;
 		// O Original é o caminho de volta: sem ele não há seletor nem tema.
 		if(!isset($temas['original'])) return Array();
 		$original = $temas['original'];
 		unset($temas['original']);
-		uksort($temas, function($a, $b){
-			return ((strpos($a, ':') !== false) <=> (strpos($b, ':') !== false)) ?: strcmp($a, $b);
-		});
 		return Array('original' => $original) + $temas;
 	}
 }
@@ -824,7 +1021,7 @@ if(!function_exists('aparencia_catalogo_ler')){
 			try {
 				// Sem a tabela a consulta falha, fica registrada no log e o painel segue como sempre.
 				$linhas = banco_sql("SELECT 'base' AS origem, owner, id, name, contexts, status, project,"
-					." CASE WHEN status='A' THEN css ELSE NULL END AS css FROM themes"
+					." CASE WHEN status='A' AND contexts<>'site' THEN css ELSE NULL END AS css FROM themes"
 					." UNION ALL SELECT 'idioma', owner, id, name, NULL, status, project, css FROM themes_languages"
 					." WHERE status='A' AND language='".banco_escape_field($idioma)."'");
 				$temas = aparencia_catalogo_montar((array)$linhas, $recusados);
@@ -835,6 +1032,56 @@ if(!function_exists('aparencia_catalogo_ler')){
 		}
 		$_GESTOR['aparencias-cache'][$idioma] = $temas;
 		return $temas;
+	}
+}
+
+if(!function_exists('aparencia_catalogo_limitar')){
+	/**
+	 * REQ-431: teto de peso da folha do painel. Função pura sobre o catálogo: enquanto o CSS que sairia passar do limite, tira temas de
+	 * projeto a partir do fim. Os do Core (o Original e as bases de quem herda) e os de `$manter` nunca saem.
+	 *
+	 * @return array ['temas' => catálogo que coube, 'css' => aparencia_folha_montar() dele, 'fora' => ids que saíram, 'tamanho' => bytes]
+	 */
+	function aparencia_catalogo_limitar(array $temas, array $manter = Array(), $limite = APARENCIA_CSS_LIMITE_TOTAL){
+		$candidatos = Array();
+		foreach(array_reverse(array_map('strval', array_keys($temas))) as $id) if(strpos($id, ':') !== false && !in_array($id, $manter, true)) $candidatos[] = $id;
+		$tirar = function($quantos) use ($temas, $candidatos){
+			$fora = array_slice($candidatos, 0, $quantos);
+			$ficam = array_diff_key($temas, array_flip($fora));
+			$css = aparencia_folha_montar($ficam);
+			// O que vai para a página: a folha de iframe conta sempre, e as fontes já com a raiz da instalação.
+			$tamanho = strlen(aparencia_css_enderecos(implode("\n", array_merge(Array(aparencia_iframe_css($ficam)), $css))));
+			return Array('temas' => $ficam, 'css' => $css, 'fora' => $fora, 'tamanho' => $tamanho);
+		};
+		$resultado = $tirar(0);
+		if($resultado['tamanho'] <= $limite || !$candidatos) return $resultado;
+		// Tirar mais um nunca aumenta a folha: busca binária pela menor retirada que cabe. Se nem todas bastam, saem todas.
+		$menos = 1; $mais = count($candidatos);
+		$resultado = $tirar($mais);
+		while($menos < $mais){
+			$meio = intdiv($menos + $mais, 2);
+			$tentativa = $tirar($meio);
+			if($tentativa['tamanho'] <= $limite){ $mais = $meio; $resultado = $tentativa; }
+			else $menos = $meio + 1;
+		}
+		return $resultado;
+	}
+}
+
+if(!function_exists('aparencia_catalogo_pagina')){
+	/** O catálogo desta resposta, dentro do teto (aparencia_catalogo_limitar()). Calculado e registrado no log uma vez por requisição. */
+	function aparencia_catalogo_pagina(array $manter = Array()){
+		global $_GESTOR;
+		$temas = aparencia_catalogo();
+		$manter = array_values(array_unique($manter));
+		$cache = $_GESTOR['aparencias-pagina-cache'] ?? null;
+		if($cache !== null && $cache['manter'] === $manter && $cache['catalogo'] === $temas) return $cache['pagina'];
+		$pagina = aparencia_catalogo_limitar($temas, $manter);
+		if($pagina['fora']){
+			error_log('APARENCIAS: a folha dos temas passa de '.(int)(APARENCIA_CSS_LIMITE_TOTAL / 1024).' KB; fora desta página: '.implode(', ', $pagina['fora']));
+		}
+		$_GESTOR['aparencias-pagina-cache'] = Array('manter' => $manter, 'catalogo' => $temas, 'pagina' => $pagina);
+		return $pagina;
 	}
 }
 
@@ -871,10 +1118,11 @@ if(!function_exists('aparencia_estado')){
 		if(!$temas) return null;
 		$escolha = usuario_preferencias_carregar($usuarioId)[USUARIO_APARENCIA_CHAVE] ?? null;
 		$padrao = aparencia_padrao();
+		$atual = $escolha !== null && isset($temas[$escolha]) ? $escolha : $padrao;
 		$opcoes = Array();
-		foreach($temas as $tema) $opcoes[] = Array('id' => $tema['id'], 'nome' => $tema['nome']);
+		foreach(aparencia_catalogo_pagina(Array($atual, $padrao))['temas'] as $tema) $opcoes[] = Array('id' => $tema['id'], 'nome' => $tema['nome']);
 		$estado = Array(
-			'atual' => $escolha !== null && isset($temas[$escolha]) ? $escolha : $padrao,
+			'atual' => $atual,
 			'padrao' => $padrao,
 			'opcoes' => $opcoes,
 		);
@@ -959,14 +1207,15 @@ if(!function_exists('aparencia_iframe_css')){
 }
 
 if(!function_exists('aparencia_html_aplicar')){
-	/** Escreve `data-c2f-appearance` na tag <html>, no lugar do valor que o layout já trouxer. */
-	function aparencia_html_aplicar($html, $idPublico, &$aplicado = null){
+	/** Escreve o atributo do contexto (`data-c2f-appearance`, no painel) na tag <html>, no lugar do valor que o layout já trouxer. */
+	function aparencia_html_aplicar($html, $idPublico, &$aplicado = null, $contextoTema = 'admin'){
 		$aplicado = false;
 		if(!is_string($html)) return $html;
-		$atributo = ' data-c2f-appearance="'.htmlspecialchars($idPublico, ENT_QUOTES, 'UTF-8').'"';
-		return preg_replace_callback('/<html\b[^>]*>/i', function($m) use ($atributo, &$aplicado){
+		$nome = aparencia_atributo($contextoTema);
+		$atributo = ' '.$nome.'="'.htmlspecialchars($idPublico, ENT_QUOTES, 'UTF-8').'"';
+		return preg_replace_callback('/<html\b[^>]*>/i', function($m) use ($nome, $atributo, &$aplicado){
 			$aplicado = true;
-			$tag = preg_replace('/\sdata-c2f-appearance(?:\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+))?/i', '', $m[0]);
+			$tag = preg_replace('/\s'.$nome.'(?:\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+))?/i', '', $m[0]);
 			return substr($tag, 0, 5).$atributo.substr($tag, 5);
 		}, $html, 1);
 	}
@@ -1018,9 +1267,11 @@ if(!function_exists('gestor_pagina_aparencia')){
 		$_GESTOR['pagina'] = $pagina;
 		$_GESTOR['aparencia-aplicada'] = $estado['atual'];
 
-		$css = aparencia_folha_montar(aparencia_catalogo());
+		// Os mesmos temas de `opcoes`: o que ficou fora do teto não é oferecido nem emitido.
+		$folha = aparencia_catalogo_pagina(Array($estado['salva'] ?? $estado['atual'], $estado['padrao']));
+		$css = $folha['css'];
 		if(!$css) return;
-		if(!empty($_GESTOR['aparencia-iframe'])) array_unshift($css, aparencia_iframe_css(aparencia_catalogo()));
+		if(!empty($_GESTOR['aparencia-iframe'])) array_unshift($css, aparencia_iframe_css($folha['temas']));
 		if(!isset($_GESTOR['css-fim']) || !is_array($_GESTOR['css-fim'])) $_GESTOR['css-fim'] = Array();
 		$_GESTOR['css-fim'][] = '<style data-c2f-css-role="appearance">'."\n".aparencia_css_enderecos(implode("\n", $css))."\n".'</style>';
 	}
@@ -1126,5 +1377,269 @@ if(!function_exists('gestor_pagina_aparencia_acesso')){
 			header('Vary: Cookie', false);
 			if(!preg_grep('/^Cache-Control:/i', headers_list())) header('Cache-Control: private, no-cache');
 		}
+	}
+}
+
+// =========================== Tema do site (REQ-430)
+//
+// Páginas públicas cujo layout declara `data-c2f-site-tema="1"` no <html>. Nada aqui depende do painel: outra flag
+// (`SITE_THEME_ENABLED`), outro atributo (`data-c2f-site-theme`), outras variáveis (`--c2fs-*`) e outra folha
+// (`data-c2f-css-role="site-theme"`), só com o tema em uso. Contrato do CSS, para qualquer dono:
+//   html[data-c2f-site-theme="ficticio:marca"] { --c2fs-primaria: #123; --tema-ficticio--marca-x: 1px; color-scheme: light; }
+//   html[data-c2f-site-theme="ficticio:marca"] .tema-ficticio--marca-selo { border-color: var(--c2fs-borda); }
+// Sem tema definido, ou com um que não vale, a página sai como o projeto a fez: sem atributo e sem folha.
+
+// Prévia de página pública: parâmetro da URL e validade do token, em segundos.
+if(!defined('APARENCIA_SITE_PREVIA_PARAMETRO')) define('APARENCIA_SITE_PREVIA_PARAMETRO', 'c2f-site-previa');
+if(!defined('APARENCIA_SITE_PREVIA_VALIDADE')) define('APARENCIA_SITE_PREVIA_VALIDADE', 15 * 60);
+
+if(!function_exists('aparencia_site_tokens')){
+	/** Variáveis públicas do tema do site: [nome => ['grupo', 'tipo']], tipo = cor|sombra|comprimento|largura|fonte. */
+	function aparencia_site_tokens(){
+		static $tokens = null;
+		if($tokens !== null) return $tokens;
+		$grupos = Array(
+			'marca' => Array('cor' => 'primaria primaria-hover primaria-sobre secundaria secundaria-hover secundaria-sobre acento'),
+			'superficies' => Array('cor' => 'fundo secao-alt superficie superficie-elevada borda borda-forte'),
+			'cabecalho-rodape' => Array('cor' => 'header-bg header-tx footer-bg footer-tx'),
+			'textos' => Array('cor' => 'tx-titulo tx-corpo tx-suave link'),
+			'tipografia' => Array('fonte' => 'fonte-titulo fonte-corpo'),
+			'geometria' => Array('comprimento' => 'raio-botao raio-card raio-input', 'largura' => 'largura-max', 'sombra' => 'sombra-card sombra-elevada'),
+		);
+		$tokens = Array();
+		foreach($grupos as $grupo => $tipos) foreach($tipos as $tipo => $nomes) foreach(explode(' ', $nomes) as $nome){
+			$tokens['--c2fs-'.$nome] = Array('grupo' => $grupo, 'tipo' => $tipo);
+		}
+		return $tokens;
+	}
+}
+
+if(!function_exists('aparencia_site_ativa')){
+	/** O tema do site está ligado? A flag do .env desligada vence tudo, sem consulta; ligada, a configuração ainda pode desligar. */
+	function aparencia_site_ativa(){
+		global $_GESTOR;
+		return aparencia_env_ligada('site') && empty($_GESTOR['distributed-context']) && empty($_GESTOR['distributed-frame'])
+			&& aparencia_config_ler()['ativa_site'] !== false;
+	}
+}
+
+if(!function_exists('aparencia_site_linhas_montar')){
+	/** Executa a consulta e monta os temas do site. Sem a tabela, ou com erro, nenhum. */
+	function aparencia_site_linhas_montar($sql){
+		if(!function_exists('banco_sql')) return Array();
+		try {
+			$temas = aparencia_catalogo_montar((array)banco_sql($sql), $recusados, 'site');
+		} catch(\Throwable $e){
+			return Array();
+		}
+		foreach($recusados as $id => $motivo) error_log('APARENCIAS: tema do site "'.$id.'" recusado ('.$motivo.'): '.aparencia_css_recusa_texto($motivo, (string)$id, 'site'));
+		return $temas;
+	}
+}
+
+if(!function_exists('aparencia_site_catalogo_ler')){
+	/** Temas do contexto `site` no idioma, sem olhar a flag: [id público => ['id', 'nome', 'css']]. Uma consulta por requisição e idioma. */
+	function aparencia_site_catalogo_ler($idioma = null){
+		global $_GESTOR;
+		$idioma = (string)($idioma ?? ($_GESTOR['linguagem-codigo'] ?? 'pt-br'));
+		if(isset($_GESTOR['aparencias-site-cache'][$idioma])) return $_GESTOR['aparencias-site-cache'][$idioma];
+		return $_GESTOR['aparencias-site-cache'][$idioma] = !function_exists('banco_escape_field') ? Array() : aparencia_site_linhas_montar(
+			"SELECT 'base' AS origem, owner, id, name, contexts, status, project, css FROM themes WHERE status='A' AND contexts LIKE '%site%'"
+			." UNION ALL SELECT 'idioma', l.owner, l.id, l.name, NULL, l.status, l.project, l.css FROM themes_languages l"
+			." INNER JOIN themes t ON t.owner=l.owner AND t.id=l.id AND t.status='A' AND t.contexts LIKE '%site%'"
+			." WHERE l.status='A' AND l.language='".banco_escape_field($idioma)."'");
+	}
+}
+
+if(!function_exists('aparencia_site_catalogo')){
+	/** O mesmo de aparencia_site_catalogo_ler(); vazio com o recurso desligado. */
+	function aparencia_site_catalogo($idioma = null){
+		return aparencia_site_ativa() ? aparencia_site_catalogo_ler($idioma) : Array();
+	}
+}
+
+if(!function_exists('aparencia_site_tema')){
+	/** Um tema do site no idioma da requisição (['id', 'nome', 'css']) ou null. A página pública lê e valida só o que vai usar. */
+	function aparencia_site_tema($idPublico){
+		global $_GESTOR;
+		if(!is_string($idPublico) || preg_match('/^(?:([a-z0-9-]{1,64}):)?([a-z0-9-]{1,100})$/D', $idPublico, $m) !== 1) return null;
+		$idioma = (string)($_GESTOR['linguagem-codigo'] ?? 'pt-br');
+		if(isset($_GESTOR['aparencias-site-cache'][$idioma])) return $_GESTOR['aparencias-site-cache'][$idioma][$idPublico] ?? null;
+		if(!isset($_GESTOR['aparencias-site-temas'][$idioma][$idPublico])){
+			$onde = " WHERE status='A' AND owner='".($m[1] !== '' ? $m[1] : 'core')."' AND id='".$m[2]."'";
+			$_GESTOR['aparencias-site-temas'][$idioma][$idPublico] = !function_exists('banco_escape_field') ? Array() : aparencia_site_linhas_montar(
+				"SELECT 'base' AS origem, owner, id, name, contexts, status, project, css FROM themes".$onde
+				." UNION ALL SELECT 'idioma', owner, id, name, NULL, status, project, css FROM themes_languages".$onde." AND language='".banco_escape_field($idioma)."'");
+		}
+		return $_GESTOR['aparencias-site-temas'][$idioma][$idPublico][$idPublico] ?? null;
+	}
+}
+
+if(!function_exists('aparencia_site_padrao')){
+	/** Tema padrão do site: o gravado no banco (vazio = sem tema), depois `SITE_THEME_DEFAULT`, depois '' (o visual próprio do projeto). */
+	function aparencia_site_padrao(){
+		if(!aparencia_site_ativa()) return '';
+		foreach(Array(aparencia_config_ler()['padrao_site'], trim((string)($_ENV['SITE_THEME_DEFAULT'] ?? ''))) as $padrao){
+			if($padrao === '') return '';
+			if($padrao !== null && aparencia_site_tema($padrao) !== null) return $padrao;
+		}
+		return '';
+	}
+}
+
+if(!function_exists('aparencia_site_resolver')){
+	/**
+	 * Tema desta página: prévia autenticada -> `$_GESTOR['pagina#tema-site']` -> padrão gravado -> `SITE_THEME_DEFAULT` -> ''.
+	 * `pagina#tema-site` é o gancho para tema por página, que nada preenche hoje: um id, ou '' para a página ficar sem tema.
+	 * Candidato que não vale cede a vez ao seguinte.
+	 */
+	function aparencia_site_resolver(){
+		global $_GESTOR;
+		$previa = (string)($_GESTOR['aparencia-site-previa']['tema'] ?? '');
+		if($previa !== '' && aparencia_site_tema($previa) !== null) return $previa;
+		if(!aparencia_site_ativa()) return '';
+		$pagina = $_GESTOR['pagina#tema-site'] ?? null;
+		if($pagina === '' || ($pagina !== null && aparencia_site_tema($pagina) !== null)) return $pagina;
+		return aparencia_site_padrao();
+	}
+}
+
+if(!function_exists('aparencia_site_html_suportado')){
+	/** A tag <html> do layout declara `data-c2f-site-tema="1"`? */
+	function aparencia_site_html_suportado($html){
+		return preg_match('/<html\b[^>]*>/i', (string)$html, $m) === 1
+			&& preg_match('/\sdata-c2f-site-tema\s*=\s*(?:"1"|\'1\'|1(?=[\s>]))/i', $m[0]) === 1;
+	}
+}
+
+if(!function_exists('gestor_pagina_aparencia_site')){
+	/** Atributo no <html> e a folha do tema em uso, depois de todo o CSS da página. Chamada logo antes de gestor_pagina_css(). */
+	function gestor_pagina_aparencia_site(){
+		global $_GESTOR;
+		$previa = !empty($_GESTOR['aparencia-site-previa']);
+		if((!$previa && !aparencia_env_ligada('site')) || !is_string($_GESTOR['pagina'] ?? null)) return;
+		if($previa) $_GESTOR['pagina'] = preg_replace('/<html\b/i', '$0 data-c2f-site-previa="1"', $_GESTOR['pagina'], 1);
+		if(!aparencia_site_html_suportado($_GESTOR['pagina'])) return;
+		$atual = aparencia_site_resolver();
+		if($atual === '') return;
+		$pagina = aparencia_html_aplicar($_GESTOR['pagina'], $atual, $aplicado, 'site');
+		if(!$aplicado) return;
+		$_GESTOR['pagina'] = $pagina;
+		if(!isset($_GESTOR['css-fim']) || !is_array($_GESTOR['css-fim'])) $_GESTOR['css-fim'] = Array();
+		$_GESTOR['css-fim'][] = '<style data-c2f-css-role="site-theme">'."\n".aparencia_css_enderecos(aparencia_site_tema($atual)['css'])."\n".'</style>';
+	}
+}
+
+// ----- Prévia de página pública
+//
+// Um administrador vê a página real num iframe da mesma origem, sem a Editbar e com um tema ainda não publicado. O token vai na
+// URL: `base64url(v1|expira|usuário|tema).hmac`, e a assinatura cobre também a sessão, o idioma e o caminho. Nada é gravado, e um token que
+// não vale deixa a página como ela é para todo mundo. Independe de `SITE_THEME_ENABLED`.
+
+if(!function_exists('aparencia_site_previa_assinar')){
+	/**
+	 * Assinatura do token, com chave derivada do segredo do servidor (`USUARIO_HASH_PASSWORD`). '' sem segredo ou sem sessão.
+	 * `$idioma` nulo = o da requisição.
+	 */
+	function aparencia_site_previa_assinar($dados, $caminho, $idioma = null){
+		global $_GESTOR, $_CONFIG;
+		$segredo = (string)($_CONFIG['usuario-hash-password'] ?? '');
+		$sessao = (string)($_GESTOR['session-id'] ?? '');
+		return $segredo === '' || $sessao === '' ? '' : hash_hmac('sha256', $dados.'|'.$sessao.'|'.($idioma ?? ($_GESTOR['linguagem-codigo'] ?? 'pt-br')).'|'.$caminho, hash('sha256', 'c2f-site-previa|'.$segredo));
+	}
+}
+
+if(!function_exists('aparencia_site_previa_url')){
+	/**
+	 * Endereço da prévia de uma página pública, na mesma origem, ou '' quando não dá para emitir (sem usuário autenticado, sem sessão,
+	 * caminho ou tema inválido, canal distribuído). Quem chama já conferiu a própria permissão.
+	 *
+	 * @param string $caminho Caminho da página como em `paginas.caminho` (`/` é a inicial). Com um idioma ativo na frente (`en/sobre/`)
+	 *   abre naquele idioma; sem ele, no idioma da requisição atual.
+	 * @param string $tema    Id público de um tema ativo do site, ou '' para a página como está hoje.
+	 */
+	function aparencia_site_previa_url($caminho, $tema = ''){
+		global $_GESTOR, $_CONFIG;
+		$usuario = (int)($_GESTOR['usuario-id'] ?? 0);
+		if($usuario <= 0 || !empty($_GESTOR['distributed-context']) || !empty($_GESTOR['distributed-frame'])) return '';
+		if(!is_string($caminho) || !is_string($tema) || preg_match('~[\x00-\x20\x7f\\\\?#%:]|\.\.|//~', $caminho) === 1) return '';
+		if($tema !== '' && aparencia_site_tema($tema) === null) return '';
+		$partes = array_values(array_filter(explode('/', $caminho), 'strlen'));
+		$raiz = (string)($_GESTOR['url-raiz'] ?? '/');
+		$idiomas = (array)($_GESTOR['languages'] ?? Array());
+		$idioma = (string)($_GESTOR['linguagem-codigo'] ?? 'pt-br');
+		$explicito = $partes && in_array($partes[0], $idiomas, true);
+		if($explicito) $idioma = array_shift($partes);
+		else if(empty($_GESTOR['language-in-url'])){
+			// Sem idioma no endereço o roteador usa o do cookie ou o padrão. Quando não é o desta requisição (AJAX de uma aba noutro idioma), ele vai no endereço.
+			$cookie = $_COOKIE[$_CONFIG['cookie-language'] ?? ''] ?? null;
+			$explicito = (in_array($cookie, $idiomas, true) ? $cookie : ($_GESTOR['linguagem-padrao'] ?? $idioma)) !== $idioma;
+		}
+		if($explicito) $raiz = (string)($_GESTOR['url-raiz-sem-lang'] ?? '/').$idioma.'/';
+		$dados = 'v1|'.(time() + APARENCIA_SITE_PREVIA_VALIDADE).'|'.$usuario.'|'.$tema;
+		$assinatura = aparencia_site_previa_assinar($dados, implode('/', $partes).'/', $idioma);
+		if($assinatura === '') return '';
+		return $raiz.($partes ? implode('/', array_map('rawurlencode', $partes)).'/' : '').'?'.APARENCIA_SITE_PREVIA_PARAMETRO.'='
+			.rtrim(strtr(base64_encode($dados), '+/', '-_'), '=').'.'.$assinatura;
+	}
+}
+
+if(!function_exists('aparencia_site_previa_validar')){
+	/** ['usuario' => id, 'tema' => id público ou ''] de um token íntegro, no prazo, desta sessão, deste idioma e deste caminho; senão, null. Sem consulta. */
+	function aparencia_site_previa_validar($token, $caminho){
+		if(!is_string($token) || preg_match('/^([\w-]{8,400})\.([a-f0-9]{64})$/D', $token, $m) !== 1) return null;
+		$dados = base64_decode(strtr($m[1], '-_', '+/'), true);
+		if(!is_string($dados) || preg_match('/^v1\|(\d{1,12})\|(\d{1,12})\|([a-z0-9:-]*)$/D', $dados, $campos) !== 1) return null;
+		$assinatura = aparencia_site_previa_assinar($dados, trim((string)$caminho, '/').'/');
+		if($assinatura === '' || !hash_equals($assinatura, $m[2]) || (int)$campos[1] <= time()) return null;
+		return Array('usuario' => (int)$campos[2], 'tema' => $campos[3]);
+	}
+}
+
+if(!function_exists('aparencia_site_previa_cabecalhos')){
+	/**
+	 * Cabeçalhos da prévia. A instalação pode proibir qualquer moldura (X-Frame-Options ou `frame-ancestors` do CSP); aqui vale a
+	 * mesma origem, e o resto do CSP configurado continua. CSP só de relatório não bloqueia e fica como está.
+	 * O segundo CSP é um cabeçalho à parte: o navegador exige os dois, e ele barra o que a página enviaria (fetch, formulário, worker).
+	 */
+	function aparencia_site_previa_cabecalhos(){
+		global $_CONFIG;
+		$csp = empty($_CONFIG['security']['csp-report-only']) ? (string)($_CONFIG['security']['csp'] ?? '') : '';
+		$csp = trim((string)preg_replace('/(?:^|;)\s*frame-ancestors\b[^;]*/i', '', $csp), '; ');
+		return Array(
+			'Cache-Control: no-store',
+			'X-Robots-Tag: noindex, nofollow',
+			'X-Frame-Options: SAMEORIGIN',
+			'Content-Security-Policy: '.($csp !== '' ? $csp.'; ' : '')."frame-ancestors 'self'",
+			"Content-Security-Policy: connect-src 'none'; form-action 'none'; worker-src 'none'",
+		);
+	}
+}
+
+if(!function_exists('aparencia_site_previa_iniciar')){
+	/**
+	 * Chamada pelo roteador numa página pública, antes do módulo dela. Sem o parâmetro não faz nada. Com um token válido, em iframe da
+	 * mesma origem, guarda o tema em `aparencia-site-previa` e desliga a Editbar. A sessão só é consultada depois da assinatura.
+	 */
+	function aparencia_site_previa_iniciar($caminho){
+		global $_GESTOR;
+		unset($_GESTOR['aparencia-site-previa']);
+		$token = $_GET[APARENCIA_SITE_PREVIA_PARAMETRO] ?? null;
+		if($token === null || !empty($_GESTOR['distributed-context']) || !empty($_GESTOR['distributed-frame'])) return false;
+		if(($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' || ($_SERVER['HTTP_SEC_FETCH_DEST'] ?? '') !== 'iframe' || ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') !== 'same-origin') return false;
+		$previa = aparencia_site_previa_validar($token, $caminho);
+		if($previa === null || !gestor_permissao_token() || (int)($_GESTOR['usuario-id'] ?? 0) !== $previa['usuario']) return false;
+		$_GESTOR['aparencia-site-previa'] = $previa;
+		$_GESTOR['site-toolbar-desabilitada'] = true;
+		if(!headers_sent()){
+			// O primeiro de cada nome troca o da instalação; o seguinte se soma.
+			$enviados = Array();
+			foreach(aparencia_site_previa_cabecalhos() as $cabecalho){
+				$nome = strstr($cabecalho, ':', true);
+				header($cabecalho, !isset($enviados[$nome]));
+				$enviados[$nome] = true;
+			}
+		}
+		return true;
 	}
 }

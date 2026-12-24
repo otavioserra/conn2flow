@@ -800,6 +800,158 @@ function admin_environment_site_extras_marcadores(array $envData, ?array $ctx = 
     ];
 }
 
+// ===== Aba Temas (REQ-430)
+
+/**
+ * O que a aba Temas mostra. `ligado` é o estado efetivo: a flag do `.env`, menos o que a configuração do banco desliga
+ * (`banco-desliga`). Lê os catálogos sem olhar as flags: dá para escolher o padrão antes de ligar o recurso.
+ *
+ * @return array `painel`, `acesso` e `site`; em `painel` e `site` também `catalogo`, `padrao` (o que vale: id público; '' = site
+ *   sem tema) e `obsoleto` (o configurado que não vale, por estar desativado ou recusado; null = o configurado é o que vale).
+ */
+function admin_environment_temas_estado(): array
+{
+    $config = aparencia_config_ler();
+    $flag = static fn(string $chave): bool => filter_var($_ENV[$chave] ?? false, FILTER_VALIDATE_BOOLEAN);
+    $estado = ['acesso' => ['ligado' => $flag('ACCESS_APPEARANCE_ENABLED'), 'banco-desliga' => false]];
+    foreach ([
+        'painel' => ['ADMIN_APPEARANCE_ENABLED', 'ativa', 'padrao', 'ADMIN_APPEARANCE_DEFAULT', aparencia_catalogo_ler(), 'original'],
+        'site' => ['SITE_THEME_ENABLED', 'ativa_site', 'padrao_site', 'SITE_THEME_DEFAULT', aparencia_site_catalogo_ler(), ''],
+    ] as $parte => [$chave, $ativa, $campo, $reserva, $catalogo, $padrao]) {
+        $obsoleto = null;
+        foreach ([$config[$campo], trim((string)($_ENV[$reserva] ?? ''))] as $candidato) {
+            if ($candidato === null) continue;
+            if (isset($catalogo[$candidato]) || ($parte === 'site' && $candidato === '')) { $padrao = $candidato; break; }
+            if ($candidato !== '') $obsoleto ??= $candidato;
+        }
+        $desliga = $config[$ativa] === false;
+        $estado[$parte] = ['ligado' => $flag($chave) && !$desliga, 'banco-desliga' => $desliga, 'catalogo' => $catalogo, 'padrao' => $padrao, 'obsoleto' => $obsoleto];
+    }
+    return $estado;
+}
+
+/**
+ * Campos da aba Temas. Função PURA: só entra o que mudou em relação ao estado; campo ausente não altera nada.
+ *
+ * @return array ['env' => chaves do `.env`, 'config' => chaves de aparencia_config_salvar()] ou ['error' => id].
+ */
+function admin_environment_temas_settings(array $input, array $estado): array
+{
+    $env = $config = [];
+    foreach ([
+        'admin_appearance_enabled' => ['painel', 'ADMIN_APPEARANCE_ENABLED', 'ativa'],
+        'access_appearance_enabled' => ['acesso', 'ACCESS_APPEARANCE_ENABLED', ''],
+        'site_theme_enabled' => ['site', 'SITE_THEME_ENABLED', 'ativa_site'],
+    ] as $campo => [$parte, $chave, $ativa]) {
+        if (!array_key_exists($campo, $input)) continue;
+        if (!in_array($input[$campo], ['true', 'false'], true)) return ['error' => 'themes-invalid'];
+        $ligar = $input[$campo] === 'true';
+        if ($ligar === $estado[$parte]['ligado']) continue;
+        $env[$chave] = $input[$campo];
+        // O banco só desliga: ligar pelo painel devolve a decisão ao `.env`.
+        if ($ligar && $estado[$parte]['banco-desliga']) $config[$ativa] = null;
+    }
+    foreach (['theme_admin_default' => ['painel', 'padrao'], 'theme_site_default' => ['site', 'padrao_site']] as $campo => [$parte, $chave]) {
+        if (!array_key_exists($campo, $input)) continue;
+        $valor = $input[$campo];
+        if (!is_string($valor)) return ['error' => 'themes-invalid'];
+        // Com o configurado fora de uso, escolher o que já aparece fixa essa escolha: sem isso ele voltaria sozinho.
+        if ($valor === $estado[$parte]['padrao'] && $estado[$parte]['obsoleto'] === null) continue;
+        if (!isset($estado[$parte]['catalogo'][$valor]) && !($parte === 'site' && $valor === '')) return ['error' => 'themes-default-invalid'];
+        $config[$chave] = $valor;
+    }
+    return ['env' => $env, 'config' => $config];
+}
+
+/**
+ * Grava a configuração de temas no banco e depois o `.env`. O banco vem primeiro porque é ele que pode recusar o tema; se o
+ * `.env` falhar, o banco volta ao que era, a menos que outra pessoa já tenha gravado outra escolha.
+ *
+ * @return array ['ok' => bool, 'mensagem' => id da variável, 'detalhe' => motivo dado por quem recusou o tema]
+ */
+function admin_environment_temas_gravar(array $config, callable $gravarEnv): array
+{
+    if ($config) {
+        $gravacao = aparencia_config_salvar($config);
+        if (empty($gravacao['ok'])) {
+            $mensagens = ['inexistente' => 'themes-default-invalid', 'recusado' => 'themes-default-refused'];
+            return ['ok' => false, 'mensagem' => $mensagens[$gravacao['erro'] ?? ''] ?? 'themes-db-error',
+                'detalhe' => ($gravacao['erro'] ?? '') === 'recusado' && is_string($gravacao['detalhe'] ?? null) ? trim($gravacao['detalhe']) : ''];
+        }
+    }
+    if ($gravarEnv()) return ['ok' => true, 'mensagem' => 'save-success', 'detalhe' => ''];
+    $desfeito = !$config || aparencia_config_desfazer();
+    return ['ok' => false, 'mensagem' => $desfeito ? 'save-error' : 'themes-partial-error', 'detalhe' => ''];
+}
+
+/**
+ * Variáveis `--mini-*` da miniatura, com as cores do tema, prontas para um atributo `style`. No painel, papel que o tema não
+ * define sai na cor do Original; no site, fica a cor neutra do HTML, porque ali quem decide é o projeto.
+ */
+function admin_environment_temas_miniatura(string $css, string $idPublico, bool $site): string
+{
+    $papeis = $site
+        ? ['fundo' => '--c2fs-fundo', 'secao' => '--c2fs-secao-alt', 'superficie' => '--c2fs-superficie', 'borda' => '--c2fs-borda',
+            'cabecalho' => '--c2fs-header-bg', 'cabecalho-tx' => '--c2fs-header-tx', 'rodape' => '--c2fs-footer-bg', 'rodape-tx' => '--c2fs-footer-tx',
+            'titulo' => '--c2fs-tx-titulo', 'texto' => '--c2fs-tx-corpo', 'acao' => '--c2fs-primaria']
+        : aparencia_miniatura_papeis();
+    $tokens = $css === '' ? [] : aparencia_css_tokens($css, $idPublico, $site ? 'site' : 'admin');
+    $reservas = $site ? [] : aparencia_papeis_padrao();
+    $estilo = '';
+    foreach ($papeis as $mini => $papel) {
+        $cor = (isset($tokens[$papel]) ? aparencia_cor_concreta($tokens[$papel], $tokens) : null) ?? ($reservas[$papel] ?? '');
+        if ($cor !== '') $estilo .= '--mini-' . $mini . ':' . $cor . ';';
+    }
+    return htmlspecialchars($estilo, ENT_QUOTES, 'UTF-8');
+}
+
+/** Preenche a aba Temas da página. */
+function admin_environment_temas_pagina(string $pagina, array $estado): string
+{
+    global $_GESTOR;
+
+    $html = static fn($valor) => htmlspecialchars((string)$valor, ENT_QUOTES, 'UTF-8');
+    $oculta = static fn(bool $mostrar) => $mostrar ? '' : 'hidden';
+    $marcadores = ['#temas-acesso-nota-classe#' => $oculta(!$estado['painel']['ligado'])];
+    foreach (['painel', 'acesso', 'site'] as $parte) {
+        $marcadores["#temas-$parte-ligado#"] = $estado[$parte]['ligado'] ? 'true' : 'false';
+        $marcadores["#temas-$parte-checked#"] = $estado[$parte]['ligado'] ? 'checked' : '';
+        $marcadores["#temas-$parte-banco-classe#"] = $oculta($estado[$parte]['banco-desliga']);
+        $marcadores["#temas-$parte-desligado-classe#"] = $oculta(!$estado[$parte]['ligado']);
+        // Com o configurado fora de uso, ele é o valor inicial e nenhum cartão fica marcado: qualquer escolha é uma mudança.
+        $marcadores["#temas-$parte-padrao#"] = $html($estado[$parte]['obsoleto'] ?? $estado[$parte]['padrao'] ?? '');
+        $marcadores["#temas-$parte-obsoleto-classe#"] = $oculta(isset($estado[$parte]['obsoleto']));
+        $marcadores["#temas-$parte-obsoleto#"] = $html($estado[$parte]['obsoleto'] ?? '');
+    }
+    $pagina = strtr($pagina, $marcadores);
+
+    foreach (['painel', 'site'] as $parte) {
+        $catalogo = $estado[$parte]['catalogo'];
+        $vazio = "temas-$parte-vazio";
+        $pagina = $catalogo
+            ? modelo_tag_del($pagina, "<!-- $vazio < -->", "<!-- $vazio > -->")
+            : str_replace(["<!-- $vazio < -->", "<!-- $vazio > -->"], '', $pagina);
+        if ($parte === 'site') {
+            $catalogo = ['' => ['nome' => (string)gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => 'themes-site-none']), 'css' => '']] + $catalogo;
+        }
+        $celula = ["<!-- temas-$parte-cartao < -->", "<!-- temas-$parte-cartao > -->"];
+        $modelo = modelo_tag_val($pagina, ...$celula);
+        $cartoes = '';
+        foreach ($catalogo as $id => $tema) {
+            $atual = (string)$id === $estado[$parte]['padrao'];
+            $cartoes .= strtr($modelo, [
+                '#tema-id#' => $html($id),
+                '#tema-nome#' => $html($tema['nome']),
+                '#tema-marcado#' => $atual && $estado[$parte]['obsoleto'] === null ? 'checked' : '',
+                '#tema-situacao-classe#' => $oculta($atual),
+                '#tema-miniatura#' => admin_environment_temas_miniatura((string)$tema['css'], (string)$id, $parte === 'site'),
+            ]);
+        }
+        $pagina = modelo_tag_in($pagina, ...[...$celula, $cartoes]);
+    }
+    return $pagina;
+}
+
 // ===== Interfaces Principais
 
 function admin_environment_raiz(){
@@ -1057,6 +1209,9 @@ function admin_environment_raiz(){
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#usuario-recaptcha-v2-server#', $dados['usuario_recaptcha_v2_server']);
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#recaptcha-v2-section-class#', $dados['usuario_recaptcha_active'] === 'true' ? '' : 'hidden');
 
+    // Temas
+    $_GESTOR['pagina'] = admin_environment_temas_pagina($_GESTOR['pagina'], admin_environment_temas_estado());
+
     // Email
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-active#', $dados['email_active']);
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-active-checked#', $dados['email_active'] === 'true' ? 'checked' : '');
@@ -1196,7 +1351,11 @@ function admin_environment_ajax_salvar(){
         gestor_incluir_biblioteca('comunicacao');
         $ambienteAtual = (string)(comunicacao_redirecionamento_status()['ambiente'] ?? 'production');
     }
+    // REQ-430: sem campo da aba Temas no pedido, nada dela é lido nem gravado.
+    $temas = array_intersect_key($_POST, array_flip(['admin_appearance_enabled', 'access_appearance_enabled', 'site_theme_enabled', 'theme_admin_default', 'theme_site_default']));
+    $temas = $temas ? admin_environment_temas_settings($temas, admin_environment_temas_estado()) : ['env' => [], 'config' => []];
     $extras = [
+        isset($temas['error']) ? $temas : $temas['env'],
         admin_environment_noindex_settings($_POST, $_ENV),
         admin_environment_logo_settings($_POST, (string)($_ENV['SITE_LOGO'] ?? '')),
         admin_environment_logo_icone_settings($_POST, (string)($_ENV['SITE_LOGO_ICON'] ?? '')),
@@ -1355,14 +1514,13 @@ function admin_environment_ajax_salvar(){
     // REQ-322: provedor desligado ou com credencial trocada precisa passar de novo no teste.
     $data = admin_environment_oauth_teste_reset($data, $_ENV);
 
-    // Salvar no .env
-    $success = admin_environment_env_write($data);
+    // Salvar no banco (temas) e no .env
+    $gravacao = admin_environment_temas_gravar($temas['config'], static fn(): bool => admin_environment_env_write($data));
+    $success = $gravacao['ok'];
     
     $_GESTOR['ajax-json'] = [
         'status' => $success ? 'success' : 'error',
-        'message' => $success 
-            ? gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'save-success'))
-            : gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'save-error'))
+        'message' => trim(gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => $gravacao['mensagem'])).' '.$gravacao['detalhe']),
     ];
     if ($success && isset($data['SITE_PRIMARY_DOMAIN'])) {
         gestor_incluir_biblioteca('oauth');

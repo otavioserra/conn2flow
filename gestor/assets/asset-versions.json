@@ -1,12 +1,12 @@
 {
     "version": 1,
-    "system": "f5c07c7606ec56dc",
+    "system": "6356e293f45adfdf",
     "owners": {
         "configuracao": "6a13141e6e0e54e4",
         "dashboard": "a98d24f7fc417edd",
         "datatables": "113195fae8162254",
         "favicon": "8587a3f200e38cbe",
-        "global": "dcdea4c418c16934",
+        "global": "becce50d12c76dcb",
         "images": "60d97a722a21ccf9",
         "interface": "8b244bc540220248",
         "interface-v2": "6b796381ccafc09f",
@@ -15,7 +15,7 @@
         "modulos": "186e611df623e79f",
         "paypal": "0238dd2dfce88bce",
         "stripe": "88a205bb4e7609fd",
-        "tailwindcss": "bfe1850e93d41ced",
+        "tailwindcss": "37a3625019bf7405",
         "templates": "dbde73870aa4255d",
         "widgets": "dce9f96e7c9cd34e"
     }

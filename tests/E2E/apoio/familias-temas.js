@@ -52,7 +52,7 @@ export const FAMILIAS = [
     ] },
     { nome: 'Abas', rota: 'admin-environment/', passos: [
         { tipo: 'comum', nome: 'repouso', exige: '#site_name', focos: ['#site_name'] },
-        { tipo: 'interação', nome: 'outra aba pelo teclado', acao: async (page) => { if (celular(page)) return page.locator('[role="tab"][data-tab="email"]').evaluate((el) => el.click()); await visivel(page, '[role="tab"][data-tab="site"]').focus(); await page.keyboard.press('ArrowRight'); await page.keyboard.press('Enter'); }, exige: (page) => (celular(page) ? '[data-admin-main] .c2fc-select-gatilho' : '[role="tab"][data-tab="usuario"][aria-selected="true"]'), focos: ['[role="tab"][aria-selected="true"], .c2fc-select-gatilho'] },
+        { tipo: 'interação', nome: 'outra aba pelo teclado', acao: async (page) => { if (celular(page)) return page.locator('[role="tab"][data-tab="email"]').evaluate((el) => el.click()); await visivel(page, '[role="tab"][data-tab="site"]').focus(); await page.keyboard.press('ArrowRight'); await page.keyboard.press('Enter'); }, exige: (page) => (celular(page) ? '[data-admin-main] .c2fc-select-gatilho' : '[role="tab"][data-tab="temas"][aria-selected="true"]'), focos: ['[role="tab"][aria-selected="true"], .c2fc-select-gatilho'] },
         AUTOR,
     ] },
     { nome: 'Tabela', rota: 'modulos/', passos: [

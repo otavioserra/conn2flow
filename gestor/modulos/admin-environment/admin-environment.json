@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.13",
+    "versao": "1.0.14",
     "bibliotecas": [
         "interface",
         "html"
@@ -17,7 +17,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.63",
+                    "version": "1.64",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -43,10 +43,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "e5e0490e7fbb1674fbdb9b467cee3ef6",
+                        "html": "fe137d6f960d68bf242b384e9440480c",
                         "css": "6854c853aa50f939254168ff2df5bf2a",
                         "css_precompiled": "",
-                        "combined": "9a73edf0acab51aeb3314cb30a44e509"
+                        "combined": "5bb5ef6b755c918f5bbde78d0f1f9620"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -1107,6 +1107,166 @@
                     "id": "email-secure-invalid",
                     "value": "Invalid SMTP security mode. Use ssl, tls or none.",
                     "type": "string"
+                },
+                {
+                    "id": "themes-tab",
+                    "value": "Themes",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-tab-tip",
+                    "value": "Default panel and site themes, and where themes are turned on",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-help",
+                    "value": "Choose where themes are turned on and the default theme for each place. Changes apply from the next page opened.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-switches-title",
+                    "value": "Where themes are turned on",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-panel-switch",
+                    "value": "Themes in the panel",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-admin-appearance-enabled-tip",
+                    "value": "Turn themes in the administrative panel on or off",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-panel-switch-help",
+                    "value": "Lets panel users choose a theme. When off, the panel keeps the Original look.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-panel-db-off",
+                    "value": "Panel themes are turned off by the configuration stored in the database. Turn the switch on and save to use them again.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-access-switch",
+                    "value": "Themes on the sign-in screens",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-access-appearance-enabled-tip",
+                    "value": "Turn the theme choice on the public sign-in screens on or off",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-access-switch-help",
+                    "value": "Lets visitors choose between Original, Light and Dark on sign-in, password recovery and two-step verification. It only works while panel themes are on.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-access-needs-panel",
+                    "value": "Panel themes are off. Until they are turned on, the sign-in screens keep the Original look, even with this switch on.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-site-switch",
+                    "value": "Themes on the public site",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-site-theme-enabled-tip",
+                    "value": "Turn themes on the public pages of the site on or off",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-site-switch-help",
+                    "value": "Applies the default site theme to public pages whose layout supports themes. It does not depend on panel themes.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-site-db-off",
+                    "value": "Site themes are turned off by the configuration stored in the database. Turn the switch on and save to use them again.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-panel-default-title",
+                    "value": "Default panel theme",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-panel-default-help",
+                    "value": "Used by anyone who has not chosen a theme in their own profile.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-panel-off",
+                    "value": "Panel themes are off. The default chosen here takes effect when you turn them on.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-panel-empty",
+                    "value": "No panel theme is available in this installation.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-site-default-title",
+                    "value": "Default site theme",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-site-default-help",
+                    "value": "Used for all visitors on public pages.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-site-off",
+                    "value": "Site themes are off. The default chosen here takes effect when you turn them on.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-site-empty",
+                    "value": "No site theme is installed. Public pages keep the look of the project.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-site-none",
+                    "value": "Project look (no theme)",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-current",
+                    "value": "Current default",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-default-stale",
+                    "value": "The theme set as default is turned off or was refused, so the one labeled “Current default” is in use. If it becomes available again, it takes over by itself. To settle the default, choose a theme and save. Theme set:",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-invalid",
+                    "value": "Invalid value in one of the Themes tab fields. Reload the page and try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-default-invalid",
+                    "value": "The theme chosen as default is no longer available. Reload the page and choose another one.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-default-refused",
+                    "value": "This theme cannot be used as default. Nothing was saved.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-db-error",
+                    "value": "The theme settings could not be saved to the database. Nothing was saved.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-partial-error",
+                    "value": "Only part of the settings was saved: themes were stored in the database, but the .env file was not updated. Reload the page, check the values and save again.",
+                    "type": "string"
                 }
             ]
         },
@@ -1121,7 +1281,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.65",
+                    "version": "1.66",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -1147,10 +1307,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "ca73474b352e4d3938d36f344711d3dd",
+                        "html": "aac27a8448b01cbbf9ac6708cf7ed663",
                         "css": "6854c853aa50f939254168ff2df5bf2a",
                         "css_precompiled": "",
-                        "combined": "ac5b5608f105b2a0e4db17e7c792b8ab"
+                        "combined": "e22cc15af401f75be24b6b4ca898101f"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -2211,9 +2371,169 @@
                     "id": "email-secure-invalid",
                     "value": "Modo de segurança SMTP inválido. Use ssl, tls ou none.",
                     "type": "string"
+                },
+                {
+                    "id": "themes-tab",
+                    "value": "Temas",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-tab-tip",
+                    "value": "Tema padrão do painel e do site, e onde os temas estão ligados",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-help",
+                    "value": "Escolha onde os temas estão ligados e qual é o tema padrão de cada lugar. A mudança vale a partir da próxima página aberta.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-switches-title",
+                    "value": "Onde os temas estão ligados",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-panel-switch",
+                    "value": "Temas no painel",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-admin-appearance-enabled-tip",
+                    "value": "Ligar ou desligar os temas no painel administrativo",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-panel-switch-help",
+                    "value": "Libera a escolha de tema para os usuários do painel. Desligado, o painel fica no visual Original.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-panel-db-off",
+                    "value": "Os temas do painel estão desligados pela configuração gravada no banco de dados. Ligue o interruptor e salve para voltar a usá-los.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-access-switch",
+                    "value": "Temas nas telas de acesso",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-access-appearance-enabled-tip",
+                    "value": "Ligar ou desligar a escolha de tema nas telas públicas de acesso",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-access-switch-help",
+                    "value": "Mostra ao visitante a escolha entre Original, Claro e Escuro no login, na recuperação de senha e na verificação em duas etapas. Só funciona com os temas do painel ligados.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-access-needs-panel",
+                    "value": "Os temas do painel estão desligados. Enquanto isso, as telas de acesso ficam no visual Original, mesmo com este interruptor ligado.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-site-switch",
+                    "value": "Temas no site público",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-site-theme-enabled-tip",
+                    "value": "Ligar ou desligar os temas nas páginas públicas do site",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-site-switch-help",
+                    "value": "Aplica o tema padrão do site às páginas públicas cujo layout aceita temas. Não depende dos temas do painel.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-site-db-off",
+                    "value": "Os temas do site estão desligados pela configuração gravada no banco de dados. Ligue o interruptor e salve para voltar a usá-los.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-panel-default-title",
+                    "value": "Tema padrão do painel",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-panel-default-help",
+                    "value": "Vale para quem ainda não escolheu um tema no próprio perfil.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-panel-off",
+                    "value": "Os temas do painel estão desligados. O padrão escolhido aqui passa a valer quando você os ligar.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-panel-empty",
+                    "value": "Nenhum tema do painel está disponível nesta instalação.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-site-default-title",
+                    "value": "Tema padrão do site",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-site-default-help",
+                    "value": "Vale para todos os visitantes nas páginas públicas.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-site-off",
+                    "value": "Os temas do site estão desligados. O padrão escolhido aqui passa a valer quando você os ligar.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-site-empty",
+                    "value": "Nenhum tema de site está instalado. As páginas públicas seguem com o visual do projeto.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-site-none",
+                    "value": "Visual do projeto (sem tema)",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-current",
+                    "value": "Padrão atual",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-default-stale",
+                    "value": "O tema definido como padrão está desativado ou foi recusado, e por isso vale o que está com o aviso “Padrão atual”. Se ele voltar a ficar disponível, assume de novo sozinho. Para fixar o padrão, escolha um tema e salve. Tema definido:",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-invalid",
+                    "value": "Valor inválido em um dos campos da aba Temas. Recarregue a página e tente de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-default-invalid",
+                    "value": "O tema escolhido como padrão não está mais disponível. Recarregue a página e escolha outro.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-default-refused",
+                    "value": "O tema não pode ser usado como padrão. Nada foi salvo.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-db-error",
+                    "value": "Não foi possível gravar a escolha de temas no banco de dados. Nada foi salvo.",
+                    "type": "string"
+                },
+                {
+                    "id": "themes-partial-error",
+                    "value": "Só parte das configurações foi salva: os temas foram gravados no banco de dados, mas o arquivo .env não. Recarregue a página, confira os valores e salve de novo.",
+                    "type": "string"
                 }
             ]
         }
     },
-    "asset_version": "485d2146f1fa813a"
+    "asset_version": "f2b7a9502e0ab349"
 }

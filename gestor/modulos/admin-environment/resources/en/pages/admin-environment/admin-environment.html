@@ -15,6 +15,12 @@
                 </button>
                 <button type="button"
                     class="admin-environment-tab c2fc-aba"
+                    role="tab" aria-selected="false" data-tab="temas"
+                    data-tooltip="@[[themes-tab-tip]]@" data-position="bottom center">
+                    <i data-lucide="palette" class="size-4 shrink-0"></i> @[[themes-tab]]@
+                </button>
+                <button type="button"
+                    class="admin-environment-tab c2fc-aba"
                     role="tab" aria-selected="false" data-tab="usuario"
                     data-tooltip="User security settings including reCAPTCHA protection" data-position="bottom center">
                     <i data-lucide="user" class="size-4 shrink-0"></i> User Settings
@@ -318,6 +324,104 @@
                         <div class="break-words rounded border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700"
                             style="word-break:break-word;">#crawler-tokens-padrao#</div>
                     </div>
+                </form>
+            </div>
+
+            <!-- Tab: Temas (REQ-430) -->
+            <div class="admin-environment-panel hidden c2fc-painel-aba space-y-6"
+                role="tabpanel" data-tab="temas">
+                <h3 class="flex items-center gap-2 text-lg font-semibold text-[var(--c2fc-pg-tx-forte,var(--color-slate-900))]"><i data-lucide="palette" class="size-5 shrink-0"></i> @[[themes-tab]]@</h3>
+                <p class="text-sm text-[var(--c2fc-pg-tx-2,var(--color-slate-600))]">@[[themes-help]]@</p>
+
+                <form class="space-y-8" id="form-temas" autocomplete="off">
+                    <section class="space-y-4" aria-labelledby="temas-recursos-titulo">
+                        <h4 id="temas-recursos-titulo" class="flex items-center gap-2 border-b border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] pb-2 text-base font-semibold text-[var(--c2fc-pg-tx-forte,var(--color-slate-900))]">
+                            <i data-lucide="toggle-right" class="size-4 shrink-0"></i> @[[themes-switches-title]]@</h4>
+                        <div class="space-y-1.5">
+                            <label class="c2fc-chave" data-c2f-dica="@[[env-switch-admin-appearance-enabled-tip]]@">
+                                <input type="checkbox" id="admin_appearance_enabled" aria-label="@[[env-switch-admin-appearance-enabled-tip]]@" aria-describedby="temas-painel-ajuda" name="admin_appearance_enabled"
+                                    data-tema-inicial="#temas-painel-ligado#" #temas-painel-checked#>
+                                <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                                <span class="c2fc-chave-rotulo">@[[themes-panel-switch]]@</span>
+                            </label>
+                            <p id="temas-painel-ajuda" class="c2fc-campo-ajuda">@[[themes-panel-switch-help]]@</p>
+                            <p id="temas-painel-banco" class="mt-2 c2fc-nota c2fc-nota-alerta #temas-painel-banco-classe#">@[[themes-panel-db-off]]@</p>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="c2fc-chave" data-c2f-dica="@[[env-switch-access-appearance-enabled-tip]]@">
+                                <input type="checkbox" id="access_appearance_enabled" aria-label="@[[env-switch-access-appearance-enabled-tip]]@" aria-describedby="temas-acesso-ajuda" name="access_appearance_enabled"
+                                    data-tema-inicial="#temas-acesso-ligado#" #temas-acesso-checked#>
+                                <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                                <span class="c2fc-chave-rotulo">@[[themes-access-switch]]@</span>
+                            </label>
+                            <p id="temas-acesso-ajuda" class="c2fc-campo-ajuda">@[[themes-access-switch-help]]@</p>
+                            <p id="temas-acesso-nota" class="mt-2 c2fc-nota c2fc-nota-alerta #temas-acesso-nota-classe#">@[[themes-access-needs-panel]]@</p>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label class="c2fc-chave" data-c2f-dica="@[[env-switch-site-theme-enabled-tip]]@">
+                                <input type="checkbox" id="site_theme_enabled" aria-label="@[[env-switch-site-theme-enabled-tip]]@" aria-describedby="temas-site-ajuda" name="site_theme_enabled"
+                                    data-tema-inicial="#temas-site-ligado#" #temas-site-checked#>
+                                <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                                <span class="c2fc-chave-rotulo">@[[themes-site-switch]]@</span>
+                            </label>
+                            <p id="temas-site-ajuda" class="c2fc-campo-ajuda">@[[themes-site-switch-help]]@</p>
+                            <p id="temas-site-banco" class="mt-2 c2fc-nota c2fc-nota-alerta #temas-site-banco-classe#">@[[themes-site-db-off]]@</p>
+                        </div>
+                    </section>
+
+                    <section id="temas-painel" class="space-y-3" aria-labelledby="temas-painel-titulo">
+                        <h4 id="temas-painel-titulo" class="flex items-center gap-2 border-b border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] pb-2 text-base font-semibold text-[var(--c2fc-pg-tx-forte,var(--color-slate-900))]">
+                            <i data-lucide="layout-dashboard" class="size-4 shrink-0"></i> @[[themes-panel-default-title]]@</h4>
+                        <p id="temas-painel-descricao" class="text-sm text-[var(--c2fc-pg-tx-2,var(--color-slate-600))]">@[[themes-panel-default-help]]@</p>
+                        <p id="temas-painel-desligado" class="c2fc-nota #temas-painel-desligado-classe#">@[[themes-panel-off]]@</p>
+                        <p id="temas-painel-obsoleto" class="break-words c2fc-nota c2fc-nota-alerta #temas-painel-obsoleto-classe#">@[[themes-default-stale]]@ #temas-painel-obsoleto#</p>
+                        <!-- temas-painel-vazio < --><p class="c2fc-nota">@[[themes-panel-empty]]@</p><!-- temas-painel-vazio > -->
+                        <div role="radiogroup" aria-labelledby="temas-painel-titulo" aria-describedby="temas-painel-descricao" data-tema-grupo="theme_admin_default" data-tema-inicial="#temas-painel-padrao#"
+                            class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                            <!-- temas-painel-cartao < --><label data-tema-cartao
+                                class="flex min-w-0 cursor-pointer flex-col gap-3 rounded-xl border-2 border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] bg-[var(--c2fc-superficie,var(--color-white))] p-3 hover:border-[var(--c2fc-pg-borda-forte,var(--color-slate-300))] has-checked:border-[var(--c2fc-pg-acao,var(--color-sky-600))] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[var(--c2fc-foco,var(--color-sky-600))]">
+                                <span aria-hidden="true" data-aparencia-miniatura style="#tema-miniatura#"
+                                    class="flex h-28 w-full overflow-hidden rounded-lg border border-(--mini-borda) bg-(--mini-fundo)">
+                                    <span class="flex w-1/4 shrink-0 flex-col gap-1 border-r border-(--mini-borda) bg-(--mini-lateral) p-1"><span class="mb-1 h-3 rounded-sm bg-(--mini-marca)"></span><span class="flex h-2.5 items-center rounded-sm bg-(--mini-ativo) px-1"><span class="h-1 w-3/4 rounded-full bg-(--mini-ativo-texto)"></span></span><span class="flex h-2.5 items-center rounded-sm px-1"><span class="h-1 w-3/4 rounded-full bg-(--mini-item)"></span></span><span class="flex h-2.5 items-center rounded-sm px-1"><span class="h-1 w-3/4 rounded-full bg-(--mini-item)"></span></span></span>
+                                    <span class="flex min-w-0 flex-1 flex-col"><span class="flex h-4 shrink-0 items-center justify-end border-b border-(--mini-borda) bg-(--mini-superficie) px-2"><span class="size-2 rounded-full bg-(--mini-texto)"></span></span><span class="flex min-h-0 flex-1 gap-2 p-2"><span class="flex min-w-0 flex-1 flex-col gap-1.5 rounded border border-(--mini-borda) bg-(--mini-superficie) p-1.5"><span class="h-1 w-3/4 rounded-full bg-(--mini-texto)"></span><span class="h-1 w-1/2 rounded-full bg-(--mini-borda)"></span><span class="mt-auto h-2 w-1/2 rounded-sm bg-(--mini-acao)"></span></span><span class="flex min-w-0 flex-1 flex-col gap-1.5 rounded border border-(--mini-borda) bg-(--mini-superficie) p-1.5"><span class="h-1 w-3/4 rounded-full bg-(--mini-texto)"></span><span class="h-1 w-1/2 rounded-full bg-(--mini-borda)"></span><span class="mt-auto h-2 w-1/2 rounded-sm bg-(--mini-acao)"></span></span></span></span>
+                                </span>
+                                <span class="flex min-h-6 min-w-0 items-center gap-2">
+                                    <input type="radio" name="theme_admin_default" value="#tema-id#" #tema-marcado#
+                                        class="size-5 shrink-0 outline-none accent-[var(--c2fc-pg-acao,var(--color-sky-600))]">
+                                    <span class="min-w-0 flex-1 break-words text-sm font-medium text-[var(--c2fc-pg-tx-forte,var(--color-slate-900))]">#tema-nome#</span>
+                                    <span data-tema-situacao class="shrink-0 text-xs font-semibold text-[var(--c2fc-pg-acao-escuro,var(--color-sky-700))] #tema-situacao-classe#">@[[themes-current]]@</span>
+                                </span>
+                            </label><!-- temas-painel-cartao > -->
+                        </div>
+                    </section>
+
+                    <section id="temas-site" class="space-y-3" aria-labelledby="temas-site-titulo">
+                        <h4 id="temas-site-titulo" class="flex items-center gap-2 border-b border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] pb-2 text-base font-semibold text-[var(--c2fc-pg-tx-forte,var(--color-slate-900))]">
+                            <i data-lucide="globe" class="size-4 shrink-0"></i> @[[themes-site-default-title]]@</h4>
+                        <p id="temas-site-descricao" class="text-sm text-[var(--c2fc-pg-tx-2,var(--color-slate-600))]">@[[themes-site-default-help]]@</p>
+                        <p id="temas-site-desligado" class="c2fc-nota #temas-site-desligado-classe#">@[[themes-site-off]]@</p>
+                        <p id="temas-site-obsoleto" class="break-words c2fc-nota c2fc-nota-alerta #temas-site-obsoleto-classe#">@[[themes-default-stale]]@ #temas-site-obsoleto#</p>
+                        <!-- temas-site-vazio < --><p class="c2fc-nota">@[[themes-site-empty]]@</p><!-- temas-site-vazio > -->
+                        <div role="radiogroup" aria-labelledby="temas-site-titulo" aria-describedby="temas-site-descricao" data-tema-grupo="theme_site_default" data-tema-inicial="#temas-site-padrao#"
+                            class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                            <!-- temas-site-cartao < --><label data-tema-cartao
+                                class="flex min-w-0 cursor-pointer flex-col gap-3 rounded-xl border-2 border-[var(--c2fc-pg-borda-base,var(--color-slate-200))] bg-[var(--c2fc-superficie,var(--color-white))] p-3 hover:border-[var(--c2fc-pg-borda-forte,var(--color-slate-300))] has-checked:border-[var(--c2fc-pg-acao,var(--color-sky-600))] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[var(--c2fc-foco,var(--color-sky-600))]">
+                                <span aria-hidden="true" data-aparencia-miniatura style="#tema-miniatura#"
+                                    class="flex h-28 w-full flex-col overflow-hidden rounded-lg border border-(--mini-borda) bg-(--mini-fundo) [--mini-fundo:var(--c2fc-superficie)] [--mini-secao:var(--c2fc-superficie-2)] [--mini-superficie:var(--c2fc-superficie)] [--mini-borda:var(--c2fc-borda-base)] [--mini-cabecalho:var(--c2fc-superficie-2)] [--mini-cabecalho-tx:var(--c2fc-borda-forte)] [--mini-rodape:var(--c2fc-superficie-2)] [--mini-rodape-tx:var(--c2fc-borda-forte)] [--mini-titulo:var(--c2fc-tx-4)] [--mini-texto:var(--c2fc-borda-forte)] [--mini-acao:var(--c2fc-tx-4)]">
+                                    <span class="flex h-4 shrink-0 items-center justify-between bg-(--mini-cabecalho) px-2"><span class="h-1.5 w-6 rounded-full bg-(--mini-cabecalho-tx)"></span><span class="h-1 w-10 rounded-full bg-(--mini-cabecalho-tx)"></span></span>
+                                    <span class="flex flex-1 flex-col items-center justify-center gap-1"><span class="h-1.5 w-1/2 rounded-full bg-(--mini-titulo)"></span><span class="h-1 w-1/3 rounded-full bg-(--mini-texto)"></span><span class="mt-0.5 h-2 w-8 rounded-sm bg-(--mini-acao)"></span></span>
+                                    <span class="flex h-9 shrink-0 gap-2 bg-(--mini-secao) px-2 py-1.5"><span class="flex h-full min-w-0 flex-1 flex-col justify-center gap-1 rounded border border-(--mini-borda) bg-(--mini-superficie) px-1.5"><span class="h-1 w-3/4 rounded-full bg-(--mini-titulo)"></span><span class="h-1 w-1/2 rounded-full bg-(--mini-texto)"></span></span><span class="flex h-full min-w-0 flex-1 flex-col justify-center gap-1 rounded border border-(--mini-borda) bg-(--mini-superficie) px-1.5"><span class="h-1 w-3/4 rounded-full bg-(--mini-titulo)"></span><span class="h-1 w-1/2 rounded-full bg-(--mini-texto)"></span></span><span class="flex h-full min-w-0 flex-1 flex-col justify-center gap-1 rounded border border-(--mini-borda) bg-(--mini-superficie) px-1.5"><span class="h-1 w-3/4 rounded-full bg-(--mini-titulo)"></span><span class="h-1 w-1/2 rounded-full bg-(--mini-texto)"></span></span></span>
+                                    <span class="flex h-3 shrink-0 items-center bg-(--mini-rodape) px-2"><span class="h-1 w-8 rounded-full bg-(--mini-rodape-tx)"></span></span>
+                                </span>
+                                <span class="flex min-h-6 min-w-0 items-center gap-2">
+                                    <input type="radio" name="theme_site_default" value="#tema-id#" #tema-marcado#
+                                        class="size-5 shrink-0 outline-none accent-[var(--c2fc-pg-acao,var(--color-sky-600))]">
+                                    <span class="min-w-0 flex-1 break-words text-sm font-medium text-[var(--c2fc-pg-tx-forte,var(--color-slate-900))]">#tema-nome#</span>
+                                    <span data-tema-situacao class="shrink-0 text-xs font-semibold text-[var(--c2fc-pg-acao-escuro,var(--color-sky-700))] #tema-situacao-classe#">@[[themes-current]]@</span>
+                                </span>
+                            </label><!-- temas-site-cartao > -->
+                        </div>
+                    </section>
                 </form>
             </div>
 

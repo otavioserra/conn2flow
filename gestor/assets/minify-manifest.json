@@ -195,9 +195,9 @@
         "minificado": 10817
     },
     "gestor/modulos/admin-environment/admin-environment.js": {
-        "sha1": "a01f38bb16d13bd0b93203939c9a488b0928ce78",
-        "origem": 51682,
-        "minificado": 25687
+        "sha1": "6cc844f9558b747fc71d55c09af45a715b04834e",
+        "origem": 54086,
+        "minificado": 27030
     },
     "gestor/modulos/admin-ia/admin-ia.js": {
         "sha1": "4e3b39ab794304874014ad6f4c5a7b3f4c81c5bc",
