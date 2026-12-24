@@ -245,12 +245,12 @@
                 {
                     "name": "Perfil Usuário",
                     "id": "perfil-usuario",
-                    "version": "1.30",
+                    "version": "1.31",
                     "checksum": {
-                        "html": "5c004351d97e597f1d5b4690d1fc471c",
+                        "html": "d1ab005bc1e20c6fbb3c9d67f3e8496d",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "5c004351d97e597f1d5b4690d1fc471c"
+                        "combined": "d1ab005bc1e20c6fbb3c9d67f3e8496d"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "perfil-usuario/",
@@ -3168,12 +3168,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.16",
+                    "version": "1.17",
                     "checksum": {
-                        "html": "8cff6d0c38707538827f18db88882b06",
+                        "html": "d99492cc064b806148bd03bd19fdf742",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "8cff6d0c38707538827f18db88882b06"
+                        "combined": "d99492cc064b806148bd03bd19fdf742"
                     }
                 },
                 {
@@ -3219,12 +3219,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.6",
+                    "version": "1.7",
                     "checksum": {
-                        "html": "64ac5a08226b6b8452ac9d7b09d7d0f6",
+                        "html": "1bfd700d2a7c5b0a3c6823b40a4d0eb2",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "64ac5a08226b6b8452ac9d7b09d7d0f6"
+                        "combined": "1bfd700d2a7c5b0a3c6823b40a4d0eb2"
                     }
                 },
                 {
@@ -3484,12 +3484,12 @@
                 {
                     "name": "User Profile",
                     "id": "perfil-usuario",
-                    "version": "1.30",
+                    "version": "1.31",
                     "checksum": {
-                        "html": "5c004351d97e597f1d5b4690d1fc471c",
+                        "html": "d1ab005bc1e20c6fbb3c9d67f3e8496d",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "5c004351d97e597f1d5b4690d1fc471c"
+                        "combined": "d1ab005bc1e20c6fbb3c9d67f3e8496d"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "perfil-usuario/",
@@ -3795,12 +3795,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.16",
+                    "version": "1.17",
                     "checksum": {
-                        "html": "8cff6d0c38707538827f18db88882b06",
+                        "html": "d99492cc064b806148bd03bd19fdf742",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "8cff6d0c38707538827f18db88882b06"
+                        "combined": "d99492cc064b806148bd03bd19fdf742"
                     }
                 },
                 {
@@ -3846,12 +3846,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.6",
+                    "version": "1.7",
                     "checksum": {
-                        "html": "64ac5a08226b6b8452ac9d7b09d7d0f6",
+                        "html": "1bfd700d2a7c5b0a3c6823b40a4d0eb2",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "64ac5a08226b6b8452ac9d7b09d7d0f6"
+                        "combined": "1bfd700d2a7c5b0a3c6823b40a4d0eb2"
                     }
                 },
                 {
@@ -6497,7 +6497,7 @@
             ]
         }
     },
-    "asset_version": "0319aea1207512cf",
+    "asset_version": "f343a6358db21d6d",
     "hooks": {
         "controllers": {
             "perfil-usuario": "perfil-usuario.hooks.php"

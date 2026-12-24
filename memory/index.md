@@ -36,14 +36,24 @@
 | Folder | Purpose |
 | --- | --- |
 | [backlog](<backlog/README.md>) | Backlog SDD — Incubadora de Ideias |
+| [backlog/temas](<backlog/temas/index.md>) | Index — temas |
+| [backlog/temas/evolucao](<backlog/temas/evolucao/index.md>) | Index — evolucao |
+| [backlog/temas/onda-3](<backlog/temas/onda-3/index.md>) | Index — onda-3 |
+| [backlog/temas/onda-4](<backlog/temas/onda-4/index.md>) | Index — onda-4 |
+| [backlog/temas/onda-5](<backlog/temas/onda-5/index.md>) | Index — onda-5 |
 | [change-requests](<change-requests/README.md>) | Change Requests |
 | [completions](<completions/index.md>) | Index — completions |
 | [decisions](<decisions/index.md>) | Index — decisions |
 | [handoffs](<handoffs/index.md>) | Index — handoffs |
 | [human-requests](<human-requests/README.md>) | Human Requests |
+| [human-requests/temas](<human-requests/temas/index.md>) | Index — temas |
+| [human-requests/temas/onda-3](<human-requests/temas/onda-3/index.md>) | Index — onda-3 |
+| [human-requests/temas/onda-4](<human-requests/temas/onda-4/index.md>) | Index — onda-4 |
+| [human-requests/temas/onda-5](<human-requests/temas/onda-5/index.md>) | Index — onda-5 |
+| [human-requests/temas/onda-6](<human-requests/temas/onda-6/index.md>) | Index — onda-6 |
 | [human-reviews](<human-reviews/index.md>) | Index — human-reviews |
 | [implementation](<implementation/index.md>) | Index — implementation |
-| [learnings](<learnings/index.md>) | Verified repository learnings |
+| [learnings](<learnings/index.md>) | Index — learnings |
 | [process](<process/index.md>) | Index — process |
 | [raw](<raw/index.md>) | Index — raw |
 | [raw/active](<raw/active/index.md>) | Index — active |

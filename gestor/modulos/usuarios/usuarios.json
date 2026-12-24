@@ -149,12 +149,12 @@
                     "path": "usuarios/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.10",
+                    "version": "1.11",
                     "checksum": {
-                        "html": "c1b56104be0a3080a2e0d238b13447bf",
+                        "html": "6ee121d2b7ddcf4fd42175a5f7e60346",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "c1b56104be0a3080a2e0d238b13447bf"
+                        "combined": "6ee121d2b7ddcf4fd42175a5f7e60346"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -878,12 +878,12 @@
                     "path": "usuarios/editar/",
                     "type": "system",
                     "option": "editar",
-                    "version": "1.11",
+                    "version": "1.12",
                     "checksum": {
-                        "html": "34113d2421046c8deccae4d283b61c76",
+                        "html": "cd08613e819528bb8223616379fd76ce",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "34113d2421046c8deccae4d283b61c76"
+                        "combined": "cd08613e819528bb8223616379fd76ce"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
@@ -1492,5 +1492,5 @@
             ]
         }
     },
-    "asset_version": "35e6c0f8148777dc"
+    "asset_version": "8e6e95b7aa2b2d70"
 }

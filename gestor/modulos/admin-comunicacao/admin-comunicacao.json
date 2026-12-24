@@ -28,7 +28,7 @@
                     "type": "system",
                     "option": "painel",
                     "root": true,
-                    "version": "1.11",
+                    "version": "1.12",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -55,10 +55,10 @@
                     ],
                     "tailwind_dependencies_reason": "REQ-304: componentes globais montados dinamicamente na página administrativa.",
                     "checksum": {
-                        "html": "976ce408acc63479b528d7a14398c9fe",
+                        "html": "b7d900d54db388ac4516236253a51cc1",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "976ce408acc63479b528d7a14398c9fe"
+                        "combined": "b7d900d54db388ac4516236253a51cc1"
                     }
                 }
             ],
@@ -672,7 +672,7 @@
                     "type": "system",
                     "option": "painel",
                     "root": true,
-                    "version": "1.11",
+                    "version": "1.12",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -699,10 +699,10 @@
                     ],
                     "tailwind_dependencies_reason": "REQ-304: global components mounted dynamically on the admin page.",
                     "checksum": {
-                        "html": "976ce408acc63479b528d7a14398c9fe",
+                        "html": "b7d900d54db388ac4516236253a51cc1",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "976ce408acc63479b528d7a14398c9fe"
+                        "combined": "b7d900d54db388ac4516236253a51cc1"
                     }
                 }
             ],
@@ -1306,5 +1306,5 @@
             ]
         }
     },
-    "asset_version": "214b27561bc49079"
+    "asset_version": "5daea50b003313b9"
 }

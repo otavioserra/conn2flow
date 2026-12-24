@@ -12,6 +12,8 @@
 | REQ-389 | Cobertura do Clássico e regressão do Original | Cobertura do Clássico e regressão do Original. | [source](<req-389.md>) | homologated-pending-human-check |
 | REQ-390 | Recuperação segura das quatro tabelas sem idioma | Recuperação segura das quatro tabelas sem idioma. | [source](<req-390.md>) | investigated-pending-human-decision |
 | REQ-427 | Motor de aparência: base herdada, fontes, limites e volta segura | Temas de projeto herdam as regras de um tema do Core, trocam a fonte do painel, têm limite de tamanho e sobrevivem ao deploy; volta de emergência ao Original. | [source](<req-427.md>) | in-progress |
+| REQ-428 | Fontes locais self-hosted no motor de aparências e aparência no acesso público (BL-098) | Permitir fontes .woff2 locais self-hosted em aparencias.php sem abrir URLs externas e entregar seletor discreto de aparência no acesso público (login, recuperação e 2FA). | [source](<req-428.md>) | homologated-pending-human-check |
+| REQ-429 | Preferências independentes de acessibilidade (BL-107) e acabamentos de tema escuro no Core | Compor escala de texto e alto contraste independentes do tema (BL-107) e corrigir rádios de /admin-paginas/ e botão .ai-fields-botao no tema escuro. | [source](<req-429.md>) | homologated-pending-human-check |
 
 ## Directories
 
