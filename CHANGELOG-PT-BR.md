@@ -18,6 +18,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Fixed
 - Webhook do PayPal responde 503, para reenvio, quando o módulo falha, o banco não responde ou a assinatura não pôde ser conferida (REQ-382).
+- A tela `/signin-2fa/` mostra por que o código ou a senha foi recusado (errado, já usado ou expirado), no fluxo comum e no de administrador (REQ-438).
+
+### Security
+- A leitura e a gravação de variáveis escapam id, módulo, idioma e valor no SQL; texto que não pode ser id não chega mais ao banco. A atualização é recomendada (REQ-438, P0).
+- O termo da busca pública de páginas, o nome do usuário no painel, no histórico, na equipe, nas chaves de API e no título da aba, os campos dos envios de formulário e o id do registro vindo do pedido aparecem sempre como texto. A atualização é recomendada (REQ-438, P0).
 
 ## [3.3.0] - 2026-12-16
 

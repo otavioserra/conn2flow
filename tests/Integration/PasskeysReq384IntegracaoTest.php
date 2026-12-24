@@ -43,9 +43,8 @@ final class PasskeysReq384IntegracaoTest extends TestCase
         $aparelho = new AutenticadorPasskey($this->app->host);
         $salvo = $this->ajax($ana, 'passkey-cadastro-salvar', ['credencial' => $aparelho->criar($opcoes), 'nome' => ' "><b>@[[passkeys-title]]@ ' . str_repeat('á', 80)]);
         self::assertSame('success', $salvo['status'], json_encode($salvo));
-        self::assertStringContainsString('&quot;&gt;&lt;b&gt;&#64;[[passkeys-title]]@', $salvo['lista']);
-        // Fora o nome digitado, nenhum marcador sobra.
-        self::assertStringNotContainsString('@[[', str_replace('&#64;[[', '', $salvo['lista']));
+        self::assertStringContainsString('&quot;&gt;&lt;b&gt;@&#91;&#91;passkeys-title]]@', $salvo['lista']);
+        self::assertStringNotContainsString('@[[', $salvo['lista']);
         self::assertStringNotContainsString('#', preg_replace('/&#\d+;/', '', $salvo['lista']));
         $linha = $this->app->consultar('SELECT * FROM usuarios_passkeys')[0];
         self::assertSame([60, $this->app->host, self::INSTALACAO, null], [mb_strlen($linha['nome']), $linha['rp_id'], $linha['instalacao_id'], $linha['ultimo_uso_em']]);

@@ -92,7 +92,7 @@ final class RefinamentosReq242Test extends TestCase
     {
         $php = $this->ler('modulos/forms-submissions/forms-submissions.php');
         $this->assertMatchesRegularExpression('/htmlspecialchars\(\(string\)\$fields_values_pretty, ENT_QUOTES \| ENT_SUBSTITUTE, \'UTF-8\'\)/', $php);
-        $this->assertStringContainsString("str_replace('@[[', '&#64;[['", $php);
+        $this->assertStringContainsString("str_replace('[', '&#91;'", $php);
         $this->assertStringContainsString("assets_externos_incluir('codemirror')", $php);
     }
 

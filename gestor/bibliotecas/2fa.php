@@ -645,7 +645,7 @@ function two_factor_notificar($id_usuarios, string $evento, string $motivo = '')
                     'assunto' => $texto('subject'),
                     'htmlLayoutID' => 'layout-email-segundo-fator',
                     'htmlVariaveis' => Array(
-                        Array('variavel' => '#nome#', 'valor' => htmlspecialchars((string)$conta['nome'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')),
+                        Array('variavel' => '#nome#', 'valor' => str_replace('[', '&#91;', htmlspecialchars((string)$conta['nome'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'))),
                         Array('variavel' => '#mudanca#', 'valor' => $mudanca),
                         Array('variavel' => '#data#', 'valor' => date('Y-m-d H:i T')),
                         Array('variavel' => '#assinatura#', 'valor' => gestor_componente(Array('id' => 'layout-emails-assinatura'))),

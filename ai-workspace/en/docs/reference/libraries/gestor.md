@@ -126,11 +126,11 @@ Used by the `css:audit` and `css:rebuild` commands and by the CRUDs that store r
 Interface texts live in the `variaveis` table, per `language` and `modulo`.
 
 - `gestor_variaveis(['modulo' => …, 'id' => …])` returns the text in the current language. Without `modulo`, it uses `_global_` (`modulo IS NULL`). It loads **the whole module** on the first call and caches it in `$_GESTOR['variaveis'][$modulo]`. Missing: `''`. With `conjunto => true` it returns every variable of the module; `padrao` filters the ids by a substring, case-insensitively, and `reset` reloads from the database.
-- `gestor_variaveis_globais(['id' => …])` does the single lookup by id and returns `null` when not found.
+- `gestor_variaveis_globais(['id' => …])` does the single lookup by id and returns `null` when not found. Text with quotes, a backslash, a control character or more than 255 characters is not an id: it returns `null` without querying the database.
 - `gestor_variaveis_alterar(['modulo', 'id', 'tipo', 'valor', 'linguagem'])` updates the value. With `tipo = 'bool'`, it stores `1`/`NULL`.
 
 > [!WARNING]
-> `gestor_variaveis_globais()` looks the id up in **every** module and caches the result as global. The preference order is: the global variable (null `modulo`), then the current module's, then any other. `gestor_variaveis_alterar()` puts `valor` into SQL **unescaped**, so an apostrophe breaks the query. `gestor_variaveis()` does not escape `modulo` either. None of the three updates the others' cache.
+> `gestor_variaveis_globais()` looks the id up in **every** module and caches the result as global. The preference order is: the global variable (null `modulo`), then the current module's, then any other. All three escape what they receive: pass `valor` raw to `gestor_variaveis_alterar()`, because an already escaped value would be stored with the backslashes. None of the three updates the others' cache.
 
 `gestor_pagina_variaveis_globais(['html' => …])` resolves the `@[[…]]@` markers of an HTML, in this order:
 1. the current module's variables (`$_GESTOR['modulo-id']`);

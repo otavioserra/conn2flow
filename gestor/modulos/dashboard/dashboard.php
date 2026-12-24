@@ -1689,7 +1689,7 @@ function dashboard_site_toolbar(){
 
 	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#new_page_url#',$new_page_url);
 	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#clone_page_url#',$clone_page_url);
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#page_title#',htmlspecialchars($page_title, ENT_QUOTES, 'UTF-8'));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#page_title#',str_replace('[', '&#91;', htmlspecialchars($page_title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')));
 
 	// Usuários sem autorização sobre a página atual não devem receber controles de edição.
 	// O menu de módulos e o dropdown do usuário permanecem disponíveis para navegação.
@@ -1704,7 +1704,7 @@ function dashboard_site_toolbar(){
 	}
 
 	// page_id da página hospedeira — o frontend usa nos endpoints site-toolbar-render/save.
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#page_id#',htmlspecialchars($page_id, ENT_QUOTES, 'UTF-8'));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#page_id#',str_replace('[', '&#91;', htmlspecialchars($page_id, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')));
 
 	// ===== REQ-416: tema escuro do editor. A marca liga as cores `--c2f-tb-*` do template (menus) e, por elas, os
 	//       painéis de dashboard.toolbar.js. Com o recurso desligado ou tema claro, a barra sai igual.

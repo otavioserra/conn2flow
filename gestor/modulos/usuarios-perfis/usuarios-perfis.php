@@ -282,7 +282,7 @@ function usuarios_perfis_padrao_tela($pagina, $linha, $idioma){
 	global $_GESTOR;
 	require_once __DIR__.'/../../bibliotecas/cadastro-publico.php';
 	
-	$html = function($texto){ return str_replace('@[[', '&#64;[[', htmlspecialchars((string)$texto, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')); };
+	$html = function($texto){ return str_replace('[', '&#91;', htmlspecialchars((string)$texto, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')); };
 	$item = modelo_tag_val($pagina, '<!-- padrao-idioma < -->', '<!-- padrao-idioma > -->');
 	$itens = '';
 	$atual = null;
@@ -1457,7 +1457,7 @@ function usuarios_perfis_editar(){
 		
 		// REQ-353 C-MODBC-001: perfis de equipe (REQ-298) têm o nome escolhido pelo titular da conta,
 		// não pelo administrador; o valor entra em `value="…"`.
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',str_replace('@[[', '&#64;[[', htmlspecialchars((string)$nome, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',str_replace('[', '&#91;', htmlspecialchars((string)$nome, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')));
 		
 		// ===== Popular os metaDados
 		

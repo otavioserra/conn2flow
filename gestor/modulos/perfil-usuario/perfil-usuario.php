@@ -14,7 +14,7 @@ $_GESTOR['modulo#'.$_GESTOR['modulo-id']] = json_decode(file_get_contents(__DIR_
  * @return string
  */
 function perfil_usuario_html($valor){
-	return str_replace('@[[', '&#64;[[', htmlspecialchars(is_scalar($valor) ? (string)$valor : '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+	return str_replace('[', '&#91;', htmlspecialchars(is_scalar($valor) ? (string)$valor : '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
 }
 
 /**
@@ -720,7 +720,7 @@ function perfil_usuario_editar(){
 		$ultimo_nome = (isset($retorno_bd['ultimo_nome']) ? $retorno_bd['ultimo_nome'] : '');
 		$nome_do_meio = (isset($retorno_bd['nome_do_meio']) ? $retorno_bd['nome_do_meio'] : '');
 		
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#user-profile#',interface_formatar_dado(Array(
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#user-profile#',perfil_usuario_html(interface_formatar_dado(Array(
 			'dado' => $id_usuarios_perfis,
 			'formato' => Array(
 				'id' => 'outraTabela',
@@ -730,7 +730,7 @@ function perfil_usuario_editar(){
 					'campo_referencia' => 'id_usuarios_perfis',
 				),
 			),
-		)));
+		))));
 		
 		// REQ-353 C-MODBC-002: dados gravados pelo próprio usuário entram em `value="…"`.
 		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome_conta#',perfil_usuario_html($nome_conta));
@@ -1421,7 +1421,7 @@ function perfil_usuario_editar_seguranca(){
 		$secret = perfil_usuario_2fa_segredo_sessao($id_usuarios, true);
 		$qrCodeNecessario = true;
 		$bloco2fa = perfil_usuario_bloco($componente,'2fa-trocar');
-		$bloco2fa = modelo_var_troca($bloco2fa,'#otpauth#',htmlspecialchars(two_factor_get_qr_code($email,$secret), ENT_QUOTES));
+		$bloco2fa = modelo_var_troca($bloco2fa,'#otpauth#',perfil_usuario_html(two_factor_get_qr_code($email,$secret)));
 		$bloco2fa = modelo_var_troca($bloco2fa,'#secret#',htmlspecialchars($secret));
 		$bloco2fa = modelo_var_troca($bloco2fa,'#url-voltar#',$_GESTOR['url-raiz'].'perfil-usuario/?aba=seguranca');
 	} else if($ativo){
@@ -1449,7 +1449,7 @@ function perfil_usuario_editar_seguranca(){
 		if($metodoApp){
 			$qrCodeNecessario = true;
 			$bloco2fa = perfil_usuario_bloco_manter($bloco2fa,'app');
-			$bloco2fa = modelo_var_troca($bloco2fa,'#otpauth#',htmlspecialchars(two_factor_get_qr_code($email,$secret), ENT_QUOTES));
+			$bloco2fa = modelo_var_troca($bloco2fa,'#otpauth#',perfil_usuario_html(two_factor_get_qr_code($email,$secret)));
 			$bloco2fa = modelo_var_troca($bloco2fa,'#secret#',htmlspecialchars((string)$secret));
 		} else {
 			$bloco2fa = perfil_usuario_bloco_remover($bloco2fa,'app');
@@ -1485,7 +1485,7 @@ function perfil_usuario_editar_seguranca(){
 
 		foreach($provedores as $pid => $pnome){
 			if(isset($mapa[$pid])){
-				$acao = modelo_var_troca(perfil_usuario_bloco($componente,'social-vinculado'),'#uid#',htmlspecialchars((string)$mapa[$pid]));
+				$acao = modelo_var_troca(perfil_usuario_bloco($componente,'social-vinculado'),'#uid#',perfil_usuario_html($mapa[$pid]));
 			} else {
 				$acao = perfil_usuario_bloco($componente,'social-desvinculado');
 			}
@@ -1853,7 +1853,7 @@ function perfil_usuario_editar_api_tokens(){
 			$linha = modelo_var_troca($linha,'#aviso#',$aviso === '' ? '' : modelo_var_troca($modeloAviso,'#texto#',htmlspecialchars(str_replace('#escopos#',implode(', ',array_map('perfil_usuario_api_escopo_rotulo',$vigentes)),(string)perfil_usuario_seguranca_var($aviso)))));
 			$linha = modelo_var_troca_tudo($linha,'#id#',(string)(int)$token['id_usuarios_api_tokens']);
 			// Por último: o nome é texto livre e pode conter um dos marcadores acima.
-			$linha = modelo_var_troca_tudo($linha,'#nome#',htmlspecialchars((string)$token['nome']));
+			$linha = modelo_var_troca_tudo($linha,'#nome#',perfil_usuario_html($token['nome']));
 
 			$html = modelo_var_in($html,'<!-- linha -->',$linha);
 		}
@@ -1927,7 +1927,7 @@ function perfil_usuario_editar_sessoes(){
 				: perfil_usuario_bloco_manter($cartao,'revogar');
 
 			$cartao = ($sessao['origem'] !== '')
-				? modelo_var_troca(perfil_usuario_bloco_manter($cartao,'origem'),'#origem#',htmlspecialchars($sessao['origem']))
+				? modelo_var_troca(perfil_usuario_bloco_manter($cartao,'origem'),'#origem#',perfil_usuario_html($sessao['origem']))
 				: perfil_usuario_bloco_remover($cartao,'origem');
 
 			// REQ-326: método do login. Sessões antigas (NULL) ou método sem rótulo omitem a linha.
@@ -1944,8 +1944,8 @@ function perfil_usuario_editar_sessoes(){
 
 			$cartao = modelo_var_troca($cartao,'#destaque#',($sessao['atual'] ? ' ring-2 ring-emerald-500' : ''));
 			$cartao = modelo_var_troca($cartao,'#icone#',$icone);
-			$cartao = modelo_var_troca($cartao,'#titulo#',htmlspecialchars($titulo));
-			$cartao = modelo_var_troca($cartao,'#ip#',htmlspecialchars($sessao['ip'] !== '' ? $sessao['ip'] : $desconhecido));
+			$cartao = modelo_var_troca($cartao,'#titulo#',perfil_usuario_html($titulo));
+			$cartao = modelo_var_troca($cartao,'#ip#',perfil_usuario_html($sessao['ip'] !== '' ? $sessao['ip'] : $desconhecido));
 			$cartao = modelo_var_troca($cartao,'#data#',htmlspecialchars($sessao['data_criacao'] !== '' ? interface_formatar_dado(Array('dado' => $sessao['data_criacao'],'formato' => 'dataHora')) : $desconhecido));
 			$cartao = modelo_var_troca($cartao,'#tipo#',perfil_usuario_seguranca_var($sessao['sessao'] ? 'sessions-type-browser' : 'sessions-type-persistent'));
 			$cartao = modelo_var_troca_tudo($cartao,'#pubid#',htmlspecialchars($sessao['pubID'], ENT_QUOTES));
@@ -3616,7 +3616,7 @@ function perfil_usuario_2fa_qr($pendente){
 	}
 	$conta = banco_select(Array('unico' => true, 'tabela' => 'usuarios', 'campos' => Array('email'), 'extra' => "WHERE id_usuarios='".$id_usuarios."'"));
 
-	$qr = modelo_var_troca(perfil_usuario_2fa_bloco('qr'),'#otpauth#',htmlspecialchars(two_factor_get_qr_code($conta['email'] ?? '',$segredo), ENT_QUOTES));
+	$qr = modelo_var_troca(perfil_usuario_2fa_bloco('qr'),'#otpauth#',perfil_usuario_html(two_factor_get_qr_code($conta['email'] ?? '',$segredo)));
 
 	return modelo_var_troca($qr,'#secret#',htmlspecialchars($segredo));
 }
@@ -3631,6 +3631,8 @@ function perfil_usuario_2fa_tela($html, $qr = false, $acoes = true){
 	global $_GESTOR;
 
 	header('Cache-Control: no-store');
+	// REQ-438: é a interface que mostra o motivo guardado por interface_alerta() na recusa anterior.
+	interface_assets_incluir();
 	$_GESTOR['pagina'] = $acoes ? perfil_usuario_bloco_manter($_GESTOR['pagina'], 'acoes') : perfil_usuario_bloco_remover($_GESTOR['pagina'], 'acoes');
 	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#conteudo-2fa#', $html);
 
@@ -4498,7 +4500,7 @@ function perfil_usuario_signup_executar($convite = null){
 						'htmlVariaveis' => Array(
 							Array(
 								'variavel' => '#nome#',
-								'valor' => $nome,
+								'valor' => perfil_usuario_html($nome),
 							),
 							Array(
 								'variavel' => '#url-signin#',
@@ -4795,7 +4797,7 @@ function perfil_usuario_forgot_password(){
 							'htmlVariaveis' => Array(
 								Array(
 									'variavel' => '#nome#',
-									'valor' => $nome,
+									'valor' => perfil_usuario_html($nome),
 								),
 								Array(
 									'variavel' => '#url#',
@@ -5042,8 +5044,8 @@ function perfil_usuario_redefine_password(){
 			$resetPasswordTXT = gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'reset-password'));
 			
 			// REQ-353 C-XSS-003: IP e User-Agent são dados do requisitante; o `<b>` do template continua.
-			$resetPasswordTXT = modelo_var_troca($resetPasswordTXT,"#ip#",htmlspecialchars((string)$ip, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
-			$resetPasswordTXT = modelo_var_troca($resetPasswordTXT,"#user-agent#",htmlspecialchars((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+			$resetPasswordTXT = modelo_var_troca($resetPasswordTXT,"#ip#",perfil_usuario_html($ip));
+			$resetPasswordTXT = modelo_var_troca($resetPasswordTXT,"#user-agent#",perfil_usuario_html($_SERVER['HTTP_USER_AGENT'] ?? ''));
 			
 			$alteracoes[] = Array('alteracao' => 'reset-password','alteracao_txt' => $resetPasswordTXT);
 			
@@ -5091,7 +5093,7 @@ function perfil_usuario_redefine_password(){
 					'htmlVariaveis' => Array(
 						Array(
 							'variavel' => '#nome#',
-							'valor' => $nome,
+							'valor' => perfil_usuario_html($nome),
 						),
 						Array(
 							'variavel' => '#assinatura#',
