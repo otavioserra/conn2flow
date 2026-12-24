@@ -82,6 +82,11 @@ final class CssRebuildCommand implements CommandInterface
 
     private function rebuild(InputInterface $input, OutputInterface $output): int
     {
+        if (($motivo = ProjectDestinationGuard::ambiguity($input)) !== null) {
+            $output->error($motivo);
+            return 1;
+        }
+
         $gestorPath =(string)($input->getOption('gestor') ?? '');
         $projectId = (string)($input->getOption('project') ?? $input->getOption('target') ?? '');
         $envFile = (string)($input->getOption('env') ?? '');

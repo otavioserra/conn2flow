@@ -8,6 +8,7 @@ use Closure;
 use Conn2Flow\Cli\Contracts\CommandInterface;
 use Conn2Flow\Cli\Contracts\InputInterface;
 use Conn2Flow\Cli\Contracts\OutputInterface;
+use Conn2Flow\Cli\Support\ProjectDestinationGuard;
 use Conn2Flow\Cli\Support\ProjectEnvironmentResolver;
 use Conn2Flow\Cli\Support\SshRemoteTransport;
 use InvalidArgumentException;
@@ -143,6 +144,9 @@ abstract class BaseAdminCommand implements CommandInterface
             if (!in_array($name, [...self::COMMON_OPTIONS, ...$this->options()], true)) {
                 throw new InvalidArgumentException("Opção desconhecida: --{$name}.");
             }
+        }
+        if (($motivo = ProjectDestinationGuard::ambiguity($input)) !== null) {
+            throw new InvalidArgumentException($motivo);
         }
     }
 

@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - PayPal webhook on the route without a module (`/_gateways/paypal/webhook`): a notification confirmed by an account other than the default only reaches modules that declare `hooks.plataforma_gateways_confere_conta` (REQ-382).
 - **Breaking for scripts:** `project:deploy` and `project:update-system` require `--confirmar-remoto` and the project ID written in the command for any project without `local: true` (boolean) in `environment.json`, and stop before compiling or sending anything. The default project is only published when it is local; unknown options, extra arguments and `--project` without a value are refused. The VS Code tasks that reach a server now go through `c2f` with the same rule (REQ-437).
 - `--confirmar-remoto` takes no value in any command: `--confirmar-remoto=false` no longer confirms (REQ-437).
+- **Breaking for scripts:** `manager:update-all`, `manager:sync-files` and `db:update` only reach a remote target with `--target=ID` written in the command and `--confirmar-remoto`; the flag without `--target` is refused, and a loose argument is no longer ignored (REQ-437).
+- Commands with the remote lock refuse a repeated `--project`, `--target` or `--confirmar-remoto`, `--project` together with `--target`, and either of them without a value (REQ-437).
 
 ### Fixed
 - The PayPal webhook answers 503, so that it is sent again, when the module fails, the database does not answer or the signature could not be checked (REQ-382).

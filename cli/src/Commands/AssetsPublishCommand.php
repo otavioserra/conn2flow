@@ -79,6 +79,11 @@ final class AssetsPublishCommand implements CommandInterface
     {
         $output->title('Conn2Flow — Publicação de assets estáticos (dist/)');
 
+        if (($motivo = ProjectDestinationGuard::ambiguity($input)) !== null) {
+            $output->error($motivo);
+            return 1;
+        }
+
         require_once dirname(__DIR__, 3) . '/gestor/bibliotecas/dist-publicacao.php';
         $this->projectGestorPath = null;
 

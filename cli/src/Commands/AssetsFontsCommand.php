@@ -82,6 +82,11 @@ final class AssetsFontsCommand implements CommandInterface
 
     public function execute(InputInterface $input, OutputInterface $output): int
     {
+        if (($motivo = ProjectDestinationGuard::ambiguity($input)) !== null) {
+            $output->error($motivo);
+            return 1;
+        }
+
         $projectId = (string)($input->getOption('project') ?? '');
         if ($projectId === '') {
             $output->error('Informe --project=ID. Exemplo: c2f assets:fonts --project=transformamp-local');

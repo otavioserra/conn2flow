@@ -190,6 +190,11 @@ final class ManagerUpdateAllCommand extends BaseProcessCommand
         $stageInput = static fn (string $name, array $extra = []): Input => new Input(
             array_merge(['c2f', $name], $stage, $extra)
         );
+        // REQ-437: as etapas do Core recebem sempre o alvo resolvido por escrito, inclusive `__core__`; as de CSS e
+        // dist/ o leem como projeto, e `__core__` fora do SSH continua sem alvo.
+        $coreInput = static fn (string $name, array $extra = []): Input => new Input(
+            ['c2f', $name, '--transport=' . $plan['transport'], '--confirmar-remoto', '--target=' . $target, ...$extra]
+        );
 
         // 3. Files
         $this->timer?->stage('Sincronizando Arquivos com Ambiente de Testes', 3);
@@ -197,7 +202,7 @@ final class ManagerUpdateAllCommand extends BaseProcessCommand
         $filesCmd = new ManagerSyncFilesCommand($this->rootPath);
         $filesCmd->dockerProbe = $this->dockerProbe;
         // A etapa 2 acabou de compilar os recursos: recompilar aqui duplicava o trabalho.
-        $code = $filesCmd->execute($stageInput('manager:sync-files', ['--skip-resources']), $output);
+        $code = $filesCmd->execute($coreInput('manager:sync-files', ['--skip-resources']), $output);
         if ($code !== 0) {
             $output->error('Files synchronization failed. Aborting pipeline.');
             return $code;
@@ -208,7 +213,7 @@ final class ManagerUpdateAllCommand extends BaseProcessCommand
         $output->section('4/6 Sincronizando Banco de Dados');
         $dbCmd = new DbUpdateCommand($this->rootPath);
         $dbCmd->dockerProbe = $this->dockerProbe;
-        $code = $dbCmd->execute($stageInput('db:update'), $output);
+        $code = $dbCmd->execute($coreInput('db:update'), $output);
         if ($code !== 0) {
             $output->error('Database synchronization failed.');
             return $code;

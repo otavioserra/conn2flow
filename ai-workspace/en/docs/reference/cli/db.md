@@ -53,7 +53,7 @@ Core as their owner, even when the target is a project. With devEnvironment.depl
 and no target, PHP and the database of this machine are used.
 
   --target=ID          devProjects entry of environment.json (alias: --project=ID). Default:
-                       devEnvironment.projectTarget, then devEnvironment itself.
+                       devEnvironment.projectTarget, then devEnvironment itself, only if local.
   --transport=MODE     auto (default) | ssh | docker | api. auto picks the first available:
                        ssh     deploy_mode="ssh", or ssh_host + ssh_user + ssh_target_path;
                        docker  legacy: dockerPath AND the conn2flow-app container running;
@@ -61,5 +61,7 @@ and no target, PHP and the database of this machine are used.
                                The server installs the latest release, --tag=TAG or the package
                                already on it (--local-artifact): local files are NOT uploaded.
                                --dry-run only applies to this transport (the server still refreshes its updater).
-  --confirmar-remoto   Required for a target that is not local=true in environment.json.
+  --confirmar-remoto   Required, together with a written --target=ID, for a target that is not local=true
+                       (JSON boolean) in environment.json. It takes no value and is refused without --target
+                       (req-437).
 ```

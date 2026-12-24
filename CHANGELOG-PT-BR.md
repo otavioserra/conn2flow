@@ -11,6 +11,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Webhook do PayPal na rota sem módulo (`/_gateways/paypal/webhook`): aviso confirmado por conta que não é a padrão só chega a módulo que declara `hooks.plataforma_gateways_confere_conta` (REQ-382).
 - **Incompatível para scripts:** `project:deploy` e `project:update-system` exigem `--confirmar-remoto` e o ID escrito no comando para todo projeto sem `local: true` (booleano) no `environment.json`, e param antes de compilar ou enviar qualquer coisa. O projeto padrão só é publicado quando é local; opção desconhecida, argumento a mais e `--project` sem valor são recusados. As tarefas do VS Code que alcançam servidor passam pelo `c2f` com a mesma regra (REQ-437).
 - `--confirmar-remoto` não recebe valor em nenhum comando: `--confirmar-remoto=false` não confirma mais (REQ-437).
+- **Incompatível para scripts:** `manager:update-all`, `manager:sync-files` e `db:update` só alcançam destino remoto com `--target=ID` escrito no comando e `--confirmar-remoto`; a flag sem `--target` é recusada, e um argumento solto não é mais ignorado (REQ-437).
+- Os comandos com a trava remota recusam `--project`, `--target` ou `--confirmar-remoto` repetidos, `--project` junto de `--target` e qualquer um dos dois sem valor (REQ-437).
 
 ### Fixed
 - Webhook do PayPal responde 503, para reenvio, quando o módulo falha, o banco não responde ou a assinatura não pôde ser conferida (REQ-382).

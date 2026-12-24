@@ -14,8 +14,9 @@ use Throwable;
  * `--target`/`--project`, de `devEnvironment.projectTarget` ou da configuração própria de `devEnvironment`
  * (id reservado `__core__`). Nada aqui abre conexão: o resultado é um plano, ou o motivo de não haver um.
  *
- * Só o alvo `local: true` é implícito. Produção e servidores remotos exigem `--confirmar-remoto`: um
- * `projectTarget` esquecido em um site remoto não pode transformar `manager:update-all` em deploy.
+ * Só o alvo `local: true` é implícito. Produção e servidores remotos exigem o alvo escrito (`--target=ID`) e
+ * `--confirmar-remoto` (REQ-437): um `projectTarget` esquecido em um site remoto não pode transformar
+ * `manager:update-all` em deploy, nem com a confirmação.
  */
 final class CoreTransportResolver
 {
@@ -63,6 +64,15 @@ final class CoreTransportResolver
             return $this->plan($target, $project, $transport, true, []);
         }
 
+        // REQ-437: confirmar sem dizer o alvo é recusado mesmo com um padrão local. Um `--taget=ID` digitado errado
+        // chega aqui sem alvo e não pode terminar em outro destino.
+        if ($confirmRemote) {
+            throw new RuntimeException(
+                '--confirmar-remoto exige o alvo escrito: use --target=ID --confirmar-remoto, com autorização do operador. '
+                . 'O alvo padrão (devEnvironment) só vale para destino local, sem a flag. Nada foi executado.'
+            );
+        }
+
         $reasons = [];
         $environment = $this->environment($resolver->getEnvironmentJsonPath());
         $default = $environment['devEnvironment']['projectTarget'] ?? null;
@@ -81,9 +91,10 @@ final class CoreTransportResolver
                 $reasons[] = $e->getMessage();
                 continue;
             }
-            if (!self::isLocal($id, $project) && !$confirmRemote) {
-                $reasons[] = "devEnvironment.projectTarget '{$id}' ignorado: não é local=true, booleano "
-                    . "({$project['accessUrl']}); servidor remoto exige --confirmar-remoto";
+            if (!self::isLocal($id, $project)) {
+                $reasons[] = ($id === self::CORE_TARGET ? 'devEnvironment' : "devEnvironment.projectTarget '{$id}'")
+                    . " ignorado: não é local=true, booleano ({$project['accessUrl']}); servidor remoto exige "
+                    . "--target={$id} --confirmar-remoto, com autorização do operador";
                 continue;
             }
             $plan = $this->plan($id, $project, $transport, false, $reasons);

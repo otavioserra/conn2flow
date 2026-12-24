@@ -74,7 +74,7 @@ Runs ai-workspace/en/scripts/dev-environment/synchronize-manager.sh checksum
 
   --skip-resources     Do not compile the Core resources again (they were just compiled).
   --target=ID          devProjects entry of environment.json (alias: --project=ID). Default:
-                       devEnvironment.projectTarget, then devEnvironment itself.
+                       devEnvironment.projectTarget, then devEnvironment itself, only if local.
   --transport=MODE     auto (default) | ssh | docker | api. auto picks the first available:
                        ssh     deploy_mode="ssh", or ssh_host + ssh_user + ssh_target_path;
                        docker  legacy: dockerPath AND the conn2flow-app container running;
@@ -82,7 +82,9 @@ Runs ai-workspace/en/scripts/dev-environment/synchronize-manager.sh checksum
                                The server installs the latest release, --tag=TAG or the package
                                already on it (--local-artifact): local files are NOT uploaded.
                                --dry-run only applies to this transport (the server still refreshes its updater).
-  --confirmar-remoto   Required for a target that is not local=true in environment.json.
+  --confirmar-remoto   Required, together with a written --target=ID, for a target that is not local=true
+                       (JSON boolean) in environment.json. It takes no value and is refused without --target
+                       (req-437).
 ```
 
 Sem transporte disponível o comando termina com erro e explica o que configurar. Pelo transporte `api`, o servidor instala uma release com `--only-files`: os arquivos da sua árvore local não são enviados.
@@ -99,7 +101,7 @@ Executes sequential update of resources, files, and database.
 
   --build-only         Only the local build (minification, resources, Tailwind, seeds): no target is read.
   --target=ID          devProjects entry of environment.json (alias: --project=ID). Default:
-                       devEnvironment.projectTarget, then devEnvironment itself.
+                       devEnvironment.projectTarget, then devEnvironment itself, only if local.
   --transport=MODE     auto (default) | ssh | docker | api. auto picks the first available:
                        ssh     deploy_mode="ssh", or ssh_host + ssh_user + ssh_target_path;
                        docker  legacy: dockerPath AND the conn2flow-app container running;
@@ -107,7 +109,9 @@ Executes sequential update of resources, files, and database.
                                The server installs the latest release, --tag=TAG or the package
                                already on it (--local-artifact): local files are NOT uploaded.
                                --dry-run only applies to this transport (the server still refreshes its updater).
-  --confirmar-remoto   Required for a target that is not local=true in environment.json.
+  --confirmar-remoto   Required, together with a written --target=ID, for a target that is not local=true
+                       (JSON boolean) in environment.json. It takes no value and is refused without --target
+                       (req-437).
 
 Docker is not required. With no transport the local build still completes (exit 0), and the command
 explains what to configure; an explicit --target or --transport that cannot be used exits with 1.
@@ -119,4 +123,4 @@ As etapas rodam nesta ordem: 1) minificação do JavaScript de autoria; 2) compi
 
 ## Atualização local
 
-`manager:update-all` é o orquestrador do Core por SSH, pela API ou, opcionalmente, por Docker. Escolha o alvo com `--target`; alvo que não seja `local: true` exige `--confirmar-remoto`. Só o booleano `true` vale: texto `"true"` ou número conta como remoto. `--build-only` para depois do build local. A API instala uma release publicada e não envia esta árvore. Ele sincroniza recursos e arquivos, atualiza o banco e reconstrói o CSS derivado. Execute uma atualização por vez; o runtime publicado lê HTML e CSS do banco.
+`manager:update-all` é o orquestrador do Core por SSH, pela API ou, opcionalmente, por Docker. Escolha o alvo com `--target`; alvo que não seja `local: true` exige `--target=ID` escrito no comando e `--confirmar-remoto`. O alvo padrão só vale quando é local, e `--confirmar-remoto` sem `--target` é recusado antes de executar qualquer coisa. Alvo repetido, vazio ou solto (`--target=a --target=b`, `--target=`, `--target ID`) também é recusado. Só o booleano `true` vale: texto `"true"` ou número conta como remoto. `--build-only` para depois do build local. A API instala uma release publicada e não envia esta árvore. Ele sincroniza recursos e arquivos, atualiza o banco e reconstrói o CSS derivado. Execute uma atualização por vez; o runtime publicado lê HTML e CSS do banco.

@@ -144,6 +144,70 @@ final class CoreTransportReq314Test extends TestCase
         $plan = $this->resolver()->resolve();
         self::assertSame('none', $plan['transport']);
         self::assertStringContainsString("'prod' ignorado", implode(' | ', $plan['reasons']));
+        self::assertStringContainsString('--target=prod --confirmar-remoto', implode(' | ', $plan['reasons']));
+    }
+
+    /** REQ-437: a confirmação não autoriza o alvo padrão, remoto ou local; ela exige o alvo escrito. */
+    public function testConfirmacaoSemAlvoEscritoERecusada(): void
+    {
+        foreach ([false, 'true', true] as $local) {
+            $this->environment([
+                'devEnvironment' => ['projectTarget' => 'padrao', 'source' => $this->root] + self::SSH,
+                'devProjects' => ['padrao' => ['path' => $this->root, 'local' => $local] + self::API],
+            ]);
+            try {
+                $this->resolver()->resolve(null, 'auto', true);
+                self::fail('aceito com local=' . json_encode($local));
+            } catch (RuntimeException $e) {
+                self::assertStringContainsString('--target=ID --confirmar-remoto', $e->getMessage());
+            }
+            // Controle: com o alvo escrito a mesma confirmação vale.
+            self::assertSame('api', $this->resolver()->resolve('padrao', 'auto', true)['transport']);
+        }
+    }
+
+    /**
+     * REQ-437: destino escrito errado não termina no padrão, nem no local. Nada é compilado, nem há script chamado.
+     */
+    public function testAlvoMalEscritoNaoCaiNoPadrao(): void
+    {
+        $projetos = ['prod' => ['path' => $this->root, 'local' => false] + self::API, 'lab' => ['path' => $this->root, 'local' => true] + self::SSH];
+        $casos = [
+            [['--confirmar-remoto'], '--target=ID --confirmar-remoto'],
+            [['--taget=prod', '--confirmar-remoto'], '--target=ID --confirmar-remoto'],
+            [['--target=', '--confirmar-remoto'], '--target precisa de valor'],
+            [['--target', '--confirmar-remoto'], '--target precisa de valor'],
+            [['--target', 'prod', '--confirmar-remoto'], '--target precisa de valor'],
+            [['--project=', '--confirmar-remoto'], '--project precisa de valor'],
+            [['prod', '--confirmar-remoto'], "Argumento a mais: 'prod'"],
+            [['prod'], "Argumento a mais: 'prod'"],
+            [['--target=lab', '--target=prod', '--confirmar-remoto'], 'Opção repetida: --target'],
+            [['--target=lab', '--project=prod', '--confirmar-remoto'], 'não os dois'],
+            [['--target=prod', '--confirmar-remoto', '--confirmar-remoto=nao'], 'Opção repetida: --confirmar-remoto'],
+        ];
+        foreach (['prod', 'lab'] as $padrao) {
+            $this->environment(['devEnvironment' => ['projectTarget' => $padrao], 'devProjects' => $projetos]);
+            foreach ([ManagerUpdateAllCommand::class, ManagerSyncFilesCommand::class, DbUpdateCommand::class] as $comando) {
+                foreach ($casos as [$flags, $mensagem]) {
+                    [$code, $text, $runs] = $this->pipeline($flags, $comando);
+                    $caso = "{$comando} padrão {$padrao} " . implode(' ', $flags);
+                    self::assertSame([1, []], [$code, $runs], $caso . $text);
+                    self::assertStringContainsString($mensagem, $text, $caso);
+                    self::assertStringNotContainsString('Transporte do Core', $text, $caso);
+                }
+            }
+        }
+    }
+
+    /** REQ-437: sem a flag, um padrão remoto é ignorado com o comando certo na mensagem. */
+    public function testPadraoRemotoSemFlagEnsinaOComando(): void
+    {
+        $this->environment(['devEnvironment' => ['projectTarget' => 'prod'], 'devProjects' => ['prod' => ['path' => $this->root, 'local' => false] + self::API]]);
+        foreach ([ManagerSyncFilesCommand::class, DbUpdateCommand::class] as $comando) {
+            [$code, $text] = $this->pipeline([], $comando);
+            self::assertSame(1, $code, $text);
+            self::assertStringContainsString('--target=prod --confirmar-remoto', $text);
+        }
     }
 
     public function testProjectTargetLocalEConfiguracaoPropria(): void
@@ -195,9 +259,10 @@ final class CoreTransportReq314Test extends TestCase
      * Pipeline de verdade com o compilador trocado por um script que grava os argumentos recebidos.
      *
      * @param list<string> $flags
+     * @param class-string $comando
      * @return array{int, string, list<string>}
      */
-    private function pipeline(array $flags): array
+    private function pipeline(array $flags, string $comando = ManagerUpdateAllCommand::class): array
     {
         foreach (['gestor/controladores/agents/arquitetura', 'gestor/bibliotecas', 'ai-workspace/en/scripts/dev-environment'] as $dir) {
             @mkdir($this->root . '/' . $dir, 0775, true);
@@ -207,6 +272,7 @@ final class CoreTransportReq314Test extends TestCase
             '<?php file_put_contents(' . var_export($this->root . '/compilou', true) . ', json_encode(array_slice($argv, 1)) . "\n", FILE_APPEND);'
         );
         file_put_contents($this->root . '/ai-workspace/en/scripts/dev-environment/synchronize-manager.sh', "exit 97\n");
+        file_put_contents($this->root . '/ai-workspace/en/scripts/dev-environment/updates-manager-database.sh', "exit 97\n");
         $output = new class implements OutputInterface {
             public string $text = '';
             public function write(string $message): void { $this->text .= $message; }
@@ -219,7 +285,7 @@ final class CoreTransportReq314Test extends TestCase
             public function section(string $section): void { $this->writeln($section); }
             public function table(array $headers, array $rows): void {}
         };
-        $command = new ManagerUpdateAllCommand($this->root);
+        $command = new $comando($this->root);
         $command->dockerProbe = static fn (): bool => false;
         $code = $command->execute(new Input(array_merge(['c2f', 'manager:update-all'], $flags)), $output);
         $log = $this->root . '/compilou';

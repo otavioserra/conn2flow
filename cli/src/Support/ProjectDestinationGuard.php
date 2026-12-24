@@ -30,6 +30,36 @@ final class ProjectDestinationGuard
     }
 
     /**
+     * Destino escrito de forma ambígua: `--project=a --project=b` (o parse guarda só o último), `--target` junto de
+     * `--project` (cada comando prefere um) ou opção sem valor, que cairia no destino padrão. Nada disso é adivinhado.
+     *
+     * @return string|null motivo da recusa; null = sem ambiguidade
+     */
+    public static function ambiguity(InputInterface $input): ?string
+    {
+        $seen = [];
+        foreach (array_slice($input->getRawArgv(), 1) as $token) {
+            if (preg_match('/^--(project|target|confirmar-remoto)(?:=|$)/D', $token, $m) !== 1) {
+                continue;
+            }
+            if (isset($seen[$m[1]])) {
+                return "Opção repetida: --{$m[1]}. Informe uma vez só. Nada foi executado.";
+            }
+            $seen[$m[1]] = true;
+        }
+        if (isset($seen['project'], $seen['target'])) {
+            return 'Use --target ou --project, não os dois. Nada foi executado.';
+        }
+        foreach (['project', 'target'] as $name) {
+            if (isset($seen[$name]) && in_array($input->getOption($name), [true, ''], true)) {
+                return "A opção --{$name} precisa de valor, com \"=\": --{$name}=ID. Nada foi executado.";
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Comandos que publicam pela API: resolve o projeto (pedido ou `devEnvironment.projectTarget`) e aplica a recusa.
      * O id devolvido deve ir explícito ao script, para o destino autorizado e o publicado serem o mesmo.
      *
@@ -57,9 +87,14 @@ final class ProjectDestinationGuard
             return null;
         }
 
+        // Inclui `--project=` e `--project ID`, que não podem virar deploy do projeto padrão.
+        if (($motivo = self::ambiguity($input)) !== null) {
+            $output->error($motivo);
+            return null;
+        }
+
         $project = $input->getOption('project') ?? $input->getArgument(0);
-        // `--project=` ou `--project ID` não podem virar deploy do projeto padrão.
-        if ($project === true || $project === '') {
+        if ($project === '') {
             $output->error('Informe o projeto: --project=ID ou o ID como argumento. Nada foi executado.');
             return null;
         }
@@ -118,6 +153,10 @@ final class ProjectDestinationGuard
         OutputInterface $output,
         bool $viaApi = false
     ): ?bool {
+        if (($motivo = self::ambiguity($input)) !== null) {
+            $output->error($motivo);
+            return null;
+        }
         // No Windows o escapeshellarg troca `!`, `%` e aspas por espaço: o script receberia o id de OUTRO
         // projeto. Por isso a flag não dispensa esta recusa (mesma regra do CoreTransportResolver).
         if (preg_match('/^[a-zA-Z0-9_-]+$/D', $project) !== 1) {

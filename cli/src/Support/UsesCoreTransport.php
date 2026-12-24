@@ -19,7 +19,7 @@ trait UsesCoreTransport
     private static function coreTransportHelp(): string
     {
         return "  --target=ID          devProjects entry of environment.json (alias: --project=ID). Default:\n"
-            . "                       devEnvironment.projectTarget, then devEnvironment itself.\n"
+            . "                       devEnvironment.projectTarget, then devEnvironment itself, only if local.\n"
             . "  --transport=MODE     auto (default) | ssh | docker | api. auto picks the first available:\n"
             . "                       ssh     deploy_mode=\"ssh\", or ssh_host + ssh_user + ssh_target_path;\n"
             . "                       docker  legacy: dockerPath AND the conn2flow-app container running;\n"
@@ -27,17 +27,28 @@ trait UsesCoreTransport
             . "                               The server installs the latest release, --tag=TAG or the package\n"
             . "                               already on it (--local-artifact): local files are NOT uploaded.\n"
             . "                               --dry-run only applies to this transport (the server still refreshes its updater).\n"
-            . "  --confirmar-remoto   Required for a target that is not local=true in environment.json.\n";
+            . "  --confirmar-remoto   Required, together with a written --target=ID, for a target that is not local=true\n"
+            . "                       (JSON boolean) in environment.json. It takes no value and is refused without --target\n"
+            . "                       (req-437).\n";
     }
 
     /** @return array{transport: string, target: ?string, explicit: bool, project: ?array<string, mixed>, reasons: list<string>}|null */
     private function coreTransportPlan(InputInterface $input, OutputInterface $output): ?array
     {
+        // `--target` sem valor, repetido ou solto (`manager:update-all ID`) não pode virar alvo implícito: seria
+        // publicar onde ninguém pediu.
+        $motivo = ProjectDestinationGuard::ambiguity($input);
+        if ($motivo === null && $input->getArguments() !== []) {
+            $motivo = "Argumento a mais: '{$input->getArgument(0)}'. Escreva o alvo como --target=ID. Nada foi executado.";
+        }
+        if ($motivo !== null) {
+            $output->error($motivo);
+            return null;
+        }
         $target = $input->getOption('target') ?? $input->getOption('project');
         $transport = $input->getOption('transport', 'auto');
-        // `--target` sem valor não pode virar alvo implícito: seria publicar onde ninguém pediu.
-        if ($target === true || $target === '' || !is_string($transport)) {
-            $output->error('Informe o valor: --target=ID e --transport=auto|ssh|docker|api.');
+        if (!is_string($transport)) {
+            $output->error('Informe o valor: --transport=auto|ssh|docker|api.');
             return null;
         }
         try {

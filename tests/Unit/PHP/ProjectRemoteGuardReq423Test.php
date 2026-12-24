@@ -121,7 +121,7 @@ final class ProjectRemoteGuardReq423Test extends TestCase
      * @param array<string, array<string, mixed>> $outros demais projetos do environment.json
      * @return array{int, string}
      */
-    private function executar(string $comando, ?array $projeto, array $flags = [], string $id = 'alvo', array $outros = []): array
+    private function executar(string $comando, ?array $projeto, array $flags = [], string $id = 'alvo', array $outros = [], bool $comId = true): array
     {
         if ($projeto !== null) {
             file_put_contents(
@@ -141,7 +141,7 @@ final class ProjectRemoteGuardReq423Test extends TestCase
             public function section(string $section): void { $this->writeln($section); }
             public function table(array $headers, array $rows): void {}
         };
-        $code = (new $comando($this->root))->execute(new Input(['c2f', 'comando', $id, ...(isset(self::API[$comando]) ? [] : ['--no-wait']), ...$flags]), $output);
+        $code = (new $comando($this->root))->execute(new Input(['c2f', 'comando', ...($comId ? [$id] : []), ...(isset(self::API[$comando]) ? [] : ['--no-wait']), ...$flags]), $output);
 
         return [$code, $output->text];
     }
@@ -454,7 +454,7 @@ final class ProjectRemoteGuardReq423Test extends TestCase
             foreach ([false, 'true'] as $local) {
                 [$code, $text] = $this->executarTarefa($rotulo, self::SSH + ['path' => 'projeto', 'local' => $local]);
                 self::assertSame(1, $code, $text);
-                self::assertStringContainsString('servidor remoto exige --confirmar-remoto', $text);
+                self::assertStringContainsString('servidor remoto exige --target=alvo --confirmar-remoto', $text);
                 self::assertSame([0, 0], [$this->chamadas('script'), $this->chamadas('ssh')], $rotulo);
             }
             [$code, $text] = $this->executarTarefa($rotulo, self::SSH + ['path' => 'projeto', 'local' => true]);
@@ -612,10 +612,39 @@ final class ProjectRemoteGuardReq423Test extends TestCase
     {
         touch($this->root . '/ai-workspace/en/scripts/dev-environment/synchronize-manager.sh');
         foreach (['=false', '=nao', '=', '=1'] as $valor) {
-            [$code, $text] = $this->executar($comando, $projeto, [...$args, '--confirmar-remoto' . $valor]);
+            // Alvo só pela opção quando o comando não aceita argumento solto.
+            [$code, $text] = $this->executar($comando, $projeto, [...$args, '--confirmar-remoto' . $valor], comId: $args === []);
             self::assertSame(1, $code, $valor . $text);
             self::assertStringContainsString($mensagem, $text);
             self::assertSame([0, 0], [$this->chamadas('bash'), $this->chamadas('ssh')], $valor . $text);
+        }
+    }
+
+    /** @return iterable<string, array{class-string, list<string>}> */
+    public static function comandosComTrava(): iterable
+    {
+        foreach ([ProjectUpdateAllCommand::class, ...self::ETAPAS, ...array_keys(self::API), CssRebuildCommand::class, AssetsFontsCommand::class,
+            AssetsPublishCommand::class, DbUpdateCommand::class, ManagerSyncFilesCommand::class, ManagerUpdateAllCommand::class] as $comando) {
+            yield substr((string)strrchr($comando, '\\'), 1) => [$comando];
+        }
+    }
+
+    /**
+     * REQ-437: com o destino repetido o parse guarda só o último; ninguém sabe qual a pessoa queria.
+     *
+     * @param class-string $comando
+     */
+    #[DataProvider('comandosComTrava')]
+    public function testDestinoRepetidoERecusado(string $comando): void
+    {
+        touch($this->root . '/ai-workspace/en/scripts/dev-environment/synchronize-manager.sh');
+        $remoto = self::SSH + ['path' => 'projeto', 'local' => false];
+        $casa = ['casa' => ['path' => 'projeto', 'local' => true]];
+        foreach ([['--project=casa', '--project=alvo'], ['--project=alvo', '--project=casa'], ['--project=casa', '--confirmar-remoto']] as $flags) {
+            [$code, $text] = $this->executar($comando, $remoto, [...$flags, '--confirmar-remoto'], outros: $casa, comId: false);
+            self::assertSame(1, $code, $text);
+            self::assertStringContainsString('Opção repetida: --', $text);
+            self::assertSame([0, 0], [$this->chamadas('bash'), $this->chamadas('ssh')], $text);
         }
     }
 
