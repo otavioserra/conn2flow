@@ -1955,5 +1955,25 @@
         "id": "pagemod-auto-preview-dica",
         "value": "Ativar ou desativar a visualização automática das alterações da seção",
         "type": "string"
+    },
+    {
+        "id": "acesso-aparencia-titulo",
+        "value": "Aparência",
+        "type": "string"
+    },
+    {
+        "id": "acesso-aparencia-claro",
+        "value": "Claro",
+        "type": "string"
+    },
+    {
+        "id": "acesso-aparencia-escuro",
+        "value": "Escuro",
+        "type": "string"
+    },
+    {
+        "id": "acesso-aparencia-original",
+        "value": "Original",
+        "type": "string"
     }
 ]

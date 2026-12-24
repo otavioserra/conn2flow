@@ -74,7 +74,7 @@ body.c2f-toolbar-ativa #c2f-admin-shell [data-admin-conteudo] {
 #topbar-customize { max-width: min(28rem, calc(100vw - 24px)); max-height: calc(100dvh - 32px); }
 [data-admin-topbar] [data-topbar-disclosure] > div { max-height: calc(100dvh - 110px); overflow-y: auto; }
 @media (max-width: 767px) {
-    #topbar-more { position: fixed; left: 12px; right: 12px; top: 64px; width: auto; }
+    #topbar-more { position: fixed; left: 12px; right: 12px; top: 4rem; width: auto; }
 }
 
 /* REQ-238: deterministic shell typography and disclosure geometry across module bundles. */
@@ -105,7 +105,7 @@ body.c2f-toolbar-ativa #c2f-admin-shell [data-admin-conteudo] {
 [data-admin-topbar] [data-topbar-shortcuts] a span { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 767px) {
     [data-admin-topbar] .c2fc-topbar-user-name { max-width: 4.5rem; }
-    [data-admin-topbar] #topbar-profile { position: fixed; right: 12px; top: 64px; }
+    [data-admin-topbar] #topbar-profile { position: fixed; right: 12px; top: 4rem; }
 }
 
 /* REQ-238: page headings share size, alignment and module icon dimensions. */

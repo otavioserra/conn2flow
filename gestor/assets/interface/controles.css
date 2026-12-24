@@ -228,10 +228,10 @@
 :root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) textarea:where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *)::placeholder { color: var(--c2fc-tx-4); }
 /* Caixa de marcar sem cor própria: sem isto fica o azul do navegador em qualquer tema. */
 :root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) input:where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *):is([type="checkbox"], [type="radio"]):not([class*="accent-"]) { accent-color: var(--c2fc-acao); }
-/* O mesmo nos formulários do Gestor; `accent-blue-600` (Grupos de módulos) é a cor de ação de antes. */
+/* O mesmo nos formulários do Gestor e nos filtros das listagens; `accent-blue-600` (Grupos de módulos) é a cor de ação de antes. */
 :root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .interfaceFormPadrao input::placeholder,
 :root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .interfaceFormPadrao textarea::placeholder { color: var(--c2fc-tx-4); }
-:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) .interfaceFormPadrao input:is([type="checkbox"], [type="radio"]):is(.accent-blue-600, :not([class*="accent-"])) { accent-color: var(--c2fc-acao); }
+:root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :is(.interfaceFormPadrao, [data-c2f-listar]) input:is([type="checkbox"], [type="radio"]):is(.accent-blue-600, :not([class*="accent-"])) { accent-color: var(--c2fc-acao); }
 /* `bg-sky-700` como cor de repouso é ação; o hover em sky-800 continua um tom abaixo. */
 :root:where([data-c2f-appearance]:not([data-c2f-appearance="original"])) :where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema="nao"], [data-c2f-area-tema="nao"] *).bg-sky-700 { --color-sky-700: var(--c2fc-acao); --color-sky-800: var(--c2fc-acao-escuro); }
 /* Fundo atrás de diálogo: sobreposição, não cor de texto. */
@@ -412,12 +412,12 @@ input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), label
 
 /* ---------- diálogos (alerta, confirmar, perguntar) — mesma cara do modal do painel */
 .c2fc-overlay { position: fixed; inset: 0; z-index: 100020; display: flex; align-items: center; justify-content: center; padding: 16px; background: color-mix(in srgb, var(--c2fc-sobreposicao, #0f172a) 60%, transparent); }
-.c2fc-dialogo { width: 100%; max-width: 28rem; background: var(--c2fc-superficie); border-radius: var(--c2fc-raio-lg); box-shadow: var(--c2fc-sombra-2); color: var(--c2fc-tx-medio); font: 14px/1.5 var(--c2fc-fonte-sans); outline: none; }
+.c2fc-dialogo { width: 100%; max-width: 28rem; background: var(--c2fc-superficie); border-radius: var(--c2fc-raio-lg); box-shadow: var(--c2fc-sombra-2); color: var(--c2fc-tx-medio); font: calc(14px * var(--c2fc-escala, 1))/1.5 var(--c2fc-fonte-sans); outline: none; }
 /* REQ-352: diálogo aberto de dentro de um <dialog> modal: o fundo do <dialog> já escurece a página, então o
    do diálogo só escurece de leve o conteúdo do modal (sem fundo duplo). Em 390 px os botões quebram linha. */
 .c2fc-overlay.c2fc-overlay-aninhado { background: color-mix(in srgb, var(--c2fc-sobreposicao, #0f172a) 25%, transparent); }
 .c2fc-dialogo-acoes { flex-wrap: wrap; }
-.c2fc-dialogo-titulo { margin: 0; padding: 12px 20px; border-bottom: 1px solid var(--c2fc-borda-base); font-size: 16px; font-weight: 600; color: var(--c2fc-tx-forte); }
+.c2fc-dialogo-titulo { margin: 0; padding: 12px 20px; border-bottom: 1px solid var(--c2fc-borda-base); font-size: calc(16px * var(--c2fc-escala, 1)); font-weight: 600; color: var(--c2fc-tx-forte); }
 .c2fc-dialogo-corpo { padding: 16px 20px; }
 .c2fc-dialogo-corpo p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .c2fc-dialogo-acoes { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--c2fc-borda-base); }
@@ -463,7 +463,7 @@ input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), label
 
 /* ---------- campos (controles_campo no PHP) */
 .c2fc-campo { display: flex; flex-direction: column; gap: 4px; }
-.c2fc-campo-rotulo { display: block; font-size: 14px; font-weight: 500; color: var(--c2fc-tx-medio); }
+.c2fc-campo-rotulo { display: block; font-size: calc(14px * var(--c2fc-escala, 1)); font-weight: 500; color: var(--c2fc-tx-medio); }
 .c2fc-campo-obrigatorio { color: #dc2626; }
 .c2fc-campo-entrada { display: block; width: 100%; box-sizing: border-box; border: 1px solid var(--c2fc-campo-borda); border-radius: var(--c2fc-raio-md); background: var(--c2fc-campo-bg); padding: 8px 12px; color: var(--c2fc-tx-forte); }
 .c2fc-campo-entrada::placeholder { color: var(--c2fc-tx-4); }
@@ -472,9 +472,9 @@ input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), label
 .c2fc-campo-entrada:focus { outline: none; border-color: var(--c2fc-acao-foco); box-shadow: 0 0 0 3px var(--c2fc-acao-anel); }
 .c2fc-campo-entrada:disabled, .c2fc-campo-entrada[readonly] { background: var(--c2fc-superficie-3); color: var(--c2fc-tx-3); }
 .c2fc-campo-entrada[aria-invalid="true"] { border-color: #dc2626; }
-.c2fc-campo-ajuda { margin: 0; font-size: 12px; color: var(--c2fc-tx-3); }
-.c2fc-campo-erro { margin: 0; font-size: 12px; color: #dc2626; }
-.c2fc-chave-rotulo { font-size: 14px; color: var(--c2fc-tx-medio); }
+.c2fc-campo-ajuda { margin: 0; font-size: calc(12px * var(--c2fc-escala, 1)); color: var(--c2fc-tx-3); }
+.c2fc-campo-erro { margin: 0; font-size: calc(12px * var(--c2fc-escala, 1)); color: #dc2626; }
+.c2fc-chave-rotulo { font-size: calc(14px * var(--c2fc-escala, 1)); color: var(--c2fc-tx-medio); }
 .c2fc-botao-fantasma { border-color: transparent; background: transparent; color: var(--c2fc-tx-2); }
 .c2fc-botao-fantasma:hover { background: var(--c2fc-superficie-3); border-color: transparent; box-shadow: none; transform: none; }
 .c2fc-botao:disabled, .c2fc-botao.disabled { opacity: .5; cursor: not-allowed; pointer-events: none; }
@@ -486,7 +486,7 @@ input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled), label
 .c2fc-botao-primario.loading::after { border-top-color: var(--c2fc-acao-sobre, #fff); }
 .c2fc-botao-sucesso { border-color: #059669; background: #059669; color: #fff; }
 .c2fc-botao-sucesso:hover { background: #047857; }
-.c2fc-botao-pequeno { padding: 5px 10px; font-size: 13px; }
+.c2fc-botao-pequeno { padding: 5px 10px; font-size: calc(13px * var(--c2fc-escala, 1)); }
 .c2fc-botao-icone { padding: 8px; }
 .c2fc-botao-pequeno.c2fc-botao-icone { padding: 5px; }
 /* `.active` é o estado que o JS legado do editor liga (tela, variáveis/simulação). */
@@ -523,7 +523,7 @@ a.c2fc-botao { text-decoration: none; }
 .c2fc-cor-violet, .c2fc-cor-purple { --c2fc-forte: #7c3aed; --c2fc-claro: #f5f3ff; --c2fc-borda: #c4b5fd; --c2fc-texto: #6d28d9; border-color: #c4b5fd; color: #6d28d9; }
 .c2fc-cor-grey, .c2fc-cor-black { --c2fc-forte: #475569; --c2fc-claro: #f1f5f9; --c2fc-borda: #cbd5e1; --c2fc-texto: #334155; border-color: #cbd5e1; color: #334155; }
 /* rótulo-link vindo de formatador (ex.: caminho da página no admin-paginas) */
-.c2fc-rotulo { display: inline-flex; align-items: center; max-width: 100%; padding: 2px 8px; border: 1px solid var(--c2fc-borda-base); border-radius: var(--c2fc-raio-sm); background: var(--c2fc-superficie-2); color: var(--c2fc-tx-medio); font-size: 12px; font-weight: 500; overflow-wrap: anywhere; }
+.c2fc-rotulo { display: inline-flex; align-items: center; max-width: 100%; padding: 2px 8px; border: 1px solid var(--c2fc-borda-base); border-radius: var(--c2fc-raio-sm); background: var(--c2fc-superficie-2); color: var(--c2fc-tx-medio); font-size: calc(12px * var(--c2fc-escala, 1)); font-weight: 500; overflow-wrap: anywhere; }
 a.c2fc-rotulo { color: var(--c2fc-acao-escuro); text-decoration: none; }
 .c2fc-rotulo[class*="c2fc-cor-"] { border-color: var(--c2fc-borda); background: var(--c2fc-claro); color: var(--c2fc-texto); }
 a.c2fc-rotulo:hover { border-color: var(--c2fc-acao-realce); background: var(--c2fc-acao-claro); text-decoration: underline; }
@@ -552,25 +552,25 @@ a.c2fc-rotulo:hover { border-color: var(--c2fc-acao-realce); background: var(--c
 [data-c2f-historico] .ui.grid > .column { text-align: center; }
 
 /* ---------- blocos para HTML montado por JS (o Tailwind não compila classe escrita em JS) */
-.c2fc-nota { border: 1px solid #bae6fd; border-radius: 8px; background: #f0f9ff; color: #075985; padding: 10px 14px; font-size: 14px; line-height: 1.45; }
+.c2fc-nota { border: 1px solid #bae6fd; border-radius: 8px; background: #f0f9ff; color: #075985; padding: 10px 14px; font-size: calc(14px * var(--c2fc-escala, 1)); line-height: 1.45; }
 .c2fc-nota-sucesso { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }
 .c2fc-nota-erro { border-color: #fecaca; background: #fef2f2; color: #991b1b; }
 .c2fc-nota-alerta { border-color: #fde68a; background: #fffbeb; color: #92400e; }
 .c2fc-cartao { border: 1px solid var(--c2fc-borda-base); border-radius: var(--c2fc-raio-lg); background: var(--c2fc-superficie); padding: 16px; box-shadow: var(--c2fc-sombra-1); }
 .c2fc-cartao + .c2fc-cartao { margin-top: 12px; }
 .c2fc-cartao > * + * { margin-top: 8px; }
-.c2fc-cartao-titulo { margin: 0; font-size: 15px; font-weight: 600; color: var(--c2fc-tx-forte); }
+.c2fc-cartao-titulo { margin: 0; font-size: calc(15px * var(--c2fc-escala, 1)); font-weight: 600; color: var(--c2fc-tx-forte); }
 .c2fc-cartao-titulo a { color: var(--c2fc-acao-escuro); text-decoration: none; }
 .c2fc-cartao-titulo a:hover { text-decoration: underline; }
-.c2fc-texto { margin: 0; font-size: 14px; color: var(--c2fc-tx-2); overflow-wrap: anywhere; }
+.c2fc-texto { margin: 0; font-size: calc(14px * var(--c2fc-escala, 1)); color: var(--c2fc-tx-2); overflow-wrap: anywhere; }
 .c2fc-tabela-caixa { max-width: 100%; overflow-x: auto; border: 1px solid var(--c2fc-borda-base); border-radius: var(--c2fc-raio-lg); background: var(--c2fc-superficie); }
-.c2fc-tabela { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
-.c2fc-tabela th { background: var(--c2fc-superficie-2); color: var(--c2fc-tx-2); font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; padding: 8px 12px; border-bottom: 1px solid var(--c2fc-borda-base); white-space: nowrap; }
+.c2fc-tabela { width: 100%; border-collapse: collapse; font-size: calc(14px * var(--c2fc-escala, 1)); text-align: left; }
+.c2fc-tabela th { background: var(--c2fc-superficie-2); color: var(--c2fc-tx-2); font-size: calc(12px * var(--c2fc-escala, 1)); font-weight: 600; letter-spacing: .02em; text-transform: uppercase; padding: 8px 12px; border-bottom: 1px solid var(--c2fc-borda-base); white-space: nowrap; }
 .c2fc-tabela td { padding: 8px 12px; border-bottom: 1px solid var(--c2fc-borda-suave); color: var(--c2fc-tx); vertical-align: top; }
 .c2fc-tabela tr:last-child td { border-bottom: 0; }
 .c2fc-tabela a { color: var(--c2fc-acao-escuro); }
 .c2fc-lista { list-style: none; margin: 0; padding: 0; }
-.c2fc-lista > li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--c2fc-borda-suave); font-size: 14px; color: var(--c2fc-tx); }
+.c2fc-lista > li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--c2fc-borda-suave); font-size: calc(14px * var(--c2fc-escala, 1)); color: var(--c2fc-tx); }
 .c2fc-lista > li:last-child { border-bottom: 0; }
 .c2fc-lista a { color: var(--c2fc-acao-escuro); font-weight: 600; text-decoration: none; }
 .c2fc-lista a:hover { text-decoration: underline; }
@@ -579,11 +579,11 @@ a.c2fc-rotulo:hover { border-color: var(--c2fc-acao-realce); background: var(--c
 .c2fc-ponto-ativo { background: #16a34a; }
 .c2fc-numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
 .c2fc-numero { border: 1px solid var(--c2fc-borda-base); border-radius: var(--c2fc-raio-lg); background: var(--c2fc-superficie); padding: 12px; text-align: center; }
-.c2fc-numero-valor { font-size: 24px; font-weight: 600; color: var(--c2fc-tx-forte); line-height: 1.2; font-variant-numeric: tabular-nums; }
-.c2fc-numero-rotulo { margin-top: 2px; font-size: 12px; letter-spacing: .02em; text-transform: uppercase; color: var(--c2fc-tx-3); }
+.c2fc-numero-valor { font-size: calc(24px * var(--c2fc-escala, 1)); font-weight: 600; color: var(--c2fc-tx-forte); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.c2fc-numero-rotulo { margin-top: 2px; font-size: calc(12px * var(--c2fc-escala, 1)); letter-spacing: .02em; text-transform: uppercase; color: var(--c2fc-tx-3); }
 
 /* ---------- selo de status (interface_status_selo no PHP) */
-.c2fc-selo { display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 600; line-height: 1.2; }
+.c2fc-selo { display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 12px; font-size: calc(12px * var(--c2fc-escala, 1)); font-weight: 600; line-height: 1.2; }
 .c2fc-selo-ativo { background: #ecfdf5; color: #047857; }
 .c2fc-selo-inativo { background: #fffbeb; color: #92400e; }
 
@@ -591,7 +591,7 @@ a.c2fc-rotulo:hover { border-color: var(--c2fc-acao-realce); background: var(--c
 /* REQ-308: o toast da plataforma (homologado no SnapPhoton, REQ-137): fundo escuro, faixa e ícone na cor do
    tipo. Posição pelo token `--c2fc-avisos-base`. */
 .c2fc-avisos { position: fixed; right: 16px; bottom: calc(var(--c2fc-avisos-base, 16px) + env(safe-area-inset-bottom, 0px)); z-index: 100030; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; width: min(384px, calc(100vw - 32px)); pointer-events: none; }
-.c2fc-aviso { pointer-events: auto; display: flex; gap: 12px; align-items: flex-start; width: 100%; box-sizing: border-box; padding: 12px 12px 12px 16px; border: 1px solid #38bdf8; border-left-width: 4px; border-radius: 12px; background: #0f172a; color: #f8fafc; box-shadow: 0 10px 25px -5px rgba(15,23,42,.35), 0 8px 10px -6px rgba(15,23,42,.25); font: 600 14px/1.45 var(--c2fc-fonte-sans); animation: c2fc-aviso-entra var(--c2fc-dur-suave) var(--c2fc-curva-mola-suave); }
+.c2fc-aviso { pointer-events: auto; display: flex; gap: 12px; align-items: flex-start; width: 100%; box-sizing: border-box; padding: 12px 12px 12px 16px; border: 1px solid #38bdf8; border-left-width: 4px; border-radius: 12px; background: #0f172a; color: #f8fafc; box-shadow: 0 10px 25px -5px rgba(15,23,42,.35), 0 8px 10px -6px rgba(15,23,42,.25); font: 600 calc(14px * var(--c2fc-escala, 1))/1.45 var(--c2fc-fonte-sans); animation: c2fc-aviso-entra var(--c2fc-dur-suave) var(--c2fc-curva-mola-suave); }
 .c2fc-aviso-icone { flex: none; width: 20px; height: 20px; margin-top: 1px; color: #38bdf8; }
 .c2fc-aviso-texto { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .c2fc-aviso-sucesso { border-color: #10b981; }
@@ -608,15 +608,15 @@ a.c2fc-rotulo:hover { border-color: var(--c2fc-acao-realce); background: var(--c
 @media (max-width: 639.98px) { .c2fc-avisos { left: 16px; width: auto; } }
 /* Escopo em .c2fc-avisos: vence regras genéricas de botão do módulo/projeto (ex.: `.pep button`), inclusive
    quando o aviso entra num <dialog> do módulo. */
-.c2fc-avisos .c2fc-aviso button { flex: none; margin: 0 0 0 auto; padding: 2px 6px; min-width: 0; min-height: 0; border: 0; border-radius: 6px; background: none; box-shadow: none; color: inherit; font-family: inherit; font-size: 18px; font-weight: 400; line-height: 1; cursor: pointer; opacity: .8; }
+.c2fc-avisos .c2fc-aviso button { flex: none; margin: 0 0 0 auto; padding: 2px 6px; min-width: 0; min-height: 0; border: 0; border-radius: 6px; background: none; box-shadow: none; color: inherit; font-family: inherit; font-size: calc(18px * var(--c2fc-escala, 1)); font-weight: 400; line-height: 1; cursor: pointer; opacity: .8; }
 .c2fc-avisos .c2fc-aviso button:hover { opacity: 1; background: rgba(148,163,184,.2); }
 .c2fc-aviso { flex-wrap: wrap; }
-.c2fc-avisos .c2fc-aviso button.c2fc-aviso-acao { margin-left: 0; border: 1px solid rgba(255,255,255,.5); border-radius: 6px; padding: 4px 10px; font-size: 13px; opacity: 1; }
+.c2fc-avisos .c2fc-aviso button.c2fc-aviso-acao { margin-left: 0; border: 1px solid rgba(255,255,255,.5); border-radius: 6px; padding: 4px 10px; font-size: calc(13px * var(--c2fc-escala, 1)); opacity: 1; }
 .c2fc-avisos .c2fc-aviso button.c2fc-aviso-acao:hover { background: rgba(255,255,255,.15); }
 .c2fc-avisos .c2fc-aviso button.c2fc-aviso-acao:first-of-type { margin-left: auto; }
 
 /* ---------- select */
-.c2fc-select { position: relative; display: block; width: 100%; font: 14px/1.4 var(--c2fc-fonte-sans); }
+.c2fc-select { position: relative; display: block; width: 100%; font: calc(14px * var(--c2fc-escala, 1))/1.4 var(--c2fc-fonte-sans); }
 /* REQ-352: o <select> nativo por trás do controle é `sr-only` estrito. Continua no formulário e focável por
    script (a validação nativa de `required` aponta para ele), mas nunca aparece: vence `.c2fc-campo-selecao`,
    `.ui.form select` do Fomantic e qualquer regra de módulo, porque tudo aqui é `!important`. */
@@ -641,8 +641,8 @@ a.c2fc-rotulo:hover { border-color: var(--c2fc-acao-realce); background: var(--c
 .c2fc-select:has(> select.disabled) .c2fc-select-gatilho { pointer-events: none; opacity: .6; }
 .c2fc-select-desabilitado .c2fc-select-gatilho { background: var(--c2fc-superficie-3); color: var(--c2fc-tx-4); cursor: not-allowed; }
 .c2fc-select-vazio { color: var(--c2fc-tx-4); }
-.c2fc-ficha { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: var(--c2fc-acao-suave); color: var(--c2fc-acao-texto); font-size: 12px; }
-.c2fc-ficha button { border: 0; background: none; color: inherit; cursor: pointer; padding: 0; font-size: 14px; line-height: 1; }
+.c2fc-ficha { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: var(--c2fc-acao-suave); color: var(--c2fc-acao-texto); font-size: calc(12px * var(--c2fc-escala, 1)); }
+.c2fc-ficha button { border: 0; background: none; color: inherit; cursor: pointer; padding: 0; font-size: calc(14px * var(--c2fc-escala, 1)); line-height: 1; }
 .c2fc-select-painel { position: absolute; z-index: 100015; left: 0; right: 0; top: calc(100% + 4px); background: var(--c2fc-superficie); border: 1px solid var(--c2fc-borda-forte); border-radius: var(--c2fc-raio-md); box-shadow: 0 10px 15px -3px rgba(0,0,0,.15); overflow: hidden; }
 .c2fc-select-painel.c2fc-acima { top: auto; bottom: calc(100% + 4px); }
 .c2fc-select-busca { display: block; width: 100%; box-sizing: border-box; border: 0; border-bottom: 1px solid var(--c2fc-borda-base); padding: 8px 10px; outline: none; }
@@ -654,7 +654,7 @@ a.c2fc-rotulo:hover { border-color: var(--c2fc-acao-realce); background: var(--c
 .c2fc-select-opcao[aria-selected="true"] { background: var(--c2fc-acao-suave); color: var(--c2fc-acao-texto); font-weight: 600; }
 .c2fc-select-opcao.c2fc-ativa { background: var(--c2fc-superficie-3); }
 .c2fc-select-opcao[aria-disabled="true"] { color: var(--c2fc-tx-4); cursor: not-allowed; }
-.c2fc-select-grupo { padding: 6px 12px 2px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--c2fc-tx-3); }
+.c2fc-select-grupo { padding: 6px 12px 2px; font-size: calc(11px * var(--c2fc-escala, 1)); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--c2fc-tx-3); }
 .c2fc-select-nada { padding: 10px 12px; color: var(--c2fc-tx-3); }
 
 /* ---------- chave liga/desliga (checkbox nativo) */
@@ -669,7 +669,7 @@ a.c2fc-rotulo:hover { border-color: var(--c2fc-acao-realce); background: var(--c
 
 /* ---------- abas */
 .c2fc-abas-lista { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--c2fc-borda-base); margin-bottom: 12px; }
-.c2fc-aba { border: 0; border-bottom: 2px solid transparent; background: none; padding: 8px 14px; font-family: inherit; font-size: 14px; line-height: 1.2; font-weight: 600; color: var(--c2fc-tx-3); cursor: pointer; margin-bottom: -1px; }
+.c2fc-aba { border: 0; border-bottom: 2px solid transparent; background: none; padding: 8px 14px; font-family: inherit; font-size: calc(14px * var(--c2fc-escala, 1)); line-height: 1.2; font-weight: 600; color: var(--c2fc-tx-3); cursor: pointer; margin-bottom: -1px; }
 .c2fc-aba[aria-selected="true"], .c2fc-aba.active { border-bottom-color: var(--c2fc-acao); color: var(--c2fc-acao-escuro); }
 a.c2fc-aba { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
 .c2fc-painel-aba { padding: 16px; border: 1px solid var(--c2fc-borda-base); border-top: 0; border-radius: 0 0 var(--c2fc-raio-lg) var(--c2fc-raio-lg); background: var(--c2fc-superficie); }
@@ -687,14 +687,14 @@ a.c2fc-aba { display: inline-flex; align-items: center; gap: 6px; text-decoratio
 .c2fc-abas-seletor .c2fc-abas-gatilho-icone:empty { display: none; }
 .c2fc-abas-seletor .c2fc-abas-gatilho-icone svg, .c2fc-abas-seletor .c2fc-abas-opcao svg { flex: none; width: 18px; height: 18px; }
 .c2fc-abas-seletor .c2fc-abas-gatilho-texto { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }
-.c2fc-abas-seletor .c2fc-abas-gatilho-texto small { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--c2fc-acao-escuro); }
-.c2fc-abas-seletor .c2fc-abas-gatilho-atual { overflow: hidden; font-size: 15px; font-weight: 700; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.c2fc-abas-seletor .c2fc-abas-gatilho-texto small { font-size: calc(11px * var(--c2fc-escala, 1)); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--c2fc-acao-escuro); }
+.c2fc-abas-seletor .c2fc-abas-gatilho-atual { overflow: hidden; font-size: calc(15px * var(--c2fc-escala, 1)); font-weight: 700; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
 .c2fc-abas-seletor .c2fc-abas-chevron { flex: none; width: 18px; height: 18px; color: var(--c2fc-tx-2); transition: transform var(--c2fc-dur-base) var(--c2fc-curva-padrao); }
 .c2fc-abas-seletor .c2fc-abas-gatilho[aria-expanded="true"] .c2fc-abas-chevron { transform: rotate(180deg); }
 .c2fc-abas-seletor .c2fc-abas-painel { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 40; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px; border: 1px solid var(--c2fc-borda-base); border-radius: var(--c2fc-raio-lg); background: var(--c2fc-superficie); box-shadow: 0 18px 36px -12px rgba(15,23,42,.3); }
 .c2fc-abas-seletor .c2fc-abas-painel.c2fc-abas-painel-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .c2fc-abas-seletor .c2fc-abas-painel[hidden] { display: none; }
-.c2fc-abas-seletor .c2fc-abas-opcao { display: flex; margin: 0; width: 100%; box-sizing: border-box; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid var(--c2fc-borda-base); border-radius: 10px; background: var(--c2fc-superficie-2); color: var(--c2fc-tx-medio); font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; text-align: left; cursor: pointer; }
+.c2fc-abas-seletor .c2fc-abas-opcao { display: flex; margin: 0; width: 100%; box-sizing: border-box; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid var(--c2fc-borda-base); border-radius: 10px; background: var(--c2fc-superficie-2); color: var(--c2fc-tx-medio); font-family: inherit; font-size: calc(13px * var(--c2fc-escala, 1)); font-weight: 600; line-height: 1.2; text-align: left; cursor: pointer; }
 .c2fc-abas-seletor .c2fc-abas-opcao span { min-width: 0; overflow-wrap: anywhere; }
 .c2fc-abas-seletor .c2fc-abas-opcao:hover:not(:disabled) { border-color: var(--c2fc-acao-borda); background: var(--c2fc-acao-claro); }
 .c2fc-abas-seletor .c2fc-abas-opcao[aria-current="true"] { border-color: var(--c2fc-acao); background: var(--c2fc-acao-claro); color: var(--c2fc-acao-texto); box-shadow: inset 0 0 0 1px var(--c2fc-acao); }
@@ -716,7 +716,7 @@ a.c2fc-aba { display: inline-flex; align-items: center; gap: 6px; text-decoratio
 .c2fc-sem-fomantic [data-tooltip]:hover::after, .c2fc-sem-fomantic [data-tooltip]:focus-visible::after {
     content: attr(data-c2f-dica); position: absolute; z-index: 100025; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
     width: max-content; max-width: min(260px, calc(100vw - 16px)); padding: 6px 8px; border-radius: 6px; background: #0f172a; color: #f8fafc;
-    font: 500 12px/1.35 var(--c2fc-fonte-sans); text-align: left; white-space: normal; pointer-events: none;
+    font: 500 calc(12px * var(--c2fc-escala, 1))/1.35 var(--c2fc-fonte-sans); text-align: left; white-space: normal; pointer-events: none;
     box-shadow: 0 4px 6px -1px rgba(0,0,0,.2); text-transform: none; letter-spacing: normal;
 }
 .c2fc-sem-fomantic [data-tooltip]:hover::after, .c2fc-sem-fomantic [data-tooltip]:focus-visible::after { content: attr(data-tooltip); }
@@ -759,7 +759,7 @@ html.c2fc-dica-motor :is([data-c2f-dica], .c2fc-sem-fomantic [data-tooltip]):not
     position: fixed; left: 0; top: 0; right: auto; bottom: auto; inset-inline: auto; z-index: 2147483600; box-sizing: border-box;
     width: max-content; height: auto; max-width: min(260px, calc(100vw - 16px)); margin: 0; padding: 6px 8px; border: 0; border-radius: 6px;
     overflow: visible; background: #0f172a; color: #f8fafc; opacity: 1; visibility: visible; filter: none; mix-blend-mode: normal; isolation: isolate;
-    font: 500 12px/1.35 var(--c2fc-fonte-sans); text-align: left; text-transform: none; letter-spacing: normal; white-space: normal; overflow-wrap: anywhere;
+    font: 500 calc(12px * var(--c2fc-escala, 1))/1.35 var(--c2fc-fonte-sans); text-align: left; text-transform: none; letter-spacing: normal; white-space: normal; overflow-wrap: anywhere;
     box-shadow: 0 4px 6px -1px rgba(0,0,0,.2), 0 2px 4px -2px rgba(0,0,0,.15); pointer-events: none; transform: none; transition: none; animation: none;
 }
 .c2fc-dica-balao[popover] { inset: auto; left: 0; top: 0; margin: 0; border: 0; padding: 6px 8px; overflow: visible; color: #f8fafc; background: #0f172a; }
@@ -773,7 +773,7 @@ html.c2fc-dica-motor :is([data-c2f-dica], .c2fc-sem-fomantic [data-tooltip]):not
 
 /* ---------- ponte Fomantic (só quando o Fomantic não está na página) */
 .c2fc-ponte-modal { position: relative; width: 100%; max-width: 56rem; max-height: calc(100vh - 32px - var(--c2f-toolbar-offset, 0px)); overflow: auto; background: var(--c2fc-superficie); border-radius: var(--c2fc-raio-lg); box-shadow: var(--c2fc-sombra-2); color: var(--c2fc-tx-medio); }
-.c2fc-ponte-modal > .header { padding: 12px 20px; border-bottom: 1px solid var(--c2fc-borda-base); font-size: 16px; font-weight: 600; color: var(--c2fc-tx-forte); }
+.c2fc-ponte-modal > .header { padding: 12px 20px; border-bottom: 1px solid var(--c2fc-borda-base); font-size: calc(16px * var(--c2fc-escala, 1)); font-weight: 600; color: var(--c2fc-tx-forte); }
 .c2fc-ponte-modal > .content, .c2fc-ponte-modal > .scrolling.content { padding: 16px 20px; }
 .c2fc-ponte-modal > .actions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--c2fc-borda-base); }
 .c2fc-ponte-modal > .close { position: absolute; top: 10px; right: 14px; cursor: pointer; }
@@ -828,11 +828,11 @@ html.c2fc-dica-motor :is([data-c2f-dica], .c2fc-sem-fomantic [data-tooltip]):not
 }
 .editor-texto-container.ql-container { height: auto; min-height: 150px; }
 .editor-texto-container .ql-editor { min-height: 150px; max-height: 480px; }
-.c2fc-campo-selecao, .c2fc-campo-moeda { width: 100%; border: 1px solid var(--c2fc-campo-borda); border-radius: var(--c2fc-raio-md); background: var(--c2fc-campo-bg); padding: 8px 12px; color: var(--c2fc-tx-forte); font-size: 14px; }
+.c2fc-campo-selecao, .c2fc-campo-moeda { width: 100%; border: 1px solid var(--c2fc-campo-borda); border-radius: var(--c2fc-raio-md); background: var(--c2fc-campo-bg); padding: 8px 12px; color: var(--c2fc-tx-forte); font-size: calc(14px * var(--c2fc-escala, 1)); }
 .html-editor-visual-topbar { position: relative; z-index: 50; overflow: visible !important; }
 .html-editor-add-panel, .html-editor-view-options-panel, .c2fc-select-painel, [data-c2f-dica]::after { z-index: 100050 !important; }
 .previsualizar .html-editor-visual-topbar [data-c2f-dica]::after { top: calc(100% + 6px); bottom: auto; }
-[data-c2f-historico] .item, [data-c2f-historico] .content { display: flex; flex-flow: row nowrap; align-items: center; gap: 12px; font-size: 14px; color: var(--c2fc-tx-2); }
+[data-c2f-historico] .item, [data-c2f-historico] .content { display: flex; flex-flow: row nowrap; align-items: center; gap: 12px; font-size: calc(14px * var(--c2fc-escala, 1)); color: var(--c2fc-tx-2); }
 [data-c2f-historico] .item { padding: 8px 0; }
 [data-c2f-historico] .header { white-space: nowrap; }
 [data-c2f-historico] .item > svg { flex: 0 0 16px; color: var(--c2fc-acao); }
@@ -857,7 +857,7 @@ html.c2fc-dica-motor :is([data-c2f-dica], .c2fc-sem-fomantic [data-tooltip]):not
 .field-row .search > .input > svg.search { right: 36px; pointer-events: none; }
 .field-row .search > .input > svg.remove { right: 12px; cursor: pointer; }
 .field-row .search > .input > svg.remove:hover { color: #dc2626; }
-.field-row .search > .results { display: flex; flex-direction: column; gap: 2px; max-height: 240px; overflow-y: auto; padding: 4px; color: var(--c2fc-tx-3); font-size: 13px; }
+.field-row .search > .results { display: flex; flex-direction: column; gap: 2px; max-height: 240px; overflow-y: auto; padding: 4px; color: var(--c2fc-tx-3); font-size: calc(13px * var(--c2fc-escala, 1)); }
 .field-row .search > .results[hidden], .field-row .search > .results:empty { display: none; }
 .field-row .search > .results > .c2fc-botao { justify-content: flex-start; width: 100%; border-color: transparent; box-shadow: none; }
 .field-row .search > .results > .c2fc-botao:hover, .field-row .search > .results > .c2fc-botao:focus-visible { background: var(--c2fc-acao-claro); }
@@ -867,7 +867,7 @@ html.c2fc-dica-motor :is([data-c2f-dica], .c2fc-sem-fomantic [data-tooltip]):not
 .c2fc-mapa { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (min-width: 768px) { .c2fc-mapa { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .c2fc-mapa > div { min-width: 0; overflow: hidden; border: 1px solid var(--c2fc-borda-base); border-radius: var(--c2fc-raio-md); background: var(--c2fc-superficie); }
-.c2fc-mapa-titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--c2fc-borda-base); background: var(--c2fc-superficie-2); color: var(--c2fc-tx-medio); font-size: 12px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+.c2fc-mapa-titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--c2fc-borda-base); background: var(--c2fc-superficie-2); color: var(--c2fc-tx-medio); font-size: calc(12px * var(--c2fc-escala, 1)); font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
 .c2fc-mapa-titulo kbd { text-transform: none; }
 .c2fc-mapa-titulo + div { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; min-height: 48px; padding: 12px; }
 .c2fc-mapa-titulo + div > * { margin: 0 !important; }
@@ -904,7 +904,7 @@ input[type="checkbox"]:not(:disabled) + label, input[type="radio"]:not(:disabled
 .c2fc-select-painel.c2fc-flutuante { position: fixed; inset: auto; margin: 0; padding: 0; box-sizing: border-box; }
 /* REQ-242: botão de ação compacto que nunca quebra o rótulo (copiar ao lado de um campo). */
 .c2fc-botao { white-space: nowrap; }
-.c2fc-botao-compacto { flex: none; padding: 6px 12px; font-size: 12px; gap: 6px; }
+.c2fc-botao-compacto { flex: none; padding: 6px 12px; font-size: calc(12px * var(--c2fc-escala, 1)); gap: 6px; }
 .c2fc-botao-compacto svg { width: 14px; height: 14px; }
 /* REQ-423: no perfil, o rótulo longo quebra dentro do cartão em vez de empurrar a página para o lado. */
 [data-perfil-avatar] > .flex > .min-w-0 { flex-basis: 16rem; }
@@ -954,17 +954,17 @@ input[type="checkbox"]:not(:disabled) + label, input[type="radio"]:not(:disabled
 /* ---------- calendário (REQ-300 / BL-050): grade mensal sobre <input type="date" data-c2f-calendario>.
    Seleção e foco seguem os tokens de ação; dia com vaga usa os tokens de disponibilidade. */
 input.c2fc-calendario-nativo { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; border: 0 !important; }
-.c2fc-calendario { width: 100%; max-width: 22rem; box-sizing: border-box; border: 1px solid var(--c2fc-borda-base); border-radius: var(--c2fc-raio-lg); background: var(--c2fc-superficie); padding: 12px; font: 14px/1.4 var(--c2fc-fonte-sans); color: var(--c2fc-tx-forte); }
+.c2fc-calendario { width: 100%; max-width: 22rem; box-sizing: border-box; border: 1px solid var(--c2fc-borda-base); border-radius: var(--c2fc-raio-lg); background: var(--c2fc-superficie); padding: 12px; font: calc(14px * var(--c2fc-escala, 1))/1.4 var(--c2fc-fonte-sans); color: var(--c2fc-tx-forte); }
 .c2fc-calendario[aria-busy="true"] .c2fc-calendario-grade { opacity: .55; }
 .c2fc-calendario-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-.c2fc-calendario-titulo { margin: 0; font-size: 15px; font-weight: 600; }
+.c2fc-calendario-titulo { margin: 0; font-size: calc(15px * var(--c2fc-escala, 1)); font-weight: 600; }
 .c2fc-calendario-titulo::first-letter { text-transform: uppercase; }
-.c2fc-calendario-nav { width: 32px; height: 32px; border: 1px solid var(--c2fc-borda-forte); border-radius: var(--c2fc-raio-md); background: var(--c2fc-superficie); color: var(--c2fc-tx-medio); font-size: 18px; line-height: 1; cursor: pointer; }
+.c2fc-calendario-nav { width: 32px; height: 32px; border: 1px solid var(--c2fc-borda-forte); border-radius: var(--c2fc-raio-md); background: var(--c2fc-superficie); color: var(--c2fc-tx-medio); font-size: calc(18px * var(--c2fc-escala, 1)); line-height: 1; cursor: pointer; }
 .c2fc-calendario-nav:hover:not(:disabled) { border-color: var(--c2fc-acao); color: var(--c2fc-acao-escuro); background: var(--c2fc-acao-claro); }
 .c2fc-calendario-nav:disabled { opacity: .4; cursor: not-allowed; }
 .c2fc-calendario-nav:focus-visible, .c2fc-calendario-dia:focus-visible { outline: 2px solid var(--c2fc-acao); outline-offset: 2px; }
 .c2fc-calendario-grade { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; transition: opacity var(--c2fc-dur-rapida) var(--c2fc-curva-padrao); }
-.c2fc-calendario-grade th { padding: 4px 0; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--c2fc-tx-3); text-align: center; }
+.c2fc-calendario-grade th { padding: 4px 0; font-size: calc(11px * var(--c2fc-escala, 1)); font-weight: 600; text-transform: uppercase; color: var(--c2fc-tx-3); text-align: center; }
 .c2fc-calendario-grade td { padding: 0; text-align: center; }
 .c2fc-calendario-dia { width: 100%; aspect-ratio: 1; min-height: 32px; border: 1px solid transparent; border-radius: var(--c2fc-raio-md); background: transparent; color: var(--c2fc-tx-forte); font: inherit; cursor: pointer; transition: background-color var(--c2fc-dur-rapida) var(--c2fc-curva-padrao), border-color var(--c2fc-dur-rapida) var(--c2fc-curva-padrao), color var(--c2fc-dur-rapida) var(--c2fc-curva-padrao), transform var(--c2fc-dur-rapida) var(--c2fc-curva-padrao); }
 .c2fc-calendario-dia:hover:not(:disabled) { background: var(--c2fc-acao-claro); border-color: var(--c2fc-acao-borda); }
@@ -973,7 +973,7 @@ input.c2fc-calendario-nativo { position: absolute !important; width: 1px !import
 .c2fc-dia-disponivel { background: var(--c2fc-disponivel-claro); border-color: var(--c2fc-disponivel-borda); color: var(--c2fc-disponivel); font-weight: 600; }
 .c2fc-dia-indisponivel:disabled { background: var(--c2fc-superficie-2); text-decoration: line-through; }
 .c2fc-calendario-dia[aria-selected="true"], .c2fc-calendario-dia[aria-selected="true"]:hover { background: var(--c2fc-acao); border-color: var(--c2fc-acao); color: var(--c2fc-acao-sobre, #fff); }
-.c2fc-calendario-legenda { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 0; font-size: 12px; color: var(--c2fc-tx-2); }
+.c2fc-calendario-legenda { display: flex; flex-wrap: wrap; gap: 12px; margin: 8px 0 0; font-size: calc(12px * var(--c2fc-escala, 1)); color: var(--c2fc-tx-2); }
 .c2fc-calendario-legenda span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; }
 .c2fc-legenda-disponivel::before { background: var(--c2fc-disponivel-claro); border: 1px solid var(--c2fc-disponivel-borda); }
 .c2fc-legenda-indisponivel::before { background: var(--c2fc-superficie-2); border: 1px solid var(--c2fc-borda-base); }
@@ -992,7 +992,7 @@ input.c2fc-calendario-nativo { position: absolute !important; width: 1px !import
 .c2fc-alerta-titulo { margin: 0 0 4px; font-size: var(--c2fc-texto-base); font-weight: 600; line-height: var(--c2fc-linha-base); }
 .c2fc-alerta-corpo { margin: 0; }
 .c2fc-alerta-corpo + .c2fc-alerta-corpo { margin-top: 4px; }
-.c2fc-alerta .c2fc-alerta-fechar { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: -4px -6px -4px auto; padding: 0; border: 0; border-radius: 6px; background: transparent; color: inherit; font: 400 20px/1 var(--c2fc-fonte-sans); cursor: pointer; opacity: .7; }
+.c2fc-alerta .c2fc-alerta-fechar { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: -4px -6px -4px auto; padding: 0; border: 0; border-radius: 6px; background: transparent; color: inherit; font: 400 calc(20px * var(--c2fc-escala, 1))/1 var(--c2fc-fonte-sans); cursor: pointer; opacity: .7; }
 .c2fc-alerta .c2fc-alerta-fechar:hover { opacity: 1; background: rgba(15, 23, 42, .08); }
 .c2fc-alerta .c2fc-alerta-fechar:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; opacity: 1; }
 
@@ -1055,20 +1055,20 @@ dialog[data-c2f-drawer]::backdrop { background: color-mix(in srgb, var(--c2fc-so
 .c2fc-drawer-titulo { margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: var(--c2fc-texto-lg); line-height: var(--c2fc-linha-lg); font-weight: 600; color: var(--c2fc-tx-forte); }
 .c2fc-drawer-corpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px; }
 .c2fc-drawer-rodape { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--c2fc-borda-base); background: var(--c2fc-superficie-2); }
-.c2fc-drawer-fechar { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: -4px -8px -4px 0; padding: 0; border: 0; border-radius: var(--c2fc-raio-md); background: transparent; color: var(--c2fc-tx-2); font: 400 22px/1 var(--c2fc-fonte-sans); cursor: pointer; }
+.c2fc-drawer-fechar { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: -4px -8px -4px 0; padding: 0; border: 0; border-radius: var(--c2fc-raio-md); background: transparent; color: var(--c2fc-tx-2); font: 400 calc(22px * var(--c2fc-escala, 1))/1 var(--c2fc-fonte-sans); cursor: pointer; }
 .c2fc-drawer-fechar:hover { background: var(--c2fc-superficie-3); color: var(--c2fc-tx-forte); }
 .c2fc-drawer-fechar:focus-visible { outline: 2px solid var(--c2fc-acao); outline-offset: 1px; }
 @media (max-width: 639.98px) { dialog[data-c2f-drawer] { width: 100vw; border-left: 0; border-right: 0; } }
 
 /* ---------- paleta de comandos (Ctrl+K / ⌘K) da topbar */
-.c2fc-paleta-gatilho-atalho { display: none; margin-left: 4px; padding: 1px 6px; border: 1px solid var(--c2fc-borda-base); border-radius: var(--c2fc-raio-sm); background: var(--c2fc-superficie-2); color: var(--c2fc-tx-3); font: 600 11px/1.4 var(--c2fc-fonte-sans); white-space: nowrap; }
+.c2fc-paleta-gatilho-atalho { display: none; margin-left: 4px; padding: 1px 6px; border: 1px solid var(--c2fc-borda-base); border-radius: var(--c2fc-raio-sm); background: var(--c2fc-superficie-2); color: var(--c2fc-tx-3); font: 600 calc(11px * var(--c2fc-escala, 1))/1.4 var(--c2fc-fonte-sans); white-space: nowrap; }
 @media (min-width: 1024px) { .c2fc-paleta-gatilho-atalho { display: inline-block; } }
 dialog.c2fc-paleta { box-sizing: border-box; width: min(40rem, calc(100vw - 24px)); max-width: none; max-height: min(32rem, calc(100dvh - 48px - var(--c2f-toolbar-offset, 0px))); margin: 10vh auto auto; padding: 0; border: 1px solid var(--c2fc-borda-base); border-radius: var(--c2fc-raio-lg); background: var(--c2fc-superficie); color: var(--c2fc-tx-medio); font: var(--c2fc-texto-base)/var(--c2fc-linha-base) var(--c2fc-fonte-sans); box-shadow: 0 25px 50px -12px rgba(15, 23, 42, .35); overflow: hidden; }
 dialog.c2fc-paleta[open] { display: flex; flex-direction: column; }
 dialog.c2fc-paleta::backdrop { background: color-mix(in srgb, var(--c2fc-sobreposicao, #0f172a) 45%, transparent); }
 .c2fc-paleta-busca { flex: none; display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 14px 16px; border: 0; border-bottom: 1px solid var(--c2fc-borda-base); background: transparent; color: var(--c2fc-tx-forte); font: var(--c2fc-texto-md)/1.4 var(--c2fc-fonte-sans); outline: none; }
 .c2fc-paleta-lista { flex: 1 1 auto; min-height: 0; margin: 0; padding: 6px; overflow-y: auto; list-style: none; }
-.c2fc-paleta-grupo { padding: 8px 10px 4px; color: var(--c2fc-tx-3); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.c2fc-paleta-grupo { padding: 8px 10px 4px; color: var(--c2fc-tx-3); font-size: calc(11px * var(--c2fc-escala, 1)); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
 .c2fc-paleta-item { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 10px; border-radius: var(--c2fc-raio-md); color: var(--c2fc-tx-forte); cursor: pointer; }
 .c2fc-paleta-item svg, .c2fc-paleta-item [data-lucide] { flex: none; width: 16px; height: 16px; color: var(--c2fc-tx-3); }
 .c2fc-paleta-item-texto { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1108,7 +1108,7 @@ dialog.c2fc-paleta::backdrop { background: color-mix(in srgb, var(--c2fc-sobrepo
 .c2fc-filtro:focus-visible { outline: 2px solid var(--c2fc-acao); outline-offset: 2px; }
 .c2fc-filtro[aria-pressed="true"], .c2fc-filtro[aria-current="page"], .c2fc-filtro[aria-current="true"] { border-color: var(--c2fc-acao); background: var(--c2fc-acao-claro); color: var(--c2fc-acao-texto); }
 .c2fc-filtro:disabled, .c2fc-filtro[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
-.c2fc-filtro-contador { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 6px; border-radius: 999px; background: var(--c2fc-superficie-3); color: var(--c2fc-tx-2); font-size: 11px; font-weight: 700; }
+.c2fc-filtro-contador { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 6px; border-radius: 999px; background: var(--c2fc-superficie-3); color: var(--c2fc-tx-2); font-size: calc(11px * var(--c2fc-escala, 1)); font-weight: 700; }
 .c2fc-filtro[aria-pressed="true"] .c2fc-filtro-contador, .c2fc-filtro[aria-current] .c2fc-filtro-contador { background: var(--c2fc-acao); color: var(--c2fc-acao-sobre, #fff); }
 
 /* ---------- REQ-357: modais compartilhados em <dialog data-c2f-dialogo> (editor HTML, editor visual, prompts da IA,
@@ -1120,10 +1120,10 @@ dialog[data-c2f-dialogo]::backdrop { background: color-mix(in srgb, var(--c2fc-s
 dialog[data-c2f-dialogo="tiny"] { width: min(28rem, calc(100vw - 32px)); }
 dialog[data-c2f-dialogo="large"] { width: min(72rem, calc(100vw - 32px)); }
 dialog[data-c2f-dialogo="fullscreen"] { width: calc(100vw - 32px); height: calc(100dvh - 32px - var(--c2f-toolbar-offset, 0px)); }
-dialog[data-c2f-dialogo] > .header { flex: 0 0 auto; margin: 0; padding: 12px 48px 12px 20px; border-bottom: 1px solid var(--c2fc-borda-base); font-size: 16px; font-weight: 600; line-height: 1.4; color: var(--c2fc-tx-forte); }
+dialog[data-c2f-dialogo] > .header { flex: 0 0 auto; margin: 0; padding: 12px 48px 12px 20px; border-bottom: 1px solid var(--c2fc-borda-base); font-size: calc(16px * var(--c2fc-escala, 1)); font-weight: 600; line-height: 1.4; color: var(--c2fc-tx-forte); }
 dialog[data-c2f-dialogo] > .content { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 16px 20px; }
 dialog[data-c2f-dialogo] > .actions { flex: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--c2fc-borda-base); }
-dialog[data-c2f-dialogo] > .close { position: absolute; top: 8px; right: 12px; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--c2fc-raio-md); background: transparent; color: var(--c2fc-tx-3); font-size: 22px; line-height: 1; cursor: pointer; }
+dialog[data-c2f-dialogo] > .close { position: absolute; top: 8px; right: 12px; z-index: 1; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--c2fc-raio-md); background: transparent; color: var(--c2fc-tx-3); font-size: calc(22px * var(--c2fc-escala, 1)); line-height: 1; cursor: pointer; }
 dialog[data-c2f-dialogo] > .close:hover { background: var(--c2fc-superficie-3); color: var(--c2fc-tx-forte); }
 dialog[data-c2f-dialogo] > .close:focus-visible { outline: 2px solid var(--c2fc-acao); outline-offset: 2px; }
 /* Seletor de arquivos/modelos: o iframe ocupa o espaço entre o título e as ações; quem rola é ele. */
@@ -1457,3 +1457,144 @@ header[data-admin-topbar] > nav { justify-content: safe flex-end; }
 .has-focus-visible\:outline-\[var\(--c2fc-foco\,var\(--color-sky-600\)\)\]:has(:focus-visible){outline-color:var(--c2fc-foco,var(--color-sky-600))}
 } }
 /* c2f:ponte-utilities:fim */
+
+/* ---------- REQ-429 (BL-107): escala de texto e contraste elevado, preferências do usuário independentes do tema.
+   Os atributos vão no <html> pelo servidor (gestor_pagina_acessibilidade(), em bibliotecas/usuario-preferencias.php) e só
+   quando diferem do padrão: sem eles nada daqui vale. Ficam no fim do arquivo por causa da cascata.
+
+   Escala: a raiz cresce em porcentagem (alcança todo tamanho em rem, respeita o tamanho de letra do navegador e se
+   multiplica com o zoom, sem contar duas vezes) e `--c2fc-escala` cresce o que está em px. Quem escreve tamanho em px usa
+   `calc(13px * var(--c2fc-escala, 1))`; em rem não usa a variável. Ícone em px não cresce. */
+:root[data-c2f-escala-texto="112"] { --c2fc-escala: 1.12; }
+:root[data-c2f-escala-texto="125"] { --c2fc-escala: 1.25; }
+:root[data-c2f-escala-texto] { font-size: calc(100% * var(--c2fc-escala, 1)); }
+/* A folha do Fomantic põe a raiz em 14px: a escala parte desse valor. */
+:root[data-c2f-escala-texto]:has(link[href*="fomantic-ui"]) { font-size: calc(14px * var(--c2fc-escala, 1)); }
+/* Tamanhos padrão da interface. Mesmo peso de `:root`: o projeto que redefine um tamanho em rem já o vê crescer pela raiz. */
+[data-c2f-escala-texto] {
+    --c2fc-texto-xs: calc(12px * var(--c2fc-escala, 1));
+    --c2fc-texto-sm: calc(13px * var(--c2fc-escala, 1));
+    --c2fc-texto-base: calc(14px * var(--c2fc-escala, 1));
+    --c2fc-texto-md: calc(15px * var(--c2fc-escala, 1));
+    --c2fc-texto-lg: calc(18px * var(--c2fc-escala, 1));
+    --c2fc-texto-xl: calc(22px * var(--c2fc-escala, 1));
+    --c2fc-texto-2xl: calc(26px * var(--c2fc-escala, 1));
+}
+:root[data-c2f-escala-texto] .text-\[10px\] { font-size: calc(10px * var(--c2fc-escala, 1)); }
+:root[data-c2f-escala-texto] .text-\[11px\] { font-size: calc(11px * var(--c2fc-escala, 1)); }
+:root[data-c2f-escala-texto] .text-\[15px\] { font-size: calc(15px * var(--c2fc-escala, 1)); }
+
+/* Contraste: os papéis de texto e borda são refeitos a partir do texto forte e da superfície do tema em uso. O atributo
+   repetido vence a folha do tema de projeto, que vem depois desta. A cor de ação não muda. */
+:root[data-c2f-contraste="alto"][data-c2f-contraste][data-c2f-contraste] {
+    --c2fc-tx: var(--c2fc-tx-forte);
+    --c2fc-tx-medio: var(--c2fc-tx-forte);
+    --c2fc-tx-2: var(--c2fc-tx-forte);
+    --c2fc-tx-3: var(--c2fc-tx-forte);
+    --c2fc-tx-4: var(--c2fc-tx-forte);
+    --c2fc-borda-suave: var(--c2fc-tx-forte);
+    --c2fc-borda-base: var(--c2fc-tx-forte);
+    --c2fc-borda-forte: var(--c2fc-tx-forte);
+    --c2fc-borda-hover: var(--c2fc-tx-forte);
+    --c2fc-campo-borda: var(--c2fc-tx-forte);
+    --c2fc-foco: var(--c2fc-tx-forte);
+    --c2fc-acao-anel: var(--c2fc-tx-forte);
+    /* No menu a base é o texto do item: o "forte" é a cor do hover e pode contrastar menos. O selo de versão e o item ativo
+       têm fundo próprio, às vezes o inverso do menu, e ficam com o par de cores do tema. */
+    --c2fc-lateral-texto-2: var(--c2fc-lateral-texto);
+    --c2fc-lateral-titulo: var(--c2fc-lateral-texto);
+    --c2fc-lateral-borda: var(--c2fc-lateral-texto);
+    --c2fc-lateral-alca: var(--c2fc-lateral-texto);
+    --c2fc-lateral-rolagem: var(--c2fc-lateral-texto);
+    /* No Original a ponte das páginas guarda tons próprios: com contraste ela segue os papéis, como nos outros temas. */
+    --c2fc-pg-tx: var(--c2fc-tx);
+    --c2fc-pg-tx-medio: var(--c2fc-tx-medio);
+    --c2fc-pg-tx-2: var(--c2fc-tx-2);
+    --c2fc-pg-tx-3: var(--c2fc-tx-3);
+    --c2fc-pg-tx-4: var(--c2fc-tx-4);
+    --c2fc-pg-borda-suave: var(--c2fc-borda-suave);
+    --c2fc-pg-borda-base: var(--c2fc-borda-base);
+    --c2fc-pg-borda-forte: var(--c2fc-borda-forte);
+    --c2fc-pg-campo-borda: var(--c2fc-campo-borda);
+    --c2fc-pg-campo-borda-suave: var(--c2fc-campo-borda);
+    /* Tons do Tailwind antes da troca abaixo, para o que tem fundo escuro e para o conteúdo do autor. */
+    --c2fc-ct-slate-200: var(--color-slate-200);
+    --c2fc-ct-slate-300: var(--color-slate-300);
+    --c2fc-ct-slate-400: var(--color-slate-400);
+    --c2fc-ct-slate-500: var(--color-slate-500);
+    --c2fc-ct-slate-600: var(--color-slate-600);
+    --c2fc-ct-slate-700: var(--color-slate-700);
+    --c2fc-ct-slate-800: var(--color-slate-800);
+    --c2fc-ct-slate-900: var(--color-slate-900);
+}
+/* Onde há color-mix a hierarquia de texto continua, com piso de contraste maior; sem ele vale o texto forte acima. */
+@supports (color: color-mix(in srgb, red, blue)) {
+    :root[data-c2f-contraste="alto"][data-c2f-contraste][data-c2f-contraste] {
+        --c2fc-tx-2: color-mix(in srgb, var(--c2fc-tx-forte) 94%, var(--c2fc-superficie));
+        --c2fc-tx-3: color-mix(in srgb, var(--c2fc-tx-forte) 88%, var(--c2fc-superficie));
+        --c2fc-tx-4: color-mix(in srgb, var(--c2fc-tx-forte) 80%, var(--c2fc-superficie));
+        --c2fc-borda-suave: color-mix(in srgb, var(--c2fc-tx-forte) 40%, var(--c2fc-superficie));
+        --c2fc-borda-base: color-mix(in srgb, var(--c2fc-tx-forte) 60%, var(--c2fc-superficie));
+        --c2fc-borda-forte: color-mix(in srgb, var(--c2fc-tx-forte) 70%, var(--c2fc-superficie));
+        --c2fc-campo-borda: color-mix(in srgb, var(--c2fc-tx-forte) 76%, var(--c2fc-superficie));
+        --c2fc-lateral-titulo: color-mix(in srgb, var(--c2fc-lateral-texto) 86%, var(--c2fc-lateral));
+        --c2fc-lateral-borda: color-mix(in srgb, var(--c2fc-lateral-texto) 70%, var(--c2fc-lateral));
+        --c2fc-lateral-alca: color-mix(in srgb, var(--c2fc-lateral-texto) 70%, var(--c2fc-lateral));
+        --c2fc-lateral-rolagem: color-mix(in srgb, var(--c2fc-lateral-texto) 70%, var(--c2fc-lateral));
+    }
+}
+/* Classes literais do Tailwind nos mesmos ganchos da ponte de temas (REQ-373 e REQ-389), também sem tema ativo. */
+:root[data-c2f-contraste="alto"] :is([data-c2f-listar], .interfaceFormPadrao, [data-admin-main]:has(> .interfaceFormPadrao) > div, [data-c2f-historico], [data-c2f-area-tema]:not([data-c2f-area-tema="nao"])) {
+    --color-slate-200: var(--c2fc-borda-base);
+    --color-slate-300: var(--c2fc-borda-forte);
+    --color-slate-400: var(--c2fc-tx-4);
+    --color-slate-500: var(--c2fc-tx-3);
+    --color-slate-600: var(--c2fc-tx-2);
+    --color-slate-700: var(--c2fc-tx-medio);
+    --color-slate-800: var(--c2fc-tx);
+    --color-slate-900: var(--c2fc-tx-forte);
+}
+:root[data-c2f-contraste="alto"] :where([data-c2f-listar], .interfaceFormPadrao, [data-c2f-historico], [data-c2f-area-tema], [data-c2f-area-tema] *, [data-c2f-listar] *, .interfaceFormPadrao *):not([data-c2f-area-tema="nao"] *):is(.border-slate-100, .divide-slate-100 > :not(:last-child)) { border-color: var(--c2fc-borda-suave); }
+/* Original e temas desligados: o azul de ação desce um tom, o mesmo do hover (branco sobre o tom de repouso dá 4,10:1). O projeto que
+   trocou `--c2fc-acao` sem tema continua com a cor dele, misturada ao texto forte só no botão. Com tema, a ação é a do tema. */
+:root[data-c2f-contraste="alto"]:is(:not([data-c2f-appearance]), [data-c2f-appearance="original"]) {
+    --c2fc-pg-acao: var(--c2fc-pg-acao-escuro);
+    --c2fc-acao-painel: var(--c2fc-acao-painel-escuro);
+    --c2fc-ct-sky-600: var(--color-sky-600);
+}
+:root[data-c2f-contraste="alto"]:is(:not([data-c2f-appearance]), [data-c2f-appearance="original"]) :is([data-c2f-listar], .interfaceFormPadrao, [data-admin-main]:has(> .interfaceFormPadrao) > div, [data-c2f-historico], [data-c2f-area-tema]:not([data-c2f-area-tema="nao"])) { --color-sky-600: var(--color-sky-700); }
+:root[data-c2f-contraste="alto"]:is(:not([data-c2f-appearance]), [data-c2f-appearance="original"]) [data-c2f-area-tema="nao"] { --color-sky-600: var(--c2fc-ct-sky-600); }
+@supports (color: color-mix(in srgb, red, blue)) {
+    :root[data-c2f-contraste="alto"]:is(:not([data-c2f-appearance]), [data-c2f-appearance="original"]) .c2fc-botao-primario:not(:hover) { border-color: color-mix(in srgb, var(--c2fc-acao) 82%, var(--c2fc-tx-forte)); background: color-mix(in srgb, var(--c2fc-acao) 82%, var(--c2fc-tx-forte)); }
+}
+:root[data-c2f-contraste="alto"]:is(:not([data-c2f-appearance]), [data-c2f-appearance="original"]) #_gestor-interface-listar thead th > button:not(:disabled):hover { color: var(--c2fc-acao-escuro); }
+/* Contorno do botão de perigo suave: a mesma cor do texto dele. */
+:root[data-c2f-contraste="alto"] .c2fc-botao-perigo-suave { border-color: currentColor; }
+/* Texto de exemplo dos campos e borda do filtro do menu lateral. */
+:root[data-c2f-contraste="alto"] :is([data-admin-main], dialog) :is(input, textarea):not([data-c2f-area-tema="nao"] *)::placeholder { color: var(--c2fc-tx-4); }
+:root[data-c2f-contraste="alto"] [data-admin-sidebar] #gestor-menu-filtro { --color-slate-700: var(--c2fc-lateral-borda); }
+/* Fundo claro (ficha, trilha de progresso, hover) não vira borda: o texto e a barra em cima dele precisam aparecer. */
+:root[data-c2f-contraste="alto"] :where([data-c2f-area-tema] *, [data-c2f-listar] *, .interfaceFormPadrao *):not([data-c2f-area-tema="nao"] *):is(.bg-slate-200, .bg-slate-300, .hover\:bg-slate-200) {
+    --color-slate-200: var(--c2fc-superficie-3);
+    --color-slate-300: var(--c2fc-superficie-3);
+}
+/* Fundo escuro (log, código, botão escuro) e conteúdo do autor ficam com as cores que tinham. */
+:root[data-c2f-contraste="alto"] :is(.bg-slate-700, .bg-slate-800, .bg-slate-900, .bg-slate-950, [data-c2f-area-tema="nao"]) {
+    --color-slate-200: var(--c2fc-ct-slate-200);
+    --color-slate-300: var(--c2fc-ct-slate-300);
+    --color-slate-400: var(--c2fc-ct-slate-400);
+    --color-slate-500: var(--c2fc-ct-slate-500);
+    --color-slate-600: var(--c2fc-ct-slate-600);
+    --color-slate-700: var(--c2fc-ct-slate-700);
+    --color-slate-800: var(--c2fc-ct-slate-800);
+    --color-slate-900: var(--c2fc-ct-slate-900);
+}
+/* Chave desligada: a trilha já é a borda reforçada; o botão usa a superfície do tema para aparecer também no escuro. */
+:root[data-c2f-contraste="alto"] .c2fc-chave input:not(:checked) + .c2fc-chave-trilho::after { background: var(--c2fc-superficie); box-shadow: none; }
+/* Foco: contorno de 3 px na cor do texto forte; o afastamento de cada controle não muda. */
+:root[data-c2f-contraste="alto"] :is(a, button, input, select, textarea, summary, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible,
+:root[data-c2f-contraste="alto"] .c2fc-chave input:focus-visible + .c2fc-chave-trilho { outline: 3px solid var(--c2fc-foco); }
+:root[data-c2f-contraste="alto"] [data-admin-sidebar] :is(a, button, input, [tabindex]:not([tabindex="-1"])):focus-visible { outline-color: var(--c2fc-lateral-texto); }
+/* O cabeçalho ordenável tem regra de foco com id; o contorno fica todo dentro da célula. */
+:root[data-c2f-contraste="alto"] #_gestor-interface-listar thead th > button:not(:disabled):focus-visible { outline: 3px solid var(--c2fc-foco); outline-offset: -3px; }
+/* fim REQ-429 */

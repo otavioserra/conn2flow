@@ -19,7 +19,7 @@
    "input:where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *):is([type=\"checkbox\"], [type=\"radio\"]):not([class*=\"accent-\"]) { accent-color: var(--c2fc-acao); }",
    ".interfaceFormPadrao input::placeholder { color: var(--c2fc-tx-4); }",
    ".interfaceFormPadrao textarea::placeholder { color: var(--c2fc-tx-4); }",
-   ".interfaceFormPadrao input:is([type=\"checkbox\"], [type=\"radio\"]):is(.accent-blue-600, :not([class*=\"accent-\"])) { accent-color: var(--c2fc-acao); }",
+   ":is(.interfaceFormPadrao, [data-c2f-listar]) input:is([type=\"checkbox\"], [type=\"radio\"]):is(.accent-blue-600, :not([class*=\"accent-\"])) { accent-color: var(--c2fc-acao); }",
    ":where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *).bg-sky-700 { --color-sky-700: var(--c2fc-acao); --color-sky-800: var(--c2fc-acao-escuro); }",
    ":where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *).bg-slate-900\\/50 { background-color: color-mix(in oklab, var(--c2fc-sobreposicao) 50%, transparent); }",
    ":where([data-c2f-area-tema], [data-c2f-area-tema] *):not([data-c2f-area-tema=\"nao\"], [data-c2f-area-tema=\"nao\"] *).bg-slate-900\\/60 { background-color: color-mix(in oklab, var(--c2fc-sobreposicao) 60%, transparent); }",

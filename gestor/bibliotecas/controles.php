@@ -41,6 +41,8 @@ function controles_incluir(){
 	$vazio = recursos_tag_js('interface/vazio-svg.js', $versao);
 	if(!in_array($vazio, $_GESTOR['javascript'], true)) $_GESTOR['javascript'][] = $vazio;
 	gestor_js_variavel_incluir('controlesTextos', controles_textos());
+	// REQ-429: escala de texto e contraste no <html>, quando o layout já estiver na página (gestor_pagina_aparencia()).
+	$_GESTOR['aparencia-apos-layout'][] = 'gestor_pagina_acessibilidade';
 }
 
 function controles_esc($valor){
