@@ -54,7 +54,7 @@ require_once $SYSTEM_PATH . 'gestor/bibliotecas/db-data.php';
 // unica compartilhada com a engine gestor/cron.php e com o painel admin-cron; suas funcoes de
 // execucao dependem de banco, mas nenhuma delas e chamada nesta compilacao.
 require_once $SYSTEM_PATH . 'gestor/bibliotecas/cron.php';
-// REQ-431: só pelo limite de tamanho por tema (APARENCIA_CSS_LIMITE); nenhuma função dela é chamada aqui.
+// REQ-436: só pelo limite de tamanho por tema (APARENCIA_CSS_LIMITE); nenhuma função dela é chamada aqui.
 require_once $SYSTEM_PATH . 'gestor/bibliotecas/aparencias.php';
 // Biblioteca de logs (pode ser adaptada futuramente). Se não existir função, definimos fallback simples.
 // Carregar biblioteca de log original
@@ -1319,7 +1319,7 @@ function versaoAlvoIa(array $alvo, ?array $gravado): int {
 }
 
 /**
- * REQ-431: o motor recusa o tema cuja base e parcela do idioma somadas passam do limite. Aqui sai só o aviso: a compilação
+ * REQ-436: o motor recusa o tema cuja base e parcela do idioma somadas passam do limite. Aqui sai só o aviso: a compilação
  * segue. Recebe as linhas já coletadas, venham dos recursos globais ou de um módulo.
  *
  * @return string[] Avisos emitidos.

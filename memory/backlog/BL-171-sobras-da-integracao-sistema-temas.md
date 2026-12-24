@@ -1,5 +1,5 @@
 ---
-id: "BL-168"
+id: "BL-171"
 title: "Sobras da integração Sistema + Temas"
 status: "DRAFT"
 date: "2026-12-24"
@@ -8,7 +8,7 @@ target_repo: "conn2flow"
 summary_short: "Achados menores da REQ-437 que não afetam o dev1: travas de update, fuso, limpeza de texto e índices."
 ---
 
-# BL-168: sobras da integração Sistema + Temas (REQ-437)
+# BL-171: sobras da integração Sistema + Temas (REQ-437)
 
 - `update:core`, `update:rollback` e `update:resolve` chegam ao servidor pela API sem a trava de destino remoto.
 - Chamar `deploy-project-v2.sh` ou `update-system.sh` direto pelo bash contorna a trava. `.vscode/tasks-en.json` e o `tasks.json` do Site ainda chamam scripts direto.

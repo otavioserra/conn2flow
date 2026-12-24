@@ -1,8 +1,8 @@
 /**
- * REQ-431 (BL-153): o marcador da origem do logo, trocado pelo Gestor real, e o fundo claro só no logo do projeto, no Escuro.
+ * REQ-436 (BL-153): o marcador da origem do logo, trocado pelo Gestor real, e o fundo claro só no logo do projeto, no Escuro.
  * Em desenvolvimento o Gestor lê o layout das fontes.
  *
- *   npx playwright test tests/E2E/req431-logo.spec.js --reporter=line
+ *   npx playwright test tests/E2E/req436-logo.spec.js --reporter=line
  */
 import { expect, test } from '@playwright/test';
 import { execFileSync } from 'node:child_process';

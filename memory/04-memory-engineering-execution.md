@@ -256,7 +256,7 @@
 - 2026-12-24 (REQ-428/429, BATCH-438/439): (1) O `path` do projeto v3.1 no `environment.json` pode apontar para a árvore de outra frente; conferir a origem resolvida antes do deploy. (2) Choques pendentes ficam em `installation/choques/*.pendente.json`; a tabela `atualizacoes_choques` vazia não prova nada. (3) `public_html/dist` é do root no Lab: fonte instalada vive em `contents/` e depende desse fallback no controlador de estáticos. (4) QR code precisa de `data-c2f-area-tema="nao"` para não ser recolorido no Escuro. (5) Contraste elevado não deve redefinir papéis pareados com um fundo (selo ficou ilegível). Memória acima de 200 linhas: alerta preventivo, sem poda.
 - 2026-12-24 (REQ-437, integração Sistema + Temas): (1) O merge limpo do Git não prova a união: chave de sessão, dado gerado com metadado de uma frente e HTML da outra, e sentinela de cor só apareceram em teste. (2) Conferir sempre dado x recurso depois de regenerar. (3) `asset_version` usa bytes crus: gerar e publicar de checkout LF. (4) Nunca testar trava de deploy com o `environment.json` real; usar raiz falsa. (5) Opção de confirmação só vale sem valor: `hasOption` aceita `=false`.
 
-### REQ-430 e REQ-431 / BATCH-440 e 441 — Onda 9 de Temas (24/12/2026, antes do deploy)
+### REQ-430 e REQ-436 / BATCH-440 e 446 — Onda 9 de Temas (24/12/2026, antes do deploy)
 
 - Configuração em uma linha só de `variaveis`, gravada por vários processos: provar com processos reais em MySQL e MariaDB. Sem perda não quer dizer sem recusa (90 e 3 erros na carga contínua).
 - Recurso de idioma desligado não tem rota: o sitemap precisa filtrar por `$_GESTOR['languages']`, e ainda não se refaz ao trocar os idiomas (BL-162).

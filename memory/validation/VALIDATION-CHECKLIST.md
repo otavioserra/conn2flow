@@ -31,7 +31,7 @@
 
 [Relatório](../implementation/BATCH-440.md)
 
-## BATCH-441 — REQ-431
+## BATCH-446 — REQ-436
 
 - [x] Teto de 600 KB, aviso de tema grande, logo no Escuro e versão estável dos alvos de IA.
 - [x] Revisão independente aprovada.
@@ -39,7 +39,7 @@
 - [x] Publicação no Lab v3.1 (dois deploys; o allowlist mudou na correção).
 - [ ] Homologação formal.
 
-[Relatório](../implementation/BATCH-441.md)
+[Relatório](../implementation/BATCH-446.md)
 
 ## BATCH-438 — REQ-428
 

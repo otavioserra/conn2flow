@@ -5,11 +5,11 @@ declare(strict_types=1);
 use PHPUnit\Framework\TestCase;
 
 /**
- * REQ-431: gerador de recursos real sobre uma pasta temporária, um processo PHP por geração.
+ * REQ-436: gerador de recursos real sobre uma pasta temporária, um processo PHP por geração.
  * - BL-154: a versão dos alvos de IA só sobe quando o conteúdo deles muda;
  * - aviso, sem derrubar a compilação, para o tema de arquivo acima do limite do motor.
  */
-final class Req431GeradorTest extends TestCase
+final class Req436GeradorTest extends TestCase
 {
     private const COMPILADOR = <<<'PHP'
 <?php
@@ -28,7 +28,7 @@ PHP;
 
     protected function setUp(): void
     {
-        $this->dir = str_replace('\\', '/', sys_get_temp_dir()) . '/c2f-req431-' . bin2hex(random_bytes(5));
+        $this->dir = str_replace('\\', '/', sys_get_temp_dir()) . '/c2f-req436-' . bin2hex(random_bytes(5));
         foreach (['resources/pt-br', 'resources/en', 'modulos/exemplo/resources/pt-br/pages/tela', 'db/data'] as $sub) mkdir("{$this->dir}/$sub", 0777, true);
         file_put_contents($this->dir . '/compilador.php', self::COMPILADOR);
         copy(CONN2FLOW_GESTOR_ROOT . '/resources/tables_config.json', $this->dir . '/resources/tables_config.json');

@@ -9,8 +9,8 @@
 | [BL-099](temas/BL-099-variantes.md) | UI/Arquitetura | BACKLOG | Variantes de recursos por projeto e contexto | Refinar após piloto | 2026-12-17 |
 | [BL-100](temas/BL-100-kit.md) | UI/Arquitetura | PROMOTED | Guia de autoria e verificação da UI temática | REQ-388 / BATCH-398 | 2026-12-21 |
 | [BL-101](temas/BL-101-temas.md) | UI/Arquitetura | BACKLOG | Compatibilidade contínua entre temas e Core | Após validação da onda anterior | 2026-12-17 |
-| [BL-153](temas/BL-153-logo-projeto-nome-padrao-escuro.md) | UI | PROMOTED | Logo de projeto com o nome do padrão sem fundo claro no Escuro | REQ-431 / BATCH-441 | 2026-12-24 |
-| [BL-154](BL-154-versao-alvos-ia-sobe-a-cada-geracao.md) | Core | PROMOTED | AlvosIaData.json sobe de versão a cada geração | REQ-431 / BATCH-441 | 2026-12-24 |
+| [BL-153](temas/BL-153-logo-projeto-nome-padrao-escuro.md) | UI | PROMOTED | Logo de projeto com o nome do padrão sem fundo claro no Escuro | REQ-436 / BATCH-446 | 2026-12-24 |
+| [BL-154](BL-154-versao-alvos-ia-sobe-a-cada-geracao.md) | Core | PROMOTED | AlvosIaData.json sobe de versão a cada geração | REQ-436 / BATCH-446 | 2026-12-24 |
 | [BL-155](temas/BL-155-tema-site-motor-e-tokens-publicos.md) | UI/Arquitetura | PROMOTED | Motor de temas de site público | REQ-430 / BATCH-440 | 2026-12-24 |
 | [BL-156](temas/BL-156-tema-site-ponte-e-migracao-projetos.md) | UI/Arquitetura | PROMOTED | Guia de adoção de tokens de site | REQ-430 / BATCH-440 (só o guia) | 2026-12-24 |
 | [BL-157](temas/BL-157-tema-site-override-por-pagina.md) | UI/Arquitetura | BACKLOG | Tema de site por página | Após a Onda 9 | 2026-12-24 |

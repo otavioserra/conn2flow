@@ -6,10 +6,10 @@ use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 
-/** REQ-431: teto da soma do CSS dos temas na página do painel, medido no CSS que sai, com as bases estendidas. */
+/** REQ-436: teto da soma do CSS dos temas na página do painel, medido no CSS que sai, com as bases estendidas. */
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-final class Req431PesoTemasTest extends TestCase
+final class Req436PesoTemasTest extends TestCase
 {
     private string $log;
 

@@ -13,7 +13,7 @@
 
 if(!function_exists('gestor_site_logo_normalizar')){
 
-/** REQ-431: SHA-256 de `assets/images/logo-principal.png` do Core (o teste confere com o arquivo). */
+/** REQ-436: SHA-256 de `assets/images/logo-principal.png` do Core (o teste confere com o arquivo). */
 if(!defined('GESTOR_SITE_LOGO_CORE_SHA256')) define('GESTOR_SITE_LOGO_CORE_SHA256', '983c61e80c81bfcdc60ae4a5b8572a1e4280c6726e47b0929b54f606041ce954');
 
 /** Extensões aceitas como logo. */
@@ -132,7 +132,7 @@ function gestor_site_logo_url($valor = null, $urlRaiz = '/', $conteudos = null){
 }
 
 /**
- * REQ-431 (BL-153): origem do logo em uso, para o CSS não decidir pelo endereço.
+ * REQ-436 (BL-153): origem do logo em uso, para o CSS não decidir pelo endereço.
  *
  * `padrao` é o arquivo do Core servido no caminho padrão. Logo configurado, ou arquivo do projeto
  * colocado nesse mesmo caminho (hash diferente do Core), é `projeto`.
@@ -154,7 +154,7 @@ function gestor_site_logo_origem($valor = null, $urlRaiz = '/', $conteudos = nul
 }
 
 /**
- * REQ-431: troca o marcador da origem do logo; sem ele na página, nada é lido do disco.
+ * REQ-436: troca o marcador da origem do logo; sem ele na página, nada é lido do disco.
  *
  * @param string $marcador Variável global completa de `pagina#logo-origem`.
  */

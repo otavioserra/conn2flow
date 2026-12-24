@@ -7,9 +7,9 @@ use PHPUnit\Framework\TestCase;
 require_once CONN2FLOW_GESTOR_ROOT . '/bibliotecas/site-logo.php';
 
 /**
- * REQ-431 / BATCH-441 (BL-153): o servidor diz se o logo em uso é o do Core; o CSS do acesso lê a marca.
+ * REQ-436 / BATCH-446 (BL-153): o servidor diz se o logo em uso é o do Core; o CSS do acesso lê a marca.
  */
-final class Req431LogoTest extends TestCase
+final class Req436LogoTest extends TestCase
 {
     private const MARCADOR = '@[[pagina#logo-origem]]@';
 
@@ -17,7 +17,7 @@ final class Req431LogoTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->root = sys_get_temp_dir() . '/c2f-req431-' . bin2hex(random_bytes(4));
+        $this->root = sys_get_temp_dir() . '/c2f-req436-' . bin2hex(random_bytes(4));
         foreach (['assets/images', 'conteudos/files', 'conteudos/images'] as $pasta) {
             mkdir($this->root . '/' . $pasta, 0700, true);
         }

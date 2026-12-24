@@ -37,13 +37,13 @@
  * devolver um texto recusa o padrão, e o texto volta em `detalhe`. O Original e o "sem tema" do site não passam por ele: são
  * o caminho de volta. Erro dentro do callback vai para o log e não recusa.
  *
- * REQ-431: a soma do CSS dos temas emitidos no painel tem teto (aparencia_catalogo_pagina()).
+ * REQ-436: a soma do CSS dos temas emitidos no painel tem teto (aparencia_catalogo_pagina()).
  */
 
 if(!defined('USUARIO_APARENCIA_CHAVE')) define('USUARIO_APARENCIA_CHAVE', 'admin_appearance');
 // REQ-427: a folha de todos os temas vai em cada página do painel. Vale para o tema inteiro, base e parcela do idioma somadas.
 if(!defined('APARENCIA_CSS_LIMITE')) define('APARENCIA_CSS_LIMITE', 150 * 1024);
-// REQ-431: teto da folha inteira do painel, com as bases já estendidas aos temas que as herdam.
+// REQ-436: teto da folha inteira do painel, com as bases já estendidas aos temas que as herdam.
 if(!defined('APARENCIA_CSS_LIMITE_TOTAL')) define('APARENCIA_CSS_LIMITE_TOTAL', 600 * 1024);
 // REQ-427: `?aparencia-emergencia=1` abre o painel no Original só naquela requisição (aparencia_emergencia()).
 if(!defined('APARENCIA_EMERGENCIA_PARAMETRO')) define('APARENCIA_EMERGENCIA_PARAMETRO', 'aparencia-emergencia');
@@ -1037,7 +1037,7 @@ if(!function_exists('aparencia_catalogo_ler')){
 
 if(!function_exists('aparencia_catalogo_limitar')){
 	/**
-	 * REQ-431: teto de peso da folha do painel. Função pura sobre o catálogo: enquanto o CSS que sairia passar do limite, tira temas de
+	 * REQ-436: teto de peso da folha do painel. Função pura sobre o catálogo: enquanto o CSS que sairia passar do limite, tira temas de
 	 * projeto a partir do fim. Os do Core (o Original e as bases de quem herda) e os de `$manter` nunca saem.
 	 *
 	 * @return array ['temas' => catálogo que coube, 'css' => aparencia_folha_montar() dele, 'fora' => ids que saíram, 'tamanho' => bytes]

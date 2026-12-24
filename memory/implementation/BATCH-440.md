@@ -15,7 +15,7 @@ Homologação é do humano."
 
 # BATCH-440 — REQ-430 (temas de site público)
 
-[REQ-430](../human-requests/temas/req-430.md). Base `feat/req-428-429-temas-onda-8` `c2b235e24`, branch `feat/req-430-431-temas-onda-9`, worktree `C:/Users/otavi/OneDrive/Documentos/GIT/conn2flow-req373` (árvore original: `C:/Users/otavi/OneDrive/Documentos/GIT/conn2flow`). Divide a branch com o [BATCH-441](BATCH-441.md). Worktree usada porque há outra frente trabalhando no mesmo repositório.
+[REQ-430](../human-requests/temas/req-430.md). Base `feat/req-428-429-temas-onda-8` `c2b235e24`, branch `feat/req-430-431-temas-onda-9`, worktree `C:/Users/otavi/OneDrive/Documentos/GIT/conn2flow-req373` (árvore original: `C:/Users/otavi/OneDrive/Documentos/GIT/conn2flow`). Divide a branch com o [BATCH-446](BATCH-446.md). Worktree usada porque há outra frente trabalhando no mesmo repositório.
 
 ## 1. O que entrou
 
@@ -37,7 +37,7 @@ Homologação é do humano."
 | 1ª | aprovada | Sem P1 ou P2; 6 P3, todos corrigidos. |
 | Reconferência | aprovada | 2 observações P3, também corrigidas. |
 
-A revisão cobriu a onda no Core, junto com o [BATCH-441](BATCH-441.md).
+A revisão cobriu a onda no Core, junto com o [BATCH-446](BATCH-446.md).
 
 ## 4. Aceite
 

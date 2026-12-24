@@ -1,6 +1,6 @@
 ---
-id: "BATCH-441"
-req: "REQ-431"
+id: "BATCH-446"
+req: "REQ-436"
 title: "Teto de peso dos temas, logo no Escuro e versão dos alvos de IA (BL-153, BL-154)"
 status: "homologated-pending-human-check"
 topology: "execution-architect"
@@ -13,9 +13,11 @@ summary_medium: "Revisão aprovada, suítes finais, commits locais sem push e La
 Homologação é do humano."
 ---
 
-# BATCH-441 — REQ-431 (higiene P3)
+# BATCH-446 — REQ-436 (higiene P3)
 
-[REQ-431](../human-requests/temas/req-431.md). Mesma branch e worktree do [BATCH-440](BATCH-440.md).
+> Numeração original REQ-431/BATCH-441 nos commits `19866cc03`, `940a9ff7b`, `a6e203472` e `3db7df968`. Renumerada na integração (REQ-437), porque o Sistema já usava os dois números.
+
+[REQ-436](../human-requests/temas/req-436.md). Mesma branch e worktree do [BATCH-440](BATCH-440.md).
 
 ## 1. O que entrou
 
@@ -26,7 +28,7 @@ Homologação é do humano."
 
 ## 2. Arquivos
 
-`gestor/bibliotecas/aparencias.php`, `gestor/bibliotecas/site-logo.php`, `gestor/assets/global/acesso-aparencia.css`, layouts `layout-pagina-sem-permissao-tailwind` (pt-br e en), `gestor/controladores/agents/arquitetura/atualizacao-dados-recursos.php`, `tests/Unit/PHP/Req431PesoTemasTest.php`, `Req431GeradorTest.php`, `Req431LogoTest.php` e `tests/E2E/req431-logo.spec.js`.
+`gestor/bibliotecas/aparencias.php`, `gestor/bibliotecas/site-logo.php`, `gestor/assets/global/acesso-aparencia.css`, layouts `layout-pagina-sem-permissao-tailwind` (pt-br e en), `gestor/controladores/agents/arquitetura/atualizacao-dados-recursos.php`, `tests/Unit/PHP/Req436PesoTemasTest.php`, `Req436GeradorTest.php`, `Req436LogoTest.php` e `tests/E2E/req436-logo.spec.js`.
 
 ## 3. Revisão independente
 
