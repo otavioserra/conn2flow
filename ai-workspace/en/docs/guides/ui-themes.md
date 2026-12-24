@@ -9,6 +9,9 @@ sources:
   - gestor/resources/themes/light/light.css
   - gestor/resources/themes/dark/dark.css
   - gestor/bibliotecas/aparencias.php
+  - gestor/bibliotecas/usuario-preferencias.php
+  - gestor/assets/global/acesso-aparencia.css
+  - gestor/assets/global/acesso-aparencia.js
   - cli/scripts/ui_inventario.py
   - gestor/assets/interface/html-editor.js
   - gestor/assets/global/global.js
@@ -27,6 +30,25 @@ With the flag on, an optional row in `variaveis` (module `_sistema`, group `apar
 ### If a theme makes the panel unreadable
 
 Sign in and add `?aparencia-emergencia=1` to the address. The page opens in Original for that request only, without changing your choice. To switch for good, open `/perfil-usuario/?aparencia-emergencia=1`, go to **Preferences** and use **Restore original**, or pick another theme in the account menu. Once saved, the parameter leaves the address; switching languages drops it too. Inner windows (iframes) of the page keep the chosen theme.
+
+### Appearance on the access screens
+
+With `ACCESS_APPEARANCE_ENABLED=true` in the `.env`, in addition to `ADMIN_APPEARANCE_ENABLED=true`, the public access screens (sign-in, sign-up, password recovery and reset, second factor) get a picker in the header with **Light**, **Dark** and **Original**. It is off by default. With either one set to `false`, these screens come out as they always have, with no extra query.
+
+- It applies to every page that uses the `layout-pagina-sem-permissao-tailwind` layout. A copy of the layout made by a project only gets the picker if it carries the block between `<!-- aparencia-acesso < -->` and `<!-- aparencia-acesso > -->`.
+- The choice stays in the browser for one year, in the `_C2FCAP_…` cookie, with `original`, `light` or `dark` and nothing else. People who have not chosen see Original.
+- The visitor's choice and the account preference never mix: signing out does not carry the account theme to the sign-in screen, and signing in does not change the account.
+- `"ativa": false` in the installation configuration also removes the picker. Project themes are not part of it.
+- The response carries `Vary: Cookie` and, if the page set no other, `Cache-Control: private, no-cache`. If you run your own cache in front of the site, keep these screens out of it.
+
+## Accessibility preferences
+
+Under **Preferences**, in the profile, each user picks the text scale (100%, 112% or 125%) and turns high contrast on. Both work on top of any theme, even with themes turned off, and only on panel pages, iframes included. The rules are at the end of `controles.css`.
+
+The server adds `data-c2f-escala-texto="112"` (or `"125"`) and `data-c2f-contraste="alto"` to `<html>`, only when the choice differs from the default.
+
+- **Scale:** the root grows, so sizes in `rem` already follow. Sizes written in px use the `--c2fc-escala` variable: `font-size: calc(13px * var(--c2fc-escala, 1))`. A project that redefines `--c2fc-texto-*` in px has to multiply the same way. With `rem`, do not use the variable, or it grows twice.
+- **Contrast:** `--c2fc-tx-*`, `--c2fc-borda-*` and `--c2fc-campo-borda` are rebuilt from `--c2fc-tx-forte` and `--c2fc-superficie` (without `color-mix()`, they become `tx-forte` itself). Focus and the side menu change too. These rules win over those of a project theme. With a theme active, the action color does not change; in Original, it gets one shade darker.
 
 ## Open the gallery
 
@@ -193,7 +215,7 @@ html[data-c2f-appearance="my-project:brand"] .tema-my-project--brand-badge { col
 ```
 
 - Every rule starts with `html[data-c2f-appearance="<owner>:<id>"]`. Your own classes and animations take the `tema-<owner>--<id>-` prefix; your own variables, `--tema-<owner>--<id>-`.
-- `!important`, `*` as a target, `@import` and external files are refused, and one refused snippet removes the whole theme from the picker.
+- `!important`, `*` as a target, `@import` and external files are refused, and one refused snippet removes the whole theme from the picker. The exception is a [font installed on the server](#use-a-font-installed-on-the-server).
 - Whatever you leave out comes from Original: change the whole `acao` family, with `selecao` and `foco`, or some blues remain. If you change a background, also set the text shown on it and check the contrast: 4.5:1 for text and 3:1 for control outlines.
 - Each theme has at most 150 KB, including the language adjustment. Above that it leaves the picker, with the reason in the log. Watch embedded fonts and images: the sheet goes into every panel page.
 - The theme thumbnail in the profile uses the colors the theme sets.
@@ -203,6 +225,27 @@ html[data-c2f-appearance="my-project:brand"] .tema-my-project--brand-badge { col
 - A record changed in the installation itself (`user_modified = 1`) keeps its name, CSS and status in later deploys; the new project CSS is stored in `css_updated`.
 
 The gallery lists the Core themes. Check a project theme in your local panel.
+
+### Use a font installed on the server
+
+The `.woff2` file lives on the server itself, in `dist/fonts/themes/<slug>/` of the public folder or in `contents/fonts/themes/<slug>/` of the Gestor. Either way the address in the CSS is the same:
+
+```css
+@font-face {
+    font-family: "tema-meu-projeto--marca-inter";
+    src: url("/dist/fonts/themes/meu-projeto/inter-400.woff2") format("woff2");
+    font-display: swap;
+}
+html[data-c2f-appearance="meu-projeto:marca"] {
+    --c2fc-fonte-painel: "tema-meu-projeto--marca-inter", system-ui, sans-serif;
+    --c2fc-fonte-sans: "tema-meu-projeto--marca-inter", system-ui, sans-serif;
+}
+```
+
+- It is only valid in the `src` of `@font-face`, written exactly like this: `<slug>` with lowercase letters, digits and hyphens; the file name with the same plus `_`; `.woff2` extension. An external address, `..`, `%`, `?` or `#` removes the theme from the picker.
+- Always write it from `/dist/`, even when the Gestor runs in a subfolder: the server adds the root when it builds the page.
+- A file in `dist` stays in the browser cache for up to one year. When you replace the font, use another file name.
+- Publishing assets neither deletes nor changes these fonts.
 
 ### Inherit the rules of a Core theme
 

@@ -9,6 +9,9 @@ sources:
   - gestor/resources/themes/light/light.css
   - gestor/resources/themes/dark/dark.css
   - gestor/bibliotecas/aparencias.php
+  - gestor/bibliotecas/usuario-preferencias.php
+  - gestor/assets/global/acesso-aparencia.css
+  - gestor/assets/global/acesso-aparencia.js
   - cli/scripts/ui_inventario.py
   - gestor/assets/interface/html-editor.js
   - gestor/assets/global/global.js
@@ -27,6 +30,25 @@ Com a flag ligada, uma linha opcional em `variaveis` (módulo `_sistema`, grupo 
 ### Se um tema deixar o painel ilegível
 
 Entre no painel e acrescente `?aparencia-emergencia=1` ao endereço. A página abre no Original só naquela vez, sem mudar a sua escolha. Para trocar de vez, abra `/perfil-usuario/?aparencia-emergencia=1`, vá em **Personalizações** e use **Restaurar original**, ou escolha outro tema no menu da conta. Depois de gravar, o parâmetro sai do endereço; ao trocar de idioma, também. Janelas internas (iframe) da página continuam com o tema escolhido.
+
+### Aparência nas telas de acesso
+
+Com `ACCESS_APPEARANCE_ENABLED=true` no `.env`, além de `ADMIN_APPEARANCE_ENABLED=true`, as telas públicas de acesso (login, cadastro, recuperação e redefinição de senha, segundo fator) ganham no cabeçalho um seletor com **Claro**, **Escuro** e **Original**. Vem desligado. Com qualquer uma das duas em `false`, essas telas saem iguais às de sempre, sem consulta a mais.
+
+- Vale para toda página com o layout `layout-pagina-sem-permissao-tailwind`. Uma cópia do layout feita por um projeto só ganha o seletor se trouxer o trecho entre `<!-- aparencia-acesso < -->` e `<!-- aparencia-acesso > -->`.
+- A escolha fica no navegador por um ano, no cookie `_C2FCAP_…`, com `original`, `light` ou `dark` e nada mais. Quem não escolheu vê o Original.
+- A escolha do visitante e a preferência da conta não se misturam: sair não leva o tema da conta para a tela de login, e entrar não muda a conta.
+- `"ativa": false` na configuração da instalação também tira o seletor. Temas de projeto não entram nele.
+- A resposta leva `Vary: Cookie` e, se a página não definiu outro, `Cache-Control: private, no-cache`. Se houver um cache próprio na frente do site, deixe essas telas fora dele.
+
+## Preferências de acessibilidade
+
+Em **Personalizações**, no perfil, cada usuário escolhe a escala do texto (100%, 112% ou 125%) e liga o contraste elevado. As duas valem sobre qualquer tema, mesmo com os temas desligados, e só nas páginas do painel, inclusive em iframe. As regras ficam no fim de `controles.css`.
+
+O servidor põe `data-c2f-escala-texto="112"` (ou `"125"`) e `data-c2f-contraste="alto"` no `<html>`, só quando a escolha difere do padrão.
+
+- **Escala:** a raiz cresce, então tamanho em `rem` já acompanha. Quem escreve em px usa a variável `--c2fc-escala`: `font-size: calc(13px * var(--c2fc-escala, 1))`. Um projeto que redefine `--c2fc-texto-*` em px precisa multiplicar do mesmo jeito. Em `rem`, não use a variável, para não crescer duas vezes.
+- **Contraste:** `--c2fc-tx-*`, `--c2fc-borda-*` e `--c2fc-campo-borda` são refeitos a partir de `--c2fc-tx-forte` e `--c2fc-superficie` (sem `color-mix()`, ficam no próprio `tx-forte`). Também mudam o foco e o menu lateral. Essas regras vencem as de um tema de projeto. Com um tema ativo, a cor de ação não muda; no Original, ela escurece um tom.
 
 ## Abra a galeria
 
@@ -193,7 +215,7 @@ html[data-c2f-appearance="meu-projeto:marca"] .tema-meu-projeto--marca-selo { co
 ```
 
 - Toda regra começa por `html[data-c2f-appearance="<owner>:<id>"]`. Classe e animação próprias levam o prefixo `tema-<owner>--<id>-`; variável própria, `--tema-<owner>--<id>-`.
-- `!important`, `*` como alvo, `@import` e arquivo externo são recusados, e um trecho recusado tira o tema inteiro do seletor.
+- `!important`, `*` como alvo, `@import` e arquivo externo são recusados, e um trecho recusado tira o tema inteiro do seletor. A exceção é a [fonte instalada no servidor](#use-uma-fonte-instalada-no-servidor).
 - O que você não define vem do Original: troque a família `acao` inteira, com `selecao` e `foco`, ou sobram azuis. Se mudar um fundo, defina também os textos que aparecem sobre ele e confira o contraste: 4,5:1 para texto e 3:1 para contorno de controle.
 - Cada tema tem no máximo 150 KB, somando o ajuste do idioma. Acima disso ele sai do seletor, com o motivo no log. Cuidado com fonte e imagem embutidas: a folha vai em todas as páginas do painel.
 - A miniatura do tema no perfil usa as cores que ele define.
@@ -203,6 +225,27 @@ html[data-c2f-appearance="meu-projeto:marca"] .tema-meu-projeto--marca-selo { co
 - Registro alterado na própria instalação (`user_modified = 1`) mantém nome, CSS e situação nas próximas publicações; o CSS novo do projeto fica guardado em `css_updated`.
 
 A galeria lista os temas do Core. O do projeto você confere no painel local.
+
+### Use uma fonte instalada no servidor
+
+O arquivo `.woff2` fica no próprio servidor, em `dist/fonts/themes/<slug>/` da pasta pública ou em `contents/fonts/themes/<slug>/` do Gestor. Nos dois casos o endereço no CSS é o mesmo:
+
+```css
+@font-face {
+    font-family: "tema-meu-projeto--marca-inter";
+    src: url("/dist/fonts/themes/meu-projeto/inter-400.woff2") format("woff2");
+    font-display: swap;
+}
+html[data-c2f-appearance="meu-projeto:marca"] {
+    --c2fc-fonte-painel: "tema-meu-projeto--marca-inter", system-ui, sans-serif;
+    --c2fc-fonte-sans: "tema-meu-projeto--marca-inter", system-ui, sans-serif;
+}
+```
+
+- Só vale no `src` de `@font-face`, escrito exatamente assim: `<slug>` com minúsculas, números e hífen; arquivo com os mesmos e `_`; extensão `.woff2`. Endereço externo, `..`, `%`, `?` e `#` tiram o tema do seletor.
+- Escreva sempre a partir de `/dist/`, mesmo com o Gestor numa subpasta: o servidor acrescenta a raiz ao montar a página.
+- O arquivo do `dist` fica até um ano no cache do navegador. Ao trocar a fonte, use outro nome de arquivo.
+- A publicação de assets não apaga nem altera essas fontes.
 
 ### Herde as regras de um tema do Core
 

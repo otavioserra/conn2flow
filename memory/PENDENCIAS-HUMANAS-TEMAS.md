@@ -104,6 +104,39 @@ Lab desta frente: `https://v3.1-conn2flow.local/` (lá a Aparência já está li
 
 - [ ] Depois de uma atualização do Core num site com projeto próprio: a mudança de JavaScript aparece com um recarregar comum, sem Ctrl+F5. (polimento)
 
+## Onda 8 (REQ-428 e REQ-429)
+
+**Antes:** a publicação no v3.1 ainda está a preencher ([BATCH-438](implementation/BATCH-438.md)). No `.env` do Lab: `ADMIN_APPEARANCE_ENABLED=true` e, para as telas de acesso, `ACCESS_APPEARANCE_ENABLED=true`.
+
+### Telas de acesso
+
+- [ ] Sem estar logado, abrir `/acessar-sistema/`: no cabeçalho há um seletor com **Claro**, **Escuro** e **Original**. Clicar em cada um: a tela muda na hora. (REQ-428)
+- [ ] Escolher **Escuro** e recarregar: continua escuro, sem piscar claro antes.
+- [ ] Errar a senha: a mensagem de erro aparece legível no tema escolhido.
+- [ ] Abrir a recuperação de senha e o cadastro: mesma escolha e texto legível.
+- [ ] No segundo fator, no Escuro: o QR continua preto no branco e o celular consegue ler.
+- [ ] Entrar numa conta com outro tema e sair: a tela de login volta à escolha do visitante, não ao tema da conta.
+- [ ] Desligar `ACCESS_APPEARANCE_ENABLED`: o seletor some e a tela fica como antes.
+
+### Tamanho do texto e contraste
+
+- [ ] `/perfil-usuario/` → **Personalizações** → **Tamanho do texto do painel**: escolher 112% e 125%. O texto cresce na hora e continua depois de recarregar. (REQ-429)
+- [ ] Ligar **Contraste elevado**: bordas, foco e textos ficam mais fortes.
+- [ ] Trocar entre os quatro temas: as duas escolhas continuam ligadas.
+- [ ] No celular (393 px), com 125% e contraste: a tela não anda para o lado.
+- [ ] Abrir uma página pública, logado: nada muda nela.
+
+### Lista no escuro
+
+- [ ] `/admin-paginas/` no Escuro: os rádios usam a cor de ação do tema. No Original ficam como antes. (REQ-429)
+
+### Ainda sem prova
+
+- [ ] Login com captcha real e login social até o provedor. (REQ-428)
+- [ ] Em HTTPS, o cookie da escolha sai como `Secure`; numa instalação em subpasta, o seletor e a fonte funcionam.
+- [ ] Firefox, Safari e leitor de tela no seletor e nas preferências.
+- [ ] Limites conhecidos para você julgar: no Original, partes montadas por JavaScript não ganham contraste; algumas letras em px não crescem. Precisam de requisição?
+
 ## Só você consegue
 
 - [ ] iPhone físico: `/dashboard/` com os widgets preenchendo o cartão. (REQ-372 / BATCH-382)
