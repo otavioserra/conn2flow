@@ -1,5 +1,17 @@
 # Validation Checklist
 
+## BATCH-394 — REQ-384 (chaves de acesso, Onda 8) — aguarda homologação
+
+- [x] Passkeys sob flag desligada por padrão; revisão independente aprovada em duas passadas.
+- [x] Regressão: PHPUnit Core 3821 (3684 passaram, 136 pulados, 1 falha antiga de teste) e Site 302 (283, 19 pulados); MariaDB 279 e 49; Vitest 1545 e 897; só de Windows 12/12 e 46/46.
+- [x] Publicado só o Core no dev1 em 24/12; demonstração 51/51 com autenticador virtual; fim com a flag `false`.
+- [x] Matriz de compatibilidade, recuperação, suporte e reversão no recibo.
+- [ ] Corrigir datas 3 h adiantadas, resumo de segurança sem a chave e campo do nome a 393 px.
+- [ ] Aparelhos e navegadores reais, Safari, iframe distribuído e provedor social real.
+- [ ] Homologação humana.
+
+[Recibo](../implementation/BATCH-394.md)
+
 ## BATCH-444 — REQ-434 (Sistema, Onda 7) — aguarda homologação
 
 - [x] CLI, conta social, suspensão na Equipe e três polimentos; revisão R2 aprovou na segunda passada.
