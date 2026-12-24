@@ -104,6 +104,52 @@ Lab desta frente: `https://v3.1-conn2flow.local/` (lá a Aparência já está li
 
 - [ ] Depois de uma atualização do Core num site com projeto próprio: a mudança de JavaScript aparece com um recarregar comum, sem Ctrl+F5. (polimento)
 
+## Onda 8 (REQ-428 e REQ-429)
+
+Publicada no v3.1 em 24/12/2026 ([BATCH-438](implementation/BATCH-438.md) e [BATCH-439](implementation/BATCH-439.md)). No `.env` do Lab, `ADMIN_APPEARANCE_ENABLED=true` e `ACCESS_APPEARANCE_ENABLED=true` já estão ligados.
+
+### Já provado por máquina (não precisa repetir)
+
+- [x] Seletor no acesso público sem piscar, cookie `Secure` e `SameSite=Lax`, conta não passa para o visitante (Lab e Playwright).
+- [x] Segundo fator com sessão real e QR igual ao do Original (só no ambiente local).
+- [x] Fonte `.woff2` local entregue com 200 e ETag; endereço externo recusado.
+- [x] Tamanho do texto e contraste nos quatro temas, 4 telas e 2 larguras, sem rolagem lateral; selo de versão de 6,07 a 9,83:1.
+- [x] Rádios das listas com a cor de ação; nenhum erro de console ou HTTP.
+
+### Só você pode olhar
+
+**`/acessar-sistema/` (sem estar logado)**
+
+- [ ] Alternar **Claro**, **Escuro** e **Original**: ver se o seletor agrada e se o logo do projeto aparece bem no Escuro. (REQ-428)
+- [ ] Errar a senha no Escuro: a mensagem é legível.
+- [ ] Entrar com e-mail e senha de uma conta real do Lab e sair: o login volta à escolha do visitante.
+- [ ] Recuperação de senha e cadastro: mesma escolha, texto legível.
+
+**Segundo fator**
+
+- [ ] No Lab, no Escuro, ler o QR com o celular e concluir a entrada.
+
+**`/perfil-usuario/` → Personalizações**
+
+- [ ] Escolher 112% e 125% e ligar **Contraste elevado**: julgar se o tamanho e o reforço estão bons. (REQ-429)
+- [ ] No celular de verdade, com 125%, a tela não anda para o lado.
+
+**`/admin-paginas/` no Escuro**
+
+- [ ] Os rádios usam a cor de ação do tema. (REQ-429)
+
+### Ainda sem prova
+
+- [ ] Captcha real e login social até o provedor. (REQ-428)
+- [ ] Instalação em subpasta.
+- [ ] Firefox, Safari, leitor de tela e espanhol.
+- [ ] Limites conhecidos para você julgar: no Original, partes montadas por JavaScript não ganham contraste; algumas letras em px não crescem. Precisam de requisição?
+
+### Decisões da Onda 8
+
+- [ ] Fazer o push da branch `feat/req-428-429-temas-onda-8` (commits locais).
+- [ ] Ligar ou não `ACCESS_APPEARANCE_ENABLED` fora do Lab (o padrão continua desligado).
+
 ## Só você consegue
 
 - [ ] iPhone físico: `/dashboard/` com os widgets preenchendo o cartão. (REQ-372 / BATCH-382)

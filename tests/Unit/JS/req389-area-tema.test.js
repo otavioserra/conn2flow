@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest';
 const ler = (p) => readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 const controles = ler('gestor/assets/interface/controles.css').replace(/\/\*[\s\S]*?\*\//g, '');
 const ATIVO = ':root:where([data-c2f-appearance]:not([data-c2f-appearance="original"]))';
-const regras = [...controles.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim(), m[2]]).filter(([s]) => s.includes('data-c2f-area-tema'));
+const regras = [...controles.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim(), m[2]]).filter(([s]) => s.includes('data-c2f-area-tema'))
+  .filter(([s]) => !s.startsWith(':root[data-c2f-contraste')); // preferência independente do tema: req429-acessibilidade.test.js
 /** A única regra fora do gancho geral (REQ-400): só no Escuro, na camada base e na tela, fundo e texto do conteúdo do autor. */
 const AUTOR_NO_ESCURO = 'html[data-c2f-appearance="dark"] [data-c2f-area-tema="nao"]:not([data-c2f-area-tema="nao"] *)';
 /** Sem a camada base e o `@media screen`, a regra venceria o CSS do autor ou valeria na impressão. */

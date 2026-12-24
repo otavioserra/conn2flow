@@ -147,24 +147,24 @@
             }
         ],
         "tailwind_dependencies_reason": "REQ-118: o menu e os componentes da interface administrativa sao montados em runtime pelo PHP e nao possuem sidecar proprio na cascata; sem declara-los, o layout compila sem as utilities deles.",
-        "version": "1.29",
+        "version": "1.30",
         "checksum": {
             "html": "af7a06ebe38cf8d60b21768a24b79c36",
-            "css": "395b136c492f617466d0d03b2cbae5de",
+            "css": "98b7408ab041fdfaf3db1b8f93605998",
             "css_precompiled": "",
-            "combined": "7970e66a2153a0b88de5ad7a94c2c484"
+            "combined": "b1ccf9dcd3649b0dad0d39bd4bc9cf36"
         }
     },
     {
         "name": "Public Page Layout Tailwind",
         "id": "layout-pagina-sem-permissao-tailwind",
         "framework_css": "tailwindcss",
-        "version": "1.5",
+        "version": "1.6",
         "checksum": {
-            "html": "de91367cd6dd976849886f0c7e107586",
+            "html": "5776935dd34e2b9234f33d28ef2bc839",
             "css": "deb00b61e70192c06a8ed89803eb711c",
             "css_precompiled": "",
-            "combined": "445aa55810bdf21ad8e31083a9e0050d"
+            "combined": "d0f0520d2d4dee6f1f8a52ae495aa3d3"
         }
     }
 ]

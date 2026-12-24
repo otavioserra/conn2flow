@@ -1,5 +1,5 @@
 {
-    "versao": "1.8.0",
+    "versao": "1.9.0",
     "bibliotecas": [
         "interface",
         "html",
@@ -245,12 +245,12 @@
                 {
                     "name": "Perfil Usuário",
                     "id": "perfil-usuario",
-                    "version": "1.29",
+                    "version": "1.30",
                     "checksum": {
-                        "html": "0a48439be919f65f74a8cc9735eb115b",
+                        "html": "5c004351d97e597f1d5b4690d1fc471c",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "0a48439be919f65f74a8cc9735eb115b"
+                        "combined": "5c004351d97e597f1d5b4690d1fc471c"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "perfil-usuario/",
@@ -2623,6 +2623,41 @@
                     "type": "string"
                 },
                 {
+                    "id": "prefs-text-scale-label",
+                    "value": "Tamanho do texto do painel",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-text-scale-help",
+                    "value": "Aumenta os textos do painel em qualquer tema. O site público não muda.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-text-scale-100",
+                    "value": "Padrão (100%)",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-text-scale-112",
+                    "value": "Confortável (112%)",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-text-scale-125",
+                    "value": "Ampliado (125%)",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-contrast-label",
+                    "value": "Contraste elevado",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-contrast-help",
+                    "value": "Reforça textos, bordas e foco do painel em qualquer tema. O site público não muda.",
+                    "type": "string"
+                },
+                {
                     "id": "prefs-language-label",
                     "value": "Idioma da interface",
                     "type": "string"
@@ -2720,6 +2755,11 @@
                 {
                     "id": "sw-reduzir-animacoes-tip",
                     "value": "Ativar ou desativar a redução das animações da interface",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-contraste-tip",
+                    "value": "Ativar ou desativar o contraste elevado do painel",
                     "type": "string"
                 },
                 {
@@ -3444,12 +3484,12 @@
                 {
                     "name": "User Profile",
                     "id": "perfil-usuario",
-                    "version": "1.29",
+                    "version": "1.30",
                     "checksum": {
-                        "html": "0a48439be919f65f74a8cc9735eb115b",
+                        "html": "5c004351d97e597f1d5b4690d1fc471c",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "0a48439be919f65f74a8cc9735eb115b"
+                        "combined": "5c004351d97e597f1d5b4690d1fc471c"
                     },
                     "layout": "layout-administrativo-tailwind",
                     "path": "perfil-usuario/",
@@ -5920,6 +5960,41 @@
                     "type": "string"
                 },
                 {
+                    "id": "prefs-text-scale-label",
+                    "value": "Panel text size",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-text-scale-help",
+                    "value": "Enlarges the panel text in any theme. The public site does not change.",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-text-scale-100",
+                    "value": "Default (100%)",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-text-scale-112",
+                    "value": "Comfortable (112%)",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-text-scale-125",
+                    "value": "Enlarged (125%)",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-contrast-label",
+                    "value": "High contrast",
+                    "type": "string"
+                },
+                {
+                    "id": "prefs-contrast-help",
+                    "value": "Strengthens the panel text, borders and focus in any theme. The public site does not change.",
+                    "type": "string"
+                },
+                {
                     "id": "prefs-language-label",
                     "value": "Interface language",
                     "type": "string"
@@ -6017,6 +6092,11 @@
                 {
                     "id": "sw-reduzir-animacoes-tip",
                     "value": "Enable or disable reducing the interface animations",
+                    "type": "string"
+                },
+                {
+                    "id": "sw-contraste-tip",
+                    "value": "Enable or disable the panel high contrast",
                     "type": "string"
                 },
                 {
@@ -6417,7 +6497,7 @@
             ]
         }
     },
-    "asset_version": "511301e0734d04e8",
+    "asset_version": "0319aea1207512cf",
     "hooks": {
         "controllers": {
             "perfil-usuario": "perfil-usuario.hooks.php"

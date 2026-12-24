@@ -344,6 +344,28 @@
                         <p class="text-sm text-slate-600">@[[prefs-motion-help]]@</p>
                     </div>
                 </div>
+                <!-- REQ-429: escala de texto e contraste valem com qualquer tema e com o recurso de temas desligado. -->
+                <div class="grid grid-cols-1 gap-2 px-4 py-4 sm:grid-cols-2 sm:items-center">
+                    <div class="min-w-0">
+                        <label class="text-sm font-semibold text-[var(--c2fc-pg-tx-forte,var(--color-slate-900))]" for="perfil-pref-ui_escala_texto">@[[prefs-text-scale-label]]@</label>
+                        <p class="text-sm text-[var(--c2fc-pg-tx-2,var(--color-slate-600))]">@[[prefs-text-scale-help]]@</p>
+                    </div>
+                    <select id="perfil-pref-ui_escala_texto" data-c2f-select data-perfil-preferencia="ui_escala_texto">
+                        <option value="100" #sel-ui_escala_texto-100#>@[[prefs-text-scale-100]]@</option>
+                        <option value="112" #sel-ui_escala_texto-112#>@[[prefs-text-scale-112]]@</option>
+                        <option value="125" #sel-ui_escala_texto-125#>@[[prefs-text-scale-125]]@</option>
+                    </select>
+                </div>
+                <div class="flex items-start gap-3 px-4 py-4">
+                    <label class="c2fc-chave mt-0.5 shrink-0" for="perfil-pref-ui_contraste_elevado" data-c2f-dica="@[[sw-contraste-tip]]@">
+                        <input type="checkbox" aria-label="@[[sw-contraste-tip]]@" id="perfil-pref-ui_contraste_elevado" role="switch" data-perfil-preferencia="ui_contraste_elevado" #chk-ui_contraste_elevado#>
+                        <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                    </label>
+                    <div class="min-w-0">
+                        <label class="cursor-pointer text-sm font-semibold text-[var(--c2fc-pg-tx-forte,var(--color-slate-900))]" for="perfil-pref-ui_contraste_elevado">@[[prefs-contrast-label]]@</label>
+                        <p class="text-sm text-[var(--c2fc-pg-tx-2,var(--color-slate-600))]">@[[prefs-contrast-help]]@</p>
+                    </div>
+                </div>
                 <div class="grid grid-cols-1 gap-2 px-4 py-4 sm:grid-cols-2 sm:items-center">
                     <div class="min-w-0">
                         <label class="text-sm font-semibold text-slate-900" for="perfil-pref-idioma">@[[prefs-language-label]]@</label>

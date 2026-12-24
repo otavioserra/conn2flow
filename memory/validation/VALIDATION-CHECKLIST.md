@@ -6,6 +6,33 @@
 - [x] REQ-390 passou à frente do Sistema.
 - [ ] Conferência humana: [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md). As caixas de homologação dos lotes seguem abertas.
 
+## BATCH-438 — REQ-428
+
+- [x] Fonte `.woff2` local aceita em `@font-face`; endereço externo recusado.
+- [x] Seletor no acesso público desligado por padrão; desligado, HTML idêntico e sem consulta.
+- [x] PHPUnit ligado 274 OK; Playwright `req428` 10/10.
+- [x] Achados da revisão (1 P1, 1 P2, 1 P3) corrigidos.
+- [x] Reconferência da revisão aprovada; P3 visual no BL-153.
+- [x] PHPUnit Linux 3336 testes, 0 falhas, 12 pulados; Vitest 1877 passam, 2 pulados; Playwright 47 passam, 2 pulados, 1 falha do próprio teste da onda corrigida e suítes afetadas repetidas verdes.
+- [x] Lab v3.1 em 24/12 (código 0): fonte `.woff2` com 200 e ETag, acesso público sem piscar e sem vazar a conta.
+- [ ] Login com senha e segundo fator no Lab.
+- [ ] Causa de duas falhas isoladas (`req399-servidor` e `req429`, depois 5 de 5).
+- [ ] Captcha real, OAuth até o provedor, HTTPS, subpasta no navegador, Firefox, Safari e leitor de tela.
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-438.md)
+
+## BATCH-439 — REQ-429
+
+- [x] Escala de texto e contraste por usuário, só no painel.
+- [x] PHPUnit ligado 472 (1 pulado); Playwright `req429` 4/4.
+- [x] Revisão independente aprovada (2 P2 e 5 P3 tratados).
+- [x] Suítes completas e Lab v3.1: quatro temas, 4 telas, 2 larguras.
+- [ ] Gerador de derivados uma única vez: rodou 3 (desvio registrado).
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-439.md)
+
 ## BATCH-437 — REQ-427
 
 - [x] `.env` desligado: HTML idêntico e nenhuma consulta, mesmo com configuração no banco.

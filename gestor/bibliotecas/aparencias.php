@@ -24,6 +24,9 @@
  * Na regra só de escopo valem os papéis públicos `--c2fc-*` (não `--c2fc-pg-*` nem `--c2fc-acao-painel*`), as variáveis
  * com o prefixo e `color-scheme`. Em qualquer outra, o elemento-alvo de cada seletor precisa de uma classe com o prefixo.
  * `@keyframes` e a família de `@font-face` levam o mesmo prefixo.
+ *
+ * REQ-428: o `src` de `@font-face` aceita também fonte instalada no próprio servidor, em `/dist/fonts/themes/<slug>/<arquivo>.woff2`
+ * (aparencia_css_fonte_local()). Nenhuma outra `url()` com endereço é aceita, em lugar nenhum.
  */
 
 if(!defined('USUARIO_APARENCIA_CHAVE')) define('USUARIO_APARENCIA_CHAVE', 'admin_appearance');
@@ -163,6 +166,34 @@ if(!function_exists('aparencia_css_url_permitida')){
 	}
 }
 
+if(!function_exists('aparencia_css_fonte_local')){
+	/**
+	 * REQ-428: endereço canônico de uma fonte instalada no servidor. Só esta forma literal: sem protocolo, host, `..`, `%`, query,
+	 * fragmento, maiúscula ou subpasta a mais. Vale apenas no `src` de `@font-face`.
+	 */
+	function aparencia_css_fonte_local($url){
+		return is_string($url) && preg_match('~^/dist/fonts/themes/[a-z0-9][a-z0-9-]{0,99}/[a-z0-9][a-z0-9_-]{0,99}\.woff2$~D', $url) === 1;
+	}
+}
+
+if(!function_exists('aparencia_css_enderecos')){
+	/**
+	 * REQ-428: na emissão, as fontes locais recebem a raiz pública da instalação, sem o idioma. No banco o CSS continua canônico.
+	 * `$css` já validado: fora de string, `url()` com esse endereço só existe em `@font-face`.
+	 * O escape de um seletor (`.a\"b`) é consumido antes: a aspa dele não abre string.
+	 */
+	function aparencia_css_enderecos($css){
+		global $_GESTOR;
+		$raiz = (string)($_GESTOR['url-raiz-sem-lang'] ?? '/');
+		if($raiz === '/' || $raiz === '' || strpos($css, '/dist/fonts/themes/') === false) return $css;
+		// O valor vem do .env: nada nele pode fechar a url() nem a folha.
+		$raiz = preg_replace_callback('~[^\w./%-]~', function($m){ return rawurlencode($m[0]); }, rtrim($raiz, '/'));
+		return preg_replace_callback('~(?<![\w-])url\(\s*(["\']?)(/dist/fonts/themes/[a-z0-9_/-]+\.woff2)\1\s*\)|\\\\.|"(?:[^"\\\\]|\\\\.)*+"|\'(?:[^\'\\\\]|\\\\.)*+\'~is', function($m) use ($raiz){
+			return isset($m[2]) && aparencia_css_fonte_local($m[2]) ? 'url('.$m[1].$raiz.$m[2].$m[1].')' : $m[0];
+		}, $css);
+	}
+}
+
 if(!function_exists('aparencia_css_recusa_texto')){
 	/** Explicação do motivo devolvido por aparencia_css_recusa(), para o log. */
 	function aparencia_css_recusa_texto($motivo, $idPublico){
@@ -175,7 +206,7 @@ if(!function_exists('aparencia_css_recusa_texto')){
 			'comentario' => 'comentário aberto, colado entre dois nomes, ou "/*" ou "*/" dentro de string ou url()',
 			'string' => 'string sem fechar ou com quebra de linha',
 			'escape' => 'escape fora de seletor ou string, ou no fim da linha',
-			'url' => 'url() só aceita imagem ou fonte embutida (data:) e referência interna (#id)',
+			'url' => 'url() só aceita imagem ou fonte embutida (data:), referência interna (#id) e, no src de @font-face, /dist/fonts/themes/<slug>/<arquivo>.woff2',
 			'funcao' => 'função que carrega recurso externo',
 			'propriedade' => 'propriedade não aceita',
 			'declaracao' => 'declaração malformada',
@@ -294,7 +325,9 @@ if(!function_exists('aparencia_css_recusa')){
 					if($funcao === 'url'){
 						// `url(` sem aspas é um token só: aspas e `/*` ali dentro não têm o sentido de sempre.
 						if(!$emDeclaracao || preg_match('/\G\(\s*(?:"([^"\\\\\n\r\f]*)"|\'([^\'\\\\\n\r\f]*)\'|([^\s"\'()\\\\{}]*))\s*\)/', $css, $m, 0, $pos) !== 1) return 'url';
-						if(!aparencia_css_url_permitida($m[3] ?? (($m[2] ?? '') !== '' ? $m[2] : $m[1]))) return 'url';
+						$url = $m[3] ?? (($m[2] ?? '') !== '' ? $m[2] : $m[1]);
+						$fonteLocal = $contexto === 'fonte' && preg_match('/^\s*src\s*:/i', $mascara) === 1 && aparencia_css_fonte_local($url);
+						if(!$fonteLocal && !aparencia_css_url_permitida($url)) return 'url';
 						$texto .= '()'; $mascara .= '()';
 						$pos += strlen($m[0]);
 						continue;
@@ -989,6 +1022,109 @@ if(!function_exists('gestor_pagina_aparencia')){
 		if(!$css) return;
 		if(!empty($_GESTOR['aparencia-iframe'])) array_unshift($css, aparencia_iframe_css(aparencia_catalogo()));
 		if(!isset($_GESTOR['css-fim']) || !is_array($_GESTOR['css-fim'])) $_GESTOR['css-fim'] = Array();
-		$_GESTOR['css-fim'][] = '<style data-c2f-css-role="appearance">'."\n".implode("\n", $css)."\n".'</style>';
+		$_GESTOR['css-fim'][] = '<style data-c2f-css-role="appearance">'."\n".aparencia_css_enderecos(implode("\n", $css))."\n".'</style>';
+	}
+}
+
+// =========================== Acesso público (REQ-428)
+//
+// Telas de login, recuperação de senha e segundo fator: o layout delas traz o seletor entre `<!-- aparencia-acesso < -->` e
+// `<!-- aparencia-acesso > -->`, e é essa a marca de adesão. A escolha é do navegador (cookie com um de três valores) e nunca
+// se mistura com a preferência da conta: aqui não se lê nem se grava `admin_appearance`, nem com alguém autenticado.
+
+if(!function_exists('aparencia_acesso_ativa')){
+	/** As duas flags do .env ligadas, fora do canal distribuído. Sem consulta. */
+	function aparencia_acesso_ativa(){
+		global $_GESTOR;
+		foreach(Array('ADMIN_APPEARANCE_ENABLED', 'ACCESS_APPEARANCE_ENABLED') as $flag){
+			if(!filter_var($_ENV[$flag] ?? false, FILTER_VALIDATE_BOOLEAN)) return false;
+		}
+		return empty($_GESTOR['distributed-context']) && empty($_GESTOR['distributed-frame']);
+	}
+}
+
+if(!function_exists('aparencia_acesso_temas')){
+	/** Claro e Escuro do Core disponíveis para o visitante: [id => CSS validado]. Vazio = sem seletor. Tema de projeto não entra. */
+	function aparencia_acesso_temas(){
+		if(!aparencia_acesso_ativa() || aparencia_config_obter()['ativa'] === false || !function_exists('banco_sql')) return Array();
+		try {
+			$linhas = banco_sql("SELECT 'base' AS origem, owner, id, name, contexts, css, status, project FROM themes WHERE owner='core' AND id IN ('original','light','dark')");
+		} catch(\Throwable $e){
+			return Array();
+		}
+		$temas = aparencia_catalogo_montar((array)$linhas);
+		unset($temas['original']);
+		return array_map(function($tema){ return $tema['css']; }, $temas);
+	}
+}
+
+if(!function_exists('aparencia_acesso_escolha')){
+	/** Valor do cookie do visitante, se for um dos disponíveis; senão, Original. */
+	function aparencia_acesso_escolha(array $temas){
+		global $_CONFIG;
+		$valor = $_COOKIE[$_CONFIG['cookie-access-appearance'] ?? ''] ?? null;
+		return is_string($valor) && isset($temas[$valor]) ? $valor : 'original';
+	}
+}
+
+if(!function_exists('aparencia_acesso_ponte_css')){
+	/**
+	 * Só a parte do controles.css que liga as utilities do Tailwind aos papéis: os valores de `:root` e as regras de
+	 * `data-c2f-area-tema`. A folha inteira alcançaria os campos da tela também no Original.
+	 */
+	function aparencia_acesso_ponte_css(){
+		$tema = ':root:where([data-c2f-appearance]:not([data-c2f-appearance="original"]))';
+		$css = '';
+		foreach(aparencia_css_blocos(aparencia_controles_css()) as $bloco){
+			list($preludio, $corpo) = $bloco;
+			if($preludio === ':root' || $preludio === $tema || (strncmp($preludio, $tema, strlen($tema)) === 0 && strpos($preludio, '[data-c2f-area-tema]') !== false)){
+				$css .= $preludio.' { '.$corpo." }\n";
+			}
+		}
+		return $css;
+	}
+}
+
+if(!function_exists('gestor_pagina_aparencia_acesso')){
+	/**
+	 * Com o recurso desligado, o trecho do seletor sai do layout e a página fica como sempre foi. Ligado, a escolha do visitante
+	 * vai no <html> antes da pintura e as folhas do Claro e do Escuro acompanham a página, para a troca não recarregar o formulário.
+	 */
+	function gestor_pagina_aparencia_acesso(){
+		global $_GESTOR, $_CONFIG;
+		$pagina = $_GESTOR['pagina'] ?? null;
+		if(!is_string($pagina) || strpos($pagina, '<!-- aparencia-acesso < -->') === false) return;
+
+		$temas = !empty($_GESTOR['aparencia-aplicada']) || aparencia_html_suportado($pagina) ? Array() : aparencia_acesso_temas();
+		$atual = aparencia_acesso_escolha($temas);
+		if($temas) $pagina = aparencia_html_aplicar($pagina, $atual, $aplicado);
+		$ativo = $temas && $aplicado;
+		$pagina = preg_replace_callback('~(\r?\n[ \t]*)?<!-- aparencia-acesso < -->(.*?)<!-- aparencia-acesso > -->~s', function($m) use ($ativo, $temas, $atual){
+			global $_GESTOR, $_CONFIG;
+			if(!$ativo) return '';
+			$html = $m[2];
+			foreach(Array('light', 'dark') as $id){
+				if(!isset($temas[$id])) $html = preg_replace('~\s*<label\b[^>]*\sdata-acesso-opcao="'.$id.'".*?</label>~s', '', $html);
+			}
+			return $m[1].strtr($html, Array(
+				' value="'.$atual.'"' => ' value="'.$atual.'" checked',
+				'#acesso-cookie#' => htmlspecialchars((string)$_CONFIG['cookie-access-appearance'], ENT_QUOTES, 'UTF-8'),
+				'#acesso-caminho#' => htmlspecialchars((string)($_GESTOR['url-raiz-sem-lang'] ?? '/'), ENT_QUOTES, 'UTF-8'),
+			));
+		}, $pagina);
+		if($pagina === null) return;
+		if(!$ativo){ $_GESTOR['pagina'] = $pagina; return; }
+
+		$_GESTOR['pagina'] = preg_replace('/<body\b/i', '$0 data-c2f-area-tema', $pagina, 1);
+		foreach(Array('css-fim', 'javascript') as $lista) if(!isset($_GESTOR[$lista]) || !is_array($_GESTOR[$lista])) $_GESTOR[$lista] = Array();
+		$_GESTOR['css-fim'][] = '<style data-c2f-css-role="appearance">'."\n".aparencia_acesso_ponte_css().aparencia_css_enderecos(implode("\n", $temas))."\n".'</style>';
+		$_GESTOR['css-fim'][] = recursos_tag_css('global/acesso-aparencia.css', gestor_asset_version('global'));
+		$_GESTOR['javascript'][] = recursos_tag_js('global/acesso-aparencia.js', gestor_asset_version('global'));
+
+		// O HTML depende do cookie: nenhum cache compartilhado pode entregar a escolha de um visitante a outro.
+		if(!headers_sent()){
+			header('Vary: Cookie', false);
+			if(!preg_grep('/^Cache-Control:/i', headers_list())) header('Cache-Control: private, no-cache');
+		}
 	}
 }

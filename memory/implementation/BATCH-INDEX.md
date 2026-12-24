@@ -13,6 +13,8 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 
 | Batch | Status | Escopo | Alvo de validação | Observações |
 | --- | --- | --- | --- | --- |
+| BATCH-438 | homologated-pending-human-check | REQ-428 · Fontes instaladas no servidor e aparência no acesso público (BL-098) | Suítes completas sem falha; publicado no Lab v3.1 em 24/12 | [BATCH-438.md](BATCH-438.md); commits `231ccd889` a `c87aea16d`, sem push |
+| BATCH-439 | homologated-pending-human-check | REQ-429 · Escala de texto, contraste elevado e rádios das listas (BL-107) | Suítes completas sem falha; publicado no Lab v3.1 em 24/12 | [BATCH-439.md](BATCH-439.md); commits `231ccd889` a `c87aea16d`, sem push |
 | BATCH-437 | in-progress | REQ-427 · Motor de aparência: base herdada, fontes, limites e volta segura | Vitest completo sem falhas; PHPUnit completo só falha nos derivados a gerar; Lab pendente | [BATCH-437.md](BATCH-437.md) |
 | BATCH-433 | homologated-pending-human-check | REQ-423 · Rolagem lateral no perfil em 393 px (BL-119) | Bateria Linux e pipeline do v3.1 com código 0 | [BATCH-433.md](BATCH-433.md); commit `3f090e44c` |
 | BATCH-434 | homologated-pending-human-check | REQ-424 · 403 em widget-render e troca de idioma com várias abas (BL-120) | Bateria Linux e pipeline do v3.1 com código 0 | [BATCH-434.md](BATCH-434.md); commits `ca5a6f321` a `26f9f0a0b` |

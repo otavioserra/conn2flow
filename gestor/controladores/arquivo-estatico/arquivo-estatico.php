@@ -88,6 +88,9 @@ function arquivo_estatico_content_type($ext, $file = ''){
 
 	if(isset($textuais[$ext])) return $textuais[$ext].'; charset=UTF-8';
 
+	// REQ-428: a detecção pelo conteúdo devolve `application/font-woff2` ou `octet-stream`, conforme a libmagic.
+	if($ext === 'woff2' || $ext === 'woff') return 'font/'.$ext;
+
 	$mime = ($file && function_exists('mime_content_type') && file_exists($file)) ? @mime_content_type($file) : '';
 
 	return $mime ? $mime : 'application/octet-stream';

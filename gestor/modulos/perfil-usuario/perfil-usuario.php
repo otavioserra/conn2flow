@@ -6264,7 +6264,7 @@ function perfil_usuario_editar_avatar(){
 
 /** Preferências que este usuário pode ver/alterar (a allowlist da biblioteca, filtrada por permissão). */
 function perfil_usuario_preferencias_permitidas(){
-	$permitidas = Array('avatar_usar_gravatar', 'admin_content_width', 'ui_reduzir_animacoes');
+	$permitidas = Array('avatar_usar_gravatar', 'admin_content_width', 'ui_reduzir_animacoes', 'ui_escala_texto', 'ui_contraste_elevado');
 	if(gestor_acesso('editar', 'admin-paginas')) $permitidas[] = 'editbar_ativa';
 	if(gestor_permissao_modulo(false, 'dashboard')) $permitidas[] = 'dashboard_densidade';
 	if(gestor_acesso('widgets-administrar', 'dashboard')){

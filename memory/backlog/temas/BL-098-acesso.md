@@ -1,7 +1,7 @@
 ---
 id: "BL-098"
 title: "Aparência no acesso público"
-status: "BACKLOG"
+status: "PROMOTED"
 date: "2026-12-17"
 author: "architect"
 target_repo: "conn2flow"

@@ -175,6 +175,8 @@ $_CONFIG = [
     'cookie-authprofile'                => ($_ENV['COOKIE_AUTHPROFILE'] ?? '_C2FCP') . $cookieHostSuffix,
     'cookie-verify'                     => ($_ENV['COOKIE_VERIFY'] ?? '_C2FCVID') . $cookieHostSuffix,
     'cookie-language'                   => ($_ENV['LANGUAGE_COOKIE'] ?? '_C2FCL') . $cookieHostSuffix,
+    // REQ-428: aparência escolhida pelo visitante no acesso público (original|light|dark). Não identifica ninguém.
+    'cookie-access-appearance'          => '_C2FCAP' . $cookieHostSuffix,
     'cookie-restricted-bypass'          => ($_ENV['COOKIE_RESTRICTED_BYPASS'] ?? '_C2F_RESTRICTED_BYPASS') . $cookieHostSuffix,
     'cookie-lifetime'                   => (int)($_ENV['COOKIE_LIFETIME'] ?? 1296000),
     'cookie-renewtime'                  => (int)($_ENV['COOKIE_RENEWTIME'] ?? 86400),

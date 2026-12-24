@@ -1,0 +1,26 @@
+/* REQ-428: seletor de aparência das telas públicas de acesso. A folha só entra na página com o recurso ligado. */
+div:has(> .c2f-acesso-aparencia) { flex-wrap: wrap; gap: 8px; }
+.c2f-acesso-aparencia { display: flex; flex-shrink: 0; margin-left: auto; }
+.c2f-acesso-aparencia label { position: relative; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: var(--c2fc-tx-3); }
+.c2f-acesso-aparencia input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.c2f-acesso-aparencia svg { box-sizing: border-box; width: 36px; height: 36px; padding: 7px; border: 2px solid transparent; border-radius: 50%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.c2f-acesso-aparencia input:hover + svg { background: var(--c2fc-superficie-3); }
+/* O marcado tem contorno, além da cor. */
+.c2f-acesso-aparencia input:checked + svg { border-color: var(--c2fc-acao); background: var(--c2fc-acao-claro); color: var(--c2fc-acao-escuro); }
+.c2f-acesso-aparencia input:focus-visible + svg { outline: 2px solid var(--c2fc-foco); outline-offset: 2px; }
+/* Sem JavaScript a escolha não teria efeito. */
+@media (scripting: none) { .c2f-acesso-aparencia { display: none; } }
+
+/* Logo do projeto: a marca não é recolorida; no Escuro ganha o fundo claro para o qual foi feita. O do Core já traz o seu. */
+:root[data-c2f-appearance="dark"] header:has(.c2f-acesso-aparencia) img:not([src*="images/logo-principal.png"]) { padding: 4px 8px; border-radius: 8px; background: var(--c2fc-tx); }
+/* Fundo da página um degrau abaixo do cartão, como no painel. */
+:root[data-c2f-appearance]:not([data-c2f-appearance="original"]) > body { background-color: var(--c2fc-fundo); }
+/* O layout pinta o preenchimento automático de branco; com tema, a cor é a do campo. */
+:root[data-c2f-appearance]:not([data-c2f-appearance="original"]) input:is(:-webkit-autofill, :-webkit-autofill:hover, :-webkit-autofill:focus) {
+    -webkit-box-shadow: 0 0 0 1000px var(--c2fc-campo-bg) inset;
+    box-shadow: 0 0 0 1000px var(--c2fc-campo-bg) inset;
+    -webkit-text-fill-color: var(--c2fc-tx-forte);
+    caret-color: var(--c2fc-tx-forte);
+}
+/* Captcha é documento claro de outro site: no mesmo esquema dele, o navegador não pinta um quadro branco por baixo. */
+:root[data-c2f-appearance] iframe { color-scheme: light; }

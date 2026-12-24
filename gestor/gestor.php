@@ -3923,6 +3923,8 @@ function gestor_roteador(){
 
 			// REQ-373: aparência do painel no <html> e na última camada de CSS (inerte com a flag desligada).
 			gestor_pagina_aparencia();
+			// REQ-428: seletor de aparência das telas públicas de acesso; desligado, o trecho do layout sai da página.
+			gestor_pagina_aparencia_acesso();
 
 			gestor_pagina_css();
 			gestor_pagina_extra_head_e_javascript();

@@ -26,6 +26,9 @@ if(!function_exists('usuario_preferencias_catalogo')){
 			'avatar_usar_gravatar' => Array('padrao' => '1', 'valores' => Array('0', '1')),
 			'admin_content_width' => Array('padrao' => 'normal', 'valores' => Array('normal', 'expanded', 'full')),
 			'ui_reduzir_animacoes' => Array('padrao' => '0', 'valores' => Array('0', '1')),
+			// REQ-429: acessibilidade independente do tema (ver gestor_pagina_acessibilidade()).
+			'ui_escala_texto' => Array('padrao' => '100', 'valores' => Array('100', '112', '125')),
+			'ui_contraste_elevado' => Array('padrao' => '0', 'valores' => Array('0', '1')),
 			'dashboard_densidade' => Array('padrao' => 'm', 'valores' => Array('p', 'm', 'g')),
 			'dashboard_widgets_primeiro' => Array('padrao' => '0', 'valores' => Array('0', '1')),
 			'dashboard_widgets_modo' => Array('padrao' => 'grade', 'valores' => Array('grade', 'lousa')),
@@ -230,14 +233,62 @@ if(!function_exists('usuario_editbar_ativa')){
 	}
 }
 
-if(!function_exists('gestor_html_movimento_reduzido_aplicar')){
-	/** Acrescenta `data-c2f-reduced-motion="1"` à tag <html> (uma vez; não duplica se a tag já o tiver). */
-	function gestor_html_movimento_reduzido_aplicar($html){
+if(!function_exists('gestor_html_atributo_aplicar')){
+	/** Acrescenta `$nome="$valor"` à tag <html> (uma vez; não duplica se a tag já tiver o atributo). Nome e valor são do próprio sistema. */
+	function gestor_html_atributo_aplicar($html, $nome, $valor){
 		if(!is_string($html)) return $html;
-		return preg_replace_callback('/<html\b[^>]*>/i', function($m){
-			if(stripos($m[0], 'data-c2f-reduced-motion') !== false) return $m[0];
-			return preg_replace('/^<html\b/i', '<html data-c2f-reduced-motion="1"', $m[0]);
+		return preg_replace_callback('/<html\b[^>]*>/i', function($m) use ($nome, $valor){
+			if(stripos($m[0], $nome) !== false) return $m[0];
+			return preg_replace('/^<html\b/i', '<html '.$nome.'="'.$valor.'"', $m[0]);
 		}, $html, 1);
+	}
+}
+
+if(!function_exists('gestor_html_movimento_reduzido_aplicar')){
+	/** Acrescenta `data-c2f-reduced-motion="1"` à tag <html>. */
+	function gestor_html_movimento_reduzido_aplicar($html){
+		return gestor_html_atributo_aplicar($html, 'data-c2f-reduced-motion', '1');
+	}
+}
+
+if(!function_exists('gestor_html_do_painel')){
+	/** O HTML é de um layout do painel: traz a marca dos temas ou, numa cópia antiga do layout, a casca do painel. */
+	function gestor_html_do_painel($html){
+		return aparencia_html_suportado($html) || preg_match('/\sid="c2f-admin-shell"/', (string)$html) === 1;
+	}
+}
+
+if(!function_exists('gestor_pagina_acessibilidade')){
+	/**
+	 * REQ-429: escala de texto e contraste elevado do usuário logado, em `data-c2f-escala-texto` e `data-c2f-contraste` no
+	 * <html>; as regras estão no fim do controles.css. No padrão o HTML não muda. Não depende da flag de aparências.
+	 *
+	 * Enfileirada por controles_incluir() e executada depois do layout. Só vale em página do painel: a biblioteca de
+	 * controles também pode entrar numa página pública do site, que fica como está. Conteúdo do autor mostrado dentro do
+	 * painel (`data-c2f-area-tema="nao"`) mantém as cores, mas cresce com a raiz e recebe o contorno de foco. Em iframe a
+	 * casca não existe; vale o layout que a página teria fora dele. Contexto distribuído não recebe os atributos, como
+	 * em aparencia_pagina_estado().
+	 */
+	function gestor_pagina_acessibilidade(){
+		global $_GESTOR;
+		if(empty($_GESTOR['usuario-id']) || (int)$_GESTOR['usuario-id'] <= 0 || !isset($_GESTOR['pagina'])) return;
+		if(!empty($_GESTOR['distributed-context']) || !empty($_GESTOR['distributed-frame'])) return;
+		$escala = usuario_preferencia_obter('ui_escala_texto');
+		$contraste = usuario_preferencia_obter('ui_contraste_elevado') === '1';
+		if($escala === '100' && !$contraste) return;
+
+		$painel = gestor_html_do_painel($_GESTOR['pagina']);
+		if(!$painel && !empty($_GESTOR['paginaIframe']) && (string)($_GESTOR['layout#id'] ?? '') !== ''){
+			// gestor_layout() anota o framework do último layout lido: o que vale é o do layout da página.
+			$framework = $_GESTOR['layout#framework_css'] ?? null;
+			$original = gestor_layout(Array('id' => $_GESTOR['layout#id'], 'return_css' => true));
+			$_GESTOR['layout#framework_css'] = $framework;
+			$painel = is_array($original) && gestor_html_do_painel($original['html'] ?? '');
+		}
+		if(!$painel) return;
+
+		if($contraste) $_GESTOR['pagina'] = gestor_html_atributo_aplicar($_GESTOR['pagina'], 'data-c2f-contraste', 'alto');
+		if($escala !== '100') $_GESTOR['pagina'] = gestor_html_atributo_aplicar($_GESTOR['pagina'], 'data-c2f-escala-texto', $escala);
 	}
 }
 

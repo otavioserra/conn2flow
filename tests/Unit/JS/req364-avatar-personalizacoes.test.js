@@ -152,7 +152,7 @@ describe.each(['pt-br', 'en'])('REQ-364 — perfil-usuario.js (%s)', (lang) => {
     controles.forEach((c) => expect(c.hasAttribute('name')).toBe(false));
     const chaves = Array.from(document.querySelectorAll('[data-perfil-preferencia]')).map((c) => c.getAttribute('data-perfil-preferencia')).sort();
     expect(chaves).toEqual(['admin_content_width', 'avatar_usar_gravatar', 'dashboard_densidade', 'dashboard_widgets_modo',
-      'dashboard_widgets_primeiro', 'editbar_ativa', 'ui_reduzir_animacoes']);
+      'dashboard_widgets_primeiro', 'editbar_ativa', 'ui_contraste_elevado', 'ui_escala_texto', 'ui_reduzir_animacoes']);
   });
 
   it('desligar a Editbar grava editbar_ativa=0 por POST', async () => {

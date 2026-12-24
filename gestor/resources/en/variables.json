@@ -2005,5 +2005,25 @@
         "id": "pagemod-auto-preview-dica",
         "value": "Enable or disable the automatic preview of the section changes",
         "type": "string"
+    },
+    {
+        "id": "acesso-aparencia-titulo",
+        "value": "Appearance",
+        "type": "string"
+    },
+    {
+        "id": "acesso-aparencia-claro",
+        "value": "Light",
+        "type": "string"
+    },
+    {
+        "id": "acesso-aparencia-escuro",
+        "value": "Dark",
+        "type": "string"
+    },
+    {
+        "id": "acesso-aparencia-original",
+        "value": "Original",
+        "type": "string"
     }
 ]

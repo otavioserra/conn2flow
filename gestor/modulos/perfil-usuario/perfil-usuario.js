@@ -1616,12 +1616,20 @@ $(document).ready(function(){
 		} catch (e) { /* sem CustomEvent */ }
 	}
 
+	function marcarRaiz(atributo, valor) {
+		if (valor === null) document.documentElement.removeAttribute(atributo);
+		else document.documentElement.setAttribute(atributo, valor);
+	}
+
 	/** Efeito imediato de uma preferência gravada, sem recarregar a página. */
 	function aplicarPreferencia(chave, valor) {
 		if (chave === 'ui_reduzir_animacoes') {
 			if (valor === '1') document.documentElement.setAttribute('data-c2f-reduced-motion', '1');
 			else document.documentElement.removeAttribute('data-c2f-reduced-motion');
 		}
+		// REQ-429: os mesmos atributos que o servidor escreve; no padrão o atributo sai.
+		if (chave === 'ui_escala_texto') marcarRaiz('data-c2f-escala-texto', valor === '100' ? null : valor);
+		if (chave === 'ui_contraste_elevado') marcarRaiz('data-c2f-contraste', valor === '1' ? 'alto' : null);
 		avisarPreferencia(chave, valor);
 	}
 
