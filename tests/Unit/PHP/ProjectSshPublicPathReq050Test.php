@@ -234,7 +234,7 @@ final class ProjectSshPublicPathReq050Test extends TestCase
 
         self::assertStringContainsString("getOption('project')", $fonte);
         self::assertStringContainsString('SshRemoteTransport', $fonte);
-        self::assertStringContainsString("hasOption('confirmar-remoto')", $fonte);
+        self::assertStringContainsString('ProjectDestinationGuard::confirmed($input)', $fonte);
         self::assertStringContainsString('buildRsyncCommand', $fonte);
     }
 
@@ -250,7 +250,7 @@ final class ProjectSshPublicPathReq050Test extends TestCase
 
         // O disparo remoto nunca é implícito: a guarda de --confirmar-remoto precede a chamada.
         self::assertMatchesRegularExpression(
-            "/getOption\('confirmar-remoto'\)[\s\S]{0,600}?return \\\$this->regenerarViaSsh\(/",
+            "/ProjectDestinationGuard::confirmed\(\\\$input\)[\s\S]{0,600}?return \\\$this->regenerarViaSsh\(/",
             $fonte
         );
     }

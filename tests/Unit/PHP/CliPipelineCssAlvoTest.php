@@ -35,7 +35,7 @@ final class CliPipelineCssAlvoTest extends TestCase
         self::assertStringNotContainsString('$cssCmd->execute($input, $output)', $codigo);
 
         // A trava de ambiente remoto tem de sobreviver ao repasse.
-        self::assertStringContainsString("hasOption('confirmar-remoto')", $codigo);
+        self::assertStringContainsString('ProjectDestinationGuard::confirmed($input)', $codigo);
     }
 
     public function testOPipelineDoSistemaRepassaOAlvoResolvido(): void

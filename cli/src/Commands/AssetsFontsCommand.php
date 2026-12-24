@@ -7,6 +7,7 @@ namespace Conn2Flow\Cli\Commands;
 use Conn2Flow\Cli\Contracts\CommandInterface;
 use Conn2Flow\Cli\Contracts\InputInterface;
 use Conn2Flow\Cli\Contracts\OutputInterface;
+use Conn2Flow\Cli\Support\ProjectDestinationGuard;
 use Conn2Flow\Cli\Support\ProjectEnvironmentResolver;
 use Throwable;
 
@@ -103,7 +104,7 @@ final class AssetsFontsCommand implements CommandInterface
         $output->write("  projeto: {$projectId} | local: " . ($ehLocal ? 'true' : 'false')
             . ' | url: ' . $projeto['accessUrl']);
 
-        if (!$ehLocal && !$input->hasOption('confirmar-remoto')) {
+        if (!$ehLocal && !ProjectDestinationGuard::confirmed($input)) {
             $output->error("Projeto '{$projectId}' não está marcado como local em environment.json. "
                 . 'Rode com --confirmar-remoto apenas com autorização explícita do operador.');
             return 1;

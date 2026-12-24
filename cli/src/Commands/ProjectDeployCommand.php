@@ -30,15 +30,16 @@ final class ProjectDeployCommand extends BaseProcessCommand
     {
         return "Usage: c2f project:deploy [projectID] [--contents=Sim|Não] [--confirmar-remoto]\n\n"
             . "Deploys current project or specified project ID to its server through the API.\n"
-            . "  --confirmar-remoto  Required for any project that is not local=true (JSON boolean) in environment.json, also\n"
-            . "                      when no projectID is given (devEnvironment.projectTarget); without it the command exits\n"
-            . "                      with 1 before running anything (req-437).";
+            . "  --confirmar-remoto  Required, together with the projectID, for any project that is not local=true (JSON boolean)\n"
+            . "                      in environment.json. It takes no value. Without a projectID the command uses\n"
+            . "                      devEnvironment.projectTarget, only if it is local=true. Unknown options and extra arguments\n"
+            . "                      are refused. Every refusal exits with 1 before running anything (req-437).";
     }
 
     public function execute(InputInterface $input, OutputInterface $output): int
     {
         // REQ-437: recusa antes de compilar, empacotar ou chamar a rede. O id vai sempre explícito ao script.
-        $project = ProjectDestinationGuard::authorizeApi($this->rootPath, $input, $output);
+        $project = ProjectDestinationGuard::authorizeApi($this->rootPath, $input, $output, ['contents']);
         if ($project === null) {
             return 1;
         }

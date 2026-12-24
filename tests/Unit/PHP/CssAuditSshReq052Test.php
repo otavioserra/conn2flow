@@ -27,7 +27,7 @@ final class CssAuditSshReq052Test extends TestCase
         // REQ-423: a decisão (SSH + local booleano) saiu para o guard; comportamento em ProjectRemoteGuardReq423Test.
         self::assertStringContainsString('$autorizarVmLocal = ProjectDestinationGuard::authorize(', $fonte);
         self::assertStringContainsString(
-            "\$confirmarRemoto = \$input->hasOption('confirmar-remoto') || \$autorizarVmLocal",
+            "\$confirmarRemoto = ProjectDestinationGuard::confirmed(\$input) || \$autorizarVmLocal",
             $fonte
         );
         self::assertSame(2, substr_count($fonte, "if (\$confirmarRemoto)"));

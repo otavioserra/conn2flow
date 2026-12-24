@@ -21,13 +21,42 @@ use Throwable;
 final class ProjectDestinationGuard
 {
     /**
+     * A flag vale só sem valor: `--confirmar-remoto=nao`, `=false` ou `=` não confirmam. Única leitura da confirmação
+     * nos comandos que alcançam servidor (os `admin:*` recusam a flag com valor em BaseAdminCommand::flag()).
+     */
+    public static function confirmed(InputInterface $input): bool
+    {
+        return $input->getOption('confirmar-remoto') === true;
+    }
+
+    /**
      * Comandos que publicam pela API: resolve o projeto (pedido ou `devEnvironment.projectTarget`) e aplica a recusa.
      * O id devolvido deve ir explícito ao script, para o destino autorizado e o publicado serem o mesmo.
      *
+     * Remoto exige o ID escrito no comando E a flag; o projeto padrão só é aceito se for local. Opção desconhecida e
+     * argumento a mais também são recusados: `--projeto=ID` ou `-ID` cairiam no projeto padrão.
+     *
+     * @param list<string> $options opções do comando além de `project` e `confirmar-remoto`
      * @return string|null id autorizado; null = recusado (o motivo já foi escrito em $output; o comando termina com 1)
      */
-    public static function authorizeApi(string $rootPath, InputInterface $input, OutputInterface $output): ?string
+    public static function authorizeApi(string $rootPath, InputInterface $input, OutputInterface $output, array $options = []): ?string
     {
+        $known = ['project', 'confirmar-remoto', ...$options];
+        foreach (array_slice($input->getRawArgv(), 1) as $token) {
+            $name = explode('=', ltrim($token, '-'), 2)[0];
+            $long = str_starts_with($token, '--');
+            if (str_starts_with($token, '-') && !($long ? in_array($name, [...$known, 'verbose'], true) : $token === '-v')) {
+                $output->error('Opção desconhecida: ' . ($long ? '--' : '-') . $name . '. Aceitas: --' . implode(', --', $known)
+                    . '. Nada foi executado.');
+                return null;
+            }
+        }
+        if (count($input->getArguments()) > ($input->hasOption('project') ? 0 : 1)) {
+            $output->error('Argumento a mais: informe um só projeto, por --project=ID ou como argumento, e os valores das '
+                . 'opções com "=". Nada foi executado.');
+            return null;
+        }
+
         $project = $input->getOption('project') ?? $input->getArgument(0);
         // `--project=` ou `--project ID` não podem virar deploy do projeto padrão.
         if ($project === true || $project === '') {
@@ -46,9 +75,35 @@ final class ProjectDestinationGuard
                     . 'Informe o ID do projeto.');
                 return null;
             }
+
+            return self::localDefault($rootPath, $project, $output) ? $project : null;
         }
 
         return self::authorize($rootPath, $project, $input, $output, true) === null ? null : $project;
+    }
+
+    /** O projeto padrão só serve para destino local; a flag não muda isso. */
+    private static function localDefault(string $rootPath, string $project, OutputInterface $output): bool
+    {
+        if (preg_match('/^[a-zA-Z0-9_-]+$/D', $project) !== 1) {
+            $output->error("Identificador de alvo inválido em devEnvironment.projectTarget: '{$project}'.");
+            return false;
+        }
+        try {
+            $resolved = (new ProjectEnvironmentResolver($rootPath))->resolve($project);
+        } catch (Throwable $e) {
+            $output->error($e->getMessage());
+            $output->error('Não foi possível comprovar que o projeto padrão é local; nada foi executado.');
+            return false;
+        }
+        if (($resolved['config']['local'] ?? null) === true) {
+            return true;
+        }
+        $output->error("O projeto padrão '{$project}' (devEnvironment.projectTarget) não está marcado como local=true "
+            . "({$resolved['accessUrl']}) e não é publicado sem o ID escrito, nem com --confirmar-remoto. Use o comando ou a "
+            . 'tarefa com ID. Destino remoto exige também --confirmar-remoto no comando, com autorização do operador.');
+
+        return false;
     }
 
     /**
@@ -70,7 +125,7 @@ final class ProjectDestinationGuard
             return null;
         }
 
-        $confirmado = $input->hasOption('confirmar-remoto');
+        $confirmado = self::confirmed($input);
         try {
             $resolved = (new ProjectEnvironmentResolver($rootPath))->resolve($project);
         } catch (Throwable $e) {
@@ -99,6 +154,7 @@ final class ProjectDestinationGuard
 
         $output->error("O alvo '{$project}' não está marcado como local=true ({$resolved['accessUrl']}). "
             . ($local !== null && $local !== false ? 'Só o booleano true vale em "local"; texto ou número não. ' : '')
+            . ($input->hasOption('confirmar-remoto') ? '--confirmar-remoto não recebe valor. ' : '')
             . 'Peça autorização ao operador e use --confirmar-remoto.');
 
         return null;

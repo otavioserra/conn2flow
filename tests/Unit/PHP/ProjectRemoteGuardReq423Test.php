@@ -2,7 +2,12 @@
 
 declare(strict_types=1);
 
+use Conn2Flow\Cli\Commands\AssetsFontsCommand;
+use Conn2Flow\Cli\Commands\AssetsPublishCommand;
 use Conn2Flow\Cli\Commands\CssRebuildCommand;
+use Conn2Flow\Cli\Commands\DbUpdateCommand;
+use Conn2Flow\Cli\Commands\ManagerSyncFilesCommand;
+use Conn2Flow\Cli\Commands\ManagerUpdateAllCommand;
 use Conn2Flow\Cli\Commands\ProjectDeployCommand;
 use Conn2Flow\Cli\Commands\ProjectSyncCoreCommand;
 use Conn2Flow\Cli\Commands\ProjectSyncDbCommand;
@@ -136,7 +141,7 @@ final class ProjectRemoteGuardReq423Test extends TestCase
             public function section(string $section): void { $this->writeln($section); }
             public function table(array $headers, array $rows): void {}
         };
-        $code = (new $comando($this->root))->execute(new Input(array_merge(['c2f', 'comando', $id, '--no-wait'], $flags)), $output);
+        $code = (new $comando($this->root))->execute(new Input(['c2f', 'comando', $id, ...(isset(self::API[$comando]) ? [] : ['--no-wait']), ...$flags]), $output);
 
         return [$code, $output->text];
     }
@@ -413,16 +418,16 @@ final class ProjectRemoteGuardReq423Test extends TestCase
         $remoto = self::SSH + ['path' => 'projeto', 'local' => false];
         [$code, $text] = $this->executarTarefa($rotulo, $remoto);
         self::assertSame(1, $code, $text);
-        self::assertStringContainsString('use --confirmar-remoto', $text);
+        $semId = !str_contains((string)json_encode(self::tarefas()[$rotulo]['args']), 'projectID');
+        self::assertStringContainsString($semId ? 'tarefa com ID' : 'use --confirmar-remoto', $text);
 
         // O texto do campo é um argumento só: não vira opção nem outro comando.
-        $temId = str_contains((string)json_encode(self::tarefas()[$rotulo]['args']), 'projectID');
-        foreach (!$temId ? [] : ['alvo --confirmar-remoto', 'alvo" --confirmar-remoto "', 'alvo; touch invadiu', 'alvo & echo x>invadiu', '$(touch invadiu)', "alvo'`touch invadiu`"] as $id) {
+        foreach ($semId ? [] : ['alvo --confirmar-remoto', 'alvo" --confirmar-remoto "', 'alvo; touch invadiu', 'alvo & echo x>invadiu', '$(touch invadiu)', "alvo'`touch invadiu`"] as $id) {
             [$code, $text] = $this->executarTarefa($rotulo, $remoto, $id);
             self::assertSame(1, $code, $text);
             self::assertStringContainsString('Identificador de alvo inválido', $text);
         }
-        if ($temId) {
+        if (!$semId) {
             [$code, $text] = $this->executarTarefa($rotulo, $remoto, '');
             self::assertSame(1, $code, 'campo vazio não pode virar o projeto padrão: ' . $text);
         }
@@ -487,7 +492,7 @@ final class ProjectRemoteGuardReq423Test extends TestCase
     #[DataProvider('recusasPelaApi')]
     public function testPublicacaoPelaApiRecusaRemotoAntesDoScript(string $comando, ?array $projeto, string $mensagem): void
     {
-        [$code, $text] = $this->executar($comando, $projeto, ['--contents=Não']);
+        [$code, $text] = $this->executar($comando, $projeto, $comando === ProjectDeployCommand::class ? ['--contents=Não'] : []);
 
         self::assertSame(1, $code, $text);
         self::assertStringContainsString($mensagem, $text);
@@ -501,15 +506,17 @@ final class ProjectRemoteGuardReq423Test extends TestCase
     {
         foreach (array_keys(self::API) as $comando) {
             $local = ['path' => 'projeto', 'local' => true];
-            [$code, $text] = $this->executar($comando, $local, ['--project=outro']);
+            [$code, $text] = $this->executar($comando, $local, [], 'outro', ['alvo' => $local]);
+            self::assertSame(97, $code, 'controle: o id existente chega ao script');
+            [$code, $text] = $this->executar($comando, null, [], 'ausente');
             self::assertSame(1, $code, $text);
-            self::assertStringContainsString("Project 'outro' not found", $text);
+            self::assertStringContainsString("Project 'ausente' not found", $text);
 
             [$code, $text] = $this->executar($comando, $local, ['--confirmar-remoto'], 'alvo!x');
             self::assertSame(1, $code, $text);
             self::assertStringContainsString('Identificador de alvo inválido', $text);
         }
-        self::assertSame(0, $this->chamadas('bash'));
+        self::assertSame(count(self::API), $this->chamadas('bash'));
     }
 
     /**
@@ -537,7 +544,16 @@ final class ProjectRemoteGuardReq423Test extends TestCase
             $fim = $script === 'deploy-project-v2' ? ' --contents Sim' : '';
 
             // Recusas: padrão remoto, id remoto, `--project` sem valor (não vira o padrão) e nenhum padrão.
-            foreach ([['remoto', []], ['casa', ['remoto']], ['casa', ['--project=']], ['casa', ['--project', 'remoto']], [null, []], ['', []]] as [$padrao, $args]) {
+            foreach ([['remoto', []], ['casa', ['remoto']], ['casa', ['--project=']], ['casa', ['--project', 'remoto']], [null, []], ['', []],
+                // Padrão remoto exige o ID escrito, mesmo com a flag.
+                ['remoto', ['--confirmar-remoto']],
+                // Flag com valor não confirma.
+                ['casa', ['remoto', '--confirmar-remoto=false']], ['casa', ['remoto', '--confirmar-remoto=nao']], ['casa', ['remoto', '--confirmar-remoto=']],
+                // Erro de digitação não vira o projeto padrão, nem o local.
+                ['remoto', ['--projeto=casa', '--confirmar-remoto']], ['remoto', ['-casa', '--confirmar-remoto']], ['casa', ['--projeto=remoto']],
+                ['casa', ['-p', 'remoto', '--confirmar-remoto']], ['casa', ['casa', 'remoto']], ['casa', ['--project=casa', 'remoto']],
+                ['casa', ['casa', '--confirmar-remotos']], ['casa', ['casa', '--']],
+            ] as [$padrao, $args]) {
                 [$code, $text] = $c2f($padrao, $nome, ...$args);
                 self::assertSame(1, $code, $nome . ' ' . implode(' ', $args) . $text);
                 self::assertSame([], $recebidos(), $text);
@@ -548,7 +564,7 @@ final class ProjectRemoteGuardReq423Test extends TestCase
             self::assertStringContainsString('--confirmar-remoto', $text);
 
             foreach ([
-                ['casa', [], 'casa'], ['remoto', ['casa'], 'casa'], ['remoto', ['--confirmar-remoto'], 'remoto'],
+                ['casa', [], 'casa'], ['remoto', ['casa'], 'casa'], ['casa', ['remoto', '--confirmar-remoto'], 'remoto'],
                 ['casa', ['--project=remoto', '--confirmar-remoto'], 'remoto'],
             ] as [$padrao, $args, $id]) {
                 [$code, $text] = $c2f($padrao, $nome, ...$args);
@@ -560,5 +576,59 @@ final class ProjectRemoteGuardReq423Test extends TestCase
         [$code, $text] = $c2f('casa', 'deploy', 'remoto', '--contents=Não', '--confirmar-remoto');
         self::assertSame(self::CHEGOU_AO_SCRIPT, $code, $text);
         self::assertSame(['deploy-project-v2 --project remoto --contents Não'], $recebidos());
+    }
+
+    /** @return iterable<string, array{class-string, list<string>, string, array<string, mixed>}> */
+    public static function confirmacoesComValor(): iterable
+    {
+        $remoto = self::SSH + ['path' => 'projeto', 'local' => false];
+        $comandos = [
+            [ProjectUpdateAllCommand::class, [], 'não está marcado', $remoto],
+            ...array_map(static fn (string $etapa): array => [$etapa, [], 'não está marcado', $remoto], self::ETAPAS),
+            [ProjectDeployCommand::class, [], 'não está marcado', $remoto],
+            [ProjectUpdateSystemCommand::class, [], 'não está marcado', $remoto],
+            [CssRebuildCommand::class, ['--project=alvo'], 'não está marcado', $remoto],
+            [AssetsFontsCommand::class, ['--project=alvo'], 'não está marcado', $remoto],
+            [AssetsPublishCommand::class, ['--project=alvo'], 'exige --confirmar-remoto', ['ssh_public_path' => '/srv/publico'] + $remoto],
+            [AssetsPublishCommand::class, ['--project=alvo', '--instalado'], 'exige --confirmar-remoto', $remoto],
+            [DbUpdateCommand::class, ['--target=alvo'], 'não está marcado', $remoto],
+            [ManagerSyncFilesCommand::class, ['--target=alvo'], 'não está marcado', $remoto],
+            [ManagerUpdateAllCommand::class, ['--target=alvo'], 'não está marcado', $remoto],
+        ];
+        foreach ($comandos as [$comando, $args, $mensagem, $projeto]) {
+            yield substr((string)strrchr($comando, '\\'), 1) . ' ' . implode(' ', $args) => [$comando, $args, $mensagem, $projeto];
+        }
+    }
+
+    /**
+     * REQ-437: `--confirmar-remoto=false` não é confirmação em nenhum comando que alcança servidor.
+     *
+     * @param class-string $comando
+     * @param list<string> $args
+     * @param array<string, mixed> $projeto
+     */
+    #[DataProvider('confirmacoesComValor')]
+    public function testConfirmacaoComValorNaoConfirma(string $comando, array $args, string $mensagem, array $projeto): void
+    {
+        touch($this->root . '/ai-workspace/en/scripts/dev-environment/synchronize-manager.sh');
+        foreach (['=false', '=nao', '=', '=1'] as $valor) {
+            [$code, $text] = $this->executar($comando, $projeto, [...$args, '--confirmar-remoto' . $valor]);
+            self::assertSame(1, $code, $valor . $text);
+            self::assertStringContainsString($mensagem, $text);
+            self::assertSame([0, 0], [$this->chamadas('bash'), $this->chamadas('ssh')], $valor . $text);
+        }
+    }
+
+    /** REQ-437: o script do CSS tem trava própria (banco fora desta máquina) e recusa antes de conectar. */
+    public function testScriptDeCssTambemNaoAceitaConfirmacaoComValor(): void
+    {
+        file_put_contents($this->root . '/falso.env', "DB_CONNECTION=mysqli\nDB_HOST=banco.invalid\nDB_DATABASE=x\n");
+        foreach (['=nao', '=', '=1'] as $valor) {
+            $saida = [];
+            exec(implode(' ', array_map('escapeshellarg', [PHP_BINARY, CONN2FLOW_GESTOR_ROOT . '/controladores/agents/arquitetura/css-regenerar.php',
+                '--gestor=' . $this->root . '/gestor', '--env=' . $this->root . '/falso.env', '--confirmar-remoto' . $valor])) . ' 2>&1', $saida, $code);
+            self::assertSame(1, $code);
+            self::assertStringContainsString("RECUSADO: 'banco.invalid'", implode("\n", $saida));
+        }
     }
 }

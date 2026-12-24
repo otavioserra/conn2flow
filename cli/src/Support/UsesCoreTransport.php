@@ -42,7 +42,7 @@ trait UsesCoreTransport
         }
         try {
             $plan = (new CoreTransportResolver($this->rootPath, $this->dockerProbe))
-                ->resolve($target, $transport, $input->hasOption('confirmar-remoto'));
+                ->resolve($target, $transport, ProjectDestinationGuard::confirmed($input));
         } catch (Throwable $e) {
             $output->error($e->getMessage());
             return null;

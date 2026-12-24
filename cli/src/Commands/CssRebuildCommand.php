@@ -8,6 +8,7 @@ use Conn2Flow\Cli\Contracts\CommandInterface;
 use Conn2Flow\Cli\Contracts\InputInterface;
 use Conn2Flow\Cli\Contracts\OutputInterface;
 use Conn2Flow\Cli\Support\ProcessStreams;
+use Conn2Flow\Cli\Support\ProjectDestinationGuard;
 use Conn2Flow\Cli\Support\ProjectEnvironmentResolver;
 use Conn2Flow\Cli\Support\SshRemoteTransport;
 use Conn2Flow\Cli\Support\StageTimer;
@@ -116,7 +117,7 @@ final class CssRebuildCommand implements CommandInterface
             // um arquivo ausente quando o que falta é o transporte.
             $ssh = is_array($resolvido['ssh'] ?? null) ? $resolvido['ssh'] : null;
 
-            if (!$ehLocal && !$input->getOption('confirmar-remoto')) {
+            if (!$ehLocal && !ProjectDestinationGuard::confirmed($input)) {
                 $output->error(
                     "Projeto '{$projectId}' não está marcado como local=true (booleano) em environment.json ("
                     . (string)($resolvido['accessUrl'] ?? '?') . '). '
@@ -132,7 +133,7 @@ final class CssRebuildCommand implements CommandInterface
             // O disparo remoto exige `--confirmar-remoto` mesmo em projeto local=true: a máquina
             // alcançada não é esta, e a etapa reescreve CSS em massa lá.
             if ($ssh !== null && !is_file($envFile)) {
-                if (!$input->getOption('confirmar-remoto')) {
+                if (!ProjectDestinationGuard::confirmed($input)) {
                     $output->error(
                         "Projeto '{$projectId}' usa deploy_mode \"ssh\": o Gestor em execução está em "
                         . "{$ssh['user']}@{$ssh['host']}:{$ssh['path']} e não há `.env` local. A "
@@ -180,10 +181,13 @@ final class CssRebuildCommand implements CommandInterface
                 $cmd[] = '--' . $opcao . '=' . (string)$input->getOption($opcao);
             }
         }
-        foreach (['todos', 'dry-run', 'confirmar-remoto'] as $flag) {
+        foreach (['todos', 'dry-run'] as $flag) {
             if ($input->getOption($flag)) {
                 $cmd[] = '--' . $flag;
             }
+        }
+        if (ProjectDestinationGuard::confirmed($input)) {
+            $cmd[] = '--confirmar-remoto';
         }
 
         $this->timer?->stage('Recompilando CSS derivado', 2);

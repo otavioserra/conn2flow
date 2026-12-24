@@ -7,6 +7,7 @@ namespace Conn2Flow\Cli\Commands;
 use Conn2Flow\Cli\Contracts\CommandInterface;
 use Conn2Flow\Cli\Contracts\InputInterface;
 use Conn2Flow\Cli\Contracts\OutputInterface;
+use Conn2Flow\Cli\Support\ProjectDestinationGuard;
 use Conn2Flow\Cli\Support\ProjectEnvironmentResolver;
 use Conn2Flow\Cli\Support\SshRemoteTransport;
 use Throwable;
@@ -199,7 +200,7 @@ final class AssetsPublishCommand implements CommandInterface
         }
 
         // Alcançar outra máquina nunca é implícito, mesmo com local=true.
-        if (!$input->hasOption('confirmar-remoto') && !$input->hasOption('simular-remoto')) {
+        if (!ProjectDestinationGuard::confirmed($input) && !$input->hasOption('simular-remoto')) {
             $output->error(
                 "Projeto '{$projectId}' publica em {$transport->describe()}. Enviar assets para a VM "
                 . 'exige --confirmar-remoto (ou --simular-remoto para apenas ver o comando).'
@@ -236,7 +237,7 @@ final class AssetsPublishCommand implements CommandInterface
         }
 
         $simular = $input->hasOption('simular-remoto') || $input->hasOption('dry-run');
-        if (!$simular && !$input->hasOption('confirmar-remoto')) {
+        if (!$simular && !ProjectDestinationGuard::confirmed($input)) {
             $output->error("Publicar em {$transport->describe()} exige --confirmar-remoto.");
             return 1;
         }

@@ -78,8 +78,8 @@ final class ProjectUpdateAllCommand extends BaseProcessCommand
             return 1;
         }
 
-        $confirmarRemoto = $input->hasOption('confirmar-remoto') || $autorizarVmLocal;
-        if ($autorizarVmLocal && !$input->hasOption('confirmar-remoto')) {
+        $confirmarRemoto = ProjectDestinationGuard::confirmed($input) || $autorizarVmLocal;
+        if ($autorizarVmLocal && !ProjectDestinationGuard::confirmed($input)) {
             $output->info("Projeto VM local '{$project}': --confirmar-remoto autorizado pelo pipeline.");
         }
         $output->title("Conn2Flow — Full Update Pipeline for Project [{$project}]");

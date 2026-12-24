@@ -100,7 +100,7 @@ final class AssetsFontsTest extends TestCase
         $codigo = self::comando();
 
         self::assertStringContainsString("\$config['local'] ?? false", $codigo);
-        self::assertStringContainsString("hasOption('confirmar-remoto')", $codigo);
+        self::assertStringContainsString('ProjectDestinationGuard::confirmed($input)', $codigo);
     }
 
     public function testNuncaDesligaAVerificacaoDeCertificado(): void

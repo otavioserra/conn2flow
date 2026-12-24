@@ -145,7 +145,7 @@ echo "  alvo da gravação:  base '{$cred['base']}' em '{$cred['host']}'
 echo "  .env em uso:       {$cred['arquivo']}
 ";
 
-if ($cred['driver'] !== 'sqlite' && !$ehLocal && empty($args['confirmar-remoto'])) {
+if ($cred['driver'] !== 'sqlite' && !$ehLocal && ($args['confirmar-remoto'] ?? null) !== true) {
     fwrite(STDERR,
         "
 RECUSADO: '{$cred['host']}' não é um banco local.
