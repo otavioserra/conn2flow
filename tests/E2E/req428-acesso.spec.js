@@ -148,7 +148,7 @@ const pendente = async (page, lado, prefixo, opcao) => {
 
 for (const [idioma, prefixo, largura, tema] of [['pt-br', '', 393, 'dark'], ['en', 'en/', 1440, 'light']]) test(`segundo fator, verificação em ${idioma}: campo, erro e entrada no ${tema}`, async ({ page }) => {
     const lado = gestor.ligada, segredo = 'JBSWY3DPEHPK3PXP', [, claro, escuro, original] = TEXTOS[idioma];
-    sql(lado, `UPDATE usuarios SET two_factor_enabled=1, two_factor_type='app', two_factor_secret='${segredo}' WHERE id_usuarios=901`);
+    sql(lado, `UPDATE usuarios SET two_factor_enabled=1, two_factor_type='app', two_factor_secret='${segredo}', two_factor_ultimo_passo=NULL WHERE id_usuarios=901`);
     try {
         await page.setViewportSize({ width: largura, height: 850 });
         await isolar(page, lado);

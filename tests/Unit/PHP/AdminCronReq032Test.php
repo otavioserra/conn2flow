@@ -26,6 +26,7 @@ final class AdminCronReq032Test extends TestCase
     {
         require_once CONN2FLOW_GESTOR_ROOT . DIRECTORY_SEPARATOR . 'bibliotecas'
             . DIRECTORY_SEPARATOR . 'cron.php';
+        require_once CONN2FLOW_GESTOR_ROOT . '/bibliotecas/modulo-distribuido.php';
     }
 
     private static function moduloPath(string $arquivo = ''): string

@@ -19,6 +19,7 @@ final class Req353AutorizacaoTest extends TestCase
 
     protected function setUp(): void
     {
+        require_once CONN2FLOW_GESTOR_ROOT . '/bibliotecas/hooks.php';
         global $_CONFIG;
         $this->envOriginal = $_ENV;
         $this->configOriginal = $_CONFIG;

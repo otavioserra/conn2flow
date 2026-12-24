@@ -100,5 +100,5 @@ export async function entrar(page, { base }, conta) {
     await page.goto(`${base}/signin/`);
     await page.locator('#_gestor-form-logar [name="usuario"]').fill(CONTAS[conta]);
     await page.locator('#_gestor-form-logar [name="senha"]').fill(SENHA);
-    await Promise.all([page.waitForURL((u) => !u.pathname.includes('signin'), { waitUntil: 'commit' }), page.locator('#_gestor-form-logar [type="submit"], #_gestor-form-logar button').first().click()]);
+    await Promise.all([page.waitForURL((u) => !u.pathname.includes('signin'), { waitUntil: 'commit' }), page.locator('#_gestor-form-logar [type="submit"]').click()]);
 }
