@@ -148,7 +148,7 @@
 | BATCH-438 | Fontes instaladas no servidor e aparência no acesso público (BL-098) | Fontes woff2 locais no motor de aparência e seletor no acesso público; publicado no Lab v3.1, falta a conferência humana. | [source](<BATCH-438.md>) | homologated-pending-human-check |
 | BATCH-439 | Escala de texto, contraste elevado e acabamentos do tema escuro (BL-107) | Preferências de tamanho de texto e contraste independentes do tema; publicado no Lab v3.1, falta a conferência humana. | [source](<BATCH-439.md>) | homologated-pending-human-check |
 | BATCH-444 | CLI com destino confirmado, acessos da Equipe e da conta social, e polimentos do dev1 | Onda 7 no Core: CLI, conta social, suspensão na Equipe e três polimentos; publicada só no dev1. | [source](<BATCH-444.md>) | implemented-pending-homologation |
-| BATCH-447 | Integração final Sistema + Temas, Ondas 1 a 8 (relatório consolidado) | Sistema e Temas (Ondas 1 a 8) unidos no Core e no Site, com regressão no Linux sem falhas e revisão aprovada; nada publicado. | [source](<BATCH-447.md>) | implemented-pending-homologation |
+| BATCH-447 | Integração final Sistema + Temas, Ondas 1 a 8 (relatório consolidado) | Sistema e Temas (Ondas 1 a 8) unidos no Core e no Site, com regressão no Linux sem falhas e revisão aprovada; publicado só no dev1. | [source](<BATCH-447.md>) | implemented-pending-homologation |
 | RELATORIO-REQ-297 | REQ-297: relatório ao Arquiteto-Chefe | A REQ-297 cresceu para módulo Equipe, perfis por conta, dados por organização e autoria clínica no Photon. | [source](<RELATORIO-REQ-297-ARQUITETO.md>) | ready-for-review |
 
 ## Directories

@@ -12,7 +12,8 @@
 - [x] Derivados gerados uma única vez; `build.py --check` em 0/0.
 - [x] Regressão no Linux, MariaDB, Vitest e telas sem falha aberta.
 - [x] Revisão independente aprovada na segunda passada.
-- [ ] Publicação no dev1 e homologação humana.
+- [x] Publicação no dev1 com backup restaurado antes; dados, rotas e telas conferidos.
+- [ ] Homologação humana.
 
 ## BATCH-438 — REQ-428
 

@@ -101,6 +101,7 @@
 | REQ-372 | Editbar fora de iframes de pagamento embutido (?inpage=1) e fix mobile 393px dos widgets do Dashboard | Durante inspeção mobile no iPhone 16 (`393×852`, `deviceScaleFactor: 3`) em `dev.snapphoton.com`, foram identificados... | [source](<req-372.md>) | homologated-pending-human-check |
 | REQ-386 | Resiliência do Cron e Canal Distribuído — Session wait_timeout, Verificação de Contratação sem Rede na Trava, Timeouts abrir&gt;confirmar e cron_log Atômico | Corrige no Core as causas estruturais do incidente de 2026-12-19 no cron minutário de snapphoton.com (conn2flow-site:REQ-276 / BATCH-264): eleva wait_timeout na sessão do cron.php, consulta contratação de módulo distribuído no cron pelo último estado em cache sem rede dentro da trava (renovando ao fim do tick fora da trava), corrige hierarquia de timeouts em sessao_abrir/confirmar, torna cron_log() atômico (FILE_APPEND &#124; LOCK_EX) e separa erro de banco de trava ocupada. Validação somente nos Labs. | [source](<req-386.md>) | homologated-pending-human-check |
 | REQ-437 | Integração final Sistema + Temas (Ondas 1 a 8) no Core | Unir Sistema e Temas Onda 8 no Core sem perder nada, com ajustes de passkeys, trava remota no deploy, derivados únicos e regressão no Linux. | [source](<req-437.md>) | implemented-pending-homologation |
+| REQ-438 | Escape de SQL nas variáveis globais e aviso na tela de 2FA | Fechar a consulta sem escape de gestor_variaveis_globais() e mostrar o motivo da recusa em /signin-2fa/. | [source](<req-438.md>) | draft-pending-approval |
 
 ## Directories
 
