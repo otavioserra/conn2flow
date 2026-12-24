@@ -1530,7 +1530,7 @@ function perfil_usuario_passkeys_lista($componente, $id_usuarios){
 	$chaves = passkeys_listar((int)$id_usuarios);
 	if(!$chaves) return perfil_usuario_bloco($componente,'passkeys-vazio');
 
-	$data = static fn($epoch) => perfil_usuario_html(interface_formatar_dado(Array('dado' => date('Y-m-d H:i:s', (int)$epoch), 'formato' => 'dataHora')));
+	$data = static fn($texto) => perfil_usuario_html(interface_formatar_dado(Array('dado' => $texto, 'formato' => 'dataHora')));
 	$lista = perfil_usuario_bloco($componente,'passkeys-lista');
 	$modelo = perfil_usuario_bloco($componente,'passkeys-item');
 
@@ -1538,8 +1538,8 @@ function perfil_usuario_passkeys_lista($componente, $id_usuarios){
 		// Chave de outro domínio desta instalação aparece com o endereço em que funciona.
 		$nome = $chave['nome'].($chave['rp_id'] === passkeys_rp_id() ? '' : ' ('.$chave['rp_id'].')');
 		$item = modelo_var_troca_tudo($modelo,'#uid#',perfil_usuario_html($chave['uid']));
-		$item = modelo_var_troca($item,'#criada#',$data($chave['criado_em']));
-		$item = modelo_var_troca($item,'#ultimo-uso#',$chave['ultimo_uso_em'] ? $data($chave['ultimo_uso_em']) : perfil_usuario_seguranca_var('passkeys-never-used'));
+		$item = modelo_var_troca($item,'#criada#',$data($chave['criada']));
+		$item = modelo_var_troca($item,'#ultimo-uso#',$chave['ultimo_uso'] ? $data($chave['ultimo_uso']) : perfil_usuario_seguranca_var('passkeys-never-used'));
 		$item = modelo_var_troca_tudo($item,'#nome#',perfil_usuario_html($nome));
 		$lista = modelo_var_in($lista,'<!-- passkeys-item -->',$item);
 	}
@@ -1682,6 +1682,12 @@ function perfil_usuario_resumo_seguranca($componente){
 	$indisponivel = $texto('resumo-indisponivel');
 	$perfil = $_GESTOR['url-raiz'].'perfil-usuario/';
 
+	// Só na tela: a chave de acesso não entra em `perfil_usuario_meios_*()`, que decide a última entrada da conta.
+	gestor_incluir_biblioteca('passkeys');
+	$meiosInstalacao = perfil_usuario_meios_instalacao();
+	if(passkeys_disponivel()) $meiosInstalacao[] = 'passkey';
+	if($dados['meios'] !== null && passkeys_utilizavel((int)$usuario['id_usuarios'])) $dados['meios'][] = 'passkey';
+
 	$rotulos = fn(array $metodos) => $metodos
 		? implode(', ', array_map(fn($metodo) => perfil_usuario_sessao_metodo_rotulo($metodo) ?: ucfirst(substr($metodo, 6)), $metodos))
 		: $texto('resumo-nenhum');
@@ -1718,7 +1724,7 @@ function perfil_usuario_resumo_seguranca($componente){
 
 	// rótulo, valor, endereço do controle, texto do link
 	$linhas = Array(
-		Array('resumo-meios-instalacao', $rotulos(perfil_usuario_meios_instalacao()), '', ''),
+		Array('resumo-meios-instalacao', $rotulos($meiosInstalacao), '', ''),
 		Array('resumo-meios-conta', $dados['meios'] === null ? $indisponivel : $rotulos($dados['meios']), '#seg-contas', 'resumo-link-contas'),
 		Array('resumo-2fa', $estado, '#seg-2fa', 'resumo-link-2fa'),
 		Array('resumo-sessao-atual', $atual, '', ''),

@@ -4,7 +4,8 @@ declare(strict_types=1);
 /**
  * Processo auxiliar da REQ-384: uma chamada da biblioteca de chaves de acesso numa conexão própria, para as disputas entre pedidos.
  *
- * Uso: php PasskeysReq384Processo.php '<json>'  (banco: `$_BANCO`; inicio: epoch com fração; sessao; chamar: [função, argumentos]).
+ * Uso: php PasskeysReq384Processo.php '<json>'  (banco: `$_BANCO`; inicio: epoch com fração; sessao; chamar: [função, argumentos];
+ * fuso e fuso_banco, opcionais: o fuso do PHP e o da sessão do banco).
  * Saída: JSON com o retorno.
  */
 $pedido = json_decode($argv[1], true, 512, JSON_THROW_ON_ERROR);
@@ -25,6 +26,8 @@ foreach (['banco', 'gestor', 'modelo', 'passkeys'] as $biblioteca) require_once 
 require_once CONN2FLOW_GESTOR_ROOT . '/modulos/perfil-usuario/perfil-usuario.php';
 
 banco_conectar();
+if (isset($pedido['fuso'])) date_default_timezone_set($pedido['fuso']);
+if (isset($pedido['fuso_banco'])) banco_query("SET time_zone='" . $pedido['fuso_banco'] . "'");
 passkeys_serializador();
 usleep((int)max(0, (($pedido['inicio'] ?? 0) - microtime(true)) * 1e6));
 [$funcao, $argumentos] = $pedido['chamar'];

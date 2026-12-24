@@ -224,6 +224,48 @@ final class PasskeysReq384IntegracaoTest extends TestCase
         self::assertSame('success', $this->ajax($ana, 'passkey-revogar', ['id' => $celular])['status'], 'sobra a senha');
     }
 
+    /** REQ-437: a chave aparece no resumo de segurança e continua sem contar como única entrada da conta. */
+    public function testResumoListaAChaveUtilizavelSemContarNaUltimaEntrada(): void
+    {
+        $this->iniciar();
+        $ana = $this->conectar('ana');
+        self::assertSame([true, false], $this->resumo($ana), 'ligada, conta sem chave');
+        $this->cadastrar($ana, 'Notebook');
+        self::assertSame([true, true], $this->resumo($ana));
+        $this->sql("UPDATE usuarios_passkeys SET criado_em=1798113600");
+        self::assertStringContainsString(date('d/m/Y H\\hi', 1798113600), $ana->get(self::PERFIL)->html, 'data da lista');
+
+        // Conta só com um login social e a chave: desvincular segue recusado.
+        $this->app->env(['AUTH_METHOD_GOOGLE_ACTIVE' => 'true', 'AUTH_METHOD_GOOGLE_TESTED' => 'true', 'AUTH_METHOD_PASSWORD_ACTIVE' => 'false']);
+        $this->sql("INSERT INTO usuarios_provedores (usuario_id, provider_name, provider_uid) SELECT id_usuarios, 'google', 'g1' FROM usuarios WHERE usuario='ana'");
+        self::assertSame([true, true], $this->resumo($ana));
+        $recusa = $this->ajax($ana, 'seguranca-social-desvincular', ['provider' => 'google', 'reautenticacao_senha' => self::SENHA]);
+        self::assertSame('ULTIMO_MEIO', $recusa['code'] ?? null, json_encode($recusa));
+        self::assertCount(1, $this->app->consultar('SELECT provider_name FROM usuarios_provedores'));
+
+        // Chave de um endereço que saiu da instalação não entra mais; revogada ou com o recurso desligado, também não.
+        $this->sql("UPDATE usuarios_passkeys SET rp_id='saiu.invalid'");
+        self::assertSame([true, false], $this->resumo($ana));
+        $this->sql("UPDATE usuarios_passkeys SET rp_id='" . $this->app->host . "', revogado_em=1");
+        self::assertSame([true, false], $this->resumo($ana));
+        $this->sql('UPDATE usuarios_passkeys SET revogado_em=NULL');
+        $this->app->env(['AUTH_METHOD_PASSKEY_ACTIVE' => 'false']);
+        self::assertSame([false, false], $this->resumo($ana));
+    }
+
+    /** @return array{0:bool,1:bool} A chave aparece entre as entradas da instalação e da conta? */
+    private function resumo(CadastroHttpVisitante $quem): array
+    {
+        $html = $quem->get(self::PERFIL)->html;
+        $linhas = [];
+        foreach (['Meios de entrada da instalação', 'Cadastrados na sua conta'] as $rotulo) {
+            self::assertSame(1, preg_match('~<dt[^>]*>' . $rotulo . '</dt>.*?<span>(.*?)</span>~s', $html, $m), $rotulo);
+            $linhas[] = str_contains($m[1], 'Chave de acesso');
+        }
+
+        return $linhas;
+    }
+
     public function testTetoDeVinteChavesAtivasNasOpcoesENoSalvar(): void
     {
         $this->iniciar();

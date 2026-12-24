@@ -195,12 +195,33 @@ function passkeys_onde(int $idUsuarios): string
     return "WHERE id_usuarios='" . $idUsuarios . "' AND instalacao_id='" . admin_instalacao_id() . "' AND revogado_em IS NULL";
 }
 
-/** Chaves ativas da conta nesta instalação, da mais antiga para a mais nova. */
+/**
+ * Chaves ativas da conta nesta instalação, da mais antiga para a mais nova.
+ *
+ * `criada` e `ultimo_uso` são os instantes em texto, convertidos pelo banco: o relógio é o mesmo do `NOW()` das outras datas
+ * da conta. O fuso do PHP pode ser outro.
+ */
 function passkeys_listar(int $idUsuarios): array
 {
     if ($idUsuarios <= 0) return [];
 
-    return banco_select_name('uid,rp_id,nome,registro,criado_em,ultimo_uso_em', PASSKEYS_TABELA, passkeys_onde($idUsuarios) . ' ORDER BY id_usuarios_passkeys') ?: [];
+    $datas = ['criada' => 'FROM_UNIXTIME(criado_em)', 'ultimo_uso' => 'FROM_UNIXTIME(ultimo_uso_em)'];
+    $linhas = banco_select_name('uid,rp_id,nome,registro,' . implode(',', $datas), PASSKEYS_TABELA, passkeys_onde($idUsuarios) . ' ORDER BY id_usuarios_passkeys') ?: [];
+    // `banco_select_name()` indexa a coluna calculada pela expressão.
+    foreach ($linhas as &$linha) {
+        foreach ($datas as $nome => $expressao) {
+            $linha[$nome] = $linha[$expressao];
+            unset($linha[$expressao]);
+        }
+    }
+
+    return $linhas;
+}
+
+/** A conta tem uma chave ativa que ainda entra em algum endereço desta instalação? */
+function passkeys_utilizavel(int $idUsuarios): bool
+{
+    return passkeys_disponivel() && array_intersect(array_column(passkeys_listar($idUsuarios), 'rp_id'), gestor_dominios_parque()) !== [];
 }
 
 /** A conta já tem o máximo de chaves ativas? Pedidos simultâneos podem passar do teto por poucas unidades, sem outro efeito. */

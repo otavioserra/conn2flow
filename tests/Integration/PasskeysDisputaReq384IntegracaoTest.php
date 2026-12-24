@@ -64,6 +64,29 @@ final class PasskeysDisputaReq384IntegracaoTest extends TestCase
         self::assertCount(1, $this->linhas('SELECT uid FROM usuarios_passkeys WHERE revogado_em IS NULL'));
     }
 
+    /** REQ-437: a data da chave sai no relógio do `NOW()` das outras datas da conta, seja qual for o fuso do PHP. */
+    #[DataProvider('motores')]
+    public function testDatasNoRelogioDoBanco(string $motor): void
+    {
+        $this->montar($motor);
+        $this->cadastrar('s1');
+        $epoch = 1798113600; // 2026-12-24 12:00:00 UTC
+        $this->sql("UPDATE usuarios_passkeys SET criado_em=$epoch");
+
+        // No SQLite o `NOW()` do Core é o relógio do PHP. No MariaDB os dois fusos são independentes.
+        $casos = $motor === 'sqlite'
+            ? [['fuso' => 'UTC'], '2026-12-24 12:00:00', ['fuso' => 'America/Sao_Paulo'], '2026-12-24 09:00:00', ['fuso' => 'Asia/Tokyo'], '2026-12-24 21:00:00']
+            : [['fuso' => 'UTC', 'fuso_banco' => '-03:00'], '2026-12-24 09:00:00', ['fuso' => 'America/Sao_Paulo', 'fuso_banco' => '+00:00'], '2026-12-24 12:00:00',
+                ['fuso' => 'Asia/Tokyo', 'fuso_banco' => '+05:30'], '2026-12-24 17:30:00'];
+        foreach (array_chunk($casos, 2) as [$fusos, $esperada]) {
+            $chave = $this->chamar('passkeys_listar', [12], 's', $fusos)[0];
+            self::assertSame([$esperada, ''], [$chave['criada'], $chave['ultimo_uso']], json_encode($fusos));
+        }
+
+        $this->sql('UPDATE usuarios_passkeys SET ultimo_uso_em=' . ($epoch + 60));
+        self::assertSame(str_replace(['00:00', '30:00'], ['01:00', '31:00'], end($casos)), $this->chamar('passkeys_listar', [12], 's', $fusos)[0]['ultimo_uso']);
+    }
+
     public static function setUpBeforeClass(): void
     {
         self::$migrations = str_replace('\\', '/', (string)realpath(sys_get_temp_dir())) . '/c2f_onda8_a_' . bin2hex(random_bytes(6));
@@ -107,9 +130,9 @@ final class PasskeysDisputaReq384IntegracaoTest extends TestCase
         return $aparelho;
     }
 
-    private function chamar(string $funcao, array $argumentos, string $sessao = 's'): array
+    private function chamar(string $funcao, array $argumentos, string $sessao = 's', array $fusos = []): array
     {
-        $processo = $this->abrir([$funcao, $argumentos, $sessao], 0, $pipes);
+        $processo = $this->abrir([$funcao, $argumentos, $sessao], 0, $pipes, $fusos);
 
         return $this->resposta($processo, $pipes);
     }
@@ -127,12 +150,12 @@ final class PasskeysDisputaReq384IntegracaoTest extends TestCase
     }
 
     /** @return resource */
-    private function abrir(array $chamada, float $inicio, ?array &$pipes)
+    private function abrir(array $chamada, float $inicio, ?array &$pipes, array $fusos = [])
     {
         [$funcao, $argumentos, $sessao] = $chamada + [2 => 's'];
 
         return proc_open([PHP_BINARY, dirname(__DIR__) . '/Fixtures/PasskeysReq384Processo.php',
-            json_encode(['banco' => $this->banco, 'inicio' => $inicio, 'sessao' => $sessao, 'chamar' => [$funcao, $argumentos]], JSON_THROW_ON_ERROR)],
+            json_encode($fusos + ['banco' => $this->banco, 'inicio' => $inicio, 'sessao' => $sessao, 'chamar' => [$funcao, $argumentos]], JSON_THROW_ON_ERROR)],
             [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['file', $this->pasta . '/erros.log', 'a']], $pipes);
     }
 

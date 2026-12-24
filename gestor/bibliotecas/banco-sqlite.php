@@ -28,6 +28,7 @@ function banco_sqlite_registrar_funcoes(PDO $pdo): void
     // As funções de data devem ser avaliadas em cada execução da consulta.
     $registrar('NOW', static fn(): string => date('Y-m-d H:i:s'), 0);
     $registrar('CURDATE', static fn(): string => date('Y-m-d'), 0);
+    $registrar('FROM_UNIXTIME', static fn($epoch): ?string => $epoch === null ? null : date('Y-m-d H:i:s', (int)$epoch), 1);
     $registrar('JSON_VALID', static function ($json): int {
         if ($json === null) return 0;
         json_decode((string)$json, true);
