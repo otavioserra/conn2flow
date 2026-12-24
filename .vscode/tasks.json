@@ -178,8 +178,12 @@
         },
         {
             "label": "🗃️ Projects - Sync Core -> ID",
-            "type": "shell",
-            "command": "bash ./ai-workspace/en/scripts/projects/sync-core-to-project.sh --project ${input:projectID}",
+            "type": "process",
+            "command": "bash",
+            "windows": {
+                "command": "C:\\Program Files\\Git\\bin\\bash.exe"
+            },
+            "args": ["./c2f", "project:sync-core", "--project=${input:projectID}"],
             "problemMatcher": []
         },
         {
@@ -190,14 +194,22 @@
         },
         {
             "label": "🗃️ Projects - Synchronize => Files -> ID",
-            "type": "shell",
-            "command": "bash ./ai-workspace/en/scripts/projects/synchronize-project.sh --project ${input:projectID} checksum --contents ${input:contentsChoice}",
+            "type": "process",
+            "command": "bash",
+            "windows": {
+                "command": "C:\\Program Files\\Git\\bin\\bash.exe"
+            },
+            "args": ["./c2f", "project:sync-files", "--project=${input:projectID}", "--contents=${input:contentsChoice}"],
             "problemMatcher": []
         },
         {
             "label": "🗃️ Projects - Synchronize => Database -> ID",
-            "type": "shell",
-            "command": "bash ./ai-workspace/en/scripts/dev-environment/updates-manager-database.sh --project ${input:projectID}",
+            "type": "process",
+            "command": "bash",
+            "windows": {
+                "command": "C:\\Program Files\\Git\\bin\\bash.exe"
+            },
+            "args": ["./c2f", "project:sync-db", "--project=${input:projectID}"],
             "problemMatcher": []
         },
         {

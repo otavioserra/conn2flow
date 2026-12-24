@@ -295,4 +295,110 @@ final class ProjectRemoteGuardReq423Test extends TestCase
         self::assertStringContainsString('local: true', $aceito = $css(true));
         self::assertStringContainsString('usa deploy_mode "ssh"', $aceito);
     }
+
+    /** REQ-435: rótulo => [script, argumentos que o script recebia antes de a tarefa passar pelo CLI]. */
+    private const TAREFAS = [
+        '🗃️ Projects - Sync Core -> ID' => ['sync-core-to-project', '--project alvo'],
+        '🗃️ Projects - Synchronize => Files -> ID' => ['synchronize-project', '--project alvo checksum --contents '],
+        '🗃️ Projects - Synchronize => Database -> ID' => ['updates-manager-database', '--project alvo'],
+    ];
+
+    /** @return array<string, array<string, mixed>> tarefas do VS Code por rótulo */
+    private static function tarefas(): array
+    {
+        $json = json_decode((string)file_get_contents(CONN2FLOW_ROOT . '/.vscode/tasks.json'), true, 512, JSON_THROW_ON_ERROR);
+
+        return array_column($json['tasks'], null, 'label');
+    }
+
+    /**
+     * Executa a tarefa como o VS Code faz com `type: process` (lista de argumentos, sem shell), com o CLI real
+     * numa raiz temporária. Os scripts de lá só registram os argumentos recebidos em `chamou-script`.
+     *
+     * @param array<string, mixed> $projeto
+     * @return array{int, string}
+     */
+    private function executarTarefa(string $rotulo, array $projeto, string $id = 'alvo', string $contents = 'Sim'): array
+    {
+        // O Git Bash põe o próprio `bash` antes do falso; nos outros sistemas o falso precisa sair do PATH.
+        @unlink($this->root . '/bin/bash');
+        foreach (self::TAREFAS as [$script]) {
+            $pasta = $script === 'updates-manager-database' ? 'dev-environment' : 'projects';
+            file_put_contents("{$this->root}/ai-workspace/en/scripts/{$pasta}/{$script}.sh", "echo \"{$script} \$*\" >> chamou-script\nexit 97\n");
+        }
+        $origem = CONN2FLOW_ROOT . '/cli/src';
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($origem, FilesystemIterator::SKIP_DOTS)) as $arquivo) {
+            $destino = $this->root . '/cli/src' . substr($arquivo->getPathname(), strlen($origem));
+            is_dir(dirname($destino)) || mkdir(dirname($destino), 0775, true);
+            copy($arquivo->getPathname(), $destino);
+        }
+        copy(CONN2FLOW_ROOT . '/cli/c2f.php', $this->root . '/cli/c2f.php');
+        copy(CONN2FLOW_ROOT . '/c2f', $this->root . '/c2f');
+        file_put_contents($this->root . '/dev-environment/data/environment.json', (string)json_encode(['devProjects' => ['alvo' => $projeto]]));
+
+        $tarefa = self::tarefas()[$rotulo];
+        self::assertSame('process', $tarefa['type'], 'com shell, o texto digitado viraria comando');
+        $programa = PHP_OS_FAMILY === 'Windows' ? $tarefa['windows']['command'] : $tarefa['command'];
+        if (PHP_OS_FAMILY === 'Windows' && !is_file($programa)) {
+            self::markTestSkipped('Exige o Git for Windows na pasta padrão.');
+        }
+        $args = str_replace(['${input:projectID}', '${input:contentsChoice}'], [$id, $contents], $tarefa['args']);
+        $saida = $this->root . '/saida.txt';
+        $processo = proc_open([$programa, ...$args], [['pipe', 'r'], ['file', $saida, 'w'], ['file', $saida, 'a']], $pipes, $this->root);
+        self::assertIsResource($processo);
+        fclose($pipes[0]);
+
+        return [proc_close($processo), (string)file_get_contents($saida)];
+    }
+
+    /** REQ-435: scripts de sincronização com projeto só pelo CLI, e nunca com a confirmação já embutida. */
+    public function testTarefasDoVsCodeNaoChamamOsScriptsDeProjetoDiretamente(): void
+    {
+        $tarefas = self::tarefas();
+        foreach ($tarefas as $rotulo => $tarefa) {
+            $texto = (string)json_encode($tarefa, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            self::assertDoesNotMatchRegularExpression('/(sync-core-to-project|synchronize-project)\.sh|updates-manager-database\.sh.*(--project|-p\b)/', $texto, $rotulo);
+            self::assertStringNotContainsString('--confirmar-remoto', $texto, $rotulo);
+            foreach ($tarefa['dependsOn'] ?? [] as $dependencia) {
+                self::assertArrayHasKey($dependencia, $tarefas, $rotulo);
+            }
+        }
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function tarefasDeProjeto(): iterable
+    {
+        foreach (array_keys(self::TAREFAS) as $rotulo) {
+            yield $rotulo => [$rotulo];
+        }
+    }
+
+    #[DataProvider('tarefasDeProjeto')]
+    public function testTarefaDoVsCodeRecusaRemotoEMantemOLocal(string $rotulo): void
+    {
+        $remoto = self::SSH + ['path' => 'projeto', 'local' => false];
+        [$code, $text] = $this->executarTarefa($rotulo, $remoto);
+        self::assertSame(1, $code, $text);
+        self::assertStringContainsString('use --confirmar-remoto', $text);
+
+        // O texto do campo é um argumento só: não vira opção nem outro comando.
+        foreach (['alvo --confirmar-remoto', 'alvo" --confirmar-remoto "', 'alvo; touch invadiu', 'alvo & echo x>invadiu', '$(touch invadiu)', "alvo'`touch invadiu`"] as $id) {
+            [$code, $text] = $this->executarTarefa($rotulo, $remoto, $id);
+            self::assertSame(1, $code, $text);
+            self::assertStringContainsString('Identificador de alvo inválido', $text);
+        }
+        self::assertSame([0, 0], [$this->chamadas('script'), $this->chamadas('ssh')]);
+        self::assertFileDoesNotExist($this->root . '/invadiu');
+
+        [$script, $args] = self::TAREFAS[$rotulo];
+        $escolhas = str_ends_with($args, ' ') ? ['Sim', 'Não'] : [''];
+        foreach ($escolhas as $contents) {
+            [$code, $text] = $this->executarTarefa($rotulo, ['deploy_mode' => 'local', 'path' => 'projeto'], contents: $contents);
+            self::assertSame(self::CHEGOU_AO_SCRIPT, $code, $text);
+        }
+        self::assertSame(
+            array_map(static fn (string $contents): string => "{$script} {$args}{$contents}", $escolhas),
+            file($this->root . '/chamou-script', FILE_IGNORE_NEW_LINES)
+        );
+    }
 }
