@@ -80,7 +80,7 @@ O par do Site é o BATCH-278, no repositório dele. A matriz de skills tem dois 
 
 **Preservação (DEC-136).** Duas conferências independentes contra as sete pontas: nenhum arquivo sumiu. As únicas retiradas de dados já vinham do Sistema: 18 textos da tela Ambiente (aba PayPal e dicas). As 5 chaves `PAYPAL_*` também saíram do `.env` de exemplo. A operação `acesso-restrito-a-host-manager` mudou de módulo na Onda 7 e continua existindo.
 
-**Revisão independente.** Três passadas. A primeira pediu a correção da trava; a segunda aprovou, condicionada à regressão acima; a terceira aprovou o `--target` com uma correção, feita em `1c8626072`, que não teve nova passada do revisor.
+**Revisão independente.** Quatro passadas. A primeira pediu a correção da trava; a segunda aprovou, condicionada à regressão acima; a terceira aprovou o `--target` com uma correção, feita em `1c8626072`; a quarta aprovou esse commit, com 3.183 execuções em destinos falsos.
 
 ## 6. Limites e pontos em aberto
 
