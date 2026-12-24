@@ -6,7 +6,7 @@ use Conn2Flow\Cli\Commands\AssetsPublishCommand;
 use Conn2Flow\Cli\Console\Input;
 use Conn2Flow\Cli\Contracts\OutputInterface;
 
-foreach (['Contracts/CommandInterface', 'Contracts/InputInterface', 'Contracts/OutputInterface', 'Console/Input', 'Support/ProjectEnvironmentResolver', 'Support/SshRemoteTransport', 'Commands/AssetsPublishCommand'] as $file) {
+foreach (['Contracts/CommandInterface', 'Contracts/InputInterface', 'Contracts/OutputInterface', 'Console/Input', 'Support/ProjectDestinationGuard', 'Support/ProjectEnvironmentResolver', 'Support/SshRemoteTransport', 'Commands/AssetsPublishCommand'] as $file) {
     require_once CONN2FLOW_ROOT . '/cli/src/' . $file . '.php';
 }
 require_once CONN2FLOW_ROOT . '/gestor/bibliotecas/recursos.php';
