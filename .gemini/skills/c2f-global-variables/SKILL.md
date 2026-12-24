@@ -57,7 +57,7 @@ Array populado por `gestor/config.php` a partir de `$_ENV` e valores padrão. Co
 * **Segurança CSP/CORS**: `$_CONFIG['csp_policy']`, `$_CONFIG['cors_origins']`
 * **OAuth e Autenticação**: `$_CONFIG['oauth_google_client_id']`, `$_CONFIG['oauth_google_secret']`
 * **Email/SMTP**: `$_CONFIG['smtp_host']`, `$_CONFIG['smtp_port']`, `$_CONFIG['smtp_user']`, `$_CONFIG['smtp_pass']`
-* **Pagamentos**: `$_CONFIG['paypal_client_id']`, `$_CONFIG['stripe_key']`
+* **Pagamentos**: nenhuma credencial vem do `.env`. As bibliotecas montam `$_CONFIG['paypal']` e `$_CONFIG['stripe']` em runtime, a partir da conta escolhida no cadastro de Gateways de Pagamento (`gateways_pagamentos`). As chaves `PAYPAL_*` do `.env` não são mais lidas (Core REQ-382)
 
 ---
 
