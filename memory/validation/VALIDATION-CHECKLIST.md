@@ -6,6 +6,27 @@
 - [x] REQ-390 passou à frente do Sistema.
 - [ ] Conferência humana: [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md). As caixas de homologação dos lotes seguem abertas.
 
+## BATCH-440 — REQ-430
+
+- [x] Contexto `site` separado do painel; `SITE_THEME_ENABLED` desligado por padrão.
+- [x] Prévia assinada; CSP barra `fetch`, `beacon`, worker e formulário (E2E 9/9).
+- [x] Disputa de gravação em MySQL e MariaDB: nenhuma gravação confirmada perdida.
+- [x] Revisão independente aprovada (6 P3 e 2 observações P3 corrigidos).
+- [ ] Suítes completas, derivados e commits.
+- [ ] Publicação e provas no Lab v3.1, incluindo a convivência com a barra do site.
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-440.md)
+
+## BATCH-441 — REQ-431
+
+- [x] Teto de 600 KB, aviso de tema grande, logo no Escuro e versão estável dos alvos de IA.
+- [x] Revisão independente aprovada.
+- [ ] Suítes completas, derivados e `cli/demo-wasm.allowlist` uma única vez.
+- [ ] Publicação no Lab v3.1 e homologação formal.
+
+[Relatório](../implementation/BATCH-441.md)
+
 ## BATCH-438 — REQ-428
 
 - [x] Fonte `.woff2` local aceita em `@font-face`; endereço externo recusado.

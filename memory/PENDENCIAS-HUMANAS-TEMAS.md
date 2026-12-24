@@ -150,6 +150,38 @@ Publicada no v3.1 em 24/12/2026 ([BATCH-438](implementation/BATCH-438.md) e [BAT
 - [ ] Fazer o push da branch `feat/req-428-429-temas-onda-8` (commits locais).
 - [ ] Ligar ou não `ACCESS_APPEARANCE_ENABLED` fora do Lab (o padrão continua desligado).
 
+## Onda 9 (REQ-430 e REQ-431)
+
+**Publicação no v3.1: pendente.** Conferir só depois dela ([BATCH-440](implementation/BATCH-440.md) e [BATCH-441](implementation/BATCH-441.md)).
+
+### Conferir na tela
+
+**`/admin-environment/`, aba Temas**
+
+- [ ] Escolher o **Tema padrão do painel** e o **Tema padrão do site**, salvar e recarregar: a escolha continua.
+- [ ] Escolher **Visual do projeto (sem tema)** no site: a página pública volta ao visual do layout.
+- [ ] Desligar e religar **Temas no painel**, **Temas nas telas de acesso** e **Temas no site público**: cada um vale sozinho e os avisos fazem sentido.
+
+**Página pública, logado**
+
+- [ ] Trocar o tema do painel para o Escuro: só a barra do site muda; a página continua com o tema do site.
+
+**`/acessar-sistema/` no Escuro**
+
+- [ ] O logo do projeto está legível, sem distorção; no Original nada mudou. (REQ-431)
+
+### Sem prova
+
+- [ ] Publicação e provas no Lab v3.1; suítes completas.
+- [ ] Firefox, Safari, leitor de tela, aparelho físico e instalação em subpasta.
+- [ ] Sitemap depois de ligar ou desligar um idioma (hoje não se refaz, [BL-162](backlog/temas/BL-162-sitemap-nao-refaz-ao-trocar-idioma.md)).
+
+### Decisões da Onda 9
+
+- [ ] Qual será o tema padrão do site no Lab.
+- [ ] Push da branch `feat/req-430-431-temas-onda-9` (pendentes os commits).
+- [ ] União com a frente do Sistema; até lá, nada desta branch vai a `conn2flow.local` nem ao distribuído.
+
 ## Só você consegue
 
 - [ ] iPhone físico: `/dashboard/` com os widgets preenchendo o cartão. (REQ-372 / BATCH-382)

@@ -13,6 +13,8 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 
 | Batch | Status | Escopo | Alvo de validação | Observações |
 | --- | --- | --- | --- | --- |
+| BATCH-440 | in-progress | REQ-430 · Temas de site público, aba Temas e guia (BL-155, BL-156) | Suítes completas e publicação no Lab v3.1 pendentes | [BATCH-440.md](BATCH-440.md); revisão aprovada |
+| BATCH-441 | in-progress | REQ-431 · Teto de peso, logo no Escuro e versão dos alvos de IA (BL-153, BL-154) | Suítes completas e publicação no Lab v3.1 pendentes | [BATCH-441.md](BATCH-441.md); revisão aprovada |
 | BATCH-438 | homologated-pending-human-check | REQ-428 · Fontes instaladas no servidor e aparência no acesso público (BL-098) | Suítes completas sem falha; publicado no Lab v3.1 em 24/12 | [BATCH-438.md](BATCH-438.md); commits `231ccd889` a `c87aea16d`, sem push |
 | BATCH-439 | homologated-pending-human-check | REQ-429 · Escala de texto, contraste elevado e rádios das listas (BL-107) | Suítes completas sem falha; publicado no Lab v3.1 em 24/12 | [BATCH-439.md](BATCH-439.md); commits `231ccd889` a `c87aea16d`, sem push |
 | BATCH-437 | in-progress | REQ-427 · Motor de aparência: base herdada, fontes, limites e volta segura | Vitest completo sem falhas; PHPUnit completo só falha nos derivados a gerar; Lab pendente | [BATCH-437.md](BATCH-437.md) |

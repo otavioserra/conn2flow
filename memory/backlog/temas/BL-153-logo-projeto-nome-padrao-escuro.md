@@ -1,7 +1,7 @@
 ---
 id: "BL-153"
 title: "Logo de projeto com o nome do logo padrão fica sem fundo claro no Escuro"
-status: "BACKLOG"
+status: "PROMOTED"
 date: "2026-12-24"
 author: "executor"
 target_repo: "conn2flow"

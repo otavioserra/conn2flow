@@ -1,7 +1,7 @@
 ---
 id: "BL-154"
 title: "AlvosIaData.json sobe de versão a cada geração"
-status: "BACKLOG"
+status: "PROMOTED"
 date: "2026-12-24"
 author: "executor"
 target_repo: "conn2flow"
