@@ -6,6 +6,7 @@ namespace Conn2Flow\Cli\Commands;
 
 use Conn2Flow\Cli\Contracts\InputInterface;
 use Conn2Flow\Cli\Contracts\OutputInterface;
+use Conn2Flow\Cli\Support\ProjectDestinationGuard;
 
 final class ProjectUpdateSystemCommand extends BaseProcessCommand
 {
@@ -26,16 +27,22 @@ final class ProjectUpdateSystemCommand extends BaseProcessCommand
 
     public function getHelp(): string
     {
-        return "Usage: c2f project:update-system [projectID]\n\n" .
-            "Runs update-system.sh [--project projectID]. TLS is always verified (REQ-355 / BL-081): " .
-            "for a local Lab, set devProjects.<id>.api_ca_file to the environment CA. --insecure was removed.";
+        return "Usage: c2f project:update-system [projectID] [--confirmar-remoto]\n\n"
+            . "Runs update-system.sh --project <projectID>. TLS is always verified (REQ-355 / BL-081): "
+            . "for a local Lab, set devProjects.<id>.api_ca_file to the environment CA. --insecure was removed.\n"
+            . "  --confirmar-remoto  Required for any project that is not local=true (JSON boolean) in environment.json, also\n"
+            . "                      when no projectID is given (devEnvironment.projectTarget); without it the command exits\n"
+            . "                      with 1 before running anything (req-437).";
     }
 
     public function execute(InputInterface $input, OutputInterface $output): int
     {
-        $project = $input->getOption('project') ?? $input->getArgument(0);
-        $title = $project ? "Project [{$project}]" : "Current Project";
-        $output->title("Conn2Flow — Update System for {$title}");
+        // REQ-437: também publica pela API; recusa antes do script. O id vai sempre explícito.
+        $project = ProjectDestinationGuard::authorizeApi($this->rootPath, $input, $output);
+        if ($project === null) {
+            return 1;
+        }
+        $output->title("Conn2Flow — Update System for Project [{$project}]");
 
         $script = $this->rootPath . '/ai-workspace/en/scripts/projects/update-system.sh';
 
@@ -51,7 +58,6 @@ final class ProjectUpdateSystemCommand extends BaseProcessCommand
             return 1;
         }
 
-        $projectArg = $project ? "--project " . escapeshellarg($project) : "";
-        return $this->runShell("bash " . escapeshellarg($script) . " {$projectArg}", $output);
+        return $this->runShell("bash " . escapeshellarg($script) . " --project " . escapeshellarg($project), $output);
     }
 }

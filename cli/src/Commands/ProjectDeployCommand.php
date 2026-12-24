@@ -6,6 +6,7 @@ namespace Conn2Flow\Cli\Commands;
 
 use Conn2Flow\Cli\Contracts\InputInterface;
 use Conn2Flow\Cli\Contracts\OutputInterface;
+use Conn2Flow\Cli\Support\ProjectDestinationGuard;
 use Conn2Flow\Cli\Support\StageTimer;
 
 final class ProjectDeployCommand extends BaseProcessCommand
@@ -27,16 +28,23 @@ final class ProjectDeployCommand extends BaseProcessCommand
 
     public function getHelp(): string
     {
-        return "Usage: c2f project:deploy [projectID] [--contents=Sim|Não]\n\n" .
-               "Deploys current project or specified project ID to the remote server.";
+        return "Usage: c2f project:deploy [projectID] [--contents=Sim|Não] [--confirmar-remoto]\n\n"
+            . "Deploys current project or specified project ID to its server through the API.\n"
+            . "  --confirmar-remoto  Required for any project that is not local=true (JSON boolean) in environment.json, also\n"
+            . "                      when no projectID is given (devEnvironment.projectTarget); without it the command exits\n"
+            . "                      with 1 before running anything (req-437).";
     }
 
     public function execute(InputInterface $input, OutputInterface $output): int
     {
-        $project = $input->getOption('project') ?? $input->getArgument(0);
+        // REQ-437: recusa antes de compilar, empacotar ou chamar a rede. O id vai sempre explícito ao script.
+        $project = ProjectDestinationGuard::authorizeApi($this->rootPath, $input, $output);
+        if ($project === null) {
+            return 1;
+        }
+
         $contents = $input->getOption('contents', 'Sim');
-        $title = $project ? "Project [{$project}]" : "Current Project";
-        $output->title("Conn2Flow — Deploy {$title}");
+        $output->title("Conn2Flow — Deploy Project [{$project}]");
 
         $script = $this->rootPath . '/ai-workspace/en/scripts/projects/deploy-project-v2.sh';
 
@@ -45,7 +53,7 @@ final class ProjectDeployCommand extends BaseProcessCommand
             return 1;
         }
 
-        $projectArg = $project ? "--project " . escapeshellarg($project) : "";
+        $projectArg = "--project " . escapeshellarg($project);
         $contentsArg = "--contents " . escapeshellarg((string)$contents);
 
         // REQ-351: só o tempo total do script; as etapas internas dele são impressas pelo próprio script.

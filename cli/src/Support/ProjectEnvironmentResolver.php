@@ -29,6 +29,14 @@ final class ProjectEnvironmentResolver
             . DIRECTORY_SEPARATOR . 'environment.json';
     }
 
+    /** Projeto usado quando nenhum é informado (`devEnvironment.projectTarget`); null quando não há um. */
+    public function defaultProjectId(): ?string
+    {
+        $core = $this->loadEnvironment()['devEnvironment'] ?? null;
+
+        return is_array($core) ? $this->stringValue($core['projectTarget'] ?? null) : null;
+    }
+
     /**
      * @return array{
      *   id: string,
