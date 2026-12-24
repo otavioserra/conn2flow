@@ -826,6 +826,21 @@ function gestor_css_layouts_cobertos($css){
 	return array_values(array_filter(explode(',', $match[1]), 'strlen'));
 }
 
+/** Folha pré-compilada com o papel que `gestor_css_precompiled_ordenar()` lê. */
+function gestor_css_precompiled_tag($role, $css){
+	return '<style data-tailwind-role="'.$role.'">'."\n"
+		.preg_replace("/(^|\n)/m", "\n        ", $css)."\n"
+		.'</style>'."\n";
+}
+
+/** Declaração `@layer a,b,c;` com as camadas de um CSS na ordem em que aparecem, ou vazio se ele não tem camadas. */
+function gestor_css_camadas_ordem($css){
+	preg_match_all('/@layer\s+([\w.,\s-]+)[;{]/', (string)$css, $match);
+	$camadas = array_unique(array_filter(array_map('trim', explode(',', implode(',', $match[1]))), 'strlen'));
+
+	return $camadas ? '@layer '.implode(',', $camadas).';' : '';
+}
+
 /**
  * Inclui recursos de página (CSS, CSS compilado e HTML extra head) no pipeline global.
  * Controla duplicidades via hash MD5 para evitar inclusão redundante quando múltiplos
@@ -875,16 +890,25 @@ function gestor_pagina_recursos_incluir($params = false){
 	// 3) CSS pré-compilado offline (req-114)
 	if(isset($css_precompiled) && existe($css_precompiled)){
 		$hash = md5($css_precompiled);
-		if(!isset($_GESTOR['recursos-incluidos-hashes'][$hash])){
-			$_GESTOR['recursos-incluidos-hashes'][$hash] = true;
-			$css_precompiled_formatted = preg_replace("/(^|\n)/m", "\n        ", $css_precompiled);
+		$role = (isset($css_precompiled_role) && in_array($css_precompiled_role, ['layout-precompiled','page-precompiled','resource-precompiled','dependency-precompiled'], true))
+			? $css_precompiled_role
+			: 'resource-precompiled';
+		$repetido = isset($_GESTOR['recursos-incluidos-hashes'][$hash]);
 
-			$role = (isset($css_precompiled_role) && in_array($css_precompiled_role, ['layout-precompiled','page-precompiled','resource-precompiled','dependency-precompiled'], true))
-				? $css_precompiled_role
-				: 'resource-precompiled';
-			$_GESTOR['css-precompiled'][] = '<style data-tailwind-role="'.$role.'">'."\n"
-				.$css_precompiled_formatted."\n"
-				.'</style>'."\n";
+		// REQ-430: página com o mesmo CSS do layout não pode sumir na deduplicação. A folha dela vem depois das
+		// dependências e, com bundle, é a única que fica. No lugar da folha do layout resta só a ordem das camadas.
+		if($repetido && $role === 'page-precompiled' && !isset($_GESTOR['recursos-incluidos-hashes']['page-precompiled:'.$hash])){
+			$folha_layout = array_search(gestor_css_precompiled_tag('layout-precompiled', $css_precompiled), $_GESTOR['css-precompiled'] ?? Array(), true);
+			if($folha_layout !== false){
+				$_GESTOR['css-precompiled'][$folha_layout] = gestor_css_precompiled_tag('layout-precompiled', gestor_css_camadas_ordem($css_precompiled));
+			}
+			$repetido = $folha_layout === false && empty($_GESTOR['tailwind-page-bundle']);
+		}
+
+		if(!$repetido){
+			$_GESTOR['recursos-incluidos-hashes'][$hash] = true;
+			if($role === 'page-precompiled') $_GESTOR['recursos-incluidos-hashes']['page-precompiled:'.$hash] = true;
+			$_GESTOR['css-precompiled'][] = gestor_css_precompiled_tag($role, $css_precompiled);
 		}
 	}
 

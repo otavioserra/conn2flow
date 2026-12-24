@@ -29,6 +29,59 @@ final class SitemapTest extends TestCase
         ], $sobrescrever);
     }
 
+    // ===== Idiomas ativos
+
+    /** Executa com o ambiente dado e devolve o anterior no fim. */
+    private function comAmbiente(array $ambiente, callable $acao): void
+    {
+        $antes = $GLOBALS['_GESTOR'] ?? null;
+        $GLOBALS['_GESTOR'] = array_merge(['url-full-http' => 'https://exemplo.test/', 'linguagem-padrao' => 'pt-br', 'linguagem-codigo' => 'pt-br'], $ambiente);
+        try {
+            $acao();
+        } finally {
+            $GLOBALS['_GESTOR'] = $antes;
+        }
+    }
+
+    public function testPaginaDeIdiomaDesligadoFicaDeFora(): void
+    {
+        $es = $this->paginaValida(['language' => 'es']);
+        $this->comAmbiente(['languages' => ['pt-br', 'en']], function () use ($es): void {
+            self::assertFalse(sitemap_pagina_elegivel($es));
+            self::assertTrue(sitemap_pagina_elegivel($this->paginaValida(['language' => 'en'])));
+            self::assertTrue(sitemap_pagina_elegivel($this->paginaValida(['language' => 'PT-BR'])));
+            self::assertTrue(sitemap_pagina_elegivel($this->paginaValida(['language' => null])));
+        });
+        $this->comAmbiente(['languages' => ['pt-br', 'en', 'es']], fn () => self::assertTrue(sitemap_pagina_elegivel($es)));
+    }
+
+    public function testSemListaDeIdiomasNadaEhFiltrado(): void
+    {
+        foreach ([[], ['languages' => null], ['languages' => []], ['languages' => ''], ['languages' => ['', ' ']]] as $ambiente) {
+            $this->comAmbiente($ambiente, fn () => self::assertTrue(sitemap_pagina_elegivel($this->paginaValida(['language' => 'es']))));
+        }
+    }
+
+    public function testGeracaoCompletaEAtualizacaoSeguemOsIdiomasAtivos(): void
+    {
+        $pasta = sys_get_temp_dir() . '/c2f-sitemap-' . bin2hex(random_bytes(5));
+        $saida = [];
+        // Processo próprio: as funções de banco são dublês e não podem vazar para os outros testes.
+        exec(implode(' ', array_map('escapeshellarg', [PHP_BINARY, dirname(__DIR__, 2) . '/Fixtures/sitemap-idiomas.php', $pasta])) . ' 2>&1', $saida, $codigo);
+        self::assertSame(0, $codigo, implode("\n", $saida));
+        $r = json_decode(implode('', $saida), true);
+        self::assertIsArray($r, implode("\n", $saida));
+
+        $pt = 'https://exemplo.test/sobre/';
+        $en = 'https://exemplo.test/en/about/';
+        $es = 'https://exemplo.test/es/sobre/';
+        self::assertSame([$pt, $en], $r['desligado']);
+        self::assertSame([$pt, $en, $es], $r['ligado']);
+        self::assertSame([$pt, $en, $es], $r['ausente']);
+        self::assertSame([$pt, $en], $r['desligado-sincroniza'], 'a edição tira do arquivo a página do idioma que foi desligado');
+        self::assertSame([$pt, $en, $es], $r['religado-sincroniza']);
+    }
+
     // ===== Elegibilidade
 
     public function testPaginaPublicaAtivaEntraNoSitemap(): void

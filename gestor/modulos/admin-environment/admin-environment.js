@@ -824,6 +824,16 @@ $(document).ready(function () {
             var imagem = $(par[1] + ' ._gestor-widgetImage-file-caminho');
             if (imagem.length) campos[par[0]] = $.trim(imagem.val() || '');
         });
+        // REQ-430: na aba Temas o valor de partida é o que o servidor escreveu. Sem cartão marcado (o tema gravado saiu de uso),
+        // nada mudou até a pessoa escolher um.
+        document.querySelectorAll('#form-temas [data-tema-inicial]').forEach(function (elemento) {
+            var grupo = elemento.getAttribute('data-tema-grupo');
+            var escolha = grupo ? elemento.querySelector('input[type="radio"]:checked') : elemento;
+            var nome = grupo || elemento.name;
+            var gravado = elemento.getAttribute('data-tema-inicial');
+            if (inicial || !escolha) campos[nome] = grupo ? gravado : String(gravado === 'true');
+            else campos[nome] = grupo ? escolha.value : (escolha.checked ? 'true' : 'false');
+        });
         return campos;
     }
 
@@ -847,7 +857,8 @@ $(document).ready(function () {
         site_primary_domain: '#site-domains fieldset > legend', site_parked_domains: 'label[for="site-domain-new"]',
         languages: '.admin-environment-panel[data-tab="linguagem"] legend', site_logo: '#site-logo-title',
         site_logo_icon: '#site-logo-icon-title', site_favicon: '#site-favicon-title',
-        site_noindex_domains: 'label[for="site_noindex_domains_extra"]'
+        site_noindex_domains: 'label[for="site_noindex_domains_extra"]',
+        theme_admin_default: '#temas-painel-titulo', theme_site_default: '#temas-site-titulo'
     };
     // Campos cujo controle visível tem outro id, ou nenhum.
     var ALVOS = {
@@ -1162,6 +1173,36 @@ $(document).ready(function () {
         return ['production', 'prod', 'producao'].indexOf(String(ambiente || '').toLowerCase()) !== -1;
     }
 
+    // REQ-430: aba Temas. Os valores entram em coletarCampos(); aqui, só o que a tela mostra.
+    var $temasChaves = $('#form-temas input[type="checkbox"]');
+    var $temasGrupos = $('#form-temas [data-tema-grupo]');
+
+    // As notas acompanham os interruptores antes mesmo de salvar.
+    function temasNotas() {
+        var painel = $('#admin_appearance_enabled').is(':checked');
+        $('#temas-acesso-nota, #temas-painel-desligado').toggleClass('hidden', painel);
+        $('#temas-site-desligado').toggleClass('hidden', $('#site_theme_enabled').is(':checked'));
+    }
+    $temasChaves.on('change', temasNotas);
+
+    function temasGravados(data) {
+        $temasChaves.each(function () {
+            if (data[this.name] === undefined) return;
+            this.setAttribute('data-tema-inicial', data[this.name]);
+            // Ligar pelo painel desfaz o desligamento gravado no banco.
+            if (data[this.name] === 'true') $({ admin_appearance_enabled: '#temas-painel-banco', site_theme_enabled: '#temas-site-banco' }[this.name]).addClass('hidden');
+        });
+        $temasGrupos.each(function () {
+            var valor = data[this.getAttribute('data-tema-grupo')];
+            if (valor === undefined) return;
+            this.setAttribute('data-tema-inicial', valor);
+            $({ theme_admin_default: '#temas-painel-obsoleto', theme_site_default: '#temas-site-obsoleto' }[this.getAttribute('data-tema-grupo')]).addClass('hidden');
+            this.querySelectorAll('[data-tema-cartao]').forEach(function (cartao) {
+                cartao.querySelector('[data-tema-situacao]').classList.toggle('hidden', cartao.querySelector('input').value !== valor);
+            });
+        });
+    }
+
     // REQ-355 (BL-060): atalho seguro do card de redirecionamento. Só marca a escolha; quem grava é o
     // Salvar, que pede a confirmação de saída de produção.
     $('#btn-app-env-staging').on('click', function () {
@@ -1251,6 +1292,7 @@ $(document).ready(function () {
                         if (data.app_env !== undefined && $('#app-env').length) {
                             $('#app-env').attr('data-current', data.app_env);
                         }
+                        temasGravados(data);
                         desenharPendentes();
                         showMessage('success', dados.message);
                         break;

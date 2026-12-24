@@ -11,8 +11,9 @@ div:has(> .c2f-acesso-aparencia) { flex-wrap: wrap; gap: 8px; }
 /* Sem JavaScript a escolha não teria efeito. */
 @media (scripting: none) { .c2f-acesso-aparencia { display: none; } }
 
-/* Logo do projeto: a marca não é recolorida; no Escuro ganha o fundo claro para o qual foi feita. O do Core já traz o seu. */
-:root[data-c2f-appearance="dark"] header:has(.c2f-acesso-aparencia) img:not([src*="images/logo-principal.png"]) { padding: 4px 8px; border-radius: 8px; background: var(--c2fc-tx); }
+/* Logo do projeto: a marca não é recolorida; no Escuro ganha o fundo claro para o qual foi feita. O do Core já traz o seu.
+   Quem decide é a marca do servidor; layout copiado sem ela continua pelo endereço. */
+:root[data-c2f-appearance="dark"] header:has(.c2f-acesso-aparencia) img:is([data-c2f-logo="projeto"], :not([data-c2f-logo="padrao"], [src*="images/logo-principal.png"])) { padding: 4px 8px; border-radius: 8px; background: var(--c2fc-tx); }
 /* Fundo da página um degrau abaixo do cartão, como no painel. */
 :root[data-c2f-appearance]:not([data-c2f-appearance="original"]) > body { background-color: var(--c2fc-fundo); }
 /* O layout pinta o preenchimento automático de branco; com tema, a cor é a do campo. */

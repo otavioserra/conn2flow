@@ -1,6 +1,6 @@
 ---
 title: "Temas do painel e galeria da UI 3.0"
-description: "Como usar os tokens de aparência, criar um tema de projeto, migrar uma tela e conferir o resultado na galeria."
+description: "Como usar os tokens de aparência, criar um tema de projeto, migrar uma tela, conferir o resultado na galeria e levar temas ao site público."
 section: guides
 order: 85
 sources:
@@ -16,12 +16,16 @@ sources:
   - gestor/assets/interface/html-editor.js
   - gestor/assets/global/global.js
   - gestor/assets/interface/pdf-viewer.js
+  - gestor/gestor.php
+  - gestor/modulos/admin-environment/admin-environment.php
 verified_at: 3cc0f37b6
 ---
 
 # Temas do painel e galeria da UI 3.0
 
 O painel tem quatro temas, **Original**, **Clássico**, **Claro** e **Escuro**, e um projeto pode trazer o seu. O Original e o Claro usam a mesma família de azul; no Claro o menu lateral também é claro e os contornos são mais fortes. O Clássico lembra o painel antigo. O Escuro tem fundo escuro e texto claro, na mesma família de azul; ao imprimir, a página sai clara. O tema troca o valor de variáveis CSS `--c2fc-*`. Uma tela que usa essas variáveis acompanha qualquer tema; uma tela com cor fixa, não.
+
+As páginas públicas têm um tema próprio, separado do painel: veja [Temas do site](#temas-do-site). Os dois padrões, e onde cada recurso está ligado, se escolhem na aba **Temas** de `/admin-environment/`.
 
 O recurso é ligado por `ADMIN_APPEARANCE_ENABLED=true` no `.env` do projeto e vem desligado. `ADMIN_APPEARANCE_DEFAULT` define o tema de quem ainda não escolheu.
 
@@ -39,6 +43,7 @@ Com `ACCESS_APPEARANCE_ENABLED=true` no `.env`, além de `ADMIN_APPEARANCE_ENABL
 - A escolha fica no navegador por um ano, no cookie `_C2FCAP_…`, com `original`, `light` ou `dark` e nada mais. Quem não escolheu vê o Original.
 - A escolha do visitante e a preferência da conta não se misturam: sair não leva o tema da conta para a tela de login, e entrar não muda a conta.
 - `"ativa": false` na configuração da instalação também tira o seletor. Temas de projeto não entram nele.
+- No Escuro, o logo do projeto ganha um fundo claro e o logo padrão do Core, não. O servidor decide e marca a imagem com `data-c2f-logo="@[[pagina#logo-origem]]@"`; uma cópia do layout sem esse atributo decide pelo endereço. Um logo do Core de versão antiga que tenha ficado na instalação é tratado como do projeto.
 - A resposta leva `Vary: Cookie` e, se a página não definiu outro, `Cache-Control: private, no-cache`. Se houver um cache próprio na frente do site, deixe essas telas fora dele.
 
 ## Preferências de acessibilidade
@@ -217,7 +222,7 @@ html[data-c2f-appearance="meu-projeto:marca"] .tema-meu-projeto--marca-selo { co
 - Toda regra começa por `html[data-c2f-appearance="<owner>:<id>"]`. Classe e animação próprias levam o prefixo `tema-<owner>--<id>-`; variável própria, `--tema-<owner>--<id>-`.
 - `!important`, `*` como alvo, `@import` e arquivo externo são recusados, e um trecho recusado tira o tema inteiro do seletor. A exceção é a [fonte instalada no servidor](#use-uma-fonte-instalada-no-servidor).
 - O que você não define vem do Original: troque a família `acao` inteira, com `selecao` e `foco`, ou sobram azuis. Se mudar um fundo, defina também os textos que aparecem sobre ele e confira o contraste: 4,5:1 para texto e 3:1 para contorno de controle.
-- Cada tema tem no máximo 150 KB, somando o ajuste do idioma. Acima disso ele sai do seletor, com o motivo no log. Cuidado com fonte e imagem embutidas: a folha vai em todas as páginas do painel.
+- Cada tema tem no máximo 150 KB, somando o ajuste do idioma. Acima disso ele sai do seletor, com o motivo no log. Cuidado com fonte e imagem embutidas: a folha vai em todas as páginas do painel. A soma de todos também tem teto: veja [Limites de peso](#limites-de-peso).
 - A miniatura do tema no perfil usa as cores que ele define.
 - Nome ou ajuste por idioma: `resources/<idioma>/themes/`, com o mesmo `owner` e `id`.
 - O tema chega ao painel pelo fluxo normal do projeto ([Atualize e publique um projeto](deploy-a-project.md)).
@@ -346,3 +351,210 @@ git diff --stat tests/Fixtures/req388/linha-de-base-cores.json
 ```
 
 Só renove com a lista de cores novas vazia ou explicada na revisão.
+
+## Temas do site
+
+O tema do site muda as páginas públicas. Ele é separado do tema do painel, e os dois podem estar na mesma página: um administrador logado vê o site no tema do site e a barra do site no tema do painel, sem que um altere o outro.
+
+| | Painel | Site público |
+| --- | --- | --- |
+| Contexto do tema (`contexts`) | `admin` | `site` |
+| Variáveis CSS | `--c2fc-*` | `--c2fs-*` |
+| Atributo no `<html>` | `data-c2f-appearance` | `data-c2f-site-theme` |
+| Adesão | layout com `data-c2f-aparencias="1"` | layout com `data-c2f-site-tema="1"` |
+| Flag no `.env` | `ADMIN_APPEARANCE_ENABLED` | `SITE_THEME_ENABLED` |
+| Quem escolhe | cada usuário, com um padrão da instalação | só o padrão da instalação |
+
+Um tema é de um contexto só. Com `"contexts": "admin,site"` ele é recusado nos dois, com registro no log.
+
+### Faça o layout aderir
+
+```html
+<html lang="pt-br" data-c2f-site-tema="1">
+```
+
+Sem essa marca o layout não muda. Com ela, o recurso ligado e um tema em uso, o servidor põe `data-c2f-site-theme="<id>"` no `<html>` e só o CSS desse tema, num `<style data-c2f-css-role="site-theme">` depois de todo o CSS da página. Sem tema definido, ou com um que não vale, a página sai como o projeto a fez: sem atributo e sem folha.
+
+A adesão sozinha não muda cores. Quem muda são as suas regras, ao ler `var(--c2fs-…)`.
+
+### Variáveis do site
+
+| Grupo | Variáveis `--c2fs-*` | Tipo |
+| --- | --- | --- |
+| Marca | `primaria`, `primaria-hover`, `primaria-sobre`, `secundaria`, `secundaria-hover`, `secundaria-sobre`, `acento` | cor |
+| Superfícies | `fundo`, `secao-alt`, `superficie`, `superficie-elevada`, `borda`, `borda-forte` | cor |
+| Cabeçalho e rodapé | `header-bg`, `header-tx`, `footer-bg`, `footer-tx` | cor |
+| Textos | `tx-titulo`, `tx-corpo`, `tx-suave`, `link` | cor |
+| Tipografia | `fonte-titulo`, `fonte-corpo` | fonte |
+| Geometria | `raio-botao`, `raio-card`, `raio-input` | comprimento |
+| Geometria | `largura-max` | largura |
+| Geometria | `sombra-card`, `sombra-elevada` | sombra |
+
+O nome completo leva o prefixo: `--c2fs-primaria`, `--c2fs-tx-titulo`. As terminadas em `-sobre` são a cor do texto em cima daquele fundo. A lista é fechada; `aparencia_site_tokens()` a devolve em PHP.
+
+O Core não define valores para elas. Por isso escreva sempre com o valor atual de reserva, `var(--c2fs-x, <valor atual>)`: sem tema, ou com um tema que não define aquela variável, o resultado é o de hoje.
+
+### Crie um tema de site
+
+Como no painel, são dois arquivos no projeto. `resources/themes/themes.json`:
+
+```json
+[{ "owner": "meu-projeto", "id": "noturno", "name": "Noturno", "contexts": "site", "status": "A" }]
+```
+
+`resources/themes/noturno/noturno.css`:
+
+```css
+html[data-c2f-site-theme="meu-projeto:noturno"] {
+    color-scheme: dark;
+    --c2fs-fundo: #0b1120;
+    --c2fs-secao-alt: #111a2b;
+    --c2fs-superficie: #151e30;
+    --c2fs-borda: #31405b;
+    --c2fs-borda-forte: #7586a1;
+    --c2fs-tx-titulo: #f1f5f9;
+    --c2fs-tx-corpo: #e2e8f0;
+    --c2fs-tx-suave: #a6b3c7;
+    --c2fs-primaria: #38bdf8;
+    --c2fs-primaria-hover: #7dd3fc;
+    --c2fs-primaria-sobre: #082032;
+    --c2fs-raio-card: 16px;
+}
+html[data-c2f-site-theme="meu-projeto:noturno"] .tema-meu-projeto--noturno-destaque { border-top: 4px solid var(--c2fs-primaria); }
+```
+
+Este exemplo é recusado, e um trecho recusado derruba o tema inteiro:
+
+```css
+/* recusado: variável do painel em tema do site */
+html[data-c2f-site-theme="meu-projeto:noturno"] { --c2fc-acao: #38bdf8; }
+/* recusado: regra sem o escopo do tema */
+.hero { background: #000; }
+/* recusado: o alvo é uma classe do projeto, sem o prefixo do tema */
+html[data-c2f-site-theme="meu-projeto:noturno"] .hero { background: #000; }
+/* recusado: propriedade comum na regra que só tem o escopo */
+html[data-c2f-site-theme="meu-projeto:noturno"] { background: #000; }
+/* recusado: variável fora da lista */
+html[data-c2f-site-theme="meu-projeto:noturno"] { --c2fs-destaque: #000; }
+/* recusado: !important e endereço externo */
+html[data-c2f-site-theme="meu-projeto:noturno"] .tema-meu-projeto--noturno-selo { background: url("https://exemplo.test/a.png") !important; }
+```
+
+- Toda regra começa por `html[data-c2f-site-theme="<owner>:<id>"]`.
+- A variável que o tema não define fica com a reserva da página. Um tema escuro precisa definir todos os fundos e textos que a página usa, inclusive o `-hover`, ou aparece texto claro sobre fundo claro.
+- Na regra só de escopo valem as variáveis `--c2fs-*` da tabela, as próprias (`--tema-<owner>--<id>-*`) e `color-scheme`.
+- Nas outras regras, o elemento-alvo precisa de uma classe `tema-<owner>--<id>-*`. O tema não estiliza as classes do projeto: quem as liga ao tema é o projeto, com `var()`.
+- Valem as mesmas proibições do tema do painel: `!important`, `*` como alvo, `@import`, arquivo externo e `<`. Fonte instalada segue [as mesmas regras](#use-uma-fonte-instalada-no-servidor), com `--c2fs-fonte-titulo` e `--c2fs-fonte-corpo`.
+- Um tema do site não cita outras variáveis `--c2f…`, como as do painel, e um tema do painel não cita `--c2fs-*`.
+- Não há herança de base (`original`, `dark`) nem tema Original: "sem tema" é o visual do projeto.
+- O Core não mede contraste. Confira 4,5:1 entre cada texto e o fundo onde ele aparece.
+- Nome ou ajuste por idioma ficam em `resources/<idioma>/themes/`; o tema precisa da linha base em `themes.json`. A publicação é a normal do projeto.
+
+### Use as variáveis nas páginas
+
+Os exemplos assumem que o valor à direita de cada variável é o que o projeto já usa.
+
+```html
+<!-- Hero -->
+<section class="bg-[var(--c2fs-secao-alt,#f8fafc)] py-16">
+    <div class="mx-auto max-w-[var(--c2fs-largura-max,72rem)] px-4">
+        <h1 class="text-[color:var(--c2fs-tx-titulo,#0f172a)] [font-family:var(--c2fs-fonte-titulo,inherit)]">Título</h1>
+        <p class="text-[color:var(--c2fs-tx-corpo,#334155)]">Texto de apoio.</p>
+        <a href="#contato" class="inline-block rounded-[var(--c2fs-raio-botao,8px)] bg-[var(--c2fs-primaria,#0369a1)] px-5 py-3 text-[color:var(--c2fs-primaria-sobre,#ffffff)] hover:bg-[var(--c2fs-primaria-hover,#075985)]">Fale conosco</a>
+    </div>
+</section>
+
+<!-- Card -->
+<article class="rounded-[var(--c2fs-raio-card,12px)] border border-[var(--c2fs-borda,#e2e8f0)] bg-[var(--c2fs-superficie,#ffffff)] p-6 shadow-[var(--c2fs-sombra-card,0_1px_3px_rgba(0,0,0,.1))]">
+    <h3 class="text-[color:var(--c2fs-tx-titulo,#0f172a)]">Card</h3>
+    <p class="text-[color:var(--c2fs-tx-suave,#64748b)]">Detalhe.</p>
+</article>
+
+<!-- Formulário -->
+<label class="text-[color:var(--c2fs-tx-corpo,#334155)]" for="email">E-mail</label>
+<input id="email" type="email" class="rounded-[var(--c2fs-raio-input,8px)] border border-[var(--c2fs-borda-forte,#cbd5e1)] bg-[var(--c2fs-superficie,#ffffff)] text-[color:var(--c2fs-tx-corpo,#334155)]">
+
+<!-- Footer -->
+<footer class="bg-[var(--c2fs-footer-bg,#0f172a)] text-[color:var(--c2fs-footer-tx,#cbd5e1)]">…</footer>
+```
+
+Em CSS autoral é a mesma coisa: `.hero { background: var(--c2fs-secao-alt, #f8fafc); }`. Numa classe arbitrária do Tailwind, o espaço dentro do valor vira `_`.
+
+### Ligue e escolha o tema
+
+No `.env` do projeto:
+
+```ini
+SITE_THEME_ENABLED=true
+# opcional: tema enquanto nada for escolhido no painel
+SITE_THEME_DEFAULT=meu-projeto:noturno
+```
+
+`SITE_THEME_ENABLED` vem `false` e não depende de `ADMIN_APPEARANCE_ENABLED`. Desligada, o HTML é o de sempre e nenhuma consulta é feita. Ligada, a página de um layout que aderiu lê a configuração da instalação e o tema em uso. O canal distribuído fica de fora.
+
+Na aba **Temas** de `/admin-environment/`, o administrador liga ou desliga **Temas no site público**, o que grava `SITE_THEME_ENABLED` no `.env`, e escolhe o **Tema padrão do site**. **Visual do projeto (sem tema)** é sempre uma opção. A escolha vai para a mesma linha de configuração do painel (`variaveis`, `_sistema`/`aparencias`/`configuracao`), nas chaves `padrao_site` e `ativa_site`. `"ativa_site": false` desliga; o banco nunca religa o que o `.env` desliga.
+
+Quando o padrão definido, do painel ou do site, está desativado ou foi recusado, a aba avisa, mostra o que está valendo e não deixa nenhum tema marcado. O padrão antigo volta a valer sozinho se ficar disponível de novo; para evitar isso, escolha um tema (pode ser o que já vale) e salve.
+
+O tema de cada página é o primeiro que valer, nesta ordem:
+
+1. o da prévia de um administrador;
+2. o da página (`$_GESTOR['pagina#tema-site']`), gancho reservado que hoje o Core não preenche;
+3. o padrão gravado pela aba Temas (vazio significa sem tema, e a busca para aqui);
+4. `SITE_THEME_DEFAULT`;
+5. nenhum.
+
+Se um tema deixar o site ilegível, escolha **Visual do projeto (sem tema)** na aba Temas ou desligue a flag.
+
+### Limites de peso
+
+- Cada tema, do painel ou do site, tem no máximo 150 KB, somando o ajuste do idioma. Acima disso é recusado, e a compilação de recursos avisa com o id, o tamanho e o limite.
+- A folha dos temas do painel tem teto de 600 KB somados. Ao passar, saem temas de projeto do fim do catálogo, com registro no log; o Original, o tema em uso, o padrão e as bases herdadas ficam.
+- No site só um tema é enviado por página.
+
+### Prévia de uma página pública
+
+Um módulo pode mostrar uma página pública real num iframe, com um tema ainda não publicado como padrão:
+
+```php
+$url = aparencia_site_previa_url('sobre/', 'meu-projeto:noturno'); // '' no lugar do tema = a página como está
+```
+
+A função devolve `''` quando não pode emitir o endereço. Quem chama confere antes a permissão do usuário. Para abrir em outro idioma, ponha-o na frente do caminho (`en/sobre/`); sem ele, vale o da requisição atual. O endereço vale 15 minutos, só para aquele usuário e sessão, naquele caminho e idioma, em iframe da mesma origem e em página sem restrição de acesso. O navegador precisa enviar os cabeçalhos `Sec-Fetch-*`, o que exige HTTPS (ou `localhost`). Na prévia a barra do site some, o `<html>` leva `data-c2f-site-previa="1"` e a resposta sai com `no-store`, `noindex` e `frame-ancestors 'self'`. Um segundo CSP (`connect-src 'none'; form-action 'none'; worker-src 'none'`) faz o navegador barrar o que a página tentar enviar; por isso, conteúdo que ela busca por `fetch` não aparece na prévia. Nada é gravado, e funciona com `SITE_THEME_ENABLED` desligada. Endereço vencido ou de outra pessoa mostra a página normal.
+
+### Recuse um tema como padrão
+
+Antes de gravar um tema padrão, do painel ou do site, o Core consulta o filtro `aparencias` / `padrao.recusar`. Um projeto pode recusar, por exemplo, um tema sem contraste. Em [`project/hooks/hooks.json`](../concepts/hooks.md):
+
+```json
+{
+    "controllers": { "aparencias": "aparencias.hooks.php" },
+    "filters": { "aparencias": { "padrao.recusar": "meu_projeto_recusar_tema" } }
+}
+```
+
+`project/hooks/controllers/aparencias.hooks.php`:
+
+```php
+<?php
+function meu_projeto_recusar_tema($recusa, array $dados){
+    // $dados: 'contexto' (admin|site), 'id', 'tema' (['id', 'nome', 'css'])
+    if($dados['contexto'] === 'site' && strpos($dados['tema']['css'], '--c2fs-tx-corpo') === false){
+        return 'O tema precisa definir a cor do texto.';
+    }
+    return $recusa;
+}
+```
+
+Devolver um texto recusa: nada é gravado e a aba Temas o mostra. Os temas vindos de `SITE_THEME_DEFAULT` e `ADMIN_APPEARANCE_DEFAULT` não passam pelo filtro. O Original e o "sem tema" não passam pelo filtro. Um erro dentro da função vai para o log e não recusa.
+
+### Adote aos poucos num projeto existente
+
+1. Escolha um layout e acrescente `data-c2f-site-tema="1"`. Com a flag desligada nada muda.
+2. Troque cores, fontes, raios, largura e sombras fixos por `var(--c2fs-x, <valor atual>)`, um bloco por vez: cabeçalho e rodapé primeiro, depois seções, cards e formulários.
+3. Confira a página com a flag desligada: deve estar idêntica.
+4. Crie um tema que repita os valores atuais, ligue a flag e confira de novo: a aparência não muda.
+5. Crie o tema diferente e veja o que não acompanhou. O que sobrou é cor fixa.
+6. Confira contraste, foco e hover em 1440 e 393 px antes de escolher o tema como padrão.
+
+Layout sem a marca e página que não usa as variáveis continuam como estão.

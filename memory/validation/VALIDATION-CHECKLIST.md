@@ -15,6 +15,32 @@
 - [x] Publicação no dev1 com backup restaurado antes; dados, rotas e telas conferidos.
 - [ ] Homologação humana.
 
+## BATCH-440 — REQ-430
+
+- [x] Contexto `site` separado do painel; `SITE_THEME_ENABLED` desligado por padrão.
+- [x] Prévia assinada; CSP barra `fetch`, `beacon`, worker e formulário (E2E 9/9).
+- [x] Disputa de gravação em MySQL e MariaDB: nenhuma gravação confirmada perdida.
+- [x] Revisão independente aprovada (6 P3 e 2 observações P3 corrigidos).
+- [x] Suítes completas: PHPUnit 3420 (0 falhas, 12 pulados), Vitest 1882, pytest 44, Playwright 467 de 477 (1 oscilação depois da correção).
+- [x] Derivados e commits `19866cc03`, `940a9ff7b`, `a6e203472` (sem push).
+- [x] 1º deploy no Lab v3.1 (código 0): 976 choques iguais; convivência com a barra do site provada.
+- [x] P1 do CSS de página descartado corrigido e revisado.
+- [x] 2º deploy no Lab v3.1 (autorizado, código 0): sem tema 49/49, grades 56/56, formulários 79/79, tema 222/222, barra e editor 15/15, demais 64/67 (rota inexistente).
+- [ ] Salvar pelo editor, gravação e e-mail de formulários, outros navegadores, leitor de tela e 403 com usuário real.
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-440.md)
+
+## BATCH-441 — REQ-431
+
+- [x] Teto de 600 KB, aviso de tema grande, logo no Escuro e versão estável dos alvos de IA.
+- [x] Revisão independente aprovada.
+- [x] Suítes completas, derivados e `cli/demo-wasm.allowlist`.
+- [x] Publicação no Lab v3.1 (dois deploys; o allowlist mudou na correção).
+- [ ] Homologação formal.
+
+[Relatório](../implementation/BATCH-441.md)
+
 ## BATCH-438 — REQ-428
 
 - [x] Fonte `.woff2` local aceita em `@font-face`; endereço externo recusado.

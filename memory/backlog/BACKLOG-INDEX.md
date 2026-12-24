@@ -9,8 +9,24 @@
 | [BL-099](temas/BL-099-variantes.md) | UI/Arquitetura | BACKLOG | Variantes de recursos por projeto e contexto | Refinar após piloto | 2026-12-17 |
 | [BL-100](temas/BL-100-kit.md) | UI/Arquitetura | PROMOTED | Guia de autoria e verificação da UI temática | REQ-388 / BATCH-398 | 2026-12-21 |
 | [BL-101](temas/BL-101-temas.md) | UI/Arquitetura | BACKLOG | Compatibilidade contínua entre temas e Core | Após validação da onda anterior | 2026-12-17 |
-| [BL-153](temas/BL-153-logo-projeto-nome-padrao-escuro.md) | UI | BACKLOG | Logo de projeto com o nome do padrão sem fundo claro no Escuro | Marcar o logo padrão no HTML | 2026-12-24 |
-| [BL-154](BL-154-versao-alvos-ia-sobe-a-cada-geracao.md) | Core | BACKLOG | AlvosIaData.json sobe de versão a cada geração | Subir só com mudança | 2026-12-24 |
+| [BL-153](temas/BL-153-logo-projeto-nome-padrao-escuro.md) | UI | PROMOTED | Logo de projeto com o nome do padrão sem fundo claro no Escuro | REQ-431 / BATCH-441 | 2026-12-24 |
+| [BL-154](BL-154-versao-alvos-ia-sobe-a-cada-geracao.md) | Core | PROMOTED | AlvosIaData.json sobe de versão a cada geração | REQ-431 / BATCH-441 | 2026-12-24 |
+| [BL-155](temas/BL-155-tema-site-motor-e-tokens-publicos.md) | UI/Arquitetura | PROMOTED | Motor de temas de site público | REQ-430 / BATCH-440 | 2026-12-24 |
+| [BL-156](temas/BL-156-tema-site-ponte-e-migracao-projetos.md) | UI/Arquitetura | PROMOTED | Guia de adoção de tokens de site | REQ-430 / BATCH-440 (só o guia) | 2026-12-24 |
+| [BL-157](temas/BL-157-tema-site-override-por-pagina.md) | UI/Arquitetura | BACKLOG | Tema de site por página | Após a Onda 9 | 2026-12-24 |
+| [BL-158](temas/BL-158-menus-editados-sem-protecao.md) | Core | BACKLOG | Menus editados online sem proteção na atualização | Definir campos preservados | 2026-12-24 |
+| [BL-159](temas/BL-159-textos-fixos-perfil-usuario.md) | Core | BACKLOG | Textos fixos em português no perfil-usuario.php | Usar variáveis do módulo | 2026-12-24 |
+| [BL-160](temas/BL-160-dicas-admin-environment-idiomas-trocados.md) | Core | BACKLOG | Dicas do admin-environment com idiomas trocados | Destrocar os textos | 2026-12-24 |
+| [BL-161](temas/BL-161-versao-prompts-e-modos-ia.md) | Core | BACKLOG | Versão de ai_prompts e ai_modes parece não passar de 1 | Reproduzir | 2026-12-24 |
+| [BL-162](temas/BL-162-sitemap-nao-refaz-ao-trocar-idioma.md) | Core | BACKLOG | Ligar ou desligar idioma não refaz o sitemap | Regenerar ao salvar idiomas | 2026-12-24 |
+| [BL-163](temas/BL-163-painel-em-espanhol-incompleto.md) | Core | BACKLOG | Painel em espanhol incompleto no Core | Decidir onde mora o espanhol | 2026-12-24 |
+| [BL-164](temas/BL-164-sim-nao-fixo-usuarios-perfis.md) | Core | BACKLOG | Sim e Não fixos em usuarios-perfis.php | Usar variáveis do módulo | 2026-12-24 |
+| [BL-165](temas/BL-165-admin-paginas-chave-es-indefinida.md) | Core | BACKLOG | Aviso Undefined array key es no admin-paginas | Usar idioma de reserva | 2026-12-24 |
+| [BL-166](temas/BL-166-contexts-fora-dos-campos-preservados.md) | Core | BACKLOG | Campo contexts fora dos campos preservados dos temas | Decidir se preserva | 2026-12-24 |
+| [BL-167](temas/BL-167-testes-falham-isolados.md) | Core | BACKLOG | Dois testes falham quando rodados isolados | Carregar dependências no teste | 2026-12-24 |
+| [BL-168](temas/BL-168-ordem-de-camadas-css-le-texto.md) | Core | BACKLOG | gestor_css_camadas_ordem lê o CSS como texto | Cobrir casos com teste | 2026-12-24 |
+| [BL-169](temas/BL-169-pagina-403-sem-logo-nem-tema.md) | Core | BACKLOG | Página 403 real sem logo nem tema | Decidir o layout da 403 | 2026-12-24 |
+| [BL-170](temas/BL-170-oscilacao-req429-acessibilidade.md) | Core | BACKLOG | Oscilação em req429-acessibilidade.spec.js | Achar a causa | 2026-12-24 |
 | [BL-102](temas/evolucao/BL-102-guardas.md) | UI/Produto | BACKLOG | Guardas independentes para recursos e extensões | Refinar após piloto | 2026-12-17 |
 | [BL-107](temas/evolucao/BL-107-preferencias.md) | UI/Produto | PROMOTED | Densidade, movimento e acessibilidade independentes | REQ-429 / BATCH-439 | 2026-12-24 |
 | [BL-111](temas/evolucao/BL-111-inventario.md) | UI/Produto | PROMOTED | Inventário determinístico de aparência nos recursos | REQ-387 / BATCH-397 | 2026-12-21 |

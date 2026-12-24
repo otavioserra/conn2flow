@@ -27,12 +27,12 @@
  *
  * Excluídas ainda: rotas utilitárias do gestor (`cookies-is-mandatory`, erros, `_gestor-*`), rotas
  * públicas que não são conteúdo (ver `sitemap_caminho_nao_indexavel`) e páginas fora da janela de
- * publicação.
+ * publicação, e as de idioma desligado na instalação (ver `sitemap_idioma_ativo`).
  *
  * req-112: o `tipo` deixou de ser critério — telas públicas de sistema (`/signin/`, `/signup/`,
  * `/forgot-password/`) passam a ser indexáveis.
  *
- * Função PURA (sem dependência de $_GESTOR) para ser testável isoladamente.
+ * Do ambiente só lê os idiomas ativos (`$_GESTOR['languages']`).
  *
  * @param array $pagina Linha da tabela `paginas`.
  * @param int|null $agora Timestamp de referência (padrão: `time()`), usado nos testes.
@@ -49,6 +49,8 @@ function sitemap_pagina_elegivel($pagina, $agora = null){
 	// Permissão: `sem_permissao` verdadeiro significa "aberta ao público". É o critério PRINCIPAL —
 	// o que exige login não pode ser indexado.
 	if(empty($pagina['sem_permissao'])) return false;
+
+	if(!sitemap_idioma_ativo($pagina['language'] ?? null)) return false;
 
 	// req-275: página não visível publicamente só abre pelo link privado; não entra no sitemap.
 	if(array_key_exists('visivel', $pagina) && !gestor_pagina_visivel($pagina['visivel'])) return false;
@@ -82,6 +84,28 @@ function sitemap_pagina_elegivel($pagina, $agora = null){
 	}
 
 	return true;
+}
+
+/**
+ * O idioma da página está ligado na instalação (`LANGUAGES` do .env, em `$_GESTOR['languages']`)?
+ *
+ * Página gravada num idioma desligado não tem URL: o roteador só reconhece o prefixo dos idiomas ativos.
+ * Sem a lista, ou com página sem idioma, nada é filtrado, para nunca esvaziar o sitemap.
+ *
+ * @param string|null $idioma
+ * @return bool
+ */
+function sitemap_idioma_ativo($idioma){
+	global $_GESTOR;
+
+	$ativos = Array();
+	foreach((array)($_GESTOR['languages'] ?? Array()) as $ativo){
+		$ativo = strtolower(trim((string)$ativo));
+		if($ativo !== '') $ativos[] = $ativo;
+	}
+	$idioma = strtolower(trim((string)$idioma));
+
+	return !$ativos || $idioma === '' || in_array($idioma, $ativos, true);
 }
 
 /**

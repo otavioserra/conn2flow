@@ -14,6 +14,8 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 | Batch | Status | Escopo | Alvo de validação | Observações |
 | --- | --- | --- | --- | --- |
 | BATCH-447 | implemented-pending-homologation | REQ-437 · Integração final Sistema + Temas, Ondas 1 a 8 | Regressão no Linux sem falhas, preservação nas sete pontas e revisão aprovada; publicado no dev1, homologação pendente | [BATCH-447.md](BATCH-447.md); commits locais |
+| BATCH-440 | homologated-pending-human-check | REQ-430 · Temas de site público, aba Temas e guia (BL-155, BL-156) | Suítes finais; publicado no Lab v3.1 em 24/12 (dois deploys) | [BATCH-440.md](BATCH-440.md); commits locais sem push |
+| BATCH-441 | homologated-pending-human-check | REQ-431 · Teto de peso, logo no Escuro e versão dos alvos de IA (BL-153, BL-154) | Suítes finais; publicado no Lab v3.1 em 24/12 (dois deploys) | [BATCH-441.md](BATCH-441.md); commits locais sem push |
 | BATCH-438 | homologated-pending-human-check | REQ-428 · Fontes instaladas no servidor e aparência no acesso público (BL-098) | Suítes completas sem falha; publicado no Lab v3.1 em 24/12 | [BATCH-438.md](BATCH-438.md); commits `231ccd889` a `c87aea16d`, sem push |
 | BATCH-439 | homologated-pending-human-check | REQ-429 · Escala de texto, contraste elevado e rádios das listas (BL-107) | Suítes completas sem falha; publicado no Lab v3.1 em 24/12 | [BATCH-439.md](BATCH-439.md); commits `231ccd889` a `c87aea16d`, sem push |
 | BATCH-437 | in-progress | REQ-427 · Motor de aparência: base herdada, fontes, limites e volta segura | Vitest completo sem falhas; PHPUnit completo só falha nos derivados a gerar; Lab pendente | [BATCH-437.md](BATCH-437.md) |

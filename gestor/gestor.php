@@ -883,6 +883,8 @@ function gestor_pagina_variaveis(){
 	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'pagina#url-raiz'.$close,$_GESTOR['url-raiz']);
 	// REQ-355 (BL-046): logo do painel configurável (SITE_LOGO), com o padrão como reserva.
 	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'pagina#logo-url'.$close,htmlspecialchars(gestor_site_logo_url(null,$_GESTOR['url-raiz']),ENT_QUOTES,'UTF-8'));
+	// REQ-431 (BL-153): origem do logo (padrao|projeto), lida pelo CSS das telas de acesso.
+	$_GESTOR['pagina'] = gestor_site_logo_marcar($_GESTOR['pagina'],$open.'pagina#logo-origem'.$close,$_GESTOR['url-raiz']);
 	// REQ-369: Logo Ícone (SITE_LOGO_ICON, reserva images/LogomarcaIcone.png) para o mobile da Topbar e a Editbar.
 	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'pagina#logo-icone-url'.$close,htmlspecialchars(gestor_site_logo_icone_url(null,$_GESTOR['url-raiz']),ENT_QUOTES,'UTF-8'));
 	// REQ-369: favicon configurado (SITE_FAVICON) substitui os <link rel="icon"> do <head>; vazio mantém o do layout.
@@ -3472,6 +3474,8 @@ function gestor_roteador(){
 			gestor_permissao();
 		} else {
 			$sem_permissao = true;
+			// REQ-430: prévia de tema por administrador, antes de o módulo ou a Editbar olharem a página.
+			if(!$_GESTOR['ajax'] && !$_GESTOR['opcao']) aparencia_site_previa_iniciar($caminho);
 		}
 
 		// ====== Definir variáveis.
@@ -3930,6 +3934,8 @@ function gestor_roteador(){
 			gestor_pagina_aparencia();
 			// REQ-428: seletor de aparência das telas públicas de acesso; desligado, o trecho do layout sai da página.
 			gestor_pagina_aparencia_acesso();
+			// REQ-430: tema das páginas públicas, na última camada (inerte com a flag desligada e fora da prévia).
+			gestor_pagina_aparencia_site();
 
 			gestor_pagina_css();
 			gestor_pagina_extra_head_e_javascript();
