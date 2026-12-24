@@ -3420,6 +3420,42 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acesso-aparencia-titulo",
+        "valor": "Aparência",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acesso-aparencia-claro",
+        "valor": "Claro",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acesso-aparencia-escuro",
+        "valor": "Escuro",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": null,
+        "id": "acesso-aparencia-original",
+        "valor": "Original",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "configuracao",
         "id": "variable-type-string-label",
@@ -6835,6 +6871,42 @@
         "modulo": null,
         "id": "pagemod-auto-preview-dica",
         "valor": "Enable or disable the automatic preview of the section changes",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acesso-aparencia-titulo",
+        "valor": "Appearance",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acesso-aparencia-claro",
+        "valor": "Light",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acesso-aparencia-escuro",
+        "valor": "Dark",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": null,
+        "id": "acesso-aparencia-original",
+        "valor": "Original",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -42185,6 +42257,69 @@
     {
         "language": "pt-br",
         "modulo": "perfil-usuario",
+        "id": "prefs-text-scale-label",
+        "valor": "Tamanho do texto do painel",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-text-scale-help",
+        "valor": "Aumenta os textos do painel em qualquer tema. O site público não muda.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-text-scale-100",
+        "valor": "Padrão (100%)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-text-scale-112",
+        "valor": "Confortável (112%)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-text-scale-125",
+        "valor": "Ampliado (125%)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-contrast-label",
+        "valor": "Contraste elevado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "prefs-contrast-help",
+        "valor": "Reforça textos, bordas e foco do painel em qualquer tema. O site público não muda.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
         "id": "prefs-language-label",
         "valor": "Idioma da interface",
         "tipo": "string",
@@ -42358,6 +42493,15 @@
         "modulo": "perfil-usuario",
         "id": "sw-reduzir-animacoes-tip",
         "valor": "Ativar ou desativar a redução das animações da interface",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "sw-contraste-tip",
+        "valor": "Ativar ou desativar o contraste elevado do painel",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -45641,6 +45785,69 @@
     {
         "language": "en",
         "modulo": "perfil-usuario",
+        "id": "prefs-text-scale-label",
+        "valor": "Panel text size",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-text-scale-help",
+        "valor": "Enlarges the panel text in any theme. The public site does not change.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-text-scale-100",
+        "valor": "Default (100%)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-text-scale-112",
+        "valor": "Comfortable (112%)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-text-scale-125",
+        "valor": "Enlarged (125%)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-contrast-label",
+        "valor": "High contrast",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "prefs-contrast-help",
+        "valor": "Strengthens the panel text, borders and focus in any theme. The public site does not change.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
         "id": "prefs-language-label",
         "valor": "Interface language",
         "tipo": "string",
@@ -45814,6 +46021,15 @@
         "modulo": "perfil-usuario",
         "id": "sw-reduzir-animacoes-tip",
         "valor": "Enable or disable reducing the interface animations",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "sw-contraste-tip",
+        "valor": "Enable or disable the panel high contrast",
         "tipo": "string",
         "grupo": null,
         "descricao": null
