@@ -19847,6 +19847,303 @@
     {
         "language": "pt-br",
         "modulo": "admin-environment",
+        "id": "themes-tab",
+        "valor": "Temas",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-tab-tip",
+        "valor": "Tema padrão do painel e do site, e onde os temas estão ligados",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-help",
+        "valor": "Escolha onde os temas estão ligados e qual é o tema padrão de cada lugar. A mudança vale a partir da próxima página aberta.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-switches-title",
+        "valor": "Onde os temas estão ligados",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-panel-switch",
+        "valor": "Temas no painel",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-admin-appearance-enabled-tip",
+        "valor": "Ligar ou desligar os temas no painel administrativo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-panel-switch-help",
+        "valor": "Libera a escolha de tema para os usuários do painel. Desligado, o painel fica no visual Original.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-panel-db-off",
+        "valor": "Os temas do painel estão desligados pela configuração gravada no banco de dados. Ligue o interruptor e salve para voltar a usá-los.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-access-switch",
+        "valor": "Temas nas telas de acesso",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-access-appearance-enabled-tip",
+        "valor": "Ligar ou desligar a escolha de tema nas telas públicas de acesso",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-access-switch-help",
+        "valor": "Mostra ao visitante a escolha entre Original, Claro e Escuro no login, na recuperação de senha e na verificação em duas etapas. Só funciona com os temas do painel ligados.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-access-needs-panel",
+        "valor": "Os temas do painel estão desligados. Enquanto isso, as telas de acesso ficam no visual Original, mesmo com este interruptor ligado.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-site-switch",
+        "valor": "Temas no site público",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-site-theme-enabled-tip",
+        "valor": "Ligar ou desligar os temas nas páginas públicas do site",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-site-switch-help",
+        "valor": "Aplica o tema padrão do site às páginas públicas cujo layout aceita temas. Não depende dos temas do painel.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-site-db-off",
+        "valor": "Os temas do site estão desligados pela configuração gravada no banco de dados. Ligue o interruptor e salve para voltar a usá-los.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-panel-default-title",
+        "valor": "Tema padrão do painel",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-panel-default-help",
+        "valor": "Vale para quem ainda não escolheu um tema no próprio perfil.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-panel-off",
+        "valor": "Os temas do painel estão desligados. O padrão escolhido aqui passa a valer quando você os ligar.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-panel-empty",
+        "valor": "Nenhum tema do painel está disponível nesta instalação.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-site-default-title",
+        "valor": "Tema padrão do site",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-site-default-help",
+        "valor": "Vale para todos os visitantes nas páginas públicas.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-site-off",
+        "valor": "Os temas do site estão desligados. O padrão escolhido aqui passa a valer quando você os ligar.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-site-empty",
+        "valor": "Nenhum tema de site está instalado. As páginas públicas seguem com o visual do projeto.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-site-none",
+        "valor": "Visual do projeto (sem tema)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-current",
+        "valor": "Padrão atual",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-default-stale",
+        "valor": "O tema definido como padrão está desativado ou foi recusado, e por isso vale o que está com o aviso “Padrão atual”. Se ele voltar a ficar disponível, assume de novo sozinho. Para fixar o padrão, escolha um tema e salve. Tema definido:",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-invalid",
+        "valor": "Valor inválido em um dos campos da aba Temas. Recarregue a página e tente de novo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-default-invalid",
+        "valor": "O tema escolhido como padrão não está mais disponível. Recarregue a página e escolha outro.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-default-refused",
+        "valor": "O tema não pode ser usado como padrão. Nada foi salvo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-db-error",
+        "valor": "Não foi possível gravar a escolha de temas no banco de dados. Nada foi salvo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "themes-partial-error",
+        "valor": "Só parte das configurações foi salva: os temas foram gravados no banco de dados, mas o arquivo .env não. Recarregue a página, confira os valores e salve de novo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "form-section-temas",
+        "valor": "Temas",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
         "id": "form-section-site",
         "valor": "Site",
         "tipo": "string",
@@ -23872,6 +24169,303 @@
         "modulo": "admin-environment",
         "id": "form-nothing-changed",
         "valor": "No changes to save.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-tab",
+        "valor": "Themes",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-tab-tip",
+        "valor": "Default panel and site themes, and where themes are turned on",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-help",
+        "valor": "Choose where themes are turned on and the default theme for each place. Changes apply from the next page opened.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-switches-title",
+        "valor": "Where themes are turned on",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-panel-switch",
+        "valor": "Themes in the panel",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-admin-appearance-enabled-tip",
+        "valor": "Turn themes in the administrative panel on or off",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-panel-switch-help",
+        "valor": "Lets panel users choose a theme. When off, the panel keeps the Original look.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-panel-db-off",
+        "valor": "Panel themes are turned off by the configuration stored in the database. Turn the switch on and save to use them again.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-access-switch",
+        "valor": "Themes on the sign-in screens",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-access-appearance-enabled-tip",
+        "valor": "Turn the theme choice on the public sign-in screens on or off",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-access-switch-help",
+        "valor": "Lets visitors choose between Original, Light and Dark on sign-in, password recovery and two-step verification. It only works while panel themes are on.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-access-needs-panel",
+        "valor": "Panel themes are off. Until they are turned on, the sign-in screens keep the Original look, even with this switch on.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-site-switch",
+        "valor": "Themes on the public site",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-site-theme-enabled-tip",
+        "valor": "Turn themes on the public pages of the site on or off",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-site-switch-help",
+        "valor": "Applies the default site theme to public pages whose layout supports themes. It does not depend on panel themes.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-site-db-off",
+        "valor": "Site themes are turned off by the configuration stored in the database. Turn the switch on and save to use them again.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-panel-default-title",
+        "valor": "Default panel theme",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-panel-default-help",
+        "valor": "Used by anyone who has not chosen a theme in their own profile.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-panel-off",
+        "valor": "Panel themes are off. The default chosen here takes effect when you turn them on.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-panel-empty",
+        "valor": "No panel theme is available in this installation.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-site-default-title",
+        "valor": "Default site theme",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-site-default-help",
+        "valor": "Used for all visitors on public pages.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-site-off",
+        "valor": "Site themes are off. The default chosen here takes effect when you turn them on.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-site-empty",
+        "valor": "No site theme is installed. Public pages keep the look of the project.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-site-none",
+        "valor": "Project look (no theme)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-current",
+        "valor": "Current default",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-default-stale",
+        "valor": "The theme set as default is turned off or was refused, so the one labeled “Current default” is in use. If it becomes available again, it takes over by itself. To settle the default, choose a theme and save. Theme set:",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-invalid",
+        "valor": "Invalid value in one of the Themes tab fields. Reload the page and try again.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-default-invalid",
+        "valor": "The theme chosen as default is no longer available. Reload the page and choose another one.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-default-refused",
+        "valor": "This theme cannot be used as default. Nothing was saved.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-db-error",
+        "valor": "The theme settings could not be saved to the database. Nothing was saved.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "themes-partial-error",
+        "valor": "Only part of the settings was saved: themes were stored in the database, but the .env file was not updated. Reload the page, check the values and save again.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "form-section-temas",
+        "valor": "Themes",
         "tipo": "string",
         "grupo": null,
         "descricao": null

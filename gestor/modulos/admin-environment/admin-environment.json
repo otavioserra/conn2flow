@@ -17,7 +17,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.83",
+                    "version": "1.84",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -43,10 +43,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "2c71f946a0e20e1c97cb30c77c7c6715",
+                        "html": "c46e5bfc48adf26085127e685d05f1a9",
                         "css": "1bd3be2266092bd40232cbbaf2b33a3f",
                         "css_precompiled": "",
-                        "combined": "4a314d34d987f768131ba1b4786ff5c5"
+                        "combined": "485964e9a9ba3850e414a35db49492df"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -2471,7 +2471,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.85",
+                    "version": "1.86",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -2497,10 +2497,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "21c52ccff0e4f159fcb29c1a08cf7cbd",
+                        "html": "142715d73212d9fb64e84f9931f7c4c2",
                         "css": "1bd3be2266092bd40232cbbaf2b33a3f",
                         "css_precompiled": "",
-                        "combined": "1e34f1a6c2c119bfaeb4b4b2e3a45e70"
+                        "combined": "40a0fe14366863ba2240c30ec3ff5cc9"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -4915,5 +4915,5 @@
             ]
         }
     },
-    "asset_version": "bffc986d7a4a90df"
+    "asset_version": "509042563e84e3a2"
 }

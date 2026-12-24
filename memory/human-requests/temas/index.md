@@ -14,6 +14,8 @@
 | REQ-427 | Motor de aparência: base herdada, fontes, limites e volta segura | Temas de projeto herdam as regras de um tema do Core, trocam a fonte do painel, têm limite de tamanho e sobrevivem ao deploy; volta de emergência ao Original. | [source](<req-427.md>) | in-progress |
 | REQ-428 | Fontes locais self-hosted no motor de aparências e aparência no acesso público (BL-098) | Permitir fontes .woff2 locais self-hosted em aparencias.php sem abrir URLs externas e entregar seletor discreto de aparência no acesso público (login, recuperação e 2FA). | [source](<req-428.md>) | homologated-pending-human-check |
 | REQ-429 | Preferências independentes de acessibilidade (BL-107) e acabamentos de tema escuro no Core | Compor escala de texto e alto contraste independentes do tema (BL-107) e corrigir rádios de /admin-paginas/ e botão .ai-fields-botao no tema escuro. | [source](<req-429.md>) | homologated-pending-human-check |
+| REQ-430 | Motor de Temas de Site Público (contexto site, --c2fs-*), nova aba Temas em /admin-environment/ e guia bilíngue | Expandir aparencias.php para o contexto site (data-c2f-site-theme e --c2fs-*) ortogonal ao painel, criar aba Temas em /admin-environment/ para definir padrões do painel e do site, e documentar a adoção. | [source](<req-430.md>) | homologated-pending-human-check |
+| REQ-436 | Higiene P3 de Core da frente de Temas (teto de peso, logo no Escuro e AlvosIaData) | Adicionar teto de peso total dos temas ativos no motor, aviso de tamanho no build de recursos, correção de logo de projeto com nome padrão no Escuro e estabilidade de versão em AlvosIaData.json. | [source](<req-436.md>) | homologated-pending-human-check |
 
 ## Directories
 
