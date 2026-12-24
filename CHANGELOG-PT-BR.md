@@ -12,6 +12,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - **Incompatível para scripts:** `project:deploy` e `project:update-system` exigem `--confirmar-remoto` e o ID escrito no comando para todo projeto sem `local: true` (booleano) no `environment.json`, e param antes de compilar ou enviar qualquer coisa. O projeto padrão só é publicado quando é local; opção desconhecida, argumento a mais e `--project` sem valor são recusados. As tarefas do VS Code que alcançam servidor passam pelo `c2f` com a mesma regra (REQ-437).
 - `--confirmar-remoto` não recebe valor em nenhum comando: `--confirmar-remoto=false` não confirma mais (REQ-437).
 - **Incompatível para scripts:** `manager:update-all`, `manager:sync-files` e `db:update` só alcançam destino remoto com `--target=ID` escrito no comando e `--confirmar-remoto`; a flag sem `--target` é recusada, e um argumento solto não é mais ignorado (REQ-437).
+- **Incompatível no `environment.json`:** um `devEnvironment` que publica por SSH ou pela API precisa de `"local": true` (booleano JSON); sem isso, esses comandos exigem `--target=__core__ --confirmar-remoto`. Pasta e Docker locais não mudam (REQ-437).
+- `-confirmar-remoto`, `-project` e `-target`, com um traço só, são recusados pelos comandos com a trava remota (REQ-437).
 - Os comandos com a trava remota recusam `--project`, `--target` ou `--confirmar-remoto` repetidos, `--project` junto de `--target` e qualquer um dos dois sem valor (REQ-437).
 
 ### Fixed

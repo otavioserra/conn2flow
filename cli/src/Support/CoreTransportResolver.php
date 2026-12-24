@@ -16,7 +16,8 @@ use Throwable;
  *
  * Só o alvo `local: true` é implícito. Produção e servidores remotos exigem o alvo escrito (`--target=ID`) e
  * `--confirmar-remoto` (REQ-437): um `projectTarget` esquecido em um site remoto não pode transformar
- * `manager:update-all` em deploy, nem com a confirmação.
+ * `manager:update-all` em deploy, nem com a confirmação. O próprio `devEnvironment` segue a mesma regra quando
+ * publica por SSH ou API; em pasta ou Docker desta máquina ele dispensa a chave `local`.
  */
 final class CoreTransportResolver
 {
@@ -54,14 +55,15 @@ final class CoreTransportResolver
                 throw new RuntimeException("Identificador de alvo inválido: '{$target}'.");
             }
             $project = $resolver->resolve($target);
-            if (!self::isLocal($target, $project) && !$confirmRemote) {
-                throw new RuntimeException(
+            $plan = $this->plan($target, $project, $transport, true, []);
+            if (!self::isLocal($target, $project, $plan['transport']) && !$confirmRemote) {
+                throw new RuntimeException($target === self::CORE_TARGET ? self::coreRefusal($plan['transport']) :
                     "O alvo '{$target}' não está marcado como local=true, booleano ({$project['accessUrl']}). "
                     . 'Peça autorização ao operador e use --confirmar-remoto.'
                 );
             }
 
-            return $this->plan($target, $project, $transport, true, []);
+            return $plan;
         }
 
         // REQ-437: confirmar sem dizer o alvo é recusado mesmo com um padrão local. Um `--taget=ID` digitado errado
@@ -91,13 +93,17 @@ final class CoreTransportResolver
                 $reasons[] = $e->getMessage();
                 continue;
             }
-            if (!self::isLocal($id, $project)) {
+            $plan = $this->plan($id, $project, $transport, false, $reasons);
+            if (!self::isLocal($id, $project, $plan['transport'])) {
+                // O próprio devEnvironment é o último candidato: sem outro destino, recusa antes de compilar.
+                if ($id === self::CORE_TARGET && in_array($plan['transport'], ['ssh', 'api'], true)) {
+                    throw new RuntimeException(implode(' ', [self::coreRefusal($plan['transport']), ...$reasons]));
+                }
                 $reasons[] = ($id === self::CORE_TARGET ? 'devEnvironment' : "devEnvironment.projectTarget '{$id}'")
                     . " ignorado: não é local=true, booleano ({$project['accessUrl']}); servidor remoto exige "
                     . "--target={$id} --confirmar-remoto, com autorização do operador";
                 continue;
             }
-            $plan = $this->plan($id, $project, $transport, false, $reasons);
             if ($plan['transport'] !== 'none') {
                 return $plan;
             }
@@ -178,10 +184,21 @@ final class CoreTransportResolver
     }
 
     /** @param array<string, mixed> $project */
-    private static function isLocal(string $id, array $project): bool
+    private static function isLocal(string $id, array $project, string $transport): bool
     {
         // REQ-434: booleano estrito, como no ProjectDestinationGuard; texto "true" ou 1 não provam destino local.
-        return ($project['config']['local'] ?? ($id === self::CORE_TARGET)) === true;
+        // REQ-437: sem a chave, o devEnvironment só é local quando fica nesta máquina (pasta ou Docker).
+        return ($project['config']['local']
+            ?? ($id === self::CORE_TARGET && !in_array($transport, ['ssh', 'api'], true))) === true;
+    }
+
+    private static function coreRefusal(string $transport): string
+    {
+        $canal = in_array($transport, ['ssh', 'api'], true) ? ' publica por ' . strtoupper($transport) . ' e' : '';
+
+        return "O devEnvironment{$canal} não está marcado como local=true, booleano. Se o servidor é local, declare "
+            . '"local": true em devEnvironment no environment.json; se é remoto, use --target=' . self::CORE_TARGET
+            . ' --confirmar-remoto, com autorização do operador. Nada foi executado.';
     }
 
     /** Instalado e com o contêiner em execução. Binário ausente ou daemon parado valem como inativo. */

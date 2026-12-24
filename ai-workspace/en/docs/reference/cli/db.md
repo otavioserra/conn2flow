@@ -54,6 +54,7 @@ and no target, PHP and the database of this machine are used.
 
   --target=ID          devProjects entry of environment.json (alias: --project=ID). Default:
                        devEnvironment.projectTarget, then devEnvironment itself, only if local.
+                       devEnvironment over SSH or the API also needs local=true (req-437).
   --transport=MODE     auto (default) | ssh | docker | api. auto picks the first available:
                        ssh     deploy_mode="ssh", or ssh_host + ssh_user + ssh_target_path;
                        docker  legacy: dockerPath AND the conn2flow-app container running;

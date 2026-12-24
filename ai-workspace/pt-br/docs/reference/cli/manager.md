@@ -75,6 +75,7 @@ Runs ai-workspace/en/scripts/dev-environment/synchronize-manager.sh checksum
   --skip-resources     Do not compile the Core resources again (they were just compiled).
   --target=ID          devProjects entry of environment.json (alias: --project=ID). Default:
                        devEnvironment.projectTarget, then devEnvironment itself, only if local.
+                       devEnvironment over SSH or the API also needs local=true (req-437).
   --transport=MODE     auto (default) | ssh | docker | api. auto picks the first available:
                        ssh     deploy_mode="ssh", or ssh_host + ssh_user + ssh_target_path;
                        docker  legacy: dockerPath AND the conn2flow-app container running;
@@ -102,6 +103,7 @@ Executes sequential update of resources, files, and database.
   --build-only         Only the local build (minification, resources, Tailwind, seeds): no target is read.
   --target=ID          devProjects entry of environment.json (alias: --project=ID). Default:
                        devEnvironment.projectTarget, then devEnvironment itself, only if local.
+                       devEnvironment over SSH or the API also needs local=true (req-437).
   --transport=MODE     auto (default) | ssh | docker | api. auto picks the first available:
                        ssh     deploy_mode="ssh", or ssh_host + ssh_user + ssh_target_path;
                        docker  legacy: dockerPath AND the conn2flow-app container running;
@@ -123,4 +125,4 @@ As etapas rodam nesta ordem: 1) minificação do JavaScript de autoria; 2) compi
 
 ## Atualização local
 
-`manager:update-all` é o orquestrador do Core por SSH, pela API ou, opcionalmente, por Docker. Escolha o alvo com `--target`; alvo que não seja `local: true` exige `--target=ID` escrito no comando e `--confirmar-remoto`. O alvo padrão só vale quando é local, e `--confirmar-remoto` sem `--target` é recusado antes de executar qualquer coisa. Alvo repetido, vazio ou solto (`--target=a --target=b`, `--target=`, `--target ID`) também é recusado. Só o booleano `true` vale: texto `"true"` ou número conta como remoto. `--build-only` para depois do build local. A API instala uma release publicada e não envia esta árvore. Ele sincroniza recursos e arquivos, atualiza o banco e reconstrói o CSS derivado. Execute uma atualização por vez; o runtime publicado lê HTML e CSS do banco.
+`manager:update-all` é o orquestrador do Core por SSH, pela API ou, opcionalmente, por Docker. Escolha o alvo com `--target`; alvo que não seja `local: true` exige `--target=ID` escrito no comando e `--confirmar-remoto`. O alvo padrão só vale quando é local, e `--confirmar-remoto` sem `--target` é recusado antes de executar qualquer coisa. O próprio `devEnvironment` segue a mesma regra quando publica por SSH ou pela API: declare `"local": true` nele se o servidor for local, ou escreva `--target=__core__ --confirmar-remoto`; em pasta ou Docker local a chave é opcional. Alvo repetido, vazio ou solto (`--target=a --target=b`, `--target=`, `--target ID`) também é recusado. Só o booleano `true` vale: texto `"true"` ou número conta como remoto. `--build-only` para depois do build local. A API instala uma release publicada e não envia esta árvore. Ele sincroniza recursos e arquivos, atualiza o banco e reconstrói o CSS derivado. Execute uma atualização por vez; o runtime publicado lê HTML e CSS do banco.

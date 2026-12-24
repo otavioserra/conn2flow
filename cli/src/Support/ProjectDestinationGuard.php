@@ -21,12 +21,14 @@ use Throwable;
 final class ProjectDestinationGuard
 {
     /**
-     * A flag vale só sem valor: `--confirmar-remoto=nao`, `=false` ou `=` não confirmam. Única leitura da confirmação
+     * A flag vale só sem valor e com dois traços: `--confirmar-remoto=nao`, `=false`, `=` ou `-confirmar-remoto` (que
+     * o parse guarda com o mesmo nome) não confirmam. Única leitura da confirmação
      * nos comandos que alcançam servidor (os `admin:*` recusam a flag com valor em BaseAdminCommand::flag()).
      */
     public static function confirmed(InputInterface $input): bool
     {
-        return $input->getOption('confirmar-remoto') === true;
+        return $input->getOption('confirmar-remoto') === true
+            && in_array('--confirmar-remoto', array_slice($input->getRawArgv(), 1), true);
     }
 
     /**
@@ -39,6 +41,9 @@ final class ProjectDestinationGuard
     {
         $seen = [];
         foreach (array_slice($input->getRawArgv(), 1) as $token) {
+            if (preg_match('/^-(project|target|confirmar-remoto)(?:=|$)/D', $token, $m) === 1) {
+                return "Use dois traços: --{$m[1]}. Nada foi executado.";
+            }
             if (preg_match('/^--(project|target|confirmar-remoto)(?:=|$)/D', $token, $m) !== 1) {
                 continue;
             }

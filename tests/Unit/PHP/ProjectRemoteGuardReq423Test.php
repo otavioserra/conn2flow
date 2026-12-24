@@ -17,6 +17,7 @@ use Conn2Flow\Cli\Commands\ProjectUpdateAllCommand;
 use Conn2Flow\Cli\Commands\ProjectUpdateSystemCommand;
 use Conn2Flow\Cli\Console\Input;
 use Conn2Flow\Cli\Contracts\OutputInterface;
+use Conn2Flow\Cli\Support\ProjectDestinationGuard;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -646,6 +647,24 @@ final class ProjectRemoteGuardReq423Test extends TestCase
             self::assertStringContainsString('Opção repetida: --', $text);
             self::assertSame([0, 0], [$this->chamadas('bash'), $this->chamadas('ssh')], $text);
         }
+    }
+
+    /**
+     * REQ-437: o parse guarda `-confirmar-remoto` com o nome da flag; um traço só não confirma.
+     *
+     * @param class-string $comando
+     */
+    #[DataProvider('comandosComTrava')]
+    public function testUmTracoNaoConfirma(string $comando): void
+    {
+        touch($this->root . '/ai-workspace/en/scripts/dev-environment/synchronize-manager.sh');
+        $remoto = self::SSH + ['path' => 'projeto', 'local' => false];
+        [$code, $text] = $this->executar($comando, $remoto, ['--project=alvo', '-confirmar-remoto'], comId: false);
+        self::assertSame(1, $code, $text);
+        self::assertMatchesRegularExpression('/Use dois traços: --confirmar-remoto|Opção desconhecida: -confirmar-remoto/', $text);
+        self::assertSame([0, 0], [$this->chamadas('bash'), $this->chamadas('ssh')], $text);
+        self::assertFalse(ProjectDestinationGuard::confirmed(new Input(['c2f', 'x', '-confirmar-remoto'])));
+        self::assertTrue(ProjectDestinationGuard::confirmed(new Input(['c2f', 'x', '--confirmar-remoto'])));
     }
 
     /** REQ-437: o script do CSS tem trava própria (banco fora desta máquina) e recusa antes de conectar. */

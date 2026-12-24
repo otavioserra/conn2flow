@@ -20,6 +20,7 @@ trait UsesCoreTransport
     {
         return "  --target=ID          devProjects entry of environment.json (alias: --project=ID). Default:\n"
             . "                       devEnvironment.projectTarget, then devEnvironment itself, only if local.\n"
+            . "                       devEnvironment over SSH or the API also needs local=true (req-437).\n"
             . "  --transport=MODE     auto (default) | ssh | docker | api. auto picks the first available:\n"
             . "                       ssh     deploy_mode=\"ssh\", or ssh_host + ssh_user + ssh_target_path;\n"
             . "                       docker  legacy: dockerPath AND the conn2flow-app container running;\n"

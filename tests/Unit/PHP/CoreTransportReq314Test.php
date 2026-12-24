@@ -119,12 +119,74 @@ final class CoreTransportReq314Test extends TestCase
                     self::assertStringContainsString('--confirmar-remoto', $e->getMessage());
                 }
             }
-            self::assertSame('none', $this->resolver()->resolve()['transport']);
+            // REQ-437: sem alvo, o próprio `devEnvironment` por SSH é recusado, em vez de ignorado depois do build.
+            try {
+                $this->resolver()->resolve();
+                self::fail('padrão aceito com local=' . json_encode($local));
+            } catch (RuntimeException $e) {
+                self::assertStringContainsString('--target=__core__ --confirmar-remoto', $e->getMessage());
+            }
             self::assertSame('ssh', $this->resolver()->resolve('alvo', 'auto', true)['transport']);
         }
-        // Sem a chave, o `devEnvironment` continua local.
-        $this->environment(['devEnvironment' => ['source' => 'gestor', 'target' => $this->root] + self::SSH]);
-        self::assertSame(['ssh', $core], array_values(array_intersect_key($this->resolver()->resolve(), ['transport' => 1, 'target' => 1])));
+    }
+
+    /**
+     * REQ-437: sem `local: true`, o `devEnvironment` por SSH ou API é remoto. Recusa antes de compilar, com as duas saídas.
+     */
+    public function testDevEnvironmentPorSshOuApiExigeLocalDeclarado(): void
+    {
+        $core = CoreTransportResolver::CORE_TARGET;
+        $chaves = array_diff_key(self::SSH, ['deploy_mode' => 1]);
+        $docker = ['dockerPath' => '/var/www/sites/x/'];
+        foreach ([[self::SSH, 'ssh'], [$chaves, 'ssh'], [self::API, 'api'], [$docker + self::API, 'api']] as [$config, $canal]) {
+            foreach ([[], ['local' => false], ['local' => 'true'], ['local' => 1]] as $local) {
+                $this->environment(['devEnvironment' => ['source' => $this->root] + $local + $config]);
+                foreach ([ManagerUpdateAllCommand::class, ManagerSyncFilesCommand::class, DbUpdateCommand::class] as $comando) {
+                    foreach ([[], ["--target={$core}"]] as $flags) {
+                        [$code, $text, $runs] = $this->pipeline($flags, $comando);
+                        self::assertSame([1, []], [$code, $runs], $text);
+                        self::assertStringContainsString('publica por ' . strtoupper($canal), $text);
+                        self::assertStringContainsString('"local": true em devEnvironment', $text);
+                        self::assertStringContainsString("--target={$core} --confirmar-remoto", $text);
+                    }
+                }
+                self::assertSame($canal, $this->resolver()->resolve($core, 'auto', true)['transport']);
+            }
+            $this->environment(['devEnvironment' => ['source' => $this->root, 'local' => true] + $config]);
+            foreach ([null, $core] as $alvo) {
+                $plan = $this->resolver()->resolve($alvo);
+                self::assertSame([$canal, $core], [$plan['transport'], $plan['target']]);
+            }
+        }
+    }
+
+    /** REQ-437: só com pasta ou Docker desta máquina, o `devEnvironment` sem a chave `local` funciona como antes. */
+    public function testDevEnvironmentNestaMaquinaDispensaAChaveLocal(): void
+    {
+        $core = CoreTransportResolver::CORE_TARGET;
+        $pasta = ['source' => $this->root, 'target' => $this->root, 'accessURL' => 'http://localhost/'];
+        $docker = $pasta + ['dockerPath' => '/var/www/sites/x/'];
+
+        $this->environment(['devEnvironment' => $docker]);
+        foreach ([null, $core] as $alvo) {
+            $plan = $this->resolver(true)->resolve($alvo);
+            self::assertSame(['docker', $core], [$plan['transport'], $plan['target']]);
+            self::assertSame('none', $this->resolver()->resolve($alvo)['transport']);
+        }
+        // Projeto padrão remoto (caso real): segue ignorado e o Core fica no Docker local.
+        $this->environment([
+            'devEnvironment' => $docker + ['projectTarget' => 'prod'],
+            'devProjects' => ['prod' => ['path' => $this->root, 'local' => false] + self::SSH],
+        ]);
+        self::assertSame(['docker', $core], array_values(array_intersect_key($this->resolver(true)->resolve(), ['transport' => 1, 'target' => 1])));
+
+        // Pasta, sem transporte: compila e termina com 0; `db:update` com deploy_mode=local chega ao script.
+        $this->environment(['devEnvironment' => $pasta + ['deploy_mode' => 'local']]);
+        [$code, $text, $runs] = $this->pipeline([]);
+        self::assertSame([0, 1], [$code, count($runs)], $text);
+        [, $text] = $this->pipeline([], DbUpdateCommand::class);
+        self::assertStringNotContainsString('não está marcado', $text);
+        self::assertStringNotContainsString('Nenhum transporte', $text);
     }
 
     public function testAlvoRemotoExplicitoExigeConfirmacao(): void
@@ -183,6 +245,8 @@ final class CoreTransportReq314Test extends TestCase
             [['prod'], "Argumento a mais: 'prod'"],
             [['--target=lab', '--target=prod', '--confirmar-remoto'], 'Opção repetida: --target'],
             [['--target=lab', '--project=prod', '--confirmar-remoto'], 'não os dois'],
+            [['--target=prod', '-confirmar-remoto'], 'Use dois traços: --confirmar-remoto'],
+            [['-target=prod', '--confirmar-remoto'], 'Use dois traços: --target'],
             [['--target=prod', '--confirmar-remoto', '--confirmar-remoto=nao'], 'Opção repetida: --confirmar-remoto'],
         ];
         foreach (['prod', 'lab'] as $padrao) {
@@ -218,7 +282,8 @@ final class CoreTransportReq314Test extends TestCase
         ]);
         self::assertSame('lab', $this->resolver()->resolve()['target']);
 
-        $this->environment(['devEnvironment' => ['source' => $this->root, 'accessURL' => 'https://core.local/'] + self::SSH]);
+        // REQ-437: por SSH, a ausência de `local` deixou de valer como local; a configuração própria precisa declarar.
+        $this->environment(['devEnvironment' => ['source' => $this->root, 'accessURL' => 'https://core.local/', 'local' => true] + self::SSH]);
         $plan = $this->resolver()->resolve();
         self::assertSame(['ssh', CoreTransportResolver::CORE_TARGET], [$plan['transport'], $plan['target']]);
         self::assertSame('core.local', $plan['project']['host']);
