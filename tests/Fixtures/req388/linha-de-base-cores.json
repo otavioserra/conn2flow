@@ -709,7 +709,7 @@
     "divide-slate-100": 1,
     "divide-slate-200": 1,
     "text-slate-500": 22,
-    "text-slate-700": 6,
+    "text-slate-700": 7,
     "text-slate-800": 2,
     "text-slate-900": 12
    }
@@ -740,7 +740,7 @@
     "divide-slate-100": 1,
     "divide-slate-200": 1,
     "text-slate-500": 22,
-    "text-slate-700": 6,
+    "text-slate-700": 7,
     "text-slate-800": 2,
     "text-slate-900": 12
    }
@@ -835,6 +835,12 @@
     "text-slate-600": 2
    }
   },
+  "gestor/modulos/admin-environment/resources/en/pages/admin-environment/admin-environment.css": {
+   "estado-fallback": {
+    "#475569": 1,
+    "#64748b": 1
+   }
+  },
   "gestor/modulos/admin-environment/resources/en/pages/admin-environment/admin-environment.html": {
    "ambiguo": {
     "bg-slate-950": 1,
@@ -843,12 +849,18 @@
    "tema": {
     "bg-slate-50": 4,
     "bg-white": 1,
-    "border-slate-200": 28,
+    "border-slate-200": 26,
     "text-slate-400": 1,
-    "text-slate-600": 28,
-    "text-slate-700": 8,
+    "text-slate-600": 30,
+    "text-slate-700": 12,
     "text-slate-800": 1,
-    "text-slate-900": 27
+    "text-slate-900": 25
+   }
+  },
+  "gestor/modulos/admin-environment/resources/pt-br/pages/admin-environment/admin-environment.css": {
+   "estado-fallback": {
+    "#475569": 1,
+    "#64748b": 1
    }
   },
   "gestor/modulos/admin-environment/resources/pt-br/pages/admin-environment/admin-environment.html": {
@@ -859,12 +871,12 @@
    "tema": {
     "bg-slate-50": 4,
     "bg-white": 1,
-    "border-slate-200": 28,
+    "border-slate-200": 26,
     "text-slate-400": 1,
-    "text-slate-600": 28,
-    "text-slate-700": 8,
+    "text-slate-600": 30,
+    "text-slate-700": 12,
     "text-slate-800": 1,
-    "text-slate-900": 27
+    "text-slate-900": 25
    }
   },
   "gestor/modulos/admin-ia/resources/en/pages/admin-ia-adicionar/admin-ia-adicionar.html": {
@@ -3731,12 +3743,19 @@
   },
   "gestor/modulos/perfil-usuario/resources/en/components/perfil-usuario-2fa-campos/perfil-usuario-2fa-campos.html": {
    "ambiguo": {
-    "bg-slate-100": 1,
+    "bg-sky-600": 1,
+    "bg-slate-100": 2,
     "bg-white": 1,
     "border-slate-200": 1,
+    "focus-visible:ring-sky-600/40": 1,
+    "hover:bg-sky-700": 1,
+    "text-sky-700": 1,
     "text-slate-500": 1,
-    "text-slate-600": 2,
-    "text-slate-800": 1
+    "text-slate-600": 4,
+    "text-slate-700": 1,
+    "text-slate-800": 2,
+    "text-slate-900": 1,
+    "text-white": 1
    }
   },
   "gestor/modulos/perfil-usuario/resources/en/components/perfil-usuario-api-tokens/perfil-usuario-api-tokens.html": {
@@ -3744,12 +3763,12 @@
     "bg-slate-100": 2,
     "bg-slate-50": 1,
     "bg-white": 3,
-    "border-slate-200": 9,
+    "border-slate-200": 10,
     "border-slate-300": 1,
     "divide-slate-100": 1,
     "hover:border-sky-300": 1,
-    "text-slate-500": 4,
-    "text-slate-600": 3,
+    "text-slate-500": 6,
+    "text-slate-600": 4,
     "text-slate-700": 2,
     "text-slate-800": 3
    },
@@ -3757,20 +3776,20 @@
     "bg-amber-50": 2,
     "bg-sky-50": 1,
     "border-amber-300": 1,
-    "text-amber-800": 1,
-    "text-amber-900": 1,
+    "text-amber-800": 2,
+    "text-amber-900": 2,
     "text-sky-700": 1
    }
   },
   "gestor/modulos/perfil-usuario/resources/en/components/perfil-usuario-seguranca/perfil-usuario-seguranca.html": {
    "ambiguo": {
-    "bg-slate-100": 2,
-    "bg-white": 1,
-    "border-slate-200": 1,
-    "divide-slate-100": 1,
-    "text-slate-500": 1,
-    "text-slate-600": 1,
-    "text-slate-800": 2
+    "bg-slate-100": 3,
+    "bg-white": 2,
+    "border-slate-200": 2,
+    "divide-slate-100": 3,
+    "text-slate-500": 3,
+    "text-slate-600": 2,
+    "text-slate-800": 5
    },
    "semantico": {
     "bg-emerald-50": 2,
@@ -3818,19 +3837,24 @@
   "gestor/modulos/perfil-usuario/resources/en/pages/acessar-sistema/acessar-sistema.html": {
    "fora-do-contrato": {
     "active:bg-sky-800": 1,
+    "active:bg-slate-100": 1,
     "bg-sky-600": 1,
-    "bg-white": 1,
+    "bg-slate-200": 2,
+    "bg-white": 2,
     "border-slate-200": 1,
-    "border-slate-300": 3,
-    "focus-visible:ring-sky-600/40": 1,
+    "border-slate-300": 4,
+    "focus-visible:ring-sky-600/40": 2,
     "focus:border-sky-600": 2,
     "focus:ring-sky-600/20": 3,
     "hover:bg-sky-700": 1,
+    "hover:bg-slate-50": 1,
+    "hover:border-slate-400": 1,
     "placeholder:text-slate-400": 2,
     "text-sky-600": 1,
     "text-sky-700": 4,
-    "text-slate-600": 2,
-    "text-slate-700": 3,
+    "text-slate-400": 1,
+    "text-slate-600": 3,
+    "text-slate-700": 4,
     "text-slate-900": 3,
     "text-white": 1
    },
@@ -3855,16 +3879,46 @@
     "hover:bg-sky-700": 1,
     "placeholder:text-slate-400": 5,
     "text-sky-600": 1,
-    "text-sky-700": 1,
+    "text-sky-700": 2,
     "text-slate-500": 1,
-    "text-slate-600": 1,
+    "text-slate-600": 2,
     "text-slate-700": 7,
     "text-slate-900": 6,
     "text-white": 1
    },
    "semantico": {
+    "bg-rose-50": 3,
+    "border-rose-200": 3,
+    "text-rose-800": 3
+   }
+  },
+  "gestor/modulos/perfil-usuario/resources/en/pages/cadastro-convite/cadastro-convite.html": {
+   "fora-do-contrato": {
+    "active:bg-sky-800": 1,
+    "bg-sky-600": 1,
+    "bg-slate-200": 1,
+    "bg-slate-300": 1,
+    "bg-white": 1,
+    "border-slate-200": 1,
+    "border-slate-300": 5,
+    "focus-visible:ring-sky-600/40": 1,
+    "focus:border-sky-600": 5,
+    "focus:ring-sky-600/20": 5,
+    "hover:bg-sky-700": 1,
+    "placeholder:text-slate-400": 5,
+    "text-sky-700": 2,
+    "text-slate-500": 1,
+    "text-slate-600": 3,
+    "text-slate-700": 5,
+    "text-slate-900": 6,
+    "text-white": 1
+   },
+   "semantico": {
+    "bg-amber-50": 3,
     "bg-rose-50": 2,
+    "border-amber-200": 3,
     "border-rose-200": 2,
+    "text-amber-900": 3,
     "text-rose-800": 2
    }
   },
@@ -4045,17 +4099,17 @@
     "#f4f5fa": 1,
     "#f6f8fb": 1,
     "#ffffff": 3,
-    "backdrop:bg-slate-900/50": 2,
+    "backdrop:bg-slate-900/50": 3,
     "bg-slate-100": 1,
     "bg-slate-200": 1,
     "bg-slate-300": 1,
     "bg-slate-800": 1,
-    "bg-white": 8,
+    "bg-white": 9,
     "hover:border-slate-400": 4,
-    "text-sky-700": 1,
+    "text-sky-700": 2,
     "text-slate-500": 15,
-    "text-slate-600": 11,
-    "text-slate-900": 25,
+    "text-slate-600": 13,
+    "text-slate-900": 27,
     "text-white": 1
    },
    "semantico": {
@@ -4066,12 +4120,12 @@
    "tema": {
     "bg-white": 22,
     "border-slate-100": 4,
-    "border-slate-200": 17,
-    "border-slate-300": 12,
+    "border-slate-200": 18,
+    "border-slate-300": 13,
     "divide-slate-100": 3,
     "hover:bg-slate-50": 4,
     "hover:text-slate-800": 5,
-    "text-slate-700": 18,
+    "text-slate-700": 19,
     "text-slate-800": 1
    }
   },
@@ -4168,12 +4222,19 @@
   },
   "gestor/modulos/perfil-usuario/resources/pt-br/components/perfil-usuario-2fa-campos/perfil-usuario-2fa-campos.html": {
    "ambiguo": {
-    "bg-slate-100": 1,
+    "bg-sky-600": 1,
+    "bg-slate-100": 2,
     "bg-white": 1,
     "border-slate-200": 1,
+    "focus-visible:ring-sky-600/40": 1,
+    "hover:bg-sky-700": 1,
+    "text-sky-700": 1,
     "text-slate-500": 1,
-    "text-slate-600": 2,
-    "text-slate-800": 1
+    "text-slate-600": 4,
+    "text-slate-700": 1,
+    "text-slate-800": 2,
+    "text-slate-900": 1,
+    "text-white": 1
    }
   },
   "gestor/modulos/perfil-usuario/resources/pt-br/components/perfil-usuario-api-tokens/perfil-usuario-api-tokens.html": {
@@ -4181,12 +4242,12 @@
     "bg-slate-100": 2,
     "bg-slate-50": 1,
     "bg-white": 3,
-    "border-slate-200": 9,
+    "border-slate-200": 10,
     "border-slate-300": 1,
     "divide-slate-100": 1,
     "hover:border-sky-300": 1,
-    "text-slate-500": 4,
-    "text-slate-600": 3,
+    "text-slate-500": 6,
+    "text-slate-600": 4,
     "text-slate-700": 2,
     "text-slate-800": 3
    },
@@ -4194,20 +4255,20 @@
     "bg-amber-50": 2,
     "bg-sky-50": 1,
     "border-amber-300": 1,
-    "text-amber-800": 1,
-    "text-amber-900": 1,
+    "text-amber-800": 2,
+    "text-amber-900": 2,
     "text-sky-700": 1
    }
   },
   "gestor/modulos/perfil-usuario/resources/pt-br/components/perfil-usuario-seguranca/perfil-usuario-seguranca.html": {
    "ambiguo": {
-    "bg-slate-100": 2,
-    "bg-white": 1,
-    "border-slate-200": 1,
-    "divide-slate-100": 1,
-    "text-slate-500": 1,
-    "text-slate-600": 1,
-    "text-slate-800": 2
+    "bg-slate-100": 3,
+    "bg-white": 2,
+    "border-slate-200": 2,
+    "divide-slate-100": 3,
+    "text-slate-500": 3,
+    "text-slate-600": 2,
+    "text-slate-800": 5
    },
    "semantico": {
     "bg-emerald-50": 2,
@@ -4255,19 +4316,24 @@
   "gestor/modulos/perfil-usuario/resources/pt-br/pages/acessar-sistema/acessar-sistema.html": {
    "fora-do-contrato": {
     "active:bg-sky-800": 1,
+    "active:bg-slate-100": 1,
     "bg-sky-600": 1,
-    "bg-white": 1,
+    "bg-slate-200": 2,
+    "bg-white": 2,
     "border-slate-200": 1,
-    "border-slate-300": 3,
-    "focus-visible:ring-sky-600/40": 1,
+    "border-slate-300": 4,
+    "focus-visible:ring-sky-600/40": 2,
     "focus:border-sky-600": 2,
     "focus:ring-sky-600/20": 3,
     "hover:bg-sky-700": 1,
+    "hover:bg-slate-50": 1,
+    "hover:border-slate-400": 1,
     "placeholder:text-slate-400": 2,
     "text-sky-600": 1,
     "text-sky-700": 4,
-    "text-slate-600": 2,
-    "text-slate-700": 3,
+    "text-slate-400": 1,
+    "text-slate-600": 3,
+    "text-slate-700": 4,
     "text-slate-900": 3,
     "text-white": 1
    },
@@ -4292,16 +4358,46 @@
     "hover:bg-sky-700": 1,
     "placeholder:text-slate-400": 5,
     "text-sky-600": 1,
-    "text-sky-700": 1,
+    "text-sky-700": 2,
     "text-slate-500": 1,
-    "text-slate-600": 1,
+    "text-slate-600": 2,
     "text-slate-700": 7,
     "text-slate-900": 6,
     "text-white": 1
    },
    "semantico": {
+    "bg-rose-50": 3,
+    "border-rose-200": 3,
+    "text-rose-800": 3
+   }
+  },
+  "gestor/modulos/perfil-usuario/resources/pt-br/pages/cadastro-convite/cadastro-convite.html": {
+   "fora-do-contrato": {
+    "active:bg-sky-800": 1,
+    "bg-sky-600": 1,
+    "bg-slate-200": 1,
+    "bg-slate-300": 1,
+    "bg-white": 1,
+    "border-slate-200": 1,
+    "border-slate-300": 5,
+    "focus-visible:ring-sky-600/40": 1,
+    "focus:border-sky-600": 5,
+    "focus:ring-sky-600/20": 5,
+    "hover:bg-sky-700": 1,
+    "placeholder:text-slate-400": 5,
+    "text-sky-700": 2,
+    "text-slate-500": 1,
+    "text-slate-600": 3,
+    "text-slate-700": 5,
+    "text-slate-900": 6,
+    "text-white": 1
+   },
+   "semantico": {
+    "bg-amber-50": 3,
     "bg-rose-50": 2,
+    "border-amber-200": 3,
     "border-rose-200": 2,
+    "text-amber-900": 3,
     "text-rose-800": 2
    }
   },
@@ -4482,17 +4578,17 @@
     "#f4f5fa": 1,
     "#f6f8fb": 1,
     "#ffffff": 3,
-    "backdrop:bg-slate-900/50": 2,
+    "backdrop:bg-slate-900/50": 3,
     "bg-slate-100": 1,
     "bg-slate-200": 1,
     "bg-slate-300": 1,
     "bg-slate-800": 1,
-    "bg-white": 8,
+    "bg-white": 9,
     "hover:border-slate-400": 4,
-    "text-sky-700": 1,
+    "text-sky-700": 2,
     "text-slate-500": 15,
-    "text-slate-600": 11,
-    "text-slate-900": 25,
+    "text-slate-600": 13,
+    "text-slate-900": 27,
     "text-white": 1
    },
    "semantico": {
@@ -4503,12 +4599,12 @@
    "tema": {
     "bg-white": 22,
     "border-slate-100": 4,
-    "border-slate-200": 17,
-    "border-slate-300": 12,
+    "border-slate-200": 18,
+    "border-slate-300": 13,
     "divide-slate-100": 3,
     "hover:bg-slate-50": 4,
     "hover:text-slate-800": 5,
-    "text-slate-700": 18,
+    "text-slate-700": 19,
     "text-slate-800": 1
    }
   },
@@ -5455,7 +5551,7 @@
     "bg-white": 1,
     "border-slate-200": 3,
     "border-slate-300": 1,
-    "text-slate-500": 3,
+    "text-slate-500": 5,
     "text-slate-700": 1,
     "text-slate-800": 1,
     "text-slate-900": 1
@@ -5467,7 +5563,7 @@
     "bg-white": 1,
     "border-slate-200": 3,
     "border-slate-300": 1,
-    "text-slate-500": 3,
+    "text-slate-500": 5,
     "text-slate-700": 1,
     "text-slate-800": 1,
     "text-slate-900": 1
@@ -5491,7 +5587,7 @@
     "bg-white": 1,
     "border-slate-200": 3,
     "border-slate-300": 1,
-    "text-slate-500": 3,
+    "text-slate-500": 5,
     "text-slate-700": 1,
     "text-slate-800": 1,
     "text-slate-900": 1
@@ -5503,7 +5599,7 @@
     "bg-white": 1,
     "border-slate-200": 3,
     "border-slate-300": 1,
-    "text-slate-500": 3,
+    "text-slate-500": 5,
     "text-slate-700": 1,
     "text-slate-800": 1,
     "text-slate-900": 1
@@ -5519,12 +5615,27 @@
    }
   },
   "gestor/modulos/usuarios/resources/en/pages/usuarios-editar/usuarios-editar.html": {
+   "ambiguo": {
+    "backdrop:bg-slate-900/50": 1
+   },
+   "semantico": {
+    "bg-red-50": 1,
+    "border-red-200": 1,
+    "text-red-800": 1
+   },
    "tema": {
     "bg-slate-50": 1,
-    "bg-white": 1,
-    "border-slate-200": 1,
-    "text-slate-500": 1,
-    "text-slate-800": 1
+    "bg-white": 2,
+    "border-slate-200": 3,
+    "text-slate-500": 4,
+    "text-slate-600": 2,
+    "text-slate-800": 4,
+    "text-slate-900": 2
+   }
+  },
+  "gestor/modulos/usuarios/resources/en/pages/usuarios/usuarios.html": {
+   "tema": {
+    "text-slate-600": 1
    }
   },
   "gestor/modulos/usuarios/resources/pt-br/pages/usuarios-adicionar/usuarios-adicionar.html": {
@@ -5537,12 +5648,27 @@
    }
   },
   "gestor/modulos/usuarios/resources/pt-br/pages/usuarios-editar/usuarios-editar.html": {
+   "ambiguo": {
+    "backdrop:bg-slate-900/50": 1
+   },
+   "semantico": {
+    "bg-red-50": 1,
+    "border-red-200": 1,
+    "text-red-800": 1
+   },
    "tema": {
     "bg-slate-50": 1,
-    "bg-white": 1,
-    "border-slate-200": 1,
-    "text-slate-500": 1,
-    "text-slate-800": 1
+    "bg-white": 2,
+    "border-slate-200": 3,
+    "text-slate-500": 4,
+    "text-slate-600": 2,
+    "text-slate-800": 4,
+    "text-slate-900": 2
+   }
+  },
+  "gestor/modulos/usuarios/resources/pt-br/pages/usuarios/usuarios.html": {
+   "tema": {
+    "text-slate-600": 1
    }
   },
   "gestor/modulos/variables/resources/en/pages/variables/variables.html": {

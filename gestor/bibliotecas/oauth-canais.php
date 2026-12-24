@@ -149,8 +149,8 @@ function oauth_encerrado_responder(string $idioma) {
 	exit('<!DOCTYPE html>'."\n"
 		.'<html lang="'.($ingles ? 'en' : 'pt-BR').'"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
 		.'<meta name="robots" content="noindex"><title>'.$titulo.'</title>'
-		.'<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;background:#f6f7f9;color:#1b1c1d}'
-		.'main{max-width:32rem;margin:1rem;padding:2rem;background:#fff;border-radius:.6rem}h1{font-size:1.35rem;margin:0 0 .75rem}p{margin:0;line-height:1.6;color:#4b4f56}</style></head>'."\n"
+		.'<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif}'
+		.'main{max-width:32rem;margin:1rem;padding:2rem;border:1px solid;border-radius:.6rem}h1{font-size:1.35rem;margin:0 0 .75rem}p{margin:0;line-height:1.6}</style></head>'."\n"
 		.'<body><main><h1>'.$titulo.'</h1><p>'.$texto.'</p></main></body></html>');
 }
 

@@ -1407,6 +1407,7 @@ header[data-admin-topbar] > nav { justify-content: safe flex-end; }
 @layer utilities { @layer c2f-ponte {
 .rounded-\[var\(--c2fc-pg-raio\,var\(--radius-xl\)\)\]{border-radius:var(--c2fc-pg-raio,var(--radius-xl))}
 .rounded-t-\[var\(--c2fc-pg-raio\,var\(--radius-xl\)\)\]{border-top-left-radius:var(--c2fc-pg-raio,var(--radius-xl));border-top-right-radius:var(--c2fc-pg-raio,var(--radius-xl))}
+.border-\[var\(--c2fc-borda-base\)\]{border-color:var(--c2fc-borda-base)}
 .border-\[var\(--c2fc-lateral-borda\,var\(--color-slate-800\)\)\]{border-color:var(--c2fc-lateral-borda,var(--color-slate-800))}
 .border-\[var\(--c2fc-pg-acao-borda\,var\(--color-sky-200\)\)\]\/80{border-color:var(--c2fc-pg-acao-borda,oklch(90.1% .058 230.902))}
 @supports (color:color-mix(in lab, red, red)){.border-\[var\(--c2fc-pg-acao-borda\,var\(--color-sky-200\)\)\]\/80{border-color:color-mix(in oklab, var(--c2fc-pg-acao-borda,var(--color-sky-200)) 80%, transparent)}}
@@ -1437,6 +1438,7 @@ header[data-admin-topbar] > nav { justify-content: safe flex-end; }
 @supports (color:color-mix(in lab, red, red)){.bg-\[var\(--c2fc-superficie\,var\(--color-white\)\)\]\/85{background-color:color-mix(in oklab, var(--c2fc-superficie,var(--color-white)) 85%, transparent)}}
 .bg-\[var\(--c2fc-superficie\,var\(--color-white\)\)\]\/95{background-color:var(--c2fc-superficie,#fff)}
 @supports (color:color-mix(in lab, red, red)){.bg-\[var\(--c2fc-superficie\,var\(--color-white\)\)\]\/95{background-color:color-mix(in oklab, var(--c2fc-superficie,var(--color-white)) 95%, transparent)}}
+.bg-\[var\(--c2fc-superficie-2\)\]{background-color:var(--c2fc-superficie-2)}
 .text-\[var\(--c2fc-lateral-texto\,var\(--color-slate-100\)\)\]{color:var(--c2fc-lateral-texto,var(--color-slate-100))}
 .text-\[var\(--c2fc-lateral-texto-2\,var\(--color-slate-300\)\)\]{color:var(--c2fc-lateral-texto-2,var(--color-slate-300))}
 .text-\[var\(--c2fc-lateral-versao-texto\,var\(--color-slate-300\)\)\]{color:var(--c2fc-lateral-versao-texto,var(--color-slate-300))}
@@ -1448,6 +1450,7 @@ header[data-admin-topbar] > nav { justify-content: safe flex-end; }
 .text-\[var\(--c2fc-pg-tx-4\,var\(--color-slate-400\)\)\]{color:var(--c2fc-pg-tx-4,var(--color-slate-400))}
 .text-\[var\(--c2fc-pg-tx-forte\,var\(--color-slate-900\)\)\]{color:var(--c2fc-pg-tx-forte,var(--color-slate-900))}
 .text-\[var\(--c2fc-pg-tx-medio\,var\(--color-slate-700\)\)\]{color:var(--c2fc-pg-tx-medio,var(--color-slate-700))}
+.text-\[var\(--c2fc-tx-medio\)\]{color:var(--c2fc-tx-medio)}
 .accent-\[var\(--c2fc-pg-acao\,var\(--color-sky-600\)\)\]{accent-color:var(--c2fc-pg-acao,var(--color-sky-600))}
 .backdrop\:bg-\[var\(--c2fc-pg-sobreposicao\,var\(--color-slate-900\)\)\]\/50::backdrop{background-color:var(--c2fc-pg-sobreposicao,oklch(20.8% .042 265.755))}
 @supports (color:color-mix(in lab, red, red)){.backdrop\:bg-\[var\(--c2fc-pg-sobreposicao\,var\(--color-slate-900\)\)\]\/50::backdrop{background-color:color-mix(in oklab, var(--c2fc-pg-sobreposicao,var(--color-slate-900)) 50%, transparent)}}

@@ -608,7 +608,7 @@ $(document).ready(function(){
 	var CLASSES_MENSAGEM = {
 		sucesso: ['border-emerald-200', 'bg-emerald-50', 'text-emerald-800'],
 		erro: ['border-red-200', 'bg-red-50', 'text-red-700'],
-		neutro: ['border-slate-200', 'bg-slate-50', 'text-slate-700']
+		neutro: ['border-[var(--c2fc-borda-base)]', 'bg-[var(--c2fc-superficie-2)]', 'text-[var(--c2fc-tx-medio)]']
 	};
 
 	function mensagem(seletor, tipo, conteudo) {
