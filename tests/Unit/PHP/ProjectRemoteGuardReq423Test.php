@@ -3,11 +3,13 @@
 declare(strict_types=1);
 
 use Conn2Flow\Cli\Commands\CssRebuildCommand;
+use Conn2Flow\Cli\Commands\ProjectDeployCommand;
 use Conn2Flow\Cli\Commands\ProjectSyncCoreCommand;
 use Conn2Flow\Cli\Commands\ProjectSyncDbCommand;
 use Conn2Flow\Cli\Commands\ProjectSyncFilesCommand;
 use Conn2Flow\Cli\Commands\ProjectSyncHooksCommand;
 use Conn2Flow\Cli\Commands\ProjectUpdateAllCommand;
+use Conn2Flow\Cli\Commands\ProjectUpdateSystemCommand;
 use Conn2Flow\Cli\Console\Input;
 use Conn2Flow\Cli\Contracts\OutputInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -15,7 +17,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-423 e REQ-434 — `project:update-all` e as etapas avulsas `project:sync-core|files|db|hooks` recusam destino SSH
- * não local sem `--confirmar-remoto`, antes de qualquer efeito.
+ * não local sem `--confirmar-remoto`, antes de qualquer efeito. REQ-437 — `project:deploy` e `project:update-system`
+ * publicam por HTTPS e recusam todo projeto sem `local: true`.
  *
  * Os comandos rodam de verdade sobre uma raiz temporária. `ssh` e `bash` são executáveis falsos no início
  * do PATH que só registram a chamada: nada sai da máquina. O `bash` falso devolve 97, então chegar ao script
@@ -29,6 +32,9 @@ final class ProjectRemoteGuardReq423Test extends TestCase
     ];
     private const CHEGOU_AO_SCRIPT = 97;
     private const ETAPAS = [ProjectSyncCoreCommand::class, ProjectSyncFilesCommand::class, ProjectSyncDbCommand::class, ProjectSyncHooksCommand::class];
+
+    /** REQ-437: comando que publica pela API => script. */
+    private const API = [ProjectDeployCommand::class => 'deploy-project-v2', ProjectUpdateSystemCommand::class => 'update-system'];
 
     private string $root;
 
@@ -60,7 +66,7 @@ final class ProjectRemoteGuardReq423Test extends TestCase
                 '<?php require_once ' . var_export(CONN2FLOW_GESTOR_ROOT . '/bibliotecas/' . $lib, true) . ';'
             );
         }
-        foreach (['projects/sync-core-to-project.sh', 'projects/synchronize-project.sh', 'projects/update-resource-data.sh', 'dev-environment/updates-manager-database.sh'] as $script) {
+        foreach (['projects/sync-core-to-project.sh', 'projects/synchronize-project.sh', 'projects/update-resource-data.sh', 'projects/deploy-project-v2.sh', 'projects/update-system.sh', 'dev-environment/updates-manager-database.sh'] as $script) {
             file_put_contents($this->root . '/ai-workspace/en/scripts/' . $script, "exit 1\n");
         }
         foreach (['ssh' => 0, 'bash' => self::CHEGOU_AO_SCRIPT] as $nome => $codigo) {
@@ -301,6 +307,15 @@ final class ProjectRemoteGuardReq423Test extends TestCase
         '🗃️ Projects - Sync Core -> ID' => ['sync-core-to-project', '--project alvo'],
         '🗃️ Projects - Synchronize => Files -> ID' => ['synchronize-project', '--project alvo checksum --contents '],
         '🗃️ Projects - Synchronize => Database -> ID' => ['updates-manager-database', '--project alvo'],
+        '🗃️ Projects - Deploy Current Project' => ['deploy-project-v2', '--project alvo --contents '],
+        '🗃️ Projects - Deploy Project -> ID' => ['deploy-project-v2', '--project alvo --contents '],
+        '🗃️ Projects - Update Current Project' => ['update-system', '--project alvo'],
+        '🗃️ Projects - Update Project -> ID' => ['update-system', '--project alvo'],
+    ];
+    /** REQ-437: tarefas do Core. O destino vem do environment.json e o script recebe `local: true` por SSH. */
+    private const TAREFAS_CORE = [
+        '🛠️ Manager - Synchronize => Files - Test Environment' => ['synchronize-manager', 'checksum --project alvo'],
+        '🛠️ Manager - Synchronize => Database - Test Environment' => ['updates-manager-database', '--project alvo --core-resources'],
     ];
 
     /** @return array<string, array<string, mixed>> tarefas do VS Code por rótulo */
@@ -311,19 +326,45 @@ final class ProjectRemoteGuardReq423Test extends TestCase
         return array_column($json['tasks'], null, 'label');
     }
 
+    /** @param array<string, mixed> $tarefa */
+    private static function bashDaTarefa(array $tarefa): string
+    {
+        $programa = PHP_OS_FAMILY === 'Windows' ? $tarefa['windows']['command'] : $tarefa['command'];
+        if (PHP_OS_FAMILY === 'Windows' && !is_file($programa)) {
+            self::markTestSkipped('Exige o Git for Windows na pasta padrão.');
+        }
+
+        return $programa;
+    }
+
     /**
-     * Executa a tarefa como o VS Code faz com `type: process` (lista de argumentos, sem shell), com o CLI real
-     * numa raiz temporária. Os scripts de lá só registram os argumentos recebidos em `chamou-script`.
+     * Executa a tarefa como o VS Code faz com `type: process` (lista de argumentos, sem shell).
      *
      * @param array<string, mixed> $projeto
      * @return array{int, string}
      */
     private function executarTarefa(string $rotulo, array $projeto, string $id = 'alvo', string $contents = 'Sim'): array
     {
+        $tarefa = self::tarefas()[$rotulo];
+        self::assertSame('process', $tarefa['type'], 'com shell, o texto digitado viraria comando');
+        $args = str_replace(['${input:projectID}', '${input:contentsChoice}'], [$id, $contents], $tarefa['args']);
+
+        return $this->executarCli([self::bashDaTarefa($tarefa), ...$args], ['devEnvironment' => ['projectTarget' => 'alvo'], 'devProjects' => ['alvo' => $projeto]]);
+    }
+
+    /**
+     * CLI real, em outro processo, numa raiz temporária. Os scripts de lá só registram os argumentos em `chamou-script`.
+     *
+     * @param list<string> $comando
+     * @param array<string, mixed> $environment
+     * @return array{int, string}
+     */
+    private function executarCli(array $comando, array $environment): array
+    {
         // O Git Bash põe o próprio `bash` antes do falso; nos outros sistemas o falso precisa sair do PATH.
         @unlink($this->root . '/bin/bash');
-        foreach (self::TAREFAS as [$script]) {
-            $pasta = $script === 'updates-manager-database' ? 'dev-environment' : 'projects';
+        foreach ([...array_values(self::TAREFAS), ...array_values(self::TAREFAS_CORE)] as [$script]) {
+            $pasta = in_array($script, ['updates-manager-database', 'synchronize-manager'], true) ? 'dev-environment' : 'projects';
             file_put_contents("{$this->root}/ai-workspace/en/scripts/{$pasta}/{$script}.sh", "echo \"{$script} \$*\" >> chamou-script\nexit 97\n");
         }
         $origem = CONN2FLOW_ROOT . '/cli/src';
@@ -334,17 +375,10 @@ final class ProjectRemoteGuardReq423Test extends TestCase
         }
         copy(CONN2FLOW_ROOT . '/cli/c2f.php', $this->root . '/cli/c2f.php');
         copy(CONN2FLOW_ROOT . '/c2f', $this->root . '/c2f');
-        file_put_contents($this->root . '/dev-environment/data/environment.json', (string)json_encode(['devProjects' => ['alvo' => $projeto]]));
+        file_put_contents($this->root . '/dev-environment/data/environment.json', (string)json_encode($environment));
 
-        $tarefa = self::tarefas()[$rotulo];
-        self::assertSame('process', $tarefa['type'], 'com shell, o texto digitado viraria comando');
-        $programa = PHP_OS_FAMILY === 'Windows' ? $tarefa['windows']['command'] : $tarefa['command'];
-        if (PHP_OS_FAMILY === 'Windows' && !is_file($programa)) {
-            self::markTestSkipped('Exige o Git for Windows na pasta padrão.');
-        }
-        $args = str_replace(['${input:projectID}', '${input:contentsChoice}'], [$id, $contents], $tarefa['args']);
         $saida = $this->root . '/saida.txt';
-        $processo = proc_open([$programa, ...$args], [['pipe', 'r'], ['file', $saida, 'w'], ['file', $saida, 'a']], $pipes, $this->root);
+        $processo = proc_open($comando, [['pipe', 'r'], ['file', $saida, 'w'], ['file', $saida, 'a']], $pipes, $this->root);
         self::assertIsResource($processo);
         fclose($pipes[0]);
 
@@ -357,7 +391,7 @@ final class ProjectRemoteGuardReq423Test extends TestCase
         $tarefas = self::tarefas();
         foreach ($tarefas as $rotulo => $tarefa) {
             $texto = (string)json_encode($tarefa, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-            self::assertDoesNotMatchRegularExpression('/(sync-core-to-project|synchronize-project)\.sh|updates-manager-database\.sh.*(--project|-p\b)/', $texto, $rotulo);
+            self::assertDoesNotMatchRegularExpression('/(sync-core-to-project|synchronize-project|synchronize-manager|updates-manager-database|deploy-project(-v2)?|update-system)\.sh/', $texto, $rotulo);
             self::assertStringNotContainsString('--confirmar-remoto', $texto, $rotulo);
             foreach ($tarefa['dependsOn'] ?? [] as $dependencia) {
                 self::assertArrayHasKey($dependencia, $tarefas, $rotulo);
@@ -382,23 +416,149 @@ final class ProjectRemoteGuardReq423Test extends TestCase
         self::assertStringContainsString('use --confirmar-remoto', $text);
 
         // O texto do campo é um argumento só: não vira opção nem outro comando.
-        foreach (['alvo --confirmar-remoto', 'alvo" --confirmar-remoto "', 'alvo; touch invadiu', 'alvo & echo x>invadiu', '$(touch invadiu)', "alvo'`touch invadiu`"] as $id) {
+        $temId = str_contains((string)json_encode(self::tarefas()[$rotulo]['args']), 'projectID');
+        foreach (!$temId ? [] : ['alvo --confirmar-remoto', 'alvo" --confirmar-remoto "', 'alvo; touch invadiu', 'alvo & echo x>invadiu', '$(touch invadiu)', "alvo'`touch invadiu`"] as $id) {
             [$code, $text] = $this->executarTarefa($rotulo, $remoto, $id);
             self::assertSame(1, $code, $text);
             self::assertStringContainsString('Identificador de alvo inválido', $text);
+        }
+        if ($temId) {
+            [$code, $text] = $this->executarTarefa($rotulo, $remoto, '');
+            self::assertSame(1, $code, 'campo vazio não pode virar o projeto padrão: ' . $text);
         }
         self::assertSame([0, 0], [$this->chamadas('script'), $this->chamadas('ssh')]);
         self::assertFileDoesNotExist($this->root . '/invadiu');
 
         [$script, $args] = self::TAREFAS[$rotulo];
+        $local = ['deploy_mode' => 'local', 'path' => 'projeto'] + (in_array($script, self::API, true) ? ['local' => true] : []);
         $escolhas = str_ends_with($args, ' ') ? ['Sim', 'Não'] : [''];
         foreach ($escolhas as $contents) {
-            [$code, $text] = $this->executarTarefa($rotulo, ['deploy_mode' => 'local', 'path' => 'projeto'], contents: $contents);
+            [$code, $text] = $this->executarTarefa($rotulo, $local, contents: $contents);
             self::assertSame(self::CHEGOU_AO_SCRIPT, $code, $text);
         }
         self::assertSame(
             array_map(static fn (string $contents): string => "{$script} {$args}{$contents}", $escolhas),
             file($this->root . '/chamou-script', FILE_IGNORE_NEW_LINES)
         );
+    }
+
+    /** REQ-437: sem alvo, o Core só alcança um `projectTarget` local; um projeto remoto é ignorado com o motivo. */
+    public function testTarefasDoCoreNaoAlcancamProjetoPadraoRemoto(): void
+    {
+        foreach (self::TAREFAS_CORE as $rotulo => [$script, $args]) {
+            foreach ([false, 'true'] as $local) {
+                [$code, $text] = $this->executarTarefa($rotulo, self::SSH + ['path' => 'projeto', 'local' => $local]);
+                self::assertSame(1, $code, $text);
+                self::assertStringContainsString('servidor remoto exige --confirmar-remoto', $text);
+                self::assertSame([0, 0], [$this->chamadas('script'), $this->chamadas('ssh')], $rotulo);
+            }
+            [$code, $text] = $this->executarTarefa($rotulo, self::SSH + ['path' => 'projeto', 'local' => true]);
+            self::assertSame(self::CHEGOU_AO_SCRIPT, $code, $text);
+            self::assertSame(["{$script} {$args}"], file($this->root . '/chamou-script', FILE_IGNORE_NEW_LINES));
+            unlink($this->root . '/chamou-script');
+        }
+    }
+
+    /** @return iterable<string, array{class-string, array<string, mixed>|null, string}> */
+    public static function recusasPelaApi(): iterable
+    {
+        $http = ['path' => 'projeto', 'url' => 'https://alvo.invalid/', 'api' => ['access_token' => 'falso']];
+        $casos = [
+            'sem deploy_mode' => [$http + ['local' => false], 'não está marcado como local=true (https://alvo.invalid/)'],
+            'deploy_mode local' => [$http + ['deploy_mode' => 'local'], 'não está marcado como local=true'],
+            'deploy_mode docker' => [$http + ['deploy_mode' => 'docker', 'local' => false], 'não está marcado como local=true'],
+            'ssh' => [self::SSH + $http + ['local' => false], 'não está marcado como local=true'],
+            'local texto' => [$http + ['local' => 'true'], 'Só o booleano true vale'],
+            'local número' => [$http + ['local' => 1], 'Só o booleano true vale'],
+            'sem path' => [['local' => false], 'has no path_tests, target, or path'],
+            'sem environment.json' => [null, 'environment.json not found'],
+        ];
+        foreach (array_keys(self::API) as $comando) {
+            foreach ($casos as $nome => [$projeto, $mensagem]) {
+                yield substr((string)strrchr($comando, '\\'), 1) . ' / ' . $nome => [$comando, $projeto, $mensagem];
+            }
+        }
+    }
+
+    /**
+     * @param class-string $comando
+     * @param array<string, mixed>|null $projeto
+     */
+    #[DataProvider('recusasPelaApi')]
+    public function testPublicacaoPelaApiRecusaRemotoAntesDoScript(string $comando, ?array $projeto, string $mensagem): void
+    {
+        [$code, $text] = $this->executar($comando, $projeto, ['--contents=Não']);
+
+        self::assertSame(1, $code, $text);
+        self::assertStringContainsString($mensagem, $text);
+        self::assertStringContainsString('--confirmar-remoto', $text);
+        self::assertSame([0, 0], [$this->chamadas('bash'), $this->chamadas('ssh')]);
+        self::assertStringNotContainsString('Tempo total', $text);
+    }
+
+    /** Id inexistente ou que o shell alteraria; o segundo nem com a flag. */
+    public function testPublicacaoPelaApiRecusaIdInexistenteOuInvalido(): void
+    {
+        foreach (array_keys(self::API) as $comando) {
+            $local = ['path' => 'projeto', 'local' => true];
+            [$code, $text] = $this->executar($comando, $local, ['--project=outro']);
+            self::assertSame(1, $code, $text);
+            self::assertStringContainsString("Project 'outro' not found", $text);
+
+            [$code, $text] = $this->executar($comando, $local, ['--confirmar-remoto'], 'alvo!x');
+            self::assertSame(1, $code, $text);
+            self::assertStringContainsString('Identificador de alvo inválido', $text);
+        }
+        self::assertSame(0, $this->chamadas('bash'));
+    }
+
+    /**
+     * REQ-437: o CLI real, por nome e alias. O script recebe o projeto autorizado sempre explícito e nunca a flag,
+     * que ele não conhece.
+     */
+    public function testPublicacaoPelaApiComandosAliasesEProjetoPadrao(): void
+    {
+        $remoto = ['path' => 'projeto', 'local' => false, 'url' => 'https://alvo.invalid/'];
+        $ambiente = static fn (mixed $padrao): array => [
+            'devEnvironment' => ['projectTarget' => $padrao],
+            'devProjects' => ['remoto' => $remoto, 'casa' => ['path' => 'projeto', 'local' => true]],
+        ];
+        $tarefa = self::tarefas()['🗃️ Projects - Deploy Current Project'];
+        $c2f = fn (mixed $padrao, string ...$args): array => $this->executarCli([self::bashDaTarefa($tarefa), './c2f', ...$args], $ambiente($padrao));
+        $recebidos = function (): array {
+            $linhas = is_file($marca = $this->root . '/chamou-script') ? (array)file($marca, FILE_IGNORE_NEW_LINES) : [];
+            @unlink($marca);
+            return $linhas;
+        };
+
+        $casos = ['project:deploy' => 'deploy-project-v2', 'deploy' => 'deploy-project-v2', 'deploy:project' => 'deploy-project-v2',
+            'project:update-system' => 'update-system', 'update:system' => 'update-system'];
+        foreach ($casos as $nome => $script) {
+            $fim = $script === 'deploy-project-v2' ? ' --contents Sim' : '';
+
+            // Recusas: padrão remoto, id remoto, `--project` sem valor (não vira o padrão) e nenhum padrão.
+            foreach ([['remoto', []], ['casa', ['remoto']], ['casa', ['--project=']], ['casa', ['--project', 'remoto']], [null, []], ['', []]] as [$padrao, $args]) {
+                [$code, $text] = $c2f($padrao, $nome, ...$args);
+                self::assertSame(1, $code, $nome . ' ' . implode(' ', $args) . $text);
+                self::assertSame([], $recebidos(), $text);
+            }
+            // Ajuda não publica nem consulta o destino.
+            [$code, $text] = $c2f('remoto', $nome, '--help');
+            self::assertSame([0, []], [$code, $recebidos()], $text);
+            self::assertStringContainsString('--confirmar-remoto', $text);
+
+            foreach ([
+                ['casa', [], 'casa'], ['remoto', ['casa'], 'casa'], ['remoto', ['--confirmar-remoto'], 'remoto'],
+                ['casa', ['--project=remoto', '--confirmar-remoto'], 'remoto'],
+            ] as [$padrao, $args, $id]) {
+                [$code, $text] = $c2f($padrao, $nome, ...$args);
+                self::assertSame(self::CHEGOU_AO_SCRIPT, $code, $text);
+                self::assertSame(["{$script} --project {$id}{$fim}"], $recebidos());
+            }
+        }
+
+        [$code, $text] = $c2f('casa', 'deploy', 'remoto', '--contents=Não', '--confirmar-remoto');
+        self::assertSame(self::CHEGOU_AO_SCRIPT, $code, $text);
+        self::assertSame(['deploy-project-v2 --project remoto --contents Não'], $recebidos());
     }
 }

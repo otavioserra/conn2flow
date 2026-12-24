@@ -79,14 +79,22 @@
         },
         {
             "label": "🛠️ Manager - Synchronize => Database - Test Environment",
-            "type": "shell",
-            "command": "bash ./ai-workspace/en/scripts/dev-environment/updates-manager-database.sh",
+            "type": "process",
+            "command": "bash",
+            "windows": {
+                "command": "C:\\Program Files\\Git\\bin\\bash.exe"
+            },
+            "args": ["./c2f", "db:update"],
             "problemMatcher": []
         },
         {
             "label": "🛠️ Manager - Synchronize => Files - Test Environment",
-            "type": "shell",
-            "command": "bash ./ai-workspace/en/scripts/dev-environment/synchronize-manager.sh checksum",
+            "type": "process",
+            "command": "bash",
+            "windows": {
+                "command": "C:\\Program Files\\Git\\bin\\bash.exe"
+            },
+            "args": ["./c2f", "manager:sync-files"],
             "problemMatcher": []
         },
         {
@@ -245,14 +253,22 @@
         },
         {
             "label": "🗃️ Projects - Deploy Current Project",
-            "type": "shell",
-            "command": "bash ./ai-workspace/en/scripts/projects/deploy-project-v2.sh --contents ${input:contentsChoice}",
+            "type": "process",
+            "command": "bash",
+            "windows": {
+                "command": "C:\\Program Files\\Git\\bin\\bash.exe"
+            },
+            "args": ["./c2f", "project:deploy", "--contents=${input:contentsChoice}"],
             "problemMatcher": []
         },
         {
             "label": "🗃️ Projects - Deploy Project -> ID",
-            "type": "shell",
-            "command": "bash ./ai-workspace/en/scripts/projects/deploy-project-v2.sh --project ${input:projectID} --contents ${input:contentsChoice}",
+            "type": "process",
+            "command": "bash",
+            "windows": {
+                "command": "C:\\Program Files\\Git\\bin\\bash.exe"
+            },
+            "args": ["./c2f", "project:deploy", "--project=${input:projectID}", "--contents=${input:contentsChoice}"],
             "problemMatcher": []
         },
         {
@@ -281,14 +297,22 @@
         },
         {
             "label": "🗃️ Projects - Update Current Project",
-            "type": "shell",
-            "command": "bash ./ai-workspace/en/scripts/projects/update-system.sh",
+            "type": "process",
+            "command": "bash",
+            "windows": {
+                "command": "C:\\Program Files\\Git\\bin\\bash.exe"
+            },
+            "args": ["./c2f", "project:update-system"],
             "problemMatcher": []
         },
         {
             "label": "🗃️ Projects - Update Project -> ID",
-            "type": "shell",
-            "command": "bash ./ai-workspace/en/scripts/projects/update-system.sh --project ${input:projectID}",
+            "type": "process",
+            "command": "bash",
+            "windows": {
+                "command": "C:\\Program Files\\Git\\bin\\bash.exe"
+            },
+            "args": ["./c2f", "project:update-system", "--project=${input:projectID}"],
             "problemMatcher": []
         }
     ],
