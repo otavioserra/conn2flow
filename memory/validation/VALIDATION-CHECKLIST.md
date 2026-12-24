@@ -6,6 +6,14 @@
 - [x] REQ-390 passou à frente do Sistema.
 - [ ] Conferência humana: [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md). As caixas de homologação dos lotes seguem abertas.
 
+## BATCH-447 — REQ-437
+
+- [x] Todas as pontas de entrada contidas; nenhum arquivo ou registro perdido.
+- [x] Derivados gerados uma única vez; `build.py --check` em 0/0.
+- [x] Regressão no Linux, MariaDB, Vitest e telas sem falha aberta.
+- [x] Revisão independente aprovada na segunda passada.
+- [ ] Publicação no dev1 e homologação humana.
+
 ## BATCH-438 — REQ-428
 
 - [x] Fonte `.woff2` local aceita em `@font-face`; endereço externo recusado.

@@ -71,6 +71,7 @@
 | BL-092 | Perfil do Usuário (/perfil-usuario/): Nova Aba 'Personalizações' com Toggle da Editbar e Preferências Unificadas por Usuário | Cria a aba 'Personalizações' em /perfil-usuario/ centralizando preferências reais por usuário (usuarios_preferencias), começando pela chavinha para ativar/desativar a Editbar nas páginas públicas, além de Gravatar, largura do painel, animações reduzidas, idioma e preferências do Dashboard. | [source](<BL-092-perfil-usuario-aba-personalizacoes-toggle-editbar-e-preferencias.md>) | PROMOTED |
 | BL-093 | Iframe Distribuído — Loading UI 3.0 na Área de Conteúdo Durante Troca de Tela (Sem Travar Menu Lateral nem Topbar) | Exibe um loading UI 3.0 limpo restrito à área útil do iframe distribuído sempre que o usuário navega/clica para trocar de tela dentro do iframe (eliminando a tela branca), mantendo menu lateral e topbar livres para troca de módulo. | [source](<BL-093-iframe-distribuido-loading-navegacao-area-conteudo.md>) | PROMOTED |
 | BL-154 | AlvosIaData.json sobe de versão a cada geração | O gerador de dados sobe a versão dos alvos de IA mesmo sem mudança de conteúdo. | [source](<BL-154-versao-alvos-ia-sobe-a-cada-geracao.md>) | BACKLOG |
+| BL-168 | Sobras da integração Sistema + Temas | Achados menores da REQ-437 que não afetam o dev1: travas de update, fuso, limpeza de texto e índices. | [source](<BL-168-sobras-da-integracao-sistema-temas.md>) | DRAFT |
 
 ## Directories
 
