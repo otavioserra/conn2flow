@@ -86,9 +86,10 @@ upload_zip() {
     log "URL da API: $api_url"
     log "Tamanho do arquivo: $(du -h "$zip_file" | cut -f1)"
 
+    # REQ-375: o cabeçalho Authorization entra por stdin (-H @-), sem o token virar argumento do processo.
     # Usar curl para fazer upload multipart/form-data
-    response=$(curl -s -w "\n%{http_code}" \
-        -H "Authorization: Bearer $token" \
+    response=$(printf 'Authorization: Bearer %s\n' "$token" | curl -s -w "\n%{http_code}" \
+        -H @- \
         -H "X-Project-ID: $project_target" \
         -F "project_zip=@$zip_file" \
         "$api_url")
@@ -109,6 +110,9 @@ upload_zip() {
     else
         log_error "Falha no deploy (HTTP $http_code)"
         echo "$response_body"
+        if [ "$http_code" = "403" ]; then
+            log_error "$(c2f_token_403_message)"
+        fi
         return 1
     fi
 }
@@ -117,6 +121,9 @@ upload_zip() {
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
 ENV_FILE="$PROJECT_ROOT/dev-environment/data/environment.json"
+# REQ-375: tipo de credencial (PAT x OAuth antigo), aviso e orientação para 401/403
+# shellcheck source=../lib/api-token-kind.sh
+. "$SCRIPT_DIR/../lib/api-token-kind.sh"
 TEMP_DIR="$PROJECT_ROOT/temp"
 
 # Parsing de argumentos
@@ -250,6 +257,9 @@ if [ $? -ne 0 ]; then
 fi
 
 log "Token obtido com sucesso"
+if ! c2f_token_is_pat "$ACCESS_TOKEN"; then
+    c2f_token_oauth_notice_once
+fi
 
 # Ler a URL do projeto
 PROJECT_URL=$(jq -r ".devProjects.\"$PROJECT_TARGET\".url" "$ENV_FILE" 2>/dev/null)
@@ -274,7 +284,12 @@ if upload_zip "$ZIP_FILE" "$API_URL" "$ACCESS_TOKEN" "$PROJECT_TARGET"; then
     log "Pacote temporário removido: $(basename "$ZIP_FILE")"
 else
     # Verificar se foi erro de autenticação (401)
-    if [ "$UPLOAD_HTTP_CODE" -eq 401 ]; then
+    if [ "$UPLOAD_HTTP_CODE" -eq 401 ] && c2f_token_is_pat "$ACCESS_TOKEN"; then
+        # PAT nunca é renovado: explica como trocar.
+        log_error "$(c2f_token_pat_401_message)"
+        log_warning "Pacote temporário mantido para análise: $ZIP_FILE"
+        exit 1
+    elif [ "$UPLOAD_HTTP_CODE" -eq 401 ]; then
         log_warning "Token expirado. Tentando renovar..."
 
         # Caminho para o script de renovação
@@ -308,6 +323,9 @@ else
                     log "Pacote temporário removido: $(basename "$ZIP_FILE")"
                 else
                     log_error "Falha no deploy mesmo após renovação de token"
+                    if [ "$UPLOAD_HTTP_CODE" = "401" ] || [ "$UPLOAD_HTTP_CODE" = "410" ]; then
+                        log_error "$(c2f_token_oauth_refused_message)"
+                    fi
                     # Manter arquivo temporário para debug
                     log_warning "Pacote temporário mantido para análise: $ZIP_FILE"
                     exit 1
@@ -322,6 +340,9 @@ else
             exit 1
         fi
     else
+        if [ "$UPLOAD_HTTP_CODE" = "410" ]; then
+            log_error "$(c2f_token_oauth_refused_message)"
+        fi
         log_error "Falha no processo de deploy (HTTP $UPLOAD_HTTP_CODE)"
         # Manter arquivo temporário para debug
         log_warning "Pacote temporário mantido para análise: $ZIP_FILE"

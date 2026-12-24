@@ -11,6 +11,39 @@
         "user_modified": 0
     },
     {
+        "modulo_id": "admin-environment",
+        "nome": "Manage Sign-up Invites",
+        "id": "gerenciar-convites-cadastro",
+        "operacao": "gerenciar-convites-cadastro",
+        "status": "A",
+        "language": "en",
+        "versao": 1,
+        "checksum": "7856c05720663f7369ef90a914bfbb9e",
+        "user_modified": 0
+    },
+    {
+        "modulo_id": "admin-environment",
+        "nome": "Manage API Publishing",
+        "id": "gerenciar-publicacao-api",
+        "operacao": "gerenciar-publicacao-api",
+        "status": "A",
+        "language": "en",
+        "versao": 1,
+        "checksum": "2576518c3e4e3b69481aac5d825f97c7",
+        "user_modified": 0
+    },
+    {
+        "modulo_id": "admin-environment",
+        "nome": "Manage Environment Secrets",
+        "id": "gerenciar-segredos-ambiente",
+        "operacao": "gerenciar-segredos-ambiente",
+        "status": "A",
+        "language": "en",
+        "versao": 1,
+        "checksum": "9085391de294bbe671a9f5d2f80bc71d",
+        "user_modified": 0
+    },
+    {
         "modulo_id": "admin-paginas",
         "nome": "Modify Page Permission",
         "id": "modificar-permissao-da-pagina",
@@ -74,6 +107,39 @@
         "language": "pt-br",
         "versao": 2,
         "checksum": "bdce6b246bf7b9452b22451d7778f161",
+        "user_modified": 0
+    },
+    {
+        "modulo_id": "admin-environment",
+        "nome": "Gerenciar Convites de Cadastro",
+        "id": "gerenciar-convites-cadastro",
+        "operacao": "gerenciar-convites-cadastro",
+        "status": "A",
+        "language": "pt-br",
+        "versao": 1,
+        "checksum": "b83a6e30a02f86b0cd0e4bc332c024a3",
+        "user_modified": 0
+    },
+    {
+        "modulo_id": "admin-environment",
+        "nome": "Gerenciar Publicação pela API",
+        "id": "gerenciar-publicacao-api",
+        "operacao": "gerenciar-publicacao-api",
+        "status": "A",
+        "language": "pt-br",
+        "versao": 1,
+        "checksum": "ca54f2bff9e61bbb0795ffef70ef9bfe",
+        "user_modified": 0
+    },
+    {
+        "modulo_id": "admin-environment",
+        "nome": "Gerenciar Segredos do Ambiente",
+        "id": "gerenciar-segredos-ambiente",
+        "operacao": "gerenciar-segredos-ambiente",
+        "status": "A",
+        "language": "pt-br",
+        "versao": 1,
+        "checksum": "6be2c0887f13c810bc85bddc7939893c",
         "user_modified": 0
     },
     {

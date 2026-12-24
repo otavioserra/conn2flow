@@ -30,6 +30,18 @@ final class ProjectApiClient
     private ?string $resolveIp;
     private ?string $caFile;
 
+    /** Prefixo do token pessoal (PAT); o mesmo de `USUARIO_API_TOKEN_PREFIXO` no Core. */
+    public const PAT_PREFIXO = 'c2f_pat_';
+
+    /** Guia que explica a troca do token OAuth antigo por PAT (REQ-375). */
+    public const GUIA_PAT = 'ai-workspace/pt-br/docs/guides/replace-oauth-with-pat.md';
+
+    /** Aviso do fluxo antigo já emitido neste processo (um só por execução). */
+    private static bool $avisoOauthEmitido = false;
+
+    /** Destino do aviso; null = STDERR. Existe para o teste capturar sem tocar na saída do processo. */
+    private static $destinoAviso = null;
+
     /** @param array{accessUrl: string, id: string, config: array<string, mixed>} $projeto Saída do ProjectEnvironmentResolver. */
     public function __construct(array $projeto, ?string $home = null)
     {
@@ -43,6 +55,42 @@ final class ProjectApiClient
             throw new RuntimeException("Projeto '{$this->projectId}' sem api.access_token no environment.json; gere um token no perfil do usuário da instalação.");
         }
         $this->caFile = self::caFile($config, $home ?? self::home());
+    }
+
+    /** Token pessoal (PAT)? Decide só pelo formato; não consulta o servidor. */
+    public static function isPat(string $token): bool
+    {
+        return strncmp($token, self::PAT_PREFIXO, strlen(self::PAT_PREFIXO)) === 0;
+    }
+
+    /** Texto do aviso único para quem ainda usa o token OAuth antigo (sem qualquer valor de credencial). */
+    public static function avisoOauth(): string
+    {
+        return 'Aviso: este projeto usa o token OAuth antigo (api.access_token), que foi encerrado. Instalações com o Core novo '
+            . 'o recusam: crie um token pessoal (PAT) em Meu Perfil → Chaves de API ANTES de atualizar o Core desta instalação. '
+            . 'Em Core anterior ele continua funcionando. Guia: ' . self::GUIA_PAT;
+    }
+
+    /** Emite o aviso uma única vez por processo, em stderr (nunca em stdout, para não contaminar saída JSON). */
+    private static function avisarOauthUmaVez(): void
+    {
+        if (self::$avisoOauthEmitido) {
+            return;
+        }
+        self::$avisoOauthEmitido = true;
+        $linha = self::avisoOauth() . PHP_EOL;
+        if (is_callable(self::$destinoAviso)) {
+            (self::$destinoAviso)($linha);
+        } elseif (defined('STDERR')) {
+            fwrite(STDERR, $linha);
+        }
+    }
+
+    /** Só para teste: reinicia o "uma vez" e troca o destino do aviso (null = STDERR). */
+    public static function reiniciarAviso(?callable $destino = null): void
+    {
+        self::$avisoOauthEmitido = false;
+        self::$destinoAviso = $destino;
     }
 
     /** @param array<string, mixed> $config */
@@ -133,12 +181,17 @@ final class ProjectApiClient
     /**
      * Chamada JSON. Devolve o código HTTP e a resposta decodificada.
      *
-     * @return array{http: int, json: array<string, mixed>|null, corpo: string, erro: string, tls: bool, redirect: string}
+     * `pat` informa se o token usado é um PAT, para `describeError()` escolher a orientação certa.
+     *
+     * @return array{http: int, json: array<string, mixed>|null, corpo: string, erro: string, tls: bool, redirect: string, pat: bool}
      */
     public function request(string $metodo, string $endpoint, ?array $corpo = null, int $timeout = 300): array
     {
         if (!function_exists('curl_init')) {
             throw new RuntimeException('A extensão cURL do PHP é necessária para falar com a API.');
+        }
+        if (!self::isPat($this->token)) {
+            self::avisarOauthUmaVez();
         }
         $url = $this->url($endpoint);
         $ch = curl_init($url);
@@ -153,6 +206,7 @@ final class ProjectApiClient
         return [
             'http' => $http, 'json' => is_array($json) ? $json : null, 'corpo' => $resposta, 'erro' => $erro,
             'tls' => $http === 0 && in_array($errno, self::ERROS_TLS, true), 'redirect' => $redirect,
+            'pat' => self::isPat($this->token),
         ];
     }
 
@@ -177,8 +231,21 @@ final class ProjectApiClient
             }
             return 'sem resposta da API: ' . $r['erro'];
         }
-        if ($r['http'] === 401) {
-            return 'token recusado (401): renove o token do projeto e tente de novo';
+        if ($r['http'] === 401 || ($r['http'] === 410 && empty($r['pat']))) {
+            if (!empty($r['pat'])) {
+                // PAT não tem refresh: renovar não existe. A troca é manual no perfil do usuário.
+                return 'token pessoal (PAT) recusado (401): ele não é renovado. Pode estar expirado, revogado ou ser de um usuário inativo. '
+                    . 'Gere outro em Meu Perfil → Chaves de API e troque api.access_token no environment.json (guia: ' . self::GUIA_PAT . ')';
+            }
+            return 'token OAuth antigo recusado (HTTP ' . $r['http'] . '). Se a instalação já tem o Core novo, esse fluxo foi encerrado sem volta: '
+                . 'crie um token pessoal (PAT) em Meu Perfil → Chaves de API e coloque em api.access_token (guia: ' . self::GUIA_PAT . '). '
+                . 'Em instalação com Core anterior, renove o token do projeto e tente de novo';
+        }
+        if ($r['http'] === 403) {
+            $m403 = is_array($r['json']) ? (string)($r['json']['message'] ?? '') : '';
+            return 'acesso negado (HTTP 403): o token é válido, mas o escopo dele ou o perfil do usuário não permite esta operação '
+                . '(publicar e atualizar o sistema exigem o escopo Publicação e um perfil de administrador; o token nunca pode mais do que o perfil)'
+                . ($m403 !== '' ? ' — ' . $m403 : '');
         }
         if ($r['http'] >= 300 && $r['http'] < 400) {
             $destino = (string)($r['redirect'] ?? '');

@@ -13,6 +13,8 @@
 
 global $_GESTOR;
 
+require_once __DIR__ . '/administracao-vinculo.php';
+
 // Registro da versão da biblioteca no sistema global
 $_GESTOR['biblioteca-usuario']							=	Array(
 	'versao' => '1.3.0',
@@ -163,7 +165,13 @@ function usuario_gerar_jwt($params = false){
  * @param string $params['metodo_login'] Método do login (`password`, `email_code`, `oauth_google`,
  *                                       `oauth_meta`, sufixo `+2fa`) (opcional, REQ-326).
  *
- * @return bool True se token criado com sucesso, false caso contrário.
+ * @param bool $params['adiar'] Só grava a sessão: para quem está numa transação e ainda pode desfazê-la. Os cookies ficam em
+ *                               `$_GESTOR['usuario-token-cookies']` (argumentos de `gestor_cookie_emitir()`); depois do COMMIT, quem
+ *                               chamou os envia e invalida a autorização provisória (opcional, REQ-377).
+ *
+ * O identificador (`pubID`) da sessão criada fica em `$_GESTOR['usuario-token-gerado']`, ausente quando nada foi gravado.
+ *
+ * @return bool True se a sessão foi gravada. Em false, nenhum cookie é enviado.
  */
 function usuario_gerar_token_autorizacao($params = false){
 	global $_GESTOR;
@@ -172,6 +180,8 @@ function usuario_gerar_token_autorizacao($params = false){
 	// Extrai parâmetros
 	if($params)foreach($params as $var => $val)$$var = $val;
 	
+	unset($_GESTOR['usuario-token-gerado'], $_GESTOR['usuario-token-cookies']);
+
 	// Valida parâmetro obrigatório
 	if(isset($id_usuarios)){
 		// REQ-297: última barreira de todas as vias de login web (senha, 2FA, social e distribuído).
@@ -206,16 +216,6 @@ function usuario_gerar_token_autorizacao($params = false){
 			'pubID' => $tokenPubId,
 		));
 		
-		// ===== Define cookie seguro no navegador de autenticação
-		gestor_cookie_emitir($_CONFIG['cookie-authname'], $token, [
-			'expires' => $expiration,
-			'path' => '/',
-			'domain' => $_SERVER['SERVER_NAME'],
-			'secure' => gestor_cookie_is_secure(), // Apenas HTTPS
-			'httponly' => true, // Não acessível via JavaScript
-			'samesite' => 'Lax', // Proteção CSRF
-		]);
-
 		// ===== Pegar o perfil do usuário para definir cookie de perfil
 		$usuarios_perfis = banco_select_name
 		(
@@ -228,18 +228,6 @@ function usuario_gerar_token_autorizacao($params = false){
 		);
 
 		$perfil_usuario = $usuarios_perfis[0]['up.id'] ?? null;
-		
-		if(isset($perfil_usuario)){
-			// ===== Define cookie seguro no navegador do perfil do usuário
-			gestor_cookie_emitir($_CONFIG['cookie-authprofile'], hash('sha256', $perfil_usuario), [
-				'expires' => $expiration,
-				'path' => '/',
-				'domain' => $_SERVER['SERVER_NAME'],
-				'secure' => gestor_cookie_is_secure(), // Apenas HTTPS
-				'httponly' => true, // Não acessível via JavaScript
-				'samesite' => 'Lax', // Proteção CSRF
-			]);
-		}
 		
 		// ===== Obtém IP do usuário para auditoria
 
@@ -265,11 +253,32 @@ function usuario_gerar_token_autorizacao($params = false){
 			$campos[] = Array('metodo_login',$metodo_login,null);
 		}
 
-		banco_insert_name
-		(
-			$campos,
-			"usuarios_tokens"
+		// REQ-377: sem a linha no banco, o cookie só derrubaria a sessão que o navegador já tem.
+		if(banco_insert_name($campos, "usuarios_tokens") === false) return false;
+
+		// ===== Cookies seguros do navegador: autenticação e perfil do usuário
+		$opcoes = Array(
+			'expires' => $expiration,
+			'path' => '/',
+			'domain' => $_SERVER['SERVER_NAME'],
+			'secure' => gestor_cookie_is_secure(), // Apenas HTTPS
+			'httponly' => true, // Não acessível via JavaScript
+			'samesite' => 'Lax', // Proteção CSRF
 		);
+		$cookies = Array(Array($_CONFIG['cookie-authname'], $token, $opcoes));
+		if(isset($perfil_usuario)) $cookies[] = Array($_CONFIG['cookie-authprofile'], hash('sha256', $perfil_usuario), $opcoes);
+
+		// REQ-377: identificador da sessão criada, para quem precisa usá-la ainda nesta requisição.
+		$_GESTOR['usuario-token-gerado'] = $tokenPubId;
+
+		if(!empty($adiar)){
+			$_GESTOR['usuario-token-cookies'] = $cookies;
+			return true;
+		}
+		foreach($cookies as $cookie) gestor_cookie_emitir(...$cookie);
+
+		// REQ-385: o login mudou; a confirmação de senha feita antes não acompanha a conta nova.
+		if(isset($_GESTOR['session-id'])) usuario_autorizacao_provisoria(Array('invalidar' => true));
 
 		return true;
 	} else {
@@ -360,7 +369,53 @@ function usuario_app_gerar_token_autorizacao($params = false){
 }
 
 /**
- * Gerencia autorizações provisórias de usuários via sessão.
+ * Dono da autorização provisória: o login (`pubID`) e o usuário desta requisição.
+ *
+ * A sessão (`_C2FSID`) e o login (`_C2FCID`) são cookies diferentes. Sem este vínculo, quem confirmasse a
+ * própria senha e trocasse só o cookie de login passaria por reautenticado na conta de outra pessoa.
+ *
+ * @return array{login:string,usuario:int}|null `null` sem login nesta requisição.
+ */
+function usuario_autorizacao_provisoria_dono(): ?array {
+	global $_GESTOR;
+
+	$pubID = (string)($_GESTOR['usuario-token-id'] ?? '');
+	$id_usuarios = $pubID !== '' ? (int)(gestor_usuario()['id_usuarios'] ?? 0) : 0;
+
+	return $id_usuarios > 0 ? Array('login' => hash('sha256', $pubID), 'usuario' => $id_usuarios) : null;
+}
+
+/**
+ * Apaga a autorização provisória da sessão atual, por nome: duas confirmações simultâneas podem ter criado duas linhas,
+ * e `gestor_sessao_variavel_del()` tira uma só.
+ */
+function usuario_autorizacao_provisoria_apagar(): void {
+	banco_delete('sessoes_variaveis', "WHERE id_sessoes='".gestor_sessao_id()."' AND variavel='usuario-autorizacao-provisoria'");
+}
+
+/**
+ * A autorização provisória da sessão está no prazo e é deste login? Vencida, de outro login ou no formato
+ * antigo (só o instante), é apagada.
+ */
+function usuario_autorizacao_provisoria_vigente(): bool {
+	global $_CONFIG;
+
+	$autorizacao = gestor_sessao_variavel('usuario-autorizacao-provisoria');
+	if(!existe($autorizacao)) return false;
+
+	$dono = usuario_autorizacao_provisoria_dono();
+	if($dono !== null && is_array($autorizacao)
+		&& hash_equals($dono['login'], (string)($autorizacao['login'] ?? ''))
+		&& $dono['usuario'] === (int)($autorizacao['usuario'] ?? 0)
+		&& time() <= (int)$_CONFIG['usuario-autorizacao-lifetime'] + (int)($autorizacao['em'] ?? 0)) return true;
+
+	usuario_autorizacao_provisoria_apagar();
+
+	return false;
+}
+
+/**
+ * Gerencia autorizações provisórias de usuários via sessão. A autorização vale só para o login que a obteve.
  *
  * Sistema de autenticação temporária para operações sensíveis.
  * Permite validar, invalidar, verificar ou mostrar modal de confirmação
@@ -388,49 +443,26 @@ function usuario_autorizacao_provisoria($params = false){
 	// Extrai parâmetros
 	if($params)foreach($params as $var => $val)$$var = $val;
 	
-	// ===== Validar: cria nova autorização com timestamp atual
+	// ===== Validar: cria nova autorização, presa ao login atual
 	if(isset($validar)){
-		gestor_sessao_variavel('usuario-autorizacao-provisoria',time());
+		$dono = usuario_autorizacao_provisoria_dono();
+		if($dono !== null) gestor_sessao_variavel('usuario-autorizacao-provisoria', $dono + Array('em' => time()));
 	}
 	
 	// ===== Invalidar: remove autorização da sessão
 	if(isset($invalidar)){
-		gestor_sessao_variavel_del('usuario-autorizacao-provisoria');
+		usuario_autorizacao_provisoria_apagar();
 	}
 	
 	// ===== Verificar: retorna true/false se autorização é válida
 	if(isset($verificar)){
-		if(existe(gestor_sessao_variavel('usuario-autorizacao-provisoria'))){
-			// Verifica se autorização expirou
-			if(time() > $_CONFIG['usuario-autorizacao-lifetime'] + (int)gestor_sessao_variavel('usuario-autorizacao-provisoria')){
-				gestor_sessao_variavel_del('usuario-autorizacao-provisoria');
-				
-				return false;
-			} else {
-				return true;
-			}
-		} else {
-			return false;
-		}
+		return usuario_autorizacao_provisoria_vigente();
 	}
 	
 	// ===== VerificarModal: mostra modal de autorização se inválida
 	if(isset($verificarModal)){
-		// Verifica validade da autorização
-		if(existe(gestor_sessao_variavel('usuario-autorizacao-provisoria'))){
-			if(time() > $_CONFIG['usuario-autorizacao-lifetime'] + (int)gestor_sessao_variavel('usuario-autorizacao-provisoria')){
-				gestor_sessao_variavel_del('usuario-autorizacao-provisoria');
-				
-				$valido = false;
-			} else {
-				$valido = true;
-			}
-		} else {
-			$valido = false;
-		}
-		
 		// Se não é válida, carrega e configura modal de autorização
-		if(!$valido){
+		if(!usuario_autorizacao_provisoria_vigente()){
 			// req-118: a trava de credenciais também precisa existir na base Tailwind — sem a
 			// variante, a página em Tailwind puro receberia um modal Fomantic sem CSS nem JS, ou
 			// seja, um bloqueio de segurança invisível ao usuário. A guarda existe porque esta
@@ -484,6 +516,61 @@ function usuario_autorizacao_provisoria($params = false){
 			$_GESTOR['pagina'] = $pagina.$_GESTOR['pagina'];
 		}
 	}
+}
+
+/**
+ * Confirma a identidade do usuário logado antes de uma ação sensível em AJAX (REQ-385, reutilizável).
+ *
+ * Usa a mesma autorização provisória da área restrita. Sem ela, confere a senha e, no acerto, a renova.
+ * O contador de erros também é o da área restrita (`usuarios_tokens.senha_incorreta_tentativas`): no limite
+ * a sessão é encerrada. A tentativa é contada ANTES da conferência, então pedidos simultâneos não a burlam.
+ *
+ * Só a senha é aceita. Conta sem senha local recebe `REAUTH_UNAVAILABLE` e precisa definir uma antes.
+ *
+ * @param string|null $senha Senha digitada; `null` ou '' só consulta a autorização vigente.
+ * @return array{ok:bool,code:string} `OK`, `REAUTH_REQUIRED`, `REAUTH_INVALID`, `REAUTH_BLOCKED` ou `REAUTH_UNAVAILABLE`.
+ */
+function usuario_reautenticar($senha = null): array {
+	global $_GESTOR;
+	global $_CONFIG;
+
+	$resposta = static fn($code) => Array('ok' => $code === 'OK', 'code' => $code);
+	$id_usuarios = (int)(gestor_usuario()['id_usuarios'] ?? 0);
+	$pubID = (string)($_GESTOR['usuario-token-id'] ?? '');
+	if($id_usuarios <= 0 || $pubID === '') return $resposta('REAUTH_REQUIRED');
+
+	if(usuario_autorizacao_provisoria(Array('verificar' => true))) return $resposta('OK');
+
+	gestor_incluir_biblioteca('usuario-exclusao');
+	$usuarios = banco_select_name(banco_campos_virgulas(Array('id_usuarios', 'senha')), 'usuarios',
+		"WHERE id_usuarios='".$id_usuarios."' AND status='A'");
+	if(!$usuarios) return $resposta('REAUTH_REQUIRED');
+	if(!usuario_exclusao_tem_senha($usuarios[0])) return $resposta('REAUTH_UNAVAILABLE');
+	if(!is_string($senha) || $senha === '') return $resposta('REAUTH_REQUIRED');
+
+	$filtro = "WHERE pubID='".banco_escape_field($pubID)."' AND id_usuarios='".$id_usuarios."'";
+	$contou = banco_query("UPDATE usuarios_tokens SET senha_incorreta_tentativas=COALESCE(senha_incorreta_tentativas,0)+1 ".$filtro) !== false
+		&& banco_linhas_afetadas() === 1;
+	$token = $contou ? banco_select_name('senha_incorreta_tentativas', 'usuarios_tokens', $filtro) : null;
+	if(!$token) return $resposta('REAUTH_REQUIRED');
+
+	$tentativas = (int)$token[0]['senha_incorreta_tentativas'];
+	$maximo = (int)$_CONFIG['usuario-maximo-senhas-invalidas'];
+
+	// O login grava e confere a senha já escapada; aqui precisa ser igual.
+	if($tentativas <= $maximo && password_verify(banco_escape_field($senha), (string)$usuarios[0]['senha'])){
+		banco_update('senha_incorreta_tentativas=NULL', 'usuarios_tokens', $filtro);
+		usuario_autorizacao_provisoria(Array('validar' => true));
+		return $resposta('OK');
+	}
+
+	if($tentativas < $maximo) return $resposta('REAUTH_INVALID');
+
+	// Mesmo desfecho da área restrita: encerra a sessão no servidor.
+	gestor_sessao_del();
+	banco_delete('usuarios_tokens', $filtro);
+
+	return $resposta('REAUTH_BLOCKED');
 }
 
 // ===== Sessões ativas e dispositivos conectados (req-118)
@@ -785,13 +872,11 @@ function usuario_sessoes_revogar_outras($token_atual_pubID,$id_usuario){
 
 	if($token_atual_pubID === '' || $id_usuario <= 0) return false;
 
-	banco_delete
+	return banco_delete
 	(
 		"usuarios_tokens",
 		"WHERE id_usuarios='".$id_usuario."' AND pubID!='".banco_escape_field($token_atual_pubID)."'"
-	);
-
-	return true;
+	) !== false;
 }
 
 // ===== Personal Access Tokens e códigos de recuperação (req-119)
@@ -853,24 +938,92 @@ function usuario_api_perfis_privilegiados($lista = null){
 }
 
 /**
- * REQ-353 C-AUTH-003: decide se a identidade autenticada na API pode usar rotas que aplicam código ou
- * atualizam o sistema (`/_api/project/*`, `/_api/system/*`). Função PURA.
+ * REQ-404: por perfil, o id do último PAT emitido antes de ele passar a publicar. Esses PATs não ganham a publicação.
  *
- * Exige perfil em `AUTH_API_ALLOWED_PROFILES` e recusa tokens do canal distribuído (`scope=distributed`),
- * emitidos para operar módulos, não para publicar código.
+ * @param mixed $valor Valor bruto (padrão: `$_ENV['AUTH_API_PROFILES_PAT_CUTOFF']`), no formato `perfil:id,u<conta>:id`.
+ * @return array<int|string,int>|null Perfil, ou `u<conta>` (REQ-405), => id; `null` quando o valor é ilegível.
+ */
+function usuario_api_perfis_cortes($valor = null){
+	if($valor === null) $valor = $_ENV['AUTH_API_PROFILES_PAT_CUTOFF'] ?? '';
+	$valor = trim((string)$valor);
+	if($valor === '') return Array();
+
+	$cortes = Array();
+	foreach(explode(',', $valor) as $par){
+		if(!preg_match('/^u?[0-9]{1,10}:[0-9]{1,18}$/D', $par)) return null;
+		[$dono, $id] = explode(':', $par);
+		$dono = $dono[0] === 'u' ? 'u'.(int)substr($dono, 1) : (int)$dono;
+		$cortes[$dono] = max($cortes[$dono] ?? 0, (int)$id);
+	}
+
+	return $cortes;
+}
+
+/**
+ * REQ-353 C-AUTH-003: decide se a identidade autenticada na API pode usar rotas que aplicam código ou
+ * atualizam o sistema (`/_api/project/*`, `/_api/system/*`). Função PURA quando `$cortes` é informado.
+ *
+ * Exige PAT e perfil em `AUTH_API_ALLOWED_PROFILES` (REQ-375): os tokens do app e do canal distribuído
+ * servem ao próprio canal, não para publicar código. Em bloqueio (REQ-376), exige também o vínculo administrativo do dono.
  *
  * @param mixed $auth Retorno de `oauth2_validar_token()` / `usuario_api_token_validar()`.
  * @param array $perfisPermitidos Lista de `usuario_api_perfis_privilegiados()`.
+ * @param mixed $cortes Valor bruto de `AUTH_API_PROFILES_PAT_CUTOFF`; `null` lê de `$_ENV` (REQ-404).
+ * @param bool $contar Uso real, não exibição: soma a recusa por falta de vínculo, também a que só haveria em bloqueio.
  * @return bool
  */
-function usuario_api_rota_privilegiada_autorizada($auth, $perfisPermitidos){
+function usuario_api_rota_privilegiada_autorizada($auth, $perfisPermitidos, $cortes = null, $contar = false){
 	if(!is_array($auth) || !is_array($perfisPermitidos)) return false;
 	if(empty($auth['id_usuarios']) || !isset($auth['id_usuarios_perfis'])) return false;
 
-	$escopos = preg_split('/[\s,]+/', strtolower(trim((string)($auth['scope'] ?? ''))), -1, PREG_SPLIT_NO_EMPTY);
-	if(in_array('distributed', $escopos, true)) return false;
+	if(empty($auth['api_token'])) return false;
 
-	return in_array((string)$auth['id_usuarios_perfis'], array_map('strval', $perfisPermitidos), true);
+	if(!in_array((string)$auth['id_usuarios_perfis'], array_map('strval', $perfisPermitidos), true)) return false;
+
+	// REQ-404: PAT anterior à concessão do perfil, ou à entrada da conta nele, não passa a publicar por causa dela.
+	$cortes = usuario_api_perfis_cortes($cortes);
+	if($cortes === null) return false;
+	$corte = max($cortes[(int)$auth['id_usuarios_perfis']] ?? 0, $cortes['u'.(int)$auth['id_usuarios']] ?? 0);
+
+	if($corte !== 0 && (int)($auth['api_token_id'] ?? 0) <= $corte) return false;
+
+	return admin_publicar((int)$auth['id_usuarios'], $contar);
+}
+
+/**
+ * REQ-404: o perfil existe e está ativo? Perfil desativado não emite nem usa chave de API.
+ *
+ * @param mixed $id_perfil Id numérico em `usuarios_perfis`.
+ * @return bool
+ */
+function usuario_api_perfil_ativo($id_perfil){
+	if((int)$id_perfil <= 0) return false;
+
+	$perfis = banco_select(Array(
+		'tabela' => 'usuarios_perfis',
+		'campos' => Array('id_usuarios_perfis'),
+		'extra' => "WHERE id_usuarios_perfis='".(int)$id_perfil."' AND status='A'",
+	));
+
+	return is_array($perfis) && isset($perfis[0]);
+}
+
+/**
+ * REQ-404: conta ativa com perfil ativo, lida agora. A sessão pode ser mais antiga que a desativação.
+ *
+ * @param mixed $id_usuario Id numérico em `usuarios`.
+ * @return bool
+ */
+function usuario_api_conta_ativa($id_usuario){
+	if((int)$id_usuario <= 0) return false;
+
+	$usuarios = banco_select(Array(
+		'tabela' => 'usuarios',
+		'campos' => Array('id_usuarios_perfis'),
+		'extra' => "WHERE id_usuarios='".(int)$id_usuario."' AND status='A'",
+	));
+
+	return is_array($usuarios) && isset($usuarios[0]) && usuario_api_perfil_ativo($usuarios[0]['id_usuarios_perfis']);
 }
 
 // ===== Escopos granulares de token (REQ-356 / BL-074 fatia 1)
@@ -916,7 +1069,7 @@ function usuario_api_escopos_implicacoes(){
 }
 
 /**
- * Conjunto efetivo de um PAT legado (sem `escopos_versao`) e de tokens OAuth 2.0 de terceiros.
+ * Conjunto efetivo de um PAT legado (sem `escopos_versao`).
  *
  * Menor privilégio COMPATÍVEL: antes da REQ-356 esses tokens passavam por `/_api/project/*`,
  * `/_api/system/*` e pelos hooks de módulo sem checagem de escopo, então precisam de `read`, `write`
@@ -976,9 +1129,9 @@ function usuario_api_escopos_normalizar($escopos){
  *
  * - PAT granular (`escopos_versao` >= 2): exatamente os escopos gravados (normalizados).
  * - PAT legado: `usuario_api_escopos_legado()`.
- * - OAuth 2.0 `mobile` (sessão do app) ou `distributed` (canal distribuído): `read` + `write`, sem
- *   `deploy` nem MCP.
- * - Demais tokens OAuth 2.0 (`oauth-authenticate`, Fase 2 ainda não existe): conjunto legado.
+ * - Sessão do app (`mobile`): `read` + `write`, sem `deploy` nem MCP.
+ * - Qualquer outro token OAuth 2.0: nenhum. O `distributed` só vale no canal HMAC, que não usa escopos;
+ *   o do OAuth antigo nem passa do validador (REQ-375).
  *
  * @param mixed $auth Retorno de `usuario_api_token_validar()` / `oauth2_validar_token()`.
  * @return array
@@ -993,9 +1146,7 @@ function usuario_api_escopos_efetivos($auth){
 		return usuario_api_escopos_legado();
 	}
 
-	if(in_array('mobile', $bruto, true) || in_array('distributed', $bruto, true)) return Array('read','write');
-
-	return usuario_api_escopos_legado();
+	return $bruto === Array('mobile') ? Array('read','write') : Array();
 }
 
 /**
@@ -1198,13 +1349,16 @@ function usuario_api_token_situacao($registro,$agora = null){
  * @param array $escopos Permissões autorizadas.
  * @param int|null $dias_expiracao Validade em dias; `null` para token sem expiração.
  *
- * @return array|false `['token' => …, 'prefixo' => …, 'expiracao' => …]` ou false se inválido.
+ * @return array|false `['token' => …, 'prefixo' => …, 'expiracao' => …]` ou false se inválido ou não gravado.
  */
 function usuario_api_token_gerar($id_usuario,$nome,$escopos = Array(),$dias_expiracao = null){
 	$id_usuario = (int)$id_usuario;
 	$nome = trim((string)$nome);
 
 	if($id_usuario <= 0 || $nome === '') return false;
+
+	// REQ-377: administrador alcançado pela política só cria chave em sessão com senha e aplicativo, nunca pelo painel distribuído.
+	if(!admin_credencial_permitida($id_usuario)) return false;
 
 	// REQ-356: só escopos do catálogo, com as implicações; sem nenhum, o token não teria uso.
 	$escopos = usuario_api_escopos_normalizar((array)$escopos);
@@ -1240,7 +1394,8 @@ function usuario_api_token_gerar($id_usuario,$nome,$escopos = Array(),$dias_expi
 		$campo_nome = "expiracao"; $campo_valor = $expiracao; $campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
 	}
 
-	banco_insert_name($campos,"usuarios_api_tokens");
+	// Sem a linha gravada, a chave mostrada não existiria.
+	if(banco_insert_name($campos,"usuarios_api_tokens") === false) return false;
 
 	return Array(
 		'token' => $token,
@@ -1301,6 +1456,7 @@ function usuario_api_token_validar($token_puro){
 
 	// Usuário inativo ou removido derruba o token junto: a credencial pertence à conta, não a si mesma.
 	if(!is_array($usuarios) || !isset($usuarios[0])) return false;
+	if(!usuario_api_perfil_ativo($usuarios[0]['id_usuarios_perfis'])) return false;
 	if(usuario_hierarquia_bloqueado((int)$usuarios[0]['id_usuarios'])) return false;
 
 	banco_update_campo('ultimo_uso','NOW()',true);
@@ -1339,7 +1495,7 @@ function usuario_api_token_validar($token_puro){
  * @param int $id_token Identificador do token.
  * @param int $id_usuario Dono do token.
  *
- * @return bool True quando o comando foi emitido.
+ * @return bool True só quando a chave é do dono informado e ficou revogada (REQ-379).
  */
 function usuario_api_token_revogar($id_token,$id_usuario){
 	$id_token = (int)$id_token;
@@ -1357,7 +1513,15 @@ function usuario_api_token_revogar($id_token,$id_usuario){
 		"WHERE id_usuarios_api_tokens='".$id_token."' AND id_usuarios='".$id_usuario."'"
 	);
 
-	return true;
+	// REQ-379: a resposta sai do que ficou gravado. Chave de outra conta ou escrita que falhou não viram sucesso.
+	$token = banco_select(Array(
+		'unico' => true,
+		'tabela' => 'usuarios_api_tokens',
+		'campos' => Array('status'),
+		'extra' => "WHERE id_usuarios_api_tokens='".$id_token."' AND id_usuarios='".$id_usuario."'",
+	));
+
+	return is_array($token) && ($token['status'] ?? '') === 'R';
 }
 
 /**
@@ -1729,7 +1893,7 @@ function usuario_equipe_perfil_da_conta(int $id_usuario): ?array {
 		'unico' => true,
 		'tabela' => 'usuarios_perfis',
 		'campos' => Array('id', 'max_sub_users', 'sub_users_active'),
-		'extra' => "WHERE id_usuarios_perfis='".(int)$usuario['id_usuarios_perfis']."'",
+		'extra' => "WHERE id_usuarios_perfis='".(int)$usuario['id_usuarios_perfis']."' AND status='A'",
 	));
 
 	return $perfil ?: null;
@@ -1791,11 +1955,36 @@ function usuario_equipe_habilitada(int $id_usuario): bool {
 }
 
 /**
+ * Trecho SQL que retira da equipe o que não se delega (REQ-406, V9).
+ *
+ * A lista é a de `autoridade_itens_sensiveis()`, a mesma da edição de contas e perfis; o projeto a amplia pelo filtro
+ * `autoridade-administrativa`/`itens-sensiveis`. Toda operação de módulo sensível também fica fora.
+ *
+ * @param string $coluna Coluna comparada: `modulo` ou `operacao`, ou `id` nos catálogos.
+ * @param bool $operacao True quando a coluna guarda operação.
+ *
+ * @return string Trecho a concatenar no WHERE.
+ */
+function usuario_equipe_delegavel_sql(string $coluna, bool $operacao): string {
+	if(!function_exists('autoridade_itens_sensiveis')) require_once __DIR__.'/autoridade-administrativa.php';
+
+	$lista = function(array $ids): string {
+		return "('".implode("','", array_map('banco_escape_field', $ids ?: Array('')))."')";
+	};
+	$sensiveis = autoridade_itens_sensiveis();
+
+	if(!$operacao) return " AND ".$coluna." NOT IN ".$lista($sensiveis['modulos']);
+
+	return " AND ".$coluna." NOT IN ".$lista($sensiveis['operacoes'])
+		." AND ".$coluna." NOT IN (SELECT id FROM modulos_operacoes WHERE id IS NOT NULL AND modulo_id IN ".$lista($sensiveis['modulos']).")";
+}
+
+/**
  * Monta o filtro SQL que limita um sub-usuário ao que o titular tem hoje.
  *
  * A permissão efetiva do membro é a do perfil dele E a do perfil do titular: quando o titular perde
- * um módulo, os membros perdem junto, sem precisar reescrever os perfis da equipe. Conta própria
- * recebe filtro vazio.
+ * um módulo, os membros perdem junto, sem precisar reescrever os perfis da equipe. O que não se delega
+ * fica fora mesmo que o titular tenha e o perfil da equipe já o guarde. Conta própria recebe filtro vazio.
  *
  * @param int $id_usuario Usuário consultado.
  * @param string $coluna 'modulo' ou 'operacao'.
@@ -1813,7 +2002,8 @@ function usuario_equipe_permissao_sql(int $id_usuario, string $coluna = 'modulo'
 
 	$tabela = $coluna === 'operacao' ? 'usuarios_perfis_modulos_operacoes' : 'usuarios_perfis_modulos';
 
-	return " AND ".$coluna." IN (SELECT ".$coluna." FROM ".$tabela." WHERE perfil='".banco_escape_field($perfil['id'])."')";
+	return " AND ".$coluna." IN (SELECT ".$coluna." FROM ".$tabela." WHERE perfil='".banco_escape_field($perfil['id'])."')"
+		.usuario_equipe_delegavel_sql($coluna, $coluna === 'operacao');
 }
 
 /**
@@ -1843,7 +2033,7 @@ function usuario_equipe_permissoes_disponiveis(int $id_titular): array {
 		'tabela' => 'modulos',
 		'campos' => Array('id', 'nome', 'modulo_grupo_id'),
 		'extra' => "WHERE status='A' AND language='".$idioma."' AND id NOT IN ('equipe','perfil-usuario')"
-			." AND id IN (SELECT modulo FROM usuarios_perfis_modulos WHERE perfil='".$perfil_sql."') ORDER BY nome ASC",
+			." AND id IN (SELECT modulo FROM usuarios_perfis_modulos WHERE perfil='".$perfil_sql."')".usuario_equipe_delegavel_sql('id', false)." ORDER BY nome ASC",
 	));
 
 	foreach((is_array($linhas) ? $linhas : Array()) as $linha){
@@ -1854,7 +2044,7 @@ function usuario_equipe_permissoes_disponiveis(int $id_titular): array {
 		'tabela' => 'modulos_operacoes',
 		'campos' => Array('id', 'nome', 'modulo_id'),
 		'extra' => "WHERE status='A' AND language='".$idioma."'"
-			." AND id IN (SELECT operacao FROM usuarios_perfis_modulos_operacoes WHERE perfil='".$perfil_sql."') ORDER BY nome ASC",
+			." AND id IN (SELECT operacao FROM usuarios_perfis_modulos_operacoes WHERE perfil='".$perfil_sql."')".usuario_equipe_delegavel_sql('id', true)." ORDER BY nome ASC",
 	));
 
 	foreach((is_array($linhas) ? $linhas : Array()) as $linha){
@@ -1914,6 +2104,30 @@ function usuario_equipe_perfil(int $id_titular, int $id_perfil): ?array {
 }
 
 /**
+ * Executa uma mudança da equipe em transação, sob a trava da instalação (REQ-405).
+ *
+ * O titular não dá publicação pela API a um membro sem poder concedê-la, e a instalação não perde o último publicador.
+ *
+ * @param int $id_titular Conta titular.
+ * @param callable $escrever `fn(): array` com `ok` e, na recusa, `erro` ou `code`.
+ *
+ * @return array Retorno de `$escrever`, ou `ok` false com `erro` (id de variável do módulo).
+ */
+function usuario_equipe_sob_autoridade(int $id_titular, callable $escrever): array {
+	if(!function_exists('autoridade_equipe_mudar')) require_once __DIR__.'/autoridade-administrativa.php';
+
+	$resultado = autoridade_equipe_mudar($id_titular, $escrever);
+	$codigo = $resultado['code'] ?? '';
+	unset($resultado['code']);
+
+	if($resultado['ok'] || isset($resultado['erro'])) return $resultado;
+
+	$erros = Array('ULTIMO_PUBLICADOR' => 'team-last-publisher', 'AUTORIDADE_OCUPADA' => 'team-busy', 'AUTORIDADE_INDISPONIVEL' => 'team-save-error');
+
+	return Array('ok' => false, 'erro' => $erros[$codigo] ?? 'team-publication-denied');
+}
+
+/**
  * Cria ou altera um perfil de equipe.
  *
  * O limite é conferido aqui, no servidor: pedido com módulo ou operação que o titular não tem é
@@ -1936,6 +2150,9 @@ function usuario_equipe_perfil_salvar(int $id_titular, array $dados): array {
 
 	if($nome === '' || mb_strlen($nome, 'UTF-8') > 255) return Array('ok' => false, 'erro' => 'team-profile-name-required');
 	if(!$modulos) return Array('ok' => false, 'erro' => 'team-profile-modules-required');
+
+	return usuario_equipe_sob_autoridade($id_titular, function() use ($id_titular, $id_perfil, $nome, $modulos, $operacoes): array {
+	global $_GESTOR;
 
 	$disponiveis = usuario_equipe_permissoes_disponiveis($id_titular);
 
@@ -1982,18 +2199,19 @@ function usuario_equipe_perfil_salvar(int $id_titular, array $dados): array {
 
 	$id_sql = banco_escape_field($id);
 
-	banco_delete('usuarios_perfis_modulos', "WHERE perfil='".$id_sql."'");
-	banco_delete('usuarios_perfis_modulos_operacoes', "WHERE perfil='".$id_sql."'");
+	$gravado = banco_delete('usuarios_perfis_modulos', "WHERE perfil='".$id_sql."'") !== false
+		&& banco_delete('usuarios_perfis_modulos_operacoes', "WHERE perfil='".$id_sql."'") !== false;
 
 	foreach(array_merge($modulos, Array('perfil-usuario')) as $modulo){
-		banco_insert_name(Array(Array('perfil', $id_sql), Array('modulo', banco_escape_field($modulo))), 'usuarios_perfis_modulos');
+		$gravado = $gravado && banco_insert_name(Array(Array('perfil', $id_sql), Array('modulo', banco_escape_field($modulo))), 'usuarios_perfis_modulos') !== false;
 	}
 
 	foreach($operacoes as $operacao){
-		banco_insert_name(Array(Array('perfil', $id_sql), Array('operacao', banco_escape_field($operacao))), 'usuarios_perfis_modulos_operacoes');
+		$gravado = $gravado && banco_insert_name(Array(Array('perfil', $id_sql), Array('operacao', banco_escape_field($operacao))), 'usuarios_perfis_modulos_operacoes') !== false;
 	}
 
-	return Array('ok' => true, 'id_perfil' => $id_perfil);
+	return $gravado ? Array('ok' => true, 'id_perfil' => $id_perfil) : Array('ok' => false, 'erro' => 'team-save-error');
+	});
 }
 
 /**
@@ -2007,6 +2225,7 @@ function usuario_equipe_perfil_salvar(int $id_titular, array $dados): array {
 function usuario_equipe_perfil_excluir(int $id_titular, int $id_perfil): array {
 	if(!usuario_equipe_habilitada($id_titular)) return Array('ok' => false, 'erro' => 'team-not-allowed');
 
+	return usuario_equipe_sob_autoridade($id_titular, function() use ($id_titular, $id_perfil): array {
 	$perfil = usuario_equipe_perfil($id_titular, $id_perfil);
 
 	if(!$perfil) return Array('ok' => false, 'erro' => 'team-profile-not-found');
@@ -2021,10 +2240,11 @@ function usuario_equipe_perfil_excluir(int $id_titular, int $id_perfil): array {
 
 	$id_sql = banco_escape_field($perfil['id']);
 
-	banco_delete('usuarios_perfis_modulos', "WHERE perfil='".$id_sql."'");
-	banco_delete('usuarios_perfis_modulos_operacoes', "WHERE perfil='".$id_sql."'");
+	if(banco_delete('usuarios_perfis_modulos', "WHERE perfil='".$id_sql."'") === false
+		|| banco_delete('usuarios_perfis_modulos_operacoes', "WHERE perfil='".$id_sql."'") === false) return Array('ok' => false, 'erro' => 'team-save-error');
 
 	return Array('ok' => true);
+	});
 }
 
 /**
@@ -2078,6 +2298,8 @@ function usuario_equipe_membro_criar(int $id_titular, array $dados): array {
 	if($nome === '' || mb_strlen($nome, 'UTF-8') > 255) return Array('ok' => false, 'erro' => 'team-name-required');
 	if(mb_strlen($email, 'UTF-8') > 255 || !filter_var($email, FILTER_VALIDATE_EMAIL)) return Array('ok' => false, 'erro' => 'team-email-invalid');
 	if(strlen($senha) < 12) return Array('ok' => false, 'erro' => 'team-password-weak');
+
+	return usuario_equipe_sob_autoridade($id_titular, function() use ($id_titular, $id_perfil, $titular, $nome, $email, $senha): array {
 	if(!usuario_equipe_perfil($id_titular, $id_perfil)) return Array('ok' => false, 'erro' => 'team-profile-required');
 
 	if(!usuario_equipe_travar($id_titular)) return Array('ok' => false, 'erro' => 'team-busy');
@@ -2137,6 +2359,7 @@ function usuario_equipe_membro_criar(int $id_titular, array $dados): array {
 	} finally {
 		usuario_equipe_destravar($id_titular);
 	}
+	});
 }
 
 /**
@@ -2150,6 +2373,8 @@ function usuario_equipe_membro_criar(int $id_titular, array $dados): array {
  */
 function usuario_equipe_membro_perfil(int $id_titular, int $id_membro, int $id_perfil): array {
 	if(!usuario_equipe_habilitada($id_titular)) return Array('ok' => false, 'erro' => 'team-not-allowed');
+
+	return usuario_equipe_sob_autoridade($id_titular, function() use ($id_titular, $id_membro, $id_perfil): array {
 	if(!usuario_equipe_perfil($id_titular, $id_perfil)) return Array('ok' => false, 'erro' => 'team-profile-required');
 
 	$filtro = "WHERE id_usuarios='".$id_membro."' AND id_usuarios_pai='".$id_titular."' AND status!='D'";
@@ -2157,7 +2382,7 @@ function usuario_equipe_membro_perfil(int $id_titular, int $id_membro, int $id_p
 	$membro = banco_select(Array(
 		'unico' => true,
 		'tabela' => 'usuarios',
-		'campos' => Array('id_usuarios'),
+		'campos' => Array('id_usuarios', 'id_usuarios_perfis'),
 		'extra' => $filtro,
 	));
 
@@ -2167,7 +2392,9 @@ function usuario_equipe_membro_perfil(int $id_titular, int $id_membro, int $id_p
 		return Array('ok' => false, 'erro' => 'team-save-error');
 	}
 
-	return Array('ok' => true);
+	$codigo = autoridade_pat_limitar_conta($id_membro, (int)$membro['id_usuarios_perfis'], $id_perfil);
+	return $codigo === 'OK' ? Array('ok' => true) : Array('ok' => false, 'code' => $codigo);
+	});
 }
 
 /** Edita cadastro e login, redefine senha ou exclui definitivamente um membro do titular. */
@@ -2175,13 +2402,21 @@ function usuario_equipe_membro_alterar(int $id_titular, int $id_membro, string $
 	if(!usuario_equipe_habilitada($id_titular) || !in_array($acao, Array('editar', 'senha', 'excluir'), true)){
 		return Array('ok' => false, 'erro' => 'team-not-allowed');
 	}
+
+	return usuario_equipe_sob_autoridade($id_titular, function() use ($id_titular, $id_membro, $acao, $dados): array {
 	if(!usuario_equipe_travar($id_titular)) return Array('ok' => false, 'erro' => 'team-busy');
 
-	$transacao = false;
 	try {
 		$filtro = "WHERE id_usuarios='".$id_membro."' AND id_usuarios_pai='".$id_titular."' AND status!='D'";
-		$membro = banco_select(Array('unico' => true, 'tabela' => 'usuarios', 'campos' => Array('id_usuarios'), 'extra' => $filtro));
+		$membro = banco_select(Array('unico' => true, 'tabela' => 'usuarios', 'campos' => Array('id_usuarios', 'id_usuarios_perfis', 'email', 'usuario'), 'extra' => $filtro));
 		if(!$membro) return Array('ok' => false, 'erro' => 'team-member-not-found');
+
+		// Trocar a senha ou o login de quem publica equivale a receber a publicação.
+		$email_novo = trim((string)($dados['email'] ?? ''));
+		if($acao === 'senha' || ($acao === 'editar' && ($membro['email'] !== $email_novo || $membro['usuario'] !== $email_novo))){
+			$codigo = autoridade_credencial_conferir($id_titular, (int)$membro['id_usuarios_perfis']);
+			if($codigo !== 'OK') return Array('ok' => false, 'code' => $codigo);
+		}
 
 		if($acao === 'editar'){
 			$nome = trim((string)($dados['nome'] ?? ''));
@@ -2205,24 +2440,50 @@ function usuario_equipe_membro_alterar(int $id_titular, int $id_membro, string $
 			$atualizacao = "senha='".banco_escape_field(password_hash(banco_escape_field($senha), PASSWORD_ARGON2I, Array('cost' => 9)))."'";
 		}
 
-		if(banco_query('START TRANSACTION') === false) return Array('ok' => false, 'erro' => 'team-save-error');
-		$transacao = true;
 		// Toda alteração exige nova autenticação e atualização do perfil na sessão.
 		if(banco_delete('usuarios_tokens', "WHERE id_usuarios='".$id_membro."'") === false) return Array('ok' => false, 'erro' => 'team-save-error');
 		$gravado = $acao === 'excluir'
 			? banco_delete('usuarios', $filtro)
 			: banco_update($atualizacao.',versao=versao+1,data_modificacao=NOW()', 'usuarios', $filtro);
-		if($gravado === false || banco_query('COMMIT') === false) return Array('ok' => false, 'erro' => 'team-save-error');
-		$transacao = false;
-		return Array('ok' => true);
+		if($gravado === false) return Array('ok' => false, 'erro' => 'team-save-error');
+		$codigo = $acao === 'editar' ? autoridade_pat_limitar_conta($id_membro, (int)$membro['id_usuarios_perfis'], $id_perfil) : 'OK';
+		return $codigo === 'OK' ? Array('ok' => true) : Array('ok' => false, 'code' => $codigo);
 	} finally {
-		if($transacao) banco_query('ROLLBACK');
 		usuario_equipe_destravar($id_titular);
 	}
+	});
+}
+
+/**
+ * REQ-380: encerra de vez as sessões e os tokens da conta: painel, aplicativo, canal distribuído e chaves de API.
+ *
+ * Vale também ao reativar: o que uma suspensão antiga deixou gravado não pode voltar a valer. O vínculo administrativo cai
+ * junto (REQ-376). Chamar sob `autoridade_executar()`: na recusa ou na exceção, quem chamou desfaz a mudança da conta.
+ *
+ * @param int $id_usuarios Conta.
+ * @param string $motivo Fica no registro do encerramento do vínculo.
+ * @param int $autor Conta de quem pediu.
+ *
+ * @return bool False quando algum acesso não pôde ser encerrado.
+ */
+function usuario_acessos_encerrar(int $id_usuarios, string $motivo, int $autor): bool {
+	global $_GESTOR;
+
+	autoridade_vinculo_encerrar_da_conta($id_usuarios, $motivo, $autor);
+
+	$conta = "WHERE id_usuarios='".$id_usuarios."'";
+	if(banco_delete('usuarios_tokens', $conta) === false || banco_delete('oauth2_tokens', $conta) === false) return false;
+
+	// Instalação antiga pode não ter a tabela. Lista de tabelas vazia é leitura que falhou: sem saber das chaves, nada é gravado.
+	if(!gestor_schema_tabela_existe('usuarios_api_tokens')) return !empty($_GESTOR['schema-tabelas']);
+
+	return banco_update("status='R', data_modificacao=NOW()", 'usuarios_api_tokens', $conta." AND status<>'R'") !== false;
 }
 
 /**
  * Ativa ou desativa um membro da equipe do titular.
+ *
+ * REQ-434: suspender encerra as sessões e os tokens do membro na mesma transação, e reativar não os devolve.
  *
  * O dono do membro entra no WHERE: o id viaja pelo formulário e, sem isso, um id adivinhado
  * alteraria a conta de outra organização.
@@ -2238,6 +2499,7 @@ function usuario_equipe_membro_status(int $id_titular, int $id_membro, string $s
 		return Array('ok' => false, 'erro' => 'team-not-allowed');
 	}
 
+	return usuario_equipe_sob_autoridade($id_titular, function() use ($id_titular, $id_membro, $status): array {
 	if(!usuario_equipe_travar($id_titular)) return Array('ok' => false, 'erro' => 'team-busy');
 
 	try {
@@ -2251,13 +2513,17 @@ function usuario_equipe_membro_status(int $id_titular, int $id_membro, string $s
 		));
 
 		if(!$membro) return Array('ok' => false, 'erro' => 'team-member-not-found');
-		if($membro['status'] === $status) return Array('ok' => true);
+		if($membro['status'] === $status && $status === 'A') return Array('ok' => true);
 
 		if($status === 'A' && !usuario_equipe_cota($id_titular)['disponivel']){
 			return Array('ok' => false, 'erro' => 'team-quota-reached');
 		}
 
-		if(banco_update("status='".$status."',versao=versao+1,data_modificacao=NOW()", 'usuarios', $filtro) === false){
+		if($membro['status'] !== $status && banco_update("status='".$status."',versao=versao+1,data_modificacao=NOW()", 'usuarios', $filtro) === false){
+			return Array('ok' => false, 'erro' => 'team-save-error');
+		}
+
+		if(!usuario_acessos_encerrar($id_membro, $status === 'A' ? 'membro reativado pela equipe' : 'membro suspenso pela equipe', $id_titular)){
 			return Array('ok' => false, 'erro' => 'team-save-error');
 		}
 
@@ -2265,6 +2531,7 @@ function usuario_equipe_membro_status(int $id_titular, int $id_membro, string $s
 	} finally {
 		usuario_equipe_destravar($id_titular);
 	}
+	});
 }
 
 ?>

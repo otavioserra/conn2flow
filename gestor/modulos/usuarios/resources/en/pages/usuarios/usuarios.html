@@ -1,0 +1,43 @@
+<!-- REQ-380: filtros da listagem. O módulo preenche as opções e os coloca no cabeçalho da lista; o envio é GET. -->
+<form method="get" id="usuarios-filtros" class="mb-4 space-y-4">
+    <div class="flex flex-wrap items-end gap-3">
+        <div class="c2fc-campo min-w-0 w-full sm:w-auto sm:flex-1">
+            <label class="c2fc-campo-rotulo" for="filter-origin">@[[filter-origin-label]]@</label>
+            <select id="filter-origin" name="filter_origin" data-c2f-select="1" class="c2fc-campo-selecao">
+                <option value="">@[[filter-all]]@</option>#options-origin#
+            </select>
+        </div>
+        <div class="c2fc-campo min-w-0 w-full sm:w-auto sm:flex-1">
+            <label class="c2fc-campo-rotulo" for="filter-profile">@[[filter-profile-label]]@</label>
+            <select id="filter-profile" name="filter_profile" data-c2f-select="1" class="c2fc-campo-selecao">
+                <option value="">@[[filter-all]]@</option>#options-profile#
+            </select>
+        </div>
+        <div class="c2fc-campo min-w-0 w-full sm:w-auto sm:flex-1">
+            <label class="c2fc-campo-rotulo" for="filter-confirmation">@[[filter-confirmation-label]]@</label>
+            <select id="filter-confirmation" name="filter_confirmation" data-c2f-select="1" class="c2fc-campo-selecao">
+                <option value="">@[[filter-all]]@</option>#options-confirmation#
+            </select>
+        </div>
+        <div class="c2fc-campo min-w-0 w-full sm:w-auto sm:flex-1">
+            <label class="c2fc-campo-rotulo" for="filter-state">@[[filter-state-label]]@</label>
+            <select id="filter-state" name="filter_state" data-c2f-select="1" class="c2fc-campo-selecao">
+                <option value="">@[[filter-all]]@</option>#options-state#
+            </select>
+        </div>
+        <div class="c2fc-campo min-w-0 w-full sm:w-auto sm:flex-1">
+            <label class="c2fc-campo-rotulo" for="filter-access">@[[filter-access-label]]@</label>
+            <select id="filter-access" name="filter_access" data-c2f-select="1" class="c2fc-campo-selecao">
+                <option value="">@[[filter-all]]@</option>#options-access#
+            </select>
+        </div>
+    </div>
+    <div class="flex flex-wrap gap-2">
+        <button type="submit" class="c2fc-botao c2fc-botao-pequeno">@[[filter-apply]]@</button>
+        <!-- filter-clear < --><a class="c2fc-botao c2fc-botao-pequeno" href="@[[pagina#url-raiz]]@@[[pagina#url-caminho]]@">@[[filter-clear]]@</a><!-- filter-clear > -->
+    </div>
+    <div class="text-sm text-slate-600">
+        <p>@[[status-suspend-tip]]@</p>
+        <p class="mt-1">@[[status-reactivate-tip]]@</p>
+    </div>
+</form>

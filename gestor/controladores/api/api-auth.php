@@ -2,8 +2,10 @@
 
 // ===== Sub-controlador de Autenticação Mobile da API (BATCH-008 conn2flow-app)
 //
-// Rotas: api/auth/{login|logout|me|modules}
-// - login: credenciais do Conn2Flow (usuario/email + senha) -> tokens OAuth2 (Bearer).
+// Rotas: api/auth/{login|login-2fa|logout|me|modules}
+// - login: credenciais do Conn2Flow (usuario/email + senha) -> tokens OAuth2 (Bearer), ou um desafio
+//   sem token quando a conta exige segundo fator (REQ-406).
+// - login-2fa: desafio + código -> os mesmos tokens do login.
 // - logout: revoga o access token (e opcionalmente o refresh token) na tabela oauth2_tokens.
 // - me: revalida o token e devolve os dados atuais do usuário.
 // - modules: espelha a lógica do menu web (usuarios_perfis_modulos) e devolve os
@@ -59,6 +61,7 @@ function api_auth_usuario() {
     }
 
     $_GESTOR['api-auth-usuario'] = $usuarios;
+    $_GESTOR['api-identidade'] = $token_usuario; // REQ-376: canal real da requisição.
 
     return $usuarios;
 }
@@ -104,47 +107,20 @@ function api_auth_language() {
 }
 
 /**
- * Controle de força bruta do login: máximo de tentativas falhas por usuário+IP
- * numa janela deslizante. Complementa o rate limit genérico por IP da API.
- *
- * @param string $usuario Login informado.
- * @param bool   $registrar_falha Quando true, registra uma falha; quando false, apenas consulta.
+ * Consulta ou registra no limite de tentativas e, sem conseguir contar, responde 503 e encerra: não é culpa de quem
+ * tenta entrar, e o log do servidor diz qual pasta conferir (REQ-406).
  *
  * @return bool True se ainda está dentro do limite.
  */
-function api_auth_login_throttle($usuario, $registrar_falha = false) {
-    global $_GESTOR;
+function api_auth_login_limite($usuario, $registrar_falha = false, $por_ip = true) {
+    gestor_incluir_biblioteca('autenticacao');
+    $dentro = autenticacao_limite_tentativas($usuario, $registrar_falha, $por_ip);
 
-    $max_falhas = 10;
-    $janela = 900; // 15 minutos
-
-    $ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
-    $chave = md5('login_throttle_' . strtolower((string) $usuario) . '_' . $ip);
-
-    $api_logs_path = $_GESTOR['logs-path'] . 'api/';
-    if (!is_dir($api_logs_path)) {
-        mkdir($api_logs_path, 0755, true);
-    }
-    $cache_file = $api_logs_path . 'login_throttle_' . $chave . '.cache';
-
-    $agora = time();
-    $falhas = Array();
-
-    if (file_exists($cache_file)) {
-        $dados = json_decode(file_get_contents($cache_file), true);
-        if ($dados && isset($dados['falhas'])) {
-            $falhas = array_values(array_filter($dados['falhas'], function ($timestamp) use ($agora, $janela) {
-                return ($agora - $timestamp) < $janela;
-            }));
-        }
+    if ($dentro === null) {
+        api_response_error(api_mensagem('api-auth-session-unavailable'), 503, Array('code' => 'session_unavailable'));
     }
 
-    if ($registrar_falha) {
-        $falhas[] = $agora;
-        file_put_contents($cache_file, json_encode(Array('falhas' => $falhas)));
-    }
-
-    return count($falhas) < $max_falhas;
+    return $dentro;
 }
 
 /**
@@ -199,16 +175,12 @@ function api_auth_resolver_perfil($usuario) {
             }
         }
 
-        $usuarios_perfis = banco_select(Array(
-            'unico' => true,
-            'tabela' => 'usuarios_perfis',
-            'campos' => Array('id', 'nome'),
-            'extra' => "WHERE id_usuarios_perfis='" . banco_escape_field($id_usuarios_perfis) . "'"
-        ));
+        // REQ-406: perfil inativo ou removido não libera módulo nem é informado ao app.
+        $perfil_vigente = gestor_perfil_vigente($id_usuarios_perfis);
 
-        if ($usuarios_perfis) {
-            $perfil_id = $usuarios_perfis['id'];
-            $perfil_nome = $usuarios_perfis['nome'];
+        if ($perfil_vigente !== null) {
+            $perfil_id = $perfil_vigente;
+            $perfil_nome = gestor_perfil_registro($id_usuarios_perfis)['nome'];
 
             $permissoes = banco_select(Array(
                 'tabela' => 'usuarios_perfis_modulos',
@@ -255,7 +227,7 @@ function api_auth_login() {
         api_response_error('Usuário e senha são obrigatórios.', 400);
     }
 
-    if (!api_auth_login_throttle($usuario_login)) {
+    if (!api_auth_login_limite($usuario_login)) {
         api_response_error('Muitas tentativas de login. Aguarde alguns minutos e tente novamente.', 429);
     }
 
@@ -292,11 +264,30 @@ function api_auth_login() {
         !usuario_hierarquia_bloqueado((int) $usuarios['id_usuarios']);
 
     if (!$credenciais_validas) {
-        api_auth_login_throttle($usuario_login, true);
+        api_auth_login_limite($usuario_login, true);
         api_response_error('Usuário ou senha inválidos.', 401);
     }
 
-    // ===== Emitir tokens OAuth2 (mesma infraestrutura validada por api_authenticate).
+    // ===== REQ-406: conta que exige segundo fator recebe um desafio, nunca um token.
+
+    gestor_incluir_biblioteca('2fa');
+    $exigencia = two_factor_exigencia($usuarios['id_usuarios']);
+
+    if ($exigencia['exigido']) {
+        api_auth_login_2fa_abrir($usuarios, $exigencia);
+    }
+
+    api_auth_login_concluir($usuarios);
+}
+
+/**
+ * Emite os tokens OAuth2 (mesma infraestrutura validada por api_authenticate) e responde ao app.
+ *
+ * @param array $usuarios Linha da conta, com o login já conferido.
+ * @param bool  $segundo_fator True quando o segundo fator foi conferido neste login.
+ */
+function api_auth_login_concluir($usuarios, $segundo_fator = false) {
+    global $_GESTOR;
 
     gestor_incluir_biblioteca('autenticacao');
     gestor_incluir_biblioteca('oauth2');
@@ -305,13 +296,21 @@ function api_auth_login() {
         'id_usuarios' => (int) $usuarios['id_usuarios'],
         'grant_type' => 'client_credentials',
         'scope' => 'mobile',
+        'oauth_canal' => OAUTH_CANAL_MOBILE,
+        'segundo_fator' => $segundo_fator,
     ));
+
+    // Conta ou segundo fator que não puderam ser confirmados agora: não é limite de sessões.
+    if (!$tokens && (!gestor_conta_ativa($usuarios['id_usuarios']) || oauth2_segundo_fator_pendente((int) $usuarios['id_usuarios'], OAUTH_CANAL_MOBILE, $segundo_fator))) {
+        api_response_error(api_mensagem('api-auth-session-unavailable'), 503, Array('code' => 'session_unavailable'));
+    }
 
     if (!$tokens) {
         api_response_error('Não foi possível iniciar a sessão. Limite de sessões ativas atingido — encerre uma sessão (logout) e tente novamente.', 429);
     }
 
     $_GESTOR['api-auth-usuario'] = $usuarios;
+    $_GESTOR['api-identidade'] = Array('id_usuarios' => $usuarios['id_usuarios'], 'oauth_canal' => OAUTH_CANAL_MOBILE);
     $perfil = api_auth_resolver_perfil($usuarios);
 
     api_response_success(Array(
@@ -328,6 +327,112 @@ function api_auth_login() {
             'perfil_nome' => $perfil['perfil_nome'],
         ),
     ), 'Login realizado com sucesso');
+}
+
+/**
+ * Primeiro fator certo em conta que exige o segundo: responde 401 com o desafio e encerra, sem token (REQ-406).
+ *
+ * `details.code`: `two_factor_required` (com `challenge`, `method`, `expires_in`, `attempts_left` e, no e-mail,
+ * `code_sent`) ou `two_factor_setup_required`: a instalação exige e a conta ainda não configurou, o que só a
+ * entrada pelo navegador permite.
+ */
+function api_auth_login_2fa_abrir($usuario, $exigencia) {
+    header('Cache-Control: no-store');
+
+    if ($exigencia['modo'] === 'setup') {
+        api_response_error(api_mensagem('api-auth-2fa-setup-required'), 403, Array('code' => 'two_factor_setup_required'));
+    }
+
+    $id_usuarios = (int) $usuario['id_usuarios'];
+
+    if (!api_auth_login_limite('2fa:' . $id_usuarios, false, false)) {
+        api_response_error(api_mensagem('api-auth-2fa-throttled'), 429, Array('code' => 'two_factor_throttled'));
+    }
+
+    $desafio = $exigencia['modo'] === 'verify' ? two_factor_desafio_abrir($id_usuarios) : false;
+
+    if (!$desafio) {
+        api_response_error(api_mensagem('api-auth-2fa-unavailable'), 503, Array('code' => 'two_factor_unavailable'));
+    }
+
+    $detalhes = Array(
+        'code' => 'two_factor_required',
+        'challenge' => $desafio,
+        'method' => $exigencia['tipo'],
+        'expires_in' => TWO_FACTOR_DESAFIO_VALIDADE,
+        'attempts_left' => two_factor_desafio_tentativas(),
+    );
+
+    if ($exigencia['tipo'] === 'email') {
+        $detalhes['code_sent'] = existe($usuario['email']) && two_factor_email_send_code($id_usuarios, $usuario['email']);
+    }
+
+    api_response_error(api_mensagem('api-auth-2fa-required'), 401, $detalhes);
+}
+
+/**
+ * POST api/auth/login-2fa — { "challenge": "...", "code": "..." }: conclui o login aberto em `login` (REQ-406).
+ *
+ * `code` é TEXTO: um número JSON perderia os zeros à esquerda e é recusado como campo ausente (400).
+ * Desafio desconhecido, vencido, usado, esgotado ou de conta alterada recebe sempre a mesma recusa.
+ */
+function api_auth_login_2fa() {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        api_response_error('Método não permitido. Use POST.', 405);
+    }
+
+    header('Cache-Control: no-store');
+
+    $body = api_get_request_body();
+    $desafio = is_array($body) && is_string($body['challenge'] ?? null) ? $body['challenge'] : '';
+    $codigo = is_array($body) && is_string($body['code'] ?? null) ? trim($body['code']) : '';
+
+    if ($desafio === '' || $codigo === '') {
+        api_response_error(api_mensagem('api-auth-2fa-fields-required'), 400, Array('code' => 'two_factor_fields_required'));
+    }
+
+    gestor_incluir_biblioteca(Array('2fa', 'usuario'));
+
+    $aberto = two_factor_desafio_ler($desafio);
+
+    if (!$aberto || usuario_hierarquia_bloqueado($aberto['id_usuarios'])) {
+        api_response_error(api_mensagem('api-auth-2fa-challenge-invalid'), 401, Array('code' => 'two_factor_challenge_invalid'));
+    }
+
+    // REQ-377: a tentativa é contada antes da conferência, para pedidos simultâneos não passarem juntos pelo limite.
+    $cabe = two_factor_limite_reservar($aberto['id_usuarios']);
+
+    if ($cabe === null) {
+        api_response_error(api_mensagem('api-auth-session-unavailable'), 503, Array('code' => 'session_unavailable'));
+    }
+
+    if (!$cabe) {
+        api_response_error(api_mensagem('api-auth-2fa-throttled'), 429, Array('code' => 'two_factor_throttled'));
+    }
+
+    $resposta = two_factor_desafio_responder($aberto, $codigo);
+
+    if (!$resposta['ok']) {
+        api_response_error(api_mensagem('api-auth-2fa-code-invalid'), 401, Array(
+            'code' => two_factor_codigo_repetido($aberto['id_usuarios'], $codigo) ? 'two_factor_code_used' : 'two_factor_code_invalid',
+            'attempts_left' => $resposta['restantes'],
+        ));
+    }
+
+    two_factor_limite_devolver($aberto['id_usuarios']);
+
+    $usuario = banco_select(Array(
+        'unico' => true,
+        'tabela' => 'usuarios',
+        'campos' => Array('id_usuarios', 'nome', 'email', 'usuario', 'id_usuarios_perfis', 'id_hosts', 'gestor_perfil'),
+        'extra' => "WHERE id_usuarios='" . $aberto['id_usuarios'] . "' AND status='A'"
+    ));
+
+    if (!$usuario) {
+        api_response_error(api_mensagem('api-auth-2fa-challenge-invalid'), 401, Array('code' => 'two_factor_challenge_invalid'));
+    }
+
+    api_auth_login_concluir($usuario, true);
 }
 
 /**
@@ -617,6 +722,9 @@ function api_auth_handle($sub_endpoint) {
     switch ($sub_endpoint) {
         case 'login':
             api_auth_login();
+            break;
+        case 'login-2fa':
+            api_auth_login_2fa();
             break;
         case 'logout':
             api_auth_logout();

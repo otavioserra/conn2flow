@@ -53,7 +53,12 @@ Arguments:
   tagMsg     Tag annotation message
   commitMsg  Release commit message
   mode       automatic (default) or manual
+
+Refused before the script runs (exit 1): an invalid or empty last argument, extra arguments, any argument
+starting with '-', and messages the shell cut or changed. For a multi-line message use ./c2f in Git Bash.
 ```
+
+The command also refuses to run, with exit code 1 and before calling the script, when the mode is neither `automatic` nor `manual`, when it arrives empty or when the shell cut or changed a message: a lost `manual` would become an automatic release. Without the 4th argument the mode is `automatic`. A multi-line message only goes through `./c2f` in Git Bash or `c2f.ps1`; `c2f.bat` and `c2f.cmd` refuse it.
 
 Before touching anything, `release.sh` refuses to run if the tree has changes, if `README.md`, `README-PT-BR.md` and `CHANGELOG.md` do not mention the next version or if the tag already exists. In `automatic` mode, pushing the tag triggers the GitHub release workflow, which builds the package. In `manual` mode, the script itself builds the ZIP and creates the release with the GitHub CLI (`gh`), which must be authenticated.
 
@@ -114,4 +119,4 @@ The stages run in this order: 1) minification of the authored JavaScript; 2) res
 
 ## Local update
 
-`manager:update-all` orchestrates the Core pipeline over SSH, the API or, optionally, Docker. Choose the target with `--target`; a target that is not `local: true` requires `--confirmar-remoto`. `--build-only` stops after the local build. The API installs a published release and does not upload this tree. It syncs resources and files, updates the database and rebuilds derived CSS. Run one update at a time; published runtime reads HTML and CSS from the database.
+`manager:update-all` orchestrates the Core pipeline over SSH, the API or, optionally, Docker. Choose the target with `--target`; a target that is not `local: true` requires `--confirmar-remoto`. Only the boolean `true` counts: the text `"true"` or a number is treated as remote. `--build-only` stops after the local build. The API installs a published release and does not upload this tree. It syncs resources and files, updates the database and rebuilds derived CSS. Run one update at a time; published runtime reads HTML and CSS from the database.

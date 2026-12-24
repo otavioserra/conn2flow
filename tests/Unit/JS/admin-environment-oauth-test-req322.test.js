@@ -13,7 +13,7 @@ beforeEach(async () => {
     <input type="checkbox" id="auth_method_google_active" checked>
     <div id="auth-google-section" class="space-y-3">
       <input id="oauth_google_client_id" value=" 1-a.apps.googleusercontent.com ">
-      <input id="oauth_google_client_secret" value="segredo">
+      <input id="oauth_google_client_secret">
       <button type="button" data-oauth-test="google" data-error-message="Falha de rede">Testar conexão</button>
       <span data-oauth-test-status="google" data-tested="false" data-label-ok="Conexão validada"
         data-label-pending="Ainda não testado">Ainda não testado</span>
@@ -21,14 +21,22 @@ beforeEach(async () => {
     <input type="checkbox" id="auth_method_meta_active" checked>
     <div id="auth-meta-section" class="space-y-3">
       <input id="oauth_meta_app_id" value="123456">
-      <input id="oauth_meta_app_secret" value="m">
+      <input id="oauth_meta_app_secret">
       <button type="button" data-oauth-test="meta" data-error-message="Falha de rede">Testar conexão</button>
       <span data-oauth-test-status="meta" data-tested="true" data-label-ok="Conexão validada"
         data-label-pending="Ainda não testado">Conexão validada</span>
     </div>`;
   new Function('$', 'gestor', script)($, { moduloId: 'admin-environment', raiz: '/' });
   await new Promise(resolve => $(resolve));
+  // REQ-378: só o segredo digitado vai no pedido.
+  digitar('oauth_google_client_secret', 'segredo');
 });
+
+function digitar(id, valor) {
+  const campo = document.getElementById(id);
+  campo.value = valor;
+  campo.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }));
+}
 
 const status = provider => document.querySelector(`[data-oauth-test-status="${provider}"]`);
 
@@ -47,7 +55,8 @@ it('posts the typed credentials of the clicked provider and marks it validated',
       ajaxOpcao: 'testar-oauth',
       provider: 'google',
       client_id: '1-a.apps.googleusercontent.com',
-      client_secret: 'segredo'
+      client_secret: 'segredo',
+      versao: ''
     }
   }));
   expect(status('google').dataset.tested).toBe('true');
@@ -67,9 +76,7 @@ it('keeps the provider pending when the test fails', () => {
 });
 
 it('invalidates the badge when a credential is edited or the provider is turned off', () => {
-  const meta = document.getElementById('oauth_meta_app_secret');
-  meta.value = 'outro';
-  $(meta).trigger('input');
+  digitar('oauth_meta_app_secret', 'outro');
   expect(status('meta').dataset.tested).toBe('false');
 
   status('google').dataset.tested = 'true';

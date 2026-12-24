@@ -103,7 +103,7 @@ final class Req353AutorizacaoTest extends TestCase
 
     public function testRotaPrivilegiadaRecusaPerfilComum(): void
     {
-        $consumidor = ['id_usuarios' => 42, 'id_usuarios_perfis' => '3', 'scope' => 'mobile'];
+        $consumidor = ['id_usuarios' => 42, 'id_usuarios_perfis' => '3', 'scope' => 'read write', 'api_token' => true];
         self::assertFalse(usuario_api_rota_privilegiada_autorizada($consumidor, ['1']));
     }
 
@@ -113,11 +113,13 @@ final class Req353AutorizacaoTest extends TestCase
         self::assertFalse(usuario_api_rota_privilegiada_autorizada($admin, ['1']));
     }
 
-    public function testRotaPrivilegiadaAceitaPatEOauthDeAdministrador(): void
+    public function testRotaPrivilegiadaAceitaSoPatDeAdministrador(): void
     {
         self::assertTrue(usuario_api_rota_privilegiada_autorizada(['id_usuarios' => 1, 'id_usuarios_perfis' => 1, 'scope' => 'read write', 'api_token' => true], ['1']));
-        self::assertTrue(usuario_api_rota_privilegiada_autorizada(['id_usuarios' => 1, 'id_usuarios_perfis' => '1', 'scope' => 'read'], ['1']));
-        self::assertTrue(usuario_api_rota_privilegiada_autorizada(['id_usuarios' => 1, 'id_usuarios_perfis' => '1', 'scope' => 'mobile'], ['1']));
+        // REQ-375: nenhum token OAuth publica código, nem o do app.
+        foreach (['read', 'read write', 'mobile'] as $scope) {
+            self::assertFalse(usuario_api_rota_privilegiada_autorizada(['id_usuarios' => 1, 'id_usuarios_perfis' => '1', 'scope' => $scope], ['1']), $scope);
+        }
     }
 
     public function testRotaPrivilegiadaRecusaIdentidadeIncompleta(): void

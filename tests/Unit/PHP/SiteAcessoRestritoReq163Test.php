@@ -161,7 +161,7 @@ final class SiteAcessoRestritoReq163Test extends TestCase
     {
         $php = self::fonte('gestor/modulos/admin-environment/admin-environment.php');
 
-        self::assertStringContainsString("\$data['SITE_RESTRICTED_ACCESS']", $php);
+        self::assertStringContainsString("admin_environment_ligado(\$data + \$atual, 'SITE_RESTRICTED_ACCESS')", $php);
         self::assertStringContainsString("\$data['SITE_RESTRICTED_PROFILES']", $php);
         self::assertStringContainsString("case 'buscar-perfis':", $php);
         self::assertStringContainsString("'site-restricted-lockout'", $php);

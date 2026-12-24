@@ -33,6 +33,7 @@ Se você implanta projetos para clientes, personaliza páginas, monta menus ou m
 - [CSS e Tailwind](concepts/css-and-tailwind.md): como funciona a estilização das páginas e do painel administrativo.
 - [Sistema multilíngue](concepts/multilingual.md) e [Widgets](concepts/widgets.md): publique conteúdo em vários idiomas e reaproveite blocos dinâmicos.
 - [Atualize e publique um projeto](guides/deploy-a-project.md): como sincronizar alterações, validar o resultado e publicar com segurança.
+- [Trocar o token OAuth antigo por uma chave de API](guides/replace-oauth-with-pat.md): o token antigo foi encerrado; crie a chave antes de atualizar o Core.
 
 ### Desenvolvedores e Arquitetos
 Se você estende o Core, cria módulos administrativos, empacota plugins ou automatiza pipelines de entrega, vá direto ao que importa:

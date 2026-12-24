@@ -94,14 +94,14 @@ final class Req356EscoposTokenTest extends TestCase
         self::assertSame(['read', 'write', 'deploy'], usuario_api_escopos_efetivos(self::pat(['read'], 1)));
     }
 
-    public function testTokensOauthMapeiamSemMcpESemDeployNaSessaoDoApp(): void
+    public function testSoASessaoDoAppTemEscopoForaDoPat(): void
     {
         $base = ['id_usuarios' => 3, 'id_usuarios_perfis' => '1'];
         self::assertSame(['read', 'write'], usuario_api_escopos_efetivos($base + ['scope' => 'mobile']));
-        self::assertSame(['read', 'write'], usuario_api_escopos_efetivos($base + ['scope' => 'distributed']));
-        self::assertSame(['read', 'write', 'deploy'], usuario_api_escopos_efetivos($base + ['scope' => 'read']));
-        // Um token OAuth não ganha MCP pedindo o escopo na URL do oauth-authenticate.
-        self::assertFalse(usuario_api_escopo_permite($base + ['scope' => 'mcp:read mcp:write'], 'mcp:read'));
+        // REQ-375: o distribuído só vale no canal HMAC e o OAuth antigo foi encerrado.
+        foreach (['distributed', 'mobile distributed', 'read', 'read write', 'read mobile', 'deploy', 'mcp:read mcp:write', ''] as $scope) {
+            self::assertSame([], usuario_api_escopos_efetivos($base + ['scope' => $scope]), $scope);
+        }
     }
 
     public function testListaProntaVindaDeForaNaoEhConfiavel(): void

@@ -1,5 +1,5 @@
 {
-    "versao": "1.2.2",
+    "versao": "1.2.4",
     "bibliotecas": [
         "interface",
         "html"
@@ -405,6 +405,291 @@
                     "id": "sw-host-tip",
                     "value": "Ativar ou desativar a marcação “host” deste módulo (campo que o identifica como módulo do ambiente de hospedagem)",
                     "type": "string"
+                },
+                {
+                    "id": "vinculos-titulo",
+                    "value": "Vínculos",
+                    "type": "string"
+                },
+                {
+                    "id": "vinculos-menu-autorizacao",
+                    "value": "Grupo e ordem organizam o menu e não autorizam nada. Quem autoriza o acesso é o perfil.",
+                    "type": "string"
+                },
+                {
+                    "id": "vinculos-nenhum",
+                    "value": "Nenhum",
+                    "type": "string"
+                },
+                {
+                    "id": "vinculos-grupo",
+                    "value": "Grupo do menu",
+                    "type": "string"
+                },
+                {
+                    "id": "vinculos-modulo",
+                    "value": "Módulo",
+                    "type": "string"
+                },
+                {
+                    "id": "vinculos-modulos",
+                    "value": "Módulos deste grupo",
+                    "type": "string"
+                },
+                {
+                    "id": "vinculos-operacoes",
+                    "value": "Operações",
+                    "type": "string"
+                },
+                {
+                    "id": "vinculos-perfis",
+                    "value": "Perfis autorizados",
+                    "type": "string"
+                },
+                {
+                    "id": "vinculos-ver-permissoes",
+                    "value": "ver permissões efetivas",
+                    "type": "string"
+                },
+                {
+                    "id": "vinculos-equipe",
+                    "value": "Perfis de equipe com este item: {n}",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-titulo",
+                    "value": "Confira antes de gravar. Nada foi alterado ainda.",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-secao-menu",
+                    "value": "Menu (não muda quem pode acessar)",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-secao-autorizacao",
+                    "value": "Autorização",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-secao-conflitos",
+                    "value": "Conflitos",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-sem-reparo",
+                    "value": "Nenhuma referência é reparada nem apagada automaticamente.",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-confirmar",
+                    "value": "Confirmar mudança",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-cancelar",
+                    "value": "Cancelar",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-restrito",
+                    "value": "Há vínculos em uma área que o seu perfil não abre.",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-nome-repetido",
+                    "value": "Já existe outro item com este nome.",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-nome-menu",
+                    "value": "O nome exibido muda somente no idioma {idioma}.",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-id-orfao",
+                    "value": "O identificador muda de \"{antigo}\" para \"{novo}\" em todos os idiomas. O que aponta para o antigo continua apontando.",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-perfis-orfaos",
+                    "value": "Perfis que ficarão com a permissão no identificador antigo: {n}",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-operacoes-orfas",
+                    "value": "Operações que ficarão no identificador antigo: {n}",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-perfis-mantidos",
+                    "value": "Perfis com este item, cujas permissões não mudam: {n}",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-modulo-mover",
+                    "value": "O módulo sai do grupo \"{de}\" e vai para \"{para}\" no menu.",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-modulo-desativar-perfis",
+                    "value": "Perfis que perdem o acesso enquanto o módulo estiver desativado: {n}",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-modulo-desativar-operacoes",
+                    "value": "Operações deste módulo que deixam de ser alcançadas: {n}",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-grupo-desativar",
+                    "value": "Módulos cuja organização no menu é afetada: {n}",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-grupo-renomear",
+                    "value": "Módulos exibidos sob este grupo no menu: {n}",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-operacao-mover",
+                    "value": "A operação deixa o módulo \"{de}\" e passa ao módulo \"{para}\".",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-perfis-sem-destino",
+                    "value": "Perfis com a operação e sem o módulo de destino: {n}",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-chave-repetida",
+                    "value": "O módulo de destino já tem uma operação com a chave \"{chave}\".",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-chave-mudar",
+                    "value": "A chave muda de \"{antigo}\" para \"{novo}\". Telas que conferem a chave antiga passam a valer pelo acesso ao módulo.",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-perfis-com-operacao",
+                    "value": "Perfis que têm esta operação: {n}",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-operacao-desativar",
+                    "value": "Com a operação desativada, a verificação comum passa a aceitar quem tem o módulo; verificações estritas passam a recusar.",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-perfil",
+                    "value": "Perfil",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-usuario",
+                    "value": "Usuário ou e-mail",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-consultar",
+                    "value": "Consultar permissões",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-sem-acesso",
+                    "value": "O seu perfil não abre Perfis de Usuários; a consulta de permissões não está disponível.",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-usuario-nao-encontrado",
+                    "value": "Usuário não encontrado.",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-perfil-nao-encontrado",
+                    "value": "Perfil não encontrado.",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-conta-sem-efeito",
+                    "value": "Conta ou perfil inativo: nenhuma permissão vale.",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-nenhuma",
+                    "value": "Nenhuma permissão.",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-coluna-item",
+                    "value": "Permissão",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-coluna-origem",
+                    "value": "Origem",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-coluna-situacao",
+                    "value": "Situação",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-origem-perfil",
+                    "value": "Concedida pelo perfil \"{perfil}\"",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-origem-equipe",
+                    "value": "Perfil de equipe \"{perfil}\", limitado ao plano do titular",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-item-modulo",
+                    "value": "Módulo: {nome}",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-item-operacao",
+                    "value": "Operação: {nome} (módulo {modulo})",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-vale",
+                    "value": "Vale",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-perfil-inativo",
+                    "value": "Sem efeito: perfil inativo",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-desativado",
+                    "value": "Sem efeito: item desativado",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-nao-cadastrado",
+                    "value": "Sem efeito: item não cadastrado",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-sem-modulo",
+                    "value": "Sem efeito nas telas: o perfil não tem o módulo",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-vale-pelo-modulo",
+                    "value": "Vale pelo acesso ao módulo na verificação comum; recusada na verificação estrita",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-situacao-invalida",
+                    "value": "Situação inválida: nada foi alterado.",
+                    "type": "string"
                 }
             ]
         },
@@ -708,6 +993,26 @@
                     "type": "string"
                 },
                 {
+                    "id": "form-icon-tailwind-label",
+                    "value": "Icon (Tailwind CSS / Lucide)",
+                    "type": "string"
+                },
+                {
+                    "id": "form-icon-tailwind-placeholder",
+                    "value": "e.g. credit-card",
+                    "type": "string"
+                },
+                {
+                    "id": "form-icon-2-tailwind-label",
+                    "value": "Anchored Icon (Tailwind CSS / Lucide)",
+                    "type": "string"
+                },
+                {
+                    "id": "form-icon-2-tailwind-placeholder",
+                    "value": "e.g. layers",
+                    "type": "string"
+                },
+                {
                     "id": "form-menu-label",
                     "value": "View in Main Menu",
                     "type": "string"
@@ -770,6 +1075,291 @@
                 {
                     "id": "sw-host-tip",
                     "value": "Enable or disable the “host” flag of this module (the field that identifies it as a hosting-environment module)",
+                    "type": "string"
+                },
+                {
+                    "id": "vinculos-titulo",
+                    "value": "Links",
+                    "type": "string"
+                },
+                {
+                    "id": "vinculos-menu-autorizacao",
+                    "value": "Group and order organize the menu and authorize nothing. Access is authorized by the profile.",
+                    "type": "string"
+                },
+                {
+                    "id": "vinculos-nenhum",
+                    "value": "None",
+                    "type": "string"
+                },
+                {
+                    "id": "vinculos-grupo",
+                    "value": "Menu group",
+                    "type": "string"
+                },
+                {
+                    "id": "vinculos-modulo",
+                    "value": "Module",
+                    "type": "string"
+                },
+                {
+                    "id": "vinculos-modulos",
+                    "value": "Modules in this group",
+                    "type": "string"
+                },
+                {
+                    "id": "vinculos-operacoes",
+                    "value": "Operations",
+                    "type": "string"
+                },
+                {
+                    "id": "vinculos-perfis",
+                    "value": "Authorized profiles",
+                    "type": "string"
+                },
+                {
+                    "id": "vinculos-ver-permissoes",
+                    "value": "view effective permissions",
+                    "type": "string"
+                },
+                {
+                    "id": "vinculos-equipe",
+                    "value": "Team profiles with this item: {n}",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-titulo",
+                    "value": "Check before saving. Nothing has changed yet.",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-secao-menu",
+                    "value": "Menu (does not change who has access)",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-secao-autorizacao",
+                    "value": "Authorization",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-secao-conflitos",
+                    "value": "Conflicts",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-sem-reparo",
+                    "value": "No reference is repaired or deleted automatically.",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-confirmar",
+                    "value": "Confirm change",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-cancelar",
+                    "value": "Cancel",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-restrito",
+                    "value": "There are links in an area your profile cannot open.",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-nome-repetido",
+                    "value": "Another item already has this name.",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-nome-menu",
+                    "value": "The displayed name changes only in the {idioma} language.",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-id-orfao",
+                    "value": "The identifier changes from \"{antigo}\" to \"{novo}\" in every language. What points to the old one keeps pointing to it.",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-perfis-orfaos",
+                    "value": "Profiles left with the permission on the old identifier: {n}",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-operacoes-orfas",
+                    "value": "Operations left on the old identifier: {n}",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-perfis-mantidos",
+                    "value": "Profiles with this item, whose permissions do not change: {n}",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-modulo-mover",
+                    "value": "The module leaves the \"{de}\" group and goes to \"{para}\" in the menu.",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-modulo-desativar-perfis",
+                    "value": "Profiles that lose access while the module is deactivated: {n}",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-modulo-desativar-operacoes",
+                    "value": "Operations of this module that can no longer be reached: {n}",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-grupo-desativar",
+                    "value": "Modules whose menu organization is affected: {n}",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-grupo-renomear",
+                    "value": "Modules shown under this group in the menu: {n}",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-operacao-mover",
+                    "value": "The operation leaves the \"{de}\" module and moves to the \"{para}\" module.",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-perfis-sem-destino",
+                    "value": "Profiles with the operation but without the destination module: {n}",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-chave-repetida",
+                    "value": "The destination module already has an operation with the \"{chave}\" key.",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-chave-mudar",
+                    "value": "The key changes from \"{antigo}\" to \"{novo}\". Screens that check the old key fall back to module access.",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-perfis-com-operacao",
+                    "value": "Profiles that have this operation: {n}",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-operacao-desativar",
+                    "value": "With the operation deactivated, the common check accepts whoever has the module; strict checks start refusing.",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-perfil",
+                    "value": "Profile",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-usuario",
+                    "value": "Username or email",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-consultar",
+                    "value": "Check permissions",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-sem-acesso",
+                    "value": "Your profile cannot open User Profiles; the permission lookup is not available.",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-usuario-nao-encontrado",
+                    "value": "User not found.",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-perfil-nao-encontrado",
+                    "value": "Profile not found.",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-conta-sem-efeito",
+                    "value": "Inactive account or profile: no permission applies.",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-nenhuma",
+                    "value": "No permissions.",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-coluna-item",
+                    "value": "Permission",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-coluna-origem",
+                    "value": "Source",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-coluna-situacao",
+                    "value": "Status",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-origem-perfil",
+                    "value": "Granted by the \"{perfil}\" profile",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-origem-equipe",
+                    "value": "Team profile \"{perfil}\", limited by the account owner's plan",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-item-modulo",
+                    "value": "Module: {nome}",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-item-operacao",
+                    "value": "Operation: {nome} (module {modulo})",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-vale",
+                    "value": "Applies",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-perfil-inativo",
+                    "value": "No effect: inactive profile",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-desativado",
+                    "value": "No effect: item deactivated",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-nao-cadastrado",
+                    "value": "No effect: item not registered",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-sem-modulo",
+                    "value": "No effect on screens: the profile does not have the module",
+                    "type": "string"
+                },
+                {
+                    "id": "permissoes-vale-pelo-modulo",
+                    "value": "Applies through module access in the common check; refused in the strict check",
+                    "type": "string"
+                },
+                {
+                    "id": "previa-situacao-invalida",
+                    "value": "Invalid status: nothing was changed.",
                     "type": "string"
                 }
             ]

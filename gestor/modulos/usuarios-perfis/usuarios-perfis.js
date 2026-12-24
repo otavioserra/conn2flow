@@ -92,6 +92,99 @@ $(document).ready(function(){
 		if(event.key === 'Escape') hideHomeSuggestions();
 	});
 	
+	// REQ-410: a troca do perfil padrão só segue com a confirmação do que sai e do que entra.
+	(function(){
+		var campo = document.querySelector('[data-perfil-padrao]');
+		if(!campo) return;
+		var chave = campo.querySelector('[name="padrao"]');
+		var confirmado = campo.querySelector('[name="padrao_confirmado"]');
+		
+		chave.addEventListener('change', function(){
+			var manter = campo.getAttribute('data-manter');
+			var pergunta = campo.getAttribute('data-confirmar');
+			confirmado.value = '';
+			if(!chave.checked){
+				if(!manter) return;
+				chave.checked = true;
+				window.c2fControles.dialogo.alerta(manter);
+				return;
+			}
+			if(!pergunta) return; // Já era o padrão quando a página abriu.
+			
+			var nome = document.getElementById('nome');
+			pergunta = pergunta.split('{perfil}').join((nome && nome.value.trim()) || campo.getAttribute('data-este'));
+			chave.checked = false;
+			window.c2fControles.dialogo.confirmar(pergunta, { titulo: campo.getAttribute('data-titulo') }).then(function(sim){
+				chave.checked = sim === true;
+				confirmado.value = sim === true ? '1' : '';
+			});
+		});
+	})();
+	
+	// REQ-380: antes de salvar, mostra o que muda nas permissões e quantas contas alcança. O servidor calcula pelo mesmo
+	// caminho do salvamento, sem gravar. Escuta no documento: a validação do formulário já rodou.
+	(function(){
+		var campo = document.querySelector('[data-perfil-previa]');
+		var formulario = campo && campo.closest('form');
+		if(!formulario) return;
+		var conferido = false;
+		var ocupado = false;
+		
+		function carregando(abrir){
+			var tela = window.gestorInterfaceTailwind;
+			if(tela) tela[abrir ? 'carregarAbrir' : 'carregarFechar']();
+		}
+		function enviar(){
+			conferido = true;
+			formulario.requestSubmit();
+		}
+		
+		document.addEventListener('submit', function(evento){
+			if(evento.target !== formulario) return;
+			if(conferido){
+				conferido = false;
+				return;
+			}
+			if(evento.defaultPrevented) return;
+			evento.preventDefault();
+			if(ocupado) return;
+			ocupado = true;
+			
+			var dados = new FormData(formulario);
+			var idioma = new URLSearchParams(window.location.search).get('record_lang');
+			dados.append('ajax', 'sim');
+			dados.append('ajaxOpcao', 'previa');
+			dados.append('opcao', gestor.moduloOpcao);
+			if(idioma) dados.append('record_lang', idioma);
+			
+			carregando(true);
+			window.fetch(gestor.raiz + gestor.moduloCaminho + '/', { method: 'POST', body: dados, credentials: 'same-origin' }).then(function(resposta){
+				if(!resposta.ok) throw new Error(String(resposta.status));
+				return resposta.json();
+			}).then(function(previa){
+				if(!previa || previa.status !== 'Ok') throw new Error('previa');
+				ocupado = false;
+				if(previa.recusa){
+					carregando(false);
+					window.c2fControles.dialogo.alerta(previa.recusa);
+					return;
+				}
+				if(!previa.mudou){
+					enviar();
+					return;
+				}
+				carregando(false);
+				return window.c2fControles.dialogo.confirmar(previa.mensagem, { titulo: previa.titulo, ok: previa.salvar, formatado: true }).then(function(sim){
+					if(sim === true) enviar();
+				});
+			}).catch(function(){
+				ocupado = false;
+				carregando(false);
+				window.c2fControles.dialogo.alerta(campo.getAttribute('data-perfil-previa'));
+			});
+		});
+	})();
+	
 	var filtro = document.querySelector('[data-perfis-modulos-filtro]');
 	if (!filtro) return;
 

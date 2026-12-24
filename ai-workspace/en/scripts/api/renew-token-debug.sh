@@ -97,15 +97,22 @@ fi
 log "Target project: $PROJECT_TARGET"
 log "Project URL: $PROJECT_URL"
 
+# REQ-375: a PAT has no refresh; this script must never replace or clear a personal token.
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../lib/api-token-kind.sh"
+if c2f_token_is_pat "$(jq -r ".devProjects.\"$PROJECT_TARGET\".api.access_token // empty" "$ENV_FILE")"; then
+    echo "$(c2f_token_pat_401_message)" >&2
+    exit 1
+fi
+
 # Refresh endpoint (normalized to avoid double slashes)
 REFRESH_URL=$(normalize_url "$PROJECT_URL" "/_api/oauth/refresh")
 
 log "Attempting to renew tokens via: $REFRESH_URL"
 
 # Make refresh request
-RESPONSE=$(curl -s -X POST "$REFRESH_URL" \
+RESPONSE=$(printf '{"refresh_token": "%s"}' "$REFRESH_TOKEN" | curl -s -X POST "$REFRESH_URL" \
     -H "Content-Type: application/json" \
-    -d "{\"refresh_token\": \"$REFRESH_TOKEN\"}" 2>/dev/null)
+    -d @- 2>/dev/null)
 
 # Check if response is valid JSON
 if ! echo "$RESPONSE" | jq . >/dev/null 2>&1; then
@@ -144,8 +151,8 @@ fi
 log "Tokens renewed successfully!"
 
 # Update environment.json
-jq --arg access "$NEW_ACCESS_TOKEN" --arg refresh "$NEW_REFRESH_TOKEN" --arg project "$PROJECT_TARGET" \
-    '.devProjects[$project].api.access_token = $access | .devProjects[$project].api.refresh_token = $refresh' \
+C2F_NEW_ACCESS="$NEW_ACCESS_TOKEN" C2F_NEW_REFRESH="$NEW_REFRESH_TOKEN" jq --arg project "$PROJECT_TARGET" \
+    '.devProjects[$project].api.access_token = env.C2F_NEW_ACCESS | .devProjects[$project].api.refresh_token = env.C2F_NEW_REFRESH' \
     "$ENV_FILE" > "${ENV_FILE}.tmp" && mv "${ENV_FILE}.tmp" "$ENV_FILE"
 
 success "Tokens updated in environment.json"

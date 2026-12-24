@@ -255,19 +255,23 @@ PHP);
     public function testCadaFluxoPassaOMetodoExato(): void
     {
         $perfil = self::fonte('modulos/perfil-usuario/perfil-usuario.php');
-        self::assertStringContainsString("perfil_usuario_2fa_interceptar(\$id_usuarios, isset(\$_REQUEST['permanecer-logado']), 'password')", $perfil);
+        self::assertStringContainsString("perfil_usuario_2fa_interceptar(\$id_usuarios, isset(\$_REQUEST['permanecer-logado']), 'password', \$senha_hash)", $perfil);
         self::assertSame(2, substr_count($perfil, "'metodo_login' => 'password',"), 'senha: lembrado e sessão');
-        self::assertStringContainsString("gestor_sessao_variavel('pending_2fa_origin', 'email_code');", $perfil);
+        self::assertStringContainsString("perfil_usuario_2fa_pendente_gravar(\$id_usuarios, false, 'verify', 'email', 'email_code');", $perfil);
         self::assertStringContainsString("perfil_usuario_2fa_interceptar(\$id_usuarios, true, 'oauth_'.\$provider)", $perfil);
         self::assertStringContainsString("perfil_usuario_finalizar_login(\$id_usuarios, true, 'oauth_'.\$provider);", $perfil);
-        self::assertStringContainsString("gestor_sessao_variavel('pending_2fa_origin', \$metodoLogin);", $perfil);
-        self::assertStringContainsString("\$metodoLogin = perfil_usuario_2fa_metodo_login(gestor_sessao_variavel('pending_2fa_origin'));\n\t\t\tperfil_usuario_2fa_limpar_sessao();", $perfil);
-        self::assertStringContainsString("gestor_sessao_variavel_del('pending_2fa_origin');", $perfil);
+        self::assertStringContainsString("perfil_usuario_2fa_pendente_gravar(\$id_usuarios, \$permanecerLogado, \$exigencia['modo'], \$tipo, \$metodoLogin,", $perfil);
+        self::assertStringContainsString("perfil_usuario_2fa_entrar(\$pendente, perfil_usuario_2fa_metodo_login(\$pendente['origin']), \$mudar)", $perfil);
+        self::assertStringContainsString("IN ('pending_2fa','pending_2fa_tentativas')", $perfil);
         self::assertStringContainsString("'metodo_login' => 'signup',", $perfil);
         self::assertSame(2, substr_count($perfil, "'metodo_login' => \$metodoLogin,\n\t\t\t\t\t//'fingerprint'"), 'troca de senha herda o método');
 
         self::assertStringContainsString("usuario_token_metodo_login(\$tokenPubId)", self::fonte('gestor.php'), 'renovação do JWT herda o método');
-        self::assertSame(2, substr_count(self::fonte('bibliotecas/modulo-distribuido-protocolo.php'), "'metodo_login' => 'distributed'"));
+        // REQ-377: `distributed`, ou `distributed+2fa` só para o par marcado de administrador, com a política ligada. O valor de cada
+        // caso, inclusive consumidor e política desligada, é conferido em DistribuidoRecuperacaoReq375Test.
+        $protocolo = self::fonte('bibliotecas/modulo-distribuido-protocolo.php');
+        self::assertSame([2, 2], [substr_count($protocolo, "'metodo_login' =>"), substr_count($protocolo, "'metodo_login' => modulo_distribuido_sessao_metodo(\$dados['token'])")]);
+        self::assertSame(['metodo_login' => 'distributed+2fa', 'metodo_base' => 'distributed', 'metodo_2fa' => true], usuario_metodo_login_partes('distributed+2fa'), 'a tela de sessões mostra o mesmo rótulo, com o selo');
     }
 
     public function testMetodoDepoisDoDesafio2fa(): void
@@ -277,6 +281,7 @@ PHP);
         self::assertSame('oauth_google+2fa', perfil_usuario_2fa_metodo_login('oauth_google'));
         self::assertSame('oauth_meta+2fa', perfil_usuario_2fa_metodo_login('oauth_meta+2fa'), 'sem sufixo duplo');
         self::assertSame('email_code', perfil_usuario_2fa_metodo_login('email_code'), 'código por e-mail é o fator único');
+        self::assertSame('email_code+2fa', perfil_usuario_2fa_metodo_login('email_code+2fa'), 'REQ-411: com segunda etapa');
         self::assertNull(perfil_usuario_2fa_metodo_login(null), 'desafio aberto antes da atualização');
     }
 

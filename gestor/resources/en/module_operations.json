@@ -7,6 +7,27 @@
         "status": "A"
     },
     {
+        "modulo_id": "admin-environment",
+        "nome": "Manage Sign-up Invites",
+        "id": "gerenciar-convites-cadastro",
+        "operacao": "gerenciar-convites-cadastro",
+        "status": "A"
+    },
+    {
+        "modulo_id": "admin-environment",
+        "nome": "Manage Environment Secrets",
+        "id": "gerenciar-segredos-ambiente",
+        "operacao": "gerenciar-segredos-ambiente",
+        "status": "A"
+    },
+    {
+        "modulo_id": "admin-environment",
+        "nome": "Manage API Publishing",
+        "id": "gerenciar-publicacao-api",
+        "operacao": "gerenciar-publicacao-api",
+        "status": "A"
+    },
+    {
         "modulo_id": "admin-paginas",
         "nome": "Modify Page Permission",
         "id": "modificar-permissao-da-pagina",

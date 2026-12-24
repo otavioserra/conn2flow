@@ -79,11 +79,21 @@ final class ExclusaoDadosReq323Test extends TestCase
         $this->pdo->exec("INSERT INTO usuarios_api_tokens VALUES (7, 'A', NULL)");
 
         $pdo = $this->pdo;
+        $admins = "SELECT id_usuarios FROM usuarios WHERE id_usuarios_perfis=1 AND status='A'";
         $_GESTOR['usuario-exclusao-db'] = [
             'consultar' => static fn(string $sql): array => $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC),
             'executar' => static fn(string $sql): int => (int)$pdo->exec($sql),
             'inserir' => static function (string $sql) use ($pdo) { $pdo->exec($sql); return (int)$pdo->lastInsertId(); },
             'escapar' => static fn(string $v): string => str_replace("'", "''", $v),
+            // Dublê do contrato da trava (a real é provada em ContasPerfisReq405IntegracaoTest).
+            'unico' => static fn(int $id): string => $pdo->query($admins)->fetchAll(PDO::FETCH_COLUMN) === [$id] ? 'last-admin' : '',
+            'sob_trava' => static function (callable $corpo) use ($pdo, $admins): array {
+                $pdo->beginTransaction();
+                $r = $corpo();
+                if ($r['ok'] && !$pdo->query($admins)->fetchAll()) $r = ['ok' => false, 'code' => 'ULTIMO_ADMINISTRADOR'];
+                $r['ok'] ? $pdo->commit() : $pdo->rollBack();
+                return $r;
+            },
         ];
         $_GESTOR['usuario-exclusao-relogio'] = static fn(): int => strtotime('2026-12-02 12:00:00');
     }
@@ -179,6 +189,24 @@ final class ExclusaoDadosReq323Test extends TestCase
         // Com outro administrador ativo, a trava sai.
         $this->pdo->exec("UPDATE usuarios SET id_usuarios_perfis=1 WHERE id_usuarios=8");
         self::assertFalse(usuario_exclusao_ultimo_admin(1));
+    }
+
+    /** Sem anonimizar, nada é apagado e o retorno não é sucesso; a mesma referência retoma o recibo aberto. */
+    public function testAnonimizacaoQueFalhaDevolveAContaEPodeSerRepetida(): void
+    {
+        $vinculos = fn() => $this->linha('SELECT COUNT(*) AS n FROM usuarios_provedores WHERE usuario_id=7')['n'];
+        $antes = $vinculos();
+        $executar = $GLOBALS['_GESTOR']['usuario-exclusao-db']['executar'];
+        $GLOBALS['_GESTOR']['usuario-exclusao-db']['executar'] = static fn(string $sql) => str_contains($sql, "status='D'") ? false : $executar($sql);
+        $referencia = ['referencia' => usuario_exclusao_referencia('meta', 'falha')];
+        $falhou = usuario_exclusao_executar(7, 'meta_callback', $referencia);
+        self::assertSame([false, 'receipt'], [$falhou['ok'], $falhou['motivo']]);
+        self::assertSame(['A', $antes, 'em_andamento'], [$this->linha('SELECT status FROM usuarios WHERE id_usuarios=7')['status'], $vinculos(), $this->linha('SELECT status FROM usuarios_exclusoes')['status']]);
+
+        $GLOBALS['_GESTOR']['usuario-exclusao-db']['executar'] = $executar;
+        $ok = usuario_exclusao_executar(7, 'meta_callback', $referencia);
+        self::assertSame([true, $falhou['code'], 'concluida', 1], [$ok['ok'], $ok['code'], $ok['status'], (int)$this->linha('SELECT COUNT(*) AS n FROM usuarios_exclusoes')['n']]);
+        self::assertSame('D', $this->linha('SELECT status FROM usuarios WHERE id_usuarios=7')['status']);
     }
 
     public function testCallbackDaMetaEIdempotenteEFuncionaSemUsuario(): void

@@ -22,7 +22,7 @@ CREATE TABLE modulos_operacoes (id TEXT, nome TEXT, modulo_id TEXT, language TEX
 CREATE TABLE usuarios_perfis_modulos (id_usuarios_perfis_modulos INTEGER PRIMARY KEY AUTOINCREMENT, perfil TEXT, modulo TEXT);
 CREATE TABLE usuarios_perfis_modulos_operacoes (id_usuarios_perfis_modulos_operacoes INTEGER PRIMARY KEY AUTOINCREMENT, perfil TEXT, operacao TEXT);
 CREATE TABLE usuarios (id_usuarios INTEGER PRIMARY KEY AUTOINCREMENT, id_usuarios_pai INTEGER, id_usuarios_perfis INTEGER, id_hosts INTEGER, nome_conta TEXT, nome TEXT, id TEXT, usuario TEXT, senha TEXT, email TEXT, primeiro_nome TEXT, nome_do_meio TEXT, ultimo_nome TEXT, status TEXT, versao INTEGER, data_criacao TEXT, data_modificacao TEXT);");
-$GLOBALS['pdo']->exec("CREATE TABLE usuarios_tokens (id_usuarios INTEGER, pubID TEXT)");
+$GLOBALS['pdo']->exec("CREATE TABLE usuarios_tokens (id_usuarios INTEGER, pubID TEXT); CREATE TABLE oauth2_tokens (id_usuarios INTEGER)");
 
 // Trava de conexão: o cenário decide se a próxima tentativa consegue.
 $GLOBALS['pdo']->sqliteCreateFunction('GET_LOCK', function ($nome, $espera) {
@@ -60,12 +60,14 @@ function banco_query($sql) {
     $r->colunas = $colunas;
     return $r;
 }
+function banco_fetch_assoc($r) { $l = banco_row_array($r); return $l === null ? null : array_combine($r->colunas, $l); }
 function banco_num_rows($r) { return $r instanceof HierarquiaResultado ? count($r->linhas) : 0; }
 function banco_num_fields($r) { return count($r->colunas); }
 function banco_field_name($r, $i) { return $r->colunas[$i]; }
 function banco_row_array($r) { return $r->linhas[$r->pos++] ?? null; }
 function banco_last_id() { return $GLOBALS['pdo']->lastInsertId(); }
 function banco_tabelas_lista() { return $GLOBALS['pdo']->query("SELECT name FROM sqlite_master WHERE type='table'")->fetchAll(PDO::FETCH_COLUMN); }
+function banco_query_destino($sql) { return 'local'; }
 function gestor_incluir_biblioteca($nome) {}
 
 function extrair_funcoes(string $arquivo, array $nomes): void {
@@ -79,8 +81,16 @@ function extrair_funcoes(string $arquivo, array $nomes): void {
 }
 
 extrair_funcoes($raiz . 'bibliotecas/banco.php', ['banco_select', 'banco_sql', 'banco_campos_virgulas', 'banco_update', 'banco_insert_name', 'banco_delete', 'banco_retirar_acentos', 'banco_identificador_unico', 'banco_identificador']);
-extrair_funcoes($raiz . 'bibliotecas/usuario.php', ['usuario_organizacao_id', 'usuario_hierarquia_bloqueado', 'usuario_equipe_assinatura_bloqueada', 'usuario_equipe_titular', 'usuario_equipe_perfil_da_conta', 'usuario_equipe_membros', 'usuario_equipe_cota', 'usuario_equipe_habilitada', 'usuario_equipe_permissao_sql', 'usuario_equipe_permissoes_disponiveis', 'usuario_equipe_perfis', 'usuario_equipe_perfil', 'usuario_equipe_perfil_salvar', 'usuario_equipe_perfil_excluir', 'usuario_equipe_travar', 'usuario_equipe_destravar', 'usuario_equipe_membro_criar', 'usuario_equipe_membro_perfil', 'usuario_equipe_membro_status', 'usuario_equipe_membro_alterar']);
+// REQ-406/V9: a lista de itens que não se delegam é a real.
+const AUTORIDADE_OPERACAO_PUBLICACAO = 'gerenciar-publicacao-api';
+const AUTORIDADE_MODULO_AMBIENTE = 'admin-environment';
+const AUTORIDADE_ENV_LISTA = 'AUTH_API_ALLOWED_PROFILES';
+$_BANCO = ['tipo' => 'sqlite'];
+require_once $raiz . 'bibliotecas/administracao-vinculo.php';
+function hook_apply_filters($ns, $evento, $valor, ...$args) { return isset($GLOBALS['filtros'][$evento]) ? $GLOBALS['filtros'][$evento]($valor, ...$args) : $valor; }
+extrair_funcoes($raiz . 'bibliotecas/autoridade-administrativa.php', ['autoridade_itens_sensiveis', 'autoridade_linhas', 'autoridade_sql_in', 'autoridade_env', 'autoridade_lista_publicacao', 'autoridade_ids_validos', 'autoridade_conta', 'autoridade_publicadores', 'autoridade_perfil_publica', 'autoridade_operacao_concedida', 'autoridade_publicacao_decidir', 'autoridade_publica', 'autoridade_mudanca_filtrar', 'autoridade_perfis_administrativos', 'autoridade_administradores', 'autoridade_contas_administrativas', 'autoridade_com_vinculo', 'autoridade_pat_limitar_conta', 'autoridade_credencial_conferir', 'autoridade_publicacao_conferir', 'autoridade_equipe_mudar', 'autoridade_contar', 'autoridade_executar', 'autoridade_vinculo_encerrar_da_conta']);
+extrair_funcoes($raiz . 'bibliotecas/usuario.php', ['usuario_api_perfis_privilegiados', 'usuario_organizacao_id', 'usuario_hierarquia_bloqueado', 'usuario_equipe_assinatura_bloqueada', 'usuario_equipe_titular', 'usuario_equipe_perfil_da_conta', 'usuario_equipe_membros', 'usuario_equipe_cota', 'usuario_equipe_habilitada', 'usuario_equipe_delegavel_sql', 'usuario_equipe_permissao_sql', 'usuario_equipe_permissoes_disponiveis', 'usuario_equipe_perfis', 'usuario_equipe_perfil', 'usuario_equipe_sob_autoridade', 'usuario_equipe_perfil_salvar', 'usuario_equipe_perfil_excluir', 'usuario_equipe_travar', 'usuario_equipe_destravar', 'usuario_equipe_membro_criar', 'usuario_equipe_membro_perfil', 'usuario_equipe_membro_status', 'usuario_acessos_encerrar', 'usuario_equipe_membro_alterar']);
 extrair_funcoes($raiz . 'bibliotecas/gestor.php', ['gestor_schema_tabela_existe']);
-extrair_funcoes($raiz . 'gestor.php', ['gestor_acesso']);
+extrair_funcoes($raiz . 'gestor.php', ['gestor_perfil_registro', 'gestor_perfil_vigente', 'gestor_acesso']);
 
 }

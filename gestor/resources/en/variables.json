@@ -1782,6 +1782,56 @@
         "type": "string"
     },
     {
+        "id": "api-credencial-invalida",
+        "value": "Invalid, expired or discontinued credential. Create an API key (PAT) in My Profile and send it in the Authorization: Bearer header.",
+        "type": "string"
+    },
+    {
+        "id": "api-auth-2fa-required",
+        "value": "Enter the verification code to finish signing in.",
+        "type": "string"
+    },
+    {
+        "id": "api-auth-2fa-setup-required",
+        "value": "This installation requires two-step verification. Sign in with a browser to set it up, then return to the app.",
+        "type": "string"
+    },
+    {
+        "id": "api-auth-2fa-fields-required",
+        "value": "Provide the challenge and the verification code.",
+        "type": "string"
+    },
+    {
+        "id": "api-auth-2fa-code-invalid",
+        "value": "Invalid or already used verification code. Each app code works once: wait for the next one.",
+        "type": "string"
+    },
+    {
+        "id": "api-auth-2fa-challenge-invalid",
+        "value": "The verification has expired or was already used. Sign in again.",
+        "type": "string"
+    },
+    {
+        "id": "api-auth-2fa-throttled",
+        "value": "Too many verification attempts. Wait a few minutes and sign in again.",
+        "type": "string"
+    },
+    {
+        "id": "api-auth-2fa-unavailable",
+        "value": "Two-step verification could not be started. Try again later.",
+        "type": "string"
+    },
+    {
+        "id": "api-auth-session-unavailable",
+        "value": "The session could not be started right now. Try again shortly.",
+        "type": "string"
+    },
+    {
+        "id": "api-oauth-encerrado",
+        "value": "This address has been discontinued. Create an API key in My Profile and send it in the Authorization: Bearer header.",
+        "type": "string"
+    },
+    {
         "id": "api-identificador-invalido",
         "value": "Invalid module or operation identifier.",
         "type": "string"

@@ -14,9 +14,11 @@ final class Indexer
     private const INFRA = ['index.md', 'readme.md', 'current.md', 'batch-index.md', 'decision-log.md', 'validation-checklist.md'];
     private string $root;
     private string $memory;
+    private ReceiptsIndex $receipts;
 
-    public function __construct(string $root)
+    public function __construct(string $root, ?ReceiptsIndex $receipts = null)
     {
+        $this->receipts = $receipts ?? new ReceiptsIndex();
         $this->root = realpath($root) ?: throw new RuntimeException('Repository not found.');
         $this->memory = $this->root . DIRECTORY_SEPARATOR . 'memory';
         $this->safe($this->memory);
@@ -288,6 +290,9 @@ final class Indexer
     public function render(string $directory, array $overrides = []): string
     {
         $this->safe($directory);
+        if (ReceiptsIndex::applies($this->root, $directory)) {
+            return $this->renderReceipts($directory, $this->receipts->read($this->safe($directory . '/index.md')));
+        }
         $rows = ['# Index — ' . basename($directory), '', '| ID | Title | Executive summary | Relative link | Status |', '| --- | --- | --- | --- | --- |'];
         $children = [];
         $names = scandir($directory) ?: throw new RuntimeException('Cannot read directory.');
@@ -310,10 +315,83 @@ final class Indexer
         if ($children) {
             $rows = array_merge($rows, ['', '## Directories', ''], $children);
         }
+        if ($directory === $this->memory) {
+            $rows = array_merge($rows, ['', '## Catálogo de Pastas Temáticas / Thematic Folder Catalog', '', '| Folder | Purpose |', '| --- | --- |'], $this->catalog());
+        }
         return implode("\n", $rows) . "\n";
     }
 
-    private function write(string $path, string $content): void
+    /** One row per folder with README.md or index.md, parents first. @return list<string> */
+    private function catalog(string $relative = ''): array
+    {
+        $rows = [];
+        $names = scandir($this->memory . DIRECTORY_SEPARATOR . $relative) ?: [];
+        sort($names, SORT_STRING);
+        $documents = array_intersect(['README.md', 'index.md'], $names); // Exact names, in order of preference.
+        foreach ($relative === '' ? [] : $documents as $name) {
+            $path = $this->memory . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative) . $name;
+            if (is_dir($path)) {
+                continue;
+            }
+            $link = str_replace('%2F', '/', rawurlencode($relative . $name));
+            $rows[] = '| [' . self::cell(rtrim($relative, '/')) . '](<' . $link . '>) | ' . self::cell($this->catalogTitle($this->safe($path))) . ' |';
+            break;
+        }
+        foreach ($names as $name) {
+            $path = $this->memory . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative) . $name;
+            if (str_starts_with($name, '.') || $name === 'archive' || str_starts_with($name, 'archive-') || !is_dir($path)
+                || is_link($path) || strcasecmp(realpath($path) ?: '', $path) !== 0) {
+                continue;
+            }
+            $rows = array_merge($rows, $this->catalog($relative . $name . '/'));
+        }
+        return $rows;
+    }
+
+    /** One unreadable document must not stop the other indexes: the file name stands for its title. */
+    private function catalogTitle(string $path): string
+    {
+        try {
+            $content = $this->receipts->read($path);
+            if ($content === null || !preg_match('//u', $content)) {
+                throw new RuntimeException('Unreadable UTF-8 document: ' . $path);
+            }
+            return $this->metadata($path, $content)['title'];
+        } catch (RuntimeException $e) {
+            $this->receipts->warn($e->getMessage() . '; the folder catalog shows its file name.');
+            return pathinfo($path, PATHINFO_FILENAME);
+        }
+    }
+
+    /** Keep the generic guards: a linked entry aborts instead of being followed. */
+    private function renderReceipts(string $directory, ?string $current): string
+    {
+        $names = ReceiptsIndex::receipts($directory);
+        $visible = array_filter(scandir($directory) ?: [], static fn(string $name) => !str_starts_with($name, '.'));
+        foreach (array_unique([...$visible, ...$names]) as $name) {
+            $this->safe($directory . DIRECTORY_SEPARATOR . $name);
+        }
+        return ReceiptsIndex::render($names, $current);
+    }
+
+    /** The inbox index ignores $content: it is rendered from the bytes of each reading. */
+    private function writeIndex(string $directory, ?string $content = null): void
+    {
+        $path = $directory . DIRECTORY_SEPARATOR . 'index.md';
+        if (!ReceiptsIndex::applies($this->root, $directory)) {
+            $this->write($path, $content ?? $this->render($directory));
+            return;
+        }
+        $this->safe($path);
+        $this->receipts->update(
+            $path,
+            fn(?string $current) => $this->renderReceipts($directory, $current),
+            fn(string $data, callable $unchanged) => $this->write($path, $data, $unchanged)
+        );
+    }
+
+    /** @param (callable(): bool)|null $unchanged asked at the last moment; may refuse the replacement */
+    private function write(string $path, string $content, ?callable $unchanged = null): void
     {
         $this->safe($path);
         $temp = tempnam(dirname($path), '.mdd-');
@@ -327,11 +405,15 @@ final class Indexer
             if (file_exists($path)) {
                 chmod($temp, fileperms($path) & 0777);
             }
-            if (!rename($temp, $path)) {
-                throw new RuntimeException('Cannot replace document: ' . $path);
+            if ($unchanged && !$unchanged()) {
+                throw new IndexBusy($path . ' was changed by another process.');
+            }
+            if (!@rename($temp, $path)) { // Windows denies it while another process holds the file.
+                throw new IndexBusy('Cannot replace document: ' . $path, true);
             }
         } finally {
             if (file_exists($temp)) {
+                @chmod($temp, 0666); // Windows does not delete a file that inherited the read-only attribute.
                 unlink($temp);
             }
         }
@@ -361,9 +443,8 @@ final class Indexer
             sort($directories, SORT_STRING);
             $result = [];
             foreach ($directories as $directory) {
-                $path = $directory . DIRECTORY_SEPARATOR . 'index.md';
-                $this->write($path, $this->render($directory));
-                $result[] = $path;
+                $this->writeIndex($directory);
+                $result[] = $directory . DIRECTORY_SEPARATOR . 'index.md';
             }
             return $result;
         });
@@ -390,7 +471,11 @@ final class Indexer
         }
         return $this->locked(function () use ($target, $updates) {
             $path = $this->resolve($target);
-            $before = $this->read($path);
+            $shared = ReceiptsIndex::applies($this->root, dirname($path)); // Only the inbox has writers that take no lock.
+            $before = ($shared && basename($path) === 'index.md' ? $this->receipts->readSettled($path) : null) ?: $this->read($path);
+            if (!preg_match('//u', $before)) {
+                throw new RuntimeException('Unreadable UTF-8 document: ' . $path);
+            }
             $parsed = self::parse($before);
             if ($parsed['errors']) {
                 throw new RuntimeException('Cannot safely mutate frontmatter: ' . implode('; ', $parsed['errors']));
@@ -428,12 +513,19 @@ final class Indexer
             $bom = str_starts_with($before, "\xEF\xBB\xBF") ? "\xEF\xBB\xBF" : '';
             $after = $bom . '---' . $newline . str_replace("\n", $newline, $header) . $newline . '---' . $newline . $parsed['body'];
             $directory = dirname($path);
-            $rendered = $this->render($directory, [$path => $after]);
-            $this->write($path, $after);
+            $rendered = $shared ? null : $this->render($directory, [$path => $after]); // There writeIndex reads and retries.
+            $this->write($path, $after, $shared ? fn() => $this->receipts->read($path) === $before : null);
             try {
-                $this->write($directory . '/index.md', $rendered);
+                $this->writeIndex($directory, $rendered);
             } catch (Throwable $e) {
-                $this->write($path, $before);
+                try {
+                    $this->write($path, $before, $shared ? fn() => $this->receipts->read($path) === $after : null);
+                } catch (IndexBusy $busy) {
+                    if ($busy->denied) {
+                        throw new RuntimeException($busy->getMessage() . '; document not restored after: ' . $e->getMessage(), 0, $e);
+                    }
+                    // Somebody else's edit stays.
+                }
                 throw $e;
             }
             return $path;

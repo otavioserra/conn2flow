@@ -1,3 +1,96 @@
+// REQ-385: cadastro por convite. Roda na leitura do script, antes de qualquer outra ação desta página:
+// o segredo do fragmento sai da URL antes de qualquer pedido e não vai para DOM, armazenamento ou console.
+(function(){
+	if(!window.gestor || window.gestor.moduloOpcao !== 'cadastro-convite') return;
+
+	var estado = 'invalido';
+	var falhaDeRede = false;
+	var houveTentativa = false;
+
+	function caminhoLimpo(){
+		return window.location.pathname + window.location.search;
+	}
+
+	// '' quando não há convite no endereço.
+	function retirar(){
+		// O servidor limpa a URL já no começo do <head> e entrega o segredo uma única vez.
+		if(typeof window.c2fConviteFragmento === 'function'){
+			var entregue = window.c2fConviteFragmento();
+			if(entregue) return entregue;
+		}
+		// Sem o script do servidor (ou com um link colado depois): lê o fragmento e limpa a URL na hora.
+		var fragmento = window.location.hash;
+		if(fragmento.indexOf('#c=') !== 0) return '';
+		window.history.replaceState(null, '', caminhoLimpo());
+		return fragmento.slice(3);
+	}
+
+	function desenhar(){
+		var orientacao = document.querySelector('[data-convite-orientacao]');
+		if(!orientacao) return;
+		Array.prototype.forEach.call(orientacao.querySelectorAll('[data-convite-estado]'), function(bloco){
+			bloco.hidden = bloco.getAttribute('data-convite-estado') !== estado;
+		});
+		var rede = orientacao.querySelector('[data-convite-rede]');
+		if(rede) rede.hidden = !falhaDeRede;
+		if(estado === 'invalido' && houveTentativa){
+			var titulo = orientacao.querySelector('[data-convite-estado="invalido"] h2');
+			if(titulo) titulo.focus();
+		}
+	}
+
+	function trocar(segredo){
+		estado = 'trocando';
+		falhaDeRede = false;
+		houveTentativa = true;
+		desenhar();
+
+		if(window.gestor.csrfToken) pedir(segredo);
+		// Com o formulário na tela, o CSRF está no campo oculto dele: espera o documento.
+		else $(document).ready(function(){ pedir(segredo); });
+	}
+
+	// O `global.js` envia o CSRF e repete uma vez se ele tiver vencido.
+	function pedir(segredo){
+		var cabecalhos = { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+		var campo = document.querySelector('#_gestor-form-signup input[name="_csrf_token"]');
+		if(campo) cabecalhos['X-CSRF-Token'] = campo.value;
+
+		window.fetch(caminhoLimpo(), {
+			method: 'POST',
+			credentials: 'same-origin',
+			cache: 'no-store',
+			referrerPolicy: 'no-referrer',
+			headers: cabecalhos,
+			body: new URLSearchParams({ ajax: 'sim', ajaxOpcao: 'convite-trocar', convite: segredo })
+		}).then(function(resposta){
+			return resposta.json();
+		}).then(function(resposta){
+			if(resposta && resposta.status === 'Ok'){
+				window.location.replace(caminhoLimpo());
+				return;
+			}
+			estado = 'invalido';
+			desenhar();
+		}).catch(function(){
+			estado = 'invalido';
+			falhaDeRede = true;
+			desenhar();
+		});
+	}
+
+	function receber(){
+		var segredo = retirar();
+		if(segredo) trocar(segredo);
+	}
+
+	receber();
+	// Um link novo colado na mesma aba só muda o fragmento: a página não recarrega sozinha.
+	window.addEventListener('hashchange', receber);
+
+	$(document).ready(desenhar);
+})();
+
 $(document).ready(function(){
 	var captchaFormSelector = '#_gestor-form-logar, #_gestor-form-autenticar, #_gestor-form-signup, #_gestor-form-forgot-password';
 	var captchaActions = {
@@ -188,7 +281,8 @@ $(document).ready(function(){
 				}
 			});
 			
-		$(formSelector2).find('button').on('mouseup tap',function(e){
+		// O botão de chave de acesso tem fluxo próprio: não pode acionar o envio do formulário de senha.
+		$(formSelector2).find('button').not('[data-passkey-login-botao]').on('mouseup tap',function(e){
 			if(e.which != 1 && e.which != 0 && e.which != undefined) return false;
 			
 			if($(this).hasClass('disabled')){
@@ -318,6 +412,165 @@ $(document).ready(function(){
 
 });
 
+/*
+ * REQ-384: chaves de acesso (WebAuthn). Conversões usadas pelo Perfil e pela tela de entrada, e o botão da entrada.
+ * O servidor confere tudo; aqui só se leva o pedido ao navegador e a resposta de volta.
+ */
+(function () {
+	'use strict';
+
+	function suportado() {
+		return !!(window.PublicKeyCredential && window.navigator.credentials && navigator.credentials.create && navigator.credentials.get);
+	}
+
+	function paraBytes(texto) {
+		var base = String(texto).replace(/-/g, '+').replace(/_/g, '/');
+		while (base.length % 4) base += '=';
+		return Uint8Array.from(window.atob(base), function (c) { return c.charCodeAt(0); });
+	}
+
+	function paraTexto(buffer) {
+		var bytes = new Uint8Array(buffer), binario = '';
+		for (var i = 0; i < bytes.length; i++) binario += String.fromCharCode(bytes[i]);
+		return window.btoa(binario).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+	}
+
+	function descritores(lista) {
+		return (lista || []).map(function (item) { return Object.assign({}, item, { id: paraBytes(item.id) }); });
+	}
+
+	function opcoesCadastro(json) {
+		var nativo = window.PublicKeyCredential.parseCreationOptionsFromJSON;
+		if (nativo) return nativo.call(window.PublicKeyCredential, json);
+		return Object.assign({}, json, {
+			challenge: paraBytes(json.challenge),
+			user: Object.assign({}, json.user, { id: paraBytes(json.user.id) }),
+			excludeCredentials: descritores(json.excludeCredentials)
+		});
+	}
+
+	function opcoesEntrada(json) {
+		var nativo = window.PublicKeyCredential.parseRequestOptionsFromJSON;
+		if (nativo) return nativo.call(window.PublicKeyCredential, json);
+		return Object.assign({}, json, {
+			challenge: paraBytes(json.challenge),
+			allowCredentials: descritores(json.allowCredentials)
+		});
+	}
+
+	function credencialJSON(credencial) {
+		if (typeof credencial.toJSON === 'function') return credencial.toJSON();
+
+		var origem = credencial.response, resposta = {};
+		['clientDataJSON', 'attestationObject', 'authenticatorData', 'signature', 'userHandle'].forEach(function (chave) {
+			if (origem[chave]) resposta[chave] = paraTexto(origem[chave]);
+		});
+		if (typeof origem.getTransports === 'function') resposta.transports = origem.getTransports();
+
+		var json = {
+			id: credencial.id,
+			rawId: paraTexto(credencial.rawId),
+			type: credencial.type,
+			response: resposta,
+			clientExtensionResults: credencial.getClientExtensionResults ? credencial.getClientExtensionResults() : {}
+		};
+		if (credencial.authenticatorAttachment) json.authenticatorAttachment = credencial.authenticatorAttachment;
+		return json;
+	}
+
+	/** A pessoa fechou ou recusou a janela do navegador: não é falha. */
+	function cancelado(erro) {
+		return !!erro && (erro.name === 'NotAllowedError' || erro.name === 'AbortError');
+	}
+
+	function iniciarEntrada() {
+		var bloco = document.querySelector('[data-passkey-login]');
+		if (!bloco || bloco.getAttribute('data-pronto') || !suportado()) return;
+
+		var botao = bloco.querySelector('[data-passkey-login-botao]');
+		var aviso = bloco.querySelector('[data-passkey-login-mensagem]');
+		var divisor = bloco.querySelector('[data-passkey-login-divisor]');
+		var formulario = bloco.closest('form');
+		if (!botao || !formulario) return;
+
+		bloco.setAttribute('data-pronto', '1');
+		bloco.hidden = false;
+		// Com login social, o divisor dele já separa do formulário de senha.
+		if (divisor && formulario.querySelector('#c2f-usuario') && !formulario.querySelector('.login-social')) divisor.hidden = false;
+
+		function avisar(texto) {
+			aviso.textContent = texto || '';
+			aviso.hidden = !texto;
+		}
+
+		function pedir(dados) {
+			var cabecalhos = { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+			var csrf = formulario.querySelector('input[name="_csrf_token"]');
+			if (csrf) cabecalhos['X-CSRF-Token'] = csrf.value;
+
+			return window.fetch(formulario.getAttribute('action'), {
+				method: 'POST',
+				credentials: 'same-origin',
+				cache: 'no-store',
+				headers: cabecalhos,
+				body: new URLSearchParams(Object.assign({ ajax: 'sim' }, dados))
+			}).then(function (resposta) {
+				return resposta.json();
+			}).then(function (json) {
+				if (!json || json.status !== 'success') {
+					avisar((json && json.message) || bloco.getAttribute('data-erro'));
+					return null;
+				}
+				return json;
+			});
+		}
+
+		botao.addEventListener('click', function () {
+			botao.disabled = true;
+			avisar('');
+			var saindo = false;
+
+			pedir({ ajaxOpcao: 'passkey-login-opcoes' }).then(function (json) {
+				if (!json) return null;
+
+				return navigator.credentials.get({ publicKey: opcoesEntrada(json.opcoes) }).then(function (credencial) {
+					var dados = { ajaxOpcao: 'passkey-login-verificar', credencial: JSON.stringify(credencialJSON(credencial)) };
+					var permanecer = formulario.querySelector('input[name="permanecer-logado"]');
+					if (permanecer && permanecer.checked) dados['permanecer-logado'] = permanecer.value;
+					return pedir(dados);
+				}).then(function (resultado) {
+					if (resultado && resultado.redirect) {
+						saindo = true;
+						window.location.href = resultado.redirect;
+					}
+				});
+			}).catch(function (erro) {
+				avisar(bloco.getAttribute(cancelado(erro) ? 'data-cancelado' : 'data-erro'));
+			}).then(function () {
+				if (!saindo) botao.disabled = false;
+			});
+		});
+
+		// Voltar pelo histórico restaura a página como estava: o botão precisa voltar a funcionar.
+		window.addEventListener('pageshow', function () { botao.disabled = false; });
+	}
+
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', iniciarEntrada);
+	} else {
+		iniciarEntrada();
+	}
+
+	window.perfilUsuarioPasskeys = {
+		iniciarEntrada: iniciarEntrada,
+		suportado: suportado,
+		opcoesCadastro: opcoesCadastro,
+		opcoesEntrada: opcoesEntrada,
+		credencialJSON: credencialJSON,
+		cancelado: cancelado
+	};
+})();
+
 /**
  * Painel do Perfil do Usuário — abas, força de senha, 2FA/social e sessões ativas (req-118).
  *
@@ -354,7 +607,8 @@ $(document).ready(function(){
 
 	var CLASSES_MENSAGEM = {
 		sucesso: ['border-emerald-200', 'bg-emerald-50', 'text-emerald-800'],
-		erro: ['border-red-200', 'bg-red-50', 'text-red-700']
+		erro: ['border-red-200', 'bg-red-50', 'text-red-700'],
+		neutro: ['border-slate-200', 'bg-slate-50', 'text-slate-700']
 	};
 
 	function mensagem(seletor, tipo, conteudo) {
@@ -368,6 +622,19 @@ $(document).ready(function(){
 		el.classList.add.apply(el.classList, CLASSES_MENSAGEM[tipo] || CLASSES_MENSAGEM.erro);
 		el.innerHTML = conteudo || '';
 		el.classList.remove('hidden');
+	}
+
+	function mensagemTexto(seletor, tipo, conteudo) {
+		var el = document.querySelector(seletor);
+		if (!el) return;
+		mensagem(seletor, tipo, '');
+		el.textContent = conteudo || '';
+	}
+
+	/** `alvo` é o seletor da caixa ou, para quem não aceita HTML do servidor, uma função própria. */
+	function avisar(alvo, tipo, conteudo, codigo) {
+		if (typeof alvo === 'function') alvo(tipo, conteudo, codigo);
+		else mensagem(alvo, tipo, conteudo);
 	}
 
 	// ===================================================================================
@@ -540,11 +807,18 @@ $(document).ready(function(){
 	 *
 	 * O token CSRF não é anexado aqui de propósito: `global.js` envelopa `window.fetch` e o injeta
 	 * em toda requisição mutável de mesma origem. Duplicar isso criaria duas fontes de verdade.
+	 *
+	 * REQ-379: quando o servidor pede a senha, o MESMO pedido é repetido com ela. Quem decide é o servidor.
+	 * Lista vai como `chave[]`, que é o formato que o PHP monta de volta em array.
 	 */
-	function enviar(dados, alvoMensagem) {
+	function enviar(dados, alvoMensagem, falha, campoSenha) {
+		campoSenha = campoSenha || 'reautenticacao_senha';
 		var corpo = new URLSearchParams();
 		corpo.set('ajax', 'sim');
-		Object.keys(dados).forEach(function (chave) { corpo.set(chave, dados[chave]); });
+		Object.keys(dados).forEach(function (chave) {
+			if (Array.isArray(dados[chave])) dados[chave].forEach(function (valor) { corpo.append(chave + '[]', valor); });
+			else corpo.set(chave, dados[chave]);
+		});
 
 		carregando(true);
 
@@ -566,15 +840,95 @@ $(document).ready(function(){
 			if (!json) return null;
 
 			if (json.status !== 'success') {
-				mensagem(alvoMensagem, 'erro', json.message || '');
+				if (json.code === 'REAUTH_INVALID' || (json.code === 'REAUTH_REQUIRED' && dados[campoSenha] === undefined)) {
+					return pedirSenha(json.code === 'REAUTH_INVALID' ? json.message : '').then(function (senha) {
+						if (senha !== null) {
+							var repetir = Object.assign({}, dados);
+							repetir[campoSenha] = senha;
+							return enviar(repetir, alvoMensagem, falha, campoSenha);
+						}
+						avisar(alvoMensagem, 'erro', texto('reauth-cancelled', json.message || ''));
+						return null;
+					});
+				}
+
+				avisar(alvoMensagem, 'erro', json.message || '', json.code);
+				if (json.code === 'REAUTH_BLOCKED') avisarESair(json.message || '');
 				return null;
 			}
 
 			return json;
 		}).catch(function () {
 			carregando(false);
-			mensagem(alvoMensagem, 'erro', texto('sessions-revoke-error', 'Erro.'));
+			avisar(alvoMensagem, 'erro', falha || texto('sessions-revoke-error', 'Erro.'));
 			return null;
+		});
+	}
+
+	function irPara(caminho) {
+		window.location.href = ((window.gestor && gestor.raiz) ? gestor.raiz : '/') + caminho;
+	}
+
+	/** O servidor já encerrou a sessão: a pessoa lê o motivo antes de ir para o login. */
+	function avisarESair(motivo) {
+		var alerta = window.c2fControles && window.c2fControles.dialogo && window.c2fControles.dialogo.alerta;
+		Promise.resolve(alerta ? alerta(motivo) : null).then(function () { irPara('signin/'); });
+	}
+
+	/** REQ-379: resolve com a senha digitada, ou `null` (cancelou ou Esc). O campo é sempre esvaziado. */
+	function pedirSenha(erro) {
+		var dialogo = document.querySelector('dialog[data-perfil-reautenticar]');
+
+		// Página personalizada sem o diálogo: a área restrita confirma a mesma senha e volta para cá.
+		if (!dialogo) {
+			irPara('restrict-area/?redirect=' + encodeURIComponent('perfil-usuario/'));
+			return Promise.resolve(null);
+		}
+
+		return new Promise(function (resolver) {
+			var entrada = dialogo.querySelector('[data-perfil-reautenticar-senha]');
+			var confirmarBtn = dialogo.querySelector('[data-perfil-reautenticar-confirmar]');
+			var cancelarBtn = dialogo.querySelector('[data-perfil-reautenticar-cancelar]');
+			var anterior = document.activeElement;
+			var aberto = true;
+
+			function fechar(senha) {
+				if (!aberto) return;
+				aberto = false;
+				entrada.value = '';
+				entrada.removeEventListener('keydown', tecla);
+				confirmarBtn.removeEventListener('click', aprovar);
+				cancelarBtn.removeEventListener('click', negar);
+				dialogo.removeEventListener('close', negar);
+				if (typeof dialogo.close === 'function') { if (dialogo.open) dialogo.close(); } else dialogo.removeAttribute('open');
+				if (anterior && anterior.focus) anterior.focus();
+				resolver(senha);
+			}
+			function aprovar() {
+				if (entrada.value === '') { entrada.focus(); return; }
+				fechar(entrada.value);
+			}
+			function negar() { fechar(null); }
+			// O diálogo está dentro do formulário do Gestor: Enter não pode enviá-lo.
+			function tecla(evento) {
+				if (evento.key !== 'Enter') return;
+				evento.preventDefault();
+				aprovar();
+			}
+
+			entrada.value = '';
+			entrada.addEventListener('keydown', tecla);
+			confirmarBtn.addEventListener('click', aprovar);
+			cancelarBtn.addEventListener('click', negar);
+			dialogo.addEventListener('close', negar);
+
+			var aviso = dialogo.querySelector('[data-perfil-reautenticar-mensagem]');
+			if (aviso) { aviso.textContent = ''; aviso.classList.add('hidden'); }
+			// Reabertura logo após fechar: ler o layout assenta o estado fechado e o foco não se perde (REQ-378).
+			dialogo.getClientRects();
+			if (typeof dialogo.showModal === 'function') dialogo.showModal(); else dialogo.setAttribute('open', '');
+			if (erro) mensagemTexto('[data-perfil-reautenticar-mensagem]', 'erro', erro);
+			entrada.focus();
 		});
 	}
 
@@ -628,6 +982,36 @@ $(document).ready(function(){
 			}, alvo).then(function (json) { if (json) window.location.reload(); });
 		});
 
+		// REQ-377: aplicativo novo e códigos novos. As duas respostas trazem os códigos em claro uma única vez.
+		aoClicar('#btn-2fa-trocar', function () {
+			enviar({
+				ajaxOpcao: 'seguranca-2fa-trocar',
+				senha: valorDe('seg-2fa-senha'),
+				codigo: valorDe('seg-2fa-codigo-atual'),
+				codigo_novo: valorDe('seg-2fa-codigo-novo')
+			}, alvo).then(function (json) {
+				if (!json) return;
+				// O QR Code da tela é o do aplicativo que acabou de entrar em uso: o formulário não serve mais.
+				var cartao = document.getElementById('seg-2fa');
+				if (cartao) cartao.classList.add('hidden');
+				mensagem(alvo, 'sucesso', json.message || '');
+				mostrarRecoveryCodes(json);
+			});
+		});
+
+		aoClicar('#btn-2fa-codigos', function () {
+			enviar({
+				ajaxOpcao: 'seguranca-2fa-codigos',
+				senha: valorDe('seg-2fa-senha'),
+				codigo: valorDe('seg-2fa-codigo')
+			}, alvo).then(function (json) {
+				if (!json) return;
+				['seg-2fa-senha', 'seg-2fa-codigo'].forEach(function (id) { document.getElementById(id).value = ''; });
+				mensagem(alvo, 'sucesso', json.message || '');
+				mostrarRecoveryCodes(json);
+			});
+		});
+
 		aoClicar('.btn-social-vincular', function (botao) {
 			enviar({
 				ajaxOpcao: 'seguranca-social-vincular',
@@ -642,6 +1026,112 @@ $(document).ready(function(){
 				ajaxOpcao: 'seguranca-social-desvincular',
 				provider: botao.getAttribute('data-provider')
 			}, alvo).then(function (json) { if (json) window.location.reload(); });
+		});
+	}
+
+	// ===================================================================================
+	// Chaves de acesso (REQ-384)
+	// ===================================================================================
+
+	/** Texto do servidor como texto. Só o aviso de conta sem senha traz um link, recriado aqui como elemento. */
+	function textoComLink(el, conteudo) {
+		var doc = new DOMParser().parseFromString(conteudo, 'text/html');
+		el.textContent = '';
+		Array.prototype.forEach.call(doc.body.childNodes, function (no) {
+			if (no.nodeName !== 'A') { el.appendChild(document.createTextNode(no.textContent)); return; }
+			var link = document.createElement('a');
+			link.className = 'font-semibold underline';
+			link.href = ((window.gestor && gestor.raiz) ? gestor.raiz : '/') + 'forgot-password/';
+			link.textContent = no.textContent;
+			el.appendChild(link);
+		});
+	}
+
+	function iniciarPasskeys() {
+		var secao = document.getElementById('seg-passkeys');
+		var api = window.perfilUsuarioPasskeys;
+		if (!secao || !api) return;
+
+		var caixa = '#seg-passkeys [data-passkeys-msg]';
+		var lista = secao.querySelector('[data-passkeys-lista]');
+		var cadastro = secao.querySelector('[data-passkeys-cadastro]');
+		var botao = document.getElementById('btn-passkey-cadastrar');
+		var nome = document.getElementById('seg-passkeys-nome');
+		var falha = secao.getAttribute('data-erro');
+
+		function alvo(tipo, conteudo, codigo) {
+			mensagemTexto(caixa, tipo, conteudo);
+			if (codigo === 'REAUTH_UNAVAILABLE') textoComLink(document.querySelector(caixa), conteudo);
+		}
+
+		function atualizar(json) {
+			// Único HTML do servidor que entra como marcação: o bloco `passkeys-lista`, escapado lá.
+			if (typeof json.lista === 'string') lista.innerHTML = json.lista;
+			alvo('sucesso', json.message || '');
+		}
+
+		lista.addEventListener('click', async function (evento) {
+			var revogar = evento.target.closest('[data-passkey-revogar]');
+			if (!revogar || revogar.disabled) return;
+			revogar.disabled = true;
+
+			if (await confirmar(secao.getAttribute('data-confirmar'))) {
+				var json = await enviar({ ajaxOpcao: 'passkey-revogar', id: revogar.getAttribute('data-passkey-revogar') }, alvo, falha, 'senha');
+				if (json) {
+					atualizar(json);
+					// O botão que tinha o foco saiu com a lista antiga.
+					secao.focus();
+				}
+			}
+			revogar.disabled = false;
+		});
+
+		if (!api.suportado()) {
+			cadastro.hidden = true;
+			secao.querySelector('[data-passkeys-incompativel]').hidden = false;
+			return;
+		}
+
+		function falhou(erro) {
+			if (api.cancelado(erro)) { alvo('neutro', secao.getAttribute('data-cancelado')); return; }
+			var nomeErro = erro && erro.name;
+			if (nomeErro === 'InvalidStateError') alvo('erro', secao.getAttribute('data-erro-duplicada'));
+			else if (nomeErro === 'NotSupportedError' || nomeErro === 'SecurityError') alvo('erro', secao.getAttribute('data-erro-indisponivel'));
+			else alvo('erro', falha);
+		}
+
+		function cadastrar() {
+			if (botao.disabled) return;
+			botao.disabled = true;
+			botao.setAttribute('aria-busy', 'true');
+			document.querySelector(caixa).classList.add('hidden');
+
+			enviar({ ajaxOpcao: 'passkey-cadastro-opcoes' }, alvo, falha, 'senha').then(function (json) {
+				if (!json) return null;
+
+				return navigator.credentials.create({ publicKey: api.opcoesCadastro(json.opcoes) }).then(function (credencial) {
+					return enviar({
+						ajaxOpcao: 'passkey-cadastro-salvar',
+						credencial: JSON.stringify(api.credencialJSON(credencial)),
+						nome: nome.value.trim() || nome.placeholder
+					}, alvo, falha, 'senha');
+				}).then(function (salvo) {
+					if (!salvo) return;
+					nome.value = '';
+					atualizar(salvo);
+				});
+			}).catch(falhou).then(function () {
+				botao.disabled = false;
+				botao.removeAttribute('aria-busy');
+			});
+		}
+
+		botao.addEventListener('click', cadastrar);
+		// A seção está dentro do formulário do Gestor: Enter não pode enviá-lo.
+		nome.addEventListener('keydown', function (evento) {
+			if (evento.key !== 'Enter') return;
+			evento.preventDefault();
+			cadastrar();
 		});
 	}
 
@@ -717,7 +1207,28 @@ $(document).ready(function(){
 			if (el) el.addEventListener('click', acao);
 		}
 
+		// O segredo só fica na tela no ato da criação: nova chave ou saída da página o apaga.
+		function esquecerToken() {
+			if (valorToken) valorToken.textContent = '';
+			if (caixaToken) caixaToken.classList.add('hidden');
+		}
+		window.addEventListener('pagehide', esquecerToken);
+
+		var prazo = document.getElementById('api-token-expiracao');
+		var validade = document.getElementById('api-token-validade');
+
+		function mostrarValidade() {
+			if (!prazo || !validade) return;
+			var dias = parseInt(prazo.value, 10) || 0;
+			validade.textContent = dias > 0
+				? texto('api-tokens-valid-until', '#data#').replace('#data#', new Date(Date.now() + dias * 86400000).toLocaleDateString(document.documentElement.lang || undefined))
+				: texto('api-tokens-valid-forever', '');
+		}
+		if (prazo) prazo.addEventListener('change', mostrarValidade);
+		mostrarValidade();
+
 		aoClicar('btn-api-token-novo', function () {
+			esquecerToken();
 			if (formulario) formulario.classList.remove('hidden');
 			var nome = document.getElementById('api-token-nome');
 			if (nome) nome.focus();
@@ -784,45 +1295,25 @@ $(document).ready(function(){
 				return;
 			}
 
-			var dados = {
+			enviar({
 				ajaxOpcao: 'api-token-gerar',
 				nome: nome,
-				expiracao: valorDe('api-token-expiracao') || '0'
-			};
-
-			// URLSearchParams não serializa array: cada escopo vai como `escopos[]`, que é o formato
-			// que o PHP monta de volta em array.
-			var corpo = new URLSearchParams();
-			corpo.set('ajax', 'sim');
-			Object.keys(dados).forEach(function (chave) { corpo.set(chave, dados[chave]); });
-			escopos.forEach(function (escopo) { corpo.append('escopos[]', escopo); });
-
-			carregando(true);
-
-			window.fetch(window.location.href, {
-				method: 'POST',
-				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-				body: corpo.toString(),
-				credentials: 'same-origin'
-			}).then(function (resposta) {
-				return resposta.status === 401 ? null : resposta.json();
-			}).then(function (json) {
-				carregando(false);
-
-				if (!json || json.status !== 'success') {
-					mensagem(alvo, 'erro', (json && json.message) || texto('api-tokens-create-error', 'Erro.'));
-					return;
-				}
+				expiracao: valorDe('api-token-expiracao') || '0',
+				escopos: escopos
+			}, alvo, texto('api-tokens-create-error', 'Erro.')).then(function (json) {
+				if (!json) return;
 
 				// Esta é a ÚNICA vez que o token existe em claro: o banco só tem o hash.
 				if (valorToken) valorToken.textContent = json.token;
+				var validadeFinal = document.getElementById('api-token-novo-validade');
+				if (validadeFinal) validadeFinal.textContent = json.validade || '';
 				if (caixaToken) caixaToken.classList.remove('hidden');
 				if (formulario) formulario.classList.add('hidden');
 
 				mensagem(alvo, 'sucesso', json.message || '');
-			}).catch(function () {
-				carregando(false);
-				mensagem(alvo, 'erro', texto('api-tokens-create-error', 'Erro.'));
+
+				var copiar = document.getElementById('btn-api-token-copiar');
+				if (copiar) copiar.focus();
 			});
 		});
 
@@ -885,11 +1376,18 @@ $(document).ready(function(){
 		var destino = document.getElementById('seg-seguranca');
 		if (!destino) return false;
 
+		var anterior = document.getElementById('seg-recovery-codes');
+		if (anterior) anterior.remove();
+
 		var caixa = document.createElement('div');
 		caixa.id = 'seg-recovery-codes';
+		caixa.tabIndex = -1;
+		caixa.setAttribute('role', 'region');
+		caixa.setAttribute('aria-labelledby', 'seg-recovery-codes-titulo');
 		caixa.className = 'rounded-xl border border-amber-300 bg-amber-50 p-4';
 
 		var titulo = document.createElement('h4');
+		titulo.id = 'seg-recovery-codes-titulo';
 		titulo.className = 'mb-2 text-sm font-semibold text-amber-900';
 		titulo.textContent = json.recovery_title || texto('recovery-codes-title', 'Códigos de recuperação');
 
@@ -914,8 +1412,26 @@ $(document).ready(function(){
 		caixa.appendChild(lista);
 
 		destino.insertBefore(caixa, destino.firstChild);
+		caixa.focus();
 
 		return true;
+	}
+
+	/** REQ-377: botão "Copiar códigos" da tela de matrícula do login. */
+	function iniciarCopiaDosCodigos() {
+		var tela = document.querySelector('[data-2fa-codigos]');
+		var botao = tela && tela.querySelector('[data-2fa-codigos-copiar]');
+		if (!botao) return;
+
+		// Sem Clipboard API (contexto não seguro), a pessoa copia da lista.
+		if (!navigator.clipboard || !navigator.clipboard.writeText) { botao.remove(); return; }
+		botao.addEventListener('click', function () {
+			var codigos = Array.prototype.map.call(tela.querySelectorAll('[data-2fa-codigos-lista] li'), function (item) { return item.textContent.trim(); });
+			navigator.clipboard.writeText(codigos.join('\n')).then(function () {
+				var aviso = tela.querySelector('[data-2fa-codigos-aviso]');
+				aviso.textContent = aviso.getAttribute('data-texto');
+			});
+		});
 	}
 
 	// ===================================================================================
@@ -1248,12 +1764,15 @@ $(document).ready(function(){
 	}
 
 	function iniciar() {
+		iniciarCopiaDosCodigos();
+
 		var painel = document.getElementById('perfil-usuario-painel');
 		if (!painel) return;
 
 		iniciarAbas(painel);
 		iniciarMedidor(painel);
 		iniciarSeguranca();
+		iniciarPasskeys();
 		iniciarSessoes();
 		iniciarApiTokens();
 		iniciarExclusao();

@@ -106,6 +106,7 @@ function sitemap_caminho_nao_indexavel($caminho){
 	// Callbacks, processadores e telas intermediárias de fluxo.
 	$exatos = Array(
 		'oauth-callback',
+		// REQ-375: encerradas (410), mas os registros seguem no banco: não podem voltar ao sitemap.
 		'oauth-authenticate',
 		'oauth-authenticate-2fa',
 		'social-login',
@@ -120,6 +121,8 @@ function sitemap_caminho_nao_indexavel($caminho){
 		'redefine-password',
 		'reset-password',
 		'redefinir-senha',
+		// REQ-385: só serve a quem recebeu o convite.
+		'signup-invite',
 	);
 
 	if(in_array($caminho, $exatos, true)) return true;

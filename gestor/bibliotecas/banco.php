@@ -963,6 +963,8 @@ function banco_update_executar($tabela,$extra = ''){
 			$extra
 		);
 	}
+
+	return true;
 }
 
 /**

@@ -3,6 +3,10 @@
 global $_GESTOR;
 
 require_once __DIR__ . '/../../bibliotecas/idiomas.php';
+require_once __DIR__ . '/../../bibliotecas/ambiente-env.php';
+require_once __DIR__ . '/../../bibliotecas/ambiente-segredos.php';
+require_once __DIR__ . '/../../bibliotecas/autoridade-administrativa.php';
+require_once __DIR__ . '/../../bibliotecas/ambiente-entrada.php';
 
 $_GESTOR['modulo-id'] = 'admin-environment';
 $_GESTOR['modulo#'.$_GESTOR['modulo-id']] = json_decode(file_get_contents(__DIR__ . '/admin-environment.json'), true);
@@ -15,6 +19,7 @@ function admin_environment_env_read(){
     
     // Usar as variáveis já carregadas pelo config.php via $_ENV
     // Isso evita conflito com a classe Dotenv que já foi usada no config.php
+    // REQ-378: segredos não entram aqui; a tela só conhece o estado (ambiente_segredos_marcadores).
     $envData = [
         'SITE_NAME' => $_ENV['SITE_NAME'] ?? 'Conn2Flow',
         // req-132: limpeza do HTML entregue ao navegador (auto|on|off).
@@ -39,17 +44,13 @@ function admin_environment_env_read(){
         'USUARIO_RECAPTCHA_ACTIVE' => $_ENV['USUARIO_RECAPTCHA_ACTIVE'] ?? 'false',
         'CAPTCHA_PROVIDER' => !empty($_ENV['CAPTCHA_PROVIDER']) ? $_ENV['CAPTCHA_PROVIDER'] : (filter_var($_ENV['USUARIO_RECAPTCHA_ACTIVE'] ?? false, FILTER_VALIDATE_BOOLEAN) ? 'google-recaptcha' : 'none'),
         'TURNSTILE_SITE_KEY' => $_ENV['TURNSTILE_SITE_KEY'] ?? '',
-        'TURNSTILE_SECRET_KEY' => $_ENV['TURNSTILE_SECRET_KEY'] ?? '',
         'TURNSTILE_MODE' => $_ENV['TURNSTILE_MODE'] ?? 'managed',
         'USUARIO_RECAPTCHA_SITE' => $_ENV['USUARIO_RECAPTCHA_SITE'] ?? '',
-        'USUARIO_RECAPTCHA_SERVER' => $_ENV['USUARIO_RECAPTCHA_SERVER'] ?? '',
         'USUARIO_RECAPTCHA_V2_ACTIVE' => $_ENV['USUARIO_RECAPTCHA_V2_ACTIVE'] ?? 'false',
         'USUARIO_RECAPTCHA_V2_SITE' => $_ENV['USUARIO_RECAPTCHA_V2_SITE'] ?? '',
-        'USUARIO_RECAPTCHA_V2_SERVER' => $_ENV['USUARIO_RECAPTCHA_V2_SERVER'] ?? '',
         'EMAIL_ACTIVE' => $_ENV['EMAIL_ACTIVE'] ?? 'false',
         'EMAIL_HOST' => $_ENV['EMAIL_HOST'] ?? '',
         'EMAIL_USER' => $_ENV['EMAIL_USER'] ?? '',
-        'EMAIL_PASS' => $_ENV['EMAIL_PASS'] ?? '',
         'EMAIL_SECURE' => $_ENV['EMAIL_SECURE'] ?? 'false',
         'EMAIL_PORT' => $_ENV['EMAIL_PORT'] ?? '587',
         'EMAIL_FROM' => $_ENV['EMAIL_FROM'] ?? '',
@@ -57,132 +58,254 @@ function admin_environment_env_read(){
         'EMAIL_REPLY_TO' => $_ENV['EMAIL_REPLY_TO'] ?? '',
         'EMAIL_REPLY_TO_NAME' => $_ENV['EMAIL_REPLY_TO_NAME'] ?? '',
         // req-304: caixa de teste (mesma fonte do admin-comunicacao); ignorada em produção.
-        'MAIL_REDIRECT_TO' => $_ENV['MAIL_REDIRECT_TO'] ?? '',
-        'MAIL_REDIRECT_TO_PAUSED' => $_ENV['MAIL_REDIRECT_TO_PAUSED'] ?? '',
+        // REQ-378: `${CHAVE}` gravado aqui por versões antigas chega resolvido e exibiria o segredo. Sai vazio.
+        'MAIL_REDIRECT_TO' => ambiente_env_interpola('MAIL_REDIRECT_TO') ? '' : ($_ENV['MAIL_REDIRECT_TO'] ?? ''),
+        'MAIL_REDIRECT_TO_PAUSED' => ambiente_env_interpola('MAIL_REDIRECT_TO_PAUSED') ? '' : ($_ENV['MAIL_REDIRECT_TO_PAUSED'] ?? ''),
+        // REQ-374: cadastro público fechado por padrão (ausente/inválido = fechado).
+        'SIGNUP_PUBLIC_ENABLED' => $_ENV['SIGNUP_PUBLIC_ENABLED'] ?? '',
         'LANGUAGES' => $_ENV['LANGUAGES'] ?? '',
         'LANGUAGE_DEFAULT' => $_ENV['LANGUAGE_DEFAULT'] ?? '',
         'LANGUAGE_WIDGET_ACTIVE' => $_ENV['LANGUAGE_WIDGET_ACTIVE'] ?? 'false',
         'LANGUAGE_AUTO_DETECT' => $_ENV['LANGUAGE_AUTO_DETECT'] ?? 'false',
-        'PAYPAL_DEFAULT' => $_ENV['PAYPAL_DEFAULT'] ?? 'padrao',
-        'PAYPAL_CLIENT_ID' => $_ENV['PAYPAL_CLIENT_ID'] ?? '',
-        'PAYPAL_SECRET' => $_ENV['PAYPAL_SECRET'] ?? '',
-        'PAYPAL_MODE' => $_ENV['PAYPAL_MODE'] ?? 'sandbox',
-        'PAYPAL_WEBHOOK_ID' => $_ENV['PAYPAL_WEBHOOK_ID'] ?? '',
         // ===== Autenticação, Login Social, 2FA e JWT (req-030 / BATCH-030)
         'AUTH_METHOD_PASSWORD_ACTIVE' => $_ENV['AUTH_METHOD_PASSWORD_ACTIVE'] ?? 'true',
         'AUTH_METHOD_GOOGLE_ACTIVE' => $_ENV['AUTH_METHOD_GOOGLE_ACTIVE'] ?? 'false',
         'OAUTH_GOOGLE_CLIENT_ID' => $_ENV['OAUTH_GOOGLE_CLIENT_ID'] ?? '',
-        'OAUTH_GOOGLE_CLIENT_SECRET' => $_ENV['OAUTH_GOOGLE_CLIENT_SECRET'] ?? '',
         'AUTH_METHOD_META_ACTIVE' => $_ENV['AUTH_METHOD_META_ACTIVE'] ?? 'false',
         'OAUTH_META_APP_ID' => $_ENV['OAUTH_META_APP_ID'] ?? '',
-        'OAUTH_META_APP_SECRET' => $_ENV['OAUTH_META_APP_SECRET'] ?? '',
         // REQ-322: credenciais validadas pelo botão "Testar conexão".
         'AUTH_METHOD_GOOGLE_TESTED' => $_ENV['AUTH_METHOD_GOOGLE_TESTED'] ?? 'false',
         'AUTH_METHOD_META_TESTED' => $_ENV['AUTH_METHOD_META_TESTED'] ?? 'false',
         'AUTH_METHOD_EMAIL_ACTIVE' => $_ENV['AUTH_METHOD_EMAIL_ACTIVE'] ?? 'false',
+        'AUTH_METHOD_PASSKEY_ACTIVE' => $_ENV['AUTH_METHOD_PASSKEY_ACTIVE'] ?? 'false',
         'AUTH_2FA_REQUIRED' => $_ENV['AUTH_2FA_REQUIRED'] ?? 'false',
         'AUTH_2FA_METHOD_APP' => $_ENV['AUTH_2FA_METHOD_APP'] ?? 'true',
         'AUTH_2FA_METHOD_EMAIL' => $_ENV['AUTH_2FA_METHOD_EMAIL'] ?? 'true',
+        'AUTH_2FA_ADMIN_REQUIRED' => $_ENV['AUTH_2FA_ADMIN_REQUIRED'] ?? 'false',
         'AUTH_JWT_ROTATION_DAYS' => $_ENV['AUTH_JWT_ROTATION_DAYS'] ?? '30',
         'AUTH_JWT_GRACE_HOURS' => $_ENV['AUTH_JWT_GRACE_HOURS'] ?? '24',
         'AUTH_API_ALLOWED_PROFILES' => $_ENV['AUTH_API_ALLOWED_PROFILES'] ?? '1',
-        'AUTH_API_METHOD_PASSWORD_ACTIVE' => $_ENV['AUTH_API_METHOD_PASSWORD_ACTIVE'] ?? 'true',
-        'AUTH_API_METHOD_EMAIL_ACTIVE' => $_ENV['AUTH_API_METHOD_EMAIL_ACTIVE'] ?? 'false',
-        'AUTH_API_2FA_REQUIRED' => $_ENV['AUTH_API_2FA_REQUIRED'] ?? 'false',
-        'AUTH_API_2FA_METHOD_APP' => $_ENV['AUTH_API_2FA_METHOD_APP'] ?? 'true',
-        'AUTH_API_2FA_METHOD_EMAIL' => $_ENV['AUTH_API_2FA_METHOD_EMAIL'] ?? 'true',
     ];
 
     return $envData;
 }
 
-function admin_environment_env_merge(string $content, array $data): string
+/** Grava no `.env` pelo escritor único do Core (REQ-378). `$sobTrava`: ver `ambiente_env_gravar()`. */
+function admin_environment_env_write(array $data, ?callable $sobTrava = null): bool
 {
-    $bom = str_starts_with($content, "\xEF\xBB\xBF") ? substr($content, 0, 3) : '';
-    $parts = preg_split('/(\r\n|\n|\r)/', substr($content, strlen($bom)), -1, PREG_SPLIT_DELIM_CAPTURE);
-    $pending = $data;
-    $updated = $bom;
-    $offset = 0;
-    foreach (\Dotenv\Parser\Lines::process(array_filter($parts, static fn($i) => $i % 2 === 0, ARRAY_FILTER_USE_KEY)) as $entry) {
-        $entryLines = explode("\n", $entry);
-        while ($parts[$offset] !== $entryLines[0]) {
-            $updated .= $parts[$offset] . $parts[$offset + 1];
-            $offset += 2;
-        }
-
-        $length = count($entryLines) * 2 - 1;
-        $original = implode('', array_slice($parts, $offset, $length));
-        $offset += $length;
-
-        // An entry can span several physical lines. Keep unrelated entries byte-for-byte.
-        if (preg_match(<<<'PATTERN'
-~\A(\h*(?:export\h+)?(["']?)(\w+)\2\h*=\h*)(?:"(?:[^"\\]|\\.)*"|'[^']*'|[^\r\n#]*?)(\h*(?:\#.*)?)\z~sD
-PATTERN
-            , $original, $match) && array_key_exists($match[3], $data)) {
-            $original = $match[1] . admin_environment_env_format_value($data[$match[3]]) . $match[4];
-            unset($pending[$match[3]]);
-        }
-        $updated .= $original . ($parts[$offset] ?? '');
-        $offset++;
-    }
-    $updated .= implode('', array_slice($parts, $offset));
-
-    $eol = $parts[1] ?? PHP_EOL;
-    foreach ($pending as $name => $value) {
-        if ($updated !== $bom && !preg_match('/[\r\n]\z/', $updated)) {
-            $updated .= $eol;
-        }
-        $updated .= $name . '=' . admin_environment_env_format_value($value) . $eol;
-    }
-
-    return $updated;
+    return ambiente_env_gravar($data, $sobTrava);
 }
 
-function admin_environment_env_write(array $data): bool
+/**
+ * REQ-407: seções do Salvar geral (as abas), com as chaves do `.env` de cada campo.
+ *
+ * Cada seção tem a própria versão: duas janelas em seções diferentes salvam sem desfazer uma à outra; na mesma seção, a
+ * mais antiga é recusada. A lista de perfis da API tem a versão dela (REQ-404). Chaves que o servidor deduz
+ * (`AUTH_METHOD_*_TESTED`, o sal do passe) ficam de fora.
+ *
+ * @return array<string,array<string,string[]>>
+ */
+function admin_environment_secoes(): array
 {
-    if ((function_exists('demo_ativo') && demo_ativo())) return false;
+    $secoes = [
+        'site' => ['site_name', 'app_env', 'site_primary_domain', 'site_parked_domains', 'site_logo', 'site_logo_icon', 'site_favicon',
+            'site_restricted_access', 'site_restricted_profiles', 'site_noindex', 'site_noindex_domains', 'html_sanitize', 'html_sanitize_js',
+            'crawler_tokens_extra_ativo', 'crawler_tokens_extra'],
+        'usuario' => ['signup_public_enabled', 'auth_method_password_active', 'auth_method_google_active', 'oauth_google_client_id',
+            'oauth_google_client_secret', 'auth_method_meta_active', 'oauth_meta_app_id', 'oauth_meta_app_secret', 'auth_method_email_active',
+            'auth_method_passkey_active',
+            'auth_2fa_required', 'auth_2fa_method_app', 'auth_2fa_method_email', 'auth_2fa_admin_required', 'auth_jwt_rotation_days', 'auth_jwt_grace_hours',
+            'captcha_provider', 'turnstile_site_key', 'turnstile_secret_key', 'turnstile_mode', 'usuario_recaptcha_active',
+            'usuario_recaptcha_site', 'usuario_recaptcha_server', 'usuario_recaptcha_v2_active', 'usuario_recaptcha_v2_site',
+            'usuario_recaptcha_v2_server'],
+        'email' => ['email_active', 'email_host', 'email_user', 'email_pass', 'email_secure', 'email_port', 'email_from', 'email_from_name',
+            'email_reply_to', 'email_reply_to_name', 'mail_redirect_to', 'mail_redirect_active'],
+        'linguagem' => ['languages', 'language_default', 'language_widget_active', 'language_auto_detect'],
+    ];
+    $chaves = ['mail_redirect_to' => ['MAIL_REDIRECT_TO', 'MAIL_REDIRECT_TO_PAUSED'], 'mail_redirect_active' => ['MAIL_REDIRECT_TO', 'MAIL_REDIRECT_TO_PAUSED']];
+
+    return array_map(static function (array $campos) use ($chaves) {
+        $mapa = [];
+        foreach ($campos as $campo) $mapa[$campo] = $chaves[$campo] ?? [strtoupper($campo)];
+        return $mapa;
+    }, $secoes);
+}
+
+/**
+ * REQ-383: de onde vem o valor em vigor de cada campo. Devolve só o nome da origem, nunca o valor. Função PURA.
+ *
+ * O Dotenv é imutável: variável já definida no servidor vale mais que o `.env`, e salvar não a muda.
+ *
+ * @param array<string,string> $chaves Campo => chave do `.env`.
+ * @param array|null|false $disco Retorno de `ambiente_env_disco()`: `null` sem arquivo, `false` ilegível.
+ * @param array $processo Ambiente do processo, como carregado no início da requisição.
+ * @return array<string,string> Campo => `env`, `default`, `server` ou `reference`. Vazio quando o arquivo é ilegível.
+ */
+function admin_environment_origens(array $chaves, array|false|null $disco, array $processo): array
+{
+    if ($disco === false) return [];
+    $origens = [];
+    foreach ($chaves as $campo => $chave) {
+        $noArquivo = $disco !== null && array_key_exists($chave, $disco['valores']);
+        if (array_key_exists($chave, $processo) && (!$noArquivo || (string)$processo[$chave] !== (string)$disco['valores'][$chave])) {
+            $origens[$campo] = 'server';
+        } elseif (!$noArquivo) {
+            $origens[$campo] = 'default';
+        } else {
+            $origens[$campo] = in_array($chave, $disco['interpoladas'], true) ? 'reference' : 'env';
+        }
+    }
+
+    return $origens;
+}
+
+/**
+ * REQ-383: chave que fornece o endereço mostrado no redirecionamento. Desligado, a tela mostra o pausado. Função PURA.
+ */
+function admin_environment_origem_redirecionamento(array|false|null $disco, array $processo): string
+{
+    $valor = static fn(string $chave) => trim((string)($processo[$chave] ?? (is_array($disco) ? ($disco['valores'][$chave] ?? '') : '')));
+
+    return $valor('MAIL_REDIRECT_TO') === '' && $valor('MAIL_REDIRECT_TO_PAUSED') !== '' ? 'MAIL_REDIRECT_TO_PAUSED' : 'MAIL_REDIRECT_TO';
+}
+
+/** REQ-407: versão de cada seção. `$env` null lê o arquivo. Lança `AutoridadeIndisponivelException`. */
+function admin_environment_versoes(?array $env = null): array
+{
+    $env ??= autoridade_env();
+
+    return array_map(static fn(array $campos) => autoridade_formulario_versao(array_values(array_unique(array_merge(...array_values($campos)))), $env),
+        admin_environment_secoes());
+}
+
+/** REQ-407: versões que passam a valer depois de gravar `$data`. Chamar com o `.env` travado. */
+function admin_environment_versoes_apos(array $data): array
+{
     global $_GESTOR;
 
-    $envPath = $_GESTOR['AUTH_PATH_SERVER'] . '.env';
-    if (!is_file($envPath)) {
-        return false;
-    }
-
-    // Use a separate lock so concurrent saves still share it after the atomic rename.
-    $lock = @fopen($envPath . '.lock', 'c');
-    if ($lock === false) {
-        return false;
-    }
-    $temporary = null;
     try {
-        if (!flock($lock, LOCK_EX)) {
-            return false;
-        }
-        $content = @file_get_contents($envPath);
-        $mode = @fileperms($envPath);
-        if ($content === false || $mode === false) {
-            return false;
-        }
-        $updated = admin_environment_env_merge($content, $data);
-        if ($content === $updated) {
-            return true;
-        }
-
-        (new \Dotenv\Parser\Parser())->parse(str_starts_with($updated, "\xEF\xBB\xBF") ? substr($updated, 3) : $updated);
-        $temporary = @tempnam(dirname($envPath), '.env-');
-        return $temporary !== false
-            && realpath(dirname($temporary)) === realpath(dirname($envPath))
-            && @file_put_contents($temporary, $updated) === strlen($updated)
-            && @chmod($temporary, $mode & 0777)
-            && @rename($temporary, $envPath);
-    } catch (\Dotenv\Exception\InvalidFileException | TypeError $e) {
-        return false;
-    } finally {
-        if (is_string($temporary) && is_file($temporary)) {
-            unlink($temporary);
-        }
-        fclose($lock);
+        $conteudo = @file_get_contents($_GESTOR['AUTH_PATH_SERVER'] . '.env');
+        return $conteudo === false ? [] : admin_environment_versoes(ambiente_env_valores(ambiente_env_mesclar($conteudo, $data)));
+    } catch (AutoridadeIndisponivelException | \Dotenv\Exception\InvalidFileException $e) {
+        return [];
     }
+}
+
+/** REQ-407: seções cuja versão enviada não é a do `.env`. Sem versão, ou versão inválida, conta como obsoleta. */
+function admin_environment_secoes_obsoletas(array $secoes, array $enviadas, ?array $env = null): array
+{
+    if (!$secoes) return [];
+    $atuais = admin_environment_versoes($env);
+
+    return array_values(array_filter($secoes, static fn($secao) => !is_string($enviadas[$secao] ?? null) || !hash_equals($atuais[$secao], $enviadas[$secao])));
+}
+
+/** REQ-407: valores aceitos nos seletores fechados. */
+function admin_environment_opcoes(): array
+{
+    return [
+        'html_sanitize' => ['auto', 'on', 'off'],
+        'html_sanitize_js' => ['auto', 'off'],
+        'captcha_provider' => ['none', 'google-recaptcha', 'cloudflare-turnstile'],
+        'turnstile_mode' => ['managed', 'non-interactive', 'invisible'],
+    ];
+}
+
+/** REQ-407: o valor gravado está fora da lista do seletor? Chave ausente vale o padrão. Função PURA. */
+function admin_environment_opcao_desconhecida(string $campo, array $env): bool
+{
+    $chave = strtoupper($campo);
+    if (!isset($env[$chave]) || ($campo === 'captcha_provider' && $env[$chave] === '')) return false;
+
+    return !in_array($env[$chave], admin_environment_opcoes()[$campo], true);
+}
+
+/**
+ * REQ-407: mostra o valor fora da lista como a opção selecionada. Sem isso o navegador exibiria a primeira opção como
+ * se estivesse salva. `__atual__` só existe na tela: o servidor o recusa.
+ */
+function admin_environment_opcoes_desconhecidas_html(string $pagina, array $env, ?callable $rotulo = null): string
+{
+    $rotulo ??= static fn($id) => (string)gestor_variaveis(['modulo' => 'admin-environment', 'id' => $id]);
+    foreach (array_keys(admin_environment_opcoes()) as $campo) {
+        if (!admin_environment_opcao_desconhecida($campo, $env)) continue;
+        $valor = trim((string)$env[strtoupper($campo)]);
+        // Valor resolvido de outra variável pode ser um segredo: não aparece.
+        if (ambiente_env_interpola(strtoupper($campo))) $valor = $rotulo('option-unknown-reference');
+        $texto = str_replace('#valor#', $valor === '' ? '—' : $valor, $rotulo('option-unknown'));
+        $opcao = '<option value="__atual__" selected>' . htmlspecialchars($texto, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</option>';
+        $pagina = (string)preg_replace_callback('~<select\b[^>]*\bid="' . $campo . '"[^>]*>~', static fn($m) => $m[0] . $opcao, $pagina, 1);
+    }
+
+    return $pagina;
+}
+
+/**
+ * REQ-407: o que o Salvar pede para mudar, fora dos segredos (REQ-378) e da lista de perfis da API (REQ-404).
+ *
+ * Só vale o campo citado em `alteracoes[]`. Campo enviado sem estar citado é ignorado: ele só mostra o que havia na tela.
+ * Citado e não enviado é recusado, porque ausente não quer dizer vazio.
+ *
+ * @return array{campos:array<string,string>,secoes:string[],versoes:array,code:?string}
+ */
+function admin_environment_alteracoes(array $post): array
+{
+    $recusa = static fn($code, $secoes = []) => ['campos' => [], 'secoes' => $secoes, 'versoes' => [], 'code' => $code];
+    $segredos = ambiente_segredos_catalogo();
+    $secaoDe = [];
+    foreach (admin_environment_secoes() as $secao => $campos) $secaoDe += array_fill_keys(array_keys($campos), $secao);
+
+    $declarados = $post['alteracoes'] ?? null;
+    if ($declarados === null) {
+        // Tela de antes desta regra: manda tudo o que tem, sem dizer o que mudou.
+        $enviados = array_intersect_key(array_diff_key($secaoDe, $segredos), $post);
+        if ($enviados) return $recusa('FORMULARIO_OBSOLETO', array_values(array_unique($enviados)));
+        $declarados = [];
+    }
+    if (!is_array($declarados)) return $recusa('FORMULARIO_INVALIDO');
+
+    $campos = $secoes = [];
+    foreach ($declarados as $campo) {
+        if (!is_string($campo) || !isset($secaoDe[$campo]) || isset($segredos[$campo]) || !is_string($post[$campo] ?? null)
+            || !mb_check_encoding($post[$campo], 'UTF-8')) return $recusa('FORMULARIO_INVALIDO');
+        $campos[$campo] = $post[$campo];
+        $secoes[$secaoDe[$campo]] = true;
+    }
+    $limpar = is_array($post['segredos_limpar'] ?? null) ? $post['segredos_limpar'] : [];
+    foreach ($segredos as $campo => $chave) {
+        if (trim(is_string($post[$campo] ?? null) ? $post[$campo] : '') !== '' || in_array($chave, $limpar, true)) $secoes[$secaoDe[$campo]] = true;
+    }
+
+    return ['campos' => $campos, 'secoes' => array_keys($secoes), 'versoes' => is_array($post['versoes'] ?? null) ? $post['versoes'] : [], 'code' => null];
+}
+
+/** REQ-407: campos numéricos e a faixa aceita. */
+function admin_environment_numeros(): array
+{
+    return ['email_port' => [1, 65535], 'auth_jwt_rotation_days' => [1, 100000], 'auth_jwt_grace_hours' => [0, 100000]];
+}
+
+/** REQ-407: resposta de uma recusa do Salvar. Nada foi gravado. */
+function admin_environment_formulario_recusar(string $code, array $secoes = [], ?array $avaliacao = null): void
+{
+    global $_GESTOR;
+
+    $texto = static fn($id) => (string)gestor_variaveis(['modulo' => 'admin-environment', 'id' => $id]);
+    http_response_code($code === 'AUTORIDADE_INDISPONIVEL' ? 503 : (in_array($code, ['OPCAO_INVALIDA', 'NUMERO_INVALIDO', 'FORMULARIO_INVALIDO'], true) ? 422 : 409));
+    if ($avaliacao !== null) {
+        $_GESTOR['ajax-json'] = ['status' => 'error', 'code' => $code, 'message' => comunicacao_redirecionamento_texto($avaliacao)]
+            + (isset($avaliacao['confirmacao']) ? ['confirmacao' => $avaliacao['confirmacao'], 'cancelado' => $texto('email-redirect-kept')] : []);
+        return;
+    }
+    $nomes = implode(', ', array_map(static fn($secao) => $texto('form-section-' . $secao), $secoes));
+    $ids = ['OPCAO_INVALIDA' => 'option-invalid', 'NUMERO_INVALIDO' => 'number-invalid', 'FORMULARIO_INVALIDO' => 'form-invalid',
+        'AUTORIDADE_INDISPONIVEL' => 'secrets-error-unavailable'];
+    $_GESTOR['ajax-json'] = [
+        'status' => 'error',
+        'code' => $code,
+        'message' => str_replace('#secoes#', $nomes, $texto($ids[$code] ?? (preg_match('/^(ENTRADA|POLITICA)_/', $code) ? admin_environment_entrada_erro($code)[1] : 'form-stale'))),
+        'sections' => $secoes,
+    ];
 }
 
 /**
@@ -211,14 +334,14 @@ function admin_environment_oauth_marcadores(array $dados, ?array $rotulos = null
         '#oauth-meta-deletion-url#' => $html($urls['deletionUrl']),
         '#oauth-meta-deletion-callback#' => $html($urls['deletionCallback']),
     ];
-    foreach (['google' => ['client_id', 'client_secret'], 'meta' => ['app_id', 'app_secret']] as $provider => $campos) {
+    foreach (['google' => 'client_id', 'meta' => 'app_id'] as $provider => $campo) {
         $ativo = ($dados['auth_method_' . $provider . '_active'] ?? 'false') === 'true';
         $testado = $ativo && ($dados['auth_method_' . $provider . '_tested'] ?? 'false') === 'true';
         $marcadores['#auth-' . $provider . '-section-class#'] = $ativo ? '' : 'hidden';
         $marcadores['#oauth-' . $provider . '-redirect-uri#'] = $html($dados['oauth_' . $provider . '_redirect_uri'] ?? '');
-        foreach ($campos as $campo) {
-            $marcadores['#oauth-' . $provider . '-' . str_replace('_', '-', $campo) . '#'] = $html($dados['oauth_' . $provider . '_' . $campo] ?? '');
-        }
+        $marcadores['#oauth-' . $provider . '-' . str_replace('_', '-', $campo) . '#'] = $html($dados['oauth_' . $provider . '_' . $campo] ?? '');
+        // REQ-378: o segredo nunca é renderizado, mesmo que chegue em `$dados`.
+        $marcadores['#oauth-' . $provider . '-' . ($provider === 'google' ? 'client' : 'app') . '-secret#'] = '';
         $marcadores['#oauth-' . $provider . '-tested#'] = $testado ? 'true' : 'false';
         $marcadores['#oauth-' . $provider . '-test-status#'] = $html($testado ? $rotulos['ok'] : $rotulos['pendente']);
     }
@@ -248,39 +371,6 @@ function admin_environment_oauth_urls(string $origem): array
         'deletionUrl' => $origem === '' ? '' : $origem . $exclusao,
         'deletionCallback' => $origem === '' ? '' : $origem . '/_api/auth/meta-data-deletion',
     ];
-}
-
-/**
- * REQ-322: zera o teste do provedor quando ele é desligado ou quando as credenciais salvas mudam.
- *
- * @param array $data Variáveis que o salvamento vai gravar.
- * @param array $atual Valores vigentes no .env.
- */
-function admin_environment_oauth_teste_reset(array $data, array $atual): array
-{
-    $credenciais = [
-        'GOOGLE' => ['OAUTH_GOOGLE_CLIENT_ID', 'OAUTH_GOOGLE_CLIENT_SECRET'],
-        'META' => ['OAUTH_META_APP_ID', 'OAUTH_META_APP_SECRET'],
-    ];
-    foreach ($credenciais as $provider => $campos) {
-        $chaveAtivo = 'AUTH_METHOD_' . $provider . '_ACTIVE';
-        // Salvamento que não toca o provedor (ex.: só idiomas) ou teste que já não vale: nada a gravar.
-        $tocado = array_key_exists($chaveAtivo, $data) || array_intersect_key(array_flip($campos), $data);
-        if (!$tocado || ($atual['AUTH_METHOD_' . $provider . '_TESTED'] ?? 'false') !== 'true') {
-            continue;
-        }
-        $ativo = (string)($data[$chaveAtivo] ?? ($atual[$chaveAtivo] ?? 'false'));
-        $mudou = false;
-        foreach ($campos as $campo) {
-            if (array_key_exists($campo, $data) && trim((string)$data[$campo]) !== trim((string)($atual[$campo] ?? ''))) {
-                $mudou = true;
-            }
-        }
-        if ($ativo !== 'true' || $mudou) {
-            $data['AUTH_METHOD_' . $provider . '_TESTED'] = 'false';
-        }
-    }
-    return $data;
 }
 
 function admin_environment_language_catalog(string $root, array $active): array
@@ -493,8 +583,8 @@ function admin_environment_app_env_settings(array $input, string $efetivo): arra
  * REQ-355 (BL-060): interruptor do redirecionamento de teste (MAIL_REDIRECT_TO). Função PURA.
  *
  * Desligar guarda o endereço em `MAIL_REDIRECT_TO_PAUSED` (o envio só lê `MAIL_REDIRECT_TO`), para
- * religar sem redigitar. Sem `mail_redirect_active` (cliente antigo), vale a regra da REQ-304: vazio
- * desliga. A trava de produção continua em `comunicacao_redirecionamento_status()`.
+ * religar sem redigitar. Endereço vazio nunca desliga sozinho (REQ-407): só `mail_redirect_active=false`.
+ * A trava de produção continua em `comunicacao_redirecionamento_status()`.
  *
  * @param array $input `mail_redirect_to` e, opcional, `mail_redirect_active`.
  * @param string $pausado Valor atual de `MAIL_REDIRECT_TO_PAUSED`.
@@ -504,10 +594,10 @@ function admin_environment_mail_redirect_settings(array $input, string $pausado 
 {
     if (!array_key_exists('mail_redirect_to', $input)) return [];
     $endereco = trim((string)$input['mail_redirect_to']);
-    if ($endereco !== '' && filter_var($endereco, FILTER_VALIDATE_EMAIL) === false) return ['error' => 'email-redirect-invalid'];
+    if ($endereco !== '' && !ambiente_env_email_valido($endereco)) return ['error' => 'email-redirect-invalid'];
 
     $ativo = $input['mail_redirect_active'] ?? null;
-    if ($ativo === null) return ['MAIL_REDIRECT_TO' => $endereco];
+    if ($ativo === null) return $endereco === '' ? ['error' => 'email-redirect-required'] : ['MAIL_REDIRECT_TO' => $endereco];
     if (!in_array($ativo, ['true', 'false'], true)) return ['error' => 'email-redirect-invalid'];
     if ($ativo === 'true' && $endereco === '') return ['error' => 'email-redirect-required'];
 
@@ -518,6 +608,493 @@ function admin_environment_mail_redirect_settings(array $input, string $pausado 
     $novoPausado = $ativo === 'true' ? '' : $endereco;
     if ($novoPausado !== $pausado) $data['MAIL_REDIRECT_TO_PAUSED'] = $novoPausado;
     return $data;
+}
+
+/**
+ * REQ-374: controle do cadastro público (SIGNUP_PUBLIC_ENABLED). Função PURA.
+ *
+ * Só grava o que muda em relação ao efetivo (ausente/inválido = fechado). Reabrir (fechado → aberto)
+ * exige `signup_public_confirmado=true`, enviado pela tela só depois do diálogo de confirmação. Fechar
+ * nunca exige confirmação (reversão segura). Nunca grava valor fora de `true`/`false`.
+ *
+ * @param array $input `signup_public_enabled` ('true'|'false') e `signup_public_confirmado`.
+ * @param array $atual Variáveis em vigor (`$_ENV`).
+ * @return array `[]` (nada a gravar), `['SIGNUP_PUBLIC_ENABLED' => valor]` ou `['error' => id]`.
+ */
+function admin_environment_cadastro_publico_settings(array $input, array $atual = []): array
+{
+    if (!array_key_exists('signup_public_enabled', $input)) return [];
+    $novo = $input['signup_public_enabled'];
+    if (!is_string($novo) || !in_array($novo, ['true', 'false'], true)) return ['error' => 'signup-public-invalid'];
+
+    $efetivoAberto = cadastro_publico_estado($atual)['aberto'];
+    if (($novo === 'true') === $efetivoAberto) return [];
+    if ($novo === 'true' && ($input['signup_public_confirmado'] ?? '') !== 'true') return ['error' => 'signup-public-confirm-required'];
+
+    return ['SIGNUP_PUBLIC_ENABLED' => $novo];
+}
+
+/**
+ * REQ-374: dados de exibição do cartão "Cadastro público" (estado efetivo, origem, idioma, perfil
+ * inicial e prévia). Função PURA: `$perfilInicial` é o nome do perfil padrão do idioma ('' = nenhum).
+ *
+ * @return array<string,string> Valores já escapados, indexados pelo marcador da página.
+ */
+/**
+ * REQ-374 R1-4: registra auditoria sem segredos SOMENTE após persistência bem-sucedida no `.env`.
+ *
+ * @param array $data Chaves gravadas no `.env`.
+ * @param bool $success Resultado de `admin_environment_env_write($data)`.
+ * @param callable|null $logger `fn(string $linha, string $arquivo): void` (padrão: `log_disco`).
+ * @param int|null $operadorId Id do operador (padrão: `gestor_usuario()['id_usuarios']`).
+ * @return bool true quando registrou a auditoria.
+ */
+function admin_environment_cadastro_publico_auditar_alteracao(array $data, bool $success, ?callable $logger = null, ?int $operadorId = null): bool
+{
+    if (!$success || !isset($data['SIGNUP_PUBLIC_ENABLED'])) return false;
+
+    $valor = $data['SIGNUP_PUBLIC_ENABLED'] === 'true' ? 'true' : 'false';
+    if ($operadorId === null) {
+        $operadorId = function_exists('gestor_usuario') ? (int)(gestor_usuario()['id_usuarios'] ?? 0) : 0;
+    }
+    $linha = 'cadastro-publico alterado SIGNUP_PUBLIC_ENABLED=' . $valor . ' operador=' . (int)$operadorId;
+
+    if ($logger !== null) {
+        $logger($linha, 'cadastro-publico');
+        return true;
+    }
+
+    if (!function_exists('log_disco') && function_exists('gestor_incluir_biblioteca')) {
+        gestor_incluir_biblioteca('log');
+    }
+    if (!function_exists('log_disco')) return false;
+
+    log_disco($linha, 'cadastro-publico');
+    return true;
+}
+
+function admin_environment_cadastro_publico_painel(array $env, string $idioma, string $perfilInicial, callable $rotulo, array $permissoes = [], bool $privilegiado = false): array
+{
+    $html = static fn($valor) => htmlspecialchars((string)$valor, ENT_QUOTES, 'UTF-8');
+    $estado = cadastro_publico_estado($env);
+
+    if ($perfilInicial === '') {
+        $permTexto = $rotulo('signup-public-profile-none');
+    } elseif ($privilegiado) {
+        $permTexto = $rotulo('signup-public-permissions-privileged');
+    } elseif (!empty($permissoes)) {
+        $permTexto = implode(', ', array_values(array_unique(array_filter(array_map('strval', $permissoes), static fn($v) => trim($v) !== ''))));
+    } else {
+        $permTexto = $rotulo('signup-public-permissions-basic');
+    }
+
+    return [
+        '#signup-public-checked#' => $estado['aberto'] ? 'checked' : '',
+        '#signup-public-current#' => $estado['aberto'] ? 'true' : 'false',
+        '#signup-public-state#' => $html($rotulo($estado['aberto'] ? 'signup-public-state-open' : 'signup-public-state-closed')),
+        '#signup-public-origin#' => $html($rotulo('signup-public-origin-' . $estado['origem'])),
+        '#signup-public-language#' => $html($idioma),
+        '#signup-public-profile#' => $html($perfilInicial !== '' ? $perfilInicial : $rotulo('signup-public-profile-none')),
+        '#signup-public-permissions#' => $html($permTexto),
+        '#signup-public-preview#' => $html($rotulo($estado['aberto'] ? 'signup-public-preview-open' : 'signup-public-preview-closed')),
+    ];
+}
+
+// ===== REQ-385: convite temporário de cadastro para grupos
+
+/** Data e hora no fuso da instalação (o do PHP), com o nome do fuso. */
+function admin_environment_convite_data(int $epoch): string
+{
+    $formato = (string)gestor_variaveis(['modulo' => 'admin-environment', 'id' => 'signup-invite-date-format']);
+
+    return date($formato !== '' ? $formato : 'Y-m-d H:i', $epoch) . ' (' . date_default_timezone_get() . ')';
+}
+
+/**
+ * O usuário tem esta operação do módulo? Exige que ela esteja cadastrada e concedida: sem o cadastro,
+ * `gestor_acesso()` aceitaria o acesso comum ao módulo. A busca é no idioma do painel porque `gestor_acesso()` também é
+ * assim: aceitar o cadastro de outro idioma cairia nesse mesmo acesso comum. Painel em um terceiro idioma precisa semear
+ * a operação nele; até lá, recusa.
+ */
+function admin_environment_operacao_autorizada(string $operacao): bool
+{
+    global $_GESTOR;
+
+    $cadastrada = banco_select_name('id', 'modulos_operacoes', "WHERE id='" . banco_escape_field($operacao) . "' AND modulo_id='admin-environment'"
+        . " AND language='" . banco_escape_field($_GESTOR['linguagem-codigo']) . "' AND status='A'");
+
+    return $cadastrada && gestor_acesso($operacao, 'admin-environment');
+}
+
+/** O usuário pode gerenciar convites? */
+function admin_environment_convite_autorizado(): bool
+{
+    return admin_environment_operacao_autorizada('gerenciar-convites-cadastro');
+}
+
+/** Perfil inicial de quem se cadastrar no idioma do painel, pela mesma resolução da escrita (REQ-374). */
+function admin_environment_convite_perfil(): array
+{
+    global $_GESTOR, $_CONFIG;
+
+    $resolvido = cadastro_publico_perfil_resolver((string)$_GESTOR['linguagem-codigo'], (int)($_CONFIG['usuario-perfil-id-padrao'] ?? 0));
+
+    return ['perfil_nome' => (string)($resolvido['perfil']['nome'] ?? ''), 'perfil_valido' => $resolvido['valido']];
+}
+
+/** Situação do convite para o painel. Nunca traz o link: ele só existe na resposta da geração. */
+function admin_environment_convite_dados(): array
+{
+    $estado = cadastro_convite_estado();
+    $autor = '';
+    if ($estado['autor']) {
+        $usuario = banco_select_name('nome', 'usuarios', "WHERE id_usuarios='" . (int)$estado['autor'] . "'");
+        $autor = (string)($usuario[0]['nome'] ?? '');
+    }
+
+    return [
+        'estado' => $estado['estado'],
+        'estado_texto' => (string)gestor_variaveis(['modulo' => 'admin-environment', 'id' => 'signup-invite-state-' . $estado['estado']]),
+        'geracao' => $estado['geracao'],
+        'expira_em' => $estado['expira_em'],
+        'expira_em_texto' => $estado['expira_em'] === null ? '' : admin_environment_convite_data($estado['expira_em']),
+        'autor' => $autor,
+        'concluidos' => $estado['concluidos'],
+        'publico_aberto' => cadastro_publico_estado()['aberto'],
+    ] + admin_environment_convite_perfil();
+}
+
+/**
+ * Marcadores do cartão "Convite por link". Função PURA.
+ *
+ * @param array $dados Saída de `admin_environment_convite_dados()`.
+ * @param callable $rotulo `fn(string $id): string`.
+ * @return array<string,string> Valores já escapados.
+ */
+function admin_environment_convite_marcadores(array $dados, callable $rotulo): array
+{
+    $html = static fn($valor) => htmlspecialchars((string)$valor, ENT_QUOTES, 'UTF-8');
+    $opcoes = '';
+    foreach (array_keys(cadastro_convite_prazos()) as $prazo) {
+        $opcoes .= '<option value="' . $prazo . '"' . ($prazo === CADASTRO_CONVITE_PRAZO_PADRAO ? ' selected' : '') . '>'
+            . $html($rotulo('signup-invite-deadline-' . $prazo)) . '</option>';
+    }
+
+    return [
+        '#signup-invite-state#' => $html($dados['estado']),
+        '#signup-invite-state-text#' => $html($dados['estado_texto']),
+        '#signup-invite-generation#' => $html($dados['geracao']),
+        '#signup-invite-expires#' => $html($dados['expira_em_texto'] !== '' ? $dados['expira_em_texto'] : '—'),
+        '#signup-invite-author#' => $html($dados['autor'] !== '' ? $dados['autor'] : '—'),
+        '#signup-invite-completed#' => $html($dados['concluidos']),
+        '#signup-invite-profile#' => $html($dados['perfil_nome'] !== '' ? $dados['perfil_nome'] : $rotulo('signup-public-profile-none')),
+        '#signup-invite-profile-valid#' => $dados['perfil_valido'] ? 'true' : 'false',
+        '#signup-invite-public-open#' => $dados['publico_aberto'] ? 'true' : 'false',
+        '#signup-invite-deadline-options#' => $opcoes,
+    ];
+}
+
+/** Status HTTP e variável da mensagem de cada recusa do convite. Função PURA. */
+function admin_environment_convite_erro(string $code): array
+{
+    $erros = [
+        'FORBIDDEN' => [403, 'msg-access-denied'],
+        'REAUTH_REQUIRED' => [403, 'signup-invite-error-reauth-required'],
+        'REAUTH_INVALID' => [403, 'signup-invite-error-reauth-invalid'],
+        'REAUTH_BLOCKED' => [403, 'signup-invite-error-reauth-blocked'],
+        'REAUTH_UNAVAILABLE' => [403, 'signup-invite-error-reauth-unavailable'],
+        'CONVITE_CONFLITO' => [409, 'signup-invite-error-conflict'],
+        'CONVITE_PERFIL_INELEGIVEL' => [409, 'signup-invite-error-profile'],
+        'CONVITE_PRAZO_INVALIDO' => [422, 'signup-invite-error-deadline'],
+    ];
+
+    return $erros[$code] ?? [503, 'signup-invite-error-unavailable'];
+}
+
+/**
+ * Ações `convite-estado`, `convite-previa`, `convite-gerar` e `convite-revogar`. O método (somente POST) já foi
+ * conferido em `admin_environment_start()` e o CSRF, no roteador.
+ */
+function admin_environment_ajax_convite(string $opcao): void
+{
+    global $_GESTOR;
+
+    header('Cache-Control: no-store');
+
+    $operador = (int)(gestor_usuario()['id_usuarios'] ?? 0);
+    $recusar = static function (string $code, bool $auditar = true) use (&$_GESTOR, $operador): void {
+        [$http, $variavel] = admin_environment_convite_erro($code);
+        http_response_code($http);
+        if ($auditar) cadastro_convite_auditar('recusado', ['operador' => $operador, 'motivo' => strtolower(str_replace('_', '-', $code))]);
+        $_GESTOR['ajax-json'] = [
+            'status' => 'error',
+            'code' => $http === 503 ? 'CONVITE_INDISPONIVEL' : $code,
+            'message' => (string)gestor_variaveis(['modulo' => 'admin-environment', 'id' => $variavel]),
+        ];
+    };
+
+    if ($operador <= 0 || !admin_environment_convite_autorizado()) {
+        $recusar('FORBIDDEN');
+        return;
+    }
+
+    $prazo = is_string($_POST['prazo'] ?? null) ? $_POST['prazo'] : '';
+    if ($opcao !== 'convite-estado' && $opcao !== 'convite-revogar' && !isset(cadastro_convite_prazos()[$prazo])) {
+        $recusar('CONVITE_PRAZO_INVALIDO', false);
+        return;
+    }
+
+    if ($opcao === 'convite-estado') {
+        $_GESTOR['ajax-json'] = ['status' => 'Ok', 'data' => admin_environment_convite_dados()];
+        return;
+    }
+    if ($opcao === 'convite-previa') {
+        $_GESTOR['ajax-json'] = ['status' => 'Ok', 'data' => [
+            'expira_em_texto' => admin_environment_convite_data(time() + cadastro_convite_prazos()[$prazo]),
+        ] + admin_environment_convite_perfil()];
+        return;
+    }
+
+    if ($opcao === 'convite-gerar' && !admin_environment_convite_perfil()['perfil_valido']) {
+        $recusar('CONVITE_PERFIL_INELEGIVEL');
+        return;
+    }
+
+    gestor_incluir_biblioteca('usuario');
+    $senha = $_POST['reautenticacao_senha'] ?? null;
+    $reautenticacao = usuario_reautenticar(is_string($senha) ? $senha : null);
+    if (!$reautenticacao['ok']) {
+        // Pedir a senha faz parte do fluxo normal; só o erro e o bloqueio interessam à auditoria.
+        $recusar($reautenticacao['code'], $reautenticacao['code'] !== 'REAUTH_REQUIRED');
+        return;
+    }
+
+    $esperada = $_POST['geracao_esperada'] ?? '';
+    $esperada = is_string($esperada) && preg_match('/^\d{1,9}$/D', $esperada) ? (int)$esperada : -1;
+    $resultado = $opcao === 'convite-gerar'
+        ? cadastro_convite_gerar($prazo, $esperada, $operador)
+        : cadastro_convite_revogar($esperada, $operador);
+    if (!$resultado['ok']) {
+        $recusar($resultado['code']);
+        return;
+    }
+
+    cadastro_convite_auditar($opcao === 'convite-gerar' ? 'gerado' : 'revogado',
+        ['geracao' => $resultado['geracao'], 'operador' => $operador] + ($opcao === 'convite-gerar' ? ['prazo' => $prazo] : []));
+
+    $dados = admin_environment_convite_dados();
+    if ($opcao === 'convite-gerar') $dados['url'] = cadastro_convite_url($resultado['token'], (string)$_GESTOR['linguagem-codigo']);
+    $_GESTOR['ajax-json'] = ['status' => 'Ok', 'data' => $dados];
+}
+
+// ===== REQ-378: segredos do ambiente
+
+/** Quem está logado pode gerir segredos e as chaves de controle? A senha é conferida à parte. */
+function admin_environment_segredos_permitido(): bool
+{
+    return (int)(gestor_usuario()['id_usuarios'] ?? 0) > 0 && admin_environment_operacao_autorizada('gerenciar-segredos-ambiente');
+}
+
+/** Motivo de uma recusa já decidida: falta a operação ou as permissões não puderam ser lidas. */
+function admin_environment_segredos_negado(): string
+{
+    try {
+        autoridade_operacao_concedida((int)(gestor_usuario()['id_usuarios'] ?? 0), 'gerenciar-segredos-ambiente', 'admin-environment');
+    } catch (AutoridadeIndisponivelException $e) {
+        return 'AUTORIDADE_INDISPONIVEL';
+    }
+
+    return 'FORBIDDEN';
+}
+
+/**
+ * Autoriza trocar, limpar ou rotacionar segredo: operação própria e identidade confirmada.
+ *
+ * @return string|null Código da recusa ou `null` quando autorizado.
+ */
+function admin_environment_segredos_autorizar(): ?string
+{
+    if (!admin_environment_segredos_permitido()) return admin_environment_segredos_negado();
+    gestor_incluir_biblioteca('usuario');
+    $senha = $_POST['reautenticacao_senha'] ?? null;
+    $reautenticacao = usuario_reautenticar(is_string($senha) ? $senha : null);
+
+    return $reautenticacao['ok'] ? null : $reautenticacao['code'];
+}
+
+/** Resposta AJAX de uma recusa. `$campos` são nomes de campos do formulário, nunca valores. */
+function admin_environment_segredos_recusar(string $code, array $campos = []): void
+{
+    global $_GESTOR;
+
+    [$http, $variavel, $reserva] = ambiente_segredos_erro($code);
+    http_response_code($http);
+    $texto = static fn($id) => (string)gestor_variaveis(['modulo' => 'admin-environment', 'id' => $id]);
+    $_GESTOR['ajax-json'] = [
+        'status' => 'error',
+        'code' => $code,
+        'message' => $texto($variavel) ?: $texto($reserva),
+    ] + ($campos ? ['fields' => $campos] : []);
+}
+
+/** Valor em vigor de uma chave crítica, para comparar e mostrar. Função PURA. */
+function admin_environment_critica_efetivo(string $chave, array $env): string
+{
+    $padrao = admin_environment_controle_chaves()[$chave];
+    if ($chave === 'CAPTCHA_PROVIDER') return admin_environment_captcha_efetivo($env);
+    if (in_array($padrao, ['true', 'false'], true)) return admin_environment_ligado($env, $chave) ? 'true' : 'false';
+
+    return trim((string)($env[$chave] ?? $padrao));
+}
+
+/** @return string[] Chaves de `admin_environment_controle_chaves()` que o salvamento muda. Função PURA. */
+function admin_environment_controle_mudou(array $data, array $atual): array
+{
+    return array_values(array_filter(array_keys(array_intersect_key($data, admin_environment_controle_chaves())),
+        static fn($chave) => admin_environment_critica_efetivo($chave, $data + $atual) !== admin_environment_critica_efetivo($chave, $atual)));
+}
+
+/** REQ-412: nome de uma configuração crítica no idioma do painel. */
+function admin_environment_critica_nome(string $chave): string
+{
+    return (string)gestor_variaveis(['modulo' => 'admin-environment', 'id' => 'critical-label-' . str_replace('_', '-', strtolower($chave))]) ?: $chave;
+}
+
+/** Itens de uma chave crítica que é lista, na forma normalizada, com o nome de cada um. `null` quando não é lista. */
+function admin_environment_critica_itens(string $chave, string $valor): ?array
+{
+    if ($chave === 'SITE_PARKED_DOMAINS') {
+        $itens = array_filter(array_map('trim', explode(',', $valor)), 'strlen');
+        return array_combine($itens, $itens);
+    }
+    if ($chave !== 'SITE_RESTRICTED_PROFILES') return null;
+    $perfis = gestor_site_acesso_restrito_perfis($valor);
+    if (!$perfis) return [];
+    $nomes = array_column(banco_select_name('id_usuarios_perfis,nome', 'usuarios_perfis', 'WHERE id_usuarios_perfis IN (' . implode(',', array_map('intval', $perfis)) . ')') ?: [], 'nome', 'id_usuarios_perfis');
+
+    return array_combine($perfis, array_map(static fn($id) => $nomes[$id] ?? (string)$id, $perfis));
+}
+
+/** REQ-412: valor como aparece no resumo. */
+function admin_environment_critica_valor(string $chave, string $valor): string
+{
+    $texto = static fn($id) => (string)gestor_variaveis(['modulo' => 'admin-environment', 'id' => $id]);
+    $itens = admin_environment_critica_itens($chave, $valor);
+    if ($itens === []) return $texto($chave === 'SITE_RESTRICTED_PROFILES' ? 'critical-value-any-profile' : 'critical-value-empty');
+    if ($itens !== null) return implode(', ', $itens);
+    if (in_array($valor, ['true', 'false'], true)) return $texto($valor === 'true' ? 'critical-value-on' : 'critical-value-off');
+
+    return trim($valor) === '' ? $texto('critical-value-empty') : mb_scrub($valor, 'UTF-8');
+}
+
+/**
+ * REQ-412: linha de uma mudança no resumo. Função PURA fora os textos e os nomes de perfil.
+ *
+ * Lista mostra o que entra e o que sai. Valor longo é cortado sem esconder a diferença. Quem depende de outra variável
+ * do `.env` pode carregar um segredo e não é mostrado.
+ */
+function admin_environment_critica_linha(string $chave, string $antes, string $depois): string
+{
+    $texto = static fn($id) => (string)gestor_variaveis(['modulo' => 'admin-environment', 'id' => $id]);
+    $campo = admin_environment_critica_nome($chave);
+    $oculto = ambiente_env_interpola($chave);
+    $de = $oculto ? null : admin_environment_critica_itens($chave, $antes);
+    $para = admin_environment_critica_itens($chave, $depois);
+    if ($de && $para) {
+        $partes = [];
+        foreach (['critical-list-added' => array_diff_key($para, $de), 'critical-list-removed' => array_diff_key($de, $para)] as $id => $itens) {
+            if ($itens) $partes[] = str_replace('#itens#', implode(', ', $itens), $texto($id));
+        }
+        if ($partes) return $campo . ': ' . implode('; ', $partes);
+    }
+
+    $lados = [$oculto ? $texto('option-unknown-reference') : admin_environment_critica_valor($chave, $antes), admin_environment_critica_valor($chave, $depois)];
+    if ($para === null) {
+        $curtos = array_map(static fn($lado) => mb_strimwidth($lado, 0, 160, '…', 'UTF-8'), $lados);
+        if ($curtos[0] === $curtos[1]) {
+            $letras = array_map(static fn($lado) => mb_str_split($lado, 1, 'UTF-8'), $lados);
+            for ($i = 0; isset($letras[0][$i], $letras[1][$i]) && $letras[0][$i] === $letras[1][$i]; $i++);
+            $inicio = max(0, $i - 40);
+            $curtos = array_map(static fn($lado) => ($inicio ? '…' : '') . mb_strimwidth($lado, $inicio, 160, '…', 'UTF-8'), $lados);
+        }
+        $lados = $curtos;
+    }
+
+    return strtr($texto('critical-line'), ['#campo#' => $campo, '#antes#' => $lados[0], '#depois#' => $lados[1]]);
+}
+
+/**
+ * REQ-412: resumo das mudanças críticas. `null` quando não há o que perguntar.
+ *
+ * O redirecionamento, o `APP_ENV` e a reabertura do cadastro já têm pergunta própria, com o efeito de cada um.
+ *
+ * @param string[] $chaves Chaves críticas que mudam.
+ * @return array{message:string,mudancas:array}|null
+ */
+function admin_environment_critica_resumo(array $chaves, array $data, array $atual): ?array
+{
+    $criticas = admin_environment_criticas();
+    $chaves = array_diff($chaves, array_keys($criticas['redirect']), ($data['SIGNUP_PUBLIC_ENABLED'] ?? '') === 'true' ? ['SIGNUP_PUBLIC_ENABLED'] : []);
+    if (!$chaves) return null;
+
+    $texto = static fn($id) => (string)gestor_variaveis(['modulo' => 'admin-environment', 'id' => $id]);
+    $linhas = $efeitos = $mudancas = [];
+    foreach ($criticas as $assunto => $doAssunto) {
+        foreach (array_intersect(array_keys($doAssunto), $chaves) as $chave) {
+            $mudancas[$chave] = [admin_environment_critica_efetivo($chave, $atual), (string)$data[$chave]];
+            $linhas[] = admin_environment_critica_linha($chave, ...$mudancas[$chave]);
+            // REQ-377: a regra de quem administra tem efeito próprio, com quantos ainda vão configurar o aplicativo e quantos não têm senha.
+            if ($chave === ADMIN_ENV_2FA) {
+                $liga = two_factor_politica_admin($data);
+                $pendentes = $liga ? admin_environment_politica_pendentes() : ['aplicativo' => 0, 'senha' => 0];
+                $efeitos[$chave] = str_replace('#total#', (string)$pendentes['aplicativo'], $texto('critical-effect-admin-2fa-' . ($liga ? 'on' : 'off')));
+                if ($pendentes['senha'] > 0) $efeitos[$chave] .= ' ' . str_replace('#total#', (string)$pendentes['senha'], $texto('critical-effect-admin-2fa-no-password'));
+                continue;
+            }
+            $efeitos[$assunto] = $texto('critical-effect-' . $assunto);
+        }
+    }
+
+    return [
+        'message' => implode("\n\n", [$texto('critical-intro'), implode("\n", $linhas), implode("\n", $efeitos), $texto('critical-question')]),
+        'mudancas' => $mudancas,
+    ];
+}
+
+/** REQ-412: confirmação que vale só para esta pessoa, estas mudanças e até `$ate`. `serialize` guarda os bytes como estão. */
+function admin_environment_critica_assinar(array $mudancas, int $ate): string
+{
+    return $ate . '.' . autoridade_formulario_versao(['mudanca'], ['mudanca' => serialize([$ate, (int)(gestor_usuario()['id_usuarios'] ?? 0), $mudancas])]);
+}
+
+/**
+ * REQ-412: a pessoa viu e aceitou o que muda? Se não, deixa a pergunta (ou a recusa) em `ajax-json` e devolve `false`.
+ *
+ * Usada pelo Salvar e pelo teste do login social. Cancelar é não repetir o pedido: nada foi gravado. A confirmação vale 10 minutos.
+ *
+ * @param string[] $controle Chaves críticas que mudam.
+ */
+function admin_environment_critica_confirmar(array $controle, array $data, array $atual): bool
+{
+    global $_GESTOR;
+
+    try {
+        $resumo = admin_environment_critica_resumo($controle, $data, $atual);
+        if ($resumo === null) return true;
+        $limite = time() + 600;
+        $recebida = $_POST['mudanca_confirmacao'] ?? null;
+        if (is_string($recebida) && preg_match('/^(\d{1,12})\./', $recebida, $m) && (int)$m[1] >= time() && (int)$m[1] <= $limite
+            && hash_equals(admin_environment_critica_assinar($resumo['mudancas'], (int)$m[1]), $recebida)) return true;
+        $confirmacao = admin_environment_critica_assinar($resumo['mudancas'], $limite);
+    } catch (AutoridadeIndisponivelException $e) {
+        admin_environment_formulario_recusar('AUTORIDADE_INDISPONIVEL');
+        return false;
+    }
+    http_response_code(409);
+    $_GESTOR['ajax-json'] = ['status' => 'error', 'code' => 'MUDANCA_CONFIRMAR', 'message' => $resumo['message'], 'confirmacao' => $confirmacao,
+        'cancelado' => gestor_variaveis(['modulo' => 'admin-environment', 'id' => 'critical-cancelled'])];
+
+    return false;
 }
 
 /**
@@ -593,6 +1170,265 @@ function admin_environment_noindex_lista(array $bloqueados, array $parque): arra
         $marcados[$dominio] = in_array($dominio, $bloqueados, true);
     }
     return ['parque' => $marcados, 'extra' => array_values(array_diff($bloqueados, $parque))];
+}
+
+/**
+ * REQ-391: linhas de `usuarios_perfis` para a lista de perfis da API: os do sistema, em todos os idiomas, e os ids
+ * já gravados ou pedidos, sejam de quem forem.
+ *
+ * @param string[] $ids Ids numéricos que precisam entrar mesmo removidos ou de equipe.
+ */
+function admin_environment_api_perfis_linhas(array $ids): array
+{
+    $ids = array_values(array_unique(array_filter(array_map('strval', $ids), static fn($id) => preg_match('/^[1-9][0-9]{0,9}$/D', $id) === 1)));
+    $linhas = banco_select([
+        'tabela' => 'usuarios_perfis',
+        'campos' => ['id_usuarios_perfis', 'id', 'nome', 'language', 'status', 'id_usuarios_dono'],
+        'extra' => "WHERE (status!='D' AND id_usuarios_dono IS NULL)"
+            . ($ids ? " OR id_usuarios_perfis IN ('" . implode("','", $ids) . "')" : '') . ' ORDER BY nome ASC, id_usuarios_perfis ASC',
+    ]);
+
+    return is_array($linhas) ? array_values($linhas) : [];
+}
+
+/**
+ * REQ-391: ids do MESMO perfil do sistema em todos os idiomas (mesmo identificador textual, que é a chave das
+ * permissões em `usuarios_perfis_modulos*`). Vazio se o id não existe, foi removido ou é de equipe. Função PURA.
+ *
+ * @return string[]
+ */
+function admin_environment_api_perfis_equivalentes(string $id, array $linhas): array
+{
+    $doSistema = static fn($linha) => ($linha['status'] ?? '') !== 'D' && empty($linha['id_usuarios_dono']);
+    foreach ($linhas as $alvo) {
+        if ((string)$alvo['id_usuarios_perfis'] !== $id || !$doSistema($alvo)) continue;
+        $ids = [];
+        foreach ($linhas as $linha) {
+            if ($doSistema($linha) && (string)$linha['id'] === (string)$alvo['id']) $ids[] = (string)$linha['id_usuarios_perfis'];
+        }
+        sort($ids, SORT_NUMERIC);
+        return $ids;
+    }
+
+    return [];
+}
+
+/** REQ-391: algum id da lista é de um perfil existente? Sem nenhum, a API recusa todos. Função PURA. */
+function admin_environment_api_perfis_eficaz(array $ids, array $linhas): bool
+{
+    foreach ($linhas as $linha) {
+        if (($linha['status'] ?? '') !== 'D' && in_array((string)$linha['id_usuarios_perfis'], $ids, true)) return true;
+    }
+
+    return false;
+}
+
+/**
+ * REQ-391: uma entrada por perfil, juntando os idiomas. Os gravados que o idioma do painel não tem (outro idioma,
+ * equipe, removido ou inexistente) também entram, para que nada autorizado fique fora da tela. Função PURA.
+ *
+ * @param string[] $gravados Lista em vigor.
+ * @return array<int,array{valor:string,nome:string,autorizados:string[],faltam:string[]}>
+ */
+function admin_environment_api_perfis_grupos(array $linhas, array $gravados, string $idioma): array
+{
+    $gravados = array_values(array_unique(array_filter($gravados, static fn($id) => preg_match('/^[1-9][0-9]*$/D', $id) === 1)));
+    $nomes = [];
+    $ordem = [];
+    foreach ($linhas as $linha) {
+        $id = (string)$linha['id_usuarios_perfis'];
+        $nomes[$id] = (string)($linha['nome'] ?? '') !== '' ? (string)$linha['nome'] : (string)$linha['id'];
+        if (($linha['language'] ?? '') === $idioma && admin_environment_api_perfis_equivalentes($id, $linhas)) $ordem[] = $id;
+    }
+
+    $grupos = [];
+    $vistos = [];
+    foreach (array_merge($ordem, $gravados) as $id) {
+        if (in_array($id, $vistos, true)) continue;
+        $ids = admin_environment_api_perfis_equivalentes($id, $linhas) ?: [$id];
+        array_push($vistos, ...$ids);
+        $grupos[] = [
+            'valor' => $id,
+            'nome' => $nomes[$id] ?? '',
+            'autorizados' => array_values(array_intersect($ids, $gravados)),
+            'faltam' => array_values(array_diff($ids, $gravados)),
+        ];
+    }
+
+    return $grupos;
+}
+
+/**
+ * REQ-391: lista de perfis da API na aba API. A chave marcada diz que o perfil está autorizado em ao menos um idioma,
+ * e os números mostram em quais. Se falta algum, uma segunda chave o autoriza: salvar sem mexer não amplia nada.
+ *
+ * @param array|null $rotulos Testes: id => texto.
+ * @param bool $bloqueado REQ-404: sem autoridade para mudar a lista, as chaves só mostram a situação.
+ */
+function admin_environment_api_perfis_html(array $linhas, array $gravados, string $idioma, ?array $rotulos = null, bool $bloqueado = false): string
+{
+    $rotulo = static function ($id) use ($rotulos) {
+        if ($rotulos !== null) return (string)($rotulos[$id] ?? $id);
+        global $_GESTOR;
+        return (string)gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => $id]);
+    };
+    $html = static fn($valor) => htmlspecialchars((string)$valor, ENT_QUOTES, 'UTF-8');
+    $idiomas = array_column($linhas, 'language', 'id_usuarios_perfis');
+    $numeros = static fn(array $ids) => implode(', ', array_map(static fn($id) => trim('#' . $id . ' ' . ($idiomas[$id] ?? '')), $ids));
+    $chave = static fn($classe, $valor, $dica, $nome, $ids, $marcado) => '<label class="c2fc-chave" data-c2f-dica="' . $html($dica) . '">'
+        . '<input type="checkbox" class="' . $classe . '" value="' . $html($valor) . '" aria-label="' . $html($dica . ': ' . trim($nome . ' ' . $ids)) . '"' . ($marcado ? ' checked' : '') . ($bloqueado ? ' disabled' : '') . '>'
+        . '<span class="c2fc-chave-trilho" aria-hidden="true"></span>'
+        . '<span class="c2fc-chave-rotulo">' . $html($nome) . ' <small class="c2fc-campo-ajuda">' . $html($ids) . '</small></span></label>';
+
+    $saida = '';
+    if (!$bloqueado && !admin_environment_api_perfis_eficaz($gravados, $linhas)) {
+        $saida .= '<div class="c2fc-nota c2fc-nota-alerta">' . $html($rotulo('api-profiles-lockout')) . '</div>';
+    }
+    $grupos = admin_environment_api_perfis_grupos($linhas, $gravados, $idioma);
+    if (!$grupos) $saida .= '<div class="c2fc-nota c2fc-nota-alerta">' . $html($rotulo('api-profiles-empty')) . '</div>';
+    foreach ($grupos as $grupo) {
+        $marcado = $grupo['autorizados'] !== [];
+        $saida .= '<div class="auth-api-profile-group grid justify-items-start gap-2">'
+            . $chave('auth-api-profile', $grupo['valor'], $rotulo('env-switch-api-profile-tip'), $grupo['nome'], $numeros($grupo['autorizados'] ?: $grupo['faltam']), $marcado);
+        if ($marcado && $grupo['faltam']) {
+            $saida .= $chave('auth-api-profile-missing', $grupo['faltam'][0], $rotulo('env-switch-api-profile-equivalent-tip'),
+                $rotulo('api-profiles-equivalent') . ' ' . $grupo['nome'], $numeros($grupo['faltam']), false);
+        }
+        $saida .= '</div>';
+    }
+
+    return $saida;
+}
+
+/** REQ-404: status HTTP e variável de cada recusa da autoridade de publicação. Função PURA. */
+function admin_environment_autoridade_erro(string $code): array
+{
+    $erros = [
+        'SEM_PUBLICADOR' => [403, 'api-authority-no-publisher'],
+        'NAO_PUBLICADOR' => [403, 'api-authority-not-publisher'],
+        'AUTOCONCESSAO' => [403, 'api-authority-self'],
+        'ULTIMO_PUBLICADOR' => [409, 'api-authority-last'],
+        'FORMULARIO_OBSOLETO' => [409, 'api-authority-stale'],
+        // REQ-413: o texto é o mesmo das outras telas de autoridade, no módulo `interface`.
+        'PADRAO_PUBLICA' => [409, 'authority-padrao-publica'],
+        'AUTORIDADE_OCUPADA' => [503, 'api-authority-busy'],
+        'AUTORIDADE_INDISPONIVEL' => [503, 'api-authority-unavailable'],
+    ];
+
+    return $erros[$code] ?? [403, 'api-authority-forbidden'];
+}
+
+/** REQ-404: variável do texto da recusa. Quando ninguém em uso tem a operação, "peça a outra conta" não ajudaria. */
+function admin_environment_autoridade_variavel(string $code): string
+{
+    if ($code === 'FORBIDDEN') {
+        try {
+            if (!in_array(AUTORIDADE_OPERACAO_PUBLICACAO, autoridade_sensiveis_em_uso()['operacoes'], true)) return 'api-authority-nobody';
+        } catch (AutoridadeIndisponivelException $e) {
+            // A recusa já está decidida; sem a leitura, fica o texto geral.
+        }
+    }
+
+    return admin_environment_autoridade_erro($code)[1];
+}
+
+/** REQ-404: resposta e auditoria de uma recusa. Nada foi gravado, nem a parte comum do salvamento. */
+function admin_environment_autoridade_recusar(string $code, array $incluir, array $retirar): void
+{
+    global $_GESTOR;
+
+    autoridade_auditar('publicacao-recusada', ['motivo' => strtolower(str_replace('_', '-', $code)), 'operador' => (int)(gestor_usuario()['id_usuarios'] ?? 0),
+        'incluir' => $incluir, 'retirar' => $retirar]);
+    http_response_code(admin_environment_autoridade_erro($code)[0]);
+    $variavel = admin_environment_autoridade_variavel($code);
+    $texto = static fn($id) => (string)gestor_variaveis(['modulo' => str_starts_with($id, 'authority-') ? 'interface' : 'admin-environment', 'id' => $id]);
+    $_GESTOR['ajax-json'] = [
+        'status' => 'error',
+        'code' => $code,
+        'message' => trim(($texto($variavel) ?: $texto('msg-access-denied')) . ' ' . $texto('api-authority-nothing-saved')),
+    ];
+}
+
+/**
+ * REQ-404: lista de perfis da API com a versão do formulário, o motivo de quem não pode mudá-la e os perfis a revisar.
+ *
+ * A revisão só mostra a ambiguidade (número que não é de administrador, perfil sem conta, administrador de outro idioma
+ * fora da lista); quem corrige é uma pessoa autorizada.
+ */
+function admin_environment_api_perfis_painel(array $linhas, array $gravados, string $idioma): string
+{
+    $rotulo = static fn($id) => (string)gestor_variaveis(['modulo' => 'admin-environment', 'id' => $id]);
+    $html = static fn($valor) => htmlspecialchars((string)$valor, ENT_QUOTES, 'UTF-8');
+
+    $decisao = autoridade_publicacao_decidir((int)(gestor_usuario()['id_usuarios'] ?? 0));
+    $versao = '';
+    $revisar = '';
+    try {
+        $versao = autoridade_formulario_versao([AUTORIDADE_ENV_LISTA]);
+        foreach (autoridade_inventario() as $perfil) {
+            if (!$perfil['avisos']) continue;
+            $motivos = implode('; ', array_map(static fn($aviso) => $rotulo('api-review-' . $aviso), $perfil['avisos']));
+            $revisar .= '<li>' . $html(trim($perfil['nome'] . ' #' . $perfil['id'] . ' ' . $perfil['language']) . ': ' . $motivos) . '</li>';
+        }
+    } catch (AutoridadeIndisponivelException $e) {
+        $decisao = ['ok' => false, 'code' => 'AUTORIDADE_INDISPONIVEL'];
+    }
+
+    $saida = '<span hidden data-api-profiles-version="' . $html($versao) . '"></span>';
+    if (!$decisao['ok']) {
+        $saida .= '<div class="c2fc-nota c2fc-nota-alerta">' . $html($rotulo(admin_environment_autoridade_variavel($decisao['code']))) . '</div>';
+    }
+    $saida .= admin_environment_api_perfis_html($linhas, $gravados, $idioma, null, !$decisao['ok']);
+    if ($revisar !== '') {
+        $saida .= '<div class="c2fc-nota"><strong>' . $html($rotulo('api-review-title')) . '</strong><ul>' . $revisar . '</ul></div>';
+    }
+
+    return $saida;
+}
+
+/**
+ * REQ-391: perfis autorizados na API. A tela envia só o que o operador mudou (`auth_api_profiles_add` e
+ * `auth_api_profiles_remove`); sem mudança, a chave do `.env` não é tocada. Cada id vale para o mesmo perfil em todos
+ * os idiomas. Os demais ids gravados ficam como estão. Função PURA.
+ *
+ * A lista completa (`auth_api_allowed_profiles`) vinha de telas antigas, que não viam os outros idiomas: igual à atual
+ * não muda nada; diferente é recusada.
+ *
+ * @param string[] $atuais Saída de `usuario_api_perfis_privilegiados()`.
+ * @param array $linhas Saída de `admin_environment_api_perfis_linhas()`.
+ * @return array `[]`, `['AUTH_API_ALLOWED_PROFILES' => lista]` ou `['error' => id]`.
+ */
+function admin_environment_api_perfis_settings(array $input, array $atuais, array $linhas): array
+{
+    $listas = [];
+    foreach (['auth_api_profiles_add', 'auth_api_profiles_remove', 'auth_api_allowed_profiles'] as $campo) {
+        $valor = $input[$campo] ?? '';
+        if (!is_string($valor) || !preg_match('/^(?:[1-9][0-9]*(?:,[1-9][0-9]*)*)?$/D', $valor)) return ['error' => 'api-profiles-invalid'];
+        $listas[$campo] = $valor === '' ? [] : explode(',', $valor);
+    }
+    if (array_key_exists('auth_api_allowed_profiles', $input)) {
+        $lista = $listas['auth_api_allowed_profiles'];
+        if (array_diff($lista, $atuais) || array_diff($atuais, $lista)) return ['error' => 'api-profiles-invalid'];
+    }
+
+    $incluir = $retirar = [];
+    foreach ($listas['auth_api_profiles_add'] as $id) {
+        $ids = admin_environment_api_perfis_equivalentes($id, $linhas);
+        if (!$ids) return ['error' => 'api-profiles-invalid'];
+        $incluir = array_merge($incluir, $ids);
+    }
+    foreach ($listas['auth_api_profiles_remove'] as $id) {
+        $ids = admin_environment_api_perfis_equivalentes($id, $linhas) ?: (in_array($id, $atuais, true) ? [$id] : []);
+        if (!$ids) return ['error' => 'api-profiles-invalid'];
+        $retirar = array_merge($retirar, $ids);
+    }
+    if (array_intersect($incluir, $retirar)) return ['error' => 'api-profiles-invalid'];
+
+    $novos = array_values(array_unique(array_merge(array_diff($atuais, $retirar), $incluir)));
+    if (!array_diff($novos, $atuais) && !array_diff($atuais, $novos)) return [];
+    if (!admin_environment_api_perfis_eficaz($novos, $linhas)) return ['error' => 'api-profiles-lockout'];
+
+    return ['AUTH_API_ALLOWED_PROFILES' => implode(',', $novos)];
 }
 
 function admin_environment_test_recaptcha($token, $serverKey){
@@ -709,14 +1545,6 @@ function admin_environment_test_email($config){
     return comunicacao_email($default);
 }
 
-function admin_environment_env_format_value($value){
-    if (preg_match('/[\s\'"\\\\#$]/', $value)) {
-        return '"' . addcslashes($value, "\\\x22\x24\n\r\t\v\f") . '"';
-    }
-
-    return $value;
-}
-
 /**
  * Badge de perfil do Acesso Restrito ao Site (req-163). O JavaScript monta o mesmo markup ao
  * adicionar um perfil pela busca — mudar um lado exige mudar o outro.
@@ -800,6 +1628,18 @@ function admin_environment_site_extras_marcadores(array $envData, ?array $ctx = 
     ];
 }
 
+/** REQ-384: o que falta para a chave de acesso já ligada aparecer na entrada, ou vazio. */
+function admin_environment_passkey_aviso($ligada): string {
+    global $_GESTOR;
+
+    if ($ligada !== 'true') return '';
+    gestor_incluir_biblioteca('passkeys');
+    $texto = static fn($id) => (string)gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => $id]);
+    $faltas = array_map(static fn($falta) => $texto('env-passkey-missing-' . $falta), passkeys_faltas());
+
+    return $faltas ? str_replace('#faltas#', implode('; ', $faltas), $texto('env-passkey-missing')) : '';
+}
+
 // ===== Interfaces Principais
 
 function admin_environment_raiz(){
@@ -808,7 +1648,32 @@ function admin_environment_raiz(){
     $modulo = $_GESTOR['modulo#'.$_GESTOR['modulo-id']];
 
     // ===== Ler configurações atuais do .env
-    
+    // REQ-407: o que a tela mostra e a versão de cada seção saem da mesma leitura do arquivo. Sem ela, a versão vai
+    // vazia e o Salvar é recusado.
+
+    // REQ-383: a origem se calcula antes de o arquivo sobrepor o `$_ENV` logo abaixo.
+    $chavesOrigem = ['auth_api_profiles' => 'AUTH_API_ALLOWED_PROFILES'];
+    foreach (admin_environment_secoes() as $campos) {
+        foreach ($campos as $campo => $chaves) $chavesOrigem[$campo] = $chaves[0];
+    }
+    $emDisco = ambiente_env_disco();
+    $processo = $_ENV + array_intersect_key($_SERVER, array_flip(array_merge($chavesOrigem, ['MAIL_REDIRECT_TO_PAUSED'])));
+    $chavesOrigem['mail_redirect_to'] = admin_environment_origem_redirecionamento($emDisco, $processo);
+    $origens = admin_environment_origens($chavesOrigem, $emDisco, $processo);
+
+    $versoes = [];
+    try {
+        $disco = autoridade_env();
+        $versoes = admin_environment_versoes($disco);
+        foreach (admin_environment_secoes() as $campos) {
+            foreach (array_merge(...array_values($campos)) as $chave) {
+                if (isset($disco[$chave])) $_ENV[$chave] = $disco[$chave];
+            }
+        }
+    } catch (AutoridadeIndisponivelException $e) {
+        $versoes = [];
+    }
+
     $envData = admin_environment_env_read();
 
     // ===== Preparar dados para o template
@@ -822,19 +1687,15 @@ function admin_environment_raiz(){
         'site_restricted_access' => $envData['SITE_RESTRICTED_ACCESS'] ?? 'false',
         'site_restricted_profiles' => $envData['SITE_RESTRICTED_PROFILES'] ?? '',
         'usuario_recaptcha_active' => $envData['USUARIO_RECAPTCHA_ACTIVE'] ?? 'false',
-        'captcha_provider' => $envData['CAPTCHA_PROVIDER'] ?? 'none',
+        'captcha_provider' => admin_environment_captcha_efetivo($_ENV),
         'turnstile_site_key' => $envData['TURNSTILE_SITE_KEY'] ?? '',
-        'turnstile_secret_key' => $envData['TURNSTILE_SECRET_KEY'] ?? '',
         'turnstile_mode' => $envData['TURNSTILE_MODE'] ?? 'managed',
         'usuario_recaptcha_site' => $envData['USUARIO_RECAPTCHA_SITE'] ?? '',
-        'usuario_recaptcha_server' => $envData['USUARIO_RECAPTCHA_SERVER'] ?? '',
         'usuario_recaptcha_v2_active' => $envData['USUARIO_RECAPTCHA_V2_ACTIVE'] ?? 'false',
         'usuario_recaptcha_v2_site' => $envData['USUARIO_RECAPTCHA_V2_SITE'] ?? '',
-        'usuario_recaptcha_v2_server' => $envData['USUARIO_RECAPTCHA_V2_SERVER'] ?? '',
         'email_active' => $envData['EMAIL_ACTIVE'] ?? 'false',
         'email_host' => $envData['EMAIL_HOST'] ?? '',
         'email_user' => $envData['EMAIL_USER'] ?? '',
-        'email_pass' => $envData['EMAIL_PASS'] ?? '',
         'email_secure' => $envData['EMAIL_SECURE'] ?? 'false',
         'email_port' => $envData['EMAIL_PORT'] ?? '587',
         'email_from' => $envData['EMAIL_FROM'] ?? '',
@@ -845,33 +1706,28 @@ function admin_environment_raiz(){
         'language_default' => $_GESTOR['linguagem-padrao'],
         'language_widget_active' => $envData['LANGUAGE_WIDGET_ACTIVE'] ?? 'false',
         'language_auto_detect' => $envData['LANGUAGE_AUTO_DETECT'] ?? 'false',
-        'paypal_default' => $envData['PAYPAL_DEFAULT'] ?? 'padrao',
-        'paypal_client_id' => $envData['PAYPAL_CLIENT_ID'] ?? '',
-        'paypal_secret' => $envData['PAYPAL_SECRET'] ?? '',
-        'paypal_mode' => $envData['PAYPAL_MODE'] ?? 'sandbox',
-        'paypal_webhook_id' => $envData['PAYPAL_WEBHOOK_ID'] ?? '',
         'auth_method_password_active' => $envData['AUTH_METHOD_PASSWORD_ACTIVE'] ?? 'true',
         'auth_method_google_active' => $envData['AUTH_METHOD_GOOGLE_ACTIVE'] ?? 'false',
         'oauth_google_client_id' => $envData['OAUTH_GOOGLE_CLIENT_ID'] ?? '',
-        'oauth_google_client_secret' => $envData['OAUTH_GOOGLE_CLIENT_SECRET'] ?? '',
         'auth_method_meta_active' => $envData['AUTH_METHOD_META_ACTIVE'] ?? 'false',
         'oauth_meta_app_id' => $envData['OAUTH_META_APP_ID'] ?? '',
-        'oauth_meta_app_secret' => $envData['OAUTH_META_APP_SECRET'] ?? '',
         'auth_method_google_tested' => $envData['AUTH_METHOD_GOOGLE_TESTED'] ?? 'false',
         'auth_method_meta_tested' => $envData['AUTH_METHOD_META_TESTED'] ?? 'false',
         'auth_method_email_active' => $envData['AUTH_METHOD_EMAIL_ACTIVE'] ?? 'false',
+        'auth_method_passkey_active' => $envData['AUTH_METHOD_PASSKEY_ACTIVE'] ?? 'false',
         'auth_2fa_required' => $envData['AUTH_2FA_REQUIRED'] ?? 'false',
         'auth_2fa_method_app' => $envData['AUTH_2FA_METHOD_APP'] ?? 'true',
         'auth_2fa_method_email' => $envData['AUTH_2FA_METHOD_EMAIL'] ?? 'true',
+        'auth_2fa_admin_required' => two_factor_politica_admin($envData) ? 'true' : 'false',
         'auth_jwt_rotation_days' => $envData['AUTH_JWT_ROTATION_DAYS'] ?? '30',
         'auth_jwt_grace_hours' => $envData['AUTH_JWT_GRACE_HOURS'] ?? '24',
         'auth_api_allowed_profiles' => $envData['AUTH_API_ALLOWED_PROFILES'] ?? '1',
-        'auth_api_method_password_active' => $envData['AUTH_API_METHOD_PASSWORD_ACTIVE'] ?? 'true',
-        'auth_api_method_email_active' => $envData['AUTH_API_METHOD_EMAIL_ACTIVE'] ?? 'false',
-        'auth_api_2fa_required' => $envData['AUTH_API_2FA_REQUIRED'] ?? 'false',
-        'auth_api_2fa_method_app' => $envData['AUTH_API_2FA_METHOD_APP'] ?? 'true',
-        'auth_api_2fa_method_email' => $envData['AUTH_API_2FA_METHOD_EMAIL'] ?? 'true',
     ];
+    // REQ-412: `1`, `on` ou `TRUE` no arquivo aparecem como o runtime os lê.
+    foreach (['crawler_tokens_extra_ativo', 'site_restricted_access', 'usuario_recaptcha_active', 'usuario_recaptcha_v2_active', 'email_active',
+        'language_widget_active', 'language_auto_detect'] as $campo) {
+        $dados[$campo] = admin_environment_ligado($_ENV, strtoupper($campo)) ? 'true' : 'false';
+    }
 
     // ===== URIs de callback OAuth calculadas (somente leitura)
 
@@ -887,43 +1743,19 @@ function admin_environment_raiz(){
 
     // ===== Perfis autorizados para emissÃ£o de chaves de API
 
-    $perfisPermitidos = array_filter(array_map('trim', explode(',', (string)$dados['auth_api_allowed_profiles'])));
-    $perfis = banco_select(Array(
-        'tabela' => 'usuarios_perfis',
-        'campos' => Array('id_usuarios_perfis', 'id', 'nome'),
-        'extra' => "WHERE status!='D' AND language='".banco_escape_field($_GESTOR['linguagem-codigo'])."' AND id_usuarios_dono IS NULL ORDER BY nome ASC",
-    ));
-
-    $apiProfilesHtml = '';
-    // REQ-369 (CA-3): dica e aria-label de cada perfil.
-    $dicaPerfil = (string)gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => 'env-switch-api-profile-tip']);
-    if($perfis){
-        foreach($perfis as $perfil){
-            $perfilId = (string)$perfil['id_usuarios_perfis'];
-            $perfilNome = isset($perfil['nome']) && $perfil['nome'] !== '' ? $perfil['nome'] : $perfil['id'];
-            $checked = in_array($perfilId, $perfisPermitidos, true) ? ' checked' : '';
-            $apiProfilesHtml .= '<label class="c2fc-chave" data-c2f-dica="'.htmlspecialchars($dicaPerfil, ENT_QUOTES, 'UTF-8').'">'
-                . '<input type="checkbox" class="auth-api-profile" name="auth_api_allowed_profiles[]" value="'.htmlspecialchars($perfilId, ENT_QUOTES).'" aria-label="'.htmlspecialchars($dicaPerfil.': '.$perfilNome, ENT_QUOTES, 'UTF-8').'"'.$checked.'>'
-                . '<span class="c2fc-chave-trilho" aria-hidden="true"></span>'
-                . '<span class="c2fc-chave-rotulo">'.htmlspecialchars($perfilNome).' <small class="c2fc-campo-ajuda">#'.htmlspecialchars($perfilId).'</small></span>'
-                . '</label>';
-        }
-    } else {
-        $apiProfilesHtml = '<div class="c2fc-nota c2fc-nota-alerta">'
-            . htmlspecialchars(gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => 'api-profiles-empty']), ENT_QUOTES, 'UTF-8').'</div>';
-    }
-    $dados['auth-api-profiles'] = $apiProfilesHtml;
+    gestor_incluir_biblioteca('usuario');
+    $restritoIds = gestor_site_acesso_restrito_perfis((string)$dados['site_restricted_profiles']);
+    $perfisPermitidos = usuario_api_perfis_privilegiados($dados['auth_api_allowed_profiles']);
+    $perfis = admin_environment_api_perfis_linhas(array_merge($perfisPermitidos, $restritoIds));
+    $dados['auth-api-profiles'] = admin_environment_api_perfis_painel($perfis, $perfisPermitidos, (string)$_GESTOR['linguagem-codigo']);
 
     // ===== req-163: badges dos perfis do Acesso Restrito ao Site.
-    //       Os nomes vêm da mesma consulta acima. Id que não existe mais no banco continua na lista
+    //       Os nomes vêm da mesma consulta acima, em qualquer idioma. Id que não existe mais no banco continua na lista
     //       (aparece só como #id): sumir com ele em silêncio mudaria quem entra sem o operador ver.
 
-    $restritoIds = gestor_site_acesso_restrito_perfis((string)$dados['site_restricted_profiles']);
     $perfisPorId = Array();
-    if($perfis){
-        foreach($perfis as $perfil){
-            $perfisPorId[(string)$perfil['id_usuarios_perfis']] = isset($perfil['nome']) && $perfil['nome'] !== '' ? $perfil['nome'] : $perfil['id'];
-        }
+    foreach($perfis as $perfil){
+        $perfisPorId[(string)$perfil['id_usuarios_perfis']] = isset($perfil['nome']) && $perfil['nome'] !== '' ? $perfil['nome'] : $perfil['id'];
     }
 
     $restritoBadges = '';
@@ -971,7 +1803,14 @@ function admin_environment_raiz(){
 	gestor_pagina_javascript_incluir();
     
     // ===== Passar dados para o template
-    
+
+    // REQ-378: só o estado de cada segredo; os marcadores de valor saem vazios. Vem antes dos demais para que
+    // um valor público com o texto de um marcador não seja reinterpretado.
+    $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], ambiente_segredos_marcadores(
+        $_ENV,
+        static fn($id) => (string)gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => $id])
+    ));
+
     // Site
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#site-name#', $dados['site_name']);
     $dominios = [
@@ -987,6 +1826,35 @@ function admin_environment_raiz(){
 
     // REQ-355 (BL-068/BL-046/BL-060): indexação, logo e ambiente.
     $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], admin_environment_site_extras_marcadores($envData));
+
+    // REQ-374 R1-1: mesma resolução de perfil público usada pela escrita (inclui fallback, inativos/ambiguidade e operações).
+    global $_CONFIG;
+    $resolvidoPerfil = cadastro_publico_perfil_resolver(
+        (string)$_GESTOR['linguagem-codigo'],
+        (int)($_CONFIG['usuario-perfil-id-padrao'] ?? 0)
+    );
+    $perfilInicial = ($resolvidoPerfil['valido'] || $resolvidoPerfil['motivo'] === 'perfil-privilegiado')
+        ? (string)($resolvidoPerfil['perfil']['nome'] ?? '')
+        : '';
+    $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], admin_environment_cadastro_publico_painel(
+        $envData,
+        (string)$_GESTOR['linguagem-codigo'],
+        $perfilInicial,
+        static fn($id) => (string)gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => $id]),
+        $resolvidoPerfil['modulos'],
+        $resolvidoPerfil['privilegiado']
+    ));
+
+    // REQ-385: convite por link, só para quem tem a operação própria.
+    if (admin_environment_convite_autorizado()) {
+        $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], admin_environment_convite_marcadores(
+            admin_environment_convite_dados(),
+            static fn($id) => (string)gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => $id])
+        ));
+    } else {
+        $_GESTOR['pagina'] = modelo_tag_in($_GESTOR['pagina'], '<!-- signup-invite < -->', '<!-- signup-invite > -->', '');
+    }
+
     interface_formulario_campos([
         'campos' => [[
             'tipo' => 'imagepick',
@@ -1006,6 +1874,23 @@ function admin_environment_raiz(){
             'caminho' => (string)(gestor_site_favicon_normalizar($envData['SITE_FAVICON'] ?? '') ?? ''),
         ]],
     ]);
+
+    // REQ-407: opção gravada fora da lista aparece como está; as versões vão com a página.
+    $_GESTOR['pagina'] = admin_environment_opcoes_desconhecidas_html($_GESTOR['pagina'], $_ENV);
+    foreach (['captcha_provider', 'turnstile_mode'] as $campo) {
+        if (admin_environment_opcao_desconhecida($campo, $_ENV)) $dados[$campo] = '__atual__';
+    }
+    // REQ-412: quem não tem a operação vê, perto de cada campo, que não pode mudá-lo. A recusa continua no servidor.
+    $criticos = admin_environment_segredos_permitido() ? []
+        : array_merge(array_map('strtolower', array_keys(admin_environment_controle_chaves())), array_keys(ambiente_segredos_catalogo()));
+    $atributo = static fn($valor) => htmlspecialchars((string)$valor, ENT_QUOTES, 'UTF-8');
+    $rotulosOrigem = [];
+    foreach (['env', 'default', 'server', 'reference'] as $origem) {
+        $rotulosOrigem[$origem] = (string)gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => 'origin-' . $origem]);
+    }
+    $_GESTOR['pagina'] .= '<span id="admin-environment-versoes" hidden data-versoes="' . $atributo(json_encode($versoes)) . '" data-criticos="' . $atributo(json_encode($criticos))
+        . '" data-critico-aviso="' . $atributo(gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => 'critical-field-restricted']))
+        . '" data-origens="' . $atributo(json_encode((object)$origens)) . '" data-origem-textos="' . $atributo(json_encode($rotulosOrigem)) . '"></span>';
 
     // req-132: o `selected` de cada opcao vem pronto do controlador. Montar isso no HTML exigiria
     // logica no recurso, que nao e o lugar dela.
@@ -1047,14 +1932,11 @@ function admin_environment_raiz(){
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#usuario-recaptcha-active#', $dados['usuario_recaptcha_active']);
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#captcha-provider#', htmlspecialchars($dados['captcha_provider'], ENT_QUOTES, 'UTF-8'));
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#turnstile-site-key#', htmlspecialchars($dados['turnstile_site_key'], ENT_QUOTES, 'UTF-8'));
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#turnstile-secret-key#', htmlspecialchars($dados['turnstile_secret_key'], ENT_QUOTES, 'UTF-8'));
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#turnstile-mode#', htmlspecialchars($dados['turnstile_mode'], ENT_QUOTES, 'UTF-8'));
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#usuario-recaptcha-active-checked#', $dados['usuario_recaptcha_active'] === 'true' ? 'checked' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#usuario-recaptcha-site#', $dados['usuario_recaptcha_site']);
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#usuario-recaptcha-server#', $dados['usuario_recaptcha_server']);
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#usuario-recaptcha-v2-active-checked#', $dados['usuario_recaptcha_v2_active'] === 'true' ? 'checked' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#usuario-recaptcha-v2-site#', $dados['usuario_recaptcha_v2_site']);
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#usuario-recaptcha-v2-server#', $dados['usuario_recaptcha_v2_server']);
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#recaptcha-v2-section-class#', $dados['usuario_recaptcha_active'] === 'true' ? '' : 'hidden');
 
     // Email
@@ -1062,7 +1944,6 @@ function admin_environment_raiz(){
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-active-checked#', $dados['email_active'] === 'true' ? 'checked' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-host#', $dados['email_host']);
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-user#', $dados['email_user']);
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-pass#', $dados['email_pass']);
     // REQ-355: EMAIL_SECURE em seletor (ssl/tls/none); valor legado aparece como está, sem regravar.
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-secure-options#', admin_environment_email_secure_opcoes_html(admin_environment_email_secure_atual()));
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-port#', $dados['email_port']);
@@ -1074,14 +1955,16 @@ function admin_environment_raiz(){
     // req-304: redirecionamento de teste + estado real (ativo, travado em produção ou desligado).
     gestor_incluir_biblioteca('comunicacao');
     $redirect = comunicacao_redirecionamento_status();
-    $redirectEstado = $redirect['ativo'] ? 'email-redirect-state-active' : ($redirect['bloqueado'] ? 'email-redirect-state-blocked' : 'email-redirect-state-off');
+    $redirectEstado = $redirect['ativo'] ? 'email-redirect-state-active' : ($redirect['bloqueado'] ? 'email-redirect-state-blocked'
+        : ($redirect['recusado'] ? 'email-redirect-invalid' : 'email-redirect-state-off'));
     $redirectClasse = $redirect['ativo']
         ? 'c2fc-nota-alerta'
-        : ($redirect['bloqueado'] ? 'c2fc-nota-erro' : '');
+        : ($redirect['bloqueado'] || $redirect['recusado'] ? 'c2fc-nota-erro' : '');
     // REQ-355 (BL-060): desligado mostra o endereço guardado, para religar sem redigitar.
+    // REQ-407: valor recusado aparece ligado (nenhum e-mail sai), para poder ser desligado ou trocado por um endereço.
     $redirectEndereco = (string)$dados['mail_redirect_to'] !== '' ? (string)$dados['mail_redirect_to'] : (string)($envData['MAIL_REDIRECT_TO_PAUSED'] ?? '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#mail-redirect-to#', htmlspecialchars($redirectEndereco, ENT_QUOTES, 'UTF-8'));
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#mail-redirect-active-checked#', trim((string)$dados['mail_redirect_to']) !== '' ? 'checked' : '');
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#mail-redirect-active-checked#', trim((string)$dados['mail_redirect_to']) !== '' || $redirect['recusado'] ? 'checked' : '');
     $redirectProducao = $redirect['bloqueado'] || admin_environment_app_env_producao($redirect['ambiente']);
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#mail-redirect-blocked#', $redirectProducao ? 'true' : 'false');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#mail-redirect-shortcut-class#', $redirectProducao ? '' : 'hidden');
@@ -1095,15 +1978,6 @@ function admin_environment_raiz(){
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#language-options#', $dados['language-options']);
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#language-active-list#', $dados['language-active-list']);
 
-    // PayPal
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#paypal-default-padrao-selected#', $dados['paypal_default'] === 'padrao' ? 'selected' : '');
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#paypal-default-gateway-selected#', $dados['paypal_default'] === 'gateway' ? 'selected' : '');
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#paypal-mode-sandbox-selected#', $dados['paypal_mode'] === 'sandbox' ? 'selected' : '');
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#paypal-mode-live-selected#', $dados['paypal_mode'] === 'live' ? 'selected' : '');
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#paypal-client-id#', $dados['paypal_client_id']);
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#paypal-secret#', $dados['paypal_secret']);
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#paypal-webhook-id#', $dados['paypal_webhook_id']);
-
     // Autenticação / Login Social / 2FA / JWT (req-030)
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-method-password-active-checked#', $dados['auth_method_password_active'] === 'true' ? 'checked' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-method-google-active-checked#', $dados['auth_method_google_active'] === 'true' ? 'checked' : '');
@@ -1112,19 +1986,25 @@ function admin_environment_raiz(){
     $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], admin_environment_oauth_marcadores($dados));
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-method-meta-active-checked#', $dados['auth_method_meta_active'] === 'true' ? 'checked' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-method-email-active-checked#', $dados['auth_method_email_active'] === 'true' ? 'checked' : '');
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-method-passkey-active-checked#', $dados['auth_method_passkey_active'] === 'true' ? 'checked' : '');
+    $avisoPasskey = admin_environment_passkey_aviso($dados['auth_method_passkey_active']);
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-passkey-note-hidden#', $avisoPasskey === '' ? 'hidden' : '');
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-passkey-note#', htmlspecialchars($avisoPasskey, ENT_QUOTES, 'UTF-8'));
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-2fa-required-checked#', $dados['auth_2fa_required'] === 'true' ? 'checked' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-2fa-method-app-checked#', $dados['auth_2fa_method_app'] === 'true' ? 'checked' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-2fa-method-email-checked#', $dados['auth_2fa_method_email'] === 'true' ? 'checked' : '');
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-2fa-admin-required-checked#', $dados['auth_2fa_admin_required'] === 'true' ? 'checked' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-jwt-rotation-days#', $dados['auth_jwt_rotation_days']);
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-jwt-grace-hours#', $dados['auth_jwt_grace_hours']);
 
     // API
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-api-profiles#', $dados['auth-api-profiles']);
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-api-method-password-active-checked#', $dados['auth_api_method_password_active'] === 'true' ? 'checked' : '');
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-api-method-email-active-checked#', $dados['auth_api_method_email_active'] === 'true' ? 'checked' : '');
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-api-2fa-required-checked#', $dados['auth_api_2fa_required'] === 'true' ? 'checked' : '');
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-api-2fa-method-app-checked#', $dados['auth_api_2fa_method_app'] === 'true' ? 'checked' : '');
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-api-2fa-method-email-checked#', $dados['auth_api_2fa_method_email'] === 'true' ? 'checked' : '');
+    // REQ-375: os controles do OAuth antigo saíram do Ambiente (as chaves do .env ficam como estão). Enquanto a página
+    // ainda tiver os campos, os marcadores saem vazios.
+    $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], array_fill_keys([
+        '#auth-api-method-password-active-checked#', '#auth-api-method-email-active-checked#', '#auth-api-2fa-required-checked#',
+        '#auth-api-2fa-method-app-checked#', '#auth-api-2fa-method-email-checked#',
+    ], ''));
 }
 
 function admin_environment_interfaces_padroes(){
@@ -1188,22 +2068,87 @@ function admin_environment_ajax_salvar(){
         return;
     }
 
-    $data = [];
+    header('Cache-Control: no-store');
 
-    // REQ-355 (BL-068/BL-046/BL-060): indexação, logo e ambiente. Tudo validado antes de gravar.
+    // REQ-378: vazio preserva; preenchido troca; `segredos_limpar[]` limpa. Só do corpo do POST, nunca da URL.
+    $segredos = ambiente_segredos_intencao($_POST);
+    if ($segredos['code'] !== null) {
+        admin_environment_segredos_recusar($segredos['code'], $segredos['campos']);
+        return;
+    }
+
+    // REQ-407: daqui em diante só existe o que o pedido declarou mudar, em seções que ainda são as da tela.
+    $pedido = admin_environment_alteracoes($_POST);
+    if ($pedido['code'] !== null) {
+        admin_environment_formulario_recusar($pedido['code'], $pedido['secoes']);
+        return;
+    }
+    $campos = $pedido['campos'];
+    try {
+        $disco = autoridade_env();
+        $atual = $disco + $_ENV;
+        $obsoletas = admin_environment_secoes_obsoletas($pedido['secoes'], $pedido['versoes'], $disco);
+    } catch (AutoridadeIndisponivelException $e) {
+        $_GESTOR['ajax-json'] = ['status' => 'error', 'code' => 'ENV_WRITE_FAILED', 'message' => gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => 'save-error'])];
+        return;
+    }
+    if ($obsoletas) {
+        admin_environment_formulario_recusar('FORMULARIO_OBSOLETO', $obsoletas);
+        return;
+    }
+
+    $chavesLigaDesliga = ['crawler_tokens_extra_ativo', 'site_restricted_access', 'usuario_recaptcha_active', 'usuario_recaptcha_v2_active', 'email_active',
+        'language_widget_active', 'language_auto_detect', 'auth_method_password_active', 'auth_method_google_active', 'auth_method_meta_active',
+        'auth_method_email_active', 'auth_method_passkey_active', 'auth_2fa_required', 'auth_2fa_method_app', 'auth_2fa_method_email', 'auth_2fa_admin_required'];
+    foreach (array_intersect_key(admin_environment_opcoes() + array_fill_keys($chavesLigaDesliga, ['true', 'false']), $campos) as $campo => $opcoes) {
+        if (!in_array($campos[$campo], $opcoes, true)) {
+            admin_environment_formulario_recusar('OPCAO_INVALIDA');
+            return;
+        }
+    }
+
+    // Vazio não apaga porta nem prazo: é número ou nada muda.
+    foreach (array_intersect_key(admin_environment_numeros(), $campos) as $campo => [$minimo, $maximo]) {
+        $numero = filter_var($campos[$campo], FILTER_VALIDATE_INT, ['options' => ['min_range' => $minimo, 'max_range' => $maximo]]);
+        if ($numero === false) {
+            admin_environment_formulario_recusar('NUMERO_INVALIDO');
+            $_GESTOR['ajax-json']['fields'] = [$campo];
+            return;
+        }
+        $campos[$campo] = (string)$numero;
+    }
+
+    $data = $segredos['trocar'] + array_fill_keys($segredos['limpar'], '');
+
+    // Campos com regra própria. Tudo validado antes de gravar.
     $ambienteAtual = 'production';
-    if (array_key_exists('app_env', $_POST)) {
+    if (isset($campos['app_env'])) {
         gestor_incluir_biblioteca('comunicacao');
         $ambienteAtual = (string)(comunicacao_redirecionamento_status()['ambiente'] ?? 'production');
     }
     $extras = [
-        admin_environment_noindex_settings($_POST, $_ENV),
-        admin_environment_logo_settings($_POST, (string)($_ENV['SITE_LOGO'] ?? '')),
-        admin_environment_logo_icone_settings($_POST, (string)($_ENV['SITE_LOGO_ICON'] ?? '')),
-        admin_environment_favicon_settings($_POST, (string)($_ENV['SITE_FAVICON'] ?? '')),
-        admin_environment_app_env_settings($_POST, $ambienteAtual),
-        admin_environment_mail_redirect_settings($_POST, (string)($_ENV['MAIL_REDIRECT_TO_PAUSED'] ?? ''), (string)($_ENV['MAIL_REDIRECT_TO'] ?? '')),
+        admin_environment_noindex_settings($campos, $atual),
+        admin_environment_logo_settings($campos, (string)($atual['SITE_LOGO'] ?? '')),
+        admin_environment_logo_icone_settings($campos, (string)($atual['SITE_LOGO_ICON'] ?? '')),
+        admin_environment_favicon_settings($campos, (string)($atual['SITE_FAVICON'] ?? '')),
+        admin_environment_app_env_settings($campos + ['app_env_confirmado' => $_POST['app_env_confirmado'] ?? ''], $ambienteAtual),
+        admin_environment_mail_redirect_settings($campos, (string)($atual['MAIL_REDIRECT_TO_PAUSED'] ?? ''),
+            ambiente_env_interpola('MAIL_REDIRECT_TO') ? null : (string)($atual['MAIL_REDIRECT_TO'] ?? '')),
+        admin_environment_cadastro_publico_settings($campos + ['signup_public_confirmado' => $_POST['signup_public_confirmado'] ?? ''], $atual),
+        // REQ-355 (BL-020): só ssl/tls/none, ou o valor legado atual sem mudança (não é regravado).
+        admin_environment_email_secure_settings($campos, trim((string)($atual['EMAIL_SECURE'] ?? ''))),
     ];
+    if (array_key_exists('mail_redirect_active', $campos) && !array_key_exists('mail_redirect_to', $campos)) {
+        $extras[] = ['error' => 'email-redirect-required'];
+    }
+    if (array_key_exists('site_primary_domain', $campos) || array_key_exists('site_parked_domains', $campos)) {
+        $extras[] = admin_environment_domain_settings($campos, gestor_dominios_instalacao());
+    }
+    if (array_key_exists('languages', $campos) || array_key_exists('language_default', $campos)) {
+        $active = $_GESTOR['languages'];
+        $extras[] = admin_environment_language_settings($campos, $active, $_GESTOR['linguagem-padrao'],
+            admin_environment_language_catalog($_GESTOR['ROOT_PATH'], $active));
+    }
     foreach ($extras as $settings) {
         if (isset($settings['error'])) {
             $_GESTOR['ajax-json'] = [
@@ -1216,154 +2161,235 @@ function admin_environment_ajax_salvar(){
         $data += $settings;
     }
 
-    if (array_key_exists('site_primary_domain', $_POST) || array_key_exists('site_parked_domains', $_POST)) {
-        $settings = admin_environment_domain_settings($_POST, gestor_dominios_instalacao());
-        if (isset($settings['error'])) {
-            $_GESTOR['ajax-json'] = [
-                'status' => 'error',
-                'message' => gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => $settings['error']]),
-            ];
-            return;
-        }
-        $data += $settings;
+    // Os demais vão como vieram, um campo para uma chave.
+    $comRegra = ['app_env', 'site_primary_domain', 'site_parked_domains', 'site_logo', 'site_logo_icon', 'site_favicon', 'site_noindex',
+        'site_noindex_domains', 'signup_public_enabled', 'email_secure', 'mail_redirect_to', 'mail_redirect_active', 'languages', 'language_default'];
+    foreach (array_diff_key($campos, array_flip($comRegra)) as $campo => $valor) {
+        // Normaliza antes de gravar: o operador digita separando por vírgula, ; ou quebra de linha.
+        if ($campo === 'crawler_tokens_extra') $valor = implode(',', gestor_crawler_tokens_normalizar($valor));
+        // req-163: só ids inteiros chegam ao .env.
+        if ($campo === 'site_restricted_profiles') $valor = implode(',', gestor_site_acesso_restrito_perfis($valor));
+        $data[strtoupper($campo)] = $valor;
     }
-    
-    // Coletar dados do formulário — Site
-    if(isset($_REQUEST['site_name'])) $data['SITE_NAME'] = $_REQUEST['site_name'];
-    // Restrito aos tres valores validos: qualquer outra coisa gravada aqui seria lida como
-    // `auto` pelo core, e a tela passaria a mostrar um estado que nao corresponde ao efeito.
-    if(isset($_REQUEST['html_sanitize']) && in_array($_REQUEST['html_sanitize'], array('auto','on','off'), true))
-        $data['HTML_SANITIZE'] = $_REQUEST['html_sanitize'];
-    if(isset($_REQUEST['html_sanitize_js']) && in_array($_REQUEST['html_sanitize_js'], array('auto','off'), true))
-        $data['HTML_SANITIZE_JS'] = $_REQUEST['html_sanitize_js'];
-    if(isset($_REQUEST['crawler_tokens_extra_ativo'])) $data['CRAWLER_TOKENS_EXTRA_ATIVO'] = $_REQUEST['crawler_tokens_extra_ativo'];
-    // Normaliza antes de gravar: o operador digita separando por vírgula, ; ou quebra de linha.
-    if(isset($_REQUEST['crawler_tokens_extra'])) $data['CRAWLER_TOKENS_EXTRA'] = implode(',', gestor_crawler_tokens_normalizar($_REQUEST['crawler_tokens_extra']));
-
-    // req-163: Acesso Restrito ao Site. Só `true`/`false` e ids inteiros chegam ao .env.
-    if(isset($_REQUEST['site_restricted_access']) && in_array($_REQUEST['site_restricted_access'], array('true','false'), true))
-        $data['SITE_RESTRICTED_ACCESS'] = $_REQUEST['site_restricted_access'];
-    if(isset($_REQUEST['site_restricted_profiles']))
-        $data['SITE_RESTRICTED_PROFILES'] = implode(',', gestor_site_acesso_restrito_perfis((string)$_REQUEST['site_restricted_profiles']));
 
     // Trava contra autobloqueio: ligar a restrição com uma lista que não inclui o perfil de quem está
     // salvando tranca o próprio operador para fora desta tela — e a única saída passaria a ser editar
     // o .env à mão no servidor.
-    $restritoAtivo = ($data['SITE_RESTRICTED_ACCESS'] ?? 'false') === 'true';
-    $restritoPerfis = gestor_site_acesso_restrito_perfis($data['SITE_RESTRICTED_PROFILES'] ?? '');
-    if($restritoAtivo && !empty($restritoPerfis)){
-        $usuarioAtual = gestor_usuario();
-        if(!gestor_site_acesso_restrito_perfil_autorizado($usuarioAtual['id_usuarios_perfis'] ?? '', $restritoPerfis)){
-            $_GESTOR['ajax-json'] = [
-                'status' => 'error',
-                'message' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'site-restricted-lockout')),
-            ];
-            return;
+    if (array_intersect_key($data, ['SITE_RESTRICTED_ACCESS' => 1, 'SITE_RESTRICTED_PROFILES' => 1])) {
+        $restritoAtivo = admin_environment_ligado($data + $atual, 'SITE_RESTRICTED_ACCESS');
+        $restritoPerfis = gestor_site_acesso_restrito_perfis((string)($data['SITE_RESTRICTED_PROFILES'] ?? $atual['SITE_RESTRICTED_PROFILES'] ?? ''));
+        if($restritoAtivo && !empty($restritoPerfis)){
+            $usuarioAtual = gestor_usuario();
+            if(!gestor_site_acesso_restrito_perfil_autorizado($usuarioAtual['id_usuarios_perfis'] ?? '', $restritoPerfis)){
+                $_GESTOR['ajax-json'] = [
+                    'status' => 'error',
+                    'message' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'site-restricted-lockout')),
+                ];
+                return;
+            }
         }
     }
 
-    // Coletar dados do formulário — Usuário
-    if(isset($_REQUEST['captcha_provider']) && in_array($_REQUEST['captcha_provider'], ['none', 'google-recaptcha', 'cloudflare-turnstile'], true)) $data['CAPTCHA_PROVIDER'] = $_REQUEST['captcha_provider'];
-    if(isset($_REQUEST['turnstile_site_key'])) $data['TURNSTILE_SITE_KEY'] = $_REQUEST['turnstile_site_key'];
-    if(isset($_REQUEST['turnstile_secret_key'])) $data['TURNSTILE_SECRET_KEY'] = $_REQUEST['turnstile_secret_key'];
-    if(isset($_REQUEST['turnstile_mode']) && in_array($_REQUEST['turnstile_mode'], ['managed', 'non-interactive', 'invisible'], true)) $data['TURNSTILE_MODE'] = $_REQUEST['turnstile_mode'];
-    if(isset($_REQUEST['usuario_recaptcha_active'])) $data['USUARIO_RECAPTCHA_ACTIVE'] = $_REQUEST['usuario_recaptcha_active'];
-    if(isset($_REQUEST['usuario_recaptcha_site'])) $data['USUARIO_RECAPTCHA_SITE'] = $_REQUEST['usuario_recaptcha_site'];
-    if(isset($_REQUEST['usuario_recaptcha_server'])) $data['USUARIO_RECAPTCHA_SERVER'] = $_REQUEST['usuario_recaptcha_server'];
-    if(isset($_REQUEST['usuario_recaptcha_v2_active'])) $data['USUARIO_RECAPTCHA_V2_ACTIVE'] = $_REQUEST['usuario_recaptcha_v2_active'];
-    if(isset($_REQUEST['usuario_recaptcha_v2_site'])) $data['USUARIO_RECAPTCHA_V2_SITE'] = $_REQUEST['usuario_recaptcha_v2_site'];
-    if(isset($_REQUEST['usuario_recaptcha_v2_server'])) $data['USUARIO_RECAPTCHA_V2_SERVER'] = $_REQUEST['usuario_recaptcha_v2_server'];
-
-    // Coletar dados do formulário — Email
-    if(isset($_REQUEST['email_active'])) $data['EMAIL_ACTIVE'] = $_REQUEST['email_active'];
-    if(isset($_REQUEST['email_host'])) $data['EMAIL_HOST'] = $_REQUEST['email_host'];
-    if(isset($_REQUEST['email_user'])) $data['EMAIL_USER'] = $_REQUEST['email_user'];
-    if(isset($_REQUEST['email_pass'])) $data['EMAIL_PASS'] = $_REQUEST['email_pass'];
-    // REQ-355 (BL-020): só ssl/tls/none, ou o valor legado atual sem mudança (não é regravado).
-    $emailSecure = admin_environment_email_secure_settings($_POST, admin_environment_email_secure_atual());
-    if (isset($emailSecure['error'])) {
-        $_GESTOR['ajax-json'] = [
-            'status' => 'error',
-            'code' => $emailSecure['error'],
-            'message' => gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => $emailSecure['error']]),
-        ];
-        return;
-    }
-    $data += $emailSecure;
-    if(isset($_REQUEST['email_port'])) $data['EMAIL_PORT'] = $_REQUEST['email_port'];
-    if(isset($_REQUEST['email_from'])) $data['EMAIL_FROM'] = $_REQUEST['email_from'];
-    if(isset($_REQUEST['email_from_name'])) $data['EMAIL_FROM_NAME'] = $_REQUEST['email_from_name'];
-    if(isset($_REQUEST['email_reply_to'])) $data['EMAIL_REPLY_TO'] = $_REQUEST['email_reply_to'];
-    if(isset($_REQUEST['email_reply_to_name'])) $data['EMAIL_REPLY_TO_NAME'] = $_REQUEST['email_reply_to_name'];
-    // req-304: vazio desliga; qualquer outro valor precisa ser um e-mail válido. Desde a REQ-355
-    // (BL-060) a regra vive em admin_environment_mail_redirect_settings(), aplicada acima.
-
-    // Coletar dados do formulário — Linguagem
-    if (array_key_exists('languages', $_POST) || array_key_exists('language_default', $_POST)) {
-        $active = $_GESTOR['languages'];
-        $settings = admin_environment_language_settings(
-            $_POST,
-            $active,
-            $_GESTOR['linguagem-padrao'],
-            admin_environment_language_catalog($_GESTOR['ROOT_PATH'], $active)
-        );
+    // Coletar dados do formulÃ¡rio â€” API (req-033)
+    // REQ-391: só o que o operador mudou; o resto da lista em vigor é preservado.
+    // REQ-404: mudar a lista exige autoridade própria, versão atual do formulário e senha recente.
+    $publicacao = null;
+    if (array_intersect_key($_POST, array_flip(['auth_api_profiles_add', 'auth_api_profiles_remove', 'auth_api_allowed_profiles']))) {
+        $versao = $_POST['auth_api_profiles_version'] ?? '';
+        $versao = is_string($versao) ? $versao : '';
+        try {
+            $perfisAtuais = autoridade_lista_publicacao();
+            $obsoleto = (($_POST['auth_api_profiles_add'] ?? '') !== '' || ($_POST['auth_api_profiles_remove'] ?? '') !== '')
+                && !hash_equals(autoridade_formulario_versao([AUTORIDADE_ENV_LISTA]), $versao);
+        } catch (AutoridadeIndisponivelException $e) {
+            admin_environment_autoridade_recusar('AUTORIDADE_INDISPONIVEL', [], []);
+            return;
+        }
+        if ($obsoleto) {
+            admin_environment_autoridade_recusar('FORMULARIO_OBSOLETO', [], []);
+            return;
+        }
+        $settings = admin_environment_api_perfis_settings($_POST, $perfisAtuais, admin_environment_api_perfis_linhas($perfisAtuais));
         if (isset($settings['error'])) {
             $_GESTOR['ajax-json'] = [
                 'status' => 'error',
+                'code' => $settings['error'],
                 'message' => gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => $settings['error']]),
             ];
             return;
         }
-        $data += $settings;
-    }
-    foreach (['language_widget_active', 'language_auto_detect'] as $flag) {
-        if (in_array($_POST[$flag] ?? null, ['true', 'false'], true)) {
-            $data[strtoupper($flag)] = $_POST[$flag];
+        if (isset($settings[AUTORIDADE_ENV_LISTA])) {
+            $perfisNovos = usuario_api_perfis_privilegiados($settings[AUTORIDADE_ENV_LISTA]);
+            $publicacao = ['versao' => $versao, 'incluir' => array_values(array_diff($perfisNovos, $perfisAtuais)), 'retirar' => array_values(array_diff($perfisAtuais, $perfisNovos))];
+            // Antes da senha: quem não pode não precisa digitá-la. A decisão que vale é refeita sob a trava.
+            $decisao = autoridade_publicacao_decidir((int)(gestor_usuario()['id_usuarios'] ?? 0), $publicacao['incluir'], $publicacao['retirar']);
+            if (!$decisao['ok']) {
+                admin_environment_autoridade_recusar($decisao['code'], $publicacao['incluir'], $publicacao['retirar']);
+                return;
+            }
         }
     }
 
-    // Coletar dados do formulário — PayPal
-    if(isset($_REQUEST['paypal_default'])) $data['PAYPAL_DEFAULT'] = $_REQUEST['paypal_default'];
-    if(isset($_REQUEST['paypal_client_id'])) $data['PAYPAL_CLIENT_ID'] = $_REQUEST['paypal_client_id'];
-    if(isset($_REQUEST['paypal_secret'])) $data['PAYPAL_SECRET'] = $_REQUEST['paypal_secret'];
-    if(isset($_REQUEST['paypal_mode'])) $data['PAYPAL_MODE'] = $_REQUEST['paypal_mode'];
-    if(isset($_REQUEST['paypal_webhook_id'])) $data['PAYPAL_WEBHOOK_ID'] = $_REQUEST['paypal_webhook_id'];
+    // Igual ao que está gravado não é mudança. Segredo repetido conta como troca (REQ-378).
+    $data = array_filter($data, static fn($valor, $chave) => in_array($chave, ambiente_segredos_catalogo(), true)
+        || $valor !== ($atual[$chave] ?? null) || ambiente_env_interpola($chave), ARRAY_FILTER_USE_BOTH);
+    if (!$data && $publicacao === null) {
+        $_GESTOR['ajax-json'] = [
+            'status' => 'success',
+            'code' => 'SEM_MUDANCA',
+            'message' => gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => 'form-nothing-changed']),
+        ];
+        return;
+    }
 
-    // Coletar dados do formulário — Autenticação / Login Social / 2FA / JWT (req-030)
-    if(isset($_REQUEST['auth_method_password_active'])) $data['AUTH_METHOD_PASSWORD_ACTIVE'] = $_REQUEST['auth_method_password_active'];
-    if(isset($_REQUEST['auth_method_google_active'])) $data['AUTH_METHOD_GOOGLE_ACTIVE'] = $_REQUEST['auth_method_google_active'];
-    if(isset($_REQUEST['oauth_google_client_id'])) $data['OAUTH_GOOGLE_CLIENT_ID'] = $_REQUEST['oauth_google_client_id'];
-    if(isset($_REQUEST['oauth_google_client_secret'])) $data['OAUTH_GOOGLE_CLIENT_SECRET'] = $_REQUEST['oauth_google_client_secret'];
-    if(isset($_REQUEST['auth_method_meta_active'])) $data['AUTH_METHOD_META_ACTIVE'] = $_REQUEST['auth_method_meta_active'];
-    if(isset($_REQUEST['oauth_meta_app_id'])) $data['OAUTH_META_APP_ID'] = $_REQUEST['oauth_meta_app_id'];
-    if(isset($_REQUEST['oauth_meta_app_secret'])) $data['OAUTH_META_APP_SECRET'] = $_REQUEST['oauth_meta_app_secret'];
-    if(isset($_REQUEST['auth_method_email_active'])) $data['AUTH_METHOD_EMAIL_ACTIVE'] = $_REQUEST['auth_method_email_active'];
-    if(isset($_REQUEST['auth_2fa_required'])) $data['AUTH_2FA_REQUIRED'] = $_REQUEST['auth_2fa_required'];
-    if(isset($_REQUEST['auth_2fa_method_app'])) $data['AUTH_2FA_METHOD_APP'] = $_REQUEST['auth_2fa_method_app'];
-    if(isset($_REQUEST['auth_2fa_method_email'])) $data['AUTH_2FA_METHOD_EMAIL'] = $_REQUEST['auth_2fa_method_email'];
-    if(isset($_REQUEST['auth_jwt_rotation_days'])) $data['AUTH_JWT_ROTATION_DAYS'] = $_REQUEST['auth_jwt_rotation_days'];
-    if(isset($_REQUEST['auth_jwt_grace_hours'])) $data['AUTH_JWT_GRACE_HOURS'] = $_REQUEST['auth_jwt_grace_hours'];
+    // REQ-407: quem não pode mudar estas chaves nem chega a ver a fila. A senha vem depois da confirmação.
+    $controle = admin_environment_controle_mudou($data, $atual);
+    if ($controle && !admin_environment_segredos_permitido()) {
+        $recusa = admin_environment_segredos_negado();
+        admin_environment_segredos_recusar($recusa);
+        $mensagem = $recusa === 'FORBIDDEN' ? (string)gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => 'control-forbidden']) : '';
+        if ($mensagem !== '') $_GESTOR['ajax-json']['message'] = str_replace('#campos#', implode(', ', array_map('admin_environment_critica_nome', $controle)), $mensagem);
+        return;
+    }
 
-    // Coletar dados do formulÃ¡rio â€” API (req-033)
-    if(isset($_REQUEST['auth_api_allowed_profiles'])) $data['AUTH_API_ALLOWED_PROFILES'] = preg_replace('/[^0-9,]/', '', (string)$_REQUEST['auth_api_allowed_profiles']);
-    if(isset($_REQUEST['auth_api_method_password_active'])) $data['AUTH_API_METHOD_PASSWORD_ACTIVE'] = $_REQUEST['auth_api_method_password_active'];
-    if(isset($_REQUEST['auth_api_method_email_active'])) $data['AUTH_API_METHOD_EMAIL_ACTIVE'] = $_REQUEST['auth_api_method_email_active'];
-    if(isset($_REQUEST['auth_api_2fa_required'])) $data['AUTH_API_2FA_REQUIRED'] = $_REQUEST['auth_api_2fa_required'];
-    if(isset($_REQUEST['auth_api_2fa_method_app'])) $data['AUTH_API_2FA_METHOD_APP'] = $_REQUEST['auth_api_2fa_method_app'];
-    if(isset($_REQUEST['auth_api_2fa_method_email'])) $data['AUTH_API_2FA_METHOD_EMAIL'] = $_REQUEST['auth_api_2fa_method_email'];
+    // REQ-412: antes de perguntar qualquer coisa. A decisão que vale é refeita sob a trava, com o que estiver gravado.
+    $entrada = admin_environment_entrada_avaliar($data, $atual);
+    if ($entrada !== 'OK') {
+        admin_environment_formulario_recusar($entrada);
+        return;
+    }
 
-    // REQ-322: provedor desligado ou com credencial trocada precisa passar de novo no teste.
-    $data = admin_environment_oauth_teste_reset($data, $_ENV);
+    // REQ-407: mexer no redirecionamento mostra o que acontece com a fila e pede confirmação, antes da senha.
+    $confirmacao = is_string($_POST['redirecionamento_confirmacao'] ?? null) ? $_POST['redirecionamento_confirmacao'] : '';
+    $avaliar = static function (array $gravar) use ($confirmacao): array {
+        if (!array_intersect_key($gravar, ['MAIL_REDIRECT_TO' => 1, 'APP_ENV' => 1])) return ['ok' => true, 'tipo' => '', 'gravar' => []];
+        gestor_incluir_biblioteca('comunicacao');
+        return comunicacao_redirecionamento_avaliar($gravar, $confirmacao);
+    };
+    $avaliacao = $avaliar($data);
+    if (!$avaliacao['ok']) {
+        admin_environment_formulario_recusar($avaliacao['code'], [], $avaliacao);
+        return;
+    }
+
+    // REQ-412: o que muda e o que isso causa, antes da senha.
+    if (!admin_environment_critica_confirmar($controle, $data, $atual)) return;
+
+    // REQ-378: última barreira antes de gravar. Recusou, nada é gravado, nem a parte comum.
+    if ($segredos['trocar'] || $segredos['limpar'] || $controle) {
+        $recusa = admin_environment_segredos_autorizar();
+        if ($recusa !== null) {
+            admin_environment_segredos_recusar($recusa);
+            if (!$segredos['trocar'] && !$segredos['limpar']) $_GESTOR['ajax-json']['reason'] = gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => 'control-reauth-reason']);
+            return;
+        }
+    }
+
+    if ($publicacao !== null) {
+        $senha = $_POST['reautenticacao_senha'] ?? null;
+        $reautenticacao = usuario_reautenticar(is_string($senha) ? $senha : null);
+        if (!$reautenticacao['ok']) {
+            // Pedir a senha faz parte do fluxo normal; só o erro e o bloqueio interessam à auditoria.
+            if ($reautenticacao['code'] !== 'REAUTH_REQUIRED') {
+                autoridade_auditar('publicacao-recusada', ['motivo' => strtolower(str_replace('_', '-', $reautenticacao['code'])),
+                    'operador' => (int)(gestor_usuario()['id_usuarios'] ?? 0), 'incluir' => $publicacao['incluir'], 'retirar' => $publicacao['retirar']]);
+            }
+            admin_environment_segredos_recusar($reautenticacao['code']);
+            return;
+        }
+    }
+
+    // REQ-407 e REQ-412: com o arquivo travado, confere outra vez a versão das seções, a fila e a entrada. Recusou, nada é gravado.
+    $recusa = null;
+    $versoesNovas = [];
+    $conferir = static function (array $env, array $gravar) use ($pedido, $avaliar, &$recusa, &$avaliacao, &$versoesNovas): bool {
+        try {
+            $antes = admin_environment_versoes($env);
+            $obsoletas = admin_environment_secoes_obsoletas($pedido['secoes'], $pedido['versoes'], $env);
+        } catch (AutoridadeIndisponivelException $e) {
+            return false;
+        }
+        if ($obsoletas) {
+            $recusa = ['FORMULARIO_OBSOLETO', $obsoletas, null];
+            return false;
+        }
+        $avaliacao = $avaliar($gravar);
+        if (!$avaliacao['ok']) {
+            $recusa = [$avaliacao['code'], [], $avaliacao];
+            return false;
+        }
+        // Outra seção pode ter mudado neste meio tempo: a versão dela não é conferida, mas a entrada depende das duas.
+        $entrada = admin_environment_entrada_avaliar($gravar, $env + $_ENV);
+        if ($entrada !== 'OK') {
+            $recusa = [$entrada, [], null];
+            return false;
+        }
+        // A tela só recebe versão nova da seção que ela já mostrava em dia.
+        $emDia = array_filter($antes, static fn($versao, $secao) => ($pedido['versoes'][$secao] ?? null) === $versao, ARRAY_FILTER_USE_BOTH);
+        $versoesNovas = array_intersect_key(admin_environment_versoes_apos($gravar), $emDia);
+        return true;
+    };
 
     // Salvar no .env
-    $success = admin_environment_env_write($data);
+    // REQ-322: provedor desligado ou com credencial trocada precisa passar de novo no teste.
+    if ($publicacao !== null) {
+        $operador = (int)(gestor_usuario()['id_usuarios'] ?? 0);
+        // Aqui o conjunto de chaves é fechado antes da trava: conta o teste como aprovado, para nunca sobrar um aprovado velho.
+        $ultimaCaixa = $avaliacao['gravar'];
+        $data = $ultimaCaixa + admin_environment_oauth_teste_reset($data, ['AUTH_METHOD_GOOGLE_TESTED' => 'true', 'AUTH_METHOD_META_TESTED' => 'true'] + $atual);
+        $gravacao = autoridade_publicacao_gravar($operador, static function (array $lista) use ($conferir, $data, $ultimaCaixa, &$avaliacao, &$recusa): ?array {
+            if (!$conferir(autoridade_env(), $data)) return null;
+            if ($avaliacao['gravar'] !== $ultimaCaixa) {
+                $recusa = ['FORMULARIO_OBSOLETO', ['email'], null];
+                return null;
+            }
+            $nova = admin_environment_api_perfis_settings($_POST, $lista, admin_environment_api_perfis_linhas($lista))[AUTORIDADE_ENV_LISTA] ?? null;
+            return $nova === null ? null : usuario_api_perfis_privilegiados($nova);
+        }, $publicacao['versao'], $data);
+        if (!$gravacao['ok'] && $recusa !== null) {
+            admin_environment_formulario_recusar(...$recusa);
+            return;
+        }
+        if (!$gravacao['ok'] && $gravacao['code'] !== 'ENV_WRITE_FAILED') {
+            admin_environment_autoridade_recusar($gravacao['code'], $publicacao['incluir'], $publicacao['retirar']);
+            return;
+        }
+        $success = $gravacao['ok'];
+        $data = $gravacao['data'] ?? $data;
+        autoridade_auditar($success ? 'publicacao-alterada' : 'publicacao-falhou-ao-gravar', ['operador' => $operador,
+            'incluir' => $gravacao['incluidos'] ?? $publicacao['incluir'], 'retirar' => $gravacao['retirados'] ?? $publicacao['retirar']]);
+    } else {
+        $success = admin_environment_env_write($data, static function (array $env) use (&$data, $conferir, &$avaliacao): ?array {
+            $data = admin_environment_oauth_teste_reset($data, $env);
+            if (!$conferir($env, $data)) return null;
+            return $data = $avaliacao['gravar'] + $data;
+        });
+        if (!$success && $recusa !== null) {
+            admin_environment_formulario_recusar(...$recusa);
+            return;
+        }
+    }
+    if ($success && $avaliacao['tipo'] !== '') comunicacao_redirecionamento_auditar($avaliacao, (int)(gestor_usuario()['id_usuarios'] ?? 0));
+    admin_environment_cadastro_publico_auditar_alteracao($data, $success);
+    if ($segredos['trocar'] || $segredos['limpar']) {
+        $falha = $success ? '' : 'falhou-ao-gravar:';
+        ambiente_segredos_auditar([$falha . 'trocou' => array_keys($segredos['trocar']), $falha . 'limpou' => $segredos['limpar']],
+            (int)(gestor_usuario()['id_usuarios'] ?? 0));
+    }
+    if ($controle) ambiente_segredos_auditar([($success ? '' : 'falhou-ao-gravar:') . 'mudou' => $controle], (int)(gestor_usuario()['id_usuarios'] ?? 0));
     
     $_GESTOR['ajax-json'] = [
         'status' => $success ? 'success' : 'error',
         'message' => $success 
             ? gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'save-success'))
             : gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'save-error'))
-    ];
+    ] + ($success ? ['secrets' => ambiente_segredos_estados($data + $atual), 'versions' => $versoesNovas] : ['code' => 'ENV_WRITE_FAILED']);
+    if ($success && isset($data['AUTH_API_ALLOWED_PROFILES'])) {
+        $perfisAtuais = usuario_api_perfis_privilegiados($data['AUTH_API_ALLOWED_PROFILES']);
+        $_GESTOR['ajax-json']['apiProfiles'] = admin_environment_api_perfis_painel(
+            admin_environment_api_perfis_linhas($perfisAtuais), $perfisAtuais, (string)$_GESTOR['linguagem-codigo']);
+    }
+    if ($success && isset($data['AUTH_METHOD_PASSKEY_ACTIVE'])) $_GESTOR['ajax-json']['passkeyNote'] = admin_environment_passkey_aviso($data['AUTH_METHOD_PASSKEY_ACTIVE']);
     if ($success && isset($data['SITE_PRIMARY_DOMAIN'])) {
         gestor_incluir_biblioteca('oauth');
         // BL-059: mesma regra da tela (admin_environment_raiz): vazio usa o domínio detectado.
@@ -1440,8 +2466,38 @@ function admin_environment_ajax_testar_oauth(){
     }
 
     gestor_incluir_biblioteca('oauth');
-    $clientId = trim((string)($_POST['client_id'] ?? ''));
-    $secret = trim((string)($_POST['client_secret'] ?? ''));
+    $clientId = is_string($_POST['client_id'] ?? null) ? trim($_POST['client_id']) : '';
+    $segredo = ambiente_segredos_para_teste(strtolower($campos[$provider][1]), $_POST['client_secret'] ?? '',
+        [[$clientId, $_ENV[$campos[$provider][0]] ?? '']], $_ENV);
+    // REQ-407: gravar a credencial digitada exige que a seção ainda seja a que a tela mostrou.
+    $versao = is_string($_POST['versao'] ?? null) ? $_POST['versao'] : '';
+    if ($segredo['code'] === null && $segredo['digitado']) {
+        try {
+            $obsoletas = admin_environment_secoes_obsoletas(['usuario'], ['usuario' => $versao]);
+        } catch (AutoridadeIndisponivelException $e) {
+            $obsoletas = ['usuario'];
+        }
+        if ($obsoletas) {
+            admin_environment_formulario_recusar('FORMULARIO_OBSOLETO', $obsoletas);
+            return;
+        }
+    }
+    if ($segredo['code'] === null && $segredo['digitado']) {
+        if (!mb_check_encoding($clientId, 'UTF-8')) {
+            admin_environment_formulario_recusar('FORMULARIO_INVALIDO');
+            return;
+        }
+        // REQ-412: trocar o aplicativo por aqui mostra o mesmo resumo do Salvar. Quem não pode trocar é recusado logo abaixo.
+        $novo = [$campos[$provider][0] => $clientId];
+        if (admin_environment_segredos_permitido() && !admin_environment_critica_confirmar(admin_environment_controle_mudou($novo, $_ENV), $novo, $_ENV)) return;
+    }
+    // O teste aprovado grava a credencial digitada: é uma troca, com a mesma autorização, antes de sair da máquina.
+    $recusa = $segredo['code'] ?? ($segredo['digitado'] ? admin_environment_segredos_autorizar() : null);
+    if($recusa !== null){
+        admin_environment_segredos_recusar($recusa, $segredo['code'] !== null ? [strtolower($campos[$provider][1])] : []);
+        return;
+    }
+    $secret = trim($segredo['valor']);
     $resultado = oauth_testar_credenciais($provider, $clientId, $secret);
 
     if(!$resultado['ok']){
@@ -1453,17 +2509,37 @@ function admin_environment_ajax_testar_oauth(){
         return;
     }
 
-    $gravado = admin_environment_env_write([
-        $campos[$provider][0] => $clientId,
-        $campos[$provider][1] => $secret,
-        'AUTH_METHOD_' . strtoupper($provider) . '_TESTED' => 'true',
-    ]);
+    $gravar = ['AUTH_METHOD_' . strtoupper($provider) . '_TESTED' => 'true']
+        + ($segredo['digitado'] ? [$campos[$provider][0] => $clientId, $campos[$provider][1] => $secret] : []);
+    // O teste demora: com o arquivo travado, a credencial aprovada ainda tem de ser a que está (ou a que vai ficar) gravada.
+    $obsoleto = false;
+    $versoes = [];
+    $gravado = admin_environment_env_write($gravar, static function (array $env) use ($gravar, $segredo, $versao, $campos, $provider, $clientId, $secret, &$obsoleto, &$versoes): ?array {
+        try {
+            $emDia = !admin_environment_secoes_obsoletas(['usuario'], ['usuario' => $versao], $env);
+        } catch (AutoridadeIndisponivelException $e) {
+            return null;
+        }
+        $obsoleto = $segredo['digitado'] ? !$emDia
+            : trim((string)($env[$campos[$provider][0]] ?? '')) !== $clientId || trim((string)($env[$campos[$provider][1]] ?? '')) !== $secret;
+        if ($obsoleto) return null;
+        if ($emDia) $versoes = array_intersect_key(admin_environment_versoes_apos($gravar), ['usuario' => 1]);
+        return $gravar;
+    });
+    if ($obsoleto) {
+        admin_environment_formulario_recusar('FORMULARIO_OBSOLETO', ['usuario']);
+        return;
+    }
+    if($segredo['digitado']){
+        ambiente_segredos_auditar([($gravado ? '' : 'falhou-ao-gravar:') . 'trocou' => [$campos[$provider][1]]], (int)(gestor_usuario()['id_usuarios'] ?? 0));
+    }
 
     $_GESTOR['ajax-json'] = [
         'status' => $gravado ? 'success' : 'error',
         'code' => $gravado ? 'ok' : 'save',
         'message' => $variavel($gravado ? 'oauth-test-ok' : 'save-error'),
         'label' => $variavel('oauth-test-status-ok'),
+        'versions' => $gravado ? $versoes : [],
     ];
 }
 
@@ -1471,10 +2547,15 @@ function admin_environment_ajax_testar_turnstile(){
     global $_GESTOR;
     gestor_incluir_biblioteca('seguranca');
     $token = $_REQUEST['turnstile_token'] ?? '';
-    $secret = $_REQUEST['turnstile_secret_key'] ?? '';
+    $segredo = ambiente_segredos_para_teste('turnstile_secret_key', $_POST['turnstile_secret_key'] ?? '',
+        [[$_POST['turnstile_site_key'] ?? null, $_ENV['TURNSTILE_SITE_KEY'] ?? '']], $_ENV);
+    if($segredo['code'] !== null){
+        admin_environment_segredos_recusar($segredo['code'], ['turnstile_secret_key']);
+        return;
+    }
     $result = gestor_captcha_validar(is_string($token) ? $token : '', [
         'provider' => 'cloudflare-turnstile',
-        'secret' => is_string($secret) ? $secret : '',
+        'secret' => $segredo['valor'],
     ]);
     $_GESTOR['ajax-json'] = [
         'status' => $result ? 'success' : 'error',
@@ -1485,9 +2566,15 @@ function admin_environment_ajax_testar_turnstile(){
 function admin_environment_ajax_testar_recaptcha(){
     global $_GESTOR;
     
-    $token = $_REQUEST['recaptcha_token'] ?? '';
-    $serverKey = $_REQUEST['server_key'] ?? '';
-    
+    $token = is_string($_POST['recaptcha_token'] ?? null) ? $_POST['recaptcha_token'] : '';
+    $segredo = ambiente_segredos_para_teste('usuario_recaptcha_server', $_POST['server_key'] ?? '',
+        [[$_POST['site_key'] ?? null, $_ENV['USUARIO_RECAPTCHA_SITE'] ?? '']], $_ENV);
+    if ($segredo['code'] !== null) {
+        admin_environment_segredos_recusar($segredo['code'], ['usuario_recaptcha_server']);
+        return;
+    }
+    $serverKey = $segredo['valor'];
+
     if (empty($token) || empty($serverKey)) {
         $_GESTOR['ajax-json'] = [
             'status' => 'error',
@@ -1507,9 +2594,15 @@ function admin_environment_ajax_testar_recaptcha(){
 function admin_environment_ajax_testar_recaptcha_v2(){
     global $_GESTOR;
     
-    $token = $_REQUEST['recaptcha_token'] ?? '';
-    $serverKey = $_REQUEST['server_key'] ?? '';
-    
+    $token = is_string($_POST['recaptcha_token'] ?? null) ? $_POST['recaptcha_token'] : '';
+    $segredo = ambiente_segredos_para_teste('usuario_recaptcha_v2_server', $_POST['server_key'] ?? '',
+        [[$_POST['site_key'] ?? null, $_ENV['USUARIO_RECAPTCHA_V2_SITE'] ?? '']], $_ENV);
+    if ($segredo['code'] !== null) {
+        admin_environment_segredos_recusar($segredo['code'], ['usuario_recaptcha_v2_server']);
+        return;
+    }
+    $serverKey = $segredo['valor'];
+
     if (empty($token) || empty($serverKey)) {
         $_GESTOR['ajax-json'] = [
             'status' => 'error',
@@ -1528,20 +2621,31 @@ function admin_environment_ajax_testar_recaptcha_v2(){
 
 function admin_environment_ajax_testar_email(){
     global $_GESTOR;
-    
+
+    $segredo = ambiente_segredos_para_teste('email_pass', $_POST['email_pass'] ?? '', [
+        [$_POST['email_host'] ?? null, $_ENV['EMAIL_HOST'] ?? ''],
+        [$_POST['email_port'] ?? null, $_ENV['EMAIL_PORT'] ?? '587'],
+        [$_POST['email_user'] ?? null, $_ENV['EMAIL_USER'] ?? ''],
+        [$_POST['email_secure'] ?? null, admin_environment_email_secure_atual()],
+    ], $_ENV);
+    if ($segredo['code'] !== null) {
+        admin_environment_segredos_recusar($segredo['code'], ['email_pass']);
+        return;
+    }
+
     $config = [
         'EMAIL_TESTS' => true,
-        'EMAIL_DEBUG' => $_REQUEST['email_debug'] ? ($_REQUEST['email_debug'] === 'true'? true : false) : false,
-        'EMAIL_HOST' => $_REQUEST['email_host'] ?? '',
-        'EMAIL_USER' => $_REQUEST['email_user'] ?? '',
-        'EMAIL_PASS' => $_REQUEST['email_pass'] ?? '',
+        'EMAIL_DEBUG' => ($_POST['email_debug'] ?? '') === 'true',
+        'EMAIL_HOST' => $_POST['email_host'] ?? '',
+        'EMAIL_USER' => $_POST['email_user'] ?? '',
+        'EMAIL_PASS' => $segredo['valor'],
         // REQ-355 (BL-020): o modo vai como texto (ssl/tls/none ou legado); comunicacao.php resolve.
         'EMAIL_SECURE' => is_string($_POST['email_secure'] ?? null) ? trim($_POST['email_secure']) : '',
-        'EMAIL_PORT' => $_REQUEST['email_port'] ?? '587',
-        'EMAIL_FROM' => $_REQUEST['email_from'] ?? '',
-        'EMAIL_FROM_NAME' => $_REQUEST['email_from_name'] ?? '',
-        'EMAIL_REPLY_TO' => $_REQUEST['email_reply_to'] ?? '',
-        'EMAIL_REPLY_TO_NAME' => $_REQUEST['email_reply_to_name'] ?? ''
+        'EMAIL_PORT' => $_POST['email_port'] ?? '587',
+        'EMAIL_FROM' => $_POST['email_from'] ?? '',
+        'EMAIL_FROM_NAME' => $_POST['email_from_name'] ?? '',
+        'EMAIL_REPLY_TO' => $_POST['email_reply_to'] ?? '',
+        'EMAIL_REPLY_TO_NAME' => $_POST['email_reply_to_name'] ?? ''
     ];
 
     if($config['EMAIL_DEBUG']) {
@@ -1551,7 +2655,7 @@ function admin_environment_ajax_testar_email(){
     $success = admin_environment_test_email($config);
     
     if($config['EMAIL_DEBUG']) {
-        $debugMsgs = ob_get_clean();
+        $debugMsgs = ambiente_segredos_redigir((string)ob_get_clean(), [$segredo['valor']]);
         // Aplica os filtros
         $debugMsgs = html_entity_decode($debugMsgs);
         $debugMsgs = str_replace(['<br>', '<br/>', '<br />'], '', $debugMsgs);
@@ -1571,66 +2675,32 @@ function admin_environment_ajax_testar_email(){
     }
 }
 
-function admin_environment_ajax_testar_paypal(){
-    global $_GESTOR;
-    global $_CONFIG;
-    
-    $client_id = $_REQUEST['paypal_client_id'] ?? '';
-    $secret = $_REQUEST['paypal_secret'] ?? '';
-    $mode = $_REQUEST['paypal_mode'] ?? 'sandbox';
-    
-    if (empty($client_id) || empty($secret)) {
-        $_GESTOR['ajax-json'] = [
-            'status' => 'error',
-            'message' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'paypal-test-missing-fields'))
-        ];
-        return;
-    }
-    
-    // Incluir biblioteca PayPal
-    gestor_incluir_biblioteca('paypal');
-    
-    // Configurar $_CONFIG temporariamente com as credenciais do formulário
-    $_CONFIG['paypal'] = Array(
-        'default' => 'padrao',
-        'mode' => $mode,
-        'webhook_id' => $_REQUEST['paypal_webhook_id'] ?? '',
-        $mode => Array(
-            'client_id' => $client_id,
-            'client_secret' => $secret,
-        ),
-    );
-    
-    // Forçar nova autenticação (ignorar cache)
-    $token = paypal_autenticar(Array('force_refresh' => true));
-    
-    if ($token && !empty($token['access_token'])) {
-        $_GESTOR['ajax-json'] = [
-            'status' => 'success',
-            'message' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'paypal-test-success'))
-        ];
-    } else {
-        $_GESTOR['ajax-json'] = [
-            'status' => 'error',
-            'message' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'paypal-test-error'))
-        ];
-    }
-}
-
 function admin_environment_ajax_rotacionar_jwt(){
     global $_GESTOR;
 
+    // REQ-378: a rotação segue o mesmo controle da troca de segredo.
+    $recusa = admin_environment_segredos_autorizar();
+    if($recusa !== null){
+        admin_environment_segredos_recusar($recusa);
+        return;
+    }
+
     gestor_incluir_biblioteca('jwt');
+    $operador = (int)(gestor_usuario()['id_usuarios'] ?? 0);
 
     try {
         $nova = jwt_rotate_keys();
+        // jwt_keys_save() não informa falha: confere no banco antes de anunciar a rotação.
+        if(!in_array($nova['key_id'], array_column(jwt_keys_load(), 'key_id'), true)) throw new RuntimeException('jwt');
+        ambiente_segredos_auditar(['rotacionou' => ['JWT_KEYS']], $operador);
 
         $_GESTOR['ajax-json'] = [
             'status' => 'success',
             'key_id' => $nova['key_id'] ?? '',
             'message' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'jwt-rotate-success')),
         ];
-    } catch (Exception $e){
+    } catch (Throwable $e){
+        ambiente_segredos_auditar(['falhou-ao-gravar:rotacionou' => ['JWT_KEYS']], $operador);
         $_GESTOR['ajax-json'] = [
             'status' => 'error',
             'message' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'jwt-rotate-error')),
@@ -1670,9 +2740,24 @@ function admin_environment_bypass_cookie($valor, $expira){
     ]);
 }
 
+/** REQ-412: o passe abre o site restrito sem login. Emitir e derrubar todos pedem a operação e a senha, como um segredo. */
+function admin_environment_bypass_autorizar(): bool
+{
+    global $_GESTOR;
+
+    $recusa = admin_environment_segredos_autorizar();
+    if ($recusa === null) return true;
+    admin_environment_segredos_recusar($recusa);
+    $_GESTOR['ajax-json']['reason'] = gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => 'site-restricted-bypass-reauth']);
+
+    return false;
+}
+
 function admin_environment_ajax_navegador_autorizar(){
     global $_GESTOR;
     global $_CONFIG;
+
+    if(!admin_environment_bypass_autorizar()) return;
 
     $passe = gestor_site_acesso_restrito_bypass_gerar((int)($_CONFIG['site-restricted-bypass-days'] ?? 30));
 
@@ -1685,6 +2770,7 @@ function admin_environment_ajax_navegador_autorizar(){
     }
 
     admin_environment_bypass_cookie($passe['token'], $passe['expira']);
+    ambiente_segredos_auditar(['emitiu' => ['SITE_RESTRICTED_BYPASS']], (int)(gestor_usuario()['id_usuarios'] ?? 0));
 
     $_GESTOR['ajax-json'] = [
         'status' => 'success',
@@ -1712,9 +2798,13 @@ function admin_environment_ajax_navegador_revogar_todos(){
     global $_GESTOR;
     global $_CONFIG;
 
-    $salt = bin2hex(random_bytes(16));
+    if(!admin_environment_bypass_autorizar()) return;
 
-    if(!admin_environment_env_write(['SITE_RESTRICTED_BYPASS_SALT' => $salt])){
+    $salt = bin2hex(random_bytes(16));
+    $gravado = admin_environment_env_write(['SITE_RESTRICTED_BYPASS_SALT' => $salt]);
+    ambiente_segredos_auditar([($gravado ? '' : 'falhou-ao-gravar:') . 'trocou' => ['SITE_RESTRICTED_BYPASS_SALT']], (int)(gestor_usuario()['id_usuarios'] ?? 0));
+
+    if(!$gravado){
         $_GESTOR['ajax-json'] = [
             'status' => 'error',
             'message' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'save-error')),
@@ -1738,7 +2828,7 @@ function admin_environment_ajax_navegador_revogar_todos(){
 
 /**
  * REQ-353 C-CSRF-002: gravação do `.env`, rotação das chaves JWT, passe de navegador e os testes
- * que usam credenciais contra serviços externos (e-mail, PayPal, captcha, OAuth) só valem em POST,
+ * que usam credenciais contra serviços externos (e-mail, captcha, OAuth) só valem em POST,
  * onde o Core valida o CSRF. O painel (`admin-environment.js`) já usa POST em todas. Função PURA.
  *
  * @param string $opcao Valor de `ajax-opcao`.
@@ -1748,8 +2838,10 @@ function admin_environment_ajax_navegador_revogar_todos(){
 function admin_environment_ajax_metodo_recusado($opcao, $metodo){
     $mutacoes = [
         'salvar', 'testar-recaptcha', 'testar-turnstile', 'testar-recaptcha-v2', 'testar-email',
-        'testar-paypal', 'testar-oauth', 'rotacionar-jwt', 'navegador-autorizar', 'navegador-revogar',
+        'testar-oauth', 'rotacionar-jwt', 'navegador-autorizar', 'navegador-revogar',
         'navegador-revogar-todos',
+        // REQ-385: a consulta também é POST, para a situação do convite não ficar em cache nem histórico.
+        'convite-estado', 'convite-previa', 'convite-gerar', 'convite-revogar',
     ];
 
     return in_array((string)$opcao, $mutacoes, true) && strtoupper((string)$metodo) !== 'POST';
@@ -1795,12 +2887,15 @@ function admin_environment_start(){
             case 'testar-turnstile': admin_environment_ajax_testar_turnstile(); break;
             case 'testar-recaptcha-v2': admin_environment_ajax_testar_recaptcha_v2(); break;
             case 'testar-email': admin_environment_ajax_testar_email(); break;
-            case 'testar-paypal': admin_environment_ajax_testar_paypal(); break;
             case 'testar-oauth': admin_environment_ajax_testar_oauth(); break;
             case 'rotacionar-jwt': admin_environment_ajax_rotacionar_jwt(); break;
             case 'navegador-autorizar': admin_environment_ajax_navegador_autorizar(); break;
             case 'navegador-revogar': admin_environment_ajax_navegador_revogar(); break;
             case 'navegador-revogar-todos': admin_environment_ajax_navegador_revogar_todos(); break;
+            case 'convite-estado':
+            case 'convite-previa':
+            case 'convite-gerar':
+            case 'convite-revogar': admin_environment_ajax_convite((string)$_GESTOR['ajax-opcao']); break;
         }
 
         interface_ajax_finalizar();

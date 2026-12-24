@@ -50,8 +50,13 @@ Arguments:
   type       Release type (patch, minor, major)
   tagMsg     Tag annotation message
   commitMsg  Release commit message
-  pluginType private (default) or public
+  pluginType private (default) or public; any other value is refused
+
+Refused before the script runs (exit 1): an invalid or empty last argument, extra arguments, any argument
+starting with '-', and messages the shell cut or changed. For a multi-line message use ./c2f in Git Bash.
 ```
+
+O script do plugin não tem modo `manual`: ele sempre envia a tag. As mensagens seguem as mesmas recusas do [`manager:release`](manager.md); um `public` perdido no terminal publicaria o plugin `private`.
 
 ## `plugin:resources`
 

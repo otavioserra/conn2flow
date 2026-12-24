@@ -45,24 +45,29 @@ function plugin_process_cli(array $params) {
 
     // Detecta se já existe registro para diferenciar instalar vs atualizar
     $existe = false;
+    $anterior = null;
     $res = @banco_select([
         'tabela' => 'plugins',
-        'campos' => ['id'],
+        'campos' => ['id', 'status_execucao'],
         'extra' => "WHERE id='".banco_escape_field($slug)."'"
     ]);
-    if($res && count($res)>0) $existe = true;
+    if($res && count($res)>0){ $existe = true; $anterior = $res[0]['status_execucao'] ?? null; }
     $fase = $existe ? 'atualizacao' : 'instalacao';
     plg_log($slug, 'info', 'Início processamento ('.$fase.') origem_tipo='.$origemTipo.(isset($params['reprocessar'])?' reprocessar=1':''));
 
-    // Marcar status inicial conforme fase
-    if(function_exists('plugin_mark_status')) plugin_mark_status($slug, $existe?PLG_STATUS_ATUALIZANDO:PLG_STATUS_INSTALANDO);
+    // Marcar status inicial conforme fase, só depois de obter a trava do plugin (REQ-413)
+    $params['ao_iniciar'] = static function() use ($slug, $existe): void {
+        plugin_mark_status($slug, $existe?PLG_STATUS_ATUALIZANDO:PLG_STATUS_INSTALANDO);
+    };
 
     $code = plugin_process($params);
 
     // Ajustar status final
     if($code===PLG_EXIT_OK){
         plugin_mark_status($slug, PLG_STATUS_OK);
-    } else {
+    } elseif($code===PLG_EXIT_AUTORIDADE && $existe){
+        plugin_mark_status($slug, (string)$anterior); // REQ-413: a recusa não mudou o plugin; a situação volta a ser a de antes.
+    } elseif($code!==PLG_EXIT_OCUPADO) { // Quem está com a instalação grava a situação final.
         plugin_mark_status($slug, PLG_STATUS_ERRO);
     }
 
@@ -71,7 +76,7 @@ function plugin_process_cli(array $params) {
 }
 
 // ===== EXECUÇÃO VIA CLI (apenas quando executado diretamente)
-if (basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'])) {
+if (PHP_SAPI === 'cli' && basename(__FILE__) === basename($_SERVER['SCRIPT_FILENAME'])) {
     // Só inclui as bibliotecas quando executado via CLI
     require_once __DIR__ . '/../../config.php';
     require_once __DIR__ . '/../../bibliotecas/plugins-consts.php';

@@ -113,10 +113,6 @@ function plataforma_gateways_verificar_ip($gateway) {
                     return true;
                 }
             }
-            // Em ambiente de desenvolvimento, permitir qualquer IP
-            if (isset($_CONFIG['paypal']['mode']) && $_CONFIG['paypal']['mode'] === 'sandbox') {
-                return true;
-            }
             break;
             
         case 'stripe':
@@ -662,6 +658,49 @@ function plataforma_gateways_stripe_webhook() {
 }
 
 /**
+ * Rota sem módulo: procura no cadastro a conta PayPal cuja assinatura confere e a deixa configurada.
+ * As ativas vêm primeiro; conta inativa com credencial ainda reconhece avisos de contratos existentes.
+ *
+ * @return string|false `padrao` (a conta padrão ou, sem ela, a primeira ativa), `outra`, ou false quando nenhuma confirma.
+ */
+function plataforma_gateways_paypal_validar_cadastro($headers, $payload) {
+    gestor_incluir_biblioteca('banco');
+    $contas = banco_select(Array(
+        'tabela' => 'gateways_pagamentos',
+        'campos' => Array('id', 'status', 'padrao'),
+        'extra' => "WHERE tipo = 'paypal' AND status != 'D' ORDER BY id ASC",
+    ));
+    if (!$contas) paypal_consulta_falhou('gateways_pagamentos', "WHERE tipo = 'paypal' AND status != 'D'");
+    $contas = is_array($contas) ? $contas : Array();
+    $ordem = static fn($c) => ($c['status'] === 'A' ? 0 : 2) + (($c['padrao'] ?? '') === 'S' ? 0 : 1);
+    usort($contas, static fn($a, $b) => $ordem($a) <=> $ordem($b));
+
+    foreach ($contas as $i => $conta) {
+        if (paypal_gateways_pagamentos_configurar(Array('id' => $conta['id'], 'inativo' => true))
+            && paypal_validar_webhook(Array('headers' => $headers, 'body' => $payload))) return $i === 0 && $conta['status'] === 'A' ? 'padrao' : 'outra';
+    }
+
+    return false;
+}
+
+/**
+ * Responde 503 quando o aviso precisa voltar: exceção no módulo, falha que ele sinalizou como transitória
+ * (`transient`), consulta ao banco que falhou ou assinatura que o PayPal não pôde verificar agora. Fora isso, quem
+ * chamou segue.
+ *
+ * @param array|null $resultado Resultado do hook.
+ */
+function plataforma_gateways_paypal_confirmar_recebimento($resultado) {
+    global $_GESTOR;
+
+    if (!empty($resultado['processed'])) return;
+    $biblioteca = $_GESTOR['biblioteca-paypal'] ?? Array();
+    if (!empty($biblioteca['webhook-indisponivel']) || !empty($biblioteca['cadastro-indisponivel']) || !empty($resultado['transient']) || ($resultado['reason'] ?? '') === 'receiver-error') {
+        plataforma_gateways_resposta_erro(503, 'Webhook processing incomplete');
+    }
+}
+
+/**
  * Processa webhook do PayPal
  *
  * Modos de operação:
@@ -670,11 +709,14 @@ function plataforma_gateways_stripe_webhook() {
  *   o gateway correto antes de validar a assinatura do webhook.
  *   
  * - Legacy (URL: /_gateways/paypal/webhook):
- *   Valida com o gateway auto-configurado e dispara hooks de todos os módulos.
+ *   Valida com a conta do cadastro que assinou o aviso e dispara hooks de todos os módulos. Se ela não for a padrão,
+ *   só recebe o módulo que declara `hooks.plataforma_gateways_confere_conta` no JSON.
+ *
+ * O PayPal reenvia o que não recebe 2xx. Só pede reenvio (503) o que pode dar certo depois: falha do módulo ou
+ * indisponibilidade que ele sinalizou.
  */
 function plataforma_gateways_paypal_webhook() {
     global $_GESTOR;
-    global $_CONFIG;
     
     $modulo_id = $_GESTOR['plataforma-gateways-modulo'] ?? null;
     
@@ -726,6 +768,7 @@ function plataforma_gateways_paypal_webhook() {
     }
     
     $headers = getallheaders();
+    gestor_incluir_biblioteca('paypal');
     
     // ========================================================
     // MODO MODULAR: /_gateways/{module_id}/paypal/webhook
@@ -756,6 +799,8 @@ function plataforma_gateways_paypal_webhook() {
             'canonical'        => plataforma_gateways_envelope_canonico('paypal', $payload, $headers, $_GET),
         ), $modulo_id);
         
+        plataforma_gateways_paypal_confirmar_recebimento($resultado_hook);
+
         // Retornar sucesso para o PayPal
         plataforma_gateways_resposta_sucesso(Array(
             'event_id' => $data['id'] ?? null,
@@ -766,24 +811,10 @@ function plataforma_gateways_paypal_webhook() {
     
     // ========================================================
     // MODO LEGACY: /_gateways/paypal/webhook
-    // Valida com gateway auto-configurado e dispara para todos.
+    // Valida com a conta que assinou e dispara para todos.
     // ========================================================
     
-    // Incluir biblioteca PayPal
-    gestor_incluir_biblioteca('paypal');
-
-    // REQ-149: sem `paypal.default` no .env, nada configura a biblioteca e a validação sempre
-    // falhava. A rota global passa a usar o gateway PayPal ativo do banco (o `webhook_id` dele).
-    if (empty($_CONFIG['paypal']['webhook_id'])) {
-        gestor_incluir_biblioteca('banco');
-        paypal_gateways_pagamentos_configurar(Array('tipo' => 'paypal'));
-    }
-
-    // Validar assinatura do webhook
-    $valido = paypal_validar_webhook(Array(
-        'headers' => $headers,
-        'body' => $payload,
-    ));
+    $valido = plataforma_gateways_paypal_validar_cadastro($headers, $payload);
     
     if (!$valido) {
         plataforma_gateways_log(Array(
@@ -795,6 +826,7 @@ function plataforma_gateways_paypal_webhook() {
                 'event_type' => isset($data['event_type']) ? $data['event_type'] : 'unknown',
             ),
         ));
+        plataforma_gateways_paypal_confirmar_recebimento(null);
         plataforma_gateways_401('Invalid webhook signature');
     }
     
@@ -837,7 +869,12 @@ function plataforma_gateways_paypal_webhook() {
     $evento['canonical'] = plataforma_gateways_envelope_canonico('paypal', $payload, $headers, $_GET, $data, paypal_obter_gateway_id());
 
     // Dispara hook para módulos processarem o evento (broadcast para todos)
-    $resultado_hook = plataforma_gateways_disparar_hook('paypal', 'webhook', $evento);
+    $resultado_hook = plataforma_gateways_disparar_hook('paypal', 'webhook', $evento, null, $valido !== 'padrao');
+
+    plataforma_gateways_paypal_confirmar_recebimento($resultado_hook);
+
+    // Nenhum módulo confere a conta: a assinatura só vale pela conta padrão, como antes da busca no cadastro.
+    if (($resultado_hook['reason'] ?? '') === 'account-not-checked') plataforma_gateways_401('Invalid webhook signature');
     
     // Retornar sucesso para o PayPal
     plataforma_gateways_resposta_sucesso(Array(
@@ -978,9 +1015,10 @@ function plataforma_gateways_resolver_modulo_dir($modulo_id, $plugin_id = null) 
  * @param string $modulo_id ID do módulo
  * @param string $plugin_id ID do plugin (ou null para módulo padrão)
  * @param string $hook_name Nome do hook (ex: 'plataforma_gateways')
- * @return string|null Nome da função do hook ou null se não encontrado
+ * @param bool $confere_conta Exige que o JSON declare `hooks.{hook_name}_confere_conta: true`
+ * @return string|false|null Nome da função do hook, null se o módulo não o tem, false se o tem e não pôde ser carregado
  */
-function plataforma_gateways_carregar_hook($modulo_id, $plugin_id, $hook_name) {
+function plataforma_gateways_carregar_hook($modulo_id, $plugin_id, $hook_name, $confere_conta = false) {
     $modulo_dir = plataforma_gateways_resolver_modulo_dir($modulo_id, $plugin_id);
     
     if (!$modulo_dir) {
@@ -1012,13 +1050,23 @@ function plataforma_gateways_carregar_hook($modulo_id, $plugin_id, $hook_name) {
             'message' => 'JSON inválido no módulo: ' . $modulo_id,
             'data' => Array('json_error' => json_last_error_msg()),
         ));
-        return null;
+        return false;
     }
     
     // Buscar configuração do hook
     $hook_file = isset($modulo_config['hooks'][$hook_name]) ? $modulo_config['hooks'][$hook_name] : null;
     
     if (empty($hook_file)) {
+        return null;
+    }
+
+    if ($confere_conta && ($modulo_config['hooks'][$hook_name . '_confere_conta'] ?? null) !== true) {
+        plataforma_gateways_log(Array(
+            'gateway' => 'system',
+            'endpoint' => 'hook-loader',
+            'status' => 'warning',
+            'message' => 'Aviso de conta que não é a padrão não entregue: o módulo ' . $modulo_id . ' não declara hooks.' . $hook_name . '_confere_conta',
+        ));
         return null;
     }
     
@@ -1033,7 +1081,7 @@ function plataforma_gateways_carregar_hook($modulo_id, $plugin_id, $hook_name) {
             'message' => 'Arquivo de hook não encontrado: ' . $hook_file,
             'data' => Array('module' => $modulo_id, 'path' => $hook_path),
         ));
-        return null;
+        return false;
     }
     
     include_once($hook_path);
@@ -1054,7 +1102,7 @@ function plataforma_gateways_carregar_hook($modulo_id, $plugin_id, $hook_name) {
         'data' => Array('module' => $modulo_id, 'file' => $hook_file),
     ));
     
-    return null;
+    return false;
 }
 
 /**
@@ -1081,26 +1129,22 @@ function plataforma_gateways_stripe_confirmar_recebimento($resultado){
     plataforma_gateways_resposta_erro(503, 'Webhook processing incomplete');
 }
 
-function plataforma_gateways_disparar_hook($gateway, $action, $data = Array(), $modulo_id_alvo = null) {
+function plataforma_gateways_disparar_hook($gateway, $action, $data = Array(), $modulo_id_alvo = null, $so_confere_conta = false) {
     global $_GESTOR;
     
-    $resultado = null;
+    // Com $so_confere_conta, só recebe o módulo que declara conferir de que conta é o aviso.
+    $resultado = $so_confere_conta ? Array('processed' => false, 'reason' => 'account-not-checked') : null;
+    $paypalWebhook = $gateway === 'paypal' && $action === 'webhook';
+    $reenviar = null;
     
-    // Se módulo específico, buscar apenas ele
-    if (!empty($modulo_id_alvo)) {
-        $modulos = banco_select(Array(
-            'tabela' => 'modulos',
-            'campos' => ['id', 'plugin'],
-            'extra' => "WHERE id = '" . banco_escape_field($modulo_id_alvo) . "' AND hooks IS NOT NULL AND status != 'D'",
-        ));
-    } else {
-        // Broadcast: buscar todos os módulos com hooks
-        $modulos = banco_select(Array(
-            'tabela' => 'modulos',
-            'campos' => ['id', 'plugin'],
-            'extra' => "WHERE hooks IS NOT NULL AND status != 'D'",
-        ));
-    }
+    // Módulo específico ou, no broadcast, todos os módulos com hooks
+    $filtro = 'WHERE ' . (!empty($modulo_id_alvo) ? "id = '" . banco_escape_field($modulo_id_alvo) . "' AND " : '') . "hooks IS NOT NULL AND status != 'D'";
+    $modulos = banco_select(Array(
+        'tabela' => 'modulos',
+        'campos' => ['id', 'plugin'],
+        'extra' => $filtro,
+    ));
+    if (!$modulos && $paypalWebhook) paypal_consulta_falhou('modulos', $filtro);
     
     // `modulos` tem uma linha por idioma, então o mesmo módulo aparece repetido e o hook rodaria
     // uma vez por idioma cadastrado (visível no log do webhook: cada evento registrado em
@@ -1124,11 +1168,15 @@ function plataforma_gateways_disparar_hook($gateway, $action, $data = Array(), $
             }
             
             // Carregar hook a partir do JSON do módulo
-            $funcao = plataforma_gateways_carregar_hook($modulo_id, $modulo['plugin'] ?? null, 'plataforma_gateways');
+            $funcao = plataforma_gateways_carregar_hook($modulo_id, $modulo['plugin'] ?? null, 'plataforma_gateways', $so_confere_conta);
             
             if (!$funcao) {
+                // O módulo da rota existe e não pôde receber o aviso (arquivo ausente ou inválido): vale reenviar.
+                if ($funcao === false && $paypalWebhook && !empty($modulo_id_alvo)) $reenviar = Array('processed' => false, 'reason' => 'receiver-error');
                 continue;
             }
+
+            if ($so_confere_conta && ($resultado['reason'] ?? '') === 'account-not-checked') $resultado = null;
             
             try {
                 $resultado_modulo = $funcao(Array(
@@ -1139,6 +1187,7 @@ function plataforma_gateways_disparar_hook($gateway, $action, $data = Array(), $
 
                 // Webhooks confirmados por `processed` (Stripe e drivers universais) precisam do resultado.
                 if ($action === 'webhook' && is_array($resultado_modulo)) $resultado = $resultado_modulo;
+                if ($paypalWebhook && !empty($resultado_modulo['transient'])) $reenviar = $resultado_modulo;
                 
                 // Se o módulo retornou um resultado com redirect_url, usar ele
                 if (isset($resultado_modulo['redirect_url'])) {
@@ -1149,8 +1198,10 @@ function plataforma_gateways_disparar_hook($gateway, $action, $data = Array(), $
                 if (isset($resultado_modulo['processed']) && $resultado_modulo['processed']) {
                     break;
                 }
-            } catch (Exception $e) {
+            } catch (Throwable $e) {
+                if (!$e instanceof Exception && !$paypalWebhook) throw $e;
                 if ($action === 'webhook') $resultado = Array('processed' => false, 'reason' => 'receiver-error');
+                if ($paypalWebhook) $reenviar = $resultado;
                 plataforma_gateways_log(Array(
                     'gateway' => $gateway,
                     'endpoint' => 'hook',
@@ -1164,7 +1215,9 @@ function plataforma_gateways_disparar_hook($gateway, $action, $data = Array(), $
         }
     }
     
-    return $resultado;
+    // PayPal: a resposta de um módulo não encobre a falha de outro, nem quando processou o aviso. O dono pode ser o que
+    // falhou, e o reenvio não repete efeito em quem deduplica o evento.
+    return $reenviar ?? $resultado;
 }
 
 /**

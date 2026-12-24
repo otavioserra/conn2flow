@@ -13,6 +13,15 @@ if (function_exists('mb_internal_encoding')) {
 // metade. Com a manutenção ligada, a requisição recebe a tela de atualização (503) e para aqui.
 
 require_once(__DIR__ . '/bibliotecas/manutencao.php');
+
+// REQ-375: as páginas do OAuth antigo respondem 410 antes da manutenção, do banco, da sessão e do CSRF.
+if(is_string($_REQUEST['_gestor-caminho'] ?? null) && stripos($_REQUEST['_gestor-caminho'], 'oauth-authenticate') !== false){
+	require_once(__DIR__ . '/bibliotecas/oauth-canais.php');
+	if(oauth_encerrado_rota($_REQUEST['_gestor-caminho'])){
+		oauth_encerrado_responder(manutencao_idioma((string)($_SERVER['REQUEST_URI'] ?? ''), (string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '')));
+	}
+}
+
 manutencao_verificar(__DIR__);
 
 // =========================== Configuração Inicial
@@ -234,17 +243,7 @@ function gestor_pagina_menu($params = false){
 			
 			// ===== Pegar o perfil do usuário.
 			
-			$usuarios_perfis = banco_select(Array(
-				'unico' => true,
-				'tabela' => 'usuarios_perfis',
-				'campos' => Array(
-					'id',
-				),
-				'extra' => 
-					"WHERE id_usuarios_perfis='".$usuarios['id_usuarios_perfis']."'"
-			));
-			
-			$perfil = $usuarios_perfis['id'];
+			$perfil = gestor_perfil_vigente($usuarios['id_usuarios_perfis'] ?? null);
 			
 			// ===== Verificar se o módulo alvo tem permissão no perfil.
 			
@@ -261,17 +260,7 @@ function gestor_pagina_menu($params = false){
 	} else {
 		// ===== Pegar o perfil do usuário.
 		
-		$usuarios_perfis = banco_select(Array(
-			'unico' => true,
-			'tabela' => 'usuarios_perfis',
-			'campos' => Array(
-				'id',
-			),
-			'extra' => 
-				"WHERE id_usuarios_perfis='".$usuario['id_usuarios_perfis']."'"
-		));
-		
-		$perfil = $usuarios_perfis['id'];
+		$perfil = gestor_perfil_vigente($usuario['id_usuarios_perfis'] ?? null);
 		
 		// ===== Verificar se o módulo alvo tem permissão no perfil.
 		
@@ -886,7 +875,7 @@ function gestor_pagina_variaveis(){
 
 	// REQ-298: atalhos fixos do layout marcados com o módulo somem para quem não pode abri-lo.
 	$_GESTOR['pagina'] = gestor_pagina_blocos_por_modulo($_GESTOR['pagina'], function($modulo){
-		return isset($GLOBALS['_GESTOR']['usuario-id']) && gestor_permissao_modulo(false, $modulo);
+		return isset($GLOBALS['_GESTOR']['usuario-id']) && admin_consultar(fn() => gestor_permissao_modulo(false, $modulo));
 	});
 
 	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'pagina#url-raiz'.$close,$_GESTOR['url-raiz']);
@@ -1338,6 +1327,11 @@ function gestor_pagina_ultimas_operacoes(){
 	// injetado, entao remover comentario e indentacao nao pode quebrar marcador nenhum do sistema.
 	if(gestor_pagina_higienizar_ativo()){
 		$_GESTOR['pagina'] = gestor_html_higienizar($_GESTOR['pagina']);
+	}
+
+	// REQ-385: trecho que precisa vir antes de qualquer script, inclusive os do layout e do projeto.
+	if(!empty($_GESTOR['pagina-head-inicio'])){
+		$_GESTOR['pagina'] = preg_replace_callback('/<head\b[^>]*>/i', static fn($m) => $m[0].$_GESTOR['pagina-head-inicio'], $_GESTOR['pagina'], 1) ?? $_GESTOR['pagina'];
 	}
 }
 
@@ -1884,13 +1878,20 @@ function gestor_permissao_token_processar(){
 
 					$hierarquia_bloqueada = function_exists('usuario_hierarquia_bloqueado')
 						&& usuario_hierarquia_bloqueado((int)$usuarios_tokens[0]['id_usuarios']);
+					// REQ-406 (V7): conta inativa ou removida por qualquer canal perde a sessão já aberta. Vem antes da
+					// renovação, que emitiria um token novo.
+					$conta_ativa = gestor_conta_ativa($usuarios_tokens[0]['id_usuarios']);
 					// REQ-353 C-AUTH-012: comparação em tempo constante.
 					$hash_confere = hash_equals((string)$bd_hash, (string)$token_hash);
+
+					// REQ-406: a conta não pôde ser lida agora. Recusa só esta requisição e mantém o cookie.
+					if($hash_confere && !empty($_GESTOR['conta-ilegivel'][(int)$usuarios_tokens[0]['id_usuarios']])) return false;
+
 					if($hash_confere && !empty($_GESTOR['usuario-assinatura-bloqueada'][(int)$usuarios_tokens[0]['id_usuarios']])){
 						gestor_sessao_variavel('alerta', Array('msg' => gestor_variaveis(Array('modulo' => 'equipe', 'id' => 'team-subscription-blocked'))));
 					}
 
-					if($hash_confere && !$hierarquia_bloqueada){
+					if($hash_confere && !$hierarquia_bloqueada && $conta_ativa){
 						$data_criacao = $usuarios_tokens[0]['data_criacao'];
 						$id_usuarios = $usuarios_tokens[0]['id_usuarios'];
 						
@@ -1902,18 +1903,36 @@ function gestor_permissao_token_processar(){
 							if($time_criacao + $_CONFIG['cookie-renewtime'] < time()){
 								gestor_incluir_biblioteca('usuario');
 								
-								usuario_gerar_token_autorizacao(Array(
+								$renovado = usuario_gerar_token_autorizacao(Array(
 									'id_usuarios' => $id_usuarios,
 									'metodo_login' => function_exists('usuario_token_metodo_login') ? usuario_token_metodo_login($tokenPubId) : null, // REQ-326
 								));
 								
 								$id_usuarios_tokens = $usuarios_tokens[0]['id_usuarios_tokens'];
 								
-								banco_delete
+								// REQ-377: sem a sessão nova gravada, o navegador continua com esta.
+								if($renovado) banco_delete
 								(
 									"usuarios_tokens",
 									"WHERE id_usuarios_tokens='".$id_usuarios_tokens."'"
 								);
+
+								// REQ-385: daqui em diante o login desta requisição é o que o navegador acabou de receber. Com o id
+								// apagado, a confirmação de senha era recusada e a proteção contra sequestro abaixo não alcançava
+								// o token novo. O id sai do cookie da própria resposta: buscar "o último do usuário" poderia pegar
+								// o login de outra sessão. A autorização provisória anterior segue presa ao id antigo e não vale mais.
+
+								$cookieLogin = '';
+								$prefixoCookie = 'Set-Cookie: '.$_CONFIG['cookie-authname'].'=';
+								foreach(headers_list() as $cabecalho){
+									if(stripos($cabecalho, $prefixoCookie) === 0) $cookieLogin = rawurldecode(explode(';', substr($cabecalho, strlen($prefixoCookie)))[0]);
+								}
+								$tokenRenovado = substr_count($cookieLogin, '.') === 2 ? gestor_permissao_validar_jwt(Array(
+									'token' => $cookieLogin,
+									'chavePrivada' => $keyPrivateString,
+									'chavePrivadaSenha' => $chavePrivadaSenha,
+								)) : false;
+								if($tokenRenovado) $tokenPubId = $tokenRenovado;
 							}
 						}
 						
@@ -1976,7 +1995,7 @@ function gestor_permissao_modulo($alertar = true, $modulo_forcado = false){
 	global $_GESTOR;
 	
 	$modulo = $modulo_forcado ?: ($_GESTOR['modulo'] ?? '');
-	if(($_GESTOR['distributed-context']['delegado'] ?? false) === true) return modulo_distribuido_acesso_delegado($modulo);
+	if(($_GESTOR['distributed-context']['delegado'] ?? false) === true) return modulo_distribuido_acesso_delegado($modulo) && admin_autorizar(gestor_usuario(), (string)$modulo, false, 'distribuido');
 	$usuario = gestor_usuario();
 	if(!modulo_distribuido_contexto_ativo($modulo) && !modulo_distribuido_permitido_acesso_direto_central($modulo, $usuario['perfil_slug'] ?? null)) return false;
 	
@@ -2021,7 +2040,7 @@ function gestor_permissao_modulo($alertar = true, $modulo_forcado = false){
 				
 				// ===== Caso tenha permissão retornar true.
 				
-				if($usuarios_gestores_perfis_modulos){
+				if($usuarios_gestores_perfis_modulos && admin_autorizar($usuario, (string)$modulo)){ // REQ-376
 					return true;
 				}
 			} else {
@@ -2051,17 +2070,7 @@ function gestor_permissao_modulo($alertar = true, $modulo_forcado = false){
 				
 				// ===== Pegar o perfil do usuário.
 				
-				$usuarios_perfis = banco_select(Array(
-					'unico' => true,
-					'tabela' => 'usuarios_perfis',
-					'campos' => Array(
-						'id',
-					),
-					'extra' => 
-						"WHERE id_usuarios_perfis='".$usuarios['id_usuarios_perfis']."'"
-				));
-				
-				$perfil = $usuarios_perfis['id'] ?? null;
+				$perfil = gestor_perfil_vigente($usuarios['id_usuarios_perfis'] ?? null);
 				
 				// ===== Verificar se o módulo alvo tem permissão no perfil.
 				
@@ -2078,24 +2087,14 @@ function gestor_permissao_modulo($alertar = true, $modulo_forcado = false){
 				
 				// ===== Caso tenha permissão retornar true.
 				
-				if($usuarios_perfis_modulos){
+				if($perfil !== null && $usuarios_perfis_modulos && admin_autorizar($usuario, (string)$modulo)){
 					return true;
 				}
 			}
 		} else {
 			// ===== Pegar o perfil do usuário.
 			
-			$usuarios_perfis = banco_select(Array(
-				'unico' => true,
-				'tabela' => 'usuarios_perfis',
-				'campos' => Array(
-					'id',
-				),
-				'extra' => 
-					"WHERE id_usuarios_perfis='".($usuario['id_usuarios_perfis'] ?? '')."'"
-			));
-			
-			$perfil = $usuarios_perfis['id'] ?? null;
+			$perfil = gestor_perfil_vigente($usuario['id_usuarios_perfis'] ?? '');
 			
 			// ===== Verificar se o módulo alvo tem permissão no perfil.
 			
@@ -2107,12 +2106,12 @@ function gestor_permissao_modulo($alertar = true, $modulo_forcado = false){
 				,
 				"usuarios_perfis_modulos",
 				"WHERE perfil='".$perfil."'"
-				." AND modulo='".$modulo."'".gestor_perfil_permissao_sql($usuario)
+				." AND modulo='".$modulo."'".gestor_perfil_permissao_sql($usuario,'modulo',false)
 			);
 			
 			// ===== Caso tenha permissão retornar true.
 			
-			if($usuarios_perfis_modulos){
+			if($perfil !== null && $usuarios_perfis_modulos && admin_autorizar($usuario, (string)$modulo)){
 				return true;
 			}
 		}
@@ -2128,6 +2127,20 @@ function gestor_permissao_modulo($alertar = true, $modulo_forcado = false){
 	}
 	
 	return false;
+}
+
+/**
+ * Diz se a requisição é só a saída do sistema, que exige sessão e nunca permissão de módulo (REQ-406).
+ *
+ * Quem perdeu o perfil precisa conseguir encerrar a sessão. A página é reconhecida pelo módulo e pela opção
+ * gravados nela, porque o caminho pode mudar por idioma ou projeto. AJAX e `opcao` vinda da requisição executariam
+ * outra ação do mesmo módulo e continuam exigindo permissão.
+ */
+function gestor_permissao_dispensada_na_saida($pagina): bool {
+	global $_GESTOR;
+
+	return is_array($pagina) && empty($_GESTOR['ajax']) && empty($_GESTOR['opcao']) && empty($pagina['plugin'])
+		&& ($pagina['modulo'] ?? '') === 'perfil-usuario' && ($pagina['opcao'] ?? '') === 'signout';
 }
 
 function gestor_permissao(){
@@ -2181,6 +2194,25 @@ function gestor_permissao(){
 		}
 	} */
 	
+	// REQ-406: sair exige só a sessão conferida acima; quem decide é o roteador, pela página gravada.
+	if(!empty($_GESTOR['permissao-so-sessao'])) return;
+
+	// REQ-377: com a política dos administradores ligada, a sessão sem senha e aplicativo só abre a área pessoal. O destino é público e
+	// do próprio `perfil-usuario`, então não volta para cá.
+	if(($_GESTOR['modulo'] ?? '') !== 'perfil-usuario' && two_factor_politica_admin() && admin_sessao_limitada(Array('id_usuarios' => $_GESTOR['usuario-id'] ?? 0))){
+		if(function_exists('modulo_distribuido_sem_segundo_fator')) modulo_distribuido_sem_segundo_fator();
+		if($_GESTOR['ajax']){
+			gestor_roteador_erro(Array(
+				'codigo' => 403,
+				'ajax' => $_GESTOR['ajax'],
+				'redirect' => 'signin-2fa/',
+				'code' => 'SEGUNDO_FATOR_PENDENTE',
+			));
+		}
+		gestor_sessao_variavel("redirecionar-local",rtrim((string)($_GESTOR['caminho-total'] ?? ''),'/').'/');
+		gestor_redirecionar('signin-2fa/');
+	}
+
 	// REQ-131 (site): a recusa manda para `dashboard/`. Se a recusa é do próprio painel, o 302 volta para
 	// cá e o navegador entra em laço; nesse caso a resposta é 403 em tela própria, com saída por `signout/`.
 	$rota_painel = gestor_permissao_rota_painel($_GESTOR['modulo'] ?? '', $_GESTOR['caminho-total'] ?? '');
@@ -2217,6 +2249,87 @@ function gestor_permissao(){
 	}
 }
 
+/**
+ * Diz se a conta está ativa agora, no banco (REQ-406). Só memória da requisição: a sessão nunca guarda a resposta.
+ *
+ * O projeto pode trocar a decisão pelo filtro `gestor`/`conta.ativa` (valor, id, status); vale apenas `true`.
+ * Conta inexistente, excluída (`D`) ou ilegível é sempre recusada, sem consultar o filtro.
+ * Só a resposta positiva é guardada, e nunca enquanto o banco aponta para outra instalação (módulo distribuído):
+ * o mesmo número é outra conta lá.
+ * Leitura que falha também recusa, e fica marcada em `conta-ilegivel` para quem precisa distingui-la.
+ */
+function gestor_conta_ativa($id_usuarios): bool {
+	global $_GESTOR, $_BANCO;
+
+	$id = (int)$id_usuarios;
+	if($id <= 0) return false;
+	$guardar = empty($_BANCO['distribuido']);
+	if($guardar && isset($_GESTOR['conta-ativa'][$id])) return true;
+
+	$conta = banco_select(Array('unico' => true, 'tabela' => 'usuarios', 'campos' => Array('status'),
+		'extra' => "WHERE id_usuarios='".$id."'"));
+	unset($_GESTOR['conta-ilegivel'][$id]);
+	if(!is_array($conta) && banco_query("SELECT status FROM usuarios WHERE id_usuarios='".$id."'") === false) $_GESTOR['conta-ilegivel'][$id] = true;
+
+	$status = is_array($conta) ? (string)($conta['status'] ?? '') : 'D';
+	$ativa = $status === 'A';
+	if($status !== 'D' && function_exists('hook_apply_filters')) $ativa = hook_apply_filters('gestor', 'conta.ativa', $ativa, $id, $status) === true;
+
+	if($ativa && $guardar) $_GESTOR['conta-ativa'][$id] = true;
+
+	return $ativa;
+}
+
+/**
+ * Registro do perfil pelo número gravado na conta, em qualquer situação; null sem registro (REQ-406).
+ *
+ * O número é a única chave que identifica o perfil da conta: o mesmo identificador textual tem um registro por
+ * idioma, e a situação do registro de outro idioma não vale para esta conta. Com o banco em outra instalação
+ * (módulo distribuído), nada é lido nem guardado na memória da requisição.
+ */
+function gestor_perfil_registro($id_usuarios_perfis): ?array {
+	global $_GESTOR, $_BANCO;
+
+	$id = (int)$id_usuarios_perfis;
+	if($id <= 0) return null;
+	$guardar = empty($_BANCO['distribuido']);
+	if($guardar && isset($_GESTOR['perfil-registro']) && array_key_exists($id, $_GESTOR['perfil-registro'])) return $_GESTOR['perfil-registro'][$id];
+
+	$perfil = banco_select(Array('unico' => true, 'tabela' => 'usuarios_perfis', 'campos' => Array('id', 'nome', 'status'),
+		'extra' => "WHERE id_usuarios_perfis='".$id."'"));
+	$perfil = is_array($perfil) && $perfil ? $perfil : null;
+	if($guardar) $_GESTOR['perfil-registro'][$id] = $perfil;
+
+	return $perfil;
+}
+
+/**
+ * Identificador textual do perfil que ainda concede permissão, ou null (REQ-406, V8).
+ *
+ * Perfil inativo, excluído ou sem registro não concede módulo nem operação. Conta sem perfil (vazio ou 0, como o
+ * operador delegado) também recebe null: ela nunca recebeu nada por aqui, e o delegado é decidido antes.
+ * O projeto pode trocar a decisão pelo filtro `gestor`/`perfil.vigente` (valor, registro); vale apenas `true`, e
+ * perfil excluído (`D`) não passa por ele.
+ */
+function gestor_perfil_vigente($id_usuarios_perfis): ?string {
+	global $_GESTOR, $_BANCO;
+
+	$perfil = gestor_perfil_registro($id_usuarios_perfis);
+	if($perfil === null || (string)($perfil['id'] ?? '') === '') return null;
+
+	$id = (int)$id_usuarios_perfis;
+	$guardar = empty($_BANCO['distribuido']);
+	$vigente = $guardar ? ($_GESTOR['perfil-vigente'][$id] ?? null) : null;
+	if($vigente === null){
+		$status = (string)($perfil['status'] ?? '');
+		$vigente = $status === 'A';
+		if($status !== 'D' && function_exists('hook_apply_filters')) $vigente = hook_apply_filters('gestor', 'perfil.vigente', $vigente, $perfil) === true;
+		if($guardar) $_GESTOR['perfil-vigente'][$id] = $vigente;
+	}
+
+	return $vigente ? (string)$perfil['id'] : null;
+}
+
 /** Resolve a página inicial configurada do perfil, com fallback para o dashboard. */
 function gestor_perfil_pagina_inicial($idPerfil){
 	global $_GESTOR;
@@ -2247,19 +2360,14 @@ function gestor_permissao_rota_inicial(){
 	// Usuário de host segue o caminho histórico: o painel decide.
 	if(existe($usuario['id_hosts'])) return $_GESTOR['rota-inicial'] = 'dashboard/';
 
-	$perfil = banco_select(Array(
-		'unico' => true,
-		'tabela' => 'usuarios_perfis',
-		'campos' => Array('id'),
-		'extra' => "WHERE id_usuarios_perfis='".banco_escape_field((string)$usuario['id_usuarios_perfis'])."'",
-	));
+	$perfil = gestor_perfil_vigente($usuario['id_usuarios_perfis']);
 
-	if(!$perfil) return $_GESTOR['rota-inicial'] = '';
+	if($perfil === null) return $_GESTOR['rota-inicial'] = '';
 
 	$permitidos = banco_select(Array(
 		'tabela' => 'usuarios_perfis_modulos',
 		'campos' => Array('modulo'),
-		'extra' => "WHERE perfil='".banco_escape_field($perfil['id'])."'".gestor_perfil_permissao_sql($usuario),
+		'extra' => "WHERE perfil='".banco_escape_field($perfil)."'".gestor_perfil_permissao_sql($usuario),
 	));
 
 	$idioma = banco_escape_field($_GESTOR['linguagem-codigo']);
@@ -2318,20 +2426,11 @@ function gestor_usuario(){
 				"WHERE id_usuarios='".$_GESTOR['usuario-id']."'"
 			);
 
-			$usuarios_perfis = banco_select_name
-			(
-				banco_campos_virgulas(Array(
-					'nome',
-					'id',
-				))
-				,
-				"usuarios_perfis",
-				"WHERE id_usuarios_perfis='".$usuarios[0]['id_usuarios_perfis']."'"
-			);
-			
 			$_GESTOR['usuario'] = $usuarios[0];
-			$_GESTOR['usuario']['perfil_nome'] = $usuarios_perfis[0]['nome'];
-			$_GESTOR['usuario']['perfil_slug'] = $usuarios_perfis[0]['id'];
+			$_GESTOR['usuario']['perfil_nome'] = gestor_perfil_registro($usuarios[0]['id_usuarios_perfis'])['nome'] ?? '';
+			// REQ-406: o identificador autoriza (acesso direto ao Central, delegação, layout), então some com o perfil inativo.
+			// REQ-376: em bloqueio, some também o do perfil administrativo sem vínculo.
+			$_GESTOR['usuario']['perfil_slug'] = admin_perfil_slug((int)$usuarios[0]['id_usuarios'], gestor_perfil_vigente($usuarios[0]['id_usuarios_perfis']) ?? '');
 			gestor_usuario_avatar_atualizar($temAvatar ? ($usuarios[0]['avatar'] ?? null) : null);
 		}
 		
@@ -2371,7 +2470,8 @@ function gestor_usuario_perfil(){
 function gestor_acesso($operacao = false,$modulo = false,$usuario = false){
 	global $_GESTOR;
 	if(($_GESTOR['distributed-context']['delegado'] ?? false) === true){
-		return modulo_distribuido_acesso_delegado($modulo ?: ($_GESTOR['modulo'] ?? ''), $operacao);
+		$modulo = $modulo ?: ($_GESTOR['modulo'] ?? '');
+		return modulo_distribuido_acesso_delegado($modulo, $operacao) && admin_autorizar(gestor_usuario(), (string)$modulo, $operacao, 'distribuido');
 	}
 	
 	// ===== Parâmetros
@@ -2410,17 +2510,8 @@ function gestor_acesso($operacao = false,$modulo = false,$usuario = false){
 	);
 	
 	if($modulos){
-		$usuarios_perfis = banco_select(Array(
-			'unico' => true,
-			'tabela' => 'usuarios_perfis',
-			'campos' => Array(
-				'id',
-			),
-			'extra' => 
-				"WHERE id_usuarios_perfis='".$usuario['id_usuarios_perfis']."'"
-		));
-
-		$perfil = $usuarios_perfis['id'];
+		$perfil = gestor_perfil_vigente($usuario['id_usuarios_perfis'] ?? null);
+		if($perfil === null) return false; // REQ-406: vale também para a permissão de operação.
 
 		// ===== Acesso base ao módulo pelo perfil.
 
@@ -2432,7 +2523,7 @@ function gestor_acesso($operacao = false,$modulo = false,$usuario = false){
 			,
 			"usuarios_perfis_modulos",
 			"WHERE modulo='".$modulo."'"
-			." AND perfil='".$perfil."'".gestor_perfil_permissao_sql($usuario)
+			." AND perfil='".$perfil."'".gestor_perfil_permissao_sql($usuario,'modulo',false)
 		);
 
 		$modulo_acesso = ($usuarios_perfis_modulos ? true : false);
@@ -2440,7 +2531,7 @@ function gestor_acesso($operacao = false,$modulo = false,$usuario = false){
 		// ===== Sem operação informada, o acesso ao módulo é suficiente.
 
 		if(!$operacao){
-			return $modulo_acesso;
+			return $modulo_acesso && admin_autorizar($usuario, (string)$modulo); // REQ-376
 		}
 
 		$modulos_operacoes = banco_select_name
@@ -2459,7 +2550,7 @@ function gestor_acesso($operacao = false,$modulo = false,$usuario = false){
 		// ===== Operação não cadastrada: fallback para permissão de módulo.
 
 		if(!$modulos_operacoes){
-			return $modulo_acesso;
+			return $modulo_acesso && admin_autorizar($usuario, (string)$modulo, $operacao);
 		}
 		
 		if($modulos_operacoes){
@@ -2473,11 +2564,11 @@ function gestor_acesso($operacao = false,$modulo = false,$usuario = false){
 				,
 				"usuarios_perfis_modulos_operacoes",
 				"WHERE operacao='".$operacao_id."'"
-				." AND perfil='".$perfil."'".gestor_perfil_permissao_sql($usuario,'operacao')
+				." AND perfil='".$perfil."'".gestor_perfil_permissao_sql($usuario,'operacao',false)
 			);
 			
 			if($usuarios_perfis_modulos_operacoes){
-				return true;
+				return admin_autorizar($usuario, (string)$modulo, $operacao);
 			}
 		}
 	}
@@ -2565,6 +2656,8 @@ function gestor_roteador_erro($params = false){
 	// ajax - Bool - Opcional - Indicar se é uma conexão AJAX ou normal.
 	// redirect - String - Opcional - Redirecionar para um local específico.
 	// querystring - Bool - Opcional - Incluir a querystring no redirecionamento.
+	// auth_required - Bool - Opcional - AJAX: devolve `code` AUTH_REQUIRED e o cabeçalho com o destino.
+	// code - String - Opcional - AJAX: outro `code` no lugar de AUTH_REQUIRED, com o mesmo cabeçalho.
 	
 	// ===== 
 	
@@ -2583,8 +2676,8 @@ function gestor_roteador_erro($params = false){
 					'redirect' => $redirect,
 				);
 
-				if(!empty($auth_required)){
-					$resposta['code'] = 'AUTH_REQUIRED';
+				if(!empty($auth_required) || !empty($code)){
+					$resposta['code'] = $code ?? 'AUTH_REQUIRED';
 					$redirectSeguro = str_replace(Array("\r","\n"),'',(string)$redirect);
 					header('X-Gestor-Auth-Redirect: '.rtrim($_GESTOR['url-raiz'],'/').'/'.ltrim($redirectSeguro,'/'));
 				}
@@ -2939,8 +3032,10 @@ function gestor_roteador_acesso_restrito(){
 	}
 
 	$usuario = gestor_usuario();
+	$perfil = $usuario['id_usuarios_perfis'] ?? '';
 
-	if(!gestor_site_acesso_restrito_perfil_autorizado($usuario['id_usuarios_perfis'] ?? '', gestor_site_acesso_restrito_perfis())){
+	// REQ-406: perfil inativo ou removido não entra, mesmo listado ou com a lista vazia.
+	if(gestor_perfil_vigente($perfil) === null || !gestor_site_acesso_restrito_perfil_autorizado($perfil, gestor_site_acesso_restrito_perfis())){
 		gestor_roteador_acesso_restrito_negado();
 	}
 }
@@ -3368,6 +3463,7 @@ function gestor_roteador(){
 				gestor_roteador_crawler_pagina_protegida($paginas[0]);
 			}
 
+			$_GESTOR['permissao-so-sessao'] = gestor_permissao_dispensada_na_saida($paginas[0]);
 			gestor_permissao();
 		} else {
 			$sem_permissao = true;

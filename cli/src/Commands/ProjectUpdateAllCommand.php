@@ -8,9 +8,8 @@ use Conn2Flow\Cli\Contracts\InputInterface;
 use Conn2Flow\Cli\Contracts\OutputInterface;
 use Conn2Flow\Cli\Console\Input;
 use Conn2Flow\Cli\Support\GuardsDeployTarget;
-use Conn2Flow\Cli\Support\ProjectEnvironmentResolver;
+use Conn2Flow\Cli\Support\ProjectDestinationGuard;
 use Conn2Flow\Cli\Support\StageTimer;
-use Throwable;
 
 final class ProjectUpdateAllCommand extends BaseProcessCommand
 {
@@ -35,7 +34,8 @@ final class ProjectUpdateAllCommand extends BaseProcessCommand
     {
         return "Usage: c2f project:update-all <projectID> [--contents=Sim|Não] [--confirmar-remoto] [--no-wait] [--lock-wait=<minutes>] [--no-maintenance] [--no-verify] [--skip-css]\n\n"
             . "Executes the full 8-stage synchronization pipeline. A deploy_mode=ssh project marked "
-            . "local=true receives remote confirmation automatically; production remains explicit.\n"
+            . "local=true receives remote confirmation automatically. Any other SSH target is refused before any "
+            . "effect (exit 1) unless --confirmar-remoto is given; only the JSON boolean true counts as local (req-423).\n"
             . "req-197: checks migrations first (db:check-migrations) and runs under a deploy lock per target "
             . "(SSH host+path or local folder, in GIT/.c2f-deploy-locks/). A second pipeline waits for the lock (default 30 min); --no-wait fails at once.\n"
             . "req-213: ends with project:verify, which lists target files that differ from the source or exist only at the target.\n"
@@ -70,18 +70,12 @@ final class ProjectUpdateAllCommand extends BaseProcessCommand
 
         $contents = $input->getOption('contents', 'Sim');
 
-        // Uma VM declarada como `local: true` é ambiente de teste sob controle do operador. O
-        // pipeline completo pode autorizar suas duas etapas remotas (CSS e assets) sem produzir o
-        // falso warning que interrompia a etapa 6/8. Produção (`local: false`) continua dependendo
-        // de `--confirmar-remoto` explícito.
-        $autorizarVmLocal = false;
-        try {
-            $resolvido = (new ProjectEnvironmentResolver($this->rootPath))->resolve((string)$project);
-            $config = is_array($resolvido['config'] ?? null) ? $resolvido['config'] : [];
-            $autorizarVmLocal = ($resolvido['deployMode'] ?? '') === 'ssh'
-                && filter_var($config['local'] ?? false, FILTER_VALIDATE_BOOLEAN);
-        } catch (Throwable) {
-            // Os comandos de cada etapa mantêm a responsabilidade de reportar configuração inválida.
+        // REQ-423: destino SSH que não seja `local: true` (booleano) só passa com `--confirmar-remoto`. A
+        // recusa vem antes de tudo: a checagem de migrações, a trava e a manutenção (que já usa SSH).
+        // Em uma VM `local: true` as etapas remotas (CSS e assets) são autorizadas por esta mesma decisão.
+        $autorizarVmLocal = ProjectDestinationGuard::authorize($this->rootPath, (string)$project, $input, $output);
+        if ($autorizarVmLocal === null) {
+            return 1;
         }
 
         $confirmarRemoto = $input->hasOption('confirmar-remoto') || $autorizarVmLocal;
@@ -165,7 +159,8 @@ final class ProjectUpdateAllCommand extends BaseProcessCommand
         $dbCmd = new ProjectSyncDbCommand($this->rootPath);
         // Neste ponto os Data.json enviados são do core. O projeto identifica o destino,
         // mas não pode virar dono desses recursos nem substituir seu manifesto de retirada.
-        $coreDbInput = new Input(['c2f', 'project:sync-db', $project, '--core-resources']);
+        // REQ-434: a etapa tem a própria guarda de destino e recebe a confirmação dada ao pipeline.
+        $coreDbInput = new Input(['c2f', 'project:sync-db', $project, '--core-resources', ...($confirmarRemoto ? ['--confirmar-remoto'] : [])]);
         $code = $dbCmd->execute($coreDbInput, $output);
         if ($code !== 0) return $code;
 

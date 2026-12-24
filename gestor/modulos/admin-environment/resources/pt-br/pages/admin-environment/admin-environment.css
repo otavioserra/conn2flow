@@ -29,3 +29,24 @@
 .language-default-badge[hidden] {
     display: none;
 }
+
+/* REQ-408: contraste de texto de pelo menos 4,5:1 nesta tela, só com tokens já existentes (a paleta global
+   de controles.css não muda aqui). Um projeto que troca os tokens de ação continua mandando nas cores. */
+.admin-environment .c2fc-botao-primario {
+    border-color: var(--c2fc-acao-escuro);
+    background: var(--c2fc-acao-escuro);
+}
+
+.admin-environment .c2fc-botao-primario:hover {
+    border-color: var(--c2fc-acao-texto);
+    background: var(--c2fc-acao-texto);
+}
+
+.admin-environment .c2fc-aba:not([aria-selected="true"]),
+.admin-environment .c2fc-campo-entrada[readonly] {
+    color: var(--color-slate-600, #475569);
+}
+
+.admin-environment .c2fc-campo-entrada::placeholder {
+    color: var(--color-slate-500, #64748b);
+}

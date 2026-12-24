@@ -1328,12 +1328,20 @@ function autenticacao_distribuido_gerar_tokens($id_usuarios){
 		return false;
 	}
 
+	// REQ-377: o par de administrador alcançado pela política só nasce de sessão com senha e aplicativo, e leva a marca
+	// que a renovação, o uso e a abertura da sessão conferem.
+	require_once __DIR__ . '/administracao-vinculo.php';
+	if(!admin_credencial_permitida((int)$id_usuarios)) return false;
+	$comprovado = two_factor_politica_admin() && two_factor_admin_alvo($id_usuarios) !== false;
+
 	gestor_incluir_biblioteca('oauth2');
 
 	return oauth2_gerar_token_client_credentials(Array(
 		'id_usuarios' => (int)$id_usuarios,
 		'grant_type'  => 'client_credentials',
 		'scope'       => 'distributed',
+		'oauth_canal' => OAUTH_CANAL_DISTRIBUIDO,
+		'segundo_fator' => $comprovado,
 	));
 }
 
@@ -1373,7 +1381,7 @@ function autenticacao_distribuido_verificar_permissao_modulo($id_usuarios, $modu
 	// ===== Dados do usuário necessários à decisão (mesmos campos de gestor_usuario()).
 
 	$usuarios = banco_select_name(
-		banco_campos_virgulas(Array('id_hosts','id_usuarios_perfis','gestor_perfil')),
+		banco_campos_virgulas(Array('id_usuarios','id_hosts','id_usuarios_perfis','gestor_perfil')),
 		"usuarios",
 		"WHERE id_usuarios='".(int)$id_usuarios."'"
 	);
@@ -1409,7 +1417,7 @@ function autenticacao_distribuido_verificar_permissao_modulo($id_usuarios, $modu
 				." AND modulo='".$modulo_escapado."'"
 				." AND id_hosts='".$id_hosts."'"
 			);
-			return (bool)$perm;
+			return $perm && admin_autorizar($usuario, $modulo, false, 'distribuido'); // REQ-376
 		}
 
 		// Sem perfil de gestor: perfil herdado do usuário-pai do host.
@@ -1421,34 +1429,28 @@ function autenticacao_distribuido_verificar_permissao_modulo($id_usuarios, $modu
 			'extra'=>"WHERE id_usuarios='".(int)$hosts['id_usuarios']."'"));
 		if(!$usuarioPai){ return false; }
 
-		$usuarios_perfis = banco_select(Array('unico'=>true,'tabela'=>'usuarios_perfis','campos'=>Array('id'),
-			'extra'=>"WHERE id_usuarios_perfis='".(int)$usuarioPai['id_usuarios_perfis']."'"));
-		if(!$usuarios_perfis){ return false; }
-
-		$perfilHerdado = $identificador($usuarios_perfis['id']);
+		// REQ-406: perfil inativo ou removido não concede, como em gestor_permissao_modulo().
+		$perfilHerdado = $identificador(gestor_perfil_vigente($usuarioPai['id_usuarios_perfis']));
 		if($perfilHerdado === null) return false;
 		$perm = banco_select_name(
 			banco_campos_virgulas(Array('id_usuarios_perfis_modulos')),
 			"usuarios_perfis_modulos",
 			"WHERE perfil='".$perfilHerdado."' AND modulo='".$modulo_escapado."'"
 		);
-		return (bool)$perm;
+		return $perm && admin_autorizar($usuario, $modulo, false, 'distribuido');
 	}
 
 	// ===== Usuário sem host: perfil direto.
 
-	$usuarios_perfis = banco_select(Array('unico'=>true,'tabela'=>'usuarios_perfis','campos'=>Array('id'),
-		'extra'=>"WHERE id_usuarios_perfis='".(int)$usuario['id_usuarios_perfis']."'"));
-	if(!$usuarios_perfis){ return false; }
-
-	$perfilDireto = $identificador($usuarios_perfis['id']);
+	// REQ-406: perfil inativo ou removido não concede, como em gestor_permissao_modulo().
+	$perfilDireto = $identificador(gestor_perfil_vigente($usuario['id_usuarios_perfis']));
 	if($perfilDireto === null) return false;
 	$perm = banco_select_name(
 		banco_campos_virgulas(Array('id_usuarios_perfis_modulos')),
 		"usuarios_perfis_modulos",
-		"WHERE perfil='".$perfilDireto."' AND modulo='".$modulo_escapado."'".gestor_perfil_permissao_sql($usuario)
+		"WHERE perfil='".$perfilDireto."' AND modulo='".$modulo_escapado."'".gestor_perfil_permissao_sql($usuario, 'modulo', false)
 	);
-	return (bool)$perm;
+	return $perm && admin_autorizar($usuario, $modulo, false, 'distribuido');
 }
 
 /**
@@ -1470,6 +1472,118 @@ function autenticacao_distribuido_token_ativo($token){
 
 	$validacao = oauth2_validar_token(Array('token' => $token));
 	return is_array($validacao) && !empty($validacao);
+}
+
+/**
+ * Limite de tentativas de entrada: 10 falhas em 15 minutos, em janela deslizante. Complementa o rate limit genérico por IP da API.
+ *
+ * REQ-377: saiu da API para o login web somar no mesmo contador os códigos do segundo fator.
+ *
+ * @param string $chave Login informado ou `2fa:<conta>`.
+ * @param bool   $registrar_falha Quando true, registra uma falha; quando false, apenas consulta.
+ * @param bool   $por_ip Quando false, a contagem é da chave em qualquer IP (códigos do segundo fator, REQ-406).
+ *
+ * A leitura e a gravação acontecem sob a mesma trava de arquivo, para falhas simultâneas contarem todas. O registro é
+ * escrito por cima do anterior e só depois cortado: com o disco cheio ele fica como estava ou ilegível, nunca zerado.
+ * Registro ilegível, ou criado e nunca gravado, volta a valer quando a janela passa.
+ *
+ * Consultar antes e registrar depois deixa tentativas simultâneas passarem juntas pelo limite. Onde isso importa, use
+ * `autenticacao_limite_reservar()`.
+ *
+ * @return bool|null True dentro do limite, false no limite, null quando não foi possível contar: quem chama recusa.
+ */
+function autenticacao_limite_tentativas($chave, $registrar_falha = false, $por_ip = true) {
+    return autenticacao_limite_operar($chave, $registrar_falha ? 'registrar' : 'consultar', $por_ip);
+}
+
+/**
+ * REQ-377: conta a tentativa como falha antes da conferência, se ainda couber uma. No acerto, `autenticacao_limite_devolver()`
+ * a retira; se o pedido morrer no meio, ela fica contada.
+ *
+ * @return bool|null True quando a tentativa pode ser feita, false no limite, null quando não foi possível contar.
+ */
+function autenticacao_limite_reservar($chave, $por_ip = true): ?bool {
+    return autenticacao_limite_operar($chave, 'reservar', $por_ip);
+}
+
+/** Retira a tentativa reservada que deu certo. Se não conseguir, ela só fica contada. */
+function autenticacao_limite_devolver($chave, $por_ip = true): void {
+    autenticacao_limite_operar($chave, 'devolver', $por_ip);
+}
+
+/**
+ * Leitura e gravação do limite sob a trava do arquivo.
+ *
+ * @param string $operacao `consultar`, `registrar`, `reservar` ou `devolver`.
+ */
+function autenticacao_limite_operar($chave, string $operacao, $por_ip): ?bool {
+    $max_falhas = 10;
+    $janela = 900; // 15 minutos
+
+    $cache_file = autenticacao_limite_arquivo($chave, $por_ip);
+    $api_logs_path = dirname($cache_file) . '/';
+    if (!is_dir($api_logs_path) && !@mkdir($api_logs_path, 0755, true) && !is_dir($api_logs_path)) {
+        error_log('AUTENTICACAO: limite de tentativas sem pasta de registro: ' . $api_logs_path);
+        return null;
+    }
+
+    $conta = $operacao === 'registrar' || $operacao === 'reservar';
+
+    // Quem só consulta ou devolve não cria arquivo.
+    if (!$conta && !file_exists($cache_file)) {
+        return true;
+    }
+
+    $arquivo = @fopen($cache_file, 'c+b');
+    if (!$arquivo || !flock($arquivo, LOCK_EX)) {
+        if ($arquivo) fclose($arquivo);
+        error_log('AUTENTICACAO: limite de tentativas não abriu o registro em ' . $api_logs_path);
+        return null;
+    }
+
+    try {
+        $agora = time();
+        $gravado = stream_get_contents($arquivo);
+        $dados = is_string($gravado) ? json_decode($gravado, true) : null;
+        $falhas = $dados['falhas'] ?? null;
+        $novo = $gravado === '' && $conta;
+
+        if (!is_array($falhas) && !$novo && ($agora - (int) (fstat($arquivo)['mtime'] ?? $agora)) < $janela) {
+            error_log('AUTENTICACAO: limite de tentativas com registro ilegível em ' . $api_logs_path);
+            return null;
+        }
+
+        $falhas = array_values(array_filter(is_array($falhas) ? $falhas : Array(), function ($timestamp) use ($agora, $janela) {
+            return ($agora - (int) $timestamp) < $janela;
+        }));
+
+        if ($operacao === 'reservar' && count($falhas) >= $max_falhas) {
+            return false;
+        }
+
+        if ($operacao !== 'consultar') {
+            if ($conta) $falhas[] = $agora; else array_pop($falhas);
+            $conteudo = json_encode(Array('falhas' => $falhas));
+            if (!rewind($arquivo) || @fwrite($arquivo, $conteudo) !== strlen($conteudo) || !fflush($arquivo) || !ftruncate($arquivo, strlen($conteudo))) {
+                error_log('AUTENTICACAO: limite de tentativas não gravou o registro em ' . $api_logs_path);
+                return null;
+            }
+        }
+
+        return $operacao === 'reservar' || count($falhas) < $max_falhas;
+    } finally {
+        flock($arquivo, LOCK_UN);
+        fclose($arquivo);
+    }
+}
+
+/** Registro do limite de tentativas de uma chave. */
+function autenticacao_limite_arquivo($chave, $por_ip = true): string {
+    global $_GESTOR;
+
+    $ip = $por_ip && isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
+
+    return $_GESTOR['logs-path'] . 'api/login_throttle_' . md5('login_throttle_' . strtolower((string) $chave) . '_' . $ip) . '.cache';
 }
 
 ?>

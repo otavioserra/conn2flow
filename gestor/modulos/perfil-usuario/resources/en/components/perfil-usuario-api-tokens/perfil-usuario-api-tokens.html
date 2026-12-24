@@ -1,13 +1,16 @@
 <!-- conteiner < -->
 <div id="seg-api-tokens" class="space-y-6">
-    <div id="api-tokens-msg" class="hidden rounded-lg border px-4 py-3 text-sm"></div>
+    <div id="api-tokens-msg" role="alert" class="hidden rounded-lg border px-4 py-3 text-sm"></div>
     <div class="@[[classe-cartao]]@">
         <h3 class="@[[classe-titulo]]@"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4" /><path d="m21 2-9.6 9.6" /><circle cx="7.5" cy="15.5" r="5.5" /></svg> @[[api-tokens-title]]@</h3>
         <p class="@[[classe-ajuda]]@">@[[api-tokens-help]]@</p>
+        <!-- sem-emissao < --><p class="@[[classe-ajuda]]@">@[[api-tokens-not-allowed]]@</p><!-- sem-emissao > -->
+        <!-- emissao-botao < -->
         <button type="button" class="@[[classe-botao-ok]]@ mt-4" id="btn-api-token-novo" data-c2f-dica="@[[pu-token-new-tip]]@" aria-label="@[[api-tokens-create]]@">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg> @[[api-tokens-create]]@
-        </button>
+        </button><!-- emissao-botao > -->
     </div>
+    <!-- emissao < -->
     <div id="api-token-form" class="@[[classe-cartao]]@ hidden">
         <h4 class="@[[classe-titulo]]@">@[[api-tokens-create]]@</h4>
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -26,10 +29,12 @@
                     <option value="365">365</option>
                     <option value="0">@[[api-tokens-expiration-never]]@</option>
                 </select>
+                <p class="mt-1 text-xs text-slate-500"><span id="api-token-validade" aria-live="polite"></span> @[[api-tokens-expiration-help]]@</p>
             </div>
         </div>
         <fieldset class="mt-4">
             <legend class="@[[classe-rotulo]]@">@[[api-tokens-scopes-label]]@</legend>
+            <p class="mb-2 text-xs text-slate-500">@[[api-tokens-scopes-suggestion]]@</p>
             <div class="mb-3 flex flex-wrap items-center gap-2">
                 <button type="button" class="@[[classe-botao-mini]]@" data-api-token-preset="mcp:read mcp:write" data-c2f-dica="@[[pu-token-preset-mcp-tip]]@" aria-label="@[[api-tokens-preset-ai]]@">@[[api-tokens-preset-ai]]@</button>
                 <button type="button" class="@[[classe-botao-mini]]@" data-api-token-preset="read" data-c2f-dica="@[[pu-token-preset-read-tip]]@" aria-label="@[[api-tokens-preset-readonly]]@">@[[api-tokens-preset-readonly]]@</button>
@@ -52,7 +57,8 @@
                 class="flex-1 rounded-md bg-white px-3 py-2 font-mono text-sm break-all text-slate-800"></code>
             <button type="button" class="@[[classe-botao]]@" id="btn-api-token-copiar" data-c2f-dica="@[[pu-token-copy-tip]]@" aria-label="@[[api-tokens-copy]]@">@[[api-tokens-copy]]@</button>
         </div>
-    </div>
+        <p id="api-token-novo-validade" class="mt-2 text-sm text-amber-900"></p>
+    </div><!-- emissao > -->
     <!-- vazio < -->
     <p class="@[[classe-ajuda]]@">@[[api-tokens-empty]]@</p><!-- vazio > -->
     <!-- tabela < -->
@@ -65,6 +71,7 @@
                     <th class="border-b border-slate-200 px-4 py-2">@[[api-tokens-col-scopes]]@</th>
                     <th class="border-b border-slate-200 px-4 py-2">@[[api-tokens-col-created]]@</th>
                     <th class="border-b border-slate-200 px-4 py-2">@[[api-tokens-col-last-use]]@</th>
+                    <th class="border-b border-slate-200 px-4 py-2">@[[api-tokens-col-expires]]@</th>
                     <th class="border-b border-slate-200 px-4 py-2">@[[api-tokens-col-status]]@</th>
                     <th class="border-b border-slate-200 px-4 py-2">@[[api-tokens-col-actions]]@</th>
                 </tr>
@@ -90,20 +97,23 @@
 <!-- escopo-legado < -->
 <span class="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800"
     title="@[[api-tokens-legacy-help]]@">@[[api-tokens-legacy]]@</span><!-- escopo-legado > -->
+<!-- aviso < -->
+<p class="mt-1 max-w-xs text-xs text-amber-800" data-token-aviso>#texto#</p><!-- aviso > -->
 <!-- linha < -->
 <tr data-token-id="#id#">
     <td class="px-4 py-2 font-medium text-slate-800">#nome#</td>
     <td class="px-4 py-2"><code class="rounded bg-slate-100 px-2 py-1 font-mono text-xs text-slate-700">#prefixo#…</code>
     </td>
     <td class="px-4 py-2">
-        <div class="flex max-w-xs flex-wrap gap-1">#escopos#</div>
+        <div class="flex max-w-xs flex-wrap gap-1">#escopos#</div>#aviso#
     </td>
     <td class="px-4 py-2 text-slate-600">#criacao#</td>
     <td class="px-4 py-2 text-slate-600">#ultimo-uso#</td>
+    <td class="px-4 py-2 text-slate-600">#expiracao#</td>
     <td class="px-4 py-2"><span class="@[[classe-etiqueta]]@ #cor-situacao#" data-token-situacao>#situacao#</span></td>
     <td class="px-4 py-2">
         <!-- revogar < -->
         <button type="button" class="@[[classe-botao-mini]]@ btn-api-token-revogar"
-            data-id="#id#" data-c2f-dica="@[[pu-token-revoke-tip]]@" aria-label="@[[api-tokens-revoke]]@">@[[api-tokens-revoke]]@</button><!-- revogar > -->
+            data-id="#id#" data-c2f-dica="@[[pu-token-revoke-tip]]@" aria-label="@[[api-tokens-revoke]]@: #nome#">@[[api-tokens-revoke]]@</button><!-- revogar > -->
     </td>
 </tr><!-- linha > -->

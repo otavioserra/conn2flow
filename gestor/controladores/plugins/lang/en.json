@@ -9,6 +9,8 @@
     "_compare_insert": "Inserting :qtd missing records into :tabela.",
     "_compare_update": "Updating :qtd divergent records in :tabela.",
     "_compare_summary": "Comparison summary - :tabela => inserts=:ins, updates=:upd, unchanged=:same",
+    "_seed_refused": "Seed refused in :tabela: :qtd row(s) would give a system item to a non-administrative profile (:lista). Existing rows were not changed.",
+    "_seed_refused_total": "Seed: :qtd row(s) refused for giving a system item to a non-administrative profile.",
     "_final_report": "Final DB Update Report",
     "_process_end_success": "Routine finished successfully.",
     "_process_error": "Routine error: :msg",

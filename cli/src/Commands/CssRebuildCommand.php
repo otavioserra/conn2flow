@@ -62,7 +62,7 @@ final class CssRebuildCommand implements CommandInterface
                "  --todos       Rebuild every resource, not only the stale ones.\n" .
                "  --dry-run     Compile and report, writing nothing.
 " .
-               "  --confirmar-remoto  Required when the project has local=false in environment.json,\n" .
+               "  --confirmar-remoto  Required unless the project is local=true (JSON boolean) in environment.json,\n" .
                "                      and to dispatch the rebuild inside a deploy_mode=\"ssh\" VM.\n" .
                "  --simular-remoto    Print the SSH command line for the VM without executing it.";
     }
@@ -104,7 +104,8 @@ final class CssRebuildCommand implements CommandInterface
             // produção compartilham o mesmo mirror — só a configuração os distingue. Uma checagem
             // declarativa não depende de o agente lembrar qual identificador é qual.
             $config = is_array($resolvido['config'] ?? null) ? $resolvido['config'] : [];
-            $ehLocal = filter_var($config['local'] ?? false, FILTER_VALIDATE_BOOLEAN);
+            // REQ-434: só o booleano true vale; texto "true" ou 1 exigem a confirmação.
+            $ehLocal = ($config['local'] ?? false) === true;
 
             $output->write("  projeto: {$projectId} | local: " . ($ehLocal ? 'true' : 'false')
                 . ' | url: ' . (string)($resolvido['accessUrl'] ?? '?') . PHP_EOL);
@@ -117,7 +118,7 @@ final class CssRebuildCommand implements CommandInterface
 
             if (!$ehLocal && !$input->getOption('confirmar-remoto')) {
                 $output->error(
-                    "Projeto '{$projectId}' está marcado como local=false em environment.json ("
+                    "Projeto '{$projectId}' não está marcado como local=true (booleano) em environment.json ("
                     . (string)($resolvido['accessUrl'] ?? '?') . '). '
                     . 'Este comando reescreve CSS em massa. Peça autorização ao operador e use '
                     . '--confirmar-remoto para prosseguir.'

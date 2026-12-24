@@ -12,8 +12,11 @@
 
 global $_GESTOR;
 
+// REQ-375: canal do token e regra de renovação.
+require_once __DIR__ . '/oauth-canais.php';
+
 $_GESTOR['biblioteca-oauth2'] = Array(
-    'versao' => '1.0.0',
+    'versao' => '1.1.0',
 );
 
 /**
@@ -50,6 +53,8 @@ function oauth2_fifo_ids_para_revogar($tokens, $maximo){
  * @param string $params['grant_type'] Tipo de grant (obrigatório, deve ser 'client_credentials')
  * @param string $params['scope'] Escopo opcional (padrão: 'read')
  * @param string $params['url_redirect'] URL para redirecionamento após autenticação (opcional)
+ * @param string $params['oauth_canal'] Canal do EMISSOR (`OAUTH_CANAL_*`), nunca um valor do cliente; omitido = legado, que não emite
+ * @param bool $params['segundo_fator'] true quando o EMISSOR conferiu o segundo fator (REQ-406), nunca um valor do cliente
  *
  * @return array|false Array com tokens ou false em erro
  */
@@ -73,11 +78,27 @@ function oauth2_gerar_token_client_credentials($params = false){
         return false;
     }
 
+    // ===== REQ-375: canal fixado pelo emissor; o OAuth antigo não emite mais
+
+    $oauth_canal = oauth_canal_normalizar($oauth_canal ?? null);
+
+    if(!oauth_canal_ativo($oauth_canal)){
+        return false;
+    }
+
     // ===== REQ-297: sub-usuário bloqueado pela hierarquia não recebe nem renova tokens
 
     gestor_incluir_biblioteca('usuario');
 
     if(usuario_hierarquia_bloqueado((int)$id_usuarios)){
+        return false;
+    }
+
+    // ===== REQ-406: conta inativa não recebe tokens, e a sessão do app só nasce com o segundo fator que a conta exige
+
+    $segundo_fator = ($segundo_fator ?? false) === true;
+
+    if(!gestor_conta_ativa($id_usuarios) || oauth2_segundo_fator_pendente((int)$id_usuarios, $oauth_canal, $segundo_fator)){
         return false;
     }
 
@@ -132,8 +153,14 @@ function oauth2_gerar_token_client_credentials($params = false){
         'exp' => $access_token_expiration,
         'iat' => time(),
         'scope' => isset($scope) ? $scope : 'read',
+        'oauth_canal' => $oauth_canal,
         'token_type' => 'access'
     );
+
+    // A marca acompanha o par e é relida na renovação (REQ-406)
+    if($segundo_fator){
+        $access_payload['segundo_fator'] = true;
+    }
 
     // ===== Gerar access_token com chave privada
 
@@ -167,8 +194,13 @@ function oauth2_gerar_token_client_credentials($params = false){
         'exp' => $refresh_token_expiration,
         'iat' => time(),
         'token_type' => 'refresh',
+        'oauth_canal' => $oauth_canal,
         'scope' => isset($scope) ? $scope : 'read'
     );
+
+    if($segundo_fator){
+        $refresh_payload['segundo_fator'] = true;
+    }
 
     // ===== Gerar refresh_token
 
@@ -329,6 +361,14 @@ function oauth2_validar_token($params = false){
         return false;
     }
 
+    // ===== REQ-375: token sem a marca é do OAuth antigo, encerrado
+
+    $oauth_canal = oauth_canal_de_claims($validacao);
+
+    if(!oauth_canal_ativo($oauth_canal)){
+        return false;
+    }
+
     // ===== Buscar dados do usuário
 
     $id_usuarios = $validacao['sub'];
@@ -358,15 +398,24 @@ function oauth2_validar_token($params = false){
         return false;
     }
 
+    // ===== REQ-377: o token do app ou do canal distribuído de administrador só vale se nasceu de senha e aplicativo
+
+    $comprovado = ($validacao['segundo_fator'] ?? false) === true;
+
+    if(oauth2_segundo_fator_admin_pendente((int)$usuarios[0]['id_usuarios'], $comprovado)){
+        return false;
+    }
+
     // ===== Retornar dados do usuário
 
-    return Array(
+    return ($oauth_canal === OAUTH_CANAL_DISTRIBUIDO && $comprovado ? Array('segundo_fator' => true) : Array()) + Array(
         'id_usuarios' => $usuarios[0]['id_usuarios'],
         'nome' => $usuarios[0]['nome'],
         'email' => $usuarios[0]['email'],
         'usuario' => $usuarios[0]['usuario'],
         'id_usuarios_perfis' => $usuarios[0]['id_usuarios_perfis'],
-        'scope' => $validacao['scope']
+        'scope' => $validacao['scope'],
+        'oauth_canal' => $oauth_canal
     );
 }
 
@@ -429,16 +478,62 @@ function oauth2_limpar_tokens_expirados(){
 }
 
 /**
+ * REQ-377: a política dos administradores alcança a conta e este par não nasceu de senha e aplicativo, ou a conta deixou de usar o
+ * aplicativo? Vale no uso e na renovação. Com a política desligada não lê o banco; sem conseguir ler, com ela ligada, falta.
+ *
+ * @param bool $comprovado O par traz a marca do segundo fator.
+ */
+function oauth2_segundo_fator_admin_pendente($id_usuarios, $comprovado): bool {
+    require_once __DIR__ . '/administracao-vinculo.php';
+
+    if(!two_factor_politica_admin()) return false;
+
+    require_once __DIR__ . '/2fa.php';
+
+    $exigencia = two_factor_exigencia($id_usuarios);
+
+    return $exigencia['modo'] === 'indisponivel' || ($exigencia['admin'] && !($comprovado && $exigencia['fator_atual'] === 'app'));
+}
+
+/**
+ * Diz se falta o segundo fator para emitir ou renovar o par (REQ-406).
+ *
+ * O canal distribuído só é cobrado de quem a política dos administradores alcança (REQ-377): o par dele nasce depois do login web
+ * completo, que já cobra o segundo fator dos demais.
+ *
+ * @param int $id_usuarios Conta.
+ * @param string $oauth_canal Canal do par.
+ * @param bool $comprovado O segundo fator foi conferido no login que deu origem ao par.
+ * @return bool
+ */
+function oauth2_segundo_fator_pendente($id_usuarios, $oauth_canal, $comprovado){
+    if(oauth2_segundo_fator_admin_pendente($id_usuarios, $comprovado)){
+        return true;
+    }
+
+    if($oauth_canal !== OAUTH_CANAL_MOBILE || $comprovado){
+        return false;
+    }
+
+    gestor_incluir_biblioteca('2fa');
+
+    return two_factor_exigencia($id_usuarios)['exigido'];
+}
+
+/**
  * Renova access token usando refresh token.
  *
  * Valida refresh token, gera novo access token e novo refresh token,
  * invalida o refresh token anterior.
  *
+ * REQ-375: escopo e canal do par novo saem das claims assinadas do refresh
+ * (`oauth_renovacao_decidir()`), nunca de parâmetro. O refresh do OAuth antigo é recusado.
+ *
  * @param array $params Parâmetros da função
  * @param string $params['refresh_token'] Refresh token para renovação (obrigatório)
- * @param string $params['scope'] Escopo opcional (padrão: 'read')
+ * @param string $params['oauth_canal'] Canal que a ROTA autenticou (só a renovação por HMAC o informa)
  *
- * @return array|false Novos tokens ou false em erro
+ * @return array|false Novos tokens ou false em erro (token inválido ou recusado nesta rota)
  */
 function oauth2_renovar_token($params = false){
     global $_GESTOR;
@@ -522,6 +617,22 @@ function oauth2_renovar_token($params = false){
 
     $id_usuarios = $tokens[0]['id_usuarios'];
 
+    // ===== REQ-375: a recusa vem antes de invalidar, para não consumir o token de outro canal
+
+    $renovacao = oauth_renovacao_decidir($validacao, $oauth_canal ?? null);
+
+    if(!$renovacao['permitido']){
+        return false;
+    }
+
+    // ===== REQ-406: conta inativa não renova, nem sessão aberta só com a senha depois que a conta passa a exigir o segundo fator
+
+    $segundo_fator = ($validacao['segundo_fator'] ?? false) === true;
+
+    if(!gestor_conta_ativa($id_usuarios) || oauth2_segundo_fator_pendente((int)$id_usuarios, $renovacao['oauth_canal'], $segundo_fator)){
+        return false;
+    }
+
     // ===== Invalidar refresh token anterior
 
     banco_delete(
@@ -534,7 +645,9 @@ function oauth2_renovar_token($params = false){
     $novos_tokens = oauth2_gerar_token_client_credentials(Array(
         'id_usuarios' => $id_usuarios,
         'grant_type' => 'client_credentials',
-        'scope' => isset($scope) ? $scope : 'read'
+        'scope' => $renovacao['scope'],
+        'oauth_canal' => $renovacao['oauth_canal'],
+        'segundo_fator' => $segundo_fator
     ));
 
     return $novos_tokens;

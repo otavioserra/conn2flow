@@ -42,6 +42,9 @@ declare(strict_types=1);
 if (!defined('ATUALIZACOES_DB_WAIT_TIMEOUT')) define('ATUALIZACOES_DB_WAIT_TIMEOUT', 28800);
 
 const DB_SYNC_POLICY_VERSION = '2-css-precompiled-pipeline-owned';
+
+/** REQ-405: `id` da conta que a semente cria na instalação nova. */
+const ATUALIZACOES_CONTA_INICIAL = 'administrador';
 const DB_SYNC_POLICY_TABLES = ['paginas', 'layouts', 'componentes', 'templates'];
 
 // =====================
@@ -69,6 +72,7 @@ require_once $BASE_PATH_DB . 'bibliotecas/gestor.php';
 require_once $BASE_PATH_DB . 'bibliotecas/db-data.php';
 require_once $BASE_PATH_DB . 'bibliotecas/hooks.php';
 require_once $BASE_PATH_DB . 'controladores/atualizacoes/atualizacoes-hooks.php';
+require_once $BASE_PATH_DB . 'controladores/atualizacoes/atualizacoes-sementes-administracao.php'; // REQ-376
 if (is_file($BASE_PATH_DB . 'controladores/atualizacoes/atualizacoes-recursos-retirada.php')) require_once $BASE_PATH_DB . 'controladores/atualizacoes/atualizacoes-recursos-retirada.php'; // req-199 / BATCH-207
 
 // Gestor 
@@ -624,6 +628,23 @@ function sincronizarRegistrarPagina301(PDO $pdo, string $tabela, array $exist, a
     }
 }
 
+/**
+ * REQ-410: o perfil padrão de cada idioma é escolha da instalação. A semente só o define no idioma que ainda não tem perfil;
+ * nos demais vale o que está no banco, inclusive nenhum ou mais de um (não há reparo aqui). A marca de perfil excluído não vale:
+ * a atualização pode devolvê-lo, e ele não volta como padrão.
+ */
+function perfisPadraoDaInstalacao(array $registros, array $dbRows): array {
+    $existentes = [];
+    foreach ($dbRows as $linha) $existentes[(string)($linha['language'] ?? 'pt-br')][(string)$linha['id']] = ($linha['status'] ?? '') === 'D' ? null : ($linha['padrao'] ?? null);
+    foreach ($registros as &$registro) {
+        $idioma = (string)($registro['language'] ?? 'pt-br');
+        if (array_key_exists('padrao', $registro) && isset($existentes[$idioma])) $registro['padrao'] = $existentes[$idioma][(string)($registro['id'] ?? '')] ?? null;
+    }
+    unset($registro);
+
+    return $registros;
+}
+
 /** Insere registros ausentes e atualiza divergentes */
 /**
  * Sincroniza uma tabela com registros vindos de arquivos JSON.
@@ -731,6 +752,7 @@ function sincronizarTabela(PDO $pdo, string $tabela, array $registros, bool $log
 
     // Carregar linhas existentes
     $dbRows = $pdo->query("SELECT * FROM `$tabela`")->fetchAll(PDO::FETCH_ASSOC);
+    if ($tabela === 'usuarios_perfis') $registros = perfisPadraoDaInstalacao($registros, $dbRows);
 
     // Preparar modo órfãos
     $orphansMode = $GLOBALS['CLI_OPTS']['orphans-mode'] ?? 'ignore'; // ignore|export|log (req-087: padrão alterado de 'export' para 'ignore')
@@ -1108,6 +1130,11 @@ function sincronizarTabela(PDO $pdo, string $tabela, array $registros, bool $log
                     if ($logDiffs) { $pairs=[]; foreach ($diff as $c=>$v){ $pairs[]=$c.' ['.encLog($oldVals[$c]??null).' => '.encLog($v).']'; if(count($pairs)>=10){$pairs[]='...';break;} } log_unificado("FALLBACK_UPDATE_NAT tabela=$tabela chave=$fallbackKey campos=".implode(', ',$pairs), $GLOBALS['LOG_FILE_DB']); }
                     $updated++;
                 } else { $same++; }
+            } elseif ($tabela === 'usuarios' && $dbRows && ($row['id'] ?? '') === ATUALIZACOES_CONTA_INICIAL) {
+                // REQ-405: a tela troca o `id` junto com o nome. Sem isto, renomear a conta inicial fazia a próxima
+                // atualização criar outra, ativa e com a senha padrão da semente. Ela só nasce com a tabela vazia.
+                log_unificado("CONTA_INICIAL_JA_SEMEADA tabela=$tabela", $GLOBALS['LOG_FILE_DB']);
+                $same++;
             } else {
                 // Novo registro – acumular para inserção em lote (sem PK numérica)
                 $normalizeLangRow($row);
@@ -1241,7 +1268,12 @@ function comparacaoDados(?PDO $connection = null): array {
         $registros = array_map(static fn(array $row): array => db_data_prepare_row($tabela, $row), $registros);
         if (!$registros) { log_unificado(tr('_compare_no_changes',['tabela'=>$tabela]), $LOG_FILE_DB); continue; }
         log_unificado(tr('_executing_table',['tabela'=>$tabela]), $LOG_FILE_DB);
-        $resultado = sincronizarTabela($pdo, $tabela, $registros, !empty($CLI_OPTS['log-diff']), !empty($CLI_OPTS['dry-run']));
+        // REQ-376: a semente não dá item de sistema a perfil que não administra. A retirada, abaixo, segue vendo a semente inteira.
+        $recusadas = sementes_administracao_recusadas($pdo, $tabela, $registros);
+        if ($recusadas) log_unificado('⚠️ ' . tr('_seed_refused', ['tabela'=>$tabela,'qtd'=>count($recusadas),'lista'=>sementes_administracao_lista($recusadas)]), $LOG_FILE_DB);
+        $aceitas = array_values(array_diff_key($registros, $recusadas));
+        $resultado = $aceitas ? sincronizarTabela($pdo, $tabela, $aceitas, !empty($CLI_OPTS['log-diff']), !empty($CLI_OPTS['dry-run'])) : ['inserted'=>0,'updated'=>0,'same'=>0];
+        $resultado['refused'] = count($recusadas);
         // req-199 / BATCH-207: o que o dono entregou antes e deixou de entregar sai do banco (editado online vira choque).
         if (function_exists('recursos_retirada_passada')) $resultado['retirada'] = recursos_retirada_passada($pdo, $tabela, $registros);
         log_unificado(tr('_compare_summary', ['tabela'=>$tabela,'ins'=>$resultado['inserted'],'upd'=>$resultado['updated'],'same'=>$resultado['same']]), $LOG_FILE_DB);
@@ -1314,6 +1346,7 @@ function relatorioFinal(array $resumo, array $hooks = []): void {
     foreach ($resumo as $tab=>$r) {
         $msg .= sprintf("📦 %s => +%d ~%d =%d (órfãos: %d)" . PHP_EOL, $tab, $r['inserted'],$r['updated'],$r['same'],$r['orphans'] ?? 0);
     }
+    if ($recusadas = array_sum(array_column($resumo, 'refused'))) $msg .= '⚠️ ' . tr('_seed_refused_total', ['qtd' => $recusadas]) . PHP_EOL;
     $msg .= tr('_hooks_summary', [
         'total' => $hooks['total'] ?? 0,
         'modulos' => $hooks['modulos'] ?? 0,

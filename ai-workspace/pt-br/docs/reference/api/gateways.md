@@ -27,5 +27,18 @@ Formatos de rota aceitos:
 
 Webhooks aceitam apenas POST (outro método: 405). No formato modular, o controlador passa payload e cabeçalhos ao hook do módulo, que precisa validar a assinatura com o segredo do gateway correto. No legado, o controlador usa as bibliotecas do gateway para validar. Retornos redirecionam o navegador após processar o hook. O controlador mantém um limite de requisições por IP, gravado em arquivo; excesso responde 429.
 
+No PayPal, o webhook responde 503, para o PayPal reenviar, quando o módulo lança exceção ou devolve `transient => true`, quando a consulta ao módulo ou ao cadastro de Gateways falha, ou quando o PayPal não respondeu à conferência da assinatura. No disparo para todos os módulos, o pedido de reenvio de um não é encoberto pelo resultado de outro, nem se este processou o evento. Descarte definitivo, módulo ou conta que não existem respondem 200. O módulo precisa aceitar a mesma entrega mais de uma vez.
+
+Na rota sem módulo, o PayPal pode ser confirmado por qualquer conta do cadastro, também inativa ou de teste. Se ela não for a padrão (ou, sem padrão, a primeira ativa), só recebe o evento o módulo que declara no próprio JSON:
+
+```json
+"hooks": {
+    "plataforma_gateways": "modulo.hooks.php",
+    "plataforma_gateways_confere_conta": true
+}
+```
+
+Com a declaração, o módulo se compromete a comparar `canonical.gateway_id` com a conta dona do registro, ou a buscar o estado na API com a conta do próprio registro, antes de qualquer efeito. Se nenhum módulo a declara, a resposta é 401.
+
 > [!WARNING]
 > Valide a assinatura no fluxo do módulo antes de qualquer efeito financeiro. A verificação de IP lê `X-Forwarded-For`; configure o proxy de confiança com cuidado.

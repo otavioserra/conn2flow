@@ -145,7 +145,8 @@ if(!function_exists('configuracao_identificador_valido')){
  * @param array $params['requisicao'] Dados do POST (opcional; padrão $_REQUEST).
  * @param bool $params['alertar'] Mostrar o alerta de recusa na próxima tela (opcional; padrão true).
  * 
- * @return array{ok:bool,motivo:string} BL-022: ok=false quando a gravação foi recusada sem alterar nada.
+ * @return array{ok:bool,motivo:string} BL-022: ok=false quando a gravação foi recusada sem alterar nada. Motivo `gravacao`: uma escrita falhou
+ *         e as anteriores ficaram; chamar dentro de transação e desfazer.
  */
 function configuracao_administracao_salvar($params = false){
 	global $_GESTOR;
@@ -222,6 +223,7 @@ function configuracao_administracao_salvar($params = false){
 		// ===== Processar todas as variáveis enviadas via formulário
 		// Itera sobre os inputs do usuário para atualizar ou inserir variáveis
 		
+		$falhou = false;
 		$variaveisTotal = (int)$_REQUISICAO['variaveis-total'];
 		
 		for($i=0;$i<$variaveisTotal;$i++){
@@ -253,7 +255,7 @@ function configuracao_administracao_salvar($params = false){
 						banco_update_campo('valor',$valor);
 						banco_update_campo('user_modified','1',true);
 						
-						banco_update_executar('variaveis',"WHERE id_variaveis='".(int)$ref."'");
+						$falhou = banco_update_executar('variaveis',"WHERE id_variaveis='".(int)$ref."'") === false || $falhou;
 						
 						$alterouVariavel = true;
 					}
@@ -265,7 +267,7 @@ function configuracao_administracao_salvar($params = false){
 						banco_update_campo('valor',$valor);
 						banco_update_campo('user_modified','1',true);
 						
-						banco_update_executar('variaveis',"WHERE id_variaveis='".(int)$ref."'");
+						$falhou = banco_update_executar('variaveis',"WHERE id_variaveis='".(int)$ref."'") === false || $falhou;
 						
 						$alterouVariavel = true;
 					}
@@ -282,11 +284,11 @@ function configuracao_administracao_salvar($params = false){
 				if(existe($descricao))banco_insert_name_campo('descricao',$descricao);
 				if(existe($valor))banco_insert_name_campo('valor',$valor);
 				
-				banco_insert_name
+				$falhou = banco_insert_name
 				(
 					banco_insert_name_campos(),
 					"variaveis"
-				);
+				) === false || $falhou;
 				
 				$alterouVariavel = true;
 			}
@@ -296,15 +298,18 @@ function configuracao_administracao_salvar($params = false){
 		// Se uma variável existia no banco mas não veio no formulário (POST íntegro), ela foi removida
 		foreach(configuracao_variaveis_removidas(array_keys($banco_antes), $_REQUISICAO) as $ref){
 			if(!isset($banco_antes[$ref]['verificado'])){
-				banco_delete
+				$falhou = banco_delete
 				(
 					"variaveis",
 					"WHERE id_variaveis='".(int)$ref."'"
-				);
+				) === false || $falhou;
 				
 				$alterouVariavel = true;
 			}
 		}
+		
+		// REQ-413: quem chama desfaz o que já foi gravado.
+		if($falhou) return Array('ok' => false, 'motivo' => 'gravacao');
 		
 		// ===== Registrar alterações e atualizar metadados
 		// Se houve qualquer mudança nas variáveis, atualizar histórico e versão

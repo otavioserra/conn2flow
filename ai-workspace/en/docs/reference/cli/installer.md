@@ -50,9 +50,12 @@ Publishes an installer version: bumps the version, creates the commit and the `i
 Usage: c2f installer:release <type> <tagMsg> <commitMsg> [mode]
 
 Runs release-installer.sh with version bumps and changelog.
+
+Refused before the script runs (exit 1): an invalid or empty last argument, extra arguments, any argument
+starting with '-', and messages the shell cut or changed. For a multi-line message use ./c2f in Git Bash.
 ```
 
-The arguments are the same as [`manager:release`](manager.md). As there, the script refuses to run if `README.md` and `README-PT-BR.md` do not mention the next version or if the tag already exists.
+The arguments and the command's refusals (invalid or empty mode, message changed by the shell) are the same as [`manager:release`](manager.md). As there, the script refuses to run if `README.md` and `README-PT-BR.md` do not mention the next version or if the tag already exists.
 
 ## `installer:sync`
 

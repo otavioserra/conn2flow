@@ -193,6 +193,8 @@ $_CONFIG = [
     'usuario-recaptcha-v2-site'         => $_ENV['USUARIO_RECAPTCHA_V2_SITE'] ?? '',
     'usuario-recaptcha-v2-server'       => $_ENV['USUARIO_RECAPTCHA_V2_SERVER'] ?? '',
     'usuario-maximo-senhas-invalidas'   => (int)($_ENV['USUARIO_MAXIMO_SENHAS_INVALIDAS'] ?? 3),
+    // REQ-384: chaves de acesso (passkeys). Só `true` liga; desligada, nada aparece e nenhuma chave é apagada.
+    'usuario-passkeys-ativo'            => (($_ENV['AUTH_METHOD_PASSKEY_ACTIVE'] ?? 'false') === 'true'),
     'usuario-autorizacao-lifetime'      => (int)($_ENV['USUARIO_AUTORIZACAO_LIFETIME'] ?? 300),
     'token-lifetime'                    => (int)($_ENV['TOKEN_LIFETIME'] ?? 3600),
     'plano-teste-id-usuario-perfil'     => $_ENV['PLANO_TESTE_ID_USUARIO_PERFIL'] ?? '2',
@@ -224,17 +226,6 @@ $_CONFIG = [
     // todos os passes; a validade é em dias.
     'site-restricted-bypass-salt'       => $_ENV['SITE_RESTRICTED_BYPASS_SALT'] ?? '',
     'site-restricted-bypass-days'       => (int)($_ENV['SITE_RESTRICTED_BYPASS_DAYS'] ?? 30),
-
-    // Configurações do PayPal
-    'paypal'  => [
-        'default'                       => $_ENV['PAYPAL_DEFAULT'] ?? 'padrao',
-        'mode'                          => $_ENV['PAYPAL_MODE'] ?? 'sandbox',
-        'webhook_id'                    => $_ENV['PAYPAL_WEBHOOK_ID'] ?? '',
-        ($_ENV['PAYPAL_MODE'] ?? 'sandbox') => [
-            'client_id'                 => $_ENV['PAYPAL_CLIENT_ID'] ?? '',
-            'client_secret'             => $_ENV['PAYPAL_SECRET'] ?? '',
-        ],
-    ],
 
     // Configurações OAuth 2.0
     'oauth-trusted-proxy-ips' => array_values(array_filter(
@@ -299,10 +290,16 @@ $_CONFIG = [
     'acessos-tempo-desbloqueio-ip'      => (int)($_ENV['ACESSOS_TEMPO_DESBLOQUEIO_IP'] ?? 2592000),
     'acessos-maximo-cadastros'          => [
         'signup' => (int)($_ENV['ACESSOS_MAXIMO_CADASTROS_SIGNUP'] ?? 1),
+        // REQ-385: o grupo convidado costuma sair pelo mesmo IP. Trocas = só links recusados.
+        'signup-convite' => (int)($_ENV['ACESSOS_MAXIMO_CADASTROS_SIGNUP_CONVITE'] ?? 50),
+        'signup-convite-troca' => (int)($_ENV['ACESSOS_MAXIMO_CADASTROS_SIGNUP_CONVITE_TROCA'] ?? 30),
         'formulario-contato' => (int)($_ENV['ACESSOS_MAXIMO_CADASTROS_FORMULARIO_CONTATO'] ?? 10),
     ],
     'acessos-maximo-cadastros-simples'  => [
         'signup' => (int)($_ENV['ACESSOS_MAXIMO_CADASTROS_SIMPLES_SIGNUP'] ?? 1),
+        // REQ-385: a partir daqui o CAPTCHA configurado passa a ser exigido.
+        'signup-convite' => (int)($_ENV['ACESSOS_MAXIMO_CADASTROS_SIMPLES_SIGNUP_CONVITE'] ?? 3),
+        'signup-convite-troca' => (int)($_ENV['ACESSOS_MAXIMO_CADASTROS_SIGNUP_CONVITE_TROCA'] ?? 30),
         'formulario-contato' => (int)($_ENV['ACESSOS_MAXIMO_CADASTROS_SIMPLES_FORMULARIO_CONTATO'] ?? 3),
     ],
     // Controle de Formulários
@@ -393,6 +390,7 @@ $_GESTOR['bibliotecas-dados'] = Array(
 	'html' => Array('html.php'),
 	'usuario' => Array('usuario.php'),
 	'usuario-exclusao' => Array('usuario-exclusao.php'), // REQ-323: exclusão de dados (LGPD/Meta)
+	'passkeys' => Array('passkeys.php'), // REQ-384: chaves de acesso (WebAuthn)
 	'comunicacao' => Array('comunicacao.php'),
 	'arquivo' => Array('arquivo.php'),
 	'ftp' => Array('ftp.php'),

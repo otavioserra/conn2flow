@@ -235,10 +235,12 @@ function api_module_central_refresh(array $payload, $secret, $slug) {
 		error_log('MODULO-DISTRIBUIDO: refresh rotation storage unavailable');
 		api_response_error('distributed-refresh-unavailable', 503);
 	}
-	$novos = oauth2_renovar_token(['refresh_token' => $refresh, 'scope' => 'distributed']);
+	// REQ-375: a assinatura HMAC autenticou a instalação; é a única rota que renova este canal.
+	$novos = oauth2_renovar_token(['refresh_token' => $refresh, 'oauth_canal' => OAUTH_CANAL_DISTRIBUIDO]);
 	if (!$novos) {
 		api_response_error('distributed-refresh-invalid', 401);
 	}
+	if (function_exists('api_uso_medir')) api_uso_medir(OAUTH_CANAL_DISTRIBUIDO, 'renovacao');
 
 	$novos['modulo'] = $slug;
 	$novos['timestamp'] = time();

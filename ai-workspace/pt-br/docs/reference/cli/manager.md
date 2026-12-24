@@ -53,7 +53,12 @@ Arguments:
   tagMsg     Tag annotation message
   commitMsg  Release commit message
   mode       automatic (default) or manual
+
+Refused before the script runs (exit 1): an invalid or empty last argument, extra arguments, any argument
+starting with '-', and messages the shell cut or changed. For a multi-line message use ./c2f in Git Bash.
 ```
+
+O comando também recusa a execução, com código 1 e antes de chamar o script, quando o modo não é `automatic` nem `manual`, quando chega vazio ou quando o terminal cortou ou alterou uma mensagem: um `manual` perdido viraria release automática. Sem o 4º argumento, o modo é `automatic`. Mensagem com várias linhas só passa pelo `./c2f` no Git Bash ou pelo `c2f.ps1`; pelo `c2f.bat` e pelo `c2f.cmd` ela é recusada.
 
 Antes de mexer em qualquer coisa, o `release.sh` recusa a execução se a árvore tiver alterações, se o `README.md`, o `README-PT-BR.md` e o `CHANGELOG.md` não citarem a próxima versão ou se a tag já existir. No modo `automatic`, o envio da tag dispara o workflow de release do GitHub, que monta o pacote. No modo `manual`, o próprio script monta o ZIP e cria a release com a GitHub CLI (`gh`), que precisa estar autenticada.
 
@@ -114,4 +119,4 @@ As etapas rodam nesta ordem: 1) minificação do JavaScript de autoria; 2) compi
 
 ## Atualização local
 
-`manager:update-all` é o orquestrador do Core por SSH, pela API ou, opcionalmente, por Docker. Escolha o alvo com `--target`; alvo que não seja `local: true` exige `--confirmar-remoto`. `--build-only` para depois do build local. A API instala uma release publicada e não envia esta árvore. Ele sincroniza recursos e arquivos, atualiza o banco e reconstrói o CSS derivado. Execute uma atualização por vez; o runtime publicado lê HTML e CSS do banco.
+`manager:update-all` é o orquestrador do Core por SSH, pela API ou, opcionalmente, por Docker. Escolha o alvo com `--target`; alvo que não seja `local: true` exige `--confirmar-remoto`. Só o booleano `true` vale: texto `"true"` ou número conta como remoto. `--build-only` para depois do build local. A API instala uma release publicada e não envia esta árvore. Ele sincroniza recursos e arquivos, atualiza o banco e reconstrói o CSS derivado. Execute uma atualização por vez; o runtime publicado lê HTML e CSS do banco.

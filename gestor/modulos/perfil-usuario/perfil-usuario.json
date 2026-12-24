@@ -92,12 +92,12 @@
                 {
                     "name": "Acessar Sistema",
                     "id": "acessar-sistema",
-                    "version": "1.14",
+                    "version": "1.16",
                     "checksum": {
-                        "html": "429a5676bce6c0ba31fcfd0b5079d775",
+                        "html": "90115395c52ebac66d9dc37aab423149",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "429a5676bce6c0ba31fcfd0b5079d775"
+                        "combined": "90115395c52ebac66d9dc37aab423149"
                     },
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "signin/",
@@ -126,17 +126,17 @@
                 {
                     "name": "Verificação em Duas Etapas",
                     "id": "signin-2fa",
-                    "version": "1.10",
+                    "version": "1.13",
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "signin-2fa/",
                     "type": "system",
                     "option": "signin-2fa",
                     "without_permission": true,
                     "checksum": {
-                        "html": "aee63c273794ddebd07d97b272b379ab",
+                        "html": "af64276ba5c07856a54d40672628a071",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "aee63c273794ddebd07d97b272b379ab"
+                        "combined": "af64276ba5c07856a54d40672628a071"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_sources": [
@@ -479,12 +479,12 @@
                 {
                     "name": "Cadastrar no Sistema",
                     "id": "cadastrar-no-sistema",
-                    "version": "1.10",
+                    "version": "1.12",
                     "checksum": {
-                        "html": "b3bcd3ea28227ab7267767e0cf2754d4",
+                        "html": "3ea4232b63d236871a4ad463d7985cc3",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "b3bcd3ea28227ab7267767e0cf2754d4"
+                        "combined": "3ea4232b63d236871a4ad463d7985cc3"
                     },
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "signup/",
@@ -498,6 +498,29 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: o modulo monta blocos em runtime e as classes utilitarias vivem nas VARIAVEIS do sistema (perfil-usuario.json) e no runtime de abas/forca-de-senha (perfil-usuario.js) — sem escanear os tres, o precompiled sai sem as utilities desses paineis (req-124 F6)."
+                },
+                {
+                    "name": "Cadastro por Convite",
+                    "id": "cadastro-convite",
+                    "layout": "layout-pagina-sem-permissao-tailwind",
+                    "path": "signup-invite/",
+                    "type": "system",
+                    "option": "cadastro-convite",
+                    "without_permission": true,
+                    "framework_css": "tailwindcss",
+                    "tailwind_sources": [
+                        "../../../../perfil-usuario.php",
+                        "../../../../perfil-usuario.json",
+                        "../../../../perfil-usuario.js"
+                    ],
+                    "tailwind_sources_reason": "REQ-118/120: o modulo monta blocos em runtime e as classes utilitarias vivem nas VARIAVEIS do sistema (perfil-usuario.json) e no runtime de abas/forca-de-senha (perfil-usuario.js) — sem escanear os tres, o precompiled sai sem as utilities desses paineis (req-124 F6).",
+                    "version": "1.1",
+                    "checksum": {
+                        "html": "5793281de2edfbad44aa8217d0436e7a",
+                        "css": "",
+                        "css_precompiled": "",
+                        "combined": "5793281de2edfbad44aa8217d0436e7a"
+                    }
                 },
                 {
                     "name": "Confirmação de Email",
@@ -790,6 +813,11 @@
                     "type": "string"
                 },
                 {
+                    "id": "privacy-error-last-publisher",
+                    "value": "Você é a única conta que pode publicar pela API. Autorize outra conta antes de excluir a sua.",
+                    "type": "string"
+                },
+                {
                     "id": "privacy-error-project",
                     "value": "A exclusão não pode ser feita agora. Fale com o suporte.",
                     "type": "string"
@@ -822,6 +850,26 @@
                 {
                     "id": "login-2fa-verify-app-help",
                     "value": "Digite o código gerado pelo seu aplicativo autenticador.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-email-confirmed",
+                    "value": "Código de e-mail confirmado. Falta a segunda etapa para entrar.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-unavailable",
+                    "value": "Não foi possível conferir a segurança da conta agora. Tente entrar de novo em alguns minutos.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-expired",
+                    "value": "O tempo para concluir a segunda etapa acabou. Entre de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-password-changed",
+                    "value": "A senha desta conta mudou depois que esta entrada começou. Entre de novo.",
                     "type": "string"
                 },
                 {
@@ -1535,6 +1583,216 @@
                     "type": "string"
                 },
                 {
+                    "id": "resumo-titulo",
+                    "value": "Resumo de segurança",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-indisponivel",
+                    "value": "Não foi possível conferir",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-nenhum",
+                    "value": "Nenhum",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-meios-instalacao",
+                    "value": "Meios de entrada da instalação",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-meios-conta",
+                    "value": "Cadastrados na sua conta",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-2fa",
+                    "value": "Segundo fator",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-2fa-app",
+                    "value": "Ativado (aplicativo)",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-2fa-email",
+                    "value": "Ativado (e-mail)",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-2fa-desativado",
+                    "value": "Desativado",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-recuperacao",
+                    "value": "códigos de recuperação restantes: #n#",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-recuperacao-zero",
+                    "value": "sem códigos de recuperação restantes",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-recuperacao-indisponivel",
+                    "value": "códigos de recuperação: não foi possível conferir",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-sessao-atual",
+                    "value": "Sessão atual",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-sessoes",
+                    "value": "Sessões ativas",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-chaves",
+                    "value": "Chaves de API ativas",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-link-contas",
+                    "value": "Ver contas conectadas",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-link-2fa",
+                    "value": "Ver segundo fator",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-link-sessoes",
+                    "value": "Ver sessões",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-link-chaves",
+                    "value": "Ver chaves de API",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-col-expires",
+                    "value": "Expira em",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-expiration-help",
+                    "value": "Prefira o menor prazo que atenda ao uso.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scopes-suggestion",
+                    "value": "Sugestão: comece só com Leitura e acrescente apenas o que a integração precisar.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scope-none",
+                    "value": "Nenhum: o seu perfil não pode usar os escopos desta chave.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-valid-until",
+                    "value": "Válida até #data#.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-valid-forever",
+                    "value": "Sem expiração: vale até você revogar.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-warning-legacy",
+                    "value": "Chave antiga. Nos módulos padrão valem só os escopos mostrados; em outras rotas da API ela ainda pode usar: #escopos#. Gere outra com escopos e revogue esta.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-warning-broad",
+                    "value": "Acesso amplo. Se a integração usa menos, gere outra com menos escopos.",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-revoke-others-help",
+                    "value": "Encerra o acesso em todos os outros navegadores e aparelhos, inclusive os lembrados: neles será preciso entrar de novo. Este dispositivo continua conectado. As chaves de API e o acesso pelo aplicativo móvel não são encerrados.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-social-last-method",
+                    "value": "Este é o único meio de entrar na sua conta que funciona hoje neste site. Antes de desvincular, cadastre outro aceito aqui, como senha ou outra conta social.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-social-link-reauth",
+                    "value": "A conta social não foi vinculada, porque a confirmação da sua senha venceu ou o acesso mudou. Clique em Vincular de novo e confirme a senha.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-social-unlink-error",
+                    "value": "Não foi possível desvincular agora. Nada foi alterado; tente de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-title",
+                    "value": "Confirme a sua senha",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-text",
+                    "value": "Esta ação muda a segurança da sua conta. A confirmação vale por pouco tempo e só neste acesso.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-confirm",
+                    "value": "Confirmar",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-forgot",
+                    "value": "Não sei a senha ou nunca criei uma",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-cancelled",
+                    "value": "A senha não foi confirmada. Nada foi alterado.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-error-required",
+                    "value": "Confirme a sua senha para continuar.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-error-invalid",
+                    "value": "Senha incorreta.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-error-blocked",
+                    "value": "Muitas senhas incorretas. Por segurança, esta sessão foi encerrada. Entre de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-error-unavailable",
+                    "value": "A sua conta não tem senha, e esta ação precisa de uma. <a class=\"font-semibold underline\" href=\"#url#\">Crie uma pela redefinição de senha</a> e volte aqui. Se o e-mail não chegar, peça ajuda ao administrador.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-reauth-confirm-tip",
+                    "value": "Confere a senha e conclui a ação.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-reauth-cancel-tip",
+                    "value": "Fecha sem alterar nada.",
+                    "type": "string"
+                },
+                {
                     "id": "profile-tab-api-tokens",
                     "value": "Chaves de API",
                     "type": "string"
@@ -1791,12 +2049,12 @@
                 },
                 {
                     "id": "api-tokens-legacy",
-                    "value": "Sem restrição (legado)",
+                    "value": "Chave antiga",
                     "type": "string"
                 },
                 {
                     "id": "api-tokens-legacy-help",
-                    "value": "Chave criada antes dos escopos granulares: vale leitura, escrita e publicação, mas não o assistente de IA. Recomendamos gerar uma nova chave com escopos e revogar esta.",
+                    "value": "Chave criada antes dos escopos granulares. Não serve para o assistente de IA. Recomendamos gerar uma nova chave com escopos e revogar esta.",
                     "type": "string"
                 },
                 {
@@ -1827,6 +2085,16 @@
                 {
                     "id": "login-email-code-button",
                     "value": "Enviar código de acesso",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-closed-title",
+                    "value": "Cadastro público indisponível",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-closed-message",
+                    "value": "O cadastro de novas contas está fechado nesta instalação. Se você já tem uma conta, entre normalmente; para criar uma, fale com o administrador.",
                     "type": "string"
                 },
                 {
@@ -2458,6 +2726,396 @@
                     "id": "sw-widgets-primeiro-tip",
                     "value": "Ativar ou desativar a abertura do Dashboard direto na aba Widgets",
                     "type": "string"
+                },
+                {
+                    "id": "signup-invite-title",
+                    "value": "Cadastro por convite",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-loading",
+                    "value": "Verificando o convite…",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-invalid-title",
+                    "value": "Convite não válido",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-invalid-message",
+                    "value": "Este convite não vale mais ou o link está incompleto. Peça um novo convite a quem o enviou. Se você já tem cadastro, entre na sua conta.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-retry",
+                    "value": "Não foi possível verificar o convite agora. Abra o link original novamente em instantes.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-noscript",
+                    "value": "Para usar o convite, ative o JavaScript neste navegador e abra o link original novamente.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-connected-title",
+                    "value": "Já há uma conta conectada",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-connected-message",
+                    "value": "Para criar outra conta com este convite, saia da conta atual e abra o link do convite novamente.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-connected-signout",
+                    "value": "Sair da conta",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-connected-dashboard",
+                    "value": "Ir para o painel",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-password-help",
+                    "value": "Para entrar numa conta que administra este site, confirme a senha. O código do aplicativo vem em seguida.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-current-email-help",
+                    "value": "Enviamos um código para o seu e-mail. Digite-o para continuar; depois você vai cadastrar um aplicativo autenticador.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-admin-setup-help",
+                    "value": "Contas que administram este site entram com senha e aplicativo autenticador. Cadastre o aplicativo agora.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-setup-invalid",
+                    "value": "O código não confere com o aplicativo recém-cadastrado. Digite o código que está na tela agora e confira se a hora do aparelho está certa.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-blocked",
+                    "value": "Muitas tentativas incorretas nesta conta. Aguarde 15 minutos e tente de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-recovery-used",
+                    "value": "Você entrou com um código de recuperação, que não vale mais. Se perdeu o aparelho, troque o aplicativo em Segurança.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-restart",
+                    "value": "Entrar de novo",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-code-used",
+                    "value": "Este código já foi usado. Espere o próximo aparecer no aplicativo e digite-o.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-new-code-invalid",
+                    "value": "O código do aplicativo novo não confere. Digite o que está na tela agora.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-change-error",
+                    "value": "Não foi possível concluir a mudança. Nada foi alterado; recarregue a página e tente de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-changed-ok",
+                    "value": "Aplicativo trocado. Os outros acessos desta conta foram encerrados.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-codes-ok",
+                    "value": "Códigos novos gerados. Os anteriores não valem mais.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-required-note",
+                    "value": "Contas que administram este site precisam do aplicativo autenticador. Você pode trocá-lo, mas não desativá-lo.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-codes",
+                    "value": "Gerar códigos de recuperação",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-codes-help",
+                    "value": "Para gerar códigos de recuperação novos, informe a senha e o código do aplicativo. Os antigos deixam de valer.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-change",
+                    "value": "Trocar aplicativo",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-change-help",
+                    "value": "Leia o QR Code com o aplicativo novo ou digite a chave. Depois informe o código dele, um código do aplicativo antigo ou de recuperação, e a senha.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-new-code-label",
+                    "value": "Código do aplicativo novo",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-old-code-label",
+                    "value": "Código do aplicativo antigo ou de recuperação",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-qr-label",
+                    "value": "QR Code para cadastrar a conta no aplicativo autenticador",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-pending-note",
+                    "value": "Esta conta administra o site e ainda falta confirmar a senha e o aplicativo autenticador. Até lá, só esta página fica disponível.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-pending-link",
+                    "value": "Concluir verificação",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-pending",
+                    "value": "Conclua a verificação em duas etapas antes de fazer esta mudança. <a class=\"font-semibold underline\" href=\"#url#\">Concluir agora</a>",
+                    "type": "string"
+                },
+                {
+                    "id": "recovery-codes-copy",
+                    "value": "Copiar códigos",
+                    "type": "string"
+                },
+                {
+                    "id": "recovery-codes-copied",
+                    "value": "Códigos copiados.",
+                    "type": "string"
+                },
+                {
+                    "id": "recovery-codes-continue",
+                    "value": "Já guardei, continuar",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-2fa-codes-tip",
+                    "value": "Cria dez códigos novos e invalida os anteriores.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-2fa-codes-copy-tip",
+                    "value": "Copia os códigos de recuperação para a área de transferência.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-2fa-change-tip",
+                    "value": "Passa a verificação em duas etapas para outro aparelho.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-subject",
+                    "value": "Mudança na verificação em duas etapas da sua conta",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-ativado",
+                    "value": "A verificação em duas etapas foi ativada na sua conta.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-trocado",
+                    "value": "O aplicativo autenticador da sua conta foi trocado.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-desativado",
+                    "value": "A verificação em duas etapas foi desativada na sua conta.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-codigo-usado",
+                    "value": "Um código de recuperação foi usado para entrar na sua conta.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-codigos-refeitos",
+                    "value": "Os códigos de recuperação da sua conta foram gerados de novo. Os anteriores não valem mais.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-recuperado",
+                    "value": "A administração do servidor removeu o segundo fator da sua conta e encerrou os acessos abertos. Se a sua conta exigir o segundo fator, a próxima entrada pede o cadastro de um novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-failed",
+                    "value": "O aviso por e-mail desta mudança não saiu.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-title",
+                    "value": "Chaves de acesso",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-help",
+                    "value": "Entre sem digitar a senha, usando o desbloqueio do seu aparelho (digital, rosto ou PIN) ou uma chave de segurança. A senha continua valendo. A chave só funciona neste endereço.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-empty",
+                    "value": "Nenhuma chave de acesso cadastrada.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-add",
+                    "value": "Cadastrar chave de acesso",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-name-label",
+                    "value": "Nome da chave",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-name-default",
+                    "value": "Meu aparelho",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-created",
+                    "value": "Criada em",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-last-used",
+                    "value": "Último uso:",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-never-used",
+                    "value": "ainda não usada",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-revoke",
+                    "value": "Revogar",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-revoke-confirm",
+                    "value": "Revogar esta chave de acesso? Ela deixa de entrar nesta conta. A senha continua valendo.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-added",
+                    "value": "Chave de acesso cadastrada.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-revoked",
+                    "value": "Chave de acesso revogada.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-cancelled",
+                    "value": "Cadastro cancelado. Nada foi alterado.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-error",
+                    "value": "Não foi possível concluir. Tente de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-error-unavailable",
+                    "value": "As chaves de acesso não estão disponíveis agora.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-error-expired",
+                    "value": "O pedido venceu. Tente de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-error-duplicate",
+                    "value": "Este aparelho já tem uma chave de acesso cadastrada nesta conta.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-error-limit",
+                    "value": "Esta conta já tem #limite# chaves de acesso, o máximo permitido. Revogue uma que não usa para cadastrar outra.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-password-note",
+                    "value": "As chaves de acesso desta conta continuam valendo. Revise-as em Perfil > Segurança.",
+                    "type": "string"
+                },
+                {
+                    "id": "password-changed-ok",
+                    "value": "Senha alterada.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-error-last-method",
+                    "value": "Esta é a única forma de entrar na conta. Crie uma senha antes de revogar a chave.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-unsupported",
+                    "value": "Este navegador não permite cadastrar chaves de acesso. Use outro navegador ou aparelho.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-passkeys-add-tip",
+                    "value": "O navegador vai pedir a confirmação no seu aparelho.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-passkeys-revoke-tip",
+                    "value": "Essa chave deixa de entrar na conta.",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-method-passkey",
+                    "value": "Chave de acesso",
+                    "type": "string"
+                },
+                {
+                    "id": "login-with-passkey",
+                    "value": "Usar chave de acesso",
+                    "type": "string"
+                },
+                {
+                    "id": "login-passkey-error",
+                    "value": "Não foi possível entrar com a chave de acesso. Tente de novo ou use outra forma de entrada.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-passkey-cancelled",
+                    "value": "Entrada com chave de acesso cancelada.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-passkey-added",
+                    "value": "Uma chave de acesso foi cadastrada na sua conta.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-passkey-revoked",
+                    "value": "Uma chave de acesso da sua conta foi revogada.",
+                    "type": "string"
                 }
             ],
             "components": [
@@ -2470,12 +3128,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.9",
+                    "version": "1.16",
                     "checksum": {
-                        "html": "3ff20c6ea3e44ece564f4dadd25369e3",
+                        "html": "8cff6d0c38707538827f18db88882b06",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "3ff20c6ea3e44ece564f4dadd25369e3"
+                        "combined": "8cff6d0c38707538827f18db88882b06"
                     }
                 },
                 {
@@ -2487,12 +3145,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.7",
+                    "version": "1.9",
                     "checksum": {
-                        "html": "96d340e69bc66122879a469e9ce7fe36",
+                        "html": "86ed3cd36af0409b995d7a9b109eaede",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "96d340e69bc66122879a469e9ce7fe36"
+                        "combined": "86ed3cd36af0409b995d7a9b109eaede"
                     }
                 },
                 {
@@ -2504,12 +3162,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.10",
+                    "version": "1.13",
                     "checksum": {
-                        "html": "7b3f9fecada4dfb364c72ab55e22ef39",
+                        "html": "3f990f1d0b99009c6b7712f1571bad54",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "7b3f9fecada4dfb364c72ab55e22ef39"
+                        "combined": "3f990f1d0b99009c6b7712f1571bad54"
                     }
                 },
                 {
@@ -2521,12 +3179,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.4",
+                    "version": "1.6",
                     "checksum": {
-                        "html": "e6e1838b3bd68f1cac00d6e60190a4b9",
+                        "html": "64ac5a08226b6b8452ac9d7b09d7d0f6",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "e6e1838b3bd68f1cac00d6e60190a4b9"
+                        "combined": "64ac5a08226b6b8452ac9d7b09d7d0f6"
                     }
                 },
                 {
@@ -2633,12 +3291,12 @@
                 {
                     "name": "Access System",
                     "id": "acessar-sistema",
-                    "version": "1.15",
+                    "version": "1.17",
                     "checksum": {
-                        "html": "429a5676bce6c0ba31fcfd0b5079d775",
+                        "html": "90115395c52ebac66d9dc37aab423149",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "429a5676bce6c0ba31fcfd0b5079d775"
+                        "combined": "90115395c52ebac66d9dc37aab423149"
                     },
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "signin/",
@@ -2667,17 +3325,17 @@
                 {
                     "name": "Two-Step Verification",
                     "id": "signin-2fa",
-                    "version": "1.10",
+                    "version": "1.13",
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "signin-2fa/",
                     "type": "system",
                     "option": "signin-2fa",
                     "without_permission": true,
                     "checksum": {
-                        "html": "aee63c273794ddebd07d97b272b379ab",
+                        "html": "af64276ba5c07856a54d40672628a071",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "aee63c273794ddebd07d97b272b379ab"
+                        "combined": "af64276ba5c07856a54d40672628a071"
                     },
                     "framework_css": "tailwindcss",
                     "tailwind_sources": [
@@ -3020,12 +3678,12 @@
                 {
                     "name": "Register in System",
                     "id": "cadastrar-no-sistema",
-                    "version": "1.11",
+                    "version": "1.13",
                     "checksum": {
-                        "html": "b3bcd3ea28227ab7267767e0cf2754d4",
+                        "html": "3ea4232b63d236871a4ad463d7985cc3",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "b3bcd3ea28227ab7267767e0cf2754d4"
+                        "combined": "3ea4232b63d236871a4ad463d7985cc3"
                     },
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "signup/",
@@ -3039,6 +3697,29 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: o modulo monta blocos em runtime e as classes utilitarias vivem nas VARIAVEIS do sistema (perfil-usuario.json) e no runtime de abas/forca-de-senha (perfil-usuario.js) — sem escanear os tres, o precompiled sai sem as utilities desses paineis (req-124 F6)."
+                },
+                {
+                    "name": "Sign Up by Invitation",
+                    "id": "cadastro-convite",
+                    "layout": "layout-pagina-sem-permissao-tailwind",
+                    "path": "signup-invite/",
+                    "type": "system",
+                    "option": "cadastro-convite",
+                    "without_permission": true,
+                    "framework_css": "tailwindcss",
+                    "tailwind_sources": [
+                        "../../../../perfil-usuario.php",
+                        "../../../../perfil-usuario.json",
+                        "../../../../perfil-usuario.js"
+                    ],
+                    "tailwind_sources_reason": "REQ-118/120: o modulo monta blocos em runtime e as classes utilitarias vivem nas VARIAVEIS do sistema (perfil-usuario.json) e no runtime de abas/forca-de-senha (perfil-usuario.js) — sem escanear os tres, o precompiled sai sem as utilities desses paineis (req-124 F6).",
+                    "version": "1.1",
+                    "checksum": {
+                        "html": "5793281de2edfbad44aa8217d0436e7a",
+                        "css": "",
+                        "css_precompiled": "",
+                        "combined": "5793281de2edfbad44aa8217d0436e7a"
+                    }
                 },
                 {
                     "name": "Email Confirmation",
@@ -3074,12 +3755,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.9",
+                    "version": "1.16",
                     "checksum": {
-                        "html": "3ff20c6ea3e44ece564f4dadd25369e3",
+                        "html": "8cff6d0c38707538827f18db88882b06",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "3ff20c6ea3e44ece564f4dadd25369e3"
+                        "combined": "8cff6d0c38707538827f18db88882b06"
                     }
                 },
                 {
@@ -3091,12 +3772,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.7",
+                    "version": "1.9",
                     "checksum": {
-                        "html": "96d340e69bc66122879a469e9ce7fe36",
+                        "html": "86ed3cd36af0409b995d7a9b109eaede",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "96d340e69bc66122879a469e9ce7fe36"
+                        "combined": "86ed3cd36af0409b995d7a9b109eaede"
                     }
                 },
                 {
@@ -3108,12 +3789,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.10",
+                    "version": "1.13",
                     "checksum": {
-                        "html": "7b3f9fecada4dfb364c72ab55e22ef39",
+                        "html": "3f990f1d0b99009c6b7712f1571bad54",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "7b3f9fecada4dfb364c72ab55e22ef39"
+                        "combined": "3f990f1d0b99009c6b7712f1571bad54"
                     }
                 },
                 {
@@ -3125,12 +3806,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.4",
+                    "version": "1.6",
                     "checksum": {
-                        "html": "e6e1838b3bd68f1cac00d6e60190a4b9",
+                        "html": "64ac5a08226b6b8452ac9d7b09d7d0f6",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "e6e1838b3bd68f1cac00d6e60190a4b9"
+                        "combined": "64ac5a08226b6b8452ac9d7b09d7d0f6"
                     }
                 },
                 {
@@ -3429,6 +4110,11 @@
                     "type": "string"
                 },
                 {
+                    "id": "privacy-error-last-publisher",
+                    "value": "You are the only account that can publish through the API. Authorize another account before deleting yours.",
+                    "type": "string"
+                },
+                {
                     "id": "privacy-error-project",
                     "value": "The deletion cannot be done right now. Please contact support.",
                     "type": "string"
@@ -3461,6 +4147,26 @@
                 {
                     "id": "login-2fa-verify-app-help",
                     "value": "Enter the code generated by your authenticator app.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-email-confirmed",
+                    "value": "Email code confirmed. One more step to sign in.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-unavailable",
+                    "value": "We could not check the account security right now. Please try signing in again in a few minutes.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-expired",
+                    "value": "The time to finish the second step ran out. Please sign in again.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-password-changed",
+                    "value": "This account's password changed after this sign-in started. Please sign in again.",
                     "type": "string"
                 },
                 {
@@ -4174,6 +4880,216 @@
                     "type": "string"
                 },
                 {
+                    "id": "resumo-titulo",
+                    "value": "Security summary",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-indisponivel",
+                    "value": "Could not be checked",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-nenhum",
+                    "value": "None",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-meios-instalacao",
+                    "value": "Sign-in methods of this installation",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-meios-conta",
+                    "value": "Set up on your account",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-2fa",
+                    "value": "Second factor",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-2fa-app",
+                    "value": "Enabled (app)",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-2fa-email",
+                    "value": "Enabled (email)",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-2fa-desativado",
+                    "value": "Disabled",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-recuperacao",
+                    "value": "recovery codes left: #n#",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-recuperacao-zero",
+                    "value": "no recovery codes left",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-recuperacao-indisponivel",
+                    "value": "recovery codes: could not be checked",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-sessao-atual",
+                    "value": "Current session",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-sessoes",
+                    "value": "Active sessions",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-chaves",
+                    "value": "Active API keys",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-link-contas",
+                    "value": "View connected accounts",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-link-2fa",
+                    "value": "View second factor",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-link-sessoes",
+                    "value": "View sessions",
+                    "type": "string"
+                },
+                {
+                    "id": "resumo-link-chaves",
+                    "value": "View API keys",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-col-expires",
+                    "value": "Expires at",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-expiration-help",
+                    "value": "Prefer the shortest period that covers the use.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scopes-suggestion",
+                    "value": "Suggestion: start with Read only and add just what the integration needs.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-scope-none",
+                    "value": "None: your profile cannot use the scopes of this key.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-valid-until",
+                    "value": "Valid until #data#.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-valid-forever",
+                    "value": "Never expires: valid until you revoke it.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-warning-legacy",
+                    "value": "Old key. In standard modules only the scopes shown apply; on other API routes it can still use: #escopos#. Create a new one with scopes and revoke this one.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tokens-warning-broad",
+                    "value": "Broad access. If the integration needs less, create another key with fewer scopes.",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-revoke-others-help",
+                    "value": "Ends access on every other browser and device, including remembered ones: they will have to sign in again. This device stays connected. API keys and mobile app access are not ended.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-social-last-method",
+                    "value": "This is the only way to sign in to your account that currently works on this site. Before unlinking, set up another accepted one, such as a password or another social account.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-social-link-reauth",
+                    "value": "The social account was not linked because your password confirmation expired or the session changed. Click Link again and confirm your password.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-social-unlink-error",
+                    "value": "Could not unlink right now. Nothing was changed; try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-title",
+                    "value": "Confirm your password",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-text",
+                    "value": "This action changes your account security. The confirmation lasts a short time and only for this session.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-confirm",
+                    "value": "Confirm",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-forgot",
+                    "value": "I do not know my password or never created one",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-cancelled",
+                    "value": "The password was not confirmed. Nothing was changed.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-error-required",
+                    "value": "Confirm your password to continue.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-error-invalid",
+                    "value": "Wrong password.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-error-blocked",
+                    "value": "Too many wrong passwords. For security, this session was ended. Sign in again.",
+                    "type": "string"
+                },
+                {
+                    "id": "reauth-error-unavailable",
+                    "value": "Your account has no password, and this action needs one. <a class=\"font-semibold underline\" href=\"#url#\">Create one through password reset</a> and come back. If the email does not arrive, ask the administrator for help.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-reauth-confirm-tip",
+                    "value": "Checks the password and completes the action.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-reauth-cancel-tip",
+                    "value": "Closes without changing anything.",
+                    "type": "string"
+                },
+                {
                     "id": "profile-tab-api-tokens",
                     "value": "API Keys",
                     "type": "string"
@@ -4430,12 +5346,12 @@
                 },
                 {
                     "id": "api-tokens-legacy",
-                    "value": "Unrestricted (legacy)",
+                    "value": "Old key",
                     "type": "string"
                 },
                 {
                     "id": "api-tokens-legacy-help",
-                    "value": "Key created before granular scopes: it grants read, write and deploy, but not the AI assistant. We recommend creating a new key with scopes and revoking this one.",
+                    "value": "Key created before granular scopes. It does not work with the AI assistant. We recommend creating a new key with scopes and revoking this one.",
                     "type": "string"
                 },
                 {
@@ -4466,6 +5382,16 @@
                 {
                     "id": "login-email-code-button",
                     "value": "Send access code",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-closed-title",
+                    "value": "Public sign-up unavailable",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-closed-message",
+                    "value": "New account registration is closed on this installation. If you already have an account, sign in as usual; to get one, contact the administrator.",
                     "type": "string"
                 },
                 {
@@ -5096,6 +6022,396 @@
                 {
                     "id": "sw-widgets-primeiro-tip",
                     "value": "Enable or disable opening the Dashboard directly on the Widgets tab",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-title",
+                    "value": "Sign up by invitation",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-loading",
+                    "value": "Checking your invitation…",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-invalid-title",
+                    "value": "Invitation not valid",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-invalid-message",
+                    "value": "This invitation is no longer valid or the link is incomplete. Ask whoever sent it for a new one. If you already have an account, sign in.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-retry",
+                    "value": "The invitation could not be checked right now. Open the original link again in a moment.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-noscript",
+                    "value": "To use the invitation, turn on JavaScript in this browser and open the original link again.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-connected-title",
+                    "value": "An account is already signed in",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-connected-message",
+                    "value": "To create another account with this invitation, sign out of the current one and open the invitation link again.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-connected-signout",
+                    "value": "Sign out",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-connected-dashboard",
+                    "value": "Go to the dashboard",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-password-help",
+                    "value": "To sign in to an account that manages this site, confirm your password. The app code comes next.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-current-email-help",
+                    "value": "We sent a code to your email. Enter it to continue; next you will set up an authenticator app.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-admin-setup-help",
+                    "value": "Accounts that manage this site sign in with a password and an authenticator app. Set up the app now.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-setup-invalid",
+                    "value": "The code does not match the app you just set up. Enter the code shown right now and check that your device clock is correct.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-blocked",
+                    "value": "Too many incorrect attempts on this account. Wait 15 minutes and try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-recovery-used",
+                    "value": "You signed in with a recovery code, which no longer works. If you lost your device, change the app under Security.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-2fa-restart",
+                    "value": "Sign in again",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-code-used",
+                    "value": "This code was already used. Wait for the next one in the app and enter it.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-new-code-invalid",
+                    "value": "The code from the new app does not match. Enter the one shown right now.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-change-error",
+                    "value": "The change could not be completed. Nothing was changed; reload the page and try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-changed-ok",
+                    "value": "App changed. The other sessions of this account were ended.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-codes-ok",
+                    "value": "New codes generated. The previous ones no longer work.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-required-note",
+                    "value": "Accounts that manage this site need an authenticator app. You can change it, but not disable it.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-codes",
+                    "value": "Generate recovery codes",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-codes-help",
+                    "value": "To generate new recovery codes, enter your password and the app code. The old ones stop working.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-change",
+                    "value": "Change app",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-change-help",
+                    "value": "Scan the QR code with the new app or type the key. Then enter its code, a code from the old app or a recovery code, and your password.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-new-code-label",
+                    "value": "Code from the new app",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-old-code-label",
+                    "value": "Code from the old app or recovery code",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-qr-label",
+                    "value": "QR code to add the account to the authenticator app",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-pending-note",
+                    "value": "This account manages the site and still needs its password and authenticator app confirmed. Until then, only this page is available.",
+                    "type": "string"
+                },
+                {
+                    "id": "security-2fa-pending-link",
+                    "value": "Finish verification",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-pending",
+                    "value": "Finish two-step verification before making this change. <a class=\"font-semibold underline\" href=\"#url#\">Finish now</a>",
+                    "type": "string"
+                },
+                {
+                    "id": "recovery-codes-copy",
+                    "value": "Copy codes",
+                    "type": "string"
+                },
+                {
+                    "id": "recovery-codes-copied",
+                    "value": "Codes copied.",
+                    "type": "string"
+                },
+                {
+                    "id": "recovery-codes-continue",
+                    "value": "I saved them, continue",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-2fa-codes-tip",
+                    "value": "Creates ten new codes and invalidates the previous ones.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-2fa-codes-copy-tip",
+                    "value": "Copies the recovery codes to the clipboard.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-2fa-change-tip",
+                    "value": "Moves two-step verification to another device.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-subject",
+                    "value": "Two-step verification change on your account",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-ativado",
+                    "value": "Two-step verification was turned on for your account.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-trocado",
+                    "value": "The authenticator app of your account was changed.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-desativado",
+                    "value": "Two-step verification was turned off for your account.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-codigo-usado",
+                    "value": "A recovery code was used to sign in to your account.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-codigos-refeitos",
+                    "value": "The recovery codes of your account were generated again. The previous ones no longer work.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-recuperado",
+                    "value": "The server administration removed the second factor from your account and closed its open sessions. If your account requires a second factor, the next sign-in asks you to set up a new one.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-failed",
+                    "value": "The email notice of this change could not be sent.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-title",
+                    "value": "Passkeys",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-help",
+                    "value": "Sign in without typing your password, using your device unlock (fingerprint, face or PIN) or a security key. Your password still works. A passkey only works at this address.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-empty",
+                    "value": "No passkeys registered.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-add",
+                    "value": "Add a passkey",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-name-label",
+                    "value": "Passkey name",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-name-default",
+                    "value": "My device",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-created",
+                    "value": "Created on",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-last-used",
+                    "value": "Last used:",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-never-used",
+                    "value": "not used yet",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-revoke",
+                    "value": "Revoke",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-revoke-confirm",
+                    "value": "Revoke this passkey? It will no longer sign in to this account. Your password still works.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-added",
+                    "value": "Passkey added.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-revoked",
+                    "value": "Passkey revoked.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-cancelled",
+                    "value": "Registration cancelled. Nothing was changed.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-error",
+                    "value": "It could not be completed. Try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-error-unavailable",
+                    "value": "Passkeys are not available right now.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-error-expired",
+                    "value": "The request expired. Try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-error-duplicate",
+                    "value": "This device already has a passkey registered for this account.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-error-limit",
+                    "value": "This account already has #limite# passkeys, the maximum allowed. Revoke one you do not use to add another.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-password-note",
+                    "value": "The passkeys of this account still work. Review them in Profile > Security.",
+                    "type": "string"
+                },
+                {
+                    "id": "password-changed-ok",
+                    "value": "Password changed.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-error-last-method",
+                    "value": "This is the only way into the account. Create a password before revoking the passkey.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-unsupported",
+                    "value": "This browser cannot register passkeys. Use another browser or device.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-passkeys-add-tip",
+                    "value": "The browser will ask you to confirm on your device.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-passkeys-revoke-tip",
+                    "value": "This passkey will no longer sign in to the account.",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-method-passkey",
+                    "value": "Passkey",
+                    "type": "string"
+                },
+                {
+                    "id": "login-with-passkey",
+                    "value": "Use a passkey",
+                    "type": "string"
+                },
+                {
+                    "id": "login-passkey-error",
+                    "value": "It was not possible to sign in with the passkey. Try again or use another sign-in method.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-passkey-cancelled",
+                    "value": "Passkey sign-in cancelled.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-passkey-added",
+                    "value": "A passkey was added to your account.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-passkey-revoked",
+                    "value": "A passkey of your account was revoked.",
                     "type": "string"
                 }
             ]

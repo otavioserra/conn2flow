@@ -44,6 +44,8 @@ function banco_insert_name($fields, $table) {
     $GLOBALS['inserted'][] = [$table, array_column($fields, 1, 0)['user_agent']];
 }
 function gestor_incluir_biblioteca($library) {}
+function gestor_conta_ativa($id) { return true; }
+function two_factor_exigencia($id) { return ["exigido" => false]; }
 function gestor_cookie_emitir(...$args) {}
 function gestor_cookie_is_secure() { return true; }
 function seguranca_token_aleatorio($length) { return str_repeat('a', $length); }
@@ -66,7 +68,7 @@ foreach (["Mozilla/5.0 (D'Angelo)\\Support", null] as $agent) {
     else $_SERVER['HTTP_USER_AGENT'] = $agent;
     usuario_gerar_token_autorizacao(['id_usuarios' => 1, 'sessao' => true]);
     usuario_app_gerar_token_autorizacao(['id_usuarios' => 1]);
-    oauth2_gerar_token_client_credentials(['id_usuarios' => 1, 'grant_type' => 'client_credentials']);
+    oauth2_gerar_token_client_credentials(['id_usuarios' => 1, 'grant_type' => 'client_credentials', 'oauth_canal' => 'mobile']);
 }
 echo json_encode([$escaped, $inserted], JSON_THROW_ON_ERROR);
 PHP;

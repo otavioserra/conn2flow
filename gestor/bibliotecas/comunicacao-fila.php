@@ -26,6 +26,10 @@
  * módulo admin-comunicacao. A reserva de cada linha é um UPDATE condicional conferido pelas
  * linhas afetadas (padrão D-040): duas execuções concorrentes nunca enviam a mesma mensagem.
  *
+ * REQ-407: cada e-mail é registrado com a marca `redirecionamento` no `payload_json`. Registrado com o redirecionamento
+ * de teste ligado, ele nunca vai ao destinatário real, nem depois de desligar, reenviar ou promover a produção. Um driver
+ * que substitua o de `email` precisa respeitá-la: `comunicacao_redirecionamento_efetivo($payload)` diz o destino.
+ *
  * Todo SQL passa por `comunicacao_fila_db()`: em produção é o banco.php (mysqli); nos testes é
  * um executor PDO/SQLite injetado em `$_GESTOR['comunicacao-fila-db']`. Por isso as datas são
  * calculadas no PHP (`comunicacao_agora()`) e o SQL evita funções específicas do MySQL.
@@ -42,6 +46,10 @@ define('COMUNICACAO_FILA_PRIORIDADES', Array('alta' => 1, 'normal' => 2, 'baixa'
 define('COMUNICACAO_FILA_BACKOFF', Array(60, 300, 900, 3600));
 // Reserva mais antiga que isso é de um worker que morreu no meio do envio.
 define('COMUNICACAO_FILA_RESERVA_EXPIRA', 600);
+// Espera de uma mensagem retida por falta de caixa de teste (segundos). Não gasta tentativa.
+define('COMUNICACAO_FILA_RETENCAO_TESTE', 900);
+// Início do erro de quem era teste e não tinha caixa: identifica essas mensagens na fila de versões anteriores.
+define('COMUNICACAO_FILA_ERRO_REDIRECT', 'Envio recusado: MAIL_REDIRECT_TO');
 
 // ============================================================================
 // CONFIGURAÇÃO, RELÓGIO E BANCO
@@ -105,7 +113,7 @@ function comunicacao_data($timestamp){
  *
  * Contrato: `consultar(sql): array` (linhas associativas), `executar(sql): int|false` (linhas
  * afetadas), `inserir(sql): int|false` (id gerado), `escapar(valor): string`,
- * `disponivel(): bool` (a tabela existe). O executor deve manter a mesma conexão durante
+ * `disponivel(): ?bool` (a tabela existe; `null` quando não foi possível saber). O executor deve manter a mesma conexão durante
  * GET_LOCK, a contagem, a reserva e RELEASE_LOCK.
  */
 function comunicacao_fila_db(){
@@ -140,7 +148,7 @@ function comunicacao_fila_db(){
 		},
 		'disponivel' => function(){
 			$res = @banco_query("SHOW TABLES LIKE '".COMUNICACAO_FILA_TABELA."'");
-			return $res && $res !== true && banco_num_rows($res) > 0;
+			return $res && $res !== true ? banco_num_rows($res) > 0 : null;
 		},
 	);
 }
@@ -336,26 +344,38 @@ function comunicacao_enviar($canal, $payload, $opcoes = Array()){
 
 	$destinatario = (string)comunicacao_driver_chamar($driver, 'destinatario', '', $payload);
 	$assunto = (string)comunicacao_driver_chamar($driver, 'assunto', '', $payload);
-	$redirecionarPara = comunicacao_redirecionamento_destino(false);
 
 	$dados = Array(
 		'id_hosts' => isset($opcoes['id_hosts']) && $opcoes['id_hosts'] !== '' ? (int)$opcoes['id_hosts'] : null,
 		'canal' => $canal,
 		'prioridade' => $prioridade,
-		'destinatario' => $redirecionarPara !== '' && $canal === 'email' ? $redirecionarPara : $destinatario,
-		'destinatario_original' => $redirecionarPara !== '' && $canal === 'email' ? $destinatario : null,
+		'destinatario' => $destinatario,
+		'destinatario_original' => null,
 		'assunto' => $assunto,
-		'payload' => $payload,
 		'chave_idempotencia' => $chave !== '' ? $chave : null,
 		'max_tentativas' => $somenteImediato ? 1 : $maxTentativas,
 	);
+	// REQ-407: a marca de teste e a linha são gravadas com o `.env` parado. Sem isso, o redirecionamento poderia ser
+	// ligado entre as duas e a mensagem ficaria registrada como real.
+	$inserir = function($situacao) use (&$payload, $dados, $destinatario, $canal){
+		return ambiente_env_estavel(function() use (&$payload, $situacao, $dados, $destinatario, $canal){
+			if($canal === 'email'){
+				$marca = $payload['redirecionamento'] = comunicacao_redirecionamento_marcar($payload);
+				if($marca['teste']){
+					$dados['destinatario_original'] = $destinatario;
+					if($marca['destino'] !== '') $dados['destinatario'] = $marca['destino'];
+				}
+			}
+			return comunicacao_fila_inserir($situacao + $dados + Array('payload' => $payload));
+		});
+	};
 	$reserva = $enfileirar ? null : comunicacao_fila_com_trava_minuto(
-		function($agora) use ($dados, $config){
+		function($agora) use ($inserir, $config){
 			$usados = comunicacao_fila_envios_no_minuto($agora);
 			if($usados === null || $usados >= $config['rate_limit']) return null;
 			$reservadoEm = comunicacao_data($agora);
 			return Array(
-				'id' => comunicacao_fila_inserir($dados + Array(
+				'id' => $inserir(Array(
 					'status' => 'enviando', 'proxima_tentativa_em' => null,
 					'reservado_em' => $reservadoEm, 'agora' => $agora,
 				)),
@@ -365,7 +385,7 @@ function comunicacao_enviar($canal, $payload, $opcoes = Array()){
 	);
 	$enfileirar = $reserva === null && !$somenteImediato;
 	$id = $enfileirar
-		? comunicacao_fila_inserir($dados + Array(
+		? $inserir(Array(
 			'status' => 'pendente', 'proxima_tentativa_em' => comunicacao_data($agora),
 			'reservado_em' => null, 'agora' => $agora,
 		))
@@ -473,7 +493,8 @@ function comunicacao_fila_tentar($id, $canal, $payload, $tentativasAntes, $maxTe
 		"data_modificacao=".comunicacao_fila_valor(comunicacao_data($agora)),
 	);
 
-	if(!empty($r['destinatario'])){
+	// Recusado antes de definir o destino: a linha guarda o que o registro anotou, inclusive o destinatário original.
+	if(!empty($r['destinatario']) && empty($r['recusado'])){
 		$sets[] = "destinatario=".comunicacao_fila_valor(mb_substr((string)$r['destinatario'], 0, 255));
 		$sets[] = "destinatario_original=".(empty($r['destinatario_original']) ? 'NULL' : comunicacao_fila_valor(mb_substr((string)$r['destinatario_original'], 0, 255)));
 	}
@@ -484,6 +505,14 @@ function comunicacao_fila_tentar($id, $canal, $payload, $tentativasAntes, $maxTe
 		$sets[] = "enviado_em=".comunicacao_fila_valor(comunicacao_data($agora));
 		$sets[] = "proxima_tentativa_em=NULL";
 		$sets[] = "erro_ultimo=NULL";
+	} else if(!empty($r['retido']) && (int)$maxTentativas > 1){
+		$status = 'pendente';
+		// Não chegou ao servidor de e-mail: não é tentativa nem gasta a cota do minuto.
+		$sets[0] = "tentativas=".(int)$tentativasAntes;
+		$sets[] = "reservado_em=NULL";
+		$sets[] = "status='pendente'";
+		$sets[] = "proxima_tentativa_em=".comunicacao_fila_valor(comunicacao_data($agora + COMUNICACAO_FILA_RETENCAO_TESTE));
+		$sets[] = "erro_ultimo=".comunicacao_fila_valor(mb_substr($r['erro'], 0, 2000));
 	} else if($tentativas >= (int)$maxTentativas){
 		$status = 'falhou';
 		$sets[] = "status='falhou'";
@@ -507,7 +536,7 @@ function comunicacao_fila_tentar($id, $canal, $payload, $tentativasAntes, $maxTe
 		comunicacao_driver_chamar($driver, 'finalizar', null, $payload, $status === 'enviado');
 	}
 
-	return Array('status' => $status, 'erro' => $r['ok'] ? '' : $r['erro']);
+	return Array('status' => $status, 'erro' => $r['ok'] ? '' : $r['erro'], 'retida' => $status === 'pendente' && !empty($r['retido']));
 }
 
 /** Espera (segundos) antes da próxima tentativa depois de `$tentativas` falhas. */
@@ -519,7 +548,7 @@ function comunicacao_fila_backoff($tentativas){
 
 /**
  * Tentativas de envio no minuto corrente (imediatos + worker). Toda tentativa grava
- * `reservado_em`, então a contagem cobre sucesso, falha e envio em andamento.
+ * `reservado_em`, então a contagem cobre sucesso, falha e envio em andamento. Mensagem retida o devolve vazio.
  * @return int|null null quando a contagem não está disponível
  */
 function comunicacao_fila_envios_no_minuto($agora = null){
@@ -530,6 +559,60 @@ function comunicacao_fila_envios_no_minuto($agora = null){
 		." WHERE reservado_em >= ".comunicacao_fila_valor(comunicacao_data($inicio))
 	);
 	return isset($linhas[0]['total']) ? (int)$linhas[0]['total'] : null;
+}
+
+// ============================================================================
+// REDIRECIONAMENTO DE TESTE (REQ-407)
+// ============================================================================
+
+/**
+ * Marca de teste de uma linha. Em linha anterior à marca, o que prova que ela é de teste: a coluna do destinatário
+ * original, ou o erro de quem não tinha caixa. Sem prova, null: pode ser real ou ter perdido o rastro.
+ */
+function comunicacao_fila_marca($linha, $payload){
+	if((string)($linha['canal'] ?? '') !== 'email') return null;
+	$marca = comunicacao_redirecionamento_marca($payload);
+	if($marca !== null) return $marca;
+	if((string)($linha['destinatario_original'] ?? '') !== '') return Array('teste' => true, 'destino' => (string)$linha['destinatario']);
+	if(strpos((string)($linha['erro_ultimo'] ?? ''), COMUNICACAO_FILA_ERRO_REDIRECT) === 0) return Array('teste' => true, 'destino' => '');
+	return null;
+}
+
+/**
+ * E-mails ainda na fila, pela mesma regra de `comunicacao_fila_marca()`. `enviando` conta de novo os que já estão em envio.
+ * `falhas` são os que já falharam e não têm prova de ser de teste: só saem se alguém os reenviar.
+ *
+ * @return array{teste:int,reais:int,indefinidas:int,enviando:int,falhas:int}|null null quando a contagem não é confiável.
+ */
+function comunicacao_fila_impacto(){
+	$zero = Array('teste' => 0, 'reais' => 0, 'indefinidas' => 0, 'enviando' => 0, 'falhas' => 0);
+	// Perguntar de novo, sem o valor guardado da requisição: fila que não se deixa consultar não é fila vazia.
+	$db = comunicacao_fila_db();
+	try {
+		$existe = isset($db['disponivel']) ? call_user_func($db['disponivel']) : true;
+	} catch (Throwable $e) {
+		$existe = null;
+	}
+
+	// Dentro de um texto do JSON as aspas saem escapadas; o trecho só casa com a marca de verdade.
+	$marca = function($teste){ return "COALESCE(payload_json,'') LIKE ".comunicacao_fila_valor('%"redirecionamento":{"teste":'.$teste.'%'); };
+	$classe = "CASE WHEN ".$marca('true')." THEN 'teste' WHEN ".$marca('false')." THEN 'reais'"
+		." WHEN COALESCE(destinatario_original,'')<>'' OR COALESCE(erro_ultimo,'') LIKE ".comunicacao_fila_valor(COMUNICACAO_FILA_ERRO_REDIRECT.'%')." THEN 'teste'"
+		." ELSE 'indefinidas' END";
+	$naFila = "status<>'falhou' AND ";
+	$soma = function($condicao){ return "COALESCE(SUM(CASE WHEN ".$condicao." THEN 1 ELSE 0 END),0)"; };
+	try {
+		$linhas = comunicacao_fila_consultar("SELECT ".$soma($naFila."classe='teste'")." AS teste, ".$soma($naFila."classe='reais'")." AS reais, "
+			.$soma($naFila."classe='indefinidas'")." AS indefinidas, ".$soma("status='enviando'")." AS enviando, "
+			.$soma("status='falhou' AND classe='indefinidas'")." AS falhas FROM (SELECT status, ".$classe." AS classe FROM "
+			.COMUNICACAO_FILA_TABELA." WHERE canal='email' AND status IN ('pendente','enviando','falhou')) AS fila");
+	} catch (Throwable $e) {
+		$linhas = Array();
+	}
+	// Só a ausência confirmada da tabela vale como fila vazia.
+	if(!isset($linhas[0]) || array_diff_key($zero, $linhas[0])) return $existe === false ? $zero : null;
+
+	return array_map('intval', array_intersect_key($linhas[0], $zero));
 }
 
 // ============================================================================
@@ -558,7 +641,10 @@ function comunicacao_fila_processar($opcoes = Array()){
 	$capacidade = $config['rate_limit'];
 	if(isset($opcoes['limite'])) $capacidade = min($capacidade, (int)$opcoes['limite']);
 
-	if($capacidade > 0){
+	// Lote só com retidas não ocupa o lugar das outras: busca-se o seguinte. As retidas já foram para mais tarde.
+	$retidas = $capacidade > 0;
+	while($retidas && $capacidade > 0){
+		$retidas = false;
 		$candidatas = comunicacao_fila_consultar(
 			"SELECT id_comunicacao_mensagens FROM ".COMUNICACAO_FILA_TABELA
 			." WHERE status='pendente' AND (proxima_tentativa_em IS NULL OR proxima_tentativa_em <= ".comunicacao_fila_valor(comunicacao_data($agora)).")"
@@ -575,6 +661,8 @@ function comunicacao_fila_processar($opcoes = Array()){
 			if($r['status'] === 'enviado') $resumo['enviadas']++;
 			else if($r['status'] === 'pendente') $resumo['reagendadas']++;
 			else $resumo['falhas']++;
+			if(!empty($r['retida'])) $retidas = true;
+			else $capacidade--;
 		}
 	}
 
@@ -614,6 +702,8 @@ function comunicacao_fila_processar_mensagem($id){
 
 	$payload = json_decode((string)$linha['payload_json'], true);
 	if(!is_array($payload)) $payload = Array();
+	$marca = comunicacao_fila_marca($linha, $payload);
+	if($marca !== null) $payload['redirecionamento'] = $marca;
 
 	return comunicacao_fila_tentar($id, (string)$linha['canal'], $payload, (int)$linha['tentativas'], (int)$linha['max_tentativas'], $linha['reservado_em']);
 }
@@ -782,9 +872,12 @@ function comunicacao_fila_cancelar($id){
  * Reenvio manual de uma mensagem enviada ou com falha: cria uma NOVA linha com o mesmo
  * conteúdo (o histórico da original fica intacto) e tenta enviar agora, respeitando o limite.
  *
+ * REQ-407: a que falhou em versão anterior, sem prova de ser de teste, pode ser um teste. Com o redirecionamento desligado
+ * ela iria a uma pessoa real, então só sai com `$confirmado`; sem ele, `erro` é `sem_prova`.
+ *
  * @return array resultado de comunicacao_enviar(), ou ['aceito' => false, 'erro' => ...]
  */
-function comunicacao_fila_reenviar($id){
+function comunicacao_fila_reenviar($id, $confirmado = false){
 	$linha = comunicacao_fila_obter($id);
 	if(!$linha || !in_array((string)$linha['status'], Array('falhou', 'enviado'), true)){
 		return Array('aceito' => false, 'status' => '', 'id' => null, 'erro' => 'status', 'duplicado' => false);
@@ -794,6 +887,14 @@ function comunicacao_fila_reenviar($id){
 	if(!is_array($payload)) $payload = Array();
 	// O reenvio não apaga anexos temporários: eles já foram consumidos pelo envio original.
 	unset($payload['tmp_files']);
+	// REQ-407: o reenvio de um teste é um teste. Uma mensagem real segue a configuração de agora.
+	$marca = comunicacao_fila_marca($linha, $payload);
+	if($marca === null && !$confirmado && (string)$linha['canal'] === 'email' && (string)$linha['status'] === 'falhou'
+		&& !comunicacao_redirecionamento_protege(comunicacao_redirecionamento_status())){
+		return Array('aceito' => false, 'status' => '', 'id' => null, 'erro' => 'sem_prova', 'duplicado' => false);
+	}
+	if(!empty($marca['teste'])) $payload['redirecionamento'] = $marca;
+	else unset($payload['redirecionamento']);
 
 	return comunicacao_enviar((string)$linha['canal'], $payload, Array(
 		'prioridade' => 'alta',

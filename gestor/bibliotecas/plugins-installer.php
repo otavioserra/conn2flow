@@ -500,6 +500,81 @@ function plugin_locate_manifest(string $staging, array &$log): ?string {
     return null;
 }
 
+/** Pasta do pacote que será instalada: a do primeiro `manifest.json` encontrado. Conferência e cópia usam a mesma (REQ-413). */
+function plugin_raiz_pacote(string $staging): ?string {
+    if (!is_dir($staging)) return null;
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($staging, FilesystemIterator::SKIP_DOTS)) as $file) {
+        if ($file->isFile() && strcasecmp($file->getFilename(), 'manifest.json') === 0) return dirname($file->getPathname());
+    }
+
+    return null;
+}
+
+/**
+ * REQ-413: tudo o que o pacote gravaria no banco, por tabela, inclusive os textos dos formatos antigos.
+ *
+ * @return array{tabelas:array<string,array>,migracoes:bool}
+ */
+function plugin_pacote_dados(string $staging): array {
+    require_once __DIR__ . '/db-data.php';
+    $raizes = array_unique(array_filter([plugin_raiz_pacote($staging), $staging]));
+    $tabelas = [];
+    $migracoes = false;
+    $textos = static function ($recursos, string $padrao) use (&$tabelas): void {
+        foreach (is_array($recursos) ? $recursos : [] as $idioma => $grupo) {
+            foreach (is_array($grupo['variables'] ?? null) ? $grupo['variables'] : [] as $texto) {
+                if (!is_array($texto)) continue;
+                $tabelas['variaveis'][] = ['id' => $texto['id'] ?? '', 'language' => $idioma, 'modulo' => ($texto['module'] ?? '') ?: (($texto['modulo'] ?? '') ?: $padrao),
+                    'valor' => $texto['value'] ?? ($texto['valor'] ?? '')];
+            }
+        }
+    };
+    foreach ($raizes as $raiz) {
+        $migracoes = $migracoes || (glob($raiz . '/db/migrations/*.php') ?: []) !== [];
+        foreach (db_data_list_tables($raiz . '/db/data') as $tabela) $tabelas[$tabela] = array_merge($tabelas[$tabela] ?? [], db_data_read_table($tabela, $raiz . '/db/data'));
+        foreach (array_merge(glob($raiz . '/modulos/*/mod*.json') ?: [], glob($raiz . '/modules/*/mod*.json') ?: []) as $arquivo) {
+            if (!in_array(basename($arquivo), ['module-id.json', 'module.json', 'modulo-id.json', 'modulo.json'], true)) continue;
+            $textos(json_decode((string)file_get_contents($arquivo), true)['resources'] ?? null, basename(dirname($arquivo)));
+        }
+    }
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($staging, FilesystemIterator::SKIP_DOTS)) as $arquivo) {
+        if (strcasecmp($arquivo->getFilename(), 'Data.json') === 0) $textos(json_decode((string)file_get_contents($arquivo->getPathname()), true)['resources'] ?? null, '');
+    }
+
+    return ['tabelas' => $tabelas, 'migracoes' => $migracoes];
+}
+
+/**
+ * REQ-413: o operador da requisição pode instalar o que o pacote traz? Na linha de comando, quem decide é quem tem o
+ * servidor. O contexto vem só do SAPI: nenhum parâmetro o declara.
+ *
+ * @param callable $ler `fn(): array{tabelas:array,migracoes:bool}`.
+ * @return array{ok:bool,code:string,itens:string[]}
+ */
+function plugin_autoridade_conferir(string $slug, callable $ler): array {
+    if (plugin_is_cli_context()) return ['ok' => true, 'code' => 'OK', 'itens' => []];
+    require_once __DIR__ . '/autoridade-administrativa.php';
+    $operador = function_exists('gestor_usuario') ? (int)(gestor_usuario()['id_usuarios'] ?? 0) : 0;
+    $recusa = static fn(string $code) => ['ok' => false, 'code' => $code, 'itens' => []];
+    try {
+        $dados = $ler();
+        // Da conferência ao fim da instalação, ninguém muda contas, perfis ou catálogo pelas telas.
+        $decisao = autoridade_trava_segurar() ? autoridade_pacote_conferir($operador, $slug, $dados['tabelas'], $dados['migracoes']) : $recusa('AUTORIDADE_OCUPADA');
+    } catch (Throwable $e) {
+        $decisao = $recusa(isset($dados) ? 'AUTORIDADE_INDISPONIVEL' : 'PACOTE_INVALIDO');
+    }
+    autoridade_auditar($decisao['ok'] ? 'pacote-autorizado' : 'pacote-recusado', ['operador' => $operador, 'alvo' => $slug] + ($decisao['ok'] ? [] : ['motivo' => strtolower($decisao['code'])]));
+
+    return $decisao;
+}
+
+/** Última recusa por autoridade nesta requisição, para a tela explicar. */
+function plugin_autoridade_recusa(?array $decisao = null): ?array {
+    static $recusa = null;
+
+    return $decisao === null ? $recusa : $recusa = $decisao;
+}
+
 /**
  * Move diretório do plugin de staging para localização final.
  *
@@ -530,22 +605,14 @@ function plugin_move_to_final(string $staging, string $final, array &$log): bool
     }
 
     // Encontrar o manifest.json para determinar a estrutura correta
-    $rii = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($staging, FilesystemIterator::SKIP_DOTS));
-    $manifestPath = null;
-    foreach($rii as $file){
-        if($file->isFile() && strcasecmp($file->getFilename(), 'manifest.json') === 0){
-            $manifestPath = $file->getPathname();
-            break;
-        }
-    }
+    $pluginRootDir = plugin_raiz_pacote($staging);
 
-    if (!$manifestPath) {
+    if ($pluginRootDir === null) {
         $log[] = '[erro] manifest.json não encontrado no staging';
         return false;
     }
 
     // O diretório que contém manifest.json é o diretório raiz do plugin
-    $pluginRootDir = dirname($manifestPath);
     $sourcePath = $pluginRootDir;
 
     $log[] = '[info] diretório raiz do plugin identificado: ' . basename($pluginRootDir);
@@ -660,9 +727,9 @@ function plugin_backup_existing(string $finalPath, array &$log): void {
  * @param string $staging Diretório de staging do plugin
  * @param string $slug Identificador único do plugin
  * @param array $log Referência ao array de log (passado por referência)
- * @return void
+ * @return bool `false` quando os dados não foram gravados (REQ-413)
  */
-function plugin_sync_datajson(string $staging, string $slug, array &$log): void {
+function plugin_sync_datajson(string $staging, string $slug, array &$log): bool {
     // SUPORTE DINÂMICO: Detecta automaticamente todos os arquivos *Data.json
     $finalBase = plugin_final_path($slug); // já movido
     $dataDirCandidateRoots = [];
@@ -683,8 +750,7 @@ function plugin_sync_datajson(string $staging, string $slug, array &$log): void 
 
     if($allDataFiles){
         $log[]='[ok] Detectado modo multi-arquivos de dados ('.implode(', ', array_keys($allDataFiles)).')';
-        plugin_sync_datajson_multi($allDataFiles,$slug,$log,$finalBase);
-        return;
+        return plugin_sync_datajson_multi($allDataFiles,$slug,$log,$finalBase);
     }
 
     // Fallback legado: único Data.json
@@ -700,11 +766,11 @@ function plugin_sync_datajson(string $staging, string $slug, array &$log): void 
     }
     if(!$found){
         $log[]='[warn] Nenhum Data.json ou multi-arquivos de dados encontrados';
-        return;
+        return true;
     }
     $raw = file_get_contents($found);
     $json = json_decode($raw,true);
-    if(json_last_error() !== JSON_ERROR_NONE){ $log[]='[erro] Data.json inválido: '.json_last_error_msg(); return; }
+    if(json_last_error() !== JSON_ERROR_NONE){ $log[]='[erro] Data.json inválido: '.json_last_error_msg(); return false; }
     $counts = [];
     if(is_array($json)){
         foreach($json as $k=>$v){ if(is_array($v)) $counts[$k] = count($v); }
@@ -714,6 +780,7 @@ function plugin_sync_datajson(string $staging, string $slug, array &$log): void 
     $log[]='[ok] Data.json legado copiado';
     if(isset($json['resources'])) plugin_sync_resources_granular($json['resources'],$slug,$finalBase,$log);
     plugin_sync_modules_resources($finalBase,$slug,$log);
+    return true;
 }
 
 /**
@@ -727,9 +794,9 @@ function plugin_sync_datajson(string $staging, string $slug, array &$log): void 
  * @param string $slug Identificador único do plugin
  * @param array $log Referência ao array de log (passado por referência)
  * @param string $finalBase Caminho base do plugin instalado
- * @return void
+ * @return bool `false` quando os dados não foram gravados (REQ-413)
  */
-function plugin_sync_datajson_multi(array $filesMap, string $slug, array &$log, string $finalBase): void {
+function plugin_sync_datajson_multi(array $filesMap, string $slug, array &$log, string $finalBase): bool {
     $destDir = plugin_datajson_dest_dir($slug);
     plugin_safe_mkdir($destDir);
     $tot=['inserts'=>0,'updates'=>0,'skipped'=>0];
@@ -750,11 +817,12 @@ function plugin_sync_datajson_multi(array $filesMap, string $slug, array &$log, 
     $dataFiles = array_values($filesMap);
     if (!plugin_delegate_database_operations($slug, $dataFiles, $log)) {
         $log[] = '[erro] Falha na delegação de operações de banco de dados';
-        return;
+        return false;
     }
 
     // Estatísticas serão reportadas pelo sistema robusto
     $log[]='[ok] multi-data sincronizado via sistema robusto plugin='.$slug;
+    return true;
 }
 
 /**
@@ -1371,6 +1439,10 @@ function plugin_upsert_variable(string $plugin,string $lang,string $id,array $sr
  * @return void
  */
 function plugin_upsert_module(string $plugin,string $id,array $src,array &$tot): void {
+    // REQ-413: a mesma decisão do pacote, para quem chamar esta função direto pela web.
+    $linha = ['id' => $id, 'nome' => $src['name'] ?? ($src['nome'] ?? $id), 'language' => $src['language'] ?? ''] + $src;
+    $decisao = plugin_autoridade_conferir($plugin, static fn() => ['tabelas' => ['modulos' => [$linha]], 'migracoes' => false]);
+    if(!$decisao['ok']){ plugin_autoridade_recusa($decisao); $tot['skipped'] = ($tot['skipped'] ?? 0) + 1; return; }
     $nome = banco_escape_field($src['name']??($src['nome']??$id));
     $modulo_grupo_id = banco_escape_field($src['modulo_grupo_id']??'');
     $titulo = $src['titulo'];
@@ -1562,8 +1634,33 @@ function plugin_fix_temp_file_permissions(string $filePath, array &$log): void {
  *   - PLG_EXIT_CHECKSUM: Checksum não confere
  *   - PLG_EXIT_VALIDATE: Erro de validação (manifest)
  *   - PLG_EXIT_MOVE: Erro ao mover para diretório final
+ *   - PLG_EXIT_AUTORIDADE: O operador não pode instalar o que o pacote traz; nada mudou
+ *   - PLG_EXIT_DADOS: Arquivos no lugar, dados não gravados; repetir a ação refaz
+ *   - PLG_EXIT_OCUPADO: Mesmo plugin em instalação por outro processo
  */
 function plugin_process(array $params): int {
+    // REQ-413: uma instalação por plugin de cada vez. Sem isto, outra troca o pacote entre a conferência e a gravação.
+    $trava = plugin_staging_path(plugin_normalize_slug($params['slug'])) . '.lock';
+    plugin_safe_mkdir(dirname($trava));
+    $arquivo = fopen($trava, 'c');
+    if ($arquivo === false || !flock($arquivo, LOCK_EX | LOCK_NB)) {
+        if ($arquivo !== false) fclose($arquivo);
+        plugin_log_block(['[erro] outra instalação deste plugin está em andamento'], plugin_normalize_slug($params['slug']));
+        return PLG_EXIT_OCUPADO;
+    }
+    try {
+        // A situação só muda com a trava em mãos: quem a tem grava a situação final.
+        if (($params['ao_iniciar'] ?? null) instanceof Closure) $params['ao_iniciar']();
+        return plugin_process_travado($params);
+    } finally {
+        if (function_exists('autoridade_trava_soltar')) autoridade_trava_soltar();
+        flock($arquivo, LOCK_UN);
+        fclose($arquivo);
+    }
+}
+
+/** Corpo de `plugin_process()`, com a trava do plugin em mãos. */
+function plugin_process_travado(array $params): int {
     $log = [];
     $slug = plugin_normalize_slug($params['slug']);
     $origem = $params['origem_tipo'];
@@ -1660,6 +1757,14 @@ function plugin_process(array $params): int {
         foreach($errors as $e){ $log[]='[erro] '.$e; }
         plugin_log_block($log,$slug); return PLG_EXIT_VALIDATE;
     }
+    // REQ-413: autoridade antes de mover arquivos, migrar ou gravar.
+    $decisao = plugin_autoridade_conferir($slug, static fn() => plugin_pacote_dados($staging));
+    if(!$decisao['ok']){
+        plugin_autoridade_recusa($decisao);
+        $log[]='[erro] recusado por autoridade ('.$decisao['code'].'): '.implode(', ', array_slice($decisao['itens'], 0, 20));
+        plugin_remove_dir($staging);
+        plugin_log_block($log,$slug); return PLG_EXIT_AUTORIDADE;
+    }
     // mover para final
     $finalPath = plugin_final_path($slug);
     $dryRun = !empty($params['dry_run']);
@@ -1670,6 +1775,8 @@ function plugin_process(array $params): int {
     if($dryRun){
         $log[]='[info] DRY-RUN: pulando move para diretório final';
     } else {
+        // REQ-413: até terminar bem, nenhum pacote é "inalterado". Senão, voltar à versão anterior depois de uma falha não refaria nada.
+        if(banco_update('checksum_pacote=NULL', 'plugins', "WHERE id='".banco_escape_field($slug)."'") === false){ $log[]='[erro] banco indisponível'; plugin_log_block($log,$slug); return PLG_EXIT_DADOS; }
         if(!plugin_move_to_final($staging, $finalPath, $log)){ plugin_log_block($log,$slug); return PLG_EXIT_MOVE; }
     }
     // Migrações (se habilitadas)
@@ -1692,7 +1799,8 @@ function plugin_process(array $params): int {
             if($hasMulti){ $log[]='[info] multi-arquivos detectados (dry-run)'; }
             elseif(is_file($staging.'/db/data/Data.json')){ $log[]='[info] Data.json legado detectado (dry-run)'; }
         } else {
-            plugin_sync_datajson($staging, $slug, $log);
+            // Sem gravar o checksum, a próxima execução refaz em vez de responder "inalterado".
+            if(!plugin_sync_datajson($staging, $slug, $log)){ plugin_log_block($log,$slug); return PLG_EXIT_DADOS; }
         }
     } else {
         if($onlyMigrations) $log[]='[info] modo only-migrations: recursos não sincronizados';

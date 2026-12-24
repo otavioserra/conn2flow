@@ -54,18 +54,30 @@ it('envia indexação, logo, ambiente, interruptor do redirecionamento e EMAIL_S
   await iniciar('staging');
   // happy-dom não aplica o `selected` de um select montado por innerHTML no fim do body: fixa o valor.
   document.getElementById('email_secure').value = 'false';
+  document.getElementById('app_env').value = 'staging';
   const ajax = vi.spyOn($, 'ajax').mockImplementation(() => {});
   $('#btn-salvar').trigger('click');
-  expect(ajax).toHaveBeenCalledTimes(1);
+  // REQ-407: sem mudança, nada é declarado.
+  expect(ajax.mock.calls[0][0].data).not.toHaveProperty('alteracoes');
+
+  document.querySelector('.site-noindex-domain[data-domain="www.site.com"]').checked = true;
+  document.querySelector('#site-logo input').value = 'files/novo.png';
+  document.getElementById('app_env').value = 'development';
+  document.getElementById('mail_redirect_active').checked = false;
+  document.getElementById('email_secure').value = 'tls';
+  ajax.mock.calls[0][0].success({ status: 'success', message: '' });
+  $('#btn-salvar').trigger('click');
+  expect(ajax).toHaveBeenCalledTimes(2);
+  ajax.mock.calls.shift();
   expect(ajax.mock.calls[0][0].data).toMatchObject({
-    site_noindex: 'false',
-    site_noindex_domains: 'dev.site.com,*.trycloudflare.com,qa.site.com',
-    site_logo: 'files/logo.png',
-    app_env: 'staging',
-    mail_redirect_active: 'true',
+    site_noindex_domains: 'dev.site.com,www.site.com,*.trycloudflare.com,qa.site.com',
+    site_logo: 'files/novo.png',
+    app_env: 'development',
+    mail_redirect_active: 'false',
     mail_redirect_to: 'qa@site.com',
-    email_secure: 'false',
+    email_secure: 'tls',
   });
+  expect(ajax.mock.calls[0][0].data).not.toHaveProperty('site_noindex');
   expect(ajax.mock.calls[0][0].data.app_env_confirmado).toBeUndefined();
 });
 

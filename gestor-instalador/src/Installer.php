@@ -585,7 +585,7 @@ class Installer
         return implode($eol, $linhas);
     }
 
-    private function configureEnvFile($domainDir)
+    private function configureEnvFile($domainDir, $exigir2fa = false)
     {
         $envPath = $domainDir . '/.env';
         
@@ -622,6 +622,15 @@ class Installer
             $envContent = $this->envSetLiteral($envContent, 'EMAIL_FROM', 'noreply@' . $domain);
             $envContent = $this->envSetLiteral($envContent, 'EMAIL_REPLY_TO', 'noreply@' . $domain);
             
+            // REQ-376: identificador próprio desta instalação. A autorização administrativa nasce só observando.
+            $envContent = $this->envSetLiteral($envContent, 'INSTALACAO_ID', bin2hex(random_bytes(16)));
+            $envContent = $this->envSetLiteral($envContent, 'ADMIN_AUTORIZACAO_MODO', 'observacao');
+
+            // REQ-377: a chave só existe no modelo do Core que conhece a regra; no anterior, nada a ligar.
+            if (preg_match('/^AUTH_2FA_ADMIN_REQUIRED=/m', $envContent)) {
+                $envContent = $this->envSetLiteral($envContent, 'AUTH_2FA_ADMIN_REQUIRED', $exigir2fa ? 'true' : 'false');
+            }
+
             // Detecta se estamos numa subpasta e configura URL_RAIZ
             $urlRaiz = $this->detectUrlRaiz();
             $this->log("Configurando URL_RAIZ detectada: {$urlRaiz}");
@@ -725,6 +734,9 @@ class Installer
                 mkdir($domainDir, 0755, true);
             }
             
+            // Antes da cópia, que troca o .env: depois dela não dá para saber o que já existia.
+            $exigir2fa = $this->decideAdminTwoFactor($domainDir . '/.env');
+
             // Copia o conteúdo da pasta exemplo/dominio para autenticacoes/{domain}
             $exampleDomainDir = $authExampleDir . '/dominio';
             if (is_dir($exampleDomainDir)) {
@@ -732,11 +744,43 @@ class Installer
             }
             
             // Configura o arquivo .env
-            $this->configureEnvFile($domainDir);
+            $this->configureEnvFile($domainDir, $exigir2fa);
             
             // Gera as chaves OpenSSL
             $this->generateSSLKeys($domainDir);
         }
+    }
+
+    /**
+     * REQ-377: exigir aplicativo autenticador de quem administra? Só instalação nova liga.
+     *
+     * Nova é a que começa sem contas: banco vazio ou instalação limpa. Por cima de dados existentes, fica o que já valia. Sem
+     * conseguir ler o banco, não liga.
+     *
+     * @param string $envPath `.env` do domínio antes de ser refeito.
+     */
+    private function decideAdminTwoFactor($envPath)
+    {
+        if (!empty($this->data['clean_install'])) return true;
+        if ($this->adminTwoFactorOn($envPath)) return true;
+        try {
+            $pdo = $this->getPdo();
+            $existe = $pdo->query("SHOW TABLES LIKE 'usuarios'")->fetch() !== false;
+
+            return !$existe || (int)$pdo->query('SELECT COUNT(*) AS total FROM usuarios')->fetch()['total'] === 0;
+        } catch (Throwable $e) {
+            $this->log('Não foi possível saber se a instalação é nova; o aplicativo autenticador não será exigido.', 'WARNING');
+            return false;
+        }
+    }
+
+    /** A exigência está ligada neste `.env`? Mesma leitura do Core: só vazio e `false` desligam. */
+    private function adminTwoFactorOn($envPath)
+    {
+        $conteudo = is_file($envPath) ? (string)file_get_contents($envPath) : '';
+        if (!preg_match('/^AUTH_2FA_ADMIN_REQUIRED=(.*)$/m', $conteudo, $m)) return false;
+
+        return !in_array(strtolower(trim($m[1], " \t\r\"'")), ['', 'false'], true);
     }
 
     /**
@@ -1009,11 +1053,27 @@ class Installer
         }
     }
 
+    /** Aviso da página de sucesso sobre o primeiro acesso com aplicativo autenticador. */
+    private function adminTwoFactorNotice()
+    {
+        return '<div class="ui info message">
+                <div class="header">
+                    <i class="mobile alternate icon"></i>
+                    ' . htmlspecialchars(__('success_2fa_title'), ENT_QUOTES, 'UTF-8') . '
+                </div>
+                <p>' . htmlspecialchars(__('success_2fa_message'), ENT_QUOTES, 'UTF-8') . '</p>
+            </div>
+
+            ';
+    }
+
     /**
      * Retorna o HTML da página de sucesso
      */
      private function getSuccessPageHtml($language = 'pt-br')
      {
+         // REQ-377: avisa antes do primeiro clique, que já vai pedir a senha e o aplicativo.
+         $exige2fa = $this->adminTwoFactorOn($this->getGestorPath() . '/autenticacoes/' . ($this->data['domain'] ?? '') . '/.env');
          if ($language === 'en') {
              return '
 <div class="ui main container">
@@ -1070,7 +1130,7 @@ class Installer
                 </div>
             </div>
             
-            <!-- Access Button -->
+            ' . ($exige2fa ? $this->adminTwoFactorNotice() : '') . '<!-- Access Button -->
             <div class="ui center aligned segment">
                 <a href="@[[pagina#url-raiz]]@dashboard" class="ui huge primary button">
                     <i class="sign in icon"></i>
@@ -1146,7 +1206,7 @@ class Installer
                 </div>
             </div>
             
-            <!-- Botão de Acesso -->
+            ' . ($exige2fa ? $this->adminTwoFactorNotice() : '') . '<!-- Botão de Acesso -->
             <div class="ui center aligned segment">
                 <a href="@[[pagina#url-raiz]]@dashboard" class="ui huge primary button">
                     <i class="sign in icon"></i>
@@ -1316,12 +1376,20 @@ body {
 
     /**
      * Garante existência/atualização do usuário administrador conforme dados fornecidos
+     *
+     * REQ-376: conta, perfil e vínculo administrativo entram na mesma transação; falha desfaz os três e interrompe a
+     * instalação. Pacote de Core anterior à REQ-376 não tem vínculo e segue como antes: a falha vira aviso.
      */
     private function ensureAdminUser()
     {
         $this->log('Garantindo usuário administrador...');
+        $bibliotecaVinculo = $this->getGestorPath() . '/bibliotecas/administracao-vinculo.php';
+        $comVinculo = is_file($bibliotecaVinculo);
+        $pdo = null;
         try {
+            if ($comVinculo) require_once $bibliotecaVinculo;
             $pdo = $this->getPdo();
+            if ($comVinculo) $pdo->beginTransaction();
             $adminName = $this->data['admin_name'];
             $adminEmail = $this->data['admin_email'];
             $adminPass = $this->data['admin_pass'];
@@ -1394,10 +1462,49 @@ body {
             $pdo->exec("UPDATE usuarios SET id_usuarios_perfis = (SELECT id_usuarios_perfis FROM usuarios_perfis".
                 " WHERE id = 'administradores' ORDER BY id_usuarios_perfis LIMIT 1)".
                 " WHERE id_usuarios = 1 AND (id_usuarios_perfis IS NULL OR id_usuarios_perfis = 0)");
+            $vinculado = !$comVinculo || $this->ensureAdminLink($pdo);
+            if ($comVinculo) $pdo->commit();
             $this->log('✅ Usuário administrador garantido/atualizado.');
-        } catch (Exception $e) {
-            $this->log('⚠️  Falha ao garantir usuário administrador: ' . $e->getMessage(), 'WARNING');
+        } catch (Throwable $e) {
+            if ($pdo !== null && $pdo->inTransaction()) $pdo->rollBack();
+            $this->log('⚠️  Falha ao garantir usuário administrador: ' . $e->getMessage(), $comVinculo ? 'ERROR' : 'WARNING');
+            if ($comVinculo) throw new Exception(__('error_admin_account'));
+            return;
         }
+        if (!$vinculado) $this->addWarning(__('admin_link_not_granted'));
+    }
+
+    /**
+     * Grava o vínculo administrativo da conta 1, dentro da transação de quem chama.
+     *
+     * @return bool `false` quando a conta já existia com outro perfil, inativa ou dependente: instalar por cima não promove ninguém.
+     */
+    private function ensureAdminLink($pdo)
+    {
+        $conta = $pdo->query("SELECT u.status, u.id_usuarios_pai, u.id_hosts, p.id AS perfil, p.status AS perfil_status FROM usuarios u".
+            " LEFT JOIN usuarios_perfis p ON p.id_usuarios_perfis = u.id_usuarios_perfis WHERE u.id_usuarios = 1")->fetch(PDO::FETCH_ASSOC);
+        if (!$conta || $conta['status'] !== 'A' || $conta['perfil'] !== ADMIN_PERFIL || $conta['perfil_status'] !== 'A'
+            || !empty($conta['id_usuarios_pai']) || !empty($conta['id_hosts'])) return false;
+
+        // Direto do arquivo do domínio instalado: o config.php carregado pode ser o de outro domínio do servidor. Os dois valores
+        // são hexadecimais, gravados por configureEnvFile().
+        $env = (string) file_get_contents($this->getGestorPath() . '/autenticacoes/' . $this->data['domain'] . '/.env');
+        $ler = static fn($chave) => preg_match('/^' . $chave . '="?([0-9a-f]{32})"?\s*$/m', $env, $m) ? $m[1] : '';
+        $segredo = $ler('USUARIO_HASH_PASSWORD');
+        $instalacao = $ler(ADMIN_ENV_INSTALACAO);
+
+        // Etapa repetida na mesma instalação: o vínculo válido fica como está.
+        $consulta = $pdo->prepare('SELECT * FROM ' . ADMIN_TABELA . ' WHERE id_usuarios = 1 AND instalacao_id = ? AND vigente = 1');
+        $consulta->execute([$instalacao]);
+        $atual = $consulta->fetch(PDO::FETCH_ASSOC);
+        if ($atual && $atual['estado'] === 'ativo' && admin_lacre_confere($atual, $segredo)) return true;
+
+        $linha = admin_vinculo_linha(['id_usuarios' => 1, 'instalacao_id' => $instalacao, 'origem' => 'instalador',
+            'motivo' => __('admin_link_reason')], $segredo);
+        $colunas = array_keys($linha);
+        $pdo->prepare('INSERT INTO ' . ADMIN_TABELA . ' (' . implode(', ', $colunas) . ') VALUES (:' . implode(', :', $colunas) . ')')->execute($linha);
+
+        return true;
     }
 
     /** Registra um aviso não fatal que acompanha o resultado da instalação. */

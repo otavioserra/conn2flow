@@ -1,5 +1,242 @@
 $(document).ready(function () {
 
+    // ===== REQ-378: segredos do Ambiente. O valor salvo nunca chega ao navegador; um campo só é enviado
+    // quando a pessoa digita ou cola nele (preenchimento automático não vira troca).
+    var SEGREDOS = {
+        email_pass: 'EMAIL_PASS',
+        turnstile_secret_key: 'TURNSTILE_SECRET_KEY',
+        usuario_recaptcha_server: 'USUARIO_RECAPTCHA_SERVER',
+        usuario_recaptcha_v2_server: 'USUARIO_RECAPTCHA_V2_SERVER',
+        oauth_google_client_secret: 'OAUTH_GOOGLE_CLIENT_SECRET',
+        oauth_meta_app_secret: 'OAUTH_META_APP_SECRET'
+    };
+    var segredoDigitado = {};
+    var segredoLimpar = {};
+    var $textos = $('#admin-environment-textos');
+
+    function textoTela(nome) {
+        return $textos.attr('data-' + nome) || '';
+    }
+
+    function blocoSegredo(id) {
+        return $('#' + id).closest('[data-segredo]');
+    }
+
+    /** O que a pessoa digitou ou colou; vazio em qualquer outro caso. */
+    function segredoInformado(id) {
+        var campo = document.getElementById(id);
+        return campo && segredoDigitado[id] && !segredoLimpar[id] ? String(campo.value) : '';
+    }
+
+    function segredoSalvo(id) {
+        return blocoSegredo(id).attr('data-estado') === 'configurado';
+    }
+
+    function desenharSegredo(id) {
+        var $bloco = blocoSegredo(id);
+        if (!$bloco.length) return;
+        var salvo = segredoSalvo(id);
+        var limpando = Boolean(segredoLimpar[id]);
+        var rotulo = $.trim($bloco.find('label[for="' + id + '"]').text());
+        var acao = textoTela(limpando ? 'secrets-clear-undo' : 'secrets-clear-button');
+        $bloco.find('[data-segredo-selo]')
+            .removeClass('c2fc-cor-green c2fc-cor-orange')
+            .addClass(limpando ? 'c2fc-cor-orange' : (salvo ? 'c2fc-cor-green' : ''))
+            .text(textoTela(limpando ? 'secrets-state-pending-clear' : (salvo ? 'secrets-state-configured' : 'secrets-state-missing')));
+        $bloco.find('[data-segredo-limpar]')
+            .prop('hidden', !salvo)
+            .text(acao)
+            .attr('aria-label', acao + ': ' + rotulo);
+        $('#' + id).prop('disabled', limpando);
+    }
+
+    function esvaziarSegredo(id) {
+        var campo = document.getElementById(id);
+        if (campo) campo.value = '';
+        segredoDigitado[id] = false;
+        $('#' + id + '-nota').text('');
+    }
+
+    function limparErro(id) {
+        $('#' + id).removeAttr('aria-invalid');
+        $('#' + id + '-erro').text('');
+    }
+
+    // REQ-407: campos numéricos, conferidos pelo servidor.
+    var CAMPOS_NUMERO = ['email_port', 'auth_jwt_rotation_days', 'auth_jwt_grace_hours'];
+    CAMPOS_NUMERO.forEach(function (id) { $('#' + id).on('input', function () { limparErro(id); }); });
+
+    /** Marca os campos recusados pelo servidor, abre a aba do primeiro e leva o foco a ele. */
+    function marcarCampos(campos, mensagem) {
+        (campos || []).forEach(function (id, indice) {
+            if (!SEGREDOS[id] && CAMPOS_NUMERO.indexOf(id) === -1) return;
+            var $campo = $('#' + id);
+            $campo.attr('aria-invalid', 'true');
+            $('#' + id + '-erro').text(mensagem);
+            if (indice === 0 && $campo.length) {
+                var aba = $campo.closest('.admin-environment-panel').attr('data-tab');
+                if (aba) selecionarAba(aba);
+                $campo.trigger('focus');
+            }
+        });
+    }
+
+    Object.keys(SEGREDOS).forEach(function (id) {
+        var campo = document.getElementById(id);
+        if (!campo) return;
+        campo.value = '';
+        // Antes de a pessoa escrever, o que houver no campo foi preenchido sozinho: não entra junto.
+        campo.addEventListener('beforeinput', function () {
+            if (!segredoDigitado[id] && campo.value) campo.value = '';
+        });
+        campo.addEventListener('input', function (evento) {
+            // Digitar, colar e arrastar informam `inputType`; o preenchimento automático não informa
+            // (ou informa `insertReplacementText`).
+            segredoDigitado[id] = Boolean(evento.inputType) && evento.inputType !== 'insertReplacementText';
+            $('#' + id + '-nota').text(!segredoDigitado[id] && campo.value ? textoTela('secrets-autofill-ignored') : '');
+            limparErro(id);
+        });
+        desenharSegredo(id);
+    });
+
+    $('[data-segredo-limpar]').on('click', function () {
+        var botao = this;
+        var id = $(botao).closest('[data-segredo]').find('input').attr('id');
+        limparErro(id);
+        if (segredoLimpar[id]) {
+            segredoLimpar[id] = false;
+            desenharSegredo(id);
+            avisarCredencial(id);
+            return;
+        }
+        confirmarAcao(textoTela('secrets-clear-confirm'), {
+            titulo: textoTela('secrets-clear-title'),
+            perigo: true,
+            ok: textoTela('secrets-clear-ok'),
+            cancelar: textoTela('secrets-cancel')
+        }).then(function (confirmado) {
+            if (confirmado) {
+                segredoLimpar[id] = true;
+                esvaziarSegredo(id);
+                desenharSegredo(id);
+                avisarCredencial(id);
+            }
+            botao.focus();
+        });
+    });
+
+    // Nenhum formulário desta tela é enviado pelo navegador: um GET levaria os campos para a URL.
+    $('.admin-environment form').on('submit', function (evento) { evento.preventDefault(); });
+    $(window).on('pagehide', function () { Object.keys(SEGREDOS).forEach(esvaziarSegredo); });
+
+    // ===== Confirmação de senha, a mesma para o convite (REQ-385) e para os segredos (REQ-378).
+
+    function irParaLogin(destino) {
+        window.open(gestor.raiz + (destino || 'signin/'), '_self');
+    }
+
+    // Resolve com a senha digitada ou `null` (cancelou ou Esc). O campo é sempre esvaziado.
+    function pedirSenha(erro, motivo) {
+        return new Promise(function (resolver) {
+            var janela = document.getElementById('signup-invite-reauth');
+            if (!janela) {
+                resolver(null);
+                return;
+            }
+            var $janela = $(janela);
+            var $senha = $('#signup-invite-password');
+            var anterior = document.activeElement;
+            var aberta = true;
+
+            function fechar(senha) {
+                if (!aberta) return;
+                aberta = false;
+                $janela.off('.reauth');
+                $senha.off('.reauth').val('');
+                if (janela.open) janela.close();
+                if (anterior && anterior.focus) anterior.focus();
+                resolver(senha);
+            }
+
+            function enviar() {
+                var senha = String($senha.val() || '');
+                if (senha === '') {
+                    $senha.trigger('focus');
+                    return;
+                }
+                fechar(senha);
+            }
+
+            $('#signup-invite-reauth-reason').text(motivo || '').prop('hidden', !motivo);
+            $('#signup-invite-reauth-error').text(erro || '').prop('hidden', !erro);
+            $senha.val('').on('keydown.reauth', function (evento) {
+                if (evento.key !== 'Enter') return;
+                evento.preventDefault();
+                enviar();
+            });
+            $janela.on('click.reauth', '[data-convite-confirmar]', enviar)
+                .on('click.reauth', '[data-convite-cancelar]', function () { fechar(null); })
+                .on('cancel.reauth close.reauth', function () { fechar(null); });
+            // Reabertura logo após fechar (senha errada): se a animação de saída termina junto com a resposta, o
+            // diálogo reabre ainda sem caixa e o foco se perde. Ler o layout antes assenta o estado fechado.
+            janela.getClientRects();
+            janela.showModal();
+            $senha.trigger('focus');
+        });
+    }
+
+    function alertarEDeslogar(mensagem) {
+        var alerta = window.c2fControles && window.c2fControles.dialogo && window.c2fControles.dialogo.alerta;
+        return Promise.resolve(alerta ? alerta(mensagem) : null).then(function () { irParaLogin(); });
+    }
+
+    function corpoDaRecusa(xhr) {
+        var corpo = xhr && xhr.responseJSON;
+        if (!corpo && xhr) {
+            try { corpo = JSON.parse(xhr.responseText); } catch (erro) { corpo = null; }
+        }
+        return corpo && typeof corpo === 'object' ? corpo : null;
+    }
+
+    /**
+     * Falha HTTP das ações do Ambiente. `repetir(senha)` refaz o MESMO pedido quando o servidor pede a senha.
+     */
+    function tratarErro(xhr, motivo, repetir, senhaEnviada) {
+        var corpo = corpoDaRecusa(xhr);
+        if (xhr.status === 401) {
+            irParaLogin(corpo && corpo.redirect);
+            return;
+        }
+        var code = corpo && corpo.code;
+        if (repetir && (code === 'REAUTH_INVALID' || (code === 'REAUTH_REQUIRED' && !senhaEnviada))) {
+            pedirSenha(code === 'REAUTH_INVALID' ? corpo.message : '', motivo).then(function (senha) {
+                if (senha === null) showMessage('error', textoTela('secrets-reauth-cancelled'));
+                else repetir(senha);
+            });
+            return;
+        }
+        var mensagem = (corpo && corpo.message) || textoTela('request-error-network');
+        showMessage('error', mensagem);
+        if (code === 'REAUTH_BLOCKED') {
+            Object.keys(SEGREDOS).forEach(esvaziarSegredo);
+            alertarEDeslogar(mensagem);
+            return;
+        }
+        marcarCampos(corpo && corpo.fields, mensagem);
+    }
+
+    /** Segredo disponível para um teste: o informado ou o salvo. Explica quando não há o que testar. */
+    function podeTestarSegredo(id) {
+        if (segredoLimpar[id]) {
+            showMessage('error', textoTela('secrets-test-pending-clear'));
+            return false;
+        }
+        if (segredoInformado(id) || segredoSalvo(id)) return true;
+        marcarCampos([id], textoTela('secrets-test-missing'));
+        showMessage('error', textoTela('secrets-test-missing'));
+        return false;
+    }
+
     var $captchaProvider = $('#captcha_provider');
     var $turnstileMode = $('#turnstile_mode');
     $captchaProvider.val($captchaProvider.attr('data-current') || 'none');
@@ -14,10 +251,15 @@ $(document).ready(function () {
 
     var turnstileTestWidgetId = null;
     $('#btn-testar-turnstile').on('click', function () {
-        var siteKey = $('#turnstile_site_key').val().trim();
-        var secret = $('#turnstile_secret_key').val().trim();
+        var siteKey = $.trim($('#turnstile_site_key').val() || '');
         var widget = document.getElementById('turnstile-test-widget');
-        if (!siteKey || !secret || !widget) return;
+        if (!widget) return;
+        if (!siteKey) {
+            showMessage('error', textoTela('captcha-test-missing-site'));
+            $('#turnstile_site_key').trigger('focus');
+            return;
+        }
+        if (!podeTestarSegredo('turnstile_secret_key')) return;
         if (turnstileTestWidgetId && window.turnstile) window.turnstile.remove(turnstileTestWidgetId);
         widget.innerHTML = '';
         function renderizar() {
@@ -28,10 +270,15 @@ $(document).ready(function () {
                         url: window.location.href,
                         type: 'POST',
                         dataType: 'json',
-                        data: { ajax: 'sim', ajaxOpcao: 'testar-turnstile', turnstile_token: token, turnstile_secret_key: secret },
+                        data: {
+                            ajax: 'sim', ajaxOpcao: 'testar-turnstile', turnstile_token: token,
+                            turnstile_site_key: siteKey,
+                            turnstile_secret_key: $.trim(segredoInformado('turnstile_secret_key'))
+                        },
                         success: function (result) {
                             showMessage(result.status === 'success' ? 'success' : 'error', result.message || '');
-                        }
+                        },
+                        error: function (xhr) { tratarErro(xhr); }
                     });
                 }
             });
@@ -43,6 +290,7 @@ $(document).ready(function () {
             script.async = true;
             script.defer = true;
             script.onload = renderizar;
+            script.onerror = function () { showMessage('error', textoTela('captcha-test-load-error')); };
             document.head.appendChild(script);
         }
     });
@@ -99,7 +347,18 @@ $(document).ready(function () {
     // como faz o salvamento (que só zera o teste quando o provedor sai desligado ou a credencial muda).
     var oauthGravado = {};
     function oauthCredenciais(provider) {
-        return oauthCampos[provider].map(function (campo) { return $.trim($(campo).val() || ''); }).join('\n');
+        var segredo = oauthCampos[provider][1].slice(1);
+        return [$.trim($(oauthCampos[provider][0]).val() || ''), $.trim(segredoInformado(segredo)),
+            segredoLimpar[segredo] ? 'limpar' : ''].join('\n');
+    }
+
+    // Credencial editada ou marcada para limpeza: o selo volta a "não testado" (e retorna se for desfeito).
+    function avisarCredencial(id) {
+        Object.keys(oauthCampos).forEach(function (provider) {
+            if (oauthCampos[provider].indexOf('#' + id) === -1 || !oauthGravado[provider]) return;
+            var gravado = oauthGravado[provider];
+            oauthStatus(provider, gravado.testado && gravado.credenciais === oauthCredenciais(provider));
+        });
     }
 
     Object.keys(oauthCampos).forEach(function (provider) {
@@ -107,7 +366,10 @@ $(document).ready(function () {
             testado: $('[data-oauth-test-status="' + provider + '"]').attr('data-tested') === 'true',
             credenciais: oauthCredenciais(provider)
         };
-        $(oauthCampos[provider].join(',')).on('input', function () { oauthStatus(provider, false); });
+        $(oauthCampos[provider][0]).on('input', function () { oauthStatus(provider, false); });
+        $(oauthCampos[provider][1]).on('input', function () {
+            if (segredoDigitado[this.id]) oauthStatus(provider, false);
+        });
         $('#auth_method_' + provider + '_active').on('change', function () {
             var gravado = oauthGravado[provider];
             oauthStatus(provider, this.checked && gravado.testado && gravado.credenciais === oauthCredenciais(provider));
@@ -118,39 +380,67 @@ $(document).ready(function () {
         var botao = this;
         var provider = botao.dataset.oauthTest;
         if (!oauthCampos[provider]) return;
+        var campoSegredo = oauthCampos[provider][1].slice(1);
+        if (segredoLimpar[campoSegredo]) {
+            showMessage('error', textoTela('secrets-test-pending-clear'));
+            return;
+        }
+        var data = {
+            ajax: 'sim',
+            ajaxOpcao: 'testar-oauth',
+            provider: provider,
+            client_id: $.trim($(oauthCampos[provider][0]).val() || ''),
+            client_secret: $.trim(segredoInformado(campoSegredo)),
+            versao: versoes.usuario || ''
+        };
+        testarOauth(botao, provider, campoSegredo, data);
+    });
+
+    function testarOauth(botao, provider, campoSegredo, data) {
         botao.disabled = true;
+        limparErro(campoSegredo);
         $.ajax({
             type: 'POST',
             url: window.location.href,
-            data: {
-                ajax: 'sim',
-                ajaxOpcao: 'testar-oauth',
-                provider: provider,
-                client_id: $.trim($(oauthCampos[provider][0]).val() || ''),
-                client_secret: $.trim($(oauthCampos[provider][1]).val() || '')
-            },
+            data: data,
             dataType: 'json',
             success: function (dados) {
                 var ok = dados && dados.status === 'success';
-                if (ok) oauthGravado[provider] = { testado: true, credenciais: oauthCredenciais(provider) };
+                if (ok) {
+                    Object.assign(versoes, dados.versions);
+                    // O teste aprovado grava a credencial digitada no servidor.
+                    if (data.client_secret) {
+                        camposSalvos[oauthCampos[provider][0].slice(1)] = data.client_id;
+                        esvaziarSegredo(campoSegredo);
+                        blocoSegredo(campoSegredo).attr('data-estado', 'configurado');
+                        desenharSegredo(campoSegredo);
+                    }
+                    oauthGravado[provider] = { testado: true, credenciais: oauthCredenciais(provider) };
+                }
                 oauthStatus(provider, ok, ok ? dados.label : null);
                 showMessage(ok ? 'success' : 'error', (dados && dados.message) || botao.dataset.errorMessage);
             },
-            error: function (txt) {
-                if (txt.status === 401) {
-                    window.open(gestor.raiz + (txt.responseJSON && txt.responseJSON.redirect ? txt.responseJSON.redirect : 'signin/'), '_self');
+            error: function (xhr) {
+                oauthStatus(provider, false);
+                var corpo = corpoDaRecusa(xhr);
+                if (xhr.status !== 401 && !(corpo && corpo.code)) {
+                    showMessage('error', botao.dataset.errorMessage);
                     return;
                 }
-                oauthStatus(provider, false);
-                showMessage('error', botao.dataset.errorMessage);
+                if (confirmarResumo(corpo, function (resposta) {
+                    testarOauth(botao, provider, campoSegredo, Object.assign({}, data, resposta));
+                })) return;
+                tratarErro(xhr, textoTela('secrets-reauth-reason-change'), function (senha) {
+                    testarOauth(botao, provider, campoSegredo, Object.assign({}, data, { reautenticacao_senha: senha }));
+                }, data.reautenticacao_senha !== undefined);
             },
             complete: function () {
                 botao.disabled = false;
             }
         });
-    });
+    }
 
-    $('input[type="checkbox"]:not(.auth-api-profile):not(.language-active-option)').each(function () {
+    $('input[type="checkbox"]:not(.auth-api-profile):not(.auth-api-profile-missing):not(.language-active-option)').each(function () {
         $(this).val(this.checked ? 'true' : 'false');
     }).on('change', function () {
         var ativo = this.checked;
@@ -413,88 +703,455 @@ $(document).ready(function () {
         });
     }
 
-    // Botão Salvar
-    $('#btn-salvar').click(function () {
-        var data = {
-            ajax: 'sim',
-            ajaxOpcao: 'salvar',
-            site_name: $('#site_name').val(),
-            // req-132: limpeza do HTML entregue ao navegador (auto|on|off).
-            html_sanitize: $('#html_sanitize').val(),
-            html_sanitize_js: $('#html_sanitize_js').val(),
-            // req-111 (CR-001): tokens adicionais de robô, complementares à lista embutida do core.
-            crawler_tokens_extra_ativo: $('#crawler_tokens_extra_ativo').is(':checked') ? 'true' : 'false',
-            crawler_tokens_extra: $('#crawler_tokens_extra').val(),
-            // req-163: Acesso Restrito ao Site.
-            site_restricted_access: $('#site_restricted_access').is(':checked') ? 'true' : 'false',
-            site_restricted_profiles: $('#site_restricted_profiles').val(),
-            usuario_recaptcha_active: $('#usuario_recaptcha_active').is(':checked') ? 'true' : 'false',
-            captcha_provider: $captchaProvider.val(),
-            turnstile_site_key: $('#turnstile_site_key').val(),
-            turnstile_secret_key: $('#turnstile_secret_key').val(),
-            turnstile_mode: $turnstileMode.val(),
-            usuario_recaptcha_site: $('#usuario_recaptcha_site').val(),
-            usuario_recaptcha_server: $('#usuario_recaptcha_server').val(),
-            usuario_recaptcha_v2_active: $('#usuario_recaptcha_v2_active').is(':checked') ? 'true' : 'false',
-            usuario_recaptcha_v2_site: $('#usuario_recaptcha_v2_site').val(),
-            usuario_recaptcha_v2_server: $('#usuario_recaptcha_v2_server').val(),
-            email_active: $('#email_active').is(':checked') ? 'true' : 'false',
-            email_host: $('#email_host').val(),
-            email_user: $('#email_user').val(),
-            email_pass: $('#email_pass').val(),
-            email_secure: $('#email_secure').val(),
-            email_port: $('#email_port').val(),
-            email_from: $('#email_from').val(),
-            email_from_name: $('#email_from_name').val(),
-            email_reply_to: $('#email_reply_to').val(),
-            email_reply_to_name: $('#email_reply_to_name').val(),
-            mail_redirect_to: $.trim($('#mail_redirect_to').val() || ''),
-            language_default: languageDefault ? languageDefault.value : undefined,
-            language_widget_active: $('#language_widget_active').is(':checked') ? 'true' : 'false',
-            language_auto_detect: $('#language_auto_detect').is(':checked') ? 'true' : 'false',
-            paypal_default: $('#paypal_default').val(),
-            paypal_client_id: $('#paypal_client_id').val(),
-            paypal_secret: $('#paypal_secret').val(),
-            paypal_mode: $('#paypal_mode').val(),
-            paypal_webhook_id: $('#paypal_webhook_id').val(),
-            auth_method_password_active: $('#auth_method_password_active').is(':checked') ? 'true' : 'false',
-            auth_method_google_active: $('#auth_method_google_active').is(':checked') ? 'true' : 'false',
-            oauth_google_client_id: $('#oauth_google_client_id').val(),
-            oauth_google_client_secret: $('#oauth_google_client_secret').val(),
-            auth_method_meta_active: $('#auth_method_meta_active').is(':checked') ? 'true' : 'false',
-            oauth_meta_app_id: $('#oauth_meta_app_id').val(),
-            oauth_meta_app_secret: $('#oauth_meta_app_secret').val(),
-            auth_method_email_active: $('#auth_method_email_active').is(':checked') ? 'true' : 'false',
-            auth_2fa_required: $('#auth_2fa_required').is(':checked') ? 'true' : 'false',
-            auth_2fa_method_app: $('#auth_2fa_method_app').is(':checked') ? 'true' : 'false',
-            auth_2fa_method_email: $('#auth_2fa_method_email').is(':checked') ? 'true' : 'false',
-            auth_jwt_rotation_days: $('#auth_jwt_rotation_days').val(),
-            auth_jwt_grace_hours: $('#auth_jwt_grace_hours').val(),
-            auth_api_allowed_profiles: $('.auth-api-profile:checked').map(function () { return $(this).val(); }).get().join(','),
-            auth_api_method_password_active: $('#auth_api_method_password_active').is(':checked') ? 'true' : 'false',
-            auth_api_method_email_active: $('#auth_api_method_email_active').is(':checked') ? 'true' : 'false',
-            auth_api_2fa_required: $('#auth_api_2fa_required').is(':checked') ? 'true' : 'false',
-            auth_api_2fa_method_app: $('#auth_api_2fa_method_app').is(':checked') ? 'true' : 'false',
-            auth_api_2fa_method_email: $('#auth_api_2fa_method_email').is(':checked') ? 'true' : 'false'
-        };
+    // REQ-391: perfis da API. Vai só o que mudou desde o carregamento; a tela não vê todos os ids gravados.
+    function perfisApiMudancas() {
+        var incluir = [];
+        var retirar = [];
+        $('.auth-api-profile, .auth-api-profile-missing').each(function () {
+            if (!this.disabled && this.checked !== this.defaultChecked) (this.checked ? incluir : retirar).push(this.value);
+        });
+        var mudancas = {};
+        if (incluir.length) mudancas.auth_api_profiles_add = incluir.join(',');
+        if (retirar.length) mudancas.auth_api_profiles_remove = retirar.join(',');
+        // REQ-404: o servidor recusa a mudança se a lista já não for a que esta tela mostrou.
+        var versao = $('#auth-api-profiles [data-api-profiles-version]').attr('data-api-profiles-version');
+        if (versao && (incluir.length || retirar.length)) mudancas.auth_api_profiles_version = versao;
+        return mudancas;
+    }
+
+    // Desmarcar o perfil vale para todos os idiomas: a chave que completa os outros deixa de fazer sentido.
+    $('#auth-api-profiles').on('change', '.auth-api-profile', function () {
+        var completar = $(this).closest('.auth-api-profile-group').find('.auth-api-profile-missing');
+        completar.prop('disabled', !this.checked);
+        if (!this.checked) completar.prop('checked', false);
+    });
+
+    // ===== REQ-407: só o que a pessoa mudou é enviado, com a versão da seção que a tela mostrou.
+    var CAMPOS_TEXTO = ['site_name', 'html_sanitize', 'html_sanitize_js', 'crawler_tokens_extra', 'site_restricted_profiles',
+        'captcha_provider', 'turnstile_site_key', 'turnstile_mode', 'usuario_recaptcha_site', 'usuario_recaptcha_v2_site',
+        'email_host', 'email_user', 'email_secure', 'email_port', 'email_from', 'email_from_name', 'email_reply_to', 'email_reply_to_name',
+        'mail_redirect_to', 'language_default',
+        'oauth_google_client_id', 'oauth_meta_app_id', 'auth_jwt_rotation_days', 'auth_jwt_grace_hours', 'app_env'];
+    var CAMPOS_CHAVE = ['crawler_tokens_extra_ativo', 'site_restricted_access', 'usuario_recaptcha_active', 'usuario_recaptcha_v2_active',
+        'email_active', 'language_widget_active', 'language_auto_detect', 'auth_method_password_active', 'auth_method_google_active',
+        'auth_method_meta_active', 'auth_method_email_active', 'auth_method_passkey_active', 'auth_2fa_required', 'auth_2fa_method_app', 'auth_2fa_method_email',
+        'auth_2fa_admin_required',
+        'site_noindex', 'signup_public_enabled', 'mail_redirect_active'];
+    // Campos que o servidor valida em conjunto: mudou um, vão os dois.
+    var CAMPOS_JUNTOS = [['mail_redirect_to', 'mail_redirect_active'], ['site_primary_domain', 'site_parked_domains'],
+        ['site_restricted_access', 'site_restricted_profiles'], ['languages', 'language_default']];
+
+    var versoes = {};
+    try {
+        versoes = JSON.parse($('#admin-environment-versoes').attr('data-versoes') || '{}') || {};
+    } catch (erro) {
+        versoes = {};
+    }
+
+    // REQ-412: aviso junto de cada campo que esta conta não pode mudar. Só informa: quem recusa é o servidor.
+    (function avisarCamposRestritos() {
+        var $dados = $('#admin-environment-versoes');
+        var aviso = $dados.attr('data-critico-aviso');
+        var campos = [];
+        try {
+            campos = JSON.parse($dados.attr('data-criticos') || '[]') || [];
+        } catch (erro) {
+            campos = [];
+        }
+        if (!aviso) return;
+        campos.forEach(function (nome) {
+            // A lista de perfis e o ambiente têm um campo visível com outro id; os domínios entram pelo campo de novo domínio.
+            var alvo = { site_restricted_profiles: 'site_restricted_profiles_busca', site_primary_domain: 'site-domain-new' }[nome] || nome;
+            var campo = document.getElementById(alvo);
+            if (!campo || document.getElementById(nome + '-restrito')) return;
+            var $nota = $('<p class="c2fc-campo-ajuda"></p>').attr('id', nome + '-restrito').text(aviso);
+            var bloco = campo.closest('.c2fc-campo');
+            if (bloco) $(bloco).append($nota);
+            else $(campo.closest('.c2fc-chave') || campo).after($nota);
+            campo.setAttribute('aria-describedby', $.trim((campo.getAttribute('aria-describedby') || '') + ' ' + nome + '-restrito'));
+        });
+    })();
+
+    function numeroValido(valor) { return /^-?\d*\.?\d+(?:[eE][-+]?\d+)?$/.test(valor); }
+
+    /** Valor do campo; com `inicial`, o que o servidor desenhou, mesmo que o navegador já o tenha preenchido com outro. */
+    function valorDoCampo(campo, inicial) {
+        // O navegador esvazia um número gravado com valor inválido ("587 ", "30d"). Sem ninguém digitar, nada mudou.
+        if (campo.type === 'number' && !inicial && campo.value === '' && !numeroValido(campo.defaultValue) && !(campo.validity && campo.validity.badInput)) {
+            return campo.defaultValue;
+        }
+        if (!inicial) return String($(campo).val() || '');
+        if (campo.tagName !== 'SELECT') return campo.defaultValue;
+        // Estes dois não trazem a opção marcada, e sim o valor em `data-current`.
+        if (campo.hasAttribute('data-current')) return String($(campo).val() || '');
+        var opcoes = Array.from(campo.options);
+        var marcada = opcoes.filter(function (opcao) { return opcao.hasAttribute('selected'); }).pop() || opcoes[0];
+        return marcada ? marcada.value : '';
+    }
+
+    function coletarCampos(inicial) {
+        var campos = {};
+        function marcada(campo) { return inicial ? campo.defaultChecked : campo.checked; }
+
+        CAMPOS_TEXTO.forEach(function (id) {
+            var campo = document.getElementById(id);
+            if (campo) campos[id] = valorDoCampo(campo, inicial);
+        });
+        CAMPOS_CHAVE.forEach(function (id) {
+            var campo = document.getElementById(id);
+            if (campo) campos[id] = marcada(campo) ? 'true' : 'false';
+        });
+        if (campos.mail_redirect_to !== undefined) campos.mail_redirect_to = $.trim(campos.mail_redirect_to);
         if (languageOptions.length) {
-            data.languages = activeLanguages().map(function (input) { return input.value; }).join(',');
+            campos.languages = languageOptions.filter(marcada).map(function (input) { return input.value; }).join(',');
         }
         if (domains) {
-            data.site_primary_domain = domains.querySelector('input[name="site_primary_domain"]:checked').value;
-            data.site_parked_domains = Array.from(parkedDomains).join(',');
+            campos.site_primary_domain = domains.querySelector('input[name="site_primary_domain"]:checked').value;
+            campos.site_parked_domains = Array.from(parkedDomains).join(',');
         }
-        // REQ-355 (BL-068/BL-046/BL-060): só envia o que a tela tem, para não gravar vazio por engano.
-        Object.assign(data, extrasSalvar());
+        // REQ-355 (BL-068): domínios sem indexação, das chaves do parque e do campo livre.
+        var extra = document.getElementById('site_noindex_domains_extra');
+        if (campos.site_noindex !== undefined) {
+            var bloqueados = Array.from(document.querySelectorAll('.site-noindex-domain')).filter(marcada)
+                .map(function (campo) { return campo.getAttribute('data-domain'); });
+            (extra ? valorDoCampo(extra, inicial) : '').split(/[\s,;]+/).forEach(function (host) {
+                if (host) bloqueados.push(host);
+            });
+            campos.site_noindex_domains = bloqueados.join(',');
+        }
+        // REQ-355 (BL-046) e REQ-369: logo, Logo Ícone e favicon, do seletor de arquivos.
+        [['site_logo', '#site-logo'], ['site_logo_icon', '#site-logo-icon'], ['site_favicon', '#site-favicon']].forEach(function (par) {
+            var imagem = $(par[1] + ' ._gestor-widgetImage-file-caminho');
+            if (imagem.length) campos[par[0]] = $.trim(imagem.val() || '');
+        });
+        return campos;
+    }
 
+    var camposSalvos = coletarCampos(true);
+
+    function camposAlterados() {
+        var atuais = coletarCampos(false);
+        var mudou = {};
+        Object.keys(atuais).forEach(function (nome) {
+            if (atuais[nome] !== camposSalvos[nome]) mudou[nome] = atuais[nome];
+        });
+        CAMPOS_JUNTOS.forEach(function (grupo) {
+            if (!grupo.some(function (nome) { return mudou[nome] !== undefined; })) return;
+            grupo.forEach(function (nome) { if (atuais[nome] !== undefined) mudou[nome] = atuais[nome]; });
+        });
+        return mudou;
+    }
+
+    // ===== REQ-383: nome de cada campo, como a tela o mostra. Nunca o valor.
+    var ROTULOS_FIXOS = {
+        site_primary_domain: '#site-domains fieldset > legend', site_parked_domains: 'label[for="site-domain-new"]',
+        languages: '.admin-environment-panel[data-tab="linguagem"] legend', site_logo: '#site-logo-title',
+        site_logo_icon: '#site-logo-icon-title', site_favicon: '#site-favicon-title',
+        site_noindex_domains: 'label[for="site_noindex_domains_extra"]'
+    };
+    // Campos cujo controle visível tem outro id, ou nenhum.
+    var ALVOS = {
+        site_restricted_profiles: '#site_restricted_profiles_busca', site_primary_domain: '#site-domains', site_parked_domains: '#site-domain-new',
+        languages: '#language-active-list', site_logo: '#site-logo-section', site_logo_icon: '#site-logo-icon-section',
+        site_favicon: '#site-favicon-section', site_noindex_domains: '#site_noindex_domains_extra', auth_api_profiles: '#auth-api-profiles'
+    };
+
+    function limpo(texto) { return String(texto || '').replace(/\s+/g, ' ').trim(); }
+
+    function rotuloDoControle(campo) {
+        var rotulo = campo.id ? document.querySelector('label[for="' + campo.id + '"]') : null;
+        var chave = campo.closest('label.c2fc-chave');
+        rotulo = rotulo || (chave && chave.querySelector('.c2fc-chave-rotulo')) || campo.closest('label');
+        return rotulo ? limpo(rotulo.textContent) : '';
+    }
+
+    function nomeDaAba(elemento) {
+        var painel = elemento && elemento.closest('.admin-environment-panel');
+        return painel ? limpo($('.admin-environment-tab[data-tab="' + painel.getAttribute('data-tab') + '"]').text()) : '';
+    }
+
+    function nomeDoCampo(nome) {
+        var fixo = ROTULOS_FIXOS[nome] && document.querySelector(ROTULOS_FIXOS[nome]);
+        var campo = document.getElementById(nome) || (ALVOS[nome] && document.querySelector(ALVOS[nome]));
+        if (nome === 'auth_api_profiles' && campo) fixo = campo.closest('.admin-environment-panel').querySelector('h4');
+        if (!fixo && !campo) return '';
+        var rotulo = fixo ? limpo(fixo.textContent) : (rotuloDoControle(campo) || nome);
+        var aba = nomeDaAba(fixo || campo);
+        return aba ? rotulo + ' (' + aba + ')' : rotulo;
+    }
+
+    // ===== REQ-383: alterações ainda não salvas, só pelos nomes.
+    function nomesPendentes(dados) {
+        var nomes = [];
+        Object.keys(dados.campos).forEach(function (nome) { nomes.push(nomeDoCampo(nome) || nome); });
+        Object.keys(SEGREDOS).forEach(function (id) {
+            if (dados.segredos.indexOf(id) !== -1) nomes.push(nomeDoCampo(id) || id);
+        });
+        if (dados.perfis) nomes.push(nomeDoCampo('auth_api_profiles'));
+        return nomes.filter(function (nome, indice) { return nome && nomes.indexOf(nome) === indice; });
+    }
+
+    function pendencias() {
+        var atuais = coletarCampos(false);
+        var campos = {};
+        Object.keys(atuais).forEach(function (nome) { if (atuais[nome] !== camposSalvos[nome]) campos[nome] = true; });
+        return {
+            campos: campos,
+            segredos: Object.keys(SEGREDOS).filter(function (id) { return segredoLimpar[id] || segredoInformado(id); }),
+            perfis: Object.keys(perfisApiMudancas()).length > 0
+        };
+    }
+
+    var pendentesDesenhado = '';
+    function desenharPendentes() {
+        var $caixa = $('#admin-environment-pendentes');
+        if (!$caixa.length) return;
+        var nomes = nomesPendentes(pendencias());
+        // Só redesenha quando a lista muda: a contagem é anunciada a leitor de tela.
+        if (nomes.join('\n') === pendentesDesenhado) return;
+        pendentesDesenhado = nomes.join('\n');
+        var $lista = $('#admin-environment-pendentes-lista').empty();
+        nomes.forEach(function (nome) { $lista.append($('<li></li>').text(nome)); });
+        $('#admin-environment-pendentes-titulo').text(nomes.length ? textoTela('pending-title').replace('#n#', nomes.length) : '');
+        $caixa.prop('hidden', !nomes.length);
+    }
+
+    /** Acrescenta à pergunta o que o pedido vai salvar. */
+    function comPendentes(pergunta, data) {
+        if (!textoTela('pending-title')) return pergunta;
+        var campos = {};
+        (data.alteracoes || []).forEach(function (nome) { if (data[nome] !== camposSalvos[nome]) campos[nome] = true; });
+        var nomes = nomesPendentes({
+            campos: campos,
+            segredos: Object.keys(SEGREDOS).filter(function (id) {
+                return data[id] !== undefined || (data.segredos_limpar || []).indexOf(SEGREDOS[id]) !== -1;
+            }),
+            perfis: data.auth_api_profiles_add !== undefined || data.auth_api_profiles_remove !== undefined
+        });
+        return nomes.length ? pergunta + '\n\n' + textoTela('pending-title').replace('#n#', nomes.length) + ': ' + nomes.join('; ') : pergunta;
+    }
+
+    var depois = function () { setTimeout(desenharPendentes, 0); };
+    $(document).off('.ambientePendentes').on('input.ambientePendentes change.ambientePendentes click.ambientePendentes focusin.ambientePendentes', depois);
+    // O seletor de arquivos devolve a imagem por `postMessage`, sem evento no campo.
+    $(window).off('.ambientePendentes').on('message.ambientePendentes', depois);
+    desenharPendentes();
+
+    // ===== REQ-383: origem do valor em vigor, calculada no servidor. Só o rótulo.
+    var origens = {};
+    var origemTextos = {};
+    try {
+        origens = JSON.parse($('#admin-environment-versoes').attr('data-origens') || '{}') || {};
+        origemTextos = JSON.parse($('#admin-environment-versoes').attr('data-origem-textos') || '{}') || {};
+    } catch (erro) {
+        origens = {};
+    }
+
+    Object.keys(origens).forEach(function (nome) {
+        // O cartão do cadastro público já mostra a própria origem.
+        if (nome === 'signup_public_enabled' || nome === 'mail_redirect_active' || !origemTextos[origens[nome]]) return;
+        var campo = document.querySelector(ALVOS[nome] || '#' + nome);
+        if (!campo || !campo.closest('.admin-environment-panel')) return;
+        var $nota = $('<p class="c2fc-campo-ajuda"></p>').attr('id', nome + '-origem').text(origemTextos[origens[nome]]);
+        var bloco = campo.closest('.c2fc-campo');
+        if (bloco) $(bloco).append($nota);
+        else if (campo.matches('input, select, textarea')) $(campo.closest('.c2fc-chave') || campo).after($nota);
+        // O Salvar redesenha os perfis da API: a nota fica fora do bloco.
+        else if (nome === 'auth_api_profiles') $(campo).after($nota);
+        else $(campo).append($nota);
+        if (campo.matches('input, select, textarea')) {
+            campo.setAttribute('aria-describedby', $.trim((campo.getAttribute('aria-describedby') || '') + ' ' + nome + '-origem'));
+        }
+    });
+
+    /** Depois de salvar, o que foi gravado passa a vir do `.env`; o que o servidor define continua dele. */
+    function origemSalva(data) {
+        var nomes = (data.alteracoes || []).concat(Object.keys(SEGREDOS).filter(function (id) {
+            return data[id] !== undefined || (data.segredos_limpar || []).indexOf(SEGREDOS[id]) !== -1;
+        }));
+        if (data.auth_api_profiles_add !== undefined || data.auth_api_profiles_remove !== undefined) nomes.push('auth_api_profiles');
+        nomes.forEach(function (nome) {
+            if (origens[nome] && origens[nome] !== 'server') $('#' + nome + '-origem').text(origemTextos.env);
+        });
+    }
+
+    // ===== REQ-383: busca por nome e finalidade. O índice sai da própria tela, na hora: só entra o que
+    // existe para esta pessoa e o que ela pode mudar.
+    var $busca = $('#admin-environment-busca');
+    var $resultados = $('#admin-environment-busca-resultados');
+    var $buscaStatus = $('#admin-environment-busca-status');
+
+    function semAcento(texto) { return limpo(texto).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+
+    function textoDe(elemento, seletor) {
+        if (!elemento) return '';
+        return Array.from(elemento.querySelectorAll(seletor)).filter(function (no) { return !/-(origem|restrito|erro|nota)$/.test(no.id); })
+            .map(function (no) { return no.textContent; }).join(' ');
+    }
+
+    function restritos() {
+        var nomes = [];
+        try {
+            nomes = JSON.parse($('#admin-environment-versoes').attr('data-criticos') || '[]') || [];
+        } catch (erro) {
+            nomes = [];
+        }
+        var seletores = [];
+        nomes.forEach(function (nome) {
+            seletores.push('#' + nome);
+            if (ALVOS[nome]) seletores.push(ALVOS[nome], ALVOS[nome] + ' input', ALVOS[nome] + ' select');
+            if (nome === 'site_primary_domain') seletores.push('#site-domain-new');
+            if (nome === 'site_noindex_domains') seletores.push('.site-noindex-domain');
+            if (nome === 'languages') seletores.push('.language-active-option');
+        });
+        return seletores.join(',');
+    }
+
+    function indice() {
+        var itens = [];
+        var proibidos = restritos();
+        function proibido(elemento) { return proibidos !== '' && elemento.matches(proibidos); }
+
+        $('.admin-environment-tab').each(function () {
+            itens.push({ alvo: this, aba: this.getAttribute('data-tab'), nome: limpo($(this).text()),
+                texto: [$(this).text(), this.getAttribute('data-tooltip'), this.getAttribute('data-c2f-dica')].join(' ') });
+        });
+        $('.admin-environment-panel').each(function () {
+            var aba = this.getAttribute('data-tab');
+            var nomeAba = limpo($('.admin-environment-tab[data-tab="' + aba + '"]').text());
+            var controles = 'input:not([type="hidden"]):not([type="radio"]), select, textarea';
+            this.querySelectorAll('h4').forEach(function (titulo) {
+                if (titulo.closest('[hidden], template')) return;
+                var secao = titulo.closest('section') || titulo.parentElement;
+                var dentro = titulo.closest('section') ? Array.from(secao.querySelectorAll(controles)) : [];
+                if (proibido(secao) || (dentro.length && dentro.every(proibido))) return;
+                itens.push({ alvo: titulo, aba: aba, nome: limpo(titulo.textContent) + ' (' + nomeAba + ')',
+                    texto: titulo.textContent + ' ' + (titulo.closest('section') ? textoDe(secao, ':scope > p') : '') });
+            });
+            this.querySelectorAll(controles + ', fieldset').forEach(function (campo) {
+                if (campo.closest('[hidden], template') || proibido(campo)) return;
+                var fieldset = campo.tagName === 'FIELDSET';
+                // Nos grupos, entra a legenda; as opções já entram uma a uma.
+                if (fieldset && (!campo.querySelector('legend') || Array.from(campo.querySelectorAll('input')).some(proibido))) return;
+                var rotulo = fieldset ? limpo(campo.querySelector('legend').textContent) : rotuloDoControle(campo);
+                if (!rotulo) return;
+                var chave = campo.closest('.c2fc-chave');
+                itens.push({ alvo: campo, aba: aba, nome: rotulo + ' (' + nomeAba + ')',
+                    texto: [rotulo, campo.id, campo.getAttribute('name'), chave && chave.getAttribute('data-c2f-dica'),
+                        textoDe(campo.closest('.c2fc-campo'), '.c2fc-campo-ajuda')].join(' ') });
+            });
+        });
+        return itens;
+    }
+
+    // Campo dentro de um bloco fechado: o foco vai para quem o abre.
+    var ABRE_BLOCO = {
+        'turnstile-section': 'captcha_provider', 'google-recaptcha-section': 'captcha_provider', 'recaptcha-v2-section': 'usuario_recaptcha_active',
+        'auth-google-section': 'auth_method_google_active', 'auth-meta-section': 'auth_method_meta_active'
+    };
+
+    function irPara(item) {
+        limparBusca();
+        // Pelo clique na aba, para valer o que mais depender dele (o link do convite some).
+        $('.admin-environment-tab[data-tab="' + item.aba + '"]').trigger('click');
+        var alvo = item.alvo;
+        var fechado = alvo.closest('.admin-environment-panel .hidden');
+        while (fechado && ABRE_BLOCO[fechado.id]) {
+            alvo = document.getElementById(ABRE_BLOCO[fechado.id]) || alvo;
+            fechado = alvo.closest('.admin-environment-panel .hidden');
+        }
+        for (var no = alvo.parentElement; no; no = no.parentElement) if (no.tagName === 'DETAILS') no.open = true;
+        var casca = alvo.tagName === 'SELECT' && alvo.closest('.c2fc-select');
+        if (casca) alvo = casca.querySelector('.c2fc-select-gatilho') || alvo;
+        if (alvo.tagName === 'FIELDSET') alvo = alvo.querySelector('input:not([disabled]), button') || alvo;
+        if (alvo.tagName === 'H4' || alvo.tagName === 'FIELDSET') alvo.setAttribute('tabindex', '-1');
+        if (alvo.scrollIntoView) alvo.scrollIntoView({ block: 'center' });
+        alvo.focus();
+    }
+
+    function limparBusca() {
+        $busca.val('');
+        $resultados.empty().prop('hidden', true);
+        $buscaStatus.text('');
+    }
+
+    $busca.on('input', function () {
+        var palavras = semAcento($busca.val()).split(' ').filter(Boolean);
+        $resultados.empty().prop('hidden', true);
+        if (!palavras.length) {
+            $buscaStatus.text('');
+            return;
+        }
+        var achados = indice().filter(function (item) {
+            var texto = semAcento(item.nome + ' ' + item.texto);
+            return palavras.every(function (palavra) { return texto.indexOf(palavra) !== -1; });
+        });
+        // Quem traz as palavras no próprio nome vem primeiro.
+        var noNome = function (item) { return palavras.every(function (palavra) { return semAcento(item.nome).indexOf(palavra) !== -1; }); };
+        achados = achados.filter(noNome).concat(achados.filter(function (item) { return !noNome(item); }));
+        achados.slice(0, 10).forEach(function (item) {
+            var $botao = $('<button type="button" class="c2fc-botao c2fc-botao-fantasma w-full flex-wrap text-left"></button>')
+                .text(item.nome).on('click', function () { irPara(item); });
+            $resultados.append($('<li></li>').append($botao));
+        });
+        $resultados.prop('hidden', !achados.length);
+        var aviso = achados.length > 10 ? textoTela('search-results-cut').replace('#m#', 10) : textoTela('search-results');
+        $buscaStatus.text(achados.length ? aviso.replace('#n#', achados.length) : textoTela('search-empty'));
+    });
+
+    $('#admin-environment-busca-bloco').on('keydown', function (evento) {
+        if (evento.key === 'Escape') {
+            evento.preventDefault();
+            limparBusca();
+            $busca.trigger('focus');
+        } else if (evento.key === 'Enter' && evento.target === $busca.get(0)) {
+            evento.preventDefault();
+            $resultados.find('button').first().trigger('click');
+        }
+    });
+
+    // Botão Salvar
+    $('#btn-salvar').click(function () {
+        if (enviando) return;
+        // REQ-407: vai só o que mudou nesta tela, citado em `alteracoes`. O resto o servidor nem recebe.
+        var data = { ajax: 'sim', ajaxOpcao: 'salvar' };
+        var alteracoes = camposAlterados();
+        Object.assign(data, alteracoes, perfisApiMudancas());
+        if (Object.keys(alteracoes).length) data.alteracoes = Object.keys(alteracoes);
+        data.versoes = Object.assign({}, versoes);
+        // REQ-378: só os segredos digitados ou colados, e a limpeza explícita.
+        var limpar = [];
+        Object.keys(SEGREDOS).forEach(function (id) {
+            if (segredoLimpar[id]) limpar.push(SEGREDOS[id]);
+            else if (segredoInformado(id)) data[id] = segredoInformado(id);
+        });
+        if (limpar.length) data.segredos_limpar = limpar;
+
+        // REQ-374 R1-3: encadeia confirmações de reabertura de cadastro e mudança de ambiente antes de um único envio.
+        var passos = [];
+        var cadastro = $('#signup-public');
+        if (data.signup_public_enabled === 'true' && cadastro.attr('data-current') !== 'true') {
+            passos.push({
+                pergunta: cadastro.attr('data-confirm-reopen'),
+                marcar: function () { data.signup_public_confirmado = 'true'; }
+            });
+        }
         var envAtual = $('#app-env').attr('data-current');
         if (data.app_env !== undefined && envAtual !== undefined && ehProducao(data.app_env) !== ehProducao(envAtual)) {
-            var pergunta = $('#app-env').attr(ehProducao(data.app_env) ? 'data-confirm-to-production' : 'data-confirm-leave-production');
-            confirmarAcao(pergunta, { perigo: true }).then(function (confirmado) {
-                if (!confirmado) return;
-                data.app_env_confirmado = 'true';
-                enviarSalvar(data);
+            passos.push({
+                pergunta: $('#app-env').attr(ehProducao(data.app_env) ? 'data-confirm-to-production' : 'data-confirm-leave-production'),
+                marcar: function () { data.app_env_confirmado = 'true'; }
             });
+        }
+        if (passos.length) {
+            (function proximo(i) {
+                confirmarAcao(comPendentes(passos[i].pergunta, data), { perigo: true }).then(function (confirmado) {
+                    if (!confirmado) return;
+                    passos[i].marcar();
+                    if (i + 1 < passos.length) proximo(i + 1);
+                    else enviarSalvar(data);
+                });
+            })(0);
             return;
         }
         enviarSalvar(data);
@@ -503,29 +1160,6 @@ $(document).ready(function () {
     // REQ-355: produção pela mesma regra do servidor (comunicacao_redirecionamento_status, REQ-304).
     function ehProducao(ambiente) {
         return ['production', 'prod', 'producao'].indexOf(String(ambiente || '').toLowerCase()) !== -1;
-    }
-
-    // REQ-355: campos novos da aba Site e do card de redirecionamento.
-    function extrasSalvar() {
-        var extras = {};
-        if ($('#site_noindex').length) {
-            extras.site_noindex = $('#site_noindex').is(':checked') ? 'true' : 'false';
-            var bloqueados = $('.site-noindex-domain:checked').map(function () { return $(this).attr('data-domain'); }).get();
-            String($('#site_noindex_domains_extra').val() || '').split(/[\s,;]+/).forEach(function (host) {
-                if (host) bloqueados.push(host);
-            });
-            extras.site_noindex_domains = bloqueados.join(',');
-        }
-        var logo = $('#site-logo ._gestor-widgetImage-file-caminho');
-        if (logo.length) extras.site_logo = $.trim(logo.val() || '');
-        // REQ-369: Logo Ícone e favicon, mesmo seletor do logo.
-        var logoIcone = $('#site-logo-icon ._gestor-widgetImage-file-caminho');
-        if (logoIcone.length) extras.site_logo_icon = $.trim(logoIcone.val() || '');
-        var favicon = $('#site-favicon ._gestor-widgetImage-file-caminho');
-        if (favicon.length) extras.site_favicon = $.trim(favicon.val() || '');
-        if ($('#app_env').length) extras.app_env = $('#app_env').val();
-        if ($('#mail_redirect_active').length) extras.mail_redirect_active = $('#mail_redirect_active').is(':checked') ? 'true' : 'false';
-        return extras;
     }
 
     // REQ-355 (BL-060): atalho seguro do card de redirecionamento. Só marca a escolha; quem grava é o
@@ -538,7 +1172,40 @@ $(document).ready(function () {
         showMessage('success', $('#mail-redirect-box').attr('data-shortcut-done'));
     });
 
+    // Salvar e rotacionar as chaves JWT, um de cada vez: a resposta de um cobriria a mensagem do outro.
+    var enviando = false;
+
+    function travarEnvio(sim) {
+        enviando = sim;
+        // `aria-disabled` em vez de `disabled`: o foco continua no botão enquanto o pedido anda.
+        $('#btn-salvar, #btn-rotacionar-jwt').attr('aria-disabled', sim ? 'true' : null);
+    }
+
+    function aplicarSegredosSalvos(data, estados) {
+        Object.keys(SEGREDOS).forEach(function (id) {
+            var mudou = data[id] !== undefined || (data.segredos_limpar || []).indexOf(SEGREDOS[id]) !== -1;
+            if (mudou) {
+                esvaziarSegredo(id);
+                segredoLimpar[id] = false;
+            }
+            if (estados && estados[id]) blocoSegredo(id).attr('data-estado', estados[id]);
+            limparErro(id);
+            desenharSegredo(id);
+        });
+        Object.keys(oauthCampos).forEach(function (provider) {
+            var segredo = oauthCampos[provider][1].slice(1);
+            var antigo = oauthGravado[provider];
+            var mudou = data[segredo] !== undefined || (data.segredos_limpar || []).indexOf(SEGREDOS[segredo]) !== -1
+                || antigo.credenciais.split('\n')[0] !== $.trim($(oauthCampos[provider][0]).val() || '');
+            var testado = !mudou && antigo.testado;
+            oauthGravado[provider] = { testado: testado, credenciais: oauthCredenciais(provider) };
+        });
+    }
+
     function enviarSalvar(data) {
+        if (enviando) return;
+        travarEnvio(true);
+        Object.keys(SEGREDOS).forEach(limparErro);
         $.ajax({
             type: 'POST',
             url: window.location.href,
@@ -548,8 +1215,15 @@ $(document).ready(function () {
                 $('#gestor-listener').trigger('carregar_abrir');
             },
             success: function (dados) {
+                travarEnvio(false);
+                dados = dados || {};
                 switch (dados.status) {
                     case 'success':
+                        aplicarSegredosSalvos(data, dados.secrets);
+                        (data.alteracoes || []).forEach(function (nome) { camposSalvos[nome] = data[nome]; });
+                        origemSalva(data);
+                        Object.assign(versoes, dados.versions);
+                        if (dados.apiProfiles) $('#auth-api-profiles').html(dados.apiProfiles);
                         if (dados.oauthUrls) {
                             $('#oauth-guide-origin').val(dados.oauthUrls.origin);
                             $('#oauth-guide-google-uri, #oauth_google_redirect_uri').val(dados.oauthUrls.google);
@@ -557,40 +1231,81 @@ $(document).ready(function () {
                             $('#oauth-meta-deletion-url').val(dados.oauthUrls.deletionUrl);
                             $('#oauth-meta-deletion-callback').val(dados.oauthUrls.deletionCallback);
                         }
+                        if (dados.passkeyNote !== undefined) $('#auth-passkey-note').text(dados.passkeyNote).prop('hidden', !dados.passkeyNote);
+                        if (data.signup_public_enabled !== undefined) {
+                            var cardCadastro = $('#signup-public');
+                            if (cardCadastro.length) {
+                                var aberto = data.signup_public_enabled === 'true';
+                                var antesAberto = cardCadastro.attr('data-current') === 'true';
+                                cardCadastro.attr('data-current', aberto ? 'true' : 'false');
+                                $('#signup-public-state').text(cardCadastro.attr(aberto ? 'data-state-open' : 'data-state-closed'));
+                                $('#signup-public-preview').text(cardCadastro.attr(aberto ? 'data-preview-open' : 'data-preview-closed'));
+                                // REQ-385: a nota do convite acompanha a chave recém-salva.
+                                $('#signup-invite').attr('data-public-open', aberto ? 'true' : 'false');
+                                $('#signup-invite-public-note').prop('hidden', !aberto);
+                                if (aberto !== antesAberto) {
+                                    $('#signup-public-origin').text(cardCadastro.attr('data-origin-env'));
+                                }
+                            }
+                        }
+                        if (data.app_env !== undefined && $('#app-env').length) {
+                            $('#app-env').attr('data-current', data.app_env);
+                        }
+                        desenharPendentes();
                         showMessage('success', dados.message);
                         break;
                     case 'error':
                         showMessage('error', dados.message);
                         break;
                     default:
-                        console.log('ERROR - salvar - ' + dados.status);
-                        showMessage('error', 'Erro desconhecido na resposta do servidor.');
+                        showMessage('error', textoTela('request-error-unknown'));
                 }
 
                 $('#gestor-listener').trigger('carregar_fechar');
             },
-            error: function (txt) {
-                switch (txt.status) {
-                    case 401: window.open(gestor.raiz + (txt.responseJSON.redirect ? txt.responseJSON.redirect : "signin/"), "_self"); break;
-                    default:
-                        console.log('ERROR AJAX - salvar - Dados:');
-                        console.log(txt);
-                        showMessage('error', 'Erro na comunicação com o servidor.');
-                        $('#gestor-listener').trigger('carregar_fechar');
-                }
+            error: function (xhr) {
+                travarEnvio(false);
+                $('#gestor-listener').trigger('carregar_fechar');
+                var recusa = corpoDaRecusa(xhr);
+                var pergunta = recusa && recusa.message !== undefined
+                    ? Object.assign({}, recusa, { message: comPendentes(recusa.message, data) }) : recusa;
+                if (confirmarResumo(pergunta, function (resposta) { enviarSalvar(Object.assign({}, data, resposta)); })) return;
+                var mudouSegredo = data.segredos_limpar !== undefined
+                    || Object.keys(SEGREDOS).some(function (id) { return data[id] !== undefined; });
+                var mudouPublicacao = data.auth_api_profiles_add !== undefined || data.auth_api_profiles_remove !== undefined;
+                var motivo = mudouSegredo ? 'secrets-reauth-reason-change' : (mudouPublicacao ? 'api-authority-reauth-reason' : 'secrets-reauth-reason-smtp');
+                tratarErro(xhr, (recusa && recusa.reason) || textoTela(motivo), function (senha) {
+                    enviarSalvar(Object.assign({}, data, { reautenticacao_senha: senha }));
+                }, data.reautenticacao_senha !== undefined);
             }
         });
+    }
+
+    /**
+     * REQ-407 e REQ-412: o servidor explica o que a mudança causa (fila de e-mails, configuração crítica) e só grava com a
+     * confirmação daquele resumo. Cancelar não repete o pedido. Devolve `false` se a recusa não é uma pergunta.
+     */
+    function confirmarResumo(recusa, repetir) {
+        var campo = recusa && { REDIRECIONAMENTO_CONFIRMAR: 'redirecionamento_confirmacao', MUDANCA_CONFIRMAR: 'mudanca_confirmacao' }[recusa.code];
+        if (!campo) return false;
+        confirmarAcao(recusa.message, { perigo: true }).then(function (confirmado) {
+            var resposta = {};
+            resposta[campo] = recusa.confirmacao;
+            if (confirmado) repetir(resposta);
+            else showMessage('warning', recusa.cancelado);
+        });
+        return true;
     }
 
     // Botão Testar reCAPTCHA
     $('#btn-testar-recaptcha').click(function () {
         var siteKey = $('#usuario_recaptcha_site').val();
-        var serverKey = $('#usuario_recaptcha_server').val();
 
-        if (!siteKey || !serverKey) {
-            showMessage('error', 'Preencha tanto a Site Key quanto a Server Key do reCAPTCHA.');
+        if (!siteKey) {
+            showMessage('error', textoTela('captcha-test-missing-site'));
             return;
         }
+        if (!podeTestarSegredo('usuario_recaptcha_server')) return;
 
         $(this).addClass('loading');
 
@@ -617,7 +1332,7 @@ $(document).ready(function () {
             };
             script.onerror = function () {
                 $('#btn-testar-recaptcha').removeClass('loading');
-                showMessage('error', 'Erro ao carregar o script do reCAPTCHA.');
+                showMessage('error', textoTela('captcha-test-load-error'));
                 $('#gestor-listener').trigger('carregar_fechar');
             };
             document.head.appendChild(script);
@@ -631,7 +1346,7 @@ $(document).ready(function () {
                     // Adicionar timeout para o caso de falha
                     var timeoutId = setTimeout(function () {
                         $('#btn-testar-recaptcha').removeClass('loading');
-                        showMessage('error', 'Timeout ao executar reCAPTCHA. Verifique se a Site Key é válida.');
+                        showMessage('error', textoTela('captcha-test-timeout'));
                         $('#gestor-listener').trigger('carregar_fechar');
                     }, 3000); // 3 segundos timeout
 
@@ -643,7 +1358,8 @@ $(document).ready(function () {
                             ajax: 'sim',
                             ajaxOpcao: 'testar-recaptcha',
                             recaptcha_token: token,
-                            server_key: serverKey
+                            site_key: siteKey,
+                            server_key: segredoInformado('usuario_recaptcha_server')
                         };
 
                         $.ajax({
@@ -665,23 +1381,15 @@ $(document).ready(function () {
                                         showMessage('error', dados.message);
                                         break;
                                     default:
-                                        console.log('ERROR - testar-recaptcha - ' + dados.status);
-                                        showMessage('error', 'Erro desconhecido na resposta do servidor.');
+                                        showMessage('error', textoTela('request-error-unknown'));
                                 }
 
                                 $('#gestor-listener').trigger('carregar_fechar');
                             },
-                            error: function (txt) {
+                            error: function (xhr) {
                                 $('#btn-testar-recaptcha').removeClass('loading');
-
-                                switch (txt.status) {
-                                    case 401: window.open(gestor.raiz + (txt.responseJSON.redirect ? txt.responseJSON.redirect : "signin/"), "_self"); break;
-                                    default:
-                                        console.log('ERROR AJAX - testar-recaptcha - Dados:');
-                                        console.log(txt);
-                                        showMessage('error', 'Erro na comunicação com o servidor.');
-                                        $('#gestor-listener').trigger('carregar_fechar');
-                                }
+                                $('#gestor-listener').trigger('carregar_fechar');
+                                tratarErro(xhr);
                             }
                         });
                     }).catch(function (error) {
@@ -689,12 +1397,11 @@ $(document).ready(function () {
 
                         // Tratar erro do reCAPTCHA (chave inválida, etc.)
                         $('#btn-testar-recaptcha').removeClass('loading');
-                        console.log('ERROR reCAPTCHA execute:', error);
 
                         if (error.message && error.message.includes('Invalid site key')) {
-                            showMessage('error', 'Site Key do reCAPTCHA é inválida.');
+                            showMessage('error', textoTela('captcha-test-invalid-site-key'));
                         } else {
-                            showMessage('error', 'Erro ao executar reCAPTCHA: ' + error.message);
+                            showMessage('error', textoTela('captcha-test-error'));
                         }
 
                         $('#gestor-listener').trigger('carregar_fechar');
@@ -703,8 +1410,7 @@ $(document).ready(function () {
             } catch (globalError) {
                 // Capturar qualquer erro global que possa escapar
                 $('#btn-testar-recaptcha').removeClass('loading');
-                console.log('ERROR global reCAPTCHA:', globalError);
-                showMessage('error', 'Erro crítico no reCAPTCHA. Verifique as chaves configuradas.');
+                showMessage('error', textoTela('captcha-test-error'));
                 $('#gestor-listener').trigger('carregar_fechar');
             }
         }
@@ -713,12 +1419,12 @@ $(document).ready(function () {
     // Botão Testar reCAPTCHA V2
     $('#btn-testar-recaptcha-v2').click(function () {
         var siteKey = $('#usuario_recaptcha_v2_site').val();
-        var serverKey = $('#usuario_recaptcha_v2_server').val();
 
-        if (!siteKey || !serverKey) {
-            showMessage('error', 'Preencha tanto a Site Key quanto a Server Key do reCAPTCHA V2.');
+        if (!siteKey) {
+            showMessage('error', textoTela('captcha-test-missing-site'));
             return;
         }
+        if (!podeTestarSegredo('usuario_recaptcha_v2_server')) return;
 
         $(this).addClass('loading');
 
@@ -750,7 +1456,8 @@ $(document).ready(function () {
                             ajax: 'sim',
                             ajaxOpcao: 'testar-recaptcha-v2',
                             recaptcha_token: token,
-                            server_key: serverKey
+                            site_key: siteKey,
+                            server_key: segredoInformado('usuario_recaptcha_v2_server')
                         };
 
                         $.ajax({
@@ -772,35 +1479,27 @@ $(document).ready(function () {
                                         showMessage('error', dados.message);
                                         break;
                                     default:
-                                        console.log('ERROR - testar-recaptcha-v2 - ' + dados.status);
-                                        showMessage('error', 'Erro desconhecido na resposta do servidor.');
+                                        showMessage('error', textoTela('request-error-unknown'));
                                 }
 
                                 // Ocultar widget após o teste
                                 $('#recaptcha-v2-container-wrapper').addClass('hidden');
                                 $('#gestor-listener').trigger('carregar_fechar');
                             },
-                            error: function (txt) {
+                            error: function (xhr) {
                                 $('#btn-testar-recaptcha-v2').removeClass('loading');
-
-                                switch (txt.status) {
-                                    case 401: window.open(gestor.raiz + (txt.responseJSON.redirect ? txt.responseJSON.redirect : "signin/"), "_self"); break;
-                                    default:
-                                        console.log('ERROR AJAX - testar-recaptcha-v2 - Dados:');
-                                        console.log(txt);
-                                        showMessage('error', 'Erro na comunicação com o servidor.');
-                                        $('#gestor-listener').trigger('carregar_fechar');
-                                }
+                                $('#gestor-listener').trigger('carregar_fechar');
+                                tratarErro(xhr);
                             }
                         });
                     },
                     'expired-callback': function () {
-                        showMessage('error', 'reCAPTCHA V2 expirou. Clique novamente em Testar.');
+                        showMessage('error', textoTela('captcha-test-expired'));
                         $('#btn-testar-recaptcha-v2').removeClass('loading');
                         $('#recaptcha-v2-container-wrapper').addClass('hidden');
                     },
                     'error-callback': function () {
-                        showMessage('error', 'Erro no reCAPTCHA V2. Verifique sua conexão.');
+                        showMessage('error', textoTela('captcha-test-error'));
                         $('#btn-testar-recaptcha-v2').removeClass('loading');
                         $('#recaptcha-v2-container-wrapper').addClass('hidden');
                     }
@@ -808,8 +1507,7 @@ $(document).ready(function () {
 
                 $('#btn-testar-recaptcha-v2').removeClass('loading');
             } catch (e) {
-                console.log('ERROR reCAPTCHA V2 render:', e);
-                showMessage('error', 'Erro ao renderizar reCAPTCHA V2. Verifique a Site Key.');
+                showMessage('error', textoTela('captcha-test-error'));
                 $('#btn-testar-recaptcha-v2').removeClass('loading');
                 $('#recaptcha-v2-container-wrapper').addClass('hidden');
             }
@@ -822,7 +1520,7 @@ $(document).ready(function () {
         script.defer = true;
         script.onerror = function () {
             $('#btn-testar-recaptcha-v2').removeClass('loading');
-            showMessage('error', 'Erro ao carregar o script do reCAPTCHA V2.');
+            showMessage('error', textoTela('captcha-test-load-error'));
             $('#recaptcha-v2-container-wrapper').addClass('hidden');
         };
         document.head.appendChild(script);
@@ -836,7 +1534,7 @@ $(document).ready(function () {
             email_debug: $('#testar-email-debug').is(':checked') ? 'true' : 'false',
             email_host: $('#email_host').val(),
             email_user: $('#email_user').val(),
-            email_pass: $('#email_pass').val(),
+            email_pass: segredoInformado('email_pass'),
             email_secure: $('#email_secure').val(),
             email_port: $('#email_port').val(),
             email_from: $('#email_from').val(),
@@ -845,80 +1543,13 @@ $(document).ready(function () {
             email_reply_to_name: $('#email_reply_to_name').val()
         };
 
-        $(this).addClass('loading');
-
-        $.ajax({
-            type: 'POST',
-            url: window.location.href,
-            data: data,
-            dataType: 'json',
-            beforeSend: function () {
-                $('#gestor-listener').trigger('carregar_abrir');
-            },
-            success: function (dados) {
-                $('#btn-testar-email').removeClass('loading');
-
-                switch (dados.status) {
-                    case 'success':
-                        showMessage('success', dados.message);
-                        break;
-                    case 'error':
-                        showMessage('error', dados.message);
-                        break;
-                    default:
-                        console.log('ERROR - testar-email - ' + dados.status);
-                        showMessage('error', 'Erro desconhecido na resposta do servidor.');
-                }
-
-                $('#gestor-listener').trigger('carregar_fechar');
-            },
-            error: function (txt) {
-                $('#btn-testar-email').removeClass('loading');
-
-                switch (txt.status) {
-                    case 401: window.open(gestor.raiz + (txt.responseJSON.redirect ? txt.responseJSON.redirect : "signin/"), "_self"); break;
-                    default:
-                        if ($('#testar-email-debug').is(':checked')) {
-                            $('.debug-logs').removeClass('hidden');
-                            $('.debug-logs-output').text(txt.responseText);
-                        } else {
-                            console.log('ERROR AJAX - testar-email - Dados:');
-                            console.log(txt);
-                            showMessage('error', 'Erro na comunicação com o servidor.');
-                            $('#gestor-listener').trigger('carregar_fechar');
-                        }
-                }
-            }
-        });
-    });
-
-    // Toggle PayPal integration mode
-    $('#paypal_default').on('change', function () {
-        var mode = $(this).val();
-        if (mode === 'gateway') {
-            $('#paypal-padrao-section').addClass('hidden');
-        } else {
-            $('#paypal-padrao-section').removeClass('hidden');
+        if (segredoLimpar.email_pass) {
+            showMessage('error', textoTela('secrets-test-pending-clear'));
+            return;
         }
-    });
-
-    // Botão Testar PayPal
-    $('#btn-testar-paypal').click(function () {
-        var clientId = $('#paypal_client_id').val();
-        var secret = $('#paypal_secret').val();
-        var mode = $('#paypal_mode').val();
-        var webhookId = $('#paypal_webhook_id').val();
-
+        limparErro('email_pass');
+        $('.debug-logs').addClass('hidden');
         $(this).addClass('loading');
-
-        var data = {
-            ajax: 'sim',
-            ajaxOpcao: 'testar-paypal',
-            paypal_client_id: clientId,
-            paypal_secret: secret,
-            paypal_mode: mode,
-            paypal_webhook_id: webhookId
-        };
 
         $.ajax({
             type: 'POST',
@@ -929,7 +1560,7 @@ $(document).ready(function () {
                 $('#gestor-listener').trigger('carregar_abrir');
             },
             success: function (dados) {
-                $('#btn-testar-paypal').removeClass('loading');
+                $('#btn-testar-email').removeClass('loading');
 
                 switch (dados.status) {
                     case 'success':
@@ -939,86 +1570,71 @@ $(document).ready(function () {
                         showMessage('error', dados.message);
                         break;
                     default:
-                        console.log('ERROR - testar-paypal - ' + dados.status);
-                        showMessage('error', 'Erro desconhecido na resposta do servidor.');
+                        showMessage('error', textoTela('request-error-unknown'));
                 }
 
                 $('#gestor-listener').trigger('carregar_fechar');
             },
-            error: function (txt) {
-                $('#btn-testar-paypal').removeClass('loading');
-
-                switch (txt.status) {
-                    case 401: window.open(gestor.raiz + (txt.responseJSON.redirect ? txt.responseJSON.redirect : "signin/"), "_self"); break;
-                    default:
-                        console.log('ERROR AJAX - testar-paypal - Dados:');
-                        console.log(txt);
-                        showMessage('error', 'Erro na comunicação com o servidor.');
-                        $('#gestor-listener').trigger('carregar_fechar');
+            error: function (xhr) {
+                $('#btn-testar-email').removeClass('loading');
+                $('#gestor-listener').trigger('carregar_fechar');
+                // O modo de depuração responde texto puro; as recusas vêm em JSON com código.
+                var corpo = corpoDaRecusa(xhr);
+                if (data.email_debug === 'true' && xhr.status === 200 && !(corpo && corpo.code)) {
+                    $('.debug-logs').removeClass('hidden');
+                    $('.debug-logs-output').text(xhr.responseText);
+                    return;
                 }
+                tratarErro(xhr);
             }
         });
     });
 
     // Botão Rotacionar Chaves JWT
     $('#btn-rotacionar-jwt').click(function () {
-        var $btn = $(this);
+        rotacionarJwt($(this), { ajax: 'sim', ajaxOpcao: 'rotacionar-jwt' });
+    });
+
+    function rotacionarJwt($btn, data) {
+        if (enviando) return;
+        travarEnvio(true);
         $btn.addClass('loading');
 
         $.ajax({
             type: 'POST',
             url: window.location.href,
-            data: {
-                ajax: 'sim',
-                ajaxOpcao: 'rotacionar-jwt'
-            },
+            data: data,
             dataType: 'json',
             beforeSend: function () {
                 $('#gestor-listener').trigger('carregar_abrir');
             },
             success: function (dados) {
+                travarEnvio(false);
+                dados = dados || {};
                 $btn.removeClass('loading');
-
-                switch (dados.status) {
-                    case 'success':
-                        showMessage('success', dados.message);
-                        break;
-                    case 'error':
-                        showMessage('error', dados.message);
-                        break;
-                    default:
-                        console.log('ERROR - rotacionar-jwt - ' + dados.status);
-                        showMessage('error', 'Erro desconhecido na resposta do servidor.');
-                }
-
+                showMessage(dados.status === 'success' ? 'success' : 'error', dados.message || textoTela('request-error-unknown'));
                 $('#gestor-listener').trigger('carregar_fechar');
             },
-            error: function (txt) {
+            error: function (xhr) {
+                travarEnvio(false);
                 $btn.removeClass('loading');
-
-                switch (txt.status) {
-                    case 401: window.open(gestor.raiz + (txt.responseJSON.redirect ? txt.responseJSON.redirect : "signin/"), "_self"); break;
-                    default:
-                        console.log('ERROR AJAX - rotacionar-jwt - Dados:');
-                        console.log(txt);
-                        showMessage('error', 'Erro na comunicação com o servidor.');
-                        $('#gestor-listener').trigger('carregar_fechar');
-                }
+                $('#gestor-listener').trigger('carregar_fechar');
+                tratarErro(xhr, textoTela('secrets-reauth-reason-jwt'), function (senha) {
+                    rotacionarJwt($btn, Object.assign({}, data, { reautenticacao_senha: senha }));
+                }, data.reautenticacao_senha !== undefined);
             }
         });
-    });
+    }
 
     // req-274: passe de navegador confiável do site restrito (autorizar, revogar este, revogar todos).
-    function navegadorPasse(opcao, $btn) {
+    // REQ-412: autorizar e revogar todos pedem a senha; `senha` só existe na repetição do pedido.
+    function navegadorPasse(opcao, $btn, senha) {
         $btn.addClass('loading');
 
         $.ajax({
             type: 'POST',
             url: window.location.href,
-            data: {
-                ajax: 'sim',
-                ajaxOpcao: opcao
-            },
+            data: Object.assign({ ajax: 'sim', ajaxOpcao: opcao }, senha === undefined ? {} : { reautenticacao_senha: senha }),
             dataType: 'json',
             beforeSend: function () {
                 $('#gestor-listener').trigger('carregar_abrir');
@@ -1036,17 +1652,11 @@ $(document).ready(function () {
 
                 $('#gestor-listener').trigger('carregar_fechar');
             },
-            error: function (txt) {
+            error: function (xhr) {
                 $btn.removeClass('loading');
-
-                if (txt.status === 401) {
-                    window.open(gestor.raiz + (txt.responseJSON && txt.responseJSON.redirect ? txt.responseJSON.redirect : 'signin/'), '_self');
-                    return;
-                }
-
-                console.log('ERROR AJAX - ' + opcao + ' - Dados:');
-                console.log(txt);
                 $('#gestor-listener').trigger('carregar_fechar');
+                var recusa = corpoDaRecusa(xhr);
+                tratarErro(xhr, recusa && recusa.reason, function (novaSenha) { navegadorPasse(opcao, $btn, novaSenha); }, senha !== undefined);
             }
         });
     }
@@ -1075,17 +1685,254 @@ $(document).ready(function () {
         });
     });
 
+    // ===== REQ-385: convite de cadastro por link. Gera, troca e revoga sem passar pelo Salvar geral.
+    // O link só existe na resposta da geração: fica apenas no campo, até a pessoa sair da seção.
+    var $convite = $('#signup-invite');
+    if ($convite.length) iniciarConvite($convite);
+
+    function iniciarConvite($secao) {
+        var ocupado = false;
+        var $gerar = $('#signup-invite-generate');
+        var $revogar = $('#signup-invite-revoke');
+        var $resultado = $('#signup-invite-result');
+        var $url = $('#signup-invite-url');
+        var $copiado = $('#signup-invite-copy-status');
+        var $mensagem = $('#signup-invite-message');
+
+        function texto(nome) {
+            return $secao.attr('data-' + nome) || '';
+        }
+
+        function emVigor() {
+            var estado = $secao.attr('data-state');
+            return estado === 'ativo' || estado === 'expirado';
+        }
+
+        function desenhar() {
+            var rotuloGerar = texto(emVigor() ? 'replace' : 'generate');
+            $gerar.text(rotuloGerar).attr('aria-label', rotuloGerar);
+            $revogar.prop('hidden', !emVigor());
+            $('#signup-invite-public-note').prop('hidden', $secao.attr('data-public-open') !== 'true');
+            $('#signup-invite-profile-note').prop('hidden', $secao.attr('data-profile-valid') !== 'false');
+        }
+
+        function atualizar(dados) {
+            $secao.attr({
+                'data-state': dados.estado,
+                'data-generation': dados.geracao,
+                'data-public-open': dados.publico_aberto ? 'true' : 'false',
+                'data-profile-valid': dados.perfil_valido ? 'true' : 'false'
+            });
+            $('#signup-invite-state').text(dados.estado_texto);
+            $('#signup-invite-expires').text(dados.expira_em_texto || '—');
+            $('#signup-invite-author').text(dados.autor || '—');
+            $('#signup-invite-completed').text(dados.concluidos);
+            if (dados.perfil_nome) $('#signup-invite-profile').text(dados.perfil_nome);
+            desenhar();
+        }
+
+        function limparLink() {
+            $url.val('');
+            $copiado.text('');
+            $resultado.prop('hidden', true);
+        }
+
+        function avisar(tipo, mensagem) {
+            $mensagem.attr('class', 'c2fc-nota ' + (tipo === 'erro' ? 'c2fc-nota-erro' : 'c2fc-nota-sucesso'))
+                .attr('role', tipo === 'erro' ? 'alert' : 'status')
+                .text(mensagem)
+                .prop('hidden', false);
+        }
+
+        function ocupar(sim) {
+            ocupado = sim;
+            // `aria-disabled` em vez de `disabled`: o foco continua no botão enquanto o pedido anda.
+            $gerar.add($revogar).attr('aria-disabled', sim ? 'true' : 'false');
+            $secao.attr('aria-busy', sim ? 'true' : 'false');
+        }
+
+        // Sempre resolve: `{ok:true, data}` ou `{ok:false, code, message}`.
+        function pedir(opcao, campos) {
+            return new Promise(function (resolver) {
+                function recusa(corpo) {
+                    return {
+                        ok: false,
+                        code: (corpo && corpo.code) || 'NETWORK',
+                        message: (corpo && corpo.code && corpo.message) || texto('error-network')
+                    };
+                }
+                $.ajax({
+                    type: 'POST',
+                    url: window.location.href,
+                    data: Object.assign({ ajax: 'sim', ajaxOpcao: opcao }, campos || {}),
+                    dataType: 'json',
+                    success: function (dados) {
+                        resolver(dados && dados.status === 'Ok' ? { ok: true, data: dados.data } : recusa(dados));
+                    },
+                    error: function (xhr) {
+                        if (xhr.status === 401) {
+                            irParaLogin(xhr.responseJSON && xhr.responseJSON.redirect);
+                            resolver({ ok: false, code: 'SESSAO', message: '' });
+                            return;
+                        }
+                        var corpo = xhr.responseJSON;
+                        if (!corpo) {
+                            try { corpo = JSON.parse(xhr.responseText); } catch (e) { corpo = null; }
+                        }
+                        resolver(recusa(corpo));
+                    }
+                });
+            });
+        }
+
+        function confirmar(titulo, linhas, perigo, ok) {
+            var mensagem = linhas.filter(Boolean).join('\n\n');
+            var opcoes = { titulo: titulo, perigo: perigo, ok: ok, cancelar: texto('cancel') };
+            return confirmarAcao(mensagem, opcoes);
+        }
+
+        // Geração e revogação: se o servidor pedir a senha, pergunta e repete o mesmo pedido.
+        function enviarProtegido(opcao, campos, extras) {
+            return pedir(opcao, Object.assign({}, campos, extras || {})).then(function (resposta) {
+                if (resposta.code !== 'REAUTH_REQUIRED' && resposta.code !== 'REAUTH_INVALID') return resposta;
+                return pedirSenha(resposta.code === 'REAUTH_INVALID' ? resposta.message : '').then(function (senha) {
+                    if (senha === null) return null;
+                    return enviarProtegido(opcao, campos, { reautenticacao_senha: senha });
+                });
+            });
+        }
+
+        function tratarFalha(resposta) {
+            if (resposta.code === 'SESSAO') return null;
+            if (resposta.code === 'REAUTH_BLOCKED') {
+                limparLink();
+                avisar('erro', resposta.message);
+                return alertarEDeslogar(resposta.message);
+            }
+            var seguir = Promise.resolve();
+            // Sem resposta conclusiva ou com conflito, a tela volta a refletir o que o servidor tem.
+            if (resposta.code === 'CONVITE_CONFLITO' || resposta.code === 'NETWORK') {
+                limparLink();
+                seguir = pedir('convite-estado').then(function (atual) {
+                    if (atual.ok) atualizar(atual.data);
+                });
+            }
+            return seguir.then(function () {
+                avisar('erro', resposta.message);
+                $mensagem.trigger('focus');
+            });
+        }
+
+        function executar(botao, acao) {
+            if (ocupado) return;
+            ocupar(true);
+            $mensagem.prop('hidden', true).text('');
+            Promise.resolve(acao()).then(function () {
+                ocupar(false);
+                // Cancelamento: o foco volta a quem abriu o diálogo.
+                if (document.activeElement === document.body) botao.focus();
+            }, function (erro) {
+                ocupar(false);
+                avisar('erro', texto('error-network'));
+                console.log(erro);
+            });
+        }
+
+        function gerar() {
+            var prazo = String($('#signup_invite_prazo').val() || '');
+            return pedir('convite-previa', { prazo: prazo }).then(function (previa) {
+                if (!previa.ok) return tratarFalha(previa);
+                if (!previa.data.perfil_valido) {
+                    $secao.attr('data-profile-valid', 'false');
+                    desenhar();
+                    return tratarFalha({ code: 'CONVITE_PERFIL_INELEGIVEL', message: texto('error-profile') });
+                }
+                var trocando = emVigor();
+                return confirmar(texto(trocando ? 'confirm-replace' : 'confirm-generate'), [
+                    texto('preview-expires').split('#expira#').join(previa.data.expira_em_texto)
+                        + '\n' + texto('preview-profile').split('#perfil#').join(previa.data.perfil_nome),
+                    texto('preview-forward'),
+                    trocando ? texto('preview-replace') : '',
+                    $secao.attr('data-public-open') === 'true' ? texto('public-open-note') : ''
+                ], trocando, texto(trocando ? 'replace' : 'generate')).then(function (confirmado) {
+                    if (!confirmado) return null;
+                    return enviarProtegido('convite-gerar', {
+                        prazo: prazo,
+                        geracao_esperada: $secao.attr('data-generation')
+                    }).then(function (resposta) {
+                        if (resposta === null) return null;
+                        if (!resposta.ok) return tratarFalha(resposta);
+                        limparLink();
+                        atualizar(resposta.data);
+                        $url.val(resposta.data.url);
+                        $resultado.prop('hidden', false);
+                        avisar('sucesso', texto('generated'));
+                        $url.trigger('focus').trigger('select');
+                    });
+                });
+            });
+        }
+
+        function revogar() {
+            return confirmar(texto('revoke-title'), [
+                texto('revoke-confirm'),
+                $secao.attr('data-public-open') === 'true' ? texto('public-open-note') : ''
+            ], true, texto('revoke')).then(function (confirmado) {
+                if (!confirmado) return null;
+                return enviarProtegido('convite-revogar', {
+                    geracao_esperada: $secao.attr('data-generation')
+                }).then(function (resposta) {
+                    if (resposta === null) return null;
+                    if (!resposta.ok) return tratarFalha(resposta);
+                    limparLink();
+                    atualizar(resposta.data);
+                    avisar('sucesso', texto('revoked'));
+                    $mensagem.trigger('focus');
+                });
+            });
+        }
+
+        $gerar.on('click', function () { executar(this, gerar); });
+        $revogar.on('click', function () { executar(this, revogar); });
+
+        $('#signup-invite-copy').on('click', async function () {
+            var campo = $url.get(0);
+            var copiou = false;
+            if (!campo.value) return;
+            try {
+                await navigator.clipboard.writeText(campo.value);
+                copiou = true;
+            } catch (erro) {
+                campo.focus();
+                campo.select();
+                try { copiou = document.execCommand('copy') === true; } catch (e) { copiou = false; }
+            }
+            $copiado.text(texto(copiou ? 'copied' : 'copy-failed'));
+        });
+
+        // O link some ao sair da seção ou da página (inclusive ao voltar pelo cache do navegador).
+        $('.admin-environment-tab').on('click', function () {
+            if ($(this).attr('data-tab') !== 'usuario') limparLink();
+        });
+        $(window).on('pagehide', limparLink);
+
+        desenhar();
+    }
+
     // Função para mostrar mensagens
+    var mensagemTimer = null;
     function showMessage(type, message) {
         var $message = $('#status-message');
         var className = type === 'success'
             ? 'c2fc-nota c2fc-nota-sucesso'
-            : 'c2fc-nota c2fc-nota-erro';
+            : type === 'warning' ? 'c2fc-nota c2fc-nota-alerta' : 'c2fc-nota c2fc-nota-erro';
 
-        $message.removeClass().addClass(className).text(message).show();
+        clearTimeout(mensagemTimer);
+        $message.stop(true, true).removeClass().addClass(className).text(message).show();
 
-        // Auto-hide after 5 seconds
-        setTimeout(function () {
+        // Erros e avisos ficam até a próxima ação; o sucesso some sozinho.
+        if (type !== 'success') return;
+        mensagemTimer = setTimeout(function () {
             $message.fadeOut();
         }, 5000);
     }

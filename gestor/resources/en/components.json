@@ -311,6 +311,17 @@
         }
     },
     {
+        "name": "Layout Email Second Factor",
+        "id": "layout-email-segundo-fator",
+        "version": "1.1",
+        "checksum": {
+            "html": "2337d485b24a737e2da5b8a8d9b43f96",
+            "css": "",
+            "css_precompiled": "",
+            "combined": "2337d485b24a737e2da5b8a8d9b43f96"
+        }
+    },
+    {
         "name": "Configuration - Fields",
         "id": "configuracao-campos",
         "version": "1.6",

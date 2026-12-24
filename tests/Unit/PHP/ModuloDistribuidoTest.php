@@ -370,11 +370,19 @@ final class ModuloDistribuidoTest extends TestCase
      */
     private function pdoPermissoes(): PDO
     {
+        // REQ-406: a situação do perfil é decidida no roteador; aqui entram só as duas funções reais.
+        foreach (['gestor_perfil_registro', 'gestor_perfil_vigente'] as $nome) {
+            if (function_exists($nome)) continue;
+            $fonte = str_replace("\r\n", "\n", (string)file_get_contents(CONN2FLOW_GESTOR_ROOT . '/gestor.php'));
+            $inicio = (int)strpos($fonte, "\nfunction {$nome}(");
+            eval(substr($fonte, $inicio, strpos($fonte, "\n}\n", $inicio) - $inicio + 2));
+        }
+
         $pdo = new PDO('sqlite::memory:');
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         $pdo->exec("CREATE TABLE usuarios (id_usuarios INTEGER, id_hosts TEXT, id_usuarios_perfis TEXT, gestor_perfil TEXT)");
         $pdo->exec("CREATE TABLE modulos (id_modulos INTEGER, id TEXT, status TEXT, language TEXT)");
-        $pdo->exec("CREATE TABLE usuarios_perfis (id_usuarios_perfis TEXT, id TEXT)");
+        $pdo->exec("CREATE TABLE usuarios_perfis (id_usuarios_perfis TEXT, id TEXT, nome TEXT, status TEXT)");
         $pdo->exec("CREATE TABLE usuarios_perfis_modulos (id_usuarios_perfis_modulos INTEGER, perfil TEXT, modulo TEXT)");
         $pdo->exec("CREATE TABLE hosts (id_hosts TEXT, id_usuarios INTEGER)");
         $pdo->exec("CREATE TABLE usuarios_gestores_perfis_modulos (id_usuarios_gestores_perfis_modulos INTEGER, perfil TEXT, modulo TEXT, id_hosts TEXT)");
@@ -386,12 +394,12 @@ final class ModuloDistribuidoTest extends TestCase
 
         // Usuário direto (sem host) com perfil 'admin'.
         $pdo->exec("INSERT INTO usuarios VALUES (1, '', '10', '')");
-        $pdo->exec("INSERT INTO usuarios_perfis VALUES ('10', 'admin')");
+        $pdo->exec("INSERT INTO usuarios_perfis VALUES ('10', 'admin', 'Admin', 'A')");
         $pdo->exec("INSERT INTO usuarios_perfis_modulos VALUES (1, 'admin', 'modulos-grupos-distribuido')");
 
         // Usuário direto (sem host) com perfil 'basico' (SEM o módulo).
         $pdo->exec("INSERT INTO usuarios VALUES (2, '', '20', '')");
-        $pdo->exec("INSERT INTO usuarios_perfis VALUES ('20', 'basico')");
+        $pdo->exec("INSERT INTO usuarios_perfis VALUES ('20', 'basico', 'Básico', 'A')");
 
         // Usuário filho de host com perfil de gestor 'gp1'.
         $pdo->exec("INSERT INTO usuarios VALUES (3, '5', '30', 'gp1')");

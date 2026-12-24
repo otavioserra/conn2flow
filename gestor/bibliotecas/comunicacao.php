@@ -36,6 +36,7 @@ require_once $_GESTOR['bibliotecas-path'].'PHPMailer/src/SMTP.php';
 // ===== Fila, histórico e drivers multi-canal (REQ-304)
 
 require_once __DIR__.'/comunicacao-fila.php';
+require_once __DIR__.'/ambiente-env.php';
 
 // Marcador do assunto redirecionado. É um marcador de protocolo (filtros de caixa de entrada e
 // testes dependem do formato exato), não um texto de interface.
@@ -67,22 +68,243 @@ function comunicacao_redirecionamento_destino($avisar = true){
 /**
  * Estado do redirecionamento para o painel e para o envio.
  *
- * @return array{configurado:string,valido:bool,ativo:bool,bloqueado:bool,ambiente:string}
+ * REQ-378: valor que depende de outra variável do `.env` (`${CHAVE}`) pode trazer um segredo. Nunca sai daqui nem vira
+ * destino. Onde ele valeria, `recusado` manda o envio falhar: seguir sem redirecionar entregaria o teste a pessoas reais.
+ *
+ * REQ-407: vale o `.env` em disco agora. O processo da fila guarda a configuração de quando começou; se ela ainda
+ * redireciona e o disco não, o redirecionamento continua até ele terminar. Processo que roda em produção, por exemplo por
+ * variável do servidor, nunca desvia e-mail real, diga o arquivo o que disser.
+ *
+ * @return array{configurado:string,valido:bool,ativo:bool,bloqueado:bool,recusado:bool,travado:bool,ambiente:string}
  */
 function comunicacao_redirecionamento_status(){
 	$config = comunicacao_config();
-	$destino = $config['redirect_to'];
+	$processo = comunicacao_redirecionamento_calcular($config['redirect_to'], $config['ambiente'], $config['redirect_permitir_producao'],
+		getenv('MAIL_REDIRECT_TO') === false && ambiente_env_interpola('MAIL_REDIRECT_TO'));
+
+	$disco = comunicacao_redirecionamento_disco();
+	if(!is_array($disco)) return $processo;
+	$atual = comunicacao_redirecionamento_do_env($disco['valores'], in_array('MAIL_REDIRECT_TO', $disco['interpoladas'], true));
+	if($processo['travado'] && comunicacao_redirecionamento_protege($atual)) return $processo;
+
+	return comunicacao_redirecionamento_protege($processo) && !comunicacao_redirecionamento_protege($atual) ? $processo : $atual;
+}
+
+/** O `.env` em disco com o que o processo define por fora dele, que vence o arquivo como no Dotenv. */
+function comunicacao_redirecionamento_disco(){
+	$disco = ambiente_env_disco();
+	if(!is_array($disco)) return $disco;
+
+	$processo = comunicacao_redirecionamento_variaveis();
+	$disco['valores'] = $processo + $disco['valores'];
+	$disco['interpoladas'] = array_values(array_diff($disco['interpoladas'], array_keys($processo)));
+	return $disco;
+}
+
+/** Chaves do redirecionamento definidas no servidor. O Dotenv do Core não usa `putenv`, então `getenv()` só vê as de fora. */
+function comunicacao_redirecionamento_variaveis(){
+	$valores = Array();
+	foreach(Array('APP_ENV', 'DEVELOPMENT_ENV', 'MAIL_REDIRECT_TO', 'MAIL_REDIRECT_ALLOW_PRODUCTION') as $chave){
+		if(getenv($chave) !== false) $valores[$chave] = (string)getenv($chave);
+	}
+	return $valores;
+}
+
+/**
+ * Última caixa de teste que esteve em vigor, para as mensagens de teste que ficaram na fila com o redirecionamento
+ * desligado. As telas a guardam em `MAIL_REDIRECT_TO_LAST` a cada mudança.
+ *
+ * @param array|null $marca Marca da mensagem. Se ela foi registrada com outra caixa que o registro já não conhecia, o
+ *                          `.env` foi editado à mão e o registro é mais antigo que ela.
+ * @return string '' quando não há caixa confiável: a mensagem fica retida.
+ */
+function comunicacao_redirecionamento_ultima($marca = null){
+	$disco = comunicacao_redirecionamento_disco();
+	if(!is_array($disco)) return '';
+	if(!isset($disco['valores']['MAIL_REDIRECT_TO_LAST'])){
+		// Promovido a produção fora da tela: o endereço continua configurado, só está travado.
+		$status = comunicacao_redirecionamento_do_env($disco['valores'], in_array('MAIL_REDIRECT_TO', $disco['interpoladas'], true));
+		return $status['bloqueado'] && $status['valido'] ? $status['configurado'] : '';
+	}
+	$ultima = trim((string)$disco['valores']['MAIL_REDIRECT_TO_LAST']);
+	if(in_array('MAIL_REDIRECT_TO_LAST', $disco['interpoladas'], true) || !ambiente_env_email_valido($ultima)) return '';
+
+	return isset($marca['ultima']) && $marca['ultima'] === $ultima ? '' : $ultima;
+}
+
+/** Caixa que recebe agora as mensagens de teste da fila; '' quando elas ficam retidas. */
+function comunicacao_redirecionamento_caixa(){
+	$status = comunicacao_redirecionamento_status();
+	if($status['recusado']) return '';
+	return $status['ativo'] ? $status['configurado'] : comunicacao_redirecionamento_ultima();
+}
+
+/** Regra única do redirecionamento. Função PURA. */
+function comunicacao_redirecionamento_calcular($destino, $ambiente, $permitirProducao, $interpola){
+	$destino = trim((string)$destino);
 	$valido = $destino !== '' && filter_var($destino, FILTER_VALIDATE_EMAIL) !== false;
-	$producao = in_array($config['ambiente'], Array('production', 'prod', 'producao'), true);
-	$bloqueado = $valido && $producao && !$config['redirect_permitir_producao'];
+	$producao = in_array($ambiente, Array('production', 'prod', 'producao'), true);
+	$travado = $producao && !$permitirProducao;
+	$bloqueado = $valido && $travado;
+	// Vazio também confere, porque a variável citada pode estar vazia. Travado e vazio não há o que conferir.
+	$interpola = ($destino !== '' || !$travado) && $interpola;
 
 	return Array(
-		'configurado' => $destino,
-		'valido' => $valido,
-		'ativo' => $valido && !$bloqueado,
+		'configurado' => $interpola ? '' : $destino,
+		'valido' => $valido && !$interpola,
+		'ativo' => $valido && !$bloqueado && !$interpola,
 		'bloqueado' => $bloqueado,
-		'ambiente' => $config['ambiente'],
+		'recusado' => $interpola && !$travado,
+		'travado' => $travado,
+		'ambiente' => $ambiente,
 	);
+}
+
+/** O mesmo estado a partir de valores do `.env`, com o ambiente resolvido como em `config.php`. Função PURA. */
+function comunicacao_redirecionamento_do_env($env, $interpola = false){
+	$ambiente = strtolower(trim((string)($env['APP_ENV'] ?? '')));
+	if($ambiente === '') $ambiente = filter_var($env['DEVELOPMENT_ENV'] ?? false, FILTER_VALIDATE_BOOLEAN) ? 'development' : 'production';
+
+	return comunicacao_redirecionamento_calcular($env['MAIL_REDIRECT_TO'] ?? '', $ambiente,
+		filter_var($env['MAIL_REDIRECT_ALLOW_PRODUCTION'] ?? false, FILTER_VALIDATE_BOOLEAN), $interpola);
+}
+
+/** Neste estado nenhum e-mail chega ao destinatário real? Função PURA. */
+function comunicacao_redirecionamento_protege($status){
+	return $status['ativo'] || $status['recusado'];
+}
+
+/**
+ * Marca gravada no `payload_json` ao registrar cada e-mail (REQ-407).
+ *
+ * `teste=true` acompanha a mensagem para sempre: ela só vai para uma caixa de teste, mesmo que o redirecionamento seja
+ * trocado, desligado ou travado por produção depois. `destino` é a caixa em vigor no registro e serve ao histórico: o
+ * envio segue sempre a última em vigor. `ultima` só existe quando o `.env` guardava outra caixa naquele momento.
+ *
+ * @param array $payload Uma marca de teste já presente (reenvio) é mantida.
+ */
+function comunicacao_redirecionamento_marcar($payload){
+	$status = comunicacao_redirecionamento_status();
+	$anterior = comunicacao_redirecionamento_marca($payload);
+	$teste = comunicacao_redirecionamento_protege($status) || !empty($anterior['teste']);
+
+	// `teste` vem primeiro: a contagem do impacto procura este trecho exato no JSON.
+	if(!$teste) return Array('teste' => false);
+	if(!$status['ativo']) return Array('teste' => true, 'destino' => (string)($anterior['destino'] ?? '')) + (array)$anterior;
+
+	// Só interessa se o arquivo redireciona agora: em um processo que ficou para trás, o registro é que está em dia.
+	$disco = comunicacao_redirecionamento_disco();
+	$ultima = is_array($disco) && comunicacao_redirecionamento_do_env($disco['valores'])['ativo'] ? trim((string)($disco['valores']['MAIL_REDIRECT_TO_LAST'] ?? '')) : '';
+	return Array('teste' => true, 'destino' => $status['configurado']) + ($ultima !== '' && $ultima !== $status['configurado'] ? Array('ultima' => $ultima) : Array());
+}
+
+/** Marca do payload, ou null quando a mensagem é anterior a ela. */
+function comunicacao_redirecionamento_marca($payload){
+	$marca = $payload['redirecionamento'] ?? null;
+	return is_array($marca) && is_bool($marca['teste'] ?? null) ? $marca : null;
+}
+
+/**
+ * Para onde este e-mail vai agora.
+ *
+ * @return string|null|false Caixa de teste; '' = destinatários reais; null = recusar (é teste e não há caixa confiável).
+ */
+function comunicacao_redirecionamento_efetivo($payload){
+	$status = comunicacao_redirecionamento_status();
+	$marca = comunicacao_redirecionamento_marca($payload);
+	$disco = comunicacao_redirecionamento_disco();
+	// O processo começou com o redirecionamento ligado e ele já foi desligado: a caixa que ele conhece pode ter sido abandonada.
+	$desligado = is_array($disco) && comunicacao_redirecionamento_protege($status)
+		&& !comunicacao_redirecionamento_protege(comunicacao_redirecionamento_do_env($disco['valores'], in_array('MAIL_REDIRECT_TO', $disco['interpoladas'], true)));
+	if(!$desligado && $status['recusado']) return null;
+	if(!$desligado && $status['ativo']) return $status['configurado'];
+	// Registrada como real, ou sem marca com tudo desligado desde o início do processo.
+	if($marca !== null ? !$marca['teste'] : !$desligado) return '';
+	$ultima = comunicacao_redirecionamento_ultima($marca);
+	return $ultima !== '' ? $ultima : null;
+}
+
+/**
+ * A mudança pedida no `.env` mexe no redirecionamento? Diz o tipo, o impacto na fila e se pode seguir (REQ-407).
+ *
+ * Chamar com o `.env` travado. Cobre também o `APP_ENV`: ir para produção trava o redirecionamento, o que é desligá-lo.
+ *
+ * @param array $data Chaves que o salvamento vai gravar.
+ * @param string $confirmacao Valor devolvido em `confirmacao` na recusa anterior.
+ * @return array{ok:bool,tipo:string,gravar:array,code?:string,de?:string,para?:string,caixa?:string,impacto?:array,confirmacao?:string}
+ *               `gravar` são as chaves que quem chama grava junto, para a fila saber qual foi a última caixa.
+ */
+function comunicacao_redirecionamento_avaliar($data, $confirmacao = ''){
+	if(!array_intersect_key($data, Array('MAIL_REDIRECT_TO' => 1, 'APP_ENV' => 1))) return Array('ok' => true, 'tipo' => '', 'gravar' => Array());
+
+	$disco = comunicacao_redirecionamento_disco();
+	if($disco === false) return Array('ok' => false, 'tipo' => '', 'gravar' => Array(), 'code' => 'REDIRECIONAMENTO_INDISPONIVEL');
+	$env = $disco['valores'] ?? $_ENV;
+	// O que o servidor define por fora vence o arquivo: gravar essas chaves não muda nada.
+	$data = array_diff_key($data, comunicacao_redirecionamento_variaveis());
+	$interpola = in_array('MAIL_REDIRECT_TO', $disco['interpoladas'] ?? Array(), true);
+	$antes = comunicacao_redirecionamento_do_env($env, $interpola);
+	$depois = comunicacao_redirecionamento_do_env($data + $env, $interpola && !array_key_exists('MAIL_REDIRECT_TO', $data));
+
+	$tipo = '';
+	if(comunicacao_redirecionamento_protege($antes) && !comunicacao_redirecionamento_protege($depois)) $tipo = 'desligar';
+	else if($antes['ativo'] && $depois['ativo'] && $antes['configurado'] !== $depois['configurado']) $tipo = 'trocar';
+	else if(!comunicacao_redirecionamento_protege($antes) && $depois['ativo']) $tipo = 'ligar';
+
+	$registrada = $env['MAIL_REDIRECT_TO_LAST'] ?? null;
+	$caixa = $registrada;
+	if($depois['ativo']) $caixa = $depois['configurado'];
+	else if($antes['ativo'] || ($antes['bloqueado'] && $antes['valido'] && $registrada === null)) $caixa = $antes['configurado'];
+	else if($antes['recusado']) $caixa = '';
+	$gravar = $caixa === null || $caixa === $registrada ? Array() : Array('MAIL_REDIRECT_TO_LAST' => $caixa);
+	if($tipo === '') return Array('ok' => true, 'tipo' => '', 'gravar' => $gravar);
+
+	$impacto = comunicacao_fila_impacto();
+	$retorno = Array('ok' => false, 'tipo' => $tipo, 'gravar' => $gravar, 'de' => $antes['configurado'], 'para' => $depois['ativo'] ? $depois['configurado'] : '',
+		'caixa' => (string)$caixa, 'impacto' => $impacto);
+	if($impacto === null) return Array('code' => 'REDIRECIONAMENTO_INDISPONIVEL') + $retorno;
+	if($tipo === 'desligar' && $impacto['indefinidas'] > 0) return Array('code' => 'REDIRECIONAMENTO_BLOQUEADO') + $retorno;
+
+	// Quantas pessoas reais a mudança alcança: a confirmação vale até esse número.
+	$reais = $impacto['reais'] + $impacto['indefinidas'];
+	if($tipo === 'ligar' && $reais === 0) return Array('ok' => true) + $retorno;
+	$pedido = hash('sha256', json_encode(Array($tipo, $retorno['de'], $retorno['para'])));
+	if(preg_match('/^([0-9a-f]{64})\.(\d{1,9})$/D', (string)$confirmacao, $m) && hash_equals($pedido, $m[1]) && $reais <= (int)$m[2]) return Array('ok' => true) + $retorno;
+
+	return Array('code' => 'REDIRECIONAMENTO_CONFIRMAR', 'confirmacao' => $pedido.'.'.$reais) + $retorno;
+}
+
+/** Texto da pergunta ou da recusa de `comunicacao_redirecionamento_avaliar()`, das variáveis do Ambiente. */
+function comunicacao_redirecionamento_texto($avaliacao){
+	$ids = Array('REDIRECIONAMENTO_BLOQUEADO' => 'blocked', 'REDIRECIONAMENTO_INDISPONIVEL' => 'unavailable');
+	$tipos = Array('desligar' => 'confirm-off', 'trocar' => 'confirm-change', 'ligar' => 'confirm-on');
+	$texto = (string)gestor_variaveis(Array('modulo' => 'admin-environment',
+		'id' => 'email-redirect-'.($ids[$avaliacao['code']] ?? $tipos[$avaliacao['tipo']])));
+	$impacto = $avaliacao['impacto'] ?? Array();
+	$mais = Array();
+	if($avaliacao['tipo'] === 'desligar' && ($avaliacao['caixa'] ?? '') === '' && !empty($impacto['teste'])) $mais[] = 'held';
+	if($avaliacao['tipo'] === 'desligar' && !empty($impacto['falhas'])) $mais[] = 'old-failed';
+	foreach($mais as $id) $texto .= ' '.gestor_variaveis(Array('modulo' => 'admin-environment', 'id' => 'email-redirect-'.$id));
+
+	return strtr($texto, Array(
+		'#falhas#' => (string)($impacto['falhas'] ?? 0),
+		'#de#' => ($avaliacao['de'] ?? '') !== '' ? $avaliacao['de'] : '—',
+		'#para#' => ($avaliacao['para'] ?? '') !== '' ? $avaliacao['para'] : '—',
+		'#teste#' => (string)($impacto['teste'] ?? 0),
+		'#reais#' => (string)(($impacto['reais'] ?? 0) + ($impacto['indefinidas'] ?? 0)),
+		'#total#' => (string)(($impacto['teste'] ?? 0) + ($impacto['reais'] ?? 0) + ($impacto['indefinidas'] ?? 0)),
+		'#indefinidas#' => (string)($impacto['indefinidas'] ?? 0),
+		'#enviando#' => (string)($impacto['enviando'] ?? 0),
+	));
+}
+
+/** Registra a mudança sem endereço de e-mail. */
+function comunicacao_redirecionamento_auditar($avaliacao, $operador){
+	if(!$avaliacao || $avaliacao['tipo'] === '') return;
+	if(!function_exists('log_disco')) require_once __DIR__.'/log.php';
+	$impacto = $avaliacao['impacto'];
+	log_disco('redirecionamento '.$avaliacao['tipo'].' operador='.(int)$operador.' teste='.$impacto['teste'].' reais='.($impacto['reais'] + $impacto['indefinidas'])
+		.' enviando='.$impacto['enviando'], 'comunicacao-redirecionamento');
 }
 
 /** Aviso único por requisição: MAIL_REDIRECT_TO preenchido em produção foi ignorado. */
@@ -93,7 +315,7 @@ function comunicacao_redirecionamento_avisar_producao($destino){
 	$_GESTOR['comunicacao-redirect-aviso'] = true;
 
 	if(!function_exists('log_disco')) require_once __DIR__.'/log.php';
-	log_disco('MAIL_REDIRECT_TO preenchido em producao foi IGNORADO (destino: '.$destino.'). Defina APP_ENV fora de producao ou MAIL_REDIRECT_ALLOW_PRODUCTION=true.', 'email');
+	log_disco('MAIL_REDIRECT_TO preenchido em producao foi IGNORADO (destino: '.($destino !== '' ? $destino : 'omitido, depende de outra variavel do .env').'). Defina APP_ENV fora de producao ou MAIL_REDIRECT_ALLOW_PRODUCTION=true.', 'email');
 }
 
 /**
@@ -217,11 +439,14 @@ function comunicacao_email_preview_html($html, $embeddedImgs = Array()){
 	) ?? $html;
 }
 
-/** Remove a senha SMTP de qualquer texto (mensagens de erro do PHPMailer, por exemplo). */
+/** Remove a senha SMTP de qualquer texto (mensagens de erro do PHPMailer, por exemplo), também no base64 do AUTH LOGIN e PLAIN. */
 function comunicacao_texto_sem_segredo($texto, $server){
 	$texto = (string)$texto;
 	$senha = isset($server['pass']) ? (string)$server['pass'] : '';
-	if($senha !== '' && strlen($senha) >= 3) $texto = str_replace($senha, '***', $texto);
+	$usuario = isset($server['user']) ? (string)$server['user'] : '';
+	if(strlen($senha) >= 3) $texto = str_replace(Array(
+		base64_encode($usuario."\0".$usuario."\0".$senha), base64_encode("\0".$usuario."\0".$senha), base64_encode($senha), $senha,
+	), '***', $texto);
 	return $texto;
 }
 
@@ -883,7 +1108,7 @@ function comunicacao_email_montar_envio($dados){
 /**
  * Transmite um e-mail já montado pelo SMTP.
  *
- * Aplica o redirecionamento de teste, o timeout e o AltBody. Não apaga arquivos temporários:
+ * Aplica o redirecionamento de teste (o da mensagem e o em vigor), o timeout e o AltBody. Não apaga arquivos temporários:
  * quem decide é o despacho, porque uma falha pode voltar para a fila.
  *
  * @param array $payload Payload de comunicacao_email_montar_envio().
@@ -904,7 +1129,19 @@ function comunicacao_email_transmitir($payload, $server){
 	if(!empty($server['recusar_envio'])){
 		comunicacao_email_seguranca_log((string)$server['recusar_envio']);
 		return Array('ok' => false, 'erro' => (string)$server['recusar_envio'],
-			'destinatario' => comunicacao_driver_email_destinatario(Array('recipients' => $recipients)), 'destinatario_original' => null);
+			'destinatario' => comunicacao_driver_email_destinatario(Array('recipients' => $recipients)), 'destinatario_original' => null, 'recusado' => true);
+	}
+
+	// REQ-378: redirecionamento de teste sem destino confiável; nada sai, nem para o destinatário real.
+	// REQ-407: a mensagem registrada como teste continua sendo teste, qualquer que seja a configuração de agora.
+	$destinoTeste = comunicacao_redirecionamento_efetivo($payload);
+	if($destinoTeste === null){
+		$erro = comunicacao_redirecionamento_status()['recusado']
+			? COMUNICACAO_FILA_ERRO_REDIRECT.' depende de outra variavel do .env. Grave um endereco literal.'
+			: COMUNICACAO_FILA_ERRO_REDIRECT.' desligado e sem registro da ultima caixa de teste. Esta mensagem de teste fica retida: ligue o redirecionamento para envia-la.';
+		comunicacao_email_seguranca_log($erro);
+		return Array('ok' => false, 'erro' => $erro,
+			'destinatario' => comunicacao_driver_email_destinatario(Array('recipients' => $recipients)), 'destinatario_original' => null, 'recusado' => true, 'retido' => true);
 	}
 
 	$subject = (string)($message['subject'] ?? '');
@@ -912,7 +1149,7 @@ function comunicacao_email_transmitir($payload, $server){
 
 	$originais = Array();
 	$destinatarioOriginal = null;
-	$destinoTeste = comunicacao_redirecionamento_destino(true);
+	comunicacao_redirecionamento_destino(true); // só o aviso de produção no log
 	if($destinoTeste !== ''){
 		$redirecionado = comunicacao_redirecionar($recipients, $subject, $destinoTeste);
 		$recipients = $redirecionado['recipients'];
@@ -1015,6 +1252,9 @@ function comunicacao_email_transmitir($payload, $server){
 		$mail->AltBody = $altBody;
 
 		// ===== Enviar o email
+
+		// REQ-407: a configuração pode ter mudado durante a montagem. Diferente da lida acima, monta de novo.
+		if(comunicacao_redirecionamento_efetivo($payload) !== $destinoTeste) return comunicacao_email_transmitir($payload, $server);
 
 		$mail->send();
 

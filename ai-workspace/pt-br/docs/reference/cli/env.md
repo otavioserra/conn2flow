@@ -28,6 +28,13 @@ Usage:
 
 Além de `development` e `production`, o argumento aceita `dev`, `true`, `1` e `on` ou `prod`, `false`, `0` e `off`. Se a variável não existir no arquivo, ela é acrescentada no fim. Sem o `.env`, o comando termina com erro. Em modo de desenvolvimento, cookies podem sair sem a marca `Secure` em HTTP; nunca deixe um servidor público nesse modo.
 
+A gravação usa a mesma trava e a mesma troca segura do painel (arquivo `.env.lock` ao lado do `.env`), preserva o restante do arquivo byte a byte e não mostra os valores das outras chaves. O comando termina com erro, sem alterar nada, quando:
+
+- no Linux, a conta que executa não é a dona do `.env` nem root (execute como o dono, por exemplo `sudo -u "#<uid>"`, ou como root);
+- o `.env` tem sintaxe inválida (valor com espaço precisa de aspas);
+- falta permissão no arquivo, na pasta ou no `.env.lock`;
+- as dependências do Core não estão instaladas (`composer install` em `gestor/`).
+
 ## `env:status`
 
 Mostra o modo atual e as opções que mais mudam o comportamento do sistema. Use para conferir o estado de um ambiente antes de testar. Código: `cli/src/Commands/EnvStatusCommand.php`.

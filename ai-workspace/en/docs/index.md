@@ -33,6 +33,7 @@ If you deliver projects for clients, customize pages, build menus or maintain mu
 - [CSS and Tailwind](concepts/css-and-tailwind.md): how styling works for pages and for the admin panel.
 - [Multilingual system](concepts/multilingual.md) and [Widgets](concepts/widgets.md): publish content in several languages and reuse dynamic blocks.
 - [Update and publish a project](guides/deploy-a-project.md): how to synchronize changes, check the result and publish safely.
+- [Replace the old OAuth token with an API key](guides/replace-oauth-with-pat.md): the old token is discontinued; create the key before updating the Core.
 
 ### Developers and Architects
 If you extend the Core, build admin modules, package plugins or automate delivery pipelines, go straight to what matters:

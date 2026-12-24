@@ -468,7 +468,10 @@ function admin_plugins_executar(){
 	$comp = modelo_var_troca_tudo($comp,'#origem_tipo#',$esc($plugin_data['origem_tipo']));
 	$comp = modelo_var_troca_tudo($comp,'#status#',$esc($plugin_data['status']));
 
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#dynamic-content#',$comp);
+	// ===== REQ-413: quem não tem todas as permissões administrativas em uso sabe disso antes de executar.
+	
+	require_once __DIR__.'/../../bibliotecas/autoridade-administrativa.php';
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#dynamic-content#',autoridade_pacote_aviso().$comp);
 }
 
 function admin_plugins_interfaces_padroes(){
@@ -703,6 +706,7 @@ function admin_plugins_ajax_update(){
 				$resp = ['error' => 'Ação AJAX desconhecida'];
 		}
 		
+		if(($resp['status'] ?? '') === 'erro') $resp['error'] = $resp['mensagem'] ?? $resp['msg'] ?? ''; // REQ-413: a falha não aparece como sucesso.
 		if(isset($resp['error'])) {
 			$_GESTOR['ajax-json'] = ['status'=>'erro','erro'=>$resp['error'],'data'=>$resp];
 		} else {
@@ -869,28 +873,9 @@ function admin_plugins_executar_acao($acao,$id,$retornarArray=false){
 		if(!empty($row['origem_referencia'])) $params['local_path'] = $row['origem_referencia'];
 	}
 
-	// Detecta se já existe registro para diferenciar instalar vs atualizar
-	$existe = false;
-	$res = @banco_select([
-		'tabela' => 'plugins',
-		'campos' => ['id'],
-		'extra' => "WHERE id='".banco_escape_field($row['id'])."'"
-	]);
-	if($res && count($res)>0) $existe = true;
-
-	// Marcar status inicial conforme fase
-	if(function_exists('plugin_mark_status')) plugin_mark_status($row['id'], $existe?PLG_STATUS_ATUALIZANDO:PLG_STATUS_INSTALANDO);
-
-	// Executar processamento diretamente
+	// Executar processamento diretamente. A situação do plugin é gravada lá, que sabe quando a recusa o preservou (REQ-413).
 	require_once $_GESTOR['ROOT_PATH'].'controladores/plugins/atualizacao-plugin.php';
 	$code = plugin_process_cli($params);
-
-	// Ajustar status final
-	if($code===PLG_EXIT_OK){
-		plugin_mark_status($row['id'], PLG_STATUS_OK);
-	} else {
-		plugin_mark_status($row['id'], PLG_STATUS_ERRO);
-	}
 
 	// Capturar saída do log (últimas linhas específicas do plugin)
 	$logFile = dirname(__DIR__,2).'/logs/plugins/installer.log';
@@ -910,6 +895,12 @@ function admin_plugins_executar_acao($acao,$id,$retornarArray=false){
 		'log' => $logTail,
 		'mensagem' => ($code === PLG_EXIT_OK) ? 'Ação executada com sucesso' : 'Erro na execução da ação',
 	];
+	
+	// ===== REQ-413: a recusa por autoridade diz a razão e os itens do pacote.
+	
+	if($code === PLG_EXIT_AUTORIDADE && ($recusa = plugin_autoridade_recusa())){
+		$resultado['mensagem'] = trim(autoridade_mensagem($recusa['code']).' '.implode(', ', array_slice($recusa['itens'], 0, 10)).(count($recusa['itens']) > 10 ? ' (+'.(count($recusa['itens']) - 10).')' : ''));
+	}
 
 	if($retornarArray) return $resultado;
 	interface_alerta(Array('msg'=>'Ação '.$acao.' executada.'));

@@ -23,8 +23,9 @@ function gestor_incluir_biblioteca($biblioteca) {
 // Mesmo contrato do validador real (oauth2.php): identidade com perfil e, quando houver, escopo.
 function oauth2_validar_token($dados) {
     $tokens = [
-        'fixture-deploy' => ['id_usuarios' => 1, 'id_usuarios_perfis' => 1],
-        'fixture-comum' => ['id_usuarios' => 2, 'id_usuarios_perfis' => 2],
+        // REQ-375: a rota de projeto exige PAT.
+        'fixture-deploy' => ['id_usuarios' => 1, 'id_usuarios_perfis' => 1, 'api_token' => true],
+        'fixture-comum' => ['id_usuarios' => 2, 'id_usuarios_perfis' => 2, 'api_token' => true],
         'fixture-distribuido' => ['id_usuarios' => 1, 'id_usuarios_perfis' => 1, 'scope' => 'distributed'],
     ];
     return $tokens[$dados['token']] ?? false;

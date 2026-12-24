@@ -6,6 +6,7 @@ namespace Conn2Flow\Cli\Commands;
 
 use Conn2Flow\Cli\Contracts\InputInterface;
 use Conn2Flow\Cli\Contracts\OutputInterface;
+use Conn2Flow\Cli\Support\ReleaseScriptRunner;
 
 final class ManagerReleaseCommand extends BaseProcessCommand
 {
@@ -31,7 +32,8 @@ final class ManagerReleaseCommand extends BaseProcessCommand
                "  type       Release type (patch, minor, major)\n" .
                "  tagMsg     Tag annotation message\n" .
                "  commitMsg  Release commit message\n" .
-               "  mode       automatic (default) or manual";
+               "  mode       automatic (default) or manual\n\n" .
+               ReleaseScriptRunner::HELP;
     }
 
     public function execute(InputInterface $input, OutputInterface $output): int
@@ -46,6 +48,12 @@ final class ManagerReleaseCommand extends BaseProcessCommand
             return 1;
         }
 
+        $refusal = ReleaseScriptRunner::refusal($input, $output);
+        if ($refusal !== null) {
+            $output->error($refusal);
+            return 1;
+        }
+
         $output->title('Conn2Flow — Standard GIT Release');
         $script = $this->rootPath . '/ai-workspace/en/scripts/releases/release.sh';
 
@@ -54,15 +62,6 @@ final class ManagerReleaseCommand extends BaseProcessCommand
             return 1;
         }
 
-        $cmd = sprintf(
-            'bash %s %s %s %s %s',
-            escapeshellarg($script),
-            escapeshellarg($type),
-            escapeshellarg($tagMsg),
-            escapeshellarg($commitMsg),
-            escapeshellarg($mode)
-        );
-
-        return $this->runShell($cmd, $output);
+        return ReleaseScriptRunner::run($script, [$type, $tagMsg, $commitMsg, $mode], $this->rootPath, $output);
     }
 }

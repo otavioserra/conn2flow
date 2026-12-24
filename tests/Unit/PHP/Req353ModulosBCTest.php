@@ -277,14 +277,14 @@ final class Req353ModulosBCTest extends TestCase
     public function testFluxosDeSegundoFatorUsamOLimite(): void
     {
         $fonte = self::fonte('modulos/perfil-usuario/perfil-usuario.php');
-        foreach ([['perfil_usuario_signin_2fa', 'pending_2fa_tentativas', "gestor_redirecionar('signin/')"], ['perfil_usuario_oauth_authenticate_2fa', 'pending_oauth_tentativas', "gestor_redirecionar('oauth-authenticate/')"]] as [$funcao, $chave, $redirect]) {
+        foreach ([['perfil_usuario_signin_2fa', 'pending_2fa_tentativas', "gestor_redirecionar('signin/')"]] as [$funcao, $chave, $redirect]) {
             $corpo = self::funcao('modulos/perfil-usuario/perfil-usuario.php', $funcao);
             $falha = strpos($corpo, "perfil_usuario_2fa_falha_registrar('" . $chave . "'");
             self::assertNotFalse($falha, $funcao);
             self::assertStringContainsString($redirect, substr($corpo, $falha, 300), $funcao);
         }
-        self::assertStringContainsString("gestor_sessao_variavel_del('pending_2fa_tentativas');", self::funcao('modulos/perfil-usuario/perfil-usuario.php', 'perfil_usuario_2fa_limpar_sessao'));
-        self::assertStringContainsString("gestor_sessao_variavel_del('pending_oauth_tentativas');", self::funcao('modulos/perfil-usuario/perfil-usuario.php', 'perfil_usuario_oauth_limpar_sessao'));
-        unset($fonte);
+        self::assertStringContainsString("IN ('pending_2fa','pending_2fa_tentativas')", self::funcao('modulos/perfil-usuario/perfil-usuario.php', 'perfil_usuario_2fa_limpar_sessao'));
+        // REQ-375: o segundo fator do OAuth antigo saiu junto com a página.
+        self::assertStringNotContainsString('pending_oauth_', $fonte);
     }
 }

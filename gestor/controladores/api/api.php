@@ -170,6 +170,52 @@ function api_rate_limit_check($endpoint = 'default') {
     }
 }
 
+// =========================== Medição do uso residual por canal (REQ-375)
+
+/**
+ * Soma uma requisição autenticada na contagem diária `USO:<tipo>:<grupo>` de `api_rate_limits`.
+ *
+ * Mostra o uso por canal; credencial encerrada (REQ-375), vencida ou falsa entra em `invalido`. Guarda só tipo, grupo da rota, dia (UTC) e
+ * total: nunca usuário, IP, token ou nome de módulo (`subject` é sempre `agregado`). PAT granular não é
+ * contado: `usuarios_api_tokens.ultimo_uso` já registra a adoção, e assim o MCP e as integrações já
+ * migradas não pagam escrita extra. Nos demais, o custo é um único UPSERT, sem leitura.
+ *
+ * Falha da medição nunca derruba a requisição.
+ *
+ * @param string $tipo  Retorno de `oauth_uso_tipo()`.
+ * @param string $grupo `project`, `system`, `mcp`, `modulo`, `auth` ou `renovacao`.
+ * @return void
+ */
+function api_uso_medir(string $tipo, string $grupo): void {
+    if ($tipo === 'pat') return;
+
+    try {
+        $janela = intdiv(time(), 86400) * 86400;
+        banco_query(
+            "INSERT INTO api_rate_limits (route, subject, window_start, request_count, updated_at) "
+            . "VALUES ('" . banco_escape_field('USO:' . $tipo . ':' . $grupo) . "', 'agregado', " . $janela . ", 1, NOW()) "
+            . "ON DUPLICATE KEY UPDATE request_count=request_count+1, updated_at=NOW()"
+        );
+    } catch (Throwable $e) {
+        error_log('Falha na medição de uso da API (' . get_class($e) . ')');
+    }
+}
+
+/**
+ * Mede a requisição corrente quando ela traz Bearer. A validação já foi feita (e memoizada) pelo rate limit.
+ *
+ * @param string $endpoint Rota de topo.
+ * @return void
+ */
+function api_uso_medir_requisicao(string $endpoint): void {
+    $token = api_bearer_token();
+    if ($token === null) return;
+
+    require_once __DIR__ . '/../../bibliotecas/oauth-canais.php';
+    $grupo = oauth_uso_grupo($endpoint);
+    if ($grupo !== null) api_uso_medir(oauth_uso_tipo(api_token_validar_memoizado($token)), $grupo);
+}
+
 // =========================== Autenticação
 
 function api_authenticate($require_auth = false) {
@@ -189,8 +235,12 @@ function api_authenticate($require_auth = false) {
     // Validação real do token OAuth 2.0
     $token_validacao = api_token_validar_memoizado($token);
     if(!$token_validacao || !is_array($token_validacao)){
-        api_response_error('Token de autenticação inválido ou expirado', 401);
+        // REQ-375: vale também para o token do OAuth antigo; a mensagem indica a chave de API (PAT).
+        api_response_error(api_mensagem('api-credencial-invalida'), 401);
     }
+
+    // REQ-376: de que canal é a requisição, para quem recebe só a conta (`admin_canal()`).
+    $_GESTOR['api-identidade'] = $token_validacao;
 
     return $token_validacao;
 }
@@ -198,11 +248,11 @@ function api_authenticate($require_auth = false) {
 /**
  * REQ-353 C-AUTH-003: autenticação das rotas que aplicam código ou atualizam o sistema
  * (`/_api/project/*`, `/_api/system/*`). Além de um Bearer válido, exige perfil em
- * `AUTH_API_ALLOWED_PROFILES` (a mesma política que emite o token de deploy) e recusa
- * tokens do canal distribuído. Responde 403 sem revelar o motivo exato.
+ * `AUTH_API_ALLOWED_PROFILES` (a mesma política que emite o token de deploy) e um PAT:
+ * os tokens do app e do canal distribuído são recusados (REQ-375). Responde 403 sem revelar o motivo exato.
  *
- * REQ-356: exige também o escopo `deploy` (PAT legado e OAuth de terceiros o têm pelo mapeamento
- * de compatibilidade; sessão do app `mobile` e PAT granular sem `deploy` não).
+ * REQ-356: exige também o escopo `deploy` (PAT legado o tem pelo mapeamento de compatibilidade; PAT
+ * granular sem `deploy` não).
  *
  * @return array Identidade autenticada.
  */
@@ -211,7 +261,7 @@ function api_authenticate_privilegiado() {
 
     gestor_incluir_biblioteca('usuario');
 
-    if (!usuario_api_rota_privilegiada_autorizada($auth, usuario_api_perfis_privilegiados())) {
+    if (!usuario_api_rota_privilegiada_autorizada($auth, usuario_api_perfis_privilegiados(), null, true)) {
         api_response_error('Acesso negado: esta rota exige um token de administrador da instalação.', 403);
     }
 
@@ -1541,8 +1591,10 @@ function api_oauth_refresh() {
     ));
 
     if (!$novos_tokens) {
-        api_response_error('Refresh token inválido ou expirado', 401);
+        api_uso_medir('invalido', 'renovacao');
+        api_response_error(api_mensagem('api-credencial-invalida'), 401);
     }
+    api_uso_medir(oauth_canal_do_token_emitido($novos_tokens['access_token']), 'renovacao');
 
     // Retornar novos tokens
     api_response_success([
@@ -1738,6 +1790,10 @@ function api_handle_modulo($modulo_id, $action) {
     if (usuario_api_token_granular($usuario) && !gestor_acesso(false, $modulo_id, $usuario)) {
         api_response_error(api_mensagem('api-crud-perfil-sem-modulo', ['modulo' => $modulo_id]), 403);
     }
+    // REQ-376: vale para todo token, inclusive o legado nas rotas por hook. Em observação só conta.
+    if (!admin_autorizar($usuario, $modulo_id)) {
+        api_response_error(api_mensagem('api-crud-perfil-sem-modulo', ['modulo' => $modulo_id]), 403);
+    }
 
     $corpo = api_get_request_body();
     if (!is_array($corpo)) {
@@ -1851,6 +1907,7 @@ function api_route_request() {
     if ($limite === null) {
         api_response_error('Não foi possível avaliar o limite de requisições. Consulte o log do servidor.', 503);
     }
+    api_uso_medir_requisicao((string)$endpoint);
 
     // REQ-356: escopo da rota num ponto só, antes de qualquer handler.
     // 1. Defesa contra regressão da tabela: se `usuario_api_rota_escopo_exigido()` passar a devolver
@@ -1883,9 +1940,8 @@ function api_route_request() {
                     api_oauth_refresh();
                     break;
                 default:
-                    // Redirecionar para o endpoint OAuth existente
-                    header('Location: ' . $_GESTOR['url-raiz'] . 'oauth-authenticate/');
-                    exit;
+                    // REQ-375: o atalho para a página do OAuth antigo foi encerrado; integrações usam PAT.
+                    api_response_error(api_mensagem('api-oauth-encerrado'), 410);
             }
             break;
 

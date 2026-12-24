@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.13",
+    "versao": "1.0.29",
     "bibliotecas": [
         "interface",
         "html"
@@ -17,7 +17,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.63",
+                    "version": "1.82",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -43,10 +43,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "e5e0490e7fbb1674fbdb9b467cee3ef6",
-                        "css": "6854c853aa50f939254168ff2df5bf2a",
+                        "html": "34a7480ed3925eda8b063af6a2b0d8e5",
+                        "css": "1bd3be2266092bd40232cbbaf2b33a3f",
                         "css_precompiled": "",
-                        "combined": "9a73edf0acab51aeb3314cb30a44e509"
+                        "combined": "4a839f743e094e277f92a12e2d09bf3b"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -385,42 +385,37 @@
                 },
                 {
                     "id": "tip-rotate-jwt",
-                    "value": "Gerar novas chaves JWT; quem está conectado precisa entrar de novo",
+                    "value": "Creates a new JWT signing key. Nobody is signed out. Tokens signed with the previous key stay valid until the end of the grace period (24 hours by default).",
                     "type": "string"
                 },
                 {
                     "id": "tip-test-turnstile",
-                    "value": "Conferir as chaves do Turnstile com o serviço",
+                    "value": "Check the Turnstile keys against the service",
                     "type": "string"
                 },
                 {
                     "id": "tip-test-recaptcha-v3",
-                    "value": "Conferir as chaves do reCAPTCHA V3 com o serviço",
+                    "value": "Check the reCAPTCHA V3 keys against the service",
                     "type": "string"
                 },
                 {
                     "id": "tip-test-recaptcha-v2",
-                    "value": "Conferir as chaves do reCAPTCHA V2 com o serviço",
+                    "value": "Check the reCAPTCHA V2 keys against the service",
                     "type": "string"
                 },
                 {
                     "id": "tip-test-email",
-                    "value": "Enviar um e-mail de teste com as configurações informadas",
-                    "type": "string"
-                },
-                {
-                    "id": "tip-test-paypal",
-                    "value": "Testar a conexão com o PayPal usando as credenciais informadas",
+                    "value": "Send a test email with the settings entered",
                     "type": "string"
                 },
                 {
                     "id": "tip-save",
-                    "value": "Gravar as configurações desta tela",
+                    "value": "Save what you changed on this screen",
                     "type": "string"
                 },
                 {
                     "id": "tip-reload",
-                    "value": "Descartar o que não foi salvo e recarregar a tela",
+                    "value": "Discard unsaved changes and reload the screen",
                     "type": "string"
                 },
                 {
@@ -481,21 +476,6 @@
                 {
                     "id": "paypal-token-data",
                     "value": "",
-                    "type": "string"
-                },
-                {
-                    "id": "paypal-test-success",
-                    "value": "PayPal connection successful! Authentication verified.",
-                    "type": "string"
-                },
-                {
-                    "id": "paypal-test-error",
-                    "value": "PayPal connection failed. Check your credentials.",
-                    "type": "string"
-                },
-                {
-                    "id": "paypal-test-missing-fields",
-                    "value": "Please fill in the Client ID and Secret to test the connection.",
                     "type": "string"
                 },
                 {
@@ -576,6 +556,111 @@
                 {
                     "id": "api-profiles-empty",
                     "value": "No active profiles found.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-profiles-equivalent",
+                    "value": "Also allow the equivalent of",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-api-profile-equivalent-tip",
+                    "value": "The profile is not allowed in every language yet. Turn on to allow it in the missing ones too",
+                    "type": "string"
+                },
+                {
+                    "id": "api-profiles-lockout",
+                    "value": "Allow at least one profile. Without one, nobody can publish or update the system through the API.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-profiles-invalid",
+                    "value": "The list of allowed profiles could not be verified. Nothing was saved. Reload the page and try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-authority-forbidden",
+                    "value": "You are not allowed to grant or remove profiles for publishing through the API.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-authority-nobody",
+                    "value": "No profile in use has the permission to manage publishing through the API. It can only be restored on the server.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-authority-no-publisher",
+                    "value": "No active account can publish through the API. For security, this screen does not open that access. On the server, set the number of the responsible profile in AUTH_API_ALLOWED_PROFILES, in the installation's .env file.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-authority-not-publisher",
+                    "value": "Only accounts that can already publish through the API may grant or remove profiles. Ask an account with that access.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-authority-self",
+                    "value": "You cannot grant this access to your own profile. Ask an account that can already publish through the API.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-authority-last",
+                    "value": "At least one active account must remain able to publish through the API.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-authority-stale",
+                    "value": "The list of profiles may have changed after this page was opened. Reload the page and try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-authority-busy",
+                    "value": "Another access change is in progress. Try again in a moment.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-authority-unavailable",
+                    "value": "Could not verify who can publish through the API. Try again in a moment.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-authority-nothing-saved",
+                    "value": "Nothing was saved.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-authority-reauth-reason",
+                    "value": "You are changing who can publish through the API. Confirm your password to continue. Nothing has been saved yet.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-review-title",
+                    "value": "Review these profiles",
+                    "type": "string"
+                },
+                {
+                    "id": "api-review-nao-administrativo",
+                    "value": "can publish, but is not an administrator profile",
+                    "type": "string"
+                },
+                {
+                    "id": "api-review-inativo",
+                    "value": "is on the list, but the profile is inactive",
+                    "type": "string"
+                },
+                {
+                    "id": "api-review-inexistente",
+                    "value": "is on the list, but the profile no longer exists",
+                    "type": "string"
+                },
+                {
+                    "id": "api-review-sem-conta",
+                    "value": "has no active account",
+                    "type": "string"
+                },
+                {
+                    "id": "api-review-administrativo-fora",
+                    "value": "manages the installation, but cannot publish",
                     "type": "string"
                 },
                 {
@@ -705,7 +790,7 @@
                 },
                 {
                     "id": "email-redirect-help",
-                    "value": "Outside production, ALL e-mails (To, Cc and Bcc) go only to this address, with the subject \"[TESTE → original recipient]\" and the X-Original-To header. In production (APP_ENV=production) the value is ignored. The same field is shown in Communication.",
+                    "value": "Outside production, all e-mails go only to this address, and the subject shows the original recipient. In production the field is ignored. An e-mail created while the redirect is on never goes to its real recipient, even if resent. The same field appears in Communication.",
                     "type": "string"
                 },
                 {
@@ -721,6 +806,121 @@
                 {
                     "id": "email-redirect-state-off",
                     "value": "Redirect off: e-mails go to the real recipients.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-title",
+                    "value": "Public sign-up",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-desc",
+                    "value": "Controls whether visitors can create accounts on their own on this installation. Closed by default; existing accounts, sign-in, password recovery, invitations and administrative creation are not affected.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-switch",
+                    "value": "Allow public sign-up",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-signup-public-enabled-tip",
+                    "value": "Opens or closes public account creation; only applies after Save",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-label-state",
+                    "value": "Effective state",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-label-origin",
+                    "value": "Setting source",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-label-language",
+                    "value": "Language",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-label-profile",
+                    "value": "Initial profile",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-label-permissions",
+                    "value": "Relevant permissions",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-permissions-basic",
+                    "value": "Basic access with no administrative modules",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-permissions-privileged",
+                    "value": "Privileged profile (refused by public sign-up)",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-label-preview",
+                    "value": "What the visitor will see",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-state-open",
+                    "value": "Open",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-state-closed",
+                    "value": "Closed",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-origin-env",
+                    "value": "Explicit value in .env (SIGNUP_PUBLIC_ENABLED)",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-origin-ausente",
+                    "value": "Missing: closed by default",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-origin-invalida",
+                    "value": "Invalid: treated as closed",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-profile-none",
+                    "value": "No valid default profile in this language: open sign-up will refuse to create accounts",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-preview-open",
+                    "value": "The sign-up form, with the existing limits and CAPTCHA, and the Sign up link on the sign-in page.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-preview-closed",
+                    "value": "An informational message with no form, no sign-up link on sign-in and direct submissions refused (403).",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-confirm-reopen",
+                    "value": "Reopening public sign-up lets any visitor create an account with the initial profile above. Continue?",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-invalid",
+                    "value": "Invalid value for public sign-up.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-confirm-required",
+                    "value": "Confirm reopening public sign-up before saving.",
                     "type": "string"
                 },
                 {
@@ -894,6 +1094,21 @@
                     "type": "string"
                 },
                 {
+                    "id": "env-switch-auth-method-passkey-active-tip",
+                    "value": "Enable or disable sign-in with a passkey",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-method-passkey-active-label",
+                    "value": "Enable sign-in with a passkey",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-method-passkey-active-help",
+                    "value": "Lets people sign in without a password using their device unlock or a security key registered in their profile. Passwords still work and each passkey only works at this address. Turning it off does not delete registered passkeys.",
+                    "type": "string"
+                },
+                {
                     "id": "env-switch-auth-2fa-required-tip",
                     "value": "Enable or disable mandatory two-factor authentication (2FA) for every panel user",
                     "type": "string"
@@ -906,6 +1121,11 @@
                 {
                     "id": "env-switch-auth-2fa-method-email-tip",
                     "value": "Enable or disable the e-mail code as panel 2FA",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-2fa-admin-required-tip",
+                    "value": "Enable or disable the authenticator app requirement for administrators",
                     "type": "string"
                 },
                 {
@@ -946,31 +1166,6 @@
                 {
                     "id": "env-switch-language-tip",
                     "value": "Enable or disable this language on the site",
-                    "type": "string"
-                },
-                {
-                    "id": "env-switch-auth-api-method-password-active-tip",
-                    "value": "Enable or disable API token issuance with a password",
-                    "type": "string"
-                },
-                {
-                    "id": "env-switch-auth-api-method-email-active-tip",
-                    "value": "Enable or disable API token issuance with an e-mail code",
-                    "type": "string"
-                },
-                {
-                    "id": "env-switch-auth-api-2fa-required-tip",
-                    "value": "Enable or disable mandatory 2FA to issue API tokens",
-                    "type": "string"
-                },
-                {
-                    "id": "env-switch-auth-api-2fa-method-app-tip",
-                    "value": "Enable or disable the authenticator app (TOTP) as API 2FA",
-                    "type": "string"
-                },
-                {
-                    "id": "env-switch-auth-api-2fa-method-email-tip",
-                    "value": "Enable or disable the e-mail code as API 2FA",
                     "type": "string"
                 },
                 {
@@ -1049,6 +1244,516 @@
                     "type": "string"
                 },
                 {
+                    "id": "form-stale",
+                    "value": "Nothing was saved. #secoes#: changed in another window or by someone else after you opened this page. Copy what you typed, reload the page and make the change again.",
+                    "type": "string"
+                },
+                {
+                    "id": "form-invalid",
+                    "value": "Nothing was saved. The request carried a field this screen does not recognize. Reload the page and try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "form-nothing-changed",
+                    "value": "No changes to save.",
+                    "type": "string"
+                },
+                {
+                    "id": "form-section-site",
+                    "value": "Site",
+                    "type": "string"
+                },
+                {
+                    "id": "form-section-usuario",
+                    "value": "User",
+                    "type": "string"
+                },
+                {
+                    "id": "form-section-email",
+                    "value": "Email",
+                    "type": "string"
+                },
+                {
+                    "id": "form-section-linguagem",
+                    "value": "Language",
+                    "type": "string"
+                },
+                {
+                    "id": "option-unknown",
+                    "value": "Unrecognized current value, kept: #valor#",
+                    "type": "string"
+                },
+                {
+                    "id": "option-unknown-reference",
+                    "value": "depends on another .env variable",
+                    "type": "string"
+                },
+                {
+                    "id": "option-invalid",
+                    "value": "Nothing was saved. One of the chosen options is not valid. Choose one of the values in the list.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-confirm-off",
+                    "value": "Turn off the test redirect? From now on, new e-mails go to the real recipients. Today they go to #de#. In the queue: #teste# test e-mails, which still go only to the test inbox, and #reais# for real recipients, which will be delivered to them. Being sent now: #enviando#.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-confirm-change",
+                    "value": "Change the test inbox from #de# to #para#? The #total# e-mails in the queue will go to the new inbox. None goes to its real recipient. Being sent now, possibly still to the previous inbox: #enviando#.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-confirm-on",
+                    "value": "Turn on the redirect to #para#? The #reais# e-mails in the queue for real recipients will go to the test inbox and will not reach them while the redirect is on. Being sent now, possibly still to the real recipient: #enviando#.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-blocked",
+                    "value": "Nothing was saved and the test redirect is still on. Old e-mails in the queue with no record of being tests: #indefinidas#. Turning it off now could deliver them to real people. Wait for the queue to finish (with the redirect on, they go to the test inbox) or cancel them in Communication. Then save again.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-unavailable",
+                    "value": "Nothing was saved. The e-mail queue could not be checked, and without that the test redirect cannot change. Try again shortly.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-kept",
+                    "value": "Nothing was saved. The test redirect stays as it was.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-held",
+                    "value": "There is no record of a test inbox in use: the test e-mails in the queue are held until you turn the redirect on again.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-old-failed",
+                    "value": "Old failed e-mails not marked as tests: #falhas#. They do not go out by themselves, but resending one after turning this off may deliver it to a real person.",
+                    "type": "string"
+                },
+                {
+                    "id": "number-invalid",
+                    "value": "Nothing was saved. Use a valid whole number for the SMTP port (1 to 65535), the key rotation (1 day or more) and the grace period (0 hours or more).",
+                    "type": "string"
+                },
+                {
+                    "id": "control-forbidden",
+                    "value": "Nothing was saved. Your profile cannot change: #campos#. Ask whoever manages the secrets of this site.",
+                    "type": "string"
+                },
+                {
+                    "id": "control-reauth-reason",
+                    "value": "You are changing a critical site setting, such as where e-mails go, access or the domain. Confirm your password to continue. Nothing has been saved yet.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-intro",
+                    "value": "Check before saving:",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-question",
+                    "value": "Do you want to continue?",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-line",
+                    "value": "#campo#: #antes# → #depois#",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-cancelled",
+                    "value": "Change cancelled. Nothing was saved.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-value-on",
+                    "value": "on",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-value-off",
+                    "value": "off",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-value-empty",
+                    "value": "empty",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-value-any-profile",
+                    "value": "anyone who is signed in",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-list-added",
+                    "value": "adds #itens#",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-list-removed",
+                    "value": "removes #itens#",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-field-restricted",
+                    "value": "Only whoever manages the secrets of this site can change this field.",
+                    "type": "string"
+                },
+                {
+                    "id": "search-label",
+                    "value": "Find a setting by name or purpose",
+                    "type": "string"
+                },
+                {
+                    "id": "search-results",
+                    "value": "Settings found: #n#",
+                    "type": "string"
+                },
+                {
+                    "id": "search-results-cut",
+                    "value": "Showing #m# of #n# settings",
+                    "type": "string"
+                },
+                {
+                    "id": "search-empty",
+                    "value": "No setting found.",
+                    "type": "string"
+                },
+                {
+                    "id": "pending-title",
+                    "value": "Unsaved changes (#n#)",
+                    "type": "string"
+                },
+                {
+                    "id": "origin-env",
+                    "value": "Source: .env file",
+                    "type": "string"
+                },
+                {
+                    "id": "origin-default",
+                    "value": "Source: system default (not in .env)",
+                    "type": "string"
+                },
+                {
+                    "id": "origin-server",
+                    "value": "Source: server environment. The value in use is the one set on the server; the field shows the one in the .env file, if any. Saving here does not change the value in use.",
+                    "type": "string"
+                },
+                {
+                    "id": "origin-reference",
+                    "value": "Source: .env file, referring to another variable",
+                    "type": "string"
+                },
+                {
+                    "id": "site-restricted-bypass-reauth",
+                    "value": "An authorized browser opens the restricted site without signing in. Confirm your password to continue.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-smtp",
+                    "value": "Every e-mail from the site, including password resets, goes through this server. With wrong details, none is delivered.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-email-active",
+                    "value": "With sending turned off, nobody receives password resets, access codes or notices by e-mail.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-sender",
+                    "value": "This is the address people see and reply to. An address the server does not authorize may send your e-mails to spam.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-domains",
+                    "value": "E-mail links and the social login return use these domains.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-restricted",
+                    "value": "With the restriction on, only the authorized profiles see the site and the panel after signing in. Off, the site is open to visitors.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-signup",
+                    "value": "With public sign-up off, a new person can only create an account through an invitation.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-login",
+                    "value": "People who only use a method you turn off can no longer sign in. Google and Meta only work after being tested, for accounts with the same e-mail.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-social",
+                    "value": "The application confirms the identity of people signing in through the provider. After you change it, that login stays off until you test it again.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-second-factor",
+                    "value": "With the requirement on, people without a second factor must set up one of the enabled methods the next time they sign in.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-admin-2fa-on",
+                    "value": "Administrators will always sign in with password and authenticator app. Social sign-in, e-mail code and second factor by e-mail are no longer enough for them. Administrators who still need to set up the app: #total#.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-admin-2fa-no-password",
+                    "value": "Administrators without a password of their own, who only use social sign-in or a code: #total#. Until they have a password, they cannot sign in or set up the app. Set their password before turning this on.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-admin-2fa-off",
+                    "value": "Administrators go back to the general second factor rule. If it is off, the password alone will be enough for anyone who has not set up a second factor.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-captcha",
+                    "value": "CAPTCHA protects forms and sign-in. With wrong keys, submissions are refused; turned off, bots get through more easily.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-sanitize",
+                    "value": "Cleanup removes dangerous scripts from the HTML delivered to visitors. Turned off, malicious content may run.",
+                    "type": "string"
+                },
+                {
+                    "id": "entry-lockout-restricted",
+                    "value": "Nothing was saved. With these authorized profiles, no administrator could open the site. Include an administrator profile or leave the list empty.",
+                    "type": "string"
+                },
+                {
+                    "id": "entry-lockout-methods",
+                    "value": "Nothing was saved. With this configuration, no administrator could sign in. Keep one working sign-in method: password, Google or Meta already tested, or e-mail code with sending turned on and no redirection. Turnstile can only stay on with both keys. If a second factor is required, keep a method for it too. An administrator who gets the second factor by e-mail must first replace it with the authenticator app, in their own profile, before redirection can be turned on or sending turned off.",
+                    "type": "string"
+                },
+                {
+                    "id": "entry-refused",
+                    "value": "Nothing was saved. A rule of this site does not allow this access change.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-2fa-refused-method",
+                    "value": "Nothing was saved. Requiring the authenticator app from administrators needs the option \"Allow Authenticator App (TOTP)\" turned on.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-2fa-refused-nobody",
+                    "value": "Nothing was saved. Before requiring the app, at least one administrator with an administrative link must have the authenticator app on, a recovery code left and a local password. Set up the app in your profile. The link is granted on the server with c2f admin:grant.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-2fa-refused-operator",
+                    "value": "Nothing was saved. To turn this requirement on, your session must have been opened with password and authenticator app. Set up the app in your profile, sign out, sign in again with it and repeat the change.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-email-host",
+                    "value": "SMTP server",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-email-port",
+                    "value": "SMTP port",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-email-user",
+                    "value": "SMTP user",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-email-secure",
+                    "value": "SMTP connection security",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-email-active",
+                    "value": "E-mail sending",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-email-from",
+                    "value": "Sender e-mail",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-email-reply-to",
+                    "value": "Reply-to e-mail",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-mail-redirect-to",
+                    "value": "E-mail test mailbox",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-mail-redirect-to-paused",
+                    "value": "Paused test mailbox",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-app-env",
+                    "value": "Installation environment",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-site-primary-domain",
+                    "value": "Primary domain",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-site-parked-domains",
+                    "value": "Other domains",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-site-restricted-access",
+                    "value": "Restricted site access",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-site-restricted-profiles",
+                    "value": "Authorized profiles",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-signup-public-enabled",
+                    "value": "Public sign-up",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-auth-method-password-active",
+                    "value": "Password sign-in",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-auth-method-email-active",
+                    "value": "E-mail code sign-in",
+                    "type": "string"
+                },
+                {
+                    "id": "env-passkey-missing",
+                    "value": "This feature does not appear on the sign-in page yet. Missing: #faltas#.",
+                    "type": "string"
+                },
+                {
+                    "id": "env-passkey-missing-instalacao",
+                    "value": "the identifier of this installation (INSTALACAO_ID in the .env file)",
+                    "type": "string"
+                },
+                {
+                    "id": "env-passkey-missing-segredo",
+                    "value": "a secret of its own for this installation (USUARIO_HASH_PASSWORD in the .env file)",
+                    "type": "string"
+                },
+                {
+                    "id": "env-passkey-missing-dominio",
+                    "value": "this address among the domains of the installation",
+                    "type": "string"
+                },
+                {
+                    "id": "env-passkey-missing-tabela",
+                    "value": "the system database update",
+                    "type": "string"
+                },
+                {
+                    "id": "env-passkey-missing-biblioteca",
+                    "value": "system files, restored by running the update again",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-auth-method-passkey-active",
+                    "value": "Passkey sign-in",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-auth-method-google-active",
+                    "value": "Google sign-in",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-auth-method-meta-active",
+                    "value": "Meta sign-in",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-oauth-google-client-id",
+                    "value": "Google Client ID",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-oauth-meta-app-id",
+                    "value": "Meta App ID",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-auth-2fa-required",
+                    "value": "Require second factor",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-auth-2fa-method-app",
+                    "value": "Second factor by app",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-auth-2fa-method-email",
+                    "value": "Second factor by e-mail",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-auth-2fa-admin-required",
+                    "value": "Require an authenticator app from administrators",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-captcha-provider",
+                    "value": "CAPTCHA provider",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-turnstile-site-key",
+                    "value": "Turnstile Site Key",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-usuario-recaptcha-active",
+                    "value": "Google reCAPTCHA v3",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-usuario-recaptcha-site",
+                    "value": "reCAPTCHA v3 Site Key",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-usuario-recaptcha-v2-active",
+                    "value": "Google reCAPTCHA v2",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-usuario-recaptcha-v2-site",
+                    "value": "reCAPTCHA v2 Site Key",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-html-sanitize",
+                    "value": "HTML cleanup",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-html-sanitize-js",
+                    "value": "JavaScript cleanup",
+                    "type": "string"
+                },
+                {
                     "id": "email-redirect-production-warning",
                     "value": "This installation is in production: the redirect is locked. If this is a test environment, mark it as staging.",
                     "type": "string"
@@ -1107,6 +1812,486 @@
                     "id": "email-secure-invalid",
                     "value": "Invalid SMTP security mode. Use ssl, tls or none.",
                     "type": "string"
+                },
+                {
+                    "id": "signup-invite-title",
+                    "value": "Invitation link",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-desc",
+                    "value": "A temporary link that lets a group create accounts, with the initial profile, even while public sign-up is closed.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-label-state",
+                    "value": "Status",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-label-expires",
+                    "value": "Valid until",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-label-author",
+                    "value": "Generated by",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-label-completed",
+                    "value": "Completed sign-ups",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-label-profile",
+                    "value": "Initial profile",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-state-nenhum",
+                    "value": "No link generated",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-state-ativo",
+                    "value": "Active",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-state-expirado",
+                    "value": "Expired",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-state-revogado",
+                    "value": "Revoked",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-state-indisponivel",
+                    "value": "Unavailable",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-date-format",
+                    "value": "M j, Y, g:i A",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-deadline-label",
+                    "value": "Lifetime of the next link",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-deadline-1h",
+                    "value": "1 hour",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-deadline-24h",
+                    "value": "24 hours",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-deadline-3d",
+                    "value": "3 days",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-deadline-7d",
+                    "value": "7 days",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-deadline-30d",
+                    "value": "30 days",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-generate",
+                    "value": "Generate link",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-replace",
+                    "value": "Replace link",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-revoke",
+                    "value": "Revoke link",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-public-open-note",
+                    "value": "Public sign-up is open: revoking the invitation does not close the public channel.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-profile-invalid-note",
+                    "value": "There is no valid initial profile in this language. Fix the profile before generating a link.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-preview-expires",
+                    "value": "Expires on: #expira#",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-preview-profile",
+                    "value": "Initial profile: #perfil#",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-preview-forward",
+                    "value": "Anyone who receives this link forwarded will also be able to sign up.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-preview-replace",
+                    "value": "The current link stops working immediately, including forms already opened with it. Accounts already created remain valid.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-confirm-generate",
+                    "value": "Generate invitation link?",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-confirm-replace",
+                    "value": "Replace the invitation link?",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-revoke-title",
+                    "value": "Revoke the invitation link?",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-revoke-confirm",
+                    "value": "The link stops working immediately, including forms already opened with it. Accounts already created remain valid.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-cancel",
+                    "value": "Cancel",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-url-label",
+                    "value": "Invitation link",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-url-once",
+                    "value": "Copy it now: the link is shown only once and disappears when you leave this section.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-copy",
+                    "value": "Copy link",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-copied",
+                    "value": "Link copied.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-copy-failed",
+                    "value": "Could not copy. Select the link and copy it manually.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-generated",
+                    "value": "Link generated.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-revoked",
+                    "value": "Link revoked.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-reauth-title",
+                    "value": "Confirm your password",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-reauth-label",
+                    "value": "Your password",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-reauth-ok",
+                    "value": "Confirm",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-error-reauth-required",
+                    "value": "Confirm your password to continue.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-error-reauth-invalid",
+                    "value": "Wrong password. Try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-error-reauth-blocked",
+                    "value": "Too many attempts. Your session has ended; sign in again.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-error-reauth-unavailable",
+                    "value": "Your account has no password to confirm this action. Set a password and try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-error-conflict",
+                    "value": "The invitation was changed elsewhere. The status has been refreshed; check it before trying again.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-error-profile",
+                    "value": "The initial profile is not valid for invitations. Fix the profile and try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-error-deadline",
+                    "value": "Choose a lifetime from the list.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-error-unavailable",
+                    "value": "Invitations are unavailable right now. Nothing was changed.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-error-network",
+                    "value": "The server response could not be confirmed. Reload the page and check the invitation status.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-state-configured",
+                    "value": "Configured",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-state-missing",
+                    "value": "Not configured",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-state-pending-clear",
+                    "value": "Will be cleared on save",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-error-forbidden",
+                    "value": "You are not allowed to replace, clear or rotate secrets. Nothing was saved.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-error-reauth-required",
+                    "value": "Confirm your password to continue. Nothing has been saved yet.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-error-reauth-invalid",
+                    "value": "Incorrect password. Try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-error-reauth-blocked",
+                    "value": "Too many incorrect attempts. Your session has ended; sign in again.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-error-reauth-unavailable",
+                    "value": "Your account has no local password. Set one in your profile to continue.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-error-unavailable",
+                    "value": "Your permission could not be verified right now. Nothing was saved. Try again in a moment.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-error-conflict",
+                    "value": "Choose either replacing or clearing the same secret. Nothing was saved.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-error-invalid",
+                    "value": "The secret value provided is not valid. Nothing was saved.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-error-required",
+                    "value": "The connection details differ from the saved ones. Enter the secret to test.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-field-help",
+                    "value": "The saved value is never shown. Leave blank to keep it.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-clear-button",
+                    "value": "Clear",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-clear-undo",
+                    "value": "Undo clear",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-clear-title",
+                    "value": "Clear this secret?",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-clear-confirm",
+                    "value": "It will be erased when you save, and the feature that depends on it will stop working.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-clear-ok",
+                    "value": "Clear on save",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-cancel",
+                    "value": "Cancel",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-autofill-ignored",
+                    "value": "Autofill was ignored. To replace it, type or paste the secret.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-reauth-reason-change",
+                    "value": "You are changing a secret. Confirm your password to continue. Nothing has been saved yet.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-reauth-reason-smtp",
+                    "value": "You changed the email server, port or security. Because there is a saved SMTP password, confirm your password to continue. Nothing has been saved yet.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-reauth-reason-jwt",
+                    "value": "Confirm your password to rotate the JWT keys.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-reauth-cancelled",
+                    "value": "Confirmation cancelled. Nothing was saved.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-test-missing",
+                    "value": "Enter the secret to test.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-test-pending-clear",
+                    "value": "This secret is marked to be cleared. Undo the clear to test it.",
+                    "type": "string"
+                },
+                {
+                    "id": "captcha-test-missing-site",
+                    "value": "Enter the Site Key to test.",
+                    "type": "string"
+                },
+                {
+                    "id": "captcha-test-load-error",
+                    "value": "Could not load the CAPTCHA script.",
+                    "type": "string"
+                },
+                {
+                    "id": "captcha-test-timeout",
+                    "value": "The CAPTCHA did not respond in time. Check that the Site Key is valid.",
+                    "type": "string"
+                },
+                {
+                    "id": "captcha-test-invalid-site-key",
+                    "value": "The CAPTCHA Site Key is not valid.",
+                    "type": "string"
+                },
+                {
+                    "id": "captcha-test-error",
+                    "value": "Could not run the CAPTCHA. Check the keys.",
+                    "type": "string"
+                },
+                {
+                    "id": "captcha-test-expired",
+                    "value": "The CAPTCHA expired. Click test again.",
+                    "type": "string"
+                },
+                {
+                    "id": "request-error-network",
+                    "value": "Could not reach the server. What you typed was kept.",
+                    "type": "string"
+                },
+                {
+                    "id": "request-error-unknown",
+                    "value": "The server replied unexpectedly. Reload the screen and check.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tab-tip",
+                    "value": "Who can create API access tokens",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tab-help",
+                    "value": "Choose who can use the API with personal access tokens (PAT).",
+                    "type": "string"
+                },
+                {
+                    "id": "api-profiles-title",
+                    "value": "Allowed profiles",
+                    "type": "string"
+                },
+                {
+                    "id": "api-profiles-help",
+                    "value": "Selected profiles can create personal access tokens in My Profile and use the API. Turning one on or off applies to every language; the numbers show where the profile is already allowed. A token created before the profile was allowed cannot publish: create a new one.",
+                    "type": "string"
+                },
+                {
+                    "id": "tip-invite-generate",
+                    "value": "Generate or replace the invitation link",
+                    "type": "string"
+                },
+                {
+                    "id": "tip-invite-revoke",
+                    "value": "Disable the current link",
+                    "type": "string"
+                },
+                {
+                    "id": "tip-invite-copy",
+                    "value": "Copy the link to the clipboard",
+                    "type": "string"
+                },
+                {
+                    "id": "tip-secrets-clear",
+                    "value": "Mark or undo clearing this secret on save",
+                    "type": "string"
+                },
+                {
+                    "id": "tip-reauth-cancel",
+                    "value": "Close without changing anything",
+                    "type": "string"
+                },
+                {
+                    "id": "tip-reauth-confirm",
+                    "value": "Confirm the password and continue",
+                    "type": "string"
                 }
             ]
         },
@@ -1121,7 +2306,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.65",
+                    "version": "1.84",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -1147,10 +2332,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "ca73474b352e4d3938d36f344711d3dd",
-                        "css": "6854c853aa50f939254168ff2df5bf2a",
+                        "html": "270ab94b6919175b6e5386da75e858a9",
+                        "css": "1bd3be2266092bd40232cbbaf2b33a3f",
                         "css_precompiled": "",
-                        "combined": "ac5b5608f105b2a0e4db17e7c792b8ab"
+                        "combined": "f79f9e6f4c1969bd3ebd923ab6237c93"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -1489,42 +2674,37 @@
                 },
                 {
                     "id": "tip-rotate-jwt",
-                    "value": "Generate new JWT keys; signed-in users must sign in again",
+                    "value": "Cria uma nova chave de assinatura JWT. Ninguém é desconectado. Os tokens assinados com a chave anterior valem até o fim do período de carência (padrão: 24 horas).",
                     "type": "string"
                 },
                 {
                     "id": "tip-test-turnstile",
-                    "value": "Check the Turnstile keys against the service",
+                    "value": "Conferir as chaves do Turnstile com o serviço",
                     "type": "string"
                 },
                 {
                     "id": "tip-test-recaptcha-v3",
-                    "value": "Check the reCAPTCHA V3 keys against the service",
+                    "value": "Conferir as chaves do reCAPTCHA V3 com o serviço",
                     "type": "string"
                 },
                 {
                     "id": "tip-test-recaptcha-v2",
-                    "value": "Check the reCAPTCHA V2 keys against the service",
+                    "value": "Conferir as chaves do reCAPTCHA V2 com o serviço",
                     "type": "string"
                 },
                 {
                     "id": "tip-test-email",
-                    "value": "Send a test email with the settings entered",
-                    "type": "string"
-                },
-                {
-                    "id": "tip-test-paypal",
-                    "value": "Test the PayPal connection with the credentials entered",
+                    "value": "Enviar um e-mail de teste com as configurações informadas",
                     "type": "string"
                 },
                 {
                     "id": "tip-save",
-                    "value": "Save the settings on this screen",
+                    "value": "Salvar o que você alterou nesta tela",
                     "type": "string"
                 },
                 {
                     "id": "tip-reload",
-                    "value": "Discard unsaved changes and reload the screen",
+                    "value": "Descartar o que não foi salvo e recarregar a tela",
                     "type": "string"
                 },
                 {
@@ -1585,21 +2765,6 @@
                 {
                     "id": "paypal-token-data",
                     "value": "",
-                    "type": "string"
-                },
-                {
-                    "id": "paypal-test-success",
-                    "value": "Conexão com PayPal realizada com sucesso! Autenticação verificada.",
-                    "type": "string"
-                },
-                {
-                    "id": "paypal-test-error",
-                    "value": "Falha na conexão com PayPal. Verifique suas credenciais.",
-                    "type": "string"
-                },
-                {
-                    "id": "paypal-test-missing-fields",
-                    "value": "Preencha o Client ID e o Secret para testar a conexão.",
                     "type": "string"
                 },
                 {
@@ -1680,6 +2845,111 @@
                 {
                     "id": "api-profiles-empty",
                     "value": "Nenhum perfil ativo encontrado.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-profiles-equivalent",
+                    "value": "Autorizar também o equivalente de",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-api-profile-equivalent-tip",
+                    "value": "O perfil ainda não está autorizado em todos os idiomas. Ligue para autorizar também nos que faltam",
+                    "type": "string"
+                },
+                {
+                    "id": "api-profiles-lockout",
+                    "value": "Autorize ao menos um perfil. Sem nenhum, ninguém publica nem atualiza o sistema pela API.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-profiles-invalid",
+                    "value": "Não foi possível conferir a lista de perfis autorizados. Nada foi salvo. Recarregue a página e tente de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-authority-forbidden",
+                    "value": "Você não tem permissão para autorizar ou retirar perfis da publicação pela API.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-authority-nobody",
+                    "value": "Nenhum perfil em uso tem a permissão de gerenciar a publicação pela API. Ela só pode ser devolvida no servidor.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-authority-no-publisher",
+                    "value": "Nenhuma conta ativa pode publicar pela API. Por segurança, esta tela não abre esse acesso. No servidor, informe o número do perfil responsável em AUTH_API_ALLOWED_PROFILES, no arquivo .env da instalação.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-authority-not-publisher",
+                    "value": "Só quem já pode publicar pela API autoriza ou retira perfis. Peça a uma conta com esse acesso.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-authority-self",
+                    "value": "Você não pode autorizar o seu próprio perfil. Peça a uma conta que já publica pela API.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-authority-last",
+                    "value": "É preciso manter ao menos uma conta ativa que possa publicar pela API.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-authority-stale",
+                    "value": "A lista de perfis pode ter mudado depois que esta página foi aberta. Recarregue a página e tente de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-authority-busy",
+                    "value": "Outra alteração de acesso está em andamento. Tente de novo em instantes.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-authority-unavailable",
+                    "value": "Não foi possível conferir quem pode publicar pela API. Tente de novo em instantes.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-authority-nothing-saved",
+                    "value": "Nada foi salvo.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-authority-reauth-reason",
+                    "value": "Você está mudando quem pode publicar pela API. Confirme sua senha para continuar. Nada foi salvo ainda.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-review-title",
+                    "value": "Confira estes perfis",
+                    "type": "string"
+                },
+                {
+                    "id": "api-review-nao-administrativo",
+                    "value": "pode publicar, mas não é um perfil de administrador",
+                    "type": "string"
+                },
+                {
+                    "id": "api-review-inativo",
+                    "value": "está na lista, mas o perfil está desativado",
+                    "type": "string"
+                },
+                {
+                    "id": "api-review-inexistente",
+                    "value": "está na lista, mas o perfil não existe mais",
+                    "type": "string"
+                },
+                {
+                    "id": "api-review-sem-conta",
+                    "value": "não tem nenhuma conta ativa",
+                    "type": "string"
+                },
+                {
+                    "id": "api-review-administrativo-fora",
+                    "value": "administra a instalação, mas não pode publicar",
                     "type": "string"
                 },
                 {
@@ -1809,7 +3079,7 @@
                 },
                 {
                     "id": "email-redirect-help",
-                    "value": "Fora de produção, TODOS os e-mails (Para, Cc e Cco) vão só para este endereço, com o assunto \"[TESTE → destinatário original]\" e o cabeçalho X-Original-To. Em produção (APP_ENV=production) o valor é ignorado. O mesmo campo aparece em Comunicação.",
+                    "value": "Fora de produção, todos os e-mails vão só para este endereço, e o assunto mostra o destinatário original. Em produção o campo é ignorado. Um e-mail criado com o redirecionamento ligado nunca vai ao destinatário real, mesmo se for reenviado. O mesmo campo aparece em Comunicação.",
                     "type": "string"
                 },
                 {
@@ -1825,6 +3095,121 @@
                 {
                     "id": "email-redirect-state-off",
                     "value": "Redirecionamento desligado: os e-mails vão para os destinatários reais.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-title",
+                    "value": "Cadastro público",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-desc",
+                    "value": "Controla se visitantes podem criar contas sozinhos nesta instalação. Fechado por padrão; contas existentes, login, recuperação de senha, convites e criação administrativa não são afetados.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-switch",
+                    "value": "Permitir cadastro público",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-signup-public-enabled-tip",
+                    "value": "Abre ou fecha a criação pública de contas; só vale depois de Salvar",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-label-state",
+                    "value": "Estado efetivo",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-label-origin",
+                    "value": "Origem da configuração",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-label-language",
+                    "value": "Idioma",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-label-profile",
+                    "value": "Perfil inicial",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-label-permissions",
+                    "value": "Permissões relevantes",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-permissions-basic",
+                    "value": "Acesso básico sem módulos administrativos",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-permissions-privileged",
+                    "value": "Perfil privilegiado (recusado pelo cadastro público)",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-label-preview",
+                    "value": "O que o visitante verá",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-state-open",
+                    "value": "Aberto",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-state-closed",
+                    "value": "Fechado",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-origin-env",
+                    "value": "Valor explícito no .env (SIGNUP_PUBLIC_ENABLED)",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-origin-ausente",
+                    "value": "Ausente: fechado por padrão",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-origin-invalida",
+                    "value": "Inválida: tratada como fechado",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-profile-none",
+                    "value": "Nenhum perfil padrão válido neste idioma: o cadastro aberto recusará criar contas",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-preview-open",
+                    "value": "O formulário de cadastro, com os limites e o CAPTCHA existentes, e o link Faça seu cadastro no login.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-preview-closed",
+                    "value": "Mensagem informativa sem formulário, sem link de cadastro no login e envio direto recusado (403).",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-confirm-reopen",
+                    "value": "Reabrir o cadastro público permite que qualquer visitante crie uma conta com o perfil inicial acima. Deseja continuar?",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-invalid",
+                    "value": "Valor inválido para o cadastro público.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-public-confirm-required",
+                    "value": "Confirme a reabertura do cadastro público antes de salvar.",
                     "type": "string"
                 },
                 {
@@ -1998,6 +3383,21 @@
                     "type": "string"
                 },
                 {
+                    "id": "env-switch-auth-method-passkey-active-tip",
+                    "value": "Ativar ou desativar a entrada com chave de acesso",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-method-passkey-active-label",
+                    "value": "Habilitar entrada com chave de acesso (passkey)",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-method-passkey-active-help",
+                    "value": "Permite entrar sem senha com o desbloqueio do aparelho ou uma chave de segurança, cadastrados no Perfil. A senha continua valendo e cada chave só funciona neste endereço. Desligar não apaga as chaves cadastradas.",
+                    "type": "string"
+                },
+                {
                     "id": "env-switch-auth-2fa-required-tip",
                     "value": "Ativar ou desativar a exigência de verificação em duas etapas (2FA) para todos os usuários do painel",
                     "type": "string"
@@ -2010,6 +3410,11 @@
                 {
                     "id": "env-switch-auth-2fa-method-email-tip",
                     "value": "Ativar ou desativar o código por e-mail como 2FA do painel",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-2fa-admin-required-tip",
+                    "value": "Ativar ou desativar a exigência de aplicativo autenticador para quem administra",
                     "type": "string"
                 },
                 {
@@ -2050,31 +3455,6 @@
                 {
                     "id": "env-switch-language-tip",
                     "value": "Ativar ou desativar este idioma no site",
-                    "type": "string"
-                },
-                {
-                    "id": "env-switch-auth-api-method-password-active-tip",
-                    "value": "Ativar ou desativar a emissão de tokens de API por senha",
-                    "type": "string"
-                },
-                {
-                    "id": "env-switch-auth-api-method-email-active-tip",
-                    "value": "Ativar ou desativar a emissão de tokens de API por código de e-mail",
-                    "type": "string"
-                },
-                {
-                    "id": "env-switch-auth-api-2fa-required-tip",
-                    "value": "Ativar ou desativar a exigência de 2FA para emitir tokens de API",
-                    "type": "string"
-                },
-                {
-                    "id": "env-switch-auth-api-2fa-method-app-tip",
-                    "value": "Ativar ou desativar o aplicativo autenticador (TOTP) como 2FA da API",
-                    "type": "string"
-                },
-                {
-                    "id": "env-switch-auth-api-2fa-method-email-tip",
-                    "value": "Ativar ou desativar o código por e-mail como 2FA da API",
                     "type": "string"
                 },
                 {
@@ -2153,6 +3533,516 @@
                     "type": "string"
                 },
                 {
+                    "id": "form-stale",
+                    "value": "Nada foi salvo. #secoes#: houve mudança em outra janela ou por outra pessoa depois que você abriu esta página. Copie o que digitou, recarregue a página e altere de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "form-invalid",
+                    "value": "Nada foi salvo. O pedido trouxe um campo que esta tela não reconhece. Recarregue a página e tente de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "form-nothing-changed",
+                    "value": "Nenhuma alteração para salvar.",
+                    "type": "string"
+                },
+                {
+                    "id": "form-section-site",
+                    "value": "Site",
+                    "type": "string"
+                },
+                {
+                    "id": "form-section-usuario",
+                    "value": "Usuário",
+                    "type": "string"
+                },
+                {
+                    "id": "form-section-email",
+                    "value": "Email",
+                    "type": "string"
+                },
+                {
+                    "id": "form-section-linguagem",
+                    "value": "Linguagem",
+                    "type": "string"
+                },
+                {
+                    "id": "option-unknown",
+                    "value": "Valor atual não reconhecido, mantido: #valor#",
+                    "type": "string"
+                },
+                {
+                    "id": "option-unknown-reference",
+                    "value": "depende de outra variável do .env",
+                    "type": "string"
+                },
+                {
+                    "id": "option-invalid",
+                    "value": "Nada foi salvo. Uma das opções escolhidas não é válida. Escolha um dos valores da lista.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-confirm-off",
+                    "value": "Desligar o redirecionamento de teste? A partir de agora, os novos e-mails vão para os destinatários reais. Hoje eles vão para #de#. Na fila: #teste# de teste, que continuam indo só para a caixa de teste, e #reais# para destinatários reais, que serão entregues a eles. Em envio agora: #enviando#.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-confirm-change",
+                    "value": "Trocar a caixa de teste de #de# para #para#? Os #total# e-mails na fila passam a ir para a nova caixa. Nenhum vai para o destinatário real. Em envio agora, talvez ainda para a caixa anterior: #enviando#.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-confirm-on",
+                    "value": "Ligar o redirecionamento para #para#? Os #reais# e-mails na fila para destinatários reais vão para a caixa de teste e não chegam a eles enquanto o redirecionamento estiver ligado. Em envio agora, talvez ainda para o destinatário real: #enviando#.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-blocked",
+                    "value": "Nada foi salvo e o redirecionamento de teste continua ligado. E-mails antigos na fila, sem registro de que são de teste: #indefinidas#. Desligar agora poderia entregá-los a pessoas reais. Espere a fila terminar (com o redirecionamento ligado, eles vão para a caixa de teste) ou cancele-os em Comunicação. Depois, salve de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-unavailable",
+                    "value": "Nada foi salvo. Não foi possível conferir a fila de e-mails, e sem isso o redirecionamento de teste não pode mudar. Tente de novo em instantes.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-kept",
+                    "value": "Nada foi salvo. O redirecionamento de teste continua como estava.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-held",
+                    "value": "Não há registro de uma caixa de teste em vigor: os e-mails de teste da fila ficam retidos até você ligar o redirecionamento de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "email-redirect-old-failed",
+                    "value": "E-mails antigos que falharam, sem indicação de que são de teste: #falhas#. Eles não saem sozinhos, mas reenviar um deles depois de desligar pode entregá-lo a uma pessoa real.",
+                    "type": "string"
+                },
+                {
+                    "id": "number-invalid",
+                    "value": "Nada foi salvo. Use um número inteiro válido na porta SMTP (1 a 65535), na rotação das chaves (1 dia ou mais) e no período de carência (0 hora ou mais).",
+                    "type": "string"
+                },
+                {
+                    "id": "control-forbidden",
+                    "value": "Nada foi salvo. Seu perfil não pode mudar: #campos#. Peça a quem administra os segredos deste site.",
+                    "type": "string"
+                },
+                {
+                    "id": "control-reauth-reason",
+                    "value": "Você está mudando uma configuração crítica do site, como para onde vão os e-mails, o acesso ou o domínio. Confirme sua senha para continuar. Nada foi salvo ainda.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-intro",
+                    "value": "Confira antes de salvar:",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-question",
+                    "value": "Deseja continuar?",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-line",
+                    "value": "#campo#: #antes# → #depois#",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-cancelled",
+                    "value": "Mudança cancelada. Nada foi salvo.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-value-on",
+                    "value": "ligado",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-value-off",
+                    "value": "desligado",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-value-empty",
+                    "value": "vazio",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-value-any-profile",
+                    "value": "qualquer pessoa com login",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-list-added",
+                    "value": "inclui #itens#",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-list-removed",
+                    "value": "retira #itens#",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-field-restricted",
+                    "value": "Só quem administra os segredos deste site pode mudar este campo.",
+                    "type": "string"
+                },
+                {
+                    "id": "search-label",
+                    "value": "Buscar configuração por nome ou finalidade",
+                    "type": "string"
+                },
+                {
+                    "id": "search-results",
+                    "value": "Configurações encontradas: #n#",
+                    "type": "string"
+                },
+                {
+                    "id": "search-results-cut",
+                    "value": "Mostrando #m# de #n# configurações",
+                    "type": "string"
+                },
+                {
+                    "id": "search-empty",
+                    "value": "Nenhuma configuração encontrada.",
+                    "type": "string"
+                },
+                {
+                    "id": "pending-title",
+                    "value": "Alterações não salvas (#n#)",
+                    "type": "string"
+                },
+                {
+                    "id": "origin-env",
+                    "value": "Origem: arquivo .env",
+                    "type": "string"
+                },
+                {
+                    "id": "origin-default",
+                    "value": "Origem: padrão do sistema (ausente no .env)",
+                    "type": "string"
+                },
+                {
+                    "id": "origin-server",
+                    "value": "Origem: ambiente do servidor. O valor em uso é o definido no servidor; o campo mostra o do arquivo .env, se houver. Salvar aqui não muda o valor em uso.",
+                    "type": "string"
+                },
+                {
+                    "id": "origin-reference",
+                    "value": "Origem: arquivo .env, com referência a outra variável",
+                    "type": "string"
+                },
+                {
+                    "id": "site-restricted-bypass-reauth",
+                    "value": "Um navegador autorizado abre o site restrito sem login. Confirme sua senha para continuar.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-smtp",
+                    "value": "Todos os e-mails do site, inclusive os de redefinição de senha, passam por este servidor. Com dados errados, nenhum é entregue.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-email-active",
+                    "value": "Com o envio desligado, ninguém recebe redefinição de senha, código de acesso ou aviso por e-mail.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-sender",
+                    "value": "É o endereço que as pessoas veem e para onde respondem. Um endereço que o servidor não autoriza pode levar os e-mails ao spam.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-domains",
+                    "value": "Os links dos e-mails e o retorno do login social usam estes domínios.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-restricted",
+                    "value": "Com a restrição ligada, só os perfis autorizados veem o site e o painel depois de entrar. Desligada, o site fica aberto a visitantes.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-signup",
+                    "value": "Com o cadastro público desligado, uma pessoa nova só cria conta por convite.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-login",
+                    "value": "Quem só usa um método desligado deixa de conseguir entrar. Google e Meta só valem depois de testados e para contas com o mesmo e-mail.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-social",
+                    "value": "O aplicativo confirma a identidade de quem entra pelo provedor. Ao trocá-lo, esse login fica desligado até um novo teste.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-second-factor",
+                    "value": "Com a exigência ligada, quem ainda não tem segundo fator precisa configurar um dos métodos ligados na próxima entrada.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-admin-2fa-on",
+                    "value": "Quem administra passa a entrar sempre com senha e aplicativo autenticador. Login social, código por e-mail e segundo fator por e-mail deixam de bastar para essas contas. Administradores que ainda precisam configurar o aplicativo: #total#.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-admin-2fa-no-password",
+                    "value": "Administradores sem senha própria, que só usam login social ou código: #total#. Enquanto não tiverem senha, não conseguem entrar nem configurar o aplicativo. Defina a senha dessas contas antes de ligar.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-admin-2fa-off",
+                    "value": "Quem administra volta à regra geral do segundo fator. Se ela estiver desligada, só a senha basta para quem não configurou um segundo fator.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-captcha",
+                    "value": "O CAPTCHA protege os formulários e o login. Com chaves erradas, os envios são recusados; desligado, robôs passam com mais facilidade.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-effect-sanitize",
+                    "value": "A limpeza remove scripts perigosos do HTML entregue aos visitantes. Desligada, um conteúdo malicioso pode ser executado.",
+                    "type": "string"
+                },
+                {
+                    "id": "entry-lockout-restricted",
+                    "value": "Nada foi salvo. Com estes perfis autorizados, nenhum administrador conseguiria abrir o site. Inclua o perfil de um administrador ou deixe a lista vazia.",
+                    "type": "string"
+                },
+                {
+                    "id": "entry-lockout-methods",
+                    "value": "Nada foi salvo. Com esta configuração, nenhum administrador conseguiria entrar. Mantenha um método de login que funcione: senha, Google ou Meta já testados, ou código por e-mail com o envio ligado e sem redirecionamento. O Turnstile só pode ficar ligado com as duas chaves. Se o segundo fator for exigido, mantenha também um método para ele. Quem administra e recebe o segundo fator por e-mail precisa trocá-lo antes pelo aplicativo autenticador, no próprio perfil, para poder ligar o redirecionamento ou desligar o envio.",
+                    "type": "string"
+                },
+                {
+                    "id": "entry-refused",
+                    "value": "Nada foi salvo. Uma regra deste site não permite esta mudança de acesso.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-2fa-refused-method",
+                    "value": "Nada foi salvo. Exigir o aplicativo de quem administra depende da opção \"Permitir Aplicativo Autenticador (TOTP)\" ligada.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-2fa-refused-nobody",
+                    "value": "Nada foi salvo. Antes de exigir o aplicativo, ao menos um administrador com vínculo administrativo precisa ter o aplicativo autenticador ativo, um código de recuperação disponível e senha local. Configure o aplicativo no seu perfil. O vínculo é concedido no servidor, com c2f admin:grant.",
+                    "type": "string"
+                },
+                {
+                    "id": "admin-2fa-refused-operator",
+                    "value": "Nada foi salvo. Para ligar esta exigência, a sua sessão precisa ter sido aberta com senha e aplicativo autenticador. Configure o aplicativo no seu perfil, saia, entre de novo com ele e repita a mudança.",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-email-host",
+                    "value": "Servidor SMTP",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-email-port",
+                    "value": "Porta SMTP",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-email-user",
+                    "value": "Usuário SMTP",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-email-secure",
+                    "value": "Segurança da conexão SMTP",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-email-active",
+                    "value": "Envio de e-mails",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-email-from",
+                    "value": "E-mail do remetente",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-email-reply-to",
+                    "value": "E-mail de resposta",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-mail-redirect-to",
+                    "value": "Caixa de teste dos e-mails",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-mail-redirect-to-paused",
+                    "value": "Caixa de teste em pausa",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-app-env",
+                    "value": "Ambiente da instalação",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-site-primary-domain",
+                    "value": "Domínio principal",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-site-parked-domains",
+                    "value": "Outros domínios",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-site-restricted-access",
+                    "value": "Acesso restrito ao site",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-site-restricted-profiles",
+                    "value": "Perfis autorizados",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-signup-public-enabled",
+                    "value": "Cadastro público",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-auth-method-password-active",
+                    "value": "Entrar com senha",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-auth-method-email-active",
+                    "value": "Entrar com código por e-mail",
+                    "type": "string"
+                },
+                {
+                    "id": "env-passkey-missing",
+                    "value": "Este recurso ainda não aparece na entrada. Falta: #faltas#.",
+                    "type": "string"
+                },
+                {
+                    "id": "env-passkey-missing-instalacao",
+                    "value": "o identificador desta instalação (INSTALACAO_ID no arquivo .env)",
+                    "type": "string"
+                },
+                {
+                    "id": "env-passkey-missing-segredo",
+                    "value": "um segredo próprio desta instalação (USUARIO_HASH_PASSWORD no arquivo .env)",
+                    "type": "string"
+                },
+                {
+                    "id": "env-passkey-missing-dominio",
+                    "value": "este endereço entre os domínios da instalação",
+                    "type": "string"
+                },
+                {
+                    "id": "env-passkey-missing-tabela",
+                    "value": "atualizar o banco de dados do sistema",
+                    "type": "string"
+                },
+                {
+                    "id": "env-passkey-missing-biblioteca",
+                    "value": "arquivos do sistema, que voltam com uma nova atualização",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-auth-method-passkey-active",
+                    "value": "Entrar com chave de acesso",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-auth-method-google-active",
+                    "value": "Entrar com Google",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-auth-method-meta-active",
+                    "value": "Entrar com Meta",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-oauth-google-client-id",
+                    "value": "Client ID do Google",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-oauth-meta-app-id",
+                    "value": "App ID da Meta",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-auth-2fa-required",
+                    "value": "Exigir segundo fator",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-auth-2fa-method-app",
+                    "value": "Segundo fator por aplicativo",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-auth-2fa-method-email",
+                    "value": "Segundo fator por e-mail",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-auth-2fa-admin-required",
+                    "value": "Exigir aplicativo autenticador de quem administra",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-captcha-provider",
+                    "value": "Provedor de CAPTCHA",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-turnstile-site-key",
+                    "value": "Site Key do Turnstile",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-usuario-recaptcha-active",
+                    "value": "Google reCAPTCHA v3",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-usuario-recaptcha-site",
+                    "value": "Site Key do reCAPTCHA v3",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-usuario-recaptcha-v2-active",
+                    "value": "Google reCAPTCHA v2",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-usuario-recaptcha-v2-site",
+                    "value": "Site Key do reCAPTCHA v2",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-html-sanitize",
+                    "value": "Limpeza do HTML",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-html-sanitize-js",
+                    "value": "Limpeza de JavaScript",
+                    "type": "string"
+                },
+                {
                     "id": "email-redirect-production-warning",
                     "value": "Esta instalação está em produção: o redirecionamento fica travado. Se este for um ambiente de testes, marque-o como homologação.",
                     "type": "string"
@@ -2211,9 +4101,489 @@
                     "id": "email-secure-invalid",
                     "value": "Modo de segurança SMTP inválido. Use ssl, tls ou none.",
                     "type": "string"
+                },
+                {
+                    "id": "signup-invite-title",
+                    "value": "Convite por link",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-desc",
+                    "value": "Um link temporário para um grupo criar conta, com o perfil inicial, mesmo com o cadastro público fechado.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-label-state",
+                    "value": "Situação",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-label-expires",
+                    "value": "Validade",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-label-author",
+                    "value": "Gerado por",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-label-completed",
+                    "value": "Cadastros concluídos",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-label-profile",
+                    "value": "Perfil inicial",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-state-nenhum",
+                    "value": "Nenhum link gerado",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-state-ativo",
+                    "value": "Em vigor",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-state-expirado",
+                    "value": "Vencido",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-state-revogado",
+                    "value": "Revogado",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-state-indisponivel",
+                    "value": "Indisponível",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-date-format",
+                    "value": "d/m/Y H:i",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-deadline-label",
+                    "value": "Prazo do próximo link",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-deadline-1h",
+                    "value": "1 hora",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-deadline-24h",
+                    "value": "24 horas",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-deadline-3d",
+                    "value": "3 dias",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-deadline-7d",
+                    "value": "7 dias",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-deadline-30d",
+                    "value": "30 dias",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-generate",
+                    "value": "Gerar link",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-replace",
+                    "value": "Trocar link",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-revoke",
+                    "value": "Revogar link",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-public-open-note",
+                    "value": "O cadastro público está aberto: revogar o convite não fecha o canal público.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-profile-invalid-note",
+                    "value": "Não há um perfil inicial válido neste idioma. Corrija o perfil antes de gerar um link.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-preview-expires",
+                    "value": "Vence em: #expira#",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-preview-profile",
+                    "value": "Perfil inicial: #perfil#",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-preview-forward",
+                    "value": "Quem receber um encaminhamento deste link também poderá se cadastrar.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-preview-replace",
+                    "value": "O link atual deixa de valer na hora, inclusive em formulários já abertos com ele. As contas já criadas continuam válidas.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-confirm-generate",
+                    "value": "Gerar link de convite?",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-confirm-replace",
+                    "value": "Trocar o link de convite?",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-revoke-title",
+                    "value": "Revogar o link de convite?",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-revoke-confirm",
+                    "value": "O link deixa de valer na hora, inclusive em formulários já abertos com ele. As contas já criadas continuam válidas.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-cancel",
+                    "value": "Cancelar",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-url-label",
+                    "value": "Link do convite",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-url-once",
+                    "value": "Copie agora: o link só aparece uma vez e some quando você sair desta seção.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-copy",
+                    "value": "Copiar link",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-copied",
+                    "value": "Link copiado.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-copy-failed",
+                    "value": "Não foi possível copiar. Selecione o link e copie manualmente.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-generated",
+                    "value": "Link gerado.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-revoked",
+                    "value": "Link revogado.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-reauth-title",
+                    "value": "Confirme sua senha",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-reauth-label",
+                    "value": "Sua senha",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-reauth-ok",
+                    "value": "Confirmar",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-error-reauth-required",
+                    "value": "Confirme sua senha para continuar.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-error-reauth-invalid",
+                    "value": "Senha incorreta. Tente novamente.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-error-reauth-blocked",
+                    "value": "Tentativas demais. Sua sessão foi encerrada; entre novamente.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-error-reauth-unavailable",
+                    "value": "Sua conta não tem senha para confirmar esta ação. Defina uma senha e tente novamente.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-error-conflict",
+                    "value": "O convite foi alterado em outra tela. A situação foi atualizada; confira antes de repetir.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-error-profile",
+                    "value": "O perfil inicial não é válido para convites. Corrija o perfil e tente novamente.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-error-deadline",
+                    "value": "Escolha um prazo da lista.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-error-unavailable",
+                    "value": "O convite está indisponível no momento. Nada foi alterado.",
+                    "type": "string"
+                },
+                {
+                    "id": "signup-invite-error-network",
+                    "value": "Não foi possível confirmar a resposta do servidor. Recarregue a tela e confira a situação do convite.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-state-configured",
+                    "value": "Configurado",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-state-missing",
+                    "value": "Não configurado",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-state-pending-clear",
+                    "value": "Será limpo ao salvar",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-error-forbidden",
+                    "value": "Você não tem permissão para trocar, limpar ou rotacionar segredos. Nada foi salvo.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-error-reauth-required",
+                    "value": "Confirme sua senha para continuar. Nada foi salvo ainda.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-error-reauth-invalid",
+                    "value": "Senha incorreta. Tente novamente.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-error-reauth-blocked",
+                    "value": "Muitas tentativas incorretas. Sua sessão foi encerrada; entre novamente.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-error-reauth-unavailable",
+                    "value": "Sua conta não tem senha local. Defina uma no seu perfil para continuar.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-error-unavailable",
+                    "value": "Não foi possível verificar sua permissão agora. Nada foi salvo. Tente de novo em instantes.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-error-conflict",
+                    "value": "Escolha entre trocar e limpar o mesmo segredo. Nada foi salvo.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-error-invalid",
+                    "value": "O valor informado para o segredo não é válido. Nada foi salvo.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-error-required",
+                    "value": "Os dados de conexão são diferentes dos salvos. Digite o segredo para testar.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-field-help",
+                    "value": "O valor salvo nunca é exibido. Deixe vazio para manter.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-clear-button",
+                    "value": "Limpar",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-clear-undo",
+                    "value": "Desfazer limpeza",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-clear-title",
+                    "value": "Limpar este segredo?",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-clear-confirm",
+                    "value": "Ele será apagado quando você salvar, e o recurso que depende dele deixa de funcionar.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-clear-ok",
+                    "value": "Limpar ao salvar",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-cancel",
+                    "value": "Cancelar",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-autofill-ignored",
+                    "value": "O preenchimento automático foi ignorado. Para trocar, digite ou cole o segredo.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-reauth-reason-change",
+                    "value": "Você está alterando um segredo. Confirme sua senha para continuar. Nada foi salvo ainda.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-reauth-reason-smtp",
+                    "value": "Você mudou o servidor, a porta ou a segurança do e-mail. Como existe uma senha SMTP salva, confirme sua senha para continuar. Nada foi salvo ainda.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-reauth-reason-jwt",
+                    "value": "Confirme sua senha para rotacionar as chaves JWT.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-reauth-cancelled",
+                    "value": "Confirmação cancelada. Nada foi salvo.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-test-missing",
+                    "value": "Informe o segredo para testar.",
+                    "type": "string"
+                },
+                {
+                    "id": "secrets-test-pending-clear",
+                    "value": "Este segredo está marcado para limpeza. Desfaça a limpeza para testar.",
+                    "type": "string"
+                },
+                {
+                    "id": "captcha-test-missing-site",
+                    "value": "Informe a Site Key para testar.",
+                    "type": "string"
+                },
+                {
+                    "id": "captcha-test-load-error",
+                    "value": "Não foi possível carregar o script do CAPTCHA.",
+                    "type": "string"
+                },
+                {
+                    "id": "captcha-test-timeout",
+                    "value": "O CAPTCHA não respondeu a tempo. Confira se a Site Key é válida.",
+                    "type": "string"
+                },
+                {
+                    "id": "captcha-test-invalid-site-key",
+                    "value": "A Site Key do CAPTCHA não é válida.",
+                    "type": "string"
+                },
+                {
+                    "id": "captcha-test-error",
+                    "value": "Não foi possível executar o CAPTCHA. Confira as chaves.",
+                    "type": "string"
+                },
+                {
+                    "id": "captcha-test-expired",
+                    "value": "O CAPTCHA expirou. Clique em testar novamente.",
+                    "type": "string"
+                },
+                {
+                    "id": "request-error-network",
+                    "value": "Não foi possível falar com o servidor. O que você digitou foi mantido.",
+                    "type": "string"
+                },
+                {
+                    "id": "request-error-unknown",
+                    "value": "O servidor respondeu de forma inesperada. Recarregue a tela e confira.",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tab-tip",
+                    "value": "Quem pode criar tokens de acesso à API",
+                    "type": "string"
+                },
+                {
+                    "id": "api-tab-help",
+                    "value": "Defina quem pode usar a API com tokens de acesso pessoal (PAT).",
+                    "type": "string"
+                },
+                {
+                    "id": "api-profiles-title",
+                    "value": "Perfis autorizados",
+                    "type": "string"
+                },
+                {
+                    "id": "api-profiles-help",
+                    "value": "Os perfis marcados podem criar tokens de acesso pessoal em Meu Perfil e usar a API. Ligar ou desligar vale para todos os idiomas; os números mostram onde o perfil já está autorizado. Um token criado antes da autorização não publica: crie outro.",
+                    "type": "string"
+                },
+                {
+                    "id": "tip-invite-generate",
+                    "value": "Gera ou troca o link de convite",
+                    "type": "string"
+                },
+                {
+                    "id": "tip-invite-revoke",
+                    "value": "Desativa o link em vigor",
+                    "type": "string"
+                },
+                {
+                    "id": "tip-invite-copy",
+                    "value": "Copia o link para a área de transferência",
+                    "type": "string"
+                },
+                {
+                    "id": "tip-secrets-clear",
+                    "value": "Marca ou desfaz a limpeza deste segredo ao salvar",
+                    "type": "string"
+                },
+                {
+                    "id": "tip-reauth-cancel",
+                    "value": "Fecha sem alterar nada",
+                    "type": "string"
+                },
+                {
+                    "id": "tip-reauth-confirm",
+                    "value": "Confirma a senha e continua",
+                    "type": "string"
                 }
             ]
         }
     },
-    "asset_version": "485d2146f1fa813a"
+    "asset_version": "bffc986d7a4a90df"
 }

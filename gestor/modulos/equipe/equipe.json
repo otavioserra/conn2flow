@@ -196,7 +196,7 @@
                 },
                 {
                     "id": "team-deactivate-confirm",
-                    "value": "Desativar o acesso deste membro? As sessões abertas dele serão encerradas.",
+                    "value": "Desativar o acesso deste membro? As sessões abertas, o acesso pelo aplicativo e as chaves de API dele serão encerrados e não voltam se você o reativar.",
                     "type": "string"
                 },
                 {
@@ -337,6 +337,16 @@
                 {
                     "id": "team-busy",
                     "value": "Outra alteração na equipe está em andamento. Tente de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-publication-denied",
+                    "value": "Este membro ou perfil pode publicar pela API. Peça a mudança a um administrador que também publica.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-last-publisher",
+                    "value": "Este membro é o último que pode publicar pela API. Autorize outra conta antes.",
                     "type": "string"
                 },
                 {
@@ -675,7 +685,7 @@
                 },
                 {
                     "id": "team-deactivate-confirm",
-                    "value": "Deactivate this member? Their open sessions will end.",
+                    "value": "Deactivate this member? Their open sessions, app access and API keys will end and will not come back if you activate them again.",
                     "type": "string"
                 },
                 {
@@ -816,6 +826,16 @@
                 {
                     "id": "team-busy",
                     "value": "Another team change is in progress. Try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-publication-denied",
+                    "value": "This member or profile can publish through the API. Ask an administrator who can also publish to make this change.",
+                    "type": "string"
+                },
+                {
+                    "id": "team-last-publisher",
+                    "value": "This member is the last one who can publish through the API. Authorize another account first.",
                     "type": "string"
                 },
                 {

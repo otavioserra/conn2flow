@@ -6,6 +6,9 @@
  * Suporta autenticação OAuth 2.0, criação de pedidos, capturas, reembolsos, webhooks,
  * assinaturas, planos de cobrança, faturamento, pagamentos em lote e links de pagamento.
  *
+ * A conta vem sempre de `gateways_pagamentos` (REQ-382): sem `paypal_gateways_pagamentos_configurar()`, nenhuma
+ * chamada sai. As chaves `PAYPAL_*` do `.env` e os tokens em `variaveis` de versões antigas não são lidos.
+ *
  * APIs Suportadas:
  * - Orders API v2: Criação e captura de pedidos
  * - Payments API v2: Reembolsos e capturas
@@ -17,7 +20,7 @@
  *
  * @package Conn2Flow
  * @subpackage Bibliotecas
- * @version 2.0.0
+ * @version 3.2.0
  * @author Conn2Flow Team
  * @link https://developer.paypal.com/docs/api/
  */
@@ -25,7 +28,7 @@
 global $_GESTOR;
 
 $_GESTOR['biblioteca-paypal'] = Array(
-    'versao' => '3.1.0',
+    'versao' => '3.2.0',
     'modo-gateway' => false,
     'gateway-id' => null,
     'gateway-dados' => null,
@@ -47,17 +50,19 @@ function paypal_log_registro($logData = []){
 // ============================================================================
 
 /**
- * Configura a biblioteca PayPal para usar um gateway de pagamentos do banco.
+ * Configura a biblioteca PayPal com uma conta do cadastro (`gateways_pagamentos`).
  *
- * Busca o gateway na tabela gateways_pagamentos e configura $_CONFIG['paypal']
- * automaticamente. Também ativa o modo gateway para persistência de token no banco.
+ * Começa esquecendo a conta anterior: se esta não puder ser usada, as chamadas seguintes falham em vez de
+ * sair pela outra conta.
  *
  * @global array $_GESTOR Sistema global com configurações
  * @global array $_CONFIG Configurações do sistema
  *
  * @param array|false $params Parâmetros da função
- * @param int    $params['id']   ID específico do gateway (opcional)
- * @param string $params['tipo'] Tipo do gateway, ex: 'paypal' (opcional, padrão: 'paypal')
+ * @param string $params['id']      ID do gateway. Informado e vazio ou desconhecido é erro, nunca o padrão (opcional)
+ * @param string $params['tipo']    Só `paypal` é aceito (opcional)
+ * @param bool   $params['inativo'] Aceita conta inativa que ainda tem credencial, só para consultar e validar
+ *                                  avisos de contratos existentes (opcional, exige `id`)
  *
  * @return bool True se configurado com sucesso, false caso contrário
  */
@@ -65,50 +70,45 @@ function paypal_gateways_pagamentos_configurar($params = false){
     global $_GESTOR;
     global $_CONFIG;
 
-    // Extrair parâmetros
-    if($params)foreach($params as $var => $val)$$var = $val;
+    $params = is_array($params) ? $params : Array();
 
-    // Tipo padrão
-    if(!isset($tipo)){
-        $tipo = 'paypal';
-    }
+    unset($_GESTOR['paypal-token'], $_CONFIG['paypal']);
+    $_GESTOR['biblioteca-paypal']['modo-gateway'] = false;
+    $_GESTOR['biblioteca-paypal']['gateway-id'] = null;
+    $_GESTOR['biblioteca-paypal']['gateway-dados'] = null;
 
-    // Buscar gateway
     $gateway = null;
+    $filtro = null;
 
-    if(isset($id)){
-        // Busca por ID específico (alfanumérico)
-        $gateway = banco_select(Array(
-            'unico' => true,
-            'tabela' => 'gateways_pagamentos',
-            'campos' => Array('*'),
-            'extra' => "WHERE id = '" . banco_escape_field($id) . "' AND status = 'A'"
-        ));
+    if(($params['tipo'] ?? 'paypal') !== 'paypal'){
+        // Conta de outro provedor não serve ao PayPal.
+    } elseif(array_key_exists('id', $params)){
+        $id = is_scalar($params['id']) ? trim((string)$params['id']) : '';
+        if($id !== '') $filtro = "WHERE id = '" . banco_escape_field($id) . "' AND tipo = 'paypal' AND "
+            . (!empty($params['inativo']) ? "status IN ('A','I')" : "status = 'A'");
     } else {
-        // Busca gateway padrão do tipo
-        $gateway = banco_select(Array(
-            'unico' => true,
-            'tabela' => 'gateways_pagamentos',
-            'campos' => Array('*'),
-            'extra' => "WHERE tipo = '" . banco_escape_field($tipo) . "' AND padrao = 'S' AND status = 'A'"
-        ));
-
-        // Fallback: primeiro gateway ativo do tipo (se não encontrou padrão)
-        if(!$gateway){
-            $gateway = banco_select(Array(
-                'unico' => true,
-                'tabela' => 'gateways_pagamentos',
-                'campos' => Array('*'),
-                'extra' => "WHERE tipo = '" . banco_escape_field($tipo) . "' AND status = 'A' ORDER BY id ASC LIMIT 1"
-            ));
-        }
+        $filtro = "WHERE tipo = 'paypal' AND status = 'A'";
     }
 
-    if(!$gateway){
+    if($filtro !== null){
+        // Sem `id`: a conta padrão; sem padrão, a primeira ativa.
+        $gateway = banco_select(Array(
+            'unico' => true,
+            'tabela' => 'gateways_pagamentos',
+            'campos' => Array('*'),
+            'extra' => $filtro . " ORDER BY CASE WHEN padrao = 'S' THEN 0 ELSE 1 END, id ASC LIMIT 1"
+        ));
+        if(!$gateway) paypal_consulta_falhou('gateways_pagamentos', $filtro);
+    }
+
+    // Conta sem credencial completa não opera nem confere aviso.
+    $incompleta = $gateway && (trim((string)$gateway['client_id']) === '' || trim((string)$gateway['client_secret']) === '');
+
+    if(!$gateway || $incompleta){
         paypal_log_registro(Array(
             'tipo' => 'paypal-gateway-config-error',
-            'mensagem' => 'Gateway não encontrado no banco',
-            'detalhes' => Array('id' => $id ?? null, 'tipo' => $tipo)
+            'mensagem' => $incompleta ? 'Gateway sem client_id ou client_secret no cadastro' : 'Gateway não encontrado no banco',
+            'detalhes' => Array('id' => $params['id'] ?? null, 'tipo' => $params['tipo'] ?? 'paypal')
         ));
         return false;
     }
@@ -130,29 +130,84 @@ function paypal_gateways_pagamentos_configurar($params = false){
     $_GESTOR['biblioteca-paypal']['gateway-id'] = $gateway['id'];
     $_GESTOR['biblioteca-paypal']['gateway-dados'] = $gateway;
 
-    // Restaurar token persistente do banco (se existir e válido)
-    if(!empty($gateway['access_token']) && !empty($gateway['token_expires_at'])){
+    // Restaurar token persistente do banco (se existir, válido e da mesma credencial)
+    $token_extra = json_decode((string)($gateway['token_data'] ?? ''), true);
+    if(($token_extra['conta'] ?? null) === paypal_conta_identidade() && !empty($gateway['access_token']) && !empty($gateway['token_expires_at'])){
         $token_expires_at = (int) $gateway['token_expires_at'];
 
         // Verificar se token ainda é válido (com margem de 5 minutos)
         if($token_expires_at > (time() + 300)){
-            $_GESTOR['paypal-token'] = Array(
+            $_GESTOR['paypal-token'] = array_merge($token_extra, Array(
                 'access_token' => $gateway['access_token'],
                 'token_type' => $gateway['token_type'] ?? 'Bearer',
                 'expires_at' => $token_expires_at,
-            );
-
-            // Merge dados extras do token se existirem
-            if(!empty($gateway['token_data'])){
-                $token_extra = json_decode($gateway['token_data'], true);
-                if(is_array($token_extra)){
-                    $_GESTOR['paypal-token'] = array_merge($token_extra, $_GESTOR['paypal-token']);
-                }
-            }
+            ));
         }
     }
 
     return true;
+}
+
+/**
+ * A consulta que não trouxe linha falhou, ou o registro não existe? `banco_select()` devolve null nos dois casos.
+ *
+ * Falhando, `$_GESTOR['biblioteca-paypal']['cadastro-indisponivel']` fica `true` até o fim da requisição: o webhook
+ * que ninguém processou responde 503, para o PayPal reenviar.
+ *
+ * @param string $tabela Tabela consultada.
+ * @param string $filtro Cláusula WHERE, sem ORDER BY nem LIMIT.
+ * @return bool True quando a consulta falhou.
+ */
+function paypal_consulta_falhou($tabela, $filtro){
+    global $_GESTOR;
+
+    // A contagem sempre traz uma linha. Se agora encontra o registro, a leitura anterior é que falhou.
+    $r = banco_select(Array('unico' => true, 'tabela' => $tabela, 'campos' => Array('COUNT(*)'), 'extra' => $filtro));
+    if(is_array($r) && (int)reset($r) === 0) return false;
+
+    return $_GESTOR['biblioteca-paypal']['cadastro-indisponivel'] = true;
+}
+
+/** Registra, uma vez por requisição, que não há conta configurada. Devolve sempre false. */
+function paypal_sem_conta(){
+    static $registrado = false;
+
+    if(!$registrado) paypal_log_registro(Array(
+        'tipo' => 'paypal-sem-conta',
+        'mensagem' => 'Nenhuma conta PayPal configurada; cadastre em Gateways de Pagamento'
+    ));
+    $registrado = true;
+
+    return false;
+}
+
+/**
+ * Impressão da conta em uso (gateway, ambiente e credencial). Vai junto do token: trocado o ambiente ou o
+ * segredo no cadastro, o token antigo deixa de servir.
+ *
+ * @return string|null Null sem conta configurada.
+ */
+function paypal_conta_identidade(){
+    global $_GESTOR;
+
+    $credenciais = paypal_obter_credenciais();
+    if(!$credenciais) return null;
+
+    return hash('sha256', json_encode(Array(
+        (string)$_GESTOR['biblioteca-paypal']['gateway-id'], paypal_obter_url_api(),
+        (string)$credenciais['client_id'], (string)$credenciais['client_secret']
+    )));
+}
+
+/**
+ * A conta em uso está ativa? Conta inativa só consulta e valida avisos de contratos existentes.
+ *
+ * @return bool
+ */
+function paypal_conta_ativa(){
+    global $_GESTOR;
+
+    return paypal_is_modo_gateway() && ($_GESTOR['biblioteca-paypal']['gateway-dados']['status'] ?? '') === 'A';
 }
 
 /**
@@ -174,6 +229,7 @@ function paypal_gateway_persistir_token($token_data){
     }
 
     $gateway_id = $_GESTOR['biblioteca-paypal']['gateway-id'];
+    $token_data['conta'] = paypal_conta_identidade();
 
     $campos_update = Array();
     $campos_update[] = "access_token = '" . banco_escape_field($token_data['access_token']) . "'";
@@ -297,127 +353,6 @@ function paypal_obter_gateway_dados(){
 }
 
 // ============================================================================
-// MODO PADRÃO — PERSISTÊNCIA DE TOKEN VIA VARIÁVEIS DO SISTEMA
-// ============================================================================
-
-/**
- * Persiste o token OAuth nas variáveis do sistema (modo padrão).
- *
- * Utiliza gestor_variaveis_alterar para salvar os dados do token
- * no módulo admin-environment, permitindo persistência entre requisições.
- *
- * @param array $token_data Dados do token (access_token, token_type, expires_at, etc)
- *
- * @return bool True se persistido com sucesso
- */
-function paypal_padrao_persistir_token($token_data){
-    gestor_variaveis_alterar(Array(
-        'modulo' => 'admin-environment',
-        'id' => 'paypal-access-token',
-        'tipo' => 'string',
-        'valor' => $token_data['access_token'] ?? ''
-    ));
-
-    gestor_variaveis_alterar(Array(
-        'modulo' => 'admin-environment',
-        'id' => 'paypal-token-type',
-        'tipo' => 'string',
-        'valor' => $token_data['token_type'] ?? 'Bearer'
-    ));
-
-    gestor_variaveis_alterar(Array(
-        'modulo' => 'admin-environment',
-        'id' => 'paypal-token-expires-at',
-        'tipo' => 'string',
-        'valor' => (string)($token_data['expires_at'] ?? '')
-    ));
-
-    gestor_variaveis_alterar(Array(
-        'modulo' => 'admin-environment',
-        'id' => 'paypal-token-data',
-        'tipo' => 'string',
-        'valor' => json_encode($token_data, JSON_UNESCAPED_UNICODE)
-    ));
-
-    return true;
-}
-
-/**
- * Restaura o token OAuth persistido nas variáveis do sistema (modo padrão).
- *
- * Carrega os dados do token salvo via gestor_variaveis e popula
- * o cache global $_GESTOR['paypal-token'] se o token ainda for válido.
- *
- * @global array $_GESTOR Sistema global com configurações
- *
- * @return bool True se token restaurado e válido, false caso contrário
- */
-function paypal_padrao_restaurar_token(){
-    global $_GESTOR;
-
-    $access_token = gestor_variaveis(Array('modulo' => 'admin-environment', 'id' => 'paypal-access-token'));
-    $token_expires_at = gestor_variaveis(Array('modulo' => 'admin-environment', 'id' => 'paypal-token-expires-at'));
-
-    if(!empty($access_token) && !empty($token_expires_at)){
-        $expires_at = (int) $token_expires_at;
-
-        // Verificar se token ainda é válido (margem de 5 minutos)
-        if($expires_at > (time() + 300)){
-            $_GESTOR['paypal-token'] = Array(
-                'access_token' => $access_token,
-                'token_type' => gestor_variaveis(Array('modulo' => 'admin-environment', 'id' => 'paypal-token-type')) ?: 'Bearer',
-                'expires_at' => $expires_at,
-            );
-
-            // Merge dados extras do token se existirem
-            $token_data_str = gestor_variaveis(Array('modulo' => 'admin-environment', 'id' => 'paypal-token-data'));
-            if(!empty($token_data_str)){
-                $token_extra = json_decode($token_data_str, true);
-                if(is_array($token_extra)){
-                    $_GESTOR['paypal-token'] = array_merge($token_extra, $_GESTOR['paypal-token']);
-                }
-            }
-
-            return true;
-        }
-    }
-
-    return false;
-}
-
-// ============================================================================
-// AUTO-CONFIGURAÇÃO — Ativa automaticamente o modo correto ao carregar
-// ============================================================================
-
-/**
- * Inicializa a biblioteca PayPal automaticamente baseado em $_CONFIG['paypal']['default'].
- *
- * Se 'gateway': configura via banco de dados (tabela gateways_pagamentos).
- * Se 'padrao': usa credenciais do .env via $_CONFIG e restaura token persistido.
- *
- * @global array $_GESTOR Sistema global com configurações
- * @global array $_CONFIG Configurações do sistema
- *
- * @return void
- */
-function paypal_auto_configurar(){
-    global $_GESTOR;
-    global $_CONFIG;
-
-    if(!isset($_CONFIG['paypal']['default'])) return;
-
-    $modo_default = $_CONFIG['paypal']['default'];
-
-    if($modo_default === 'gateway'){
-        // Modo gateway — configurar via banco de dados
-        paypal_gateways_pagamentos_configurar(Array('tipo' => 'paypal'));
-    } else {
-        // Modo padrão — restaurar token persistente das variáveis do sistema
-        paypal_padrao_restaurar_token();
-    }
-}
-
-// ============================================================================
 // FUNÇÕES DE API — Core
 // ============================================================================
 
@@ -445,20 +380,20 @@ function paypal_obter_url_api(){
  *
  * @global array $_CONFIG Configurações do sistema
  *
- * @return array|false Array com client_id e client_secret ou false se não configurado
+ * @return array|false Array com client_id e client_secret ou false sem conta do cadastro configurada
  */
 function paypal_obter_credenciais(){
     global $_CONFIG;
     
     $mode = isset($_CONFIG['paypal']['mode']) ? $_CONFIG['paypal']['mode'] : 'sandbox';
     
-    if(!isset($_CONFIG['paypal'][$mode])){
+    if(!paypal_is_modo_gateway() || !isset($_CONFIG['paypal'][$mode])){
         return false;
     }
     
     $credenciais = $_CONFIG['paypal'][$mode];
     
-    if(!isset($credenciais['client_id']) || !isset($credenciais['client_secret'])){
+    if(empty($credenciais['client_id']) || empty($credenciais['client_secret'])){
         return false;
     }
     
@@ -496,6 +431,12 @@ function paypal_requisicao($params = false){
     if(!isset($method)){
         $method = 'GET';
     }
+
+    // Sem conta do cadastro, ou com conta inativa em operação nova, nada sai.
+    if(!paypal_is_modo_gateway()) return paypal_sem_conta();
+    if(!paypal_conta_ativa() && strtoupper($method) !== 'GET' && !in_array($endpoint, Array(
+        '/v1/oauth2/token', '/v1/notifications/verify-webhook-signature', '/v2/invoicing/search-invoices'), true)
+        && strpos($endpoint, '/v2/invoicing/search-invoices?') !== 0) return false;
     
     // Construir URL completa
     $url = paypal_obter_url_api() . $endpoint;
@@ -607,9 +548,13 @@ function paypal_autenticar($params = false){
     // Extrair parâmetros
     if($params)foreach($params as $var => $val)$$var = $val;
     
+    unset($_GESTOR['biblioteca-paypal']['autenticacao-indisponivel']);
+    $conta = paypal_conta_identidade();
+    if($conta === null) return paypal_sem_conta();
+
     // Verificar cache de token (se não forçar refresh)
     if(!isset($force_refresh) || $force_refresh !== true){
-        if(isset($_GESTOR['paypal-token']) && isset($_GESTOR['paypal-token']['expires_at'])){
+        if(isset($_GESTOR['paypal-token']['expires_at']) && ($_GESTOR['paypal-token']['conta'] ?? null) === $conta){
             // Verificar se token ainda é válido (com margem de 5 minutos)
             if($_GESTOR['paypal-token']['expires_at'] > (time() + 300)){
                 return $_GESTOR['paypal-token'];
@@ -629,6 +574,8 @@ function paypal_autenticar($params = false){
     ));
     
     if(!$response || $response['http_code'] !== 200){
+        $_GESTOR['biblioteca-paypal']['autenticacao-indisponivel'] = paypal_resposta_indisponivel($response);
+
         if(function_exists('paypal_log_registro')){
             paypal_log_registro(Array(
                 'tipo' => 'paypal-auth-error',
@@ -637,10 +584,7 @@ function paypal_autenticar($params = false){
             ));
         }
 
-        // Atualizar status de conexão no gateway se em modo gateway
-        if(paypal_is_modo_gateway()){
-            paypal_gateway_atualizar_conexao(false, 'Erro na autenticação OAuth 2.0');
-        }
+        paypal_gateway_atualizar_conexao(false, 'Erro na autenticação OAuth 2.0');
 
         return false;
     }
@@ -650,19 +594,49 @@ function paypal_autenticar($params = false){
     
     // Adicionar timestamp de expiração
     $token_data['expires_at'] = time() + $token_data['expires_in'];
+    $token_data['conta'] = $conta;
     
     // Salvar no cache global
     $_GESTOR['paypal-token'] = $token_data;
 
-    // Persistir token conforme o modo ativo
-    if(paypal_is_modo_gateway()){
-        paypal_gateway_persistir_token($token_data);
-        paypal_gateway_atualizar_conexao(true, 'Autenticação bem-sucedida');
-    } else {
-        paypal_padrao_persistir_token($token_data);
-    }
+    paypal_gateway_persistir_token($token_data);
+    paypal_gateway_atualizar_conexao(true, 'Autenticação bem-sucedida');
     
     return $token_data;
+}
+
+/**
+ * Token para operação que cria ou altera algo no PayPal. Com a conta inativa, falha sem chamada HTTP.
+ *
+ * @return array|false O mesmo de paypal_autenticar().
+ */
+function paypal_autenticar_operacao(){
+    return paypal_conta_ativa() || !paypal_is_modo_gateway() ? paypal_autenticar() : false;
+}
+
+/** O PayPal não respondeu de forma conclusiva (sem resposta, limite de chamadas ou erro dele)? */
+function paypal_resposta_indisponivel($response){
+    $http = (int)($response['http_code'] ?? 0);
+
+    return $http === 0 || $http === 408 || $http === 429 || $http >= 500;
+}
+
+/**
+ * Valor do cabeçalho PayPal-Request-Id para a chave informada pelo chamador.
+ *
+ * O PayPal documenta o limite de 38 caracteres. Chave maior, ou com caractere que não cabe num cabeçalho, vira
+ * um resumo da chave inteira: cortar faria duas chaves de mesmo começo valerem como a mesma operação.
+ *
+ * O PayPal guarda a chave por 6 horas em pedidos e 72 horas em assinaturas; depois disso a repetição cria outro. Dentro
+ * do prazo devolve o que já criou, sem comparar o corpo: mudou o valor, mude a chave.
+ *
+ * @param mixed $chave Chave do chamador.
+ * @return string Vazia quando não há chave.
+ */
+function paypal_chave_idempotencia($chave){
+    $chave = is_string($chave) || is_int($chave) ? trim((string)$chave) : '';
+
+    return preg_match('/^[\x21-\x7E]{0,38}$/D', $chave) ? $chave : substr(hash('sha256', $chave), 0, 38);
 }
 
 /**
@@ -690,7 +664,7 @@ function paypal_gerar_client_token($params = false){
         }
     }
 
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token || empty($token['access_token'])){
         return false;
     }
@@ -782,7 +756,7 @@ function paypal_criar_pedido($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -882,10 +856,11 @@ function paypal_criar_pedido($params = false){
     
     // Fazer requisição
     $request_headers = Array('Prefer: return=representation');
-    if(isset($payment_source)){
-        $idempotency_key = isset($request_id) && is_string($request_id) && trim($request_id) !== ''
-            ? trim($request_id)
-            : paypal_gerar_id('ORDER');
+    $idempotency_key = paypal_chave_idempotencia($request_id ?? '');
+    if($idempotency_key === '' && isset($payment_source)){
+        $idempotency_key = paypal_gerar_id('ORDER');
+    }
+    if($idempotency_key !== ''){
         $request_headers[] = 'PayPal-Request-Id: ' . $idempotency_key;
     }
 
@@ -954,7 +929,7 @@ function paypal_capturar_pedido($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -1193,7 +1168,7 @@ function paypal_reembolsar($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -1309,9 +1284,13 @@ function paypal_consultar_reembolso($params = false){
  * @param array $params['headers'] Headers HTTP recebidos no webhook (obrigatório)
  * @param string $params['body'] Body JSON recebido no webhook (obrigatório)
  *
+ * Quando o PayPal não respondeu à verificação, `$_GESTOR['biblioteca-paypal']['webhook-indisponivel']` fica `true`:
+ * o aviso pode ser legítimo e precisa ser reenviado.
+ *
  * @return bool True se válido, false caso contrário
  */
 function paypal_validar_webhook($params = false){
+    global $_GESTOR;
     global $_CONFIG;
     
     // Extrair parâmetros
@@ -1323,19 +1302,13 @@ function paypal_validar_webhook($params = false){
     }
     
     // Verificar se webhook_id está configurado
-    if(!isset($_CONFIG['paypal']['webhook_id'])){
+    if(empty($_CONFIG['paypal']['webhook_id'])){
         if(function_exists('paypal_log_registro')){
             paypal_log_registro(Array(
                 'tipo' => 'paypal-webhook-config-error',
                 'mensagem' => 'Webhook ID não configurado'
             ));
         }
-        return false;
-    }
-    
-    // Obter token de autenticação
-    $token = paypal_autenticar();
-    if(!$token){
         return false;
     }
     
@@ -1359,6 +1332,13 @@ function paypal_validar_webhook($params = false){
         return false;
     }
     
+    // Obter token de autenticação
+    $token = paypal_autenticar();
+    if(!$token){
+        if(!empty($_GESTOR['biblioteca-paypal']['autenticacao-indisponivel'])) $_GESTOR['biblioteca-paypal']['webhook-indisponivel'] = true;
+        return false;
+    }
+    
     // Construir payload de validação
     $validation_data = Array(
         'transmission_id' => $transmission_id,
@@ -1379,6 +1359,7 @@ function paypal_validar_webhook($params = false){
     ));
     
     if(!$response || $response['http_code'] !== 200){
+        if(paypal_resposta_indisponivel($response)) $_GESTOR['biblioteca-paypal']['webhook-indisponivel'] = true;
         return false;
     }
     
@@ -1387,6 +1368,7 @@ function paypal_validar_webhook($params = false){
     
     if(isset($validation_result['verification_status']) && 
        $validation_result['verification_status'] === 'SUCCESS'){
+        unset($_GESTOR['biblioteca-paypal']['webhook-indisponivel']);
         return true;
     }
     
@@ -1498,7 +1480,7 @@ function paypal_criar_produto($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -1670,7 +1652,7 @@ function paypal_atualizar_produto($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -1771,7 +1753,7 @@ function paypal_criar_plano($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -1991,7 +1973,7 @@ function paypal_ativar_plano($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -2035,7 +2017,7 @@ function paypal_desativar_plano($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -2087,7 +2069,7 @@ function paypal_atualizar_precos_plano($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -2147,6 +2129,7 @@ function paypal_atualizar_precos_plano($params = false){
  * @param string $params['url_retorno'] URL de retorno após aprovação (opcional)
  * @param string $params['url_cancelamento'] URL de retorno após cancelamento (opcional)
  * @param array $params['payment_source'] Cartão ou token de pagamento (opcional)
+ * @param string $params['request_id'] Chave de idempotência PayPal-Request-Id (opcional)
  *
  * @return array|false Array com dados da assinatura ou false em erro
  */
@@ -2162,7 +2145,7 @@ function paypal_criar_assinatura($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -2232,15 +2215,22 @@ function paypal_criar_assinatura($params = false){
     $subscription_data['application_context'] = $app_context;
     
     // Fazer requisição
+    $request_headers = Array('Prefer: return=representation');
+    $idempotency_key = paypal_chave_idempotencia($request_id ?? '');
+    if($idempotency_key !== ''){
+        $request_headers[] = 'PayPal-Request-Id: ' . $idempotency_key;
+    }
+
     $response = paypal_requisicao(Array(
         'endpoint' => '/v1/billing/subscriptions',
         'method' => 'POST',
         'access_token' => $token['access_token'],
         'data' => $subscription_data,
-        'headers' => Array('Prefer: return=representation')
+        'headers' => $request_headers
     ));
     
-    if(!$response || $response['http_code'] !== 201){
+    // 200: a chave já tinha criado esta assinatura.
+    if(!$response || !in_array($response['http_code'], Array(200, 201), true)){
         if(function_exists('paypal_log_registro')){
             paypal_log_registro(Array(
                 'tipo' => 'paypal-create-subscription-error',
@@ -2335,7 +2325,7 @@ function paypal_suspender_assinatura($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -2381,7 +2371,7 @@ function paypal_cancelar_assinatura($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -2427,7 +2417,7 @@ function paypal_ativar_assinatura($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -2477,7 +2467,7 @@ function paypal_capturar_assinatura($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -2615,7 +2605,7 @@ function paypal_criar_fatura($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -2902,7 +2892,7 @@ function paypal_enviar_fatura($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -2960,7 +2950,7 @@ function paypal_cancelar_fatura($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -3019,7 +3009,7 @@ function paypal_lembrete_fatura($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -3080,7 +3070,7 @@ function paypal_registrar_pagamento_fatura($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -3152,7 +3142,7 @@ function paypal_registrar_reembolso_fatura($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -3217,7 +3207,7 @@ function paypal_gerar_qrcode_fatura($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -3344,7 +3334,7 @@ function paypal_deletar_fatura($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -3377,7 +3367,7 @@ function paypal_deletar_fatura($params = false){
  */
 function paypal_gerar_numero_fatura(){
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -3442,7 +3432,7 @@ function paypal_criar_payout($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -3652,7 +3642,7 @@ function paypal_cancelar_item_payout($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -3882,7 +3872,7 @@ function paypal_aceitar_disputa($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -3951,7 +3941,7 @@ function paypal_contestar_disputa($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -4025,7 +4015,7 @@ function paypal_mensagem_disputa($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -4076,7 +4066,7 @@ function paypal_escalar_disputa($params = false){
     }
     
     // Obter token de autenticação
-    $token = paypal_autenticar();
+    $token = paypal_autenticar_operacao();
     if(!$token){
         return false;
     }
@@ -4484,7 +4474,7 @@ function paypal_formatar_data($data, $incluir_hora = true){
  */
 function paypal_info(){
     return Array(
-        'versao' => '3.1.0',
+        'versao' => '3.2.0',
         'autor' => 'Conn2Flow',
         'licenca' => 'MIT',
         'apis' => Array(
@@ -4506,6 +4496,8 @@ function paypal_info(){
             'paypal_obter_credenciais',
             'paypal_requisicao',
             'paypal_autenticar',
+            'paypal_autenticar_operacao',
+            'paypal_chave_idempotencia',
             'paypal_gerar_client_token',
             // Orders
             'paypal_criar_pedido',
@@ -4589,16 +4581,8 @@ function paypal_info(){
             'paypal_is_modo_gateway',
             'paypal_obter_gateway_id',
             'paypal_obter_gateway_dados',
-            // Default Mode
-            'paypal_padrao_persistir_token',
-            'paypal_padrao_restaurar_token',
-            'paypal_auto_configurar',
+            'paypal_conta_ativa',
+            'paypal_conta_identidade',
         )
     );
 }
-
-// ============================================================================
-// INICIALIZAÇÃO AUTOMÁTICA
-// ============================================================================
-
-paypal_auto_configurar();

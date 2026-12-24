@@ -58,8 +58,8 @@ ACCESS_TOKEN_ANTIGO=$(jq -r ".devProjects.\"$PROJECT_TARGET\".api.access_token" 
 REFRESH_TOKEN_ANTIGO=$(jq -r ".devProjects.\"$PROJECT_TARGET\".api.refresh_token" "$ENV_FILE" 2>/dev/null)
 
 log "Projeto alvo: $PROJECT_TARGET"
-log "Access token atual (primeiros 20 chars): ${ACCESS_TOKEN_ANTIGO:0:20}..."
-log "Refresh token atual (primeiros 20 chars): ${REFRESH_TOKEN_ANTIGO:0:20}..."
+log "Access token atual (tamanho): ${#ACCESS_TOKEN_ANTIGO} caracteres"
+log "Refresh token atual (tamanho): ${#REFRESH_TOKEN_ANTIGO} caracteres"
 
 # Teste 1: Executar renovação e capturar saída
 log ""
@@ -76,7 +76,7 @@ if NEW_TOKEN=$("$RENEW_SCRIPT" 2>&1); then
     # Verificar se NEW_TOKEN foi capturado
     if [ -n "$NEW_TOKEN" ] && [ "$NEW_TOKEN" != "null" ]; then
         log_success "Token capturado com sucesso!"
-        log "Novo token (primeiros 20 chars): ${NEW_TOKEN:0:20}..."
+        log "Novo token (tamanho): ${#NEW_TOKEN} caracteres"
         log "Comprimento do token: ${#NEW_TOKEN} caracteres"
 
         # Verificar se é um JWT válido (tem 3 partes separadas por .)
@@ -93,7 +93,7 @@ if NEW_TOKEN=$("$RENEW_SCRIPT" 2>&1); then
 else
     log_error "Falha na renovação de token"
     log "Código de retorno: $?"
-    log "Saída do script: $NEW_TOKEN"
+    log "Saída do script: ${#NEW_TOKEN} caracteres"
     exit 1
 fi
 
@@ -104,8 +104,8 @@ log "=== TESTE 2: Verificação da atualização do environment.json ==="
 ACCESS_TOKEN_NOVO=$(jq -r ".devProjects.\"$PROJECT_TARGET\".api.access_token" "$ENV_FILE" 2>/dev/null)
 REFRESH_TOKEN_NOVO=$(jq -r ".devProjects.\"$PROJECT_TARGET\".api.refresh_token" "$ENV_FILE" 2>/dev/null)
 
-log "Access token após renovação (primeiros 20 chars): ${ACCESS_TOKEN_NOVO:0:20}..."
-log "Refresh token após renovação (primeiros 20 chars): ${REFRESH_TOKEN_NOVO:0:20}..."
+log "Access token após renovação (tamanho): ${#ACCESS_TOKEN_NOVO} caracteres"
+log "Refresh token após renovação (tamanho): ${#REFRESH_TOKEN_NOVO} caracteres"
 
 if [ "$ACCESS_TOKEN_ANTIGO" != "$ACCESS_TOKEN_NOVO" ]; then
     log_success "✅ Access token foi atualizado no environment.json!"
@@ -127,13 +127,13 @@ fi
         log_success "✅ Token retornado é IGUAL ao token no environment.json!"
     else
         log_error "❌ Token retornado é DIFERENTE do token no environment.json!"
-        log "Token retornado: ${NEW_TOKEN:0:50}..."
-        log "Token no arquivo: ${ACCESS_TOKEN_NOVO:0:50}..."
+        log "Token retornado: ${#NEW_TOKEN} caracteres"
+        log "Token no arquivo: ${#ACCESS_TOKEN_NOVO} caracteres"
         
         # Imprimir token completo para debug
         log ""
         log "=== TOKEN COMPLETO RETORNADO ==="
-        echo "$NEW_TOKEN"
+        echo "${#NEW_TOKEN} caracteres"
         log "=== FIM TOKEN ==="
     fi
 
@@ -155,7 +155,7 @@ if NEW_TOKEN_SIMULADO=$("$RENEW_SCRIPT" 2>&1); then
         log_error "Simulação: Falha ao recarregar token do environment.json"
     else
         log_success "Simulação: Token recarregado com sucesso do environment.json"
-        log "Token recarregado (primeiros 20 chars): ${ACCESS_TOKEN_RECARREGADO:0:20}..."
+        log "Token recarregado (tamanho): ${#ACCESS_TOKEN_RECARREGADO} caracteres"
 
         if [ "$NEW_TOKEN_SIMULADO" = "$ACCESS_TOKEN_RECARREGADO" ]; then
             log_success "✅ Simulação: Fluxo completo funcionaria corretamente!"

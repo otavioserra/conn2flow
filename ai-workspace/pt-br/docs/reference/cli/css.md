@@ -59,12 +59,12 @@ Options:
   --limite=N    Stop after N recompilations.
   --todos       Rebuild every resource, not only the stale ones.
   --dry-run     Compile and report, writing nothing.
-  --confirmar-remoto  Required when the project has local=false in environment.json,
+  --confirmar-remoto  Required unless the project is local=true (JSON boolean) in environment.json,
                       and to dispatch the rebuild inside a deploy_mode="ssh" VM.
   --simular-remoto    Print the SSH command line for the VM without executing it.
 ```
 
-Sem `--todos`, só os recursos desatualizados são recompilados, então rodar de novo sem mudar o HTML não recompila nada. Use `--dry-run` para ver o que seria recompilado sem gravar. O comando precisa da CLI do Tailwind instalada. Em projeto com `local=false`, ou para rodar dentro de uma VM `deploy_mode="ssh"`, é preciso `--confirmar-remoto`; `--simular-remoto` mostra a linha SSH sem executar.
+Sem `--todos`, só os recursos desatualizados são recompilados, então rodar de novo sem mudar o HTML não recompila nada. Use `--dry-run` para ver o que seria recompilado sem gravar. O comando precisa da CLI do Tailwind instalada. Em projeto que não seja `local: true` (booleano), ou para rodar dentro de uma VM `deploy_mode="ssh"`, é preciso `--confirmar-remoto`; `--simular-remoto` mostra a linha SSH sem executar.
 
 ## CSS derivado
 

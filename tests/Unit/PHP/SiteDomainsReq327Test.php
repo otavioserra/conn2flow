@@ -159,9 +159,15 @@ final class SiteDomainsReq327Test extends TestCase
         self::assertSame('explicit.example', oauth_dominio_primario());
     }
 
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
     public function testAdminSaveRejectsInvalidChangesAndPersistsBothValuesTogether(): void
     {
         global $_GESTOR;
+        // REQ-407: mudar o domínio pede a operação dos segredos e a senha.
+        if (!function_exists('gestor_usuario')) {
+            eval('function gestor_usuario() { return ["id_usuarios" => 5]; } function gestor_acesso() { return true; } function log_disco() {}');
+        }
         $_GESTOR['ajax'] = true;
         $_GESTOR['ajax-opcao'] = 'test-bootstrap';
         $_GESTOR['bibliotecas-dados']['interface'] = ['interface.php'];
@@ -171,12 +177,16 @@ final class SiteDomainsReq327Test extends TestCase
         require_once CONN2FLOW_GESTOR_ROOT . '/modulos/admin-environment/admin-environment.php';
         $_GESTOR['modulo-id'] = 'admin-environment';
         $_GESTOR['linguagem-padrao'] = 'pt-br';
+        require_once dirname(__DIR__, 2) . '/Fixtures/OperadorComSenha.php';
+        OperadorComSenha::montar('SenhaReq407!');
         foreach (['site-domains-protected', 'site-domains-invalid', 'site-domains-duplicate',
             'site-domains-primary-invalid', 'save-success'] as $id) {
             $_GESTOR['variaveis']['admin-environment'][$id] = $id;
         }
         $_SERVER['REQUEST_METHOD'] = 'POST';
         $_SERVER['HTTP_HOST'] = 'install.example';
+        $GLOBALS['_CONFIG']['usuario-hash-password'] = 'segredo-de-teste';
+        require_once dirname(__DIR__, 2) . '/Fixtures/AmbienteFormulario.php';
         $path = $this->root . '/install.example/.env';
         $original = "OTHER=keep\nSITE_PRIMARY_DOMAIN=install.example\nSITE_PARKED_DOMAINS=\n";
         file_put_contents($path, $original);
@@ -188,15 +198,24 @@ final class SiteDomainsReq327Test extends TestCase
             ['', "ok.example,example.com\nOTHER=bad", 'site-domains-invalid'],
             ['missing.example', 'ok.example', 'site-domains-primary-invalid'],
         ] as [$primary, $parked, $error]) {
-            $_POST = $_REQUEST = ['site_primary_domain' => $primary, 'site_parked_domains' => $parked];
+            $_POST = AmbienteFormulario::salvar(['site_primary_domain' => $primary, 'site_parked_domains' => $parked], admin_environment_versoes());
             admin_environment_ajax_salvar();
-            self::assertSame(['status' => 'error', 'message' => $error], $_GESTOR['ajax-json']);
+            self::assertSame(is_array($parked) ? 'FORMULARIO_INVALIDO' : $error, $_GESTOR['ajax-json']['code']);
             self::assertSame($original, file_get_contents($path));
             self::assertFileDoesNotExist($path . '.lock');
         }
-        $_POST = $_REQUEST = [
+        $_POST = AmbienteFormulario::salvar([
             'site_primary_domain' => ' PARKED.EXAMPLE ', 'site_parked_domains' => ' HTTPS://Parked.Example/a, second.example',
-        ];
+        ], admin_environment_versoes());
+        admin_environment_ajax_salvar();
+        // REQ-412: antes da senha vem o resumo; sem a confirmação nada é gravado.
+        self::assertSame('MUDANCA_CONFIRMAR', $_GESTOR['ajax-json']['code']);
+        self::assertSame($original, file_get_contents($path));
+        $_POST['mudanca_confirmacao'] = $_GESTOR['ajax-json']['confirmacao'];
+        admin_environment_ajax_salvar();
+        self::assertSame('REAUTH_REQUIRED', $_GESTOR['ajax-json']['code']);
+        self::assertSame($original, file_get_contents($path));
+        $_POST['reautenticacao_senha'] = 'SenhaReq407!';
         admin_environment_ajax_salvar();
         self::assertSame('success', $_GESTOR['ajax-json']['status']);
         self::assertSame('https://parked.example/oauth-callback/?provider=google', $_GESTOR['ajax-json']['oauthUrls']['google']);
@@ -204,7 +223,9 @@ final class SiteDomainsReq327Test extends TestCase
         self::assertSame('https://parked.example/_api/auth/meta-data-deletion', $_GESTOR['ajax-json']['oauthUrls']['deletionCallback']);
         self::assertSame("OTHER=keep\nSITE_PRIMARY_DOMAIN=parked.example\nSITE_PARKED_DOMAINS=parked.example,second.example\n", file_get_contents($path));
 
-        $_POST = $_REQUEST = ['site_primary_domain' => '', 'site_parked_domains' => ''];
+        $_POST = AmbienteFormulario::salvar(['site_primary_domain' => '', 'site_parked_domains' => ''], admin_environment_versoes());
+        admin_environment_ajax_salvar();
+        $_POST['mudanca_confirmacao'] = $_GESTOR['ajax-json']['confirmacao'];
         admin_environment_ajax_salvar();
         self::assertSame('success', $_GESTOR['ajax-json']['status']);
         self::assertSame("OTHER=keep\nSITE_PRIMARY_DOMAIN=\nSITE_PARKED_DOMAINS=\n", file_get_contents($path));

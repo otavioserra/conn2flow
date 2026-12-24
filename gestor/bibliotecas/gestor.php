@@ -17,6 +17,7 @@
 global $_GESTOR;
 
 require_once __DIR__ . '/db-data.php';
+require_once __DIR__ . '/administracao-vinculo.php';
 
 // req-028: todos os geradores de tag <script>/<link> resolvem a URL por `recursos_url()`.
 // O `config.php` já carrega a biblioteca no fluxo normal; o guard cobre as entradas que
@@ -28,6 +29,10 @@ if(!function_exists('recursos_url')){
 // REQ-355 (BL-068/BL-046): bloqueio de indexação e logo do painel, usados pelo roteador e pelos estáticos.
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'site-noindex.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'site-logo.php';
+// REQ-374: política do cadastro público (fechado por padrão), consultada por perfil-usuario e projetos.
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'cadastro-publico.php';
+// REQ-385: convite temporário de cadastro para grupos.
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'cadastro-convite.php';
 
 $_GESTOR['biblioteca-gestor']							=	Array(
 	'versao' => '1.0.0',
@@ -1176,9 +1181,9 @@ function gestor_site_acesso_restrito_rota_isenta($caminho = ''){
 		'signin-2fa',
 		'signout',
 		'signup',
+		// REQ-385: quem recebeu convite ainda não tem conta; a rota só cria com convite em vigor.
+		'signup-invite',
 		'social-login',
-		'oauth-authenticate',
-		'oauth-authenticate-2fa',
 		'oauth-callback',
 		'validate-user',
 		'forgot-password',
@@ -3317,6 +3322,7 @@ function gestor_csrf_rotas_identidade(){
 		'signin',
 		'signin-2fa',
 		'signup',
+		'signup-invite',
 		'forgot-password',
 		'reset-password',
 		'validate-user',
@@ -4596,15 +4602,19 @@ function gestor_html_script_e_javascript($tagCompleta){
  *
  * @param array $usuario Linha do usuário, com `id_usuarios`.
  * @param string $coluna 'modulo' ou 'operacao'.
+ * @param bool $listagem Monta menu ou lista: tira também o que o bloqueio administrativo recusa (REQ-376). Quem decide um acesso
+ *                       passa `false` e termina em `admin_autorizar()`, que conta a recusa.
  *
  * @return string Trecho de SQL.
  */
-function gestor_perfil_permissao_sql($usuario, $coluna = 'modulo'){
+function gestor_perfil_permissao_sql($usuario, $coluna = 'modulo', $listagem = true){
 	if(isset($GLOBALS['_GESTOR']['bibliotecas-dados']['usuario'])) gestor_incluir_biblioteca('usuario');
 
-	if(!function_exists('usuario_equipe_permissao_sql')) return '';
+	$administracao = $listagem ? admin_menu_sql((array)$usuario, $coluna) : '';
 
-	return usuario_equipe_permissao_sql((int)($usuario['id_usuarios'] ?? 0), $coluna);
+	if(!function_exists('usuario_equipe_permissao_sql')) return $administracao;
+
+	return usuario_equipe_permissao_sql((int)($usuario['id_usuarios'] ?? 0), $coluna).$administracao;
 }
 
 /**

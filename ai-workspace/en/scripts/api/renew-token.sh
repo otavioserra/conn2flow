@@ -122,6 +122,21 @@ fi
 
 PROJECT_URL=$(jq -r ".devProjects.\"$PROJECT_TARGET\".url" "$ENV_FILE")
 REFRESH_TOKEN=$(jq -r ".devProjects.\"$PROJECT_TARGET\".api.refresh_token" "$ENV_FILE")
+CURRENT_ACCESS_TOKEN=$(jq -r ".devProjects.\"$PROJECT_TARGET\".api.access_token // empty" "$ENV_FILE")
+
+# REQ-375: credential kind (PAT or old OAuth). Messages go to stderr; stdout carries only the new token.
+# shellcheck source=../lib/api-token-kind.sh
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../lib/api-token-kind.sh"
+
+# A PAT has no refresh: never call the renewal endpoint with it (its leftover refresh_token, if any, is
+# an old OAuth one and must not be used to replace a personal token).
+if c2f_token_is_pat "$CURRENT_ACCESS_TOKEN"; then
+    echo "$(c2f_token_pat_401_message)" >&2
+    exit 1
+fi
+if [ "$QUIET_MODE" = false ]; then
+    c2f_token_oauth_notice_once
+fi
 
 if [ "$PROJECT_TARGET" = "null" ] || [ -z "$PROJECT_TARGET" ]; then
     error "projectTarget not defined in environment.json"
@@ -156,9 +171,17 @@ if ! c2f_api_tls_opts "$ENV_FILE" "$PROJECT_TARGET"; then
 fi
 
 # Make refresh request
-RESPONSE=$(curl "${C2F_API_TLS_OPTS[@]}" -s --connect-timeout 30 --max-time 120 -X POST "$REFRESH_URL" \
+# REQ-375: body through stdin and tokens through the environment, never as process arguments.
+RESPONSE=$(printf '{"refresh_token": "%s"}' "$REFRESH_TOKEN" | curl "${C2F_API_TLS_OPTS[@]}" -s -w '\n%{http_code}' --connect-timeout 30 --max-time 120 -X POST "$REFRESH_URL" \
     -H "Content-Type: application/json" \
-    -d "{\"refresh_token\": \"$REFRESH_TOKEN\"}" 2>/dev/null) || true
+    -d @- 2>/dev/null) || true
+
+# REQ-375: 401/410 on renewal = credential refused; the guidance goes to stderr even in quiet mode.
+RENEW_HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+RESPONSE=$(echo "$RESPONSE" | sed '$d')
+if [ "$RENEW_HTTP_CODE" = "401" ] || [ "$RENEW_HTTP_CODE" = "410" ]; then
+    echo "$(c2f_token_oauth_refused_message)" >&2
+fi
 
 # Check if response is valid JSON
 if ! echo "$RESPONSE" | jq . >/dev/null 2>&1; then
@@ -198,8 +221,8 @@ fi
 log "Tokens renewed successfully!"
 
 # Update environment.json
-jq --arg access "$NEW_ACCESS_TOKEN" --arg refresh "$NEW_REFRESH_TOKEN" --arg project "$PROJECT_TARGET" \
-    '.devProjects[$project].api.access_token = $access | .devProjects[$project].api.refresh_token = $refresh' \
+C2F_NEW_ACCESS="$NEW_ACCESS_TOKEN" C2F_NEW_REFRESH="$NEW_REFRESH_TOKEN" jq --arg project "$PROJECT_TARGET" \
+    '.devProjects[$project].api.access_token = env.C2F_NEW_ACCESS | .devProjects[$project].api.refresh_token = env.C2F_NEW_REFRESH' \
     "$ENV_FILE" > "${ENV_FILE}.tmp" && mv "${ENV_FILE}.tmp" "$ENV_FILE"
 
 success "Tokens updated in environment.json"

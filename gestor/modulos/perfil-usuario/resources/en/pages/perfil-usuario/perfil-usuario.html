@@ -48,9 +48,9 @@
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <!-- avatar-galeria < -->
-                        <button type="button" class="c2fc-botao" data-perfil-avatar-galeria aria-haspopup="dialog"
+                        <button type="button" class="c2fc-botao max-w-full whitespace-normal!" data-perfil-avatar-galeria aria-haspopup="dialog"
                             aria-label="@[[avatar-choose-library]]@" data-c2f-dica="@[[avatar-choose-library-tip]]@"><i data-lucide="images"
-                                class="size-4" aria-hidden="true"></i> @[[avatar-choose-library]]@</button>
+                                class="size-4 shrink-0" aria-hidden="true"></i> @[[avatar-choose-library]]@</button>
                         <!-- avatar-galeria > -->
                         <button type="button" class="c2fc-botao" data-perfil-avatar-enviar aria-label="@[[avatar-upload]]@"
                             data-c2f-dica="@[[avatar-upload-help]]@"><i data-lucide="upload" class="size-4" aria-hidden="true"></i>
@@ -397,4 +397,22 @@
         <!-- pref-dashboard > -->
     </section>
     <!-- personalizacoes > -->
+    <!-- REQ-379: fora das abas, porque serve a mais de uma e aba escondida esconderia o diálogo. -->
+    <dialog class="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-slate-200 p-0 shadow-xl backdrop:bg-slate-900/50" data-perfil-reautenticar
+        aria-labelledby="perfil-reautenticar-titulo" aria-describedby="perfil-reautenticar-texto">
+        <div class="space-y-4 p-5">
+            <h4 id="perfil-reautenticar-titulo" class="text-base font-semibold text-slate-900">@[[reauth-title]]@</h4>
+            <p id="perfil-reautenticar-texto" class="text-sm text-slate-600">@[[reauth-text]]@</p>
+            <label class="block space-y-1.5">
+                <span class="text-sm font-medium text-slate-700">@[[security-password-label]]@</span>
+                <input type="password" data-perfil-reautenticar-senha class="block! w-full! rounded-lg! border! border-slate-300! bg-white! px-3! py-2! text-sm! text-slate-900! shadow-none!" autocomplete="current-password">
+            </label>
+            <div class="hidden rounded-lg border px-3 py-2 text-sm" data-perfil-reautenticar-mensagem role="alert"></div>
+            <p class="text-sm text-slate-600"><a class="font-medium text-sky-700 underline-offset-2 hover:underline" href="@[[pagina#url-raiz]]@forgot-password/">@[[reauth-forgot]]@</a></p>
+            <div class="flex flex-wrap justify-end gap-2">
+                <button type="button" class="c2fc-botao" data-perfil-reautenticar-cancelar data-c2f-dica="@[[pu-reauth-cancel-tip]]@" aria-label="@[[privacy-cancel]]@">@[[privacy-cancel]]@</button>
+                <button type="button" class="c2fc-botao c2fc-botao-primario" data-perfil-reautenticar-confirmar data-c2f-dica="@[[pu-reauth-confirm-tip]]@" aria-label="@[[reauth-confirm]]@">@[[reauth-confirm]]@</button>
+            </div>
+        </div>
+    </dialog>
 </div>

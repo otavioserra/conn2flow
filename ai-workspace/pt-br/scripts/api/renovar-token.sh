@@ -122,6 +122,21 @@ fi
 
 PROJECT_URL=$(jq -r ".devProjects.\"$PROJECT_TARGET\".url" "$ENV_FILE")
 REFRESH_TOKEN=$(jq -r ".devProjects.\"$PROJECT_TARGET\".api.refresh_token" "$ENV_FILE")
+CURRENT_ACCESS_TOKEN=$(jq -r ".devProjects.\"$PROJECT_TARGET\".api.access_token // empty" "$ENV_FILE")
+
+# REQ-375: tipo da credencial (PAT ou OAuth antigo). Mensagens vão para stderr; stdout só leva o token novo.
+# shellcheck source=../lib/api-token-kind.sh
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../lib/api-token-kind.sh"
+
+# PAT não tem refresh: nunca chamar a renovação com ele (um refresh_token que tenha sobrado é do OAuth
+# antigo e não pode substituir um token pessoal).
+if c2f_token_is_pat "$CURRENT_ACCESS_TOKEN"; then
+    echo "$(c2f_token_pat_401_message)" >&2
+    exit 1
+fi
+if [ "$QUIET_MODE" = false ]; then
+    c2f_token_oauth_notice_once
+fi
 
 if [ "$PROJECT_TARGET" = "null" ] || [ -z "$PROJECT_TARGET" ]; then
     error "projectTarget não definido no environment.json"
@@ -147,9 +162,17 @@ REFRESH_URL=$(normalize_url "$PROJECT_URL" "/_api/oauth/refresh")
 log "Tentando renovar tokens via: $REFRESH_URL"
 
 # Fazer requisição de refresh
-RESPONSE=$(curl -s -X POST "$REFRESH_URL" \
+# REQ-375: corpo por stdin e tokens pelo ambiente, nunca como argumento de processo.
+RESPONSE=$(printf '{"refresh_token": "%s"}' "$REFRESH_TOKEN" | curl -s -w '\n%{http_code}' -X POST "$REFRESH_URL" \
     -H "Content-Type: application/json" \
-    -d "{\"refresh_token\": \"$REFRESH_TOKEN\"}" 2>/dev/null)
+    -d @- 2>/dev/null)
+
+# REQ-375: 401/410 na renovação = credencial recusada; a orientação vai para stderr mesmo em modo quiet.
+RENEW_HTTP_CODE=$(echo "$RESPONSE" | tail -n1)
+RESPONSE=$(echo "$RESPONSE" | sed '$d')
+if [ "$RENEW_HTTP_CODE" = "401" ] || [ "$RENEW_HTTP_CODE" = "410" ]; then
+    echo "$(c2f_token_oauth_refused_message)" >&2
+fi
 
 # Verificar se a resposta é válida JSON
 if ! echo "$RESPONSE" | jq . >/dev/null 2>&1; then
@@ -189,8 +212,8 @@ fi
 log "Tokens renovados com sucesso!"
 
 # Atualizar environment.json
-jq --arg access "$NEW_ACCESS_TOKEN" --arg refresh "$NEW_REFRESH_TOKEN" --arg project "$PROJECT_TARGET" \
-    '.devProjects[$project].api.access_token = $access | .devProjects[$project].api.refresh_token = $refresh' \
+C2F_NEW_ACCESS="$NEW_ACCESS_TOKEN" C2F_NEW_REFRESH="$NEW_REFRESH_TOKEN" jq --arg project "$PROJECT_TARGET" \
+    '.devProjects[$project].api.access_token = env.C2F_NEW_ACCESS | .devProjects[$project].api.refresh_token = env.C2F_NEW_REFRESH' \
     "$ENV_FILE" > "${ENV_FILE}.tmp" && mv "${ENV_FILE}.tmp" "$ENV_FILE"
 
 success "Tokens atualizados no environment.json"

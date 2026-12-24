@@ -1368,7 +1368,7 @@ function modulo_distribuido_central_rota() {
             $permissao = modulo_distribuido_middleware_central($dados['token'], $slug);
             if ($permissao['estado'] !== 'permitido' || $permissao['id_usuarios'] !== $dados['id_usuarios']) { http_response_code(403); exit; }
             gestor_incluir_biblioteca('usuario');
-            usuario_gerar_token_autorizacao(['id_usuarios' => $dados['id_usuarios'], 'sessao' => true, 'metodo_login' => 'distributed']);
+            usuario_gerar_token_autorizacao(['id_usuarios' => $dados['id_usuarios'], 'sessao' => true, 'metodo_login' => modulo_distribuido_sessao_metodo($dados['token'])]);
         }
         $id = bin2hex(random_bytes(32));
         $dados['expires_at'] = time() + modulo_distribuido_contexto_ttl();
@@ -1469,6 +1469,29 @@ function modulo_distribuido_contexto_renovar(array $dados, array $instalacao, ar
         modulo_distribuido_csrf_contexto_emitir(modulo_distribuido_csrf_contexto_resposta());
     }
     gestor_redirecionar(modulo_distribuido_contexto_reentrada_url($dados, $instalacao, $caminho, $_GET), '', true);
+}
+
+/**
+ * REQ-377: método de login da sessão aberta no iframe. Leva a marca do segundo fator quando o par de tokens nasceu de senha e
+ * aplicativo. Com a política dos administradores desligada é sempre `distributed`, sem consulta a mais.
+ */
+function modulo_distribuido_sessao_metodo(string $token): string {
+    gestor_incluir_biblioteca('2fa');
+    $dados = two_factor_politica_admin() ? oauth2_validar_token(['token' => $token]) : false;
+    return !empty($dados['segundo_fator']) ? 'distributed+2fa' : 'distributed';
+}
+
+/**
+ * REQ-377: a sessão do iframe é de administrador e não nasceu de senha e aplicativo. A matrícula não abre aqui dentro: o site do cliente
+ * pede a entrada de novo, porque a renovação do par também é recusada. Fora do iframe não faz nada.
+ */
+function modulo_distribuido_sem_segundo_fator(): void {
+    global $_GESTOR;
+    $dados = $_GESTOR['distributed-context'] ?? $_GESTOR['distributed-frame'] ?? null;
+    if (!$dados) return;
+    $instalacao = modulo_distribuido_instalacao($dados['app_id'] ?? '', $dados['modulo'] ?? '');
+    if (!$instalacao) { http_response_code(403); exit; }
+    modulo_distribuido_contexto_renovar($dados, $instalacao, $_GESTOR['caminho'] ?? []);
 }
 
 function modulo_distribuido_contexto_reentrada_url(array $dados, array $instalacao, array $caminho, array $get): string {
@@ -1639,7 +1662,7 @@ function modulo_distribuido_portal(array $dados, array $instalacao) {
     modulo_distribuido_linguagem($dados);
     if ($conta['estado'] !== 'encerrado' && !empty($conta['portal'])) {
         gestor_incluir_biblioteca('usuario');
-        usuario_gerar_token_autorizacao(['id_usuarios' => $dados['id_usuarios'], 'sessao' => true, 'metodo_login' => 'distributed']);
+        usuario_gerar_token_autorizacao(['id_usuarios' => $dados['id_usuarios'], 'sessao' => true, 'metodo_login' => modulo_distribuido_sessao_metodo($dados['token'])]);
         modulo_distribuido_contexto_abrir('portal', ['portal' => $conta['portal']] + $dados, $conta['portal']);
     }
     modulo_distribuido_portal_responder($conta, $instalacao);

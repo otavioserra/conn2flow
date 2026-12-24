@@ -108,6 +108,28 @@ final class Req206InsertOnlyNaturalKeyTest extends TestCase
         );
     }
 
+    /** REQ-405 (V11): a tela troca o `id` ao renomear; a semente não pode recriar a conta com a senha padrão. */
+    public function testContaInicialRenomeadaOuExcluidaNaoRenasce(): void
+    {
+        $this->contrato(true);
+        $semente = [
+            ['id' => 'administrador', 'usuario' => 'admin', 'email' => 'admin@admin', 'senha' => 'hash-da-semente', 'versao' => 3],
+            ['id' => 'suporte', 'usuario' => 'suporte', 'email' => 'suporte@admin', 'senha' => 'hash-novo', 'versao' => 1],
+        ];
+        $pdo = $this->banco();
+        $pdo->exec("UPDATE usuarios SET id='maria-silva'");
+        for ($vez = 0; $vez < 2; $vez++) {
+            $this->sincronizar($pdo, $semente);
+            self::assertSame(['maria-silva', 'suporte'], $pdo->query('SELECT id FROM usuarios ORDER BY id_usuarios')->fetchAll(PDO::FETCH_COLUMN));
+        }
+        self::assertSame('hash-da-instalacao', $pdo->query('SELECT senha FROM usuarios WHERE id_usuarios=1')->fetchColumn());
+
+        // Instalação nova continua recebendo a conta inicial.
+        $pdo->exec('DELETE FROM usuarios');
+        $this->sincronizar($pdo, $semente);
+        self::assertSame(['administrador', 'suporte'], $pdo->query('SELECT id FROM usuarios ORDER BY id_usuarios')->fetchAll(PDO::FETCH_COLUMN));
+    }
+
     public function testSemInsertOnlyAChaveNaturalContinuaAtualizando(): void
     {
         $this->contrato(false);

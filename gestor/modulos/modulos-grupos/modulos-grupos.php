@@ -4,6 +4,7 @@ global $_GESTOR;
 
 $_GESTOR['modulo-id']							=	'modulos-grupos';
 $_GESTOR['modulo#'.$_GESTOR['modulo-id']] = json_decode(file_get_contents(__DIR__ . '/modulos-grupos.json'), true);
+require_once __DIR__.'/../modulos/catalogo-vinculos.php';
 
 function modulos_grupos_adicionar(){
 	global $_GESTOR;
@@ -47,7 +48,7 @@ function modulos_grupos_adicionar(){
 		$campo_nome = "id_usuarios"; $campo_valor = $usuario['id_usuarios']; 			$campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
 		$campo_nome = "nome"; $post_nome = "nome"; 										if($_REQUEST[$post_nome])		$campos[] = Array($campo_nome,banco_escape_field($_REQUEST[$post_nome]));
 		$campo_nome = "id"; $campo_valor = $id; 										$campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
-		$campo_nome = "host"; $post_nome = "host"; $campo_valor = '1';					if($_REQUEST[$post_nome] == 'on')		$campos[] = Array($campo_nome,$campo_valor,true);
+		$campo_nome = "host"; $post_nome = "host"; $campo_valor = '1';					if(($_REQUEST[$post_nome] ?? '') == 'on')		$campos[] = Array($campo_nome,$campo_valor,true);
 		$campo_nome = "menu_label"; $post_nome = "menu_label"; 							if(isset($_REQUEST[$post_nome]) && $_REQUEST[$post_nome] !== '')		$campos[] = Array($campo_nome,banco_escape_field($_REQUEST[$post_nome]));
 		$campo_nome = "ordemMenu"; $post_nome = "ordemMenu"; 							if(isset($_REQUEST[$post_nome]) && is_numeric($_REQUEST[$post_nome]))	$campos[] = Array($campo_nome,(int)$_REQUEST[$post_nome],true);
 		
@@ -131,6 +132,7 @@ function modulos_grupos_editar(){
 			$modulo['tabela']['nome'],
 			"WHERE ".$modulo['tabela']['id']."='".$id."'"
 			." AND ".$modulo['tabela']['status']."!='D'"
+			." AND language='".gestor_idioma_registro()."'"
 		)){
 			interface_alerta(Array(
 				'redirect' => true,
@@ -171,20 +173,25 @@ function modulos_grupos_editar(){
 					'campo' => $modulo['tabela']['id'],
 					'id_nome' => $modulo['tabela']['id_numerico'],
 					'id_valor' => interface_modulo_variavel_valor(Array('variavel' => $modulo['tabela']['id_numerico'])),
-					'where' => "language='".gestor_idioma_registro()."'",
+					// REQ-381: o identificador é um só em todos os idiomas; o registro inteiro fica fora da conferência.
+					// `sem_status`: o excluído ocupa o identificador. Sem isso o gerador apaga a linha `D` antes da confirmação (DEC-136).
+					'sem_status' => true,
+					'where' => $modulo['tabela']['id']."!='".$id."'",
 				),
 			));
 			
+			if($id_novo === $id){ unset($alterar_id, $id_novo); }
+		}
+		
+		if(isset($alterar_id)){
 			$alteracoes_name = 'id'; $alteracoes[] = Array('campo' => 'field-id', 'valor_antes' => $id,'valor_depois' => $id_novo);
-			$campo_nome = $modulo['tabela']['id']; $editar['dados'][] = $campo_nome."='" . $id_novo . "'";
-			$_GESTOR['modulo-registro-id'] = $id_novo;
 		}
 		
 		// ===== Atualização dos demais campos.
 		
-		$campo_nome = "host"; $request_name = 'host'; $alteracoes_name = 'host'; if(banco_select_campos_antes($campo_nome) != ($_REQUEST[$request_name] == 'on' ? '1' : NULL)){
-			$editar['dados'][] = $campo_nome."=" . ($_REQUEST[$request_name] == 'on' ? '1' : 'NULL');
-			$alteracoes[] = Array('campo' => 'form-'.$alteracoes_name.'-label', 'filtro' => 'checkbox','valor_antes' => (banco_select_campos_antes($campo_nome) ? '1' : '0'),'valor_depois' => ($_REQUEST[$request_name] == 'on' ? '1' : '0'));
+		$campo_nome = "host"; $request_name = 'host'; $alteracoes_name = 'host'; if(banco_select_campos_antes($campo_nome) != (($_REQUEST[$request_name] ?? '') == 'on' ? '1' : NULL)){
+			$editar['dados'][] = $campo_nome."=" . (($_REQUEST[$request_name] ?? '') == 'on' ? '1' : 'NULL');
+			$alteracoes[] = Array('campo' => 'form-'.$alteracoes_name.'-label', 'filtro' => 'checkbox','valor_antes' => (banco_select_campos_antes($campo_nome) ? '1' : '0'),'valor_depois' => (($_REQUEST[$request_name] ?? '') == 'on' ? '1' : '0'));
 		}
 		
 		$campo_nome = "menu_label"; $request_name = 'menu_label'; $alteracoes_name = 'menu-label';
@@ -203,34 +210,56 @@ function modulos_grupos_editar(){
 			$alteracoes[] = Array('campo' => 'form-'.$alteracoes_name.'-label', 'valor_antes' => ($val_antes !== null ? (string)$val_antes : ''), 'valor_depois' => ($val_depois !== null ? (string)$val_depois : ''));
 		}
 		
-		// ===== Se houve alterações, modificar no banco de dados junto com campos padrões de atualização
+		// ===== REQ-381: renomear mostra antes o que é atingido. Sem a confirmação nada é gravado.
 		
-		if(isset($editar['dados'])){
-			$campo_nome = $modulo['tabela']['versao']; $editar['dados'][] = $campo_nome." = ".$campo_nome." + 1";
-			$campo_nome = $modulo['tabela']['data_modificacao']; $editar['dados'][] = $campo_nome."=NOW()";
-			
-			$editar['sql'] = banco_campos_virgulas($editar['dados']);
-			
-			if($editar['sql']){
-				banco_update
-				(
-					$editar['sql'],
-					$editar['tabela'],
-					$editar['extra']
-				);
+		$mudancas = Array();
+		if(banco_select_campos_antes('nome') != ($_REQUEST['nome'] ?? NULL)) $mudancas['renomear'] = Array('nome' => (string)($_REQUEST['nome'] ?? ''));
+		if(isset($id_novo)) $mudancas['id_novo'] = $id_novo;
+		
+		if($mudancas){
+			$impacto = catalogo_previa('grupos', $id, gestor_idioma_registro(), $mudancas);
+			if($impacto !== null){
+				$token = catalogo_previa_token('grupos', $id, gestor_idioma_registro(), $mudancas, $impacto);
+				if(!catalogo_previa_confirmada($token, $_POST['confirmacao_impacto'] ?? null)) $previa = catalogo_previa_html($impacto, $token, catalogo_url($_GESTOR['modulo-id'], 'editar/', Array('id' => $id)));
 			}
-			$editar = false;
-			
-			// ===== Incluir no histórico as alterações.
-			
-			interface_historico_incluir(Array(
-				'alteracoes' => $alteracoes,
-			));
 		}
 		
-		// ===== Reler URL.
-		
-		gestor_redirecionar(gestor_idioma_registro_url($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.(isset($id_novo) ? $id_novo : $id)));
+		if(!isset($previa)){
+			// ===== Se houve alterações, modificar no banco de dados junto com campos padrões de atualização
+			
+			if(isset($editar['dados'])){
+				$campo_nome = $modulo['tabela']['versao']; $editar['dados'][] = $campo_nome." = ".$campo_nome." + 1";
+				$campo_nome = $modulo['tabela']['data_modificacao']; $editar['dados'][] = $campo_nome."=NOW()";
+				
+				$editar['sql'] = banco_campos_virgulas($editar['dados']);
+				
+				if($editar['sql']){
+					banco_update
+					(
+						$editar['sql'],
+						$editar['tabela'],
+						$editar['extra']
+					);
+				}
+				
+				// REQ-381: nome e menu são do idioma do registro; o identificador novo vale em todos.
+				if(isset($id_novo)){
+					banco_update($modulo['tabela']['id']."='".$id_novo."'", $editar['tabela'], "WHERE ".$modulo['tabela']['id']."='".$id."' AND ".$modulo['tabela']['status']."!='D'");
+					$_GESTOR['modulo-registro-id'] = $id_novo;
+				}
+				$editar = false;
+				
+				// ===== Incluir no histórico as alterações.
+				
+				interface_historico_incluir(Array(
+					'alteracoes' => $alteracoes,
+				));
+			}
+			
+			// ===== Reler URL.
+			
+			gestor_redirecionar(gestor_idioma_registro_url($_GESTOR['modulo-id'].'/editar/?'.$modulo['tabela']['id'].'='.(isset($id_novo) ? $id_novo : $id)));
+		}
 	}
 	
 	// ===== Inclusão Módulo JS
@@ -250,6 +279,16 @@ function modulos_grupos_editar(){
 	);
 	
 	if($_GESTOR['banco-resultado']){
+		// ===== REQ-381: na prévia o formulário volta com o que foi enviado, ainda sem gravar.
+		
+		$idEscolhido = isset($previa) && !isset($_REQUEST['_gestor-nao-alterar-id']);
+		if(isset($previa)){
+			foreach(Array('nome', 'menu_label', 'ordemMenu') as $campo){
+				if(isset($_REQUEST[$campo]) && is_string($_REQUEST[$campo])) $retorno_bd[$campo] = catalogo_html($_REQUEST[$campo]);
+			}
+			$retorno_bd['host'] = ($_REQUEST['host'] ?? '') == 'on' ? '1' : NULL;
+		}
+		
 		$nome = (isset($retorno_bd['nome']) ? $retorno_bd['nome'] : '');
 		$host = (isset($retorno_bd['host']) ? true : false);
 		$menu_label = (isset($retorno_bd['menu_label']) ? $retorno_bd['menu_label'] : '');
@@ -259,6 +298,11 @@ function modulos_grupos_editar(){
 		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#menu_label#',$menu_label);
 		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#ordemMenu#',$ordemMenu);
 		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#checked#',($host ? 'checked' : ''));
+		
+		// ===== REQ-381: prévia pendente antes do formulário; vínculos depois.
+		
+		$_GESTOR['pagina'] = ($previa ?? catalogo_desativacao_html('grupos', $_GESTOR['modulo-id'], $id)).$_GESTOR['pagina']
+			.catalogo_vinculos_html('grupos', $id, gestor_idioma_registro());
 		
 		// ===== Popular os metaDados
 		
@@ -322,6 +366,8 @@ function modulos_grupos_editar(){
 			)
 		)
 	);
+	
+	if(!empty($idEscolhido)) $_GESTOR['interface']['editar']['finalizar']['removerNaoAlterarId'] = true;
 }
 
 function modulos_grupos_clonar(){
@@ -388,7 +434,7 @@ function modulos_grupos_clonar(){
 		$campo_nome = "id_usuarios"; $campo_valor = $usuario['id_usuarios']; 			$campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
 		$campo_nome = "nome"; $post_nome = "nome"; 										if($_REQUEST[$post_nome])		$campos[] = Array($campo_nome,banco_escape_field($_REQUEST[$post_nome]));
 		$campo_nome = "id"; $campo_valor = $id; 										$campos[] = Array($campo_nome,$campo_valor,$campo_sem_aspas_simples);
-		$campo_nome = "host"; $post_nome = "host"; $campo_valor = '1';					if($_REQUEST[$post_nome] == 'on')		$campos[] = Array($campo_nome,$campo_valor,true);
+		$campo_nome = "host"; $post_nome = "host"; $campo_valor = '1';					if(($_REQUEST[$post_nome] ?? '') == 'on')		$campos[] = Array($campo_nome,$campo_valor,true);
 		$campo_nome = "menu_label"; $post_nome = "menu_label"; 							if(isset($_REQUEST[$post_nome]) && $_REQUEST[$post_nome] !== '')		$campos[] = Array($campo_nome,banco_escape_field($_REQUEST[$post_nome]));
 		$campo_nome = "ordemMenu"; $post_nome = "ordemMenu"; 							if(isset($_REQUEST[$post_nome]) && is_numeric($_REQUEST[$post_nome]))	$campos[] = Array($campo_nome,(int)$_REQUEST[$post_nome],true);
 		
@@ -466,6 +512,20 @@ function modulos_grupos_clonar(){
 			)
 		)
 	);
+}
+
+/** REQ-381: desativar um grupo com módulos mostra antes o que muda no menu. Fora de `A`, só `I` é aceito. */
+function modulos_grupos_desativar(){
+	global $_GESTOR;
+	
+	$id = $_GESTOR['modulo-registro-id'];
+	$_GESTOR['interface']['status']['finalizar']['guarda'] = function($escrever) use ($id){
+		global $_GESTOR;
+		
+		if(($_GESTOR['modulo-registro-status'] ?? '') !== 'I') return catalogo_situacao_recusar();
+		catalogo_desativacao_conferir('grupos', 'modulos-grupos', $id);
+		return $escrever() !== false;
+	};
 }
 
 function modulos_grupos_interfaces_padroes(){
@@ -597,6 +657,7 @@ function modulos_grupos_start(){
 			case 'adicionar': modulos_grupos_adicionar(); break;
 			case 'editar': modulos_grupos_editar(); break;
 			case 'clonar': modulos_grupos_clonar(); break;
+			case 'status': if(($_GESTOR['modulo-registro-status'] ?? '') !== 'A') modulos_grupos_desativar(); break;
 		}
 		
 		interface_finalizar();

@@ -34,6 +34,15 @@ if(!defined('PLG_EXIT_ZIP_INVALID')) define('PLG_EXIT_ZIP_INVALID', 21);
 /** @var int Erro: checksum não confere (arquivo adulterado) */
 if(!defined('PLG_EXIT_CHECKSUM')) define('PLG_EXIT_CHECKSUM', 22);
 
+/** @var int Recusa: o operador não tem autoridade sobre o que o pacote muda (REQ-413) */
+if(!defined('PLG_EXIT_AUTORIDADE')) define('PLG_EXIT_AUTORIDADE', 23);
+
+/** @var int Erro: os dados do pacote não foram gravados no banco (REQ-413) */
+if(!defined('PLG_EXIT_DADOS')) define('PLG_EXIT_DADOS', 24);
+
+/** @var int Outra instalação do mesmo plugin está em andamento (REQ-413) */
+if(!defined('PLG_EXIT_OCUPADO')) define('PLG_EXIT_OCUPADO', 25);
+
 
 // ===== Status de Execução =====
 
@@ -74,6 +83,9 @@ if(!function_exists('plg_exit_code_label')){
             case PLG_EXIT_DOWNLOAD: return 'DOWNLOAD';
             case PLG_EXIT_ZIP_INVALID: return 'ZIP_INVALID';
             case PLG_EXIT_CHECKSUM: return 'CHECKSUM';
+            case PLG_EXIT_AUTORIDADE: return 'AUTORIDADE';
+            case PLG_EXIT_DADOS: return 'DADOS';
+            case PLG_EXIT_OCUPADO: return 'OCUPADO';
         }
         return 'UNKNOWN';
     }

@@ -50,4 +50,4 @@ Se a mesma chamada devolver HTML em vez de JSON, a requisição não chegou ao c
 
 ## OAuth
 
-`/_api/oauth/` sem `refresh` redireciona para `oauth-authenticate/`; não responde JSON de autorização. Consulte a [biblioteca OAuth2](../libraries/oauth2.md) para o armazenamento de tokens.
+`/_api/oauth/` sem `refresh` responde **410** em JSON, sem redirecionamento. Para integrar, use uma [chave de API](../../guides/replace-oauth-with-pat.md) em `Authorization: Bearer`; a renovação do token antigo está em [API OAuth2](oauth.md). Consulte a [biblioteca OAuth2](../libraries/oauth2.md) para o armazenamento de tokens.

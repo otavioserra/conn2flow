@@ -143,10 +143,12 @@ if (getenv('API_CRUD_ACESSO_REAL')) {
     function existe($valor) { return isset($valor) && $valor !== ''; }
     function gestor_perfil_permissao_sql($usuario, $coluna = 'modulo') { return ''; }
     extrair_funcoes($raiz . 'bibliotecas/banco.php', ['banco_select_name']);
-    extrair_funcoes($raiz . 'gestor.php', ['gestor_acesso']);
+    extrair_funcoes($raiz . 'gestor.php', ['gestor_perfil_registro', 'gestor_perfil_vigente', 'gestor_acesso']);
+    // REQ-376: sem os vínculos no esquema deste arnês, vale o modo de observação: a decisão é a do perfil.
+    require_once $raiz . 'bibliotecas/administracao-vinculo.php';
     $GLOBALS['pdo']->exec("CREATE TABLE usuarios (id_usuarios INTEGER, id_usuarios_pai INTEGER, status TEXT);
 INSERT INTO usuarios VALUES (7, NULL, 'A');
-CREATE TABLE usuarios_perfis (id_usuarios_perfis INTEGER, id TEXT);
+CREATE TABLE usuarios_perfis (id_usuarios_perfis INTEGER, id TEXT, nome TEXT, status TEXT);
 CREATE TABLE usuarios_perfis_modulos (id_usuarios_perfis_modulos INTEGER PRIMARY KEY AUTOINCREMENT, modulo TEXT, perfil TEXT);
 CREATE TABLE modulos_operacoes (id TEXT, operacao TEXT, language TEXT, modulo_id TEXT, status TEXT);
 CREATE TABLE usuarios_perfis_modulos_operacoes (id_usuarios_perfis_modulos_operacoes INTEGER PRIMARY KEY AUTOINCREMENT, operacao TEXT, perfil TEXT);");

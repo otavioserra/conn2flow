@@ -55,7 +55,7 @@ final class CoreTransportResolver
             $project = $resolver->resolve($target);
             if (!self::isLocal($target, $project) && !$confirmRemote) {
                 throw new RuntimeException(
-                    "O alvo '{$target}' não está marcado como local=true ({$project['accessUrl']}). "
+                    "O alvo '{$target}' não está marcado como local=true, booleano ({$project['accessUrl']}). "
                     . 'Peça autorização ao operador e use --confirmar-remoto.'
                 );
             }
@@ -82,7 +82,7 @@ final class CoreTransportResolver
                 continue;
             }
             if (!self::isLocal($id, $project) && !$confirmRemote) {
-                $reasons[] = "devEnvironment.projectTarget '{$id}' ignorado: não é local=true "
+                $reasons[] = "devEnvironment.projectTarget '{$id}' ignorado: não é local=true, booleano "
                     . "({$project['accessUrl']}); servidor remoto exige --confirmar-remoto";
                 continue;
             }
@@ -169,7 +169,8 @@ final class CoreTransportResolver
     /** @param array<string, mixed> $project */
     private static function isLocal(string $id, array $project): bool
     {
-        return filter_var($project['config']['local'] ?? ($id === self::CORE_TARGET), FILTER_VALIDATE_BOOLEAN);
+        // REQ-434: booleano estrito, como no ProjectDestinationGuard; texto "true" ou 1 não provam destino local.
+        return ($project['config']['local'] ?? ($id === self::CORE_TARGET)) === true;
     }
 
     /** Instalado e com o contêiner em execução. Binário ausente ou daemon parado valem como inativo. */
