@@ -190,9 +190,9 @@
         "minificado": 10817
     },
     "gestor/modulos/admin-environment/admin-environment.js": {
-        "sha1": "414daf846520100845e84b1092894d61e45b18a3",
-        "origem": 92733,
-        "minificado": 43142
+        "sha1": "1c98d018e7b46488751c8ac408ea6f3c4a753c5c",
+        "origem": 92908,
+        "minificado": 43269
     },
     "gestor/modulos/admin-ia/admin-ia.js": {
         "sha1": "4e3b39ab794304874014ad6f4c5a7b3f4c81c5bc",
@@ -355,9 +355,9 @@
         "minificado": 5338
     },
     "gestor/modulos/perfil-usuario/perfil-usuario.js": {
-        "sha1": "605d690a242bfe84f79f4141748f23b1f22195f5",
-        "origem": 61295,
-        "minificado": 30674
+        "sha1": "ae7b559af50f94fb8c635246f14739b3a11d49aa",
+        "origem": 72282,
+        "minificado": 36645
     },
     "gestor/modulos/publisher-highlights/publisher-highlights.js": {
         "sha1": "2c84f7c4bb0094fc9a2729fdf82ce82226210161",

@@ -19424,6 +19424,33 @@
     {
         "language": "pt-br",
         "modulo": "admin-environment",
+        "id": "env-switch-auth-method-passkey-active-tip",
+        "valor": "Ativar ou desativar a entrada com chave de acesso",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-method-passkey-active-label",
+        "valor": "Habilitar entrada com chave de acesso (passkey)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-method-passkey-active-help",
+        "valor": "Permite entrar sem senha com o desbloqueio do aparelho ou uma chave de segurança, cadastrados no Perfil. A senha continua valendo e cada chave só funciona neste endereço. Desligar não apaga as chaves cadastradas.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
         "id": "env-switch-auth-2fa-required-tip",
         "valor": "Ativar ou desativar a exigência de verificação em duas etapas (2FA) para todos os usuários do painel",
         "tipo": "string",
@@ -20371,6 +20398,69 @@
         "modulo": "admin-environment",
         "id": "critical-label-auth-method-email-active",
         "valor": "Entrar com código por e-mail",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-passkey-missing",
+        "valor": "Este recurso ainda não aparece na entrada. Falta: #faltas#.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-passkey-missing-instalacao",
+        "valor": "o identificador desta instalação (INSTALACAO_ID no arquivo .env)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-passkey-missing-segredo",
+        "valor": "um segredo próprio desta instalação (USUARIO_HASH_PASSWORD no arquivo .env)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-passkey-missing-dominio",
+        "valor": "este endereço entre os domínios da instalação",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-passkey-missing-tabela",
+        "valor": "atualizar o banco de dados do sistema",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "env-passkey-missing-biblioteca",
+        "valor": "arquivos do sistema, que voltam com uma nova atualização",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
+        "id": "critical-label-auth-method-passkey-active",
+        "valor": "Entrar com chave de acesso",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -23366,6 +23456,33 @@
     {
         "language": "en",
         "modulo": "admin-environment",
+        "id": "env-switch-auth-method-passkey-active-tip",
+        "valor": "Enable or disable sign-in with a passkey",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-method-passkey-active-label",
+        "valor": "Enable sign-in with a passkey",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-switch-auth-method-passkey-active-help",
+        "valor": "Lets people sign in without a password using their device unlock or a security key registered in their profile. Passwords still work and each passkey only works at this address. Turning it off does not delete registered passkeys.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
         "id": "env-switch-auth-2fa-required-tip",
         "valor": "Enable or disable mandatory two-factor authentication (2FA) for every panel user",
         "tipo": "string",
@@ -24313,6 +24430,69 @@
         "modulo": "admin-environment",
         "id": "critical-label-auth-method-email-active",
         "valor": "E-mail code sign-in",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-passkey-missing",
+        "valor": "This feature does not appear on the sign-in page yet. Missing: #faltas#.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-passkey-missing-instalacao",
+        "valor": "the identifier of this installation (INSTALACAO_ID in the .env file)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-passkey-missing-segredo",
+        "valor": "a secret of its own for this installation (USUARIO_HASH_PASSWORD in the .env file)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-passkey-missing-dominio",
+        "valor": "this address among the domains of the installation",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-passkey-missing-tabela",
+        "valor": "the system database update",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "env-passkey-missing-biblioteca",
+        "valor": "system files, restored by running the update again",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "critical-label-auth-method-passkey-active",
+        "valor": "Passkey sign-in",
         "tipo": "string",
         "grupo": null,
         "descricao": null
@@ -48816,6 +48996,285 @@
         "descricao": null
     },
     {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-title",
+        "valor": "Chaves de acesso",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-help",
+        "valor": "Entre sem digitar a senha, usando o desbloqueio do seu aparelho (digital, rosto ou PIN) ou uma chave de segurança. A senha continua valendo. A chave só funciona neste endereço.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-empty",
+        "valor": "Nenhuma chave de acesso cadastrada.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-add",
+        "valor": "Cadastrar chave de acesso",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-name-label",
+        "valor": "Nome da chave",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-name-default",
+        "valor": "Meu aparelho",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-created",
+        "valor": "Criada em",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-last-used",
+        "valor": "Último uso:",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-never-used",
+        "valor": "ainda não usada",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-revoke",
+        "valor": "Revogar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-revoke-confirm",
+        "valor": "Revogar esta chave de acesso? Ela deixa de entrar nesta conta. A senha continua valendo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-added",
+        "valor": "Chave de acesso cadastrada.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-revoked",
+        "valor": "Chave de acesso revogada.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-cancelled",
+        "valor": "Cadastro cancelado. Nada foi alterado.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-error",
+        "valor": "Não foi possível concluir. Tente de novo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-error-unavailable",
+        "valor": "As chaves de acesso não estão disponíveis agora.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-error-expired",
+        "valor": "O pedido venceu. Tente de novo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-error-duplicate",
+        "valor": "Este aparelho já tem uma chave de acesso cadastrada nesta conta.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-error-limit",
+        "valor": "Esta conta já tem #limite# chaves de acesso, o máximo permitido. Revogue uma que não usa para cadastrar outra.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-password-note",
+        "valor": "As chaves de acesso desta conta continuam valendo. Revise-as em Perfil > Segurança.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "password-changed-ok",
+        "valor": "Senha alterada.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-error-last-method",
+        "valor": "Esta é a única forma de entrar na conta. Crie uma senha antes de revogar a chave.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-unsupported",
+        "valor": "Este navegador não permite cadastrar chaves de acesso. Use outro navegador ou aparelho.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-passkeys-add-tip",
+        "valor": "O navegador vai pedir a confirmação no seu aparelho.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "pu-passkeys-revoke-tip",
+        "valor": "Essa chave deixa de entrar na conta.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "sessions-method-passkey",
+        "valor": "Chave de acesso",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "login-with-passkey",
+        "valor": "Usar chave de acesso",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "login-passkey-error",
+        "valor": "Não foi possível entrar com a chave de acesso. Tente de novo ou use outra forma de entrada.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "login-passkey-cancelled",
+        "valor": "Entrada com chave de acesso cancelada.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "two-factor-mail-passkey-added",
+        "valor": "Uma chave de acesso foi cadastrada na sua conta.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "perfil-usuario",
+        "id": "two-factor-mail-passkey-revoked",
+        "valor": "Uma chave de acesso da sua conta foi revogada.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
         "language": "en",
         "modulo": "perfil-usuario",
         "id": "button-security",
@@ -53023,6 +53482,285 @@
         "modulo": "perfil-usuario",
         "id": "two-factor-mail-failed",
         "valor": "The email notice of this change could not be sent.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-title",
+        "valor": "Passkeys",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-help",
+        "valor": "Sign in without typing your password, using your device unlock (fingerprint, face or PIN) or a security key. Your password still works. A passkey only works at this address.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-empty",
+        "valor": "No passkeys registered.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-add",
+        "valor": "Add a passkey",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-name-label",
+        "valor": "Passkey name",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-name-default",
+        "valor": "My device",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-created",
+        "valor": "Created on",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-last-used",
+        "valor": "Last used:",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-never-used",
+        "valor": "not used yet",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-revoke",
+        "valor": "Revoke",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-revoke-confirm",
+        "valor": "Revoke this passkey? It will no longer sign in to this account. Your password still works.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-added",
+        "valor": "Passkey added.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-revoked",
+        "valor": "Passkey revoked.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-cancelled",
+        "valor": "Registration cancelled. Nothing was changed.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-error",
+        "valor": "It could not be completed. Try again.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-error-unavailable",
+        "valor": "Passkeys are not available right now.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-error-expired",
+        "valor": "The request expired. Try again.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-error-duplicate",
+        "valor": "This device already has a passkey registered for this account.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-error-limit",
+        "valor": "This account already has #limite# passkeys, the maximum allowed. Revoke one you do not use to add another.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-password-note",
+        "valor": "The passkeys of this account still work. Review them in Profile > Security.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "password-changed-ok",
+        "valor": "Password changed.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-error-last-method",
+        "valor": "This is the only way into the account. Create a password before revoking the passkey.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "passkeys-unsupported",
+        "valor": "This browser cannot register passkeys. Use another browser or device.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-passkeys-add-tip",
+        "valor": "The browser will ask you to confirm on your device.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "pu-passkeys-revoke-tip",
+        "valor": "This passkey will no longer sign in to the account.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "sessions-method-passkey",
+        "valor": "Passkey",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "login-with-passkey",
+        "valor": "Use a passkey",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "login-passkey-error",
+        "valor": "It was not possible to sign in with the passkey. Try again or use another sign-in method.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "login-passkey-cancelled",
+        "valor": "Passkey sign-in cancelled.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "two-factor-mail-passkey-added",
+        "valor": "A passkey was added to your account.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "perfil-usuario",
+        "id": "two-factor-mail-passkey-revoked",
+        "valor": "A passkey of your account was revoked.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
