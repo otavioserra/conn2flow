@@ -152,7 +152,7 @@ Publicada no v3.1 em 24/12/2026 ([BATCH-438](implementation/BATCH-438.md) e [BAT
 
 ## Onda 9 (REQ-430 e REQ-431)
 
-**Publicação no v3.1: pendente.** Conferir só depois dela ([BATCH-440](implementation/BATCH-440.md) e [BATCH-441](implementation/BATCH-441.md)).
+**Publicada no v3.1 em 24/12/2026** ([BATCH-440](implementation/BATCH-440.md) e [BATCH-441](implementation/BATCH-441.md)): dois deploys, o 2º autorizado para corrigir o CSS de páginas publicadas. Será preciso entrar de novo no painel.
 
 ### Conferir na tela
 
@@ -172,14 +172,16 @@ Publicada no v3.1 em 24/12/2026 ([BATCH-438](implementation/BATCH-438.md) e [BAT
 
 ### Sem prova
 
-- [ ] Publicação e provas no Lab v3.1; suítes completas.
+- [ ] Salvar pelo editor com a folha de estilo nova.
+- [ ] Gravação e e-mail dos formulários (as provas não enviaram ao servidor).
+- [ ] Página 403 com usuário real.
 - [ ] Firefox, Safari, leitor de tela, aparelho físico e instalação em subpasta.
 - [ ] Sitemap depois de ligar ou desligar um idioma (hoje não se refaz, [BL-162](backlog/temas/BL-162-sitemap-nao-refaz-ao-trocar-idioma.md)).
 
 ### Decisões da Onda 9
 
 - [ ] Qual será o tema padrão do site no Lab.
-- [ ] Push da branch `feat/req-430-431-temas-onda-9` (pendentes os commits).
+- [ ] Push da branch `feat/req-430-431-temas-onda-9` (commits locais).
 - [ ] União com a frente do Sistema; até lá, nada desta branch vai a `conn2flow.local` nem ao distribuído.
 
 ## Só você consegue

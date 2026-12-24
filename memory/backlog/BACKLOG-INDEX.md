@@ -24,6 +24,9 @@
 | [BL-165](temas/BL-165-admin-paginas-chave-es-indefinida.md) | Core | BACKLOG | Aviso Undefined array key es no admin-paginas | Usar idioma de reserva | 2026-12-24 |
 | [BL-166](temas/BL-166-contexts-fora-dos-campos-preservados.md) | Core | BACKLOG | Campo contexts fora dos campos preservados dos temas | Decidir se preserva | 2026-12-24 |
 | [BL-167](temas/BL-167-testes-falham-isolados.md) | Core | BACKLOG | Dois testes falham quando rodados isolados | Carregar dependências no teste | 2026-12-24 |
+| [BL-168](temas/BL-168-ordem-de-camadas-css-le-texto.md) | Core | BACKLOG | gestor_css_camadas_ordem lê o CSS como texto | Cobrir casos com teste | 2026-12-24 |
+| [BL-169](temas/BL-169-pagina-403-sem-logo-nem-tema.md) | Core | BACKLOG | Página 403 real sem logo nem tema | Decidir o layout da 403 | 2026-12-24 |
+| [BL-170](temas/BL-170-oscilacao-req429-acessibilidade.md) | Core | BACKLOG | Oscilação em req429-acessibilidade.spec.js | Achar a causa | 2026-12-24 |
 | [BL-102](temas/evolucao/BL-102-guardas.md) | UI/Produto | BACKLOG | Guardas independentes para recursos e extensões | Refinar após piloto | 2026-12-17 |
 | [BL-107](temas/evolucao/BL-107-preferencias.md) | UI/Produto | PROMOTED | Densidade, movimento e acessibilidade independentes | REQ-429 / BATCH-439 | 2026-12-24 |
 | [BL-111](temas/evolucao/BL-111-inventario.md) | UI/Produto | PROMOTED | Inventário determinístico de aparência nos recursos | REQ-387 / BATCH-397 | 2026-12-21 |

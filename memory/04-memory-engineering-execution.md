@@ -241,6 +241,8 @@
 - Configuração em uma linha só de `variaveis`, gravada por vários processos: provar com processos reais em MySQL e MariaDB. Sem perda não quer dizer sem recusa (90 e 3 erros na carga contínua).
 - Recurso de idioma desligado não tem rota: o sitemap precisa filtrar por `$_GESTOR['languages']`, e ainda não se refaz ao trocar os idiomas (BL-162).
 - `menus` não preserva edição online (BL-158): conferir `user_modified` antes de publicar.
+- CSS de layout e de página recompilados juntos podem sair idênticos, e a deduplicação descartar o da página: a prova visual sem tema tem de cobrir páginas com formulário, comparando com o antes, no computador.
+- **Regressão no Lab (P1):** quando o CSS do layout passou a ser igual ao da página, a deduplicação por md5 descartou a folha da página e as grades viraram uma coluna. Suítes verdes não pegaram: depois de mexer em layout ou CSS compartilhado, medir a página publicada no computador (colunas, não só status e console).
 
 ## Histórico arquivado
 

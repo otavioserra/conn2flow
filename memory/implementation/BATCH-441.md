@@ -2,14 +2,15 @@
 id: "BATCH-441"
 req: "REQ-431"
 title: "Teto de peso dos temas, logo no Escuro e versão dos alvos de IA (BL-153, BL-154)"
-status: "in-progress"
+status: "homologated-pending-human-check"
 topology: "execution-architect"
 autonomy: "autonomo_monitorado"
 date: "2026-12-24"
 author: "executor"
 target_repo: "conn2flow"
-summary_short: "Teto de 600 KB, aviso na compilação, logo de projeto no Escuro e versão estável dos alvos de IA; publicação pendente."
-summary_medium: "Implementado e revisado na branch feat/req-430-431-temas-onda-9. Suítes completas, derivados, commits, publicação no Lab v3.1 e homologação pendentes."
+summary_short: "Teto de peso, logo no Escuro e versão dos alvos de IA; publicado no Lab v3.1, falta a conferência humana."
+summary_medium: "Revisão aprovada, suítes finais, commits locais sem push e Lab v3.1: o 1º deploy revelou um P1 de CSS, corrigido e publicado no 2º.
+Homologação é do humano."
 ---
 
 # BATCH-441 — REQ-431 (higiene P3)
@@ -37,7 +38,7 @@ Aprovada na primeira passada e na reconferência, junto com o [BATCH-440](BATCH-
 - [x] Logo de projeto legível no Escuro ([BL-153](../backlog/temas/BL-153-logo-projeto-nome-padrao-escuro.md)).
 - [x] Versão dos alvos de IA só sobe com mudança ([BL-154](../backlog/BL-154-versao-alvos-ia-sobe-a-cada-geracao.md)).
 - [x] Revisão independente.
-- [ ] Suítes completas, derivados e `cli/demo-wasm.allowlist` gerados uma única vez: pendente.
+- [x] Suítes completas, derivados e `cli/demo-wasm.allowlist`.
 - [ ] Homologação humana ([roteiro](../PENDENCIAS-HUMANAS-TEMAS.md)).
 
 ## 5. Evidências
@@ -45,7 +46,7 @@ Aprovada na primeira passada e na reconferência, junto com o [BATCH-440](BATCH-
 | Item | Valor |
 | --- | --- |
 | Preflight da REQ | código 0 |
-| Suítes completas | pendente |
-| Derivados | pendente |
-| Commits | pendente |
-| Deploy no Lab e provas | pendente (publicação única, [BATCH-440](BATCH-440.md)) |
+| Suítes completas | PHPUnit 3420 testes, 0 falhas, 12 pulados; Vitest 1882 passam, 2 pulados; pytest 44; Playwright 477: 467 passam e 10 pulados antes da correção; depois dela, 467 passam, 9 pulados e 1 oscilação |
+| Derivados e `cli/demo-wasm.allowlist` | gerados e nos commits; o allowlist mudou de novo na correção `a6e203472` |
+| Commits | `19866cc03`, `940a9ff7b`, `a6e203472`; locais, sem push |
+| Deploy no Lab e provas | 1º deploy em 24/12/2026, 12:19:55 a 12:20:44, uma execução de `project:update-all`, código 0, só no Lab v3.1. Cópia em `/home/u11/backup-onda-9` (contém segredos, não sai do Lab); logo no Escuro 31/31. 2º deploy em 24/12/2026, 13:49:33 a 13:50:18, código 0, autorizado pelo Engenheiro Chefe ([BATCH-440](BATCH-440.md)) |
