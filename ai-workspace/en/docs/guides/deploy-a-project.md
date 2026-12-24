@@ -50,6 +50,12 @@ To package the project and send it through the [project API](../reference/api/pr
 php cli/c2f.php project:deploy <id>
 ```
 
+If the project is not marked `local: true` in `environment.json`, the command stops before doing anything. After checking the target and who authorized the publication, repeat it with `--confirmar-remoto`:
+
+```sh
+php cli/c2f.php project:deploy <id> --confirmar-remoto
+```
+
 If you need to go the other way and bring data from the target back to the local environment, use `project:recover`. All the per-stage synchronization commands are detailed in the [projects CLI](../reference/cli/project.md).
 
 ## Step 3: Confirm that the content really arrived

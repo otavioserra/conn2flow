@@ -27,12 +27,17 @@ Os comandos `project:*` levam o trabalho de um projeto do repositório até um a
 Publica o projeto pela [API de projeto](../api/project.md). Use quando a mudança está pronta e o destino é um servidor (de testes ou de produção) que recebe o pacote pela rota `/_api/project/update`. Código: `cli/src/Commands/ProjectDeployCommand.php`.
 
 ```text
-Usage: c2f project:deploy [projectID] [--contents=Sim|Não]
+Usage: c2f project:deploy [projectID] [--contents=Sim|Não] [--confirmar-remoto]
 
-Deploys current project or specified project ID to the remote server.
+Deploys current project or specified project ID to its server through the API.
+  --confirmar-remoto  Required for any project that is not local=true (JSON boolean) in environment.json, also
+                      when no projectID is given (devEnvironment.projectTarget); without it the command exits
+                      with 1 before running anything (req-437).
 ```
 
 O comando chama o script `deploy-project-v2.sh`, que empacota o projeto e envia o ZIP. Em caso de sucesso, a API devolve o resumo da atualização (logs do banco, sitemap, migrações e o snapshot criado); com outro deploy em andamento no servidor, a API responde HTTP 409. `--contents=Não` deixa de fora a pasta de conteúdo.
+
+O comando publica por HTTPS, então o `deploy_mode` não conta aqui: todo projeto sem `local: true` (booleano) é remoto e é recusado antes de compilar os recursos, a não ser com `--confirmar-remoto`. Projetos com `local: true` dispensam a flag. Sem ID de projeto, a mesma regra vale para `devEnvironment.projectTarget`.
 
 ## `project:recover`
 
@@ -143,13 +148,16 @@ Cada etapa aparece no terminal como `1/8` a `8/8`. Falhas na minificação, no C
 Atualiza dependências, pacotes do Composer e migrações no projeto. Código: `cli/src/Commands/ProjectUpdateSystemCommand.php`.
 
 ```text
-Usage: c2f project:update-system [projectID] [--insecure]
+Usage: c2f project:update-system [projectID] [--confirmar-remoto]
 
-Runs update-system.sh [--project projectID]. The --insecure flag is restricted to self-signed TLS endpoints in local development.
+Runs update-system.sh --project <projectID>. TLS is always verified (REQ-355 / BL-081): for a local Lab, set devProjects.<id>.api_ca_file to the environment CA. --insecure was removed.
+  --confirmar-remoto  Required for any project that is not local=true (JSON boolean) in environment.json, also
+                      when no projectID is given (devEnvironment.projectTarget); without it the command exits
+                      with 1 before running anything (req-437).
 ```
 
 ## Comportamento do pipeline
 
-`project:update-all` recebe o id do projeto por argumento ou `--project` e roda as etapas nesta ordem: minificação do JavaScript, sincronização do Core, banco (com os recursos do core), recursos do projeto, arquivos, validação final do banco, reconstrução do CSS derivado e publicação dos assets. Antes da etapa de banco, remove no destino as migrações obsoletas do projeto (`synchronize-project.sh --migrations-only`): o rsync não apaga nada e a pasta do destino também tem as migrações do core, então a limpeza é por dono e só registra choques. Projetos SSH marcados `local: true` (booleano) recebem confirmação remota automática; outros exigem `--confirmar-remoto`. `project:deploy` chama o script Bash de upload para `/_api/project/update`; `project:recover` baixa dados por `/_api/project/recover`. Veja o [guia de deploy](../../guides/deploy-a-project.md).
+`project:update-all` recebe o id do projeto por argumento ou `--project` e roda as etapas nesta ordem: minificação do JavaScript, sincronização do Core, banco (com os recursos do core), recursos do projeto, arquivos, validação final do banco, reconstrução do CSS derivado e publicação dos assets. Antes da etapa de banco, remove no destino as migrações obsoletas do projeto (`synchronize-project.sh --migrations-only`): o rsync não apaga nada e a pasta do destino também tem as migrações do core, então a limpeza é por dono e só registra choques. Projetos SSH marcados `local: true` (booleano) recebem confirmação remota automática; outros exigem `--confirmar-remoto`. `project:deploy` e `project:update-system` publicam pela API e exigem a flag em todo projeto sem `local: true`. `project:deploy` chama o script Bash de upload para `/_api/project/update`; `project:recover` baixa dados por `/_api/project/recover`. Veja o [guia de deploy](../../guides/deploy-a-project.md).
 
 **Trava de deploy.** Antes da primeira etapa, o pipeline roda `db:check-migrations` do projeto (versão ou classe duplicada interrompe tudo, sem enviar nada). Em seguida, pega a trava do **destino**: o host e o caminho do SSH, ou a pasta local. A trava fica em `GIT/.c2f-deploy-locks/`, pasta comum a todos os clones e worktrees do core, a mesma no Windows e no WSL (`C2F_LOCK_DIR` sobrescreve). Um segundo pipeline para o mesmo destino espera a trava liberar, avisando a cada minuto quem está com ela, até `--lock-wait` minutos (padrão 30); `--no-wait` falha na hora. A trava é liberada no fim, também quando uma etapa falha. A atualização do sistema e o deploy por API usam a trava do próprio ambiente (`temp/deploy.lock`); com ela viva, recusam (API: HTTP 409; atualização pelo CLI: código de saída 8).

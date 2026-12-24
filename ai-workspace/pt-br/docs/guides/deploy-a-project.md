@@ -50,6 +50,12 @@ Para empacotar e enviar o projeto pela [API de projeto](../reference/api/project
 php cli/c2f.php project:deploy <id>
 ```
 
+Se o projeto não estiver marcado com `local: true` no `environment.json`, o comando para antes de fazer qualquer coisa. Depois de conferir o destino e a autorização para publicar, repita com `--confirmar-remoto`:
+
+```sh
+php cli/c2f.php project:deploy <id> --confirmar-remoto
+```
+
 Se precisar fazer o caminho inverso e trazer dados do destino de volta para o ambiente local, use `project:recover`. Todos os comandos de sincronização por etapa estão detalhados na [CLI de projetos](../reference/cli/project.md).
 
 ## Passo 3: Confirme que o conteúdo realmente chegou

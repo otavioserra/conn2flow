@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Breaking:** PayPal uses only accounts from the Payment Gateways registry. The `PAYPAL_*` keys in `.env` and the `admin-environment` token are no longer read; they stay stored. Whoever used that mode must register the account under Gateways **before** updating, otherwise PayPal stops working. That account must be the default PayPal account, or the Site must be updated together with the Core: otherwise the old Site stops receiving its notifications on the route without a module (REQ-382).
 - A PayPal account without `client_id` or `client_secret` cannot be configured (REQ-382).
 - PayPal webhook on the route without a module (`/_gateways/paypal/webhook`): a notification confirmed by an account other than the default only reaches modules that declare `hooks.plataforma_gateways_confere_conta` (REQ-382).
+- **Breaking for scripts:** `project:deploy` and `project:update-system` require `--confirmar-remoto` for any project without `local: true` (boolean) in `environment.json`, including the default project, and stop before compiling or sending anything. `--project` without a value no longer publishes the default project. The VS Code tasks that reach a server now go through `c2f` with the same rule (REQ-437).
 
 ### Fixed
 - The PayPal webhook answers 503, so that it is sent again, when the module fails, the database does not answer or the signature could not be checked (REQ-382).
