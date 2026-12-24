@@ -7,7 +7,7 @@ const root = 'gestor/modulos/admin-environment';
 const jquery = readFileSync('gestor/assets/vendor/jquery/3.7.1/jquery.min.js', 'utf8');
 const $ = new Function('module', 'exports', jquery + '\nreturn module.exports;')({ exports: {} }, {});
 const script = readFileSync(root + '/admin-environment.js', 'utf8');
-const php = readFileSync(root + '/admin-environment.php', 'utf8');
+const php = readFileSync(root + '/admin-environment.php', 'utf8').replaceAll('\r\n', '\n');
 
 const funcoes = ['equivalentes', 'eficaz', 'grupos', 'html'].map((nome) => php.match(new RegExp(`function admin_environment_api_perfis_${nome}\\([\\s\\S]*?\\n}\\n`))[0]).join('\n');
 const LINHAS = `[[1,'administradores','Administrators','en'],[2,'consumidores','Consumers','en'],[3,'administradores','Administradores','pt-br'],[4,'consumidores','Consumidores','pt-br']]`;

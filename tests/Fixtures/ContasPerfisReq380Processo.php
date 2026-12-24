@@ -50,7 +50,7 @@ if (isset($pedido['suspender'])) {
 if (isset($pedido['listar'])) {
     // A configuração que a página de listagem deixaria na sessão.
     usuarios_interfaces_padroes();
-    gestor_sessao_variavel('usuarios-listar-interface-10', interface_listar_tailwind_configurar($_GESTOR['interface']['listar']['finalizar']));
+    gestor_sessao_variavel(interface_listar_sessao_chave(), interface_listar_tailwind_configurar($_GESTOR['interface']['listar']['finalizar']));
     $saida = [];
     foreach ($pedido['listar'] as [$query, $busca, $comeco, $quantidade]) {
         parse_str($query, $_GET);

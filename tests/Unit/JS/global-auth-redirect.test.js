@@ -41,7 +41,7 @@ function carregarInterceptadores(fetchImpl = vi.fn()) {
     window: windowFake,
     document: documentFake,
     gestor: windowFake.gestor,
-    Headers,
+    Headers, setTimeout, clearTimeout,
     URL
   }, { filename: 'global.js' });
 

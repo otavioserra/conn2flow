@@ -322,7 +322,7 @@ function usuarios_filtros_tela($modelo, $filtros){
 /**
  * Página da listagem com os filtros da URL, com total e contagem do banco.
  *
- * A configuração da tela fica na sessão, uma por conta. O filtro vai numa cópia só desta requisição: duas abas com filtros
+ * A configuração da tela fica na sessão, uma por conta e idioma (REQ-424). O filtro vai numa cópia só desta requisição: duas abas com filtros
  * diferentes não se misturam. Perfil e usuário pai são lidos de uma vez para a página toda, e não por linha.
  */
 function usuarios_ajax_listar(){
@@ -330,11 +330,10 @@ function usuarios_ajax_listar(){
 	require_once __DIR__.'/../../bibliotecas/autoridade-administrativa.php';
 	
 	$opcao = $_GESTOR['opcao'];
-	$chave = function() use (&$_GESTOR){ return $_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-interface-'.($_GESTOR['usuario-id'] ?? ''); };
-	$original = $chave();
+	$original = interface_listar_sessao_chave();
 	$temporaria = '';
 	try {
-		$interface = gestor_sessao_variavel($original);
+		$interface = interface_listar_sessao_ler();
 		if($opcao !== 'listar' || !is_array($interface) || !isset($interface['banco'], $interface['tabela'])) throw new AutoridadeIndisponivelException('listagem sem configuração');
 		
 		$filtros = usuarios_filtros_pedidos();
@@ -346,7 +345,7 @@ function usuarios_ajax_listar(){
 		}
 		
 		$_GESTOR['opcao'] = 'listar-'.bin2hex(random_bytes(8));
-		$temporaria = $chave();
+		$temporaria = interface_listar_sessao_chave();
 		gestor_sessao_variavel($temporaria, $copia);
 		$json = interface_listar_ajax();
 		$copia = gestor_sessao_variavel($temporaria);
