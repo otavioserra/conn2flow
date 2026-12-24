@@ -106,36 +106,49 @@ Lab desta frente: `https://v3.1-conn2flow.local/` (lá a Aparência já está li
 
 ## Onda 8 (REQ-428 e REQ-429)
 
-**Antes:** a publicação no v3.1 ainda está a preencher ([BATCH-438](implementation/BATCH-438.md)). No `.env` do Lab: `ADMIN_APPEARANCE_ENABLED=true` e, para as telas de acesso, `ACCESS_APPEARANCE_ENABLED=true`.
+Publicada no v3.1 em 24/12/2026 ([BATCH-438](implementation/BATCH-438.md) e [BATCH-439](implementation/BATCH-439.md)). No `.env` do Lab, `ADMIN_APPEARANCE_ENABLED=true` e `ACCESS_APPEARANCE_ENABLED=true` já estão ligados.
 
-### Telas de acesso
+### Já provado por máquina (não precisa repetir)
 
-- [ ] Sem estar logado, abrir `/acessar-sistema/`: no cabeçalho há um seletor com **Claro**, **Escuro** e **Original**. Clicar em cada um: a tela muda na hora. (REQ-428)
-- [ ] Escolher **Escuro** e recarregar: continua escuro, sem piscar claro antes.
-- [ ] Errar a senha: a mensagem de erro aparece legível no tema escolhido.
-- [ ] Abrir a recuperação de senha e o cadastro: mesma escolha e texto legível.
-- [ ] No segundo fator, no Escuro: o QR continua preto no branco e o celular consegue ler.
-- [ ] Entrar numa conta com outro tema e sair: a tela de login volta à escolha do visitante, não ao tema da conta.
-- [ ] Desligar `ACCESS_APPEARANCE_ENABLED`: o seletor some e a tela fica como antes.
+- [x] Seletor no acesso público sem piscar, cookie `Secure` e `SameSite=Lax`, conta não passa para o visitante (Lab e Playwright).
+- [x] Segundo fator com sessão real e QR igual ao do Original (só no ambiente local).
+- [x] Fonte `.woff2` local entregue com 200 e ETag; endereço externo recusado.
+- [x] Tamanho do texto e contraste nos quatro temas, 4 telas e 2 larguras, sem rolagem lateral; selo de versão de 6,07 a 9,83:1.
+- [x] Rádios das listas com a cor de ação; nenhum erro de console ou HTTP.
 
-### Tamanho do texto e contraste
+### Só você pode olhar
 
-- [ ] `/perfil-usuario/` → **Personalizações** → **Tamanho do texto do painel**: escolher 112% e 125%. O texto cresce na hora e continua depois de recarregar. (REQ-429)
-- [ ] Ligar **Contraste elevado**: bordas, foco e textos ficam mais fortes.
-- [ ] Trocar entre os quatro temas: as duas escolhas continuam ligadas.
-- [ ] No celular (393 px), com 125% e contraste: a tela não anda para o lado.
-- [ ] Abrir uma página pública, logado: nada muda nela.
+**`/acessar-sistema/` (sem estar logado)**
 
-### Lista no escuro
+- [ ] Alternar **Claro**, **Escuro** e **Original**: ver se o seletor agrada e se o logo do projeto aparece bem no Escuro. (REQ-428)
+- [ ] Errar a senha no Escuro: a mensagem é legível.
+- [ ] Entrar com e-mail e senha de uma conta real do Lab e sair: o login volta à escolha do visitante.
+- [ ] Recuperação de senha e cadastro: mesma escolha, texto legível.
 
-- [ ] `/admin-paginas/` no Escuro: os rádios usam a cor de ação do tema. No Original ficam como antes. (REQ-429)
+**Segundo fator**
+
+- [ ] No Lab, no Escuro, ler o QR com o celular e concluir a entrada.
+
+**`/perfil-usuario/` → Personalizações**
+
+- [ ] Escolher 112% e 125% e ligar **Contraste elevado**: julgar se o tamanho e o reforço estão bons. (REQ-429)
+- [ ] No celular de verdade, com 125%, a tela não anda para o lado.
+
+**`/admin-paginas/` no Escuro**
+
+- [ ] Os rádios usam a cor de ação do tema. (REQ-429)
 
 ### Ainda sem prova
 
-- [ ] Login com captcha real e login social até o provedor. (REQ-428)
-- [ ] Em HTTPS, o cookie da escolha sai como `Secure`; numa instalação em subpasta, o seletor e a fonte funcionam.
-- [ ] Firefox, Safari e leitor de tela no seletor e nas preferências.
+- [ ] Captcha real e login social até o provedor. (REQ-428)
+- [ ] Instalação em subpasta.
+- [ ] Firefox, Safari, leitor de tela e espanhol.
 - [ ] Limites conhecidos para você julgar: no Original, partes montadas por JavaScript não ganham contraste; algumas letras em px não crescem. Precisam de requisição?
+
+### Decisões da Onda 8
+
+- [ ] Fazer o push da branch `feat/req-428-429-temas-onda-8` (commits locais).
+- [ ] Ligar ou não `ACCESS_APPEARANCE_ENABLED` fora do Lab (o padrão continua desligado).
 
 ## Só você consegue
 

@@ -12,7 +12,11 @@
 - [x] Seletor no acesso público desligado por padrão; desligado, HTML idêntico e sem consulta.
 - [x] PHPUnit ligado 274 OK; Playwright `req428` 10/10.
 - [x] Achados da revisão (1 P1, 1 P2, 1 P3) corrigidos.
-- [ ] Reconferência da revisão, suítes completas, derivados e Lab v3.1: a preencher.
+- [x] Reconferência da revisão aprovada; P3 visual no BL-153.
+- [x] PHPUnit Linux 3336 testes, 0 falhas, 12 pulados; Vitest 1877 passam, 2 pulados; Playwright 47 passam, 2 pulados, 1 falha do próprio teste da onda corrigida e suítes afetadas repetidas verdes.
+- [x] Lab v3.1 em 24/12 (código 0): fonte `.woff2` com 200 e ETag, acesso público sem piscar e sem vazar a conta.
+- [ ] Login com senha e segundo fator no Lab.
+- [ ] Causa de duas falhas isoladas (`req399-servidor` e `req429`, depois 5 de 5).
 - [ ] Captcha real, OAuth até o provedor, HTTPS, subpasta no navegador, Firefox, Safari e leitor de tela.
 - [ ] Homologação formal.
 
@@ -22,7 +26,9 @@
 
 - [x] Escala de texto e contraste por usuário, só no painel.
 - [x] PHPUnit ligado 472 (1 pulado); Playwright `req429` 4/4.
-- [ ] Revisão independente, suítes completas, derivados e Lab v3.1: a preencher.
+- [x] Revisão independente aprovada (2 P2 e 5 P3 tratados).
+- [x] Suítes completas e Lab v3.1: quatro temas, 4 telas, 2 larguras.
+- [ ] Gerador de derivados uma única vez: rodou 3 (desvio registrado).
 - [ ] Homologação formal.
 
 [Relatório](../implementation/BATCH-439.md)

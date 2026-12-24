@@ -9,6 +9,8 @@
 | [BL-099](temas/BL-099-variantes.md) | UI/Arquitetura | BACKLOG | Variantes de recursos por projeto e contexto | Refinar após piloto | 2026-12-17 |
 | [BL-100](temas/BL-100-kit.md) | UI/Arquitetura | PROMOTED | Guia de autoria e verificação da UI temática | REQ-388 / BATCH-398 | 2026-12-21 |
 | [BL-101](temas/BL-101-temas.md) | UI/Arquitetura | BACKLOG | Compatibilidade contínua entre temas e Core | Após validação da onda anterior | 2026-12-17 |
+| [BL-153](temas/BL-153-logo-projeto-nome-padrao-escuro.md) | UI | BACKLOG | Logo de projeto com o nome do padrão sem fundo claro no Escuro | Marcar o logo padrão no HTML | 2026-12-24 |
+| [BL-154](BL-154-versao-alvos-ia-sobe-a-cada-geracao.md) | Core | BACKLOG | AlvosIaData.json sobe de versão a cada geração | Subir só com mudança | 2026-12-24 |
 | [BL-102](temas/evolucao/BL-102-guardas.md) | UI/Produto | BACKLOG | Guardas independentes para recursos e extensões | Refinar após piloto | 2026-12-17 |
 | [BL-107](temas/evolucao/BL-107-preferencias.md) | UI/Produto | PROMOTED | Densidade, movimento e acessibilidade independentes | REQ-429 / BATCH-439 | 2026-12-24 |
 | [BL-111](temas/evolucao/BL-111-inventario.md) | UI/Produto | PROMOTED | Inventário determinístico de aparência nos recursos | REQ-387 / BATCH-397 | 2026-12-21 |

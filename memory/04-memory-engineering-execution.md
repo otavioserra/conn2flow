@@ -234,6 +234,8 @@
 - No beta, `update:core` pela API dá 500 "proc_open indisponível": `atualizacoes-sistema.php --domain=<host> --tag=<tag> --backup` como o usuário da conta; hooks caem por `wait_timeout` de 10 s (refazer com `atualizacoes_hooks_sincronizar()` após `SET SESSION wait_timeout`). Host Manager do beta não aplica overlay: `host_manager_overlay_package` no Central, runner `aplicar` como usuário do cliente e `project:deploy` logo depois.
 - Refresh token expirado (401): emitir par novo com `oauth2_gerar_token_client_credentials` no destino e gravar no `environment.json` sem imprimir. `c2f` no PowerShell pode cair no bash do WSL: rodar pelo Git Bash; PHP do Windows precisa de `-d curl.cainfo=<ca-bundle do mingw64>`.
 
+- 2026-12-24 (REQ-428/429, BATCH-438/439): (1) O `path` do projeto v3.1 no `environment.json` pode apontar para a árvore de outra frente; conferir a origem resolvida antes do deploy. (2) Choques pendentes ficam em `installation/choques/*.pendente.json`; a tabela `atualizacoes_choques` vazia não prova nada. (3) `public_html/dist` é do root no Lab: fonte instalada vive em `contents/` e depende desse fallback no controlador de estáticos. (4) QR code precisa de `data-c2f-area-tema="nao"` para não ser recolorido no Escuro. (5) Contraste elevado não deve redefinir papéis pareados com um fundo (selo ficou ilegível). Memória acima de 200 linhas: alerta preventivo, sem poda.
+
 ## Histórico arquivado
 
 | Período | Conteúdo | Arquivo |
