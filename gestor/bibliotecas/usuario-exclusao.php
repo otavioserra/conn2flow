@@ -64,6 +64,8 @@ function usuario_exclusao_db(){
 			require_once __DIR__ . '/autoridade-administrativa.php';
 			return autoridade_executar($corpo);
 		},
+		// REQ-384: a tabela pode ainda não existir, com os arquivos novos à frente da migração.
+		'tem_passkeys' => fn() => gestor_schema_tabela_existe('usuarios_passkeys'),
 		// REQ-376: só dentro de `sob_trava`. Falha lança exceção, e a transação desfaz tudo.
 		'encerrar_vinculo' => fn($id_usuarios) => autoridade_vinculo_encerrar_da_conta((int)$id_usuarios, 'conta excluída pelo titular'),
 		'unico' => function($id_usuarios){
@@ -309,6 +311,7 @@ function usuario_exclusao_executar(int $id_usuarios, string $origem, array $extr
 		}
 		$devolver = null;
 		$db['executar']("DELETE FROM usuarios_provedores WHERE usuario_id='" . $id_usuarios . "'");
+		if(isset($db['tem_passkeys']) && $db['tem_passkeys']()) $db['executar']("DELETE FROM usuarios_passkeys WHERE id_usuarios='" . $id_usuarios . "'");
 		$db['executar']("DELETE FROM usuarios_tokens WHERE id_usuarios='" . $id_usuarios . "'");
 		$db['executar']("UPDATE usuarios_api_tokens SET status='R', data_modificacao='" . $agora . "' WHERE id_usuarios='" . $id_usuarios . "' AND status<>'R'");
 		$db['executar']("UPDATE " . USUARIO_EXCLUSAO_TABELA . " SET status='concluida', data_modificacao='" . $agora . "' WHERE id_usuarios_exclusoes='" . (int)$id_recibo . "'");

@@ -11,7 +11,7 @@ final class InterceptarSegundoFatorReq411Test extends TestCase
     {
         $fonte = str_replace("\r\n", "\n", (string)file_get_contents(CONN2FLOW_GESTOR_ROOT . '/modulos/perfil-usuario/perfil-usuario.php'));
         $funcoes = '';
-        foreach (['perfil_usuario_2fa_interceptar', 'perfil_usuario_2fa_pendente_gravar', 'perfil_usuario_2fa_senha_marca', 'perfil_usuario_2fa_limpar_sessao', 'perfil_usuario_2fa_indisponivel'] as $nome) {
+        foreach (['perfil_usuario_2fa_interceptar', 'perfil_usuario_2fa_desafio_abrir', 'perfil_usuario_2fa_pendente_gravar', 'perfil_usuario_2fa_senha_marca', 'perfil_usuario_2fa_limpar_sessao', 'perfil_usuario_2fa_indisponivel'] as $nome) {
             self::assertSame(1, preg_match('/^function ' . $nome . '\(.*?^\}/ms', $fonte, $m), $nome);
             $funcoes .= $m[0] . "\n";
         }

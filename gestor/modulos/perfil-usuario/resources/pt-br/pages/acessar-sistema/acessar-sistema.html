@@ -15,6 +15,20 @@
         </div>
         <!-- bloqueado-mensagem > -->
         <!-- formulario < -->
+        <!-- login-passkey < -->
+        <div data-passkey-login data-erro="@[[login-passkey-error]]@" data-cancelado="@[[login-passkey-cancelled]]@" hidden>
+            <button type="button" class="flex h-11 w-full items-center justify-center gap-3 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-sky-600/40 focus-visible:outline-none active:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60" data-passkey-login-botao>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0" aria-hidden="true" focusable="false"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r="1" /></svg>
+                <span>@[[login-with-passkey]]@</span>
+            </button>
+            <p class="mt-2 text-center text-sm text-slate-600" data-passkey-login-mensagem role="status" hidden></p>
+            <div class="mt-4 flex items-center gap-3 text-xs font-medium text-slate-400 uppercase" data-passkey-login-divisor hidden>
+                <span class="h-px flex-1 bg-slate-200"></span>
+                <span>@[[login-social-or]]@</span>
+                <span class="h-px flex-1 bg-slate-200"></span>
+            </div>
+        </div>
+        <!-- login-passkey > -->
         #login-social#
         <!-- login-local < -->
         #login-method-switch#

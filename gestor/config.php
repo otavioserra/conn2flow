@@ -193,6 +193,8 @@ $_CONFIG = [
     'usuario-recaptcha-v2-site'         => $_ENV['USUARIO_RECAPTCHA_V2_SITE'] ?? '',
     'usuario-recaptcha-v2-server'       => $_ENV['USUARIO_RECAPTCHA_V2_SERVER'] ?? '',
     'usuario-maximo-senhas-invalidas'   => (int)($_ENV['USUARIO_MAXIMO_SENHAS_INVALIDAS'] ?? 3),
+    // REQ-384: chaves de acesso (passkeys). Só `true` liga; desligada, nada aparece e nenhuma chave é apagada.
+    'usuario-passkeys-ativo'            => (($_ENV['AUTH_METHOD_PASSKEY_ACTIVE'] ?? 'false') === 'true'),
     'usuario-autorizacao-lifetime'      => (int)($_ENV['USUARIO_AUTORIZACAO_LIFETIME'] ?? 300),
     'token-lifetime'                    => (int)($_ENV['TOKEN_LIFETIME'] ?? 3600),
     'plano-teste-id-usuario-perfil'     => $_ENV['PLANO_TESTE_ID_USUARIO_PERFIL'] ?? '2',
@@ -388,6 +390,7 @@ $_GESTOR['bibliotecas-dados'] = Array(
 	'html' => Array('html.php'),
 	'usuario' => Array('usuario.php'),
 	'usuario-exclusao' => Array('usuario-exclusao.php'), // REQ-323: exclusão de dados (LGPD/Meta)
+	'passkeys' => Array('passkeys.php'), // REQ-384: chaves de acesso (WebAuthn)
 	'comunicacao' => Array('comunicacao.php'),
 	'arquivo' => Array('arquivo.php'),
 	'ftp' => Array('ftp.php'),

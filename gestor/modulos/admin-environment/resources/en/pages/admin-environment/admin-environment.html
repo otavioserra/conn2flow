@@ -585,6 +585,17 @@
                             and a 6-digit access code.</small>
                     </div>
 
+                    <div class="space-y-1.5">
+                        <label class="c2fc-chave" data-c2f-dica="@[[env-switch-auth-method-passkey-active-tip]]@">
+                            <input type="checkbox" id="auth_method_passkey_active" aria-label="@[[env-switch-auth-method-passkey-active-tip]]@" name="auth_method_passkey_active"
+                                #auth-method-passkey-active-checked#>
+                            <span class="c2fc-chave-trilho" aria-hidden="true"></span>
+                            <span class="c2fc-chave-rotulo">@[[env-switch-auth-method-passkey-active-label]]@</span>
+                        </label>
+                        <small class="text-sm text-slate-600">@[[env-switch-auth-method-passkey-active-help]]@</small>
+                        <p id="auth-passkey-note" class="c2fc-nota c2fc-nota-alerta" role="status" #auth-passkey-note-hidden#>#auth-passkey-note#</p>
+                    </div>
+
                     <!-- ===== Two-Factor Authentication (2FA) ===== -->
                     <h4
                         class="flex items-center gap-2 border-b border-slate-200 pb-2 text-base font-semibold text-slate-900">

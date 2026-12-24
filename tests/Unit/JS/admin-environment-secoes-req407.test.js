@@ -64,6 +64,18 @@ describe('Salvar por seção', () => {
     expect((await salvar()).data.alteracoes).toEqual(['site_name', 'email_active']);
   });
 
+  // REQ-384
+  it('o aviso da chave de acesso aparece e some conforme a resposta, e fica como está quando ela não fala dele', async () => {
+    await iniciar(() => document.body.insertAdjacentHTML('beforeend', '<p id="auth-passkey-note" hidden></p>'));
+    const pedido = await salvar();
+    pedido.success({ status: 'success', message: 'ok', passkeyNote: 'Falta <b>x</b>' });
+    expect([el('auth-passkey-note').textContent, el('auth-passkey-note').hidden]).toEqual(['Falta <b>x</b>', false]);
+    pedido.success({ status: 'success', message: 'ok' });
+    expect(el('auth-passkey-note').hidden).toBe(false);
+    pedido.success({ status: 'success', message: 'ok', passkeyNote: '' });
+    expect(el('auth-passkey-note').hidden).toBe(true);
+  });
+
   it('recusa por conflito preserva o que foi digitado e continua declarado', async () => {
     await iniciar();
     el('site_name').value = 'Digitado';

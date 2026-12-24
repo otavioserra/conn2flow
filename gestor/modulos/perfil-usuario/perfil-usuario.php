@@ -667,6 +667,11 @@ function perfil_usuario_editar(){
 				));
 			}
 			
+			// REQ-384: a senha nova não revoga as chaves de acesso.
+			
+			$avisoChaves = $mudarCampoBanco === 'senha' ? perfil_usuario_passkeys_senha_aviso($id_usuarios) : '';
+			if($avisoChaves !== '') interface_alerta(Array('redirect' => true, 'msg' => perfil_usuario_seguranca_var('password-changed-ok').' '.$avisoChaves));
+			
 			// ===== Habilitar o browser fingerprint.
 			
 			//gestor_sessao_variavel('browser-fingerprint',true);
@@ -972,6 +977,7 @@ function perfil_usuario_sessao_metodo_rotulo($metodoBase){
 		'oauth_meta' => 'sessions-method-meta',
 		'signup' => 'sessions-method-signup',
 		'distributed' => 'sessions-method-distributed',
+		'passkey' => 'sessions-method-passkey',
 	);
 
 	if(!is_string($metodoBase) || !isset($variaveis[$metodoBase])) return '';
@@ -1497,6 +1503,7 @@ function perfil_usuario_editar_seguranca(){
 	$html = perfil_usuario_bloco($componente,'conteiner');
 	$html = modelo_var_troca($html,'#bloco-2fa#',$bloco2fa);
 	$html = modelo_var_troca($html,'#bloco-social#',$blocoSocial);
+	$html = modelo_var_troca($html,'#bloco-passkeys#',perfil_usuario_passkeys_bloco($componente,$id_usuarios));
 	$html = modelo_var_troca($html,'#bloco-resumo#',perfil_usuario_resumo_seguranca($componente));
 
 	$_GESTOR['pagina'] = modelo_tag_in($_GESTOR['pagina'], '<!-- '.$bloco.' < -->', '<!-- '.$bloco.' > -->', $html);
@@ -1506,6 +1513,45 @@ function perfil_usuario_editar_seguranca(){
 	if($qrCodeNecessario){
 		gestor_pagina_javascript_incluir('<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>');
 	}
+}
+
+// ===== Chaves de acesso (REQ-384)
+
+/** Bloco da aba Segurança, ou vazio quando o recurso não existe neste endereço. */
+function perfil_usuario_passkeys_bloco($componente, $id_usuarios){
+	gestor_incluir_biblioteca('passkeys');
+	if(!passkeys_disponivel()) return '';
+
+	return modelo_var_troca(perfil_usuario_bloco($componente,'passkeys'),'#passkeys-lista#',perfil_usuario_passkeys_lista($componente,$id_usuarios));
+}
+
+/** Lista de chaves da conta. O nome é digitado pela pessoa. */
+function perfil_usuario_passkeys_lista($componente, $id_usuarios){
+	$chaves = passkeys_listar((int)$id_usuarios);
+	if(!$chaves) return perfil_usuario_bloco($componente,'passkeys-vazio');
+
+	$data = static fn($epoch) => perfil_usuario_html(interface_formatar_dado(Array('dado' => date('Y-m-d H:i:s', (int)$epoch), 'formato' => 'dataHora')));
+	$lista = perfil_usuario_bloco($componente,'passkeys-lista');
+	$modelo = perfil_usuario_bloco($componente,'passkeys-item');
+
+	foreach($chaves as $chave){
+		// Chave de outro domínio desta instalação aparece com o endereço em que funciona.
+		$nome = $chave['nome'].($chave['rp_id'] === passkeys_rp_id() ? '' : ' ('.$chave['rp_id'].')');
+		$item = modelo_var_troca_tudo($modelo,'#uid#',perfil_usuario_html($chave['uid']));
+		$item = modelo_var_troca($item,'#criada#',$data($chave['criado_em']));
+		$item = modelo_var_troca($item,'#ultimo-uso#',$chave['ultimo_uso_em'] ? $data($chave['ultimo_uso_em']) : perfil_usuario_seguranca_var('passkeys-never-used'));
+		$item = modelo_var_troca_tudo($item,'#nome#',perfil_usuario_html($nome));
+		$lista = modelo_var_in($lista,'<!-- passkeys-item -->',$item);
+	}
+
+	return modelo_var_troca($lista,'<!-- passkeys-item -->','');
+}
+
+/** Aviso para quem acabou de trocar a senha: as chaves ativas da conta não caem com ela. Vazio quando não há o que avisar. */
+function perfil_usuario_passkeys_senha_aviso($id_usuarios): string {
+	gestor_incluir_biblioteca('passkeys');
+
+	return passkeys_disponivel() && passkeys_listar((int)$id_usuarios) ? (string)perfil_usuario_seguranca_var('passkeys-password-note') : '';
 }
 
 // ===== Resumo de segurança (REQ-414): só leitura, só da conta da sessão.
@@ -2679,6 +2725,17 @@ function perfil_usuario_signin(){
 
 	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#login-social#', perfil_usuario_login_social($provedores, $senhaAtiva || $emailAtivo, $popupSocial));
 
+	// REQ-384: a chave de acesso é mais uma opção; some sem afetar as outras.
+	gestor_incluir_biblioteca('passkeys');
+	if($acesso['permitido'] && passkeys_disponivel()){
+		gestor_incluir_biblioteca('seguranca');
+		$_GESTOR['pagina'] = perfil_usuario_bloco_manter($_GESTOR['pagina'],'login-passkey');
+		// O `global.js` envia este token no cabeçalho dos dois pedidos e o renova se vencer.
+		$_GESTOR['javascript-vars']['csrfToken'] = gestor_csrf_token();
+	} else {
+		$_GESTOR['pagina'] = perfil_usuario_bloco_remover($_GESTOR['pagina'],'login-passkey');
+	}
+
 	// REQ-374: cadastro público fechado esconde "Faça seu cadastro" (login, iframe e idiomas).
 	if(!cadastro_publico_permitido('nativo', Array('canal' => 'signin-link'))){
 		$_GESTOR['pagina'] = perfil_usuario_signup_links_remover($_GESTOR['pagina']);
@@ -3142,18 +3199,25 @@ function perfil_usuario_2fa_interceptar($id_usuarios, $permanecerLogado, $metodo
 		$metodoLogin = 'email_code+2fa';
 	}
 
+	perfil_usuario_2fa_desafio_abrir($id_usuarios, $permanecerLogado, $exigencia, $metodoLogin, $senhaHash);
+
+	gestor_redirecionar('signin-2fa/');
+	return true;
+}
+
+/** Abre o desafio de segundo fator para `signin-2fa/`, sem redirecionar. */
+function perfil_usuario_2fa_desafio_abrir($id_usuarios, $permanecerLogado, $exigencia, $metodoLogin, $senhaHash = null){
+	$tipo = $exigencia['tipo'];
+
 	// REQ-326: o método do primeiro fator acompanha o desafio até a sessão ser criada.
 	perfil_usuario_2fa_pendente_gravar($id_usuarios, $permanecerLogado, $exigencia['modo'], $tipo, $metodoLogin,
 		$metodoLogin === 'password' ? perfil_usuario_2fa_senha_marca($id_usuarios, $senhaHash) : '');
 
 	// Método e-mail: dispara o código imediatamente. O administrador que ainda deve a senha o recebe depois dela.
-	if($tipo === 'email' || ($admin && $metodoLogin === 'password' && $exigencia['fator_atual'] === 'email')){
+	if($tipo === 'email' || (!empty($exigencia['admin']) && $metodoLogin === 'password' && $exigencia['fator_atual'] === 'email')){
 		$dados = banco_select(Array('unico' => true, 'tabela' => 'usuarios', 'campos' => Array('email'), 'extra' => "WHERE id_usuarios='".$id_usuarios."'"));
 		if($dados && !empty($dados['email'])) two_factor_email_send_code($id_usuarios, $dados['email']);
 	}
-
-	gestor_redirecionar('signin-2fa/');
-	return true;
 }
 
 /**
@@ -5047,7 +5111,7 @@ function perfil_usuario_redefine_password(){
 			
 			// ===== Redirecionar para a página de confirmação.
 			
-			gestor_sessao_variavel($_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-confirmation',true);
+			gestor_sessao_variavel($_GESTOR['modulo'].'-'.$_GESTOR['opcao'].'-confirmation',Array('chaves' => perfil_usuario_passkeys_senha_aviso($id_usuarios) !== ''));
 			gestor_sessao_variavel_del($_GESTOR['modulo'].'-'.$_GESTOR['opcao']);
 			gestor_redirecionar('redefine-password-confirmation/');
 		} else {
@@ -5191,10 +5255,12 @@ function perfil_usuario_redefine_password_confirmation(){
 	
 	// ===== Caso exista a variável devolva a página, senão redirecionar porque não se deve acessar essa página diretamente.
 	
-	if(existe(gestor_sessao_variavel($_GESTOR['modulo'].'-'.$_GESTOR['opcao']))){
+	$confirmacao = gestor_sessao_variavel($_GESTOR['modulo'].'-'.$_GESTOR['opcao']);
+	if(existe($confirmacao)){
 		gestor_sessao_variavel_del($_GESTOR['modulo'].'-'.$_GESTOR['opcao']);
 		
 		$message = gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'redefine-password-confirmation-message-content'));
+		if(is_array($confirmacao) && !empty($confirmacao['chaves'])) $message .= ' '.perfil_usuario_seguranca_var('passkeys-password-note'); // REQ-384
 		
 		$message = modelo_var_troca_tudo($message,"#url#",'<a href="'.$_GESTOR['url-raiz'].'signin/">'.gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'forgot-password-login-button')).'</a>');
 		
@@ -5749,6 +5815,157 @@ function perfil_usuario_ajax_seguranca_social_desvincular(){
 	}
 
 	$_GESTOR['ajax-json'] = Array('status' => 'success', 'message' => perfil_usuario_seguranca_var('security-social-unlinked-ok'));
+}
+
+// ==== Chaves de acesso (REQ-384) ====
+
+/** Resposta de erro das chaves de acesso. */
+function perfil_usuario_passkey_erro($codigo, $http, $variavel = 'passkeys-error'){
+	global $_GESTOR;
+
+	http_response_code($http);
+	$_GESTOR['ajax-json'] = Array('status' => 'error', 'code' => $codigo, 'message' => perfil_usuario_seguranca_var($variavel));
+}
+
+/** Conta da sessão, ou 0 com a recusa pronta quando o recurso não pode ser usado aqui. */
+function perfil_usuario_passkey_conta(){
+	header('Cache-Control: no-store');
+	gestor_incluir_biblioteca('passkeys');
+
+	if(!passkeys_ligado()){ perfil_usuario_passkey_erro('PASSKEY_DESLIGADA', 404, 'passkeys-error-unavailable'); return 0; }
+	if(!passkeys_disponivel()){ perfil_usuario_passkey_erro('PASSKEY_INDISPONIVEL', 403, 'passkeys-error-unavailable'); return 0; }
+
+	$id_usuarios = (int)(gestor_usuario()['id_usuarios'] ?? 0);
+	if($id_usuarios <= 0) perfil_usuario_passkey_erro('PASSKEY_INDISPONIVEL', 403, 'passkeys-error-unavailable');
+
+	return max(0, $id_usuarios);
+}
+
+/** Confirmação com a lista nova e, se for o caso, o aviso de que o e-mail ao titular não saiu. */
+function perfil_usuario_passkey_sucesso($id_usuarios, $variavel, $evento){
+	global $_GESTOR;
+
+	gestor_incluir_biblioteca('2fa');
+	// Os blocos trazem `@[[variáveis]]@`, que só a página resolveria; o nome digitado já vem escapado e não vira marcador.
+	$componente = gestor_pagina_variaveis_globais(Array('html' => perfil_usuario_componente('perfil-usuario-seguranca')));
+	$_GESTOR['ajax-json'] = Array(
+		'status' => 'success',
+		'message' => perfil_usuario_seguranca_var($variavel).perfil_usuario_2fa_avisar($id_usuarios, $evento),
+		'lista' => perfil_usuario_passkeys_lista($componente, $id_usuarios),
+	);
+}
+
+/** Recusa de quem já tem o máximo de chaves. */
+function perfil_usuario_passkey_limite(){
+	global $_GESTOR;
+
+	perfil_usuario_passkey_erro('PASSKEY_LIMITE', 409, 'passkeys-error-limit');
+	$_GESTOR['ajax-json']['message'] = str_replace('#limite#', (string)PASSKEYS_CONTA_LIMITE, (string)$_GESTOR['ajax-json']['message']);
+}
+
+function perfil_usuario_ajax_passkey_cadastro_opcoes(){
+	global $_GESTOR;
+
+	$id_usuarios = perfil_usuario_passkey_conta();
+	if(!$id_usuarios || perfil_usuario_reautenticacao_recusar($_POST['senha'] ?? null)) return;
+	if(passkeys_limite_atingido($id_usuarios)){ perfil_usuario_passkey_limite(); return; }
+
+	$usuario = gestor_usuario();
+	$_GESTOR['ajax-json'] = Array('status' => 'success', 'opcoes' => passkeys_cadastro_opcoes($id_usuarios,
+		(string)(($usuario['usuario'] ?? '') ?: ($usuario['email'] ?? '')), (string)($usuario['nome'] ?? ''), (string)($_GESTOR['usuario-token-id'] ?? '')));
+}
+
+function perfil_usuario_ajax_passkey_cadastro_salvar(){
+	global $_GESTOR;
+
+	$id_usuarios = perfil_usuario_passkey_conta();
+	// Antes do desafio: quem precisa repetir a senha reenvia a mesma resposta do navegador.
+	if(!$id_usuarios || perfil_usuario_reautenticacao_recusar($_POST['senha'] ?? null)) return;
+
+	$nome = is_string($_POST['nome'] ?? null) && mb_check_encoding($_POST['nome'], 'UTF-8') ? $_POST['nome'] : '';
+	$nome = mb_substr(trim((string)preg_replace('/[\p{C}\s]+/u', ' ', $nome)), 0, PASSKEYS_NOME_LIMITE);
+
+	$resultado = passkeys_cadastro_concluir($id_usuarios, (string)($_GESTOR['usuario-token-id'] ?? ''), $_POST['credencial'] ?? null,
+		$nome !== '' ? $nome : mb_substr((string)perfil_usuario_seguranca_var('passkeys-name-default'), 0, PASSKEYS_NOME_LIMITE));
+
+	switch($resultado['code']){
+		case 'OK': perfil_usuario_passkey_sucesso($id_usuarios, 'passkeys-added', 'passkey-added'); break;
+		case 'DESAFIO': perfil_usuario_passkey_erro('PASSKEY_VENCIDA', 409, 'passkeys-error-expired'); break;
+		case 'DUPLICADA': perfil_usuario_passkey_erro('PASSKEY_DUPLICADA', 409, 'passkeys-error-duplicate'); break;
+		case 'LIMITE': perfil_usuario_passkey_limite(); break;
+		default: perfil_usuario_passkey_erro('PASSKEY_RECUSADA', 400);
+	}
+}
+
+/**
+ * Revoga uma chave, desde que sobre outra entrada: um meio que a conta tenha e a instalação aceite, ou outra chave ativa.
+ *
+ * A contagem e a revogação correm sob a trava da instalação, como em `perfil_usuario_social_remover()`.
+ */
+function perfil_usuario_passkey_revogar($id_usuarios, $uid): array {
+	global $_GESTOR;
+
+	require_once $_GESTOR['bibliotecas-path'].'autoridade-administrativa.php';
+	return autoridade_executar(function() use ($id_usuarios, $uid){
+		$daConta = perfil_usuario_meios_conta($id_usuarios);
+		if($daConta === null) return Array('ok' => false, 'code' => 'MEIOS_INDISPONIVEIS');
+
+		$chaves = array_column(passkeys_listar($id_usuarios), 'rp_id', 'uid');
+		if(!isset($chaves[$uid])) return Array('ok' => false, 'code' => 'INEXISTENTE');
+		unset($chaves[$uid]);
+		if(!array_intersect($daConta, perfil_usuario_meios_instalacao()) && !array_intersect($chaves, gestor_dominios_parque())) return Array('ok' => false, 'code' => 'ULTIMO_METODO');
+
+		return passkeys_revogar($id_usuarios, $uid);
+	}, Array());
+}
+
+function perfil_usuario_ajax_passkey_revogar(){
+	$id_usuarios = perfil_usuario_passkey_conta();
+	if(!$id_usuarios || perfil_usuario_reautenticacao_recusar($_POST['senha'] ?? null)) return;
+
+	$resultado = perfil_usuario_passkey_revogar($id_usuarios, is_string($_POST['id'] ?? null) ? $_POST['id'] : '');
+	switch($resultado['ok'] ? 'OK' : $resultado['code']){
+		case 'OK': perfil_usuario_passkey_sucesso($id_usuarios, 'passkeys-revoked', 'passkey-revoked'); break;
+		case 'ULTIMO_METODO': perfil_usuario_passkey_erro('PASSKEY_ULTIMO_METODO', 409, 'passkeys-error-last-method'); break;
+		case 'INEXISTENTE': perfil_usuario_passkey_erro('PASSKEY_INEXISTENTE', 404); break;
+		default: perfil_usuario_passkey_erro('PASSKEY_INDISPONIVEL', 503);
+	}
+}
+
+/**
+ * Entrada pela chave já conferida: abre a sessão e devolve o endereço para onde o navegador segue.
+ *
+ * A verificação da pessoa no aparelho vale como segundo fator da conta comum. O administrador alcançado por
+ * `AUTH_2FA_ADMIN_REQUIRED` ainda prova senha e aplicativo em `signin-2fa/`, sem sessão até lá.
+ *
+ * O destino final sai de `signin-2fa/`, que passa por `perfil_usuario_login_seguir()`: o retorno distribuído e o endereço
+ * guardado redirecionam, e uma resposta AJAX não pode fazer isso.
+ *
+ * @return string Endereço, ou vazio quando a sessão não pôde ser aberta.
+ */
+function perfil_usuario_passkey_entrar($id_usuarios, $permanecerLogado): string {
+	global $_GESTOR;
+
+	gestor_incluir_biblioteca(Array('2fa', 'autenticacao', 'usuario'));
+	$exigencia = two_factor_exigencia($id_usuarios);
+	if($exigencia['modo'] === 'indisponivel') return '';
+
+	autenticacao_acesso_confirmar(Array('tipo' => 'login'));
+	$anterior = gestor_permissao_token() ? (string)($_GESTOR['usuario-token-id'] ?? '') : '';
+	perfil_usuario_2fa_limpar_sessao();
+
+	if($exigencia['admin']){
+		perfil_usuario_2fa_desafio_abrir($id_usuarios, $permanecerLogado, $exigencia, 'passkey');
+	} else {
+		perfil_usuario_sessao_abrir($id_usuarios, $permanecerLogado, 'passkey');
+		if(empty($_GESTOR['usuario-token-gerado'])) return '';
+		gestor_sessao_variavel('login_2fa_continuar', (int)$id_usuarios);
+	}
+
+	// Como na entrada por senha, a sessão que este navegador tinha termina.
+	if($anterior !== '') banco_delete('usuarios_tokens', "WHERE pubID='".banco_escape_field($anterior)."'");
+
+	return $_GESTOR['url-raiz'].'signin-2fa/';
 }
 
 // ==== Chaves de API pessoais (req-119) ====
@@ -6344,6 +6561,10 @@ function perfil_usuario_start(){
 			case 'avatar-upload': perfil_usuario_ajax_avatar_upload(); break;
 			case 'avatar-remover': perfil_usuario_ajax_avatar_remover(); break;
 			case 'preferencia-salvar': perfil_usuario_ajax_preferencia_salvar(); break;
+			// REQ-384
+			case 'passkey-cadastro-opcoes': perfil_usuario_ajax_passkey_cadastro_opcoes(); break;
+			case 'passkey-cadastro-salvar': perfil_usuario_ajax_passkey_cadastro_salvar(); break;
+			case 'passkey-revogar': perfil_usuario_ajax_passkey_revogar(); break;
 		}
 		
 		interface_ajax_finalizar();
@@ -6387,6 +6608,7 @@ function perfil_usuario_start(){
 	}
 }
 
-if(!defined('CONN2FLOW_DISABLE_MODULE_START')) perfil_usuario_start();
+// REQ-384: `perfil-usuario.ajax.public.php` usa as funções da entrada sem iniciar o módulo.
+if(!defined('CONN2FLOW_DISABLE_MODULE_START') && empty($_GESTOR['perfil-usuario-sem-inicio'])) perfil_usuario_start();
 
 ?>

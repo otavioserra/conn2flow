@@ -734,7 +734,7 @@ $(document).ready(function () {
         'oauth_google_client_id', 'oauth_meta_app_id', 'auth_jwt_rotation_days', 'auth_jwt_grace_hours', 'app_env'];
     var CAMPOS_CHAVE = ['crawler_tokens_extra_ativo', 'site_restricted_access', 'usuario_recaptcha_active', 'usuario_recaptcha_v2_active',
         'email_active', 'language_widget_active', 'language_auto_detect', 'auth_method_password_active', 'auth_method_google_active',
-        'auth_method_meta_active', 'auth_method_email_active', 'auth_2fa_required', 'auth_2fa_method_app', 'auth_2fa_method_email',
+        'auth_method_meta_active', 'auth_method_email_active', 'auth_method_passkey_active', 'auth_2fa_required', 'auth_2fa_method_app', 'auth_2fa_method_email',
         'auth_2fa_admin_required',
         'site_noindex', 'signup_public_enabled', 'mail_redirect_active'];
     // Campos que o servidor valida em conjunto: mudou um, vão os dois.
@@ -1231,6 +1231,7 @@ $(document).ready(function () {
                             $('#oauth-meta-deletion-url').val(dados.oauthUrls.deletionUrl);
                             $('#oauth-meta-deletion-callback').val(dados.oauthUrls.deletionCallback);
                         }
+                        if (dados.passkeyNote !== undefined) $('#auth-passkey-note').text(dados.passkeyNote).prop('hidden', !dados.passkeyNote);
                         if (data.signup_public_enabled !== undefined) {
                             var cardCadastro = $('#signup-public');
                             if (cardCadastro.length) {

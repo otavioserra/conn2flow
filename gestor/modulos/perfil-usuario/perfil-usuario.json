@@ -1,5 +1,5 @@
 {
-    "versao": "1.7.16",
+    "versao": "1.7.17",
     "bibliotecas": [
         "interface",
         "html",
@@ -92,12 +92,12 @@
                 {
                     "name": "Acessar Sistema",
                     "id": "acessar-sistema",
-                    "version": "1.14",
+                    "version": "1.16",
                     "checksum": {
-                        "html": "429a5676bce6c0ba31fcfd0b5079d775",
+                        "html": "90115395c52ebac66d9dc37aab423149",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "429a5676bce6c0ba31fcfd0b5079d775"
+                        "combined": "90115395c52ebac66d9dc37aab423149"
                     },
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "signin/",
@@ -2901,6 +2901,161 @@
                     "id": "two-factor-mail-failed",
                     "value": "O aviso por e-mail desta mudança não saiu.",
                     "type": "string"
+                },
+                {
+                    "id": "passkeys-title",
+                    "value": "Chaves de acesso",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-help",
+                    "value": "Entre sem digitar a senha, usando o desbloqueio do seu aparelho (digital, rosto ou PIN) ou uma chave de segurança. A senha continua valendo. A chave só funciona neste endereço.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-empty",
+                    "value": "Nenhuma chave de acesso cadastrada.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-add",
+                    "value": "Cadastrar chave de acesso",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-name-label",
+                    "value": "Nome da chave",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-name-default",
+                    "value": "Meu aparelho",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-created",
+                    "value": "Criada em",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-last-used",
+                    "value": "Último uso:",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-never-used",
+                    "value": "ainda não usada",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-revoke",
+                    "value": "Revogar",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-revoke-confirm",
+                    "value": "Revogar esta chave de acesso? Ela deixa de entrar nesta conta. A senha continua valendo.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-added",
+                    "value": "Chave de acesso cadastrada.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-revoked",
+                    "value": "Chave de acesso revogada.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-cancelled",
+                    "value": "Cadastro cancelado. Nada foi alterado.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-error",
+                    "value": "Não foi possível concluir. Tente de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-error-unavailable",
+                    "value": "As chaves de acesso não estão disponíveis agora.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-error-expired",
+                    "value": "O pedido venceu. Tente de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-error-duplicate",
+                    "value": "Este aparelho já tem uma chave de acesso cadastrada nesta conta.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-error-limit",
+                    "value": "Esta conta já tem #limite# chaves de acesso, o máximo permitido. Revogue uma que não usa para cadastrar outra.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-password-note",
+                    "value": "As chaves de acesso desta conta continuam valendo. Revise-as em Perfil > Segurança.",
+                    "type": "string"
+                },
+                {
+                    "id": "password-changed-ok",
+                    "value": "Senha alterada.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-error-last-method",
+                    "value": "Esta é a única forma de entrar na conta. Crie uma senha antes de revogar a chave.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-unsupported",
+                    "value": "Este navegador não permite cadastrar chaves de acesso. Use outro navegador ou aparelho.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-passkeys-add-tip",
+                    "value": "O navegador vai pedir a confirmação no seu aparelho.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-passkeys-revoke-tip",
+                    "value": "Essa chave deixa de entrar na conta.",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-method-passkey",
+                    "value": "Chave de acesso",
+                    "type": "string"
+                },
+                {
+                    "id": "login-with-passkey",
+                    "value": "Usar chave de acesso",
+                    "type": "string"
+                },
+                {
+                    "id": "login-passkey-error",
+                    "value": "Não foi possível entrar com a chave de acesso. Tente de novo ou use outra forma de entrada.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-passkey-cancelled",
+                    "value": "Entrada com chave de acesso cancelada.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-passkey-added",
+                    "value": "Uma chave de acesso foi cadastrada na sua conta.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-passkey-revoked",
+                    "value": "Uma chave de acesso da sua conta foi revogada.",
+                    "type": "string"
                 }
             ],
             "components": [
@@ -2913,12 +3068,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.14",
+                    "version": "1.16",
                     "checksum": {
-                        "html": "d16aaadbc6a28e18812becaf09ce6d92",
+                        "html": "8cff6d0c38707538827f18db88882b06",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "d16aaadbc6a28e18812becaf09ce6d92"
+                        "combined": "8cff6d0c38707538827f18db88882b06"
                     }
                 },
                 {
@@ -3076,12 +3231,12 @@
                 {
                     "name": "Access System",
                     "id": "acessar-sistema",
-                    "version": "1.15",
+                    "version": "1.17",
                     "checksum": {
-                        "html": "429a5676bce6c0ba31fcfd0b5079d775",
+                        "html": "90115395c52ebac66d9dc37aab423149",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "429a5676bce6c0ba31fcfd0b5079d775"
+                        "combined": "90115395c52ebac66d9dc37aab423149"
                     },
                     "layout": "layout-pagina-sem-permissao-tailwind",
                     "path": "signin/",
@@ -3540,12 +3695,12 @@
                         "../../../../perfil-usuario.js"
                     ],
                     "tailwind_sources_reason": "REQ-118/120: as classes do componente vivem nas variaveis do sistema e no runtime que as aplica (perfil-usuario.js, req-124 F6).",
-                    "version": "1.14",
+                    "version": "1.16",
                     "checksum": {
-                        "html": "d16aaadbc6a28e18812becaf09ce6d92",
+                        "html": "8cff6d0c38707538827f18db88882b06",
                         "css": "",
                         "css_precompiled": "",
-                        "combined": "d16aaadbc6a28e18812becaf09ce6d92"
+                        "combined": "8cff6d0c38707538827f18db88882b06"
                     }
                 },
                 {
@@ -5983,11 +6138,166 @@
                     "id": "two-factor-mail-failed",
                     "value": "The email notice of this change could not be sent.",
                     "type": "string"
+                },
+                {
+                    "id": "passkeys-title",
+                    "value": "Passkeys",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-help",
+                    "value": "Sign in without typing your password, using your device unlock (fingerprint, face or PIN) or a security key. Your password still works. A passkey only works at this address.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-empty",
+                    "value": "No passkeys registered.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-add",
+                    "value": "Add a passkey",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-name-label",
+                    "value": "Passkey name",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-name-default",
+                    "value": "My device",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-created",
+                    "value": "Created on",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-last-used",
+                    "value": "Last used:",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-never-used",
+                    "value": "not used yet",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-revoke",
+                    "value": "Revoke",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-revoke-confirm",
+                    "value": "Revoke this passkey? It will no longer sign in to this account. Your password still works.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-added",
+                    "value": "Passkey added.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-revoked",
+                    "value": "Passkey revoked.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-cancelled",
+                    "value": "Registration cancelled. Nothing was changed.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-error",
+                    "value": "It could not be completed. Try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-error-unavailable",
+                    "value": "Passkeys are not available right now.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-error-expired",
+                    "value": "The request expired. Try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-error-duplicate",
+                    "value": "This device already has a passkey registered for this account.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-error-limit",
+                    "value": "This account already has #limite# passkeys, the maximum allowed. Revoke one you do not use to add another.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-password-note",
+                    "value": "The passkeys of this account still work. Review them in Profile > Security.",
+                    "type": "string"
+                },
+                {
+                    "id": "password-changed-ok",
+                    "value": "Password changed.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-error-last-method",
+                    "value": "This is the only way into the account. Create a password before revoking the passkey.",
+                    "type": "string"
+                },
+                {
+                    "id": "passkeys-unsupported",
+                    "value": "This browser cannot register passkeys. Use another browser or device.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-passkeys-add-tip",
+                    "value": "The browser will ask you to confirm on your device.",
+                    "type": "string"
+                },
+                {
+                    "id": "pu-passkeys-revoke-tip",
+                    "value": "This passkey will no longer sign in to the account.",
+                    "type": "string"
+                },
+                {
+                    "id": "sessions-method-passkey",
+                    "value": "Passkey",
+                    "type": "string"
+                },
+                {
+                    "id": "login-with-passkey",
+                    "value": "Use a passkey",
+                    "type": "string"
+                },
+                {
+                    "id": "login-passkey-error",
+                    "value": "It was not possible to sign in with the passkey. Try again or use another sign-in method.",
+                    "type": "string"
+                },
+                {
+                    "id": "login-passkey-cancelled",
+                    "value": "Passkey sign-in cancelled.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-passkey-added",
+                    "value": "A passkey was added to your account.",
+                    "type": "string"
+                },
+                {
+                    "id": "two-factor-mail-passkey-revoked",
+                    "value": "A passkey of your account was revoked.",
+                    "type": "string"
                 }
             ]
         }
     },
-    "asset_version": "6beaccbf88c0d5cf",
+    "asset_version": "ccafe48df91be23d",
     "hooks": {
         "controllers": {
             "perfil-usuario": "perfil-usuario.hooks.php"

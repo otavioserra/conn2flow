@@ -77,6 +77,7 @@ function admin_environment_env_read(){
         'AUTH_METHOD_GOOGLE_TESTED' => $_ENV['AUTH_METHOD_GOOGLE_TESTED'] ?? 'false',
         'AUTH_METHOD_META_TESTED' => $_ENV['AUTH_METHOD_META_TESTED'] ?? 'false',
         'AUTH_METHOD_EMAIL_ACTIVE' => $_ENV['AUTH_METHOD_EMAIL_ACTIVE'] ?? 'false',
+        'AUTH_METHOD_PASSKEY_ACTIVE' => $_ENV['AUTH_METHOD_PASSKEY_ACTIVE'] ?? 'false',
         'AUTH_2FA_REQUIRED' => $_ENV['AUTH_2FA_REQUIRED'] ?? 'false',
         'AUTH_2FA_METHOD_APP' => $_ENV['AUTH_2FA_METHOD_APP'] ?? 'true',
         'AUTH_2FA_METHOD_EMAIL' => $_ENV['AUTH_2FA_METHOD_EMAIL'] ?? 'true',
@@ -112,6 +113,7 @@ function admin_environment_secoes(): array
             'crawler_tokens_extra_ativo', 'crawler_tokens_extra'],
         'usuario' => ['signup_public_enabled', 'auth_method_password_active', 'auth_method_google_active', 'oauth_google_client_id',
             'oauth_google_client_secret', 'auth_method_meta_active', 'oauth_meta_app_id', 'oauth_meta_app_secret', 'auth_method_email_active',
+            'auth_method_passkey_active',
             'auth_2fa_required', 'auth_2fa_method_app', 'auth_2fa_method_email', 'auth_2fa_admin_required', 'auth_jwt_rotation_days', 'auth_jwt_grace_hours',
             'captcha_provider', 'turnstile_site_key', 'turnstile_secret_key', 'turnstile_mode', 'usuario_recaptcha_active',
             'usuario_recaptcha_site', 'usuario_recaptcha_server', 'usuario_recaptcha_v2_active', 'usuario_recaptcha_v2_site',
@@ -1626,6 +1628,18 @@ function admin_environment_site_extras_marcadores(array $envData, ?array $ctx = 
     ];
 }
 
+/** REQ-384: o que falta para a chave de acesso já ligada aparecer na entrada, ou vazio. */
+function admin_environment_passkey_aviso($ligada): string {
+    global $_GESTOR;
+
+    if ($ligada !== 'true') return '';
+    gestor_incluir_biblioteca('passkeys');
+    $texto = static fn($id) => (string)gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => $id]);
+    $faltas = array_map(static fn($falta) => $texto('env-passkey-missing-' . $falta), passkeys_faltas());
+
+    return $faltas ? str_replace('#faltas#', implode('; ', $faltas), $texto('env-passkey-missing')) : '';
+}
+
 // ===== Interfaces Principais
 
 function admin_environment_raiz(){
@@ -1700,6 +1714,7 @@ function admin_environment_raiz(){
         'auth_method_google_tested' => $envData['AUTH_METHOD_GOOGLE_TESTED'] ?? 'false',
         'auth_method_meta_tested' => $envData['AUTH_METHOD_META_TESTED'] ?? 'false',
         'auth_method_email_active' => $envData['AUTH_METHOD_EMAIL_ACTIVE'] ?? 'false',
+        'auth_method_passkey_active' => $envData['AUTH_METHOD_PASSKEY_ACTIVE'] ?? 'false',
         'auth_2fa_required' => $envData['AUTH_2FA_REQUIRED'] ?? 'false',
         'auth_2fa_method_app' => $envData['AUTH_2FA_METHOD_APP'] ?? 'true',
         'auth_2fa_method_email' => $envData['AUTH_2FA_METHOD_EMAIL'] ?? 'true',
@@ -1971,6 +1986,10 @@ function admin_environment_raiz(){
     $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], admin_environment_oauth_marcadores($dados));
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-method-meta-active-checked#', $dados['auth_method_meta_active'] === 'true' ? 'checked' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-method-email-active-checked#', $dados['auth_method_email_active'] === 'true' ? 'checked' : '');
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-method-passkey-active-checked#', $dados['auth_method_passkey_active'] === 'true' ? 'checked' : '');
+    $avisoPasskey = admin_environment_passkey_aviso($dados['auth_method_passkey_active']);
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-passkey-note-hidden#', $avisoPasskey === '' ? 'hidden' : '');
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-passkey-note#', htmlspecialchars($avisoPasskey, ENT_QUOTES, 'UTF-8'));
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-2fa-required-checked#', $dados['auth_2fa_required'] === 'true' ? 'checked' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-2fa-method-app-checked#', $dados['auth_2fa_method_app'] === 'true' ? 'checked' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-2fa-method-email-checked#', $dados['auth_2fa_method_email'] === 'true' ? 'checked' : '');
@@ -2080,7 +2099,7 @@ function admin_environment_ajax_salvar(){
 
     $chavesLigaDesliga = ['crawler_tokens_extra_ativo', 'site_restricted_access', 'usuario_recaptcha_active', 'usuario_recaptcha_v2_active', 'email_active',
         'language_widget_active', 'language_auto_detect', 'auth_method_password_active', 'auth_method_google_active', 'auth_method_meta_active',
-        'auth_method_email_active', 'auth_2fa_required', 'auth_2fa_method_app', 'auth_2fa_method_email', 'auth_2fa_admin_required'];
+        'auth_method_email_active', 'auth_method_passkey_active', 'auth_2fa_required', 'auth_2fa_method_app', 'auth_2fa_method_email', 'auth_2fa_admin_required'];
     foreach (array_intersect_key(admin_environment_opcoes() + array_fill_keys($chavesLigaDesliga, ['true', 'false']), $campos) as $campo => $opcoes) {
         if (!in_array($campos[$campo], $opcoes, true)) {
             admin_environment_formulario_recusar('OPCAO_INVALIDA');
@@ -2370,6 +2389,7 @@ function admin_environment_ajax_salvar(){
         $_GESTOR['ajax-json']['apiProfiles'] = admin_environment_api_perfis_painel(
             admin_environment_api_perfis_linhas($perfisAtuais), $perfisAtuais, (string)$_GESTOR['linguagem-codigo']);
     }
+    if ($success && isset($data['AUTH_METHOD_PASSKEY_ACTIVE'])) $_GESTOR['ajax-json']['passkeyNote'] = admin_environment_passkey_aviso($data['AUTH_METHOD_PASSKEY_ACTIVE']);
     if ($success && isset($data['SITE_PRIMARY_DOMAIN'])) {
         gestor_incluir_biblioteca('oauth');
         // BL-059: mesma regra da tela (admin_environment_raiz): vazio usa o domínio detectado.

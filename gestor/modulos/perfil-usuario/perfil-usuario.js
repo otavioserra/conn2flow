@@ -281,7 +281,8 @@ $(document).ready(function(){
 				}
 			});
 			
-		$(formSelector2).find('button').on('mouseup tap',function(e){
+		// O botão de chave de acesso tem fluxo próprio: não pode acionar o envio do formulário de senha.
+		$(formSelector2).find('button').not('[data-passkey-login-botao]').on('mouseup tap',function(e){
 			if(e.which != 1 && e.which != 0 && e.which != undefined) return false;
 			
 			if($(this).hasClass('disabled')){
@@ -411,6 +412,165 @@ $(document).ready(function(){
 
 });
 
+/*
+ * REQ-384: chaves de acesso (WebAuthn). Conversões usadas pelo Perfil e pela tela de entrada, e o botão da entrada.
+ * O servidor confere tudo; aqui só se leva o pedido ao navegador e a resposta de volta.
+ */
+(function () {
+	'use strict';
+
+	function suportado() {
+		return !!(window.PublicKeyCredential && window.navigator.credentials && navigator.credentials.create && navigator.credentials.get);
+	}
+
+	function paraBytes(texto) {
+		var base = String(texto).replace(/-/g, '+').replace(/_/g, '/');
+		while (base.length % 4) base += '=';
+		return Uint8Array.from(window.atob(base), function (c) { return c.charCodeAt(0); });
+	}
+
+	function paraTexto(buffer) {
+		var bytes = new Uint8Array(buffer), binario = '';
+		for (var i = 0; i < bytes.length; i++) binario += String.fromCharCode(bytes[i]);
+		return window.btoa(binario).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+	}
+
+	function descritores(lista) {
+		return (lista || []).map(function (item) { return Object.assign({}, item, { id: paraBytes(item.id) }); });
+	}
+
+	function opcoesCadastro(json) {
+		var nativo = window.PublicKeyCredential.parseCreationOptionsFromJSON;
+		if (nativo) return nativo.call(window.PublicKeyCredential, json);
+		return Object.assign({}, json, {
+			challenge: paraBytes(json.challenge),
+			user: Object.assign({}, json.user, { id: paraBytes(json.user.id) }),
+			excludeCredentials: descritores(json.excludeCredentials)
+		});
+	}
+
+	function opcoesEntrada(json) {
+		var nativo = window.PublicKeyCredential.parseRequestOptionsFromJSON;
+		if (nativo) return nativo.call(window.PublicKeyCredential, json);
+		return Object.assign({}, json, {
+			challenge: paraBytes(json.challenge),
+			allowCredentials: descritores(json.allowCredentials)
+		});
+	}
+
+	function credencialJSON(credencial) {
+		if (typeof credencial.toJSON === 'function') return credencial.toJSON();
+
+		var origem = credencial.response, resposta = {};
+		['clientDataJSON', 'attestationObject', 'authenticatorData', 'signature', 'userHandle'].forEach(function (chave) {
+			if (origem[chave]) resposta[chave] = paraTexto(origem[chave]);
+		});
+		if (typeof origem.getTransports === 'function') resposta.transports = origem.getTransports();
+
+		var json = {
+			id: credencial.id,
+			rawId: paraTexto(credencial.rawId),
+			type: credencial.type,
+			response: resposta,
+			clientExtensionResults: credencial.getClientExtensionResults ? credencial.getClientExtensionResults() : {}
+		};
+		if (credencial.authenticatorAttachment) json.authenticatorAttachment = credencial.authenticatorAttachment;
+		return json;
+	}
+
+	/** A pessoa fechou ou recusou a janela do navegador: não é falha. */
+	function cancelado(erro) {
+		return !!erro && (erro.name === 'NotAllowedError' || erro.name === 'AbortError');
+	}
+
+	function iniciarEntrada() {
+		var bloco = document.querySelector('[data-passkey-login]');
+		if (!bloco || bloco.getAttribute('data-pronto') || !suportado()) return;
+
+		var botao = bloco.querySelector('[data-passkey-login-botao]');
+		var aviso = bloco.querySelector('[data-passkey-login-mensagem]');
+		var divisor = bloco.querySelector('[data-passkey-login-divisor]');
+		var formulario = bloco.closest('form');
+		if (!botao || !formulario) return;
+
+		bloco.setAttribute('data-pronto', '1');
+		bloco.hidden = false;
+		// Com login social, o divisor dele já separa do formulário de senha.
+		if (divisor && formulario.querySelector('#c2f-usuario') && !formulario.querySelector('.login-social')) divisor.hidden = false;
+
+		function avisar(texto) {
+			aviso.textContent = texto || '';
+			aviso.hidden = !texto;
+		}
+
+		function pedir(dados) {
+			var cabecalhos = { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+			var csrf = formulario.querySelector('input[name="_csrf_token"]');
+			if (csrf) cabecalhos['X-CSRF-Token'] = csrf.value;
+
+			return window.fetch(formulario.getAttribute('action'), {
+				method: 'POST',
+				credentials: 'same-origin',
+				cache: 'no-store',
+				headers: cabecalhos,
+				body: new URLSearchParams(Object.assign({ ajax: 'sim' }, dados))
+			}).then(function (resposta) {
+				return resposta.json();
+			}).then(function (json) {
+				if (!json || json.status !== 'success') {
+					avisar((json && json.message) || bloco.getAttribute('data-erro'));
+					return null;
+				}
+				return json;
+			});
+		}
+
+		botao.addEventListener('click', function () {
+			botao.disabled = true;
+			avisar('');
+			var saindo = false;
+
+			pedir({ ajaxOpcao: 'passkey-login-opcoes' }).then(function (json) {
+				if (!json) return null;
+
+				return navigator.credentials.get({ publicKey: opcoesEntrada(json.opcoes) }).then(function (credencial) {
+					var dados = { ajaxOpcao: 'passkey-login-verificar', credencial: JSON.stringify(credencialJSON(credencial)) };
+					var permanecer = formulario.querySelector('input[name="permanecer-logado"]');
+					if (permanecer && permanecer.checked) dados['permanecer-logado'] = permanecer.value;
+					return pedir(dados);
+				}).then(function (resultado) {
+					if (resultado && resultado.redirect) {
+						saindo = true;
+						window.location.href = resultado.redirect;
+					}
+				});
+			}).catch(function (erro) {
+				avisar(bloco.getAttribute(cancelado(erro) ? 'data-cancelado' : 'data-erro'));
+			}).then(function () {
+				if (!saindo) botao.disabled = false;
+			});
+		});
+
+		// Voltar pelo histórico restaura a página como estava: o botão precisa voltar a funcionar.
+		window.addEventListener('pageshow', function () { botao.disabled = false; });
+	}
+
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', iniciarEntrada);
+	} else {
+		iniciarEntrada();
+	}
+
+	window.perfilUsuarioPasskeys = {
+		iniciarEntrada: iniciarEntrada,
+		suportado: suportado,
+		opcoesCadastro: opcoesCadastro,
+		opcoesEntrada: opcoesEntrada,
+		credencialJSON: credencialJSON,
+		cancelado: cancelado
+	};
+})();
+
 /**
  * Painel do Perfil do Usuário — abas, força de senha, 2FA/social e sessões ativas (req-118).
  *
@@ -447,7 +607,8 @@ $(document).ready(function(){
 
 	var CLASSES_MENSAGEM = {
 		sucesso: ['border-emerald-200', 'bg-emerald-50', 'text-emerald-800'],
-		erro: ['border-red-200', 'bg-red-50', 'text-red-700']
+		erro: ['border-red-200', 'bg-red-50', 'text-red-700'],
+		neutro: ['border-slate-200', 'bg-slate-50', 'text-slate-700']
 	};
 
 	function mensagem(seletor, tipo, conteudo) {
@@ -461,6 +622,19 @@ $(document).ready(function(){
 		el.classList.add.apply(el.classList, CLASSES_MENSAGEM[tipo] || CLASSES_MENSAGEM.erro);
 		el.innerHTML = conteudo || '';
 		el.classList.remove('hidden');
+	}
+
+	function mensagemTexto(seletor, tipo, conteudo) {
+		var el = document.querySelector(seletor);
+		if (!el) return;
+		mensagem(seletor, tipo, '');
+		el.textContent = conteudo || '';
+	}
+
+	/** `alvo` é o seletor da caixa ou, para quem não aceita HTML do servidor, uma função própria. */
+	function avisar(alvo, tipo, conteudo, codigo) {
+		if (typeof alvo === 'function') alvo(tipo, conteudo, codigo);
+		else mensagem(alvo, tipo, conteudo);
 	}
 
 	// ===================================================================================
@@ -635,7 +809,8 @@ $(document).ready(function(){
 	 * REQ-379: quando o servidor pede a senha, o MESMO pedido é repetido com ela. Quem decide é o servidor.
 	 * Lista vai como `chave[]`, que é o formato que o PHP monta de volta em array.
 	 */
-	function enviar(dados, alvoMensagem, falha) {
+	function enviar(dados, alvoMensagem, falha, campoSenha) {
+		campoSenha = campoSenha || 'reautenticacao_senha';
 		var corpo = new URLSearchParams();
 		corpo.set('ajax', 'sim');
 		Object.keys(dados).forEach(function (chave) {
@@ -663,15 +838,19 @@ $(document).ready(function(){
 			if (!json) return null;
 
 			if (json.status !== 'success') {
-				if (json.code === 'REAUTH_INVALID' || (json.code === 'REAUTH_REQUIRED' && dados.reautenticacao_senha === undefined)) {
+				if (json.code === 'REAUTH_INVALID' || (json.code === 'REAUTH_REQUIRED' && dados[campoSenha] === undefined)) {
 					return pedirSenha(json.code === 'REAUTH_INVALID' ? json.message : '').then(function (senha) {
-						if (senha !== null) return enviar(Object.assign({}, dados, { reautenticacao_senha: senha }), alvoMensagem, falha);
-						mensagem(alvoMensagem, 'erro', texto('reauth-cancelled', json.message || ''));
+						if (senha !== null) {
+							var repetir = Object.assign({}, dados);
+							repetir[campoSenha] = senha;
+							return enviar(repetir, alvoMensagem, falha, campoSenha);
+						}
+						avisar(alvoMensagem, 'erro', texto('reauth-cancelled', json.message || ''));
 						return null;
 					});
 				}
 
-				mensagem(alvoMensagem, 'erro', json.message || '');
+				avisar(alvoMensagem, 'erro', json.message || '', json.code);
 				if (json.code === 'REAUTH_BLOCKED') avisarESair(json.message || '');
 				return null;
 			}
@@ -679,7 +858,7 @@ $(document).ready(function(){
 			return json;
 		}).catch(function () {
 			carregando(false);
-			mensagem(alvoMensagem, 'erro', falha || texto('sessions-revoke-error', 'Erro.'));
+			avisar(alvoMensagem, 'erro', falha || texto('sessions-revoke-error', 'Erro.'));
 			return null;
 		});
 	}
@@ -746,7 +925,7 @@ $(document).ready(function(){
 			// Reabertura logo após fechar: ler o layout assenta o estado fechado e o foco não se perde (REQ-378).
 			dialogo.getClientRects();
 			if (typeof dialogo.showModal === 'function') dialogo.showModal(); else dialogo.setAttribute('open', '');
-			if (erro) mensagem('[data-perfil-reautenticar-mensagem]', 'erro', erro);
+			if (erro) mensagemTexto('[data-perfil-reautenticar-mensagem]', 'erro', erro);
 			entrada.focus();
 		});
 	}
@@ -845,6 +1024,112 @@ $(document).ready(function(){
 				ajaxOpcao: 'seguranca-social-desvincular',
 				provider: botao.getAttribute('data-provider')
 			}, alvo).then(function (json) { if (json) window.location.reload(); });
+		});
+	}
+
+	// ===================================================================================
+	// Chaves de acesso (REQ-384)
+	// ===================================================================================
+
+	/** Texto do servidor como texto. Só o aviso de conta sem senha traz um link, recriado aqui como elemento. */
+	function textoComLink(el, conteudo) {
+		var doc = new DOMParser().parseFromString(conteudo, 'text/html');
+		el.textContent = '';
+		Array.prototype.forEach.call(doc.body.childNodes, function (no) {
+			if (no.nodeName !== 'A') { el.appendChild(document.createTextNode(no.textContent)); return; }
+			var link = document.createElement('a');
+			link.className = 'font-semibold underline';
+			link.href = ((window.gestor && gestor.raiz) ? gestor.raiz : '/') + 'forgot-password/';
+			link.textContent = no.textContent;
+			el.appendChild(link);
+		});
+	}
+
+	function iniciarPasskeys() {
+		var secao = document.getElementById('seg-passkeys');
+		var api = window.perfilUsuarioPasskeys;
+		if (!secao || !api) return;
+
+		var caixa = '#seg-passkeys [data-passkeys-msg]';
+		var lista = secao.querySelector('[data-passkeys-lista]');
+		var cadastro = secao.querySelector('[data-passkeys-cadastro]');
+		var botao = document.getElementById('btn-passkey-cadastrar');
+		var nome = document.getElementById('seg-passkeys-nome');
+		var falha = secao.getAttribute('data-erro');
+
+		function alvo(tipo, conteudo, codigo) {
+			mensagemTexto(caixa, tipo, conteudo);
+			if (codigo === 'REAUTH_UNAVAILABLE') textoComLink(document.querySelector(caixa), conteudo);
+		}
+
+		function atualizar(json) {
+			// Único HTML do servidor que entra como marcação: o bloco `passkeys-lista`, escapado lá.
+			if (typeof json.lista === 'string') lista.innerHTML = json.lista;
+			alvo('sucesso', json.message || '');
+		}
+
+		lista.addEventListener('click', async function (evento) {
+			var revogar = evento.target.closest('[data-passkey-revogar]');
+			if (!revogar || revogar.disabled) return;
+			revogar.disabled = true;
+
+			if (await confirmar(secao.getAttribute('data-confirmar'))) {
+				var json = await enviar({ ajaxOpcao: 'passkey-revogar', id: revogar.getAttribute('data-passkey-revogar') }, alvo, falha, 'senha');
+				if (json) {
+					atualizar(json);
+					// O botão que tinha o foco saiu com a lista antiga.
+					secao.focus();
+				}
+			}
+			revogar.disabled = false;
+		});
+
+		if (!api.suportado()) {
+			cadastro.hidden = true;
+			secao.querySelector('[data-passkeys-incompativel]').hidden = false;
+			return;
+		}
+
+		function falhou(erro) {
+			if (api.cancelado(erro)) { alvo('neutro', secao.getAttribute('data-cancelado')); return; }
+			var nomeErro = erro && erro.name;
+			if (nomeErro === 'InvalidStateError') alvo('erro', secao.getAttribute('data-erro-duplicada'));
+			else if (nomeErro === 'NotSupportedError' || nomeErro === 'SecurityError') alvo('erro', secao.getAttribute('data-erro-indisponivel'));
+			else alvo('erro', falha);
+		}
+
+		function cadastrar() {
+			if (botao.disabled) return;
+			botao.disabled = true;
+			botao.setAttribute('aria-busy', 'true');
+			document.querySelector(caixa).classList.add('hidden');
+
+			enviar({ ajaxOpcao: 'passkey-cadastro-opcoes' }, alvo, falha, 'senha').then(function (json) {
+				if (!json) return null;
+
+				return navigator.credentials.create({ publicKey: api.opcoesCadastro(json.opcoes) }).then(function (credencial) {
+					return enviar({
+						ajaxOpcao: 'passkey-cadastro-salvar',
+						credencial: JSON.stringify(api.credencialJSON(credencial)),
+						nome: nome.value.trim() || nome.placeholder
+					}, alvo, falha, 'senha');
+				}).then(function (salvo) {
+					if (!salvo) return;
+					nome.value = '';
+					atualizar(salvo);
+				});
+			}).catch(falhou).then(function () {
+				botao.disabled = false;
+				botao.removeAttribute('aria-busy');
+			});
+		}
+
+		botao.addEventListener('click', cadastrar);
+		// A seção está dentro do formulário do Gestor: Enter não pode enviá-lo.
+		nome.addEventListener('keydown', function (evento) {
+			if (evento.key !== 'Enter') return;
+			evento.preventDefault();
+			cadastrar();
 		});
 	}
 
@@ -1414,6 +1699,7 @@ $(document).ready(function(){
 		iniciarAbas(painel);
 		iniciarMedidor(painel);
 		iniciarSeguranca();
+		iniciarPasskeys();
 		iniciarSessoes();
 		iniciarApiTokens();
 		iniciarExclusao();

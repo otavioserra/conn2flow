@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.28",
+    "versao": "1.0.29",
     "bibliotecas": [
         "interface",
         "html"
@@ -17,7 +17,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.80",
+                    "version": "1.82",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -43,10 +43,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "5697c6ef1e5286c16be0536495a4ce28",
+                        "html": "34a7480ed3925eda8b063af6a2b0d8e5",
                         "css": "1bd3be2266092bd40232cbbaf2b33a3f",
                         "css_precompiled": "",
-                        "combined": "9279da91ee6506eecfc3608a88020aed"
+                        "combined": "4a839f743e094e277f92a12e2d09bf3b"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -1094,6 +1094,21 @@
                     "type": "string"
                 },
                 {
+                    "id": "env-switch-auth-method-passkey-active-tip",
+                    "value": "Enable or disable sign-in with a passkey",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-method-passkey-active-label",
+                    "value": "Enable sign-in with a passkey",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-method-passkey-active-help",
+                    "value": "Lets people sign in without a password using their device unlock or a security key registered in their profile. Passwords still work and each passkey only works at this address. Turning it off does not delete registered passkeys.",
+                    "type": "string"
+                },
+                {
                     "id": "env-switch-auth-2fa-required-tip",
                     "value": "Enable or disable mandatory two-factor authentication (2FA) for every panel user",
                     "type": "string"
@@ -1621,6 +1636,41 @@
                 {
                     "id": "critical-label-auth-method-email-active",
                     "value": "E-mail code sign-in",
+                    "type": "string"
+                },
+                {
+                    "id": "env-passkey-missing",
+                    "value": "This feature does not appear on the sign-in page yet. Missing: #faltas#.",
+                    "type": "string"
+                },
+                {
+                    "id": "env-passkey-missing-instalacao",
+                    "value": "the identifier of this installation (INSTALACAO_ID in the .env file)",
+                    "type": "string"
+                },
+                {
+                    "id": "env-passkey-missing-segredo",
+                    "value": "a secret of its own for this installation (USUARIO_HASH_PASSWORD in the .env file)",
+                    "type": "string"
+                },
+                {
+                    "id": "env-passkey-missing-dominio",
+                    "value": "this address among the domains of the installation",
+                    "type": "string"
+                },
+                {
+                    "id": "env-passkey-missing-tabela",
+                    "value": "the system database update",
+                    "type": "string"
+                },
+                {
+                    "id": "env-passkey-missing-biblioteca",
+                    "value": "system files, restored by running the update again",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-auth-method-passkey-active",
+                    "value": "Passkey sign-in",
                     "type": "string"
                 },
                 {
@@ -2256,7 +2306,7 @@
                     "type": "system",
                     "option": "raiz",
                     "root": true,
-                    "version": "1.82",
+                    "version": "1.84",
                     "framework_css": "tailwindcss",
                     "tailwind_bundle": true,
                     "tailwind_sources": [
@@ -2282,10 +2332,10 @@
                         }
                     ],
                     "checksum": {
-                        "html": "151fc74db35dbe3510dcd39331994590",
+                        "html": "270ab94b6919175b6e5386da75e858a9",
                         "css": "1bd3be2266092bd40232cbbaf2b33a3f",
                         "css_precompiled": "",
-                        "combined": "ccfbe074e3be09086c396d8942d64c8c"
+                        "combined": "f79f9e6f4c1969bd3ebd923ab6237c93"
                     },
                     "tailwind_dependencies_reason": "REQ-236: componentes globais e variantes montados dinamicamente na página administrativa."
                 }
@@ -3333,6 +3383,21 @@
                     "type": "string"
                 },
                 {
+                    "id": "env-switch-auth-method-passkey-active-tip",
+                    "value": "Ativar ou desativar a entrada com chave de acesso",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-method-passkey-active-label",
+                    "value": "Habilitar entrada com chave de acesso (passkey)",
+                    "type": "string"
+                },
+                {
+                    "id": "env-switch-auth-method-passkey-active-help",
+                    "value": "Permite entrar sem senha com o desbloqueio do aparelho ou uma chave de segurança, cadastrados no Perfil. A senha continua valendo e cada chave só funciona neste endereço. Desligar não apaga as chaves cadastradas.",
+                    "type": "string"
+                },
+                {
                     "id": "env-switch-auth-2fa-required-tip",
                     "value": "Ativar ou desativar a exigência de verificação em duas etapas (2FA) para todos os usuários do painel",
                     "type": "string"
@@ -3860,6 +3925,41 @@
                 {
                     "id": "critical-label-auth-method-email-active",
                     "value": "Entrar com código por e-mail",
+                    "type": "string"
+                },
+                {
+                    "id": "env-passkey-missing",
+                    "value": "Este recurso ainda não aparece na entrada. Falta: #faltas#.",
+                    "type": "string"
+                },
+                {
+                    "id": "env-passkey-missing-instalacao",
+                    "value": "o identificador desta instalação (INSTALACAO_ID no arquivo .env)",
+                    "type": "string"
+                },
+                {
+                    "id": "env-passkey-missing-segredo",
+                    "value": "um segredo próprio desta instalação (USUARIO_HASH_PASSWORD no arquivo .env)",
+                    "type": "string"
+                },
+                {
+                    "id": "env-passkey-missing-dominio",
+                    "value": "este endereço entre os domínios da instalação",
+                    "type": "string"
+                },
+                {
+                    "id": "env-passkey-missing-tabela",
+                    "value": "atualizar o banco de dados do sistema",
+                    "type": "string"
+                },
+                {
+                    "id": "env-passkey-missing-biblioteca",
+                    "value": "arquivos do sistema, que voltam com uma nova atualização",
+                    "type": "string"
+                },
+                {
+                    "id": "critical-label-auth-method-passkey-active",
+                    "value": "Entrar com chave de acesso",
                     "type": "string"
                 },
                 {
@@ -4485,5 +4585,5 @@
             ]
         }
     },
-    "asset_version": "ad4e2cffe2bdeabc"
+    "asset_version": "bffc986d7a4a90df"
 }
