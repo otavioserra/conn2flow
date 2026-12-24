@@ -30,14 +30,15 @@ Publishes the project through the [project API](../api/project.md). Use it when 
 Usage: c2f project:deploy [projectID] [--contents=Sim|Não] [--confirmar-remoto]
 
 Deploys current project or specified project ID to its server through the API.
-  --confirmar-remoto  Required for any project that is not local=true (JSON boolean) in environment.json, also
-                      when no projectID is given (devEnvironment.projectTarget); without it the command exits
-                      with 1 before running anything (req-437).
+  --confirmar-remoto  Required, together with the projectID, for any project that is not local=true (JSON boolean)
+                      in environment.json. It takes no value. Without a projectID the command uses
+                      devEnvironment.projectTarget, only if it is local=true. Unknown options and extra arguments
+                      are refused. Every refusal exits with 1 before running anything (req-437).
 ```
 
 The command calls the `deploy-project-v2.sh` script, which packages the project and sends the ZIP. On success the API returns the update summary (database logs, sitemap, migrations and the snapshot it created); with another deploy running on the server, the API answers HTTP 409. `--contents=Não` leaves the contents folder out of the package.
 
-The command publishes over HTTPS, so `deploy_mode` does not matter here: any project without `local: true` (boolean) counts as remote and is refused before resources are compiled, unless `--confirmar-remoto` is given. Projects with `local: true` need no flag. Without a project ID, the same rule applies to `devEnvironment.projectTarget`.
+The command publishes over HTTPS, so `deploy_mode` does not matter here: any project without `local: true` (boolean) counts as remote and is refused before resources are compiled, unless `--confirmar-remoto` is given. The flag takes no value: `--confirmar-remoto=no` does not confirm. Projects with `local: true` need no flag. Without a project ID, the command uses `devEnvironment.projectTarget` only if that project is local; a remote target always needs its ID written in the command. Unknown options and extra arguments are refused, so a typo such as `--projeto=ID` never publishes the default project.
 
 ## `project:recover`
 
@@ -151,13 +152,14 @@ Updates dependencies, Composer packages and migrations in the project. Source: `
 Usage: c2f project:update-system [projectID] [--confirmar-remoto]
 
 Runs update-system.sh --project <projectID>. TLS is always verified (REQ-355 / BL-081): for a local Lab, set devProjects.<id>.api_ca_file to the environment CA. --insecure was removed.
-  --confirmar-remoto  Required for any project that is not local=true (JSON boolean) in environment.json, also
-                      when no projectID is given (devEnvironment.projectTarget); without it the command exits
-                      with 1 before running anything (req-437).
+  --confirmar-remoto  Required, together with the projectID, for any project that is not local=true (JSON boolean)
+                      in environment.json. It takes no value. Without a projectID the command uses
+                      devEnvironment.projectTarget, only if it is local=true. Unknown options and extra arguments
+                      are refused. Every refusal exits with 1 before running anything (req-437).
 ```
 
 ## Pipeline behavior
 
-`project:update-all` accepts a project id as argument or `--project` and runs the stages in this order: JavaScript minification, Core sync, database (with the core resources), project resources, files, final database validation, derived CSS rebuild and asset publishing. Before the database stage it removes obsolete project migrations on the target (`synchronize-project.sh --migrations-only`): rsync deletes nothing and the target folder also holds the core migrations, so the cleanup is per owner and only reports clashes. SSH projects marked `local: true` (boolean) receive automatic remote confirmation; others require `--confirmar-remoto`. `project:deploy` and `project:update-system` publish through the API and require the flag for every project without `local: true`. `project:deploy` calls a Bash upload script for `/_api/project/update`; `project:recover` downloads data via `/_api/project/recover`. See the [deploy guide](../../guides/deploy-a-project.md).
+`project:update-all` accepts a project id as argument or `--project` and runs the stages in this order: JavaScript minification, Core sync, database (with the core resources), project resources, files, final database validation, derived CSS rebuild and asset publishing. Before the database stage it removes obsolete project migrations on the target (`synchronize-project.sh --migrations-only`): rsync deletes nothing and the target folder also holds the core migrations, so the cleanup is per owner and only reports clashes. SSH projects marked `local: true` (boolean) receive automatic remote confirmation; others require `--confirmar-remoto`. `project:deploy` and `project:update-system` publish through the API and require the project ID and the flag for every project without `local: true`. `project:deploy` calls a Bash upload script for `/_api/project/update`; `project:recover` downloads data via `/_api/project/recover`. See the [deploy guide](../../guides/deploy-a-project.md).
 
 **Deploy lock.** Before the first stage the pipeline runs `db:check-migrations` for the project (a duplicated version or class stops everything before anything is sent). Then it takes the lock of the **target**: the SSH host and path, or the local folder. The lock lives in `GIT/.c2f-deploy-locks/`, a folder shared by every clone and worktree of the core, the same on Windows and WSL (`C2F_LOCK_DIR` overrides). A second pipeline for the same target waits for the lock, reporting every minute who holds it, up to `--lock-wait` minutes (default 30); `--no-wait` fails at once. The lock is released at the end, also when a stage fails. The system update and the API deploy use the environment lock (`temp/deploy.lock`); while it is alive they refuse (API: HTTP 409; CLI update: exit code 8).
