@@ -390,7 +390,7 @@ if(!function_exists('gestor_usuario_gravatar_estado')){
 if(!function_exists('gestor_usuario_gravatar_consultar')){
 	/** Pergunta ao Gravatar (destino fixo, 2 s no total): true = tem foto, false = não tem, null = sem resposta útil. */
 	function gestor_usuario_gravatar_consultar($hash){
-		if(!is_string($hash) || preg_match('/^[a-f0-9]{64}$/D', $hash) !== 1 || !function_exists('curl_init')) return null;
+		if(!is_string($hash) || preg_match('/^[a-f0-9]{64}$/D', $hash) !== 1 || !function_exists('curl_init') || !function_exists('curl_exec')) return null;
 		$ch = curl_init('https://www.gravatar.com/avatar/'.$hash.'?s=1&d=404');
 		if(!$ch) return null;
 		curl_setopt_array($ch, Array(
