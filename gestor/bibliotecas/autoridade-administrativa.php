@@ -1255,6 +1255,15 @@ function autoridade_vinculo_vigentes(int $idUsuario, string $instalacao = ''): a
         . ($instalacao !== '' ? " AND instalacao_id='" . banco_escape_field($instalacao) . "'" : ''));
 }
 
+/**
+ * Instante do vínculo em texto, no relógio do `NOW()` do banco, como as outras datas da conta; o fuso do PHP pode ser outro.
+ * Fica fora da linha do vínculo, que é regravada e lacrada inteira.
+ */
+function autoridade_vinculo_data(int $epoch): string
+{
+    return (string)(autoridade_linhas('SELECT FROM_UNIXTIME(' . $epoch . ') AS texto')[0]['texto'] ?? '');
+}
+
 /** Escreve colunas de uma linha de vínculo e confere se o banco devolve o mesmo conteúdo e o mesmo lacre. */
 function autoridade_vinculo_escrever(array $linha, bool $nova): void
 {

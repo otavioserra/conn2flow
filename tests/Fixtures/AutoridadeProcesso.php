@@ -5,6 +5,7 @@ declare(strict_types=1);
  * Processo auxiliar das REQ-404 e REQ-405: executa passos da autoridade administrativa numa conexão própria.
  *
  * Uso: php AutoridadeProcesso.php '<json>'
+ *   fuso e fuso_banco, opcionais: o fuso do PHP e o da sessão do banco.
  *   banco: `$_BANCO`; pasta: onde está o `.env`; inicio: epoch com fração em que todos começam; passos: [[op, ...args], ...].
  * Saída: JSON com o resultado de cada passo.
  */
@@ -32,6 +33,8 @@ require_once CONN2FLOW_GESTOR_ROOT . '/bibliotecas/autoridade-administrativa.php
 foreach (AMBIENTE_ENV_RESERVADAS as $chave) if (isset(($valores ??= autoridade_env())[$chave])) $_ENV[$chave] = $valores[$chave];
 
 banco_conectar();
+if (isset($pedido['fuso'])) date_default_timezone_set($pedido['fuso']);
+if (isset($pedido['fuso_banco'])) banco_query("SET time_zone='" . $pedido['fuso_banco'] . "'");
 usleep((int)max(0, (($pedido['inicio'] ?? 0) - microtime(true)) * 1e6));
 
 $versao = static fn() => autoridade_formulario_versao([AUTORIDADE_ENV_LISTA]);
@@ -92,6 +95,7 @@ foreach ($pedido['passos'] as $passo) {
     try {
         $saida[] = match ($op) {
             'versao' => $versao(),
+            'vinculo-data' => autoridade_vinculo_data($a),
             'decidir' => autoridade_publicacao_decidir($a, $b ?? [], $c ?? [])['code'],
             // [operador, incluir, retirar, versão ou null para a atual, pausa dentro da trava]
             'gravar' => autoridade_publicacao_gravar($a, static function (array $lista) use ($b, $c, $passo): array {

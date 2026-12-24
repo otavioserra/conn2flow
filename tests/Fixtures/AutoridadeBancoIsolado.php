@@ -31,6 +31,8 @@ trait AutoridadeBancoIsolado
 
     private string $pasta = '';
     private array $banco = [];
+    /** `fuso` do PHP e `fuso_banco` da sessão dos processos auxiliares. */
+    private array $fusos = [];
 
     public static function motores(): array
     {
@@ -135,7 +137,7 @@ trait AutoridadeBancoIsolado
     /** @return resource */
     private function processo(array $passos, float $inicio, array $filtros, ?array &$pipes)
     {
-        $pedido = json_encode(['banco' => $this->banco, 'pasta' => $this->pasta, 'inicio' => $inicio, 'passos' => $passos] + ($filtros ? ['filtros' => $filtros] : []), JSON_THROW_ON_ERROR);
+        $pedido = json_encode($this->fusos + ['banco' => $this->banco, 'pasta' => $this->pasta, 'inicio' => $inicio, 'passos' => $passos] + ($filtros ? ['filtros' => $filtros] : []), JSON_THROW_ON_ERROR);
 
         return proc_open([PHP_BINARY, dirname(__DIR__) . '/Fixtures/AutoridadeProcesso.php', $pedido],
             [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['file', $this->pasta . '/erros.log', 'a']], $pipes);

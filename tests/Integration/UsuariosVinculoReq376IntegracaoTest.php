@@ -116,6 +116,7 @@ final class UsuariosVinculoReq376IntegracaoTest extends TestCase
             self::assertStringContainsString('data-admin-vinculo-acao="administracao-revogar"', $tela);
         };
         self::assertStringContainsString('<span class="c2fc-selo c2fc-selo-ativo">Vínculo ativo</span>', $this->tela('p3'));
+        self::assertMatchesRegularExpression('~<dd class="text-slate-800">' . preg_quote(date('d/m/Y H', (int)$this->vinculo(103)['criado_em']), '~') . 'h\d{2}</dd>~', $this->tela('p3'));
 
         foreach (["status='I'" => "status='A'", 'id_usuarios_perfis=4' => 'id_usuarios_perfis=3'] as $muda => $volta) {
             $this->escrita("UPDATE usuarios SET $muda WHERE id='p3'");

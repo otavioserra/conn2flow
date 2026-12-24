@@ -96,6 +96,7 @@ function usuarios_vinculo_tela($pagina, $id_usuarios){
 
 		$situacao = admin_vinculo_ler((int)$id_usuarios);
 		$vinculo = $situacao === 'ativo' ? (autoridade_vinculo_vigentes((int)$id_usuarios, admin_instalacao_id())[0] ?? Array()) : Array();
+		$desde = $vinculo ? autoridade_vinculo_data((int)$vinculo['criado_em']) : '';
 		$elegivel = admin_conta_propria($dados) && admin_conta_administrativa($dados);
 	} catch(Throwable $erro){
 		return modelo_tag_in($pagina, $abre, $fecha, '');
@@ -127,7 +128,7 @@ function usuarios_vinculo_tela($pagina, $id_usuarios){
 		'#admin-vinculo-selo#' => $semEfeito || $situacao === 'ausente' ? 'inativo' : ($situacao === 'ativo' ? 'ativo' : 'recusado'),
 		'#admin-vinculo-situacao#' => $texto('state-'.Array('ativo' => $semEfeito ? 'ineffective' : 'active', 'ausente' => 'none', 'lacre-invalido' => 'invalid', 'ilegivel' => 'unreadable')[$situacao]),
 		'#admin-vinculo-nota#' => $nota,
-		'#admin-vinculo-desde#' => $vinculo ? usuarios_html(interface_formatar_dado(Array('dado' => date('Y-m-d H:i:s', (int)$vinculo['criado_em']), 'formato' => 'dataHora'))) : '',
+		'#admin-vinculo-desde#' => $desde !== '' ? usuarios_html(interface_formatar_dado(Array('dado' => $desde, 'formato' => 'dataHora'))) : '',
 		'#admin-vinculo-origem#' => in_array($origem, ADMIN_ORIGENS, true) ? $texto('origin-'.$origem) : usuarios_html($origem),
 		'#admin-vinculo-motivo#' => usuarios_html($vinculo['motivo'] ?? ''),
 	));

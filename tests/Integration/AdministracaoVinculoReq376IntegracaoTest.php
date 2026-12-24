@@ -22,6 +22,21 @@ final class AdministracaoVinculoReq376IntegracaoTest extends TestCase
 
     private static string $migrations = '';
 
+    /** REQ-437: o "Desde" sai no relógio do `NOW()` das outras datas da conta, seja qual for o fuso do PHP. */
+    #[DataProvider('motores')]
+    public function testDataDoVinculoNoRelogioDoBanco(string $motor): void
+    {
+        $this->montar($motor, '1');
+        // 1798113600 = 2026-12-24 12:00:00 UTC. No SQLite o `NOW()` do Core é o relógio do PHP; no MariaDB os dois fusos são independentes.
+        $casos = $motor === 'sqlite'
+            ? [['UTC', null, '2026-12-24 12:00:00'], ['America/Sao_Paulo', null, '2026-12-24 09:00:00'], ['Asia/Tokyo', null, '2026-12-24 21:00:00']]
+            : [['UTC', '-03:00', '2026-12-24 09:00:00'], ['America/Sao_Paulo', '+00:00', '2026-12-24 12:00:00'], ['Asia/Tokyo', '+05:30', '2026-12-24 17:30:00']];
+        foreach ($casos as [$php, $banco, $esperada]) {
+            $this->fusos = array_filter(['fuso' => $php, 'fuso_banco' => $banco]);
+            self::assertSame([$esperada], $this->passos([['vinculo-data', 1798113600]]), "$php $banco");
+        }
+    }
+
     /** A volta restaura o banco e o `phinxlog`, mas a tabela permanece: publicar de novo não pode falhar nem perder linhas. */
     #[DataProvider('motores')]
     public function testMigrationRodaDeNovoSobreATabelaExistente(string $motor): void
