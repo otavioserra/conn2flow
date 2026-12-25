@@ -102,18 +102,21 @@ for (const [idioma, prefixo] of [['pt-br', ''], ['en', 'en/']]) for (const largu
     });
 }
 
-test('marcador com SQL ou JavaScript fica como texto na página e no editor', async ({ page }) => {
+test('marcador com aspas ou JavaScript fica como texto na página e no editor', async ({ page }) => {
     const lado = gestor.desligada;
-    const ataque = "@[[x' AND 0 UNION SELECT email FROM usuarios WHERE id_usuarios=901 -- ]]@";
+    // Sem o escape, as duas partes se juntam na consulta e formam o id da variável.
+    const marcador = "@[[global'||'-438]]@";
+    sql(lado, "INSERT INTO variaveis (language,id,valor,tipo) VALUES ('pt-br','global-438','VALOR-438-GLOBAL','string')");
     const trecho = "[['[data-docs-expand-all]', true], ['[data-docs-collapse-all]', false]]";
     sql(lado, "INSERT INTO paginas (id_usuarios,nome,id,language,caminho,layout_id,tipo,html,framework_css,sem_permissao,status,versao) SELECT 1,nome,'exemplo-438',language,'exemplo-438/',layout_id,'pagina',?,framework_css,1,'A',1 FROM paginas WHERE id='redefinir-senha' AND language='pt-br'",
-        `<p id="alvo-438">${ataque}</p><script>window.par438 = ${trecho};</script>`);
+        `<p id="alvo-438">${marcador}</p><script>window.par438 = ${trecho};</script>`);
     await entrar(page, lado, 901);
     const antes = gestor.log().length;
     await page.goto(`${lado.base}/exemplo-438/`);
-    await expect(page.locator('#alvo-438')).toHaveText(ataque);
+    await expect(page.locator('#alvo-438')).toHaveText(marcador);
     expect(await page.evaluate(() => window.par438.length)).toBe(2);
     const editor = await page.goto(`${lado.base}/admin-paginas/editar/?id=exemplo-438`);
     expect([editor.status(), (await editor.text()).includes('data-docs-expand-all')]).toEqual([200, true]);
+    expect(await editor.text()).not.toContain('VALOR-438');
     expect(gestor.log().slice(antes)).not.toMatch(/SQLITE_QUERY_FAILED|PHP (Warning|Fatal)/);
 });

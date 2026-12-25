@@ -31,12 +31,12 @@ final class VariaveisEscapeReq438IntegracaoTest extends TestCase
     }
 
     #[DataProvider('motores')]
-    public function testIdMaliciosoNaoLeOutraVariavelNemErra(string $motor, array $sql): void
+    public function testIdComAspasNaoLeOutraVariavelNemErra(string $motor, array $sql): void
     {
         $this->montar($motor);
         foreach ([false, true] as $soEscape) {
-            $saida = $this->rodar(array_map(fn($id) => ['globais', $id], self::maliciosos()), $sql, $soEscape);
-            foreach (self::maliciosos() as $i => $id) {
+            $saida = $this->rodar(array_map(fn($id) => ['globais', $id], self::comAspas()), $sql, $soEscape);
+            foreach (self::comAspas() as $i => $id) {
                 self::assertNull($saida['r'][$i], $id);
                 self::assertSame($soEscape ? 1 : 0, $saida['consultas'][$i], ($soEscape ? 'só o escape: ' : 'recusado antes do banco: ') . $id);
             }
@@ -49,10 +49,10 @@ final class VariaveisEscapeReq438IntegracaoTest extends TestCase
     public function testModuloEGravacaoSaoEscapados(string $motor, array $sql): void
     {
         $this->montar($motor);
-        $valor = "d'água \\ \"aspas\"\n'); --";
+        $valor = "d'água \\ \"aspas\"\n'fim'";
         $alterar = fn(array $p) => ['alterar', $p + ['modulo' => 'comum', 'id' => 'titulo', 'tipo' => 'string', 'valor' => 'trocado']];
         $passos = [['variaveis', ['modulo' => 'comum', 'id' => 'titulo']]];
-        foreach (self::maliciosos() as $texto) {
+        foreach (self::comAspas() as $texto) {
             $passos[] = ['variaveis', ['modulo' => $texto, 'conjunto' => true]];
             $passos[] = $alterar(['modulo' => $texto]);
             $passos[] = $alterar(['id' => $texto]);
@@ -120,11 +120,10 @@ final class VariaveisEscapeReq438IntegracaoTest extends TestCase
         }
     }
 
-    private static function maliciosos(): array
+    /** Sem o escape, as partes entre aspas se juntam (`||` no SQLite, espaço no MariaDB) e formam um id que existe. */
+    private static function comAspas(): array
     {
-        $alvo = "SELECT valor FROM variaveis WHERE id='segredo'";
-
-        return ["'", '"', '\\', "x'", 'x\\', "x' OR '1'='1", "x\\' OR 1=1 -- ", "x' UNION $alvo -- ", "x\\' UNION $alvo -- ", "x' AND 0 UNION $alvo -- '", trim(self::TRECHO, '[]')];
+        return ["'", '"', '\\', "x'", 'x\\', "x\\'", "d'água", "segre'||'do", "segre' 'do", "titu'||'lo", "titu' 'lo", trim(self::TRECHO, '[]')];
     }
 
     private function montar(string $motor): void
