@@ -24,9 +24,15 @@
 | [BL-165](temas/BL-165-admin-paginas-chave-es-indefinida.md) | Core | BACKLOG | Aviso Undefined array key es no admin-paginas | Usar idioma de reserva | 2026-12-24 |
 | [BL-166](temas/BL-166-contexts-fora-dos-campos-preservados.md) | Core | BACKLOG | Campo contexts fora dos campos preservados dos temas | Decidir se preserva | 2026-12-24 |
 | [BL-167](temas/BL-167-testes-falham-isolados.md) | Core | BACKLOG | Dois testes falham quando rodados isolados | Carregar dependências no teste | 2026-12-24 |
-| [BL-168](temas/BL-168-ordem-de-camadas-css-le-texto.md) | Core | BACKLOG | gestor_css_camadas_ordem lê o CSS como texto | Cobrir casos com teste | 2026-12-24 |
+| [BL-168](temas/BL-168-ordem-de-camadas-css-le-texto.md) | Core | PROMOTED | gestor_css_camadas_ordem lê o CSS como texto | REQ-440 / BATCH-450, em andamento | 2026-12-25 |
 | [BL-169](temas/BL-169-pagina-403-sem-logo-nem-tema.md) | Core | BACKLOG | Página 403 real sem logo nem tema | Decidir o layout da 403 | 2026-12-24 |
 | [BL-170](temas/BL-170-oscilacao-req429-acessibilidade.md) | Core | BACKLOG | Oscilação em req429-acessibilidade.spec.js | Achar a causa | 2026-12-24 |
+| [BL-174](temas/BL-174-verificacao-de-atualizacao-sem-origem.md) | Core | BACKLOG | Verificação de atualização do Dashboard sem origem no Core | Usar a versão real do Core | 2026-12-25 |
+| [BL-175](temas/BL-175-delta-do-editor-depende-do-bundle.md) | Core | BACKLOG | Delta do editor depende do bundle consolidado (alta) | Avaliar o delta contra a base antiga | 2026-12-25 |
+| [BL-176](temas/BL-176-editor-sem-layout-e-peso-da-tela.md) | Core | BACKLOG | Editor sem layout conhecido e peso da tela de edição | Entregar a base por URL | 2026-12-25 |
+| [BL-177](temas/BL-177-contraste-do-aviso-no-original.md) | UI | BACKLOG | Contraste do aviso de atualização no tema Original | Decisão humana | 2026-12-25 |
+| [BL-178](temas/BL-178-templates-do-core-com-folha-propria.md) | Core | BACKLOG | Templates do Core que mantêm folha própria no modo consolidado | Decidir sobre a fonte de reserva | 2026-12-25 |
+| [BL-179](temas/BL-179-comparacao-do-delta-casos-menores.md) | Core | BACKLOG | Comparação de folha e delta com o bundle: casos menores | Tratar na próxima mudança da leitura de CSS | 2026-12-25 |
 | [BL-102](temas/evolucao/BL-102-guardas.md) | UI/Produto | BACKLOG | Guardas independentes para recursos e extensões | Refinar após piloto | 2026-12-17 |
 | [BL-107](temas/evolucao/BL-107-preferencias.md) | UI/Produto | PROMOTED | Densidade, movimento e acessibilidade independentes | REQ-429 / BATCH-439 | 2026-12-24 |
 | [BL-111](temas/evolucao/BL-111-inventario.md) | UI/Produto | PROMOTED | Inventário determinístico de aparência nos recursos | REQ-387 / BATCH-397 | 2026-12-21 |
@@ -98,6 +104,7 @@
 | [BL-081](BL-081-deploy-tls-estrito.md) | CLI/TLS | IN-DISCUSSION | Verificação TLS obrigatória no deploy autenticado | Eliminar a desativação de TLS para projetos locais e validar a confiança também na verificação pós-deploy. | 2026-12-13 |
 | [BL-082](BL-082-prontidao-identidade-instancia.md) | API | IN-DISCUSSION | Prontidão do Gestor e identidade da instância | Distinguir resposta da API de uma instância identificada com banco e esquema operacionais. | 2026-12-13 |
 | [BL-083](BL-083-atualizador-artefato-local-verificado.md) | Atualização | IN-DISCUSSION | Atualização offline com caminho e integridade explícitos | Desvincular a seleção do pacote local dos diretórios convencionais de desenvolvimento. | 2026-12-13 |
+| [BL-085](BL-085-tailwind-bundle-consolidado-por-layout-projeto.md) | Core/Tailwind | PROMOTED | Bundle Tailwind consolidado por projeto, com delta online | REQ-440 / BATCH-450, em andamento | 2026-12-25 |
 | [BL-086](BL-086-ui3-motion-layer-tokens-e-microinteracoes.md) | Feature/UI 3.0/Core | PROMOTED | UI 3.0 Motion Layer — Tokens de Movimento, Transições Nativas, Indicador FLIP e Micro-interações Zero-Dependência | Promovido para [req-360.md](../human-requests/archive/original/req-360.md) (`BATCH-370`) | 2026-12-15 |
 | [BL-087](BL-087-lousa-dashboard-transformer-handles-e-snap-interativo.md) | Feature/UI 3.0/Dashboard | PROMOTED | Lousa do Dashboard (`dashboard-boards`): Seleção Tipo Transformer, Alças Vetoriais e Snap Magnético | Promovido para [req-361.md](../human-requests/archive/original/req-361.md) (`BATCH-371`) | 2026-12-16 |
 | [BL-088](BL-088-ui3-empty-states-animados-svg-e-preview-vivo-modelos.md) | Feature/UI 3.0/UX | PROMOTED | UI 3.0 Visual Polish — Empty States SVG Stroke-Drawing, Preview Vivo em Modelos/Widgets e Referência CSS3D para Sites | Frentes 1 e 2 (Core) promovidas para [req-361.md](../human-requests/archive/original/req-361.md) (`BATCH-371`); frente 3 CSS3D permanece referência para `conn2flow-site` | 2026-12-16 |

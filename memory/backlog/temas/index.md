@@ -23,9 +23,15 @@
 | BL-165 | Aviso Undefined array key es no admin-paginas | Num idioma sem entrada em resources do módulo, o PHP avisa chave indefinida ao montar o seletor de tipo. | [source](<BL-165-admin-paginas-chave-es-indefinida.md>) | BACKLOG |
 | BL-166 | Campo contexts fora dos campos preservados dos temas | A atualização preserva name, css e status de um tema editado online, mas não contexts. | [source](<BL-166-contexts-fora-dos-campos-preservados.md>) | BACKLOG |
 | BL-167 | Dois testes falham quando rodados isolados | DocsBuildReq178Test e ChoquesUtf8mb4Req358Test não carregam as próprias classes quando rodam sozinhos. | [source](<BL-167-testes-falham-isolados.md>) | BACKLOG |
-| BL-168 | gestor_css_camadas_ordem lê o CSS como texto | A ordem das camadas supõe a saída do Tailwind; @layer em comentário ou aninhado daria erro. | [source](<BL-168-ordem-de-camadas-css-le-texto.md>) | BACKLOG |
+| BL-168 | gestor_css_camadas_ordem lê o CSS como texto | A ordem das camadas supõe a saída do Tailwind; @layer em comentário ou aninhado daria erro. | [source](<BL-168-ordem-de-camadas-css-le-texto.md>) | PROMOTED |
 | BL-169 | Página 403 real sem logo nem tema | A resposta 403 do Core não mostra o logo do projeto nem aplica tema. | [source](<BL-169-pagina-403-sem-logo-nem-tema.md>) | BACKLOG |
 | BL-170 | Oscilação em req429-acessibilidade.spec.js | O teste da linha 94 falha às vezes, com e sem a correção desta onda. | [source](<BL-170-oscilacao-req429-acessibilidade.md>) | BACKLOG |
+| BL-174 | Verificação de atualização do Dashboard sem origem no Core | O Dashboard lê gestor-cliente e host-verificacao, que nada no Core preenche; a versão local cai em 0.0.0. | [source](<BL-174-verificacao-de-atualizacao-sem-origem.md>) | BACKLOG |
+| BL-175 | Delta do editor depende do bundle consolidado | Prioridade alta. Página editada online pode perder classes após deploy sem css:rebuild ou ao desligar o modo. | [source](<BL-175-delta-do-editor-depende-do-bundle.md>) | BACKLOG |
+| BL-176 | Editor sem layout conhecido e peso da tela de edição | Componentes e templates gravam delta antigo no modo consolidado, e a tela de edição de página dobrou de tamanho. | [source](<BL-176-editor-sem-layout-e-peso-da-tela.md>) | BACKLOG |
+| BL-177 | Contraste do aviso de atualização no tema Original | No Original, o × (2,54:1) e 'Atualizar Agora' (4,10:1) ficam abaixo de 4,5:1. Mantidos para preservar o visual. | [source](<BL-177-contraste-do-aviso-no-original.md>) | BACKLOG |
+| BL-178 | Templates do Core que mantêm folha própria no modo consolidado | 72 templates do Core não são cobertos pelo bundle. Funcionam como hoje; o conflito de ordem ainda é possível só neles. | [source](<BL-178-templates-do-core-com-folha-propria.md>) | BACKLOG |
+| BL-179 | Comparação de folha e delta com o bundle: casos menores | Três pontos de baixa gravidade na leitura de CSS do modo consolidado, vistos na revisão final. | [source](<BL-179-comparacao-do-delta-casos-menores.md>) | BACKLOG |
 
 ## Directories
 

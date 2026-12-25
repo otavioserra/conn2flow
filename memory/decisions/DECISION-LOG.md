@@ -97,20 +97,13 @@ Para manter o arquivo corrente leve, as decisões `DEC-001` a `DEC-030` foram mo
 | DEC-127 | 2026-08-29 | accepted | Assets locais também no layout administrativo Tailwind, com guarda de versão (BATCH-149). → [archive](archive/decisions-125-129.md) |
 | DEC-128 | 2026-08-30 | accepted | Dependências Tailwind de sistema: declarada falha alto, automática degrada em silêncio (BATCH-150). → [archive](archive/decisions-125-129.md) |
 | DEC-129 | 2026-10-03 | accepted | Ação `rotina` no canal assinado e cópia de execução condicionada à contratação (req-215) → [archive](archive/decisions-125-129.md) |
+| DEC-130 | 2026-10-03 | accepted | Acesso aos módulos distribuídos pelo perfil no Central e quatro estados de inadimplência (req-216) → [archive](archive/decisions-130.md) |
 | DEC-132 | 2026-10-04 | accepted | Painel em Tailwind por variantes que guardam os ganchos do JS e ponte vanilla para a API do Fomantic (BATCH-227). |
 
 ---
 
 
 > `DEC-116` a `DEC-122` arquivadas em [decisions-114-122.md](archive/decisions-114-122.md).
-
-## DEC-130 - 2026-10-03 - accepted
-
-- Contexto: req-216 (parte do core da REQ-097 do `conn2flow-site`). O Engenheiro Chefe definiu que o acesso aos módulos distribuídos vem do perfil do usuário no Central, sem lista por cliente, e que a inadimplência tem quatro estados.
-- Decisão: o cliente lê o catálogo do próprio pacote (`project/distributed-modules.json`); a lista do `.env` fica opcional.
-- Decisão: o canal ganha a ação `estado`. O projeto fornece o estado (`account-provider`); o core transporta, assina, guarda no cliente e aplica: carência com aviso, suspenso só de visualização (garantido no canal), encerrado fora do painel.
-- Decisão: módulo que já executou no cliente continua executando, para não derrubar pós-venda.
-- Consequência: a regra de cobrança fica no projeto; o core não conhece assinatura nem plano.
 
 ## DEC-131 - 2026-10-03 - accepted
 
@@ -233,6 +226,16 @@ Decisão arquitetural aprovada em 2026-12-03 para permitir execução demonstrat
 - O chamador (XHR, jQuery ou `fetch`) recebe só a resposta final. A renovação do token tem prazo de 15 s; sem resposta, conta como falha e o 403 original é entregue uma vez.
 - Por que é seguro: o servidor valida o CSRF antes do canal distribuído e do roteador e recusa antes de qualquer efeito; não há execução dupla. A validação, as isenções e os métodos não mudaram.
 - Estado: revisão independente aprovada para o Lab v3.1; homologação humana pendente. Detalhe no [BATCH-434](../implementation/BATCH-434.md).
+
+## DEC-140 - 2026-12-25 - accepted-pending-human-homologation
+
+**Bundle Tailwind v4 consolidado por projeto, com delta online (REQ-440 / BATCH-450 / BL-085).** Texto completo: [DEC-140](DEC-140-bundle-tailwind-consolidado-por-projeto.md).
+
+- Contexto: folhas Tailwind por recurso, empilhadas, fazem uma classe simples vencer a variante responsiva de outra folha.
+- Decisão: modo opcional por projeto. Um único bundle serve de base às páginas dos layouts listados; a folha antiga só deixa de ser emitida quando todas as suas regras estão nele. O delta do editor segue um critério próprio, descrito no texto completo.
+- Passo obrigatório: `css:rebuild` depois de todo deploy e ao desligar o modo. Sem ele, página editada online pode perder estilo.
+- Na dúvida, vale o comportamento anterior. Painel, iframe e módulo distribuído ficam fora; desligado, a saída não muda.
+- Estado: em implementação; homologação humana pendente.
 
 [Archived history](<archive/compacted/DECISION-LOG-1aee91bdfe67.md>)
 

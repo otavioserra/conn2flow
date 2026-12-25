@@ -13,6 +13,7 @@
 | DECISIONS-096-113 | Decision Log — Archive (DEC-096 a DEC-113) | Decisões arquivadas DEC-096 a DEC-113 do conn2flow. Para o log ativo, ver &#91;DECISION-LOG.md&#93;(../DECISION-LOG.md). | [source](<decisions-096-113.md>) | archived |
 | DECISIONS-114-122 | Decisões 116 a 122 | Atualização Global da Documentação, Readmes, Changelogs e Workflows de Release (Gestor v2.9.39 e Instalador v1.5.6) (... | [source](<decisions-114-122.md>) | archived |
 | DECISIONS-125-129 | Decisões arquivadas — DEC-125 a DEC-129 | Movidas de &#91;DECISION-LOG.md&#93;(../DECISION-LOG.md) em 2026-12-23, na entrada da DEC-139. | [source](<decisions-125-129.md>) | archived |
+| DECISIONS-130 | Decisões arquivadas — DEC-130 | Movida de &#91;DECISION-LOG.md&#93;(../DECISION-LOG.md) em 2026-12-25, na entrada da DEC-140. | [source](<decisions-130.md>) | archived |
 
 ## Directories
 
