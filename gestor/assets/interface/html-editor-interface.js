@@ -1193,6 +1193,12 @@ $(document).ready(function () {
             : (baseline === initialBaseline ? '' : baseline);
         let baselineRuntime = overlaySessao ? initialBaseline : baseline;
         let layoutAutoralAtivo = layoutAutoral;
+        // REQ-440: a cascata deste layout começa pela folha consolidada do projeto?
+        let consolidado = !!editorConfig.cssPrecompiledConsolidado;
+        const marcaConsolidado = ativa => ativa ? ' data-c2f-baseline-bundle="project"' : '';
+        // Recurso contido no bundle não entra de novo depois dele: seria a ordem de folhas que o modo existe para evitar.
+        const cascataDoLayout = item => htmlEditorCssPrecompiledConcatenar(
+            item.precompiled, item.consolidado && editorConfig.cssPrecompiledRecursoCoberto ? '' : recurso);
 
         // Layout por perfil: o layout visualizado pode ser um dos alternativos, e os demais entram
         // como folhas `media="not all"` — não pintam, mas a captura as lê para gravar só o que é
@@ -1206,17 +1212,18 @@ $(document).ready(function () {
 
         if (layouts.length > 1) {
             if (ativo !== padrao && cacheLayouts[ativo]) {
-                baselineRuntime = htmlEditorCssPrecompiledConcatenar(cacheLayouts[ativo].precompiled, recurso);
+                baselineRuntime = cascataDoLayout(cacheLayouts[ativo]);
+                consolidado = !!cacheLayouts[ativo].consolidado;
                 layoutAutoralAtivo = cacheLayouts[ativo].autoral || '';
             }
             layouts.forEach(function (layoutId) {
                 if (layoutId === ativo || !cacheLayouts[layoutId]) return;
-                alternativos += `<style media="not all" data-c2f-baseline-alt="${layoutId}">${escapeStyleEnd(htmlEditorCssPrecompiledConcatenar(cacheLayouts[layoutId].precompiled, recurso))}</style>`;
+                alternativos += `<style media="not all" data-c2f-baseline-alt="${layoutId}"${marcaConsolidado(cacheLayouts[layoutId].consolidado)}>${escapeStyleEnd(cascataDoLayout(cacheLayouts[layoutId]))}</style>`;
             });
         }
 
         return `<!-- Tailwind browser usa o mesmo tema do build offline -->
-            ${baselineRuntime ? `<style data-c2f-tailwind-role="baseline" data-c2f-baseline-layout="${ativo}">${escapeStyleEnd(baselineRuntime)}</style>` : ''}
+            ${baselineRuntime ? `<style data-c2f-tailwind-role="baseline" data-c2f-baseline-layout="${ativo}"${marcaConsolidado(consolidado)}>${escapeStyleEnd(baselineRuntime)}</style>` : ''}
             ${alternativos}
             ${overlaySessao.trim() ? `<style data-c2f-css-role="session-overlay">${escapeStyleEnd(overlaySessao)}</style>` : ''}
             ${layoutAutoralAtivo.trim() ? `<style data-c2f-css-role="layout-authored">${escapeStyleEnd(layoutAutoralAtivo)}</style>` : ''}
@@ -1860,11 +1867,13 @@ $(document).ready(function () {
                     const novoBaseline = htmlEditorCssPrecompiledConcatenar(dados.data.precompiled || '', daSessao);
                     window.htmlEditorCssPrecompiled = novoBaseline;
                     editorConfig.cssPrecompiledBase64 = htmlEditorEncodeBase64(novoBaseline);
+                    editorConfig.cssPrecompiledConsolidado = !!dados.data.consolidado;
 
                     // O padrão mudou: o preview volta para ele e a lista de layouts é relida.
                     window.htmlEditorPreviewLayout = String(layoutId);
                     (window.htmlEditorLayoutsCss || (window.htmlEditorLayoutsCss = {}))[String(layoutId)] = {
-                        precompiled: dados.data.precompiled || '', autoral: dados.data.autoral || ''
+                        precompiled: dados.data.precompiled || '', autoral: dados.data.autoral || '',
+                        consolidado: !!dados.data.consolidado
                     };
 
                     // Remonta a visualização já sob o layout novo.
@@ -1931,7 +1940,10 @@ $(document).ready(function () {
                 dataType: 'json',
                 success: function (dados) {
                     if (dados && dados.status === 'Ok' && dados.data) {
-                        cache[layoutId] = { precompiled: dados.data.precompiled || '', autoral: dados.data.autoral || '' };
+                        cache[layoutId] = {
+                            precompiled: dados.data.precompiled || '', autoral: dados.data.autoral || '',
+                            consolidado: !!dados.data.consolidado
+                        };
                     }
                 },
                 complete: function () { if (--pendentes === 0) concluir(); }

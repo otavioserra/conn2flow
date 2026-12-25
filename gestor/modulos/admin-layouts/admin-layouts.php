@@ -350,6 +350,7 @@ function admin_layouts_editar(){
 			'modulo' => $modulo,
 			'alvo' => 'layouts',
 			'css_precompiled' => $css_precompiled,
+			'layout_id' => $id, // REQ-440: sob o Tailwind consolidado, a base do editor é o bundle do projeto
 		]));
 		
 		// ===== Popular os metaDados

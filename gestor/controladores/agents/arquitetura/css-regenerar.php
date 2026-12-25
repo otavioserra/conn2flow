@@ -18,6 +18,11 @@
  *
  * Sem `--todos`, regenera apenas o que está stale (assinatura ausente ou divergente).
  *
+ * Modo consolidado (REQ-440, `contents/tailwindcss/consolidado.json`): o bundle do projeto é gerado
+ * inteiro numa passada, sempre e antes do restante, e os layouts e páginas que ele serve não são
+ * recompilados um a um. `--tipo`, `--id`, `--limite` e `--todos` só valem para o que segue no modo
+ * legado (painel, layouts fora da lista, componentes e templates). `--dry-run` compila e não grava.
+ *
  * @version 1.0.0
  */
 
@@ -88,6 +93,7 @@ if (!function_exists('cliProgress')) {
 }
 
 require_once __DIR__ . '/tailwind-recursos.php';
+require_once __DIR__ . '/tailwind-consolidado.php';
 
 // ========================= BANCO =========================
 
@@ -173,6 +179,8 @@ if ($cred['driver'] === 'sqlite') {
         try {
             $conexao = new mysqli($host, $cred['usuario'], $cred['senha'], $cred['base'], $cred['porta']);
             $conexao->set_charset('utf8mb4');
+            // Entre duas consultas roda uma compilação: com o wait_timeout curto do servidor a conexão caía.
+            $conexao->query('SET SESSION wait_timeout=28800');
             break;
         } catch (Throwable $e) {
             $conexao = null;
@@ -206,7 +214,12 @@ function regenerarLinhas(mysqli_result|PDOStatement|bool $resultado): iterable
 
 // ========================= COMPILADOR =========================
 
+$layoutsConsolidados = tailwind_consolidado_layouts($gestorPath);
 $comando = tailwind_recursos_resolver_command();
+if ($comando === null && $layoutsConsolidados !== []) {
+    echo "\n  AVISO  Tailwind CLI nao encontrado: o bundle consolidado e o CSS atuais foram mantidos.\n\n";
+    exit(0);
+}
 if ($comando === null) {
     fwrite(STDERR, "ERRO: Tailwind CLI nao encontrado (instale as dependencias de node).\n");
     exit(1);
@@ -462,6 +475,50 @@ $processados = 0;
 echo "\n=== Regeneração de CSS a partir do banco ===\n";
 echo "Base: {$cred['base']}", $dryRun ? '  [DRY-RUN: nada será gravado]' : '', "\n\n";
 
+// ===== REQ-440: bundle consolidado do projeto, a partir do mesmo HTML do banco.
+$layoutsNoBundle = [];
+foreach (tailwind_consolidado_layouts_recusados($gestorPath) as $recusado) {
+    echo "  AVISO  bundle consolidado: layout '{$recusado}' é do painel ou de iframe e foi recusado.\n";
+}
+if ($layoutsConsolidados !== []) {
+    $recursosBundle = tailwind_consolidado_recursos_banco(
+        static fn(string $sql): iterable => regenerarLinhas($conexao->query($sql)),
+        static fn(string $tabela, string $coluna): bool => regenerarTemColuna($conexao, $tabela, $coluna),
+        $layoutsConsolidados
+    );
+    foreach ($recursosBundle as $chave => $r) {
+        $fontes = regenerarFontesDeclaradas($gestorPath, $r['tabela'], $r['id'], $r['language'], $r['modulo']);
+        if ($r['tabela'] === 'paginas') {
+            $fontes = array_merge($fontes, regenerarDependenciasDeclaradas($gestorPath, $r['id'], $r['language'], $r['modulo']));
+            $recursosBundle[$chave]['renderizado'] = regenerarHtmlRenderizado($urlBase, $r['caminho']);
+        }
+        $declarado = regenerarMetadado($gestorPath, $r['tabela'], $r['id'], $r['language'], $r['modulo']);
+        $recursosBundle[$chave]['fontes'] = array_values(array_unique($fontes));
+        $recursosBundle[$chave]['safelist'] = array_values(array_filter(
+            (array)($declarado['metadata']['tailwind_safelist'] ?? []),
+            static fn($token): bool => is_string($token) && trim($token) !== ''
+        ));
+    }
+    try {
+        $versionarBundle = static function () use ($gestorPath): void { asset_versions_owner_update($gestorPath, TAILWIND_CONSOLIDADO_OWNER); };
+        $bundle = tailwind_consolidado_gerar($gestorPath, $recursosBundle, $layoutsConsolidados, $centralInput, $dryRun, $versionarBundle);
+        $layoutsNoBundle = $bundle['manifesto']['layouts'];
+        $folhasNoBundle = $bundle['manifesto']['cobertos'];
+        foreach (tailwind_consolidado_resumo($bundle) as $linhaResumo) echo '  ', $dryRun ? 'DRY    ' : 'OK     ', $linhaResumo, "\n";
+        foreach ($bundle['sem_layout'] as $ausente) {
+            echo "  AVISO  bundle consolidado: o layout '{$ausente}' está na lista e não existe no banco como Tailwind.\n";
+        }
+    } catch (Throwable $e) {
+        // O bundle anterior continua valendo; sem bundle nenhum, as páginas seguem no modo legado.
+        $stats['erros']++;
+        $bundle = null;
+        $layoutsNoBundle = gestor_tailwind_consolidado_manifesto($gestorPath)['layouts'] ?? [];
+        $folhasNoBundle = gestor_tailwind_consolidado_manifesto($gestorPath)['cobertos'] ?? [];
+        echo '  ERRO   bundle consolidado (artefatos anteriores mantidos): ', $e->getMessage(), "\n";
+    }
+    $stats['no_bundle'] = 0;
+}
+
 foreach ($tabelas as $tabela) {
     if (!regenerarTemColuna($conexao, $tabela, 'html')) {
         continue;
@@ -526,6 +583,18 @@ foreach ($tabelas as $tabela) {
         if ($framework !== 'tailwindcss') {
             $stats['sem_tailwind']++;
             continue;
+        }
+
+        // Só sai do modo legado quem nunca é servido fora do bundle: todos os layouts possíveis nele e a folha coberta.
+        $folhaAtual = (string)($linha['css_precompiled'] ?? '');
+        $hashFolha = gestor_tailwind_consolidado_hash($folhaAtual);
+        if ($layoutsNoBundle !== [] && ($hashFolha === '' || isset($folhasNoBundle[$hashFolha])) && ($tabela === 'layouts' || $tabela === 'paginas')) {
+            $possiveis = $tabela === 'layouts' ? [(string)$linha['id']]
+                : tailwind_consolidado_layouts_possiveis((string)($linha['layout_id'] ?? ''), $linha['layouts_users_profiles'] ?? null);
+            if ($possiveis !== [] && array_diff($possiveis, $layoutsNoBundle) === []) {
+                $stats['no_bundle']++;
+                continue;
+            }
         }
 
         $stats['analisados']++;
@@ -597,6 +666,10 @@ foreach ($tabelas as $tabela) {
             ))));
         }
 
+        // As fontes do disco podem estar mais velhas que a folha do banco: no modo consolidado as classes dela
+        // continuam candidatas, para o próximo bundle não as perder.
+        if ($layoutsConsolidados !== []) $htmlFonte .= "\n" . tailwind_consolidado_candidatas([['folhas' => [$folhaAtual]]]);
+
         $compilado = regenerarCompilar(
             $htmlFonte,
             $cssAutoral,
@@ -653,6 +726,26 @@ foreach ($tabelas as $tabela) {
             $st->execute();
         }
         $stats['regenerados']++;
+        if (!empty($bundle)) {
+            $chaveBundle = $tabela . '|' . $lang . '|' . $linha['id'];
+            if (!isset($recursosBundle[$chaveBundle])) $chaveBundle .= '|' . ($linha['modulo'] ?? '');
+            if (isset($recursosBundle[$chaveBundle])) {
+                $recursosBundle[$chaveBundle]['folhas']['css_precompiled'] = $compilado['css'];
+                $refazerBundle = true;
+            }
+        }
+    }
+}
+
+// Folha recompilada tem outra identidade e pode trazer classe nova: o bundle é refeito com ela.
+if (!empty($refazerBundle)) {
+    try {
+        $bundle = tailwind_consolidado_gerar($gestorPath, $recursosBundle, $layoutsConsolidados, $centralInput, false, $versionarBundle);
+        foreach (tailwind_consolidado_resumo($bundle) as $linhaResumo) echo '  OK     ', $linhaResumo, "\n";
+    } catch (Throwable $e) {
+        // As folhas já estão no banco e o bundle da primeira passada não as cobre: elas são servidas à parte.
+        $stats['erros']++;
+        echo '  ERRO   bundle consolidado, segunda passada (artefatos anteriores mantidos; rode css:rebuild de novo): ', $e->getMessage(), "\n";
     }
 }
 
@@ -672,5 +765,7 @@ printf(
     $stats['sem_tailwind'],
     $stats['erros']
 );
+
+if (isset($stats['no_bundle'])) echo "servidos pelo bundle consolidado (não recompilados um a um): {$stats['no_bundle']}\n\n";
 
 exit($stats['erros'] > 0 ? 1 : 0);

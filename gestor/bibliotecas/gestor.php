@@ -894,12 +894,250 @@ function gestor_css_precompiled_tag($role, $css){
 		.'</style>'."\n";
 }
 
-/** Declaração `@layer a,b,c;` com as camadas de um CSS na ordem em que aparecem, ou vazio se ele não tem camadas. */
+/**
+ * Declaração `@layer a,b,c;` com as camadas de um CSS na ordem em que são declaradas, ou vazio se ele não tem camadas.
+ *
+ * BL-168: leitura em uma passada, que pula comentário, texto entre aspas e `url()` sem aspas. Camada dentro de camada sai com
+ * o nome completo (`a.b`); `@media` e `@supports` não mudam o nível. O conteúdo de camada anônima não tem nome a declarar.
+ */
 function gestor_css_camadas_ordem($css){
-	preg_match_all('/@layer\s+([\w.,\s-]+)[;{]/', (string)$css, $match);
-	$camadas = array_unique(array_filter(array_map('trim', explode(',', implode(',', $match[1]))), 'strlen'));
+	$css = (string)$css;
+	if(strncmp($css, "\xEF\xBB\xBF", 3) === 0) $css = substr($css, 3); // o BOM grudaria no primeiro `@layer`
+	$camadas = Array();
+	$niveis = Array(''); // prefixo de cada bloco aberto; null = dentro de camada anônima
+	$prelude = '';
+	$total = strlen($css);
+	$i = 0;
+
+	while($i < $total){
+		$livre = strcspn($css, "\"'/{};\\(", $i);
+		if($livre){
+			$prelude .= substr($css, $i, $livre);
+			$i += $livre;
+			if($i >= $total) break;
+		}
+
+		$c = $css[$i];
+
+		if($c === '/'){
+			if(($css[$i + 1] ?? '') === '*'){
+				$fim = strpos($css, '*/', $i + 2);
+				$i = $fim === false ? $total : $fim + 2;
+				$prelude .= ' ';
+			} else {
+				$prelude .= $c;
+				$i++;
+			}
+			continue;
+		}
+
+		if($c === '\\'){
+			$prelude .= substr($css, $i, 2);
+			$i += 2;
+			continue;
+		}
+
+		if($c === '"' || $c === "'"){
+			$prelude .= $c;
+			$i++;
+			while($i < $total){
+				$i += strcspn($css, $c."\\\n", $i);
+				if($i < $total && $css[$i] === '\\'){ $i += 2; continue; }
+				$i++;
+				break;
+			}
+			continue;
+		}
+
+		if($c === '('){
+			$prelude .= $c;
+			$i++;
+			if(strcasecmp(substr($prelude, -4), 'url(') === 0){
+				$inicio = $i + strspn($css, " \t\r\n\f", $i);
+				if($inicio < $total && $css[$inicio] !== '"' && $css[$inicio] !== "'"){
+					while($i < $total){
+						$i += strcspn($css, ")\\", $i);
+						if($i < $total && $css[$i] === '\\'){ $i += 2; continue; }
+						break;
+					}
+				}
+			}
+			continue;
+		}
+
+		$nivel = end($niveis);
+		if($c === '}'){
+			if(count($niveis) > 1) array_pop($niveis);
+		} else {
+			$regra = trim($prelude);
+			$nomes = preg_match('/^@layer(?:\s+([\w.,\s-]+))?$/iD', $regra, $match) ? ($match[1] ?? '') : null;
+			$declaradas = Array();
+			if($nomes !== null && $nivel !== null){
+				foreach(explode(',', $nomes) as $nome){
+					$nome = trim($nome);
+					if($nome !== '') $declaradas[] = $camadas[] = ($nivel === '' ? '' : $nivel.'.').$nome;
+				}
+			}
+			if($c === '{') $niveis[] = $nomes === null ? $nivel : ($declaradas[0] ?? null);
+		}
+		$prelude = '';
+		$i++;
+	}
+
+	$camadas = array_unique($camadas);
 
 	return $camadas ? '@layer '.implode(',', $camadas).';' : '';
+}
+
+// ===== REQ-440: Tailwind consolidado por projeto (opt-in). Uma única compilação do projeto servida por <link>.
+
+/** Identidade de um CSS derivado, igual no build e no runtime: md5 com fim de linha LF e sem espaço nas pontas. */
+function gestor_tailwind_consolidado_hash($css){
+	$css = trim(str_replace(Array("\r\n", "\r"), "\n", (string)$css));
+
+	return $css === '' ? '' : md5($css);
+}
+
+/** Layouts do painel e os mínimos (iframe, módulo distribuído) são do Core e nunca usam a folha do projeto. */
+function gestor_tailwind_consolidado_layout_permitido($id){
+	return is_string($id) && preg_match('/^[A-Za-z0-9_-]+$/D', $id) === 1
+		&& strpos($id, 'layout-administrativo-tailwind') !== 0
+		&& !in_array($id, Array('layout-distributed-embed', 'layout-iframes', 'layout-iframe-tailwindcss'), true);
+}
+
+/** Lê um JSON do gestor como array, ou null quando ele falta ou é inválido. */
+function gestor_tailwind_consolidado_json($caminho){
+	if(!is_file($caminho)) return null;
+	$dados = json_decode((string)@file_get_contents($caminho), true);
+
+	return is_array($dados) ? $dados : null;
+}
+
+/**
+ * Ativação declarada pelo projeto em `contents/tailwindcss/consolidado.json`.
+ *
+ * @param string $gestorRaiz Raiz do gestor.
+ * @return array|null `['layouts' => [...]]`, ou null no modo legado.
+ */
+function gestor_tailwind_consolidado_config($gestorRaiz){
+	$config = gestor_tailwind_consolidado_json(rtrim((string)$gestorRaiz, '/\\').'/contents/tailwindcss/consolidado.json');
+	if(($config['ativo'] ?? null) !== true || !is_array($config['layouts'] ?? null)) return null;
+
+	$layouts = array_values(array_unique(array_filter($config['layouts'], 'gestor_tailwind_consolidado_layout_permitido')));
+
+	return $layouts ? Array('layouts' => $layouts) : null;
+}
+
+/**
+ * Manifesto do bundle, só quando o modo está ligado e os artefatos existem. Qualquer falta volta ao modo legado.
+ * Guardado em `$_GESTOR` durante a requisição; o bundle em si nunca é lido aqui.
+ *
+ * @param string $gestorRaiz Raiz do gestor.
+ * @return array|null
+ */
+function gestor_tailwind_consolidado_manifesto($gestorRaiz){
+	global $_GESTOR;
+
+	$raiz = rtrim((string)$gestorRaiz, '/\\');
+	if(isset($_GESTOR['tailwind-consolidado']) && array_key_exists($raiz, $_GESTOR['tailwind-consolidado'])) return $_GESTOR['tailwind-consolidado'][$raiz];
+
+	$manifesto = null;
+	$config = gestor_tailwind_consolidado_config($raiz);
+	if($config !== null){
+		$lido = gestor_tailwind_consolidado_json($raiz.'/resources/.tailwind-consolidado.json');
+		if(($lido['versao'] ?? null) === 1 && is_string($lido['css_hash'] ?? null) && preg_match('/^[a-f0-9]{64}$/D', $lido['css_hash']) === 1
+			&& is_array($lido['layouts'] ?? null) && is_array($lido['cobertos'] ?? null)
+			// O tamanho acusa a folha de um build com o manifesto de outro sem ler o arquivo a cada página.
+			&& is_int($lido['css_bytes'] ?? null) && $lido['css_bytes'] > 0
+			&& @filesize($raiz.'/assets/tailwind-projeto/consolidado.css') === $lido['css_bytes']){
+			$lido['layouts'] = array_values(array_intersect($config['layouts'], $lido['layouts']));
+			$manifesto = $lido;
+		}
+	}
+
+	$_GESTOR['tailwind-consolidado'][$raiz] = $manifesto;
+
+	return $manifesto;
+}
+
+/** Manifesto do bundle quando o layout FINAL da página está na ativação e no próprio bundle; senão null. */
+function gestor_tailwind_consolidado_ativo($layoutId){
+	global $_GESTOR;
+
+	if(!gestor_tailwind_consolidado_layout_permitido($layoutId)) return null;
+	$manifesto = gestor_tailwind_consolidado_manifesto($_GESTOR['ROOT_PATH'] ?? '');
+
+	return $manifesto !== null && in_array($layoutId, $manifesto['layouts'], true) ? $manifesto : null;
+}
+
+/** O build provou que este CSS está contido no bundle? */
+function gestor_tailwind_consolidado_coberto($manifesto, $css){
+	$hash = gestor_tailwind_consolidado_hash($css);
+
+	return $hash !== '' && isset($manifesto['cobertos'][$hash]);
+}
+
+/**
+ * Anota a identidade do CSS por trás de um trecho já formatado para o <head>. A decisão sobre a folha só pode ser tomada em
+ * `gestor_pagina_css()`: os componentes entram antes de o layout final ser conhecido. Com o modo desligado não faz nada.
+ */
+function gestor_tailwind_consolidado_anotar($trecho, $css){
+	global $_GESTOR;
+
+	if(gestor_tailwind_consolidado_manifesto($_GESTOR['ROOT_PATH'] ?? '') === null) return;
+	$_GESTOR['tailwind-consolidado-folhas'][md5($trecho)] = gestor_tailwind_consolidado_hash($css);
+}
+
+/** Folha já formatada para o <head> cujo CSS o build provou estar no bundle. Sem anotação não há prova. */
+function gestor_tailwind_consolidado_trecho_coberto($manifesto, $trecho){
+	global $_GESTOR;
+
+	$hash = is_string($trecho) ? ($_GESTOR['tailwind-consolidado-folhas'][md5($trecho)] ?? '') : '';
+
+	return $hash !== '' && isset($manifesto['cobertos'][$hash]);
+}
+
+/**
+ * Folhas do <head> no modo consolidado: o <link> do bundle e o que resta da sequência legada.
+ *
+ * Só saem as folhas cobertas que vêm ANTES da primeira não coberta. Dela em diante tudo é emitido na ordem de sempre: a coberta
+ * que vinha depois continua vencendo, em vez de ficar só no bundle, embaixo da folha que ela sobrescrevia.
+ *
+ * @param array $manifesto
+ * @param array $precompilados fila `css-precompiled` sem ordenar, uma posição por folha.
+ * @param array $compilados fila `css-compiled`: abertura, CSS e fechamento de cada folha.
+ * @return array|null null quando a folha do layout final não está no bundle: a página inteira segue o modo legado.
+ */
+function gestor_tailwind_consolidado_sequencia($manifesto, $precompilados, $compilados){
+	foreach((array)$precompilados as $trecho){
+		if(is_string($trecho) && strpos($trecho, '<style data-tailwind-role="layout-precompiled">') === 0
+			&& !gestor_tailwind_consolidado_trecho_coberto($manifesto, $trecho)) return null;
+	}
+
+	$saida = Array(gestor_tailwind_consolidado_tag($manifesto));
+	$restante = false;
+	foreach(array_merge(array_chunk(gestor_css_precompiled_ordenar($precompilados), 1), array_chunk((array)$compilados, 3)) as $folha){
+		$restante = $restante || !gestor_tailwind_consolidado_trecho_coberto($manifesto, $folha[1] ?? $folha[0]);
+		if($restante) $saida = array_merge($saida, $folha);
+	}
+
+	return $saida;
+}
+
+/** `<link>` do bundle. Cópia em `dist/` que não é a do manifesto (regeneração ainda não publicada) é deixada de lado. */
+function gestor_tailwind_consolidado_tag($manifesto){
+	global $_GESTOR;
+
+	$caminho = 'tailwind-projeto/consolidado.css';
+	$versao = $_GESTOR['asset-versions']['owners']['tailwind-projeto'] ?? substr($manifesto['css_hash'], 0, 16);
+	$extra = 'data-tailwind-role="project-bundle"';
+
+	$publicado = recursos_publicado($caminho) ? $_GESTOR['dist-manifest'][$caminho] : null;
+	if($publicado !== null && ($publicado['sha1'] ?? '') !== ($manifesto['css_sha1'] ?? null)){
+		return '<link rel="stylesheet" type="text/css" media="all" href="'.($_GESTOR['url-raiz'] ?? '/').$caminho.'?v='.rawurlencode($versao).'" '.$extra.' />';
+	}
+
+	return recursos_tag_css($caminho, $versao, $extra);
 }
 
 /**
@@ -961,7 +1199,9 @@ function gestor_pagina_recursos_incluir($params = false){
 		if($repetido && $role === 'page-precompiled' && !isset($_GESTOR['recursos-incluidos-hashes']['page-precompiled:'.$hash])){
 			$folha_layout = array_search(gestor_css_precompiled_tag('layout-precompiled', $css_precompiled), $_GESTOR['css-precompiled'] ?? Array(), true);
 			if($folha_layout !== false){
-				$_GESTOR['css-precompiled'][$folha_layout] = gestor_css_precompiled_tag('layout-precompiled', gestor_css_camadas_ordem($css_precompiled));
+				$tag = gestor_css_precompiled_tag('layout-precompiled', gestor_css_camadas_ordem($css_precompiled));
+				gestor_tailwind_consolidado_anotar($tag, $css_precompiled);
+				$_GESTOR['css-precompiled'][$folha_layout] = $tag;
 			}
 			$repetido = $folha_layout === false && empty($_GESTOR['tailwind-page-bundle']);
 		}
@@ -969,7 +1209,9 @@ function gestor_pagina_recursos_incluir($params = false){
 		if(!$repetido){
 			$_GESTOR['recursos-incluidos-hashes'][$hash] = true;
 			if($role === 'page-precompiled') $_GESTOR['recursos-incluidos-hashes']['page-precompiled:'.$hash] = true;
-			$_GESTOR['css-precompiled'][] = gestor_css_precompiled_tag($role, $css_precompiled);
+			$tag = gestor_css_precompiled_tag($role, $css_precompiled);
+			gestor_tailwind_consolidado_anotar($tag, $css_precompiled);
+			$_GESTOR['css-precompiled'][] = $tag;
 		}
 	}
 
@@ -985,6 +1227,7 @@ function gestor_pagina_recursos_incluir($params = false){
 			// Tailwind Browser. Sem a marca, a Editbar releria o próprio valor antigo como se fosse
 			// a compilação nova e a página congelaria no CSS da edição anterior.
 			$_GESTOR['css-compiled'][] = '<style data-c2f-css-role="compiled">'."\n";
+			gestor_tailwind_consolidado_anotar($css_compiled_formatted."\n", $css_compiled);
 			$_GESTOR['css-compiled'][] = $css_compiled_formatted."\n";
 			$_GESTOR['css-compiled'][] = '</style>'."\n";
 		}

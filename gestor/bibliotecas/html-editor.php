@@ -628,6 +628,8 @@ function html_editor_ia_extrair_tokens_tema($caminhoContrato = null, $limiteByte
  * @param string $params['layout_id'] layout da página, quando houver.
  * @param string $params['alvo'] alvo do editor (`paginas`, `layouts`, `componentes`…).
  * @return string CSS concatenado na ordem da cascata.
+ *
+ * REQ-440: com a folha do layout no Tailwind consolidado, a cascata é o bundle do projeto e, se ele não a contém, a folha do recurso.
  */
 function html_editor_css_precompiled_baseline($params = false){
 	global $_GESTOR;
@@ -638,15 +640,29 @@ function html_editor_css_precompiled_baseline($params = false){
 	$layout_id = (string)(isset($layout_id) ? $layout_id : '');
 	$alvo = (string)(isset($alvo) ? $alvo : 'paginas');
 
-	// Editando o próprio layout, o pré-compilado dele já É a base — não há camada acima.
-	if($layout_id === '' || $alvo === 'layouts') return $css_precompiled;
+	// Editando o próprio layout, o pré-compilado dele já É a base — não há camada acima, salvo o bundle do projeto.
+	if($layout_id === '') return $css_precompiled;
+	if($alvo === 'layouts'){
+		$consolidado = html_editor_tailwind_consolidado($layout_id, $css_precompiled);
+		return $consolidado === null ? $css_precompiled : $consolidado['css'];
+	}
 
-	$layout_css_precompiled = '';
+	$layout_css_precompiled = html_editor_layout_css_precompiled($layout_id);
+	$consolidado = html_editor_tailwind_consolidado($layout_id, $layout_css_precompiled);
+	if($consolidado !== null){
+		$layout_css_precompiled = $consolidado['css'];
+		if(gestor_tailwind_consolidado_coberto($consolidado['manifesto'], $css_precompiled)) $css_precompiled = '';
+	}
+
+	return html_editor_css_precompiled_concatenar($layout_css_precompiled, $css_precompiled);
+}
+
+/** `css_precompiled` do layout, ou vazio quando ele ou a coluna não existem. */
+function html_editor_layout_css_precompiled($layout_id){
+	global $_GESTOR;
 
 	// F4b do review de 2026-08-15: projetar a coluna sem checar devolve HTTP 500, não degradação.
-	if(!function_exists('banco_campo_existe') || !banco_campo_existe('css_precompiled','layouts')){
-		return $css_precompiled;
-	}
+	if((string)$layout_id === '' || !function_exists('banco_campo_existe') || !banco_campo_existe('css_precompiled','layouts')) return '';
 
 	$layout = banco_select(Array(
 		'unico' => true,
@@ -658,9 +674,39 @@ function html_editor_css_precompiled_baseline($params = false){
 			." AND status!='D'",
 	));
 
-	if($layout && isset($layout['css_precompiled'])) $layout_css_precompiled = (string)$layout['css_precompiled'];
+	return $layout && isset($layout['css_precompiled']) ? (string)$layout['css_precompiled'] : '';
+}
 
-	return html_editor_css_precompiled_concatenar($layout_css_precompiled, $css_precompiled);
+/**
+ * REQ-440: bundle do projeto que serve de baseline a uma página sob este layout, ou null no modo legado. Segue a página servida:
+ * folha de layout que o bundle não contém deixa a página, e portanto o editor, no legado.
+ *
+ * @param string $layout_id
+ * @param string $layout_css `css_precompiled` do layout.
+ * @return array|null `['manifesto' => array, 'css' => string]`
+ */
+function html_editor_tailwind_consolidado($layout_id, $layout_css){
+	global $_GESTOR;
+
+	$manifesto = function_exists('gestor_tailwind_consolidado_ativo') ? gestor_tailwind_consolidado_ativo((string)$layout_id) : null;
+	if($manifesto === null || (gestor_tailwind_consolidado_hash($layout_css) !== '' && !gestor_tailwind_consolidado_coberto($manifesto, $layout_css))) return null;
+
+	$css = (string)@file_get_contents(rtrim((string)$_GESTOR['ROOT_PATH'], '/\\').'/assets/tailwind-projeto/consolidado.css');
+
+	return trim($css) === '' ? null : Array('manifesto' => $manifesto, 'css' => $css);
+}
+
+/** Variáveis do editor no modo consolidado; no legado não há nenhuma. */
+function html_editor_tailwind_consolidado_variaveis($layout_id, $css_precompiled){
+	global $_GESTOR;
+
+	$manifesto = function_exists('gestor_tailwind_consolidado_manifesto') ? gestor_tailwind_consolidado_manifesto($_GESTOR['ROOT_PATH'] ?? '') : null;
+	if($manifesto === null) return Array();
+
+	return Array(
+		'cssPrecompiledConsolidado' => html_editor_tailwind_consolidado($layout_id, html_editor_layout_css_precompiled($layout_id)) !== null,
+		'cssPrecompiledRecursoCoberto' => gestor_tailwind_consolidado_coberto($manifesto, $css_precompiled),
+	);
 }
 
 /**
@@ -934,7 +980,7 @@ function html_editor_componente($params = false){
 		// `@layer theme` e o Preflight inteiro por cima do que o layout já entrega.
 		// req-160: o CSS AUTORAL do layout. O runtime o serve; o editor não o recebia, e por isso o
 		// `body { background: #000; }` do layout pintava a página publicada e não o editor.
-		'layoutCssAutoralBase64' => base64_encode(html_editor_layout_css_autoral(isset($layout_id) ? $layout_id : '')),
+		'layoutCssAutoralBase64' => base64_encode(html_editor_layout_css_autoral(isset($layout_id) && $alvo !== 'layouts' ? $layout_id : '')),
 		'cssPrecompiledBase64' => base64_encode(html_editor_css_precompiled_baseline(Array(
 			'css_precompiled' => (isset($css_precompiled) ? $css_precompiled : ''),
 			'layout_id' => (isset($layout_id) ? $layout_id : ''),
@@ -944,7 +990,10 @@ function html_editor_componente($params = false){
 		// alternativo é `layout + recurso`, e o layout o editor busca por `html-editor-layout-css`.
 		'cssPrecompiledRecursoBase64' => base64_encode($alvo !== 'layouts' && isset($css_precompiled) ? (string)$css_precompiled : ''),
 		'layoutPreviewLabel' => gestor_variaveis(Array('id' => 'html-editor-layout-preview-label')),
-	]);
+	] + html_editor_tailwind_consolidado_variaveis(
+		isset($layout_id) ? $layout_id : '',
+		isset($css_precompiled) ? $css_precompiled : ''
+	));
 
 	// ===== Modificações específicas por alvo
 
@@ -1248,21 +1297,9 @@ function html_editor_ajax_layout_css(){
 		return;
 	}
 
-	$precompiled = '';
-
-	if($layout_id !== '' && function_exists('banco_campo_existe') && banco_campo_existe('css_precompiled','layouts')){
-		$layout = banco_select(Array(
-			'unico' => true,
-			'tabela' => 'layouts',
-			'campos' => Array('css_precompiled'),
-			'extra' =>
-				"WHERE id='".banco_escape_field($layout_id)."'"
-				." AND language='".$_GESTOR['linguagem-codigo']."'"
-				." AND status!='D'",
-		));
-
-		if($layout && isset($layout['css_precompiled'])) $precompiled = (string)$layout['css_precompiled'];
-	}
+	$precompiled = html_editor_layout_css_precompiled($layout_id);
+	$consolidado = html_editor_tailwind_consolidado($layout_id, $precompiled);
+	if($consolidado !== null) $precompiled = $consolidado['css'];
 
 	$_GESTOR['ajax-json'] = Array(
 		'status' => 'Ok',
@@ -1270,7 +1307,7 @@ function html_editor_ajax_layout_css(){
 			'layout_id' => $layout_id,
 			'precompiled' => $precompiled,
 			'autoral' => html_editor_layout_css_autoral($layout_id),
-		),
+		) + ($consolidado !== null ? Array('consolidado' => true) : Array()),
 	);
 }
 

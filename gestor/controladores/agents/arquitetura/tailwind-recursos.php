@@ -18,8 +18,11 @@ const TAILWIND_RECURSOS_MANIFEST_VERSION = 2;
  * Nenhuma é fonte de autoria: `db/data` guarda os seeds compilados (126 MB no conn2flow-site, com o
  * HTML ANTERIOR à compilação em curso, que vazava classes mortas para o CSS), `logs`/`backups`/`temp`
  * são do runtime e `.tailwind-build` é do próprio compilador. PHP e JS de módulos continuam lidos.
+ * O bundle consolidado e os registros dele realimentariam a compilação seguinte: o Tailwind lê as variáveis
+ * `var(--x)` dos `.css` da árvore, e os registros guardam nomes de classe.
  */
-const TAILWIND_RECURSOS_FORA_DA_DETECCAO = ['db/data', 'logs', 'backups', 'temp', '.tailwind-build', 'node_modules', 'vendor'];
+const TAILWIND_RECURSOS_FORA_DA_DETECCAO = ['db/data', 'logs', 'backups', 'temp', '.tailwind-build', 'node_modules', 'vendor',
+    'assets/tailwind-projeto', 'resources/.tailwind-consolidado.json', 'resources/.tailwind-consolidado-recursos.json'];
 
 // Leitura do mapa de layout por perfil e do marcador de layouts cobertos: as mesmas funções do runtime.
 if (!function_exists('gestor_layouts_perfis_mapa')) {
@@ -196,7 +199,11 @@ function tailwind_recursos_resolver_command(): ?array
     // Instalações remotas enxutas podem expor o Tailwind apenas como binário global.
     // Resolver o caminho absoluto evita depender da interpretação do shell no proc_open().
     if (PHP_OS_FAMILY !== 'Windows') {
-        $which = tailwind_recursos_exec(['which', 'tailwindcss']);
+        try {
+            $which = tailwind_recursos_exec(['which', 'tailwindcss']);
+        } catch (RuntimeException) {
+            return null; // Sem `which` não há como procurar: o mesmo que compilador não encontrado.
+        }
         if ($which['code'] === 0) {
             $systemCandidate = trim(strtok($which['stdout'], "\r\n") ?: '');
             if ($systemCandidate !== '' && is_file($systemCandidate)) return [$systemCandidate];
@@ -517,11 +524,15 @@ function tailwind_recursos_fila_entrar()
     $desligada = $args['tailwind-queue'] ?? getenv('TAILWIND_QUEUE');
     if ($desligada === '0' || $desligada === 'off') return null;
 
+    // O css:audit e os testes carregam esta biblioteca sem a CLI que declara o progresso.
+    $avisar = static function (string $mensagem, bool $forcar = false): void {
+        if (function_exists('cliProgress')) cliProgress($mensagem, $forcar);
+    };
     $arquivo = getenv('TAILWIND_QUEUE_FILE');
     if (!is_string($arquivo) || $arquivo === '') $arquivo = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'c2f-tailwind-build.lock';
     $handle = @fopen($arquivo, 'c+');
     if ($handle === false) {
-        cliProgress('       [aviso] Fila Tailwind indisponível (' . $arquivo . '); compilando sem esperar.', false);
+        $avisar('       [aviso] Fila Tailwind indisponível (' . $arquivo . '); compilando sem esperar.', false);
         return null;
     }
 
@@ -531,13 +542,13 @@ function tailwind_recursos_fila_entrar()
         $espera = microtime(true) - $inicio;
         if ($avisado === 0.0 || $espera - $avisado >= 15) {
             $dono = trim((string)@file_get_contents($arquivo));
-            cliProgress('       Tailwind: aguardando a fila da máquina' . ($dono !== '' ? ' (em uso por ' . $dono . ')' : '') . ', ' . (int)$espera . ' s...');
+            $avisar('       Tailwind: aguardando a fila da máquina' . ($dono !== '' ? ' (em uso por ' . $dono . ')' : '') . ', ' . (int)$espera . ' s...');
             $avisado = $espera > 0 ? $espera : 0.001;
         }
         usleep(500000);
     }
     $espera = microtime(true) - $inicio;
-    if ($espera >= 1) cliProgress('       Tailwind: vez na fila após ' . number_format($espera, 1, ',', '') . ' s.');
+    if ($espera >= 1) $avisar('       Tailwind: vez na fila após ' . number_format($espera, 1, ',', '') . ' s.');
     ftruncate($handle, 0);
     fwrite($handle, 'pid ' . getmypid() . ' ' . rtrim(tailwind_recursos_normalizar_path((string)($GLOBALS['GESTOR_DIR'] ?? '')), '/') . ' desde ' . date('H:i:s'));
     fflush($handle);
@@ -1079,7 +1090,7 @@ function tailwind_recursos_input_temporario(array $resource, string $centralInpu
     if ($completo && !empty($GLOBALS['GESTOR_DIR'])) {
         foreach (TAILWIND_RECURSOS_FORA_DA_DETECCAO as $pasta) {
             $alvo = rtrim((string)$GLOBALS['GESTOR_DIR'], '/\\') . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $pasta);
-            if (!is_dir($alvo)) continue;
+            if (!file_exists($alvo)) continue;
             $lines[] = '@source not "' . tailwind_recursos_css_string(tailwind_recursos_relativo($tempDir, $alvo)) . '";';
         }
     }

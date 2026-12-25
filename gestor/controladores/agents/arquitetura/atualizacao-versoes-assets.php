@@ -176,6 +176,32 @@ function asset_versions_update(string $gestorRoot, bool $check = false, bool $qu
     return $stats;
 }
 
+/** Token atual de um dono de `assets/`, pela mesma regra de `asset_versions_update()`. */
+function asset_versions_owner_token(string $gestorRoot, string $owner): string
+{
+    $directory = rtrim($gestorRoot, '/\\') . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . $owner;
+    $files = [];
+    foreach (asset_version_files($directory) as $relative => $hash) $files[$owner . '/' . $relative] = $hash;
+    return $files === [] ? '' : asset_version_token($files);
+}
+
+/**
+ * Atualiza só um dono no arquivo instalado (REQ-440): os tokens das outras camadas e dos outros donos
+ * da mesma camada ficam como estão.
+ */
+function asset_versions_owner_update(string $gestorRoot, string $owner, string $layer = 'projeto'): string
+{
+    require_once dirname(__DIR__, 3) . '/bibliotecas/instalacao-manifesto.php';
+    $path = rtrim($gestorRoot, '/\\') . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, INSTALACAO_ASSETS_VERSOES);
+    $current = is_file($path) ? json_decode((string)file_get_contents($path), true) : null;
+    $current = is_array($current) ? $current : null;
+    $token = asset_versions_owner_token($gestorRoot, $owner);
+    $owners = [$owner => $token] + (array)($current['layers'][$layer] ?? []);
+    ksort($owners, SORT_STRING);
+    asset_version_write_json($path, instalacao_assets_mesclar($current, ['version' => ASSET_VERSION_MANIFEST_VERSION, 'owners' => $owners], $layer), false);
+    return $token;
+}
+
 /**
  * Mescla os tokens de uma camada (`core`, `projeto`...) na cópia do manifesto que está no destino.
  * Usado pelos scripts de sincronização; na API e na atualização por release quem mescla é `instalacao_aplicar`.

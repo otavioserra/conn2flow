@@ -30,8 +30,10 @@ foreach ($it as $item) {
     if (!$item->isFile()) continue;
     $rel = str_replace('\\', '/', ltrim(substr($item->getPathname(), strlen($raiz)), '/\\'));
     $partes = explode('/', $rel);
-    $recurso = $partes[0] === 'resources';
-    if (!$recurso && in_array($partes[0], $foraTopo, true)) continue;
+    // REQ-440: os registros do bundle consolidado são artefatos entregues, não autoria de recurso.
+    $recurso = $partes[0] === 'resources'
+        && !in_array($rel, ['resources/.tailwind-consolidado.json', 'resources/.tailwind-consolidado-recursos.json'], true);
+    if (!$recurso && $partes[0] !== 'resources' && in_array($partes[0], $foraTopo, true)) continue;
     $nome = end($partes);
     $git = false;
     foreach ($partes as $p) if (strpos($p, '.git') === 0) $git = true;

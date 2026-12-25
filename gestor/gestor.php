@@ -976,6 +976,19 @@ function gestor_pagina_variaveis(){
 	}
 }
 
+/**
+ * REQ-440: manifesto do Tailwind consolidado que vale para a página em montagem, ou null no modo legado.
+ * Em iframe e no módulo distribuído o layout servido é o mínimo do Core, embora `layout#id` guarde o da página.
+ */
+function gestor_pagina_tailwind_consolidado(){
+	global $_GESTOR;
+
+	$manifesto = gestor_tailwind_consolidado_ativo($_GESTOR['layout#id'] ?? '');
+	if($manifesto === null || !empty($_GESTOR['paginaIframe']) || isset($_GESTOR['layout'])) return null;
+
+	return modulo_distribuido_layout_minimo() ? null : $manifesto;
+}
+
 function gestor_pagina_css(){
 	global $_GESTOR;
 
@@ -1024,8 +1037,12 @@ function gestor_pagina_css(){
 	}
 
 	// Ordem: CSS padrão/projeto, pré-compilado offline, compilado online, autoral e final.
-	$css_precompiled_ordenado = gestor_css_precompiled_ordenar($_GESTOR['css-precompiled']);
-	$csss = array_merge($css_padrao,$_GESTOR['project-css'],$css_precompiled_ordenado,$_GESTOR['css-compiled'],$_GESTOR['css'],$_GESTOR['css-fim']);
+	// REQ-440: com o layout no bundle, a folha única do projeto abre a sequência de derivados e dispensa as que ela contém.
+	$consolidado = gestor_pagina_tailwind_consolidado();
+	$css_derivado = $consolidado === null ? null
+		: gestor_tailwind_consolidado_sequencia($consolidado, $_GESTOR['css-precompiled'], $_GESTOR['css-compiled']);
+	if($css_derivado === null) $css_derivado = array_merge(gestor_css_precompiled_ordenar($_GESTOR['css-precompiled']), $_GESTOR['css-compiled']);
+	$csss = array_merge($css_padrao,$_GESTOR['project-css'],$css_derivado,$_GESTOR['css'],$_GESTOR['css-fim']);
 
 	if($csss)
 	foreach($csss as $css){

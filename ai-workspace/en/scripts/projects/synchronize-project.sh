@@ -243,6 +243,19 @@ if [ -d "$ORIGEM/db/data" ]; then
   project_transport_run_rsync "${PROJECT_DATA_CMD[@]}"
 fi
 
+# REQ-440: activation, bundle and manifest of the consolidated Tailwind mode travel together and by content.
+# By date, a bundle regenerated on the target could stay with the manifest of another build; and the activation
+# lives in contents/, which may be excluded. css:rebuild regenerates the bundle on the target afterwards.
+if [ -f "$ORIGEM/contents/tailwindcss/consolidado.json" ]; then
+  CONSOLIDATED_CMD=(rsync -avc --relative "${PT_RSYNC_OPTS[@]}")
+  for file in contents/tailwindcss/consolidado.json assets/tailwind-projeto/consolidado.css \
+    resources/.tailwind-consolidado.json resources/.tailwind-consolidado-recursos.json; do
+    [ -f "$ORIGEM/$file" ] && CONSOLIDATED_CMD+=("$ORIGEM/./$file")
+  done
+  log "Synchronizing consolidated Tailwind files by content"
+  project_transport_run_rsync "${CONSOLIDATED_CMD[@]}" "$DESTINO/"
+fi
+
 project_transport_finalize || exit 1
 
 # req-194: obsolete project migrations are removed on the target (see clean_project_migrations).

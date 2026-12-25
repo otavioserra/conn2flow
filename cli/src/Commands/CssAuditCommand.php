@@ -43,7 +43,7 @@ final class CssAuditCommand implements CommandInterface
 
     public function getHelp(): string
     {
-        return "Usage: c2f css:audit [--project=ID] [--gestor=PATH] [--limite=N] [--json]\n\n" .
+        return "Usage: c2f css:audit [--project=ID] [--gestor=PATH] [--limite=N] [--json] [--url=URL]\n\n" .
                "Reports, per resource table, how many records have derived CSS that no longer matches\n" .
                "the stored authorship (stale) and how many CSS classes the HTML uses without any rule\n" .
                "being delivered. Only resources with framework_css=tailwindcss are considered.\n\n" .
@@ -52,7 +52,11 @@ final class CssAuditCommand implements CommandInterface
                "  --gestor=PATH Audit this gestor path directly (skips project resolution).\n" .
                "  --limite=N    How many worst cases to list (default 10).\n" .
                "  --json        Emit the raw report as JSON.\n" .
-               "  --simular-remoto  Print the SSH command without executing it.";
+               "  --url=URL     Audit the composed page: every sheet in the response, orphan classes\n" .
+               "                and, in consolidated mode, whether the served project bundle is current.\n" .
+               "  --simular-remoto  Print the SSH command without executing it.\n\n" .
+               "Consolidated Tailwind (contents/tailwindcss/consolidado.json): a section reports the\n" .
+               "bundle, its cache version, covered resources and HTML that changed after the build.";
     }
 
     public function execute(InputInterface $input, OutputInterface $output): int
@@ -98,6 +102,9 @@ final class CssAuditCommand implements CommandInterface
         }
         if ($input->getOption('json')) {
             $cmd[] = '--json';
+        }
+        if (($url = $this->urlDaPagina($input)) !== '') {
+            $cmd[] = '--url=' . $url;
         }
 
         $process = proc_open($cmd, [
@@ -170,6 +177,9 @@ final class CssAuditCommand implements CommandInterface
         if ($input->hasOption('json')) {
             $argv[] = '--json';
         }
+        if (($url = $this->urlDaPagina($input)) !== '') {
+            $argv[] = '--url=' . $url;
+        }
 
         $comando = $transport->buildRemoteCommand($argv);
         // `--json` precisa permanecer consumível por máquina: no caminho real, somente o JSON
@@ -194,6 +204,13 @@ final class CssAuditCommand implements CommandInterface
         }
 
         return 0;
+    }
+
+    /** `--url` só vale com endereço; a opção sem valor é ignorada. */
+    private function urlDaPagina(InputInterface $input): string
+    {
+        $url = $input->getOption('url');
+        return is_string($url) && preg_match('~^https?://~i', $url) === 1 ? $url : '';
     }
 
     private function runShellCommand(string $comando, OutputInterface $output): int

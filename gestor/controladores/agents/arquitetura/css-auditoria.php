@@ -15,6 +15,7 @@
  *
  * Uso:
  *   php css-auditoria.php --gestor=<caminho> [--env=<arquivo .env>] [--limite=N] [--json]
+ *                         [--url=<endereço da página>]
  *
  * @version 1.0.0
  */
@@ -24,6 +25,7 @@ declare(strict_types=1);
 ini_set('memory_limit', '1024M');
 
 require_once __DIR__ . '/../../../bibliotecas/gestor.php';
+require_once __DIR__ . '/tailwind-consolidado.php';
 
 // ========================= ARGUMENTOS =========================
 
@@ -81,6 +83,7 @@ function auditoriaCredenciais(string $gestorPath, string $envFile): array
     }
 
     return [
+        'driver' => $cfg['DB_CONNECTION'] ?? 'mysqli',
         'host' => $cfg['DB_HOST'] ?? '127.0.0.1',
         'porta' => (int)($cfg['DB_PORT'] ?? 3306),
         'base' => $cfg['DB_DATABASE'] ?? '',
@@ -95,16 +98,22 @@ $cred = auditoriaCredenciais($gestorPath, $envFile);
 // De fora do container o host `mysql` não resolve; o mapeamento local responde igual. Em PHP 8+ o
 // mysqli LANÇA em vez de devolver erro, então o fallback precisa de try/catch — sem ele o script
 // morre no primeiro host em vez de tentar o segundo.
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-
 $hosts = array_unique([$cred['host'], '127.0.0.1']);
 $conexao = null;
-foreach ($hosts as $host) {
-    try {
-        $conexao = new mysqli($host, $cred['usuario'], $cred['senha'], $cred['base'], $cred['porta']);
-        break;
-    } catch (Throwable $e) {
-        $conexao = null;
+if ($cred['driver'] === 'sqlite') {
+    if (is_file($cred['base']) && in_array('sqlite', PDO::getAvailableDrivers(), true)) {
+        require_once __DIR__ . '/../../../bibliotecas/banco-sqlite.php';
+        $conexao = banco_sqlite_conectar($cred['base']);
+    }
+} else {
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+    foreach ($hosts as $host) {
+        try {
+            $conexao = new mysqli($host, $cred['usuario'], $cred['senha'], $cred['base'], $cred['porta']);
+            break;
+        } catch (Throwable $e) {
+            $conexao = null;
+        }
     }
 }
 
@@ -113,7 +122,32 @@ if ($conexao === null) {
     exit(1);
 }
 
-$conexao->set_charset('utf8mb4');
+if ($conexao instanceof mysqli) {
+    $conexao->set_charset('utf8mb4');
+    // A leitura das folhas entre duas consultas pode passar do wait_timeout do servidor.
+    $conexao->query('SET SESSION wait_timeout=28800');
+}
+
+/** Linhas de um SELECT, nos dois bancos. */
+function auditoriaLinhas(mysqli|PDO $c, string $sql): iterable
+{
+    $res = $c->query($sql);
+    if ($res instanceof PDOStatement) {
+        yield from $res->fetchAll(PDO::FETCH_ASSOC);
+    } elseif ($res instanceof mysqli_result) {
+        while ($linha = $res->fetch_assoc()) yield $linha;
+    }
+}
+
+function auditoriaTemTabela(mysqli|PDO $c, string $tabela): bool
+{
+    if ($c instanceof PDO) return (bool)$c->query("PRAGMA table_info(`{$tabela}`)")->fetchAll();
+    $res = $c->query("SHOW TABLES LIKE '{$tabela}'");
+    return $res instanceof mysqli_result && $res->num_rows > 0;
+}
+
+// REQ-440: modo consolidado do projeto. Lista vazia = modo legado, saída idêntica à anterior.
+$layoutsConsolidados = tailwind_consolidado_layouts($gestorPath);
 
 // ========================= MODO COMPOSIÇÃO (--url) =========================
 //
@@ -156,25 +190,36 @@ if ($urlComposta !== '') {
         }
     }
 
+    $consolidado = $layoutsConsolidados !== []
+        ? tailwind_consolidado_auditar_pagina($gestorPath, (string)$html, $urlComposta, static fn(string $url) => @file_get_contents($url, false, $contexto))
+        : null;
+    if ($consolidado !== null && $consolidado['css'] !== '') {
+        $folhas[] = $consolidado['css'];
+    }
+
     $cssEntregue = implode("\n", $folhas);
     $orfas = gestor_css_classes_descobertas((string)$html, $cssEntregue);
+    if ($consolidado !== null) {
+        // A leitura legada não reconhece `2xl:*` nem outros nomes com escape hexadecimal.
+        $orfas = array_values(array_diff($orfas, array_map('strval', array_keys(tailwind_consolidado_classes($cssEntregue)))));
+    }
 
     echo "\n=== Auditoria de COMPOSIÇÃO ===\n";
     echo "URL: {$urlComposta}\n";
     printf("folhas na resposta: %d | classes usadas: %d | SEM CSS: %d\n\n",
         count($folhas), count(gestor_css_classes_usadas((string)$html)), count($orfas));
+    if ($consolidado !== null) echo $consolidado['texto'], "\n";
 
     if (!$orfas) {
         echo "Nenhuma classe órfã: a composição está coberta.\n\n";
-        $conexao->close();
+        if ($conexao instanceof mysqli) $conexao->close();
         exit(0);
     }
 
     // Atribui cada órfã ao recurso que a introduziu — é isso que diz ONDE consertar.
     $origens = [];
     foreach (['paginas', 'layouts', 'componentes', 'templates', 'widgets'] as $tabela) {
-        $r = $conexao->query("SHOW TABLES LIKE '{$tabela}'");
-        if (!($r instanceof mysqli_result) || !$r->num_rows) {
+        if (!auditoriaTemTabela($conexao, $tabela)) {
             continue;
         }
 
@@ -184,12 +229,7 @@ if ($urlComposta !== '') {
             continue;
         }
 
-        $res = $conexao->query("SELECT id, html FROM `{$tabela}` WHERE status!='D' AND html IS NOT NULL AND html<>''");
-        if (!($res instanceof mysqli_result)) {
-            continue;
-        }
-
-        while ($linha = $res->fetch_assoc()) {
+        foreach (auditoriaLinhas($conexao, "SELECT id, html FROM `{$tabela}` WHERE status!='D' AND html IS NOT NULL AND html<>''") as $linha) {
             $classesDoRecurso = array_flip(gestor_css_classes_usadas((string)$linha['html']));
             foreach ($orfas as $classe) {
                 if (isset($classesDoRecurso[$classe])) {
@@ -207,7 +247,7 @@ if ($urlComposta !== '') {
     }
 
     echo "\n";
-    $conexao->close();
+    if ($conexao instanceof mysqli) $conexao->close();
     exit(0);
 }
 
@@ -215,8 +255,11 @@ if ($urlComposta !== '') {
 // ========================= COLETA =========================
 
 /** A coluna existe? Acervo anterior à migração da procedência não a tem. */
-function auditoriaTemColuna(mysqli $c, string $tabela, string $coluna): bool
+function auditoriaTemColuna(mysqli|PDO $c, string $tabela, string $coluna): bool
 {
+    if ($c instanceof PDO) {
+        return in_array($coluna, array_column($c->query("PRAGMA table_info(`{$tabela}`)")->fetchAll(PDO::FETCH_ASSOC), 'name'), true);
+    }
     $res = $c->query("SHOW COLUMNS FROM `{$tabela}` LIKE '" . $c->real_escape_string($coluna) . "'");
     return $res instanceof mysqli_result && $res->num_rows > 0;
 }
@@ -229,10 +272,17 @@ $arquivoControles = $gestorPath . '/assets/interface/controles.css';
 $cssControles = is_readable($arquivoControles) ? (string)file_get_contents($arquivoControles) : '';
 
 // Cascata do layout: é o contexto sob o qual o CSS de uma página foi gerado.
-if ($res = $conexao->query("SELECT id, language, css_precompiled FROM layouts WHERE status!='D'")) {
-    while ($linha = $res->fetch_assoc()) {
-        $cssLayouts[$linha['id'] . '|' . $linha['language']] = (string)($linha['css_precompiled'] ?? '');
-    }
+foreach (auditoriaLinhas($conexao, "SELECT id, language, css_precompiled FROM layouts WHERE status!='D'") as $linha) {
+    $cssLayouts[$linha['id'] . '|' . $linha['language']] = (string)($linha['css_precompiled'] ?? '');
+}
+
+$consolidado = null;
+if ($layoutsConsolidados !== [] || tailwind_consolidado_layouts_recusados($gestorPath) !== []) {
+    $consolidado = tailwind_consolidado_auditar($gestorPath, tailwind_consolidado_recursos_banco(
+        static fn(string $sql): iterable => auditoriaLinhas($conexao, $sql),
+        static fn(string $tabela, string $coluna): bool => auditoriaTemColuna($conexao, $tabela, $coluna),
+        $layoutsConsolidados
+    ), $layoutsConsolidados);
 }
 
 foreach ($tabelas as $tabela) {
@@ -246,13 +296,11 @@ foreach ($tabelas as $tabela) {
         . ($temLayout ? ', layout_id' : '')
         . ($temFramework ? ', framework_css' : '');
 
-    $res = $conexao->query("SELECT {$campos} FROM `{$tabela}` WHERE status!='D'");
-    if (!($res instanceof mysqli_result)) {
-        continue;
-    }
+    // Desempate de chave (id repetido entre módulos) igual ao da coleta do bundle.
+    if ($consolidado !== null && auditoriaTemColuna($conexao, $tabela, 'modulo')) $campos .= ', modulo';
 
     $itens = [];
-    while ($linha = $res->fetch_assoc()) {
+    foreach (auditoriaLinhas($conexao, "SELECT {$campos} FROM `{$tabela}` WHERE status!='D'") as $linha) {
         $html = (string)($linha['html'] ?? '');
         if (trim($html) === '') {
             continue; // sem markup não há o que estilizar nem o que auditar
@@ -289,7 +337,7 @@ foreach ($tabelas as $tabela) {
             'compilador' => gestor_css_compilador_versao(),
         ];
 
-        $itens[] = [
+        $item = [
             'id' => (string)($linha['id'] ?? ''),
             'language' => $lang,
             'layout_id' => $layoutId,
@@ -306,16 +354,33 @@ foreach ($tabelas as $tabela) {
             'sem_css_proprio' => (trim((string)($linha['css_precompiled'] ?? '')) === ''
                 && trim((string)($linha['css_compiled'] ?? '')) === ''),
         ];
+
+        // Servido pelo bundle: a cobertura é a do bundle mais o que ainda é emitido, e a assinatura
+        // individual antiga não é defeito. Stale passa a ser "o HTML mudou depois do bundle".
+        $chave = $tabela . '|' . $lang . '|' . $item['id'];
+        $medida = $consolidado['paginas'][$chave . '|' . (string)($linha['modulo'] ?? '')] ?? $consolidado['paginas'][$chave] ?? null;
+        if ($medida !== null) {
+            $item = array_merge($item, [
+                'descobertas' => count($medida['sem_css']),
+                'exemplos' => array_slice($medida['sem_css'], 0, 8),
+                'stale' => $medida['stale'],
+                'sem_assinatura' => false,
+                'sem_css_proprio' => false,
+                'consolidado' => true,
+            ]);
+        }
+        $itens[] = $item;
     }
 
     $relatorio[$tabela] = ['tem_coluna_hash' => $temHash, 'itens' => $itens];
 }
 
-$conexao->close();
+if ($conexao instanceof mysqli) $conexao->close();
 
 // ========================= SAÍDA =========================
 
 if ($comoJson) {
+    if ($consolidado !== null) $relatorio['tailwind_consolidado'] = array_diff_key($consolidado, ['paginas' => true]);
     echo json_encode($relatorio, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), "\n";
     exit(0);
 }
@@ -349,6 +414,8 @@ foreach ($relatorio as $tabela => $dados) {
 
 echo str_repeat('-', 64), "\n";
 printf("Recursos com ao menos uma classe sem CSS: %d de %d\n\n", $totalQuebrados, $totalGeral);
+
+if ($consolidado !== null) echo tailwind_consolidado_auditoria_texto($consolidado, $limite), "\n";
 
 echo "Piores casos (mais classes sem definição):\n";
 $todos = [];

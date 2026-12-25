@@ -302,7 +302,7 @@ create_zip_package() {
             GIT_FILES_LIST="$TEMP_DIR/${PROJECT_TARGET}_git_files.txt"
 
             cd "$PROJECT_PATH"
-            PROJECT_PATH_WIN=$(pwd -W)
+            PROJECT_PATH_WIN=$(pwd -W 2>/dev/null || pwd)
             RELATIVE_PATH="${PROJECT_PATH_WIN#$GIT_ROOT/}"
             if [ "$RELATIVE_PATH" = "$PROJECT_PATH_WIN" ]; then
                 RELATIVE_PATH=""
@@ -368,6 +368,10 @@ create_zip_package() {
                 fi
             fi
 
+            if [ ! -s "$GIT_FILES_LIST" ] && [ -f "$PROJECT_PATH/contents/tailwindcss/consolidado.json" ]; then
+                log "No changed files; only the consolidated Tailwind files go in the package."
+                return
+            fi
             if [ ! -s "$GIT_FILES_LIST" ]; then
                 log_warning "No files to package after applying contents/ exclusion."
                 log_warning "Deploy skipped because gitDeploy has no eligible files."
@@ -395,6 +399,24 @@ create_zip_package() {
 }
 
 create_zip_package
+
+# REQ-440: with the consolidated Tailwind mode the server needs the activation, the bundle, its manifest and
+# the cache token together. `resources/` never goes in the package, `contents/` may be excluded and gitDeploy
+# leaves untracked files out, so these paths are always added by name. No activation file: nothing changes.
+if [ -f "$PROJECT_PATH/contents/tailwindcss/consolidado.json" ]; then
+    CONSOLIDATED_FILES=()
+    for file in contents/tailwindcss/consolidado.json assets/tailwind-projeto/consolidado.css \
+        resources/.tailwind-consolidado.json \
+        resources/.tailwind-consolidado-recursos.json assets/asset-versions.json; do
+        [ -f "$PROJECT_PATH/$file" ] && CONSOLIDATED_FILES+=("$file")
+    done
+    if (cd "$PROJECT_PATH" && "7z" a -tzip "$ZIP_FILE" "${CONSOLIDATED_FILES[@]}" > /dev/null 2>&1); then
+        log "Consolidated Tailwind files added to the package (${#CONSOLIDATED_FILES[@]})."
+    else
+        log_error "Could not add the consolidated Tailwind files to the package"
+        exit 1
+    fi
+fi
 
 # req-194: the package carries the COMPLETE list of project migrations (even in gitDeploy, which only
 # ships changed files). The server removes, before copying, the migrations it received from this

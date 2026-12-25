@@ -52,6 +52,11 @@ final class CssRebuildCommand implements CommandInterface
                "Compiles Tailwind against the HTML that the runtime actually serves (the database),\n" .
                "writes css_precompiled and stamps css_source_hash. Without --todos, only stale\n" .
                "resources are rebuilt. Requires the Tailwind CLI (local or available in PATH).\n\n" .
+               "Consolidated mode (contents/tailwindcss/consolidado.json): the project bundle is always\n" .
+               "rebuilt whole, first, in a single pass; the pages and layouts it serves are not\n" .
+               "recompiled one by one. --tipo, --id, --limite and --todos then apply only to what stays in\n" .
+               "legacy mode, and --dry-run compiles the bundle without writing it. Without the Tailwind\n" .
+               "CLI the command warns and keeps the current bundle.\n\n" .
                "Options:\n" .
                "  --project=ID  Resolve the gestor path from environment.json (devProjects).\n" .
                "                (alias: --target=ID).\n" .

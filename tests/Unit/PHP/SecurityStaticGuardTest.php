@@ -199,6 +199,7 @@ final class SecurityStaticGuardTest extends TestCase
             'gestor/config.php',                                  // sufixo do nome do cookie por host
             'gestor/controladores/agents/arquitetura/atualizacao-dados-recursos.php', // checksums de recursos
             'gestor/controladores/agents/arquitetura/recuperacao-dados-recursos.php', // comparação de arquivos
+            'gestor/controladores/agents/arquitetura/tailwind-consolidado.php', // css_sha1: comparado com o manifesto de dist/
             'gestor/controladores/plataforma-gateways/plataforma-gateways.php', // nome do arquivo de rate limit
             'gestor/modulos/admin-arquivos/admin-arquivos.php',   // caminho_hash gravado no banco
             'gestor/modulos/forms-search/forms-search.widget.php', // id de busca para log

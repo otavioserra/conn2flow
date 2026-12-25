@@ -1749,6 +1749,7 @@ function executarDataHooks(array $contexto): void {
 
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'tailwind-recursos.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'atualizacao-versoes-assets.php';
+require_once __DIR__ . DIRECTORY_SEPARATOR . 'tailwind-consolidado.php';
 
 function main(): int {
     global $LOG_FILE;
@@ -1779,6 +1780,8 @@ function main(): int {
             cliProgress('       Etapa ignorada por --skip-css.');
         } else {
             $tailwindStats = tailwind_recursos_compilar($map);
+            // REQ-440: bundle único do projeto, depois dos sidecars que ele precisa conferir. Sem ativação, nada acontece.
+            tailwind_consolidado_compilar_disco($map);
         }
         cliProgressDone(3, 8, 'Tailwind por recurso processado', $started);
 

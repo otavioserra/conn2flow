@@ -6171,7 +6171,156 @@ $(document).ready(function () {
     // continua autossuficiente. A decisão é do dado, não de um flag.
     function baselineStyles(doc) {
         if (!doc || !doc.querySelectorAll) return [];
-        return doc.querySelectorAll('style[data-c2f-tailwind-role="baseline"], style[data-tailwind-role]');
+        return doc.querySelectorAll('style[data-c2f-tailwind-role="baseline"], style[data-tailwind-role], link[data-tailwind-role="project-bundle"], style[data-c2f-tailwind-role="project-bundle-copy"]');
+    }
+
+    // ===== REQ-440: Tailwind consolidado do projeto como baseline.
+    //
+    // Na página pública o bundle chega por `<link>`. Enquanto as regras dele não puderem ser lidas não há delta honesto, e
+    // a captura espera. Folha que não expõe `cssRules` (origem diferente) é buscada uma vez e guardada numa cópia que não pinta.
+    function projectBundleReady(doc) {
+        const link = doc && doc.querySelector ? doc.querySelector('link[data-tailwind-role="project-bundle"]') : null;
+        if (!link) return true;
+        const rules = cssSafeRules(link);
+        if (rules && rules.length) return true;
+        if (doc.querySelector('style[data-c2f-tailwind-role="project-bundle-copy"]')) return true;
+        if (!link.c2fBundleFetch) {
+            link.c2fBundleFetch = fetch(link.href, { credentials: 'same-origin' })
+                .then(resposta => { if (!resposta.ok) throw new Error('HTTP ' + resposta.status); return resposta.text(); })
+                .then(css => {
+                    if (!css.trim()) return;
+                    const copia = doc.createElement('style');
+                    copia.setAttribute('data-c2f-tailwind-role', 'project-bundle-copy');
+                    copia.media = 'not all';
+                    copia.textContent = css;
+                    doc.head.appendChild(copia);
+                })
+                .catch(() => { link.c2fBundleFetch = null; });
+        }
+        return false;
+    }
+
+    function usesProjectBundle(doc) {
+        return !!(doc && doc.querySelector
+            && doc.querySelector('link[data-tailwind-role="project-bundle"], style[data-c2f-baseline-bundle="project"]'));
+    }
+
+    // Primeira classe de cada seletor da lista. É a classe da utility: `.lg\:p-4`, `.group-hover\:x:is(:where(.group):hover *)`.
+    function selectorUtilityClasses(selectorText) {
+        const texto = String(selectorText || '');
+        const nomes = [];
+        let nivel = 0, achou = false;
+        for (let i = 0; i < texto.length; i++) {
+            const c = texto[i];
+            if (c === '\\') { i++; continue; }
+            if (c === '(' || c === '[') nivel++;
+            else if (c === ')' || c === ']') nivel--;
+            else if (c === ',' && nivel === 0) achou = false;
+            else if (c === '.' && !achou) {
+                const nome = texto.slice(i + 1).match(/^(?:\\[0-9a-fA-F]{1,6}\s?|\\[^\n]|[\w-]|[^\x00-\x7F])+/);
+                if (!nome) continue;
+                achou = true;
+                nomes.push(cssUnescape(nome[0]));
+                i += nome[0].length;
+            }
+        }
+        return nomes;
+    }
+
+    function cssUnescape(texto) {
+        return texto.replace(/\\([0-9a-fA-F]{1,6})\s?|\\([^\n])/g,
+            (tudo, hex, literal) => hex ? String.fromCodePoint(parseInt(hex, 16)) : literal);
+    }
+
+    // Classes definidas em `@layer utilities` das folhas dadas.
+    function utilityClassesOf(styles) {
+        const classes = new Set();
+        const percorrer = (rules, dentro) => {
+            for (let index = 0; rules && index < rules.length; index++) {
+                const rule = rules[index];
+                if (rule.selectorText) {
+                    if (dentro) selectorUtilityClasses(rule.selectorText).forEach(nome => classes.add(nome));
+                } else if (rule.cssRules && rule.type !== 7) {
+                    percorrer(rule.cssRules, dentro || (cssRuleIsLayerBlock(rule) && cssRuleLayerName(rule) === 'utilities'));
+                }
+            }
+        };
+        for (let index = 0; index < styles.length; index++) percorrer(cssSafeRules(styles[index]), false);
+        return classes;
+    }
+
+    // Utility que estiliza os filhos de quem tem a classe: `*:p-4`, `space-y-4`, `[&>*]:p-4`. O navegador a devolve aninhada
+    // (`.\*\:p-4 { :is(& > *) { ... } }`). `seletor` é o do filho e `alvo` o mesmo seletor com a classe no lugar do `&`.
+    function utilityChildSelector(rule) {
+        let alvo = rule.selectorText, seletor = '', atual = rule;
+        while (atual.cssRules && atual.cssRules.length === 1) {
+            atual = atual.cssRules[0];
+            if (!atual.selectorText) continue;
+            if (atual.selectorText.indexOf('::') !== -1) break;
+            alvo = atual.selectorText.replace(/&/g, () => alvo);
+            if (/^(?::(?:is|where)\()?&(?:\s*[>+~]|\s+[^\s)])[^,]*$/.test(atual.selectorText)) seletor = atual.selectorText;
+        }
+        return seletor ? { seletor: seletor, alvo: alvo } : null;
+    }
+
+    /**
+     * Delta de `@layer utilities` por cima do bundle do projeto.
+     *
+     * O delta é servido DEPOIS do bundle. Gravada sozinha, a utility nova (`p-7`) venceria toda regra do bundle que o Tailwind
+     * ordena depois dela (`lg:p-4`, `px-2`). Por isso as regras seguintes que a página usa vão junto, na ordem do Tailwind,
+     * restritas por `:where()` aos elementos que têm alguma classe nova: o layout e o resto da página não são afetados e a
+     * especificidade não muda. O próximo `css:rebuild` absorve o delta no bundle.
+     */
+    function projectBundleUtilities(layerRule, classesDoBundle) {
+        const itens = [];
+        const percorrer = (rules, abre, fecha) => {
+            for (let index = 0; rules && index < rules.length; index++) {
+                const rule = rules[index];
+                if (rule.selectorText) {
+                    const nomes = selectorUtilityClasses(rule.selectorText);
+                    itens.push({
+                        nova: !nomes.length || nomes.some(nome => !classesDoBundle.has(nome)),
+                        // Só um seletor que começa pela própria classe aceita o `&` do aninhamento.
+                        repete: nomes.length === 1 && rule.selectorText.charAt(0) === '.',
+                        filho: utilityChildSelector(rule),
+                        nomes: nomes, abre: abre, fecha: fecha, texto: rule.cssText
+                    });
+                } else if (rule.cssRules && (rule.type === 4 || rule.type === 12)) {
+                    percorrer(rule.cssRules, abre + cssRuleContext(rule) + ' { ', ' }' + fecha);
+                } else {
+                    itens.push({ nova: true, nomes: [], abre: abre, fecha: fecha, texto: rule.cssText });
+                }
+            }
+        };
+        percorrer(layerRule.cssRules, '', '');
+
+        const novas = [];
+        itens.forEach(item => {
+            if (!item.nova) return;
+            const alvos = item.filho ? [item.filho.alvo] : item.nomes.filter(nome => !classesDoBundle.has(nome)).map(nome => '.' + CSS.escape(nome));
+            alvos.forEach(alvo => { if (novas.indexOf(alvo) === -1) novas.push(alvo); });
+        });
+        if (!novas.length) return itens.filter(item => item.nova).map(item => item.abre + item.texto + item.fecha + '\n').join('');
+
+        const escopo = ':where(' + novas.join(', ') + ')';
+        let css = '', grupo = '', comecou = false;
+        const fecharGrupo = () => { if (grupo) css += escopo + ' {\n' + grupo + '}\n'; grupo = ''; };
+        itens.forEach(item => {
+            if (item.nova) {
+                fecharGrupo();
+                css += item.abre + item.texto + item.fecha + '\n';
+                if (item.nomes.length) comecou = true;
+            } else if (comecou && item.repete && item.filho) {
+                // Quem recebe o estilo é o filho: o filtro vai no seletor dele, e o pai não precisa ter classe nova.
+                fecharGrupo();
+                const corte = item.texto.lastIndexOf(item.filho.seletor + ' {') + item.filho.seletor.length;
+                css += item.abre + item.texto.slice(0, corte) + escopo + item.texto.slice(corte) + item.fecha + '\n';
+            } else if (comecou && item.repete) {
+                grupo += item.abre + '&' + item.texto + item.fecha + '\n';
+            }
+        });
+        fecharGrupo();
+        return css;
     }
 
     function collectBaselineSignatures(doc) {
@@ -6266,6 +6415,14 @@ $(document).ready(function () {
         };
         const alternativos = alternativeBaselineStyles(doc);
 
+        if (usesProjectBundle(doc)) {
+            comum.utilities = utilityClassesOf(baselineStyles(doc));
+            for (let index = 0; index < alternativos.length; index++) {
+                const classes = utilityClassesOf([alternativos[index]]);
+                comum.utilities.forEach(nome => { if (!classes.has(nome)) comum.utilities.delete(nome); });
+            }
+        }
+
         for (let index = 0; index < alternativos.length; index++) {
             const assinaturas = collectSignaturesOf(alternativos[index]);
             comum.signatures.forEach(assinatura => { if (!assinaturas.has(assinatura)) comum.signatures.delete(assinatura); });
@@ -6356,7 +6513,7 @@ $(document).ready(function () {
         return rule.selectorText + ' { ' + declaracoes.join(' ') + ' }\n';
     }
 
-    function filterRulesAgainstBaseline(rules, signatureSet, context, baselineLayers, baselineTokens) {
+    function filterRulesAgainstBaseline(rules, signatureSet, context, baselineLayers, baselineTokens, bundleUtilities) {
         let css = '';
         if (!rules) return css;
         context = context || '';
@@ -6367,6 +6524,11 @@ $(document).ready(function () {
             if (baselineLayers && context === '' && cssRuleIsLayerBlock(rule)
                 && TAILWIND_FOUNDATION_LAYERS.indexOf(cssRuleLayerName(rule)) !== -1
                 && baselineLayers[cssRuleLayerName(rule)]) {
+                continue;
+            }
+            if (bundleUtilities && context === '' && cssRuleIsLayerBlock(rule) && cssRuleLayerName(rule) === 'utilities') {
+                const delta = projectBundleUtilities(rule, bundleUtilities);
+                if (delta.trim()) css += '@layer utilities {\n' + delta + '}\n';
                 continue;
             }
             // Dentro de `@layer theme` o corte é por DECLARAÇÃO, não por regra (ver filterThemeRule).
@@ -6412,13 +6574,15 @@ $(document).ready(function () {
         const temClasses = !!(doc.body && doc.body.querySelectorAll('[class]').length > 0);
         if (temClasses && !cssRulesHaveUtilities(rules)) return { ready: false, motivo: 'sem-utilities', css: '' };
 
+        if (!projectBundleReady(doc)) return { ready: false, motivo: 'bundle-pendente', css: '' };
+
         const comum = commonBaseline(doc);
 
         return {
             ready: true,
             motivo: 'ok',
             layouts: baselineLayouts(doc),
-            css: filterRulesAgainstBaseline(rules, comum.signatures, '', comum.layers, comum.tokens).trim()
+            css: filterRulesAgainstBaseline(rules, comum.signatures, '', comum.layers, comum.tokens, comum.utilities).trim()
         };
     }
 

@@ -67,7 +67,9 @@ function instalacao_core_sempre_escrever(string $camada, string $rel): bool {
  */
 const INSTALACAO_ARTEFATOS_PREFIXOS = ['vendor/', 'db/data/'];
 const INSTALACAO_ARTEFATOS_SUFIXOS = ['.min.js', '.precompiled.css'];
-const INSTALACAO_ARTEFATOS_EXATOS = ['assets/asset-versions.json', 'assets/modulos/covers/manifest.json', 'resources/.tailwind-build-manifest.json'];
+const INSTALACAO_ARTEFATOS_EXATOS = ['assets/asset-versions.json', 'assets/modulos/covers/manifest.json', 'resources/.tailwind-build-manifest.json',
+    'assets/tailwind-projeto/consolidado.css', 'resources/.tailwind-consolidado.json',
+    'resources/.tailwind-consolidado-recursos.json']; // REQ-440: bundle do projeto, regerado no destino pelo css:rebuild
 
 /** REQ-286: o caminho é artefato de sistema? Função PURA. */
 function instalacao_artefato_sistema(string $rel): bool {
