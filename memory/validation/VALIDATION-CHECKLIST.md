@@ -17,7 +17,7 @@
 - [x] Tempos com o código final: ganho só no `css:rebuild --todos`; a sincronização ficou cerca de 2 s mais lenta.
 - [ ] Contraste do aviso no Original (BL-177): decisão humana.
 - [ ] Provas com login no dev1: `login-profile`, `publisher-highlights`, painel sem o link do bundle e ciclo editar e publicar.
-- [ ] Revisão independente: conferência final em andamento.
+- [x] Revisão independente: aprovada, sem achado bloqueante, alto ou médio.
 - [ ] Homologação humana.
 
 [Relatório](../implementation/BATCH-450.md)

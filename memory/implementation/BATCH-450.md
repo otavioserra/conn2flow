@@ -24,7 +24,7 @@ summary_short: "Implementação da DEC-140 (bundle consolidado, opt-in), do BL-1
 - [x] Aviso de atualização. No Original, dois itens ficam abaixo de 4,5:1 (BL-177).
 - [x] Derivados em geração única. Refeitos por inteiro depois das correções da primeira regressão.
 - [x] Regressão no Linux.
-- [ ] Revisão independente: conferência final em andamento.
+- [x] Revisão independente: aprovada, sem achado bloqueante, alto ou médio.
 - [x] Publicação no dev1, com backup, e comparação antes e depois.
 - [ ] Provas com login no dev1.
 - [x] Recibos e índices.
@@ -131,11 +131,20 @@ Achados da prova na cópia, encaminhados à frente da CLI:
 - Com `resources/` antigo no disco, o `css:rebuild` gerava bundle sem classes do cabeçalho e do rodapé e mesmo assim as dava como cobertas. Mudavam 50 de 74 medições.
 - O `css:rebuild --todos` caía com "MySQL server has gone away" onde o `wait_timeout` do banco é de 10 s.
 
-Conferência final em andamento.
+**Parecer final (2026-12-25): aprovado**, sem achado bloqueante, alto ou médio.
+
+- **Repetido pelo revisor no código final:** testes do bundle na compilação (48) e no runtime (44), leitura das camadas CSS (25) e arquivos minificados (81 de 81).
+- **Não verificado por ele:** dev1, execução real da publicação, regressão no Linux, E2E, Vitest, registro da falha do `req393`, zip do distribuído e `build.py --check` depois da geração final. Para esses pontos, vale só o que o implementador mediu, na seção 4.
+- **Falha do `req393-editor-html.spec.js:24`:** pela leitura do código, o revisor não vê como o lote a causaria. A carga da máquina é a explicação mais provável, mas não está provada.
+
+Achados baixos:
+
+- **B-1:** itens feitos que estavam desmarcados nos recibos. Corrigido.
+- **B-2:** fim de linha do CSS consolidado no repositório do projeto. Registrado no backlog do projeto.
+- **B-3:** `pwd` com link simbólico em `deploy-project-v2.sh`. Registrado no [BL-173](../backlog/BL-173-sobras-do-fechamento-bl-171-172.md).
 
 ## 6. Pendências
 
-- Resultado da conferência final do revisor.
 - Homologação humana no dev1, com as provas que pedem login.
 - Decidir se o modo consolidado continua ligado e o contraste do aviso no Original ([BL-177](../backlog/temas/BL-177-contraste-do-aviso-no-original.md)).
 - Sobras: [BL-174](../backlog/temas/BL-174-verificacao-de-atualizacao-sem-origem.md), [BL-175](../backlog/temas/BL-175-delta-do-editor-depende-do-bundle.md) (alta), [BL-176](../backlog/temas/BL-176-editor-sem-layout-e-peso-da-tela.md), [BL-178](../backlog/temas/BL-178-templates-do-core-com-folha-propria.md), [BL-179](../backlog/temas/BL-179-comparacao-do-delta-casos-menores.md) e [BL-180](../backlog/temas/BL-180-css-audit-dentro-do-servidor.md).
