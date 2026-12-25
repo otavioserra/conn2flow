@@ -32,6 +32,7 @@
 | BL-177 | Contraste do aviso de atualização no tema Original | No Original, o × (2,54:1) e 'Atualizar Agora' (4,10:1) ficam abaixo de 4,5:1. Mantidos para preservar o visual. | [source](<BL-177-contraste-do-aviso-no-original.md>) | BACKLOG |
 | BL-178 | Templates do Core que mantêm folha própria no modo consolidado | 72 templates do Core não são cobertos pelo bundle. Funcionam como hoje; o conflito de ordem ainda é possível só neles. | [source](<BL-178-templates-do-core-com-folha-propria.md>) | BACKLOG |
 | BL-179 | Comparação de folha e delta com o bundle: casos menores | Três pontos de baixa gravidade na leitura de CSS do modo consolidado, vistos na revisão final. | [source](<BL-179-comparacao-do-delta-casos-menores.md>) | BACKLOG |
+| BL-180 | c2f css:audit não funciona dentro do servidor | Na instalação publicada, o comando procura o script em gestor/ dentro do próprio Gestor e termina com erro. | [source](<BL-180-css-audit-dentro-do-servidor.md>) | BACKLOG |
 
 ## Directories
 

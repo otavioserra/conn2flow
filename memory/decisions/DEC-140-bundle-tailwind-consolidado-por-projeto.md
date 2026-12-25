@@ -85,7 +85,9 @@ O `css:rebuild` refaz o bundle e as folhas a partir do banco e fecha essa janela
 ## Consequências
 
 - Classe simples e variante responsiva voltam a ter uma ordem única, sem declaração por página.
-- O ganho está no peso das páginas e no `css:rebuild`, que deixa de recompilar uma a uma as páginas cobertas. `resources:sync` **não** compila mais rápido: continua gerando as folhas por recurso e acrescenta o bundle.
+- O ganho está no peso das páginas e no `css:rebuild`, que deixa de recompilar uma a uma as páginas cobertas. `resources:sync` fica um pouco **mais lento**: continua gerando as folhas por recurso e acrescenta o bundle.
+- Tempos medidos com o código final, em 2026-12-25: `css:rebuild --todos` caiu de 4 min 55 s para 3 min 15 s (uma medida). A sincronização completa subiu de 21,2 para 22,9 s, e com cache, de 6,4 para 8,6 s.
+- Peso medido em 74 páginas públicas: HTML de 22,3 para 8,4 MB e CSS dentro do HTML de 15,5 para 1,6 MB. O CSS por link, sem compressão nem cache, subiu de 18,1 para 37,7 MB.
 - O navegador guarda o CSS entre páginas. O token em `asset-versions.json` muda quando o conteúdo muda.
 - A primeira visita baixa o CSS do projeto inteiro. O bundle parte de cerca de 128 KB, mesmo num projeto pequeno, porque inclui os componentes do Core que podem aparecer nas páginas.
 - Duas classes da mesma propriedade no mesmo elemento (`text-gray-500` e uma cor de destaque) passam a depender só da ordem do Tailwind. Antes, a folha posterior decidia. A autoria deve trocar a classe, não somar.

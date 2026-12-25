@@ -13,7 +13,7 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 
 | Batch | Status | Escopo | Alvo de validação | Observações |
 | --- | --- | --- | --- | --- |
-| BATCH-450 | in-progress | REQ-440 · Bundle Tailwind consolidado por projeto (BL-085, DEC-140), leitura de camadas CSS (BL-168) e aviso de atualização legível | Conflito de cascata provado em navegador; antes e depois no dev1; tempos de build | [BATCH-450.md](BATCH-450.md) |
+| BATCH-450 | implemented-pending-homologation | REQ-440 · Bundle Tailwind consolidado por projeto (BL-085, DEC-140), leitura de camadas CSS (BL-168) e aviso de atualização legível | Regressão no Linux sem falhas; uma falha isolada de tela com causa não provada; publicado só no dev1; provas com login e homologação pendentes | [BATCH-450.md](BATCH-450.md); commits locais; sobras no BL-174 a BL-180 |
 | BATCH-449 | implemented-pending-homologation | REQ-439 · Origem dos marcadores, função única de texto e fechamento técnico do BL-171/172 | Revisão aprovada; regressão no Linux sem falhas; publicado só no dev1; homologação pendente | [BATCH-449.md](BATCH-449.md); commits locais; sobras no BL-173 |
 | BATCH-448 | implemented-pending-homologation | REQ-438 · Escape de SQL nas variáveis, marcador em dado de usuário e aviso do 2FA | Aprovado na segunda passada da revisão; publicado no dev1, homologação pendente | [BATCH-448.md](BATCH-448.md); commit local `bfae7b29e` |
 | BATCH-447 | implemented-pending-homologation | REQ-437 · Integração final Sistema + Temas, Ondas 1 a 9 | Regressão no Linux sem falhas, preservação nas sete pontas e revisão aprovada; publicado no dev1, homologação pendente | [BATCH-447.md](BATCH-447.md); commits locais |

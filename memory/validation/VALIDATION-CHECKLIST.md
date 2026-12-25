@@ -6,6 +6,22 @@
 - [x] REQ-390 passou à frente do Sistema.
 - [ ] Conferência humana: [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md). As caixas de homologação dos lotes seguem abertas.
 
+## BATCH-450 — REQ-440 — aguarda homologação
+
+- [x] Conflito de cascata provado em navegador no modo antigo e resolvido no consolidado.
+- [x] Regressão no Linux sem falhas: PHPUnit do Core 4453 de 4615 (162 pulados), MariaDB 325/325, Vitest 2120 de 2122 (2 pulados).
+- [x] Telas no Windows: 526 passaram, 10 pulados e 1 falhou (`req393-editor-html.spec.js:24`). Repetida 32 vezes no código final e 32 na base, sem falhar.
+- [ ] Causa dessa falha: não provada.
+- [x] Derivados sem perda e repetíveis; `build.py --check` em 0/0.
+- [x] Publicação no dev1 com backup restaurado antes; 64 rotas com o mesmo status; 13 de 74 medições com diferença explicada.
+- [x] Tempos com o código final: ganho só no `css:rebuild --todos`; a sincronização ficou cerca de 2 s mais lenta.
+- [ ] Contraste do aviso no Original (BL-177): decisão humana.
+- [ ] Provas com login no dev1: `login-profile`, `publisher-highlights`, painel sem o link do bundle e ciclo editar e publicar.
+- [ ] Revisão independente: conferência final em andamento.
+- [ ] Homologação humana.
+
+[Relatório](../implementation/BATCH-450.md)
+
 ## BATCH-448 — REQ-438
 
 - [x] Testes falham no código anterior e passam no corrigido.

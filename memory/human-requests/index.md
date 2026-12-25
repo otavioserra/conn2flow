@@ -103,7 +103,7 @@
 | REQ-437 | Integração final Sistema + Temas (Ondas 1 a 8) no Core | Unir Sistema e Temas Onda 8 no Core sem perder nada, com ajustes de passkeys, trava remota no deploy, derivados únicos e regressão no Linux. | [source](<req-437.md>) | implemented-pending-homologation |
 | REQ-438 | Escape de SQL nas variáveis globais e aviso na tela de 2FA | Fechar a consulta sem escape de gestor_variaveis_globais() e mostrar o motivo da recusa em /signin-2fa/. | [source](<req-438.md>) | implemented-pending-homologation |
 | REQ-439 | Origem dos marcadores e função única de texto | O marcador passa a ler só texto de apresentação, conforme a origem da variável; dado de registro sai como texto por uma função única; fecha a parte técnica do BL-171 e do BL-172. | [source](<req-439.md>) | implemented-pending-homologation |
-| REQ-440 | Bundle Tailwind consolidado por projeto, leitura de camadas CSS e aviso de atualização legível | Projeto pode ligar um único bundle Tailwind no lugar das folhas por página (BL-085); a leitura de camadas CSS ignora comentário, texto e bloco aninhado (BL-168); aviso de atualização legível nos quatro temas. | [source](<req-440.md>) | in-progress |
+| REQ-440 | Bundle Tailwind consolidado por projeto, leitura de camadas CSS e aviso de atualização legível | Projeto pode ligar um único bundle Tailwind no lugar das folhas por página (BL-085); a leitura de camadas CSS ignora comentário, texto e bloco aninhado (BL-168); aviso de atualização legível nos quatro temas. | [source](<req-440.md>) | implemented-pending-homologation |
 
 ## Directories
 

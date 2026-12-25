@@ -33,6 +33,7 @@
 | [BL-177](temas/BL-177-contraste-do-aviso-no-original.md) | UI | BACKLOG | Contraste do aviso de atualização no tema Original | Decisão humana | 2026-12-25 |
 | [BL-178](temas/BL-178-templates-do-core-com-folha-propria.md) | Core | BACKLOG | Templates do Core que mantêm folha própria no modo consolidado | Decidir sobre a fonte de reserva | 2026-12-25 |
 | [BL-179](temas/BL-179-comparacao-do-delta-casos-menores.md) | Core | BACKLOG | Comparação de folha e delta com o bundle: casos menores | Tratar na próxima mudança da leitura de CSS | 2026-12-25 |
+| [BL-180](temas/BL-180-css-audit-dentro-do-servidor.md) | Core | BACKLOG | `c2f css:audit` não funciona dentro do servidor | Reconhecer os dois formatos de pasta | 2026-12-25 |
 | [BL-102](temas/evolucao/BL-102-guardas.md) | UI/Produto | BACKLOG | Guardas independentes para recursos e extensões | Refinar após piloto | 2026-12-17 |
 | [BL-107](temas/evolucao/BL-107-preferencias.md) | UI/Produto | PROMOTED | Densidade, movimento e acessibilidade independentes | REQ-429 / BATCH-439 | 2026-12-24 |
 | [BL-111](temas/evolucao/BL-111-inventario.md) | UI/Produto | PROMOTED | Inventário determinístico de aparência nos recursos | REQ-387 / BATCH-397 | 2026-12-21 |

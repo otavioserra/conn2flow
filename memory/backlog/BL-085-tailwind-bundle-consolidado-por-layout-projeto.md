@@ -10,7 +10,7 @@ summary_short: "Registra a visão arquitetural de médio/longo prazo para substi
 
 # BL-085 — Bundle Tailwind Consolidado por Layout/Projeto + Delta Online
 
-- **Promovido em 2026-12-25:** [REQ-440](../human-requests/req-440.md) / [BATCH-450](../implementation/BATCH-450.md), em andamento. O desenho aprovado está na [DEC-140](../decisions/DEC-140-bundle-tailwind-consolidado-por-projeto.md) e prevalece sobre a proposta abaixo.
+- **Promovido em 2026-12-25:** [REQ-440](../human-requests/req-440.md) / [BATCH-450](../implementation/BATCH-450.md), implementado e publicado só no dev1; aguarda homologação humana. O desenho aprovado está na [DEC-140](../decisions/DEC-140-bundle-tailwind-consolidado-por-projeto.md) e prevalece sobre a proposta abaixo.
 - **Origem:** alinhamento estratégico com o operador humano em 2026-12-15, durante a análise de gargalo de compilação (314 páginas no Site) e conflitos recorrentes de cascata no Tailwind v4.
 - **Relação com `REQ-359`:** a `REQ-359` resolve a dor imediata de velocidade (Worker Node + pool paralelo) sem mexer no runtime. Este backlog registra a evolução estrutural para ser planejada como ADR/REQ dedicada em momento oportuno.
 
