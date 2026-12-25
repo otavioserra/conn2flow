@@ -6,6 +6,7 @@ declare(strict_types=1);
  *
  * Uso: php AutoridadeProcesso.php '<json>'
  *   fuso e fuso_banco, opcionais: o fuso do PHP e o da sessão do banco.
+ *   porta, opcional: a do intermediário de `AutoridadeCommitFalho.php`.
  *   banco: `$_BANCO`; pasta: onde está o `.env`; inicio: epoch com fração em que todos começam; passos: [[op, ...args], ...].
  * Saída: JSON com o resultado de cada passo.
  */
@@ -32,6 +33,11 @@ require_once CONN2FLOW_GESTOR_ROOT . '/bibliotecas/autoridade-administrativa.php
 // REQ-376: o que o `config.php` faria com as chaves da administração.
 foreach (AMBIENTE_ENV_RESERVADAS as $chave) if (isset(($valores ??= autoridade_env())[$chave])) $_ENV[$chave] = $valores[$chave];
 
+require_once __DIR__ . '/AutoridadeCommitFalho.php';
+if (isset($pedido['porta'])) {
+    ini_set('mysqli.default_port', (string)$pedido['porta']);
+    $_BANCO['host'] = '127.0.0.1';
+}
 banco_conectar();
 if (isset($pedido['fuso'])) date_default_timezone_set($pedido['fuso']);
 if (isset($pedido['fuso_banco'])) banco_query("SET time_zone='" . $pedido['fuso_banco'] . "'");
@@ -102,6 +108,15 @@ foreach ($pedido['passos'] as $passo) {
                 usleep((int)($passo[5] ?? 0));
                 return array_values(array_unique(array_merge(array_diff($lista, $c), $b)));
             }, $passo[4] ?? $versao(), ['SITE_NAME' => 'Mudou'])['code'],
+            // BL-172. [operador, incluir, sql no banco, falha do COMMIT, quem mexe no `.env` depois]: a publicação leva uma escrita no banco.
+            'gravar-sem-commit' => (static function () use ($a, $b, $c, $passo, $versao): array {
+                // No MariaDB quem falha é o intermediário, que está na porta do pedido.
+                if ($GLOBALS['_BANCO']['tipo'] === 'sqlite') $GLOBALS['_BANCO']['conexao'] = AutoridadeCommitFalho::em($GLOBALS['_BANCO']['conexao'], $passo[4] ?? '', $GLOBALS['pedido']['pasta'] . '/.env', $passo[5] ?? '');
+                $r = autoridade_publicacao_gravar($a, static function (array $lista) use ($b, $c): ?array {
+                    return banco_query($c) === false ? null : array_values(array_unique(array_merge($lista, $b)));
+                }, $versao(), ['SITE_NAME' => 'Mudou']);
+                return [$r['ok'], $r['code'], $r['incerta'] ?? false];
+            })(),
             'mudar' => $mudar($a, (int)$b)['code'],
             // REQ-430. [configuração, conclui]: grava o tema na transação; `conclui` falso é a publicação que falha depois.
             'tema' => (static function () use ($a, $b): string {

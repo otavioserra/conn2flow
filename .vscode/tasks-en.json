@@ -73,13 +73,23 @@
         },
         {
             "label": "🛠️ Manager - Synchronize => Database - Test Environment",
-            "type": "shell",
-            "command": "bash ./ai-workspace/en/scripts/dev-environment/updates-manager-database.sh"
+            "type": "process",
+            "command": "bash",
+            "windows": {
+                "command": "C:\\Program Files\\Git\\bin\\bash.exe"
+            },
+            "args": ["./c2f", "db:update"],
+            "problemMatcher": []
         },
         {
             "label": "🛠️ Manager - Synchronize => Files - Test Environment",
-            "type": "shell",
-            "command": "bash ./ai-workspace/en/scripts/dev-environment/synchronize-manager.sh checksum"
+            "type": "process",
+            "command": "bash",
+            "windows": {
+                "command": "C:\\Program Files\\Git\\bin\\bash.exe"
+            },
+            "args": ["./c2f", "manager:sync-files"],
+            "problemMatcher": []
         },
         {
             "label": "🛠️ Manager - Build Local",
@@ -157,8 +167,23 @@
         },
         {
             "label": "🗃️ Projects - Deploy Project",
-            "type": "shell",
-            "command": "bash ./ai-workspace/en/scripts/projects/deploy-project.sh"
+            "type": "process",
+            "command": "bash",
+            "windows": {
+                "command": "C:\\Program Files\\Git\\bin\\bash.exe"
+            },
+            "args": ["./c2f", "project:deploy"],
+            "problemMatcher": []
+        },
+        {
+            "label": "🗃️ Projects - Deploy Project -> ID",
+            "type": "process",
+            "command": "bash",
+            "windows": {
+                "command": "C:\\Program Files\\Git\\bin\\bash.exe"
+            },
+            "args": ["./c2f", "project:deploy", "--project=${input:projectID}"],
+            "problemMatcher": []
         }
     ],
     "inputs": [
@@ -180,6 +205,11 @@
         {
             "id": "moduloID",
             "description": "📦 Module ID ❔",
+            "type": "promptString"
+        },
+        {
+            "id": "projectID",
+            "description": "📦 Project ID ❔",
             "type": "promptString"
         }
     ]

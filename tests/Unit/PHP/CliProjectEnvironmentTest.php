@@ -14,6 +14,7 @@ require_once CONN2FLOW_ROOT . '/cli/src/Contracts/OutputInterface.php';
 require_once CONN2FLOW_ROOT . '/cli/src/Console/Input.php';
 require_once CONN2FLOW_ROOT . '/cli/src/Console/Output.php';
 require_once CONN2FLOW_ROOT . '/cli/src/Support/ProjectEnvironmentResolver.php';
+require_once CONN2FLOW_ROOT . '/cli/src/Support/ProjectDestinationGuard.php';
 require_once CONN2FLOW_ROOT . '/cli/src/Commands/AuthCookieCommand.php';
 
 final class CliProjectEnvironmentTest extends TestCase
@@ -38,6 +39,7 @@ final class CliProjectEnvironmentTest extends TestCase
                 'snapphoton-local' => [
                     'path' => $this->testRoot . '/source/gestor',
                     'path_tests' => $this->mirrorPath,
+                    'local' => true,
                     'url' => 'http://localhost/photon/',
                 ],
                 'target-only' => [
@@ -49,6 +51,7 @@ final class CliProjectEnvironmentTest extends TestCase
                     'url' => 'http://localhost/photon/',
                 ],
                 'ssh-cookie' => [
+                    'local' => true,
                     'path' => $this->testRoot . '/source/gestor',
                     'url' => 'https://exemplo.local/',
                     'deploy_mode' => 'ssh',

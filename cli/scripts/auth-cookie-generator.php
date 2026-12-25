@@ -49,7 +49,7 @@ $_SERVER['SERVER_NAME'] = $host;
 $_SERVER['REQUEST_URI'] = '/';
 $_SERVER['HTTP_USER_AGENT'] = 'Conn2Flow-CLI/1.0';
 
-global $_INDEX, $_CONFIG, $_GESTOR;
+global $_INDEX, $_CONFIG, $_GESTOR, $_BANCO;
 $_INDEX = ['sistemas-dir' => $gestorPath . DIRECTORY_SEPARATOR];
 
 try {
@@ -64,6 +64,15 @@ try {
 
     if (!function_exists('banco_conectar') || !function_exists('banco_select')) {
         c2f_auth_cookie_fail('Required database functions are unavailable.');
+    }
+
+    // Mesma trava do css-regenerar.php: um `.env` desta máquina pode apontar para o banco de outra. Num projeto remoto confirmado o
+    // comando repassa a flag, e o gerador roda no próprio servidor.
+    $hostBanco = strtolower(trim((string)($_BANCO['host'] ?? '')));
+    if (($_BANCO['tipo'] ?? '') !== 'sqlite' && !in_array($hostBanco, ['localhost', '127.0.0.1', '::1', 'mysql', 'db', 'mariadb'], true)
+        && !in_array('--confirmar-remoto', array_slice($argv, 1), true)) {
+        c2f_auth_cookie_fail("RECUSADO: '{$hostBanco}' não é um banco local. Este comando abre sessão de administrador nele; com autorização do "
+            . 'operador, use --project=ID --confirmar-remoto. Nada foi executado.');
     }
 
     banco_conectar();

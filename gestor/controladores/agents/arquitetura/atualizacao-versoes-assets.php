@@ -10,6 +10,20 @@ function asset_version_extensions(): array
     return ['js', 'mjs', 'css', 'map', 'svg', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'ico', 'woff', 'woff2', 'ttf', 'otf', 'eot', 'pdf', 'mp3', 'mp4', 'webm'];
 }
 
+/** Extensões de texto: o Git troca o fim de linha delas no checkout do Windows; as outras são binárias e valem byte a byte. */
+function asset_version_text_extensions(): array
+{
+    return ['js', 'mjs', 'css', 'map', 'svg'];
+}
+
+/** SHA-256 do arquivo; em texto, com CRLF lido como LF, para checkouts diferentes darem a mesma versão (BL-171). */
+function asset_version_hash(string $path, string $extension): string
+{
+    if (!in_array($extension, asset_version_text_extensions(), true)) return hash_file('sha256', $path) ?: '';
+    $content = file_get_contents($path);
+    return $content === false ? '' : hash('sha256', str_replace("\r\n", "\n", $content));
+}
+
 function asset_version_ignored_directory(string $name): bool
 {
     return in_array(strtolower($name), ['resources', 'node_modules', 'vendor', 'tests', 'logs', '.git', '.tailwind-build'], true);
@@ -38,7 +52,7 @@ function asset_version_files(string $directory, ?callable $filter = null): array
         $relative = ltrim(str_replace('\\', '/', substr($path, strlen($directory))), '/');
         if ($relative === 'asset-versions.json' || $relative === 'asset-version.json') continue;
         if ($filter !== null && !$filter($relative, $path)) continue;
-        $files[$relative] = hash_file('sha256', $path) ?: '';
+        $files[$relative] = asset_version_hash($path, $extension);
     }
     ksort($files, SORT_STRING);
     return $files;

@@ -8,6 +8,7 @@ use Closure;
 use Conn2Flow\Cli\Contracts\CommandInterface;
 use Conn2Flow\Cli\Contracts\InputInterface;
 use Conn2Flow\Cli\Contracts\OutputInterface;
+use Conn2Flow\Cli\Support\ProjectDestinationGuard;
 use Conn2Flow\Cli\Support\ProjectEnvironmentResolver;
 use RuntimeException;
 
@@ -44,7 +45,7 @@ final class AuthCookieCommand implements CommandInterface
     public function getHelp(): string
     {
         return <<<HELP
-Usage: c2f auth:cookie [--user=admin] [--project=ID] [--out=temp/agent-cookies.txt]
+Usage: c2f auth:cookie [--user=admin] [--project=ID] [--out=temp/agent-cookies.txt] [--confirmar-remoto]
 
 Generates a Netscape cookie jar file for use with curl -b or Playwright.
 Also prints the Cookie header string to stdout.
@@ -53,12 +54,29 @@ Options:
   --user       User identifier (name or ID). Default: 'admin' (ID 1)
   --project    Project ID. Uses its test mirror and Docker mount when available
   --out        Output cookie jar path. Default: temp/agent-cookies.txt
+  --confirmar-remoto  Required, together with --project=ID, for any project that is not local=true
+                      (JSON boolean) in environment.json. It takes no value. This command creates an
+                      administrator session on the target: ask the operator first.
 HELP;
     }
 
     public function execute(InputInterface $input, OutputInterface $output): int
     {
         $output->title('Conn2Flow — Generate Authentication Cookies');
+
+        // O comando abre sessão de administrador no destino: a trava vem antes de qualquer ssh, docker ou arquivo.
+        if (!ProjectDestinationGuard::syntax($input, $output, ['user', 'out'], 0)) {
+            return 1;
+        }
+        if ($input->hasOption('project')) {
+            if (ProjectDestinationGuard::authorizeApi($this->rootPath, $input, $output, ['user', 'out'], 0) === null) {
+                return 1;
+            }
+        } elseif ($input->hasOption('confirmar-remoto')) {
+            $output->error('--confirmar-remoto exige o projeto escrito: use --project=ID. Sem projeto, o comando usa só o Gestor '
+                . 'desta pasta. Nada foi executado.');
+            return 1;
+        }
 
         $userIdent = (string)$input->getOption('user', 'admin');
         $outPath = (string)$input->getOption('out', 'temp/agent-cookies.txt');
@@ -109,11 +127,13 @@ HELP;
 
         $output->info("Using Gestor path: {$gestorPath}");
         $resultPath = null;
+        // O gerador confere de novo, já com o `.env` aberto, se o banco é da máquina em que ele roda.
+        $flag = ProjectDestinationGuard::confirmed($input) ? ['--confirmar-remoto'] : [];
 
         try {
             if ($ssh !== null) {
                 $output->info("Generating token over SSH on {$ssh['user']}@{$ssh['host']}:{$ssh['path']}...");
-                $resultPath = $this->generateOverSsh($generator, $ssh, $host, $userIdent, $output);
+                $resultPath = $this->generateOverSsh($generator, $ssh, $host, $userIdent, $flag, $output);
             } elseif ($dockerPath !== null && !$this->isInsideContainer() && $this->isContainerRunning()) {
                 $output->info('Generating token inside Docker container conn2flow-app...');
                 $resultPath = $this->generateInDocker(
@@ -122,11 +142,12 @@ HELP;
                     $dockerPath,
                     $host,
                     $userIdent,
+                    $flag,
                     $output
                 );
             } else {
                 $output->info('Generating token with the local PHP runtime...');
-                $resultPath = $this->generateLocally($generator, $gestorPath, $host, $userIdent, $output);
+                $resultPath = $this->generateLocally($generator, $gestorPath, $host, $userIdent, $flag, $output);
             }
 
             if ($resultPath === null) {
@@ -197,6 +218,7 @@ HELP;
         string $gestorPath,
         string $host,
         string $userIdent,
+        array $flag,
         OutputInterface $output
     ): ?string {
         $resultPath = tempnam(sys_get_temp_dir(), 'c2f-auth-cookie-');
@@ -212,6 +234,7 @@ HELP;
             '--host=' . $host,
             '--user=' . $userIdent,
             '--result=' . $resultPath,
+            ...$flag,
         ]);
 
         if ($result['code'] !== 0) {
@@ -231,12 +254,14 @@ HELP;
      * docroot (`ssh_run_as`), porque é ele que enxerga o `.env` e o banco do tenant.
      *
      * @param array{user: string, host: string, port: int, path: string, runAs: ?string, sudo: bool} $ssh
+     * @param list<string> $flag `--confirmar-remoto`, se confirmado
      */
     private function generateOverSsh(
         string $generator,
         array $ssh,
         string $host,
         string $userIdent,
+        array $flag,
         OutputInterface $output
     ): ?string {
         $alvo = $ssh['user'] . '@' . $ssh['host'];
@@ -261,7 +286,8 @@ HELP;
                 . ' --gestor=' . $this->posixQuote($ssh['path'])
                 . ' --host=' . $this->posixQuote($host)
                 . ' --user=' . $this->posixQuote($userIdent)
-                . ' --result=' . $this->posixQuote($resultadoRemoto);
+                . ' --result=' . $this->posixQuote($resultadoRemoto)
+                . implode('', array_map(static fn (string $f): string => ' ' . $f, $flag));
 
             $comandoPhp = 'cd ' . $this->posixQuote($ssh['path']) . ' && ' . $php;
 
@@ -333,6 +359,7 @@ HELP;
         string $dockerPath,
         string $host,
         string $userIdent,
+        array $flag,
         OutputInterface $output
     ): ?string {
         $tempDir = $gestorPath . DIRECTORY_SEPARATOR . 'temp';
@@ -368,6 +395,7 @@ HELP;
                 '--host=' . $host,
                 '--user=' . $userIdent,
                 '--result=' . $dockerResult,
+                ...$flag,
             ]);
 
             if ($execResult['code'] !== 0) {

@@ -6,7 +6,9 @@ namespace Conn2Flow\Cli\Commands;
 
 use Conn2Flow\Cli\Contracts\InputInterface;
 use Conn2Flow\Cli\Contracts\OutputInterface;
+use Conn2Flow\Cli\Support\MessageBuffer;
 use Conn2Flow\Cli\Support\ProjectApiClient;
+use Conn2Flow\Cli\Support\ProjectDestinationGuard;
 use Conn2Flow\Cli\Support\ProjectEnvironmentResolver;
 use Throwable;
 
@@ -38,17 +40,20 @@ final class UpdateResolveCommand extends BaseProcessCommand
 
     public function getHelp(): string
     {
-        return "Usage: c2f update:resolve <projectID> <clashID> --acao=sobrescrever|manter|mesclar [--arquivo=PATH] [--local] [--json]\n\n"
+        return "Usage: c2f update:resolve <projectID> <clashID> --acao=sobrescrever|manter|mesclar [--arquivo=PATH] [--local] [--json] [--confirmar-remoto]\n\n"
             . "  --acao      the decision (the clash lists which ones apply)\n"
             . "  --arquivo   merged file for --acao=mesclar (default: temp/conflicts/<project>/<id>/mesclado.<ext>)\n"
             . "  --local     with mesclar, also writes the merge into the local project repository\n"
-            . "  --json      prints one JSON line: {ok, id, acao, resolvidos, local} or {ok: false, erro}";
+            . "  --json      prints one JSON line: {ok, id, acao, resolvidos, local} or {ok: false, erro}\n"
+            . "  --confirmar-remoto  required for any project that is not local=true (JSON boolean) in environment.json;\n"
+            . "              it takes no value";
     }
 
     public function execute(InputInterface $input, OutputInterface $output): int
     {
         $projectId = (string)($input->getOption('project') ?? $input->getArgument(0) ?? '');
-        $id = (int)($input->getOption('id') ?? $input->getArgument(1) ?? 0);
+        // Com --project, o primeiro argumento solto já é o choque.
+        $id = (int)($input->getOption('id') ?? $input->getArgument($input->hasOption('project') ? 0 : 1) ?? 0);
         $acao = (string)($input->getOption('acao') ?? '');
         $json = $input->hasOption('json');
         $falhar = function (string $mensagem) use ($json, $output): int {
@@ -61,6 +66,11 @@ final class UpdateResolveCommand extends BaseProcessCommand
         };
         if ($projectId === '' || $id <= 0 || !in_array($acao, self::ACOES, true)) {
             return $falhar($this->getHelp());
+        }
+        $recusa = new MessageBuffer();
+        if (ProjectDestinationGuard::authorizeApi($this->rootPath, $input, $recusa, ['id', 'acao', 'arquivo', 'local', 'json'],
+            $input->hasOption('id') ? 1 : 2) === null) {
+            return $falhar($recusa->text());
         }
         try {
             $projeto = (new ProjectEnvironmentResolver($this->rootPath))->resolve($projectId);

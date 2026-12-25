@@ -12,7 +12,8 @@ use Throwable;
  * REQ-423/REQ-434 — recusa de destino SSH não local em `project:update-all` e nas etapas avulsas `project:sync-core`,
  * `project:sync-files`, `project:sync-db` e `project:sync-hooks`.
  * REQ-437 — `project:deploy` e `project:update-system` publicam pela API (HTTPS): ali todo projeto sem `local: true`
- * é remoto, qualquer que seja o `deploy_mode`.
+ * é remoto, qualquer que seja o `deploy_mode`. A mesma regra vale para `auth:cookie`, que cria sessão de administrador no
+ * destino, e para `update:core`, `update:rollback` e `update:resolve`.
  *
  * Mesmo contrato do CoreTransportResolver (REQ-314): sem `--confirmar-remoto`, só `local: true` é aceito.
  * Aqui o booleano é estrito: texto "true", 1 ou ausência da chave não provam que o destino é local.
@@ -72,29 +73,17 @@ final class ProjectDestinationGuard
      * argumento a mais também são recusados: `--projeto=ID` ou `-ID` cairiam no projeto padrão.
      *
      * @param list<string> $options opções do comando além de `project` e `confirmar-remoto`
+     * @param int $arguments argumentos soltos que o comando aceita, contando o projeto
      * @return string|null id autorizado; null = recusado (o motivo já foi escrito em $output; o comando termina com 1)
      */
-    public static function authorizeApi(string $rootPath, InputInterface $input, OutputInterface $output, array $options = []): ?string
-    {
-        $known = ['project', 'confirmar-remoto', ...$options];
-        foreach (array_slice($input->getRawArgv(), 1) as $token) {
-            $name = explode('=', ltrim($token, '-'), 2)[0];
-            $long = str_starts_with($token, '--');
-            if (str_starts_with($token, '-') && !($long ? in_array($name, [...$known, 'verbose'], true) : $token === '-v')) {
-                $output->error('Opção desconhecida: ' . ($long ? '--' : '-') . $name . '. Aceitas: --' . implode(', --', $known)
-                    . '. Nada foi executado.');
-                return null;
-            }
-        }
-        if (count($input->getArguments()) > ($input->hasOption('project') ? 0 : 1)) {
-            $output->error('Argumento a mais: informe um só projeto, por --project=ID ou como argumento, e os valores das '
-                . 'opções com "=". Nada foi executado.');
-            return null;
-        }
-
-        // Inclui `--project=` e `--project ID`, que não podem virar deploy do projeto padrão.
-        if (($motivo = self::ambiguity($input)) !== null) {
-            $output->error($motivo);
+    public static function authorizeApi(
+        string $rootPath,
+        InputInterface $input,
+        OutputInterface $output,
+        array $options = [],
+        int $arguments = 1
+    ): ?string {
+        if (!self::syntax($input, $output, $options, $arguments)) {
             return null;
         }
 
@@ -120,6 +109,41 @@ final class ProjectDestinationGuard
         }
 
         return self::authorize($rootPath, $project, $input, $output, true) === null ? null : $project;
+    }
+
+    /**
+     * Só a forma do comando, sem olhar o destino: opção desconhecida, argumento a mais e destino ambíguo são recusados.
+     *
+     * @param list<string> $options opções do comando além de `project` e `confirmar-remoto`
+     * @param int $arguments argumentos soltos aceitos, contando o projeto; `--project` ocupa o lugar de um
+     */
+    public static function syntax(InputInterface $input, OutputInterface $output, array $options, int $arguments = 1): bool
+    {
+        $known = ['project', 'confirmar-remoto', ...$options];
+        foreach (array_slice($input->getRawArgv(), 1) as $token) {
+            $name = explode('=', ltrim($token, '-'), 2)[0];
+            $long = str_starts_with($token, '--');
+            if (str_starts_with($token, '-') && !($long ? in_array($name, [...$known, 'verbose'], true) : $token === '-v')) {
+                $output->error('Opção desconhecida: ' . ($long ? '--' : '-') . $name . '. Aceitas: --' . implode(', --', $known)
+                    . '. Nada foi executado.');
+                return false;
+            }
+        }
+        if (count($input->getArguments()) > max(0, $arguments - ($input->hasOption('project') ? 1 : 0))) {
+            $output->error($arguments === 0
+                ? 'Argumento a mais: escreva o projeto como --project=ID e os valores das opções com "=". Nada foi executado.'
+                : 'Argumento a mais: informe um só projeto, por --project=ID ou como argumento, e os valores das '
+                    . 'opções com "=". Nada foi executado.');
+            return false;
+        }
+
+        // Inclui `--project=` e `--project ID`, que não podem virar deploy do projeto padrão.
+        if (($motivo = self::ambiguity($input)) !== null) {
+            $output->error($motivo);
+            return false;
+        }
+
+        return true;
     }
 
     /** O projeto padrão só serve para destino local; a flag não muda isso. */
@@ -173,15 +197,11 @@ final class ProjectDestinationGuard
         try {
             $resolved = (new ProjectEnvironmentResolver($rootPath))->resolve($project);
         } catch (Throwable $e) {
-            if ($confirmado) {
-                // Com a flag, cada etapa continua responsável por reportar a configuração inválida.
-                return false;
-            }
-            // O script de cópia lê o environment.json por conta própria (jq) e pode aceitar um destino SSH
-            // que o resolvedor recusa, como um projeto sem `path`. Sem saber o destino, nada roda.
+            // O script de cópia lê o environment.json por conta própria (jq) e pode aceitar um destino SSH que o resolvedor
+            // recusa, como um projeto sem `path`. Sem saber o destino nada roda, nem com a flag: ninguém confirma o que não existe.
             $output->error($e->getMessage());
-            $output->error("Não foi possível comprovar que o destino de '{$project}' é local; nada foi executado. "
-                . 'Corrija o environment.json ou, com autorização do operador, use --confirmar-remoto.');
+            $output->error("Não foi possível determinar o destino de '{$project}'; nada foi executado. Corrija o ID ou o "
+                . 'environment.json; --confirmar-remoto não dispensa isso.');
             return null;
         }
 

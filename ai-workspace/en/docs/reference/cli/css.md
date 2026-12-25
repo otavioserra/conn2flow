@@ -60,7 +60,8 @@ Options:
   --todos       Rebuild every resource, not only the stale ones.
   --dry-run     Compile and report, writing nothing.
   --confirmar-remoto  Required unless the project is local=true (JSON boolean) in environment.json,
-                      and to dispatch the rebuild inside a deploy_mode="ssh" VM.
+                      and to dispatch the rebuild inside a deploy_mode="ssh" VM. Refused
+                      without --project=ID, and together with --gestor.
   --simular-remoto    Print the SSH command line for the VM without executing it.
 ```
 

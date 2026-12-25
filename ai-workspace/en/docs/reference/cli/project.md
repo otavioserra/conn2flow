@@ -65,7 +65,7 @@ By default, simulates and downloads differences into `temp/recover-files/<projec
 
 The commands below run a single stage of `project:update-all`. Use them to repeat a stage that failed or when you know exactly what changed; for an ordinary change, prefer the full pipeline, which runs everything in the right order and under the deploy lock.
 
-`project:sync-core`, `project:sync-files`, `project:sync-db` and `project:sync-hooks` have the same protection as the pipeline: a project with an SSH target that is not `local: true` is refused with exit code 1, before opening any connection, unless `--confirmar-remoto` is given with the operator's authorization. The text `"true"`, a number or a missing key count as remote. A project missing from `environment.json` is also refused without the flag; an identifier outside `[a-zA-Z0-9_-]`, even with it.
+`project:sync-core`, `project:sync-files`, `project:sync-db` and `project:sync-hooks` have the same protection as the pipeline: a project with an SSH target that is not `local: true` is refused with exit code 1, before opening any connection, unless `--confirmar-remoto` is given with the operator's authorization. The text `"true"`, a number or a missing key count as remote. A project missing from `environment.json` and an identifier outside `[a-zA-Z0-9_-]` are refused even with the flag.
 
 ### `project:sync-core`
 

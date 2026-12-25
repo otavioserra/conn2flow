@@ -17,17 +17,21 @@ verified_at: 7dce22e9
 
 A família `update:*` cuida do que acontece depois de uma entrega: dispara a atualização do sistema de uma instalação, volta uma entrega pelo snapshot e resolve os choques entre o que estava no ar e o que chegou. Cada bloco abaixo reproduz a ajuda do próprio comando (`php cli/c2f.php <comando> --help`); o texto em volta explica quando usar e o que esperar.
 
+`update:core`, `update:rollback` e `update:resolve` têm a mesma proteção do `project:deploy`: todo projeto sem `local: true` (booleano) é remoto e é recusado com código 1, antes de abrir conexão, salvo com o ID escrito e `--confirmar-remoto`, com autorização do operador. `--confirmar-remoto=false` não confirma, e projeto que não existe no `environment.json` é recusado mesmo com a flag. `update:conflicts` não muda nada no destino e não pede a flag.
+
 ## `update:core`
 
 Atualiza o sistema (Core) de uma instalação remota pela [API de sistema](../api/system.md). Use quando uma nova versão do gestor foi publicada e uma instalação precisa recebê-la. Código: `cli/src/Commands/UpdateCoreCommand.php`.
 
 ```text
-Usage: c2f update:core <projectID> [--tag=TAG] [--wait] [--status=RUN] [--runs] [--json] [update options]
+Usage: c2f update:core <projectID> [--tag=TAG] [--wait] [--status=RUN] [--runs] [--json] [--confirmar-remoto] [update options]
 
   --wait          follows the run until it ends (polls run-status)
   --status=RUN    shows the state of a previous run
   --runs          lists the latest runs of the installation
   --json          prints JSON (one line per poll with --wait)
+  --confirmar-remoto  required for any project that is not local=true (JSON boolean) in environment.json,
+                  also with --status and --runs; it takes no value
   update options  --tag --only-files --only-db --no-db --dry-run --backup --no-verify --no-health
                   --no-rollback --health-url --health-ip --force-all --tables --local-artifact --debug
 
@@ -42,11 +46,13 @@ Dispara a atualização do sistema de **uma** instalação pela API (`action=run
 Use quando uma entrega (deploy de projeto ou atualização do sistema) quebrou algo e é preciso voltar ao estado anterior. Código: `cli/src/Commands/UpdateRollbackCommand.php`. Alias: `rollback`.
 
 ```text
-Usage: c2f update:rollback <projectID> <snapshot> [--com-banco] [--dry-run]
+Usage: c2f update:rollback <projectID> <snapshot> [--com-banco] [--dry-run] [--confirmar-remoto]
 
   <snapshot>     id from the deploy response (api-...) or the system update (exec-<id> or <id>)
   --com-banco    also restores the database dump taken before the delivery
   --dry-run      prints what would run, without running it
+  --confirmar-remoto  required for any project that is not local=true (JSON boolean) in environment.json,
+                 also with --dry-run; it takes no value
 
 SSH projects (deploy_mode=ssh) run the updater's --rollback over SSH; the others call
 POST /_api/project/rollback with the project's OAuth token.
@@ -86,18 +92,20 @@ Sem id, lista os choques pendentes do projeto pela API (`--todos` inclui os reso
 Fecha um choque depois que você decidiu o que fazer com ele. Código: `cli/src/Commands/UpdateResolveCommand.php`. Alias: `resolve`.
 
 ```text
-Usage: c2f update:resolve <projectID> <clashID> --acao=sobrescrever|manter|mesclar [--arquivo=PATH] [--local] [--json]
+Usage: c2f update:resolve <projectID> <clashID> --acao=sobrescrever|manter|mesclar [--arquivo=PATH] [--local] [--json] [--confirmar-remoto]
 
   --acao      the decision (the clash lists which ones apply)
   --arquivo   merged file for --acao=mesclar (default: temp/conflicts/<project>/<id>/mesclado.<ext>)
   --local     with mesclar, also writes the merge into the local project repository
   --json      prints one JSON line: {ok, id, acao, resolvidos, local} or {ok: false, erro}
+  --confirmar-remoto  required for any project that is not local=true (JSON boolean) in environment.json;
+              it takes no value
 ```
 
 Envia a decisão: `sobrescrever` aplica a versão nova, `manter` fica com a que está no ar e `mesclar` manda o arquivo mesclado (padrão: o `mesclado.<ext>` baixado); `--local` grava a mesma mescla no repositório local do projeto, para a próxima entrega já levá-la.
 
 `--json` imprime uma linha JSON, para a extensão do VS Code e outros consumidores: a lista (`{ok, projeto, choques}`), o detalhe baixado (`{ok, choque, binario, pasta, arquivos}`) ou a resolução (`{ok, id, acao, resolvidos, local}`); erro sai como `{ok: false, erro}` com código 1.
 
-Os três comandos que falam com a API usam `api.access_token` do projeto e, opcionalmente, `api_resolve_ip` no `environment.json`: resolve o host da URL para esse IP (ambiente de teste sem DNS para o próprio nome; o certificado não é conferido nesse caso).
+Os três comandos que falam com a API usam `api.access_token` do projeto e, opcionalmente, `api_resolve_ip` no `environment.json`: resolve o host da URL para esse IP (ambiente de teste sem DNS para o próprio nome).
 
 Veja [atualizações do sistema](../../concepts/system-updates.md) e a [API de projeto](../api/project.md).

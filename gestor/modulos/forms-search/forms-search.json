@@ -840,11 +840,12 @@
                     "name": "Simple Page TailwindCSS",
                     "id": "pagina-simples-tailwindcss",
                     "framework_css": "tailwindcss",
-                    "version": "1.4",
+                    "version": "1.5",
                     "checksum": {
-                        "html": "",
+                        "html": "bf95b712b3fa3bdb839143a4ce58f5fd",
                         "css": "",
-                        "combined": ""
+                        "css_precompiled": "",
+                        "combined": "bf95b712b3fa3bdb839143a4ce58f5fd"
                     }
                 }
             ],

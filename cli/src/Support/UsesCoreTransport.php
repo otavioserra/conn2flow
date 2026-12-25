@@ -128,6 +128,11 @@ trait UsesCoreTransport
             }
         }
 
+        // O `update:core` tem a mesma trava; sem a confirmação dada aqui, recusaria o alvo já autorizado.
+        if (ProjectDestinationGuard::confirmed($input)) {
+            $argv[] = '--confirmar-remoto';
+        }
+
         return array_merge($argv, $extra);
     }
 }

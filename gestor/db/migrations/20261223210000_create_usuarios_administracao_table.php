@@ -31,7 +31,7 @@ final class CreateUsuariosAdministracaoTable extends AbstractMigration
             // ativo | revogado
             ->addColumn('estado', 'string', ['limit' => 16, 'null' => false])
             ->addColumn('vigente', 'integer', ['null' => true, 'default' => null])
-            // instalador | cli | painel | demo (host-manager reservado)
+            // instalador | cli | painel | demo (demais valores reservados)
             ->addColumn('origem', 'string', ['limit' => 32, 'null' => false])
             ->addColumn('id_usuarios_autor', 'integer', ['null' => true, 'default' => null])
             ->addColumn('motivo', 'string', ['limit' => 255, 'null' => false])

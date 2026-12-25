@@ -7,6 +7,7 @@ namespace Conn2Flow\Cli\Commands;
 use Conn2Flow\Cli\Contracts\InputInterface;
 use Conn2Flow\Cli\Contracts\OutputInterface;
 use Conn2Flow\Cli\Support\ProjectApiClient;
+use Conn2Flow\Cli\Support\ProjectDestinationGuard;
 use Conn2Flow\Cli\Support\ProjectEnvironmentResolver;
 use Conn2Flow\Cli\Support\SshRemoteTransport;
 use Throwable;
@@ -39,10 +40,12 @@ final class UpdateRollbackCommand extends BaseProcessCommand
 
     public function getHelp(): string
     {
-        return "Usage: c2f update:rollback <projectID> <snapshot> [--com-banco] [--dry-run]\n\n"
+        return "Usage: c2f update:rollback <projectID> <snapshot> [--com-banco] [--dry-run] [--confirmar-remoto]\n\n"
             . "  <snapshot>     id from the deploy response (api-...) or the system update (exec-<id> or <id>)\n"
             . "  --com-banco    also restores the database dump taken before the delivery\n"
-            . "  --dry-run      prints what would run, without running it\n\n"
+            . "  --dry-run      prints what would run, without running it\n"
+            . "  --confirmar-remoto  required for any project that is not local=true (JSON boolean) in environment.json,\n"
+            . "                 also with --dry-run; it takes no value\n\n"
             . "SSH projects (deploy_mode=ssh) run the updater's --rollback over SSH; the others call\n"
             . "POST /_api/project/rollback with the project's OAuth token.";
     }
@@ -50,11 +53,16 @@ final class UpdateRollbackCommand extends BaseProcessCommand
     public function execute(InputInterface $input, OutputInterface $output): int
     {
         $projectId = (string)($input->getOption('project') ?? $input->getArgument(0) ?? '');
-        $snapshot = (string)($input->getOption('snapshot') ?? $input->getArgument(1) ?? '');
+        // Com --project, o primeiro argumento solto já é o snapshot.
+        $snapshot = (string)($input->getOption('snapshot') ?? $input->getArgument($input->hasOption('project') ? 0 : 1) ?? '');
         $comBanco = $input->hasOption('com-banco');
         $dry = $input->hasOption('dry-run');
         if ($projectId === '' || !self::snapshotValido($snapshot)) {
             $output->error('Informe o projeto e o id do snapshot. ' . $this->getHelp());
+            return 1;
+        }
+        if (ProjectDestinationGuard::authorizeApi($this->rootPath, $input, $output, ['snapshot', 'com-banco', 'dry-run'],
+            $input->hasOption('snapshot') ? 1 : 2) === null) {
             return 1;
         }
         $output->title("Conn2Flow — Rollback {$snapshot} [{$projectId}]");

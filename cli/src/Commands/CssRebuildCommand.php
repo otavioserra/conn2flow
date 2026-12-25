@@ -64,7 +64,8 @@ final class CssRebuildCommand implements CommandInterface
                "  --dry-run     Compile and report, writing nothing.
 " .
                "  --confirmar-remoto  Required unless the project is local=true (JSON boolean) in environment.json,\n" .
-               "                      and to dispatch the rebuild inside a deploy_mode=\"ssh\" VM.\n" .
+               "                      and to dispatch the rebuild inside a deploy_mode=\"ssh\" VM. Refused\n" .
+               "                      without --project=ID, and together with --gestor.\n" .
                "  --simular-remoto    Print the SSH command line for the VM without executing it.";
     }
 
@@ -87,7 +88,16 @@ final class CssRebuildCommand implements CommandInterface
             return 1;
         }
 
-        $gestorPath =(string)($input->getOption('gestor') ?? '');
+        // A flag segue até o script e dispensa a trava dele de banco fora desta máquina. Só vale com o projeto escrito: sem
+        // ele, ou com --gestor (que o ignora), o destino seria o `.env` de uma pasta que ninguém conferiu.
+        $semProjeto = !$input->hasOption('project') && !$input->hasOption('target');
+        if ($input->hasOption('confirmar-remoto') && ($semProjeto || $input->hasOption('gestor'))) {
+            $output->error('--confirmar-remoto exige o projeto escrito, sem --gestor: use --project=ID --confirmar-remoto, com '
+                . 'autorização do operador. Nada foi executado.');
+            return 1;
+        }
+
+        $gestorPath = (string)($input->getOption('gestor') ?? '');
         $projectId = (string)($input->getOption('project') ?? $input->getOption('target') ?? '');
         $envFile = (string)($input->getOption('env') ?? '');
         if ($envFile !== '' && ($gestorPath === '' || !is_file($envFile))) {

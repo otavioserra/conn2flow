@@ -73,6 +73,26 @@ final class AssetVersionsTest extends TestCase
         self::assertSame($systemBefore['system'], $systemAfter['system']);
     }
 
+    /** BL-171: checkout CRLF (Windows) e LF (Linux) dão a mesma versão, igual à que o LF já tinha; binário vale byte a byte. */
+    public function testFimDeLinhaNaoMudaAVersaoDeTexto(): void
+    {
+        $dir = $this->root . '/assets/interface/';
+        $text = ['a.js', 'a.mjs', 'a.css', 'a.map', 'a.svg'];
+        $write = static function (string $eol, string $binary) use ($dir, $text): void {
+            foreach ($text as $name) file_put_contents($dir . $name, "um{$eol}dois{$eol}");
+            foreach (['a.png', 'a.woff2', 'a.pdf'] as $name) file_put_contents($dir . $name, "\x89PNG{$binary}\0");
+        };
+        $write("\n", "\n");
+        $lf = asset_version_files($this->root . '/assets');
+        foreach ($text as $name) self::assertSame(hash('sha256', "um\ndois\n"), $lf['interface/' . $name] ?? null, $name);
+
+        $write("\r\n", "\n");
+        self::assertSame($lf, asset_version_files($this->root . '/assets'));
+        $write("\n", "\r\n");
+        $binary = asset_version_files($this->root . '/assets');
+        self::assertSame(['interface/a.pdf', 'interface/a.png', 'interface/a.woff2'], array_keys(array_diff_assoc($binary, $lf)));
+    }
+
     public function testCheckFalhaQuandoTokenEstaDesatualizado(): void
     {
         asset_versions_update($this->root, false, true);

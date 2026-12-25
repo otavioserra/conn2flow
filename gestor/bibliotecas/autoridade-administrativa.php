@@ -568,7 +568,8 @@ function autoridade_contar(array $preservar, ?array &$vigentes): array
  * @param callable $corpo `fn(): array{ok:bool,code?:string}`
  * @param string[] $preservar `administrador`, `publicador`.
  * @param bool $simular Faz tudo, inclusive a reconferência final, e desfaz: serve à prévia. Só vale na chamada externa.
- * @return array O retorno do corpo, ou `ok=false` com o código da recusa.
+ * @return array O retorno do corpo, ou `ok=false` com o código da recusa. Se o que falhou foi o `COMMIT`, traz também `confirmacao`:
+ *               `recusada` (o banco respondeu e nada ficou) ou `incerta` (a conexão caiu, e ninguém sabe se o banco confirmou).
  */
 function autoridade_executar(callable $corpo, array $preservar = ['administrador', 'publicador'], bool $simular = false): array
 {
@@ -618,8 +619,13 @@ function autoridade_executar(callable $corpo, array $preservar = ['administrador
             if (($antes[$tipo] ?? 0) > 0 && $depois === 0) return $recusa($tipo === 'publicador' ? 'ULTIMO_PUBLICADOR' : 'ULTIMO_ADMINISTRADOR');
         }
         if ($simular) return $retorno;
-        if (banco_query('COMMIT') === false) return $recusa('AUTORIDADE_INDISPONIVEL');
         $transacao = false;
+        if (banco_query('COMMIT') === false) {
+            // Quem responde ao ROLLBACK recebeu e recusou o COMMIT: nada ficou. No SQLite não há conexão que caia no meio.
+            $recusada = banco_query('ROLLBACK') !== false || $sqlite;
+            error_log('AUTORIDADE-ADMINISTRATIVA: o banco não confirmou a mudança (' . ($recusada ? 'recusada' : 'resultado incerto') . ')');
+            return $recusa('AUTORIDADE_INDISPONIVEL') + ['confirmacao' => $recusada ? 'recusada' : 'incerta'];
+        }
 
         return $retorno;
     } catch (Throwable $erro) {
@@ -1733,17 +1739,25 @@ function autoridade_pat_limitar_conta(int $idUsuario, int $perfilAntes, int $per
  * Decisão, versão e último publicador são conferidos com a trava da instalação e a do `.env` em mãos, sobre os valores
  * em disco. Reautenticação e CSRF são de quem chama.
  *
+ * O arquivo é trocado antes do `COMMIT`, e `$calcular` pode ter escrito no banco. Se o banco recusa a confirmação, o `.env`
+ * anterior volta e o código é `AUTORIDADE_INDISPONIVEL`: nada foi salvo. Se a conexão cai nessa hora, ou o arquivo já mudou de
+ * novo e não pode voltar, o retorno é `ENV_WRITE_FAILED` com `incerta`: o `.env` fica como está e uma pessoa precisa conferir.
+ *
  * @param callable $calcular `fn(string[] $listaEmDisco): string[]|null` devolve a lista nova; `null` recusa.
  * @param string $versao Versão recebida do formulário.
  * @param array $data Demais chaves do mesmo salvamento.
- * @return array{ok:bool,code:string,data?:array,incluidos?:string[],retirados?:string[]}
+ * @return array{ok:bool,code:string,data?:array,incluidos?:string[],retirados?:string[],incerta?:bool}
  */
 function autoridade_publicacao_gravar(int $operador, callable $calcular, string $versao, array $data = []): array
 {
-    $feito = null;
-    $resultado = autoridade_executar(static function () use ($operador, $calcular, $versao, $data, &$feito): array {
+    global $_GESTOR;
+
+    $arquivo = $_GESTOR['AUTH_PATH_SERVER'] . '.env';
+    $trocado = false;
+    $anterior = false;
+    $resultado = autoridade_executar(static function () use ($operador, $calcular, $versao, $data, $arquivo, &$trocado, &$anterior): array {
         $retorno = ['ok' => false, 'code' => 'ENV_WRITE_FAILED'];
-        $gravou = ambiente_env_gravar($data, static function (array $env) use ($operador, $calcular, $versao, $data, &$retorno): ?array {
+        $gravou = ambiente_env_gravar($data, static function (array $env) use ($operador, $calcular, $versao, $data, $arquivo, &$retorno, &$anterior): ?array {
             $recusar = static function (string $code) use (&$retorno) {
                 $retorno = ['ok' => false, 'code' => $code];
                 return null;
@@ -1772,20 +1786,30 @@ function autoridade_publicacao_gravar(int $operador, callable $calcular, string 
                 $cortes = autoridade_cortes_novos((string)($env[AUTORIDADE_ENV_CORTES] ?? ''), $incluidos);
                 if ($cortes !== '') $final[AUTORIDADE_ENV_CORTES] = $cortes;
             }
+            // Com o arquivo travado, estes são os bytes que a troca vai substituir. Sem eles não haveria como desfazer.
+            $anterior = @file_get_contents($arquivo);
+            if ($anterior === false) return $recusar('ENV_WRITE_FAILED');
             $retorno = ['ok' => true, 'code' => 'OK', 'data' => $final, 'incluidos' => $incluidos, 'retirados' => $retirados];
 
             return $final;
         });
         // Autorizado, mas o arquivo não foi trocado.
         if (!$gravou && $retorno['ok']) return ['ok' => false, 'code' => 'ENV_WRITE_FAILED'];
-        if ($retorno['ok']) $feito = $retorno;
+        $trocado = $retorno['ok'] ? $retorno['data'] : false;
 
         return $retorno;
-        // O `.env` não volta atrás: a preservação do publicador é conferida acima, antes de gravar.
+        // A preservação do publicador é conferida acima, antes de gravar.
     }, []);
+    if ($resultado['ok'] || $trocado === false) return $resultado;
 
-    // Arquivo trocado é mudança feita, mesmo que a conexão com o banco caia ao soltar a trava.
-    return $feito ?? $resultado;
+    // O arquivo foi trocado e o banco não confirmou. Só volta se ninguém o mudou depois: a trava da instalação já foi solta.
+    if (($resultado['confirmacao'] ?? '') === 'recusada') {
+        $gravado = ambiente_env_mesclar($anterior, $trocado);
+        if (ambiente_env_transformar($arquivo, static fn(string $atual): ?string => $atual === $gravado ? $anterior : null)) return $resultado;
+    }
+    error_log('AUTORIDADE-ADMINISTRATIVA: o .env foi trocado e o banco não confirmou; confira a configuração salva.');
+
+    return ['ok' => false, 'code' => 'ENV_WRITE_FAILED', 'incerta' => true];
 }
 
 // ===== Inventário e auditoria

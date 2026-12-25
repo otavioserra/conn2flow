@@ -6,7 +6,9 @@ namespace Conn2Flow\Cli\Commands;
 
 use Conn2Flow\Cli\Contracts\InputInterface;
 use Conn2Flow\Cli\Contracts\OutputInterface;
+use Conn2Flow\Cli\Support\MessageBuffer;
 use Conn2Flow\Cli\Support\ProjectApiClient;
+use Conn2Flow\Cli\Support\ProjectDestinationGuard;
 use Conn2Flow\Cli\Support\ProjectEnvironmentResolver;
 use Throwable;
 
@@ -45,11 +47,13 @@ final class UpdateCoreCommand extends BaseProcessCommand
 
     public function getHelp(): string
     {
-        return "Usage: c2f update:core <projectID> [--tag=TAG] [--wait] [--status=RUN] [--runs] [--json] [update options]\n\n"
+        return "Usage: c2f update:core <projectID> [--tag=TAG] [--wait] [--status=RUN] [--runs] [--json] [--confirmar-remoto] [update options]\n\n"
             . "  --wait          follows the run until it ends (polls run-status)\n"
             . "  --status=RUN    shows the state of a previous run\n"
             . "  --runs          lists the latest runs of the installation\n"
             . "  --json          prints JSON (one line per poll with --wait)\n"
+            . "  --confirmar-remoto  required for any project that is not local=true (JSON boolean) in environment.json,\n"
+            . "                  also with --status and --runs; it takes no value\n"
             . "  update options  --tag --only-files --only-db --no-db --dry-run --backup --no-verify --no-health\n"
             . "                  --no-rollback --health-url --health-ip --force-all --tables --local-artifact --debug\n\n"
             . "Without --tag the server downloads the latest gestor release from GitHub. Roll back with\n"
@@ -71,6 +75,12 @@ final class UpdateCoreCommand extends BaseProcessCommand
         if ($projectId === '') {
             return $falhar($this->getHelp());
         }
+        // Também em --status e --runs: um `--status=` vazio dispararia a atualização.
+        $recusa = new MessageBuffer();
+        if (ProjectDestinationGuard::authorizeApi($this->rootPath, $input, $recusa, [...array_keys(self::OPCOES), 'wait', 'status', 'runs', 'json']) === null) {
+            return $falhar($recusa->text());
+        }
+        $flag = ProjectDestinationGuard::confirmed($input) ? ' --confirmar-remoto' : '';
         try {
             $projeto = (new ProjectEnvironmentResolver($this->rootPath))->resolve($projectId);
             $api = new ProjectApiClient($projeto);
@@ -109,7 +119,7 @@ final class UpdateCoreCommand extends BaseProcessCommand
             }
             if (!$input->hasOption('wait')) {
                 if (!$json) {
-                    $output->info("Acompanhar: c2f update:core {$projectId} --status={$run}");
+                    $output->info("Acompanhar: c2f update:core {$projectId} --status={$run}{$flag}");
                 }
                 return 0;
             }
@@ -159,7 +169,7 @@ final class UpdateCoreCommand extends BaseProcessCommand
                 }
             }
             if (!empty($e['snapshot']) && $status === 'success') {
-                $output->info("Para voltar: c2f update:rollback {$projectId} {$e['snapshot']} [--com-banco]");
+                $output->info("Para voltar: c2f update:rollback {$projectId} {$e['snapshot']} [--com-banco]{$flag}");
             }
         }
         return in_array($status, ['success', 'running'], true) ? 0 : 1;

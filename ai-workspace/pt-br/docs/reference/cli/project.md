@@ -65,7 +65,7 @@ Por padrão, simula e baixa as divergências para `temp/recover-files/<projeto>/
 
 Os comandos abaixo executam uma etapa só do `project:update-all`. Use-os para repetir uma etapa que falhou ou quando sabe exatamente o que mudou; para uma mudança comum, prefira o pipeline completo, que roda tudo na ordem certa e sob a trava de deploy.
 
-`project:sync-core`, `project:sync-files`, `project:sync-db` e `project:sync-hooks` têm a mesma proteção do pipeline: projeto com destino SSH que não seja `local: true` é recusado com código 1, antes de abrir conexão, salvo com `--confirmar-remoto` e autorização do operador. Texto `"true"`, número ou chave ausente contam como remoto. Projeto que não existe no `environment.json` também é recusado sem a flag; identificador fora de `[a-zA-Z0-9_-]`, mesmo com ela.
+`project:sync-core`, `project:sync-files`, `project:sync-db` e `project:sync-hooks` têm a mesma proteção do pipeline: projeto com destino SSH que não seja `local: true` é recusado com código 1, antes de abrir conexão, salvo com `--confirmar-remoto` e autorização do operador. Texto `"true"`, número ou chave ausente contam como remoto. Projeto que não existe no `environment.json` e identificador fora de `[a-zA-Z0-9_-]` são recusados mesmo com a flag.
 
 ### `project:sync-core`
 

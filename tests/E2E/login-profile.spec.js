@@ -1,18 +1,26 @@
 import { test, expect } from '@playwright/test';
+import { CREDENCIAIS, LAB_COM_LOGIN, desfazer, entrar, exigirInstalacaoLocal, sair } from './apoio/instalacao.js';
 
-const hasCredentials = Boolean(process.env.C2F_E2E_USER && process.env.C2F_E2E_PASSWORD);
+test.use(LAB_COM_LOGIN);
+
+const limpeza = [];
+// No afterEach a saída acontece mesmo se o teste estourar o tempo.
+test.afterEach(() => desfazer(limpeza));
 
 test.describe('fluxo de login e perfil', () => {
-  test.skip(!hasCredentials, 'Defina C2F_E2E_USER e C2F_E2E_PASSWORD para rodar este fluxo.');
+  test.skip(!CREDENCIAIS, 'Defina C2F_E2E_USER e C2F_E2E_PASSWORD para rodar este fluxo.');
 
   test('login no painel e acesso ao perfil do usuario', async ({ page }) => {
-    await page.goto('/gestor/');
-    await page.getByLabel(/email|usuario|login/i).fill(process.env.C2F_E2E_USER);
-    await page.getByLabel(/senha/i).fill(process.env.C2F_E2E_PASSWORD);
-    await page.getByRole('button', { name: /acessar|entrar|login/i }).click();
+    exigirInstalacaoLocal();
+    // Sem sessão, o painel leva ao login: o que vem depois só abre por causa da entrada.
+    await page.goto('/dashboard/');
+    await expect(page).toHaveURL(/\/signin\/?$/);
 
-    await expect(page).toHaveURL(/dashboard|gestor/i);
-    await page.getByRole('link', { name: /perfil|usuario/i }).click();
-    await expect(page.getByRole('heading', { name: /perfil|usuario/i })).toBeVisible();
+    limpeza.push(() => sair(page));
+    await entrar(page);
+    await page.getByRole('link', { name: 'Perfil Usuário', exact: true }).first().click();
+    await expect(page).toHaveURL(/\/perfil-usuario\/$/);
+    await expect(page.getByRole('heading', { name: 'Perfil Usuário' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Dados cadastrais' })).toBeVisible();
   });
 });

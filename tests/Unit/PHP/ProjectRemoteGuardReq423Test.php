@@ -325,9 +325,9 @@ final class ProjectRemoteGuardReq423Test extends TestCase
     ];
 
     /** @return array<string, array<string, mixed>> tarefas do VS Code por rótulo */
-    private static function tarefas(): array
+    private static function tarefas(string $arquivo = 'tasks.json'): array
     {
-        $json = json_decode((string)file_get_contents(CONN2FLOW_ROOT . '/.vscode/tasks.json'), true, 512, JSON_THROW_ON_ERROR);
+        $json = json_decode((string)file_get_contents(CONN2FLOW_ROOT . '/.vscode/' . $arquivo), true, 512, JSON_THROW_ON_ERROR);
 
         return array_column($json['tasks'], null, 'label');
     }
@@ -391,10 +391,29 @@ final class ProjectRemoteGuardReq423Test extends TestCase
         return [proc_close($processo), (string)file_get_contents($saida)];
     }
 
-    /** REQ-435: scripts de sincronização com projeto só pelo CLI, e nunca com a confirmação já embutida. */
-    public function testTarefasDoVsCodeNaoChamamOsScriptsDeProjetoDiretamente(): void
+    /** @return array<string, array{string}> */
+    public static function arquivosDeTarefas(): array
     {
-        $tarefas = self::tarefas();
+        return ['tasks.json' => ['tasks.json'], 'tasks-en.json' => ['tasks-en.json']];
+    }
+
+    /** BL-171: as tarefas em inglês que alcançam servidor são as mesmas do `tasks.json`. */
+    public function testTarefasEmInglesUsamOsMesmosComandos(): void
+    {
+        [$pt, $en] = [self::tarefas(), self::tarefas('tasks-en.json')];
+        foreach (array_keys(self::TAREFAS_CORE) as $rotulo) {
+            self::assertSame($pt[$rotulo], $en[$rotulo]);
+        }
+        self::assertSame(['./c2f', 'project:deploy'], $en['🗃️ Projects - Deploy Project']['args']);
+        self::assertSame(['./c2f', 'project:deploy', '--project=${input:projectID}'], $en['🗃️ Projects - Deploy Project -> ID']['args']);
+        self::assertSame(['process', 'process'], array_column([$en['🗃️ Projects - Deploy Project'], $en['🗃️ Projects - Deploy Project -> ID']], 'type'));
+    }
+
+    /** REQ-435: scripts de sincronização com projeto só pelo CLI, e nunca com a confirmação já embutida. */
+    #[DataProvider('arquivosDeTarefas')]
+    public function testTarefasDoVsCodeNaoChamamOsScriptsDeProjetoDiretamente(string $arquivo): void
+    {
+        $tarefas = self::tarefas($arquivo);
         foreach ($tarefas as $rotulo => $tarefa) {
             $texto = (string)json_encode($tarefa, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
             self::assertDoesNotMatchRegularExpression('/(sync-core-to-project|synchronize-project|synchronize-manager|updates-manager-database|deploy-project(-v2)?|update-system)\.sh/', $texto, $rotulo);

@@ -183,8 +183,10 @@ final class ManagerUpdateAllCommand extends BaseProcessCommand
         $target = (string)$plan['target'];
         $ssh = $plan['transport'] === 'ssh';
         // O alvo já foi autorizado (local=true ou --confirmar-remoto); as etapas recebem a decisão pronta.
-        $stage = ['--transport=' . $plan['transport'], '--confirmar-remoto'];
+        // Sem alvo, as duas etapas trabalham nesta máquina, e o `css:rebuild` recusa a flag.
+        $stage = ['--transport=' . $plan['transport']];
         if ($target !== CoreTransportResolver::CORE_TARGET || $ssh) {
+            $stage[] = '--confirmar-remoto';
             $stage[] = '--target=' . $target;
         }
         $stageInput = static fn (string $name, array $extra = []): Input => new Input(
