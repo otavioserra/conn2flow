@@ -752,7 +752,8 @@ function interface_historico_incluir($params = false){
  * @return string
  */
 function interface_historico_escapar($valor){
-	return htmlspecialchars((string)$valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+	// REQ-438: marcador de variável vindo de dado é só texto.
+	return str_replace('[', '&#91;', htmlspecialchars((string)$valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
 }
 
 /**
@@ -1142,7 +1143,7 @@ function interface_historico($params = false){
 				}
 				
 				if(existe($alteracao_txt)){
-					$historico_ocorrencia .= $alteracao_txt;
+					$historico_ocorrencia .= str_replace('[', '&#91;', (string)$alteracao_txt); // REQ-438: o HTML fica, o marcador não.
 				}
 			} else {
 				$historico_ocorrencia = gestor_variaveis(Array('modulo' => 'interface','id' => 'historic-change-field-only'));

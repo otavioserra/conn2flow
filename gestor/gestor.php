@@ -685,7 +685,9 @@ function gestor_pagina_layout($params = false){
 	
 	// ===== Variáveis do layout
 	
-	$layout = modelo_var_troca($layout,'<!-- pagina#titulo -->',($_GESTOR['pagina#titulo'] ? '<title>'.(isset($_GESTOR['pagina#titulo-extra']) ? $_GESTOR['pagina#titulo-extra'] : '').$_GESTOR['pagina#titulo'].'</title>' : ''));
+	// REQ-438: o título extra é o nome do registro aberto, que pode ter vindo de um visitante: sai como texto.
+	$tituloExtra = str_replace('[', '&#91;', htmlspecialchars((string)($_GESTOR['pagina#titulo-extra'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+	$layout = modelo_var_troca($layout,'<!-- pagina#titulo -->',($_GESTOR['pagina#titulo'] ? '<title>'.$tituloExtra.$_GESTOR['pagina#titulo'].'</title>' : ''));
 	
 	// ===== Página fundir layout + página
 
@@ -911,14 +913,17 @@ function gestor_pagina_variaveis(){
 	// ===== Dados do usuário
 	
 	$usuario = gestor_usuario();
+
+	// REQ-438: a varredura de variáveis vem logo abaixo; marcador vindo de dado é só texto.
+	$texto = static fn($valor) => str_replace('[', '&#91;', htmlspecialchars((string)$valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
 	
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'usuario#nome'.$close,$usuario['nome']);
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'usuario#slug'.$close,$usuario['id']);
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'usuario#perfil-nome'.$close,$usuario['perfil_nome']);
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'usuario#perfil-slug'.$close,$usuario['perfil_slug']);
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'usuario#nome'.$close,$texto($usuario['nome']));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'usuario#slug'.$close,$texto($usuario['id']));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'usuario#perfil-nome'.$close,$texto($usuario['perfil_nome']));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'usuario#perfil-slug'.$close,$texto($usuario['perfil_slug']));
 	
 	if(isset($_GESTOR['modulo-id'])) $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'pagina#modulo-id'.$close,$_GESTOR['modulo-id']);
-	if(isset($_GESTOR['modulo-registro-id'])) $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'pagina#registro-id'.$close,$_GESTOR['modulo-registro-id']);
+	if(isset($_GESTOR['modulo-registro-id'])) $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'pagina#registro-id'.$close,$texto($_GESTOR['modulo-registro-id']));
 	
 
 	$variaveisEncontradas = Array();

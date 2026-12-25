@@ -214,13 +214,14 @@ function pages_index_widget_render_inline($params){
 		'grupo_slug'          => $grupo_slug,
 		'items_per_page'      => (string)$items_per_page,
 		'ordenacao'           => $order_by,
-		'search'              => htmlspecialchars($busca, ENT_QUOTES, 'UTF-8'),
 		'show_search_input'   => $show_search ? 'true' : 'false',
 		'show_sorting_select' => $show_sort ? 'true' : 'false',
 		'show_load_more_btn'  => $show_load_more ? 'true' : 'false',
 		'show_metrics'        => $show_metrics ? 'true' : 'false',
 		'page_count'          => (string)$page_count,
 		'page_total'          => (string)$total,
+		// REQ-438: o termo é do visitante. Sai por último e com o marcador neutralizado, para ser só texto.
+		'search'              => str_replace('[', '&#91;', htmlspecialchars($busca, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')),
 	));
 
 	return pages_index_widget_montar_saida($output, $css_custom, $css_compiled, $html_extra_head);

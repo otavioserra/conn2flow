@@ -3097,8 +3097,8 @@ function gestor_variaveis($params = false){
 			))
 			,
 			"variaveis",
-			"WHERE language='".$_GESTOR['linguagem-codigo']."'"
-			.($modulo == '_global_' ? " AND modulo IS NULL" : " AND modulo='".$modulo."'")
+			"WHERE language='".banco_escape_field($_GESTOR['linguagem-codigo'])."'"
+			.($modulo == '_global_' ? " AND modulo IS NULL" : " AND modulo='".banco_escape_field($modulo)."'")
 		);
 		
 		if($variaveis){
@@ -3135,6 +3135,20 @@ function gestor_variaveis($params = false){
 }
 
 /**
+ * REQ-438: o texto entre os marcadores pode ser id de variável? Função PURA.
+ *
+ * O texto vem da página pronta: trecho de JavaScript ou texto de visitante também chega aqui. A recusa só evita consulta
+ * à toa; a proteção da consulta é o escape. O painel não limita os caracteres do id, então só sai o que nenhum id conhecido usa:
+ * aspas, barra invertida, caractere de controle, texto fora de UTF-8 e mais que os 255 caracteres da coluna.
+ *
+ * @param mixed $id
+ * @return bool
+ */
+function gestor_variavel_id_valido($id){
+	return is_scalar($id) && preg_match('/^[^\x00-\x1F\x7F\'"\\\\]{1,255}$/Du', (string)$id) === 1;
+}
+
+/**
  * Obtém uma variável global específica do sistema.
  *
  * Busca rápida de variável global por ID com cache em memória.
@@ -3146,7 +3160,7 @@ function gestor_variaveis($params = false){
  * @param string $params['id'] Identificador único da variável (obrigatório).
  * @param bool $params['reset'] Se true, força releitura do banco de dados.
  *
- * @return string|null Valor da variável ou NULL se não encontrada.
+ * @return string|null Valor da variável ou NULL se não encontrada, ou se o id não tem forma de identificador.
  */
 function gestor_variaveis_globais($params = false){
 	global $_GESTOR;
@@ -3160,6 +3174,8 @@ function gestor_variaveis_globais($params = false){
 	
 	// ===== 
 	
+	if(!gestor_variavel_id_valido($id ?? null)) return NULL;
+
 	// ===== Procedimentos de inicialização
 	
 	if(!isset($_GESTOR['variaveis'])){
@@ -3176,8 +3192,8 @@ function gestor_variaveis_globais($params = false){
 			))
 			,
 			"variaveis",
-			"WHERE language='".$_GESTOR['linguagem-codigo']."'"
-			." AND id='".$id."'"
+			"WHERE language='".banco_escape_field($_GESTOR['linguagem-codigo'])."'"
+			." AND id='".banco_escape_field($id)."'"
 			// req-186: sem ordem, um id repetido em vários módulos (ex.: `module-title`) devolvia o
 			// de um módulo qualquer. Preferência: a global, depois a do módulo atual, depois as demais.
 			." ORDER BY (modulo IS NULL) DESC"
@@ -3206,7 +3222,7 @@ function gestor_variaveis_globais($params = false){
  * @param string $params['modulo'] Módulo do sistema da variável (obrigatório).
  * @param string $params['id'] Identificador único da variável (obrigatório).
  * @param string $params['tipo'] Tipo da variável: 'bool' ou outros (obrigatório).
- * @param string|null $params['valor'] Valor que deverá ser alterado.
+ * @param string|null $params['valor'] Valor que deverá ser alterado, cru: o escape é feito aqui.
  * @param string $params['linguagem'] Código do idioma (padrão: idioma atual).
  *
  * @return void
@@ -3227,25 +3243,25 @@ function gestor_variaveis_alterar($params = false){
 	// ===== 
 	
 	if(isset($modulo) && isset($id) && isset($tipo)){
+		$onde = "WHERE modulo='".banco_escape_field($modulo)."'"
+			." AND id='".banco_escape_field($id)."'"
+			." AND language='".banco_escape_field(isset($linguagem) ? $linguagem : $_GESTOR['linguagem-codigo'])."'";
+
 		switch($tipo){
 			case 'bool':
 				banco_update
 				(
 					"valor=".($valor ? '1' : 'NULL'),
 					"variaveis",
-					"WHERE modulo='".$modulo."'"
-					." AND id='".$id."'"
-					." AND language='".(isset($linguagem) ? $linguagem : $_GESTOR['linguagem-codigo'])."'"
+					$onde
 				);
 			break;
 			default:
 				banco_update
 				(
-					"valor='".$valor."'",
+					"valor='".banco_escape_field($valor ?? '')."'",
 					"variaveis",
-					"WHERE modulo='".$modulo."'"
-					." AND id='".$id."'"
-					." AND language='".(isset($linguagem) ? $linguagem : $_GESTOR['linguagem-codigo'])."'"
+					$onde
 				);
 		}
 	}

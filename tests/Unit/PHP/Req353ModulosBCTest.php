@@ -120,7 +120,7 @@ final class Req353ModulosBCTest extends TestCase
         // Marcador de variável do sistema digitado pelo visitante fica desarmado.
         self::assertStringNotContainsString('@[[segredo]]@', $pagina);
         self::assertStringNotContainsString('@[[resposta]]@', $pagina);
-        self::assertStringContainsString('&#64;[[segredo]]', $pagina);
+        self::assertStringContainsString('@&#91;&#91;segredo]]', $pagina);
     }
 
     // ===== C-XSS-002 / C-MODBC-001 / C-MODBC-002: escape no ponto de saída
@@ -144,14 +144,14 @@ final class Req353ModulosBCTest extends TestCase
             . 'echo json_encode([usuarios_html($v), perfil_usuario_html($v), forms_submissions_html($v), perfil_usuario_html(["x"])]);';
         $saida = $this->rodar($script);
 
-        $esperado = '&quot;&gt;&lt;img src=x onerror=1&gt; &#64;[[segredo]]@ &amp; &#039;';
+        $esperado = '&quot;&gt;&lt;img src=x onerror=1&gt; @&#91;&#91;segredo]]@ &amp; &#039;';
         self::assertSame([$esperado, $esperado, $esperado, ''], $saida);
     }
 
     public function testPerfilDeEquipeEPerfilUsuarioEscapamNoPontoDeSaida(): void
     {
         $perfis = self::fonte('modulos/usuarios-perfis/usuarios-perfis.php');
-        self::assertMatchesRegularExpression("/'#nome#',str_replace\('@\[\[', '&#64;\[\[', htmlspecialchars\(\(string\)\\\$nome, ENT_QUOTES/", $perfis);
+        self::assertMatchesRegularExpression("/'#nome#',str_replace\('\[', '&#91;', htmlspecialchars\(\(string\)\\\$nome, ENT_QUOTES/", $perfis);
 
         $perfil = self::fonte('modulos/perfil-usuario/perfil-usuario.php');
         foreach (['nome_conta', 'nome', 'email', 'usuario', 'primeiro_nome', 'ultimo_nome', 'nome_do_meio'] as $campo) {

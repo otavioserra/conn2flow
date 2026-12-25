@@ -2,7 +2,8 @@
 
 /** REQ-228: cabeçalho administrativo. Nenhum identificador de usuário vem do cliente. */
 function admin_topbar_escape($valor){
-    return htmlspecialchars((string)$valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    // REQ-438: a página ainda passa pela troca de variáveis; marcador vindo de dado é só texto.
+    return str_replace('[', '&#91;', htmlspecialchars((string)$valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
 }
 
 function admin_topbar_catalogo(){

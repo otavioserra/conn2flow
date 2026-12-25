@@ -126,11 +126,11 @@ Usadas pelos comandos `css:audit` e `css:rebuild` e pelos CRUDs que gravam recur
 Os textos de interface ficam na tabela `variaveis`, por `language` e `modulo`.
 
 - `gestor_variaveis(['modulo' => …, 'id' => …])` devolve o texto no idioma atual. Sem `modulo`, usa `_global_` (`modulo IS NULL`). Carrega **o módulo inteiro** na primeira chamada e guarda em `$_GESTOR['variaveis'][$modulo]`. Ausente: `''`. Com `conjunto => true`, devolve todas as variáveis do módulo; `padrao` filtra os ids por uma substring, sem diferenciar maiúsculas de minúsculas, e `reset` relê do banco.
-- `gestor_variaveis_globais(['id' => …])` faz a busca pontual por id e devolve `null` se não achar.
+- `gestor_variaveis_globais(['id' => …])` faz a busca pontual por id e devolve `null` se não achar. Texto com aspas, barra invertida, caractere de controle ou mais de 255 caracteres não é id: devolve `null` sem consultar o banco.
 - `gestor_variaveis_alterar(['modulo', 'id', 'tipo', 'valor', 'linguagem'])` atualiza o valor. Com `tipo = 'bool'`, grava `1`/`NULL`.
 
 > [!WARNING]
-> `gestor_variaveis_globais()` procura o id em **todos** os módulos e guarda o resultado como global. A ordem de preferência é: a variável global (`modulo` nulo), depois a do módulo atual, depois qualquer outra. `gestor_variaveis_alterar()` põe o `valor` no SQL **sem escapar**, e um apóstrofo quebra a consulta. `gestor_variaveis()` também não escapa `modulo`. Nenhuma das três atualiza o cache de outra.
+> `gestor_variaveis_globais()` procura o id em **todos** os módulos e guarda o resultado como global. A ordem de preferência é: a variável global (`modulo` nulo), depois a do módulo atual, depois qualquer outra. As três escapam o que recebem: passe `valor` cru para `gestor_variaveis_alterar()`, porque um valor já escapado seria gravado com as barras. Nenhuma das três atualiza o cache de outra.
 
 `gestor_pagina_variaveis_globais(['html' => …])` resolve os marcadores `@[[…]]@` de um HTML, nesta ordem:
 1. variáveis do módulo atual (`$_GESTOR['modulo-id']`);

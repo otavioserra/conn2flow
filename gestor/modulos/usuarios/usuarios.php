@@ -13,7 +13,7 @@ $_GESTOR['modulo#'.$_GESTOR['modulo-id']] = json_decode(file_get_contents(__DIR_
  * @return string
  */
 function usuarios_html($valor){
-	return str_replace('@[[', '&#64;[[', htmlspecialchars((string)$valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+	return str_replace('[', '&#91;', htmlspecialchars((string)$valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
 }
 
 function usuarios_adicionar(){

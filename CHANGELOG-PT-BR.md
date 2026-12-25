@@ -5,6 +5,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não Lançado]
 
+### Fixed
+- As telas `/signin-2fa/` e `/oauth-authenticate-2fa/` mostram por que o código foi recusado (REQ-438).
+
+### Security
+- A leitura e a gravação de variáveis escapam id, módulo, idioma e valor no SQL; texto que não pode ser id não chega mais ao banco. A atualização é recomendada (REQ-438).
+- O termo da busca pública de páginas, o nome do usuário no painel, no histórico, na equipe, nas chaves de API e no título da aba, os campos dos envios de formulário e o id do registro vindo do pedido aparecem sempre como texto. A atualização é recomendada (REQ-438).
+
 ## [3.3.0] - 2026-12-16
 
 ### Added

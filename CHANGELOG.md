@@ -5,6 +5,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- The `/signin-2fa/` and `/oauth-authenticate-2fa/` screens show why a code was refused (REQ-438).
+
+### Security
+- Variable lookups and updates escape the id, module, language and value in SQL; text that cannot be an id no longer reaches the database. Updating is recommended (REQ-438).
+- The public page search term, the user name in the panel, in the history, in the team, in the API keys and in the tab title, the form submission fields and the record id taken from the request are always shown as text. Updating is recommended (REQ-438).
+
 ## [3.3.0] - 2026-12-16
 
 ### Added

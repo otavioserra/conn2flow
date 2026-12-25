@@ -131,7 +131,7 @@ final class Req353HardeningTest extends TestCase
     {
         $fonte = self::fonte('modulos/perfil-usuario/perfil-usuario.php');
         self::assertStringNotContainsString("\"#user-agent#\",\$_SERVER['HTTP_USER_AGENT']", $fonte);
-        self::assertStringContainsString("\"#user-agent#\",htmlspecialchars((string)(\$_SERVER['HTTP_USER_AGENT'] ?? '')", $fonte);
+        self::assertStringContainsString("\"#user-agent#\",perfil_usuario_html(\$_SERVER['HTTP_USER_AGENT'] ?? '')", $fonte);
         self::assertStringContainsString("'alteracao_txt' => htmlspecialchars((string)\$erro", self::fonte('bibliotecas/comunicacao.php'));
     }
 

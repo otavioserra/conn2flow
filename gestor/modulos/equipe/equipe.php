@@ -11,6 +11,11 @@ function equipe_var($id){
 	return gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => $id));
 }
 
+/** Texto digitado por alguém, em HTML e sem marcador que a página troque por variável (REQ-438). */
+function equipe_html($valor){
+	return str_replace('[', '&#91;', htmlspecialchars((string)$valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+}
+
 function equipe_usuario_id(){
 	$usuario = gestor_usuario();
 
@@ -63,7 +68,7 @@ function equipe_raiz(){
 
 	foreach($perfis as $perfil){
 		$nomesPerfis[(int)$perfil['id_usuarios_perfis']] = $perfil['nome'];
-		$opcoes .= '<option value="'.(int)$perfil['id_usuarios_perfis'].'">'.htmlspecialchars((string)$perfil['nome']).'</option>';
+		$opcoes .= '<option value="'.(int)$perfil['id_usuarios_perfis'].'">'.equipe_html($perfil['nome']).'</option>';
 	}
 
 	$assentos = equipe_var($cota['ilimitado'] ? 'team-seats-unlimited' : 'team-seats-used');
@@ -92,8 +97,6 @@ function equipe_raiz(){
 		// Membro sem perfil de equipe (criado antes dos perfis) precisa escolher um.
 		if(!isset($nomesPerfis[$id_perfil])) $selecao = '<option value="">'.htmlspecialchars(equipe_var('team-profile-choose')).'</option>'.$selecao;
 
-		$linha = modelo_var_troca_tudo($linha,'#nome#',htmlspecialchars((string)$membro['nome'],ENT_QUOTES));
-		$linha = modelo_var_troca_tudo($linha,'#email#',htmlspecialchars((string)$membro['email'],ENT_QUOTES));
 		$linha = modelo_var_troca_tudo($linha,'#perfil-id#',(string)$id_perfil);
 		$linha = modelo_var_troca($linha,'#selecao-perfil#',$selecao);
 		$linha = modelo_var_troca($linha,'#selo-status#',$ativo ? 'c2fc-selo-ativo' : 'c2fc-selo-inativo');
@@ -101,6 +104,9 @@ function equipe_raiz(){
 		$linha = modelo_var_troca_tudo($linha,'#id#',(string)(int)$membro['id_usuarios']);
 		$linha = modelo_var_troca($linha,'#proximo-status#',$ativo ? 'I' : 'A');
 		$linha = modelo_var_troca_tudo($linha,'#acao#',equipe_var($ativo ? 'team-deactivate' : 'team-activate'));
+		// Por último: texto livre, que pode conter um dos marcadores acima.
+		$linha = modelo_var_troca_tudo($linha,'#email#',equipe_html($membro['email']));
+		$linha = modelo_var_troca_tudo($linha,'#nome#',equipe_html($membro['nome']));
 
 		return $linha;
 	});
@@ -112,11 +118,11 @@ function equipe_raiz(){
 			if(isset($disponiveis['modulos'][$modulo])) $selos .= '<span class="c2fc-selo">'.htmlspecialchars((string)$disponiveis['modulos'][$modulo]['nome']).'</span>';
 		}
 
-		$linha = modelo_var_troca_tudo($linha,'#nome#',htmlspecialchars((string)$perfil['nome'],ENT_QUOTES));
 		$linha = modelo_var_troca($linha,'#modulos#',$selos);
 		$linha = modelo_var_troca_tudo($linha,'#id#',(string)(int)$perfil['id_usuarios_perfis']);
 		$linha = modelo_var_troca($linha,'#json-modulos#',htmlspecialchars(json_encode($perfil['modulos']),ENT_QUOTES));
 		$linha = modelo_var_troca($linha,'#json-operacoes#',htmlspecialchars(json_encode($perfil['operacoes']),ENT_QUOTES));
+		$linha = modelo_var_troca_tudo($linha,'#nome#',equipe_html($perfil['nome']));
 
 		return $linha;
 	});

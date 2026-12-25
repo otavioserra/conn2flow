@@ -32,7 +32,7 @@ function forms_submissions_get_status_label($statusId){
  * @return string Valor seguro para texto ou atributo entre aspas.
  */
 function forms_submissions_html($valor){
-	return str_replace('@[[', '&#64;[[', htmlspecialchars((string)$valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+	return str_replace('[', '&#91;', htmlspecialchars((string)$valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
 }
 
 /**
@@ -172,7 +172,7 @@ function forms_submissions_visualizar(){
 		}
 
 		// O JSON vem do visitante e vai para dentro de um <textarea>: escapa o HTML e desarma marcador de variável.
-		$fields_values_pretty = str_replace('@[[', '&#64;[[', htmlspecialchars((string)$fields_values_pretty, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+		$fields_values_pretty = str_replace('[', '&#91;', htmlspecialchars((string)$fields_values_pretty, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
 		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#fields_values#',$fields_values_pretty);
 		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#reply_email#',forms_submissions_html($replyEmail));
 		
@@ -236,7 +236,7 @@ function forms_submissions_visualizar(){
 			}
 			
 			// Formatar valor por tipo
-			// REQ-353: o escape também desarma `@[[`, para o visitante não injetar variável do sistema.
+			// REQ-353: o escape também desarma o `[` dos marcadores, para o visitante não injetar variável do sistema.
 			if($fieldType === 'textarea'){
 				$fieldValue = nl2br(forms_submissions_html($fieldValue));
 			} elseif($fieldType === 'email' && filter_var($fieldValue, FILTER_VALIDATE_EMAIL)){
@@ -246,7 +246,7 @@ function forms_submissions_visualizar(){
 			}
 			
 			$cel_aux = modelo_var_troca($cel_aux, Array(
-				'#field_label#' => $fieldLabel,
+				'#field_label#' => forms_submissions_html($fieldLabel),
 				'#field_value#' => $fieldValue,
 			));
 			$_GESTOR['pagina'] = modelo_var_in($_GESTOR['pagina'],'<!-- '.$cel_nome.' -->',$cel_aux);
