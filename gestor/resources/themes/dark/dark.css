@@ -111,9 +111,11 @@ html[data-c2f-appearance="dark"] :is(.bg-red-600, .bg-rose-600, .bg-emerald-600,
 /* Azul claro fixo é informação: aqui, o azul fundo da seleção. */
 html[data-c2f-appearance="dark"] :is([data-c2f-area-tema]:not([data-c2f-area-tema="nao"]), .interfaceFormPadrao) :is(.bg-sky-50, .bg-sky-100),
 html[data-c2f-appearance="dark"] #html-editor-modal :is(.bg-sky-50, .bg-sky-100),
-html[data-c2f-appearance="dark"] #dashboard-widgets-source-notice {
+html[data-c2f-appearance="dark"] :is(.dashboard-update-message, #dashboard-widgets-source-notice) {
     --color-sky-50: var(--c2fc-selecao); --color-sky-100: var(--c2fc-acao-suave); --color-sky-200: var(--c2fc-acao-borda); --color-sky-300: var(--c2fc-acao-realce); --color-sky-700: var(--c2fc-acao-escuro); --color-sky-800: var(--c2fc-acao-texto);
 }
+/* REQ-440: o "×" do aviso de atualização fica no azul da ação, como no Clássico e no Claro. */
+html[data-c2f-appearance="dark"] .dashboard-update-message { --color-sky-500: var(--c2fc-acao); }
 /* Campos com `bg-white!` (senha e código do segundo fator) e o destino do arraste nos favoritos da topbar. */
 html[data-c2f-appearance="dark"] .bg-white\! { --color-white: var(--c2fc-campo-bg); }
 html[data-c2f-appearance="dark"] [data-topbar-favorite-order] { --color-sky-50: var(--c2fc-selecao); }
