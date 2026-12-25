@@ -54,9 +54,9 @@ Recusado equivale a inexistente, com registro no log sem o valor. `gestor_variav
 | `TravaRemotaBl171Test` e `AutoridadeCommitFalhoBl172IntegracaoTest` (MariaDB real) | 20 e 7 testes, aprovados na revisão |
 | `LayoutPaginaSimplesInglesBl172Test` | 3 de 3, 12 asserções |
 
-- Falhas iguais no código anterior: `ApiMemoriaMinima` e `DocsBuildReq178` no Windows, e `SegundoFatorAdminReq377` (`testAvisoAoTitular`) no Lab.
-- `AparenciaDeadlockReq437` exige usuário de banco com `PROCESS`. `DemoWasmBundleTest` falha até a allowlist ser regenerada.
-- Regressão completa no Linux e E2E ainda não rodadas com o lote inteiro.
+- Falhas que não vêm do lote: `ApiMemoriaMinima` no Windows; `DocsBuildReq178`, que sozinho não carrega duas classes (BL-167); e `SegundoFatorAdminReq377` (`testAvisoAoTitular`), que falha quando reusa uma base com a tabela `comunicacao_mensagens`.
+- `AparenciaDeadlockReq437` exige usuário de banco com `PROCESS`.
+- Regressão completa e E2E com o lote inteiro: seção 7.
 
 ## 5. Revisão independente
 
@@ -76,7 +76,28 @@ Recusado equivale a inexistente, com registro no log sem o valor. `gestor_variav
 ## 6. Pendências
 
 - Bloco retirado da validação em `perfil_usuario_area_restrita()` (`perfil-usuario.php`, cerca de 176 linhas): retirada confirmada na revisão. Ele era inerte, não inalcançável: executava sem efeito. Entrou em 2025-08-08, no commit `7a2e962a7`.
-- Derivados na etapa única: `demo-wasm.allowlist`, `asset-versions.json`, `*Data.json` e CSS. O `configuracao.min.js` já foi gerado.
-- `tests/Fixtures/req359-motor-038f7675/`: origem não confirmada; fora do commit deste lote.
+- `tests/Fixtures/req359-motor-038f7675/`: sobra do `TailwindRecursosTest`; fora do commit.
 - Sobras em [BL-173](../backlog/BL-173-sobras-do-fechamento-bl-171-172.md).
-- Publicação no dev1 e homologação humana.
+- Homologação humana no dev1.
+
+## 7. Regressão final e publicação no dev1 (2026-12-25)
+
+Core `dbcbdc4aa` e Site `b3ac0fdb6`. Só `dev1-conn2flow.local`; sem push, release, outros Labs ou produção.
+
+| Suíte (Linux, PHP 8.5.14) | Total | Passam | Pulados | Falhas |
+| --- | --- | --- | --- | --- |
+| PHPUnit Core | 4498 | 4336 | 162 | 0 |
+| MariaDB Core | 325 | 325 | 0 | 0 |
+| PHPUnit Site | 2311 | 2286 | 25 | 0 |
+| MariaDB Site | 304 | 304 | 0 | 0 |
+| Vitest Core | 2108 | 2106 | 2 | 0 |
+| Vitest Site | 1151 | 1151 | 0 | 0 |
+
+- **Pulados do PHPUnit:** 187. Desses, 167 passam nas suítes de MariaDB e 20 são testes do Windows, que passaram lá.
+- **Telas (E2E) no Windows, sem Lab:** Core com 500 passando, 10 pulados e 1 falha que não se repetiu em três rodadas (`req388-galeria`). Site com 153 de 153 depois de corrigir o ambiente dos testes, que não copiava uma biblioteca nova.
+- **Derivados:** gerados uma única vez; `build.py --check` 0/0; nenhum arquivo ou registro perdido. 353 folhas do Site ainda tinham a base de um Tailwind antigo e passaram à atual.
+- **Backup:** `/root/req437-dev1/pre-20261225-113719`, restaurado em base temporária: 195 tabelas com contagem e soma iguais, nenhum arquivo diferente.
+- **dev1:** 280 migrations e 34 choques, como antes; `.env` igual ao backup; nada perdido em conteúdo, módulos, perfis e contas. As sessões foram encerradas, como em toda atualização.
+- **Provas no dev1:** 64 rotas com o mesmo status, e a busca em inglês agora tem conteúdo; os três E2E do Lab passam; tipografia igual em 28 páginas e duas larguras; nenhum marcador recusado e nenhum `Undefined` no log; outros quatro sites intactos.
+- **Não provado:** geração por IA (dev1 sem provedor), envio real de e-mail, tela de um envio de formulário, temas ligados e gravação de variações, tema e variáveis.
+- **Defeito antigo encontrado:** avisos em `publisher-pages.php:1352`, no [BL-173](../backlog/BL-173-sobras-do-fechamento-bl-171-172.md).

@@ -156,4 +156,8 @@ Core `d1d2a7ddf` e Site `39bba02fe`, só em `dev1-conn2flow.local`. Os commits d
 - **Outros quatro sites:** arquivos iguais; no banco, só tarefas de cron e uma sessão.
 - **Não provado no dev1:** salvar, clonar, exportar ou importar tema; ler uma página no modo Escaneado; chave de acesso em aparelho real.
 
+## 11. Onda 10, REQ-294 e REQ-439 (2026-12-25)
+
+Fechamento final, só em commits locais e publicado só no dev1. Core `dbcbdc4aa`, Site `b3ac0fdb6`. A Onda 10 de Temas foi unida no Site (`b4536979b`). BL-171 e BL-172 estão fechados na parte técnica. Regressão, backup e provas: seção 7 do [BATCH-449](BATCH-449.md).
+
 [ ] Homologado por: _____

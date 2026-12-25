@@ -19,3 +19,4 @@ summary_short: "Busca perdida no publisher-index, recursos não repassados no pu
 - **`css:rebuild --project=ID --gestor=/pasta`** ignora o projeto sem avisar e trabalha na pasta. A trava de banco externo continua valendo. Recusar a combinação ou avisar.
 - **Marcador `#id#` dentro do texto de um prompt:** ao abrir a tela, o texto do prompt que contém `#id#` tem esse trecho trocado pelo id do registro, e a gravação seguinte guarda o texto trocado. Anterior à REQ-439.
 - **Campo `html` do Publisher:** ao abrir o editor, um marcador de variável escrito no conteúdo aparece já com o valor, e a gravação seguinte guarda o valor no lugar do marcador. Anterior à REQ-439.
+- **Avisos ao abrir publicação da documentação:** `publisher-pages.php:1352` percorre `$template_map` nulo e gera avisos no log. A tela abre normal. Código anterior a este lote.
