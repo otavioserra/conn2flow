@@ -18821,6 +18821,15 @@
     {
         "language": "pt-br",
         "modulo": "admin-environment",
+        "id": "save-uncertain-error",
+        "valor": "O banco de dados não confirmou a gravação, e parte das configurações pode ter sido salva. Recarregue a página, confira os valores e salve de novo se precisar.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-environment",
         "id": "jwt-rotate-success",
         "valor": "Chaves JWT rotacionadas com sucesso! Uma nova chave ativa foi gerada.",
         "tipo": "string",
@@ -23143,6 +23152,15 @@
         "modulo": "admin-environment",
         "id": "save-error",
         "valor": "Error saving settings.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-environment",
+        "id": "save-uncertain-error",
+        "valor": "The database did not confirm the save, and part of the settings may have been stored. Reload the page, check the values and save again if needed.",
         "tipo": "string",
         "grupo": null,
         "descricao": null
