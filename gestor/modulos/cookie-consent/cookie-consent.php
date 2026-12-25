@@ -61,9 +61,9 @@ function cookie_consent_template_options($selected_id = null, $has_custom_code =
 			$is_selected = ($selected_id && $template['id'] == $selected_id);
 			$framework = $template['framework_css'] ?? '';
 			$selected_original = ($is_selected && !$has_custom_code) ? ' selected' : '';
-			$options .= '<option value="'.$template['id'].'" data-framework="'.$framework.'"'.$selected_original.'>'.$template['nome'].'</option>';
+			$options .= '<option value="'.gestor_texto_html($template['id']).'" data-framework="'.gestor_texto_html($framework).'"'.$selected_original.'>'.gestor_texto_html($template['nome']).'</option>';
 			if ($is_selected && $has_custom_code) {
-				$options .= '<option value="'.$template['id'].'-modificado" data-framework="'.$framework.'" selected>'.$template['nome'].' - '.gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => 'template-modified-suffix']).'</option>';
+				$options .= '<option value="'.gestor_texto_html($template['id']).'-modificado" data-framework="'.gestor_texto_html($framework).'" selected>'.gestor_texto_html($template['nome']).' - '.gestor_variaveis(['modulo' => $_GESTOR['modulo-id'], 'id' => 'template-modified-suffix']).'</option>';
 			}
 		}
 	}
@@ -354,8 +354,8 @@ function cookie_consent_editar() {
 	$html_extra_head = cookie_consent_convert_storage_vars_to_text($retorno_bd['html_extra_head'] ?? '');
 	$schema = cookie_consent_schema_decode($retorno_bd['fields_schema'] ?? '');
 
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#name#', htmlspecialchars((string)($retorno_bd['name'] ?? ''), ENT_QUOTES, 'UTF-8'));
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#id#', $id);
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#name#', gestor_texto_html($retorno_bd['name'] ?? ''));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#id#', gestor_texto_html($id));
 
 	cookie_consent_prepare_editor_page($schema, $html, $css, $css_compiled, $html_extra_head, 'editar');
 	gestor_pagina_javascript_incluir();
@@ -397,7 +397,7 @@ function cookie_consent_clonar() {
 	$html_extra_head = cookie_consent_convert_storage_vars_to_text($retorno_bd['html_extra_head'] ?? '');
 	$schema = cookie_consent_schema_decode($retorno_bd['fields_schema'] ?? '');
 
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#id#', $id);
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#id#', gestor_texto_html($id));
 
 	cookie_consent_prepare_editor_page($schema, $html, $css, $css_compiled, $html_extra_head, 'adicionarEditar');
 	gestor_pagina_javascript_incluir();

@@ -221,7 +221,7 @@ function pages_index_widget_render_inline($params){
 		'page_count'          => (string)$page_count,
 		'page_total'          => (string)$total,
 		// REQ-438: o termo é do visitante. Sai por último e com o marcador neutralizado, para ser só texto.
-		'search'              => str_replace('[', '&#91;', htmlspecialchars($busca, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')),
+		'search'              => gestor_texto_html($busca),
 	));
 
 	return pages_index_widget_montar_saida($output, $css_custom, $css_compiled, $html_extra_head);

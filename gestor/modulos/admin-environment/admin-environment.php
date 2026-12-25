@@ -1766,7 +1766,7 @@ function admin_environment_temas_pagina(string $pagina, array $estado): string
     global $_GESTOR;
 
     // REQ-438: o nome do tema é texto livre; o `[` sai como entidade para o dado não montar marcador de variável.
-    $html = static fn($valor) => str_replace('[', '&#91;', htmlspecialchars((string)$valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+    $html = static fn($valor) => gestor_texto_html($valor);
     $oculta = static fn(bool $mostrar) => $mostrar ? '' : 'hidden';
     $marcadores = ['#temas-acesso-nota-classe#' => $oculta(!$estado['painel']['ligado'])];
     foreach (['painel', 'acesso', 'site'] as $parte) {
@@ -1982,7 +1982,7 @@ function admin_environment_raiz(){
     ));
 
     // Site
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#site-name#', $dados['site_name']);
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#site-name#', gestor_texto_html($dados['site_name']));
     $dominios = [
         '#site-domains-installation#' => implode(',', gestor_dominios_instalacao()),
         '#site-domains-parked#' => implode(',', gestor_dominios_estacionados()),
@@ -2086,12 +2086,12 @@ function admin_environment_raiz(){
     // exibido como referência (somente leitura), para o operador não recadastrar o que já existe.
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#crawler-tokens-extra-ativo#', $dados['crawler_tokens_extra_ativo']);
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#crawler-tokens-extra-ativo-checked#', $dados['crawler_tokens_extra_ativo'] === 'true' ? 'checked' : '');
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#crawler-tokens-extra#', htmlspecialchars($dados['crawler_tokens_extra'], ENT_QUOTES, 'UTF-8'));
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#crawler-tokens-extra#', gestor_texto_html($dados['crawler_tokens_extra']));
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#crawler-tokens-padrao#', htmlspecialchars(implode(', ', gestor_crawler_tokens_padrao()), ENT_QUOTES, 'UTF-8'));
 
     // req-163: Acesso Restrito ao Site.
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#site-restricted-access-checked#', $dados['site_restricted_access'] === 'true' ? 'checked' : '');
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#site-restricted-profiles#', htmlspecialchars($dados['site_restricted_profiles'], ENT_QUOTES, 'UTF-8'));
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#site-restricted-profiles#', gestor_texto_html($dados['site_restricted_profiles']));
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#site-restricted-profiles-badges#', $dados['site-restricted-profiles-badges']);
     // req-274: estado do passe deste navegador.
     $passe = gestor_site_acesso_restrito_bypass_atual();
@@ -2100,13 +2100,13 @@ function admin_environment_raiz(){
 
     // Usuário / reCAPTCHA
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#usuario-recaptcha-active#', $dados['usuario_recaptcha_active']);
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#captcha-provider#', htmlspecialchars($dados['captcha_provider'], ENT_QUOTES, 'UTF-8'));
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#turnstile-site-key#', htmlspecialchars($dados['turnstile_site_key'], ENT_QUOTES, 'UTF-8'));
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#turnstile-mode#', htmlspecialchars($dados['turnstile_mode'], ENT_QUOTES, 'UTF-8'));
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#captcha-provider#', gestor_texto_html($dados['captcha_provider']));
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#turnstile-site-key#', gestor_texto_html($dados['turnstile_site_key']));
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#turnstile-mode#', gestor_texto_html($dados['turnstile_mode']));
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#usuario-recaptcha-active-checked#', $dados['usuario_recaptcha_active'] === 'true' ? 'checked' : '');
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#usuario-recaptcha-site#', $dados['usuario_recaptcha_site']);
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#usuario-recaptcha-site#', gestor_texto_html($dados['usuario_recaptcha_site']));
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#usuario-recaptcha-v2-active-checked#', $dados['usuario_recaptcha_v2_active'] === 'true' ? 'checked' : '');
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#usuario-recaptcha-v2-site#', $dados['usuario_recaptcha_v2_site']);
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#usuario-recaptcha-v2-site#', gestor_texto_html($dados['usuario_recaptcha_v2_site']));
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#recaptcha-v2-section-class#', $dados['usuario_recaptcha_active'] === 'true' ? '' : 'hidden');
 
     // Temas
@@ -2115,15 +2115,15 @@ function admin_environment_raiz(){
     // Email
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-active#', $dados['email_active']);
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-active-checked#', $dados['email_active'] === 'true' ? 'checked' : '');
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-host#', $dados['email_host']);
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-user#', $dados['email_user']);
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-host#', gestor_texto_html($dados['email_host']));
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-user#', gestor_texto_html($dados['email_user']));
     // REQ-355: EMAIL_SECURE em seletor (ssl/tls/none); valor legado aparece como está, sem regravar.
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-secure-options#', admin_environment_email_secure_opcoes_html(admin_environment_email_secure_atual()));
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-port#', $dados['email_port']);
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-from#', $dados['email_from']);
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-from-name#', $dados['email_from_name']);
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-reply-to#', $dados['email_reply_to']);
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-reply-to-name#', $dados['email_reply_to_name']);
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-port#', gestor_texto_html($dados['email_port']));
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-from#', gestor_texto_html($dados['email_from']));
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-from-name#', gestor_texto_html($dados['email_from_name']));
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-reply-to#', gestor_texto_html($dados['email_reply_to']));
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#email-reply-to-name#', gestor_texto_html($dados['email_reply_to_name']));
 
     // req-304: redirecionamento de teste + estado real (ativo, travado em produção ou desligado).
     gestor_incluir_biblioteca('comunicacao');
@@ -2136,7 +2136,7 @@ function admin_environment_raiz(){
     // REQ-355 (BL-060): desligado mostra o endereço guardado, para religar sem redigitar.
     // REQ-407: valor recusado aparece ligado (nenhum e-mail sai), para poder ser desligado ou trocado por um endereço.
     $redirectEndereco = (string)$dados['mail_redirect_to'] !== '' ? (string)$dados['mail_redirect_to'] : (string)($envData['MAIL_REDIRECT_TO_PAUSED'] ?? '');
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#mail-redirect-to#', htmlspecialchars($redirectEndereco, ENT_QUOTES, 'UTF-8'));
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#mail-redirect-to#', gestor_texto_html($redirectEndereco));
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#mail-redirect-active-checked#', trim((string)$dados['mail_redirect_to']) !== '' || $redirect['recusado'] ? 'checked' : '');
     $redirectProducao = $redirect['bloqueado'] || admin_environment_app_env_producao($redirect['ambiente']);
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#mail-redirect-blocked#', $redirectProducao ? 'true' : 'false');
@@ -2167,8 +2167,8 @@ function admin_environment_raiz(){
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-2fa-method-app-checked#', $dados['auth_2fa_method_app'] === 'true' ? 'checked' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-2fa-method-email-checked#', $dados['auth_2fa_method_email'] === 'true' ? 'checked' : '');
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-2fa-admin-required-checked#', $dados['auth_2fa_admin_required'] === 'true' ? 'checked' : '');
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-jwt-rotation-days#', $dados['auth_jwt_rotation_days']);
-    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-jwt-grace-hours#', $dados['auth_jwt_grace_hours']);
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-jwt-rotation-days#', gestor_texto_html($dados['auth_jwt_rotation_days']));
+    $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-jwt-grace-hours#', gestor_texto_html($dados['auth_jwt_grace_hours']));
 
     // API
     $_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#auth-api-profiles#', $dados['auth-api-profiles']);
@@ -2547,7 +2547,8 @@ function admin_environment_ajax_salvar(){
         }
         $success = $gravacao['ok'];
         $data = $gravacao['data'] ?? $data;
-        autoridade_auditar($success ? 'publicacao-alterada' : 'publicacao-falhou-ao-gravar', ['operador' => $operador,
+        // Resultado incerto não é falha: o `.env` pode ter ficado com o perfil novo.
+        autoridade_auditar($success ? 'publicacao-alterada' : (empty($gravacao['incerta']) ? 'publicacao-falhou-ao-gravar' : 'publicacao-incerta'), ['operador' => $operador,
             'incluir' => $gravacao['incluidos'] ?? $publicacao['incluir'], 'retirar' => $gravacao['retirados'] ?? $publicacao['retirar']]);
     } else {
         $success = admin_environment_env_write($data, static function (array $env) use (&$data, $conferir, &$avaliacao): ?array {
@@ -2567,18 +2568,19 @@ function admin_environment_ajax_salvar(){
     }
     if ($success && $avaliacao['tipo'] !== '') comunicacao_redirecionamento_auditar($avaliacao, (int)(gestor_usuario()['id_usuarios'] ?? 0));
     admin_environment_cadastro_publico_auditar_alteracao($data, $success);
+    $falha = $success ? '' : (empty($gravacao['incerta']) ? 'falhou-ao-gravar:' : 'resultado-incerto:');
     if ($segredos['trocar'] || $segredos['limpar']) {
-        $falha = $success ? '' : 'falhou-ao-gravar:';
         ambiente_segredos_auditar([$falha . 'trocou' => array_keys($segredos['trocar']), $falha . 'limpou' => $segredos['limpar']],
             (int)(gestor_usuario()['id_usuarios'] ?? 0));
     }
-    if ($controle) ambiente_segredos_auditar([($success ? '' : 'falhou-ao-gravar:') . 'mudou' => $controle], (int)(gestor_usuario()['id_usuarios'] ?? 0));
+    if ($controle) ambiente_segredos_auditar([$falha . 'mudou' => $controle], (int)(gestor_usuario()['id_usuarios'] ?? 0));
     
     $_GESTOR['ajax-json'] = [
         'status' => $success ? 'success' : 'error',
         'message' => $success 
             ? gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => 'save-success'))
-            : gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => empty($temasPelaMetade) ? 'save-error' : 'themes-partial-error'))
+            : gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => !empty($gravacao['incerta'])
+                ? 'save-uncertain-error' : (empty($temasPelaMetade) ? 'save-error' : 'themes-partial-error')))
     ] + ($success ? ['secrets' => ambiente_segredos_estados($data + $atual), 'versions' => $versoesNovas] : ['code' => 'ENV_WRITE_FAILED']);
     if ($success && isset($data['AUTH_API_ALLOWED_PROFILES'])) {
         $perfisAtuais = usuario_api_perfis_privilegiados($data['AUTH_API_ALLOWED_PROFILES']);

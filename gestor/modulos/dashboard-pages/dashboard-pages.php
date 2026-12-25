@@ -111,7 +111,7 @@ function dashboard_pages_html($modelo_html, $lousa_id, $schema, $nome){
 	// Uma passada só: o título do autor não é lido de novo como marcador.
 	return strtr($html, Array(
 		'[[lousa#widget]]' => $marcador,
-		'[[lousa#titulo]]' => htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8'),
+		'[[lousa#titulo]]' => gestor_texto_html($titulo),
 	));
 }
 
@@ -208,8 +208,8 @@ function dashboard_pages_opcoes_html($linhas, $campo_id, $campo_nome, $seleciona
 	$html = '';
 	foreach($linhas ?: Array() as $linha){
 		$id = (string)$linha[$campo_id];
-		$html .= '<option value="'.htmlspecialchars($id, ENT_QUOTES, 'UTF-8').'"'.($id === (string)$selecionado ? ' selected' : '').'>'
-			.htmlspecialchars((string)($linha[$campo_nome] !== '' ? $linha[$campo_nome] : $id), ENT_QUOTES, 'UTF-8').'</option>';
+		$html .= '<option value="'.gestor_texto_html($id).'"'.($id === (string)$selecionado ? ' selected' : '').'>'
+			.gestor_texto_html(($linha[$campo_nome] !== '' ? $linha[$campo_nome] : $id)).'</option>';
 	}
 
 	return $html;
@@ -228,16 +228,16 @@ function dashboard_pages_formulario($valores){
 
 	$trocas = Array(
 		'#opcao-vazia#' => htmlspecialchars(dashboard_pages_texto('select-placeholder'), ENT_QUOTES, 'UTF-8'),
-		'#nome#' => htmlspecialchars((string)($valores['nome'] ?? ''), ENT_QUOTES, 'UTF-8'),
-		'#caminho#' => htmlspecialchars((string)($valores['caminho'] ?? ''), ENT_QUOTES, 'UTF-8'),
+		'#nome#' => gestor_texto_html(($valores['nome'] ?? '')),
+		'#caminho#' => gestor_texto_html(($valores['caminho'] ?? '')),
 		'#lousas#' => dashboard_pages_opcoes_html($lousas, 'id', 'name', $valores['board_id'] ?? ''),
 		'#modelos#' => dashboard_pages_opcoes_html($modelos, 'id', 'nome', $valores['template_id'] ?? ''),
 		'#layouts#' => dashboard_pages_opcoes_html($layouts, 'id', 'nome', $valores['layout_id'] ?? ''),
-		'#titulo#' => htmlspecialchars($schema['title'], ENT_QUOTES, 'UTF-8'),
+		'#titulo#' => gestor_texto_html($schema['title']),
 		'#publica#' => !empty($valores['publica']) ? 'checked' : '',
 		'#publica-travada#' => gestor_acesso('permissao-pagina') ? '' : 'disabled',
-		'#endereco#' => htmlspecialchars(($_GESTOR['url-raiz'] ?? '/').ltrim((string)($valores['caminho'] ?? ''), '/'), ENT_QUOTES, 'UTF-8'),
-		'#editar-pagina#' => htmlspecialchars(($_GESTOR['url-raiz'] ?? '/').'admin-paginas/editar/?id='.rawurlencode((string)($valores['id'] ?? '')), ENT_QUOTES, 'UTF-8'),
+		'#endereco#' => gestor_texto_html(($_GESTOR['url-raiz'] ?? '/').ltrim((string)($valores['caminho'] ?? ''), '/')),
+		'#editar-pagina#' => gestor_texto_html(($_GESTOR['url-raiz'] ?? '/').'admin-paginas/editar/?id='.rawurlencode((string)($valores['id'] ?? ''))),
 	);
 	foreach(Array('show_title', 'show_item_titles', 'show_frames', 'show_backgrounds', 'show_objects') as $chave){
 		$trocas['#'.$chave.'#'] = $schema[$chave] ? 'checked' : '';

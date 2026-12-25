@@ -339,7 +339,7 @@ function modulos_variaveis(){
 	if($_GESTOR['banco-resultado']){
 		$nome = (isset($retorno_bd['nome']) ? $retorno_bd['nome'] : '');
 		
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',$nome);
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',gestor_texto_html($nome));
 		
 		// ===== Popular os metaDados
 		
@@ -804,7 +804,7 @@ function modulos_editar(){
 			// Colunas cujo campo tem o mesmo nome, mais o grupo, que no formulário se chama `grupo`.
 			$colunas = array_combine($iguais = Array('nome', 'titulo', 'icone', 'icone2', 'icone_tailwind', 'icone2_tailwind', 'plugin'), $iguais) + Array('modulo_grupo_id' => 'grupo');
 			foreach($colunas as $coluna => $campo){
-				if(isset($_REQUEST[$campo]) && is_string($_REQUEST[$campo])) $retorno_bd[$coluna] = catalogo_html($_REQUEST[$campo]);
+				if(isset($_REQUEST[$campo]) && is_string($_REQUEST[$campo])) $retorno_bd[$coluna] = $_REQUEST[$campo];
 			}
 			$retorno_bd['host'] = ($_REQUEST['host'] ?? '') == 'on' ? '1' : NULL;
 			$retorno_bd['nao_menu_principal'] = ($_REQUEST['menu'] ?? '') == 'nao' ? '1' : NULL;
@@ -819,14 +819,14 @@ function modulos_editar(){
 		$plugin = (isset($retorno_bd['plugin']) ? $retorno_bd['plugin'] : '');
 		$host = (isset($retorno_bd['host']) ? true : false);
 		
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',$nome);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#icone#',$icone);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#icone2#',$icone2);
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',gestor_texto_html($nome));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#icone#',gestor_texto_html($icone));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#icone2#',gestor_texto_html($icone2));
 		// req-086: em banco anterior à migração o campo não vem na consulta e o marcador precisa ser
 		// resolvido mesmo assim — senão `#icone_tailwind#` aparece cru dentro do input.
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#icone_tailwind#',(isset($retorno_bd['icone_tailwind']) ? $retorno_bd['icone_tailwind'] : ''));
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#icone2_tailwind#',(isset($retorno_bd['icone2_tailwind']) ? $retorno_bd['icone2_tailwind'] : ''));
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#titulo#',$titulo);
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#icone_tailwind#',gestor_texto_html((isset($retorno_bd['icone_tailwind']) ? $retorno_bd['icone_tailwind'] : '')));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#icone2_tailwind#',gestor_texto_html((isset($retorno_bd['icone2_tailwind']) ? $retorno_bd['icone2_tailwind'] : '')));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#titulo#',gestor_texto_html($titulo));
 		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#checked#',($host ? 'checked' : ''));
 		
 		// ===== REQ-413: razão da proteção e perfis afetados, antes de gravar.

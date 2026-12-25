@@ -182,7 +182,7 @@ function publisher_index_adicionar(){
 	// req-010 item 1: template_id passa a viver dentro do fields_schema (sem coluna dedicada).
 
 	$schema_inicial = ['rule' => 'latest', 'count' => 4, 'order_by' => 'date_desc', 'selected_items' => [], 'variable_mapping' => [], 'template_id' => '', 'items_per_page' => 10, 'show_search_input' => true, 'show_sorting_select' => true, 'show_load_more_btn' => true, 'show_metrics' => true];
-	$_GESTOR['pagina'] .= '<script>var publisher_index_initial_schema = '.json_encode($schema_inicial).';</script>';
+	$_GESTOR['pagina'] .= '<script>var publisher_index_initial_schema = '.gestor_json_script($schema_inicial).';</script>';
 
 	// ===== HTML Editor (alvo publisher-index)
 
@@ -472,16 +472,15 @@ function publisher_index_editar(){
 		$css_compiled = preg_replace("/".preg_quote($open)."(.+?)".preg_quote($close)."/", strtolower($openText."$1".$closeText), $css_compiled);
 		$html_extra_head = preg_replace("/".preg_quote($open)."(.+?)".preg_quote($close)."/", strtolower($openText."$1".$closeText), $html_extra_head);
 
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#name#',$name);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#id#',$id);
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#name#',gestor_texto_html($name));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#id#',gestor_texto_html($id));
 
 		// Defaults garantem retrocompatibilidade com registros gravados antes do req-004.
 		// req-010 item 1: template_id passa a viver dentro de fields_schema (sem coluna dedicada).
 		$fields_schema_decoded = json_decode($fields_schema, true) ?: [];
 		$fields_schema_decoded += ['rule' => 'latest', 'count' => 4, 'order_by' => 'date_desc', 'selected_items' => [], 'variable_mapping' => [], 'template_id' => '', 'items_per_page' => 10, 'show_search_input' => true, 'show_sorting_select' => true, 'show_load_more_btn' => true, 'show_metrics' => true];
 
-		$schema_json = json_encode($fields_schema_decoded);
-		$_GESTOR['pagina'] .= '<script>var publisher_index_initial_schema = '.$schema_json.';</script>';
+		$_GESTOR['pagina'] .= '<script>var publisher_index_initial_schema = '.gestor_json_script($fields_schema_decoded).';</script>';
 
 		// ===== Publisher dropdown
 		publisher_index_publisher_options($publisher_id);
@@ -762,8 +761,7 @@ function publisher_index_clonar(){
 		$fields_schema_decoded = json_decode($fields_schema, true) ?: [];
 		// req-010 item 1: template_id também é restaurado a partir do fields_schema na clonagem.
 		$fields_schema_decoded += ['rule' => 'latest', 'count' => 4, 'order_by' => 'date_desc', 'selected_items' => [], 'variable_mapping' => [], 'template_id' => '', 'items_per_page' => 10, 'show_search_input' => true, 'show_sorting_select' => true, 'show_load_more_btn' => true, 'show_metrics' => true];
-		$schema_json = json_encode($fields_schema_decoded);
-		$_GESTOR['pagina'] .= '<script>var publisher_index_initial_schema = '.$schema_json.';</script>';
+		$_GESTOR['pagina'] .= '<script>var publisher_index_initial_schema = '.gestor_json_script($fields_schema_decoded).';</script>';
 
 		publisher_index_publisher_options($publisher_id);
 		publisher_index_template_options($fields_schema_decoded['template_id'] ?? null, (!empty($html) || !empty($css)));
@@ -977,7 +975,7 @@ function publisher_index_publisher_options($selected_id = null){
 	if($publishers){
 		foreach($publishers as $publisher){
 			$selected = ($selected_id && $publisher['id'] == $selected_id) ? ' selected' : '';
-			$publisher_id_options .= '<option value="'.$publisher['id'].'"'.$selected.'>'.$publisher['name'].'</option>';
+			$publisher_id_options .= '<option value="'.gestor_texto_html($publisher['id']).'"'.$selected.'>'.gestor_texto_html($publisher['name']).'</option>';
 		}
 	}
 
@@ -1016,12 +1014,12 @@ function publisher_index_template_options($selected_id = null, $has_custom_code 
 			$framework = $template['framework_css'] ?? '';
 			// A opção original só fica selecionada quando não há código customizado no registro.
 			$selected_original = ($is_selected && !$has_custom_code) ? ' selected' : '';
-			$template_id_options .= '<option value="'.$template['id'].'" data-framework="'.$framework.'"'.$selected_original.'>'.$template['nome'].'</option>';
+			$template_id_options .= '<option value="'.gestor_texto_html($template['id']).'" data-framework="'.gestor_texto_html($framework).'"'.$selected_original.'>'.gestor_texto_html($template['nome']).'</option>';
 			// Quando o registro tem HTML/CSS customizado, gera a opção "-modificado" já selecionada
 			// para preservar o código do banco sem disparar o loadTemplate padrão.
 			// A opção "-modificado" herda o mesmo data-framework do template base.
 			if($is_selected && $has_custom_code){
-				$template_id_options .= '<option value="'.$template['id'].'-modificado" data-framework="'.$framework.'" selected>'.$template['nome'].' - (Modificado)</option>';
+				$template_id_options .= '<option value="'.gestor_texto_html($template['id']).'-modificado" data-framework="'.gestor_texto_html($framework).'" selected>'.gestor_texto_html($template['nome']).' - (Modificado)</option>';
 			}
 		}
 	}

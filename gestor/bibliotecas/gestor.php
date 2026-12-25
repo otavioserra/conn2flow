@@ -40,6 +40,67 @@ $_GESTOR['biblioteca-gestor']							=	Array(
 
 // =========================== Funções Auxiliares
 
+/**
+ * Dado exibido como texto na página: escapa o HTML e desarma os marcadores de variável. Função PURA.
+ *
+ * A página pronta passa por uma troca de marcadores, e os campos são preenchidos um depois do outro. Por isso todo `[` vira
+ * `&#91;`, e não só o marcador completo. O navegador decodifica: o texto na tela e o valor enviado pelo formulário não mudam.
+ * Não usar em HTML escrito pelo administrador para ser HTML, nem em texto que já saiu daqui.
+ *
+ * @param mixed $valor Texto cru. O que não é escalar sai vazio.
+ * @return string
+ */
+function gestor_texto_html($valor){
+	return gestor_texto_sem_marcador(htmlspecialchars(is_scalar($valor) ? (string)$valor : '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+}
+
+/**
+ * Só a parte dos marcadores, para HTML já montado e escapado. Não serve para HTML com CSS, JavaScript ou widget. Função PURA.
+ *
+ * @param mixed $html
+ * @return string
+ */
+function gestor_texto_sem_marcador($html){
+	return str_replace('[', '&#91;', is_scalar($html) ? (string)$html : '');
+}
+
+/**
+ * Dado em JSON para dentro de um `<script>` da página. Função PURA.
+ *
+ * O JavaScript lê o mesmo valor. O `<` não fecha nem abre etiqueta, e o começo de um marcador (`@[`) sai com o colchete escapado:
+ * a troca de variáveis da página não mexe no dado. Fora de texto, um JSON não tem `@`, então a estrutura não muda.
+ *
+ * @param mixed $valor
+ * @return string
+ */
+function gestor_json_script($valor){
+	return str_replace('@[', '@\\u005b', (string)json_encode($valor, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG));
+}
+
+/**
+ * Instante em texto, no relógio do `NOW()` do banco, como as outras datas mostradas. O fuso do PHP pode ser outro.
+ *
+ * Só para exibir: comparação e prazo usam o instante. Sem resposta do banco, vale o relógio do PHP.
+ *
+ * @param int|string|false $epoch Instante em segundos.
+ * @param string $formato Formato de `date()`.
+ * @return string Vazio quando não há instante.
+ */
+function gestor_data_hora_banco($epoch, $formato = 'Y-m-d H:i:s'){
+	global $_BANCO;
+
+	$epoch = (int)$epoch;
+	if($epoch <= 0) return '';
+
+	// No SQLite o relógio do banco é o do PHP, e a função do driver no Windows recebe o inteiro em 32 bits: erraria depois de 2038.
+	// O MariaDB antigo devolve NULL nesse caso, e vale o relógio do PHP.
+	$linha = ($_BANCO['tipo'] ?? '') === 'sqlite' ? false : banco_sql('SELECT FROM_UNIXTIME('.$epoch.')');
+	$texto = !empty($linha[0][0]) && date_create((string)$linha[0][0]) ? (string)$linha[0][0] : date('Y-m-d H:i:s', $epoch);
+
+	// Só muda o desenho da data: os dois lados no mesmo fuso não deslocam a hora.
+	return (new DateTime($texto, new DateTimeZone('UTC')))->format($formato);
+}
+
 /** Extrai um hostname de uma URL ou autoridade HTTP informada pelo operador. */
 function gestor_dominio_normalizar(string $valor): string {
 	$valor = strtolower(trim($valor, ' '));
@@ -2618,6 +2679,7 @@ function gestor_componente($params = false){
 			foreach($componentes as $componente){
 				$id = $componente['id'];
 				$modulo = $componente['modulo'];
+				gestor_variaveis_modulo_declarar($modulo);
 
 				if(!empty($_GESTOR['development-env'])){
 					if(existe($modulo)){
@@ -2673,6 +2735,7 @@ function gestor_componente($params = false){
 		if($componentes){
 			$id = $componentes[0]['id'];
 			$modulo = $componentes[0]['modulo'];
+			gestor_variaveis_modulo_declarar($modulo);
 
 			if(!empty($_GESTOR['development-env'])){
 				if(existe($modulo)){
@@ -2861,6 +2924,7 @@ function gestor_layout($params = false){
 			foreach($layouts as $layout){
 				$id = $layout['id'];
 				$modulo = $layout['modulo'];
+				gestor_variaveis_modulo_declarar($modulo);
 				$plugin = $layout['plugin'];
 				$framework_css = $layout['framework_css'];
 
@@ -2930,6 +2994,7 @@ function gestor_layout($params = false){
 		if($layouts){
 			$id = $layouts[0]['id'];
 			$modulo = $layouts[0]['modulo'];
+			gestor_variaveis_modulo_declarar($modulo);
 			$plugin = $layouts[0]['plugin'];
 
 			if($_GESTOR['development-env']){
@@ -3178,18 +3243,124 @@ function gestor_variavel_id_valido($id){
 }
 
 /**
- * Obtém uma variável global específica do sistema.
+ * Declara que a página em montagem usa os textos deste módulo: o dono da página, do layout, de um componente ou de um widget.
  *
- * Busca rápida de variável global por ID com cache em memória.
- * Otimizado para variáveis frequentemente acessadas.
+ * @param mixed $modulo
+ * @return void
+ */
+function gestor_variaveis_modulo_declarar($modulo){
+	global $_GESTOR;
+
+	if(is_string($modulo) && $modulo !== '') $_GESTOR['variaveis-modulos-declarados'][$modulo] = true;
+}
+
+/** O módulo guarda configuração ou estado do servidor, e não textos? O prefixo `_` é dos grupos do sistema. Função PURA. */
+function gestor_variavel_modulo_interno($modulo){
+	return strncmp((string)$modulo, '_', 1) === 0
+		|| in_array((string)$modulo, Array('sistema', 'comunicacao', 'comunicacao-configuracoes', 'google-recaptcha'), true);
+}
+
+/**
+ * O valor tem forma de credencial? Função PURA.
+ *
+ * Proteção complementar, sem garantia: reconhece os formatos comuns e deixa passar o que não conhece (senha curta ou com espaço, por
+ * exemplo). Quem protege é a regra de origem. Segredo não se guarda em variável de texto: use o `.env` ou a tela de Ambiente.
+ *
+ * - pelo valor, com qualquer id: chave privada e prefixos que os serviços usam só em segredo (`sk-`, `SG.` e `EAA`, curtos, pedem também maiúscula, minúscula e número);
+ * - pelo id (senha, segredo, token, webhook…) junto com o valor: objeto JSON ou sequência longa sem espaço, com número.
+ *
+ * Rótulo, frase com `{campo}`, data, e-mail, telefone, caminho, arquivo, endereço e chave pública não entram.
+ */
+function gestor_variavel_credencial($id, $valor){
+	$valor = trim((string)$valor);
+	if($valor === '') return false;
+
+	if(preg_match('/^(?:\{.*)?-----BEGIN [A-Z ]*PRIVATE KEY-----/s', $valor) === 1
+		|| preg_match('~^(?:[sr]k_(?:live|test)_|whsec_|gh[opsur]_|github_pat_|glpat-|npm_|xox[abeprs]-|ya29\.|GOCSPX-|\$aact_|APP_USR-\d{10,}-)[\w.\-+/=:$]{16,}$~D', $valor) === 1 && preg_match('/[0-9]/', $valor) === 1
+		|| preg_match('~^(?:sk-|SG\.|EAA)(?=[^a-z]*[a-z])(?=[^A-Z]*[A-Z])(?=[^0-9]*[0-9])[\w.\-+/=:$]{16,}$~D', $valor) === 1
+		|| preg_match('~^https://(?:hooks\.slack\.com/services|discord(?:app)?\.com/api/webhooks)/\S+$~D', $valor) === 1) return true;
+
+	// `clientSecret` e `smtp_pass` viram `client-secret` e `smtp-pass`.
+	$id = strtolower(str_replace('_', '-', (string)preg_replace('/([a-z0-9])([A-Z])/', '$1-$2', (string)$id)));
+	$tem = static fn($palavras) => preg_match('/(?:^|[^a-z0-9])(?:'.$palavras.')(?:$|[^a-z0-9])/', $id) === 1;
+	$forte = $tem('secret|secrets|secreta|segredo|senha|password|passwd|passphrase|clientsecret|private-key|chave-privada');
+	if(!$forte && !$tem('pass|pwd|token|tokens|apitoken|accesstoken|webhook|webhooks|api-key|apikey|chave-api|access-key')) return false;
+	// Chave feita para aparecer na página.
+	if(!$forte && ($tem('site-key|sitekey|public|publica|publishable|maps') || preg_match('/^(?:pk_|AIza)/', $valor) === 1)) return false;
+
+	if(strncmp($valor, '{', 1) === 0) return is_array($json = json_decode($valor, true)) && $json !== Array();
+
+	if(preg_match('/^[^\s<>{}\[\]()"\']{16,}$/Du', $valor) !== 1 || preg_match('/[0-9]/', $valor) !== 1) return false;
+	if(strncmp($valor, '/', 1) === 0 || strpos($valor, '://') !== false || preg_match('/^\d{4}-\d\d-\d\d(?:$|T)/D', $valor) === 1) return false;
+	// E-mail e telefone.
+	if(preg_match('/^(?:mailto:)?[\w.%+-]+@[a-z0-9.-]+\.[a-z]{2,24}(?:\?.*)?$/Di', $valor) === 1) return false;
+	if(preg_match('/^(?:tel:)?\+?[0-9.\-]+$/Di', $valor) === 1 && strlen((string)preg_replace('/[^0-9]/', '', $valor)) <= 15) return false;
+	if(preg_match('/\.(?:png|jpe?g|gif|webp|avif|svg|ico|pdf|html?|php|css|m?js|json|xml|txt|csv|zip|mp[34]|webm|woff2?)(?:[?#].*)?$/Di', $valor) === 1) return false;
+
+	// Caminho ou endereço curto: só palavras e números separados por traço, ponto e barra. Chave aleatória mistura os dois no meio.
+	$palavras = preg_match('~^[0-9a-z._/-]+$~Di', $valor) === 1 && preg_match('~(?:^|[-_./])[0-9]*[a-z]+[0-9]+[a-z]~i', $valor) !== 1 && preg_match('~[a-z][A-Z]|[^-_./]{25,}~', $valor) !== 1;
+
+	return !($palavras && (strpos($valor, '/') !== false || $tem('path|caminho|link|url|slug|rota|img|image|imagem|class|classe')));
+}
+
+/**
+ * Um marcador pode ler esta variável? Função PURA, salvo pela consulta feita por `$publico`.
+ *
+ * O marcador lê texto de apresentação, e quem decide é a origem da linha:
+ * - módulo de configuração e valor com forma de credencial: nunca;
+ * - global (sem módulo): sempre;
+ * - módulo atual, declarado pela página ou `interface`: sempre;
+ * - outro módulo: só tipos de texto, e só se a linha veio de projeto ou plugin, foi escrita no painel ou é de um módulo do sistema
+ *   que tem página pública ou widget. O resto é interno do módulo.
+ *
+ * @param array $linha modulo, id, valor, tipo, plugin, project, user_modified.
+ * @param array $modulos Módulos da página: o atual e os declarados.
+ * @param callable $publico Recebe o módulo e diz se ele tem página pública ou widget.
+ * @return bool
+ */
+function gestor_variavel_marcador_permitida($linha, $modulos, $publico){
+	$modulo = (string)($linha['modulo'] ?? '');
+
+	if(gestor_variavel_modulo_interno($modulo) || gestor_variavel_credencial($linha['id'] ?? '', $linha['valor'] ?? '')) return false;
+	if($modulo === '') return true;
+
+	if($modulo === 'interface' || in_array($modulo, $modulos, true)) return true;
+	if(!in_array((string)($linha['tipo'] ?? ''), Array('', 'string', 'text', 'html', 'editor-texto', 'tinymce', 'css', 'js', 'number', 'quantidade', 'dinheiro', 'data', 'data-hora', 'datas-multiplas'), true)) return false;
+
+	return (string)($linha['project'] ?? '') !== '' || (string)($linha['plugin'] ?? '') !== '' || (int)($linha['user_modified'] ?? 0) === 1
+		|| (bool)$publico($modulo);
+}
+
+/** O módulo tem página aberta a visitante ou widget? Consulta uma vez por módulo. */
+function gestor_variaveis_modulo_publico($modulo){
+	global $_GESTOR;
+
+	$modulo = (string)$modulo;
+	if(!isset($_GESTOR['variaveis-modulos-publicos'][$modulo])){
+		$onde = banco_escape_field($modulo);
+		$_GESTOR['variaveis-modulos-publicos'][$modulo] =
+			(bool)banco_select_name('id', 'widgets', "WHERE id='".$onde."' AND status='A' LIMIT 1")
+			|| (bool)banco_select_name('id', 'paginas', "WHERE modulo='".$onde."' AND status='A' AND sem_permissao=1 LIMIT 1");
+	}
+
+	return $_GESTOR['variaveis-modulos-publicos'][$modulo];
+}
+
+/**
+ * Obtém o valor de uma variável pelo marcador `@[[id]]@`, com cache em memória.
+ *
+ * O id é procurado nas globais, depois no módulo atual e depois nos demais, só entre as que um marcador pode ler
+ * (gestor_variavel_marcador_permitida()). A recusada fica como inexistente e vai para o log, sem o valor. Quem precisa de uma variável
+ * no servidor usa gestor_variaveis() com o módulo, que não tem essa regra.
  *
  * @global array $_GESTOR Sistema global de gerenciamento.
  *
  * @param array|false $params Parâmetros da função.
  * @param string $params['id'] Identificador único da variável (obrigatório).
+ * @param bool $params['editor'] Prévia do editor, para quem edita páginas: vale também o texto de módulo do sistema sem página pública (opcional).
  * @param bool $params['reset'] Se true, força releitura do banco de dados.
  *
- * @return string|null Valor da variável ou NULL se não encontrada, ou se o id não tem forma de identificador.
+ * @return string|null Valor da variável ou NULL se não encontrada, se recusada, ou se o id não tem forma de identificador.
  */
 function gestor_variaveis_globais($params = false){
 	global $_GESTOR;
@@ -3199,25 +3370,38 @@ function gestor_variaveis_globais($params = false){
 	// ===== Parâmetros
 	
 	// id - String - Obrigatório - Identificador único do valor.
+	// editor - Bool - Opcional - Prévia do editor.
 	// reset - Bool - Opcional - Reler banco de dados.
 	
 	// ===== 
 	
 	if(!gestor_variavel_id_valido($id ?? null)) return NULL;
 
-	// ===== Procedimentos de inicialização
-	
-	if(!isset($_GESTOR['variaveis'])){
-		$_GESTOR['variaveis'] = Array();
+	$atual = isset($_GESTOR['modulo-id']) ? (string)$_GESTOR['modulo-id'] : '';
+	$editor = !empty($editor);
+
+	// Global já lida pelo servidor: não consulta de novo.
+	if(!isset($reset) && isset($_GESTOR['variaveis']['_global_'][$id]) && !gestor_variavel_credencial($id, $_GESTOR['variaveis']['_global_'][$id])){
+		return $_GESTOR['variaveis']['_global_'][$id];
 	}
-	
-	// ===== Buscar no banco de dados caso não tenha sido ainda lido na sessão.
-	
-	if(!isset($_GESTOR['variaveis']['_global_'][$id]) || isset($reset)){
+
+	// O cache separa os contextos: a resposta depende dos módulos da página.
+	$modulos = array_keys(($_GESTOR['variaveis-modulos-declarados'] ?? Array()) + ($_GESTOR['paginas-variaveis'] ?? Array()));
+	if($atual !== '') $modulos[] = $atual;
+	$modulos = array_map('strval', $modulos);
+	$contexto = md5(json_encode(Array($_GESTOR['linguagem-codigo'], $editor, $atual, $modulos), JSON_PARTIAL_OUTPUT_ON_ERROR));
+
+	if(!isset($_GESTOR['variaveis']['_marcadores_'][$contexto][$id]) || isset($reset)){
 		$variaveis = banco_select_name
 		(
 			banco_campos_virgulas(Array(
+				'modulo',
+				'id',
 				'valor',
+				'tipo',
+				'plugin',
+				'project',
+				'user_modified',
 			))
 			,
 			"variaveis",
@@ -3226,17 +3410,55 @@ function gestor_variaveis_globais($params = false){
 			// req-186: sem ordem, um id repetido em vários módulos (ex.: `module-title`) devolvia o
 			// de um módulo qualquer. Preferência: a global, depois a do módulo atual, depois as demais.
 			." ORDER BY (modulo IS NULL) DESC"
-			.(isset($_GESTOR['modulo-id']) ? ", (modulo='".banco_escape_field($_GESTOR['modulo-id'])."') DESC" : "")
+			.($atual !== '' ? ", (modulo='".banco_escape_field($atual)."') DESC" : "")
+			.", id_variaveis"
 		);
 
-		if($variaveis){
-			$_GESTOR['variaveis']['_global_'][$id] = $variaveis[0]['valor'];
+		$publico = $editor ? static fn($outro) => true : 'gestor_variaveis_modulo_publico';
+		$recusada = NULL;
+
+		if($variaveis)
+		foreach($variaveis as $linha){
+			if(gestor_variavel_marcador_permitida($linha, $modulos, $publico)){
+				$_GESTOR['variaveis']['_marcadores_'][$contexto][$id] = $linha['valor'];
+				$recusada = NULL;
+				break;
+			}
+
+			$recusada = $recusada ?? $linha;
 		}
+
+		if($recusada) gestor_variavel_recusa_registrar($recusada);
 	}
 	
 	// ===== Retornar valor pontual.
 
-	return (isset($_GESTOR['variaveis']['_global_'][$id]) ? $_GESTOR['variaveis']['_global_'][$id] : NULL );
+	return $_GESTOR['variaveis']['_marcadores_'][$contexto][$id] ?? NULL;
+}
+
+/**
+ * Marcador lido num módulo só: o atual ou um dos que a página pediu. A regra é a de gestor_variavel_marcador_permitida() para eles.
+ *
+ * @return string Vazio quando a variável não existe ou é recusada.
+ */
+function gestor_variaveis_marcador_modulo($modulo, $id){
+	$modulo = (string)$modulo;
+	$valor = gestor_variaveis(Array('modulo' => $modulo, 'id' => $id));
+	if(!existe($valor) || (!gestor_variavel_modulo_interno($modulo) && !gestor_variavel_credencial($id, $valor))) return $valor;
+	gestor_variavel_recusa_registrar(Array('modulo' => $modulo, 'id' => $id));
+
+	return '';
+}
+
+/** Registra a recusa uma vez por requisição, com módulo e id e nunca com o valor. No máximo 20 por requisição. */
+function gestor_variavel_recusa_registrar($linha){
+	global $_GESTOR;
+
+	$chave = ($linha['modulo'] ?? '').'|'.($linha['id'] ?? '');
+	if(isset($_GESTOR['variaveis-recusadas'][$chave]) || count($_GESTOR['variaveis-recusadas'] ?? Array()) >= 20) return;
+	$_GESTOR['variaveis-recusadas'][$chave] = true;
+
+	error_log('[conn2flow] marcador de variável recusado: modulo='.($linha['modulo'] ?? '').' id='.($linha['id'] ?? '').' caminho='.preg_replace('/[^\x21-\x7E]/', '', substr((string)($_GESTOR['caminho-total'] ?? ''), 0, 200)));
 }
 
 /**
@@ -3743,7 +3965,7 @@ function gestor_pagina_variaveis_globais($params = false){
 			
 			if($matches)
 			foreach($matches[1] as $match){
-				$valor = gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => $match));
+				$valor = gestor_variaveis_marcador_modulo($_GESTOR['modulo-id'], $match);
 				
 				if(existe($valor)){
 					$html = modelo_var_troca_tudo($html,$open.$match.$close,$valor);
@@ -3761,7 +3983,7 @@ function gestor_pagina_variaveis_globais($params = false){
 				
 				if($matches)
 				foreach($matches[1] as $match){
-					$valor = gestor_variaveis(Array('modulo' => $modulo,'id' => $match));
+					$valor = gestor_variaveis_marcador_modulo($modulo, $match);
 					
 					if(existe($valor)){
 						$html = modelo_var_troca_tudo($html,$open.$match.$close,$valor);

@@ -340,7 +340,7 @@ function modulos_operacoes_editar(){
 		$idEscolhido = isset($previa) && !isset($_REQUEST['_gestor-nao-alterar-id']);
 		if(isset($previa)){
 			foreach(Array('nome' => 'nome', 'operacao' => 'operacao', 'modulo_id' => 'modulo') as $coluna => $campo){
-				if(isset($_REQUEST[$campo]) && is_string($_REQUEST[$campo])) $retorno_bd[$coluna] = catalogo_html($_REQUEST[$campo]);
+				if(isset($_REQUEST[$campo]) && is_string($_REQUEST[$campo])) $retorno_bd[$coluna] = $_REQUEST[$campo];
 			}
 		}
 
@@ -349,8 +349,8 @@ function modulos_operacoes_editar(){
 		$operacao = (isset($retorno_bd['operacao']) ? $retorno_bd['operacao'] : '');
 		$modulo_id = (isset($retorno_bd['modulo_id']) ? $retorno_bd['modulo_id'] : '');
 
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',$nome);
-		$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'],'#operacao#',$operacao);
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',gestor_texto_html($nome));
+		$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'],'#operacao#',gestor_texto_html($operacao));
 		
 		// ===== REQ-413: razão da proteção e perfis afetados, antes de gravar.
 		

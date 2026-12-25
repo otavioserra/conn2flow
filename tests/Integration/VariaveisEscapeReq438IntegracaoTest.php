@@ -95,7 +95,7 @@ final class VariaveisEscapeReq438IntegracaoTest extends TestCase
         self::assertSame('', $saida['log']);
     }
 
-    /** Todo id distribuído resolve, nos dois idiomas, para um valor que é dele. */
+    /** Todo id distribuído resolve no editor, nos dois idiomas, para um valor que é dele; os de configuração ficam de fora (REQ-439). */
     #[DataProvider('motores')]
     public function testTodosOsIdsExistentesResolvem(string $motor, array $sql): void
     {
@@ -103,7 +103,8 @@ final class VariaveisEscapeReq438IntegracaoTest extends TestCase
         $esperado = [];
         foreach (array_filter([CONN2FLOW_GESTOR_ROOT . '/db/data/VariaveisData.json', ...explode(';', (string)getenv('C2F_REQ438_DADOS'))]) as $arquivo) {
             $linhas = json_decode((string)file_get_contents($arquivo), true, 512, JSON_THROW_ON_ERROR);
-            $this->inserir(array_map(fn($v) => [$v['language'], $v['modulo'] ?: null, $v['id'], $v['valor'] ?? null], $linhas));
+            $this->inserir(array_map(fn($v) => [$v['language'], $v['modulo'] ?: null, $v['id'], $v['valor'] ?? null, $v['tipo'] ?? null], $linhas));
+            $linhas = array_filter($linhas, fn($v) => !gestor_variavel_modulo_interno($v['modulo']) && !gestor_variavel_credencial($v['id'], $v['valor'] ?? '') && ($v['tipo'] ?? '') !== 'bool');
             // No MariaDB o id não diferencia maiúsculas.
             foreach ($linhas as $v) $esperado[$v['language']][mb_strtolower((string)$v['id'])][$v['id']][] = $v['valor'] ?? null;
         }
@@ -111,7 +112,7 @@ final class VariaveisEscapeReq438IntegracaoTest extends TestCase
         foreach ($esperado as $idioma => $grupos) {
             $ids = [];
             foreach ($grupos as $escritas) foreach ($escritas as $id => $_) $ids[$id] = array_merge(...array_values($escritas));
-            $saida = $this->rodar([['idioma', $idioma], ...array_map(fn($id) => ['globais', (string)$id], array_keys($ids))], $sql);
+            $saida = $this->rodar([['idioma', $idioma], ...array_map(fn($id) => ['editor-id', (string)$id], array_keys($ids))], $sql);
             self::assertSame('', $saida['log']);
             $ruins = [];
             // banco_select_name() tira as barras do que lê.
@@ -141,7 +142,8 @@ final class VariaveisEscapeReq438IntegracaoTest extends TestCase
         $pdo = $this->pdo();
         $pdo->exec('DROP TABLE IF EXISTS variaveis');
         $pdo->exec('CREATE TABLE variaveis (id_variaveis INTEGER PRIMARY KEY' . ($motor === 'mariadb' ? ' AUTO_INCREMENT' : '')
-            . ', language VARCHAR(10), modulo VARCHAR(255), id VARCHAR(255), valor ' . ($motor === 'mariadb' ? 'MEDIUMTEXT' : 'TEXT') . ')' . ($motor === 'mariadb' ? ' DEFAULT CHARSET=utf8mb4' : ''));
+            . ', language VARCHAR(10), modulo VARCHAR(255), id VARCHAR(255), valor ' . ($motor === 'mariadb' ? 'MEDIUMTEXT' : 'TEXT')
+            . ', tipo VARCHAR(255), plugin VARCHAR(255), project VARCHAR(255), user_modified INT)' . ($motor === 'mariadb' ? ' DEFAULT CHARSET=utf8mb4' : ''));
         $pdo->exec('CREATE INDEX variaveis_id ON variaveis (id)');
         $this->inserir([['pt-br', null, 'segredo', self::SEGREDO], ['pt-br', 'comum', 'titulo', 'Título'], ['pt-br', 'comum', 'chave', null]]);
     }
@@ -162,8 +164,8 @@ final class VariaveisEscapeReq438IntegracaoTest extends TestCase
     {
         $pdo = $this->pdo();
         $pdo->beginTransaction();
-        $inserir = $pdo->prepare('INSERT INTO variaveis (language, modulo, id, valor) VALUES (?, ?, ?, ?)');
-        foreach ($linhas as $linha) $inserir->execute($linha);
+        $inserir = $pdo->prepare('INSERT INTO variaveis (language, modulo, id, valor, tipo) VALUES (?, ?, ?, ?, ?)');
+        foreach ($linhas as $linha) $inserir->execute(array_pad($linha, 5, null));
         $pdo->commit();
     }
 

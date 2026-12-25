@@ -13,7 +13,7 @@ $_GESTOR['modulo#'.$_GESTOR['modulo-id']] = json_decode(file_get_contents(__DIR_
  * @return string
  */
 function usuarios_html($valor){
-	return str_replace('[', '&#91;', htmlspecialchars((string)$valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+	return gestor_texto_html($valor);
 }
 
 /**
@@ -545,7 +545,7 @@ function usuarios_adicionar(){
 				} else if($i==count($nomes) - 1){
 					$ultimo_nome = $nomes[$i];
 				} else {
-					$nome_do_meio .= (isset($nome_do_meio) ? ' ':'') . $nomes[$i];
+					$nome_do_meio = (isset($nome_do_meio) ? $nome_do_meio.' ' : '').$nomes[$i];
 				}
 			}
 		} else if(count($nomes) > 1){
@@ -873,7 +873,7 @@ function usuarios_editar(){
 				} else if($i==count($nomes) - 1){
 					$ultimo_nome = $nomes[$i];
 				} else {
-					$nome_do_meio .= (isset($nome_do_meio) ? ' ':'') . $nomes[$i];
+					$nome_do_meio = (isset($nome_do_meio) ? $nome_do_meio.' ' : '').$nomes[$i];
 				}
 			}
 		} else if(count($nomes) > 1){

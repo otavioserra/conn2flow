@@ -41,7 +41,7 @@ PHP;
     {
         $script = self::STUBS . "\n\$GLOBALS['componente']=" . var_export(self::MODULO . 'resources/pt-br/components/dashboard-lousa-widget/dashboard-lousa-widget.html', true)
             . ";\n\$GLOBALS['lousa']=" . var_export($lousa === null ? null : ['id' => 'vendas', 'mode' => $lousa['mode'], 'layout' => json_encode($lousa['itens'])], true)
-            . ";\nrequire " . var_export(self::MODULO . 'dashboard.widget.php', true) . ";\n\$html=dashboard_render(['grupo_slug'=>" . var_export($id, true) . "]);\necho json_encode(['html'=>\$html]+\$GLOBALS['c']);";
+            . ";\nrequire " . var_export(CONN2FLOW_ROOT . '/tests/Fixtures/gestor-texto.php', true) . ";\nrequire " . var_export(self::MODULO . 'dashboard.widget.php', true) . ";\n\$html=dashboard_render(['grupo_slug'=>" . var_export($id, true) . "]);\necho json_encode(['html'=>\$html]+\$GLOBALS['c']);";
         $arquivo = tempnam(sys_get_temp_dir(), 'req252-');
         try {
             file_put_contents($arquivo, $script);

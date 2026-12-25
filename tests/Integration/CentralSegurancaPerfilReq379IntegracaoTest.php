@@ -234,7 +234,7 @@ final class CentralSegurancaPerfilReq379IntegracaoTest extends TestCase
 
         self::assertStringEndsWith('/restrict-area/?' . $consulta, $enviar('errada'));
         self::assertSame([1, 0], [(int)$contador(), $this->confirmacoes()]);
-        self::assertStringContainsString('<b>2<\/b> tentativas', $admin->get('restrict-area/?' . $consulta)->html);
+        self::assertStringContainsString('\u003Cb\u003E2\u003C\/b\u003E tentativas', $admin->get('restrict-area/?' . $consulta)->html, 'o aviso vai no JSON da página');
         self::assertStringEndsWith('/' . self::ROTA . '?mudar-nome=sim', $enviar(self::SENHA));
         self::assertSame([null, 1], [$contador(), $this->confirmacoes()]);
 

@@ -259,8 +259,8 @@ final class RefinamentosReq243Test extends TestCase
         $this->assertStringNotContainsString("\$html = (isset(\$html_template) ? \$html_template : '');", $php);
         $this->assertStringContainsString("htmlentities(\$template['html'])", $php);
         // Valores dos campos do publicador: escapados em <textarea> e em value="…"; o tipo html segue como marcação.
-        $this->assertSame(2, substr_count($php, "'[[field-value]]', htmlspecialchars((string)\$value_field, ENT_QUOTES, 'UTF-8'));"));
-        $this->assertSame(2, substr_count($php, "\$field['type'] === 'html' ? \$value_field : htmlspecialchars((string)\$value_field, ENT_QUOTES, 'UTF-8')"));
+        $this->assertSame(2, substr_count($php, "'[[field-value]]', gestor_texto_html((string)\$value_field));"));
+        $this->assertSame(2, substr_count($php, "\$field['type'] === 'html' ? \$value_field : gestor_texto_html(\$value_field)"));
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('idiomas')]

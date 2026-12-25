@@ -327,11 +327,11 @@ function admin_modos_ia_editar(){
 
 		// ===== Alterar demais variáveis.
 
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',$nome);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#alvo#',$alvo);
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',gestor_texto_html($nome));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#alvo#',gestor_texto_html($alvo));
 		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#padrao#',($padrao == '1' ? 'checked' : ''));
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#prompt#',$prompt);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#id#',$id);
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#prompt#',gestor_texto_html($prompt));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#id#',gestor_texto_html($id));
 		
 		// ===== Popular os metaDados
 		

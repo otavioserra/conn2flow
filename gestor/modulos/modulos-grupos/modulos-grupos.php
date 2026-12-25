@@ -284,7 +284,7 @@ function modulos_grupos_editar(){
 		$idEscolhido = isset($previa) && !isset($_REQUEST['_gestor-nao-alterar-id']);
 		if(isset($previa)){
 			foreach(Array('nome', 'menu_label', 'ordemMenu') as $campo){
-				if(isset($_REQUEST[$campo]) && is_string($_REQUEST[$campo])) $retorno_bd[$campo] = catalogo_html($_REQUEST[$campo]);
+				if(isset($_REQUEST[$campo]) && is_string($_REQUEST[$campo])) $retorno_bd[$campo] = $_REQUEST[$campo];
 			}
 			$retorno_bd['host'] = ($_REQUEST['host'] ?? '') == 'on' ? '1' : NULL;
 		}
@@ -294,9 +294,9 @@ function modulos_grupos_editar(){
 		$menu_label = (isset($retorno_bd['menu_label']) ? $retorno_bd['menu_label'] : '');
 		$ordemMenu = (isset($retorno_bd['ordemMenu']) ? $retorno_bd['ordemMenu'] : '');
 		
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',$nome);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#menu_label#',$menu_label);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#ordemMenu#',$ordemMenu);
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',gestor_texto_html($nome));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#menu_label#',gestor_texto_html($menu_label));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#ordemMenu#',gestor_texto_html($ordemMenu));
 		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#checked#',($host ? 'checked' : ''));
 		
 		// ===== REQ-381: prévia pendente antes do formulário; vínculos depois.
@@ -476,8 +476,8 @@ function modulos_grupos_clonar(){
 		$menu_label = (isset($retorno_bd['menu_label']) ? $retorno_bd['menu_label'] : '');
 		$ordemMenu = (isset($retorno_bd['ordemMenu']) ? $retorno_bd['ordemMenu'] : '');
 		
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#menu_label#',$menu_label);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#ordemMenu#',$ordemMenu);
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#menu_label#',gestor_texto_html($menu_label));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#ordemMenu#',gestor_texto_html($ordemMenu));
 		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#checked#',($host ? 'checked' : ''));
 		
 		// ===== Popular os metaDados

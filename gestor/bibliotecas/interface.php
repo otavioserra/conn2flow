@@ -139,18 +139,11 @@ function interface_trocar_valor_outra_tabela($params = false){
 	
 	if(isset($tabela)){
 		if(isset($tabela['nome']) && isset($tabela['campo_trocar']) && isset($tabela['campo_referencia'])){
-			if(isset($_GESTOR['interface_trocar_valor_outra_tabela'])){
-				if(isset($_GESTOR['interface_trocar_valor_outra_tabela'][$tabela['nome']])){
-					$outraTabela = $_GESTOR['interface_trocar_valor_outra_tabela'][$tabela['nome']];
-				}
-			}
+			// Duas colunas podem usar a mesma tabela com outro campo, cápsula ou filtro: tudo o que muda o resultado entra na chave.
+			$chaveCache = hash('sha256', serialize(Array($tabela, $tabela2 ?? null, (string)$dado)));
 			
-			if(isset($outraTabela)){
-				foreach($outraTabela as $campo_referencia => $campo){
-					if($campo_referencia == $tabela['campo_referencia'] && $campo['antes'] == $dado){
-						return $campo['depois'];
-					}
-				}
+			if(isset($_GESTOR['interface_trocar_valor_outra_tabela'][$chaveCache])){
+				return $_GESTOR['interface_trocar_valor_outra_tabela'][$chaveCache];
 			}
 			
 			// ===== Incluir campos extras na consulta com o banco de dados quando necessário.
@@ -178,21 +171,16 @@ function interface_trocar_valor_outra_tabela($params = false){
 				if(isset($tabela['encapsular'])){
 					$encapsular = $tabela['encapsular'];
 					
-					$encapsular = modelo_var_troca_tudo($encapsular,"#campo_referencia#",$dado);
+					$encapsular = modelo_var_troca_tudo($encapsular,"#campo_referencia#",gestor_texto_html($dado));
 					
 					foreach($camposBD as $campoBD){
-						$encapsular = modelo_var_troca_tudo($encapsular,"#".$campoBD."#",$resultado[0][$campoBD]);
+						$encapsular = modelo_var_troca_tudo($encapsular,"#".$campoBD."#",gestor_texto_html($resultado[0][$campoBD]));
 					}
 					
 					$depois = $encapsular;
 				} else {
 					$depois = $resultado[0][$tabela['campo_trocar']];
 				}
-				
-				$_GESTOR['interface_trocar_valor_outra_tabela'][$tabela['nome']][$tabela['campo_referencia']] = Array(
-					'antes' => $dado,
-					'depois' => $depois,
-				);
 				
 				// ===== Caso exista uma tabela2, trocar o resultado da tabela pela o valor da tabela2.
 				
@@ -222,10 +210,10 @@ function interface_trocar_valor_outra_tabela($params = false){
 						if(isset($tabela2['encapsular'])){
 							$encapsular = $tabela2['encapsular'];
 							
-							$encapsular = modelo_var_troca_tudo($encapsular,"#campo_referencia#",$depois);
+							$encapsular = modelo_var_troca_tudo($encapsular,"#campo_referencia#",gestor_texto_html($depois));
 							
 							foreach($camposBD2 as $campoBD){
-								$encapsular = modelo_var_troca_tudo($encapsular,"#".$campoBD."#",$resultado2[0][$campoBD]);
+								$encapsular = modelo_var_troca_tudo($encapsular,"#".$campoBD."#",gestor_texto_html($resultado2[0][$campoBD]));
 							}
 							
 							$depois = $encapsular;
@@ -234,6 +222,8 @@ function interface_trocar_valor_outra_tabela($params = false){
 						}
 					}
 				}
+				
+				$_GESTOR['interface_trocar_valor_outra_tabela'][$chaveCache] = (string)$depois;
 				
 				return $depois;
 			}
@@ -753,7 +743,7 @@ function interface_historico_incluir($params = false){
  */
 function interface_historico_escapar($valor){
 	// REQ-438: marcador de variável vindo de dado é só texto.
-	return str_replace('[', '&#91;', htmlspecialchars((string)$valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+	return gestor_texto_html($valor);
 }
 
 /**
@@ -1143,7 +1133,7 @@ function interface_historico($params = false){
 				}
 				
 				if(existe($alteracao_txt)){
-					$historico_ocorrencia .= str_replace('[', '&#91;', (string)$alteracao_txt); // REQ-438: o HTML fica, o marcador não.
+					$historico_ocorrencia .= gestor_texto_sem_marcador($alteracao_txt); // REQ-438: o HTML fica, o marcador não.
 				}
 			} else {
 				$historico_ocorrencia = gestor_variaveis(Array('modulo' => 'interface','id' => 'historic-change-field-only'));
@@ -1464,6 +1454,14 @@ function interface_componentes($params = false){
 }
 
 /**
+ * Rótulo ou valor de opção que o módulo passou pronto em `dados`: sai como texto, e o que já veio escapado não é escapado de novo.
+ * O que vem de tabela é cru e usa gestor_texto_html(). Função PURA.
+ */
+function interface_select_texto($texto){
+	return gestor_texto_sem_marcador(htmlspecialchars(is_scalar($texto) ? (string)$texto : '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false));
+}
+
+/**
  * Gera campos de formulário dinamicamente para a interface.
  *
  * Cria campos de formulário completos com suporte a diversos tipos (select, imagepick,
@@ -1559,7 +1557,7 @@ function interface_formulario_campos($params = false){
 					if(isset($campo['placeholder'])){
 						if(isset($campo['menu'])){
 							if(isset($campo['valor_selecionado_texto'])){
-								$campo_saida .= "		".'<div class="text">'.(isset($campo['valor_selecionado_icone']) ? '<i class="'.$campo['valor_selecionado_icone'].' icon"></i>' : '').$campo['valor_selecionado_texto'].'</div>'."\n";
+								$campo_saida .= "		".'<div class="text">'.(isset($campo['valor_selecionado_icone']) ? '<i class="'.$campo['valor_selecionado_icone'].' icon"></i>' : '').interface_select_texto($campo['valor_selecionado_texto']).'</div>'."\n";
 							} else {
 								$campo_saida .= "		".'<div class="default text">'.(isset($campo['placeholder_icone']) ? '<i class="'.$campo['placeholder_icone'].' icon"></i>' : '').$campo['placeholder'].'</div>'."\n";
 							}
@@ -1586,15 +1584,15 @@ function interface_formulario_campos($params = false){
 						foreach($dadosAntes as $dado){
 							if(isset($dado['texto']) && isset($dado['valor'])){
 								if(isset($campo['menu'])){
-									$camposAntes .= "			".'<div class="item '.(isset($valor_selecionado) ? ($valor_selecionado == $dado['valor'] ? 'active selected' : '' ) : '' ).'" data-value="'.$dado['valor'].'">'.(isset($dado['icone']) ? '<i class="'.$dado['icone'].' icon"></i>' : '').$dado['texto'].'</div>'."\n";
+									$camposAntes .= "			".'<div class="item '.(isset($valor_selecionado) ? ($valor_selecionado == $dado['valor'] ? 'active selected' : '' ) : '' ).'" data-value="'.interface_select_texto($dado['valor']).'">'.(isset($dado['icone']) ? '<i class="'.$dado['icone'].' icon"></i>' : '').interface_select_texto($dado['texto']).'</div>'."\n";
 									
 									if(isset($valor_selecionado)){
 										if($valor_selecionado == $dado['valor']){
-											$camposAntes = modelo_var_troca($camposAntes,"#selectedValue#",' value="'.$dado['valor'].'"');
+											$camposAntes = modelo_var_troca($camposAntes,"#selectedValue#",' value="'.interface_select_texto($dado['valor']).'"');
 										}
 									}
 								} else {
-									$camposAntes .= "		".'<option value="'.$dado['valor'].'"'.(isset($valor_selecionado) ? ($valor_selecionado == $dado['valor'] ? ' selected' : '' ) : '' ).'>'.$dado['texto'].'</option>'."\n";
+									$camposAntes .= "		".'<option value="'.interface_select_texto($dado['valor']).'"'.(isset($valor_selecionado) ? ($valor_selecionado == $dado['valor'] ? ' selected' : '' ) : '' ).'>'.interface_select_texto($dado['texto']).'</option>'."\n";
 								}
 							}
 						}
@@ -1602,15 +1600,15 @@ function interface_formulario_campos($params = false){
 						foreach($dadosDepois as $dado){
 							if(isset($dado['texto']) && isset($dado['valor'])){
 								if(isset($campo['menu'])){
-									$camposDepois .= "			".'<div class="item '.(isset($valor_selecionado) ? ($valor_selecionado == $dado['valor'] ? 'active selected' : '' ) : '' ).'" data-value="'.$dado['valor'].'">'.(isset($dado['icone']) ? '<i class="'.$dado['icone'].' icon"></i>' : '').$dado['texto'].'</div>'."\n";
+									$camposDepois .= "			".'<div class="item '.(isset($valor_selecionado) ? ($valor_selecionado == $dado['valor'] ? 'active selected' : '' ) : '' ).'" data-value="'.interface_select_texto($dado['valor']).'">'.(isset($dado['icone']) ? '<i class="'.$dado['icone'].' icon"></i>' : '').interface_select_texto($dado['texto']).'</div>'."\n";
 									
 									if(isset($valor_selecionado)){
 										if($valor_selecionado == $dado['valor']){
-											$camposDepois = modelo_var_troca($camposDepois,"#selectedValue#",' value="'.$dado['valor'].'"');
+											$camposDepois = modelo_var_troca($camposDepois,"#selectedValue#",' value="'.interface_select_texto($dado['valor']).'"');
 										}
 									}
 								} else {
-									$camposDepois .= "		".'<option value="'.$dado['valor'].'"'.(isset($valor_selecionado) ? ($valor_selecionado == $dado['valor'] ? ' selected' : '' ) : '' ).'>'.$dado['texto'].'</option>'."\n";
+									$camposDepois .= "		".'<option value="'.interface_select_texto($dado['valor']).'"'.(isset($valor_selecionado) ? ($valor_selecionado == $dado['valor'] ? ' selected' : '' ) : '' ).'>'.interface_select_texto($dado['texto']).'</option>'."\n";
 								}
 							}
 						}
@@ -1647,9 +1645,9 @@ function interface_formulario_campos($params = false){
 								if($resultado){
 									foreach($resultado as $res){
 										if(isset($campo['menu'])){
-											$campo_saida .= "			".'<div class="item '.(isset($tabela['id_selecionado']) ? ($tabela['id_selecionado'] == $res[$modulo['tabela']['id']] ? 'active selected' : '' ) : '' ).'" data-value="'.$res[$modulo['tabela']['id']].'">'.$res[$tabela['campo']].'</div>'."\n";
+											$campo_saida .= "			".'<div class="item '.(isset($tabela['id_selecionado']) ? ($tabela['id_selecionado'] == $res[$modulo['tabela']['id']] ? 'active selected' : '' ) : '' ).'" data-value="'.gestor_texto_html($res[$modulo['tabela']['id']]).'">'.gestor_texto_html($res[$tabela['campo']]).'</div>'."\n";
 										} else {
-											$campo_saida .= "		".'<option value="'.$res[$modulo['tabela']['id']].'"'.(isset($tabela['id_selecionado']) ? ($tabela['id_selecionado'] == $res[$modulo['tabela']['id']] ? ' selected' : '' ) : '' ).'>'.$res[$tabela['campo']].'</option>'."\n";
+											$campo_saida .= "		".'<option value="'.gestor_texto_html($res[$modulo['tabela']['id']]).'"'.(isset($tabela['id_selecionado']) ? ($tabela['id_selecionado'] == $res[$modulo['tabela']['id']] ? ' selected' : '' ) : '' ).'>'.gestor_texto_html($res[$tabela['campo']]).'</option>'."\n";
 										}
 									}
 								}
@@ -1674,9 +1672,9 @@ function interface_formulario_campos($params = false){
 								if($resultado){
 									foreach($resultado as $res){
 										if(isset($campo['menu'])){
-											$campo_saida .= "			".'<div class="item '.(isset($tabela['id_selecionado']) ? ($tabela['id_selecionado'] == $res[$tabela['id_numerico']] ? 'active selected' : '' ) : '' ).'" data-value="'.$res[$tabela['id_numerico']].'">'.$res[$tabela['campo']].'</div>'."\n";
+											$campo_saida .= "			".'<div class="item '.(isset($tabela['id_selecionado']) ? ($tabela['id_selecionado'] == $res[$tabela['id_numerico']] ? 'active selected' : '' ) : '' ).'" data-value="'.gestor_texto_html($res[$tabela['id_numerico']]).'">'.gestor_texto_html($res[$tabela['campo']]).'</div>'."\n";
 										} else {
-											$campo_saida .= "		".'<option value="'.$res[$tabela['id_numerico']].'"'.(isset($tabela['id_selecionado']) ? ($tabela['id_selecionado'] == $res[$tabela['id_numerico']] ? ' selected' : '' ) : '' ).'>'.$res[$tabela['campo']].'</option>'."\n";
+											$campo_saida .= "		".'<option value="'.gestor_texto_html($res[$tabela['id_numerico']]).'"'.(isset($tabela['id_selecionado']) ? ($tabela['id_selecionado'] == $res[$tabela['id_numerico']] ? ' selected' : '' ) : '' ).'>'.gestor_texto_html($res[$tabela['campo']]).'</option>'."\n";
 										}
 									}
 								}
@@ -1692,15 +1690,15 @@ function interface_formulario_campos($params = false){
 						foreach($dados as $dado){
 							if(isset($dado['texto']) && isset($dado['valor'])){
 								if(isset($campo['menu'])){
-									$campo_saida .= "			".'<div class="item '.(isset($valor_selecionado) ? ($valor_selecionado == $dado['valor'] ? 'active selected' : '' ) : '' ).'" data-value="'.$dado['valor'].'">'.(isset($dado['icone']) ? '<i class="'.$dado['icone'].' icon"></i>' : '').$dado['texto'].'</div>'."\n";
+									$campo_saida .= "			".'<div class="item '.(isset($valor_selecionado) ? ($valor_selecionado == $dado['valor'] ? 'active selected' : '' ) : '' ).'" data-value="'.interface_select_texto($dado['valor']).'">'.(isset($dado['icone']) ? '<i class="'.$dado['icone'].' icon"></i>' : '').interface_select_texto($dado['texto']).'</div>'."\n";
 									
 									if(isset($valor_selecionado)){
 										if($valor_selecionado == $dado['valor']){
-											$campo_saida = modelo_var_troca($campo_saida,"#selectedValue#",' value="'.$dado['valor'].'"');
+											$campo_saida = modelo_var_troca($campo_saida,"#selectedValue#",' value="'.interface_select_texto($dado['valor']).'"');
 										}
 									}
 								} else {
-									$campo_saida .= "		".'<option value="'.$dado['valor'].'"'.(isset($valor_selecionado) ? ($valor_selecionado == $dado['valor'] ? ' selected' : '' ) : '' ).'>'.$dado['texto'].'</option>'."\n";
+									$campo_saida .= "		".'<option value="'.interface_select_texto($dado['valor']).'"'.(isset($valor_selecionado) ? ($valor_selecionado == $dado['valor'] ? ' selected' : '' ) : '' ).'>'.interface_select_texto($dado['texto']).'</option>'."\n";
 								}
 							}
 						}
@@ -1918,10 +1916,10 @@ function interface_formulario_campos($params = false){
 					$imagepick = modelo_var_troca($imagepick,"#cont-id#",$campo['id']);
 					$imagepick = modelo_var_troca_tudo($imagepick,"#campo-nome#",$campo['nome']);
 					
-					$imagepick = modelo_var_troca_tudo($imagepick,"#file-id#",$fileId);
+					$imagepick = modelo_var_troca_tudo($imagepick,"#file-id#",gestor_texto_html($fileId));
 					$imagepick = modelo_var_troca_tudo($imagepick,"#file-caminho#",htmlspecialchars((string)$caminho, ENT_QUOTES, 'UTF-8'));
-					$imagepick = modelo_var_troca($imagepick,"#nome#",$nome);
-					$imagepick = modelo_var_troca($imagepick,"#tipo#",$tipo);
+					$imagepick = modelo_var_troca($imagepick,"#nome#",gestor_texto_html($nome));
+					$imagepick = modelo_var_troca($imagepick,"#tipo#",gestor_texto_html($tipo));
 					$imagepick = modelo_var_troca($imagepick,"#data#",$data);
 					$imagepick = modelo_var_troca($imagepick,"#img-src#",htmlspecialchars((string)$imgSrc, ENT_QUOTES, 'UTF-8'));
 					
@@ -2042,11 +2040,11 @@ function interface_formulario_campos($params = false){
 					$imagepick = modelo_var_troca($imagepick,"#cont-id#",$campo['id']);
 					$imagepick = modelo_var_troca($imagepick,"#campo-nome#",$campo['nome']);
 					
-					$imagepick = modelo_var_troca_tudo($imagepick,"#file-id#",$fileId);
-					$imagepick = modelo_var_troca($imagepick,"#nome#",$nome);
-					$imagepick = modelo_var_troca($imagepick,"#tipo#",$tipo);
+					$imagepick = modelo_var_troca_tudo($imagepick,"#file-id#",gestor_texto_html($fileId));
+					$imagepick = modelo_var_troca($imagepick,"#nome#",gestor_texto_html($nome));
+					$imagepick = modelo_var_troca($imagepick,"#tipo#",gestor_texto_html($tipo));
 					$imagepick = modelo_var_troca($imagepick,"#data#",$data);
-					$imagepick = modelo_var_troca($imagepick,"#img-src#",$imgSrc);
+					$imagepick = modelo_var_troca($imagepick,"#img-src#",gestor_texto_html($imgSrc));
 					
 					// ===== Incluir o imagepick na página
 					
@@ -2301,12 +2299,12 @@ function interface_formulario_campos($params = false){
 					$templatePick = modelo_var_troca($templatePick,"#campo-nome#",$campo['nome'].'_id');
 					$templatePick = modelo_var_troca($templatePick,"#campo-tipo#",$campo['nome'].'_tipo');
 					
-					$templatePick = modelo_var_troca($templatePick,"#template-id#",$templateId);
-					$templatePick = modelo_var_troca($templatePick,"#template-tipo#",$templateTipo);
-					$templatePick = modelo_var_troca($templatePick,"#nome#",$nome);
-					$templatePick = modelo_var_troca($templatePick,"#tipo#",$tipo);
+					$templatePick = modelo_var_troca($templatePick,"#template-id#",gestor_texto_html($templateId));
+					$templatePick = modelo_var_troca($templatePick,"#template-tipo#",gestor_texto_html($templateTipo));
+					$templatePick = modelo_var_troca($templatePick,"#nome#",gestor_texto_html($nome));
+					$templatePick = modelo_var_troca($templatePick,"#tipo#",gestor_texto_html($tipo));
 					$templatePick = modelo_var_troca($templatePick,"#data#",$data);
-					$templatePick = modelo_var_troca($templatePick,"#img-src#",$imgSrc);
+					$templatePick = modelo_var_troca($templatePick,"#img-src#",gestor_texto_html($imgSrc));
 					
 					// ===== Incluir o templatePick na página
 					
@@ -3148,7 +3146,7 @@ function interface_backup_campo_select($params = false){
 			
 			$cel_nome = 'item'; $cel[$cel_nome] = modelo_tag_val($dropdown,'<!-- '.$cel_nome.' < -->','<!-- '.$cel_nome.' > -->'); $dropdown = modelo_tag_in($dropdown,'<!-- '.$cel_nome.' < -->','<!-- '.$cel_nome.' > -->','<!-- '.$cel_nome.' -->');
 			
-			$dropdown = modelo_var_troca($dropdown,"#id-numerico#",$id_numerico);
+			$dropdown = modelo_var_troca($dropdown,"#id-numerico#",gestor_texto_html($id_numerico));
 			$dropdown = modelo_var_troca($dropdown,"#campo#",$campo);
 			$dropdown = modelo_var_troca($dropdown,"#campo_form#",$campo_form);
 			$dropdown = modelo_var_troca($dropdown,"#callback#",$callback);
@@ -4160,11 +4158,11 @@ function interface_adicionar_finalizar($params = false){
 		'id' => interface_componente_variante('interface-formulario-inclusao'),
 	));
 	
-	$pagina = modelo_var_troca($pagina,"#titulo#",$_GESTOR['pagina#titulo']);
+	$pagina = modelo_var_troca($pagina,"#titulo#",gestor_texto_html($_GESTOR['pagina#titulo']));
 	
 	$pagina = modelo_var_troca($pagina,"#form-id#",$_GESTOR['modulo']);
 	$pagina = modelo_var_troca($pagina,"#form-name#",$_GESTOR['modulo']);
-	$pagina = modelo_var_troca($pagina,"#form-action#",gestor_idioma_registro_url($_GESTOR['url-raiz'].$_GESTOR['caminho-total']));
+	$pagina = modelo_var_troca($pagina,"#form-action#",gestor_texto_html(gestor_idioma_registro_url($_GESTOR['url-raiz'].$_GESTOR['caminho-total'])));
 	$pagina = modelo_var_troca($pagina,"#form-button-title#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-button-title')));
 
 	$form_opcao = 'adicionar';
@@ -4289,11 +4287,11 @@ function interface_adicionar_incomum_finalizar($params = false){
 		$cel_nome = 'botoes-rodape'; $pagina = modelo_tag_del($pagina,'<!-- '.$cel_nome.' < -->','<!-- '.$cel_nome.' > -->','');
 	}
 
-	$pagina = modelo_var_troca($pagina,"#titulo#",$_GESTOR['pagina#titulo']);
+	$pagina = modelo_var_troca($pagina,"#titulo#",gestor_texto_html($_GESTOR['pagina#titulo']));
 	
 	$pagina = modelo_var_troca($pagina,"#form-id#",$_GESTOR['modulo']);
 	$pagina = modelo_var_troca($pagina,"#form-name#",$_GESTOR['modulo']);
-	$pagina = modelo_var_troca($pagina,"#form-action#",gestor_idioma_registro_url($_GESTOR['url-raiz'].$_GESTOR['caminho-total']));
+	$pagina = modelo_var_troca($pagina,"#form-action#",gestor_texto_html(gestor_idioma_registro_url($_GESTOR['url-raiz'].$_GESTOR['caminho-total'])));
 	$pagina = modelo_var_troca($pagina,"#form-opcao#",$_GESTOR['opcao']);
 	$pagina = modelo_var_troca($pagina,"#form-button-title#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-button-title')));
 	$pagina = modelo_var_troca($pagina,"#form-button-value#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-button-value')));
@@ -4439,7 +4437,7 @@ function interface_editar_incomum_finalizar($params = false){
 	
 	// ===== Popular toda as variáveis do layout.
 	
-	$pagina = modelo_var_troca($pagina,"#titulo#",$_GESTOR['pagina#titulo']);
+	$pagina = modelo_var_troca($pagina,"#titulo#",gestor_texto_html($_GESTOR['pagina#titulo']));
 	
 	$modulo = $_GESTOR['modulo#'.$_GESTOR['modulo-id']];
 	
@@ -4447,8 +4445,8 @@ function interface_editar_incomum_finalizar($params = false){
 	
 	$pagina = modelo_var_troca($pagina,"#form-id#",$_GESTOR['modulo']);
 	$pagina = modelo_var_troca($pagina,"#form-name#",$_GESTOR['modulo']);
-	$pagina = modelo_var_troca($pagina,"#form-action#",gestor_idioma_registro_url($_GESTOR['url-raiz'].$_GESTOR['caminho-total']));
-	$pagina = modelo_var_troca($pagina,"#form-registro-id#",$_GESTOR['modulo-registro-id']);
+	$pagina = modelo_var_troca($pagina,"#form-action#",gestor_texto_html(gestor_idioma_registro_url($_GESTOR['url-raiz'].$_GESTOR['caminho-total'])));
+	$pagina = modelo_var_troca($pagina,"#form-registro-id#",gestor_texto_html($_GESTOR['modulo-registro-id']));
 	$pagina = modelo_var_troca($pagina,"#form-button-title#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-button-title')));
 	$pagina = modelo_var_troca($pagina,"#form-button-value#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-button-value')));
 	$pagina = modelo_var_troca($pagina,"#form-nao-alterar-id-label#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-nao-alterar-id-label')));
@@ -4646,7 +4644,7 @@ function interface_editar_finalizar($params = false){
 	
 	// ===== Popular toda as variáveis do layout.
 	
-	$pagina = modelo_var_troca($pagina,"#titulo#",$_GESTOR['pagina#titulo']);
+	$pagina = modelo_var_troca($pagina,"#titulo#",gestor_texto_html($_GESTOR['pagina#titulo']));
 	
 	$modulo = $_GESTOR['modulo#'.$_GESTOR['modulo-id']];
 	
@@ -4654,8 +4652,8 @@ function interface_editar_finalizar($params = false){
 	
 	$pagina = modelo_var_troca($pagina,"#form-id#",$_GESTOR['modulo']);
 	$pagina = modelo_var_troca($pagina,"#form-name#",$_GESTOR['modulo']);
-	$pagina = modelo_var_troca($pagina,"#form-action#",gestor_idioma_registro_url($_GESTOR['url-raiz'].$_GESTOR['caminho-total']));
-	$pagina = modelo_var_troca($pagina,"#form-registro-id#",$_GESTOR['modulo-registro-id']);
+	$pagina = modelo_var_troca($pagina,"#form-action#",gestor_texto_html(gestor_idioma_registro_url($_GESTOR['url-raiz'].$_GESTOR['caminho-total'])));
+	$pagina = modelo_var_troca($pagina,"#form-registro-id#",gestor_texto_html($_GESTOR['modulo-registro-id']));
 	$pagina = modelo_var_troca($pagina,"#form-button-title#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-button-title')));
 	$pagina = modelo_var_troca($pagina,"#form-button-value#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-button-value')));
 	$pagina = modelo_var_troca($pagina,"#form-nao-alterar-id-label#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-nao-alterar-id-label')));
@@ -4844,7 +4842,7 @@ function interface_visualizar_finalizar($params = false){
 	
 	// ===== Popular toda as variáveis do layout.
 	
-	$pagina = modelo_var_troca($pagina,"#titulo#",$_GESTOR['pagina#titulo']);
+	$pagina = modelo_var_troca($pagina,"#titulo#",gestor_texto_html($_GESTOR['pagina#titulo']));
 	
 	if(!isset($forcarSemID)){
 		if(!isset($campoTitulo)){
@@ -4978,11 +4976,11 @@ function interface_config_finalizar($params = false){
 	
 	// ===== Popular toda as variáveis do layout.
 	
-	$pagina = modelo_var_troca($pagina,"#titulo#",$_GESTOR['pagina#titulo']);
+	$pagina = modelo_var_troca($pagina,"#titulo#",gestor_texto_html($_GESTOR['pagina#titulo']));
 	
 	$pagina = modelo_var_troca($pagina,"#form-id#",$_GESTOR['modulo']);
 	$pagina = modelo_var_troca($pagina,"#form-name#",$_GESTOR['modulo']);
-	$pagina = modelo_var_troca($pagina,"#form-action#",gestor_idioma_registro_url($_GESTOR['url-raiz'].$_GESTOR['caminho-total']));
+	$pagina = modelo_var_troca($pagina,"#form-action#",gestor_texto_html(gestor_idioma_registro_url($_GESTOR['url-raiz'].$_GESTOR['caminho-total'])));
 	$pagina = modelo_var_troca($pagina,"#form-button-title#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-button-title')));
 	$pagina = modelo_var_troca($pagina,"#form-button-value#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-button-value')));
 	
@@ -5121,14 +5119,14 @@ function interface_alteracoes_finalizar($params = false){
 		'id' => interface_componente_variante('interface-formulario-edicao'),
 	));
 	
-	$pagina = modelo_var_troca($pagina,"#titulo#",$_GESTOR['pagina#titulo']);
+	$pagina = modelo_var_troca($pagina,"#titulo#",gestor_texto_html($_GESTOR['pagina#titulo']));
 	
 	$_GESTOR['pagina#titulo-extra'] = interface_modulo_variavel_valor(Array('variavel' => 'nome')).' - ';
 	
 	$pagina = modelo_var_troca($pagina,"#form-id#",$_GESTOR['modulo']);
 	$pagina = modelo_var_troca($pagina,"#form-name#",$_GESTOR['modulo']);
-	$pagina = modelo_var_troca($pagina,"#form-action#",gestor_idioma_registro_url($_GESTOR['url-raiz'].$_GESTOR['caminho-total']));
-	$pagina = modelo_var_troca($pagina,"#form-registro-id#",$_GESTOR['modulo-registro-id']);
+	$pagina = modelo_var_troca($pagina,"#form-action#",gestor_texto_html(gestor_idioma_registro_url($_GESTOR['url-raiz'].$_GESTOR['caminho-total'])));
+	$pagina = modelo_var_troca($pagina,"#form-registro-id#",gestor_texto_html($_GESTOR['modulo-registro-id']));
 	$pagina = modelo_var_troca($pagina,"#form-button-title#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-button-title')));
 	$pagina = modelo_var_troca($pagina,"#form-button-value#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-button-value')));
 	
@@ -5291,7 +5289,7 @@ function interface_simples_finalizar($params = false){
 	
 	// ===== Popular toda as variáveis do layout.
 	
-	$pagina = modelo_var_troca($pagina,"#titulo#",$_GESTOR['pagina#titulo']);
+	$pagina = modelo_var_troca($pagina,"#titulo#",gestor_texto_html($_GESTOR['pagina#titulo']));
 	
 	// ===== Botões principais
 	
@@ -5394,6 +5392,45 @@ function interface_listar_sessao_ler(){
 function interface_listar_where($banco){
 	$where = trim((string)($banco['where'] ?? ''));
 	return "WHERE ".$banco['status']."!='D'".($where !== '' ? ' AND ('.$where.')' : '');
+}
+
+/**
+ * Célula da listagem clássica, que o navegador lê como HTML. O dado sai como texto; o HTML declarado pelo módulo no `formatar`
+ * (cápsula, rótulo, valor padrão) continua valendo.
+ *
+ * @param array $coluna Configuração da coluna.
+ * @param mixed $dado Valor cru do banco.
+ * @return string
+ */
+function interface_listar_celula($coluna, $dado){
+	$dado = (string)$dado;
+	$formato = $coluna['formatar'] ?? null;
+	if($formato === null) return gestor_texto_html($dado);
+
+	$lista = is_array($formato) ? $formato : Array();
+	$tabela = isset($lista['tabela2']['encapsular']) ? 'tabela2' : (isset($lista['tabela']['encapsular']) ? 'tabela' : null);
+	if($tabela !== null && $dado !== ''){
+		// A cápsula recebe os campos já escapados em interface_trocar_valor_outra_tabela(). Sem registro, volta um dado cru: a marca
+		// desta requisição diz se a cápsula foi mesmo aplicada.
+		static $marca = null;
+		$marca = $marca ?? '<!--'.bin2hex(random_bytes(8)).'-->';
+		$formato[$tabela]['encapsular'] = $marca.$formato[$tabela]['encapsular'];
+		$saida = (string)interface_formatar_dado(Array('formato' => $formato, 'dado' => $dado));
+
+		return strncmp($saida, $marca, strlen($marca)) === 0 ? substr($saida, strlen($marca)) : gestor_texto_html($saida);
+	}
+	if(($lista['id'] ?? '') === 'encapsular') return (string)interface_formatar_dado(Array('formato' => $formato, 'dado' => gestor_texto_html($dado)));
+
+	$saida = (string)interface_formatar_dado(Array('formato' => $formato, 'dado' => $dado));
+
+	// Texto escrito pelo módulo, e não lido do registro.
+	$declarados = array_merge(
+		Array($dado === '' ? ($lista['valor_senao_existe'] ?? null) : null),
+		array_column($lista['valor_substituir_por_rotulo'] ?? Array(), 'rotulo'),
+		array_column($lista['conjunto'] ?? Array(), 'troca')
+	);
+
+	return in_array($saida, array_map('strval', array_filter($declarados, 'is_scalar')), true) ? $saida : gestor_texto_html($saida);
 }
 
 function interface_listar_contar($banco, $where){
@@ -5525,7 +5562,10 @@ function interface_listar_ajax($params = false){
 				$row[INTERFACE_COLUNA_ACOES] = $dado[$banco['id']];
 				
 				foreach($tabela['colunas'] as $coluna){
-					if(isset($coluna['formatar'])){
+					// A listagem clássica recebe HTML; a Tailwind monta a célula por DOM, a partir do texto.
+					if(empty($interface['tailwind'])){
+						$dado[$coluna['id']] = interface_listar_celula($coluna, $dado[$coluna['id']]);
+					} else if(isset($coluna['formatar'])){
 						$dado[$coluna['id']] = interface_formatar_dado(Array(
 							'formato' => $coluna['formatar'],
 							'dado' => $dado[$coluna['id']],
@@ -5787,12 +5827,7 @@ function interface_listar_tabela($params = false){
 					$col = modelo_var_in($col,"#rows#",$row);
 					
 					foreach($tabela['colunas'] as $coluna){
-						if(isset($coluna['formatar'])){
-							$dado[$coluna['id']] = interface_formatar_dado(Array(
-								'formato' => $coluna['formatar'],
-								'dado' => $dado[$coluna['id']],
-							));
-						}
+						$dado[$coluna['id']] = interface_listar_celula($coluna, $dado[$coluna['id']]);
 						
 						$row = '
 				<td>'.$dado[$coluna['id']].'</td>';
@@ -5942,7 +5977,7 @@ function interface_listar_finalizar($params = false){
 	
 	$lista_tabela = interface_listar_tabela($params);
 	
-	$pagina = modelo_var_troca($pagina,"#titulo#",$_GESTOR['pagina#titulo']);
+	$pagina = modelo_var_troca($pagina,"#titulo#",gestor_texto_html($_GESTOR['pagina#titulo']));
 	$pagina = modelo_var_troca($pagina,"#lista#",$lista_tabela.$modal_delecao);
 	
 	if(isset($botoes)){

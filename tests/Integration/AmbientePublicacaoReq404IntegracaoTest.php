@@ -24,6 +24,11 @@ $_BANCO['conexao'] = new class($_BANCO['conexao']) {
     public function __construct(private PDO $pdo) {}
     public function __call($nome, $args) { return $this->pdo->$nome(...$args); }
     public function query($sql) {
+        // Com a marca `sem-commit`, o banco recusa a confirmação e outro processo muda o `.env` na mesma hora: não há como saber o que ficou.
+        if ($sql === 'COMMIT' && is_file($GLOBALS['workspace'] . '/sem-commit') && unlink($GLOBALS['workspace'] . '/sem-commit')) {
+            file_put_contents($GLOBALS['_GESTOR']['AUTH_PATH_SERVER'] . '.env', "OUTRO_PROCESSO=1\n", FILE_APPEND);
+            throw new PDOException('COMMIT recusado pelo teste');
+        }
         if (str_starts_with($sql, 'INSERT INTO api_rate_limits')) $sql = str_replace('ON DUPLICATE KEY UPDATE', 'ON CONFLICT DO UPDATE SET', $sql);
         return $this->pdo->query($sql);
     }
@@ -146,6 +151,27 @@ PHP;
         self::assertSame('1,2,4', $this->env()['AUTH_API_ALLOWED_PROFILES']);
     }
 
+    /** BL-172: sem saber o que o banco guardou, a tela não diz "salvo" nem o erro comum; pede para recarregar e conferir. */
+    public function testResultadoIncertoPedeParaConferir(): void
+    {
+        $this->iniciar('1', 1);
+        $marca = dirname($this->app->banco()) . '/sem-commit';
+        foreach (['' => ['auth_api_profiles_add', '4', 'O banco de dados não confirmou a gravação, e parte das configurações pode ter sido salva. Recarregue a página, confira os valores e salve de novo se precisar.'],
+            'en/' => ['auth_api_profiles_remove', '4', 'The database did not confirm the save, and part of the settings may have been stored. Reload the page, check the values and save again if needed.']] as $idioma => [$campo, $perfil, $texto]) {
+            touch($marca);
+            $resposta = $this->salvar([$campo => $perfil, 'email_pass' => 'senha-de-teste'], true, $idioma);
+            self::assertFileDoesNotExist($marca, 'o COMMIT não foi alcançado: ' . $resposta->html);
+            self::assertSame(['error', $texto, 'ENV_WRITE_FAILED'], [$resposta->json()['status'], $resposta->json()['message'], $resposta->json()['code']]);
+        }
+        // A auditoria também não afirma que falhou: o `.env` ficou com a mudança.
+        $log = $this->app->log('autoridade-administrativa') . $this->app->log('ambiente-segredos');
+        self::assertMatchesRegularExpression('/publicacao-incerta operador=\d+ incluir=2,4 retirar=-/', $log);
+        self::assertMatchesRegularExpression('/publicacao-incerta operador=\d+ incluir=- retirar=2,4/', $log);
+        self::assertStringContainsString('resultado-incerto:trocou EMAIL_PASS', $log);
+        self::assertStringNotContainsString('falhou-ao-gravar', $log);
+        self::assertStringNotContainsString('publicacao-alterada', $log);
+    }
+
     public function testFormularioObsoletoNaoGravaNada(): void
     {
         $this->iniciar('1', 1);
@@ -253,11 +279,11 @@ PHP;
         self::assertSame($antes, $this->bytes());
     }
 
-    private function salvar(array $campos, bool $completo = false): CadastroHttpResposta
+    private function salvar(array $campos, bool $completo = false, string $idioma = ''): CadastroHttpResposta
     {
         if ($completo) $campos += ['auth_api_profiles_version' => $this->versao(), 'reautenticacao_senha' => self::SENHA];
 
-        return $this->admin->ajax(self::ROTA, 'salvar', AmbienteFormulario::salvar($campos, AmbienteFormulario::versoes($this->admin->get(self::ROTA)->html)), $this->csrf);
+        return $this->admin->ajax($idioma . self::ROTA, 'salvar', AmbienteFormulario::salvar($campos, AmbienteFormulario::versoes($this->admin->get(self::ROTA)->html)), $this->csrf);
     }
 
     private function versao(): string

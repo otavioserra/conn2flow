@@ -32,7 +32,7 @@ function forms_submissions_get_status_label($statusId){
  * @return string Valor seguro para texto ou atributo entre aspas.
  */
 function forms_submissions_html($valor){
-	return str_replace('[', '&#91;', htmlspecialchars((string)$valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+	return gestor_texto_html($valor);
 }
 
 /**
@@ -172,7 +172,7 @@ function forms_submissions_visualizar(){
 		}
 
 		// O JSON vem do visitante e vai para dentro de um <textarea>: escapa o HTML e desarma marcador de variável.
-		$fields_values_pretty = str_replace('[', '&#91;', htmlspecialchars((string)$fields_values_pretty, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+		$fields_values_pretty = gestor_texto_html($fields_values_pretty);
 		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#fields_values#',$fields_values_pretty);
 		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#reply_email#',forms_submissions_html($replyEmail));
 		
@@ -521,9 +521,9 @@ function forms_submissions_ajax_reply(){
 	$mensagem = gestor_componente(Array('id' => 'prepared-response-email'));
 	
 	// Substituir variáveis de resposta
-	$reply_message_html = nl2br(htmlspecialchars($reply_message, ENT_QUOTES, 'UTF-8'));
+	$reply_message_html = nl2br(gestor_texto_html($reply_message));
 	$mensagem = modelo_var_troca_tudo($mensagem, '#response_message#', $reply_message_html);
-	$mensagem = modelo_var_troca_tudo($mensagem, '#name#', htmlspecialchars($submission['name'], ENT_QUOTES, 'UTF-8'));
+	$mensagem = modelo_var_troca_tudo($mensagem, '#name#', gestor_texto_html($submission['name']));
 	
 	// Processar células dos campos originais
 	$cel_nome = 'cel';
@@ -533,7 +533,7 @@ function forms_submissions_ajax_reply(){
 	foreach($fields as $field){
 		$cel_aux = $cel[$cel_nome];
 		$fieldName = $field['name'];
-		$fieldValue = htmlspecialchars($field['value'] ?? '', ENT_QUOTES, 'UTF-8');
+		$fieldValue = gestor_texto_html($field['value'] ?? '');
 		$fieldLabel = ucfirst($fieldName);
 		
 		if(isset($formFieldsMap[$fieldName])){
@@ -548,7 +548,7 @@ function forms_submissions_ajax_reply(){
 		}
 		
 		$cel_aux = modelo_var_troca($cel_aux, Array(
-			'#label#' => $fieldLabel,
+			'#label#' => gestor_texto_html($fieldLabel),
 			'#value#' => $fieldValue,
 			'#valor#' => $fieldValue,
 		));

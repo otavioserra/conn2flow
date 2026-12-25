@@ -13,6 +13,7 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 
 | Batch | Status | Escopo | Alvo de validação | Observações |
 | --- | --- | --- | --- | --- |
+| BATCH-449 | implemented-pending-homologation | REQ-439 · Origem dos marcadores, função única de texto e fechamento técnico do BL-171/172 | Revisão aprovada na segunda passada; regressão completa no Linux, dev1 e homologação pendentes | [BATCH-449.md](BATCH-449.md); sem commit; sobras no BL-173 |
 | BATCH-448 | implemented-pending-homologation | REQ-438 · Escape de SQL nas variáveis, marcador em dado de usuário e aviso do 2FA | Aprovado na segunda passada da revisão; publicado no dev1, homologação pendente | [BATCH-448.md](BATCH-448.md); commit local `bfae7b29e` |
 | BATCH-447 | implemented-pending-homologation | REQ-437 · Integração final Sistema + Temas, Ondas 1 a 9 | Regressão no Linux sem falhas, preservação nas sete pontas e revisão aprovada; publicado no dev1, homologação pendente | [BATCH-447.md](BATCH-447.md); commits locais |
 | BATCH-440 | homologated-pending-human-check | REQ-430 · Temas de site público, aba Temas e guia (BL-155, BL-156) | Suítes finais; publicado no Lab v3.1 em 24/12 (dois deploys) | [BATCH-440.md](BATCH-440.md); commits locais sem push |

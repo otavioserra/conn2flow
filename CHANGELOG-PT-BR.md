@@ -15,12 +15,22 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - **Incompatível no `environment.json`:** um `devEnvironment` que publica por SSH ou pela API precisa de `"local": true` (booleano JSON); sem isso, esses comandos exigem `--target=__core__ --confirmar-remoto`. Pasta e Docker locais não mudam (REQ-437).
 - `-confirmar-remoto`, `-project` e `-target`, com um traço só, são recusados pelos comandos com a trava remota (REQ-437).
 - Os comandos com a trava remota recusam `--project`, `--target` ou `--confirmar-remoto` repetidos, `--project` junto de `--target` e qualquer um dos dois sem valor (REQ-437).
+- **Incompatível para scripts:** `auth:cookie` (`auth:generate`), `update:core`, `update:rollback` e `update:resolve` exigem `--confirmar-remoto` e o ID do projeto escrito no comando para todo projeto sem `local: true` (booleano) no `environment.json`, e param antes de abrir conexão; projeto que não existe no arquivo é recusado mesmo com a flag. Ferramentas que executam `update:resolve` em projeto remoto, como a extensão do VS Code, também precisam enviar a flag; sem ela recebem a recusa, em JSON com `--json`. O `auth:cookie` também recusa, sem a confirmação, um `.env` que aponte para o banco de outra máquina (REQ-437, BL-171).
+- `css:rebuild` recusa `--confirmar-remoto` sem `--project=ID` ou junto de `--gestor` (REQ-437, BL-171).
 
 ### Fixed
 - Webhook do PayPal responde 503, para reenvio, quando o módulo falha, o banco não responde ou a assinatura não pôde ser conferida (REQ-382).
 - A tela `/signin-2fa/` mostra por que o código ou a senha foi recusado (errado, já usado ou expirado), no fluxo comum e no de administrador (REQ-438).
+- A versão dos assets ignora o fim de linha dos arquivos de texto: o mesmo arquivo recebe a mesma versão no Windows e no Linux (BL-171).
+- O layout `pagina-simples-tailwindcss` deixou de vir vazio em inglês, o que deixava em branco páginas como `/en/pages-index-search/` (BL-172).
+- Quando o banco recusa confirmar a mudança dos perfis liberados na API, o `.env` anterior volta e a gravação é informada como falha; se a conexão cai nessa hora, a gravação deixa de ser informada como sucesso (BL-172).
+- Trocar o nome no perfil não gera mais avisos no log do PHP (REQ-439, BL-172).
+- Na tela de variáveis, nome, descrição, grupo e valor aparecem como foram digitados, e Editar, Cancelar ou trocar o tipo não altera mais textos com `&`, `<` ou entidades HTML (REQ-439).
+- A validade das chaves de API e o fim do bloqueio de acesso são mostrados no relógio do banco, como as outras datas da tela (REQ-439, BL-171).
 
 ### Security
+- Um marcador `@[[…]]@` lê só texto de apresentação: variáveis globais, do módulo da página, dos módulos que ela usa e textos de projeto, plugin ou escritos no painel. O marcador recusado se comporta como variável inexistente e o log do PHP recebe `marcador de variável recusado`, com módulo e id e sem o valor. Se um texto antigo do seu site parar de aparecer, abra a variável no painel e salve com alguma alteração, no valor ou na descrição. A leitura no servidor não muda. A atualização é recomendada (REQ-439).
+- Dado de registro sai sempre como texto nos campos de seleção, na listagem clássica, nas telas administrativas, nos avisos, nos e-mails de formulário, nos campos de formulário e atributos, nos campos ocultos que devolvem a query string e no JavaScript da página, por uma função única (`gestor_texto_html()`). Marcador dentro de `$_GESTOR['javascript-vars']` não é mais trocado (REQ-439).
 - A leitura e a gravação de variáveis escapam id, módulo, idioma e valor no SQL; texto que não pode ser id não chega mais ao banco. A atualização é recomendada (REQ-438, P0).
 - O termo da busca pública de páginas, o nome do usuário no painel, no histórico, na equipe, nas chaves de API e no título da aba, os campos dos envios de formulário e o id do registro vindo do pedido aparecem sempre como texto. A atualização é recomendada (REQ-438, P0).
 

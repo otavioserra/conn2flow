@@ -46,7 +46,7 @@ final class Req353ModulosBCTest extends TestCase
     {
         $arquivo = tempnam(sys_get_temp_dir(), 'req353bc-');
         try {
-            file_put_contents($arquivo, "<?php\n" . $script);
+            file_put_contents($arquivo, "<?php\nrequire " . var_export(CONN2FLOW_ROOT . '/tests/Fixtures/gestor-texto.php', true) . ";\n" . $script);
             exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($arquivo) . ' 2>&1', $linhas, $status);
             $saida = implode("\n", $linhas);
             self::assertSame(0, $status, $saida);
@@ -151,7 +151,7 @@ final class Req353ModulosBCTest extends TestCase
     public function testPerfilDeEquipeEPerfilUsuarioEscapamNoPontoDeSaida(): void
     {
         $perfis = self::fonte('modulos/usuarios-perfis/usuarios-perfis.php');
-        self::assertMatchesRegularExpression("/'#nome#',str_replace\('\[', '&#91;', htmlspecialchars\(\(string\)\\\$nome, ENT_QUOTES/", $perfis);
+        self::assertMatchesRegularExpression("/'#nome#',\s*gestor_texto_html\(\\\$nome\)/", $perfis);
 
         $perfil = self::fonte('modulos/perfil-usuario/perfil-usuario.php');
         foreach (['nome_conta', 'nome', 'email', 'usuario', 'primeiro_nome', 'ultimo_nome', 'nome_do_meio'] as $campo) {

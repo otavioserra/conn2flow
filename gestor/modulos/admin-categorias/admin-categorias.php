@@ -122,11 +122,11 @@ function admin_categorias_categoria_localizacao($params = false){
 				} else {
 					$url = $urlComum;
 					
-					$url = modelo_var_troca($url,"#pai-id#",$cPai['id']);
+					$url = modelo_var_troca($url,"#pai-id#",rawurlencode((string)$cPai['id']));
 				}
 				
-				$cel_aux = modelo_var_troca($cel_aux,"#pai-url#",$url);
-				$cel_aux = modelo_var_troca($cel_aux,"#pai-nome#",$cPai['nome']);
+				$cel_aux = modelo_var_troca($cel_aux,"#pai-url#",gestor_texto_html($url));
+				$cel_aux = modelo_var_troca($cel_aux,"#pai-nome#",gestor_texto_html($cPai['nome']));
 				
 				// ===== Incluir divisor pai caso seja necessário.
 				
@@ -147,7 +147,7 @@ function admin_categorias_categoria_localizacao($params = false){
 			$cel_nome = 'div-pais'; $categoriaPai = modelo_var_troca($categoriaPai,'<!-- '.$cel_nome.' -->','');
 		}
 		
-		$categoriaPai = modelo_var_troca($categoriaPai,"#filho-nome#",$nome);
+		$categoriaPai = modelo_var_troca($categoriaPai,"#filho-nome#",gestor_texto_html($nome));
 		
 		return $categoriaPai;
 	}
@@ -270,8 +270,8 @@ function admin_categorias_adicionar_filho(){
 		gestor_redirecionar_raiz();
 	}
 	
-	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'],"#categoria-pai-texto#",$categoriaPaiBD[0]['nome']);
-	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'],"#id-pai#",$id_pai);
+	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'],"#categoria-pai-texto#",gestor_texto_html($categoriaPaiBD[0]['nome']));
+	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'],"#id-pai#",gestor_texto_html($id_pai));
 	
 	// ===== Inclusão Módulo JS
 	
@@ -573,7 +573,7 @@ function admin_categorias_editar(){
 		$id_numerico = (isset($retorno_bd[$modulo['tabela']['id_numerico']]) ? $retorno_bd[$modulo['tabela']['id_numerico']] : '');
 		$id_categorias_pai = (isset($retorno_bd[$modulo['tabela']['id_numerico_ref']]) ? $retorno_bd[$modulo['tabela']['id_numerico_ref']] : '');
 		
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',$nome);
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',gestor_texto_html($nome));
 		
 		// ===== Popular os metaDados
 		
@@ -611,8 +611,8 @@ function admin_categorias_editar(){
 				
 				$cel_aux = modelo_var_troca($cel_aux,"#label-button-edit#",gestor_variaveis(Array('modulo' => 'interface','id' => 'label-button-edit')));
 				$cel_aux = modelo_var_troca_tudo($cel_aux,"#tooltip-button-edit#",gestor_variaveis(Array('modulo' => 'interface','id' => 'tooltip-button-edit')));
-				$cel_aux = modelo_var_troca($cel_aux,"#id#",$cFilho[$modulo['tabela']['id']]);
-				$cel_aux = modelo_var_troca($cel_aux,"#nome#",$cFilho['nome']);
+				$cel_aux = modelo_var_troca($cel_aux,"#id#",gestor_texto_html($cFilho[$modulo['tabela']['id']]));
+				$cel_aux = modelo_var_troca($cel_aux,"#nome#",gestor_texto_html($cFilho['nome']));
 				
 				$categoriasFilho = modelo_var_in($categoriasFilho,'<!-- '.$cel_nome.' -->',$cel_aux);
 			}
@@ -628,7 +628,7 @@ function admin_categorias_editar(){
 		}
 		
 		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#categorias-filho#',$categoriasFilho);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#categoria-pai#',$id);
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#categoria-pai#',gestor_texto_html($id));
 		
 		// ===== Categoria Pai
 		

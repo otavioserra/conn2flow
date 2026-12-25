@@ -138,6 +138,9 @@ function widgets_get($params = false){
 					}
 				}
 
+				// O modelo do widget usa os textos do módulo dele, em qualquer página.
+				if(!$_GESTOR['ajax'] && function_exists('gestor_variaveis_modulo_declarar')) gestor_variaveis_modulo_declarar($module);
+
 				$callbackResult = call_user_func($resolvedFunc, $paramsArray);
 			}
 		}

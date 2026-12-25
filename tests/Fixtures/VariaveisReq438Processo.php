@@ -55,6 +55,18 @@ foreach ($pedido['passos'] as [$operacao, $argumento]) {
         'variaveis' => gestor_variaveis($argumento),
         'alterar' => gestor_variaveis_alterar($argumento),
         'editor' => html_editor_resolver_variaveis($argumento),
+        'editor-id' => gestor_variaveis_globais(['id' => $argumento, 'editor' => true]),
+        // REQ-439: módulo da página, módulos declarados por ela e módulos pedidos em `paginas-variaveis`.
+        'contexto' => (static function (array $c): void {
+            global $_GESTOR;
+            unset($_GESTOR['modulo-id'], $_GESTOR['variaveis-modulos-declarados'], $_GESTOR['paginas-variaveis']);
+            if (isset($c['modulo'])) $_GESTOR['modulo-id'] = $c['modulo'];
+            foreach ($c['declarados'] ?? [] as $modulo) gestor_variaveis_modulo_declarar($modulo);
+            foreach ($c['paginas'] ?? [] as $modulo) $_GESTOR['paginas-variaveis'][$modulo] = true;
+        })($argumento),
+        'do-modulo' => gestor_variaveis_marcador_modulo(...$argumento),
+        'fuso' => date_default_timezone_set($argumento),
+        'data' => gestor_data_hora_banco(...$argumento),
         'idioma' => $_GESTOR['linguagem-codigo'] = $argumento,
         'esquecer' => $_GESTOR['variaveis'] = null,
     };

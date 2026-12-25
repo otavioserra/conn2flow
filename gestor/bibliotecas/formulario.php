@@ -250,7 +250,7 @@ function formulario_email_template_processar($mensagem, $numero, $form_name, $fi
 	if(!is_string($mensagem)) return '';
 
 	$mensagem = modelo_var_troca($mensagem, '#code#', (string)$numero);
-	$mensagem = modelo_var_troca($mensagem, '#formName#', (string)$form_name);
+	$mensagem = modelo_var_troca($mensagem, '#formName#', gestor_texto_html($form_name));
 	$fields = is_array($fields) ? $fields : Array();
 	$dados = is_array($dados) ? $dados : Array();
 
@@ -279,9 +279,9 @@ function formulario_email_template_processar($mensagem, $numero, $form_name, $fi
 		}
 		$raw_value = (string)$raw_value;
 
-		$field_value = htmlspecialchars($raw_value, ENT_QUOTES, 'UTF-8');
+		$field_value = gestor_texto_html($raw_value);
 		if(($field['type'] ?? '') === 'email' && filter_var($raw_value, FILTER_VALIDATE_EMAIL)){
-			$field_value_formatted = '<a href="mailto:'.htmlspecialchars($raw_value, ENT_COMPAT, 'UTF-8').'">'.htmlspecialchars($raw_value, ENT_COMPAT, 'UTF-8').'</a>';
+			$field_value_formatted = '<a href="mailto:'.$field_value.'">'.$field_value.'</a>';
 		} else {
 			$field_value_formatted = $field_value;
 		}
@@ -292,7 +292,7 @@ function formulario_email_template_processar($mensagem, $numero, $form_name, $fi
 		$preview = ($field['type'] ?? '') === 'textarea' ? nl2br($plain_for_preview) : $plain_for_preview;
 
 		$cel_aux = modelo_var_troca($cel_template, Array(
-			'#label#' => htmlspecialchars($field_label, ENT_QUOTES, 'UTF-8'),
+			'#label#' => gestor_texto_html($field_label),
 			'#valor#' => $preview,
 			'#valor_full#' => $field_value_formatted,
 		));

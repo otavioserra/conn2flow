@@ -504,8 +504,8 @@ function usuario_autorizacao_provisoria($params = false){
 			}
 			
 			// Substitui variáveis no template do modal
-			$pagina = modelo_var_troca($pagina,"#botao-cancelar-url#",$cancelarUrl);
-			$pagina = modelo_var_troca($pagina,"#botao-confirmar-url#",$confirmarUrl.$autorizadoUrl);
+			$pagina = modelo_var_troca($pagina,"#botao-cancelar-url#",gestor_texto_html($cancelarUrl));
+			$pagina = modelo_var_troca($pagina,"#botao-confirmar-url#",gestor_texto_html($confirmarUrl.$autorizadoUrl));
 			
 			$pagina = modelo_var_troca($pagina,"#titulo#",gestor_variaveis(Array('modulo' => 'interface','id' => 'user-authorization-title')));
 			$pagina = modelo_var_troca($pagina,"#mensagem#",gestor_variaveis(Array('modulo' => 'interface','id' => 'user-authorization-message')));
@@ -1375,6 +1375,7 @@ function usuario_api_token_gerar($id_usuario,$nome,$escopos = Array(),$dias_expi
 	$expiracao = null;
 
 	if($dias_expiracao !== null && (int)$dias_expiracao > 0){
+		// Gravada e conferida (`usuario_api_token_situacao()`) no fuso do PHP. Para mostrar, `gestor_data_hora_banco()`.
 		$expiracao = date('Y-m-d H:i:s',time() + ((int)$dias_expiracao * 86400));
 	}
 

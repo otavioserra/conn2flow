@@ -202,7 +202,7 @@ function menus_adicionar(){
 	// Menus são livres de publicadores: o schema guarda apenas a curadoria de itens e o template.
 
 	$schema_inicial = menus_schema_normalizar(['selected_items' => [], 'template_id' => '']);
-	$_GESTOR['pagina'] .= '<script>var menus_initial_schema = '.json_encode($schema_inicial).';</script>';
+	$_GESTOR['pagina'] .= '<script>var menus_initial_schema = '.gestor_json_script($schema_inicial).';</script>';
 
 	// ===== HTML Editor (alvo menus)
 
@@ -472,13 +472,12 @@ function menus_editar(){
 		$css_compiled = preg_replace("/".preg_quote($open)."(.+?)".preg_quote($close)."/", strtolower($openText."$1".$closeText), $css_compiled);
 		$html_extra_head = preg_replace("/".preg_quote($open)."(.+?)".preg_quote($close)."/", strtolower($openText."$1".$closeText), $html_extra_head);
 
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#name#',$name);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#id#',$id);
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#name#',gestor_texto_html($name));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#id#',gestor_texto_html($id));
 
 		$fields_schema_decoded = menus_schema_normalizar(json_decode($fields_schema, true) ?: []);
 
-		$schema_json = json_encode($fields_schema_decoded);
-		$_GESTOR['pagina'] .= '<script>var menus_initial_schema = '.$schema_json.';</script>';
+		$_GESTOR['pagina'] .= '<script>var menus_initial_schema = '.gestor_json_script($fields_schema_decoded).';</script>';
 
 		// ===== Template dropdown
 		menus_template_options($fields_schema_decoded['template_id'] ?? null, (!empty($html) || !empty($css)));
@@ -704,8 +703,7 @@ function menus_clonar(){
 		$html_extra_head = preg_replace("/".preg_quote($open)."(.+?)".preg_quote($close)."/", strtolower($openText."$1".$closeText), $html_extra_head);
 
 		$fields_schema_decoded = menus_schema_normalizar(json_decode($fields_schema, true) ?: []);
-		$schema_json = json_encode($fields_schema_decoded);
-		$_GESTOR['pagina'] .= '<script>var menus_initial_schema = '.$schema_json.';</script>';
+		$_GESTOR['pagina'] .= '<script>var menus_initial_schema = '.gestor_json_script($fields_schema_decoded).';</script>';
 
 		menus_template_options($fields_schema_decoded['template_id'] ?? null, (!empty($html) || !empty($css)));
 
@@ -868,12 +866,12 @@ function menus_template_options($selected_id = null, $has_custom_code = false){
 			$framework = $template['framework_css'] ?? '';
 			// A opção original só fica selecionada quando não há código customizado no registro.
 			$selected_original = ($is_selected && !$has_custom_code) ? ' selected' : '';
-			$template_id_options .= '<option value="'.$template['id'].'" data-framework="'.$framework.'"'.$selected_original.'>'.$template['nome'].'</option>';
+			$template_id_options .= '<option value="'.gestor_texto_html($template['id']).'" data-framework="'.gestor_texto_html($framework).'"'.$selected_original.'>'.gestor_texto_html($template['nome']).'</option>';
 			// Quando o registro tem HTML/CSS customizado, gera a opção "-modificado" já selecionada
 			// para preservar o código do banco sem disparar o loadTemplate padrão.
 			// A opção "-modificado" herda o mesmo data-framework do template base.
 			if($is_selected && $has_custom_code){
-				$template_id_options .= '<option value="'.$template['id'].'-modificado" data-framework="'.$framework.'" selected>'.$template['nome'].' - (Modificado)</option>';
+				$template_id_options .= '<option value="'.gestor_texto_html($template['id']).'-modificado" data-framework="'.gestor_texto_html($framework).'" selected>'.gestor_texto_html($template['nome']).' - (Modificado)</option>';
 			}
 		}
 	}
@@ -910,7 +908,7 @@ function menus_publisher_options($selected_id = null){
 	if($publishers){
 		foreach($publishers as $publisher){
 			$selected = ($selected_id && $publisher['id'] == $selected_id) ? ' selected' : '';
-			$publisher_id_options .= '<option value="'.$publisher['id'].'"'.$selected.'>'.$publisher['name'].'</option>';
+			$publisher_id_options .= '<option value="'.gestor_texto_html($publisher['id']).'"'.$selected.'>'.gestor_texto_html($publisher['name']).'</option>';
 		}
 	}
 

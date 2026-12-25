@@ -466,7 +466,7 @@ $(document).ready(function () {
 					// igual com ou sem o Quill carregado.
 					campoValor = window.EditorTexto
 						? window.EditorTexto.obterValor(campoAtual.find('textarea').get(0) || campoAtual.get(0))
-						: campoAtual.find('textarea').val();
+						: (campoAtual.find('textarea').get(0) || campoAtual.get(0)).value;
 					return false;
 					break;
 			}
@@ -489,7 +489,7 @@ $(document).ready(function () {
 			case 'css':
 			case 'html':
 				campoObj.attr('name', 'valor-' + num);
-				campoObj.html(campoValor);
+				campoObj.val(campoValor);
 				break;
 			case 'datas-multiplas':
 				campoObj.find('input.calendar-dates-input').attr('name', 'valor-' + num);
@@ -616,9 +616,9 @@ $(document).ready(function () {
 		var variavelNum = variavelCont.attr('data-num');
 		var valorObj = variavelCont.find('.variavelValor').find('.campo');
 
-		var variavelNome = variavelCont.find('.variavelNome').html();
-		var variavelGrupo = variavelCont.find('.variavelGrupo').html();
-		var variavelDescricao = variavelCont.find('.variavelDescricao').html();
+		var variavelNome = variavelCont.find('.variavelNome').text();
+		var variavelGrupo = variavelCont.find('.variavelGrupo').text();
+		var variavelDescricao = variavelCont.find('.variavelDescricao').text();
 
 		// ===== Pegar o valor da variável.
 
@@ -631,7 +631,7 @@ $(document).ready(function () {
 			case 'editor-texto':
 				valor = window.EditorTexto
 					? window.EditorTexto.obterValor(valorObj.find('textarea').get(0) || valorObj.get(0))
-					: valorObj.find('textarea').val();
+					: (valorObj.find('textarea').get(0) || valorObj.get(0)).value;
 				break;
 			case 'js':
 			case 'css':
@@ -692,7 +692,7 @@ $(document).ready(function () {
 			case 'js':
 			case 'html':
 				campo.attr('name', 'valor-' + num);
-				campo.html(valor);
+				campo.val(valor);
 				break;
 			case 'datas-multiplas':
 				campo.find('input.calendar-dates-input').attr('name', 'valor-' + num);
@@ -740,7 +740,7 @@ $(document).ready(function () {
 					var campo2 = $('.camposModelos').find('.campo.editor-texto').clone();
 
 					campo2.attr('name', 'valor-' + num);
-					campo2.html(valor);
+					campo2.val(valor);
 
 					variavelCont.find('.variavelValor').html(campo2);
 					break;
@@ -750,7 +750,7 @@ $(document).ready(function () {
 					var campo2 = $('.camposModelos').find('.campo.' + variavelTipo).clone();
 
 					campo2.attr('name', 'valor-' + num);
-					campo2.html(valor);
+					campo2.val(valor);
 
 					variavelCont.find('.variavelValor').html(campo2);
 					break;
@@ -850,7 +850,7 @@ $(document).ready(function () {
 		$(document.body).on('mouseup tap', '.variavelNome', function (e) {
 			if (e.which != 1 && e.which != 0 && e.which != undefined) return false;
 
-			navigator.clipboard.writeText($(this).html());
+			navigator.clipboard.writeText($(this).text());
 		});
 
 		$(document.body).on('mouseup tap', '.date-value', function (e) {
@@ -1017,7 +1017,7 @@ $(document).ready(function () {
 		$(document.body).on('mouseup tap', '.variavelNome', function (e) {
 			if (e.which != 1 && e.which != 0 && e.which != undefined) return false;
 
-			navigator.clipboard.writeText($(this).html());
+			navigator.clipboard.writeText($(this).text());
 		});
 
 		$('.variavelValorBTN')

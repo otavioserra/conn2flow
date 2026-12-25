@@ -47,10 +47,10 @@ final class CorrecoesSimplesReq187Test extends TestCase
     {
         $codigo = self::ler('gestor/bibliotecas/gestor.php');
         $inicio = (int) strpos($codigo, 'function gestor_variaveis_globais(');
-        $corpo = substr($codigo, $inicio, 2500);
+        $corpo = substr($codigo, $inicio, 3500);
 
         // Sem ordem, `module-title` de um módulo qualquer (ex.: checkout) aparecia em outro módulo.
         self::assertStringContainsString('ORDER BY (modulo IS NULL) DESC', $corpo);
-        self::assertStringContainsString("(modulo='\".banco_escape_field(\$_GESTOR['modulo-id']).\"') DESC", $corpo);
+        self::assertStringContainsString("(modulo='\".banco_escape_field(\$atual).\"') DESC", $corpo);
     }
 }

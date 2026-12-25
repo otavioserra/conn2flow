@@ -282,7 +282,7 @@ function publisher_pages_adicionar(){
 		if($exiteCampo){
 			$alerta = gestor_variaveis(Array('modulo' => 'interface','id' => 'alert-there-is-a-field'));
 			$alerta = modelo_var_troca_tudo($alerta,"#label#",gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'form-path-label')));
-			$alerta = modelo_var_troca($alerta,"#value#",banco_escape_field($_REQUEST['paginaCaminho']));
+			$alerta = modelo_var_troca($alerta,"#value#",gestor_texto_html($_REQUEST['paginaCaminho']));
 			
 			interface_alerta(Array(
 				'redirect' => true,
@@ -494,14 +494,14 @@ function publisher_pages_adicionar(){
 			$openText = $_GESTOR['variavel-global']['openText'];
 			$closeText = $_GESTOR['variavel-global']['closeText'];
 			
-			$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#publisher-id#', '?id='.$publisher_id);
+			$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#publisher-id#', gestor_texto_html('?id='.$publisher_id));
 
 			$fields_schema = $publisher['fields_schema'];
 			$path_prefix = $publisher['path_prefix'] ?? '';
 
 			gestor_js_variavel_incluir('publisherPathPrefix',$path_prefix);
 
-			$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#publisher-fields-schema#', $fields_schema);
+			$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#publisher-fields-schema#', gestor_texto_html($fields_schema));
 
 			$fields_schema_decoded = json_decode($fields_schema, true) ?: null;
 
@@ -559,26 +559,26 @@ function publisher_pages_adicionar(){
 
 								break;
 							default:
-								$cel_field_type = modelo_var_troca($cel_field_type, '[[field-name]]', 'field_'.$field['id']);
+								$cel_field_type = modelo_var_troca($cel_field_type, '[[field-name]]', gestor_texto_html('field_'.$field['id']));
 						}
 						
 						if(isset($field['description']) && $field['description'] != ''){
-							$cel_field_type = modelo_var_troca($cel_field_type, '[[field-description]]', $field['description']);
+							$cel_field_type = modelo_var_troca($cel_field_type, '[[field-description]]', gestor_texto_html($field['description']));
 						} else {
 							$labelPadrao = gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'form-field-description-'.$field['type']));
 
 							$labelPadrao = modelo_var_troca($labelPadrao, '#label#', $field['label']);
 							
-							$cel_field_type = modelo_var_troca($cel_field_type, '[[field-description]]', $labelPadrao);
+							$cel_field_type = modelo_var_troca($cel_field_type, '[[field-description]]', gestor_texto_html($labelPadrao));
 						}
 					
 						$cel_field_type = modelo_var_troca($cel_field_type, '[[field-value]]', '');
 
 						$cel_field = modelo_var_troca($cel_field, '[[field-type-controller]]', $cel_field_type);
 						// Campos padrão para todos os tipos
-						$cel_field = modelo_var_troca($cel_field, '[[field-label]]', $field['label']);
-						$cel_field = modelo_var_troca($cel_field, '[[field-variable]]', $field['variable']);
-						$cel_field = modelo_var_troca($cel_field, '[[field-id]]', $field['id']);
+						$cel_field = modelo_var_troca($cel_field, '[[field-label]]', gestor_texto_html($field['label']));
+						$cel_field = modelo_var_troca($cel_field, '[[field-variable]]', gestor_texto_html($field['variable']));
+						$cel_field = modelo_var_troca($cel_field, '[[field-id]]', gestor_texto_html($field['id']));
 
 						$_GESTOR['pagina'] = modelo_var_in($_GESTOR['pagina'],'<!-- publisher-fields -->',$cel_field);
 					}
@@ -881,7 +881,7 @@ function publisher_pages_editar(){
 		if($exiteCampo){
 			$alerta = gestor_variaveis(Array('modulo' => 'interface','id' => 'alert-there-is-a-field'));
 			$alerta = modelo_var_troca_tudo($alerta,"#label#",gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'form-path-label')));
-			$alerta = modelo_var_troca($alerta,"#value#",banco_escape_field($_REQUEST['paginaCaminho']));
+			$alerta = modelo_var_troca($alerta,"#value#",gestor_texto_html($_REQUEST['paginaCaminho']));
 			
 			interface_alerta(Array(
 				'redirect' => true,
@@ -1271,7 +1271,7 @@ function publisher_pages_editar(){
 				$openText = $_GESTOR['variavel-global']['openText'];
 				$closeText = $_GESTOR['variavel-global']['closeText'];
 				
-				$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#publisher-id#', '?id='.$publisher_id);
+				$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#publisher-id#', gestor_texto_html('?id='.$publisher_id));
 
 				// req-122: Popular opções do modal "Mover Publicação"
 				$publishers_disponiveis = banco_select(Array(
@@ -1284,7 +1284,7 @@ function publisher_pages_editar(){
 				if($publishers_disponiveis){
 					foreach($publishers_disponiveis as $pub){
 						if($pub['id'] != $publisher_id){
-							$mover_options_html .= '<option value="'.htmlspecialchars($pub['id']).'">'.htmlspecialchars($pub['name']).'</option>';
+							$mover_options_html .= '<option value="'.gestor_texto_html($pub['id']).'">'.gestor_texto_html($pub['name']).'</option>';
 						}
 					}
 				}
@@ -1301,7 +1301,7 @@ function publisher_pages_editar(){
 
 				gestor_js_variavel_incluir('publisherPathPrefix',$path_prefix);
 
-				$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#publisher-fields-schema#', $fields_schema);
+				$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#publisher-fields-schema#', gestor_texto_html($fields_schema));
 
 				$fields_schema_decoded = json_decode($fields_schema, true) ?: null;
 
@@ -1366,13 +1366,13 @@ function publisher_pages_editar(){
 							$cel_field = $cel['publisher-field'];
 							
 							if(isset($field['description']) && $field['description'] != ''){
-								$cel_field_type = modelo_var_troca($cel_field_type, '[[field-description]]', $field['description']);
+								$cel_field_type = modelo_var_troca($cel_field_type, '[[field-description]]', gestor_texto_html($field['description']));
 							} else {
 								$labelPadrao = gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'form-field-description-'.$field['type']));
 
 								$labelPadrao = modelo_var_troca($labelPadrao, '#label#', $field['label']);
 								
-								$cel_field_type = modelo_var_troca($cel_field_type, '[[field-description]]', $labelPadrao);
+								$cel_field_type = modelo_var_troca($cel_field_type, '[[field-description]]', gestor_texto_html($labelPadrao));
 							}
 						
 							// Pegar o valor do campo
@@ -1405,23 +1405,23 @@ function publisher_pages_editar(){
 									$value_field = str_replace("\r", "", $value_field);
 									$value_field = preg_replace('/\n{2,}/', "\n\n", $value_field);
 
-									$cel_field_type = modelo_var_troca($cel_field_type, '[[field-name]]', 'field_'.$field['id']);
+									$cel_field_type = modelo_var_troca($cel_field_type, '[[field-name]]', gestor_texto_html('field_'.$field['id']));
 									// REQ-243: valor dentro de <textarea> vai escapado (Markdown com `</textarea>` ou HTML
 									// quebrava a tela a partir deste campo).
-									$cel_field_type = modelo_var_troca($cel_field_type, '[[field-value]]', htmlspecialchars((string)$value_field, ENT_QUOTES, 'UTF-8'));
+									$cel_field_type = modelo_var_troca($cel_field_type, '[[field-value]]', gestor_texto_html((string)$value_field));
 									break;
 								default:
-									$cel_field_type = modelo_var_troca($cel_field_type, '[[field-name]]', 'field_'.$field['id']);
+									$cel_field_type = modelo_var_troca($cel_field_type, '[[field-name]]', gestor_texto_html('field_'.$field['id']));
 									// REQ-243: valor dentro de `value="…"` vai escapado (aspas cortavam o texto). O tipo `html`
 									// é conteúdo do editor de texto rico e segue como marcação.
-									$cel_field_type = modelo_var_troca($cel_field_type, '[[field-value]]', $field['type'] === 'html' ? $value_field : htmlspecialchars((string)$value_field, ENT_QUOTES, 'UTF-8'));
+									$cel_field_type = modelo_var_troca($cel_field_type, '[[field-value]]', $field['type'] === 'html' ? $value_field : gestor_texto_html($value_field));
 							}
 
 							$cel_field = modelo_var_troca($cel_field, '[[field-type-controller]]', $cel_field_type);
 							// Campos padrão para todos os tipos
-							$cel_field = modelo_var_troca($cel_field, '[[field-label]]', $field['label']);
-							$cel_field = modelo_var_troca($cel_field, '[[field-variable]]', $field['variable']);
-							$cel_field = modelo_var_troca($cel_field, '[[field-id]]', $field['id']);
+							$cel_field = modelo_var_troca($cel_field, '[[field-label]]', gestor_texto_html($field['label']));
+							$cel_field = modelo_var_troca($cel_field, '[[field-variable]]', gestor_texto_html($field['variable']));
+							$cel_field = modelo_var_troca($cel_field, '[[field-id]]', gestor_texto_html($field['id']));
 
 							$_GESTOR['pagina'] = modelo_var_in($_GESTOR['pagina'],'<!-- publisher-fields -->',$cel_field);
 						}
@@ -1448,11 +1448,11 @@ function publisher_pages_editar(){
 		
 		// ===== Alterar demais variáveis.
 		
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#url#','http'.(isset($_SERVER['HTTPS']) ? 's':'').'://'.$_SERVER['SERVER_NAME'].$_GESTOR['url-raiz'].($caminho == '/' ? '' : $caminho));
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#pagina-nome#',$nome);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#caminho#',$caminho);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#id#',$id);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#opcao#',$opcao);
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#url#',gestor_texto_html('http'.(isset($_SERVER['HTTPS']) ? 's':'').'://'.$_SERVER['SERVER_NAME'].$_GESTOR['url-raiz'].($caminho == '/' ? '' : $caminho)));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#pagina-nome#',gestor_texto_html($nome));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#caminho#',gestor_texto_html($caminho));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#id#',gestor_texto_html($id));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#opcao#',gestor_texto_html($opcao));
 		
 		$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'],'#raiz#',($raiz ? 'checked' : ''));
 		$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'],'#sem_permissao#',($sem_permissao ? 'checked' : ''));
@@ -1787,7 +1787,7 @@ function publisher_pages_clonar(){
 		if($exiteCampo){
 			$alerta = gestor_variaveis(Array('modulo' => 'interface','id' => 'alert-there-is-a-field'));
 			$alerta = modelo_var_troca_tudo($alerta,"#label#",gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'form-path-label')));
-			$alerta = modelo_var_troca($alerta,"#value#",banco_escape_field($_REQUEST['paginaCaminho']));
+			$alerta = modelo_var_troca($alerta,"#value#",gestor_texto_html($_REQUEST['paginaCaminho']));
 			
 			interface_alerta(Array(
 				'redirect' => true,
@@ -2019,14 +2019,14 @@ function publisher_pages_clonar(){
 				$openText = $_GESTOR['variavel-global']['openText'];
 				$closeText = $_GESTOR['variavel-global']['closeText'];
 				
-				$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#publisher-id#', '?id='.$publisher_id);
+				$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#publisher-id#', gestor_texto_html('?id='.$publisher_id));
 
 				$fields_schema = $publisher['fields_schema'];
 				$path_prefix = $publisher['path_prefix'] ?? '';
 
 				gestor_js_variavel_incluir('publisherPathPrefix',$path_prefix);
 
-				$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#publisher-fields-schema#', $fields_schema);
+				$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'], '#publisher-fields-schema#', gestor_texto_html($fields_schema));
 
 				$fields_schema_decoded = json_decode($fields_schema, true) ?: null;
 
@@ -2091,13 +2091,13 @@ function publisher_pages_clonar(){
 							$cel_field = $cel['publisher-field'];
 							
 							if(isset($field['description']) && $field['description'] != ''){
-								$cel_field_type = modelo_var_troca($cel_field_type, '[[field-description]]', $field['description']);
+								$cel_field_type = modelo_var_troca($cel_field_type, '[[field-description]]', gestor_texto_html($field['description']));
 							} else {
 								$labelPadrao = gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'form-field-description-'.$field['type']));
 
 								$labelPadrao = modelo_var_troca($labelPadrao, '#label#', $field['label']);
 								
-								$cel_field_type = modelo_var_troca($cel_field_type, '[[field-description]]', $labelPadrao);
+								$cel_field_type = modelo_var_troca($cel_field_type, '[[field-description]]', gestor_texto_html($labelPadrao));
 							}
 						
 							// Pegar o valor do campo
@@ -2130,23 +2130,23 @@ function publisher_pages_clonar(){
 									$value_field = str_replace("\r", "", $value_field);
 									$value_field = preg_replace('/\n{2,}/', "\n\n", $value_field);
 
-									$cel_field_type = modelo_var_troca($cel_field_type, '[[field-name]]', 'field_'.$field['id']);
+									$cel_field_type = modelo_var_troca($cel_field_type, '[[field-name]]', gestor_texto_html('field_'.$field['id']));
 									// REQ-243: valor dentro de <textarea> vai escapado (Markdown com `</textarea>` ou HTML
 									// quebrava a tela a partir deste campo).
-									$cel_field_type = modelo_var_troca($cel_field_type, '[[field-value]]', htmlspecialchars((string)$value_field, ENT_QUOTES, 'UTF-8'));
+									$cel_field_type = modelo_var_troca($cel_field_type, '[[field-value]]', gestor_texto_html((string)$value_field));
 									break;
 								default:
-									$cel_field_type = modelo_var_troca($cel_field_type, '[[field-name]]', 'field_'.$field['id']);
+									$cel_field_type = modelo_var_troca($cel_field_type, '[[field-name]]', gestor_texto_html('field_'.$field['id']));
 									// REQ-243: valor dentro de `value="…"` vai escapado (aspas cortavam o texto). O tipo `html`
 									// é conteúdo do editor de texto rico e segue como marcação.
-									$cel_field_type = modelo_var_troca($cel_field_type, '[[field-value]]', $field['type'] === 'html' ? $value_field : htmlspecialchars((string)$value_field, ENT_QUOTES, 'UTF-8'));
+									$cel_field_type = modelo_var_troca($cel_field_type, '[[field-value]]', $field['type'] === 'html' ? $value_field : gestor_texto_html($value_field));
 							}
 
 							$cel_field = modelo_var_troca($cel_field, '[[field-type-controller]]', $cel_field_type);
 							// Campos padrão para todos os tipos
-							$cel_field = modelo_var_troca($cel_field, '[[field-label]]', $field['label']);
-							$cel_field = modelo_var_troca($cel_field, '[[field-variable]]', $field['variable']);
-							$cel_field = modelo_var_troca($cel_field, '[[field-id]]', $field['id']);
+							$cel_field = modelo_var_troca($cel_field, '[[field-label]]', gestor_texto_html($field['label']));
+							$cel_field = modelo_var_troca($cel_field, '[[field-variable]]', gestor_texto_html($field['variable']));
+							$cel_field = modelo_var_troca($cel_field, '[[field-id]]', gestor_texto_html($field['id']));
 
 							$_GESTOR['pagina'] = modelo_var_in($_GESTOR['pagina'],'<!-- publisher-fields -->',$cel_field);
 						}
@@ -2172,11 +2172,11 @@ function publisher_pages_clonar(){
 		
 		// ===== Alterar demais variáveis.
 		
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#url#','http'.(isset($_SERVER['HTTPS']) ? 's':'').'://'.$_SERVER['SERVER_NAME'].$_GESTOR['url-raiz'].($caminho == '/' ? '' : $caminho));
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#pagina-nome#',$nome);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#caminho#',$caminho);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#id#',$id);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#opcao#',$opcao);
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#url#',gestor_texto_html('http'.(isset($_SERVER['HTTPS']) ? 's':'').'://'.$_SERVER['SERVER_NAME'].$_GESTOR['url-raiz'].($caminho == '/' ? '' : $caminho)));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#pagina-nome#',gestor_texto_html($nome));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#caminho#',gestor_texto_html($caminho));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#id#',gestor_texto_html($id));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#opcao#',gestor_texto_html($opcao));
 		
 		$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'],'#raiz#',($raiz ? 'checked' : ''));
 		$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'],'#sem_permissao#',($sem_permissao ? 'checked' : ''));
@@ -2416,7 +2416,7 @@ function publisher_pages_listar_cabecalho(){
 			$selected = ' selected="selected"';
 
 			foreach($modulos as $modulo){
-				$componente_cabecalho = modelo_var_in($componente_cabecalho,'<!-- modulos-opcoes -->','<option value="'.$modulo['id'].'"'.($modulo['id'] == $module_id ? $selected : '').'>'.$modulo['nome'].'</option>');
+				$componente_cabecalho = modelo_var_in($componente_cabecalho,'<!-- modulos-opcoes -->','<option value="'.gestor_texto_html($modulo['id']).'"'.($modulo['id'] == $module_id ? $selected : '').'>'.gestor_texto_html($modulo['nome']).'</option>');
 			}
 		} else {
 			$cel_nome = 'modulos-cel'; $componente_cabecalho = modelo_tag_del($componente_cabecalho,'<!-- '.$cel_nome.' < -->','<!-- '.$cel_nome.' > -->');
@@ -2446,7 +2446,7 @@ function publisher_pages_listar_cabecalho(){
 		$selected = ' selected="selected"';
 
 		foreach($publisher as $publisher_item){
-			$componente_cabecalho = modelo_var_in($componente_cabecalho,'<!-- publisher-opcoes -->','<option value="'.$publisher_item['id'].'"'.($publisher_item['id'] == $publisher_id ? $selected : '').'>'.$publisher_item['name'].'</option>');
+			$componente_cabecalho = modelo_var_in($componente_cabecalho,'<!-- publisher-opcoes -->','<option value="'.gestor_texto_html($publisher_item['id']).'"'.($publisher_item['id'] == $publisher_id ? $selected : '').'>'.gestor_texto_html($publisher_item['name']).'</option>');
 		}
 	} else {
 		$cel_nome = 'publisher-cel'; $componente_cabecalho = modelo_tag_del($componente_cabecalho,'<!-- '.$cel_nome.' < -->','<!-- '.$cel_nome.' > -->');

@@ -107,9 +107,9 @@ function forms_template_options($selected_id = null, $has_custom_code = false) {
 			$is_selected = ($selected_id && $template['id'] == $selected_id);
 			$framework = $template['framework_css'] ?? '';
 			$selected_original = ($is_selected && !$has_custom_code) ? ' selected' : '';
-			$options .= '<option value="'.$template['id'].'" data-framework="'.$framework.'"'.$selected_original.'>'.$template['nome'].'</option>';
+			$options .= '<option value="'.gestor_texto_html($template['id']).'" data-framework="'.gestor_texto_html($framework).'"'.$selected_original.'>'.gestor_texto_html($template['nome']).'</option>';
 			if ($is_selected && $has_custom_code) {
-				$options .= '<option value="'.$template['id'].'-modificado" data-framework="'.$framework.'" selected>'.$template['nome'].' - (Modificado)</option>';
+				$options .= '<option value="'.gestor_texto_html($template['id']).'-modificado" data-framework="'.gestor_texto_html($framework).'" selected>'.gestor_texto_html($template['nome']).' - (Modificado)</option>';
 			}
 		}
 	}
@@ -126,7 +126,7 @@ function forms_prepare_editor_page($schema, $html = '', $css = '', $css_compiled
 
 	forms_template_options($schema['template_id'] ?? '', $has_custom_code);
 
-	$_GESTOR['pagina'] .= '<script>var forms_initial_schema = '.json_encode($schema, JSON_UNESCAPED_UNICODE).';</script>';
+	$_GESTOR['pagina'] .= '<script>var forms_initial_schema = '.gestor_json_script($schema).';</script>';
 
 	$params = [
 		'modulo' => $modulo,
@@ -445,10 +445,10 @@ function forms_editar() {
 	$html_extra_head = forms_convert_storage_vars_to_text($retorno_bd['html_extra_head'] ?? '');
 	$schema = forms_schema_decode($fields_schema, $template_id);
 
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#name#', $name);
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#id#', $id);
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#description#', $description);
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#fields_schema#', json_encode($schema, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#name#', gestor_texto_html($name));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#id#', gestor_texto_html($id));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#description#', gestor_texto_html($description));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#fields_schema#', gestor_texto_html(json_encode($schema, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)));
 
 	forms_prepare_editor_page($schema, $html, $css, $css_compiled, $html_extra_head, 'editar');
 	gestor_pagina_javascript_incluir();
@@ -511,9 +511,9 @@ function forms_clonar() {
 	$css_compiled = forms_convert_storage_vars_to_text($retorno_bd['css_compiled'] ?? '');
 	$html_extra_head = forms_convert_storage_vars_to_text($retorno_bd['html_extra_head'] ?? '');
 
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#id#', $id);
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#description#', $description);
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#fields_schema#', json_encode($schema, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#id#', gestor_texto_html($id));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#description#', gestor_texto_html($description));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#fields_schema#', gestor_texto_html(json_encode($schema, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)));
 	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#html-original#', htmlspecialchars($html, ENT_QUOTES));
 	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#css-original#', htmlspecialchars($css, ENT_QUOTES));
 	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#css-compiled-original#', htmlspecialchars($css_compiled, ENT_QUOTES));
@@ -549,13 +549,13 @@ function forms_visualizar() {
 
 	$fields_schema = json_encode(forms_schema_decode($retorno_bd['fields_schema'] ?? ''), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
 
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#name#', $retorno_bd['name'] ?? '');
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#id#', $id);
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#module#', $retorno_bd['module'] ?? '');
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#description#', $retorno_bd['description'] ?? '');
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#fields_schema#', $fields_schema);
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#name#', gestor_texto_html($retorno_bd['name'] ?? ''));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#id#', gestor_texto_html($id));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#module#', gestor_texto_html($retorno_bd['module'] ?? ''));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#description#', gestor_texto_html($retorno_bd['description'] ?? ''));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#fields_schema#', gestor_texto_html($fields_schema));
 	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#forms-info-definition#', gestor_componente(['id' => interface_componente_variante('forms-info-definition'), 'modulo' => $_GESTOR['modulo-id']]));
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#form_info#', json_encode($modulo['resources'][$_GESTOR['linguagem-codigo']]['form_info'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '#form_info#', gestor_texto_html(json_encode($modulo['resources'][$_GESTOR['linguagem-codigo']]['form_info'], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)));
 
 	gestor_pagina_javascript_incluir();
 	$_GESTOR['interface']['visualizar']['finalizar'] = [

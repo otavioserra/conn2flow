@@ -37,7 +37,7 @@ function admin_ia_provedores_json(){
         );
     }
 
-    return htmlspecialchars((string)json_encode($saida, JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8');
+    return gestor_texto_html((string)json_encode($saida, JSON_UNESCAPED_SLASHES));
 }
 
 /**
@@ -120,8 +120,8 @@ function admin_ia_listar(){
             $cel_servidores = $cel['servidores'];
 
             $cel_servidores = modelo_var_troca_tudo($cel_servidores,'#id#',$servidor['id_servidores_ia']);
-            $cel_servidores = modelo_var_troca($cel_servidores,'#nome#',$servidor['nome']);
-            $cel_servidores = modelo_var_troca($cel_servidores,'#tipo#',$servidor['tipo']);
+            $cel_servidores = modelo_var_troca($cel_servidores,'#nome#',gestor_texto_html($servidor['nome']));
+            $cel_servidores = modelo_var_troca($cel_servidores,'#tipo#',gestor_texto_html($servidor['tipo']));
             $cel_servidores = modelo_var_troca($cel_servidores,'#padrao#',($servidor['padrao'] == '1' ? '<span class="c2fc-selo c2fc-selo-ativo">'.gestor_variaveis(Array('modulo' => 'interface','id' => 'field-positive-label')).'</span>' : '<span class="c2fc-selo c2fc-selo-inativo">'.gestor_variaveis(Array('modulo' => 'interface','id' => 'field-negative-label')).'</span>'));
             $cel_servidores = modelo_var_troca($cel_servidores,'#status#',$servidor['status'] == 'A' ? 'Ativo' : 'Inativo');
             $cel_servidores = modelo_var_troca($cel_servidores,'#data-criacao#',date('d/m/Y H:i', strtotime($servidor['data_criacao'])));
@@ -132,7 +132,7 @@ function admin_ia_listar(){
                 $cel_servidores = modelo_var_troca($cel_servidores,'<!-- tipo-outro -->','');
             } else {
                 $cel_servidores = modelo_var_troca($cel_servidores,'<!-- tipo-gemini -->','');
-                $cel_servidores = modelo_var_troca($cel_servidores,'<!-- tipo-outro -->',modelo_var_troca($cel['tipo-outro'],'#tipo#',htmlspecialchars(admin_ia_tipo_rotulo($servidor['tipo']), ENT_QUOTES, 'UTF-8')));
+                $cel_servidores = modelo_var_troca($cel_servidores,'<!-- tipo-outro -->',modelo_var_troca($cel['tipo-outro'],'#tipo#',gestor_texto_html(admin_ia_tipo_rotulo($servidor['tipo']))));
             }
             
             // ===== Processar células condicionais de status
@@ -218,8 +218,8 @@ function admin_ia_editar(){
     $chave_api_mascarada = str_repeat('*', strlen($chave_api_descriptografada));
     
     $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '[[id]]', $servidor['id_servidores_ia']);
-    $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '[[nome]]', $servidor['nome']);
-    $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '[[tipo]]', $servidor['tipo']);
+    $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '[[nome]]', gestor_texto_html($servidor['nome']));
+    $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '[[tipo]]', gestor_texto_html($servidor['tipo']));
     $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '[[padrao]]', $servidor['padrao'] == '1' ? 'checked="checked"' : '');
     $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '[[chave-api]]', $chave_api_mascarada);
 
@@ -229,7 +229,7 @@ function admin_ia_editar(){
         $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '[['.$marcador.']]', $servidor['tipo'] == $tipo ? 'selected' : '');
     }
     foreach(Array('url_base' => 'url-base','modelo' => 'modelo','modelo_imagem' => 'modelo-imagem') as $coluna => $marcador){
-        $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '[['.$marcador.']]', htmlspecialchars((string)($servidor[$coluna] ?? ''), ENT_QUOTES, 'UTF-8'));
+        $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '[['.$marcador.']]', gestor_texto_html($servidor[$coluna] ?? ''));
     }
     $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'], '[[provedores-json]]', admin_ia_provedores_json());
 
@@ -271,14 +271,14 @@ function admin_ia_editar(){
             }
 
             foreach ($modelosData['models'] as $modelo) {
-                $modelName = htmlspecialchars($modelo['name'], ENT_QUOTES, 'UTF-8');
-                $displayName = htmlspecialchars($modelo['displayName'], ENT_QUOTES, 'UTF-8');
-                $description = htmlspecialchars($modelo['description'], ENT_QUOTES, 'UTF-8');
+                $modelName = gestor_texto_html($modelo['name']);
+                $displayName = gestor_texto_html($modelo['displayName']);
+                $description = gestor_texto_html($modelo['description']);
                 // Se não há registros globais, todos habilitados por padrão
                 $isEnabled = empty($globalModels) ? true : (($globalModels[$modelo['name']] ?? 0) === 1);
                 $checked = $isEnabled ? 'checked="checked"' : '';
 
-                $swDica = htmlspecialchars(gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'sw-global-model-tip')) . ': ' . $modelo['displayName'], ENT_QUOTES, 'UTF-8');
+                $swDica = gestor_texto_html(gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'sw-global-model-tip')) . ': ' . $modelo['displayName']);
                 $modelosCheckboxesHtml .= '<label class="c2fc-chave" data-c2f-dica="' . $swDica . '">'
                     . '<input type="checkbox" name="global_model[]" aria-label="' . $swDica . '" value="' . $modelName . '" ' . $checked . '>'
                     . '<span class="c2fc-chave-trilho"></span>'

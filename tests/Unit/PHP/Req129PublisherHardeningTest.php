@@ -54,7 +54,7 @@ final class Req129PublisherHardeningTest extends TestCase
         );
 
         $extract = "\$nome = (isset(\$retorno_bd['nome']) ? \$retorno_bd['nome'] : '');";
-        $render = "modelo_var_troca_tudo(\$_GESTOR['pagina'],'#pagina-nome#',\$nome)";
+        $render = "modelo_var_troca_tudo(\$_GESTOR['pagina'],'#pagina-nome#',gestor_texto_html(\$nome))";
 
         self::assertStringContainsString($extract, $source);
         self::assertLessThan(strpos($source, $render), strpos($source, $extract));

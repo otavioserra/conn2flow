@@ -13,7 +13,7 @@
 global $_GESTOR;
 
 $_GESTOR['biblioteca-configuracao']							=	Array(
-	'versao' => gestor_asset_version('configuracao', '1.3.0'),
+	'versao' => gestor_asset_version('configuracao', '1.3.1'),
 	'camposTipos' => Array(
 		Array(	'texto' => gestor_variaveis(Array('modulo' => 'configuracao','id' => 'variable-type-string-label')),				'valor' => 'string',			),
 		Array(	'texto' => gestor_variaveis(Array('modulo' => 'configuracao','id' => 'variable-type-text-label')),					'valor' => 'text',				),
@@ -451,14 +451,9 @@ function configuracao_administracao($params = false){
 				$cel_aux = modelo_var_troca($cel_aux,"#variavelNum#",(string)$count);
 				$variavelTipo = configuracao_campo_tipo($variavel['tipo']);
 
-				$cel_aux = modelo_var_troca($cel_aux,"#variavelTipo#",$variavelTipo);
-				$cel_aux = modelo_var_troca($cel_aux,"#variavelNome#",$variavel['id']);
+				// ===== Esconder a descrição quando não existe
 				
-				// ===== Mostrar ou esconder campo descrição conforme existência
-				
-				if($variavel['descricao']){
-					$cel_aux = modelo_var_troca($cel_aux,"#variavelDescricao#",$variavel['descricao']);
-				} else {
+				if(!$variavel['descricao']){
 					html_iniciar(Array('valor' => $cel_aux));
 					
 					html_adicionar_classe(Array(
@@ -467,15 +462,11 @@ function configuracao_administracao($params = false){
 					));
 					
 					$cel_aux = html_finalizar();
-					
-					$cel_aux = modelo_var_troca($cel_aux,"#variavelDescricao#",'');
 				}
 				
-				// ===== Mostrar ou esconder campo grupo conforme existência
+				// ===== Esconder o grupo quando não existe
 				
-				if($variavel['grupo']){
-					$cel_aux = modelo_var_troca($cel_aux,"#variavelGrupo#",$variavel['grupo']);
-				} else {
+				if(!$variavel['grupo']){
 					html_iniciar(Array('valor' => $cel_aux));
 					
 					html_adicionar_classe(Array(
@@ -484,8 +475,6 @@ function configuracao_administracao($params = false){
 					));
 					
 					$cel_aux = html_finalizar();
-					
-					$cel_aux = modelo_var_troca($cel_aux,"#variavelGrupo#",'');
 				}
 				
 				// ===== Incluir o campo específico conforme tipo da variável
@@ -504,11 +493,11 @@ function configuracao_administracao($params = false){
 					break;
 					case 'string':
 						// String: escapar HTML para evitar XSS
-						$campo_aux = modelo_var_troca($campo_aux,"#value-valor#",($variavel['valor'] ? htmlspecialchars($variavel['valor']) : ''));
+						$campo_aux = modelo_var_troca($campo_aux,"#value-valor#",gestor_texto_html(($variavel['valor'] ? $variavel['valor'] : '')));
 					break;
 					default:
 						// Outros tipos: inserir valor diretamente
-						$campo_aux = modelo_var_troca($campo_aux,"#value-valor#",($variavel['valor'] ? $variavel['valor'] : ''));
+						$campo_aux = modelo_var_troca($campo_aux,"#value-valor#",gestor_texto_html($variavel['valor'] ? $variavel['valor'] : ''));
 				}
 				
 				// ===== Incluir o campo renderizado na célula
@@ -520,6 +509,14 @@ function configuracao_administracao($params = false){
 				$cel_aux = modelo_var_troca($cel_aux,"#value-num#",$count);
 				$cel_aux = modelo_var_troca($cel_aux,"#ref-num#",$count);
 				$cel_aux = modelo_var_troca($cel_aux,"#ref-valor#",$variavel['id_variaveis']);
+				
+				// ===== Textos da variável: depois da última passagem no DOM, porque html_finalizar() desfaz o escape, e do fim
+				// para o começo do modelo, porque a troca vale para a primeira ocorrência
+				
+				$cel_aux = modelo_var_troca($cel_aux,"#variavelGrupo#",gestor_texto_html($variavel['grupo'] ? $variavel['grupo'] : ''));
+				$cel_aux = modelo_var_troca($cel_aux,"#variavelDescricao#",gestor_texto_html($variavel['descricao'] ? $variavel['descricao'] : ''));
+				$cel_aux = modelo_var_troca($cel_aux,"#variavelNome#",gestor_texto_html($variavel['id']));
+				$cel_aux = modelo_var_troca($cel_aux,"#variavelTipo#",gestor_texto_html($variavelTipo));
 				
 				// ===== Incrementar contador
 				

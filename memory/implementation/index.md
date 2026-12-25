@@ -152,6 +152,7 @@
 | BATCH-446 | Teto de peso dos temas, logo no Escuro e versão dos alvos de IA (BL-153, BL-154) | Teto de peso, logo no Escuro e versão dos alvos de IA; publicado no Lab v3.1, falta a conferência humana. | [source](<BATCH-446.md>) | homologated-pending-human-check |
 | BATCH-447 | Integração final Sistema + Temas, Ondas 1 a 8 (relatório consolidado) | Sistema, Temas (Ondas 1 a 9) e REQ-438 unidos no Core e no Site, com regressão no Linux sem falhas e revisão aprovada; publicado só no dev1. | [source](<BATCH-447.md>) | implemented-pending-homologation |
 | BATCH-448 | Escape das variáveis no SQL e aviso visível no segundo fator | Leitura e gravação de variáveis escapam os valores no SQL; dado de visitante e de usuário sai como texto; /signin-2fa/ mostra o motivo da recusa nos fluxos comum e de administrador. | [source](<BATCH-448.md>) | implemented-pending-homologation |
+| BATCH-449 | Origem dos marcadores, função única de texto e fechamento do BL-171/172 | Marcador lê só texto de apresentação; dado de registro sai como texto por gestor_texto_html(); travas de destino remoto, versão de assets, gravação do tema pela API, layout em inglês e E2E. | [source](<BATCH-449.md>) | implemented-pending-homologation |
 | RELATORIO-REQ-297 | REQ-297: relatório ao Arquiteto-Chefe | A REQ-297 cresceu para módulo Equipe, perfis por conta, dados por organização e autoria clínica no Photon. | [source](<RELATORIO-REQ-297-ARQUITETO.md>) | ready-for-review |
 
 ## Directories

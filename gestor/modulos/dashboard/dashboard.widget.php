@@ -72,7 +72,7 @@ function dashboard_widget_lousa_familia($fonte){
  */
 function dashboard_widget_lousa_objeto($objeto, $moldes, &$fontes, &$icones){
 	$o = dashboard_widgets_objeto_normalizar($objeto);
-	$texto = htmlspecialchars($o['text'], ENT_QUOTES, 'UTF-8');
+	$texto = gestor_texto_html($o['text']);
 	if($o['font'] !== '' && in_array($o['type'], Array('text', 'button'), true)) $fontes[$o['font']] = true;
 	$letra = Array('font-family' => dashboard_widget_lousa_familia($o['font']), 'font-size' => $o['size'].'px', 'font-weight' => $o['weight']);
 
@@ -91,8 +91,8 @@ function dashboard_widget_lousa_objeto($objeto, $moldes, &$fontes, &$icones){
 		case 'image':
 			if($o['src'] === '') return '';
 			return strtr(dashboard_widget_lousa_bloco($moldes, 'objeto-imagem'), Array(
-				'#src#' => htmlspecialchars($o['src'], ENT_QUOTES, 'UTF-8'),
-				'#alt#' => htmlspecialchars($o['alt'], ENT_QUOTES, 'UTF-8'),
+				'#src#' => gestor_texto_html($o['src']),
+				'#alt#' => gestor_texto_html($o['alt']),
 				'#estilo#' => dashboard_widget_lousa_estilo(Array('object-fit' => $o['fit'])),
 			));
 		case 'icon':
@@ -107,7 +107,7 @@ function dashboard_widget_lousa_objeto($objeto, $moldes, &$fontes, &$icones){
 			// Botão sem destino aparece como rótulo, sem levar a lugar nenhum.
 			if($o['href'] === '') return strtr(dashboard_widget_lousa_bloco($moldes, 'objeto-rotulo'), Array('#estilo#' => $estilo, '#texto#' => $texto));
 			return strtr(dashboard_widget_lousa_bloco($moldes, 'objeto-botao'), Array(
-				'#href#' => htmlspecialchars($o['href'], ENT_QUOTES, 'UTF-8'),
+				'#href#' => gestor_texto_html($o['href']),
 				'#alvo#' => $o['newTab'] ? '_blank' : '_self',
 				'#rel#' => $o['newTab'] ? 'noopener' : '',
 				'#estilo#' => $estilo,
@@ -192,7 +192,7 @@ function dashboard_render($params){
 			if($o['titleFont'] !== '') $fontes[$o['titleFont']] = true;
 			$titulo = strtr($moldeTitulo, Array(
 				'#titulo-estilo#' => dashboard_widget_lousa_estilo(Array('font-family' => dashboard_widget_lousa_familia($o['titleFont']))),
-				'#titulo#' => htmlspecialchars($o['title'], ENT_QUOTES, 'UTF-8'),
+				'#titulo#' => gestor_texto_html($o['title']),
 			));
 		}
 
@@ -222,7 +222,7 @@ function dashboard_render($params){
 		$saida .= strtr($celula, Array(
 			'#bloco-titulo#' => $titulo,
 			'#n#' => $posicao,
-			'#tipo#' => htmlspecialchars($tipo, ENT_QUOTES, 'UTF-8'),
+			'#tipo#' => gestor_texto_html($tipo),
 			'#classes#' => $classes,
 			'#w#' => $largura,
 			'#h#' => (int)$item['height_px'],

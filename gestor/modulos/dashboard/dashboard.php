@@ -596,7 +596,7 @@ function dashboard_modulo_visual_e_atalhos($modulo, $modulo_link){
 	// Tag de imagem ou bloco vazio
 	$imagem_tag = '';
 	if($imagem_url !== ''){
-		$imagem_tag = '<img src="' . htmlspecialchars($imagem_url, ENT_QUOTES, 'UTF-8') . '" alt="' . htmlspecialchars($modulo['nome'], ENT_QUOTES, 'UTF-8') . '" class="dashboard-module-cover h-full w-full object-cover" style="width: 100% !important; height: calc(100% + 20px) !important; object-fit: cover !important; display: block !important;" loading="lazy" />';
+		$imagem_tag = '<img src="' . htmlspecialchars($imagem_url, ENT_QUOTES, 'UTF-8') . '" alt="' . gestor_texto_html($modulo['nome']) . '" class="dashboard-module-cover h-full w-full object-cover" style="width: 100% !important; height: calc(100% + 20px) !important; object-fit: cover !important; display: block !important;" loading="lazy" />';
 	}
 	
 	// Atalho contextual para adicionar no tamanho G
@@ -707,7 +707,7 @@ function dashboard_cards(){
 	
 	// ===== Campos padrões
 	
-	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'],"#titulo#",$_GESTOR['pagina#titulo']);
+	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'],"#titulo#",gestor_texto_html($_GESTOR['pagina#titulo']));
 	
 	// ===== Obter o componente dashboard-cards
 	
@@ -950,11 +950,11 @@ function dashboard_cards(){
 		$cel_aux = $cel['card'];
 		
 		// ID e ordem do módulo
-		$cel_aux = modelo_var_troca($cel_aux, "#modulo-id#", $modulo['id']);
+		$cel_aux = modelo_var_troca($cel_aux, "#modulo-id#", gestor_texto_html($modulo['id']));
 		$cel_aux = modelo_var_troca($cel_aux, "#modulo-order#", $order_index);
 		
 		// Nome do módulo
-		$cel_aux = modelo_var_troca_tudo($cel_aux, "#modulo-nome#", $modulo['nome']);
+		$cel_aux = modelo_var_troca_tudo($cel_aux, "#modulo-nome#", gestor_texto_html($modulo['nome']));
 		
 		// Grupo do módulo
 		$grupo_nome = '';
@@ -965,7 +965,7 @@ function dashboard_cards(){
 				break;
 			}
 		}
-		$cel_aux = modelo_var_troca($cel_aux, "#modulo-grupo#", $grupo_nome);
+		$cel_aux = modelo_var_troca($cel_aux, "#modulo-grupo#", gestor_texto_html($grupo_nome));
 		
 		// Descrição do módulo
 		$descricao = dashboard_gerar_descricao_modulo($modulo['id'], $_GESTOR['linguagem-codigo']);
@@ -976,15 +976,15 @@ function dashboard_cards(){
 		$cel_aux = modelo_var_troca($cel_aux, "#modulo-svg#", $svg);
 		
 		// Link do módulo
-		$cel_aux = modelo_var_troca_tudo($cel_aux, "#modulo-link#", $modulo_link);
+		$cel_aux = modelo_var_troca_tudo($cel_aux, "#modulo-link#", gestor_texto_html($modulo_link));
 		
 		// Documentação e Manual Canônicos (CA-1)
-		$cel_aux = modelo_var_troca($cel_aux, "#modulo-docs-link#", $doc_links['docs_link']);
+		$cel_aux = modelo_var_troca($cel_aux, "#modulo-docs-link#", gestor_texto_html($doc_links['docs_link']));
 		$cel_aux = modelo_var_troca($cel_aux, "#modulo-docs-classe#", $doc_links['docs_classe']);
-		$cel_aux = modelo_var_troca_tudo($cel_aux, "#modulo-docs-tooltip#", $doc_links['docs_tooltip']);
-		$cel_aux = modelo_var_troca($cel_aux, "#modulo-manual-link#", $doc_links['manual_link']);
+		$cel_aux = modelo_var_troca_tudo($cel_aux, "#modulo-docs-tooltip#", gestor_texto_html($doc_links['docs_tooltip']));
+		$cel_aux = modelo_var_troca($cel_aux, "#modulo-manual-link#", gestor_texto_html($doc_links['manual_link']));
 		$cel_aux = modelo_var_troca($cel_aux, "#modulo-manual-classe#", $doc_links['manual_classe']);
-		$cel_aux = modelo_var_troca_tudo($cel_aux, "#modulo-manual-tooltip#", $doc_links['manual_tooltip']);
+		$cel_aux = modelo_var_troca_tudo($cel_aux, "#modulo-manual-tooltip#", gestor_texto_html($doc_links['manual_tooltip']));
 		
 		// Imagem referencial / Cover / Fallback (CA-5)
 		$cel_aux = modelo_var_troca($cel_aux, "#modulo-imagem-tag#", $visual['imagem_tag']);
@@ -1004,7 +1004,7 @@ function dashboard_cards(){
 	// ===== Finalizar componente
 	
 	$componente = modelo_var_troca($componente, '<!-- cards-container -->', $container);
-	$componente = modelo_var_troca($componente, "#titulo#", $_GESTOR['pagina#titulo']);
+	$componente = modelo_var_troca($componente, "#titulo#", gestor_texto_html($_GESTOR['pagina#titulo']));
 
 	// ===== REQ-247: sem a operação, o bloco nem chega ao navegador.
 	if(!$widgets_ver){
@@ -1310,7 +1310,7 @@ function dashboard_menu(){
 	
 	// ===== Campos padrões
 	
-	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'],"#titulo#",$_GESTOR['pagina#titulo']);
+	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'],"#titulo#",gestor_texto_html($_GESTOR['pagina#titulo']));
 	
 	// ===== Menu de módulos
 	
@@ -1549,19 +1549,19 @@ function dashboard_menu(){
 				$cel_nome = 'card';
 				$cel_aux = $cel[$cel_nome];
 				
-				$cel_aux = modelo_var_troca($cel_aux,"#nome#",$modulo['nome']);
+				$cel_aux = modelo_var_troca($cel_aux,"#nome#",gestor_texto_html($modulo['nome']));
 				
 				if($modulo['icone2']){
 					$cel_nome_icon = 'icon-2';
 					$cel_icon = $cel[$cel_nome_icon];
 					
-					$cel_icon = modelo_var_troca($cel_icon,"#icon-2#",($modulo['icone2'] ? $modulo['icone2'] : 'question circle outline'));
+					$cel_icon = modelo_var_troca($cel_icon,"#icon-2#",gestor_texto_html($modulo['icone2'] ? $modulo['icone2'] : 'question circle outline'));
 				} else {
 					$cel_nome_icon = 'icon';
 					$cel_icon = $cel[$cel_nome_icon];
 				}
 				
-				$cel_icon = modelo_var_troca($cel_icon,"#icon#",($modulo['icone'] ? $modulo['icone'] : 'question circle outline'));
+				$cel_icon = modelo_var_troca($cel_icon,"#icon#",gestor_texto_html($modulo['icone'] ? $modulo['icone'] : 'question circle outline'));
 				
 				$cel_aux = modelo_var_troca($cel_aux,"<!-- icon -->",$cel_icon);
 				
@@ -1572,14 +1572,14 @@ function dashboard_menu(){
 				if($paginas)
 				foreach($paginas as $pagina){
 					if($modulo['id'] == $pagina['modulo']){
-						$cel_aux = modelo_var_troca_tudo($cel_aux,"#link#",$_GESTOR['url-raiz'].$pagina['caminho']);
+						$cel_aux = modelo_var_troca_tudo($cel_aux,"#link#",gestor_texto_html($_GESTOR['url-raiz'].$pagina['caminho']));
 						$pagina_found = true;
 						break;
 					}
 				}
 				
 				if(!$pagina_found){
-					$cel_aux = modelo_var_troca_tudo($cel_aux,"#link#",$_GESTOR['url-raiz'].'dashboard/');
+					$cel_aux = modelo_var_troca_tudo($cel_aux,"#link#",gestor_texto_html($_GESTOR['url-raiz'].'dashboard/'));
 				}
 				
 				// ===== Adicionar ao grupo da página.
@@ -1593,7 +1593,7 @@ function dashboard_menu(){
 			$cel_nome = 'card';
 			$grupo_pagina = modelo_var_troca($grupo_pagina,'<!-- '.$cel_nome.' -->','');
 			
-			$grupo_pagina = modelo_var_troca($grupo_pagina,"#grupo#",$mg['nome']);
+			$grupo_pagina = modelo_var_troca($grupo_pagina,"#grupo#",gestor_texto_html($mg['nome']));
 			
 			$cel_nome = 'menu-item';
 			$_GESTOR['pagina'] = modelo_var_in($_GESTOR['pagina'],'<!-- '.$cel_nome.' -->',$grupo_pagina);
@@ -1644,8 +1644,8 @@ function dashboard_site_toolbar(){
 
 	// modelo_var_troca_tudo: o mesmo URL alimenta o botão "Editar no Painel" (href) e o
 	// "Editar Página" (data-edit-url).
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#advanced_edit_url#',$advanced_edit_url);
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#publisher_advanced_edit_url#',$publisher_advanced_edit_url);
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#advanced_edit_url#',gestor_texto_html($advanced_edit_url));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#publisher_advanced_edit_url#',gestor_texto_html($publisher_advanced_edit_url));
 
 	// O link da publicação só existe no menu quando há publicação vinculada.
 	if($ehPublisher){
@@ -1687,9 +1687,9 @@ function dashboard_site_toolbar(){
 		}
 	}
 
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#new_page_url#',$new_page_url);
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#clone_page_url#',$clone_page_url);
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#page_title#',str_replace('[', '&#91;', htmlspecialchars($page_title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#new_page_url#',gestor_texto_html($new_page_url));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#clone_page_url#',gestor_texto_html($clone_page_url));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#page_title#',gestor_texto_html($page_title));
 
 	// Usuários sem autorização sobre a página atual não devem receber controles de edição.
 	// O menu de módulos e o dropdown do usuário permanecem disponíveis para navegação.
@@ -1704,7 +1704,7 @@ function dashboard_site_toolbar(){
 	}
 
 	// page_id da página hospedeira — o frontend usa nos endpoints site-toolbar-render/save.
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#page_id#',str_replace('[', '&#91;', htmlspecialchars($page_id, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#page_id#',gestor_texto_html($page_id));
 
 	// ===== REQ-416: tema escuro do editor. A marca liga as cores `--c2f-tb-*` do template (menus) e, por elas, os
 	//       painéis de dashboard.toolbar.js. Com o recurso desligado ou tema claro, a barra sai igual.
@@ -1870,7 +1870,7 @@ function dashboard_site_toolbar_menu(){
 
 		$link = (isset($modulo_link[$m['id']]) ? $modulo_link[$m['id']] : $_GESTOR['url-raiz'].'dashboard/');
 		$link = htmlspecialchars($link, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-		$nome = htmlspecialchars($m['nome'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+		$nome = gestor_texto_html($m['nome']);
 		$gid = (existe($m['modulo_grupo_id']) ? $m['modulo_grupo_id'] : '');
 
 		$item = $render('dashboard-site-toolbar-menu-item', Array(
@@ -1885,8 +1885,8 @@ function dashboard_site_toolbar_menu(){
 
 	$cabecalho = function($nomeGrupo, $gid) use ($render){
 		return $render('dashboard-site-toolbar-menu-group', Array(
-			'group-id' => htmlspecialchars($gid, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
-			'group-name' => htmlspecialchars($nomeGrupo, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+			'group-id' => gestor_texto_html($gid),
+			'group-name' => gestor_texto_html($nomeGrupo),
 		));
 	};
 
@@ -2190,7 +2190,7 @@ function dashboard_site_toolbar_resolver_var($id){
 
 	if(array_key_exists($id, $sys)) return (string)$sys[$id];
 
-	$valor = gestor_variaveis_globais(Array('id' => $id));
+	$valor = gestor_variaveis_globais(Array('id' => $id, 'editor' => true));
 	if(isset($valor) && $valor !== false){
 		return (string)(existe($valor) ? $valor : '');
 	}

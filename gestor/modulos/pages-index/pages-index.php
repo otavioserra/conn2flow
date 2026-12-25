@@ -142,7 +142,7 @@ function pages_index_adicionar(){
 	// ===== Schema inicial vazio para o JS reidratar UI
 
 	$schema_inicial = ['order_by' => 'date_desc', 'variable_mapping' => [], 'template_id' => '', 'items_per_page' => 10, 'show_search_input' => true, 'show_sorting_select' => true, 'show_load_more_btn' => true, 'show_metrics' => true];
-	$_GESTOR['pagina'] .= '<script>var pages_index_initial_schema = '.json_encode($schema_inicial).';</script>';
+	$_GESTOR['pagina'] .= '<script>var pages_index_initial_schema = '.gestor_json_script($schema_inicial).';</script>';
 
 	// ===== HTML Editor (alvo pages-index)
 
@@ -405,14 +405,13 @@ function pages_index_editar(){
 		$css_compiled = preg_replace("/".preg_quote($open)."(.+?)".preg_quote($close)."/", strtolower($openText."$1".$closeText), $css_compiled);
 		$html_extra_head = preg_replace("/".preg_quote($open)."(.+?)".preg_quote($close)."/", strtolower($openText."$1".$closeText), $html_extra_head);
 
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#name#',$name);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#id#',$id);
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#name#',gestor_texto_html($name));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#id#',gestor_texto_html($id));
 
 		$fields_schema_decoded = json_decode($fields_schema, true) ?: [];
 		$fields_schema_decoded += ['order_by' => 'date_desc', 'variable_mapping' => [], 'template_id' => '', 'items_per_page' => 10, 'show_search_input' => true, 'show_sorting_select' => true, 'show_load_more_btn' => true, 'show_metrics' => true];
 
-		$schema_json = json_encode($fields_schema_decoded);
-		$_GESTOR['pagina'] .= '<script>var pages_index_initial_schema = '.$schema_json.';</script>';
+		$_GESTOR['pagina'] .= '<script>var pages_index_initial_schema = '.gestor_json_script($fields_schema_decoded).';</script>';
 
 		// ===== Template dropdown
 		pages_index_template_options($fields_schema_decoded['template_id'] ?? null, (!empty($html) || !empty($css)));
@@ -641,8 +640,7 @@ function pages_index_clonar(){
 
 		$fields_schema_decoded = json_decode($fields_schema, true) ?: [];
 		$fields_schema_decoded += ['order_by' => 'date_desc', 'variable_mapping' => [], 'template_id' => '', 'items_per_page' => 10, 'show_search_input' => true, 'show_sorting_select' => true, 'show_load_more_btn' => true, 'show_metrics' => true];
-		$schema_json = json_encode($fields_schema_decoded);
-		$_GESTOR['pagina'] .= '<script>var pages_index_initial_schema = '.$schema_json.';</script>';
+		$_GESTOR['pagina'] .= '<script>var pages_index_initial_schema = '.gestor_json_script($fields_schema_decoded).';</script>';
 
 		pages_index_template_options($fields_schema_decoded['template_id'] ?? null, (!empty($html) || !empty($css)));
 
@@ -809,9 +807,9 @@ function pages_index_template_options($selected_id = null, $has_custom_code = fa
 			$is_selected = ($selected_id && $template['id'] == $selected_id);
 			$framework = $template['framework_css'] ?? '';
 			$selected_original = ($is_selected && !$has_custom_code) ? ' selected' : '';
-			$template_id_options .= '<option value="'.$template['id'].'" data-framework="'.$framework.'"'.$selected_original.'>'.$template['nome'].'</option>';
+			$template_id_options .= '<option value="'.gestor_texto_html($template['id']).'" data-framework="'.gestor_texto_html($framework).'"'.$selected_original.'>'.gestor_texto_html($template['nome']).'</option>';
 			if($is_selected && $has_custom_code){
-				$template_id_options .= '<option value="'.$template['id'].'-modificado" data-framework="'.$framework.'" selected>'.$template['nome'].' - (Modificado)</option>';
+				$template_id_options .= '<option value="'.gestor_texto_html($template['id']).'-modificado" data-framework="'.gestor_texto_html($framework).'" selected>'.gestor_texto_html($template['nome']).' - (Modificado)</option>';
 			}
 		}
 	}

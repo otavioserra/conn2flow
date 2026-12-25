@@ -448,8 +448,8 @@ function admin_templates_editar(){
 		
 		// ===== Alterar demais variáveis.
 		
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#template-nome#',$nome);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#id#',$id);
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#template-nome#',gestor_texto_html($nome));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#id#',gestor_texto_html($id));
 		
 		$variaveisTrocarDepois['pagina-css'] = $css;
 		$variaveisTrocarDepois['pagina-css-compiled'] = $css_compiled;

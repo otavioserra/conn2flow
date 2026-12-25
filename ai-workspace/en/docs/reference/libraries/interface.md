@@ -135,6 +135,7 @@ $_GESTOR['interface']['listar']['finalizar'] = Array(
 - Columns: `ordenar` (`asc`/`desc`), `nao_ordenar`, `nao_procurar`, `nao_visivel`, `className` and `formatar` (see *Formatting*).
 - Records with `status='D'` never show up. The current page, total and page size live in a **per-user session variable** (`<module>-<option>-interface-<user>`), which later AJAX calls use.
 - Subsequent pagination, search and sorting come via AJAX (`ajax-opcao=listar`) in `interface_ajax_listar()` → `interface_listar_ajax()`. The search runs `UCASE(column) LIKE UCASE('%term%')` on each searchable column and on `columnsExtraSearch` (`id` by default). Columns, sorting and extra columns come **only from the configuration stored in the session** by the server; the `columns` sent by DataTables is used just as an index, a column name must be a plain identifier (`interface_listar_coluna_segura()`) and the term is escaped, with `%` and `_` treated as text.
+- In the classic listing, the cell comes from `interface_listar_celula($coluna, $dado)`: the record data is text, and only what the module declares in `formatar` (`capsula`, `encapsular`, `rotulo`, `valor_senao_existe` and `troca`) still counts as HTML. The Tailwind listing builds the cell through the DOM.
 - `interface_listar_where($banco)` builds the listing `WHERE`: it always excludes `status='D'` and appends the configured `where` in parentheses. `interface_listar_contar($banco, $where)` counts the records with that filter; the listing uses both for the total and the filtered total sent to the browser.
 - When the listing filters by language (`listLanguage` in the URL), the `excluir` and `status` actions go through `interface_acao_where_idioma()`, which restricts the change to `language=<language>`. The language must be the panel's, be listed in `$_GESTOR['languages']` and the table must have a `language` column; otherwise the action answers HTTP 400 without changing anything.
 
@@ -150,7 +151,7 @@ In `editar` and `clonar`, the `record_lang` parameter opens a record in another 
 
 | `tipo` | Generates |
 |---|---|
-| `select` | A Fomantic `<select>` from `tabela` (`nome`, `campo`, `id_numerico` or `id`, `where`, `id_selecionado`/`valor_selecionado`) or from `dados` (`[['texto','valor','icone'?]]`). Options: `menu`, `procurar`, `limpar`, `multiple`, `fluid`, `disabled`, `placeholder` and icons |
+| `select` | A Fomantic `<select>` from `tabela` (`nome`, `campo`, `id_numerico` or `id`, `where`, `id_selecionado`/`valor_selecionado`) or from `dados` (`[['texto','valor','icone'?]]`). Options: `menu`, `procurar`, `limpar`, `multiple`, `fluid`, `disabled`, `placeholder` and icons. The label and value of the options come out as text: pass the raw data |
 | `imagepick` / `imagepick-hosts` | Image picker from the file manager (`id_arquivos`/`id_hosts_arquivos`) |
 | `templates-hosts` | Template picker by `categoria_id` (`template_id`, `template_tipo` `gestor`/`hosts`) |
 
@@ -497,6 +498,8 @@ Reference generated from `gestor/bibliotecas/interface.php` by `c2f docs:extract
 - `interface_listar_coluna_segura(string $coluna): bool` — [line 5229](../../../../../gestor/bibliotecas/interface.php#L5229)
   Nome de coluna aceito em ORDER BY/WHERE da listagem: identificador simples (`nome`, `t.nome`), nunca a coluna de ações nem expressão. req-189 (A1).
 - `interface_listar_ajax($params = false)` — [line 5234](../../../../../gestor/bibliotecas/interface.php#L5234)
+- `interface_listar_celula(array $coluna, mixed $dado): string` — [line 5415](../../../../../gestor/bibliotecas/interface.php#L5415)
+- `interface_select_texto(mixed $texto): string` — [line 1470](../../../../../gestor/bibliotecas/interface.php#L1470)
 - `interface_listar_tabela($params = false)` — [line 5408](../../../../../gestor/bibliotecas/interface.php#L5408)
 - `interface_listar_iniciar($params = false)` — [line 5713](../../../../../gestor/bibliotecas/interface.php#L5713)
 - `interface_listar_finalizar($params = false)` — [line 5720](../../../../../gestor/bibliotecas/interface.php#L5720)

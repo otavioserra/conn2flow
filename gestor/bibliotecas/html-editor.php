@@ -1383,7 +1383,7 @@ function html_editor_resolver_var($id){
 	if(array_key_exists($id, $sys)) return (string)$sys[$id];
 
 	if(function_exists('gestor_variaveis_globais')){
-		$valor = gestor_variaveis_globais(Array('id' => $id));
+		$valor = gestor_variaveis_globais(Array('id' => $id, 'editor' => true));
 		if(isset($valor) && $valor !== false){
 			return (string)(existe($valor) ? $valor : '');
 		}

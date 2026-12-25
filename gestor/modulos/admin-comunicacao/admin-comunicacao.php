@@ -160,7 +160,7 @@ function admin_comunicacao_painel(){
 	$config = admin_comunicacao_config_painel();
 
 	$json = function($valor){
-		return htmlspecialchars(json_encode($valor, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8');
+		return gestor_texto_html(json_encode($valor, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 	};
 
 	$banner = admin_comunicacao_banner($config);
@@ -177,12 +177,12 @@ function admin_comunicacao_painel(){
 	$p = modelo_var_troca_tudo($p, '#tabela_disponivel#', $disponivel ? '1' : '0');
 	$p = modelo_var_troca_tudo($p, '#tabela_aviso_classe#', $disponivel ? 'hidden' : '');
 	$p = modelo_var_troca_tudo($p, '#banner_classe#', $bannerClasse);
-	$p = modelo_var_troca_tudo($p, '#banner_texto#', htmlspecialchars($banner, ENT_QUOTES, 'UTF-8'));
+	$p = modelo_var_troca_tudo($p, '#banner_texto#', gestor_texto_html($banner));
 	$p = modelo_var_troca_tudo($p, '#stat_enviados_hoje#', (string)$stats['enviados_hoje']);
 	$p = modelo_var_troca_tudo($p, '#stat_na_fila#', (string)$stats['na_fila']);
 	$p = modelo_var_troca_tudo($p, '#stat_falhas#', (string)$stats['falhas']);
 	$p = modelo_var_troca_tudo($p, '#stat_limite#', (string)$stats['usados_minuto'].' / '.(string)$stats['limite_minuto']);
-	$p = modelo_var_troca_tudo($p, '#teste_destino#', htmlspecialchars((string)($GLOBALS['_CONFIG']['email']['sender']['from'] ?? ''), ENT_QUOTES, 'UTF-8'));
+	$p = modelo_var_troca_tudo($p, '#teste_destino#', gestor_texto_html($GLOBALS['_CONFIG']['email']['sender']['from'] ?? ''));
 }
 
 // ==== AJAX

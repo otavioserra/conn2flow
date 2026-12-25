@@ -13,7 +13,7 @@ function equipe_var($id){
 
 /** Texto digitado por alguém, em HTML e sem marcador que a página troque por variável (REQ-438). */
 function equipe_html($valor){
-	return str_replace('[', '&#91;', htmlspecialchars((string)$valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+	return gestor_texto_html($valor);
 }
 
 function equipe_usuario_id(){
@@ -115,7 +115,7 @@ function equipe_raiz(){
 		$selos = '';
 
 		foreach($perfil['modulos'] as $modulo){
-			if(isset($disponiveis['modulos'][$modulo])) $selos .= '<span class="c2fc-selo">'.htmlspecialchars((string)$disponiveis['modulos'][$modulo]['nome']).'</span>';
+			if(isset($disponiveis['modulos'][$modulo])) $selos .= '<span class="c2fc-selo">'.equipe_html($disponiveis['modulos'][$modulo]['nome']).'</span>';
 		}
 
 		$linha = modelo_var_troca($linha,'#modulos#',$selos);
@@ -179,18 +179,18 @@ function equipe_grupos_html($pagina,$disponiveis){
 			foreach($disponiveis['operacoes'] as $operacao){
 				if($operacao['modulo_id'] !== $modulo['id']) continue;
 
-				$item = modelo_var_troca($modeloOperacao,'#valor#',htmlspecialchars((string)$operacao['id'],ENT_QUOTES));
-				$item = modelo_var_troca($item,'#modulo#',htmlspecialchars((string)$modulo['id'],ENT_QUOTES));
-				$operacoes .= modelo_var_troca_tudo($item,'#rotulo#',htmlspecialchars((string)$operacao['nome']));
+				$item = modelo_var_troca($modeloOperacao,'#valor#',equipe_html($operacao['id']));
+				$item = modelo_var_troca($item,'#modulo#',equipe_html($modulo['id']));
+				$operacoes .= modelo_var_troca_tudo($item,'#rotulo#',equipe_html($operacao['nome']));
 			}
 
 			$cartao = modelo_tag_in($modeloModulo,'<!-- operacoes-modulo < -->','<!-- operacoes-modulo > -->',$operacoes !== '' ? modelo_var_troca($modeloOperacoes,'#operacoes#',$operacoes) : '');
-			$cartao = modelo_var_troca($cartao,'#valor#',htmlspecialchars((string)$modulo['id'],ENT_QUOTES));
-			$cartoes .= modelo_var_troca_tudo($cartao,'#rotulo#',htmlspecialchars((string)$modulo['nome'],ENT_QUOTES));
+			$cartao = modelo_var_troca($cartao,'#valor#',equipe_html($modulo['id']));
+			$cartoes .= modelo_var_troca_tudo($cartao,'#rotulo#',equipe_html($modulo['nome']));
 		}
 
 		$bloco = modelo_tag_in($modeloGrupo,'<!-- opcao-modulo < -->','<!-- opcao-modulo > -->',$cartoes);
-		$html .= modelo_var_troca($bloco,'#grupo-nome#',htmlspecialchars($grupo !== '' ? $nomesGrupos[$grupo] : equipe_var('team-group-other')));
+		$html .= modelo_var_troca($bloco,'#grupo-nome#',equipe_html($grupo !== '' ? $nomesGrupos[$grupo] : equipe_var('team-group-other')));
 	}
 
 	return $html;

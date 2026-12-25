@@ -20,7 +20,7 @@ function catalogo_texto(string $id, array $trocas = []): string {
 }
 
 function catalogo_html($texto): string {
-	return str_replace('[', '&#91;', htmlspecialchars((string)$texto, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')); // REQ-438: nome de conta não vira variável.
+	return gestor_texto_html($texto); // REQ-438: nome de conta não vira variável.
 }
 
 /** O operador abre a tela de destino? Sem isso não recebe o link nem o dado que ela mostraria. */

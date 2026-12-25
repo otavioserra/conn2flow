@@ -689,6 +689,11 @@
                     "type": "string"
                 },
                 {
+                    "id": "save-uncertain-error",
+                    "value": "The database did not confirm the save, and part of the settings may have been stored. Reload the page, check the values and save again if needed.",
+                    "type": "string"
+                },
+                {
                     "id": "jwt-rotate-success",
                     "value": "JWT keys rotated successfully! A new active key has been generated.",
                     "type": "string"
@@ -3140,6 +3145,11 @@
                 {
                     "id": "save-error",
                     "value": "Erro ao salvar configurações.",
+                    "type": "string"
+                },
+                {
+                    "id": "save-uncertain-error",
+                    "value": "O banco de dados não confirmou a gravação, e parte das configurações pode ter sido salva. Recarregue a página, confira os valores e salve de novo se precisar.",
                     "type": "string"
                 },
                 {

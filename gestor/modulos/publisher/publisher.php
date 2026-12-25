@@ -150,7 +150,7 @@ function publisher_adicionar(){
 			}
 		}
 
-		$template_id_options .= '<option value="'.$template['id'].'"'.$disabled.'>'.$template['nome'].'</option>';
+		$template_id_options .= '<option value="'.gestor_texto_html($template['id']).'"'.$disabled.'>'.gestor_texto_html($template['nome']).'</option>';
 	}
 
 	if($countTemplatesLinked == 0){
@@ -430,14 +430,13 @@ function publisher_editar(){
 		
 		// ===== Alterar demais variáveis.
 		
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#name#',$name);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#id#',$id);
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#path_prefix#',$path_prefix);
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#name#',gestor_texto_html($name));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#id#',gestor_texto_html($id));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#path_prefix#',gestor_texto_html($path_prefix));
         
         // Injetar o schema existente para o JS carregar
         $fields_schema_decoded = json_decode($fields_schema, true) ?: ['fields' => [], 'template_map' => []];
-        $schema_json = json_encode($fields_schema_decoded);
-        $_GESTOR['pagina'] .= '<script>var publisher_initial_schema = '.$schema_json.';</script>';
+        $_GESTOR['pagina'] .= '<script>var publisher_initial_schema = '.gestor_json_script($fields_schema_decoded).';</script>';
 
 		// ===== Templates para seleção
 
@@ -492,7 +491,7 @@ function publisher_editar(){
 				$selected = ' selected';
 			}
 
-			$template_id_options .= '<option value="'.$template['id'].'"'.$disabled.$selected.'>'.$template['nome'].'</option>';
+			$template_id_options .= '<option value="'.gestor_texto_html($template['id']).'"'.$disabled.$selected.'>'.gestor_texto_html($template['nome']).'</option>';
 		}
 
 		if($countTemplatesLinked == 0){
@@ -765,12 +764,11 @@ function publisher_clonar(){
 		
 		// ===== Alterar demais variáveis.
 		
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#path_prefix#',$path_prefix);
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#path_prefix#',gestor_texto_html($path_prefix));
         
         // Injetar o schema existente para o JS carregar
         $fields_schema_decoded = json_decode($fields_schema, true) ?: ['fields' => [], 'template_map' => []];
-        $schema_json = json_encode($fields_schema_decoded);
-        $_GESTOR['pagina'] .= '<script>var publisher_initial_schema = '.$schema_json.';</script>';
+        $_GESTOR['pagina'] .= '<script>var publisher_initial_schema = '.gestor_json_script($fields_schema_decoded).';</script>';
 
 		// ===== Templates para seleção
 
@@ -818,7 +816,7 @@ function publisher_clonar(){
 				}
 			}
 
-			$template_id_options .= '<option value="'.$template['id'].'"'.$disabled.'>'.$template['nome'].'</option>';
+			$template_id_options .= '<option value="'.gestor_texto_html($template['id']).'"'.$disabled.'>'.gestor_texto_html($template['nome']).'</option>';
 		}
 
 		if($countTemplatesLinked == 0){

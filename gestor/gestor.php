@@ -442,7 +442,7 @@ function gestor_pagina_menu($params = false){
 		$cel_nome = 'item';
 		$cel_aux = $cel[$cel_nome];
 		
-		$cel_aux = modelo_var_troca($cel_aux,"#nome#",(existe($modulo['titulo']) ? $modulo['titulo'] : $modulo['nome']));
+		$cel_aux = modelo_var_troca($cel_aux,"#nome#",gestor_texto_html(existe($modulo['titulo']) ? $modulo['titulo'] : $modulo['nome']));
 		// O estado ativo é escrito no vocabulário do framework: `.active` é uma classe do Fomantic e
 		// não existe em Tailwind, onde o realce precisa vir de utilities.
 		// REQ-373: com aparência no <html>, as cores saem dos papéis da lateral (mesmo critério do global.js).
@@ -471,7 +471,7 @@ function gestor_pagina_menu($params = false){
 			$cel_nome_icon = 'icon-2';
 			$cel_icon = $cel[$cel_nome_icon];
 
-			$cel_icon = modelo_var_troca($cel_icon,"#icon-2#",$moduloIcone2);
+			$cel_icon = modelo_var_troca($cel_icon,"#icon-2#",gestor_texto_html($moduloIcone2));
 			$cel_icon = modelo_var_troca($cel_icon,"#icon-2-lucide#",gestor_pagina_menu_icone_lucide_atributo($moduloIcone2));
 		} else {
 			$cel_nome_icon = 'icon';
@@ -481,7 +481,7 @@ function gestor_pagina_menu($params = false){
 		$iconePadrao = $menuTailwind ? 'circle-help' : 'question circle outline';
 		$iconeFinal = $moduloIcone ? $moduloIcone : $iconePadrao;
 
-		$cel_icon = modelo_var_troca($cel_icon,"#icon#",$iconeFinal);
+		$cel_icon = modelo_var_troca($cel_icon,"#icon#",gestor_texto_html($iconeFinal));
 
 		// req-125 F4: o ATRIBUTO `data-lucide` é montado aqui, não escrito no template.
 		//
@@ -506,7 +506,7 @@ function gestor_pagina_menu($params = false){
 		if($paginas)
 		foreach($paginas as $pagina){
 			if($modulo['id'] == $pagina['modulo']){
-				$cel_aux = modelo_var_troca_tudo($cel_aux,"#link#",$_GESTOR['url-raiz'].$pagina['caminho']);
+				$cel_aux = modelo_var_troca_tudo($cel_aux,"#link#",gestor_texto_html($_GESTOR['url-raiz'].$pagina['caminho']));
 				$pagina_found = true;
 				break;
 			}
@@ -538,7 +538,7 @@ function gestor_pagina_menu($params = false){
 				if($achouGrupo){
 					$grupos[$modulo['modulo_grupo_id']] = $cel['categoria'];
                     
-					$grupos[$modulo['modulo_grupo_id']] = modelo_var_troca($grupos[$modulo['modulo_grupo_id']],'#categoria-nome#',$nomeGrupo);
+					$grupos[$modulo['modulo_grupo_id']] = modelo_var_troca($grupos[$modulo['modulo_grupo_id']],'#categoria-nome#',gestor_texto_html($nomeGrupo));
 				} else {
 					continue;
 				}
@@ -602,7 +602,7 @@ function gestor_pagina_menu($params = false){
 
 		$cel_aux = modelo_var_troca($cel_aux,"<!-- icon -->",$cel_icon);
 
-		$cel_aux = modelo_var_troca_tudo($cel_aux,"#link#",$_GESTOR['url-raiz'].'signout/');
+		$cel_aux = modelo_var_troca_tudo($cel_aux,"#link#",gestor_texto_html($_GESTOR['url-raiz'].'signout/'));
 
 		$cel_simples = $cel['simples'];
 		$cel_simples = modelo_var_troca($cel_simples,"<!-- itemMenu -->",$cel_aux);
@@ -675,7 +675,7 @@ function gestor_pagina_layout($params = false){
 	// ===== Variáveis do layout
 	
 	// REQ-438: o título extra é o nome do registro aberto, que pode ter vindo de um visitante: sai como texto.
-	$tituloExtra = str_replace('[', '&#91;', htmlspecialchars((string)($_GESTOR['pagina#titulo-extra'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+	$tituloExtra = gestor_texto_html($_GESTOR['pagina#titulo-extra'] ?? '');
 	$layout = modelo_var_troca($layout,'<!-- pagina#titulo -->',($_GESTOR['pagina#titulo'] ? '<title>'.$tituloExtra.$_GESTOR['pagina#titulo'].'</title>' : ''));
 	
 	// ===== Página fundir layout + página
@@ -906,15 +906,13 @@ function gestor_pagina_variaveis(){
 	$usuario = gestor_usuario();
 
 	// REQ-438: a varredura de variáveis vem logo abaixo; marcador vindo de dado é só texto.
-	$texto = static fn($valor) => str_replace('[', '&#91;', htmlspecialchars((string)$valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
-	
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'usuario#nome'.$close,$texto($usuario['nome']));
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'usuario#slug'.$close,$texto($usuario['id']));
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'usuario#perfil-nome'.$close,$texto($usuario['perfil_nome']));
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'usuario#perfil-slug'.$close,$texto($usuario['perfil_slug']));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'usuario#nome'.$close,gestor_texto_html($usuario['nome']));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'usuario#slug'.$close,gestor_texto_html($usuario['id']));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'usuario#perfil-nome'.$close,gestor_texto_html($usuario['perfil_nome']));
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'usuario#perfil-slug'.$close,gestor_texto_html($usuario['perfil_slug']));
 	
 	if(isset($_GESTOR['modulo-id'])) $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'pagina#modulo-id'.$close,$_GESTOR['modulo-id']);
-	if(isset($_GESTOR['modulo-registro-id'])) $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'pagina#registro-id'.$close,$texto($_GESTOR['modulo-registro-id']));
+	if(isset($_GESTOR['modulo-registro-id'])) $_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.'pagina#registro-id'.$close,gestor_texto_html($_GESTOR['modulo-registro-id']));
 	
 
 	$variaveisEncontradas = Array();
@@ -946,7 +944,7 @@ function gestor_pagina_variaveis(){
 			if(in_array($match,$variaveisEncontradas)) continue;
 			$variaveisEncontradas[] = $match;
 			// ===== Pegar o valor da variável
-			$valor = gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => $match));
+			$valor = gestor_variaveis_marcador_modulo($_GESTOR['modulo-id'], $match);
 			
 			if(existe($valor)){
 				$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.$match.$close,$valor);
@@ -968,7 +966,7 @@ function gestor_pagina_variaveis(){
 				if(in_array($match,$variaveisEncontradas)) continue;
 				$variaveisEncontradas[] = $match;
 				// ===== Pegar o valor da variável
-				$valor = gestor_variaveis(Array('modulo' => $modulo,'id' => $match));
+				$valor = gestor_variaveis_marcador_modulo($modulo, $match);
 				
 				if(existe($valor)){
 					$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],$open.$match.$close,$valor);
@@ -1244,7 +1242,7 @@ function gestor_pagina_extra_head_e_javascript(){
 	if($_GESTOR['paginaIframe']) $variaveis_js['paginaIframe'] = true;
 	
 	$js_global_vars = '<script>
-		var gestor = '.json_encode((isset($_GESTOR['javascript-vars']) ? array_merge($variaveis_js, $_GESTOR['javascript-vars']):$variaveis_js), JSON_UNESCAPED_UNICODE).';
+		var gestor = '.gestor_json_script(array_merge($variaveis_js, $_GESTOR['javascript-vars'] ?? Array())).';
 	</script>'."\n";
 	
 	// ===== Inclusão na página
@@ -3629,6 +3627,7 @@ function gestor_roteador(){
 			$_GESTOR['pagina#titulo'] = $nome;
 			$_GESTOR['pagina#framework_css'] = $framework_css;
 			$_GESTOR['pagina#id'] = $id;
+			gestor_variaveis_modulo_declarar($modulo);
 
 			// req-086: bundle canônico do Tailwind declarado por PROJETO.
 			//

@@ -15,12 +15,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Breaking for `environment.json`:** a `devEnvironment` that publishes over SSH or the API needs `"local": true` (JSON boolean); without it, those commands require `--target=__core__ --confirmar-remoto`. Local folder and Docker are unchanged (REQ-437).
 - `-confirmar-remoto`, `-project` and `-target`, with a single dash, are refused by the commands with the remote lock (REQ-437).
 - Commands with the remote lock refuse a repeated `--project`, `--target` or `--confirmar-remoto`, `--project` together with `--target`, and either of them without a value (REQ-437).
+- **Breaking for scripts:** `auth:cookie` (`auth:generate`), `update:core`, `update:rollback` and `update:resolve` require `--confirmar-remoto` and the project ID written in the command for any project without `local: true` (boolean) in `environment.json`, and stop before opening any connection; a project missing from the file is refused even with the flag. Tools that run `update:resolve` for a remote project, such as the VS Code extension, must send the flag too; without it they receive the refusal, as JSON with `--json`. `auth:cookie` also refuses a `.env` that points to a database on another machine without the confirmation (REQ-437, BL-171).
+- `css:rebuild` refuses `--confirmar-remoto` without `--project=ID` or together with `--gestor` (REQ-437, BL-171).
 
 ### Fixed
 - The PayPal webhook answers 503, so that it is sent again, when the module fails, the database does not answer or the signature could not be checked (REQ-382).
 - The `/signin-2fa/` screen shows why a code or password was refused (wrong, already used or expired), in the common and the administrator flows (REQ-438).
+- The asset version ignores the line ending of text files, so the same file gets the same version on Windows and Linux (BL-171).
+- The `pagina-simples-tailwindcss` layout is no longer empty in English, which left pages such as `/en/pages-index-search/` blank (BL-172).
+- When the database refuses to confirm the change of the profiles allowed in the API, the previous `.env` comes back and the save is reported as failed; if the connection drops at that moment, the save is no longer reported as successful (BL-172).
+- Changing the name in the profile no longer writes warnings to the PHP log (REQ-439, BL-172).
+- On the variables screen, the name, description, group and value show as typed, and Edit, Cancel or changing the type no longer alters texts with `&`, `<` or HTML entities (REQ-439).
+- The expiry of API keys and the end of an access lock are shown on the database clock, like the other dates on screen (REQ-439, BL-171).
 
 ### Security
+- An `@[[…]]@` marker reads only presentation text: global variables, the ones of the page module and of the modules the page uses, and texts from a project, a plugin or the panel. A refused marker behaves as a missing variable, and the PHP log gets `marcador de variável recusado` with the module and the id and without the value. If an old text of your site stops showing, open the variable in the panel and save it with some change, in the value or in the description. Reading on the server does not change. Updating is recommended (REQ-439).
+- Record data always comes out as text in select fields, in the classic listing, in the administrative screens, in notices, in form e-mails, in form fields and attributes, in the hidden fields that return the query string and in the page JavaScript, through a single function (`gestor_texto_html()`). A marker inside `$_GESTOR['javascript-vars']` is no longer replaced (REQ-439).
 - Variable lookups escape the id, module, language and value in SQL; text that cannot be an id no longer reaches the database. Updating is recommended (REQ-438, P0).
 - The public page search term, the user name in the panel, in the history, in the team, in the API keys and in the tab title, the form submission fields and the record id taken from the request are always shown as text. Updating is recommended (REQ-438, P0).
 

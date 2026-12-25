@@ -72,7 +72,7 @@ final class DashboardLousaTransformerReq361Test extends TestCase
             . "function gestor_componente(\$p){return file_get_contents(\$GLOBALS['componente']);}\n"
             . "function gestor_incluir_biblioteca(\$b){}\nfunction gestor_pagina_recursos_incluir(\$p){}\nfunction gestor_pagina_javascript_incluir(\$p){}\n"
             . "function assets_externos_urls_js(\$n){return ['lucide'=>['lucide.min.js'=>'/l.js']];}\n"
-            . "function widgets_get(\$p){return '<nav>menu #r#</nav>';}\n"
+            . "function widgets_get(\$p){return '<nav>menu #r#</nav>';}\nrequire " . var_export(CONN2FLOW_ROOT . '/tests/Fixtures/gestor-texto.php', true) . ";\n"
             . "\$GLOBALS['componente']=" . var_export($modulo . 'resources/' . $lang . '/components/dashboard-lousa-widget/dashboard-lousa-widget.html', true) . ";\n"
             . "\$GLOBALS['lousa']=" . var_export(['id' => 'vendas', 'mode' => 'lousa', 'layout' => json_encode($itens)], true) . ";\n"
             . "require " . var_export($modulo . 'dashboard.widget.php', true) . ";\necho dashboard_render(['grupo_slug'=>'vendas']);";

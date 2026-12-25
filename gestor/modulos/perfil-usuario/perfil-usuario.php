@@ -14,7 +14,7 @@ $_GESTOR['modulo#'.$_GESTOR['modulo-id']] = json_decode(file_get_contents(__DIR_
  * @return string
  */
 function perfil_usuario_html($valor){
-	return str_replace('[', '&#91;', htmlspecialchars(is_scalar($valor) ? (string)$valor : '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+	return gestor_texto_html($valor);
 }
 
 /**
@@ -153,7 +153,7 @@ function perfil_usuario_area_restrita(){
 	$queryString = gestor_querystring();
 	
 	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'],"#form-action#",$_GESTOR['url-raiz'].'restrict-area/');
-	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'],"#form-querystring#",$queryString);
+	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'],"#form-querystring#",perfil_usuario_html($queryString));
 	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'],"#form-button-title#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-button-title')));
 	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'],"#form-button-value#",gestor_variaveis(Array('modulo' => 'interface','id' => 'form-button-value')));
 	
@@ -174,177 +174,6 @@ function perfil_usuario_area_restrita(){
 			'campo' => 'senha',
 			'label' => gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'],'id' => 'form-password-label')),
 		),
-	'resources' => [
-		'pt-br' => [
-			'layouts' => [],
-			'pages' => [
-			    [
-			        'name' => 'Acessar Sistema',
-			        'id' => 'acessar-sistema',
-			        'layout' => 'layout-pagina-sem-permissao',
-			        'path' => 'signin/',
-			        'type' => 'system',
-			        'option' => 'signin',
-			        'without_permission' => true,
-			        'version' => '1.0',
-			        'checksum' => [
-			            'html' => '1a28df4eb15690a1a94815ac85e7d7b2',
-			            'css' => 'd41d8cd98f00b204e9800998ecf8427e',
-			            'combined' => '1a28df4eb15690a1a94815ac85e7d7b2',
-			        ],
-			    ],
-			    [
-			        'name' => 'Sair Sistema',
-			        'id' => 'sair-sistema',
-			        'layout' => 'layout-pagina-sem-permissao',
-			        'path' => 'signout/',
-			        'type' => 'system',
-			        'option' => 'signout',
-			        'version' => '1.0',
-			        'checksum' => [
-			            'html' => 'd41d8cd98f00b204e9800998ecf8427e',
-			            'css' => 'd41d8cd98f00b204e9800998ecf8427e',
-			            'combined' => 'd41d8cd98f00b204e9800998ecf8427e',
-			        ],
-			    ],
-			    [
-			        'name' => 'Perfil Usuário',
-			        'id' => 'perfil-usuario',
-			        'layout' => 'layout-administrativo-do-gestor',
-			        'path' => 'perfil-usuario/',
-			        'type' => 'system',
-			        'option' => 'editar',
-			        'root' => true,
-			        'version' => '1.0',
-			        'checksum' => [
-			            'html' => '409c497b763a304093568e3c7f7e417a',
-			            'css' => 'd41d8cd98f00b204e9800998ecf8427e',
-			            'combined' => '409c497b763a304093568e3c7f7e417a',
-			        ],
-			    ],
-			    [
-			        'name' => 'Área Restrita',
-			        'id' => 'Area-restrita',
-			        'layout' => 'layout-administrativo-do-gestor',
-			        'path' => 'restrict-area/',
-			        'type' => 'system',
-			        'option' => 'area-restrita',
-			        'version' => '1.0',
-			        'checksum' => [
-			            'html' => 'b106ef13fa11754052fb9a31122c643c',
-			            'css' => 'd41d8cd98f00b204e9800998ecf8427e',
-			            'combined' => 'b106ef13fa11754052fb9a31122c643c',
-			        ],
-			    ],
-			    [
-			        'name' => 'Validar Usuário',
-			        'id' => 'validar-usuario',
-			        'layout' => 'layout-pagina-sem-permissao',
-			        'path' => 'validate-user/',
-			        'type' => 'system',
-			        'option' => 'validar-usuario',
-			        'without_permission' => true,
-			        'version' => '1.0',
-			        'checksum' => [
-			            'html' => 'df58b7e5c554fb44a338c46b5bc2f8a6',
-			            'css' => 'd41d8cd98f00b204e9800998ecf8427e',
-			            'combined' => 'df58b7e5c554fb44a338c46b5bc2f8a6',
-			        ],
-			    ],
-			    [
-			        'name' => 'Esqueceu a Senha',
-			        'id' => 'esqueceu-a-senha',
-			        'layout' => 'layout-pagina-sem-permissao',
-			        'path' => 'forgot-password/',
-			        'type' => 'system',
-			        'option' => 'forgot-password',
-			        'without_permission' => true,
-			        'version' => '1.0',
-			        'checksum' => [
-			            'html' => '36252affc726b0a003349db772ffe552',
-			            'css' => 'd41d8cd98f00b204e9800998ecf8427e',
-			            'combined' => '36252affc726b0a003349db772ffe552',
-			        ],
-			    ],
-			    [
-			        'name' => 'Esqueceu a Senha Email Enviado',
-			        'id' => 'esqueceu-a-senha-email-enviado',
-			        'layout' => 'layout-pagina-sem-permissao',
-			        'path' => 'forgot-password-confirmation/',
-			        'type' => 'system',
-			        'option' => 'forgot-password-confirmation',
-			        'without_permission' => true,
-			        'version' => '1.0',
-			        'checksum' => [
-			            'html' => '100a56701ff0b6d915e3cf9e3f2791c8',
-			            'css' => 'd41d8cd98f00b204e9800998ecf8427e',
-			            'combined' => '100a56701ff0b6d915e3cf9e3f2791c8',
-			        ],
-			    ],
-			    [
-			        'name' => 'Redefinir Senha',
-			        'id' => 'redefinir-senha',
-			        'layout' => 'layout-pagina-sem-permissao',
-			        'path' => 'redefine-password/',
-			        'type' => 'system',
-			        'option' => 'redefine-password',
-			        'without_permission' => true,
-			        'version' => '1.0',
-			        'checksum' => [
-			            'html' => '920fbd11ee6d54345028e33ac3d7599c',
-			            'css' => 'd41d8cd98f00b204e9800998ecf8427e',
-			            'combined' => '920fbd11ee6d54345028e33ac3d7599c',
-			        ],
-			    ],
-			    [
-			        'name' => 'Redefinir Senha Confirmação',
-			        'id' => 'redefinir-senha-confirmacao',
-			        'layout' => 'layout-pagina-sem-permissao',
-			        'path' => 'redefine-password-confirmation/',
-			        'type' => 'system',
-			        'option' => 'redefine-password-confirmation',
-			        'without_permission' => true,
-			        'version' => '1.0',
-			        'checksum' => [
-			            'html' => '1e674e0f0326986bb2b77ec4130490ae',
-			            'css' => 'd41d8cd98f00b204e9800998ecf8427e',
-			            'combined' => '1e674e0f0326986bb2b77ec4130490ae',
-			        ],
-			    ],
-			    [
-			        'name' => 'Cadastrar no Sistema',
-			        'id' => 'cadastrar-no-sistema',
-			        'layout' => 'layout-pagina-sem-permissao',
-			        'path' => 'signup/',
-			        'type' => 'system',
-			        'option' => 'signup',
-			        'without_permission' => true,
-			        'version' => '1.0',
-			        'checksum' => [
-			            'html' => '62ae3b0260aed09055dbd0cd3ff7f33e',
-			            'css' => 'd41d8cd98f00b204e9800998ecf8427e',
-			            'combined' => '62ae3b0260aed09055dbd0cd3ff7f33e',
-			        ],
-			    ],
-			    [
-			        'name' => 'Confirmação de Email',
-			        'id' => 'confirmacao-de-email',
-			        'layout' => 'layout-pagina-sem-permissao',
-			        'path' => 'email-confirmation/',
-			        'type' => 'system',
-			        'option' => 'confirmacao-email',
-			        'without_permission' => true,
-			        'version' => '1.0',
-			        'checksum' => [
-			            'html' => '589314427de8eec6b99dcffb571ce7cb',
-			            'css' => 'd41d8cd98f00b204e9800998ecf8427e',
-			            'combined' => '589314427de8eec6b99dcffb571ce7cb',
-			        ],
-			    ],
-			],
-			'components' => [],
-		],
-	],
 	);
 	
 	interface_formulario_validacao($formulario);
@@ -565,7 +394,7 @@ function perfil_usuario_editar(){
 						} else if($i==count($nomes) - 1){
 							$ultimo_nome = $nomes[$i];
 						} else {
-							$nome_do_meio .= (isset($nome_do_meio) ? ' ':'') . $nomes[$i];
+							$nome_do_meio = (isset($nome_do_meio) ? $nome_do_meio.' ' : '').$nomes[$i];
 						}
 					}
 				} else if(count($nomes) > 1){
@@ -617,7 +446,7 @@ function perfil_usuario_editar(){
 			// ===== Incluir no histórico as alterações.
 			
 			interface_historico_incluir(Array(
-				'alteracoes' => $alteracoes,
+				'alteracoes' => $alteracoes ?? null, // A troca do nome não descreve os campos.
 			));
 			
 			// ===== Pegar dados do usuário token atual.
@@ -1846,7 +1675,7 @@ function perfil_usuario_editar_api_tokens(){
 			$linha = modelo_var_troca($linha,'#prefixo#',htmlspecialchars((string)$token['token_prefix']));
 			$linha = modelo_var_troca($linha,'#criacao#',htmlspecialchars(interface_formatar_dado(Array('dado' => $token['data_criacao'],'formato' => 'dataHora'))));
 			$linha = modelo_var_troca($linha,'#ultimo-uso#',htmlspecialchars(!empty($token['ultimo_uso']) ? interface_formatar_dado(Array('dado' => $token['ultimo_uso'],'formato' => 'dataHora')) : $nunca));
-			$linha = modelo_var_troca($linha,'#expiracao#',htmlspecialchars(!empty($token['expiracao']) ? interface_formatar_dado(Array('dado' => $token['expiracao'],'formato' => 'dataHora')) : (string)perfil_usuario_seguranca_var('api-tokens-expiration-never')));
+			$linha = modelo_var_troca($linha,'#expiracao#',htmlspecialchars(!empty($token['expiracao']) ? interface_formatar_dado(Array('dado' => gestor_data_hora_banco(strtotime((string)$token['expiracao'])),'formato' => 'dataHora')) : (string)perfil_usuario_seguranca_var('api-tokens-expiration-never')));
 			$linha = modelo_var_troca($linha,'#cor-situacao#',$cor);
 			$linha = modelo_var_troca($linha,'#situacao#',perfil_usuario_seguranca_var('api-tokens-status-'.$token['situacao']));
 			$linha = modelo_var_troca($linha,'#escopos#',perfil_usuario_api_escopos_chips($token,$mostrados,$modeloChip,$modeloLegado));
@@ -2659,7 +2488,7 @@ function perfil_usuario_signin(){
 	// Fica FORA do if: e o ramo `else` que mantem a mensagem de bloqueio na pagina (no ramo de cima,
 	// `pagina_celula(...,true)` REMOVE a celula porque o acesso esta liberado).
 	$_GESTOR['pagina-marcadores-finais']['#bloqueio_liberacao#'] =
-		!empty($acesso['tempo_bloqueio']) ? date('d/m/Y H:i', (int)$acesso['tempo_bloqueio']) : '';
+		!empty($acesso['tempo_bloqueio']) ? gestor_data_hora_banco($acesso['tempo_bloqueio'], 'd/m/Y H:i') : '';
 
 	if($acesso['permitido']){	
 		$cel_nome = 'bloqueado-mensagem'; $cel[$cel_nome] = pagina_celula($cel_nome,false,true);
@@ -4586,7 +4415,7 @@ function perfil_usuario_signup_executar($convite = null){
 	// Fica FORA do if: e o ramo `else` que mantem a mensagem de bloqueio na pagina (no ramo de cima,
 	// `pagina_celula(...,true)` REMOVE a celula porque o acesso esta liberado).
 	$_GESTOR['pagina-marcadores-finais']['#bloqueio_liberacao#'] =
-		!empty($acesso['tempo_bloqueio']) ? date('d/m/Y H:i', (int)$acesso['tempo_bloqueio']) : '';
+		!empty($acesso['tempo_bloqueio']) ? gestor_data_hora_banco($acesso['tempo_bloqueio'], 'd/m/Y H:i') : '';
 
 	if($acesso['permitido']){	
 		$cel_nome = 'bloqueado-mensagem'; $cel[$cel_nome] = pagina_celula($cel_nome,false,true);
@@ -4870,7 +4699,7 @@ function perfil_usuario_forgot_password(){
 	// Fica FORA do if: e o ramo `else` que mantem a mensagem de bloqueio na pagina (no ramo de cima,
 	// `pagina_celula(...,true)` REMOVE a celula porque o acesso esta liberado).
 	$_GESTOR['pagina-marcadores-finais']['#bloqueio_liberacao#'] =
-		!empty($acesso['tempo_bloqueio']) ? date('d/m/Y H:i', (int)$acesso['tempo_bloqueio']) : '';
+		!empty($acesso['tempo_bloqueio']) ? gestor_data_hora_banco($acesso['tempo_bloqueio'], 'd/m/Y H:i') : '';
 
 	if($acesso['permitido']){	
 		$cel_nome = 'bloqueado-mensagem'; $cel[$cel_nome] = pagina_celula($cel_nome,false,true);
@@ -5212,7 +5041,7 @@ function perfil_usuario_redefine_password(){
 	
 	// ===== Alterar dados da página e incluir o token
 	
-	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],"#token#",$tokenPubId);
+	$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],"#token#",perfil_usuario_html($tokenPubId));
 	
 	// ===== Inclusão Módulo JS
 	
@@ -5328,7 +5157,7 @@ function perfil_usuario_validar_usuario(){
 	$queryString = gestor_querystring();
 	
 	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'],"#form-action#",$_GESTOR['url-raiz'].'validate-user/');
-	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'],"#form-querystring#",$queryString);
+	$_GESTOR['pagina'] = modelo_var_troca($_GESTOR['pagina'],"#form-querystring#",perfil_usuario_html($queryString));
 	
 	// ===== Incluir componentes
 	
@@ -6130,7 +5959,7 @@ function perfil_usuario_ajax_api_token_gerar(){
 
 	$validade = empty($resultado['expiracao'])
 		? perfil_usuario_seguranca_var('api-tokens-valid-forever')
-		: str_replace('#data#', interface_formatar_dado(Array('dado' => $resultado['expiracao'],'formato' => 'dataHora')), (string)perfil_usuario_seguranca_var('api-tokens-valid-until'));
+		: str_replace('#data#', interface_formatar_dado(Array('dado' => gestor_data_hora_banco(strtotime((string)$resultado['expiracao'])),'formato' => 'dataHora')), (string)perfil_usuario_seguranca_var('api-tokens-valid-until'));
 
 	// O token em texto puro trafega UMA única vez, aqui. Não há endpoint que o recupere.
 	header('Cache-Control: no-store');

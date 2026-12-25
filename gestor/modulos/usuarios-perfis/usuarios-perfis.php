@@ -282,7 +282,7 @@ function usuarios_perfis_padrao_tela($pagina, $linha, $idioma){
 	global $_GESTOR;
 	require_once __DIR__.'/../../bibliotecas/cadastro-publico.php';
 	
-	$html = function($texto){ return str_replace('[', '&#91;', htmlspecialchars((string)$texto, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')); };
+	$html = function($texto){ return gestor_texto_html($texto); };
 	$item = modelo_tag_val($pagina, '<!-- padrao-idioma < -->', '<!-- padrao-idioma > -->');
 	$itens = '';
 	$atual = null;
@@ -397,7 +397,7 @@ function usuarios_perfis_componente_pagina_inicial($selecionado = ''){
     );
     foreach($valores as $marcador => $valor){
         $componente = modelo_var_troca_tudo($componente, $marcador,
-            $marcador === '#home-page-clear-hidden#' ? $valor : htmlspecialchars((string)$valor, ENT_QUOTES, 'UTF-8'));
+            $marcador === '#home-page-clear-hidden#' ? $valor : gestor_texto_html($valor));
     }
     return $componente;
 }
@@ -700,7 +700,7 @@ function usuarios_perfis_adicionar(){
             
 			$cel_aux = $cel[$cel_nome];
             
-			$cel_aux = modelo_var_troca($cel_aux,"#module-grup-name#",$mg['nome']);
+			$cel_aux = modelo_var_troca($cel_aux,"#module-grup-name#",gestor_texto_html($mg['nome']));
             
 			if($modulos){
 				foreach($modulos as $m){
@@ -717,8 +717,8 @@ function usuarios_perfis_adicionar(){
 								if($mo['modulo_id'] == $m['id']){
 									$cel_aux_op_2 = $cel[$cel_nome_4];
 					
-									$cel_aux_op_2 = modelo_var_troca_tudo($cel_aux_op_2,"#operacao-label#",$mo['nome']);
-									$cel_aux_op_2 = modelo_var_troca_tudo($cel_aux_op_2,"#operacao-id#",$mo['id']);
+									$cel_aux_op_2 = modelo_var_troca_tudo($cel_aux_op_2,"#operacao-label#",gestor_texto_html($mo['nome']));
+									$cel_aux_op_2 = modelo_var_troca_tudo($cel_aux_op_2,"#operacao-id#",gestor_texto_html($mo['id']));
 									$cel_aux_op_2 = modelo_var_troca_tudo($cel_aux_op_2,"#operacao-num#",$count_operacoes);
 									$cel_aux_op_2 = modelo_var_troca_tudo($cel_aux_op_2,"#operacao-checked#",'');
 									
@@ -736,8 +736,8 @@ function usuarios_perfis_adicionar(){
 						
 						// ===== Módulo
 		
-						$cel_aux_2 = modelo_var_troca_tudo($cel_aux_2,"#module-label#",htmlspecialchars((string)$m['nome'],ENT_QUOTES,'UTF-8'));
-						$cel_aux_2 = modelo_var_troca_tudo($cel_aux_2,"#id#",$m['id']);
+						$cel_aux_2 = modelo_var_troca_tudo($cel_aux_2,"#module-label#",gestor_texto_html($m['nome']));
+						$cel_aux_2 = modelo_var_troca_tudo($cel_aux_2,"#id#",gestor_texto_html($m['id']));
 						$cel_aux_2 = modelo_var_troca_tudo($cel_aux_2,"#num#",$count);
 						$cel_aux_2 = modelo_var_troca_tudo($cel_aux_2,"#checked#",'');
 						$cel_aux_2 = modelo_var_troca($cel_aux_2,'<!-- modulo-opcoes-extra -->',usuarios_perfis_opcoes_extra_render(null, $m['id'], 'adicionar'));
@@ -1457,7 +1457,7 @@ function usuarios_perfis_editar(){
 		
 		// REQ-353 C-MODBC-001: perfis de equipe (REQ-298) têm o nome escolhido pelo titular da conta,
 		// não pelo administrador; o valor entra em `value="…"`.
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',str_replace('[', '&#91;', htmlspecialchars((string)$nome, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',gestor_texto_html($nome));
 		
 		// ===== Popular os metaDados
 		
@@ -1574,7 +1574,7 @@ function usuarios_perfis_editar(){
                 
 				$cel_aux = $cel[$cel_nome];
                 
-				$cel_aux = modelo_var_troca($cel_aux,"#module-grup-name#",$mg['nome']);
+				$cel_aux = modelo_var_troca($cel_aux,"#module-grup-name#",gestor_texto_html($mg['nome']));
                 
 				if($modulos){
 					foreach($modulos as $m){
@@ -1591,8 +1591,8 @@ function usuarios_perfis_editar(){
 									if($mo['modulo_id'] == $m['id']){
 										$cel_aux_op_2 = $cel[$cel_nome_4];
 						
-										$cel_aux_op_2 = modelo_var_troca_tudo($cel_aux_op_2,"#operacao-label#",$mo['nome']);
-										$cel_aux_op_2 = modelo_var_troca_tudo($cel_aux_op_2,"#operacao-id#",$mo['id']);
+										$cel_aux_op_2 = modelo_var_troca_tudo($cel_aux_op_2,"#operacao-label#",gestor_texto_html($mo['nome']));
+										$cel_aux_op_2 = modelo_var_troca_tudo($cel_aux_op_2,"#operacao-id#",gestor_texto_html($mo['id']));
 										$cel_aux_op_2 = modelo_var_troca_tudo($cel_aux_op_2,"#operacao-num#",$count_operacoes);
 										
 										$operacaoChecked = '';
@@ -1621,8 +1621,8 @@ function usuarios_perfis_editar(){
 							
 							// ===== Módulo
 			
-							$cel_aux_2 = modelo_var_troca_tudo($cel_aux_2,"#module-label#",htmlspecialchars((string)$m['nome'],ENT_QUOTES,'UTF-8'));
-							$cel_aux_2 = modelo_var_troca_tudo($cel_aux_2,"#id#",$m['id']);
+							$cel_aux_2 = modelo_var_troca_tudo($cel_aux_2,"#module-label#",gestor_texto_html($m['nome']));
+							$cel_aux_2 = modelo_var_troca_tudo($cel_aux_2,"#id#",gestor_texto_html($m['id']));
 							$cel_aux_2 = modelo_var_troca_tudo($cel_aux_2,"#num#",$count);
 							
 							$checked = '';

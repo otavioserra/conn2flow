@@ -37,7 +37,7 @@ PHP;
         $fim = strpos($fonte, '// ===== Formulário');
         self::assertNotFalse($inicio);
         self::assertNotFalse($fim);
-        $script = self::STUBS . "\n\$entrada=" . var_export($entrada, true) . ";\n\$GLOBALS['banco']=" . var_export($banco, true) . ";\n" . substr($fonte, $inicio, $fim - $inicio)
+        $script = self::STUBS . "\nrequire " . var_export(CONN2FLOW_ROOT . '/tests/Fixtures/gestor-texto.php', true) . ";\n\$entrada=" . var_export($entrada, true) . ";\n\$GLOBALS['banco']=" . var_export($banco, true) . ";\n" . substr($fonte, $inicio, $fim - $inicio)
             . "\n" . $this->funcao($fonte, 'dashboard_pages_pedido') . "\n" . $codigo . "\necho json_encode(['saida'=>\$saida,'consultas'=>\$GLOBALS['consultas']]);";
         $arquivo = tempnam(sys_get_temp_dir(), 'req253-');
         try {
@@ -107,7 +107,7 @@ PHP;
 
         // Título próprio vale no lugar do nome e não é lido de novo como marcador.
         $proprio = $this->rodar($codigo, ['modelo' => $modelo, 'schema' => ['title' => '[[lousa#widget]] & cia'], 'nome' => 'Vendas'])['saida'];
-        self::assertStringContainsString('>[[lousa#widget]] &amp; cia</h1>', $proprio);
+        self::assertStringContainsString('>&#91;&#91;lousa#widget]] &amp; cia</h1>', $proprio);
         self::assertSame(1, substr_count($proprio, '<!-- widgets#dashboard->render({"grupo_slug":"vendas","id":"vendas"}) < -->'));
 
         // Modelo sem lugar para a lousa ganha o marcador no fim.
@@ -172,7 +172,7 @@ PHP;
             $script = "<?php\n\$_GESTOR=['linguagem-codigo'=>'pt-br'];\nfunction banco_escape_field(\$v){return addslashes((string)\$v);}\n"
                 . "function banco_select(\$p){return \$p['tabela']==='dashboard_boards' ? ['id'=>'vendas','mode'=>'grade','layout'=>" . var_export(json_encode($itens), true) . "] : [['id'=>'menus']];}\n"
                 . "function gestor_componente(\$p){return file_get_contents(" . var_export(self::WIDGET . 'resources/pt-br/components/dashboard-lousa-widget/dashboard-lousa-widget.html', true) . ");}\n"
-                . "function gestor_incluir_biblioteca(\$b){}\nfunction gestor_pagina_recursos_incluir(\$p){}\nfunction gestor_pagina_javascript_incluir(\$p){}\nfunction widgets_get(\$p){return '<nav>menu</nav>';}\n"
+                . "function gestor_incluir_biblioteca(\$b){}\nfunction gestor_pagina_recursos_incluir(\$p){}\nfunction gestor_pagina_javascript_incluir(\$p){}\nfunction widgets_get(\$p){return '<nav>menu</nav>';}\nrequire " . var_export(CONN2FLOW_ROOT . '/tests/Fixtures/gestor-texto.php', true) . ";\n"
                 . "require " . var_export(self::WIDGET . 'dashboard.widget.php', true) . ";\necho dashboard_render(" . var_export(['grupo_slug' => 'vendas'] + $params, true) . ");";
             $arquivo = tempnam(sys_get_temp_dir(), 'req253w-');
             try {

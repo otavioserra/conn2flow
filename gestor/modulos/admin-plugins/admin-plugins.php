@@ -294,11 +294,11 @@ function admin_plugins_editar(){
 	if($_GESTOR['banco-resultado']){
 		$nome = (isset($retorno_bd['nome']) ? $retorno_bd['nome'] : '');
 		
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',$nome);
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#nome#',gestor_texto_html($nome));
 		
 		// Definir classes CSS para tabs ativas
 		$origem_tipo = isset($retorno_bd['origem_tipo']) ? $retorno_bd['origem_tipo'] : 'arquivo';
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#origem_tipo#',$origem_tipo);
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#origem_tipo#',gestor_texto_html($origem_tipo));
 		$origens = ['arquivo' => 'arquivo', 'github_publico' => 'publico', 'github_privado' => 'privado'];
 		$origemSelecionada = $origens[$origem_tipo] ?? 'arquivo';
 		foreach ($origens as $tipo => $aba) {
@@ -309,9 +309,9 @@ function admin_plugins_editar(){
 		}
 		
 		// Substituir valores dos campos de origem
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#repo_publico_url#',(isset($retorno_bd['origem_referencia']) && $retorno_bd['origem_tipo'] == 'github_publico' ? 'https://github.com/' . $retorno_bd['origem_referencia'] : ''));
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#repo_privado_url#',(isset($retorno_bd['origem_referencia']) && $retorno_bd['origem_tipo'] == 'github_privado' ? 'https://github.com/' . $retorno_bd['origem_referencia'] : ''));
-		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#repo_privado_token#',(isset($retorno_bd['origem_credencial_ref']) ? $retorno_bd['origem_credencial_ref'] : ''));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#repo_publico_url#',gestor_texto_html((isset($retorno_bd['origem_referencia']) && $retorno_bd['origem_tipo'] == 'github_publico' ? 'https://github.com/' . $retorno_bd['origem_referencia'] : '')));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#repo_privado_url#',gestor_texto_html((isset($retorno_bd['origem_referencia']) && $retorno_bd['origem_tipo'] == 'github_privado' ? 'https://github.com/' . $retorno_bd['origem_referencia'] : '')));
+		$_GESTOR['pagina'] = modelo_var_troca_tudo($_GESTOR['pagina'],'#repo_privado_token#',gestor_texto_html((isset($retorno_bd['origem_credencial_ref']) ? $retorno_bd['origem_credencial_ref'] : '')));
 		
 		// ===== Popular os metaDados
 
@@ -334,14 +334,14 @@ function admin_plugins_editar(){
 				if($c == 'origem_credencial_ref') {
 					existe($retorno_bd[$c]) ? $retorno_bd[$c] = 'SECRET' : null;
 				}
-				$metaDados[] = Array('titulo'=>$label,'dado'=>htmlentities($retorno_bd[$c]));
+				$metaDados[] = Array('titulo'=>$label,'dado'=>gestor_texto_html($retorno_bd[$c]));
 			}
 		}
 		// Manifest prettified
 		if(!empty($retorno_bd['manifest_json'])){
 			$manifestPretty = json_decode($retorno_bd['manifest_json'],true);
 			if(is_array($manifestPretty)){
-				$manifestHtml = '<pre style="max-height:300px;overflow:auto;background:var(--c2fc-pg-t-superficie-2, #f8f8f8);border:1px solid var(--c2fc-pg-t-borda, #ddd);padding:8px;">'.htmlentities(json_encode($manifestPretty, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE)).'</pre>';
+				$manifestHtml = '<pre style="max-height:300px;overflow:auto;background:var(--c2fc-pg-t-superficie-2, #f8f8f8);border:1px solid var(--c2fc-pg-t-borda, #ddd);padding:8px;">'.gestor_texto_html(json_encode($manifestPretty, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE)).'</pre>';
 				$metaDados[] = Array('titulo'=>'Manifest','dado'=>$manifestHtml);
 			}
 		}
@@ -462,7 +462,7 @@ function admin_plugins_executar(){
 	// ===== Popular template com dados do plugin
 	
 	// REQ-353 C-MODA-002: nome e id vêm do manifesto do pacote (origem externa); escapados na saída.
-	$esc = static fn($valor) => htmlspecialchars((string)$valor, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+	$esc = static fn($valor) => gestor_texto_html($valor);
 	$comp = modelo_var_troca_tudo($comp,'#id#',$esc($plugin_data['id']));
 	$comp = modelo_var_troca_tudo($comp,'#nome#',$esc($plugin_data['nome']));
 	$comp = modelo_var_troca_tudo($comp,'#origem_tipo#',$esc($plugin_data['origem_tipo']));

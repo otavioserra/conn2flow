@@ -35,6 +35,9 @@ if (!preg_match('/function interface_formulario_campos\([^)]*\)\{.*?^\}/ms', $in
     throw new RuntimeException('Fomantic select generator missing');
 }
 eval($funcao[0]);
+require_once __DIR__ . '/gestor-texto.php';
+if (!preg_match('/^function interface_select_texto\(.*?^\}/ms', $interface, $funcao)) throw new RuntimeException('Select text helper missing');
+eval($funcao[0]);
 $biblioteca = (string)file_get_contents($root . '/gestor/bibliotecas/paginas-layouts-perfis.php');
 if (preg_match('/<(?:div|select|option|button|label|input)\b/i', $biblioteca)) {
     throw new RuntimeException('Visual markup must live in components');
