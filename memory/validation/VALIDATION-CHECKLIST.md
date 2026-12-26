@@ -6,6 +6,17 @@
 - [x] REQ-390 passou à frente do Sistema.
 - [ ] Conferência humana: [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md). As caixas de homologação dos lotes seguem abertas.
 
+## BATCH-453 — REQ-443 — aguarda homologação
+
+- [x] Medidor atualiza ao digitar nas três telas públicas (Vitest) e os textos chegam no idioma da página (HTTP, pt-br e en).
+- [x] Testes novos falham com o código anterior; Vitest completo: 2.124 de 2.126 (2 pulados).
+- [x] Hash de `assets/minify-manifest.json` atualizado em `cli/demo-wasm.allowlist`; `DemoWasmBundleTest` 10 de 10.
+- [x] Regressão no Linux sem falhas e publicação no dev1 (`df1fd0e15`, `perfil-usuario` 1.9.1).
+- [x] Revisão independente da onda (`c2f-persona-reviewer`): aprovado com ressalvas.
+- [ ] Homologação humana.
+
+[Relatório](../implementation/BATCH-453.md)
+
 ## BATCH-451 — REQ-441 — aguarda homologação
 
 - [x] Três commits do hotfix conferidos por conteúdo; nenhum código de produto faltava.
