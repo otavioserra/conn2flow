@@ -25,6 +25,8 @@ test.beforeAll(async () => {
     for (const [idioma] of IDIOMAS) {
         inserir('variaveis', { language: idioma, id: 'global-438', valor: 'VALOR-438-GLOBAL', tipo: 'string' });
         inserir('variaveis', { language: idioma, modulo: 'admin-environment', id: 'modulo-438', valor: 'VALOR-438-MODULO', tipo: 'string' });
+        // Esta a página do próprio módulo pode ler: só o escape do dado impede a troca.
+        inserir('variaveis', { language: idioma, modulo: 'perfil-usuario', id: 'perfil-438', valor: 'VALOR-438-PERFIL', tipo: 'string' });
     }
     // Sem versão em inglês do layout da busca, a página distribuída sai em branco: aqui ela usa outro do Core.
     sql("UPDATE paginas SET layout_id='layout-pagina-sem-permissao-tailwind' WHERE id='pages-index-search' AND language='en'");
@@ -222,4 +224,27 @@ test('envio de formulário: rótulo, nome e valores saem como texto', async ({ p
     resposta = await page.goto(`${lado.base}/usuarios/editar/?id=ficticia-902`);
     expect.soft(await resposta.text()).not.toContain('VALOR-438');
     await expect.soft(page.locator('.c2fc-lista-historico b').filter({ hasText: 'Navegador-438' })).toHaveText('Navegador-438 @[[modulo-438]]@');
+});
+
+for (const [conta, rotas] of [['visitante', ['validate-user/']], ['conta comum', ['validate-user/', 'restrict-area/']]]) test(`query string do pedido volta igual no formulário, ${conta}`, async ({ page }) => {
+    await page.context().route((url) => url.origin !== lado.base, (rota) => rota.abort());
+    if (conta !== 'visitante') await entrar(page, lado, 902);
+    const consultas = {
+        'variável global': 'a=@[[global-438]]@',
+        'variável do módulo da página': 'a=@[[perfil-438]]@',
+        'arrobas dobradas': 'a=@@[[global-438]]@@&b=[[global-438]]',
+        aninhado: 'a=@[@[[global-438]]@[global-438]]@',
+        'entidades HTML': 'a=&#91;&amp;&lt;b&gt;&quot;'.replace(/#/g, '%23'),
+        'texto comum': 'redirect=usuarios%2Feditar%2F%3Fid%3D1&nome=Jo%C3%A3o+%26+Cia&acento=ção&desconto=10%25&lista[]=1&lista[]=[2]&vazio=&aspas="\'&menor=<i>',
+    };
+    for (const [idioma, prefixo] of IDIOMAS) for (const rota of rotas) for (const [nome, consulta] of Object.entries(consultas)) {
+        const caso = `${idioma} ${rota} ${nome}`;
+        const resposta = await page.goto(`${lado.base}/${prefixo}${rota}?${consulta}`);
+        const html = await resposta.text(), pedida = new URL(resposta.request().url()).search.slice(1);
+        expect(resposta.status(), caso).toBe(200);
+        expect.soft(html, caso).not.toContain('VALOR-438');
+        const campo = page.locator('input[name$="-querystring"]');
+        // O valor que o formulário envia de volta é a query string que o navegador pediu.
+        expect.soft(await campo.evaluate((c) => new FormData(c.form).get(c.name)), caso).toBe(pedida);
+    }
 });

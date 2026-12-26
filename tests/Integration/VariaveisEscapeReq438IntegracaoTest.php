@@ -121,11 +121,13 @@ final class VariaveisEscapeReq438IntegracaoTest extends TestCase
         }
     }
 
+    /** Nas quatro de `segre`/`titu`, sem o escape, as partes entre aspas se juntam (`||` no SQLite, espaço no MariaDB) e formam um id que existe. */
     private static function maliciosos(): array
     {
         $alvo = "SELECT valor FROM variaveis WHERE id='segredo'";
 
-        return ["'", '"', '\\', "x'", 'x\\', "x' OR '1'='1", "x\\' OR 1=1 -- ", "x' UNION $alvo -- ", "x\\' UNION $alvo -- ", "x' AND 0 UNION $alvo -- '", trim(self::TRECHO, '[]')];
+        return ["'", '"', '\\', "x'", 'x\\', "x' OR '1'='1", "x\\' OR 1=1 -- ", "x' UNION $alvo -- ", "x\\' UNION $alvo -- ", "x' AND 0 UNION $alvo -- '",
+            "x\\'", "d'água", "segre'||'do", "segre' 'do", "titu'||'lo", "titu' 'lo", trim(self::TRECHO, '[]')];
     }
 
     private function montar(string $motor): void

@@ -6,6 +6,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ## [Não Lançado]
 
 ### Changed
+- `gestor_variaveis_alterar()` recebe o valor cru e faz o escape: quem escapava o valor antes da chamada deve parar (REQ-438).
 - **Incompatível:** o PayPal usa só contas do cadastro de Gateways de Pagamento. As chaves `PAYPAL_*` do `.env` e o token de `admin-environment` não são mais lidos; continuam gravados. Quem usava esse modo precisa cadastrar a conta em Gateways **antes** de atualizar, senão o PayPal para de funcionar. Essa conta deve ser a padrão do PayPal, ou o Site deve ser atualizado junto: sem isso, o Site antigo deixa de receber os avisos dela na rota sem módulo (REQ-382).
 - Conta PayPal sem `client_id` ou `client_secret` não pode ser configurada (REQ-382).
 - Webhook do PayPal na rota sem módulo (`/_gateways/paypal/webhook`): aviso confirmado por conta que não é a padrão só chega a módulo que declara `hooks.plataforma_gateways_confere_conta` (REQ-382).

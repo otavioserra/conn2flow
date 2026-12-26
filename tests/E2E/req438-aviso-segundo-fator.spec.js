@@ -42,6 +42,14 @@ const enviar = async (page, campo, valor) => {
     await Promise.all([page.waitForResponse((r) => r.request().method() === 'POST'), page.locator('[name="_gestor-2fa"]').click()]);
     await page.waitForLoadState('load');
 };
+/** Entra com a senha e para na tela do segundo fator. */
+const abrirDesafio = async (page, lado, prefixo) => {
+    await page.goto(`${lado.base}/${prefixo}signin/`);
+    await page.locator('#_gestor-form-logar [name="usuario"]').fill(CONTAS[901]);
+    await page.locator('#_gestor-form-logar [name="senha"]').fill(SENHA);
+    await Promise.all([page.waitForURL(/signin-2fa/), page.locator('#_gestor-form-logar [type="submit"]').click()]);
+    await page.waitForLoadState('load');
+};
 /** O aviso está à vista, inteiro na tela, com o texto dos recursos, e sai com o OK. */
 const conferirAviso = async (page, esperado, nome) => {
     const aviso = page.getByRole('alertdialog');
@@ -63,13 +71,7 @@ for (const fluxo of ['comum', 'administrador']) for (const [idioma, prefixo] of 
         fator(lado, true);
         await page.setViewportSize({ width: largura, height: 850 });
         await page.context().route((url) => url.origin !== lado.base, (rota) => rota.abort());
-        const pendente = async () => {
-            await page.goto(`${lado.base}/${prefixo}signin/`);
-            await page.locator('#_gestor-form-logar [name="usuario"]').fill(CONTAS[901]);
-            await page.locator('#_gestor-form-logar [name="senha"]').fill(SENHA);
-            await Promise.all([page.waitForURL(/signin-2fa/), page.locator('#_gestor-form-logar [type="submit"]').click()]);
-            await page.waitForLoadState('load');
-        };
+        const pendente = () => abrirDesafio(page, lado, prefixo);
         await pendente();
         await expect(page.getByRole('alertdialog'), 'sem recusa não há aviso').toBeHidden();
 
@@ -99,6 +101,39 @@ for (const fluxo of ['comum', 'administrador']) for (const [idioma, prefixo] of 
     });
 }
 
+for (const fluxo of ['comum', 'administrador']) for (const [idioma, prefixo] of [['pt-br', ''], ['en', 'en/']]) for (const largura of [1280, 393]) {
+    test(`fluxo ${fluxo}, ${idioma}, ${largura}px: tentativas esgotadas`, async ({ page }) => {
+        const lado = gestor.ligada, erros = [], recusa = texto(idioma, 'security-2fa-code-invalid');
+        const nome = (caso) => `${fluxo}-${idioma}-${largura}-${caso}`, caminho = () => new URL(page.url()).pathname;
+        page.on('pageerror', (e) => erros.push(e.message));
+        politica(lado, fluxo === 'administrador');
+        fator(lado, true);
+        await page.setViewportSize({ width: largura, height: 850 });
+        await page.context().route((url) => url.origin !== lado.base, (rota) => rota.abort());
+        await abrirDesafio(page, lado, prefixo);
+
+        // O limite é de 5: até a quarta recusa a tela é a mesma; na quinta o login recomeça, com o motivo à vista.
+        for (let i = 1; i <= 4; i++) {
+            await enviar(page, 'codigo', '000000');
+            expect(caminho(), `recusa ${i}`).toBe(`/${prefixo}signin-2fa/`);
+            await conferirAviso(page, recusa, nome(`recusa-${i}`));
+        }
+        await enviar(page, 'codigo', '000000');
+        expect(caminho()).toBe(`/${prefixo}signin/`);
+        await conferirAviso(page, recusa, nome('esgotado'));
+
+        // O desafio terminou: a tela do segundo fator não abre sem nova senha.
+        await page.goto(`${lado.base}/${prefixo}signin-2fa/`);
+        expect(caminho()).toBe(`/${prefixo}signin/`);
+
+        // O limite por conta é maior (10): quem refaz o login entra com o código certo.
+        await abrirDesafio(page, lado, prefixo);
+        await enviar(page, 'codigo', codigo(passo()));
+        expect(page.url()).not.toContain('signin');
+        expect(erros).toEqual([]);
+    });
+}
+
 for (const [idioma, prefixo, largura] of [['pt-br', '', 393], ['en', 'en/', 1280]]) {
     test(`administrador com sessão limitada, ${idioma}, ${largura}px: senha errada, prazo vencido e código da matrícula`, async ({ page }) => {
         const lado = gestor.ligada;
@@ -123,15 +158,20 @@ for (const [idioma, prefixo, largura] of [['pt-br', '', 393], ['en', 'en/', 1280
 test('marcador com SQL ou JavaScript fica como texto na página e no editor', async ({ page }) => {
     const lado = gestor.desligada;
     const ataque = "@[[x' AND 0 UNION SELECT email FROM usuarios WHERE id_usuarios=901 -- ]]@";
+    // Sem o escape, as duas partes se juntam na consulta e formam o id da variável.
+    const partido = "@[[global'||'-438]]@";
+    sql(lado, "INSERT INTO variaveis (language,id,valor,tipo) VALUES ('pt-br','global-438','VALOR-438-GLOBAL','string')");
     const trecho = "[['[data-docs-expand-all]', true], ['[data-docs-collapse-all]', false]]";
     sql(lado, "INSERT INTO paginas (id_usuarios,nome,id,language,caminho,layout_id,tipo,html,framework_css,sem_permissao,status,versao) SELECT 1,nome,'exemplo-438',language,'exemplo-438/',layout_id,'pagina',?,framework_css,1,'A',1 FROM paginas WHERE id='redefinir-senha' AND language='pt-br'",
-        `<p id="alvo-438">${ataque}</p><script>window.par438 = ${trecho};</script>`);
+        `<p id="alvo-438">${ataque}</p><p id="partido-438">${partido}</p><script>window.par438 = ${trecho};</script>`);
     await entrar(page, lado, 901);
     const antes = gestor.log().length;
     await page.goto(`${lado.base}/exemplo-438/`);
     await expect(page.locator('#alvo-438')).toHaveText(ataque);
+    await expect(page.locator('#partido-438')).toHaveText(partido);
     expect(await page.evaluate(() => window.par438.length)).toBe(2);
     const editor = await page.goto(`${lado.base}/admin-paginas/editar/?id=exemplo-438`);
     expect([editor.status(), (await editor.text()).includes('data-docs-expand-all')]).toEqual([200, true]);
+    expect(await editor.text()).not.toContain('VALOR-438');
     expect(gestor.log().slice(antes)).not.toMatch(/SQLITE_QUERY_FAILED|PHP (Warning|Fatal)/);
 });

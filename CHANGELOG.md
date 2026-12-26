@@ -6,6 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- `gestor_variaveis_alterar()` takes the raw value and escapes it itself: code that escaped the value before the call must stop doing so (REQ-438).
 - **Breaking:** PayPal uses only accounts from the Payment Gateways registry. The `PAYPAL_*` keys in `.env` and the `admin-environment` token are no longer read; they stay stored. Whoever used that mode must register the account under Gateways **before** updating, otherwise PayPal stops working. That account must be the default PayPal account, or the Site must be updated together with the Core: otherwise the old Site stops receiving its notifications on the route without a module (REQ-382).
 - A PayPal account without `client_id` or `client_secret` cannot be configured (REQ-382).
 - PayPal webhook on the route without a module (`/_gateways/paypal/webhook`): a notification confirmed by an account other than the default only reaches modules that declare `hooks.plataforma_gateways_confere_conta` (REQ-382).
@@ -31,7 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### Security
 - An `@[[…]]@` marker reads only presentation text: global variables, the ones of the page module and of the modules the page uses, and texts from a project, a plugin or the panel. A refused marker behaves as a missing variable, and the PHP log gets `marcador de variável recusado` with the module and the id and without the value. If an old text of your site stops showing, open the variable in the panel and save it with some change, in the value or in the description. Reading on the server does not change. Updating is recommended (REQ-439).
 - Record data always comes out as text in select fields, in the classic listing, in the administrative screens, in notices, in form e-mails, in form fields and attributes, in the hidden fields that return the query string and in the page JavaScript, through a single function (`gestor_texto_html()`). A marker inside `$_GESTOR['javascript-vars']` is no longer replaced (REQ-439).
-- Variable lookups escape the id, module, language and value in SQL; text that cannot be an id no longer reaches the database. Updating is recommended (REQ-438, P0).
+- Variable lookups and updates escape the id, module, language and value in SQL; text that cannot be an id no longer reaches the database. Updating is recommended (REQ-438, P0).
 - The public page search term, the user name in the panel, in the history, in the team, in the API keys and in the tab title, the form submission fields and the record id taken from the request are always shown as text. Updating is recommended (REQ-438, P0).
 
 ## [3.3.0] - 2026-12-16
