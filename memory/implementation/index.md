@@ -154,6 +154,7 @@
 | BATCH-448 | Escape das variáveis no SQL e aviso visível no segundo fator | Leitura e gravação de variáveis escapam os valores no SQL; dado de visitante e de usuário sai como texto; /signin-2fa/ mostra o motivo da recusa nos fluxos comum e de administrador. | [source](<BATCH-448.md>) | implemented-pending-homologation |
 | BATCH-449 | Origem dos marcadores, função única de texto e fechamento do BL-171/172 | Marcador lê só texto de apresentação; dado de registro sai como texto por gestor_texto_html(); travas de destino remoto, versão de assets, gravação do tema pela API, layout em inglês e E2E. | [source](<BATCH-449.md>) | implemented-pending-homologation |
 | BATCH-450 | Bundle Tailwind consolidado por projeto, camadas CSS e aviso de atualização | Implementação da DEC-140 (bundle consolidado, opt-in), do BL-168 e do aviso de atualização legível. Publicado só no dev1 em 2026-12-25; falta a homologação humana. | [source](<BATCH-450.md>) | implemented-pending-homologation |
+| BATCH-451 | Absorção do hotfix da REQ-438: auditoria e testes | Auditoria dos commits 2e9d13daa, 92d58c3e6 e 80d4c243f: código já coberto pela REQ-438/439; entraram quatro reforços de teste e a nota do changelog. | [source](<BATCH-451.md>) | implemented-pending-homologation |
 | RELATORIO-REQ-297 | REQ-297: relatório ao Arquiteto-Chefe | A REQ-297 cresceu para módulo Equipe, perfis por conta, dados por organização e autoria clínica no Photon. | [source](<RELATORIO-REQ-297-ARQUITETO.md>) | ready-for-review |
 
 ## Directories

@@ -6,6 +6,17 @@
 - [x] REQ-390 passou à frente do Sistema.
 - [ ] Conferência humana: [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md). As caixas de homologação dos lotes seguem abertas.
 
+## BATCH-451 — REQ-441 — aguarda homologação
+
+- [x] Três commits do hotfix conferidos por conteúdo; nenhum código de produto faltava.
+- [x] Testes novos falham sem as proteções e passam no código atual (E2E 28 de 28).
+- [x] Regressão do Core no Linux sem falhas: PHPUnit 4451 de 4615 (164 pulados), MariaDB 325/325, Vitest 2120 de 2122 (2 pulados).
+- [x] `demo-wasm.allowlist`: 1.532 entradas conferidas, nenhuma diferente.
+- [x] Revisão independente: aprovada com ressalvas; B1, B2 e B3 corrigidos, B4 (poda da memória) a planejar. [REV-004](../human-reviews/rev-004.md).
+- [ ] Homologação humana.
+
+[Relatório](../implementation/BATCH-451.md)
+
 ## BATCH-450 — REQ-440 — aguarda homologação
 
 - [x] Conflito de cascata provado em navegador no modo antigo e resolvido no consolidado.
