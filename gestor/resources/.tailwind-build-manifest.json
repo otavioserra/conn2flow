@@ -1719,7 +1719,7 @@
             "built_at": "2026-12-16T19:37:29+00:00"
         },
         "module|admin-atualizacoes|en|pages|admin-atualizacoes": {
-            "fingerprint": "e00aa431637e9cb4fb9015efed05fbc805cdbf7a328af3c0dc8f4c4cf52d9479",
+            "fingerprint": "d31338e4384b164f807298e77bc3b2dc69e5fa1c8dac574607c3b11051504a13",
             "output_hash": "86ccaf8cc66d02ae3794a0109901b05c8bc00d3ea3084558d7e4fc02478b1899",
             "output": "modulos/admin-atualizacoes/resources/en/pages/admin-atualizacoes/admin-atualizacoes.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -1739,10 +1739,10 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-24T14:56:55+00:00"
+            "built_at": "2026-12-26T21:00:54+00:00"
         },
         "module|admin-atualizacoes|en|pages|admin-atualizacoes-detalhe": {
-            "fingerprint": "3b3e7e84455fa472588f25f234e4948e6925779f9a0e14deb1e0fb0ab197593c",
+            "fingerprint": "1f5fcf04933c086b4a27da08f99cccf92bb5dde166ec5b0076ac990dd929d5cd",
             "output_hash": "11bda658fa957488d8f94a489180e85f9d5ec91aafbd23e03965f164cf6a1d44",
             "output": "modulos/admin-atualizacoes/resources/en/pages/admin-atualizacoes-detalhe/admin-atualizacoes-detalhe.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -1762,7 +1762,7 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-24T14:56:55+00:00"
+            "built_at": "2026-12-26T21:00:54+00:00"
         },
         "module|admin-atualizacoes|pt-br|components|atualizacoes-detalhe-comp-tailwind": {
             "fingerprint": "6cf181da431c917ed5f160a89f9b6436628d50397842ed9fa3d1789e7ea15672",
@@ -1787,7 +1787,7 @@
             "built_at": "2026-12-16T19:37:29+00:00"
         },
         "module|admin-atualizacoes|pt-br|pages|admin-atualizacoes": {
-            "fingerprint": "486022aacaa604055a57d10b280db9b159fd7b17b9b8f97277ae528aa0356749",
+            "fingerprint": "f66c8a310fae3c657b6323a66307f362d9dd87c966ce9b7e0cb6ed549d267ebf",
             "output_hash": "86ccaf8cc66d02ae3794a0109901b05c8bc00d3ea3084558d7e4fc02478b1899",
             "output": "modulos/admin-atualizacoes/resources/pt-br/pages/admin-atualizacoes/admin-atualizacoes.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -1807,10 +1807,10 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-24T14:56:55+00:00"
+            "built_at": "2026-12-26T21:00:54+00:00"
         },
         "module|admin-atualizacoes|pt-br|pages|admin-atualizacoes-detalhe": {
-            "fingerprint": "112647c54d3402f9edea2836f8cd628a4155f22764b2bce7ab99b96e453981ec",
+            "fingerprint": "f52e0355dbe1313d946f8888a7a19b0c52f52b798696a23bafb7ed1b660c18a3",
             "output_hash": "11bda658fa957488d8f94a489180e85f9d5ec91aafbd23e03965f164cf6a1d44",
             "output": "modulos/admin-atualizacoes/resources/pt-br/pages/admin-atualizacoes-detalhe/admin-atualizacoes-detalhe.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -1830,7 +1830,7 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-24T14:56:55+00:00"
+            "built_at": "2026-12-26T21:00:54+00:00"
         },
         "module|admin-categorias|en|pages|admin-categorias": {
             "fingerprint": "71c9fdbd07813bc5955da4f2615f9be4be0edbdeda3005c98650da54336cdca1",
