@@ -37,6 +37,11 @@
 | [BL-102](temas/evolucao/BL-102-guardas.md) | UI/Produto | BACKLOG | Guardas independentes para recursos e extensões | Refinar após piloto | 2026-12-17 |
 | [BL-107](temas/evolucao/BL-107-preferencias.md) | UI/Produto | PROMOTED | Densidade, movimento e acessibilidade independentes | REQ-429 / BATCH-439 | 2026-12-24 |
 | [BL-111](temas/evolucao/BL-111-inventario.md) | UI/Produto | PROMOTED | Inventário determinístico de aparência nos recursos | REQ-387 / BATCH-397 | 2026-12-21 |
+| [BL-112](sistema/BL-112-sistema.md) | Core | BACKLOG | Usabilidade e segurança da administração do sistema | Refinar propostas por módulo | 2026-12-18 |
+| [BL-113](sistema/BL-113-sistema.md) | Core | BACKLOG | Comparar identidades administrativas separadas e vínculo privilegiado | Decisão do operador | 2026-12-18 |
+| [BL-114](sistema/BL-114-sistema.md) | Core | PROMOTED | Passkeys e opção de acesso sem senha | REQ-384 / BATCH-394 | 2026-12-18 |
+| [BL-115](sistema/BL-115-sistema.md) | Core | BACKLOG | Confirmação de e-mail antes de sessão plena | Especificar conta pendente | 2026-12-18 |
+| [BL-116](sistema/BL-116-sistema.md) | Core | BACKLOG | Auditoria das ações administrativas | Refinar eventos e retenção | 2026-12-18 |
 | [BL-117](temas/evolucao/BL-117-recuperacao.md) | Core | PROMOTED | Recuperação das sementes globais | REQ-390 / BATCH-400 | 2026-12-21 |
 | [BL-118](temas/evolucao/BL-118-sqlite.md) | Core | PROMOTED | Persistência de preferências em SQLite | REQ-425 / BATCH-435 | 2026-12-23 |
 | [BL-119](temas/evolucao/BL-119-perfil.md) | Core | PROMOTED | Rolagem lateral no perfil em 393 px | REQ-423 / BATCH-433 | 2026-12-23 |
