@@ -17,6 +17,17 @@
 
 [Relatório](../implementation/BATCH-453.md)
 
+## BATCH-452 — REQ-442 — aguarda homologação
+
+- [x] Regressão no Linux sem falhas: PHPUnit do Core 4511 de 4686 (175 pulados), MariaDB 346/346, Vitest 2126 de 2128 (2 pulados); Site sem falhas.
+- [x] E2E no Windows: 103 de 107 passaram, 1 falha instável (`req385-convite.spec.js:145`) e 3 não rodados por causa dela; passaram na repetição.
+- [x] Revisão independente: aprovada com ressalvas.
+- [x] Publicado só no dev1 (Core `fba3b5d61`), com backup restaurado antes; 57 rotas com o mesmo status e título; 7 tarefas minutárias com `sucesso`.
+- [ ] Provas no Lab que ficaram de fora: seção 8 do relatório.
+- [ ] Homologação humana.
+
+[Relatório](../implementation/BATCH-452.md)
+
 ## BATCH-451 — REQ-441 — aguarda homologação
 
 - [x] Três commits do hotfix conferidos por conteúdo; nenhum código de produto faltava.

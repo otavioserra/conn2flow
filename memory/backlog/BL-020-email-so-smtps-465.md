@@ -1,7 +1,8 @@
 # BL-020 — E-mail: só SMTPS (porta 465) funciona; `EMAIL_SECURE` é ignorado
 
 - **Tipo**: Bug
-- **Status**: IN-DISCUSSION
+- **Status**: PROMOTED → REQ-442 / BATCH-452
+- **Nota**: núcleo corrigido na REQ-355 / BATCH-365 (commit `013c8a150`); a REQ-442 entrega a lacuna.
 - **Severidade sugerida**: MÉDIA (instalações com provedor só em 587/STARTTLS não enviam e-mail)
 - **Origem**: reescrita de `reference/libraries/comunicacao.md` (req-179), 2026-09-25
 - **Componentes**: `gestor/bibliotecas/comunicacao.php` (`comunicacao_email()`)

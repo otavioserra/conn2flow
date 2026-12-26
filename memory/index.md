@@ -36,6 +36,7 @@
 | Folder | Purpose |
 | --- | --- |
 | [backlog](<backlog/README.md>) | Backlog SDD — Incubadora de Ideias |
+| [backlog/sistema](<backlog/sistema/index.md>) | Index — sistema |
 | [backlog/temas](<backlog/temas/index.md>) | Index — temas |
 | [backlog/temas/evolucao](<backlog/temas/evolucao/index.md>) | Index — evolucao |
 | [backlog/temas/onda-3](<backlog/temas/onda-3/index.md>) | Index — onda-3 |

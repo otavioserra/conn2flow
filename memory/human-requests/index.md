@@ -105,6 +105,7 @@
 | REQ-439 | Origem dos marcadores e função única de texto | O marcador passa a ler só texto de apresentação, conforme a origem da variável; dado de registro sai como texto por uma função única; fecha a parte técnica do BL-171 e do BL-172. | [source](<req-439.md>) | implemented-pending-homologation |
 | REQ-440 | Bundle Tailwind consolidado por projeto, leitura de camadas CSS e aviso de atualização legível | Projeto pode ligar um único bundle Tailwind no lugar das folhas por página (BL-085); a leitura de camadas CSS ignora comentário, texto e bloco aninhado (BL-168); aviso de atualização legível nos quatro temas. | [source](<req-440.md>) | implemented-pending-homologation |
 | REQ-441 | Absorção dos commits do hotfix da REQ-438 na integração | Confere por conteúdo os três commits de hotfix/req-438-* e traz para a integração o que faltava: testes e changelog. O código de produto já estava coberto. | [source](<req-441.md>) | implemented-pending-homologation |
+| REQ-442 | Defeitos do Core: dist nos choques, variáveis, e-mail e cron | Republica dist ao sobrescrever choques e fecha as lacunas de BL-020, BL-021 e BL-022 no Core. | [source](<req-442.md>) | implemented-pending-homologation |
 | REQ-443 | Medidor de força de senha no cadastro, convite e redefinição | O medidor de força de senha passa a funcionar em tempo real no cadastro, no convite e na redefinição, com textos no idioma da página. | [source](<req-443.md>) | implemented-pending-homologation |
 
 ## Directories

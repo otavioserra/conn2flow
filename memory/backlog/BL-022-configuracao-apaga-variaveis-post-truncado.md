@@ -1,7 +1,8 @@
 # BL-022 — `configuracao`: POST truncado por `max_input_vars` apaga variáveis
 
 - **Tipo**: Bug / Perda de dados
-- **Status**: IN-DISCUSSION
+- **Status**: PROMOTED → REQ-442 / BATCH-452
+- **Nota**: núcleo corrigido na REQ-355 / BATCH-365 (commit `013c8a150`); a REQ-442 entrega a lacuna.
 - **Severidade sugerida**: ALTA (perda silenciosa de configuração)
 - **Origem**: reescrita de `reference/libraries/configuracao.md` (req-179), 2026-09-25
 - **Componentes**: `gestor/bibliotecas/configuracao.php`

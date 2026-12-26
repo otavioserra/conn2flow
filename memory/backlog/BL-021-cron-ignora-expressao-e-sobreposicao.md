@@ -1,10 +1,11 @@
 # BL-021 — Cron: `expressao_cron`/`hora` ignorados e sem trava de sobreposição
 
 - **Tipo**: Bug / Feature
-- **Status**: IN-DISCUSSION
+- **Status**: PROMOTED → REQ-442 / BATCH-452
+- **Nota**: núcleo corrigido na REQ-355 / BATCH-365 (commit `013c8a150`); a REQ-442 entrega a lacuna.
 - **Severidade sugerida**: MÉDIA
 - **Origem**: reescrita de `reference/libraries/cron.md` e `modules/admin-cron.md` (req-179/182), 2026-09-25
-- **Componentes**: `gestor/bibliotecas/cron.php`, `gestor/controladores/cron/`, `gestor/modulos/admin-cron/`
+- **Componentes**: `gestor/bibliotecas/cron.php`, `gestor/cron.php`, `gestor/modulos/admin-cron/`
 
 ## Contexto observado
 

@@ -10,9 +10,9 @@
 | BL-017 | BL-017 — Widget de formulários vaza os blocos-fragmento do template no HTML renderizado | templates com `target=forms` em `gestor/modulos/forms/resources/*/templates/` | [source](<BL-017-forms-widget-vaza-blocos-fragmento.md>) | PROMOTED (promovido para &#91;req-173.md&#93;(../human-requests/archive/req-173.md), BATCH-178) |
 | BL-018 | BL-018 — Segurança: achados da reescrita da documentação (req-181 e complementos) | A req-181 descreve onze achados verificados no código, com onde, o quê, impacto e correção proposta: | [source](<BL-018-seguranca-achados-reescrita-docs.md>) | IN-DISCUSSION |
 | BL-019 | BL-019 — O deploy não atualiza o `sitemap.xml` | Regenerar no contexto HTTP, onde o domínio é conhecido: | [source](<BL-019-sitemap-nao-atualizado-no-deploy.md>) | PROMOTED (2026-10-06) — &#91;req-188&#93;(../human-requests/archive/req-188.md) (BATCH-192 / req-191) |
-| BL-020 | BL-020 — E-mail: só SMTPS (porta 465) funciona; `EMAIL_SECURE` é ignorado |  | [source](<BL-020-email-so-smtps-465.md>) | IN-DISCUSSION |
-| BL-021 | BL-021 — Cron: `expressao_cron`/`hora` ignorados e sem trava de sobreposição |  | [source](<BL-021-cron-ignora-expressao-e-sobreposicao.md>) | IN-DISCUSSION |
-| BL-022 | BL-022 — `configuracao`: POST truncado por `max_input_vars` apaga variáveis |  | [source](<BL-022-configuracao-apaga-variaveis-post-truncado.md>) | IN-DISCUSSION |
+| BL-020 | BL-020 — E-mail: só SMTPS (porta 465) funciona; `EMAIL_SECURE` é ignorado |  | [source](<BL-020-email-so-smtps-465.md>) | PROMOTED → REQ-442 / BATCH-452 |
+| BL-021 | BL-021 — Cron: `expressao_cron`/`hora` ignorados e sem trava de sobreposição |  | [source](<BL-021-cron-ignora-expressao-e-sobreposicao.md>) | PROMOTED → REQ-442 / BATCH-452 |
+| BL-022 | BL-022 — `configuracao`: POST truncado por `max_input_vars` apaga variáveis |  | [source](<BL-022-configuracao-apaga-variaveis-post-truncado.md>) | PROMOTED → REQ-442 / BATCH-452 |
 | BL-023 | BL-023 — Pipeline de projeto: a etapa 2 sincroniza dados do projeto com o `schema-metadata.json` do core |  | [source](<BL-023-pipeline-etapa2-metadado-do-core.md>) | IN-DISCUSSION |
 | BL-024 | BL-024 — Catálogo de bugs menores apontados na reescrita das docs | O Humano escolhe os itens; os de uma linha podem ser agrupados numa requisição de "correções pequenas", como a req-187. | [source](<BL-024-catalogo-bugs-menores-docs.md>) | IN-DISCUSSION |
 | BL-025 | BL-025 — Página de docs removida continua publicada no banco |  | [source](<BL-025-docs-removidas-seguem-publicadas.md>) | IN-DISCUSSION |
@@ -74,6 +74,11 @@
 | BL-171 | Sobras da integração Sistema + Temas | Achados menores da REQ-437 que não afetam o dev1: travas de update, fuso, limpeza de texto e índices. | [source](<BL-171-sobras-da-integracao-sistema-temas.md>) | IMPLEMENTED |
 | BL-172 | Sobras da REQ-438 e da união com a Onda 9 | Layout em inglês vazio, tema perdido em queda do banco, textos em espanhol que faltam e testes de tela instáveis. | [source](<BL-172-sobras-da-req-438-e-onda-9.md>) | IMPLEMENTED |
 | BL-173 | Sobras do fechamento do BL-171 e do BL-172 | Busca perdida no publisher-index, recursos não repassados no publisher-highlights, página vazia em inglês e comandos que não pedem a confirmação de destino remoto. | [source](<BL-173-sobras-do-fechamento-bl-171-172.md>) | DRAFT |
+| BL-181 | admin-atualizacoes: Sobrescrever não republica dist | O Sobrescrever da aba Choques atualiza o arquivo em modulos/ e deixa o JS e o CSS publicados em dist/ defasados. | [source](<BL-181-admin-atualizacoes-sobrescrever-nao-republica-dist.md>) | PROMOTED |
+| BL-182 | E-mail: EMAIL_SECURE=false em produção pode autenticar em texto puro | Com EMAIL_SECURE=false, porta 587 e produção, o STARTTLS é oportunista e o PHPMailer pode autenticar em texto puro. | [source](<BL-182-email-secure-false-producao-autentica-texto-puro.md>) | IN-DISCUSSION |
+| BL-183 | Cron: trava sem prazo, sem alarme, e fuso do PHP de linha de comando | Processo preso segura a tarefa sem alarme no admin-cron, e o agendamento usa o fuso do PHP de linha de comando. | [source](<BL-183-cron-trava-sem-prazo-alarme-e-fuso-cli.md>) | IN-DISCUSSION |
+| BL-184 | configuracao: módulos grandes não salvam no limite padrão do PHP e outros formulários perdem o CSRF no corte | Com max_input_vars=1000, módulos como perfil-usuario não salvam, e outros formulários grandes perdem o _csrf_token no corte. | [source](<BL-184-configuracao-modulos-grandes-limite-post-e-csrf.md>) | IN-DISCUSSION |
+| BL-185 | Sobras da REQ-442 | Sobras de admin-atualizacoes, admin-cron, documentação e governança da memória registradas no BATCH-452. | [source](<BL-185-sobras-da-req-442.md>) | IN-DISCUSSION |
 
 ## Directories
 
