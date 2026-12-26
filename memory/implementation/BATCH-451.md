@@ -83,3 +83,7 @@ As mutações rodaram numa cópia temporária fora do repositório, já apagada.
 - A sobra de escopo achada na revisão (B1) foi fechada neste lote, e não há outra conhecida; o BL-181 não foi usado.
 - Poda da `memory/04-memory-engineering-execution.md`, com 292 linhas e teto de 300: planejar em outro lote (B4).
 - Cópias de teste no Lab, a apagar só com confirmação: `~/c2f-req441/` e `~/c2f-onda-final/resultados/req441*`.
+
+## 6. Publicação no dev1
+
+Publicação posterior: o lote foi publicado no dev1 em 26/12/2026 pelo deploy único da Onda de Venda 1 (`./c2f manager:update-all`, saída 0, backup `/root/req441-dev1/pre-20261226-103435`). No Lab foi provado `/validate-user/` em pt-br e en, com 5 query strings saindo como texto. `/restrict-area/` não foi provado (exige sessão; sem credencial documentada). Os specs `req438-*` não rodam contra o Lab (sobem um Gestor SQLite próprio).
