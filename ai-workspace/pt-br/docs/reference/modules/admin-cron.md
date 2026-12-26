@@ -10,7 +10,7 @@ sources:
   - gestor/modulos/admin-cron/includes/admin-cron-dispatch.php
   - gestor/db/migrations/20260901120000_create_cron_tarefas_table.php
   - gestor/modulos/admin-atualizacoes/admin-atualizacoes.cron.php
-verified_at: 914c7b10
+verified_at: f97cabd5c
 ---
 
 # Módulo admin-cron
@@ -23,14 +23,14 @@ Abra admin-cron/ (opção painel nos dois idiomas). Sincronize para recolher tar
 
 ## Referência técnica
 
-A página trata painel. AJAX trata tarefas, sincronizar, disparar, alternar, salvar e excluir. A sincronização percorre os JSONs de módulos; campos de autoria de tarefa de módulo (nome, descrição, módulo e callback) vêm do arquivo, enquanto estado operacional alterado no painel é preservado via user_modified. Só tarefas manuais podem ser excluídas pelo painel. O disparo usa o executor da engine; tarefas que reiniciam serviços podem ser despachadas em background por includes/admin-cron-dispatch.php. Não há widget, template, hook ou hooks.api no JSON do painel.
+A página trata painel. AJAX trata tarefas, sincronizar, disparar, alternar, salvar e excluir. A sincronização percorre os JSONs de módulos; campos de autoria de tarefa de módulo (nome, descrição, módulo e callback) vêm do arquivo, enquanto estado operacional alterado no painel é preservado via user_modified. Só tarefas manuais podem ser excluídas pelo painel. O disparo usa o executor da engine, com a mesma trava por tarefa: se ela já está em execução, o painel não a executa de novo. Ele ignora a agenda. A expressão define quando a engine roda a tarefa; veja [Quando a tarefa roda](../libraries/cron.md#quando-a-tarefa-roda). Tarefas que reiniciam serviços podem ser despachadas em background por includes/admin-cron-dispatch.php. Não há widget, template, hook ou hooks.api no JSON do painel.
 
 cron_tarefas tem id_cron_tarefas, id lógico único, nome, descricao, modulo, frequencia, expressao_cron, funcao_callback, parametros JSON, ativo, último disparo/duração/status/log, origem, status, versao, checksum, datas, flags de atualização e project. Os índices cobrem id, (frequencia, ativo) e modulo.
 
 ## Limitações confirmadas
 
 > [!CAUTION]
-> Sincronizar pode desativar tarefas de módulo que sumiram do disco; disparar executa código PHP real. O estado de agendador detectado é apenas inferência, e o disparo em background pode perder isolamento quando somente setsid estiver disponível.
+> Sincronizar pode desativar tarefas de módulo que sumiram do disco; disparar executa código PHP real. Tarefa sem agenda própria disparada à mão pode pular o tick seguinte (não repete em menos de meio período). Um processo preso segura a tarefa sem que o painel dê alarme: só o log mostra `[ignorada]`. A trava não expira. Tarefa que falha não é tentada de novo até o próximo horário. As horas seguem o `date.timezone` do PHP de linha de comando. O estado de agendador detectado é apenas inferência, e o disparo em background pode perder isolamento quando somente setsid estiver disponível.
 
 ## Veja também
 

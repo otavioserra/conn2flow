@@ -316,6 +316,15 @@
     },
     {
         "language": "pt-br",
+        "modulo": "configuracao",
+        "id": "save-refused-outdated-form",
+        "valor": "Nada foi salvo: esta página está desatualizada em relação ao sistema. Nenhuma variável foi alterada ou excluída. Recarregue a página e refaça a alteração.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": "BL-022: gravação recusada por formulário desatualizado (página aberta antes de uma atualização ou script em cache)"
+    },
+    {
+        "language": "pt-br",
         "modulo": null,
         "id": "ia-component-title",
         "valor": "Prompt IA",
@@ -3859,6 +3868,15 @@
         "tipo": "string",
         "grupo": null,
         "descricao": "BL-022: gravação recusada por POST truncado (max_input_vars)"
+    },
+    {
+        "language": "en",
+        "modulo": "configuracao",
+        "id": "save-refused-outdated-form",
+        "valor": "Nothing was saved: this page is out of date with the system. No variable was changed or deleted. Reload the page and make the change again.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": "BL-022: gravação recusada por formulário desatualizado (página aberta antes de uma atualização ou script em cache)"
     },
     {
         "language": "en",
@@ -10046,6 +10064,15 @@
     {
         "language": "pt-br",
         "modulo": "admin-atualizacoes",
+        "id": "updates-clash-dist-error",
+        "valor": "O arquivo já foi trocado pela versão nova, mas a publicação em dist\/ falhou: o site ainda entrega o JavaScript ou CSS anterior. O choque continua pendente. Confira a permissão de escrita da pasta dist\/ e escolha Sobrescrever de novo para repetir a publicação. Manter não desfaz a troca.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-atualizacoes",
         "id": "updates-clash-res-sobrescrever",
         "valor": "Sobrescrito",
         "tipo": "string",
@@ -12064,6 +12091,15 @@
         "modulo": "admin-atualizacoes",
         "id": "updates-clash-resolved-ok",
         "valor": "Decision applied.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-atualizacoes",
+        "id": "updates-clash-dist-error",
+        "valor": "The file has already been replaced with the new version, but publishing to dist\/ failed: the site still serves the previous JavaScript or CSS. The clash is still pending. Check the write permission of the dist\/ folder and choose Overwrite again to retry publishing. Keep does not undo the replacement.",
         "tipo": "string",
         "grupo": null,
         "descricao": null

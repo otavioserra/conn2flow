@@ -324,8 +324,8 @@ final class CronAgendaTravaBl021Test extends TestCase
 
         $fonte = (string)file_get_contents(CONN2FLOW_GESTOR_ROOT . '/bibliotecas/cron.php');
         self::assertStringContainsString("'nome' => \$nome", $fonte, 'nome guardado na trava');
-        self::assertStringContainsString("RELEASE_LOCK('\".banco_escape_field((string)\$trava['nome'])", $fonte);
-        self::assertStringContainsString("if((string)\$valor !== '1') return null;", $fonte, 'GET_LOCK 0/NULL = não adquirida');
+        self::assertStringContainsString("RELEASE_LOCK('\".\$trava['nome'].\"')", $fonte);
+        self::assertMatchesRegularExpression('/if\(\$valor !== \'1\'\)\{[^}]*cron_trava_desconectar\(\$conexao\);\s*return null;\s*\}/', $fonte, 'GET_LOCK 0/NULL = não adquirida');
         self::assertStringContainsString('register_shutdown_function', $fonte, 'liberação também em erro fatal');
         self::assertMatchesRegularExpression('/finally\s*\{\s*cron_trava_liberar/', $fonte);
     }

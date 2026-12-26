@@ -16,7 +16,7 @@ sources:
   - gestor/bibliotecas/atualizacoes-automatica.php
   - gestor/bibliotecas/atualizacoes-execucao.php
   - gestor/modulos/admin-atualizacoes/admin-atualizacoes.cron.php
-verified_at: 914c7b10
+verified_at: f97cabd5c
 ---
 
 # Módulo admin-atualizacoes
@@ -28,6 +28,8 @@ Exibe sessões e histórico de atualizações do core e encaminha as ações do 
 Abra admin-atualizacoes/ para ver execuções recentes e iniciar ou acompanhar a atualização. Use admin-atualizacoes/detalhe/?log=<nome> para um log de sessão ou ?plano=<nome> para um plano. As duas rotas constam em pt-br e en. A página antiga disparar redireciona logicamente para a lista e não está declarada como rota no JSON.
 
 **Choques das entregas (req-198).** A lista mostra os últimos 50 registros de `atualizacoes_choques`: data, camada e origem, arquivo, motivo (sobreposto, editado no servidor, retirado com edição), camada dona, versão e resolução. "Ver diff" abre `admin-atualizacoes/detalhe/?choque=<id>`, com o diff e o caminho da versão nova guardada em `backups/overrides/`. No detalhe fica a decisão (req-199 / BATCH-205): os botões das decisões que valem para o motivo e, em "Mesclar…", um editor com o resultado à esquerda (começa com a versão no ar) e a versão nova à direita. A decisão vai por AJAX (`ajaxOpcao=choque-resolver`) para `atualizacoes_choques_resolver()`, a mesma função da API; resolvido, o detalhe mostra quando e por quem (`painel:<e-mail>`).
+
+**Sobrescrever em JS e CSS (REQ-442).** Quando o choque é de um `.js` ou `.css` publicado, "Sobrescrever com a versão nova" e "Sobrescrever todos" também republicam a pasta `public_html/dist/`, de onde o navegador recebe esses arquivos. Se a publicação de um arquivo falhar, a tela mostra o erro e o choque dele continua pendente, mas o arquivo no servidor já foi trocado: confira a permissão de escrita de `dist/` e escolha sobrescrever de novo. "Manter a do servidor" não desfaz a troca. "Mesclar…" ainda não republica: a mescla de um `.js` ou `.css` só chega ao navegador no próximo deploy ou atualização. Detalhes na [biblioteca de choques](../libraries/atualizacoes-choques.md).
 
 ## Referência técnica
 

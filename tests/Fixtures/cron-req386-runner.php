@@ -88,7 +88,7 @@ if ($cenario === 'conta') {
 // Condicional: sem isto o PHP as declararia antes do cenário 'conta', que usa a biblioteca real.
 if ($cenario !== 'conta') {
     /** Respostas do servidor, por trecho da consulta: 'falha' é a consulta que devolve false/NULL. */
-    $GLOBALS['req386_mysql'] = ['lock' => '1', 'update' => true, 'database' => 'base', 'consultas' => []];
+    $GLOBALS['req386_mysql'] = ['lock' => '1', 'update' => true, 'database' => 'base', 'sessao' => 'ok', 'consultas' => [], 'campos' => []];
 
     function banco_escape_field($v)
     {
@@ -105,6 +105,7 @@ if ($cenario !== 'conta') {
     {
         $m = &$GLOBALS['req386_mysql'];
         $m['consultas'][] = $sql;
+        if (str_contains($sql, 'wait_timeout') && $m['sessao'] === 'falha') throw new RuntimeException('recusado', 1231);
         if (str_contains($sql, 'DATABASE()')) return $m['database'] === 'falha' ? null : [['banco' => $m['database']]];
         if (str_contains($sql, 'GET_LOCK')) return $m['lock'] === 'falha' ? null : [['adquirida' => $m['lock'] === 'nulo' ? null : $m['lock']]];
         return [['liberada' => '1']];
@@ -112,6 +113,7 @@ if ($cenario !== 'conta') {
 
     function banco_update_campo($nome, $valor, $sem_aspas = false, $escapar = true)
     {
+        $GLOBALS['req386_mysql']['campos'][$nome] = $valor;
     }
 
     function banco_update_executar($tabela, $extra = '')
@@ -128,6 +130,11 @@ if ($cenario !== 'conta') {
 }
 
 $GLOBALS['_BANCO'] = ['tipo' => 'mysqli'];
+// REQ-442: a trava usa conexão própria; aqui ela responde pelo mesmo servidor simulado.
+$GLOBALS['_GESTOR'] = ['cron-trava-consulta' => function ($sql) {
+    $linhas = banco_sql($sql);
+    return is_array($linhas) ? reset($linhas[0]) : false;
+}];
 require $gestor . 'bibliotecas/cron.php';
 
 if ($cenario === 'sessao') {
@@ -140,9 +147,11 @@ if ($cenario === 'trava') {
     $GLOBALS['req386_mysql']['database'] = $argv[2];
     $GLOBALS['req386_mysql']['lock'] = $argv[3];
     $GLOBALS['req386_mysql']['update'] = ($argv[4] ?? 'ok') === 'ok';
+    $GLOBALS['req386_mysql']['sessao'] = $argv[5] ?? 'ok';
     $GLOBALS['req386_rodou'] = false;
     $r = cron_tarefa_executar_com_trava(['id' => 't', 'funcao_callback' => 'req386_callback'], ['registrar' => true]);
-    echo json_encode(['resultado' => $r, 'rodou' => $GLOBALS['req386_rodou'], 'consultas' => $GLOBALS['req386_mysql']['consultas']]);
+    echo json_encode(['resultado' => $r, 'rodou' => $GLOBALS['req386_rodou'], 'consultas' => $GLOBALS['req386_mysql']['consultas'],
+        'campos' => $GLOBALS['req386_mysql']['campos']]);
     exit(0);
 }
 

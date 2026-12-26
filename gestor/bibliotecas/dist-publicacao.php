@@ -140,6 +140,30 @@ function dist_publicar_completo(string $gestorRaiz, string $distPath, array $opc
     return $res;
 }
 
+/**
+ * Confere caminhos de `dist/` depois de uma publicação: a cópia e a entrada do manifesto têm de ser iguais à fonte
+ * efetiva (o `.min.js`, quando é ele que é publicado). Só lê. Caminho sem fonte no gestor não diverge.
+ *
+ * @param string[] $urls Caminhos dentro de `dist/`.
+ * @return string[] Os que divergem.
+ */
+function dist_publicacao_divergentes(string $gestorRaiz, string $distPath, array $urls): array
+{
+    $dist = rtrim($distPath, '/\\');
+    $manifesto = $dist . '/' . RECURSOS_DIST_MANIFESTO;
+    $m = is_file($manifesto) ? json_decode((string)@file_get_contents($manifesto), true) : null;
+    try {
+        $fontes = dist_publicacao_fontes($gestorRaiz, null, (bool)($m['minificado'] ?? true));
+    } catch (UnexpectedValueException $e) {
+        return array_values($urls);
+    }
+    return array_values(array_filter($urls, static function (string $url) use ($dist, $m, $fontes): bool {
+        if (!isset($fontes[$url])) return false;
+        $hash = @sha1_file(implode('/', $fontes[$url]));
+        return $hash === false || ($m['arquivos'][$url]['sha1'] ?? null) !== $hash || @sha1_file($dist . '/' . $url) !== $hash;
+    }));
+}
+
 /** Indexa apenas arquivos que têm URL no contrato do controlador estático. */
 function dist_publicacao_fontes(string $gestor, ?string $projeto, bool $minificar): array
 {

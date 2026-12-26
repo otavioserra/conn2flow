@@ -7,9 +7,10 @@ use PHPUnit\Framework\TestCase;
 /**
  * REQ-355 / BATCH-365 — BL-022: POST truncado por `max_input_vars` não apaga variáveis.
  *
- * O salvar do widget de configuração trata "variável que não veio" como exclusão. Sem o
- * sentinela do fim do formulário (ou sem `variaveis-total`), a gravação inteira é recusada e o
- * banco fica intocado (DEC-136).
+ * Sem os controles do início (`variaveis-ids`, `variaveis-excluidas`) e do fim (`variaveis-total`,
+ * sentinela) do formulário, a gravação inteira é recusada e o banco fica intocado (DEC-136). A
+ * exclusão é declarada, nunca deduzida da ausência. O corte real do PHP está em
+ * tests/Integration/ConfiguracaoPostTruncadoReq442Test.php.
  */
 final class ConfiguracaoPostTruncadoBl022Test extends TestCase
 {
@@ -22,6 +23,7 @@ final class ConfiguracaoPostTruncadoBl022Test extends TestCase
         // A biblioteca lê rótulos ao ser incluída; o cache evita ir ao banco.
         $_GESTOR['variaveis']['configuracao'] = $_GESTOR['variaveis']['configuracao'] ?? [];
         $_GESTOR['variaveis']['configuracao']['save-refused-incomplete-post'] = 'recusado';
+        $_GESTOR['variaveis']['configuracao']['save-refused-outdated-form'] = 'recarregue';
         require_once CONN2FLOW_GESTOR_ROOT . '/bibliotecas/banco-sqlite.php';
         require_once CONN2FLOW_GESTOR_ROOT . '/bibliotecas/configuracao.php';
     }
@@ -58,6 +60,12 @@ final class ConfiguracaoPostTruncadoBl022Test extends TestCase
         return (int)$_BANCO['conexao']->query("SELECT COUNT(*) FROM variaveis WHERE modulo='meu-modulo'")->fetchColumn();
     }
 
+    private function valor(string $id): string
+    {
+        global $_BANCO;
+        return (string)$_BANCO['conexao']->query("SELECT valor FROM variaveis WHERE modulo='meu-modulo' AND id='$id'")->fetchColumn();
+    }
+
     private function salvar(array $requisicao): array
     {
         return configuracao_administracao_salvar([
@@ -69,10 +77,11 @@ final class ConfiguracaoPostTruncadoBl022Test extends TestCase
         ]);
     }
 
-    /** POST completo, sem alterações: 3 linhas + total + sentinela. */
+    /** POST completo, sem alterações, na ordem do formulário: controle, 3 linhas, total e sentinela. */
     private function postCompleto(): array
     {
         return [
+            'variaveis-ids' => '1,2,3', 'variaveis-excluidas' => '',
             'ref-0' => '1', 'valor-0' => 'valor-a',
             'ref-1' => '2', 'valor-1' => 'valor-b',
             'ref-2' => '3', 'valor-2' => 'valor-c',
@@ -103,7 +112,7 @@ final class ConfiguracaoPostTruncadoBl022Test extends TestCase
     public function testPostTruncadoPorMaxInputVarsNaoApagaNada(): void
     {
         // Simula o corte do PHP: só os primeiros N campos chegam, na ordem do formulário.
-        $truncado = array_slice($this->postCompleto(), 0, 2, true);
+        $truncado = array_slice($this->postCompleto(), 0, 4, true);
 
         $r = $this->salvar($truncado);
 
@@ -143,15 +152,77 @@ final class ConfiguracaoPostTruncadoBl022Test extends TestCase
         self::assertSame(3, $this->contar());
     }
 
-    public function testExclusaoExplicitaComPostCompletoMenosUmRef(): void
+    public function testLinhaQueFaltaSemExclusaoDeclaradaRecusaTudo(): void
     {
-        // O botão excluir remove a linha: chega o POST íntegro (sentinela + total) sem o ref-1.
         $post = $this->postCompleto();
+        $post['valor-0'] = 'mudou';
+        unset($post['ref-1'], $post['valor-1']);
+
+        $r = $this->salvar($post);
+
+        self::assertSame(['ok' => false, 'motivo' => 'contagem-divergente'], $r);
+        self::assertSame(3, $this->contar());
+        self::assertSame('valor-a', $this->valor('a'), 'a mudança que chegou também não é gravada');
+    }
+
+    public function testChamadorAntigoSemControleNaoGravaNemApaga(): void
+    {
+        foreach (['variaveis-ids', 'variaveis-excluidas'] as $campo) {
+            $post = $this->postCompleto();
+            $post['valor-0'] = 'mudou';
+            unset($post[$campo]);
+            self::assertSame('controle-ausente', $this->salvar($post)['motivo'], $campo);
+        }
+        foreach (['1,2,3 OR 1=1', "1,2,3\n", '1,,3', 'a', ['1']] as $invalido) {
+            self::assertSame('controle-ausente', $this->salvar(['variaveis-ids' => $invalido] + $this->postCompleto())['motivo']);
+        }
+        self::assertSame(3, $this->contar());
+        self::assertSame('valor-a', $this->valor('a'));
+    }
+
+    public function testMensagemDaRecusaSegueACausa(): void
+    {
+        $completo = $this->postCompleto();
+        $casos = [
+            'recusado' => [array_slice($completo, 0, 4, true), array_diff_key($completo, ['variaveis-total' => 1]), []],
+            'recarregue' => [array_diff_key($completo, ['variaveis-ids' => 1]), array_diff_key($completo, ['ref-1' => 1]), $completo + ['ref-7' => '9']],
+        ];
+        foreach ($casos as $mensagem => $posts) {
+            foreach ($posts as $post) {
+                $motivo = configuracao_post_integro($post)['motivo'];
+                self::assertNotSame('', $motivo);
+                self::assertSame($mensagem, configuracao_recusa_mensagem($motivo), $motivo);
+            }
+        }
+    }
+
+    public function testVariavelExcluidaEPresenteEhContradicao(): void
+    {
+        $r = $this->salvar(['variaveis-excluidas' => '2'] + $this->postCompleto());
+
+        self::assertSame('contagem-divergente', $r['motivo']);
+        self::assertSame(3, $this->contar());
+    }
+
+    public function testExcluidaQueATelaNaoMostrouEhIgnorada(): void
+    {
+        $post = ['variaveis-ids' => '1,2', 'variaveis-excluidas' => '3'] + $this->postCompleto();
+        unset($post['ref-2'], $post['valor-2']);
+
+        self::assertTrue($this->salvar($post)['ok']);
+        self::assertSame(3, $this->contar());
+    }
+
+    public function testExclusaoDeclaradaNaTela(): void
+    {
+        // O botão excluir remove a linha e declara o id em `variaveis-excluidas`.
+        $post = ['variaveis-excluidas' => '2'] + $this->postCompleto();
         unset($post['ref-1'], $post['valor-1']);
 
         self::assertTrue(configuracao_post_integro($post)['ok']);
         self::assertSame([2], configuracao_variaveis_removidas([1, 2, 3], $post));
         self::assertSame([], configuracao_variaveis_removidas([1, 2, 3], $this->postCompleto()));
+        self::assertSame([], configuracao_variaveis_removidas([1, 2, 3, 4], $this->postCompleto()), 'variável criada depois de a tela abrir');
 
         $fonte = (string)file_get_contents(CONN2FLOW_GESTOR_ROOT . '/bibliotecas/configuracao.php');
         self::assertStringContainsString('foreach(configuracao_variaveis_removidas(array_keys($banco_antes), $_REQUISICAO) as $ref)', $fonte);
@@ -188,6 +259,9 @@ final class ConfiguracaoPostTruncadoBl022Test extends TestCase
             $ids = array_column(array_filter($variaveis, fn($v) => ($v['modulo'] ?? '') === 'configuracao'), 'value', 'id');
             self::assertArrayHasKey('save-refused-incomplete-post', $ids, $idioma);
             self::assertNotSame('', trim((string)$ids['save-refused-incomplete-post']));
+            self::assertStringContainsString('max_input_vars', $ids['save-refused-incomplete-post']);
+            self::assertStringNotContainsString('max_input_vars', $ids['save-refused-outdated-form']);
+            self::assertStringContainsString($idioma === 'en' ? 'Reload the page' : 'Recarregue a página', $ids['save-refused-outdated-form']);
         }
     }
 }

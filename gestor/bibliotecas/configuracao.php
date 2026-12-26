@@ -7,13 +7,13 @@
  *
  * @package Conn2Flow
  * @subpackage Bibliotecas
- * @version 1.3.0
+ * @version 1.4.0
  */
 
 global $_GESTOR;
 
 $_GESTOR['biblioteca-configuracao']							=	Array(
-	'versao' => gestor_asset_version('configuracao', '1.3.1'),
+	'versao' => gestor_asset_version('configuracao', '1.4.0'),
 	'camposTipos' => Array(
 		Array(	'texto' => gestor_variaveis(Array('modulo' => 'configuracao','id' => 'variable-type-string-label')),				'valor' => 'string',			),
 		Array(	'texto' => gestor_variaveis(Array('modulo' => 'configuracao','id' => 'variable-type-text-label')),					'valor' => 'text',				),
@@ -54,36 +54,76 @@ if(!function_exists('configuracao_campo_tipo')){
 	}
 }
 
+if(!function_exists('configuracao_lista_ids')){
+	/**
+	 * BL-022: lê uma lista de id_variaveis separados por vírgula ('' = lista vazia).
+	 *
+	 * @param mixed $valor
+	 * @return array|false Ids (int) sem repetição, ou false quando o valor não é uma lista de ids.
+	 */
+	function configuracao_lista_ids($valor){
+		if(!is_string($valor)) return false;
+		if($valor === '') return Array();
+		if(preg_match('/^\d+(,\d+)*$/D', $valor) !== 1) return false;
+
+		return array_values(array_unique(array_map('intval', explode(',', $valor))));
+	}
+}
+
 if(!function_exists('configuracao_post_integro')){
 	/**
 	 * BL-022: o POST do widget de variáveis chegou inteiro?
 	 *
-	 * O salvar trata "variável que não veio" como exclusão. Se o PHP cortar o POST
-	 * (`max_input_vars`, `post_max_size`), as variáveis do fim do formulário — e o próprio
-	 * `variaveis-total`, que fica depois delas — somem, e a gravação apagaria configuração em
-	 * silêncio. O widget termina com o campo sentinela `variaveis-sentinela`: sem ele, ou sem um
-	 * `variaveis-total` numérico, a gravação é recusada inteira (DEC-136: nada é removido por falta
-	 * de dado).
+	 * O PHP corta o POST pelo fim (`max_input_vars`) ou o descarta (`post_max_size`), então há
+	 * controle nas duas pontas do widget:
+	 *  - no início, `variaveis-ids` (variáveis mostradas na tela) e `variaveis-excluidas` (as que o
+	 *    usuário excluiu nela). Toda variável mostrada precisa ter chegado (`ref-N`) ou estar entre as
+	 *    excluídas;
+	 *  - no fim, `variaveis-total` e `variaveis-sentinela`, que cobrem também os campos da última linha
+	 *    e as variáveis novas, ainda sem id.
+	 * Qualquer falta recusa a gravação inteira (DEC-136: nada é removido por falta de dado).
 	 *
 	 * @param array $requisicao Normalmente $_POST/$_REQUEST.
+	 * @param bool $exigirIds Exigir a lista do início. Só a gravação por host, que nunca exclui, dispensa.
 	 * @return array{ok:bool,motivo:string}
 	 */
-	function configuracao_post_integro($requisicao){
+	function configuracao_post_integro($requisicao, $exigirIds = true){
 		$requisicao = is_array($requisicao) ? $requisicao : Array();
 
-		if(!isset($requisicao['variaveis-sentinela']) || (string)$requisicao['variaveis-sentinela'] !== '1'){
+		if(!isset($requisicao['variaveis-sentinela']) || $requisicao['variaveis-sentinela'] !== '1'){
 			return Array('ok' => false, 'motivo' => 'sentinela-ausente');
 		}
 
-		if(!isset($requisicao['variaveis-total']) || !ctype_digit((string)$requisicao['variaveis-total'])){
+		if(!isset($requisicao['variaveis-total']) || !is_string($requisicao['variaveis-total']) || !ctype_digit($requisicao['variaveis-total'])){
 			return Array('ok' => false, 'motivo' => 'total-ausente');
 		}
 
 		$total = (int)$requisicao['variaveis-total'];
+		$presentes = Array();
 		foreach($requisicao as $chave => $valor){
+			if(!preg_match('/^ref-(\d+)$/', (string)$chave, $m)) continue;
+
 			// Uma linha com índice além do total declarado indica formulário montado errado.
-			if(preg_match('/^ref-(\d+)$/', (string)$chave, $m) && (int)$m[1] >= $total){
+			if((int)$m[1] >= $total){
 				return Array('ok' => false, 'motivo' => 'contagem-divergente');
+			}
+			if(is_string($valor)) $presentes[(int)$valor] = true;
+		}
+
+		if($exigirIds){
+			$mostradas = configuracao_lista_ids($requisicao['variaveis-ids'] ?? null);
+			$excluidas = configuracao_lista_ids($requisicao['variaveis-excluidas'] ?? null);
+
+			if($mostradas === false || $excluidas === false){
+				return Array('ok' => false, 'motivo' => 'controle-ausente');
+			}
+
+			$excluidas = array_flip($excluidas);
+			foreach($mostradas as $id){
+				// Nem chegou, nem foi excluída: faltou. Chegou e foi excluída: o formulário se contradiz.
+				if(isset($presentes[$id]) === isset($excluidas[$id])){
+					return Array('ok' => false, 'motivo' => 'contagem-divergente');
+				}
 			}
 		}
 
@@ -91,27 +131,38 @@ if(!function_exists('configuracao_post_integro')){
 	}
 }
 
+if(!function_exists('configuracao_recusa_mensagem')){
+	/**
+	 * BL-022: mensagem da recusa conforme a causa. O PHP corta o POST pelo fim, então faltar o sentinela
+	 * ou o total é corte (aumentar `max_input_vars`). Com os dois presentes não houve corte: a página foi
+	 * aberta antes de uma atualização ou usa um script antigo em cache (recarregar).
+	 *
+	 * @param string $motivo Motivo devolvido por configuracao_post_integro().
+	 * @return string
+	 */
+	function configuracao_recusa_mensagem($motivo){
+		$cortado = in_array($motivo, Array('sentinela-ausente', 'total-ausente'), true);
+
+		return gestor_variaveis(Array('modulo' => 'configuracao','id' => $cortado ? 'save-refused-incomplete-post' : 'save-refused-outdated-form'));
+	}
+}
+
 if(!function_exists('configuracao_variaveis_removidas')){
 	/**
-	 * BL-022: quais variáveis existentes o usuário excluiu no widget (botão de excluir remove a
-	 * linha, então a exclusão chega como ausência do `ref-N`). Só vale com POST íntegro
-	 * (configuracao_post_integro); a função não decide isso.
+	 * BL-022: quais variáveis existentes o usuário excluiu no widget. A exclusão é declarada em
+	 * `variaveis-excluidas`, nunca deduzida da ausência: uma variável criada depois de a tela abrir
+	 * (atualização do sistema, outro usuário) não vem no POST e continua no banco. Só vale com POST
+	 * íntegro (configuracao_post_integro); a função não decide isso.
 	 *
 	 * @param array $idsAntes Valores de id_variaveis existentes no banco.
 	 * @param array $requisicao POST.
 	 * @return array Ids (int) a excluir.
 	 */
 	function configuracao_variaveis_removidas($idsAntes, $requisicao){
-		$total = isset($requisicao['variaveis-total']) ? (int)$requisicao['variaveis-total'] : 0;
-		$presentes = Array();
-		for($i = 0; $i < $total; $i++){
-			if(isset($requisicao['ref-'.$i]) && (string)$requisicao['ref-'.$i] !== '') $presentes[(int)$requisicao['ref-'.$i]] = true;
-		}
-		$removidas = Array();
-		foreach($idsAntes as $id){
-			if(!isset($presentes[(int)$id])) $removidas[] = (int)$id;
-		}
-		return $removidas;
+		$mostradas = configuracao_lista_ids($requisicao['variaveis-ids'] ?? null) ?: Array();
+		$excluidas = configuracao_lista_ids($requisicao['variaveis-excluidas'] ?? null) ?: Array();
+
+		return array_values(array_intersect(array_map('intval', $idsAntes), $mostradas, $excluidas));
 	}
 }
 
@@ -167,7 +218,7 @@ function configuracao_administracao_salvar($params = false){
 		}
 		
 		if(!$integridade['ok']){
-			$mensagem = gestor_variaveis(Array('modulo' => 'configuracao','id' => 'save-refused-incomplete-post'));
+			$mensagem = configuracao_recusa_mensagem($integridade['motivo']);
 			
 			if(function_exists('log_disco')) log_disco('configuracao: gravacao recusada ('.$integridade['motivo'].') modulo='.$modulo, 'configuracao');
 			
@@ -294,8 +345,7 @@ function configuracao_administracao_salvar($params = false){
 			}
 		}
 		
-		// ===== Deletar variáveis que não foram verificadas
-		// Se uma variável existia no banco mas não veio no formulário (POST íntegro), ela foi removida
+		// ===== Deletar as variáveis que o usuário excluiu na tela (BL-022: declaradas, nunca deduzidas da ausência)
 		foreach(configuracao_variaveis_removidas(array_keys($banco_antes), $_REQUISICAO) as $ref){
 			if(!isset($banco_antes[$ref]['verificado'])){
 				$falhou = banco_delete
@@ -379,6 +429,12 @@ function configuracao_administracao($params = false){
 	// ===== Validar parâmetros obrigatórios
 	
 	if(isset($marcador) && isset($modulo) && isset($linguagemCodigo)){
+		// BL-022: escape aqui dentro. Num identificador válido, já escapado ou não, o valor não muda.
+		
+		$moduloInformado = (string)$modulo;
+		$modulo = banco_escape_field($modulo);
+		$linguagemCodigo = banco_escape_field($linguagemCodigo);
+		
 		// ===== Incluir bibliotecas necessárias
 		
 		gestor_incluir_biblioteca('html');
@@ -437,6 +493,8 @@ function configuracao_administracao($params = false){
 		
 		$cel_nome = 'item'; $cel[$cel_nome] = modelo_tag_val($widget,'<!-- '.$cel_nome.' < -->','<!-- '.$cel_nome.' > -->'); $widget = modelo_tag_in($widget,'<!-- '.$cel_nome.' < -->','<!-- '.$cel_nome.' > -->','<!-- '.$cel_nome.' -->');
 		
+		$idsMostrados = Array();
+		
 		// ===== Montar HTML de todas as variáveis
 		// Itera pelas variáveis do banco e gera o HTML de cada campo
 		
@@ -444,6 +502,7 @@ function configuracao_administracao($params = false){
 			$count = 0;
 			
 			foreach($variaveis as $variavel){
+				$idsMostrados[] = (int)$variavel['id_variaveis'];
 				$cel_aux = $cel[$cel_nome];
 				
 				// Substituir variáveis do template com dados do banco
@@ -553,10 +612,22 @@ function configuracao_administracao($params = false){
 		
 		$widget = modelo_var_troca($widget,"#campos-modelos#",$campos);
 		
-		// ===== BL-022: sentinela no FIM do widget. Se o PHP cortar o POST (max_input_vars), ele é
-		// o primeiro a sumir e configuracao_administracao_salvar() recusa a gravação inteira.
+		// ===== BL-022: controle nas duas pontas do widget (ver configuracao_post_integro). No início,
+		// as variáveis mostradas e as excluídas na tela (preenchidas pelo configuracao.js); no fim, o
+		// sentinela, o primeiro a sumir se o PHP cortar o POST (max_input_vars). O autocomplete evita
+		// que o navegador devolva a lista antiga ao recarregar a página.
+		//
+		// O formulário da interface põe `_gestor-atualizar` e `_gestor-registro-id` depois do widget, e o
+		// global.js anexa o `_csrf_token` no fim (ou reaproveita o que existir). Cortados, o usuário via um
+		// 403 de sessão expirada, ou nada, em vez da recusa. Por isso os três vão também aqui no início.
 		
-		$widget .= '<input type="hidden" name="variaveis-sentinela" value="1" />';
+		$widget = (function_exists('gestor_csrf_token') ? '<input type="hidden" name="_csrf_token" value="'.gestor_texto_html((string)gestor_csrf_token()).'" autocomplete="off" />' : '')
+			.'<input type="hidden" name="_gestor-atualizar" value="1" />'
+			.'<input type="hidden" name="_gestor-registro-id" value="'.gestor_texto_html($moduloInformado).'" autocomplete="off" />'
+			.'<input type="hidden" id="variaveis-ids" name="variaveis-ids" value="'.implode(',', $idsMostrados).'" autocomplete="off" />'
+			.'<input type="hidden" id="variaveis-excluidas" name="variaveis-excluidas" value="" autocomplete="off" />'
+			.$widget
+			.'<input type="hidden" name="variaveis-sentinela" value="1" />';
 		
 		// ===== Inserir widget renderizado na página
 		
@@ -672,7 +743,7 @@ function configuracao_hosts_salvar($params = false){
 	if(isset($modulo) && isset($linguagemCodigo) && isset($tabela)){
 		// ===== BL-022: recusar POST truncado e identificadores fora do padrão antes de qualquer SQL.
 		
-		$integridade = configuracao_post_integro($_REQUEST);
+		$integridade = configuracao_post_integro($_REQUEST, false);
 		if(!configuracao_identificador_valido($modulo) || !configuracao_identificador_valido($linguagemCodigo)){
 			$integridade = Array('ok' => false, 'motivo' => 'identificador-invalido');
 		}
@@ -683,7 +754,7 @@ function configuracao_hosts_salvar($params = false){
 			if((!isset($alertar) || $alertar) && function_exists('interface_alerta')){
 				interface_alerta(Array(
 					'redirect' => true,
-					'msg' => gestor_variaveis(Array('modulo' => 'configuracao','id' => 'save-refused-incomplete-post')),
+					'msg' => configuracao_recusa_mensagem($integridade['motivo']),
 				));
 			}
 			
@@ -985,6 +1056,12 @@ function configuracao_hosts_variaveis($params = false){
 		if(!isset($linguagemCodigo)){
 			$linguagemCodigo = $_GESTOR['linguagem-codigo'];
 		}
+		
+		// ===== BL-022: escape aqui dentro
+		
+		$modulo = banco_escape_field($modulo);
+		$linguagemCodigo = banco_escape_field($linguagemCodigo);
+		$id_hosts = banco_escape_field((string)$id_hosts);
 		
 		// ===== Montar SQL de filtragem por grupos (se fornecido)
 		

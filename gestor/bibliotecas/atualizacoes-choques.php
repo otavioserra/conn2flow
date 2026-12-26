@@ -67,25 +67,47 @@ function atualizacoes_choques_resolver_superados(string $base): int {
  * decisão individual (`atualizacoes_choques_resolver`); o que não aceita a ação (ex.: `sobrescrever` num
  * `sobreposto`) fica pendente e é contado. Mescla não existe em lote.
  *
+ * REQ-442 (BL-181): os JS e CSS sobrescritos são publicados em `dist/` uma vez só, no fim. O que não chegar a
+ * `dist/` conta como falha e continua pendente (`dist_falhou`); os outros são resolvidos.
+ *
  * @param array $filtro `['versao' => ?, 'origem' => ?, 'camada' => ?]` (vazio: todos os pendentes).
- * @return array ['ok' => bool, 'erro' => string, 'resolvidos' => n, 'pulados' => n, 'falhas' => [id => erro]]
+ * @return array ['ok' => bool, 'erro' => string, 'resolvidos' => n, 'pulados' => n, 'falhas' => [id => erro], 'dist_falhou' => bool]
  */
 function atualizacoes_choques_resolver_lote(string $base, array $filtro, string $acao, string $quem): array {
-    $out = ['ok' => false, 'erro' => '', 'resolvidos' => 0, 'pulados' => 0, 'falhas' => []];
+    $out = ['ok' => false, 'erro' => '', 'resolvidos' => 0, 'pulados' => 0, 'falhas' => [], 'dist_falhou' => false];
     if (!in_array($acao, ['manter', 'sobrescrever'], true)) { $out['erro'] = 'decisão em lote só aceita manter ou sobrescrever'; return $out; }
     if (!atualizacoes_choques_disponivel()) { $out['erro'] = 'registro de choques indisponível'; return $out; }
     $w = ['resolucao IS NULL'];
     foreach (['versao', 'origem', 'camada'] as $k) {
         if (isset($filtro[$k]) && $filtro[$k] !== '') $w[] = $k . "='" . banco_escape_field((string)$filtro[$k]) . "'";
     }
-    $res = banco_query('SELECT id_atualizacoes_choques, motivo FROM atualizacoes_choques WHERE ' . implode(' AND ', $w) . ' ORDER BY id_atualizacoes_choques DESC');
+    $res = banco_query('SELECT id_atualizacoes_choques, motivo, caminho, camada FROM atualizacoes_choques WHERE ' . implode(' AND ', $w) . ' ORDER BY id_atualizacoes_choques DESC');
     $itens = [];
     if ($res) while ($l = banco_fetch_assoc($res)) $itens[] = $l;
+    $aPublicar = [];
     foreach ($itens as $l) {
         if (!in_array($acao, instalacao_choque_acoes($l), true)) { $out['pulados']++; continue; }
-        $r = atualizacoes_choques_resolver($base, (int)$l['id_atualizacoes_choques'], $acao, null, $quem);
-        if ($r['ok']) $out['resolvidos'] += 1;
-        elseif ($r['erro'] !== '' && strpos($r['erro'], 'já resolvido') === false) $out['falhas'][(int)$l['id_atualizacoes_choques']] = $r['erro'];
+        $id = (int)$l['id_atualizacoes_choques'];
+        // Versão anterior de um choque já aplicado neste lote: o registro do mais novo resolve as duas.
+        $arquivo = $l['camada'] . '|' . $l['caminho'];
+        if (isset($aPublicar[$arquivo])) continue;
+        $r = atualizacoes_choques_aplicar($base, $id, $acao, null);
+        if (!$r['ok']) {
+            if ($r['erro'] !== '' && strpos($r['erro'], 'já resolvido') === false) $out['falhas'][$id] = $r['erro'];
+            continue;
+        }
+        if (atualizacoes_choques_exige_dist($r['choque'], $acao)) { $aPublicar[$arquivo] = $r['choque']; continue; }
+        atualizacoes_choques_registrar_decisao($r['choque'], $acao, $quem);
+        $out['resolvidos'] += 1;
+    }
+    if ($aPublicar) {
+        $semDist = atualizacoes_choques_publicar_dist($base, $aPublicar);
+        $out['dist_falhou'] = $semDist !== [];
+        foreach ($aPublicar as $c) {
+            if (in_array($c['id'], $semDist, true)) { $out['falhas'][$c['id']] = ATUALIZACOES_CHOQUES_ERRO_DIST; continue; }
+            atualizacoes_choques_registrar_decisao($c, $acao, $quem);
+            $out['resolvidos'] += 1;
+        }
     }
     $out['ok'] = true;
     return $out;
@@ -158,21 +180,87 @@ function atualizacoes_choques_resolver_registro(array $c, string $acao): array {
     return $ok ? ['ok' => true, 'erro' => '', 'acao' => $acao] : ['ok' => false, 'erro' => 'falha ao retirar o registro', 'acao' => $acao];
 }
 
+/** Erro da decisão cujo arquivo foi gravado, mas não chegou a `dist/` (o painel troca pelo texto traduzido). */
+const ATUALIZACOES_CHOQUES_ERRO_DIST = 'arquivo sobrescrito, mas a publicação em dist/ falhou; o choque continua pendente';
+
 /**
- * Aplica a decisão (motor) e registra: a linha e as outras pendentes do mesmo arquivo e camada (versões
- * anteriores do mesmo choque) recebem a resolução, a data e quem decidiu.
- *
- * @return array ['ok' => bool, 'erro' => string, 'acao' => string, 'resolvidos' => int]
+ * Caminho em `dist/` de um arquivo do gestor, pelo contrato de `recursos_dist_mapear_fonte()`. O `.min.js` usa o
+ * caminho do arquivo de autoria, porque é ele que vai para lá. Devolve '' quando o arquivo não é publicado.
  */
-function atualizacoes_choques_resolver(string $base, int $id, string $acao, ?string $mesclado, string $quem): array {
+function atualizacoes_choques_dist_url(string $rel): string {
+    if (!function_exists('recursos_dist_mapear_fonte')) require_once __DIR__ . '/recursos.php';
+    return recursos_dist_mapear_fonte(preg_replace('/\.min\.js$/i', '.js', $rel));
+}
+
+/** REQ-442 (BL-181): a decisão sobrescreveu um JS ou CSS que o navegador recebe de `dist/`? */
+function atualizacoes_choques_exige_dist(array $c, string $acao): bool {
+    $rel = (string)($c['caminho'] ?? '');
+    return $acao === 'sobrescrever' && ($c['tipo'] ?? '') !== 'registro' && preg_match('/\.(js|css)$/i', $rel)
+        && atualizacoes_choques_dist_url($rel) !== '';
+}
+
+/**
+ * REQ-442 (BL-181): republica `dist/` pela rotina do deploy, sem remover nada, e confere o arquivo de cada choque
+ * (`dist_publicacao_divergentes()`). Falha em arquivo de fora destes choques só vai para o log.
+ *
+ * Instalação que nunca publicou `dist/` entrega os assets direto da árvore do gestor: não há cópia defasada e nada
+ * é criado.
+ *
+ * @param array $choques Linhas já aplicadas no disco (`id`, `caminho`).
+ * @return int[] Ids dos choques cujo arquivo não chegou a `dist/`.
+ */
+function atualizacoes_choques_publicar_dist(string $base, array $choques): array {
+    $dist = rtrim((string)($GLOBALS['_GESTOR']['dist-path'] ?? ''), '/\\');
+    if ($dist === '' || !file_exists($dist . '/.manifest.json')) return [];
+    if (!function_exists('dist_publicar_completo')) require_once __DIR__ . '/dist-publicacao.php';
+    $falhas = [];
+    $r = dist_publicar_completo($base, $dist, ['preservar_modo' => true, 'relatar' => static function (string $acao, string $url) use (&$falhas): void {
+        if ($acao === 'falha') $falhas[] = $url;
+    }]);
+    if ($r['falhas']) error_log('[atualizacoes-choques] publicação em dist/ com ' . $r['falhas'] . ' falha(s): ' . ($falhas ? implode(', ', array_slice($falhas, 0, 10)) : $dist));
+
+    $urls = [];
+    foreach ($choques as $c) $urls[$c['id']] = atualizacoes_choques_dist_url((string)$c['caminho']);
+    return array_keys(array_intersect($urls, dist_publicacao_divergentes($base, $dist, array_values($urls))));
+}
+
+/**
+ * Aplica a decisão no disco (ou no registro do banco), sem marcar o choque como resolvido.
+ *
+ * @return array ['ok' => bool, 'erro' => string, 'choque' => linha|null]
+ */
+function atualizacoes_choques_aplicar(string $base, int $id, string $acao, ?string $mesclado): array {
     $c = atualizacoes_choques_obter($id);
-    if (!$c) return ['ok' => false, 'erro' => 'choque não encontrado', 'acao' => $acao, 'resolvidos' => 0];
-    if ($c['resolucao']) return ['ok' => false, 'erro' => 'choque já resolvido (' . $c['resolucao'] . ')', 'acao' => $acao, 'resolvidos' => 0];
+    if (!$c) return ['ok' => false, 'erro' => 'choque não encontrado', 'choque' => null];
+    if ($c['resolucao']) return ['ok' => false, 'erro' => 'choque já resolvido (' . $c['resolucao'] . ')', 'choque' => $c];
     $r = ($c['tipo'] ?? '') === 'registro' ? atualizacoes_choques_resolver_registro($c, $acao) : instalacao_choque_resolver($base, $c, $acao, $mesclado);
-    if (!$r['ok']) return ['ok' => false, 'erro' => $r['erro'], 'acao' => $acao, 'resolvidos' => 0];
+    return ['ok' => $r['ok'], 'erro' => $r['erro'], 'choque' => $c];
+}
+
+/**
+ * Registra a decisão já aplicada: a linha e as outras pendentes do mesmo arquivo e camada (versões anteriores do
+ * mesmo choque) recebem a resolução, a data e quem decidiu.
+ *
+ * @return int Linhas resolvidas (no mínimo 1).
+ */
+function atualizacoes_choques_registrar_decisao(array $c, string $acao, string $quem): int {
     $e = function ($v) { return banco_escape_field((string)$v); };
     banco_query("UPDATE atualizacoes_choques SET resolucao='" . $e($acao) . "', resolvido_em=NOW(), resolvido_por='" . $e(substr($quem, 0, 150)) . "'"
         . " WHERE resolucao IS NULL AND caminho='" . $e($c['caminho']) . "' AND camada='" . $e($c['camada']) . "'");
-    $n = banco_linhas_afetadas() ?? 1;
-    return ['ok' => true, 'erro' => '', 'acao' => $acao, 'resolvidos' => max(1, $n)];
+    return max(1, banco_linhas_afetadas() ?? 1);
+}
+
+/**
+ * Aplica a decisão (motor) e registra. Só `sobrescrever` num JS ou CSS também republica `dist/`: `mesclar` grava o
+ * arquivo, mas a cópia em `dist/` espera a próxima publicação. Se o arquivo sobrescrito não chegar a `dist/`, o choque
+ * continua pendente: repetir `sobrescrever` grava o mesmo conteúdo e tenta publicar de novo.
+ *
+ * @return array ['ok' => bool, 'erro' => string, 'acao' => string, 'resolvidos' => int, 'dist_falhou' => bool]
+ */
+function atualizacoes_choques_resolver(string $base, int $id, string $acao, ?string $mesclado, string $quem): array {
+    $falha = function (string $erro, bool $dist = false) use ($acao) { return ['ok' => false, 'erro' => $erro, 'acao' => $acao, 'resolvidos' => 0, 'dist_falhou' => $dist]; };
+    $r = atualizacoes_choques_aplicar($base, $id, $acao, $mesclado);
+    if (!$r['ok']) return $falha($r['erro']);
+    if (atualizacoes_choques_exige_dist($r['choque'], $acao) && atualizacoes_choques_publicar_dist($base, [$r['choque']])) return $falha(ATUALIZACOES_CHOQUES_ERRO_DIST, true);
+    return ['ok' => true, 'erro' => '', 'acao' => $acao, 'resolvidos' => atualizacoes_choques_registrar_decisao($r['choque'], $acao, $quem), 'dist_falhou' => false];
 }

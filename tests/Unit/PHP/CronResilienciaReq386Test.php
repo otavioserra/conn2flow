@@ -52,7 +52,7 @@ final class CronResilienciaReq386Test extends TestCase
     {
         $r = $this->rodar('sessao');
         self::assertTrue($r['ajustou']);
-        self::assertSame(['SET SESSION wait_timeout = GREATEST(@@SESSION.wait_timeout, 28800)'], $r['consultas']);
+        self::assertSame(['SET SESSION wait_timeout = CAST(GREATEST(@@SESSION.wait_timeout, 28800) AS SIGNED)'], $r['consultas']);
         self::assertSame(28800, $r['pdo'], 'a conexão PDO do canal lê o mesmo valor');
     }
 
@@ -208,6 +208,7 @@ final class CronResilienciaReq386Test extends TestCase
         $r = $this->rodar('trava', 'base', '0');
         self::assertNull($r['resultado']);
         self::assertFalse($r['rodou']);
+        self::assertSame([], $r['campos'], 'trava ocupada é normal: nada é gravado');
     }
 
     public static function falhasDeBanco(): array
@@ -223,7 +224,19 @@ final class CronResilienciaReq386Test extends TestCase
         self::assertSame('erro', $r['resultado']['status']);
         self::assertFalse($r['resultado']['executada']);
         self::assertStringContainsString('Banco de dados indisponivel', $r['resultado']['log']);
-        self::assertNotContains('UPDATE cron_tarefas', $r['consultas']);
+        // REQ-442: o painel vê a falha; `ultimo_disparo` fica como estava e a tarefa continua devida.
+        self::assertContains('UPDATE cron_tarefas', $r['consultas']);
+        self::assertSame(['ultimo_status', 'ultimo_log', 'data_modificacao'], array_keys($r['campos']));
+        self::assertSame(['erro', $r['resultado']['log']], [$r['campos']['ultimo_status'], $r['campos']['ultimo_log']]);
+    }
+
+    /** REQ-442: o ajuste de `wait_timeout` é proteção; o servidor que o recusa não impede a tarefa. */
+    public function testServidorQueRecusaWaitTimeoutNaoImpedeATarefa(): void
+    {
+        $r = $this->rodar('trava', 'base', '1', 'ok', 'falha');
+        self::assertTrue($r['rodou']);
+        self::assertSame('sucesso', $r['resultado']['status']);
+        self::assertTrue($r['resultado']['registrada']);
     }
 
     public function testFalhaNoUpdateDoResultadoEhSinalizada(): void

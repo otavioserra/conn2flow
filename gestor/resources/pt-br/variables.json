@@ -213,6 +213,13 @@
         "modulo": "configuracao"
     },
     {
+        "id": "save-refused-outdated-form",
+        "value": "Nada foi salvo: esta página está desatualizada em relação ao sistema. Nenhuma variável foi alterada ou excluída. Recarregue a página e refaça a alteração.",
+        "type": "string",
+        "description": "BL-022: gravação recusada por formulário desatualizado (página aberta antes de uma atualização ou script em cache)",
+        "modulo": "configuracao"
+    },
+    {
         "id": "ia-component-title",
         "value": "Prompt IA",
         "type": "string"

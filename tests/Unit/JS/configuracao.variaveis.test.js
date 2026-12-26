@@ -25,6 +25,8 @@ function montar(sufixo, tipo, valor, extra = {}) {
     '#variavelValor#': trocar(campo, { '#value-num#': '0', '#value-valor#': texto(valor) }), '#campos-modelos#': campos,
     '#select-tipo#': '<select class="tipo" data-c2f-select><option></option>' + [...TIPOS, 'string'].map((t) => `<option>${t}</option>`).join('') + '</select>',
   });
+  // Como configuracao_administracao(): o controle vem antes do widget.
+  document.body.insertAdjacentHTML('afterbegin', '<input type="hidden" id="variaveis-ids" value="7"><input type="hidden" id="variaveis-excluidas" value="">');
   globalThis.gestor = { ...originais.gestor, configuracao: {} };
   // Como o real: parte do valor do campo e o devolve ao formulário.
   globalThis.CodeMirror = window.CodeMirror = { fromTextArea: (el) => ({ setSize() {}, getValue: () => el.value }) };
@@ -93,6 +95,33 @@ describe.each([['clássica', ''], ['tailwind', '-tailwind']])('tela %s', (_, suf
     tocar('.variavelCont .variavelBtnEditar');
     for (const c of ['grupo', 'descricao']) expect(document.querySelector('.variaveisCont .editar input.' + c).value).toBe('');
     expect(valorDe('.variaveisCont .editar')).toBe('');
+  });
+
+  // BL-022: a exclusão é declarada ao servidor; o que só sai da tela (cancelar) não é.
+  it('excluir declara o id; cancelar a edição ou a inclusão não', async () => {
+    const excluidas = () => document.querySelector('#variaveis-excluidas').value;
+    montar(sufixo, 'string', 'v');
+    tocar('.variavelCont .variavelBtnEditar');
+    tocar('.variaveisCont .editar .editarBtnCancelar');
+    tocar('.variavelBtnAdicionar');
+    tocar('.variaveisCont .adicionar .adicionarBtnCancelar');
+    expect(excluidas()).toBe('');
+
+    let responder = false;
+    window.c2fControles = { dialogo: { confirmar: () => Promise.resolve(responder) } };
+    $.fn.modal = function (o) { if (o && o.onApprove && responder) o.onApprove(); return this; };
+    tocar('.variavelCont .variavelBtnExcluir');
+    await Promise.resolve();
+    expect(excluidas()).toBe('');
+    expect(document.querySelector('.variavelCont')).not.toBeNull();
+
+    responder = true;
+    tocar('.variavelCont .variavelBtnExcluir');
+    await Promise.resolve();
+    expect(excluidas()).toBe('7');
+    expect(document.querySelector('.variavelCont')).toBeNull();
+    expect(document.querySelector('[name="ref-0"]')).toBeNull();
+    delete window.c2fControles;
   });
 
   it('copiar o nome leva o texto', () => {

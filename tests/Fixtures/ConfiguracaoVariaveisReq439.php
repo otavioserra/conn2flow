@@ -22,6 +22,7 @@ function interface_componentes_incluir() {}
 function assets_externos_incluir() {}
 function recursos_url($c) { return $c; }
 function recursos_tag_js($c) { return $c; }
+function banco_escape_field($v) { return addslashes((string)$v); }
 function banco_select() { return $GLOBALS['pedido']['variaveis']; }
 
 $fonte = str_replace("\r\n", "\n", (string)file_get_contents(dirname(__DIR__, 2) . '/gestor/bibliotecas/gestor.php'));

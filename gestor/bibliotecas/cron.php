@@ -168,7 +168,8 @@ function cron_banco_sessao_longa($segundos = 28800){
 	// A conexão PDO do canal distribuído é outra; ela lê este valor ao ser aberta.
 	$_BANCO['sessao-wait-timeout'] = $segundos;
 
-	return banco_query('SET SESSION wait_timeout = GREATEST(@@SESSION.wait_timeout, '.$segundos.')') !== false;
+	// REQ-442: sem o CAST, o MySQL 8 recusa a expressão (erro 1232); o MariaDB aceita as duas formas.
+	return banco_query('SET SESSION wait_timeout = CAST(GREATEST(@@SESSION.wait_timeout, '.$segundos.') AS SIGNED)') !== false;
 }
 
 /**
@@ -312,12 +313,51 @@ function cron_tarefa_registrar($id, $status, $duracaoMs, $log, $disparo = null){
 
 	// banco_update_campo() já escapa por padrão; escapar antes geraria escape duplo. Os campos
 	// com $sem_aspas_simples=true recebem $escape_field=false por serem função SQL ou inteiro.
-	banco_update_campo('ultimo_disparo', date('Y-m-d H:i:s', $disparo));
+	// REQ-442: o instante não anda para trás se outra execução mais nova já gravou o seu. Data no futuro
+	// (legado de banco em outro fuso) continua sendo corrigida.
+	$inicio = date('Y-m-d H:i:s', $disparo);
+	$agora = date('Y-m-d H:i:s');
+	banco_update_campo('ultimo_disparo', "CASE WHEN ultimo_disparo > '".$inicio."' AND ultimo_disparo <= '".$agora."' THEN ultimo_disparo ELSE '".$inicio."' END", true, false);
 	banco_update_campo('ultima_duracao_ms', (int)$duracaoMs, true, false);
 	banco_update_campo('ultimo_status', $status);
 	banco_update_campo('ultimo_log', $log);
 	banco_update_campo('data_modificacao', 'NOW()', true, false);
 	return banco_update_executar('cron_tarefas', "WHERE id='".banco_escape_field($id)."'") !== false;
+}
+
+/**
+ * REQ-442: registra que a tarefa NÃO rodou por falha da trava, para o painel mostrar a causa.
+ *
+ * Não toca em `ultimo_disparo` nem na duração: a tarefa continua devida.
+ *
+ * @param string $id
+ * @param string $log
+ * @return bool
+ */
+function cron_tarefa_registrar_nao_executada($id, $log){
+	banco_update_campo('ultimo_status', 'erro');
+	banco_update_campo('ultimo_log', (string)$log);
+	banco_update_campo('data_modificacao', 'NOW()', true, false);
+	return banco_update_executar('cron_tarefas', "WHERE id='".banco_escape_field($id)."'") !== false;
+}
+
+/**
+ * REQ-442: grava sem deixar uma falha de conexão interromper o tick.
+ *
+ * banco_conectar() lança exceção quando o servidor recusa a conexão (limite por usuário, por exemplo).
+ *
+ * @param callable $gravar Devolve bool.
+ * @return bool false quando nada foi gravado.
+ */
+function cron_gravar_protegido($gravar){
+	try {
+		return (bool)call_user_func($gravar);
+	} catch (Throwable $e) {
+		// Campos já acumulados iriam parar no próximo UPDATE, de outra tabela ou tarefa.
+		unset($GLOBALS['_BANCO']['update-campos']);
+		error_log('CRON: gravacao em cron_tarefas falhou ('.get_class($e).' '.$e->getCode().').');
+		return false;
+	}
 }
 
 /**
@@ -639,20 +679,27 @@ function cron_ultimo_disparo_timestamp($ultimoDisparo){
 	return ($ts === false) ? null : $ts;
 }
 
+/** REQ-442: a consulta de `ultimo_disparo` falhou; não é o mesmo que uma tarefa nunca executada. */
+class CronConsultaFalhou extends RuntimeException {}
+
 /**
  * Relê `ultimo_disparo` da tarefa (usado sob a trava, para não repetir o que outro tick acabou
  * de executar).
  *
  * @param string $tarefaId
- * @return int|null
+ * @return int|null null quando a tarefa nunca foi executada.
+ * @throws CronConsultaFalhou quando o banco não respondeu.
  */
 function cron_tarefa_ultimo_disparo($tarefaId){
-	$linhas = banco_select_name(
-		banco_campos_virgulas(Array('ultimo_disparo')),
-		'cron_tarefas',
-		"WHERE id='".banco_escape_field((string)$tarefaId)."'"
-	);
-	return (is_array($linhas) && isset($linhas[0])) ? cron_ultimo_disparo_timestamp($linhas[0]['ultimo_disparo'] ?? null) : null;
+	try {
+		$resultado = banco_query("SELECT ultimo_disparo FROM cron_tarefas WHERE id='".banco_escape_field((string)$tarefaId)."'");
+	} catch (mysqli_sql_exception $e) {
+		$resultado = false;
+	}
+	if($resultado === false) throw new CronConsultaFalhou('Consulta de ultimo_disparo falhou.');
+
+	$linha = banco_num_rows($resultado) ? banco_row_array($resultado) : null;
+	return is_array($linha) ? cron_ultimo_disparo_timestamp($linha[0] ?? null) : null;
 }
 
 /**
@@ -686,44 +733,163 @@ function cron_trava_diretorio(){
 }
 
 /**
+ * REQ-442: abre a conexão que guarda a trava GET_LOCK, separada de `$_BANCO['conexao']`.
+ *
+ * A trava pertence à conexão. Na conexão comum, uma tarefa que a fecha e reabre (antes de uma espera de
+ * rede longa, por exemplo) soltava a trava no meio da execução. Esta fica ociosa durante a tarefa, por isso
+ * o `wait_timeout` da sessão sobe para 24 h. Se o processo morrer, o servidor a encerra e solta a trava, a
+ * menos que um processo filho tenha herdado a conexão: aí ela dura até o filho sair ou o prazo vencer.
+ *
+ * `$_GESTOR['cron-trava-consulta']` (callable($sql): mixed, false = falha) substitui a conexão nos testes.
+ *
+ * @param string|null $causa Saída: classe e código do erro quando a conexão não abre.
+ * @return mysqli|callable|null null quando não foi possível abrir a conexão.
+ */
+function cron_trava_conectar(&$causa = null){
+	global $_BANCO, $_GESTOR;
+
+	$causa = null;
+	if(isset($_GESTOR['cron-trava-consulta']) && is_callable($_GESTOR['cron-trava-consulta'])){
+		cron_trava_sessao_longa($_GESTOR['cron-trava-consulta']);
+		return $_GESTOR['cron-trava-consulta'];
+	}
+
+	$conexao = null;
+	try {
+		mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+		$conexao = mysqli_init();
+		mysqli_options($conexao, MYSQLI_OPT_CONNECT_TIMEOUT, 10);
+		// Todas as consultas daqui respondem na hora (GET_LOCK espera 0 s): 30 s sem resposta é conexão morta.
+		mysqli_options($conexao, MYSQLI_OPT_READ_TIMEOUT, 30);
+		// Nunca persistente ("p:"): a conexão precisa acabar junto com a trava.
+		$host = preg_replace('/^p:/i', '', (string)$_BANCO['host']);
+		mysqli_real_connect($conexao, $host, $_BANCO['usuario'], $_BANCO['senha'], $_BANCO['nome']);
+	} catch (Throwable $e) {
+		// Só o código: a mensagem do driver traz usuário e host.
+		$causa = get_class($e).' '.$e->getCode();
+		error_log('CRON: conexao da trava indisponivel ('.$causa.').');
+		cron_trava_desconectar($conexao);
+		return null;
+	}
+
+	cron_trava_sessao_longa($conexao);
+	return $conexao;
+}
+
+/**
+ * REQ-442: eleva o `wait_timeout` da conexão da trava.
+ *
+ * É uma proteção, não um requisito: se o servidor recusar, a tarefa roda assim mesmo, e
+ * cron_trava_mantida() acusa a trava que cair.
+ *
+ * @param mysqli|callable $conexao
+ * @return bool
+ */
+function cron_trava_sessao_longa($conexao){
+	$sql = 'SET SESSION wait_timeout = CAST(GREATEST(@@SESSION.wait_timeout, 86400) AS SIGNED)';
+	try {
+		if($conexao instanceof mysqli) mysqli_query($conexao, $sql);
+		else call_user_func($conexao, $sql);
+		return true;
+	} catch (Throwable $e) {
+		error_log('CRON: wait_timeout da trava nao ajustado ('.get_class($e).' '.$e->getCode().').');
+		return false;
+	}
+}
+
+/**
+ * Fecha a conexão da trava, mesmo que ela já tenha caído ou nem chegado a abrir.
+ *
+ * @param mixed $conexao
+ * @return void
+ */
+function cron_trava_desconectar($conexao){
+	if(!($conexao instanceof mysqli)) return;
+	try {
+		@mysqli_close($conexao);
+	} catch (Throwable $e) {
+		// Nada a fechar.
+	}
+}
+
+/**
+ * Primeira coluna da primeira linha, lida pela conexão da trava.
+ *
+ * @param mysqli|callable $conexao
+ * @param string $sql
+ * @return string|null null para falha da consulta ou valor NULL.
+ */
+function cron_trava_valor($conexao, $sql){
+	try {
+		if(!($conexao instanceof mysqli)){
+			$valor = call_user_func($conexao, $sql);
+			return ($valor === null || $valor === false) ? null : (string)$valor;
+		}
+		$linha = mysqli_fetch_row(mysqli_query($conexao, $sql));
+		return isset($linha[0]) ? (string)$linha[0] : null;
+	} catch (Throwable $e) {
+		return null;
+	}
+}
+
+/**
+ * REQ-442: a trava ainda é deste processo?
+ *
+ * Só a trava do banco pode se perder com o processo vivo (conexão derrubada pelo servidor ou pela rede).
+ *
+ * @param array $trava
+ * @return bool
+ */
+function cron_trava_mantida($trava){
+	if($trava['driver'] !== 'mysql') return true;
+	return cron_trava_valor($trava['conexao'], "SELECT IS_USED_LOCK('".$trava['nome']."') = CONNECTION_ID()") === '1';
+}
+
+/**
  * Tenta adquirir a trava exclusiva da tarefa, sem esperar.
  *
  * MySQL/MariaDB: GET_LOCK(nome, 0); só '1' é trava adquirida. '0' é trava ocupada; NULL ou consulta sem
  * resposta é falha do banco (REQ-386: `$motivo` separa os casos). Nenhum deles executa a tarefa
- * (o servidor libera a trava sozinho se o processo morrer). SQLite/demo/distribuído: arquivo com
+ * (o servidor libera a trava quando a conexão acaba). A trava vive numa conexão própria, ver
+ * cron_trava_conectar(). SQLite/demo/distribuído: arquivo com
  * flock(LOCK_EX|LOCK_NB), liberado pelo sistema operacional quando o processo termina.
  *
  * @param string $tarefaId
  * @param string|null $driver 'mysql', 'arquivo' ou null (detecta).
  * @param string|null $diretorio Pasta do arquivo de trava; padrão cron_trava_diretorio().
  * @param string|null $motivo Saída, quando não adquirida: 'ocupada', 'banco' ou 'arquivo'.
+ * @param string|null $causa Saída: classe e código do erro da conexão da trava, quando houver.
  * @return array|null Trava adquirida, ou null quando não foi possível (ver $motivo).
  */
-function cron_trava_adquirir($tarefaId, $driver = null, $diretorio = null, &$motivo = null){
+function cron_trava_adquirir($tarefaId, $driver = null, $diretorio = null, &$motivo = null, &$causa = null){
 	global $_BANCO;
 
 	$motivo = null;
+	$causa = null;
 
 	if($driver === null){
 		$driver = (isset($_BANCO['tipo']) && $_BANCO['tipo'] === 'mysqli' && empty($_BANCO['distribuido'])) ? 'mysql' : 'arquivo';
 	}
 
 	if($driver === 'mysql'){
-		$banco = @banco_sql("SELECT DATABASE() AS banco");
-		$banco = (is_array($banco) && isset($banco[0])) ? (string)reset($banco[0]) : '';
+		$conexao = cron_trava_conectar($causa);
+		$banco = ($conexao === null) ? '' : (string)cron_trava_valor($conexao, 'SELECT DATABASE() AS banco');
 		if($banco === ''){
 			$motivo = 'banco';
+			cron_trava_desconectar($conexao);
 			return null;
 		}
 
+		// O nome é só `c2f.cron.` e hexadecimais: não precisa de escape.
 		$nome = cron_trava_nome($banco, $tarefaId);
-		$linhas = @banco_sql("SELECT GET_LOCK('".banco_escape_field($nome)."', 0) AS adquirida");
-		$valor = (is_array($linhas) && isset($linhas[0])) ? reset($linhas[0]) : null;
-		$motivo = ((string)$valor === '0') ? 'ocupada' : 'banco';
-		if((string)$valor !== '1') return null;
-		$motivo = null;
+		$valor = cron_trava_valor($conexao, "SELECT GET_LOCK('".$nome."', 0) AS adquirida");
+		if($valor !== '1'){
+			$motivo = ($valor === '0') ? 'ocupada' : 'banco';
+			cron_trava_desconectar($conexao);
+			return null;
+		}
 
-		$trava = Array('driver' => 'mysql', 'id' => (string)$tarefaId, 'nome' => $nome, 'liberada' => false);
+		$trava = Array('driver' => 'mysql', 'id' => (string)$tarefaId, 'nome' => $nome, 'conexao' => $conexao, 'liberada' => false);
 		cron_trava_registrar_liberacao($trava);
 		return $trava;
 	}
@@ -761,7 +927,8 @@ function cron_trava_liberar(&$trava){
 	$GLOBALS['_CRON_TRAVAS_ATIVAS'][$trava['driver'].':'.$trava['id']] = null;
 
 	if($trava['driver'] === 'mysql'){
-		@banco_sql("SELECT RELEASE_LOCK('".banco_escape_field((string)$trava['nome'])."') AS liberada");
+		cron_trava_valor($trava['conexao'], "SELECT RELEASE_LOCK('".$trava['nome']."') AS liberada");
+		cron_trava_desconectar($trava['conexao']);
 		return;
 	}
 
@@ -790,46 +957,92 @@ function cron_trava_registrar_liberacao($trava){
 }
 
 /**
+ * REQ-442: outro processo executou a tarefa depois que esta linha foi lida, e nada mais está devido?
+ *
+ * O tick avalia a agenda com o relógio do seu início. Se ele demora nas tarefas anteriores, o disparo
+ * de outro tick fica posterior a esse relógio e cron_tarefa_devida() o descartaria como data no futuro,
+ * repetindo a tarefa. Com o `ultimo_disparo` mudado desde a leitura, vale o relógio atual.
+ *
+ * @param array $tarefa Linha de cron_tarefas; sem a chave `ultimo_disparo` não há o que comparar.
+ * @return bool
+ */
+function cron_tarefa_atendida_por_outro($tarefa){
+	if(!array_key_exists('ultimo_disparo', $tarefa)) return false;
+
+	$relido = cron_tarefa_ultimo_disparo($tarefa['id']);
+	if($relido === null || $relido === cron_ultimo_disparo_timestamp($tarefa['ultimo_disparo'])) return false;
+
+	return !cron_tarefa_devida($tarefa, time(), $relido)['devida'];
+}
+
+/**
  * Executa a tarefa sob a trava anti-sobreposição.
  *
  * `$opcoes['verificar']` (callable($tarefa): bool) roda JÁ com a trava: o tick reconfere a agenda
- * com o `ultimo_disparo` relido, para não repetir o que outro tick acabou de executar.
+ * com o `ultimo_disparo` relido, para não repetir o que outro tick acabou de executar. Antes dela,
+ * cron_tarefa_atendida_por_outro() cobre o tick que chegou atrasado à tarefa.
  * `$opcoes['registrar']` (bool): grava o resultado (cron_tarefa_registrar) AINDA sob a trava, para
  * que a reconferência de um processo seguinte já enxergue o novo `ultimo_disparo`.
  *
  * @param array $tarefa
  * @param array $opcoes driver/diretorio da trava (testes) e verificar.
  * REQ-386: sem trava por falha do banco ou do arquivo, devolve um resultado 'erro' com
- * 'executada' => false. Com 'registrar', 'registrada' diz se o UPDATE do resultado foi aceito.
+ * 'executada' => false; o mesmo quando a reconferência não consegue ler o banco (REQ-442). Se a trava caiu
+ * durante a execução, o resultado traz 'trava_perdida' => true, o log avisa e 'sucesso' vira 'aviso'.
+ * Com 'registrar', 'registrada' diz se o UPDATE do resultado foi aceito; sem trava por falha, grava só o
+ * status e a causa (cron_tarefa_registrar_nao_executada).
  *
  * @return array|null|false Resultado (com 'inicio'), null se a trava está ocupada, false se a
  *                          verificação sob a trava dispensou a execução.
  */
 function cron_tarefa_executar_com_trava($tarefa, $opcoes = Array()){
 	$motivo = null;
-	$trava = cron_trava_adquirir($tarefa['id'], $opcoes['driver'] ?? null, $opcoes['diretorio'] ?? null, $motivo);
+	$causa = null;
+	$trava = cron_trava_adquirir($tarefa['id'], $opcoes['driver'] ?? null, $opcoes['diretorio'] ?? null, $motivo, $causa);
 	if($trava === null){
 		if($motivo === 'ocupada') return null;
-		return Array(
+		$resultado = Array(
 			'status' => 'erro',
 			'duracao' => 0,
-			'log' => ($motivo === 'arquivo') ? 'Arquivo de trava indisponivel; tarefa nao executada.' : 'Banco de dados indisponivel ao obter a trava; tarefa nao executada.',
+			'log' => ($motivo === 'arquivo') ? 'Arquivo de trava indisponivel; tarefa nao executada.' : 'Banco de dados indisponivel ao obter a trava'.($causa !== null ? ' (conexao da trava recusada: '.$causa.')' : '').'; tarefa nao executada.',
 			'inicio' => time(),
 			'executada' => false,
 		);
+		if(!empty($opcoes['registrar'])){
+			$resultado['registrada'] = cron_gravar_protegido(function() use ($tarefa, $resultado){
+				return cron_tarefa_registrar_nao_executada($tarefa['id'], $resultado['log']);
+			});
+		}
+		return $resultado;
 	}
 
 	try {
-		if(isset($opcoes['verificar']) && is_callable($opcoes['verificar']) && !call_user_func($opcoes['verificar'], $tarefa)){
-			return false;
+		if(isset($opcoes['verificar']) && is_callable($opcoes['verificar'])){
+			if(cron_tarefa_atendida_por_outro($tarefa) || !call_user_func($opcoes['verificar'], $tarefa)) return false;
 		}
 		$inicio = time();
 		$resultado = cron_tarefa_executar($tarefa);
 		$resultado['inicio'] = $inicio;
+		if(!cron_trava_mantida($trava)){
+			$resultado['trava_perdida'] = true;
+			if($resultado['status'] === 'sucesso') $resultado['status'] = 'aviso';
+			// No começo: o log gravado é cortado em 4000 bytes.
+			$resultado['log'] = 'A trava da tarefa caiu durante a execucao; outra execucao pode ter ocorrido ao mesmo tempo.'.($resultado['log'] !== '' ? "\n".$resultado['log'] : '');
+		}
 		if(!empty($opcoes['registrar'])){
-			$resultado['registrada'] = cron_tarefa_registrar($tarefa['id'], $resultado['status'], $resultado['duracao'], $resultado['log'], $inicio);
+			$resultado['registrada'] = cron_gravar_protegido(function() use ($tarefa, $resultado, $inicio){
+				return cron_tarefa_registrar($tarefa['id'], $resultado['status'], $resultado['duracao'], $resultado['log'], $inicio);
+			});
 		}
 		return $resultado;
+	} catch (CronConsultaFalhou $e) {
+		return Array(
+			'status' => 'erro',
+			'duracao' => 0,
+			'log' => 'Banco de dados indisponivel ao conferir o ultimo disparo; tarefa nao executada.',
+			'inicio' => time(),
+			'executada' => false,
+		);
 	} finally {
 		cron_trava_liberar($trava);
 	}

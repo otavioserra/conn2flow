@@ -1,5 +1,5 @@
 {
-    "versao": "1.0.13",
+    "versao": "1.0.14",
     "bibliotecas": [
         "interface",
         "html"
@@ -627,6 +627,11 @@
                 {
                     "id": "updates-clash-resolved-ok",
                     "value": "Decisão aplicada.",
+                    "type": "string"
+                },
+                {
+                    "id": "updates-clash-dist-error",
+                    "value": "O arquivo já foi trocado pela versão nova, mas a publicação em dist/ falhou: o site ainda entrega o JavaScript ou CSS anterior. O choque continua pendente. Confira a permissão de escrita da pasta dist/ e escolha Sobrescrever de novo para repetir a publicação. Manter não desfaz a troca.",
                     "type": "string"
                 },
                 {
@@ -1898,6 +1903,11 @@
                 {
                     "id": "updates-clash-resolved-ok",
                     "value": "Decision applied.",
+                    "type": "string"
+                },
+                {
+                    "id": "updates-clash-dist-error",
+                    "value": "The file has already been replaced with the new version, but publishing to dist/ failed: the site still serves the previous JavaScript or CSS. The clash is still pending. Check the write permission of the dist/ folder and choose Overwrite again to retry publishing. Keep does not undo the replacement.",
                     "type": "string"
                 },
                 {

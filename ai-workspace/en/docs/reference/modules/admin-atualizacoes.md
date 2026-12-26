@@ -16,7 +16,7 @@ sources:
   - gestor/bibliotecas/atualizacoes-automatica.php
   - gestor/bibliotecas/atualizacoes-execucao.php
   - gestor/modulos/admin-atualizacoes/admin-atualizacoes.cron.php
-verified_at: 914c7b10
+verified_at: f97cabd5c
 ---
 
 # admin-atualizacoes module
@@ -28,6 +28,8 @@ This module shows core-update sessions and history and forwards panel actions to
 Open admin-atualizacoes/ to review recent executions and start or follow an update. Open admin-atualizacoes/detalhe/?log=<name> for a session log or ?plano=<name> for a plan. Both routes exist in pt-br and en. The former disparar page falls back to the listing and is not a route in JSON.
 
 **Delivery clashes (req-198).** The list shows the last 50 rows of `atualizacoes_choques`: date, layer and origin, file, reason (overridden, edited on the server, removal blocked by an edit), owner layer, version and resolution. "View diff" opens `admin-atualizacoes/detalhe/?choque=<id>`, with the diff and the path of the new version kept in `backups/overrides/`. The detail page holds the decision (req-199 / BATCH-205): buttons for the decisions valid for the reason and, under "Merge…", an editor with the result on the left (it starts with the live version) and the new version on the right. The decision goes through AJAX (`ajaxOpcao=choque-resolver`) to `atualizacoes_choques_resolver()`, the same function as the API; once resolved, the detail shows when and by whom (`painel:<e-mail>`).
+
+**Overwriting JS and CSS (REQ-442).** When the clash is on a published `.js` or `.css` file, "Overwrite with the new version" and "Overwrite all" also republish the `public_html/dist/` folder, from which the browser receives those files. If publishing a file fails, the screen shows the error and that clash stays pending, but the file on the server has already been replaced: check the write permission of `dist/` and choose to overwrite again. "Keep the server version" does not undo the replacement. "Merge…" does not republish yet: a merged `.js` or `.css` only reaches the browser on the next deploy or update. See the [clash library](../libraries/atualizacoes-choques.md) for details.
 
 ## Technical reference
 

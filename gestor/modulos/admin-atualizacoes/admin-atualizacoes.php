@@ -253,6 +253,13 @@ function admin_atualizacoes_ajax_choques_resolver_lote(){
     $u = function_exists('gestor_usuario') ? (array)gestor_usuario() : [];
     $quem = 'painel (lote):'.(string)($u['email'] ?? ($u['usuario'] ?? ($_GESTOR['usuario-id'] ?? '?')));
     $r = atualizacoes_choques_resolver_lote($_GESTOR['ROOT_PATH'], $filtro, $acao, $quem);
+    if($r['dist_falhou']){
+        // REQ-442: a publicação dos JS e CSS falhou; o operador vê o motivo junto com o resultado do lote.
+        $v = function($id){ return (string)gestor_variaveis(['modulo'=>'admin-atualizacoes','id'=>$id]); };
+        $resumo = strtr($v('updates-clash-bulk-ok'), ['#resolvidos#'=>$r['resolvidos'], '#pulados#'=>$r['pulados'], '#falhas#'=>count($r['falhas'])]);
+        $_GESTOR['ajax-json'] = ['status' => 'Erro', 'message' => $v('updates-clash-dist-error').' '.$resumo];
+        return;
+    }
     $_GESTOR['ajax-json'] = $r['ok']
         ? ['status' => 'Ok', 'data' => ['resolvidos' => $r['resolvidos'], 'pulados' => $r['pulados'], 'falhas' => count($r['falhas'])]]
         : ['status' => 'Erro', 'message' => $r['erro']];
@@ -487,7 +494,7 @@ function admin_atualizacoes_ajax_choque_resolver(){
     $r = atualizacoes_choques_resolver($_GESTOR['ROOT_PATH'], $id, $acao, $acao === 'mesclar' ? $conteudo : null, $quem);
     $_GESTOR['ajax-json'] = $r['ok']
         ? ['status' => 'Ok', 'data' => ['id' => $id, 'acao' => $r['acao'], 'resolvidos' => $r['resolvidos']]]
-        : ['status' => 'Erro', 'message' => $r['erro']];
+        : ['status' => 'Erro', 'message' => $r['dist_falhou'] ? (string)gestor_variaveis(['modulo'=>'admin-atualizacoes','id'=>'updates-clash-dist-error']) : $r['erro']];
 }
 
 // ================= Interface Principal =================

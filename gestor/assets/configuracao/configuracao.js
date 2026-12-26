@@ -514,6 +514,19 @@ $(document).ready(function () {
 		configuracao_tipos_plugins(obj);
 	}
 
+	// BL-022: a exclusão é declarada ao servidor; só tirar a linha da tela não apaga a variável.
+	function configuracao_administracao_variavel_excluir(variavelCont) {
+		var id = variavelCont.attr('data-id');
+		var campo = $('#variaveis-excluidas');
+		var excluidas = (campo.val() || '').split(',').filter(Boolean);
+
+		if (id && excluidas.indexOf(id) === -1) excluidas.push(id);
+		campo.val(excluidas.join(','));
+
+		variavelCont.remove();
+		configuracao_administracao_variavel_remover();
+	}
+
 	function configuracao_administracao_variavel_remover() {
 		// ===== Atualizar o total de itens.
 
@@ -822,17 +835,14 @@ $(document).ready(function () {
 					{ perigo: true }
 				).then(function (confirmado) {
 					if (!confirmado) return;
-					obj.parents('.variavelCont').remove();
-					configuracao_administracao_variavel_remover();
+					configuracao_administracao_variavel_excluir(obj.parents('.variavelCont'));
 				});
 				return false;
 			}
 
 			$('.ui.modal.confirm').modal({
 				onApprove: function () {
-					obj.parents('.variavelCont').remove();
-
-					configuracao_administracao_variavel_remover();
+					configuracao_administracao_variavel_excluir(obj.parents('.variavelCont'));
 				}
 			});
 
