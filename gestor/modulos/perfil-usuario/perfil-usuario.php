@@ -615,12 +615,7 @@ function perfil_usuario_editar(){
 		// Só os textos que o JS escreve sozinho (força de senha e confirmações de revogação); tudo
 		// que o PHP já renderiza continua vindo pronto no HTML.
 
-		$_GESTOR['javascript-vars']['perfilUsuario'] = Array(
-			'password-strength-empty' => perfil_usuario_seguranca_var('password-strength-empty'),
-			'password-strength-weak' => perfil_usuario_seguranca_var('password-strength-weak'),
-			'password-strength-fair' => perfil_usuario_seguranca_var('password-strength-fair'),
-			'password-strength-good' => perfil_usuario_seguranca_var('password-strength-good'),
-			'password-strength-strong' => perfil_usuario_seguranca_var('password-strength-strong'),
+		$_GESTOR['javascript-vars']['perfilUsuario'] = perfil_usuario_medidor_textos() + Array(
 			'sessions-revoke-confirm' => perfil_usuario_seguranca_var('sessions-revoke-confirm'),
 			'sessions-revoke-others-confirm' => perfil_usuario_seguranca_var('sessions-revoke-others-confirm'),
 			'sessions-revoke-error' => perfil_usuario_seguranca_var('sessions-revoke-error'),
@@ -790,6 +785,23 @@ function perfil_usuario_editar(){
 function perfil_usuario_seguranca_var($id){
 	global $_GESTOR;
 	return gestor_variaveis(Array('modulo' => $_GESTOR['modulo-id'], 'id' => $id));
+}
+
+/**
+ * Textos do medidor de força de senha, no idioma corrente (REQ-443).
+ *
+ * As telas públicas (cadastro, convite e redefinição) recebem somente estes rótulos.
+ *
+ * @return array<string,string>
+ */
+function perfil_usuario_medidor_textos(): array {
+	$textos = Array();
+
+	foreach(Array('empty', 'weak', 'fair', 'good', 'strong') as $nivel){
+		$textos['password-strength-'.$nivel] = (string)perfil_usuario_seguranca_var('password-strength-'.$nivel);
+	}
+
+	return $textos;
 }
 
 /**
@@ -4443,7 +4455,8 @@ function perfil_usuario_signup_executar($convite = null){
 	// migradas rodam em Tailwind puro e o `interface.js` legado quebraria nelas (depende do Fomantic).
 	interface_assets_incluir();
 	gestor_pagina_javascript_incluir();
-	
+	$_GESTOR['javascript-vars']['perfilUsuario'] = perfil_usuario_medidor_textos();
+
 	// ===== Planos: DESCONTINUADO! Será removido daqui.
 
 	$_GESTOR['pagina'] = modelo_tag_in($_GESTOR['pagina'],'<!-- plano-cont < -->','<!-- plano-cont > -->','');
@@ -5049,9 +5062,10 @@ function perfil_usuario_redefine_password(){
 	// migradas rodam em Tailwind puro e o `interface.js` legado quebraria nelas (depende do Fomantic).
 	interface_assets_incluir();
 	gestor_pagina_javascript_incluir();
-	
+	$_GESTOR['javascript-vars']['perfilUsuario'] = perfil_usuario_medidor_textos();
+
 	// ===== Interface finalizar opções
-	
+
 	$formulario['validacao'] = Array(
 		Array(
 			'regra' => 'senha-comparacao',

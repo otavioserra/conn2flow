@@ -575,8 +575,9 @@ $(document).ready(function(){
  * Painel do Perfil do Usuário — abas, força de senha, 2FA/social e sessões ativas (req-118).
  *
  * JavaScript nativo por decisão de projeto: a página roda sob `layout-administrativo-tailwind`, sem
- * Fomantic. Só age quando `#perfil-usuario-painel` existe, então as demais telas do módulo
- * (login, 2FA, cadastro, recuperação) seguem exatamente como estavam.
+ * Fomantic. Quase tudo só age quando `#perfil-usuario-painel` existe. As exceções são a cópia dos
+ * códigos de recuperação e o medidor de força, que também atende cadastro, convite e redefinição
+ * de senha (REQ-443).
  */
 (function () {
 	'use strict';
@@ -748,7 +749,8 @@ $(document).ready(function(){
 		// Senha curta nunca passa de "fraca", por mais variada que seja.
 		if (senha.length < 12) pontos = Math.min(pontos, 1);
 
-		return pontos;
+		// REQ-443: zero é só para campo vazio; sem isto, `abc` manteria o aviso "digite uma senha".
+		return Math.max(pontos, 1);
 	}
 
 	function iniciarMedidor(painel) {
@@ -1775,10 +1777,12 @@ $(document).ready(function(){
 		iniciarCopiaDosCodigos();
 
 		var painel = document.getElementById('perfil-usuario-painel');
+
+		// REQ-443: cadastro, convite e redefinição de senha têm o medidor, mas não o painel.
+		iniciarMedidor(painel || document);
 		if (!painel) return;
 
 		iniciarAbas(painel);
-		iniciarMedidor(painel);
 		iniciarSeguranca();
 		iniciarPasskeys();
 		iniciarSessoes();

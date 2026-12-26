@@ -1,5 +1,5 @@
 {
-    "versao": "1.9.0",
+    "versao": "1.9.1",
     "bibliotecas": [
         "interface",
         "html",
@@ -6497,7 +6497,7 @@
             ]
         }
     },
-    "asset_version": "f343a6358db21d6d",
+    "asset_version": "2df2bc5f0d2f5609",
     "hooks": {
         "controllers": {
             "perfil-usuario": "perfil-usuario.hooks.php"

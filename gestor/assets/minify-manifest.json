@@ -360,9 +360,9 @@
         "minificado": 5338
     },
     "gestor/modulos/perfil-usuario/perfil-usuario.js": {
-        "sha1": "3e365e8e0cc3c2add5e9b18ce4eaae33a477d234",
-        "origem": 74544,
-        "minificado": 38946
+        "sha1": "49e5c96ec134b2ffc4c726f529caa0c99bee2944",
+        "origem": 76770,
+        "minificado": 38969
     },
     "gestor/modulos/publisher-highlights/publisher-highlights.js": {
         "sha1": "95a7e214401b51545df01d7dd716fb21e04ee335",

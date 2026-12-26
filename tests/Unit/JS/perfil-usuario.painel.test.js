@@ -246,6 +246,7 @@ describe('Perfil do Usuário — painel Tailwind (req-118)', () => {
     it('senha curta nunca passa de fraca, por mais variada que seja', () => {
       // O backend exige 12 caracteres (`min => 12`); aprovar 8 aqui seria mentir para o usuário,
       // que só descobriria no POST.
+      expect(T.forcaDaSenha('abc')).toBe(1);
       expect(T.forcaDaSenha('Ab1!')).toBe(1);
       expect(T.forcaDaSenha('Ab1!Ab1!')).toBe(1);
     });
@@ -296,6 +297,57 @@ describe('Perfil do Usuário — painel Tailwind (req-118)', () => {
     it('sem o bloco de senha na página o painel continua funcionando', () => {
       // O bloco só é renderizado sob `?mudar-senha=sim`.
       montarPainel({ comSenha: false });
+      expect(() => T.iniciar()).not.toThrow();
+    });
+
+    // REQ-443: cadastro, convite e redefinição não têm `#perfil-usuario-painel`.
+    describe.each(['cadastrar-no-sistema', 'cadastro-convite', 'redefinir-senha'])('tela pública %s', (pagina) => {
+      it('atualiza texto e nível em tempo real, no idioma recebido do servidor', () => {
+        const gestorAnterior = window.gestor;
+        window.gestor = {
+          ...gestorAnterior,
+          perfilUsuario: {
+            'password-strength-empty': 'Type a password to see its strength.',
+            'password-strength-weak': 'Weak password',
+            'password-strength-fair': 'Fair password',
+            'password-strength-good': 'Good password',
+            'password-strength-strong': 'Strong password'
+          }
+        };
+
+        try {
+          document.body.innerHTML = readFileSync(
+            resolve(process.cwd(), `gestor/modulos/perfil-usuario/resources/en/pages/${pagina}/${pagina}.html`),
+            'utf8'
+          );
+          expect(document.getElementById('perfil-usuario-painel')).toBe(null);
+          T.iniciar();
+
+          const campo = document.querySelector('[data-perfil-senha]');
+          const barra = document.querySelector('[data-perfil-senha-barra]');
+          const rotulo = document.querySelector('[data-perfil-senha-rotulo]');
+          expect(rotulo.textContent).toBe('Type a password to see its strength.');
+
+          for (const [senha, esperado, largura] of [
+            ['abc', 'Weak password', 'w-1/4'],
+            ['abcdefghijkL', 'Fair password', 'w-2/4'],
+            ['abcdefghijL1', 'Good password', 'w-3/4'],
+            ['abcdefghiL1!', 'Strong password', 'w-full'],
+            ['', 'Type a password to see its strength.', 'w-0']
+          ]) {
+            campo.value = senha;
+            campo.dispatchEvent(new window.Event('input', { bubbles: true }));
+            expect(rotulo.textContent).toBe(esperado);
+            expect(['w-0', 'w-1/4', 'w-2/4', 'w-3/4', 'w-full'].filter((c) => barra.classList.contains(c))).toEqual([largura]);
+          }
+        } finally {
+          window.gestor = gestorAnterior;
+        }
+      });
+    });
+
+    it('página sem painel e sem campo de senha não lança erro', () => {
+      document.body.innerHTML = '<form><input name="email"></form>';
       expect(() => T.iniciar()).not.toThrow();
     });
   });
