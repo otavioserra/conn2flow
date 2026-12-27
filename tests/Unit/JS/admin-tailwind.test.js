@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * req-118 (BATCH-119) — runtime do layout administrativo Tailwind.
@@ -531,6 +531,144 @@ describe('Layout administrativo Tailwind — runtime do menu (req-118)', () => {
       expect(document.getElementById('icon-valido').getAttribute('data-lucide')).toBe('box');
       expect(document.getElementById('icon-composto').hasAttribute('data-lucide')).toBe(false);
       expect(document.getElementById('icon-vazio').hasAttribute('data-lucide')).toBe(false);
+    });
+  });
+
+  describe('menu recolhido fora do teclado (REQ-445)', () => {
+    const sidebar = () => document.querySelector('[data-admin-sidebar]');
+    const abrir = () => document.querySelector('[data-admin-abrir]');
+    const fechar = () => document.querySelector('[data-admin-fechar]');
+    const tecla = (alvo, key) => { const ev = new window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }); alvo.dispatchEvent(ev); return ev; };
+
+    /** Mouse e toque são eventos confiáveis; `.click()` chamado por código não é. */
+    const clicarComoPessoa = (alvo) => { const ev = new window.MouseEvent('click', { bubbles: true, cancelable: true }); Object.defineProperty(ev, 'isTrusted', { value: true }); alvo.dispatchEvent(ev); };
+
+    it('sem JavaScript a marcação não é inerte', () => {
+      montarShell();
+      expect(sidebar().hasAttribute('inert')).toBe(false);
+    });
+
+    it.each([['celular', 390, null, true], ['desktop', 1440, null, false], ['desktop recolhido na visita anterior', 1440, 'true', true]])('estado inicial: %s', (_nome, largura, salvo, inerte) => {
+      if (salvo) window.localStorage.setItem('gestor-menu-closed', salvo);
+      larguraDaTela(largura);
+      montarShell();
+      const antes = document.activeElement;
+      T.iniciar();
+      expect(sidebar().hasAttribute('inert')).toBe(inerte);
+      expect(sidebar().classList.contains('-translate-x-full')).toBe(inerte);
+      expect(document.activeElement, 'a carga não rouba o foco').toBe(antes);
+    });
+
+    it.each([390, 1440])('abrir leva o foco ao botão de fechar e fechar o devolve (%i px)', (largura) => {
+      larguraDaTela(largura);
+      window.localStorage.setItem('gestor-menu-closed', 'true');
+      montarShell();
+      T.iniciar();
+      // Sem foco prévio no botão: é assim no toque e no Safari, que não foca botão ao clicar.
+      expect(document.activeElement).toBe(document.body);
+      clicarComoPessoa(abrir());
+      expect(sidebar().hasAttribute('inert')).toBe(false);
+      expect(document.activeElement).toBe(fechar());
+      clicarComoPessoa(fechar());
+      expect(sidebar().hasAttribute('inert')).toBe(true);
+      expect(document.activeElement).toBe(abrir());
+    });
+
+    it('clicar no fundo do menu fecha e devolve o foco', () => {
+      larguraDaTela(390);
+      montarShell();
+      T.iniciar();
+      clicarComoPessoa(abrir());
+      clicarComoPessoa(document.querySelector('[data-admin-overlay]'));
+      expect(sidebar().hasAttribute('inert')).toBe(true);
+      expect(document.activeElement).toBe(abrir());
+    });
+
+    it('clique por código abre e fecha sem tirar o foco de onde está', () => {
+      montarShell();
+      document.body.insertAdjacentHTML('beforeend', '<button id="fora"></button>');
+      const fora = document.getElementById('fora');
+      T.iniciar();
+      fora.focus();
+      for (const botao of [fechar, abrir]) {
+        botao().click();
+        expect(document.activeElement).toBe(fora);
+      }
+      expect(sidebar().hasAttribute('inert')).toBe(false);
+    });
+
+    it('clique por código com o foco no menu leva o foco junto, mas só se o documento estiver em foco', () => {
+      montarShell();
+      T.iniciar();
+      const emFoco = vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+      const naAbertura = vi.spyOn(abrir(), 'focus');
+      sidebar().querySelector('a').focus();
+      fechar().click();
+      expect(naAbertura, 'quadro em segundo plano não puxa o foco da janela').not.toHaveBeenCalled();
+      emFoco.mockReturnValue(true);
+      abrir().focus();
+      abrir().click();
+      expect(document.activeElement).toBe(fechar());
+      sidebar().querySelector('a').focus();
+      fechar().click();
+      expect(document.activeElement).toBe(abrir());
+      emFoco.mockRestore();
+    });
+
+    it('cruzar o ponto de quebra nunca deixa inerte um menu à vista', () => {
+      montarShell();
+      T.iniciar();
+      const conferir = (largura) => { larguraDaTela(largura); window.dispatchEvent(new window.Event('resize')); expect(sidebar().hasAttribute('inert'), String(largura)).toBe(sidebar().classList.contains('-translate-x-full')); };
+      for (const largura of [390, 1440]) conferir(largura);
+      expect(sidebar().hasAttribute('inert')).toBe(false);
+      fechar().click();
+      for (const largura of [390, 1440]) conferir(largura);
+      expect(sidebar().hasAttribute('inert')).toBe(true);
+    });
+
+    it('Esc fecha no celular e devolve o foco; no desktop não fecha', () => {
+      larguraDaTela(390);
+      montarShell();
+      T.iniciar();
+      abrir().click();
+      fechar().focus();
+      tecla(fechar(), 'Escape');
+      expect(sidebar().classList.contains('-translate-x-full')).toBe(true);
+      expect(document.activeElement).toBe(abrir());
+      larguraDaTela(1440);
+      abrir().click();
+      tecla(fechar(), 'Escape');
+      expect(sidebar().classList.contains('-translate-x-full')).toBe(false);
+    });
+
+    it('Esc é de quem está por cima: busca com texto, diálogo ou painel do topo', () => {
+      larguraDaTela(390);
+      montarShell();
+      T.iniciar();
+      abrir().click();
+      const aberto = () => !sidebar().classList.contains('-translate-x-full');
+      const filtro = document.getElementById('gestor-menu-filtro');
+      filtrar('pag');
+      tecla(filtro, 'Escape');
+      expect([filtro.value, aberto()]).toEqual(['', true]);
+      for (const html of ['<dialog open id="por-cima"></dialog>', '<header data-admin-topbar id="por-cima"><button aria-expanded="true"></button></header>', '<div class="c2fc-overlay" id="por-cima"></div>']) {
+        document.body.insertAdjacentHTML('beforeend', html);
+        tecla(document.body, 'Escape');
+        expect(aberto(), html).toBe(true);
+        document.getElementById('por-cima').remove();
+      }
+      tecla(filtro, 'Escape');
+      expect(aberto()).toBe(false);
+    });
+
+    it.each([['oculto por classe', '<div class="c2fc-overlay c2fc-oculto"></div>'], ['saindo', '<div class="c2fc-overlay c2fc-overlay-saindo"></div>'], ['com hidden', '<div class="c2fc-overlay" hidden></div>']])('fundo de diálogo %s não segura o Esc', (_nome, html) => {
+      larguraDaTela(390);
+      montarShell();
+      T.iniciar();
+      abrir().click();
+      document.body.insertAdjacentHTML('beforeend', html);
+      tecla(document.body, 'Escape');
+      expect(sidebar().classList.contains('-translate-x-full')).toBe(true);
     });
   });
 

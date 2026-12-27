@@ -1303,8 +1303,10 @@ dialog[data-c2f-dialogo][open]::backdrop, dialog[data-c2f-drawer][open]::backdro
 .c2fc-subnav.c2fc-com-indicador .c2fc-subnav-item:is([aria-current="page"], [aria-current="true"]) { border-color: transparent; background: transparent; box-shadow: none; }
 
 /* ---------- movimento reduzido: tokens de duração a quase zero e, nos controles c2fc e nos <dialog> acima,
-   transições e animações instantâneas (sem atraso, uma iteração só). Nada é ocultado: os estados finais continuam os mesmos e
-   `animationend`/`transitionend` ainda disparam para quem os espera. O giro de carregamento continua girando. */
+   animações instantâneas (sem atraso, uma iteração só) e nenhuma transição. Nada é ocultado: os estados finais continuam os
+   mesmos. `animationend` ainda dispara; `transitionend` não (REQ-445), e quem o espera já sai na hora sob movimento reduzido.
+   Só encurtar a transição não basta: a cor herdada desceria um nível por quadro, e trocar o tema mostraria por alguns quadros
+   a cor do anterior. O giro de carregamento continua girando. */
 @media (prefers-reduced-motion: reduce) {
     :root { --c2fc-dur-rapida: 0.01ms; --c2fc-dur-base: 0.01ms; --c2fc-dur-suave: 0.01ms; --c2fc-stagger-passo: 0ms; --c2fc-stagger-teto: 0ms; }
     :is(:is([class^="c2fc-"], [class*=" c2fc-"]):not(.c2fc-giro):not(.loading), dialog[data-c2f-dialogo], dialog[data-c2f-drawer], .c2f-distributed-picker),
@@ -1314,6 +1316,7 @@ dialog[data-c2f-dialogo][open]::backdrop, dialog[data-c2f-drawer][open]::backdro
         animation-duration: 0.01ms !important;
         animation-delay: 0s !important;
         animation-iteration-count: 1 !important;
+        transition-property: none !important;
         transition-duration: 0.01ms !important;
         transition-delay: 0s !important;
     }
@@ -1331,6 +1334,20 @@ dialog[data-c2f-dialogo][open]::backdrop, dialog[data-c2f-drawer][open]::backdro
     .c2fc-vazio-traco { animation: none; stroke-dashoffset: 0; }
     .c2fc-modelo-cartao, .c2fc-modelo-capa > img, #iframe-visualizacao-pagina { transition: none; }
     .c2fc-modelo-cartao:hover, .c2fc-modelo-cartao:focus-within, .c2fc-modelo-cartao:hover .c2fc-modelo-capa > img { transform: none; }
+    /* REQ-445: a casca do painel e o que as telas põem nela (menu lateral, recuo do conteúdo, cartões, listas reordenáveis).
+       Aqui a transição é desligada, e não encurtada: com duração mínima, quem mede logo depois de mudar leria o valor de
+       antes. Ficam de fora os controles c2fc (regras acima) e os indicadores de
+       andamento: `animate-spin`, `loading`, `loader`, a espera da lousa e o que tiver a classe `c2f-andamento`, a marca
+       neutra para o indicador próprio de um módulo (ela e o que houver dentro). `animate-pulse` sozinho para: também é enfeite. */
+    :root #c2f-admin-shell :not(:is([class^="c2fc-"], [class*=" c2fc-"], dialog[data-c2f-dialogo], dialog[data-c2f-drawer], .c2f-distributed-picker, .animate-spin, .loading, .loader, .c2f-lousa, .c2f-andamento, .c2f-andamento *)),
+    :root #c2f-admin-shell :not(:is([class^="c2fc-"], [class*=" c2fc-"], dialog[data-c2f-dialogo], dialog[data-c2f-drawer], .c2f-distributed-picker, .animate-spin, .loading, .loader, .c2f-lousa, .c2f-andamento, .c2f-andamento *))::before,
+    :root #c2f-admin-shell :not(:is([class^="c2fc-"], [class*=" c2fc-"], dialog[data-c2f-dialogo], dialog[data-c2f-drawer], .c2f-distributed-picker, .animate-spin, .loading, .loader, .c2f-lousa, .c2f-andamento, .c2f-andamento *))::after {
+        transition: none !important;
+        animation-duration: 0.01ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+    }
+    :root:has(#c2f-admin-shell) { scroll-behavior: auto; }
 }
 
 /* ---------- REQ-364/366: preferência de movimento reduzido do painel (`html[data-c2f-reduced-motion="1"]`, gravada
@@ -1343,6 +1360,7 @@ dialog[data-c2f-dialogo][open]::backdrop, dialog[data-c2f-drawer][open]::backdro
     animation-duration: 0.01ms !important;
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
+    transition-property: none !important;
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
 }
@@ -1354,6 +1372,19 @@ dialog[data-c2f-dialogo][open]::backdrop, dialog[data-c2f-drawer][open]::backdro
 :root[data-c2f-reduced-motion="1"] .c2fc-vazio-traco { animation: none; stroke-dashoffset: 0; }
 :root[data-c2f-reduced-motion="1"] :is(.c2fc-modelo-cartao, .c2fc-modelo-capa > img, #iframe-visualizacao-pagina) { transition: none; }
 :root[data-c2f-reduced-motion="1"] :is(.c2fc-modelo-cartao:hover, .c2fc-modelo-cartao:focus-within, .c2fc-modelo-cartao:hover .c2fc-modelo-capa > img) { transform: none; }
+/* REQ-445: a casca do painel, com as mesmas exceções. */
+:root[data-c2f-reduced-motion="1"] #c2f-admin-shell :not(:is([class^="c2fc-"], [class*=" c2fc-"], dialog[data-c2f-dialogo], dialog[data-c2f-drawer], .c2f-distributed-picker, .animate-spin, .loading, .loader, .c2f-lousa, .c2f-andamento, .c2f-andamento *)),
+:root[data-c2f-reduced-motion="1"] #c2f-admin-shell :not(:is([class^="c2fc-"], [class*=" c2fc-"], dialog[data-c2f-dialogo], dialog[data-c2f-drawer], .c2f-distributed-picker, .animate-spin, .loading, .loader, .c2f-lousa, .c2f-andamento, .c2f-andamento *))::before,
+:root[data-c2f-reduced-motion="1"] #c2f-admin-shell :not(:is([class^="c2fc-"], [class*=" c2fc-"], dialog[data-c2f-dialogo], dialog[data-c2f-drawer], .c2f-distributed-picker, .animate-spin, .loading, .loader, .c2f-lousa, .c2f-andamento, .c2f-andamento *))::after {
+    transition: none !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+}
+:root[data-c2f-reduced-motion="1"]:has(#c2f-admin-shell) { scroll-behavior: auto; }
+/* Faixa do envio de arquivos: também em iframe, onde a casca não existe. O mesmo que a folha dela faz pela preferência do sistema. */
+:root[data-c2f-reduced-motion="1"] .c2f-progress .bar { animation: none !important; transition: none; }
+:root[data-c2f-reduced-motion="1"] .c2f-progress-indeterminate .bar { width: 100%; opacity: .5; transform: none; }
 
 /* ==========================================================================
    REQ-369 Frente 1 — polimento mobile (iPhone 375/393 px): Topbar e paleta Ctrl+K
@@ -1384,6 +1415,10 @@ header[data-admin-topbar] > nav { justify-content: safe flex-end; }
     .c2fc-paleta-rodape-fechar { min-height: 32px; padding: 0 8px; }
 }
 /* fim REQ-369 Frente 1 */
+
+/* REQ-445: a barra do topo é fixa e cobria o elemento focado ao voltar com Shift+Tab. 4rem é a altura dela, mais 8 px para o
+   contorno de foco. A barra de edição ou de demonstração soma a própria altura a este valor (dashboard.toolbar.js). */
+:root:has(#c2f-admin-shell [data-admin-topbar]) { scroll-padding-top: calc(4rem + 8px); }
 
 /* REQ-369 Frente 4 (BL-093) — loading de navegação na área do iframe distribuído (distributed-frame.js, lado pai).
    A camada cobre só a parte visível do iframe (abaixo das barras fixas; geometria inline, com
@@ -1600,4 +1635,11 @@ header[data-admin-topbar] > nav { justify-content: safe flex-end; }
 :root[data-c2f-contraste="alto"] [data-admin-sidebar] :is(a, button, input, [tabindex]:not([tabindex="-1"])):focus-visible { outline-color: var(--c2fc-lateral-texto); }
 /* O cabeçalho ordenável tem regra de foco com id; o contorno fica todo dentro da célula. */
 :root[data-c2f-contraste="alto"] #_gestor-interface-listar thead th > button:not(:disabled):focus-visible { outline: 3px solid var(--c2fc-foco); outline-offset: -3px; }
+/* REQ-445: avisos de lista vazia montados por JavaScript, com cinza próprio fora dos temas. */
+:root[data-c2f-contraste="alto"] :is(.gallery-empty, .menu-tree-empty) { color: var(--c2fc-tx-4); }
 /* fim REQ-429 */
+
+/* REQ-445: em tela muito estreita (ou zoom alto) o rótulo ampliado quebra em vez de alargar a página. */
+@media (max-width: 359.98px) {
+    :root[data-c2f-escala-texto] [data-admin-main] .c2fc-botao:not(.c2fc-botao-icone) { min-width: 0; max-width: 100%; white-space: normal; }
+}

@@ -3093,7 +3093,8 @@ function gestor_roteador_acesso_restrito_negado($params = false){
 	$signout = rtrim((string)($_GESTOR['url-raiz'] ?? '/'), '/').'/signout/';
 
 	header('Content-Type: text/html; charset=UTF-8');
-	echo '<!DOCTYPE html>'."\n"
+	// REQ-445: só a cor. A recusa já está decidida, e sem tema em uso o HTML sai igual.
+	echo aparencia_recusa_html('<!DOCTYPE html>'."\n"
 		.'<html lang="'.htmlspecialchars((string)($_GESTOR['linguagem-codigo'] ?? 'pt-br'), ENT_QUOTES, 'UTF-8').'">'."\n"
 		.'<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
 		.'<meta name="robots" content="noindex, nofollow"><title>'.htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8').'</title>'
@@ -3106,7 +3107,7 @@ function gestor_roteador_acesso_restrito_negado($params = false){
 		.'<body><div class="c2f-box"><h1>'.htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8').'</h1>'
 		.'<p>'.htmlspecialchars($texto, ENT_QUOTES, 'UTF-8').'</p>'
 		.'<a href="'.htmlspecialchars($signout, ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($sair, ENT_QUOTES, 'UTF-8').'</a>'
-		.'</div></body></html>';
+		.'</div></body></html>');
 
 	exit;
 }
@@ -4198,7 +4199,8 @@ function gestor_csrf_resposta_invalida(){
 		.'else if(window.history.length > 1){window.history.back();}'
 		.'else{window.location.reload();}';
 
-	echo '<!DOCTYPE html>'."\n"
+	// REQ-445: só a cor. A recusa já está decidida, e sem tema em uso o HTML sai igual.
+	echo aparencia_recusa_html('<!DOCTYPE html>'."\n"
 		.'<html lang="'.htmlspecialchars((string)($_GESTOR['linguagem-codigo'] ?? 'pt-br'), ENT_QUOTES, 'UTF-8').'">'."\n"
 		.'<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
 		.'<meta name="robots" content="noindex"><title>'.htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8').'</title>'
@@ -4212,7 +4214,7 @@ function gestor_csrf_resposta_invalida(){
 		.'<p>'.htmlspecialchars($texto, ENT_QUOTES, 'UTF-8').'</p>'
 		.'<button type="button" data-c2f-destino="'.htmlspecialchars($destino, ENT_QUOTES, 'UTF-8').'"'
 		.' onclick="'.htmlspecialchars($acao, ENT_QUOTES, 'UTF-8').'">'.htmlspecialchars($voltar, ENT_QUOTES, 'UTF-8').'</button>'
-		.'</div></body></html>';
+		.'</div></body></html>');
 
 	exit;
 }

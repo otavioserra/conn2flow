@@ -105,6 +105,32 @@
         } catch (e) { return false; }
     }
 
+    // REQ-445: no painel, os efeitos do jQuery (slideDown, fadeOut) seguem a mesma leitura. Só religa o que esta função
+    // desligou: `jQuery.fx.off` ligado por outro código fica como está.
+    var jQueryParado = null;
+    function ajustarJQuery() {
+        var $ = global.jQuery;
+        if (!$ || !$.fx || !document.getElementById('c2f-admin-shell')) return;
+        if (reduzido()) {
+            if (!$.fx.off) { $.fx.off = true; jQueryParado = $; }
+        } else if (jQueryParado) {
+            jQueryParado.fx.off = false;
+            jQueryParado = null;
+        }
+    }
+    function observarMovimento() {
+        if (document.c2fcMovimentoObservado) return;
+        document.c2fcMovimentoObservado = true;
+        document.addEventListener('c2f:preferencia-atualizada', function (ev) {
+            if (ev.detail && ev.detail.chave === 'ui_reduzir_animacoes') ajustarJQuery();
+        });
+        try {
+            var sistema = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)');
+            if (sistema && sistema.addEventListener) sistema.addEventListener('change', ajustarJQuery);
+            else if (sistema && sistema.addListener) sistema.addListener(ajustarJQuery);
+        } catch (e) { /* sem matchMedia vale só a preferência */ }
+    }
+
     // rAF com reserva por temporizador (ambiente sem rAF); devolve uma função que cancela.
     function quadro(fn) {
         if (typeof global.requestAnimationFrame === 'function') {
@@ -3492,6 +3518,6 @@
     }
     blindarRotulos();
 
-    function preparar() { ponte(global.jQuery); adaptadorDialogo(global.jQuery); marcarDataChecked(document); iniciar(document); imagemSeletor(); observarSelects(); observarBarrasDinamicas(); observarChaves(); }
+    function preparar() { ponte(global.jQuery); adaptadorDialogo(global.jQuery); marcarDataChecked(document); iniciar(document); imagemSeletor(); observarSelects(); observarBarrasDinamicas(); observarChaves(); observarMovimento(); ajustarJQuery(); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', preparar); else preparar();
 })(window);

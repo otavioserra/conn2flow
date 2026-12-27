@@ -208,7 +208,30 @@
         function sincronizarBotoes(fechado) {
             alternarVisibilidade(btnAbrir, !fechado);
             alternarVisibilidade(btnFechar, !!fechado);
+            sincronizarFoco();
         }
+
+        // REQ-445: recolhido, o menu só sai da tela por `translate`; sem `inert` os itens continuavam no Tab. É sempre lido do
+        // estado real da classe: menu à vista nunca fica inerte. Sem JavaScript nada é marcado.
+        function sincronizarFoco() {
+            sidebar.toggleAttribute('inert', estaFechado());
+        }
+
+        // Quem abriu ou fechou não perde o foco: o botão usado some e o outro toma o lugar dele. Teclado, mouse e toque chegam
+        // como evento confiável (`isTrusted`), mesmo no Safari, que não foca botão ao clicar. Um `.click()` por código só leva o
+        // foco se ele já estava no menu ou no botão, com este documento em foco: senão o tiraria de outro campo ou janela.
+        function levaFoco(evento) {
+            var ativo = document.activeElement;
+            return evento.isTrusted || (document.hasFocus() && !!ativo && (ativo === btnAbrir || sidebar.contains(ativo)));
+        }
+
+        function focar(botao) {
+            if (botao && !botao.hidden) botao.focus({ preventScroll: true });
+        }
+
+        // A pergunta vem antes da ação: ao recolher, o navegador já tira o foco do menu inerte.
+        function abrirPeloUsuario(evento) { var leva = levaFoco(evento); abrir(); if (leva) focar(btnFechar); }
+        function fecharPeloUsuario(evento) { var leva = levaFoco(evento); fechar(); if (leva) focar(btnAbrir); }
 
         function abrir() {
             sidebar.classList.remove('-translate-x-full');
@@ -234,8 +257,8 @@
             if (!ehMobile() && store) store.setItem(CHAVE_FECHADO, 'true');
         }
 
-        function alternar() {
-            if (estaFechado()) { abrir(); } else { fechar(); }
+        function alternar(evento) {
+            if (estaFechado()) { abrirPeloUsuario(evento); } else { fecharPeloUsuario(evento); }
         }
 
         // ===== Estado inicial
@@ -264,8 +287,17 @@
         }
 
         if (btnAbrir) btnAbrir.addEventListener('click', alternar);
-        if (btnFechar) btnFechar.addEventListener('click', fechar);
-        if (overlay) overlay.addEventListener('click', fechar);
+        if (btnFechar) btnFechar.addEventListener('click', fecharPeloUsuario);
+        if (overlay) overlay.addEventListener('click', fecharPeloUsuario);
+
+        // Esc fecha o menu só onde ele cobre a tela. Quem já tratou a tecla (busca do menu, select) a cancela
+        // antes de chegar aqui; com um diálogo ou um painel da barra do topo aberto, ela é dele. Fundo de diálogo
+        // oculto ou em saída não conta: há telas que o deixam guardado no documento.
+        document.addEventListener('keydown', function (evento) {
+            if (evento.key !== 'Escape' || evento.defaultPrevented || !ehMobile() || estaFechado() || !sidebar.isConnected) return;
+            if (document.querySelector('dialog[open], .c2fc-overlay:not(.c2fc-oculto):not(.c2fc-overlay-saindo):not([hidden], [hidden] *), [data-admin-topbar] [aria-expanded="true"]')) return;
+            fecharPeloUsuario(evento);
+        });
 
         if (btn3d) {
             btn3d.addEventListener('click', function () {
@@ -369,6 +401,8 @@
 
             filtro.addEventListener('keydown', function (evento) {
                 if (evento.key === 'Escape') {
+                    // REQ-445: com texto, a tecla limpa a busca; vazia, segue e fecha o menu no celular.
+                    if (filtro.value !== '') evento.preventDefault();
                     filtro.value = '';
                     aplicarFiltro();
                     return;

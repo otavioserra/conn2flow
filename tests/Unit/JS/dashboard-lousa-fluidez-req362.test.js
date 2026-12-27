@@ -1,3 +1,4 @@
+import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
@@ -108,7 +109,7 @@ describe('Lousa — redimensionar segue o ponteiro (req-362 CA-6b)',()=>{
 });
 
 describe('Lousa — assentamento ao soltar (req-362 CA-6b)',()=>{
- it('soltar o redimensionar anima do retângulo do gesto até a célula; sob reduced motion não anima',async()=>{
+ it('soltar o redimensionar anima do retângulo do gesto até a célula; sem redução pedida',async()=>{
   boot([w('a',{x:0,y:0})]);await settle();edit();
   const a=card('a'),animate=spyAnimate(a);
   let box={left:0,top:0,width:420,height:220};a.getBoundingClientRect=()=>box;
@@ -126,10 +127,34 @@ describe('Lousa — assentamento ao soltar (req-362 CA-6b)',()=>{
   expect(frames[1]).toMatchObject({transform:'translate(0px,0px)',width:'530px'});
   expect(timing.duration).toBeLessThanOrEqual(200);
 
-  reduce(true);animate.mockClear();
-  box={left:0,top:0,width:530,height:220};a.getBoundingClientRect=()=>box;
-  pointer(east,'pointerdown',530,110);pointer(east,'pointermove',600,110,{altKey:true});pointer(east,'pointerup',600,110,{altKey:true});
-  expect(animate).not.toHaveBeenCalled();
+  expect(document.documentElement.hasAttribute('data-c2f-reduced-motion')).toBe(false);
+ });
+
+ // REQ-445: o mesmo gesto do teste acima, em que o card muda de lugar. A versão anterior repetia o retângulo no início e no
+ // fim: o código saía por não haver deslocamento e o teste passava sem olhar o movimento reduzido.
+ const soltarRedimensionado=async()=>{
+  boot([w('a',{x:0,y:0})]);await settle();edit();
+  const a=card('a'),animate=spyAnimate(a);
+  let box={left:0,top:0,width:420,height:220};a.getBoundingClientRect=()=>box;
+  pointer(a,'pointerdown',10,100);
+  const east=mock(a.querySelector('.dashboard-widget-edge-handle[data-corner="e"]'));
+  pointer(east,'pointerdown',420,110);pointer(east,'pointermove',470,110,{altKey:true});
+  let reads=0;a.getBoundingClientRect=()=>(reads++===0?{left:0,top:0,width:470,height:220}:{left:0,top:0,width:530,height:220});
+  pointer(east,'pointerup',470,110,{altKey:true});
+  return animate;
+ };
+ it.each([
+  ['nenhuma redução pedida',false,false,false,1],
+  ['sistema, sem os controles na página',true,false,false,0],
+  ['sistema, com os controles',true,false,true,0],
+  ['preferência do usuário',false,true,true,0],
+ ])('assentamento do redimensionar: %s',async(_nome,sistema,preferencia,controles,vezes)=>{
+  try{
+   reduce(sistema);
+   if(controles)vm.runInThisContext(readFileSync('gestor/assets/interface/controles.js','utf8'));
+   if(preferencia)document.documentElement.setAttribute('data-c2f-reduced-motion','1');
+   expect(await soltarRedimensionado()).toHaveBeenCalledTimes(vezes);
+  }finally{document.documentElement.removeAttribute('data-c2f-reduced-motion');delete window.c2fControles;}
  });
 
  it('soltar o arraste anima o card de onde estava sob o ponteiro; novo gesto cancela o assentamento em curso',async()=>{

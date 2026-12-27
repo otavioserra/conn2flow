@@ -25,3 +25,19 @@ div:has(> .c2f-acesso-aparencia) { flex-wrap: wrap; gap: 8px; }
 }
 /* Captcha é documento claro de outro site: no mesmo esquema dele, o navegador não pinta um quadro branco por baixo. */
 :root[data-c2f-appearance] iframe { color-scheme: light; }
+
+/* REQ-445: foco pelo teclado. O anel translúcido das telas não chega a 3:1 sobre o tema, e o da aba marcada some sob o contorno
+   dela. O Original continua como é. */
+:root[data-c2f-appearance]:not([data-c2f-appearance="original"]) body[data-c2f-area-tema] main :is(a, button):focus-visible { outline: 2px solid var(--c2fc-foco); outline-offset: 2px; }
+/* Medidor de senha, nível médio: o âmbar da tela dá 3,2:1 sobre o cartão claro. */
+:root[data-c2f-appearance="light"] body[data-c2f-area-tema] [data-perfil-senha-rotulo].text-amber-600 { color: color-mix(in srgb, var(--color-amber-600) 65%, var(--c2fc-tx-forte)); }
+
+/* REQ-445: telas de recusa (403) que o servidor monta sem layout: sessão expirada e acesso recusado. `data-c2f-recusa` só existe com
+   um tema em uso, e os papéis vêm da folha dele, na própria página (aparencia_recusa_html()). */
+html[data-c2f-recusa] body { background: var(--c2fc-fundo); color: var(--c2fc-tx); }
+html[data-c2f-recusa] .c2f-box { background: var(--c2fc-superficie); box-shadow: 0 0 0 1px var(--c2fc-borda-base); }
+html[data-c2f-recusa] h1 { color: var(--c2fc-tx-forte); }
+html[data-c2f-recusa] p { color: var(--c2fc-tx-2); }
+html[data-c2f-recusa] .c2f-box :is(a, button) { background: var(--c2fc-acao); }
+html[data-c2f-recusa="acao-sobre"] .c2f-box :is(a, button) { color: var(--c2fc-acao-sobre); }
+html[data-c2f-recusa] .c2f-box :is(a, button):focus-visible { outline: 2px solid var(--c2fc-foco); outline-offset: 2px; }

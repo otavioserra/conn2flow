@@ -87,7 +87,10 @@
     }
 
     // REQ-361 (BL-089): both windows move their shades at the same pace, instant under reduced motion.
+    // REQ-445: the panel's reading (user preference or system) when controles.js is here; this file also runs without it.
     function reducedMotion() {
+        var motion = window.c2fControles && window.c2fControles.movimento;
+        if (motion) return motion.reduzido();
         try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
     }
     /** Longest running animation/transition (ms, 0 to 1000) of an element or pseudo-element, read once. */

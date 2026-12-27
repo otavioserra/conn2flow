@@ -238,10 +238,13 @@ if(!function_exists('aparencia_config_desfazer')){
 }
 
 if(!function_exists('aparencia_config_painel')){
-	/** A configuração da instalação, só para usuário autenticado e fora do canal distribuído; no resto, vazia e sem consulta. */
-	function aparencia_config_painel(){
+	/**
+	 * A configuração da instalação, só para usuário autenticado e fora do canal distribuído; no resto, vazia e sem consulta.
+	 * `$usuarioId` é para quem conhece a conta antes de `usuario-id` existir (recusa por CSRF).
+	 */
+	function aparencia_config_painel($usuarioId = null){
 		global $_GESTOR;
-		if((int)($_GESTOR['usuario-id'] ?? 0) <= 0 || !empty($_GESTOR['distributed-context']) || !empty($_GESTOR['distributed-frame'])){
+		if((int)($usuarioId ?? $_GESTOR['usuario-id'] ?? 0) <= 0 || !empty($_GESTOR['distributed-context']) || !empty($_GESTOR['distributed-frame'])){
 			return Array('padrao' => null, 'ativa' => null);
 		}
 		return aparencia_config_obter();
@@ -253,8 +256,8 @@ if(!function_exists('aparencia_ativa')){
 	 * O recurso está ligado? A flag do .env desligada vence tudo, sem consulta. Ligada, a configuração da instalação ainda
 	 * pode desligar, no painel e na barra do site. Desligado = painel como sempre foi.
 	 */
-	function aparencia_ativa(){
-		return aparencia_env_ligada() && aparencia_config_painel()['ativa'] !== false;
+	function aparencia_ativa($usuarioId = null){
+		return aparencia_env_ligada() && aparencia_config_painel($usuarioId)['ativa'] !== false;
 	}
 }
 
@@ -1098,8 +1101,8 @@ if(!function_exists('aparencia_ids_permitidos')){
 
 if(!function_exists('aparencia_padrao')){
 	/** Tema de quem não escolheu: o da configuração da instalação, depois `ADMIN_APPEARANCE_DEFAULT`, depois Original. Fora do catálogo não vale. */
-	function aparencia_padrao(){
-		if(aparencia_ativa()) foreach(Array(aparencia_config_painel()['padrao'], trim((string)($_ENV['ADMIN_APPEARANCE_DEFAULT'] ?? ''))) as $padrao){
+	function aparencia_padrao($usuarioId = null){
+		if(aparencia_ativa($usuarioId)) foreach(Array(aparencia_config_painel($usuarioId)['padrao'], trim((string)($_ENV['ADMIN_APPEARANCE_DEFAULT'] ?? ''))) as $padrao){
 			if($padrao !== null && isset(aparencia_catalogo()[$padrao])) return $padrao;
 		}
 		return 'original';
@@ -1111,17 +1114,18 @@ if(!function_exists('aparencia_estado')){
 	 * Escolha resolvida e opções, ou null com a flag desligada, sem usuário ou sem catálogo. Serve ao endpoint, que não
 	 * tem página; as telas usam aparencia_pagina_estado().
 	 *
+	 * @param int|null $contaDaConfig Só a recusa informa: lê a configuração da instalação antes de `usuario-id` existir.
 	 * @return array|null ['atual' => id público em uso, 'padrao' => id público, 'opcoes' => [['id', 'nome'], ...]]. Com o endereço
 	 *   de emergência, `atual` é o Original e `salva` traz a escolha que continua gravada.
 	 */
-	function aparencia_estado($usuarioId = null){
-		if(!aparencia_ativa()) return null;
+	function aparencia_estado($usuarioId = null, $contaDaConfig = null){
+		if(!aparencia_ativa($contaDaConfig)) return null;
 		$usuarioId = $usuarioId === null ? usuario_preferencias_usuario_id() : (int)$usuarioId;
 		if($usuarioId <= 0) return null;
 		$temas = aparencia_catalogo();
 		if(!$temas) return null;
 		$escolha = usuario_preferencias_carregar($usuarioId)[USUARIO_APARENCIA_CHAVE] ?? null;
-		$padrao = aparencia_padrao();
+		$padrao = aparencia_padrao($contaDaConfig);
 		$atual = $escolha !== null && isset($temas[$escolha]) ? $escolha : $padrao;
 		$opcoes = Array();
 		foreach(aparencia_catalogo_pagina(Array($atual, $padrao))['temas'] as $tema) $opcoes[] = Array('id' => $tema['id'], 'nome' => $tema['nome']);
@@ -1380,6 +1384,77 @@ if(!function_exists('gestor_pagina_aparencia_acesso')){
 		if(!headers_sent()){
 			header('Vary: Cookie', false);
 			if(!preg_grep('/^Cache-Control:/i', headers_list())) header('Cache-Control: private, no-cache');
+		}
+	}
+}
+
+// =========================== Telas de recusa (REQ-445)
+//
+// "Sessão expirada" e "acesso recusado" são respostas 403 montadas em gestor.php, sem layout. A recusa já está decidida quando
+// chega aqui: isto só pinta o HTML. Sem tema em uso, ou com qualquer erro no caminho, ele volta como veio.
+
+if(!function_exists('aparencia_recusa_conta')){
+	/**
+	 * Conta autenticada na recusa, ou 0. A de CSRF acontece antes de gestor_permissao_token(), que renova e apaga sessões: aqui as
+	 * conferências de assinatura, código, validade, conta e titular são feitas só com leitura. Serve só para escolher cores.
+	 */
+	function aparencia_recusa_conta(){
+		global $_GESTOR, $_CONFIG;
+		if(isset($_GESTOR['usuario-id'])) return (int)$_GESTOR['usuario-id'];
+		$jwt = $_COOKIE[$_CONFIG['cookie-authname'] ?? ''] ?? null;
+		if(!is_string($jwt) || substr_count($jwt, '.') !== 2 || !function_exists('gestor_permissao_validar_jwt')) return 0;
+		$chave = @file_get_contents($_GESTOR['openssl-path'].'privada.key');
+		$sessao = $chave ? gestor_permissao_validar_jwt(Array('token' => $jwt, 'chavePrivada' => $chave, 'chavePrivadaSenha' => $_CONFIG['openssl-password'])) : false;
+		if(!$sessao) return 0;
+		$linha = banco_sql("SELECT id_usuarios, pubIDValidation, expiration, data_criacao FROM usuarios_tokens WHERE pubID='".banco_escape_field($sessao)."'")[0] ?? null;
+		if(!$linha || !hash_equals((string)$linha['pubIDValidation'], hash_hmac($_CONFIG['usuario-hash-algo'], $sessao, $_CONFIG['usuario-hash-password']))) return 0;
+		$fim = (int)$linha['expiration'] ?: (int)strtotime((string)$linha['data_criacao']) + (int)$_CONFIG['session-garbagetime'];
+		if($fim <= time()) return 0;
+		$conta = (int)$linha['id_usuarios'];
+		gestor_incluir_biblioteca('usuario');
+		return gestor_conta_ativa($conta) && !usuario_hierarquia_bloqueado($conta) ? $conta : 0;
+	}
+}
+
+if(!function_exists('aparencia_recusa_html')){
+	/**
+	 * A mesma decisão das outras telas. Com conta, a do painel: a preferência dela, e o cookie do visitante não conta. Sem conta, a
+	 * de `/signin/`: o Claro ou o Escuro do cookie, se estiver disponível; sem um dos dois no cookie, nenhuma consulta.
+	 *
+	 * @param string $html Documento completo da recusa.
+	 * @return string O mesmo documento, com o tema quando houver um em uso.
+	 */
+	function aparencia_recusa_html($html){
+		global $_GESTOR, $_BANCO;
+		if(!aparencia_env_ligada() || !empty($_GESTOR['distributed-context']) || !empty($_GESTOR['distributed-frame'])) return $html;
+		ob_start(); // aviso do PHP não pode sair antes da recusa
+		$contador = $_BANCO['distribuido-stats'] ?? null; // vira cabeçalho em desenvolvimento, e os da recusa não mudam
+		try {
+			$conta = aparencia_recusa_conta();
+			if($conta > 0){
+				$id = aparencia_estado($conta, $conta)['atual'] ?? 'original';
+				$css = $id === 'original' ? '' : (string)(aparencia_catalogo()[$id]['css'] ?? '');
+			} else {
+				$temas = aparencia_acesso_escolha(Array('light' => '', 'dark' => '')) === 'original' ? Array() : aparencia_acesso_temas();
+				$id = aparencia_acesso_escolha($temas);
+				$css = $temas[$id] ?? '';
+			}
+			if($css === '') return $html;
+
+			$novo = aparencia_html_aplicar($html, $id, $aplicado);
+			$cabeca = is_string($novo) ? strpos($novo, '</head>') : false;
+			if(!$aplicado || $cabeca === false) return $html;
+			$novo = substr_replace($novo, '<style data-c2f-css-role="appearance">'."\n".aparencia_acesso_ponte_css().aparencia_css_enderecos($css)."\n".'</style>'
+				.recursos_tag_css('global/acesso-aparencia.css', gestor_asset_version('global')), $cabeca, 0);
+			// Sem `--c2fc-acao-sobre` no tema, o texto do botão é o branco que o HTML da recusa já traz.
+			$sobre = isset(aparencia_css_tokens($css, $id)['--c2fc-acao-sobre']) ? 'acao-sobre' : '';
+			return substr_replace($novo, '<html data-c2f-recusa="'.$sobre.'"', strpos($novo, '<html'), 5);
+		} catch(\Throwable $e){
+			error_log('APARENCIAS: recusa sem tema: '.$e->getMessage());
+			return $html;
+		} finally {
+			ob_end_clean();
+			$_BANCO['distribuido-stats'] = $contador;
 		}
 	}
 }

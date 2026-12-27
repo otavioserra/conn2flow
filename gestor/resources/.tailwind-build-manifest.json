@@ -2217,7 +2217,7 @@
             "built_at": "2026-12-23T09:15:25+00:00"
         },
         "module|admin-comunicacao|en|pages|admin-comunicacao": {
-            "fingerprint": "a4e06070aaecba1e4f7247fd49f820a28441fa58325a596afd144fd6a0e8b652",
+            "fingerprint": "1a6d059dcc861ee68fbcef9937a000e8e4de18cf47640a4f3e5255702514078d",
             "output_hash": "d9c2499c6ed4e4cc87074aa3a2dcfe78f0e3c38a8cd72b5b437cdc94a490d95f",
             "output": "modulos/admin-comunicacao/resources/en/pages/admin-comunicacao/admin-comunicacao.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -2236,10 +2236,10 @@
                 "resources/en/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-25T13:53:32+00:00"
+            "built_at": "2026-12-27T20:55:59+00:00"
         },
         "module|admin-comunicacao|pt-br|pages|admin-comunicacao": {
-            "fingerprint": "d1eeef56f1424bf98f4c386cc6ff15a9ceafd2cb9188f24beb76e81dbe7b54a2",
+            "fingerprint": "6611c6abd944c1dec9b7c62227dbdaa6eee5bc6a689cf84404aec932fef2e7f0",
             "output_hash": "d9c2499c6ed4e4cc87074aa3a2dcfe78f0e3c38a8cd72b5b437cdc94a490d95f",
             "output": "modulos/admin-comunicacao/resources/pt-br/pages/admin-comunicacao/admin-comunicacao.precompiled.css",
             "tailwind_version": "4.3.3",
@@ -2258,7 +2258,7 @@
                 "resources/pt-br/layouts/layout-administrativo-tailwind/layout-administrativo-tailwind.html"
             ],
             "safelist": [],
-            "built_at": "2026-12-25T13:53:32+00:00"
+            "built_at": "2026-12-27T20:55:59+00:00"
         },
         "module|admin-cron|en|pages|admin-cron": {
             "fingerprint": "2cd066688e5e2599a809ccda97e446f7ba5b937e2465fc2ce00b8c36420d9ff8",

@@ -1192,7 +1192,8 @@ $(document).ready(function () {
 		// REQ-362 (CA-6b): durante o gesto o card segue o ponteiro em px no mesmo quadro (sem transição); a grade só
 		// assenta ao soltar, num FLIP curto do retângulo visual para o da célula. Sob reduced motion, instantâneo.
 		var SETTLE_MS = 160;
-		function reducedMotion() { try { return !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) { return false; } }
+		// REQ-445: a leitura é a dos controles (preferência do usuário ou do sistema); sem eles, só a do sistema.
+		function reducedMotion() { var movimento = typeof window !== 'undefined' && window.c2fControles && window.c2fControles.movimento; if (movimento) return movimento.reduzido(); try { return !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) { return false; } }
 		function stopSettle(card) { if (card && card._settle) { try { card._settle.cancel(); } catch (_) {} card._settle = null; } }
 		function settleCard(card, first) {
 			stopSettle(card);
