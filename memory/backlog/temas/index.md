@@ -33,6 +33,9 @@
 | BL-178 | Templates do Core que mantêm folha própria no modo consolidado | 72 templates do Core não são cobertos pelo bundle. Funcionam como hoje; o conflito de ordem ainda é possível só neles. | [source](<BL-178-templates-do-core-com-folha-propria.md>) | BACKLOG |
 | BL-179 | Comparação de folha e delta com o bundle: casos menores | Três pontos de baixa gravidade na leitura de CSS do modo consolidado, vistos na revisão final. | [source](<BL-179-comparacao-do-delta-casos-menores.md>) | BACKLOG |
 | BL-180 | c2f css:audit não funciona dentro do servidor | Na instalação publicada, o comando procura o script em gestor/ dentro do próprio Gestor e termina com erro. | [source](<BL-180-css-audit-dentro-do-servidor.md>) | BACKLOG |
+| BL-198 | Foco e contraste antigos da aparência Original (acesso e campos do painel) | Valores anteriores aos temas abaixo do mínimo na aparência Original. Corrigir muda o visual aprovado: exige decisão humana. | [source](<BL-198-foco-e-contraste-do-original.md>) | BACKLOG |
+| BL-199 | Páginas públicas fora do layout de acesso ainda sem tema (404, cookies obrigatórios, manutenção) | Com a aparência do acesso público ligada e o visitante no Escuro, o 404, o aviso de cookies e a manutenção continuam claros. | [source](<BL-199-paginas-publicas-sem-tema.md>) | BACKLOG |
+| BL-200 | Acabamentos de movimento reduzido e teclado, e o que não foi provado | Rolagem suave, listas vazias, telas em iframe, Tab no menu do celular, conteúdo do autor, Dashboard 3D e provas pendentes. | [source](<BL-200-movimento-reduzido-e-teclado.md>) | BACKLOG |
 
 ## Directories
 

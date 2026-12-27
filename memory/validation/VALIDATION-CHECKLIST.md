@@ -6,6 +6,17 @@
 - [x] REQ-390 passou à frente do Sistema.
 - [ ] Conferência humana: [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md). As caixas de homologação dos lotes seguem abertas.
 
+## BATCH-455 — REQ-445 — aguarda homologação
+
+- [x] Auditoria de BL-098 e BL-107 contra o código atual.
+- [ ] Lacunas fechadas com teste que falhava antes.
+- [x] Regressão (PHPUnit, MariaDB, Vitest e telas de temas).
+- [x] Revisão independente.
+- [x] Deploy único no dev1, com backup e `css:rebuild`.
+- [ ] Homologação humana.
+
+[Relatório](../implementation/BATCH-455.md)
+
 ## BATCH-454 — REQ-444 — aguarda homologação
 
 - [x] Regressão no Linux sem falhas: PHPUnit do Core 4560 de 4748 (188 pulados), MariaDB 351/351 e `CronProcessosReq442Test` 21/21, Vitest 2136 de 2138 (2 pulados).
@@ -524,13 +535,6 @@ Consolidado: `memory/implementation/BATCH-412.md` na árvore de governança. Rec
 [Relatório](../implementation/archive/original/BATCH-371.md) · [Chromium](req-361/README.md)
 
 ---
-
-## BATCH-367 — REQ-357 (modais `<dialog>`, `sdd.keep_menu`, `option-choice`)
-
-- [x] Vitest 1013/1013; PHPUnit LF 2763 testes, 0 falhas; `assets:minify` 0 falhas; allowlist do Demo renovado (27).
-- [x] `manager:update-all` em `conn2flow-site-local` e `conn2flow-site-distribuido-lab`: saída 0.
-- [x] Chromium 1280/390 (`memory/validation/req357-lab.cjs`): 18/18, 0 `.ui.modal`, `<dialog>` aberto pelo caminho legado e fechado com Esc em 14/14 (inclui iframe distribuído).
-- [ ] Homologação humana do editor visual, ImagePick, prompts de IA e galeria. Detalhes no [BATCH-367](../implementation/BATCH-367.md).
 
 [Archived history](<archive/compacted/VALIDATION-CHECKLIST-106a0e880f1d.md>)
 

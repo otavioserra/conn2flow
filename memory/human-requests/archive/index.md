@@ -2,6 +2,7 @@
 
 | ID | Title | Executive summary | Relative link | Status |
 | --- | --- | --- | --- | --- |
+| CURRENT-HISTORY-PRE-BATCH-455 | CURRENT Human Request — itens retirados antes do BATCH-455 | Movido de &#91;CURRENT.md&#93;(../CURRENT.md) em 2026-12-27, na abertura da REQ-445. Texto sem alteração; só os links foram a... | [source](<CURRENT-history-pre-batch-455.md>) | archived |
 | REQ-001 | Human Request: Sincronização de Projetos Específicos (Plano 1) | Este documento registra a demanda inicial para permitir que o fluxo de atualização (`🛠️ Manager - Update =&gt; All - Tes... | [source](<req-001.md>) | archived |
 | REQ-002 | Human Request: Ajuste na Tarefa Composta de Sincronização (req-002) | Ao executar a nova tarefa de sincronização de projetos, identificou-se que as modificações de recursos (layouts, pági... | [source](<req-002.md>) | archived |
 | REQ-003 | Human Request: Transição de Layout Hardcoded para Dinâmico via Widgets Envelopados e Highlights (req-003) | Qualquer bloco HTML estático na página física poderá ser envelopado por marcadores de início e fim no formato de come... | [source](<req-003.md>) | archived |

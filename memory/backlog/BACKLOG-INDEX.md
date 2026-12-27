@@ -5,7 +5,7 @@
 | [BL-095](temas/BL-095-fundacao.md) | UI/Arquitetura | PROMOTED | UI 3.1 proposta • Aparência por usuário e piloto Clássico | [REQ-373](../human-requests/temas/req-373.md) | 2026-12-17 |
 | [BL-096](temas/BL-096-cobertura.md) | UI/Arquitetura | PROMOTED | Cobertura do Clássico no painel completo | REQ-389 / BATCH-399 | 2026-12-21 |
 | [BL-097](temas/BL-097-tons.md) | UI/Arquitetura | PROMOTED | Claro e Escuro para a família Atual | REQ-399 e 400 / BATCH-409 e 410 | 2026-12-22 |
-| [BL-098](temas/BL-098-acesso.md) | UI/Arquitetura | PROMOTED | Aparência no acesso público | REQ-428 / BATCH-438 | 2026-12-24 |
+| [BL-098](temas/BL-098-acesso.md) | UI/Arquitetura | PROMOTED | Aparência no acesso público | REQ-428 / BATCH-438; lacunas na REQ-445 / BATCH-455, aguarda homologação | 2026-12-27 |
 | [BL-099](temas/BL-099-variantes.md) | UI/Arquitetura | BACKLOG | Variantes de recursos por projeto e contexto | Refinar após piloto | 2026-12-17 |
 | [BL-100](temas/BL-100-kit.md) | UI/Arquitetura | PROMOTED | Guia de autoria e verificação da UI temática | REQ-388 / BATCH-398 | 2026-12-21 |
 | [BL-101](temas/BL-101-temas.md) | UI/Arquitetura | BACKLOG | Compatibilidade contínua entre temas e Core | Após validação da onda anterior | 2026-12-17 |
@@ -51,8 +51,14 @@
 | [BL-195](sistema/BL-195-sistema.md) | Core | BACKLOG | Senha e reativação de conta do nativo reduzido por delegado que o cobre | Promoção humana | 2026-12-27 |
 | [BL-196](sistema/BL-196-sistema.md) | Core | BACKLOG | Contagem no vinculo-revogado e evento sob trava após ROLLBACK | Promoção humana | 2026-12-27 |
 | [BL-197](sistema/BL-197-sistema.md) | Core | BACKLOG | Teste intermitente do convite e teste da Meta no OAuth | Promoção humana | 2026-12-27 |
+| [BL-198](temas/BL-198-foco-e-contraste-do-original.md) | UI/Acessibilidade | BACKLOG | Foco e contraste antigos da aparência Original (acesso e campos do painel) | Decisão humana | 2026-12-27 |
+| [BL-199](temas/BL-199-paginas-publicas-sem-tema.md) | UI | BACKLOG | Páginas públicas fora do layout de acesso ainda sem tema (404, cookies obrigatórios, manutenção) | Promoção humana | 2026-12-27 |
+| [BL-200](temas/BL-200-movimento-reduzido-e-teclado.md) | UI/Acessibilidade | BACKLOG | Acabamentos de movimento reduzido e teclado, e o que não foi provado | Promoção humana | 2026-12-27 |
+| [BL-201](sistema/BL-201-sistema.md) | Core | BACKLOG | Banco inacessível: a requisição morre em erro fatal antes da recusa | Promoção humana | 2026-12-27 |
+| [BL-202](sistema/BL-202-sistema.md) | Core | BACKLOG | Login responde senha inválida quando falta memória para o Argon2 | Promoção humana | 2026-12-27 |
+| [BL-203](sistema/BL-203-sistema.md) | Core | BACKLOG | Higiene de ferramentas de teste e build | Promoção humana | 2026-12-27 |
 | [BL-102](temas/evolucao/BL-102-guardas.md) | UI/Produto | BACKLOG | Guardas independentes para recursos e extensões | Refinar após piloto | 2026-12-17 |
-| [BL-107](temas/evolucao/BL-107-preferencias.md) | UI/Produto | PROMOTED | Densidade, movimento e acessibilidade independentes | REQ-429 / BATCH-439 | 2026-12-24 |
+| [BL-107](temas/evolucao/BL-107-preferencias.md) | UI/Produto | PROMOTED | Densidade, movimento e acessibilidade independentes | REQ-429 / BATCH-439; lacunas na REQ-445 / BATCH-455, aguarda homologação | 2026-12-27 |
 | [BL-111](temas/evolucao/BL-111-inventario.md) | UI/Produto | PROMOTED | Inventário determinístico de aparência nos recursos | REQ-387 / BATCH-397 | 2026-12-21 |
 | [BL-112](sistema/BL-112-sistema.md) | Core | BACKLOG | Usabilidade e segurança da administração do sistema | Refinar propostas por módulo | 2026-12-18 |
 | [BL-113](sistema/BL-113-sistema.md) | Core | BACKLOG | Comparar identidades administrativas separadas e vínculo privilegiado | Decisão do operador | 2026-12-18 |

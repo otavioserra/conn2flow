@@ -108,6 +108,7 @@
 | REQ-442 | Defeitos do Core: dist nos choques, variáveis, e-mail e cron | Republica dist ao sobrescrever choques e fecha as lacunas de BL-020, BL-021 e BL-022 no Core. | [source](<req-442.md>) | implemented-pending-homologation |
 | REQ-443 | Medidor de força de senha no cadastro, convite e redefinição | O medidor de força de senha passa a funcionar em tempo real no cadastro, no convite e na redefinição, com textos no idioma da página. | [source](<req-443.md>) | implemented-pending-homologation |
 | REQ-444 | Auditoria das ações administrativas: primeiro fatiamento (BL-116) | Inventário, ADR, registro consolidado auditoria_eventos e tela somente leitura admin-auditoria para os eventos prioritários. | [source](<req-444.md>) | implemented-pending-homologation |
+| REQ-445 | Fechamento de lacunas de BL-098 (aparência no acesso público) e BL-107 (densidade, movimento e acessibilidade independentes) | Auditar BL-098 e BL-107 contra o código atual e fechar somente o que estiver aberto, sem refazer a REQ-428 nem a REQ-429. | [source](<req-445.md>) | implemented-pending-homologation |
 
 ## Directories
 

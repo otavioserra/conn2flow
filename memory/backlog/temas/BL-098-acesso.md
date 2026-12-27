@@ -17,3 +17,7 @@ Após BL-095, habilitar por projeto um seletor discreto em acessar-sistema, recu
 Validar login, erro, troca de conta, saída e dispositivo compartilhado. Não persistir identificação nem alterar captcha, OAuth, tokens ou e-mails.
 
 Planejamento em [temas](../../human-requests/temas/plano.md).
+
+Fechamento de lacunas em andamento: [REQ-445](../../human-requests/req-445.md) / BATCH-455.
+
+Sobras: [BL-198](BL-198-foco-e-contraste-do-original.md) e [BL-199](BL-199-paginas-publicas-sem-tema.md).

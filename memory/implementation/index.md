@@ -158,6 +158,7 @@
 | BATCH-452 | Defeitos do Core: dist nos choques, variáveis, e-mail e cron | BL-181 e as lacunas de BL-020, BL-021 e BL-022 implementados, testados e revisados; falta a homologação humana. | [source](<BATCH-452.md>) | implemented-pending-homologation |
 | BATCH-453 | Medidor de força de senha nas telas públicas | Medidor iniciado sem o painel do perfil e textos entregues às três telas públicas no idioma da página. | [source](<BATCH-453.md>) | implemented-pending-homologation |
 | BATCH-454 | Auditoria das ações administrativas: primeiro fatiamento | Tabela auditoria_eventos, pontes nas auditorias atuais, cinco eventos novos e tela somente leitura admin-auditoria. | [source](<BATCH-454.md>) | implemented-pending-homologation |
+| BATCH-455 | Fechamento de lacunas de BL-098 e BL-107 | Auditoria e fechamento de lacunas da aparência no acesso público e das preferências de densidade, movimento e acessibilidade. | [source](<BATCH-455.md>) | implemented-pending-homologation |
 | RELATORIO-REQ-297 | REQ-297: relatório ao Arquiteto-Chefe | A REQ-297 cresceu para módulo Equipe, perfis por conta, dados por organização e autoria clínica no Photon. | [source](<RELATORIO-REQ-297-ARQUITETO.md>) | ready-for-review |
 
 ## Directories

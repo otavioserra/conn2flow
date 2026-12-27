@@ -199,6 +199,7 @@
 | BATCHES-054-093 | Batch Index (Archive: BATCH-054 to BATCH-093) |  | [source](<batches-054-093.md>) | archived |
 | BATCHES-094-178 | Batch Index — Archive (BATCH-094 a BATCH-178) | Batches arquivados BATCH-094 a BATCH-178 do conn2flow. Para o índice ativo, ver &#91;BATCH-INDEX.md&#93;(../BATCH-INDEX.md). | [source](<batches-094-178.md>) | archived |
 | BATCH-INDEX-HISTORICO-BATCH-363 | Batch Index — histórico: BATCH-363 | Linha do BATCH-363 movida do índice corrente na abertura do BATCH-454. | [source](<BATCH-INDEX-historico-BATCH-363.md>) | archived |
+| BATCH-INDEX-HISTORICO-BATCH-364 | Batch Index — histórico: BATCH-364 | Movido de &#91;BATCH-INDEX.md&#93;(../BATCH-INDEX.md) em 2026-12-27, na abertura do BATCH-455. Linha completa, sem alteração ... | [source](<BATCH-INDEX-historico-BATCH-364.md>) | archived |
 
 ## Directories
 

@@ -17,3 +17,7 @@ Compor preferências com o tema sem multiplicar telas.
 Reusar largura, densidade do Dashboard e redução de movimento. Prototipar escala de texto e contraste elevado. Testar combinações críticas em tela pequena, foco, navegação e zoom. Trocar tema preserva escolhas de acessibilidade, modo do painel e configurações existentes.
 
 Origem em [planejamento R3](../../../human-requests/temas/plano.md). Ideia para refinamento após retorno humano, sem execução neste lote.
+
+Fechamento de lacunas em andamento: [REQ-445](../../../human-requests/req-445.md) / BATCH-455.
+
+Sobras: [BL-198](../BL-198-foco-e-contraste-do-original.md) e [BL-200](../BL-200-movimento-reduzido-e-teclado.md).
