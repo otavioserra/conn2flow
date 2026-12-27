@@ -350,6 +350,9 @@ function cadastro_convite_concluir($contexto, callable $inserir, $agora = null){
  * @param array $dados Pares slug => inteiro ou slug (`geracao`, `operador`, `prazo`, `motivo`).
  */
 function cadastro_convite_auditar($evento, $dados = Array()){
+	if (!function_exists('auditoria_registrar') && is_file(__DIR__ . '/auditoria.php')) require_once __DIR__ . '/auditoria.php'; // REQ-444
+	if (function_exists('auditoria_registrar')) auditoria_registrar('convite-'.$evento, (array)$dados);
+
 	if(!function_exists('log_disco') && function_exists('gestor_incluir_biblioteca')) gestor_incluir_biblioteca('log');
 	if(!function_exists('log_disco')) return;
 

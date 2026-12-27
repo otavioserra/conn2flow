@@ -17,6 +17,10 @@
     },
     {
         "perfil": "administradores",
+        "modulo": "admin-auditoria"
+    },
+    {
+        "perfil": "administradores",
         "modulo": "admin-cron"
     },
     {

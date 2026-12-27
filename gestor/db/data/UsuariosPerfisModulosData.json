@@ -17,6 +17,14 @@
     },
     {
         "perfil": "administradores",
+        "modulo": "admin-auditoria",
+        "status": "A",
+        "versao": 1,
+        "checksum": "93a507ff09ebadd9e0807cfb97e90f42",
+        "user_modified": 0
+    },
+    {
+        "perfil": "administradores",
         "modulo": "admin-categorias",
         "status": "A",
         "versao": 3,

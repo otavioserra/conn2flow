@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 final class Req365DicasModulosTest extends TestCase
 {
     private const MODULOS = [
-        'admin-atualizacoes', 'admin-comunicacao', 'admin-cron', 'admin-environment', 'admin-ia',
+        'admin-atualizacoes', 'admin-auditoria', 'admin-comunicacao', 'admin-cron', 'admin-environment', 'admin-ia',
         'admin-paginas', 'admin-plugins', 'cookie-consent', 'equipe', 'forms', 'forms-search',
         'forms-submissions', 'galleries', 'menus', 'pages-index', 'perfil-usuario',
         'publisher-highlights', 'publisher-index', 'publisher-pages', 'usuarios-perfis',

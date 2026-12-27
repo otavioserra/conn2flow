@@ -344,6 +344,10 @@ $_CONFIG = [
             'retencao_dias' => (int)($_ENV['COMUNICACAO_RETENCAO_DIAS'] ?? 90),
         ],
     ],
+    // REQ-444: prazo informado de guarda da auditoria. Só conta eventos na tela; nada é apagado. Inválido vale 0 (sem prazo).
+    'auditoria' => [
+        'retencao-dias' => filter_var($_ENV['AUDITORIA_RETENCAO_DIAS'] ?? 0, FILTER_VALIDATE_INT, ['options' => ['default' => 0, 'min_range' => 0, 'max_range' => 36500]]),
+    ],
     'language' => [
         'widget-active' => filter_var($_ENV['LANGUAGE_WIDGET_ACTIVE'] ?? false, FILTER_VALIDATE_BOOLEAN),
         'auto-detect' => filter_var($_ENV['LANGUAGE_AUTO_DETECT'] ?? false, FILTER_VALIDATE_BOOLEAN),
@@ -409,6 +413,7 @@ $_GESTOR['bibliotecas-dados'] = Array(
 	'pagamentos-gateways' => Array('pagamentos-gateways.php'),
 	'variaveis' => Array('variaveis.php'),
 	'log' => Array('log.php'),
+	'auditoria' => Array('auditoria.php'), // REQ-444: registro consolidado das ações administrativas
 	'autenticacao' => Array('autenticacao.php'),
 	'pdf' => Array('pdf.php'),
 	'ip' => Array('ip.php'),

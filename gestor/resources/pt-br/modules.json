@@ -57,6 +57,20 @@
     },
     {
         "modulo_grupo_id": "administracao-sistema",
+        "nome": "Admin Auditoria",
+        "id": "admin-auditoria",
+        "titulo": "Auditoria",
+        "icone": "history",
+        "icone_tailwind": "history",
+        "icone2": null,
+        "icone2_tailwind": null,
+        "nao_menu_principal": null,
+        "plugin": null,
+        "host": null,
+        "status": "A"
+    },
+    {
+        "modulo_grupo_id": "administracao-sistema",
         "nome": "Admin Cron",
         "id": "admin-cron",
         "titulo": "Rotinas Automáticas",

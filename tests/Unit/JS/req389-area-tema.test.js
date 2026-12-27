@@ -15,7 +15,7 @@ const AUTOR_EMBRULHADO = new RegExp(`@layer base\\s*\\{\\s*@media screen\\s*\\{\
 
 /** Telas e componentes que já aderiram; tela nova entra aqui. */
 const TELAS = [
-  ...[['admin-atualizacoes', 'admin-atualizacoes'], ['admin-atualizacoes', 'admin-atualizacoes-detalhe'], ['admin-environment', 'admin-environment'], ['admin-cron', 'admin-cron'], ['admin-comunicacao', 'admin-comunicacao'],
+  ...[['admin-atualizacoes', 'admin-atualizacoes'], ['admin-atualizacoes', 'admin-atualizacoes-detalhe'], ['admin-environment', 'admin-environment'], ['admin-cron', 'admin-cron'], ['admin-comunicacao', 'admin-comunicacao'], ['admin-auditoria', 'admin-auditoria'],
     ['admin-arquivos', 'admin-arquivos'], ['admin-arquivos', 'admin-arquivos-adicionar'], ['variables', 'variables'], ['equipe', 'equipe'], ['modulos', 'modulos-variaveis']].map(([m, p]) => [`gestor/modulos/${m}/resources`, `pages/${p}/${p}.html`]),
   ...[['admin-ia', 'admin-ia-listar'], ['admin-ia', 'admin-ia-adicionar'], ['admin-ia', 'admin-ia-editar'], ['admin-plugins', 'admin-plugins-teste'], ['admin-plugins', 'admin-plugins-executar'], ['forms', 'forms-view'],
     ['forms-search', 'forms-search-view'], ['forms-submissions', 'forms-submissions-view'], ['perfil-usuario', 'Area-restrita'], ['perfil-usuario', 'perfil-usuario']].map(([m, p]) => [`gestor/modulos/${m}/resources`, `pages/${p}/${p}.html`]),

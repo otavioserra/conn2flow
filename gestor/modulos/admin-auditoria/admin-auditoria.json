@@ -1,0 +1,1479 @@
+{
+    "versao": "1.0.0",
+    "bibliotecas": [
+        "interface",
+        "html"
+    ],
+    "tabela": [],
+    "resources": {
+        "pt-br": {
+            "layouts": [],
+            "pages": [
+                {
+                    "name": "Auditoria",
+                    "id": "admin-auditoria",
+                    "layout": "layout-administrativo-tailwind",
+                    "path": "admin-auditoria/",
+                    "type": "system",
+                    "option": "painel",
+                    "root": true,
+                    "framework_css": "tailwindcss",
+                    "tailwind_bundle": true,
+                    "tailwind_sources": [
+                        "../../../../admin-auditoria.js",
+                        "../../../../admin-auditoria.php"
+                    ],
+                    "tailwind_sources_reason": "REQ-444: as linhas da tabela e os campos do detalhe são montados em runtime pelo admin-auditoria.js, e os avisos vêm do admin-auditoria.php.",
+                    "tailwind_dependencies": [
+                        {
+                            "id": "menu-principal-sistema-tailwind",
+                            "type": "components",
+                            "scope": "global"
+                        },
+                        {
+                            "id": "interface-carregando-modal-tailwind",
+                            "type": "components",
+                            "scope": "global"
+                        },
+                        {
+                            "id": "interface-alerta-modal-tailwind",
+                            "type": "components",
+                            "scope": "global"
+                        }
+                    ],
+                    "tailwind_dependencies_reason": "REQ-444: componentes globais montados dinamicamente na página administrativa.",
+                    "version": "1.0",
+                    "checksum": {
+                        "html": "5a93c344bdfd63367cbb61c0ee3ae0a2",
+                        "css": "",
+                        "css_precompiled": "",
+                        "combined": "5a93c344bdfd63367cbb61c0ee3ae0a2"
+                    }
+                }
+            ],
+            "components": [],
+            "variables": [
+                {
+                    "id": "aud-titulo",
+                    "value": "Auditoria",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-subtitulo",
+                    "value": "Quem mudou acessos, fatores, sessões, chaves de API e configurações nesta instalação. Somente consulta.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-atualizar",
+                    "value": "Atualizar",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-atualizar-tip",
+                    "value": "Busca os eventos mais recentes",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-msg-negado",
+                    "value": "Seu perfil não tem acesso à auditoria.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-msg-indisponivel",
+                    "value": "O registro de auditoria não pôde ser lido agora. Se a atualização do sistema acabou de ser feita, confira se as migrações do banco foram concluídas.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-msg-pedido-invalido",
+                    "value": "Pedido inválido.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-msg-erro",
+                    "value": "Não foi possível carregar os eventos. Tente de novo.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-aviso-sem-identificador",
+                    "value": "Esta instalação ainda não tem identificador. Os eventos de agora ficam guardados, mas deixam de aparecer aqui quando ela receber um.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-aviso-eventos-sem-instalacao",
+                    "value": "Eventos guardados antes de a instalação ter identificador, que não aparecem na lista: #total#.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-aviso-alem-do-prazo",
+                    "value": "Eventos com mais de #dias# dias, além do prazo de guarda configurado: #total#. Nada é apagado automaticamente.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-nota-fuso",
+                    "value": "Horários no fuso #fuso#.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-filtros",
+                    "value": "Filtros",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-filtro-classe-todos",
+                    "value": "Todos os assuntos",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-filtro-resultado-todos",
+                    "value": "Todos os resultados",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-filtro-canal-todos",
+                    "value": "Todos os canais",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-filtro-autor",
+                    "value": "Número da conta",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-filtro-autor-exemplo",
+                    "value": "Ex.: 12",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-filtro-de",
+                    "value": "De",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-filtro-ate",
+                    "value": "Até",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-limpar",
+                    "value": "Limpar filtros",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-limpar-tip",
+                    "value": "Volta a mostrar todos os eventos",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-col-horario",
+                    "value": "Horário",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-col-classe",
+                    "value": "Assunto",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-col-acao",
+                    "value": "Ação",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-col-autor",
+                    "value": "Autor",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-col-recurso",
+                    "value": "Recurso",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-col-canal",
+                    "value": "Canal",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-col-resultado",
+                    "value": "Resultado",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-col-codigo",
+                    "value": "Motivo",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-col-uid",
+                    "value": "Código do evento",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-ver",
+                    "value": "Detalhes",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-ver-tip",
+                    "value": "Mostra o que mudou neste evento",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-nenhum",
+                    "value": "Não informado",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-vazio",
+                    "value": "Nenhum evento ainda. O registro começou com esta versão: o que aconteceu antes está só nos arquivos de log do servidor.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-vazio-filtro",
+                    "value": "Nenhum evento com estes filtros.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-paginacao",
+                    "value": "Página #pagina# de #paginas#. Eventos: #total#",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-paginacao-rotulo",
+                    "value": "Páginas de eventos",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-anterior",
+                    "value": "Anterior",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-anterior-tip",
+                    "value": "Eventos mais novos",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-proxima",
+                    "value": "Próxima",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-proxima-tip",
+                    "value": "Eventos mais antigos",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-detalhe-titulo",
+                    "value": "Detalhes do evento",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-detalhe-diferenca",
+                    "value": "O que mudou",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-detalhe-sem-diferenca",
+                    "value": "Este evento não tem outros dados.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-detalhe-nota",
+                    "value": "Senhas, chaves, códigos e valores de configuração nunca são guardados aqui: aparece só o nome do que mudou.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-fechar",
+                    "value": "Fechar",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-fechar-tip",
+                    "value": "Fecha os detalhes",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-classe-concessoes",
+                    "value": "Acessos e permissões",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-classe-fatores",
+                    "value": "Verificação em duas etapas",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-classe-sessoes",
+                    "value": "Sessões",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-classe-pat",
+                    "value": "Chaves de API",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-classe-configuracao",
+                    "value": "Configuração",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-resultado-ok",
+                    "value": "Concluído",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-resultado-recusado",
+                    "value": "Recusado",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-resultado-falhou",
+                    "value": "Falhou",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-resultado-incerto",
+                    "value": "Incerto",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-canal-web",
+                    "value": "Painel",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-canal-app",
+                    "value": "Aplicativo",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-canal-distribuido",
+                    "value": "Painel distribuído",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-canal-pat",
+                    "value": "Chave de API",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-canal-cli",
+                    "value": "Servidor",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-canal-cron",
+                    "value": "Rotina automática",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-canal-desconhecido",
+                    "value": "Não identificado",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-autor-conta-modelo",
+                    "value": "#nome# (conta #id#)",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-autor-removido",
+                    "value": "Conta removida",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-autor-servidor",
+                    "value": "Servidor",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-autor-anonimo",
+                    "value": "Não identificado",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-recurso-usuario",
+                    "value": "Conta",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-recurso-perfil",
+                    "value": "Perfil",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-recurso-catalogo",
+                    "value": "Catálogo",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-recurso-plugin",
+                    "value": "Plugin",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-recurso-env",
+                    "value": "Configuração",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-recurso-convite",
+                    "value": "Convite",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-recurso-sessao",
+                    "value": "Sessão",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-recurso-pat",
+                    "value": "Chave de API",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-vinculo-concedido",
+                    "value": "Administração concedida",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-vinculo-nao-concedido",
+                    "value": "Concessão da administração não concluída",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-vinculo-revogado",
+                    "value": "Administração retirada",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-vinculo-nao-revogado",
+                    "value": "Retirada da administração não concluída",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-vinculo-recusado",
+                    "value": "Mudança na administração recusada",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-vinculo-relacrado",
+                    "value": "Vínculos de administração lacrados de novo",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-conta-alterada",
+                    "value": "Conta alterada",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-conta-recusada",
+                    "value": "Mudança de conta recusada",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-perfil-alterado",
+                    "value": "Perfil alterado",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-perfil-recusado",
+                    "value": "Mudança de perfil recusada",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-padrao-alterado",
+                    "value": "Perfil padrão alterado",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-catalogo-alterado",
+                    "value": "Módulo ou operação alterado",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-catalogo-recusado",
+                    "value": "Mudança de módulo ou operação recusada",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-pacote-autorizado",
+                    "value": "Plugin autorizado",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-pacote-recusado",
+                    "value": "Plugin recusado",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-publicacao-alterada",
+                    "value": "Perfis da API alterados",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-publicacao-recusada",
+                    "value": "Mudança dos perfis da API recusada",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-publicacao-falhou-ao-gravar",
+                    "value": "Perfis da API não gravados",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-publicacao-incerta",
+                    "value": "Perfis da API com gravação incerta",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-convite-gerado",
+                    "value": "Convite de cadastro gerado",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-convite-revogado",
+                    "value": "Convite de cadastro revogado",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-convite-recusado",
+                    "value": "Convite de cadastro recusado",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-convite-concluido",
+                    "value": "Cadastro por convite concluído",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-segundo-fator",
+                    "value": "Verificação em duas etapas alterada",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-segundo-fator-recuperado",
+                    "value": "Verificação em duas etapas removida pelo servidor",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-segundo-fator-nao-recuperado",
+                    "value": "Remoção da verificação em duas etapas não concluída",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-passkey",
+                    "value": "Entrada por chave de acesso recusada",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-sessao-encerrada",
+                    "value": "Sessão encerrada",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-sessoes-encerradas",
+                    "value": "Outras sessões encerradas",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-pat-criado",
+                    "value": "Chave de API criada",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-pat-revogado",
+                    "value": "Chave de API revogada",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-chaves-revogadas",
+                    "value": "Chaves de API da conta revogadas",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-modo-alterado",
+                    "value": "Modo de autorização alterado",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-modo-nao-alterado",
+                    "value": "Modo de autorização não alterado",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-segredos",
+                    "value": "Segredos da configuração alterados",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-cadastro-publico",
+                    "value": "Cadastro público alterado",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-ambiente-alterado",
+                    "value": "Configuração do ambiente alterada",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-uid",
+                    "value": "Vínculo",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-total",
+                    "value": "Quantidade",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-campos",
+                    "value": "Campos",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-acao",
+                    "value": "Operação",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-idioma",
+                    "value": "Idioma",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-de",
+                    "value": "Antes",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-para",
+                    "value": "Depois",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-tipo",
+                    "value": "Tipo",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-incluir",
+                    "value": "Perfis incluídos",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-retirar",
+                    "value": "Perfis retirados",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-prazo",
+                    "value": "Validade",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-evento",
+                    "value": "Evento",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-aviso",
+                    "value": "Aviso por e-mail",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-pats",
+                    "value": "Chaves de API revogadas",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-escopos",
+                    "value": "Permissões da chave",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-expiracao",
+                    "value": "Expira em",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-modo",
+                    "value": "Modo",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-contas",
+                    "value": "Contas",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-trocou",
+                    "value": "Trocadas",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-limpou",
+                    "value": "Limpas",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-mudou",
+                    "value": "Alteradas",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-rotacionou",
+                    "value": "Renovadas",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-emitiu",
+                    "value": "Emitidas",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-omitidos",
+                    "value": "Itens não mostrados",
+                    "type": "string"
+                }
+            ]
+        },
+        "en": {
+            "layouts": [],
+            "pages": [
+                {
+                    "name": "Audit log",
+                    "id": "admin-auditoria",
+                    "layout": "layout-administrativo-tailwind",
+                    "path": "admin-auditoria/",
+                    "type": "system",
+                    "option": "painel",
+                    "root": true,
+                    "framework_css": "tailwindcss",
+                    "tailwind_bundle": true,
+                    "tailwind_sources": [
+                        "../../../../admin-auditoria.js",
+                        "../../../../admin-auditoria.php"
+                    ],
+                    "tailwind_sources_reason": "REQ-444: table rows and detail fields are built at runtime by admin-auditoria.js, and the notices come from admin-auditoria.php.",
+                    "tailwind_dependencies": [
+                        {
+                            "id": "menu-principal-sistema-tailwind",
+                            "type": "components",
+                            "scope": "global"
+                        },
+                        {
+                            "id": "interface-carregando-modal-tailwind",
+                            "type": "components",
+                            "scope": "global"
+                        },
+                        {
+                            "id": "interface-alerta-modal-tailwind",
+                            "type": "components",
+                            "scope": "global"
+                        }
+                    ],
+                    "tailwind_dependencies_reason": "REQ-444: global components mounted dynamically on the admin page.",
+                    "version": "1.0",
+                    "checksum": {
+                        "html": "5a93c344bdfd63367cbb61c0ee3ae0a2",
+                        "css": "",
+                        "css_precompiled": "",
+                        "combined": "5a93c344bdfd63367cbb61c0ee3ae0a2"
+                    }
+                }
+            ],
+            "components": [],
+            "variables": [
+                {
+                    "id": "aud-titulo",
+                    "value": "Audit log",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-subtitulo",
+                    "value": "Who changed access, factors, sessions, API keys and settings on this installation. Read only.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-atualizar",
+                    "value": "Refresh",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-atualizar-tip",
+                    "value": "Loads the latest events",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-msg-negado",
+                    "value": "Your profile has no access to the audit log.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-msg-indisponivel",
+                    "value": "The audit log could not be read right now. If the system was just updated, check that the database migrations finished.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-msg-pedido-invalido",
+                    "value": "Invalid request.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-msg-erro",
+                    "value": "The events could not be loaded. Please try again.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-aviso-sem-identificador",
+                    "value": "This installation has no identifier yet. Events recorded now are kept, but they stop being listed here once it gets one.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-aviso-eventos-sem-instalacao",
+                    "value": "Events recorded before the installation had an identifier, which are not listed: #total#.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-aviso-alem-do-prazo",
+                    "value": "Events older than #dias# days, beyond the configured retention period: #total#. Nothing is deleted automatically.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-nota-fuso",
+                    "value": "Times in the #fuso# time zone.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-filtros",
+                    "value": "Filters",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-filtro-classe-todos",
+                    "value": "All subjects",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-filtro-resultado-todos",
+                    "value": "All results",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-filtro-canal-todos",
+                    "value": "All channels",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-filtro-autor",
+                    "value": "Account number",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-filtro-autor-exemplo",
+                    "value": "E.g. 12",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-filtro-de",
+                    "value": "From",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-filtro-ate",
+                    "value": "To",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-limpar",
+                    "value": "Clear filters",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-limpar-tip",
+                    "value": "Shows every event again",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-col-horario",
+                    "value": "Time",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-col-classe",
+                    "value": "Subject",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-col-acao",
+                    "value": "Action",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-col-autor",
+                    "value": "Author",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-col-recurso",
+                    "value": "Resource",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-col-canal",
+                    "value": "Channel",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-col-resultado",
+                    "value": "Result",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-col-codigo",
+                    "value": "Reason",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-col-uid",
+                    "value": "Event code",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-ver",
+                    "value": "Details",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-ver-tip",
+                    "value": "Shows what changed in this event",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-nenhum",
+                    "value": "Not informed",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-vazio",
+                    "value": "No events yet. Recording started with this version: anything earlier is only in the server log files.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-vazio-filtro",
+                    "value": "No events match these filters.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-paginacao",
+                    "value": "Page #pagina# of #paginas#. Events: #total#",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-paginacao-rotulo",
+                    "value": "Event pages",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-anterior",
+                    "value": "Previous",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-anterior-tip",
+                    "value": "Newer events",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-proxima",
+                    "value": "Next",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-proxima-tip",
+                    "value": "Older events",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-detalhe-titulo",
+                    "value": "Event details",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-detalhe-diferenca",
+                    "value": "What changed",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-detalhe-sem-diferenca",
+                    "value": "This event has no further data.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-detalhe-nota",
+                    "value": "Passwords, keys, codes and setting values are never stored here: only the name of what changed is shown.",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-fechar",
+                    "value": "Close",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-fechar-tip",
+                    "value": "Closes the details",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-classe-concessoes",
+                    "value": "Access and permissions",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-classe-fatores",
+                    "value": "Two-step verification",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-classe-sessoes",
+                    "value": "Sessions",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-classe-pat",
+                    "value": "API keys",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-classe-configuracao",
+                    "value": "Settings",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-resultado-ok",
+                    "value": "Done",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-resultado-recusado",
+                    "value": "Refused",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-resultado-falhou",
+                    "value": "Failed",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-resultado-incerto",
+                    "value": "Uncertain",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-canal-web",
+                    "value": "Panel",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-canal-app",
+                    "value": "App",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-canal-distribuido",
+                    "value": "Distributed panel",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-canal-pat",
+                    "value": "API key",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-canal-cli",
+                    "value": "Server",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-canal-cron",
+                    "value": "Scheduled task",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-canal-desconhecido",
+                    "value": "Unidentified",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-autor-conta-modelo",
+                    "value": "#nome# (account #id#)",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-autor-removido",
+                    "value": "Removed account",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-autor-servidor",
+                    "value": "Server",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-autor-anonimo",
+                    "value": "Unidentified",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-recurso-usuario",
+                    "value": "Account",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-recurso-perfil",
+                    "value": "Profile",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-recurso-catalogo",
+                    "value": "Catalog",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-recurso-plugin",
+                    "value": "Plugin",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-recurso-env",
+                    "value": "Setting",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-recurso-convite",
+                    "value": "Invitation",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-recurso-sessao",
+                    "value": "Session",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-recurso-pat",
+                    "value": "API key",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-vinculo-concedido",
+                    "value": "Administration granted",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-vinculo-nao-concedido",
+                    "value": "Administration grant not completed",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-vinculo-revogado",
+                    "value": "Administration revoked",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-vinculo-nao-revogado",
+                    "value": "Administration revocation not completed",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-vinculo-recusado",
+                    "value": "Administration change refused",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-vinculo-relacrado",
+                    "value": "Administration links resealed",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-conta-alterada",
+                    "value": "Account changed",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-conta-recusada",
+                    "value": "Account change refused",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-perfil-alterado",
+                    "value": "Profile changed",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-perfil-recusado",
+                    "value": "Profile change refused",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-padrao-alterado",
+                    "value": "Default profile changed",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-catalogo-alterado",
+                    "value": "Module or operation changed",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-catalogo-recusado",
+                    "value": "Module or operation change refused",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-pacote-autorizado",
+                    "value": "Plugin authorized",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-pacote-recusado",
+                    "value": "Plugin refused",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-publicacao-alterada",
+                    "value": "API profiles changed",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-publicacao-recusada",
+                    "value": "API profile change refused",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-publicacao-falhou-ao-gravar",
+                    "value": "API profiles not saved",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-publicacao-incerta",
+                    "value": "API profiles saved with uncertain result",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-convite-gerado",
+                    "value": "Sign-up invitation created",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-convite-revogado",
+                    "value": "Sign-up invitation revoked",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-convite-recusado",
+                    "value": "Sign-up invitation refused",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-convite-concluido",
+                    "value": "Sign-up by invitation completed",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-segundo-fator",
+                    "value": "Two-step verification changed",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-segundo-fator-recuperado",
+                    "value": "Two-step verification removed by the server",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-segundo-fator-nao-recuperado",
+                    "value": "Two-step verification removal not completed",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-passkey",
+                    "value": "Passkey sign-in refused",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-sessao-encerrada",
+                    "value": "Session ended",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-sessoes-encerradas",
+                    "value": "Other sessions ended",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-pat-criado",
+                    "value": "API key created",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-pat-revogado",
+                    "value": "API key revoked",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-chaves-revogadas",
+                    "value": "Account API keys revoked",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-modo-alterado",
+                    "value": "Authorization mode changed",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-modo-nao-alterado",
+                    "value": "Authorization mode not changed",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-segredos",
+                    "value": "Setting secrets changed",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-cadastro-publico",
+                    "value": "Public sign-up changed",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-acao-ambiente-alterado",
+                    "value": "Environment settings changed",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-uid",
+                    "value": "Link",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-total",
+                    "value": "Quantity",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-campos",
+                    "value": "Fields",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-acao",
+                    "value": "Operation",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-idioma",
+                    "value": "Language",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-de",
+                    "value": "Before",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-para",
+                    "value": "After",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-tipo",
+                    "value": "Type",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-incluir",
+                    "value": "Profiles added",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-retirar",
+                    "value": "Profiles removed",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-prazo",
+                    "value": "Validity",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-evento",
+                    "value": "Event",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-aviso",
+                    "value": "E-mail notice",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-pats",
+                    "value": "API keys revoked",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-escopos",
+                    "value": "Key permissions",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-expiracao",
+                    "value": "Expires on",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-modo",
+                    "value": "Mode",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-contas",
+                    "value": "Accounts",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-trocou",
+                    "value": "Replaced",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-limpou",
+                    "value": "Cleared",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-mudou",
+                    "value": "Changed",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-rotacionou",
+                    "value": "Rotated",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-emitiu",
+                    "value": "Issued",
+                    "type": "string"
+                },
+                {
+                    "id": "aud-campo-omitidos",
+                    "value": "Items not shown",
+                    "type": "string"
+                }
+            ]
+        }
+    },
+    "asset_version": "2f848a67ceba9daa"
+}

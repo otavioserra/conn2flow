@@ -20,7 +20,7 @@ const EDITORES = ['forms' => 'adicionar clonar editar', 'forms-search' => 'adici
     'admin-componentes' => 'adicionar editar', 'admin-layouts' => 'adicionar editar', 'admin-paginas' => 'adicionar clonar editar', 'admin-templates' => 'adicionar clonar editar', 'modulos-grupos' => 'adicionar clonar editar', 'usuarios-perfis' => 'adicionar editar', 'admin-plugins' => 'adicionar editar', 'admin-categorias' => 'adicionar-filho'];
 const TELAS = [
     'admin-atualizacoes' => ['admin-atualizacoes', 'admin-atualizacoes-detalhe'], 'admin-environment' => ['admin-environment'], 'admin-cron' => ['admin-cron'],
-    'admin-comunicacao' => ['admin-comunicacao'], 'admin-arquivos' => ['admin-arquivos', 'admin-arquivos-adicionar'], 'variables' => ['variables'],
+    'admin-auditoria' => ['admin-auditoria'], 'admin-comunicacao' => ['admin-comunicacao'], 'admin-arquivos' => ['admin-arquivos', 'admin-arquivos-adicionar'], 'variables' => ['variables'],
     'admin-ia' => ['admin-ia-listar', 'admin-ia-adicionar', 'admin-ia-editar'], 'admin-plugins' => ['admin-plugins-teste', 'admin-plugins-executar'],
     'forms' => ['forms-view'], 'forms-search' => ['forms-search-view'], 'forms-submissions' => ['forms-submissions-view'],
     'perfil-usuario' => ['Area-restrita', 'perfil-usuario'], 'dashboard' => ['dashboard', 'autorizacao'],
@@ -73,6 +73,7 @@ $DADOS = [
     '#config_json#' => controles_esc(json_encode(['modo' => 'hibrido', 'rate_limit' => 30, 'tentativas' => 3, 'retencao_dias' => 30, 'redirect_ativo' => true])), '#canais_json#' => controles_esc(json_encode(['email'])),
     '#tabela_disponivel#' => '1', '#tabela_aviso_classe#' => 'hidden', '#banner_classe#' => 'border-amber-300 bg-amber-50 text-amber-900', '#banner_texto#' => controles_esc(galeria_texto('alerta-aviso')),
     '#stat_enviados_hoje#' => '4', '#stat_na_fila#' => '1', '#stat_falhas#' => '2', '#stat_limite#' => '1 / 30', '#teste_destino#' => 'a@exemplo.invalid',
+    '#disponivel#' => '1', '#avisos#' => '<p class="c2fc-alerta c2fc-alerta-aviso">' . controles_esc(galeria_texto('alerta-aviso')) . '</p>', '#nota_fuso#' => 'UTC',
     '#nome#' => 'Exemplo', '#form-module-label#' => galeria_variavel('form-module-label', 'admin-categorias'), '#select-module#' => $select('modulo'), '#select-categories#' => $select('categorias'), '#select-order#' => $select('ordem'),
     '#url#' => '#', '#fields_values#' => controles_esc('{"nome": "Exemplo", "total": 2, "aceite": true}'), '#without-results-cont#' => '<p>-</p>', '#site-name#' => 'Exemplo', '#site-logo-effective#' => '/images/logo-principal.png',
 ];

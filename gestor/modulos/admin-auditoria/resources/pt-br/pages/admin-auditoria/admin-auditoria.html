@@ -1,0 +1,125 @@
+<!-- REQ-444: consulta somente leitura. A célula `negado` substitui a consulta para quem perdeu o módulo entre o menu e o clique. -->
+<div id="admin-auditoria-painel" class="c2f-painel-pagina space-y-5" data-c2f-area-tema
+    data-disponivel="#disponivel#"
+    data-msg-erro="@[[aud-msg-erro]]@"
+    data-nenhum="@[[aud-nenhum]]@"
+    data-vazio="@[[aud-vazio]]@"
+    data-vazio-filtro="@[[aud-vazio-filtro]]@"
+    data-paginacao="@[[aud-paginacao]]@"
+    data-ver-rotulo="@[[aud-ver]]@"
+    data-ver-dica="@[[aud-ver-tip]]@"
+    data-col-horario="@[[aud-col-horario]]@"
+    data-col-classe="@[[aud-col-classe]]@"
+    data-col-acao="@[[aud-col-acao]]@"
+    data-col-autor="@[[aud-col-autor]]@"
+    data-col-recurso="@[[aud-col-recurso]]@"
+    data-col-canal="@[[aud-col-canal]]@"
+    data-col-resultado="@[[aud-col-resultado]]@"
+    data-col-codigo="@[[aud-col-codigo]]@"
+    data-col-uid="@[[aud-col-uid]]@">
+
+    <header class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+            <h1 class="c2fc-titulo-pagina">@[[aud-titulo]]@</h1>
+            <p class="c2fc-subtitulo mt-1">@[[aud-subtitulo]]@</p>
+        </div>
+        <!-- atualizar < -->
+        <button type="button" id="aud-atualizar" class="c2fc-botao" data-c2f-dica="@[[aud-atualizar-tip]]@" data-c2f-dica-pos="bottom right" aria-label="@[[aud-atualizar]]@">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9 9 0 0 1 6.7 3L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9 9 0 0 1-6.7-3L3 16" /><path d="M3 21v-5h5" /></svg>
+            @[[aud-atualizar]]@
+        </button>
+        <!-- atualizar > -->
+    </header>
+
+    <!-- negado < -->
+    <p class="c2fc-alerta c2fc-alerta-erro" role="alert">@[[aud-msg-negado]]@</p>
+    <!-- negado > -->
+
+    <!-- consulta < -->
+    #avisos#
+    <div id="aud-mensagem" class="c2fc-alerta c2fc-alerta-erro hidden" role="alert"></div>
+
+    <div id="aud-consulta" class="space-y-4">
+        <section class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6" aria-label="@[[aud-filtros]]@">
+            <div class="c2fc-campo">
+                <label for="aud-filtro-classe" class="c2fc-campo-rotulo">@[[aud-col-classe]]@</label>
+                <select id="aud-filtro-classe" class="c2fc-campo-selecao" data-c2f-select="1">
+                    <option value="">@[[aud-filtro-classe-todos]]@</option>
+                    #opcoes_classe#
+                </select>
+            </div>
+            <div class="c2fc-campo">
+                <label for="aud-filtro-resultado" class="c2fc-campo-rotulo">@[[aud-col-resultado]]@</label>
+                <select id="aud-filtro-resultado" class="c2fc-campo-selecao" data-c2f-select="1">
+                    <option value="">@[[aud-filtro-resultado-todos]]@</option>
+                    #opcoes_resultado#
+                </select>
+            </div>
+            <div class="c2fc-campo">
+                <label for="aud-filtro-canal" class="c2fc-campo-rotulo">@[[aud-col-canal]]@</label>
+                <select id="aud-filtro-canal" class="c2fc-campo-selecao" data-c2f-select="1">
+                    <option value="">@[[aud-filtro-canal-todos]]@</option>
+                    #opcoes_canal#
+                </select>
+            </div>
+            <div class="c2fc-campo">
+                <label for="aud-filtro-autor" class="c2fc-campo-rotulo">@[[aud-filtro-autor]]@</label>
+                <input type="number" min="1" step="1" inputmode="numeric" id="aud-filtro-autor" class="c2fc-campo-entrada" placeholder="@[[aud-filtro-autor-exemplo]]@">
+            </div>
+            <div class="c2fc-campo">
+                <label for="aud-filtro-de" class="c2fc-campo-rotulo">@[[aud-filtro-de]]@</label>
+                <input type="date" id="aud-filtro-de" class="c2fc-campo-entrada">
+            </div>
+            <div class="c2fc-campo">
+                <label for="aud-filtro-ate" class="c2fc-campo-rotulo">@[[aud-filtro-ate]]@</label>
+                <input type="date" id="aud-filtro-ate" class="c2fc-campo-entrada">
+            </div>
+        </section>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="c2fc-texto-ajuda">#nota_fuso#</p>
+            <button type="button" id="aud-limpar" class="c2fc-botao c2fc-botao-pequeno" data-c2f-dica="@[[aud-limpar-tip]]@" data-c2f-dica-pos="top right" aria-label="@[[aud-limpar]]@">@[[aud-limpar]]@</button>
+        </div>
+
+        <div id="aud-tabela" class="c2fc-tabela-caixa relative hidden">
+            <table class="c2fc-tabela">
+                <thead>
+                    <tr>
+                        <th scope="col">@[[aud-col-horario]]@</th>
+                        <th scope="col">@[[aud-col-classe]]@</th>
+                        <th scope="col">@[[aud-col-acao]]@</th>
+                        <th scope="col">@[[aud-col-autor]]@</th>
+                        <th scope="col">@[[aud-col-recurso]]@</th>
+                        <th scope="col">@[[aud-col-canal]]@</th>
+                        <th scope="col">@[[aud-col-resultado]]@</th>
+                        <th scope="col"><span class="sr-only">@[[aud-ver]]@</span></th>
+                    </tr>
+                </thead>
+                <tbody id="aud-corpo"></tbody>
+            </table>
+        </div>
+        <div id="aud-vazio" class="c2fc-vazio hidden" role="status"><p id="aud-vazio-texto" class="c2fc-vazio-texto"></p></div>
+
+        <nav class="flex flex-wrap items-center justify-between gap-3" aria-label="@[[aud-paginacao-rotulo]]@">
+            <span id="aud-paginacao" class="c2fc-texto-ajuda" aria-live="polite"></span>
+            <div class="flex gap-2">
+                <button type="button" id="aud-anterior" class="c2fc-botao c2fc-botao-pequeno" data-c2f-dica="@[[aud-anterior-tip]]@" data-c2f-dica-pos="top right" aria-label="@[[aud-anterior]]@" disabled>@[[aud-anterior]]@</button>
+                <button type="button" id="aud-proxima" class="c2fc-botao c2fc-botao-pequeno" data-c2f-dica="@[[aud-proxima-tip]]@" data-c2f-dica-pos="top right" aria-label="@[[aud-proxima]]@" disabled>@[[aud-proxima]]@</button>
+            </div>
+        </nav>
+    </div>
+
+    <dialog id="aud-modal" class="c2fc-modal" data-c2f-dialogo aria-labelledby="aud-modal-titulo">
+        <h2 id="aud-modal-titulo" class="header">@[[aud-detalhe-titulo]]@</h2>
+        <div class="content flex flex-col gap-4">
+            <dl id="aud-detalhe" class="m-0 grid grid-cols-1 gap-3 sm:grid-cols-2"></dl>
+            <h3 class="c2fc-titulo-secao">@[[aud-detalhe-diferenca]]@</h3>
+            <p id="aud-diferenca-vazia" class="c2fc-texto-ajuda hidden">@[[aud-detalhe-sem-diferenca]]@</p>
+            <dl id="aud-diferenca" class="m-0 grid grid-cols-1 gap-3"></dl>
+            <p class="c2fc-texto-ajuda">@[[aud-detalhe-nota]]@</p>
+        </div>
+        <div class="actions">
+            <button type="button" id="aud-modal-fechar" class="c2fc-botao" data-c2f-dica="@[[aud-fechar-tip]]@" data-c2f-dica-pos="top right" aria-label="@[[aud-fechar]]@">@[[aud-fechar]]@</button>
+        </div>
+    </dialog>
+    <!-- consulta > -->
+</div>

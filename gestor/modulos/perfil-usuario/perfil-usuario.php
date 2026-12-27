@@ -6032,8 +6032,16 @@ function perfil_usuario_ajax_sessoes_revogar(){
 		$_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => perfil_usuario_seguranca_var('sessions-revoke-error'));
 		return;
 	}
+	perfil_usuario_sessoes_registrar('sessao-encerrada', $id_usuarios, (int)banco_linhas_afetadas());
 
 	$_GESTOR['ajax-json'] = Array('status' => 'success', 'message' => perfil_usuario_seguranca_var('sessions-revoked-ok'));
+}
+
+/** REQ-444: registra quantas sessões o titular encerrou. O identificador da sessão não entra; pedido que não encerrou nenhuma também não. */
+function perfil_usuario_sessoes_registrar($acao, $id_usuarios, $total){
+	if($total < 1) return;
+	if (!function_exists('auditoria_registrar') && is_file(__DIR__ . '/../../bibliotecas/auditoria.php')) require_once __DIR__ . '/../../bibliotecas/auditoria.php';
+	if (function_exists('auditoria_registrar')) auditoria_registrar($acao, Array('operador' => $id_usuarios, 'total' => $total));
 }
 
 /**
@@ -6052,6 +6060,7 @@ function perfil_usuario_ajax_sessoes_revogar_outras(){
 		$_GESTOR['ajax-json'] = Array('status' => 'error', 'message' => perfil_usuario_seguranca_var('sessions-revoke-error'));
 		return;
 	}
+	perfil_usuario_sessoes_registrar('sessoes-encerradas', $id_usuarios, (int)banco_linhas_afetadas());
 
 	$_GESTOR['ajax-json'] = Array('status' => 'success', 'message' => perfil_usuario_seguranca_var('sessions-revoked-others-ok'));
 }

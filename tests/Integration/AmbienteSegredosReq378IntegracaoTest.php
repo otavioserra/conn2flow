@@ -351,6 +351,10 @@ final class AmbienteSegredosReq378IntegracaoTest extends TestCase
         self::assertSame('success', $ok->json()['status'], $ok->html);
         self::assertSame([$novo, 'true'], [$this->env()['OAUTH_GOOGLE_CLIENT_SECRET'], $this->env()['AUTH_METHOD_GOOGLE_TESTED']]);
         self::assertStringContainsString('trocou OAUTH_GOOGLE_CLIENT_SECRET', $this->app->log('ambiente-segredos'));
+        // REQ-444: o segredo e o aplicativo trocados entram no registro só pelo nome.
+        self::assertSame([['acao' => 'segredos', 'resultado' => 'ok', 'diferenca' => '{"trocou":["OAUTH_GOOGLE_CLIENT_SECRET"]}'],
+            ['acao' => 'ambiente-alterado', 'resultado' => 'ok', 'diferenca' => '{"mudou":["OAUTH_GOOGLE_CLIENT_ID"]}']],
+            $this->app->consultar('SELECT acao, resultado, diferenca FROM auditoria_eventos ORDER BY id_auditoria_eventos'));
         $this->semVazamento();
     }
 

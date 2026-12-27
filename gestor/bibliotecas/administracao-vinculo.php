@@ -43,7 +43,7 @@ const ADMIN_DEMO_INSTALACAO = 'de300000000000000000000000000000';
 const ADMIN_CLASSES = [
     'usuarios' => 'S', 'usuarios-perfis' => 'S', 'modulos' => 'S', 'modulos-grupos' => 'S', 'modulos-operacoes' => 'S', 'variables' => 'S',
     'admin-environment' => 'S', 'admin-atualizacoes' => 'S', 'admin-plugins' => 'S', 'admin-cron' => 'S', 'admin-comunicacao' => 'S',
-    'admin-ia' => 'S', 'admin-modos-ia' => 'S', 'ftp' => 'S',
+    'admin-ia' => 'S', 'admin-modos-ia' => 'S', 'admin-auditoria' => 'S', 'ftp' => 'S',
     'usuarios-planos' => 'S', 'usuarios-hospedeiro-perfis-admin' => 'S', 'admin-hosts' => 'S',
     'admin-arquivos' => 'C', 'admin-categorias' => 'C', 'admin-componentes' => 'C', 'admin-layouts' => 'C', 'admin-paginas' => 'C',
     'admin-prompts-ia' => 'C', 'admin-templates' => 'C', 'contatos' => 'C', 'cookie-consent' => 'C', 'dashboard-pages' => 'C', 'equipe' => 'C',

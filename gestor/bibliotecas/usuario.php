@@ -1398,6 +1398,11 @@ function usuario_api_token_gerar($id_usuario,$nome,$escopos = Array(),$dias_expi
 	// Sem a linha gravada, a chave mostrada não existiria.
 	if(banco_insert_name($campos,"usuarios_api_tokens") === false) return false;
 
+	// REQ-444: quem cria é o titular. Só o número da chave, os escopos e a validade; nunca o nome, o prefixo ou a chave.
+	$id_token = banco_last_id();
+	if (!function_exists('auditoria_registrar') && is_file(__DIR__ . '/auditoria.php')) require_once __DIR__ . '/auditoria.php';
+	if (function_exists('auditoria_registrar')) auditoria_registrar('pat-criado', Array('operador' => $id_usuario, 'pat' => $id_token, 'escopos' => $escopos, 'expiracao' => $expiracao));
+
 	return Array(
 		'token' => $token,
 		'prefixo' => usuario_api_token_prefixo($token),
@@ -1505,13 +1510,17 @@ function usuario_api_token_revogar($id_token,$id_usuario){
 	if($id_token <= 0 || $id_usuario <= 0) return false;
 	if(!usuario_api_tokens_disponivel()) return false;
 
+	// REQ-444: chave que já estava revogada não é um evento novo. As linhas afetadas não servem: `data_modificacao` muda sempre.
+	$onde = "WHERE id_usuarios_api_tokens='".$id_token."' AND id_usuarios='".$id_usuario."'";
+	$anterior = banco_select(Array('unico' => true, 'tabela' => 'usuarios_api_tokens', 'campos' => Array('status'), 'extra' => $onde));
+
 	// Revogar em vez de apagar preserva a auditoria: a linha continua contando quando o token foi
 	// criado e quando foi usado pela última vez.
 	banco_update_campo('status','R');
 	banco_update_campo('data_modificacao','NOW()',true);
 	banco_update_executar(
 		'usuarios_api_tokens',
-		"WHERE id_usuarios_api_tokens='".$id_token."' AND id_usuarios='".$id_usuario."'"
+		$onde
 	);
 
 	// REQ-379: a resposta sai do que ficou gravado. Chave de outra conta ou escrita que falhou não viram sucesso.
@@ -1519,10 +1528,15 @@ function usuario_api_token_revogar($id_token,$id_usuario){
 		'unico' => true,
 		'tabela' => 'usuarios_api_tokens',
 		'campos' => Array('status'),
-		'extra' => "WHERE id_usuarios_api_tokens='".$id_token."' AND id_usuarios='".$id_usuario."'",
+		'extra' => $onde,
 	));
+	$revogada = is_array($token) && ($token['status'] ?? '') === 'R';
+	if($revogada && is_array($anterior) && ($anterior['status'] ?? '') !== 'R'){
+		if (!function_exists('auditoria_registrar') && is_file(__DIR__ . '/auditoria.php')) require_once __DIR__ . '/auditoria.php';
+		if (function_exists('auditoria_registrar')) auditoria_registrar('pat-revogado', Array('operador' => $id_usuario, 'pat' => $id_token));
+	}
 
-	return is_array($token) && ($token['status'] ?? '') === 'R';
+	return $revogada;
 }
 
 /**

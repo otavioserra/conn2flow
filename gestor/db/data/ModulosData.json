@@ -36,6 +36,24 @@
         "user_modified": 0
     },
     {
+        "modulo_grupo_id": "administracao-sistema",
+        "nome": "Admin Auditoria",
+        "id": "admin-auditoria",
+        "titulo": "Audit Log",
+        "icone": "history",
+        "icone_tailwind": "history",
+        "icone2": null,
+        "icone2_tailwind": null,
+        "nao_menu_principal": null,
+        "plugin": null,
+        "host": null,
+        "status": "A",
+        "language": "en",
+        "versao": 1,
+        "checksum": "69dfb84c949e8343cd3b0f8378f264a1",
+        "user_modified": 0
+    },
+    {
         "modulo_grupo_id": "administracao-gestor",
         "nome": "Admin Categories",
         "id": "admin-categorias",
@@ -717,6 +735,24 @@
         "language": "pt-br",
         "versao": 2,
         "checksum": "b9c08ebbd547620cdb44fa681c57e67e",
+        "user_modified": 0
+    },
+    {
+        "modulo_grupo_id": "administracao-sistema",
+        "nome": "Admin Auditoria",
+        "id": "admin-auditoria",
+        "titulo": "Auditoria",
+        "icone": "history",
+        "icone_tailwind": "history",
+        "icone2": null,
+        "icone2_tailwind": null,
+        "nao_menu_principal": null,
+        "plugin": null,
+        "host": null,
+        "status": "A",
+        "language": "pt-br",
+        "versao": 1,
+        "checksum": "7015e955364e220157863204cf9b31ad",
         "user_modified": 0
     },
     {

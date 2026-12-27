@@ -53,6 +53,11 @@ const TELAS = [
     ['admin-environment', 'admin-environment', { usuario: clicar('[data-tab="usuario"]'), email: clicar('[data-tab="email"]'), linguagem: clicar('[data-tab="linguagem"]'), paypal: clicar('[data-tab="paypal"]'), api: clicar('[data-tab="api"]') }],
     ['admin-cron', 'admin-cron', { edicao: clicar('[data-acao="edit"]'), saida: clicar('[data-acao="logs"]') }],
     ['admin-comunicacao', 'admin-comunicacao', { config: clicar('[data-aba="config"]'), mensagem: (page) => page.locator('#com-modal').evaluate((el) => el.showModal()) }],
+    ['admin-auditoria', 'admin-auditoria', { detalhe: async (page) => {
+        await mostrar('#aud-tabela, #aud-diferenca-vazia')(page);
+        await page.locator('#aud-corpo').evaluate((el) => { el.innerHTML = ['ativo', 'recusado', 'inativo'].map((s) => `<tr><td>a</td><td colspan="6"><span class="c2fc-selo c2fc-selo-${s}">a</span></td><td class="text-right"><button type="button" class="c2fc-botao c2fc-botao-pequeno">a</button></td></tr>`).join(''); });
+        await page.locator('#aud-modal').evaluate((el) => { el.querySelectorAll('dl').forEach((dl) => { dl.innerHTML = '<div><dt class="c2fc-campo-rotulo">a</dt><dd class="m-0 break-words">b</dd></div>'; }); el.showModal(); });
+    } }],
     ['admin-arquivos', 'admin-arquivos', { selecao: async (page) => { await page.locator('.c2f-sel').nth(1).check(); await mostrar('#c2f-move-bar, #c2f-usage, #c2f-pick-tray, #c2f-thumbs-bar')(page); await page.locator('details summary').click(); } }],
     ['admin-arquivos', 'admin-arquivos-adicionar', { envio: async (page) => { await mostrar('.fileButtonsAll, .fileWaitAll, .fileProgressAll, .filesHeader')(page); } }],
     ['variables', 'variables', {}],

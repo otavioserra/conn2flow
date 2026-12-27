@@ -177,15 +177,31 @@ function ambiente_segredos_erro(string $code): array
  * Registra nomes de chaves e ações. Nunca valor, tamanho ou qualquer derivado do valor.
  *
  * @param array<string,string[]> $acoes Ação => chaves, ex.: `['trocou' => ['EMAIL_PASS']]`.
- * @param callable|null $logger `fn(string $linha, string $arquivo): void` (padrão: `log_disco`).
+ * @param callable|null $logger `fn(string $linha, string $arquivo): void` (padrão: `log_disco` e o registro consolidado).
  */
 function ambiente_segredos_auditar(array $acoes, int $operador, ?callable $logger = null): void
 {
     if ($logger === null) {
+        ambiente_segredos_registrar($acoes, $operador);
         if (!function_exists('log_disco')) gestor_incluir_biblioteca('log');
         $logger = 'log_disco';
     }
     foreach ($acoes as $acao => $chaves) {
         foreach ($chaves as $chave) $logger('ambiente-segredos ' . $acao . ' ' . $chave . ' operador=' . $operador, 'ambiente-segredos');
     }
+}
+
+/** REQ-444: um evento por chamada, com os nomes das chaves. O prefixo da ação diz se a gravação falhou ou ficou incerta. */
+function ambiente_segredos_registrar(array $acoes, int $operador): void
+{
+    $campos = [];
+    $resultado = 'ok';
+    foreach (array_filter($acoes) as $acao => $chaves) {
+        $partes = explode(':', (string)$acao);
+        if (count($partes) > 1) $resultado = $partes[0] === 'resultado-incerto' ? 'incerto' : 'falhou';
+        $campos[end($partes)] = $chaves;
+    }
+    if (!$campos) return;
+    if (!function_exists('auditoria_registrar') && is_file(__DIR__ . '/auditoria.php')) require_once __DIR__ . '/auditoria.php';
+    if (function_exists('auditoria_registrar')) auditoria_registrar('segredos', $campos + ['operador' => $operador, 'resultado' => $resultado]);
 }

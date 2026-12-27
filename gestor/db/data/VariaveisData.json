@@ -13303,6 +13303,2472 @@
     },
     {
         "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-titulo",
+        "valor": "Auditoria",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-subtitulo",
+        "valor": "Quem mudou acessos, fatores, sessões, chaves de API e configurações nesta instalação. Somente consulta.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-atualizar",
+        "valor": "Atualizar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-atualizar-tip",
+        "valor": "Busca os eventos mais recentes",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-msg-negado",
+        "valor": "Seu perfil não tem acesso à auditoria.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-msg-indisponivel",
+        "valor": "O registro de auditoria não pôde ser lido agora. Se a atualização do sistema acabou de ser feita, confira se as migrações do banco foram concluídas.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-msg-pedido-invalido",
+        "valor": "Pedido inválido.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-msg-erro",
+        "valor": "Não foi possível carregar os eventos. Tente de novo.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-aviso-sem-identificador",
+        "valor": "Esta instalação ainda não tem identificador. Os eventos de agora ficam guardados, mas deixam de aparecer aqui quando ela receber um.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-aviso-eventos-sem-instalacao",
+        "valor": "Eventos guardados antes de a instalação ter identificador, que não aparecem na lista: #total#.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-aviso-alem-do-prazo",
+        "valor": "Eventos com mais de #dias# dias, além do prazo de guarda configurado: #total#. Nada é apagado automaticamente.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-nota-fuso",
+        "valor": "Horários no fuso #fuso#.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-filtros",
+        "valor": "Filtros",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-filtro-classe-todos",
+        "valor": "Todos os assuntos",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-filtro-resultado-todos",
+        "valor": "Todos os resultados",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-filtro-canal-todos",
+        "valor": "Todos os canais",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-filtro-autor",
+        "valor": "Número da conta",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-filtro-autor-exemplo",
+        "valor": "Ex.: 12",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-filtro-de",
+        "valor": "De",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-filtro-ate",
+        "valor": "Até",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-limpar",
+        "valor": "Limpar filtros",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-limpar-tip",
+        "valor": "Volta a mostrar todos os eventos",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-col-horario",
+        "valor": "Horário",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-col-classe",
+        "valor": "Assunto",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-col-acao",
+        "valor": "Ação",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-col-autor",
+        "valor": "Autor",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-col-recurso",
+        "valor": "Recurso",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-col-canal",
+        "valor": "Canal",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-col-resultado",
+        "valor": "Resultado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-col-codigo",
+        "valor": "Motivo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-col-uid",
+        "valor": "Código do evento",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-ver",
+        "valor": "Detalhes",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-ver-tip",
+        "valor": "Mostra o que mudou neste evento",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-nenhum",
+        "valor": "Não informado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-vazio",
+        "valor": "Nenhum evento ainda. O registro começou com esta versão: o que aconteceu antes está só nos arquivos de log do servidor.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-vazio-filtro",
+        "valor": "Nenhum evento com estes filtros.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-paginacao",
+        "valor": "Página #pagina# de #paginas#. Eventos: #total#",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-paginacao-rotulo",
+        "valor": "Páginas de eventos",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-anterior",
+        "valor": "Anterior",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-anterior-tip",
+        "valor": "Eventos mais novos",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-proxima",
+        "valor": "Próxima",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-proxima-tip",
+        "valor": "Eventos mais antigos",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-detalhe-titulo",
+        "valor": "Detalhes do evento",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-detalhe-diferenca",
+        "valor": "O que mudou",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-detalhe-sem-diferenca",
+        "valor": "Este evento não tem outros dados.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-detalhe-nota",
+        "valor": "Senhas, chaves, códigos e valores de configuração nunca são guardados aqui: aparece só o nome do que mudou.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-fechar",
+        "valor": "Fechar",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-fechar-tip",
+        "valor": "Fecha os detalhes",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-classe-concessoes",
+        "valor": "Acessos e permissões",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-classe-fatores",
+        "valor": "Verificação em duas etapas",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-classe-sessoes",
+        "valor": "Sessões",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-classe-pat",
+        "valor": "Chaves de API",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-classe-configuracao",
+        "valor": "Configuração",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-resultado-ok",
+        "valor": "Concluído",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-resultado-recusado",
+        "valor": "Recusado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-resultado-falhou",
+        "valor": "Falhou",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-resultado-incerto",
+        "valor": "Incerto",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-canal-web",
+        "valor": "Painel",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-canal-app",
+        "valor": "Aplicativo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-canal-distribuido",
+        "valor": "Painel distribuído",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-canal-pat",
+        "valor": "Chave de API",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-canal-cli",
+        "valor": "Servidor",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-canal-cron",
+        "valor": "Rotina automática",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-canal-desconhecido",
+        "valor": "Não identificado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-autor-conta-modelo",
+        "valor": "#nome# (conta #id#)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-autor-removido",
+        "valor": "Conta removida",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-autor-servidor",
+        "valor": "Servidor",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-autor-anonimo",
+        "valor": "Não identificado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-recurso-usuario",
+        "valor": "Conta",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-recurso-perfil",
+        "valor": "Perfil",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-recurso-catalogo",
+        "valor": "Catálogo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-recurso-plugin",
+        "valor": "Plugin",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-recurso-env",
+        "valor": "Configuração",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-recurso-convite",
+        "valor": "Convite",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-recurso-sessao",
+        "valor": "Sessão",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-recurso-pat",
+        "valor": "Chave de API",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-vinculo-concedido",
+        "valor": "Administração concedida",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-vinculo-nao-concedido",
+        "valor": "Concessão da administração não concluída",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-vinculo-revogado",
+        "valor": "Administração retirada",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-vinculo-nao-revogado",
+        "valor": "Retirada da administração não concluída",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-vinculo-recusado",
+        "valor": "Mudança na administração recusada",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-vinculo-relacrado",
+        "valor": "Vínculos de administração lacrados de novo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-conta-alterada",
+        "valor": "Conta alterada",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-conta-recusada",
+        "valor": "Mudança de conta recusada",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-perfil-alterado",
+        "valor": "Perfil alterado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-perfil-recusado",
+        "valor": "Mudança de perfil recusada",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-padrao-alterado",
+        "valor": "Perfil padrão alterado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-catalogo-alterado",
+        "valor": "Módulo ou operação alterado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-catalogo-recusado",
+        "valor": "Mudança de módulo ou operação recusada",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-pacote-autorizado",
+        "valor": "Plugin autorizado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-pacote-recusado",
+        "valor": "Plugin recusado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-publicacao-alterada",
+        "valor": "Perfis da API alterados",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-publicacao-recusada",
+        "valor": "Mudança dos perfis da API recusada",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-publicacao-falhou-ao-gravar",
+        "valor": "Perfis da API não gravados",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-publicacao-incerta",
+        "valor": "Perfis da API com gravação incerta",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-convite-gerado",
+        "valor": "Convite de cadastro gerado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-convite-revogado",
+        "valor": "Convite de cadastro revogado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-convite-recusado",
+        "valor": "Convite de cadastro recusado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-convite-concluido",
+        "valor": "Cadastro por convite concluído",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-segundo-fator",
+        "valor": "Verificação em duas etapas alterada",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-segundo-fator-recuperado",
+        "valor": "Verificação em duas etapas removida pelo servidor",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-segundo-fator-nao-recuperado",
+        "valor": "Remoção da verificação em duas etapas não concluída",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-passkey",
+        "valor": "Entrada por chave de acesso recusada",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-sessao-encerrada",
+        "valor": "Sessão encerrada",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-sessoes-encerradas",
+        "valor": "Outras sessões encerradas",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-pat-criado",
+        "valor": "Chave de API criada",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-pat-revogado",
+        "valor": "Chave de API revogada",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-chaves-revogadas",
+        "valor": "Chaves de API da conta revogadas",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-modo-alterado",
+        "valor": "Modo de autorização alterado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-modo-nao-alterado",
+        "valor": "Modo de autorização não alterado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-segredos",
+        "valor": "Segredos da configuração alterados",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-cadastro-publico",
+        "valor": "Cadastro público alterado",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-ambiente-alterado",
+        "valor": "Configuração do ambiente alterada",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-uid",
+        "valor": "Vínculo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-total",
+        "valor": "Quantidade",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-campos",
+        "valor": "Campos",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-acao",
+        "valor": "Operação",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-idioma",
+        "valor": "Idioma",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-de",
+        "valor": "Antes",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-para",
+        "valor": "Depois",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-tipo",
+        "valor": "Tipo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-incluir",
+        "valor": "Perfis incluídos",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-retirar",
+        "valor": "Perfis retirados",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-prazo",
+        "valor": "Validade",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-evento",
+        "valor": "Evento",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-aviso",
+        "valor": "Aviso por e-mail",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-pats",
+        "valor": "Chaves de API revogadas",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-escopos",
+        "valor": "Permissões da chave",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-expiracao",
+        "valor": "Expira em",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-modo",
+        "valor": "Modo",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-contas",
+        "valor": "Contas",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-trocou",
+        "valor": "Trocadas",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-limpou",
+        "valor": "Limpas",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-mudou",
+        "valor": "Alteradas",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-rotacionou",
+        "valor": "Renovadas",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-emitiu",
+        "valor": "Emitidas",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-omitidos",
+        "valor": "Itens não mostrados",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-titulo",
+        "valor": "Audit log",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-subtitulo",
+        "valor": "Who changed access, factors, sessions, API keys and settings on this installation. Read only.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-atualizar",
+        "valor": "Refresh",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-atualizar-tip",
+        "valor": "Loads the latest events",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-msg-negado",
+        "valor": "Your profile has no access to the audit log.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-msg-indisponivel",
+        "valor": "The audit log could not be read right now. If the system was just updated, check that the database migrations finished.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-msg-pedido-invalido",
+        "valor": "Invalid request.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-msg-erro",
+        "valor": "The events could not be loaded. Please try again.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-aviso-sem-identificador",
+        "valor": "This installation has no identifier yet. Events recorded now are kept, but they stop being listed here once it gets one.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-aviso-eventos-sem-instalacao",
+        "valor": "Events recorded before the installation had an identifier, which are not listed: #total#.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-aviso-alem-do-prazo",
+        "valor": "Events older than #dias# days, beyond the configured retention period: #total#. Nothing is deleted automatically.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-nota-fuso",
+        "valor": "Times in the #fuso# time zone.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-filtros",
+        "valor": "Filters",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-filtro-classe-todos",
+        "valor": "All subjects",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-filtro-resultado-todos",
+        "valor": "All results",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-filtro-canal-todos",
+        "valor": "All channels",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-filtro-autor",
+        "valor": "Account number",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-filtro-autor-exemplo",
+        "valor": "E.g. 12",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-filtro-de",
+        "valor": "From",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-filtro-ate",
+        "valor": "To",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-limpar",
+        "valor": "Clear filters",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-limpar-tip",
+        "valor": "Shows every event again",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-col-horario",
+        "valor": "Time",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-col-classe",
+        "valor": "Subject",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-col-acao",
+        "valor": "Action",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-col-autor",
+        "valor": "Author",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-col-recurso",
+        "valor": "Resource",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-col-canal",
+        "valor": "Channel",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-col-resultado",
+        "valor": "Result",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-col-codigo",
+        "valor": "Reason",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-col-uid",
+        "valor": "Event code",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-ver",
+        "valor": "Details",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-ver-tip",
+        "valor": "Shows what changed in this event",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-nenhum",
+        "valor": "Not informed",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-vazio",
+        "valor": "No events yet. Recording started with this version: anything earlier is only in the server log files.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-vazio-filtro",
+        "valor": "No events match these filters.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-paginacao",
+        "valor": "Page #pagina# of #paginas#. Events: #total#",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-paginacao-rotulo",
+        "valor": "Event pages",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-anterior",
+        "valor": "Previous",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-anterior-tip",
+        "valor": "Newer events",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-proxima",
+        "valor": "Next",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-proxima-tip",
+        "valor": "Older events",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-detalhe-titulo",
+        "valor": "Event details",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-detalhe-diferenca",
+        "valor": "What changed",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-detalhe-sem-diferenca",
+        "valor": "This event has no further data.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-detalhe-nota",
+        "valor": "Passwords, keys, codes and setting values are never stored here: only the name of what changed is shown.",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-fechar",
+        "valor": "Close",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-fechar-tip",
+        "valor": "Closes the details",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-classe-concessoes",
+        "valor": "Access and permissions",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-classe-fatores",
+        "valor": "Two-step verification",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-classe-sessoes",
+        "valor": "Sessions",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-classe-pat",
+        "valor": "API keys",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-classe-configuracao",
+        "valor": "Settings",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-resultado-ok",
+        "valor": "Done",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-resultado-recusado",
+        "valor": "Refused",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-resultado-falhou",
+        "valor": "Failed",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-resultado-incerto",
+        "valor": "Uncertain",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-canal-web",
+        "valor": "Panel",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-canal-app",
+        "valor": "App",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-canal-distribuido",
+        "valor": "Distributed panel",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-canal-pat",
+        "valor": "API key",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-canal-cli",
+        "valor": "Server",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-canal-cron",
+        "valor": "Scheduled task",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-canal-desconhecido",
+        "valor": "Unidentified",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-autor-conta-modelo",
+        "valor": "#nome# (account #id#)",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-autor-removido",
+        "valor": "Removed account",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-autor-servidor",
+        "valor": "Server",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-autor-anonimo",
+        "valor": "Unidentified",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-recurso-usuario",
+        "valor": "Account",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-recurso-perfil",
+        "valor": "Profile",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-recurso-catalogo",
+        "valor": "Catalog",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-recurso-plugin",
+        "valor": "Plugin",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-recurso-env",
+        "valor": "Setting",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-recurso-convite",
+        "valor": "Invitation",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-recurso-sessao",
+        "valor": "Session",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-recurso-pat",
+        "valor": "API key",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-vinculo-concedido",
+        "valor": "Administration granted",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-vinculo-nao-concedido",
+        "valor": "Administration grant not completed",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-vinculo-revogado",
+        "valor": "Administration revoked",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-vinculo-nao-revogado",
+        "valor": "Administration revocation not completed",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-vinculo-recusado",
+        "valor": "Administration change refused",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-vinculo-relacrado",
+        "valor": "Administration links resealed",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-conta-alterada",
+        "valor": "Account changed",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-conta-recusada",
+        "valor": "Account change refused",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-perfil-alterado",
+        "valor": "Profile changed",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-perfil-recusado",
+        "valor": "Profile change refused",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-padrao-alterado",
+        "valor": "Default profile changed",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-catalogo-alterado",
+        "valor": "Module or operation changed",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-catalogo-recusado",
+        "valor": "Module or operation change refused",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-pacote-autorizado",
+        "valor": "Plugin authorized",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-pacote-recusado",
+        "valor": "Plugin refused",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-publicacao-alterada",
+        "valor": "API profiles changed",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-publicacao-recusada",
+        "valor": "API profile change refused",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-publicacao-falhou-ao-gravar",
+        "valor": "API profiles not saved",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-publicacao-incerta",
+        "valor": "API profiles saved with uncertain result",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-convite-gerado",
+        "valor": "Sign-up invitation created",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-convite-revogado",
+        "valor": "Sign-up invitation revoked",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-convite-recusado",
+        "valor": "Sign-up invitation refused",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-convite-concluido",
+        "valor": "Sign-up by invitation completed",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-segundo-fator",
+        "valor": "Two-step verification changed",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-segundo-fator-recuperado",
+        "valor": "Two-step verification removed by the server",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-segundo-fator-nao-recuperado",
+        "valor": "Two-step verification removal not completed",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-passkey",
+        "valor": "Passkey sign-in refused",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-sessao-encerrada",
+        "valor": "Session ended",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-sessoes-encerradas",
+        "valor": "Other sessions ended",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-pat-criado",
+        "valor": "API key created",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-pat-revogado",
+        "valor": "API key revoked",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-chaves-revogadas",
+        "valor": "Account API keys revoked",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-modo-alterado",
+        "valor": "Authorization mode changed",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-modo-nao-alterado",
+        "valor": "Authorization mode not changed",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-segredos",
+        "valor": "Setting secrets changed",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-cadastro-publico",
+        "valor": "Public sign-up changed",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-acao-ambiente-alterado",
+        "valor": "Environment settings changed",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-uid",
+        "valor": "Link",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-total",
+        "valor": "Quantity",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-campos",
+        "valor": "Fields",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-acao",
+        "valor": "Operation",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-idioma",
+        "valor": "Language",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-de",
+        "valor": "Before",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-para",
+        "valor": "After",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-tipo",
+        "valor": "Type",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-incluir",
+        "valor": "Profiles added",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-retirar",
+        "valor": "Profiles removed",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-prazo",
+        "valor": "Validity",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-evento",
+        "valor": "Event",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-aviso",
+        "valor": "E-mail notice",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-pats",
+        "valor": "API keys revoked",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-escopos",
+        "valor": "Key permissions",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-expiracao",
+        "valor": "Expires on",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-modo",
+        "valor": "Mode",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-contas",
+        "valor": "Accounts",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-trocou",
+        "valor": "Replaced",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-limpou",
+        "valor": "Cleared",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-mudou",
+        "valor": "Changed",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-rotacionou",
+        "valor": "Rotated",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-emitiu",
+        "valor": "Issued",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "en",
+        "modulo": "admin-auditoria",
+        "id": "aud-campo-omitidos",
+        "valor": "Items not shown",
+        "tipo": "string",
+        "grupo": null,
+        "descricao": null
+    },
+    {
+        "language": "pt-br",
         "modulo": "admin-categorias",
         "id": "form-name-label",
         "valor": "Nome",

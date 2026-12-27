@@ -226,6 +226,8 @@ foreach ($pedido['passos'] as $passo) {
             'situacao' => array_map(static fn($conta) => $conta['vinculo'], autoridade_vinculos_situacao()),
             'segredo' => (static fn() => $GLOBALS['_CONFIG']['usuario-hash-password'] = $a)(),
             'sql' => banco_query($a) !== false,
+            // REQ-444. [grupo, valores]: o que o `config.php` leria do `.env`.
+            'config' => (static fn() => $GLOBALS['_CONFIG'][$a] = $b)(),
             'administradores' => autoridade_administradores(),
             'publicadores' => autoridade_publicadores(),
             'inventario' => array_column(array_map(static fn($p) => [$p['id'], implode(',', $p['avisos'])], autoridade_inventario()), 1, 0),

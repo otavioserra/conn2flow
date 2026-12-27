@@ -642,6 +642,25 @@ function admin_environment_cadastro_publico_settings(array $input, array $atual 
 }
 
 /**
+ * REQ-444: registra os nomes das chaves comuns que mudaram, nunca os valores. Segredos, chaves de controle, a lista de perfis da API e o
+ * cadastro público têm evento próprio.
+ *
+ * @param array $atual Valores em vigor antes da gravação.
+ * @param string[] $controle Chaves de controle que mudaram.
+ * @param string $falha Vazio quando gravou; senão, o prefixo de `ambiente_segredos_auditar()`.
+ */
+function admin_environment_alteracao_registrar(array $data, array $atual, array $controle, string $falha): void
+{
+    $mudou = array_diff(array_keys(array_filter($data, static fn($valor, $chave) => (string)$valor !== (string)($atual[$chave] ?? ''), ARRAY_FILTER_USE_BOTH)),
+        ambiente_segredos_catalogo(), $controle, [AUTORIDADE_ENV_LISTA], $falha === '' ? ['SIGNUP_PUBLIC_ENABLED'] : []);
+    if (!$mudou) return;
+    $operador = function_exists('gestor_usuario') ? (int)(gestor_usuario()['id_usuarios'] ?? 0) : 0;
+    if (!function_exists('auditoria_registrar') && is_file(__DIR__ . '/../../bibliotecas/auditoria.php')) require_once __DIR__ . '/../../bibliotecas/auditoria.php';
+    if (function_exists('auditoria_registrar')) auditoria_registrar('ambiente-alterado', ['operador' => $operador, 'mudou' => array_values($mudou),
+        'resultado' => ['' => 'ok', 'resultado-incerto:' => 'incerto'][$falha] ?? 'falhou']);
+}
+
+/**
  * REQ-374: dados de exibição do cartão "Cadastro público" (estado efetivo, origem, idioma, perfil
  * inicial e prévia). Função PURA: `$perfilInicial` é o nome do perfil padrão do idioma ('' = nenhum).
  *
@@ -670,6 +689,8 @@ function admin_environment_cadastro_publico_auditar_alteracao(array $data, bool 
         $logger($linha, 'cadastro-publico');
         return true;
     }
+    if (!function_exists('auditoria_registrar') && is_file(__DIR__ . '/../../bibliotecas/auditoria.php')) require_once __DIR__ . '/../../bibliotecas/auditoria.php'; // REQ-444
+    if (function_exists('auditoria_registrar')) auditoria_registrar('cadastro-publico', ['operador' => (int)$operadorId]);
 
     if (!function_exists('log_disco') && function_exists('gestor_incluir_biblioteca')) {
         gestor_incluir_biblioteca('log');
@@ -2574,6 +2595,7 @@ function admin_environment_ajax_salvar(){
             (int)(gestor_usuario()['id_usuarios'] ?? 0));
     }
     if ($controle) ambiente_segredos_auditar([$falha . 'mudou' => $controle], (int)(gestor_usuario()['id_usuarios'] ?? 0));
+    admin_environment_alteracao_registrar($data, $atual, $controle, $falha);
     
     $_GESTOR['ajax-json'] = [
         'status' => $success ? 'success' : 'error',
@@ -2712,7 +2734,9 @@ function admin_environment_ajax_testar_oauth(){
     // O teste demora: com o arquivo travado, a credencial aprovada ainda tem de ser a que está (ou a que vai ficar) gravada.
     $obsoleto = false;
     $versoes = [];
-    $gravado = admin_environment_env_write($gravar, static function (array $env) use ($gravar, $segredo, $versao, $campos, $provider, $clientId, $secret, &$obsoleto, &$versoes): ?array {
+    $antes = $_ENV;
+    $gravado = admin_environment_env_write($gravar, static function (array $env) use ($gravar, $segredo, $versao, $campos, $provider, $clientId, $secret, &$obsoleto, &$versoes, &$antes): ?array {
+        $antes = $env;
         try {
             $emDia = !admin_environment_secoes_obsoletas(['usuario'], ['usuario' => $versao], $env);
         } catch (AutoridadeIndisponivelException $e) {
@@ -2730,6 +2754,8 @@ function admin_environment_ajax_testar_oauth(){
     }
     if($segredo['digitado']){
         ambiente_segredos_auditar([($gravado ? '' : 'falhou-ao-gravar:') . 'trocou' => [$campos[$provider][1]]], (int)(gestor_usuario()['id_usuarios'] ?? 0));
+        // O aplicativo é valor comum: entra pelo nome da chave, só se mudou.
+        admin_environment_alteracao_registrar([$campos[$provider][0] => $clientId], $antes, [], $gravado ? '' : 'falhou-ao-gravar:');
     }
 
     $_GESTOR['ajax-json'] = [

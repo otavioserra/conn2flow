@@ -23,6 +23,9 @@ require_once __DIR__ . '/administracao-vinculo.php';
 const AUTORIDADE_MODULO_AMBIENTE = 'admin-environment';
 const AUTORIDADE_OPERACAO_PUBLICACAO = 'gerenciar-publicacao-api';
 
+/** Só lê. É sensível, porque ninguém o concede sem ter, mas não pesa na comparação entre administradores (REQ-444). */
+const AUTORIDADE_MODULO_AUDITORIA = 'admin-auditoria';
+
 /** Módulo que o operador precisa ter, no momento da gravação, para mudar cada tipo de registro. */
 const AUTORIDADE_MODULOS_MUDANCA = ['conta' => 'usuarios', 'perfil' => 'usuarios-perfis'];
 
@@ -112,6 +115,7 @@ function autoridade_itens_sensiveis(bool $soCore = false): array
             'usuarios', 'usuarios-perfis', 'usuarios-planos', 'usuarios-hospedeiro-perfis-admin',
             'modulos', 'modulos-grupos', 'modulos-operacoes', 'variables',
             'admin-environment', 'admin-atualizacoes', 'admin-plugins', 'admin-hosts', 'admin-cron', 'admin-comunicacao', 'admin-ia',
+            'admin-auditoria',
         ],
         'operacoes' => [
             'acesso-administrador-a-api', 'gerenciar-convites-cadastro', 'gerenciar-segredos-ambiente', AUTORIDADE_OPERACAO_PUBLICACAO,
@@ -142,6 +146,9 @@ function autoridade_operacao_sensivel(string $operacao, string $modulo = ''): bo
  * Itens sensíveis que a conta tem hoje. Conta ou perfil inativo e membro de equipe não têm nenhum; em bloqueio, conta sem
  * vínculo também não.
  *
+ * É a autoridade para comparar, não o acesso: inclui o módulo de auditoria para quem tem o resto do perfil nativo. Conceder esse
+ * módulo exige mais: ver `autoridade_auditoria_concede()`.
+ *
  * @return array{modulos:string[],operacoes:string[]}
  */
 function autoridade_sensiveis_do_usuario(int $idUsuario): array
@@ -149,7 +156,50 @@ function autoridade_sensiveis_do_usuario(int $idUsuario): array
     $conta = autoridade_conta($idUsuario);
     if ($conta === null || !empty($conta['id_usuarios_pai']) || !autoridade_com_vinculo([$idUsuario])) return ['modulos' => [], 'operacoes' => []];
 
-    return autoridade_sensiveis_do_perfil((string)$conta['perfil']);
+    $tem = autoridade_sensiveis_do_perfil((string)$conta['perfil']);
+    if (autoridade_auditoria_implicita($tem)) $tem['modulos'][] = AUTORIDADE_MODULO_AUDITORIA;
+
+    return $tem;
+}
+
+/**
+ * REQ-444: o módulo de auditoria chega por atualização só ao perfil `administradores`. O perfil administrativo criado na instalação,
+ * que tinha tudo o que aquele tinha, continua com a mesma autoridade sobre contas e perfis. Quem não tinha tudo segue sem ela. A
+ * entrada no módulo continua a depender da permissão gravada.
+ */
+function autoridade_auditoria_implicita(array $tem): bool
+{
+    if (!$tem['modulos'] || in_array(AUTORIDADE_MODULO_AUDITORIA, $tem['modulos'], true)) return false;
+    $nativo = autoridade_sensiveis_do_perfil(ADMIN_PERFIL);
+
+    return in_array(AUTORIDADE_MODULO_AUDITORIA, $nativo['modulos'], true) && count($nativo['modulos']) > 1
+        && !array_diff(autoridade_itens_fora($nativo, $tem), [AUTORIDADE_OPERACAO_PUBLICACAO, AUTORIDADE_MODULO_AUDITORIA]);
+}
+
+/**
+ * O operador pode dar o módulo de auditoria? Quem o tem gravado, pode. Quem só o tem na comparação precisa também de todos os itens
+ * sensíveis em uso: com o perfil nativo reduzido, cobri-lo não faz de ninguém administrador. A operação de publicação não pesa.
+ *
+ * @param bool $soCore Contam só os itens do Core. É a regra de pôr uma conta num perfil que já tem o módulo: quem não tem um item do
+ *                     projeto que está noutro perfil já podia fazer isso antes de o módulo existir.
+ */
+function autoridade_auditoria_concede(int $operador, bool $soCore = false): bool
+{
+    $conta = autoridade_conta($operador);
+    if ($conta === null) return false;
+    if (in_array(AUTORIDADE_MODULO_AUDITORIA, autoridade_sensiveis_do_perfil((string)$conta['perfil'])['modulos'], true)) return true;
+    if (!$soCore) return autoridade_cobre_em_uso($operador);
+    $tem = autoridade_sensiveis_do_usuario($operador);
+    $tem['operacoes'][] = AUTORIDADE_OPERACAO_PUBLICACAO;
+
+    return autoridade_cobre_core($tem);
+}
+
+/** A escrita deu o módulo de auditoria a quem não o alcançava? @return string[] O módulo, quando o operador não o concede. */
+function autoridade_auditoria_dada(array $antes, array $depois, bool $concede): array
+{
+    return !$concede && in_array(AUTORIDADE_MODULO_AUDITORIA, $depois['modulos'], true) && !in_array(AUTORIDADE_MODULO_AUDITORIA, $antes['modulos'], true)
+        ? [AUTORIDADE_MODULO_AUDITORIA] : [];
 }
 
 /**
@@ -216,19 +266,20 @@ function autoridade_perfis_em_uso_sql(): string
         . " WHERE p.status='A' AND u.status='A' AND (u.id_usuarios_pai IS NULL OR u.id_usuarios_pai=0))";
 }
 
-/** A conta tem todos os itens sensíveis em uso? A operação de publicação não pesa. */
+/** A conta tem todos os itens sensíveis em uso? A operação de publicação e o módulo de auditoria não pesam. */
 function autoridade_cobre_em_uso(int $idUsuario): bool
 {
-    return !array_diff(autoridade_itens_fora(autoridade_sensiveis_em_uso(), autoridade_sensiveis_do_usuario($idUsuario)), [AUTORIDADE_OPERACAO_PUBLICACAO]);
+    return !array_diff(autoridade_itens_fora(autoridade_sensiveis_em_uso(), autoridade_sensiveis_do_usuario($idUsuario)), [AUTORIDADE_OPERACAO_PUBLICACAO, AUTORIDADE_MODULO_AUDITORIA]);
 }
 
-/** `$tem` inclui todos os itens da lista do Core que estão em uso? Os do projeto e as operações acrescentadas não pesam. */
+/** `$tem` inclui todos os itens da lista do Core que estão em uso? Os do projeto, as operações acrescentadas e o módulo de auditoria não pesam. */
 function autoridade_cobre_core(array $tem): bool
 {
     $core = autoridade_itens_sensiveis(true);
     $emUso = autoridade_sensiveis_em_uso();
 
-    return !autoridade_itens_fora(['modulos' => array_intersect($emUso['modulos'], $core['modulos']), 'operacoes' => array_intersect($emUso['operacoes'], $core['operacoes'])], $tem);
+    return !array_diff(autoridade_itens_fora(['modulos' => array_intersect($emUso['modulos'], $core['modulos']), 'operacoes' => array_intersect($emUso['operacoes'], $core['operacoes'])], $tem),
+        [AUTORIDADE_MODULO_AUDITORIA]);
 }
 
 /**
@@ -265,6 +316,7 @@ function autoridade_concessao_acima(int $idUsuario, array $modulos, array $opera
     $deModulo = array_column(autoridade_linhas('SELECT DISTINCT id FROM modulos_operacoes WHERE modulo_id ' . autoridade_sql_in($sensiveis['modulos'])
         . ' AND id ' . autoridade_sql_in($operacoes)), 'id');
     $tem = autoridade_sensiveis_do_usuario($idUsuario);
+    if (in_array(AUTORIDADE_MODULO_AUDITORIA, $modulos, true) && !autoridade_auditoria_concede($idUsuario)) $tem['modulos'] = array_diff($tem['modulos'], [AUTORIDADE_MODULO_AUDITORIA]);
 
     return array_values(array_unique(array_merge(
         array_diff(array_intersect($modulos, $sensiveis['modulos']), $tem['modulos']),
@@ -366,7 +418,8 @@ function autoridade_contas_administrativas(bool $continuidade): array
  *
  * Quando ninguém atende à definição completa (perfil renomeado antes de receber a operação nova, módulo Ambiente
  * desativado), vale a continuidade: entre quem administra contas e permissões, só as contas cujos itens sensíveis não
- * estão contidos nos de outra. Assim um operador comum não passa por administrador. A operação de publicação não pesa.
+ * estão contidos nos de outra. Assim um operador comum não passa por administrador. A operação de publicação e o módulo de
+ * auditoria não pesam.
  *
  * @param bool|null $continuidade Regra a usar; `null` escolhe.
  * @return int[]
@@ -381,6 +434,7 @@ function autoridade_administradores(?bool $continuidade = null): array
     foreach (array_unique($contas) as $perfil) {
         $itens[$perfil] = autoridade_sensiveis_do_perfil($perfil);
         $itens[$perfil]['operacoes'] = array_diff($itens[$perfil]['operacoes'], [AUTORIDADE_OPERACAO_PUBLICACAO]);
+        $itens[$perfil]['modulos'] = array_diff($itens[$perfil]['modulos'], [AUTORIDADE_MODULO_AUDITORIA]);
     }
     $contido = static fn(array $a, array $b) => !autoridade_itens_fora($a, $b) && autoridade_itens_fora($b, $a);
     $maximos = array_filter($itens, static fn(array $meus) => !array_filter($itens, static fn(array $outros) => $contido($meus, $outros)));
@@ -740,6 +794,8 @@ function autoridade_conta_mudar(int $operador, int $alvo, array $campos, callabl
 
         $publicadores = autoridade_publicadores();
         $podePublicar = autoridade_publica($operador);
+        $concedeAuditoria = autoridade_auditoria_concede($operador, true);
+        $alcanceAntes = $conta === null ? ['modulos' => [], 'operacoes' => []] : autoridade_alcance_da_conta($conta);
         $retorno = $escrever($conta);
         if (($retorno['ok'] ?? null) !== true) return $retorno;
 
@@ -748,7 +804,8 @@ function autoridade_conta_mudar(int $operador, int $alvo, array $campos, callabl
             if ($depois === null && $alvo <= 0) return $recusa('AUTORIDADE_INDISPONIVEL');
             $alcance = $depois === null ? ['modulos' => [], 'operacoes' => []] : autoridade_alcance_da_conta($depois);
             // O que já excedia antes foi decidido acima; aqui só conta o que a escrita acrescentou.
-            $contexto['itens'] = array_values(array_diff(autoridade_itens_fora($alcance, $tem), $contexto['itens']));
+            $contexto['itens'] = array_values(array_unique(array_merge(array_diff(autoridade_itens_fora($alcance, $tem), $contexto['itens']),
+                autoridade_auditoria_dada($alcanceAntes, $alcance, $concedeAuditoria))));
             if ($contexto['itens']) $code = autoridade_mudanca_filtrar('CONCESSAO_ACIMA', $contexto);
             if ($code !== 'OK') return $recusa($code);
         }
@@ -801,12 +858,15 @@ function autoridade_perfil_mudar(int $operador, string $perfil, callable $escrev
 
         $publicadores = autoridade_publicadores();
         $podePublicar = autoridade_publica($operador);
+        $concedeAuditoria = autoridade_auditoria_concede($operador);
         $retorno = $escrever($ids);
         if (($retorno['ok'] ?? null) !== true) return $retorno;
 
         $final = (string)($retorno['perfil'] ?? $perfil);
         if ($soRetirar && autoridade_itens_fora(autoridade_sensiveis_do_perfil($final), $tem)) return $recusa('TERCEIRO_PRIVILEGIADO');
-        $contexto['itens'] = array_values(array_diff(autoridade_itens_fora(autoridade_sensiveis_do_perfil($final), $tem), $contexto['itens']));
+        $alcanceFinal = autoridade_sensiveis_do_perfil($final);
+        $contexto['itens'] = array_values(array_unique(array_merge(array_diff(autoridade_itens_fora($alcanceFinal, $tem), $contexto['itens']),
+            autoridade_auditoria_dada($alcance, $alcanceFinal, $concedeAuditoria))));
         $contexto['alvo'] = $final;
         $contexto['propria'] = $contexto['propria'] || $final === $proprio;
         $soServidor = !$publicacaoTemDono && in_array(AUTORIDADE_OPERACAO_PUBLICACAO, $contexto['itens'], true);
@@ -1861,6 +1921,10 @@ function autoridade_inventario(): array
 /** Registra ação, operador e ids. Nunca nome, e-mail, valor do `.env` ou token. */
 function autoridade_auditar(string $acao, array $campos): void
 {
+    // REQ-444: antes do log, que pode não estar disponível. Sem a biblioteca, só não grava.
+    if (!function_exists('auditoria_registrar') && is_file(__DIR__ . '/auditoria.php')) require_once __DIR__ . '/auditoria.php';
+    if (function_exists('auditoria_registrar')) auditoria_registrar($acao, $campos);
+
     if (!function_exists('log_disco') && function_exists('gestor_incluir_biblioteca')) gestor_incluir_biblioteca('log');
     if (!function_exists('log_disco')) return;
 
