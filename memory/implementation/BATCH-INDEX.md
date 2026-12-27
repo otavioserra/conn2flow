@@ -13,6 +13,7 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 
 | Batch | Status | Escopo | Alvo de validação | Observações |
 | --- | --- | --- | --- | --- |
+| BATCH-454 | implemented-pending-homologation | REQ-444 · Auditoria das ações administrativas, primeiro fatiamento (BL-116) | Regressão completa sem falhas; revisão independente aprovada com ressalvas; publicado só no dev1; homologação pendente | [BATCH-454.md](BATCH-454.md); commit `145f51297`; DEC-141 proposta; par da Site REQ-303 |
 | BATCH-453 | implemented-pending-homologation | REQ-443 · Medidor de força de senha no cadastro, convite e redefinição | Vitest completo sem falhas; prova por HTTP em pt-br e en; publicado só no dev1; revisão da onda aprovada com ressalvas; homologação pendente | [BATCH-453.md](BATCH-453.md); par da Site REQ-297 |
 | BATCH-452 | implemented-pending-homologation | REQ-442 · Defeitos do Core: `dist/` nos choques (BL-181), POST truncado (BL-022), e-mail (BL-020) e cron (BL-021) | Regressão completa nos dois repositórios sem falhas; revisão independente aprovada com ressalvas; publicado só no dev1; homologação pendente | [BATCH-452.md](BATCH-452.md); núcleo de BL-020/021/022 já na REQ-355 |
 | BATCH-451 | implemented-pending-homologation | REQ-441 · Absorção dos commits do hotfix da REQ-438 | Auditoria por conteúdo; E2E 28 de 28; regressão do Core sem falhas; revisão aprovada com ressalvas (REV-004); homologação pendente | [BATCH-451.md](BATCH-451.md); só testes e documentos |
@@ -49,7 +50,6 @@ Este arquivo controla o estado dos batches do `conn2flow` no modelo SDD.
 | BATCH-366 | pronto-para-homologacao-humana | REQ-356 · Bloco 6 Core: escopos de PAT (BL-074), catálogo de modelos de IA no `admin-ia` (BL-070) e servidor MCP `/_api/mcp/` (BL-073); par da Site `REQ-246` | [BATCH-366.md](BATCH-366.md) | Três revisões com ressalvas, todas corrigidas. Vitest 977/977; PHPUnit LF 2755 testes, 0 falhas; pipeline nos dois Labs; Chromium 1280/390 sem erros; teste real do MCP com PAT da UI. Várias decisões humanas. Mesma worktree/branch, sem push/release/produção. |
 | BATCH-365 | pronto-para-homologacao-humana | REQ-355 · Bloco 4 Core: banco em subprocesso e TLS estrito (4A), indexação/logo/APP_ENV no `admin-environment` (4B), EMAIL_SECURE, cron e POST truncado (4C) | [BATCH-365.md](BATCH-365.md) | Três revisões reprovaram na 1ª rodada e aprovaram após correção. Vitest 961/961; PHPUnit LF 2668 testes, 0 falhas; pipeline nos dois Labs com saída 0; Chromium a preencher. Várias pendências humanas. Mesma worktree/branch, sem push/release/produção. |
 | BATCH-364 | pronto-para-homologacao-humana | REQ-354 · Bloco 1 Core: C-AUTH-004, C-TLS-001, RBAC `admin-comunicacao`, BL-059, iframe distribuído (BL-071 URL no pai, BL-067 reentrada, BL-058/062/063/069), par da Site `REQ-244` | [BATCH-364.md](BATCH-364.md) | Revisão Opus aprovou com ajustes (2 altos corrigidos). Vitest 949/949; PHPUnit LF 2547 testes, 0 falhas; pipeline nos dois Labs com saída 0; Chromium 1280/390 (BL-067 corrigido após falha). 5 decisões humanas pendentes. Mesma worktree/branch, sem push/release/produção. |
-| BATCH-363 | implemented-pending-review | REQ-353 · auditoria de segurança (37 achados) e hardening do Core, par da Site `REQ-243` | [BATCH-363.md](BATCH-363.md) | 4 críticos e os altos de XSS/CSRF corrigidos; 3 mudanças amarelas com interruptor no `.env`; zona vermelha pendente. Vitest 926/926; PHPUnit 29 falhas conhecidas + 2 novas corrigidas (suíte completa não repetida). Worktree `conn2flow-req352`, sem push/release/produção. [Relatório](../reports/SECURITY-AUDIT-CORE-REQ353.md). |
 
 ### Histórico arquivado
 
@@ -57,6 +57,7 @@ Resumo de 1 linha por arquivo histórico; linhas completas nos arquivos.
 
 | Arquivo | Conteúdo |
 | --- | --- |
+| [archive/BATCH-INDEX-historico-BATCH-363.md](archive/BATCH-INDEX-historico-BATCH-363.md) | BATCH-363 (`implemented-pending-review`, auditoria de segurança da REQ-353; linha completa), movido na abertura do BATCH-454 |
 | [archive/BATCH-INDEX-historico-homologados-370-371.md](archive/BATCH-INDEX-historico-homologados-370-371.md) | BATCH-370 e 371 (`homologated`, linhas completas), movidos na abertura do BATCH-450 |
 | [archive/BATCH-INDEX-historico-temas-ate-BATCH-425.md](archive/BATCH-INDEX-historico-temas-ate-BATCH-425.md) | BATCH-425 (`homologated-pending-human-check`, linha completa), movido na abertura do BATCH-437 |
 | [archive/BATCH-INDEX-historico-pre-release-ate-BATCH-411.md](archive/BATCH-INDEX-historico-pre-release-ate-BATCH-411.md) | BATCH-382, 396 e 411 (pacote pré-release, `homologated-pending-human-check`, linhas completas), movidos na abertura da onda 6 |

@@ -6,6 +6,22 @@
 - [x] REQ-390 passou à frente do Sistema.
 - [ ] Conferência humana: [PENDENCIAS-HUMANAS-TEMAS.md](../PENDENCIAS-HUMANAS-TEMAS.md). As caixas de homologação dos lotes seguem abertas.
 
+## BATCH-454 — REQ-444 — aguarda homologação
+
+- [x] Regressão no Linux sem falhas: PHPUnit do Core 4560 de 4748 (188 pulados), MariaDB 351/351 e `CronProcessosReq442Test` 21/21, Vitest 2136 de 2138 (2 pulados).
+- [x] Carga tolerante da biblioteca nas pontes: 14 de 14 testes falhavam antes; `ContasAssinaturaReq279Test` do Site voltou a passar sem edição.
+- [x] Revisão independente: aprovada com ressalvas. A carga tolerante é posterior e não teve segunda revisão.
+- [x] Publicado só no dev1 (Core `145f51297`), com backup restaurado antes; 5.093 de 5.093 arquivos iguais ao commit.
+- [x] No dev1, perfil `consumidores` e visitante não leem a auditoria; encerrar uma sessão grava o evento, sem `recurso_id`.
+- [ ] Abrir a tela `admin-auditoria` como administrador.
+- [ ] Gerar um evento de cada classe (concessões, 2FA, sessões, PAT e configuração) e vê-lo na tela.
+- [ ] Conferir a ausência de senhas, tokens e segredos nos eventos.
+- [ ] Perfil sem o módulo não abre a tela.
+- [ ] Tela em 1280 e 390 px, pt-br e en.
+- [ ] Homologação humana.
+
+[Relatório](../implementation/BATCH-454.md)
+
 ## BATCH-453 — REQ-443 — aguarda homologação
 
 - [x] Medidor atualiza ao digitar nas três telas públicas (Vitest) e os textos chegam no idioma da página (HTTP, pt-br e en).
@@ -293,7 +309,7 @@ Itens em aberto continuam pendentes; o arquivamento não homologa.
 | BATCH-397 — REQ-387 | Ferramenta só lê: `gestor/` sem mudança antes e depois; recusa gravar em `gestor/` e... | 1 | [ver](archive/validation-temas-e-anteriores-ate-406.md#batch-397--req-387) |
 | BATCH-383 — REQ-373 | `main` × flag desligada: 0 diferença visual em 39 páginas do Core, 35 telas de projeto... | 2 | [ver](archive/validation-temas-e-anteriores-ate-406.md#batch-383--req-373) |
 | BATCH-371 — REQ-361 | Overlay do Excluir no distribuído: sombra única, fade casado, sem faixa nem fresta... | 1 | [ver](archive/validation-temas-e-anteriores-ate-406.md#batch-371--req-361) |
-| BATCH-359 — REQ-349 | Sequência na mesma página: 3 widgets, só a 1ª etapa visível, sem IDs duplicados, token... | 1 | [ver](archive/validation-temas-e-anteriores-ate-406.md#batch-359--req-349) |
+| BATCH-359 — REQ-349 | Sequência na mesma página: 3 widgets, só a 1ª etapa visível, sem IDs duplicados, token... (consentimento real Google/Meta e homologação humana pendentes) | 1 | [ver](archive/validation-temas-e-anteriores-ate-406.md#batch-359--req-349) |
 | BATCH-358 — REQ-348 | `gestor_idioma_registro()` só aceita idioma de `$_GESTOR['languages']`;... | 1 | [ver](archive/validation-temas-e-anteriores-ate-406.md#batch-358--req-348) |
 | BATCH-357 — REQ-347 | Fontes do `4075ffcd` na main; conflito só de versão (`interface` 1.1.8); derivados... | 1 | [ver](archive/validation-temas-e-anteriores-ate-406.md#batch-357--req-347) |
 | BATCH-356 — REQ-346 | Página pública armazenada libera page/AJAX no Central para anônimo e usuário comum;... | 1 | [ver](archive/validation-temas-e-anteriores-ate-406.md#batch-356--req-346) |
@@ -506,17 +522,6 @@ Consolidado: `memory/implementation/BATCH-412.md` na árvore de governança. Rec
 - [ ] Homologação humana e aceite do passo da seta em unidades da grade (I-3).
 
 [Relatório](../implementation/archive/original/BATCH-371.md) · [Chromium](req-361/README.md)
-
----
-
-## BATCH-359 — REQ-349
-
-- [x] Sequência na mesma página: 3 widgets, só a 1ª etapa visível, sem IDs duplicados, token único propagado, última etapa segue o redirect do formulário (Chromium 1280/390 no Lab).
-- [x] Páginas encadeadas: A redireciona a B com `c2f_seq` igual ao token da sessão; token forjado é ignorado (PHPUnit `Req349FormsSequenciaTest`).
-- [x] `omit_fields`/`submit_label` por instância; sem parâmetros o widget não muda.
-- [x] `oauth.usuario-novo` só vincula conta ativa com o mesmo e-mail verificado.
-- [x] PHPUnit focado 59/59; suíte completa sem falhas novas frente à `main`; Vitest 798/798; `assets:minify` e `cli/demo-wasm.allowlist` atualizados.
-- [ ] Consentimento real Google/Meta (roteiro humano), revisão do Macro-Arquiteto e homologação humana.
 
 ---
 

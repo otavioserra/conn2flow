@@ -98,19 +98,13 @@ Para manter o arquivo corrente leve, as decisões `DEC-001` a `DEC-030` foram mo
 | DEC-128 | 2026-08-30 | accepted | Dependências Tailwind de sistema: declarada falha alto, automática degrada em silêncio (BATCH-150). → [archive](archive/decisions-125-129.md) |
 | DEC-129 | 2026-10-03 | accepted | Ação `rotina` no canal assinado e cópia de execução condicionada à contratação (req-215) → [archive](archive/decisions-125-129.md) |
 | DEC-130 | 2026-10-03 | accepted | Acesso aos módulos distribuídos pelo perfil no Central e quatro estados de inadimplência (req-216) → [archive](archive/decisions-130.md) |
+| DEC-131 | 2026-10-03 | accepted | O segredo da instalação só abre sessão; a origem é confirmada no endereço cadastrado (req-217) → [archive](archive/decisions-131.md) |
 | DEC-132 | 2026-10-04 | accepted | Painel em Tailwind por variantes que guardam os ganchos do JS e ponte vanilla para a API do Fomantic (BATCH-227). |
 
 ---
 
 
 > `DEC-116` a `DEC-122` arquivadas em [decisions-114-122.md](archive/decisions-114-122.md).
-
-## DEC-131 - 2026-10-03 - accepted
-
-- Contexto: req-217, pedido do Engenheiro Chefe: mesmo com a chave do canal vazada, o host precisa ser identificado.
-- Decisão: o segredo da instalação só abre sessão (`abrir`). Quem recebe confirma a origem ligando para o endereço que ele tem cadastrado (`confirmar`) e só então entrega uma chave de sessão aleatória de 15 minutos; requisições comuns são assinadas com ela (`X-C2F-Session`).
-- Decisão: o endereço de retorno nunca vem da requisição: `central-url` no cliente, `url` do cadastro no Central.
-- Consequência: Central e sites precisam ser publicados juntos; `MODULO_DISTRIBUIDO_ORIGIN_CHECK=false` volta ao canal anterior durante a transição. Próximo passo proposto: chaves assimétricas (Ed25519).
 
 ## DEC-132 - 2026-10-04 - accepted
 
@@ -236,6 +230,16 @@ Decisão arquitetural aprovada em 2026-12-03 para permitir execução demonstrat
 - Passo obrigatório: `css:rebuild` depois de todo deploy e ao desligar o modo. Sem ele, página editada online pode perder estilo.
 - Na dúvida, vale o comportamento anterior. Painel, iframe e módulo distribuído ficam fora; desligado, a saída não muda.
 - Estado: em implementação; homologação humana pendente.
+
+## DEC-141 - 2026-12-27 - proposed
+
+**Registro consolidado de auditoria das ações administrativas (REQ-444 / BATCH-454 / BL-116).** Texto completo: [DEC-141](DEC-141-registro-consolidado-de-auditoria-administrativa.md).
+
+- Contexto: os eventos estão espalhados em logs de arquivo, no `historico` e nas tabelas de domínio, sem consulta geral, instalação ou canal.
+- Proposta: tabela `auditoria_eventos`, somente de acréscimo, gravada na origem, com redação por lista permitida, leitura restrita à instalação e ao perfil `administradores`.
+- Após a revisão: conceder o módulo exige tê-lo gravado ou cobrir tudo o que está em uso; recusas anônimas ficam fora da tabela (exceto chave de acesso com desafio válido). Limitações B3 e N2 no texto completo.
+- Retenção: configurável, padrão `0`, sem expurgo (DEC-136). IP e navegador não são gravados.
+- Estado: proposta aguardando confirmação do Master.
 
 [Archived history](<archive/compacted/DECISION-LOG-1aee91bdfe67.md>)
 

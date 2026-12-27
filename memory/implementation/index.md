@@ -157,6 +157,7 @@
 | BATCH-451 | Absorção do hotfix da REQ-438: auditoria e testes | Auditoria dos commits 2e9d13daa, 92d58c3e6 e 80d4c243f: código já coberto pela REQ-438/439; entraram quatro reforços de teste e a nota do changelog. | [source](<BATCH-451.md>) | implemented-pending-homologation |
 | BATCH-452 | Defeitos do Core: dist nos choques, variáveis, e-mail e cron | BL-181 e as lacunas de BL-020, BL-021 e BL-022 implementados, testados e revisados; falta a homologação humana. | [source](<BATCH-452.md>) | implemented-pending-homologation |
 | BATCH-453 | Medidor de força de senha nas telas públicas | Medidor iniciado sem o painel do perfil e textos entregues às três telas públicas no idioma da página. | [source](<BATCH-453.md>) | implemented-pending-homologation |
+| BATCH-454 | Auditoria das ações administrativas: primeiro fatiamento | Tabela auditoria_eventos, pontes nas auditorias atuais, cinco eventos novos e tela somente leitura admin-auditoria. | [source](<BATCH-454.md>) | implemented-pending-homologation |
 | RELATORIO-REQ-297 | REQ-297: relatório ao Arquiteto-Chefe | A REQ-297 cresceu para módulo Equipe, perfis por conta, dados por organização e autoria clínica no Photon. | [source](<RELATORIO-REQ-297-ARQUITETO.md>) | ready-for-review |
 
 ## Directories

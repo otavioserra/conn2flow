@@ -107,6 +107,7 @@
 | REQ-441 | Absorção dos commits do hotfix da REQ-438 na integração | Confere por conteúdo os três commits de hotfix/req-438-* e traz para a integração o que faltava: testes e changelog. O código de produto já estava coberto. | [source](<req-441.md>) | implemented-pending-homologation |
 | REQ-442 | Defeitos do Core: dist nos choques, variáveis, e-mail e cron | Republica dist ao sobrescrever choques e fecha as lacunas de BL-020, BL-021 e BL-022 no Core. | [source](<req-442.md>) | implemented-pending-homologation |
 | REQ-443 | Medidor de força de senha no cadastro, convite e redefinição | O medidor de força de senha passa a funcionar em tempo real no cadastro, no convite e na redefinição, com textos no idioma da página. | [source](<req-443.md>) | implemented-pending-homologation |
+| REQ-444 | Auditoria das ações administrativas: primeiro fatiamento (BL-116) | Inventário, ADR, registro consolidado auditoria_eventos e tela somente leitura admin-auditoria para os eventos prioritários. | [source](<req-444.md>) | implemented-pending-homologation |
 
 ## Directories
 

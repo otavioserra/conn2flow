@@ -39,6 +39,18 @@
 | [BL-183](BL-183-cron-trava-sem-prazo-alarme-e-fuso-cli.md) | Bug/Operação | IN-DISCUSSION | Cron: trava sem prazo, sem alarme, e fuso do PHP de linha de comando | Decisão do Master | 2026-12-26 |
 | [BL-184](BL-184-configuracao-modulos-grandes-limite-post-e-csrf.md) | Bug/UX | IN-DISCUSSION | `configuracao`: módulos grandes não salvam no limite padrão do PHP e outros formulários perdem o CSRF no corte | Refinar proposta | 2026-12-26 |
 | [BL-185](BL-185-sobras-da-req-442.md) | Sobras | IN-DISCUSSION | Sobras da REQ-442 | Triar itens | 2026-12-26 |
+| [BL-186](sistema/BL-186-sistema.md) | Core | BACKLOG | Exportação redigida da auditoria | Promoção humana | 2026-12-27 |
+| [BL-187](sistema/BL-187-sistema.md) | Core | BACKLOG | Diferença de permissões e eventos de equipe | Promoção humana | 2026-12-27 |
+| [BL-188](sistema/BL-188-sistema.md) | Core | BACKLOG | Expurgo confirmado e tela de retenção | Promoção humana | 2026-12-27 |
+| [BL-189](sistema/BL-189-sistema.md) | Core | BACKLOG | Falhas de entrada, bloqueios e demais saídas de sessão | Promoção humana | 2026-12-27 |
+| [BL-190](sistema/BL-190-sistema.md) | Core | BACKLOG | Auditoria de cron, Comunicação e variáveis de módulo | Promoção humana | 2026-12-27 |
+| [BL-191](sistema/BL-191-sistema.md) | Core | BACKLOG | Lacre contra adulteração e gravação na mesma transação | Decisão do Master | 2026-12-27 |
+| [BL-192](sistema/BL-192-sistema.md) | Core | BACKLOG | Autor errado e e-mails no historico | Promoção humana | 2026-12-27 |
+| [BL-193](sistema/BL-193-sistema.md) | Core | BACKLOG | Capa do módulo admin-auditoria | Promoção humana | 2026-12-27 |
+| [BL-194](sistema/BL-194-sistema.md) | Bug/Dados | BACKLOG | dashboard_remover_pagina_instalacao_sucesso() apaga páginas a cada acesso ao /dashboard/, sem confirmação | Decisão do operador | 2026-12-27 |
+| [BL-195](sistema/BL-195-sistema.md) | Core | BACKLOG | Senha e reativação de conta do nativo reduzido por delegado que o cobre | Promoção humana | 2026-12-27 |
+| [BL-196](sistema/BL-196-sistema.md) | Core | BACKLOG | Contagem no vinculo-revogado e evento sob trava após ROLLBACK | Promoção humana | 2026-12-27 |
+| [BL-197](sistema/BL-197-sistema.md) | Core | BACKLOG | Teste intermitente do convite e teste da Meta no OAuth | Promoção humana | 2026-12-27 |
 | [BL-102](temas/evolucao/BL-102-guardas.md) | UI/Produto | BACKLOG | Guardas independentes para recursos e extensões | Refinar após piloto | 2026-12-17 |
 | [BL-107](temas/evolucao/BL-107-preferencias.md) | UI/Produto | PROMOTED | Densidade, movimento e acessibilidade independentes | REQ-429 / BATCH-439 | 2026-12-24 |
 | [BL-111](temas/evolucao/BL-111-inventario.md) | UI/Produto | PROMOTED | Inventário determinístico de aparência nos recursos | REQ-387 / BATCH-397 | 2026-12-21 |
@@ -46,7 +58,7 @@
 | [BL-113](sistema/BL-113-sistema.md) | Core | BACKLOG | Comparar identidades administrativas separadas e vínculo privilegiado | Decisão do operador | 2026-12-18 |
 | [BL-114](sistema/BL-114-sistema.md) | Core | PROMOTED | Passkeys e opção de acesso sem senha | REQ-384 / BATCH-394 | 2026-12-18 |
 | [BL-115](sistema/BL-115-sistema.md) | Core | BACKLOG | Confirmação de e-mail antes de sessão plena | Especificar conta pendente | 2026-12-18 |
-| [BL-116](sistema/BL-116-sistema.md) | Core | BACKLOG | Auditoria das ações administrativas | Refinar eventos e retenção | 2026-12-18 |
+| [BL-116](sistema/BL-116-sistema.md) | Core | BACKLOG | Auditoria das ações administrativas | 1º fatiamento na REQ-444 / BATCH-454; restante em BL-186 a BL-193 e BL-195 a BL-197 | 2026-12-27 |
 | [BL-117](temas/evolucao/BL-117-recuperacao.md) | Core | PROMOTED | Recuperação das sementes globais | REQ-390 / BATCH-400 | 2026-12-21 |
 | [BL-118](temas/evolucao/BL-118-sqlite.md) | Core | PROMOTED | Persistência de preferências em SQLite | REQ-425 / BATCH-435 | 2026-12-23 |
 | [BL-119](temas/evolucao/BL-119-perfil.md) | Core | PROMOTED | Rolagem lateral no perfil em 393 px | REQ-423 / BATCH-433 | 2026-12-23 |
